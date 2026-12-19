@@ -1,158 +1,166 @@
 ---
-title: Bloom filters
+title: "Bloom filters"
 slug: bloom-filters
 section: system-design
-description: Bit 0 means the key is definitely not present, and bit 1 means only maybe.
-tags: [bloom, bits, memory]
-template: concept
-code: java
+description: "Probabilistic bit array: 0% false negatives, bounded false positives, memory sizing, and disk/DB lookup savings."
+tags: ["bloom","bits","memory"]
+code: none
 ---
 
 ## Why it matters
 
-You ask for one key, and you do not want to open the full list every time. Without a small structure you cannot say absence quickly. Where you'll see this in a real job, ids you have already seen do not have to sit in a full set when you only need a no. An interviewer asks how sure the no is, and how sure the yes is. In this lesson the array is 16 bits. Key 5 is set. Key 6 is not. 5 and 21 land on one bit.
+Checking an SSTable on disk or querying the primary database for every missing key is expensive, especially when crawlers or attackers probe millions of non-existent IDs (cache penetration). Holding every valid key in an in-memory `HashSet` for 10 million keys costs 320+ MB of RAM. A Bloom filter is a compact bit array that answers the same membership check in ~11.4 MB: if any probed bit is `0`, the key is **definitely absent** (0% false negatives), letting 99% of negative lookups return immediately without touching disk or the database.
 
 ## Definition
 
-A bloom filter is a small structure. It can say "definitely not present" or "maybe present". It never says a sure yes. That is a bloom filter.
+A Bloom filter is a space-efficient probabilistic data structure using an `m`-bit array and `k` independent hash functions to test set membership.
 
-Each insert sets some bits to 1. A lookup looks at those bits. If any bit is 0, the key is absent, and that is certain. If every bit is 1, the key may be present. There is no false negative in this lesson, because a set bit is not cleared.
+On insert, `k` hash functions map the key to `k` bit positions and set them to `1`. On query, if any of the `k` bits is `0`, the key is **definitely not present** (0% false negatives). If all `k` bits are `1`, the key is **probably present**—because other keys' hashes may have set those same bits (a false positive).
 
-Here is the tiny example. Key 5 sets bit 5 to 1, so the first line is 1. The bit for key 6 is 0, so the line is 0. 5 % 16 and 21 % 16 are both 5, so the shared bit prints 1.
+A standard Bloom filter does not support deletion, because clearing a bit to `0` could break membership for another key sharing that bit. When deletes are required, systems use a Counting Bloom Filter or rebuild the filter periodically.
 
-## How it works
-
-### Bit 0 and bit 1
-
-`BloomMiss` builds 16 bits and sets only bit 5 to 1. The first line is `bits[5]`, which means 1. Key 5 is set, so the answer is "maybe present". The second line is `bits[6]`, which means 0. Key 6 is unset. 0 means absent, and absent is certain. You do not call 0 "maybe not". The filter never set that bit to 1, so the key was never inserted.
-
-A false negative happens when a key was inserted and the lookup still says 0. In this lesson a set bit stays 1. No bit is cleared. The bit for key 5 is 1, so its lookup cannot be 0. This filter has no false negative. What is missing is known for sure from 0. What is present is only a maybe from 1.
-
-Several hashes, called k, set several bits for one key. The lookup says absent when any bit is 0. The runnable code in this lesson has k = 1. One position is enough to show this collision. A larger k reduces collisions, and it sets more bits on the same array. Here you are reading a one-bit model.
-
-### The shared bit
-
-`BloomMaybe` computes 5 % 16 and 21 % 16. Both results are 5. The code prints 1 because the positions are equal. Suppose key 5 has already set bit 5. Key 21 lands on that same bit, so 21 looks present, even if you never inserted 21. That is a false positive. The filter allows it. It is not a false negative. A false negative would be 0 for key 5, and this lesson does not print that.
-
-A hash set stores the key itself. In this lesson the set has key 5 as one member. If you ask for 21, the set says no for sure, because 21 was never stored. A bloom filter stays at 16 bits even if you keep one key. A set grows with every new key. That is the memory difference. 16 bits against one stored key is the lesson comparison, not a production size. When the array fills, the maybes grow. A set does not make maybes. A set spends more memory to be sure.
-
-The bit for key 7 is 0 when only bit 5 is set. 7 does not share. 21 does share. Do not treat those two results of 1 as the same case. Only the shared one is a maybe that can be wrong.
-
-| | bloom filter | hash set |
-| --- | --- | --- |
-| What it is | Bits, a maybe or a no | The keys stored themselves |
-| Lesson memory | 16 bits in this array | One stored key per member |
-| Absent | 0 is certain | 0 is certain |
-| Present | 1 means maybe | 1 means the key is there |
-| Common pitfall | Treating 1 as proof | Spending more memory to be sure |
-
-Which one should you pick? When you need absence to be sure and presence can take one more check, take the bloom filter. When the yes must also be sure, take a hash set and pay the memory. Remember 16 and bit 5 as the inputs of this lesson. Change the size of the array and the collision changes.
-
-Again. Key 5 is set, first line 1, a maybe. Key 6 is unset, line 0, absence is certain. 5 and 21 share bit 5, so 21 can also show 1. A false negative does not happen in this model. k = 1 is enough to show the collision.
+The requirement is clear: filter out negative lookups cheaply in RAM before hitting disk or the database, while bounding the false positive rate `p` (e.g., 1%) within a tight memory budget.
 
 ## Example
 
-First the miss. Then the shared bit. The guess is 1 then 0, and then 1.
+Brute means the first naive approach. In a brute design, every negative lookup hits the database or scans SSTable files on disk. Whenever the cache misses on a non-existent `userId`, it burns disk I/O and DB connections.
 
-```java BloomMiss.java run
-public class BloomMiss {
-    public static void main(String[] args) {
-        // key 5 is set. key 6 is absent
-        int[] bits = new int[16];
-        bits[5] = 1;
-        System.out.println(bits[5]);
-        System.out.println(bits[6]);
-    }
-}
-```
+Better means an improved step that still leaves a flaw. In a better design, all valid keys are loaded into an in-memory `HashSet<String>`. Answers are exact, but 10 million keys consume 320–500 MB of RAM and add heavy garbage-collection overhead.
 
-**Expected output**
+Optimal means a tuned Bloom filter: ~9.6 bits per key (`p = 0.01`, `k = 7` hashes), fitting 10M keys in ~11.4 MB of RAM and blocking 99% of negative lookups before disk. The diagram below shows the lookup path.
 
-```output
-1
-0
-```
-
-```java BloomMaybe.java run
-public class BloomMaybe {
-    public static void main(String[] args) {
-        // 5 and 21 land on the same bit, so 21 can look present
-        int a = 5 % 16;
-        int b = 21 % 16;
-        System.out.println(a == b ? 1 : 0);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-```
-
-`BloomMiss` prints 1 on the first line because key 5 is set. That 1 is "maybe present", not a sure yes. The second line is 0 because key 6 is unset. 0 is absent, and absent is certain. The array is 16 long. Only index 5 holds 1.
-
-`BloomMaybe` prints 1 because 5 and 21 both land on bit 5. 5 % 16 = 5. 21 % 16 = 5. 21 was not inserted, and it still looks present. You call that a maybe. A false negative would be a set key showing 0. Here the bit for key 5 stays 1, so that 0 does not appear. k = 1 means one position in this demo.
-
-Try it yourself. Only bit 5 is set. What is the bit for key 7, and is that answer certain?
-
-:::answer
-0, and absence is certain. Bit 7 was never set to 1, so key 7 was not inserted. The 1 from 21 is a different case, because it shares bit 5. 7 does not share. That difference is clear inside 16 bits.
+:::diagram
+title: Bloom filter skips disk on zero bit
+caption: If any hashed bit is 0, the key is definitely absent and disk is skipped. Only when all k bits are 1 does the read check disk or DB.
+lane: Lookup Request | Bloom Filter (RAM) | SSTable or DB (Disk) | Return Result
 :::
+
+Below is a realistic RocksDB / cache-guard Bloom filter policy configuration:
+
+```yaml
+bloom_filter_policy:
+  expected_items_n: 10000000
+  target_false_positive_p: 0.01
+  bits_per_item: 9.6
+  total_memory_mb: 11.4
+  hash_functions_k: 7
+  rebuild_interval_hours: 24
+```
+
+When the lookup service checks a missing key, the telemetry contract records zero disk queries:
+
+```json
+{
+  "lookupKey": "user:99999999",
+  "bloomResult": "DEFINITELY_ABSENT",
+  "bitsChecked": 7,
+  "diskQueriesExecuted": 0,
+  "latencyMs": 0.05
+}
+```
+
+Now check the memory sizing and disk I/O math for `n = 10,000,000` keys and `10,000` negative lookups/s:
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Full `HashSet` memory | 10M keys * ~32 bytes key + object overhead | ~320–500 MB RAM |
+| Bloom filter memory (`p = 0.01`) | 10M keys * 9.6 bits/key (`m = 96M bits`) | ~11.4 MB RAM (~28x smaller) |
+| Optimal hash count (`k`) | `k = 0.693 * (m / n)` for 9.6 bits/key | `k = 7` hash probes |
+| Negative lookups without Bloom | 10,000 missing-key req/s hit DB (5 ms) | 10,000 DB disk reads/s |
+| Negative lookups with Bloom (`p=0.01`) | 99% rejected in RAM (0.05 ms); 1% FP hit DB | 100 DB disk reads/s (9,900/s saved) |
+
+The trade-off has two sides. A Bloom filter cuts RAM by ~28x and never produces a false negative, but ~1% false positives still trigger an extra disk/DB check, and a standard filter cannot delete individual keys. If insertions exceed `expected_items_n`, the bit array saturates and the false positive rate climbs rapidly.
+
+## Dry run
+
+Suppose an `11.4 MB` Bloom filter (`k = 7`) for `10,000,000` valid user IDs is loaded in RAM. A client queries `user:99999999`, which does not exist in the database. The service computes 7 bit positions: the first two bits are `1`, but the third probe finds bit `0`. The service stops immediately (`DEFINITELY_ABSENT`), executes `0` DB queries, and returns `404` in `0.05 ms`.
+
+Out of `10,000` negative queries per second, `9,900` are rejected in RAM on a `0` bit. Only `100` queries (`1%` false positives) find all 7 bits set to `1`; those check the database, find no row, and return `404`. No valid key is ever skipped.
 
 ## Common mistakes
 
-- Calling line 1 a sure "the key is there." 1 is only a maybe.
-- Calling line 0 "maybe not." Absence is certain.
-- Calling the 1 from 21 a false negative. It is a false positive.
-- Calling 16 bits a measured size from a product.
-- Treating a hash set and a bloom filter as the same memory.
-- Clearing a set bit and then being surprised by a false negative. k = 1 does not clear.
+- Treating "all bits are 1" as proof that the key exists without checking disk or DB; all `1`s only means "probably present" due to false positives.
+- Trying to delete a key from a standard Bloom filter by flipping bits to `0`; that causes false negatives for other keys sharing those bits.
+- Underestimating `expected_items_n`; once insertions double past `n`, the bit array fills up and the false positive rate degrades toward 100%.
+- Using a Bloom filter for exact deduplication or financial checks where even a 1% false positive is unacceptable.
 
 ## Summary
 
-- **Bit 1.** Key 5 is set, so the first line is 1, and that means maybe present.
-- **Bit 0.** Key 6 is unset, the line is 0, and absence is certain. Key 7 is also 0.
-- **Shared bit.** 5 % 16 and 21 % 16 are both 5, so 21 can also show 1.
-- **False negative.** In this lesson a set bit is not cleared, and k = 1, so an inserted key does not return 0.
-- **Memory.** The bloom filter stays at 16 bits. A hash set stores each key itself.
+- **Zero false negatives.** If any hashed bit is `0`, the key is definitely absent; if all `k` bits are `1`, the key is probably present.
+- **28x memory savings.** For 10M keys at a 1% false positive rate, 9.6 bits/key takes ~11.4 MB RAM versus 320+ MB for a `HashSet`.
+- **99% disk I/O reduction.** At 10,000 negative lookups/s, 9,900 are rejected in RAM and only 100 false positives reach the database.
+- **No standard deletes.** Use a Counting Bloom Filter for deletes, or periodically rebuild and swap the filter in the background.
+- **Production uses.** Widely used in LSM-tree SSTables (RocksDB, Cassandra), cache penetration guards, and malicious URL checks.
+
+The next chapter covers bulkheads, which isolate thread and connection pools so one slow dependency cannot sink the whole service.
 
 ## Practice
 
-1. What do the two lines of `BloomMiss` mean?
+1. If a Bloom filter probes `k = 7` positions for a key and finds six `1` bits and one `0` bit, what is the result?
 
 :::answer
-The first line is 1 because bit 5 is set. Key 5 may be present. The second line is 0 because bit 6 is unset. Key 6 is absent, and that is certain. The array is 16 bits. Do not treat 1 as proof. Do not doubt 0.
+The key is **definitely absent** (0% false negative). Membership requires all `k = 7` bits to be `1`; a single `0` bit proves the key was never inserted.
 :::
 
-2. Why does 21 print 1, and why is that not a false negative?
+2. How much RAM is needed for `n = 10,000,000` keys at a 1% false positive rate (`9.6` bits/key)?
 
 :::answer
-5 % 16 and 21 % 16 are both 5, so `BloomMaybe` prints 1. 21 was not inserted, and the shared bit still makes it look present. That is a false positive. A false negative is when an inserted key shows 0. The bit for key 5 stays 1, so it does not become 0. k = 1 is one position here.
+`10,000,000 * 9.6 bits = 96,000,000 bits = 12,000,000 bytes ≈ 11.4 MB` of RAM.
+:::
+
+3. Why is deleting a key unsafe in a standard Bloom filter?
+
+:::answer
+Each bit position is shared across hashes of many different keys. Clearing a key's `k` bits to `0` can erase bits belonging to other valid keys, causing false negatives.
+:::
+
+4. If a service receives `10,000` missing-key requests/s and the Bloom filter has a `1%` false positive rate, how many requests still hit the database?
+
+:::answer
+`1% of 10,000 = 100` requests/s will find all bits set to `1` (false positives) and query the database, while `9,900` requests/s are rejected in RAM.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why does a bloom filter call no certain?
+Why can a Bloom filter have false positives but never false negatives?
 ---
-The lookup looks at the bits the key would set. If any bit is 0, that key was never inserted, because an insert sets that bit to 1. In this lesson the bit for key 6 is 0, so line 0 is absent and certain. Key 7 is also 0 when only bit 5 is set. You do not call this 0 a maybe. The filter does not clear bits, so a 0 was never a 1. The array is 16 bits.
+Inserting a key sets its `k` bits to `1` and bits are never cleared to `0`. Therefore, any inserted key will always have all `k` bits equal to `1` (0% false negatives). However, hashes of other keys can collide and set all `k` bits of an absent key to `1`, causing a false positive.
 :::
 
 :::qa
-Why does yes stay a maybe?
+Why do LSM-tree databases like RocksDB and Cassandra use Bloom filters?
 ---
-Many keys can land on one bit. Key 5 sets bit 5. Key 21 also lands on bit 5 from 21 % 16. 5 % 16 is also 5. `BloomMaybe` prints 1. 21 was not inserted. The bit is 1, so the filter says maybe, not sure. More keys, or a smaller array, grow the maybes. 16 is the array in this lesson. k = 1 shows the collision.
+In an LSM-tree, a point lookup might otherwise scan multiple SSTable files on disk. Keeping a small Bloom filter per SSTable in RAM lets the reader skip any SSTable whose filter returns a `0` bit, drastically reducing random disk I/O.
 :::
 
 :::qa
-Why is there no false negative in this lesson?
+What is a cache penetration attack and how does a Bloom filter stop it?
 ---
-A false negative means the key was inserted and the lookup said 0. Here a bit that became 1 stays 1. Key 5 is set, so its line cannot be 0. The 1 from 21 is a wrong presence, not an absence. If you clear bits, that promise breaks. The code in this chapter does not clear. Even with k = 1, a set bit does not become 0.
+In cache penetration, an attacker queries millions of non-existent IDs; every request misses the cache and hits the database. Placing a Bloom filter of valid IDs in front of the cache rejects non-existent IDs in RAM with `404` before touching the database.
 :::
 
 :::qa
-What is the memory difference from a hash set?
+What happens if your dataset grows to 2x `expected_items_n`?
 ---
-The bloom filter in this lesson keeps 16 bits, not the keys. A hash set keeps each member as a key, so it can say no for sure about 21 when 21 was never stored. A set makes both yes and no certain, and it grows on every new key. A bloom filter leaves presence as a maybe and the array does not grow until you change it. 16 against one stored key is the lesson comparison, not a size from a product.
+As the bit array fills past its design ratio, the false positive rate rises steeply. To handle unbounded growth, use Scalable Bloom Filters (chaining larger filters) or rebuild a larger filter periodically and swap it atomically.
 :::
+
+:::qa
+What is the main difference between a Bloom filter and a Cuckoo filter?
+---
+A standard Bloom filter does not support deletes. A Cuckoo filter stores compact fingerprints in a cuckoo hash table, supporting item deletion and often using less space at low false-positive rates (< 3%).
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis docs behind this course.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

@@ -1,150 +1,155 @@
 ---
-title: Stateless aur autoscale
+title: Stateless services and autoscaling
 slug: stateless-and-autoscale
 section: system-design
-description: Local session ko sirf 1 machine serve karti hai. Shared store wali session ko is lesson ki 3 machines mein se koi bhi.
+description: "Local in-memory session sirf 1 machine par chalta hai; Redis mein session rakhne se 3 (ya 5) machines mein se koi bhi serve kar sakti hai aur CPU 70% ya queue depth 40 par autoscale hota hai."
 tags: [stateless, session, autoscale]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Login agar ek machine ki memory mein atka ho to us user ko sirf wahi machine serve kar sakti hai. Naya box us user ki madad nahi karta. Shared store pe wahi login is lesson ki kisi bhi machine se khul sakta hai. Interviewer yeh poochta hai ki agli request koi bhi machine le sakti hai ya nahi, aur machine kis likhe hue number pe judti hai. Asli job mein login ki row store mein hoti hai, machine ki private memory mein nahi. `LocalSession` 1 print karta hai. `SharedSession` 3 print karta hai. 1 aur 3 lesson ki ginti hain, kisi autoscaler ka naapa hua result nahi.
+Agar ek user ka login session kisi ek web server ki RAM mein atka ho, to sirf wahi `1` machine us user ko serve kar sakti hai—traffic spike mein `2` nayi machines jodne se us session ko koi faayda nahi hota, aur us machine ke band hote hi user logout ho jaata hai. Session state ko ek shared store (jaise Redis) mein rakhne se har app server **stateless** ho jaata hai, jisse `3` (ya `5`) mein se koi bhi machine koi bhi request sambhaal sakti hai aur **autoscaling** pakke thresholds (jaise `CPU > 70%` ya `queue depth > 40`) par safely instances jod ya hata sakti hai.
 
 ## Definition
 
-Stateless ka matlab yeh hai ki machine apni memory mein user ka data nahi rakhti, isliye koi bhi machine agli request le sakti hai. Cookie mein id hoti hai. Store mein row hoti hai. Is lesson ki 3 machines mein se koi bhi use padh sakti hai. Local ka matlab row ek process ke andar hai, isliye useful count 1 hai.
+Stateless autoscaling compute replicas ko user state se alag karti hai:
 
-Autoscale signal se machine jodta ya hatata hai. Signal ek likha hua number hai, feeling nahi. Chhota example: local print 1 hai. Shared print 3 hai. Fleet 5 ho to shared useful 5 ho jaata hai, aur local 1 rehta hai.
-
-## How it works
-
-### Local
-
-Map process ke andar rehta hai. Doosri machine pe agli request use nahi dekhti. Sticky routing is ko tab tak chhupata hai jab tak woh machine mare na, ya aap naya box jod do aur user phir bhi purane pe jaaye. Sticky routing ka matlab hai us user ko usi machine pe chipka dena. Us session ke liye useful machines 1 hain. Session yahan us user ki login row hai. `LocalSession` yahi 1 print karta hai.
-
-Nayi machine kharidi, aur session local hai, to us user ka useful count 1 rehta hai. Scale ka graph upar jaa sakta hai. Us login ka graph nahi jaata. Yahi wajah hai ki machine jodne se pehle session ki jagah decide hoti hai.
-
-### Shared
-
-Id cookie mein hai. Row us store mein hai jise har machine padh sakti hai. Machine apni memory mein user ka data nahi rakhti. Is lesson ki fleet 3 hai, isliye 3 mein se koi bhi session serve kar sakti hai. `SharedSession` 3 print karta hai. Aap lesson fleet 5 kar do to useful count 5 ho jaata hai. Program ka 3 is page ka input hai, niyam nahi. Store ab har request ke raaste pe hai. Yahi kharcha hai. Store down ho to teeno machines ke paas row nahi.
-
-### Threshold
-
-Aap machine tab jodte ho jab woh number cross ho jo aapne pehle likha. Is lesson ki do misaal hain, dono assumptions: pool ka CPU 70, ya queue depth 40. Queue ek buffer hai jo kaam tab tak rokta hai jab tak worker use na le. Depth us buffer ki lambai hai. Aap machine isliye nahi jodte kyunki page dheema lag raha hai. Feeling ka koi input nahi hota jo doosra insaan dubara nikaal sake. Nayi machine user ki tab madad karti hai jab session shared ho. Local ho to useful count 1 rehta hai, chahe aap kitne box kharido.
-
-Scale-in tab safe hai jab jo box aap hata rahe ho uspe koi session akeli na rahti ho. Local session us user ko gira deti hai. Threshold ke bina aap spike pe jodte aur hatate rahoge. Line likhi ho to faisla dobara chal sakta hai.
-
-| | local session | shared session |
-| --- | --- | --- |
-| Kya hai | Login ek machine ki memory mein | Login us store mein jo har machine padhe |
-| Syntax | User ko usi machine pe chipkao | Cookie mein id, row store mein |
-| Kab use karo | Ek process, aur aap machines nahi jod rahe | Machine tab jodo jab lesson threshold cross ho |
-| Speed ya memory | Us session ko sirf 1 machine serve karti hai | Is lesson ki 3 machines mein se koi bhi |
-| Common pitfall | Naya box session dekh hi nahi sakta | Feeling pe scale karna, CPU ya queue depth ki line pe nahi |
-
-70 aur 40 company ke defaults nahi hain. Yeh lines hain jo is lesson ne likh di hain. 60 pe aap machine nahi jodte agar line 70 hai. Session ka hisaab alag hai: local 1, shared 3, jab tak aap woh inputs na badlo. Kaun sa chunein? Shared store jab aap machines jod rahe ho. Local tab jab ek hi process ho aur aap boxes na jod rahe ho.
+- **Stateful (local) session:** Session data process memory (`HashMap`) mein rehta hai. Us session ke liye kaam ki machines sirf `1` hoti hain, load balancer par sticky sessions lagani padti hain, aur deploy ya crash par session kho jaata hai.
+- **Stateless service + shared store:** Client sirf ek opaque `session_id` cookie (ya signed JWT) rakhta hai, jabki session data shared Redis cluster mein rehta hai. Fleet ki `3` machines (ya scale-out ke baad `5`) mein se koi bhi agli request serve kar sakti hai.
+- **Threshold-based autoscaling:** Scaling policies andaze se nahi, balki pakke metrics par chalti hain—jaise `N` lagataar minutes tak `avg_cpu > 70%` ya `queue_depth > 40`, saath mein flapping rokne ke liye cooldown window.
 
 ## Example
 
-Pehle atki hui session. Useful machines 1 hain.
+Interview mein **brute**, **better**, aur **optimal** ke order mein samjhao:
 
-```java LocalSession.java run
-public class LocalSession {
-    public static void main(String[] args) {
-        // a session stuck on one machine can be served by only that machine
-        int useful = 1;
-        System.out.println(useful);
-    }
-}
-```
+- **Brute:** Round-robin load balancing ke saath har server ki local RAM mein login sessions rakhna. User Server 1 par login karta hai, uski agli request Server 2 par girkar `401 Unauthorized` deti hai, aur spike mein naye servers jodne se madad nahi milti.
+- **Better:** Load balancer par **sticky sessions** (cookie affinity) lagao taaki user Server 1 se chipka rahe. Jab tak Server 1 zinda hai kaam chalta hai, par har session ke liye useful capacity abhi bhi `1` hai, autoscaling purane users ko naye pods par nahi bhej sakti, aur rolling deploys logins gira dete hain.
+- **Optimal:** Sessions ko TTL (`e.g. 30 min`) ke saath **shared Redis store** mein bahar rakho, jisse har app pod `100%` stateless (`3` mein se `3` ya `5` mein se `5` pods koi bhi user serve karein) ho jaati hai, aur `CPU > 70%` ya `queue_depth > 40` par chalne wala **autoscaler** lagao jo scale-in par graceful `SIGTERM` draining kare.
 
-**Expected output**
-
-```output
-1
-```
-
-Ab wahi session shared store mein. Is lesson ki fleet 3 hai, isliye print 3 hai.
-
-```java SharedSession.java run
-public class SharedSession {
-    public static void main(String[] args) {
-        // the same session in a shared store can be served by any of three machines
-        int useful = 3;
-        System.out.println(useful);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-```
-
-Queue depth ki lesson line 40 hai. Depth 40 cross kare to aap ek machine jodte ho. Session ka hisaab nahi badalta: local ab bhi 1 hai, shared ab bhi 3, jab tak aap woh inputs na badlo. CPU ki lesson line 70 hai. Pool 60 pe ho to line cross nahi hui. Feeling garam ho sakti hai. Faisla nahi banta. 60 ko 70 mat padho.
-
-Khud try karo. Shared fleet is naye lesson mein 5 ho to kitni machines session serve kar sakti hain?
-
-:::answer
-5. Is page ki file 3 print karti hai kyunki useful 3 hai. Nayi fleet naya input hai. Local session pe useful 1 rehta hai, chahe fleet 5 ho, kyunki row us ek process mein atki hai.
+:::diagram
+title: Externalized Redis sessions kisi bhi stateless node ko request serve karne dete hain
+caption: Load balancer requests ko 3 stateless app nodes mein se kisi par bhi bhejta hai. Teeno nodes ek hi shared Redis store se session cookie padhti hain, jisse safe autoscale-out aur scale-in hota hai.
+lane: client cookie | load balancer | stateless pods (3) | shared redis store
 :::
+
+Yahan HTTP session cookie contract, Redis session record, aur Kubernetes HPA autoscale policy hai:
+
+```http
+GET /v1/profile HTTP/1.1
+Host: api.example.com
+Cookie: sid=sess_9f82a1c4
+```
+
+```json
+{
+  "redis_key": "sess:sess_9f82a1c4",
+  "user_id": "usr_42",
+  "role": "student",
+  "ttl_sec": 1800,
+  "served_by_pod": "app-pod-2"
+}
+```
+
+```yaml
+autoscaling:
+  min_replicas: 3
+  max_replicas: 10
+  cooldown_sec: 120
+  triggers:
+    - metric: cpu_utilization_pct
+      threshold: 70 # 60% CPU par scale-out NAHI hota
+    - metric: queue_depth
+      threshold: 40 # Depth > 40 hone par capacity judti hai
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Local session reach | `3`-node fleet, session pod 1 ki RAM mein | Sirf `1` node woh session serve kar sakti hai |
+| Shared Redis session reach | `3`-node fleet, session Redis mein | Sabhi `3` nodes serve karti hain (`5`-node pe `5`) |
+| CPU below threshold | Pool `CPU = 60%`, threshold `70%` | `0` nodes jode gaye (`> 70%` ka wait) |
+| Queue depth crossed | `queue_depth = 45`, threshold `40` | Scale-out trigger hota hai (`+1` ya zyada pods) |
+| Redis session hop | Har request pe `1` `GET` (`~1 ms` in-AZ) | `0`-downtime rolling deploys mumkin |
+
+## Dry run
+
+Ek user ko login karte aur `3`-node fleet (`pod-1`, `pod-2`, `pod-3`) par jaate hue trace karo. `POST /login` par `pod-1` user ko authenticate karta hai, shared Redis mein `ttl = 1800 s` ke saath `sess:sess_9f82a1c4` likhta hai, aur `Set-Cookie: sid=sess_9f82a1c4; HttpOnly; Secure` lautata hai. Do second baad load balancer user ka `GET /v1/profile` `pod-2` par bhejta hai. Kyunki `pod-2` stateless hai, woh `sid` nikaalta hai, `~1 ms` mein Redis se `sess:sess_9f82a1c4` padhta hai, aur `200 OK` deta hai. Isi beech traffic badhta hai: pool CPU `60%` hai (`70%` threshold se neeche, isliye CPU scale-out nahi chalta), par `queue_depth` `45` par pahunch jaata hai (`40` ka threshold paar). Autoscaler `pod-4` aur `pod-5` (`5`-node fleet) jodta hai, aur sabhi `5` pods turant purane sessions serve karne lagti hain. Traffic ghatne par `pod-1` chal rahi requests drain karke bina ek bhi user ko logout kiye band ho jaata hai.
 
 ## Common mistakes
 
-- Local session ke saath naya box jodna aur ummeed karna ki woh user serve ho jaayega.
-- 1 aur 3 ko kisi autoscaler ka measured result keh dena.
-- Chart garam lage isliye machine jod dena, bina likhi hui line ke.
-- 70 ya 40 ko vendor ka default maan lena. Yeh is lesson ki lines hain.
-- Scale-in pe local session bhool jaana, phir user gir jaata hai.
-- Shared store ko muft samajhna. Woh har request ke raaste pe hai.
+- Statelessness ke bajaye hamesha ke liye sticky sessions par bharosa karna, jo purane users ko bhari nodes par fasa deta hai aur deploys mein toot jaata hai.
+- Pakke reproducible thresholds (`CPU > 70%` ya `queue_depth > 40`) ke bajaye andaze ("page dheema lag raha hai") par scale-out karna.
+- `70%` threshold set hone par bhi `60%` CPU par scale-out kar dena, ya cooldown window na rakhna jisse fleet baar-baar upar-neeche hoti rahe.
+- Shared Redis store ki availability ko bhool jaana: sessions Redis mein jaate hi har authenticated request Redis latency aur failover par depend karti hai.
+- Scale-in par chal rahi HTTP requests drain (`preStop` / `SIGTERM` grace period) kiye bina pods ko turant maar dena.
 
 ## Summary
 
-- **Stateless.** Machine apni memory mein user ka data nahi rakhti, isliye koi bhi machine agli request le sakti hai.
-- **Local.** Session ek machine pe atki hai, isliye useful count 1 hai.
-- **Shared.** Wahi session store mein hai, isliye is lesson ki 3 machines mein se koi bhi serve karti hai.
-- **Threshold.** Machine tab jodo jab likhi hui line cross ho, jaise CPU 70 ya queue depth 40.
-- **Input.** Fleet 5 ho to shared useful 5 hai. Page ka 3 us input pe galat hai. Local 1 rehta hai.
+- **Local vs. shared:** Local in-memory session sirf `1` machine serve kar sakti hai; shared Redis session fleet ki sabhi `3` (ya `5`) machines serve kar sakti hain.
+- **Stateless compute:** Client cookie mein sirf opaque `session_id` rakho aur session state bahar store karo taaki koi bhi replica badli ja sake.
+- **Explicit thresholds:** Autoscaling ko naape ja sakne wale thresholds—jaise `CPU > 70%` ya `queue_depth > 40`—par chalao aur `CPU = 60%` par ruko.
+- **Safe scale-in:** Stateless pods autoscaler ko in-flight requests drain karne ke baad bina ek bhi login khoye extra instances hatane deti hain.
+- **Trade-off:** Sessions bahar rakhne se sticky-session ki dikkat khatam hoti hai, par `~1 ms` ka Redis hop judta hai aur Redis tier-1 dependency ban jaata hai.
 
 ## Practice
 
-1. Naye lesson mein shared fleet 5 hai. Session ko kitni machines serve kar sakti hain?
+1. Ek fleet `3` se `5` app servers par scale hoti hai. Agar ek purane user ka session local RAM mein ho vs. shared Redis mein ho, to kitne servers us session ko serve kar sakte hain?
 
 :::answer
-5. Is page ka program 3 print karta hai kyunki useful yahan 3 hai. Local session pe jawab 1 rehta hai. Fleet badalne se atki hui row nahi khulti, kyunki machine apni memory mein user ka data rakhe hue hai.
+Local RAM ke saath abhi bhi sirf `1` server (wahi jiske paas session hai). Shared Redis ke saath sabhi `5` servers turant us session ko serve kar sakte hain.
 :::
 
-2. CPU garam lag raha hai, lesson ki line 70 hai, aur pool 60 pe hai. Kya aap machine jodoge?
+2. Aapki autoscale policy `CPU > 70%` ya `queue_depth > 40` par trigger hoti hai. Abhi `CPU = 60%` aur `queue_depth = 45` hai. Kya autoscaler ko nayi node jodni chahiye?
 
 :::answer
-Nahi. 60 ne 70 cross nahi kiya. Feeling signal nahi hai. Session local ho to nayi machine use serve kar hi nahi sakti. Useful count 1 rehta hai. Queue depth ki line 40 hai, woh bhi tabhi chalti hai jab depth use cross kare.
+Haan. Bhale hi `CPU` (`60%`) `70%` se kam hai, `queue_depth` (`45`) ne `40` ka threshold paar kar liya hai, isliye backlog badhne se pehle queue-depth trigger capacity jod dega.
+:::
+
+3. Autoscalers pods jodne ya hatane ke baad cooldown period (jaise `120` seconds) kyun rakhte hain?
+
+:::answer
+Naye pods ko boot hone, caches warm karne, aur average CPU/queue depth neeche laane mein samay lagta hai. Cooldown ke bina autoscaler baar-baar purana high metric dekh kar bekaar mein extra pods kholta rahega (flapping).
 :::
 
 ## Interview Q&A
 
 :::qa
-Local session autoscale ko kyun rokhti hai?
+Sticky sessions autoscaling strategy ke roop mein fail kyun hoti hain?
 ---
-Row ek process ki memory mein hai. Doosri machine use padh nahi sakti. Stateless ka ulta yahi hai: machine user ka data apne paas rakhti hai, isliye koi bhi machine agli request nahi le sakti. Is lesson mein useful count 1 hai, jo `LocalSession` print karta hai. Aap box jodte ho, us user ka count 1 rehta hai. Sticky routing is ko chhupata hai jab tak woh ek machine na mare. Shared store ke bina naya box us login ke liye kaam nahi karta.
+Sticky sessions user ko `1` khaas server se baandh deti hain. Spike mein naye servers jodne par bhi purane users bheed wale purane boxes par atke rehte hain; aur agar koi purana box scale-in ho jaaye ya crash kare, to sabhi pinned users ke sessions kho jaate hain.
 :::
 
 :::qa
-Shared session 3 kyun print karti hai?
+Stateless service local memory ke bina requests ko authenticate kaise karti hai?
 ---
-Cookie id rakhti hai aur row store mein hai. Machine apni memory mein user ka data nahi rakhti, isliye koi bhi machine agli request le sakti hai. Is lesson ki fleet 3 machines hai, isliye `SharedSession` 3 print karta hai. Yeh naapi hui company fleet nahi hai. Aap fleet 5 karo to useful 5 ho jaata hai. Kharcha yeh hai ki store har request pe up hona chahiye.
+Ya to `HttpOnly` cookie mein ek opaque `session_id` rakho aur shared Redis cluster se session object padho (`~1 ms`), ya cryptographically signed stateless JWT issue karo jisme user ke claims hon (jahan zero store lookups ke badle instant revocation chhodna padta hai).
 :::
 
 :::qa
-Scale ka signal feeling kyun nahi hai?
+Agar shared Redis session store down ho jaaye to kya hoga?
 ---
-Feeling ko doosra insaan dubara nahi nikaal sakta. Threshold ek number hai jo aapne pehle likha. Is lesson mein CPU 70 hai aur queue depth 40 hai. Queue ek buffer hai jo kaam tab tak rokta hai jab tak worker use na le. Dono lines assumptions hain, vendor defaults nahi. Pool 60 pe ho to 70 cross nahi hua, machine nahi judti. Line cross ho to machine judti hai, aur woh tabhi us user ke kaam aati hai jab session shared ho.
+Har stateless pod session state tak pahunch kho degi, jisse authenticated calls fail hone lagengi jab tak Redis multi-AZ replicated cluster mein automatic failover ke saath na ho. State ko local RAM se bahar nikaalne ka yahi mukhya trade-off hai.
 :::
 
 :::qa
-Scale-in local session pe kya bigaadta hai?
+Kaun se metrics achhe autoscaling triggers bante hain?
 ---
-Aap us machine ko hata dete ho jiske andar session akeli rehti hai. User ka login ussi ke saath jaata hai. Shared row ho to bachi hui machines wahi id padh leti hain, kyunki machine apni memory mein user ka data nahi rakhti. Is lesson mein shared useful 3 hai, local useful 1. Hataane se pehle poochho ki session kis machine ki memory pe atki hai. Atki ho to pehle use store mein lao.
+Resource saturation (`CPU > 70%`), work backlog (`queue_depth > 40`), ya per-pod request latency/concurrency ka mishran use karo. CPU aur queue depth ko saath rakhne se woh I/O-bound bottlenecks pakad mein aate hain jahan CPU kam (`60%`) dikhta hai par requests jama hoti rehti hain.
 :::
+
+:::qa
+Autoscaling jab ek pod hatati hai to active requests drop hone se kaise bachaate hain?
+---
+Graceful shutdown lagao: scale-in par load balancer pod ko target pool se hata deta hai, nayi requests bhejna band karta hai, aur `SIGTERM` drain window (jaise `30 s`) ka wait karta hai taaki chal rahi requests process band hone se pehle saaf khatam ho jaayein.
+:::
+
+## Problems
+
+Autoscaling, session externalization, aur load-balancer draining par yeh official docs padho:
+
+1. [AWS EC2 Auto Scaling Policies](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html)
+2. [AWS ALB Target Connection Draining](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html#deregistration-delay)
+3. [Redis Session Management](https://redis.io/glossary/session-management/)
+4. [HTTP Cookies (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies)
+5. [Set-Cookie Header (RFC 6265)](https://www.rfc-editor.org/rfc/rfc6265.html)
+6. [HTTP Semantics (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html)

@@ -128,39 +128,19 @@
 <p>Scripted aur exploratory ka time alag hai. Scripted ka time steps jitna hai. Exploratory ka time box pehle se likha hai. Dono ko ek ghante ka &quot;testing&quot; mat kaho. Naam se pata chalta hai aap likhe hue login chala rahe ho ya note bana rahe ho. Model pehle <code>scripted:login</code> print karta hai jab steps likhe hon. Doosra <code>exploratory</code> aur wohi ek note print karta hai. Koi browser yahan nahi khulta.</p>
 <table><thead><tr><th></th><th>Scripted</th><th>Exploratory</th></tr></thead><tbody><tr><td>Kya hai</td><td>Likhe hue steps ko insaan chalata hai</td><td>Charter ke peeche notes</td></tr><tr><td>Syntax</td><td><code>scripted:login</code></td><td><code>exploratory</code> aur <code>size S landed as M</code></td></tr><tr><td>Kab use karo</td><td>Steps pehle se pakke hon</td><td>Abhi seekhna ho ki kya bigadta hai</td></tr><tr><td>Speed ya memory</td><td>Steps jitna time, seedha</td><td>Time box, note likhna padta hai</td></tr><tr><td>Common pitfall</td><td>Beech mein step jod kar pass kar dena</td><td>Bina note ke clicking ko session bolna</td></tr></tbody></table>
 <p>Steps pakke hon to scripted chuno, kyunki doosra insaan wahi raasta chalta hai. Seekhna ho to exploratory chuno, aur ek line ka note likho. Repeat us check ko do jo har build pe dubara chalega.</p>
-<p>Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh scripted ya exploratory ka label print karte hain. Koi browser yahan nahi chalta.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla model likhe hue login steps dekhta hai. Label guess karo.</p>
-<figure class="code"><figcaption><span>ScriptedCase.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ScriptedCase {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: scripted means the login steps are already written</span>
-        String steps = <span class="tok-s">&quot;open login, type the demo user, submit&quot;</span>;
-        <span class="tok-k">if</span> (!steps.isEmpty()) {
-            System.out.println(<span class="tok-s">&quot;scripted:login&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p>Steps likhe hain. Kaun sa type print hoga?</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>scripted:login</code></pre></figure>
-<p><code>scripted:login</code> isliye hai kyunki steps pehle se likhe hain. Khali steps pe yeh line nahi aati. Yeh insaan wahi login case chalata hai. Model browser nahi kholta. Woh sirf naam print karta hai taaki scripted aur exploratory alag dikhen.</p>
-<p>Doosra model charter ka note print karta hai. Do lines guess karo.</p>
-<figure class="code"><figcaption><span>ExploreNote.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ExploreNote {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: exploratory follows a charter and keeps a one-line note</span>
-        System.out.println(<span class="tok-s">&quot;exploratory&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;size S landed as M&quot;</span>);
-    }
-}</code></pre></figure>
-<p>Pehli line kya hai, aur note kya kehti hai? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>exploratory
-size S landed as M</code></pre></figure>
-<p>Pehli line <code>exploratory</code> hai, kyunki aap charter follow kar rahe ho. Doosri line note hai: size S size M ban kar dikhi. Yeh classroom cart hai. Note ke bina session ka koi record nahi. Yahi line baad mein bug report ka actual ban sakti hai. Abhi yeh sirf note hai.</p>
+<p>Pehla table ek scripted login test case dikhata hai jahan steps aur expected result pehle se likhe hain.</p>
+<table><thead><tr><th>Case ID</th><th>Type</th><th>Steps</th><th>Expected Result</th><th>Status</th></tr></thead><tbody><tr><td>MT-01</td><td>Scripted</td><td>1. Login page kholo&lt;br&gt;2. Demo user type karo&lt;br&gt;3. Submit dabao</td><td>Home screen text dikhe</td><td>Pass</td></tr></tbody></table>
+<p><code>MT-01</code> scripted isliye hai kyunki steps aur expected result pehle se likhe hain. Tester wahi likhe hue steps chalata hai aur screen ke text se expected match karta hai.</p>
+<p>Doosra table ek exploratory session ka charter aur uski note dikhata hai.</p>
+<table><thead><tr><th>Session ID</th><th>Type</th><th>Charter</th><th>Observation / Note</th><th>Next Action</th></tr></thead><tbody><tr><td>EX-01</td><td>Exploratory</td><td>Classroom cart ka size aur quantity flow check karo</td><td>Size <code>S</code> screen pe <code>M</code> ban kar dikhi</td><td>Bug report mein actual <code>M</code> likho</td></tr></tbody></table>
+<p>Pehla column session ko <code>Exploratory</code> dikhata hai, kyunki aap charter follow kar rahe ho. Note mein likha hai: size <code>S</code> size <code>M</code> ban kar dikhi. Yeh classroom cart hai. Note ke bina session ka koi record nahi. Yahi line baad mein bug report ka actual ban sakti hai. Abhi yeh sirf note hai.</p>
 <p>Khud try karo. Login ke steps likhe hain, par aap beech mein ek naya click jod kar pass kar dete ho. Yeh scripted rehta hai ya toot jaata hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Yeh scripted toot jaata hai. Pass unhi steps ka hai jo likhe the. Naya click zaroori ho to case update karo aur dubara chalao. Actual result home screen ka text hai, ek green dot nahi.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
 <ul><li>Exploratory ko random clicking samajhna aur note na likhna.</li><li>Scripted case mein beech ka naya step jod kar pass kar dena.</li><li>&quot;Clicked around&quot; ko session ka result maan lena.</li><li>Har pehli nazar ko turant repeat kar dena.</li><li>Scripted aur exploratory dono ko ek hi &quot;testing&quot; ghanta bol dena.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Insaan.</strong> Manual testing mein ek insaan check khud chalata hai.</li><li><strong>Scripted.</strong> Steps likhe hote hain, jaise login ka case.</li><li><strong>Exploratory.</strong> Charter follow hota hai aur note likhi jaati hai: size S landed as M.</li><li><strong>Repeat.</strong> Woh check repeat karo jo har build pe dubara chalega.</li><li><strong>Model.</strong> Yeh programs labels aur ek note dikhate hain. Yeh test tool nahi hain.</li></ul>
+<ul><li><strong>Insaan.</strong> Manual testing mein ek insaan check khud chalata hai.</li><li><strong>Scripted.</strong> Steps likhe hote hain, jaise login ka case.</li><li><strong>Exploratory.</strong> Charter follow hota hai aur note likhi jaati hai: size S landed as M.</li><li><strong>Repeat.</strong> Woh check repeat karo jo har build pe dubara chalega.</li><li><strong>Record.</strong> Bina note ke exploratory session ka koi saboot nahi bachta.</li></ul>
 <p>Agla chapter Test Case Quality hai. Wahan title, chhote steps, aur expected result doosre insaan ke judge ke layak hone chahiye.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Login ke steps pehle se likhe hain. Yeh scripted hai ya exploratory, aur pass kab toot-ta hai?</li></ol>
@@ -200,39 +180,19 @@ size S landed as M</code></pre></figure>
 <p>Scripted and exploratory take different time. Scripted time is as long as the steps. Exploratory time is the time box you wrote first. Do not call both a one-hour block of &quot;testing&quot;. The name tells you whether you are walking a written login or writing a note. The first model prints <code>scripted:login</code> when the steps are written. The second prints <code>exploratory</code> and that one note. No browser opens here.</p>
 <table><thead><tr><th></th><th>Scripted</th><th>Exploratory</th></tr></thead><tbody><tr><td>What it is</td><td>A person walks steps that are already written</td><td>Notes behind a charter</td></tr><tr><td>Syntax</td><td><code>scripted:login</code></td><td><code>exploratory</code> and <code>size S landed as M</code></td></tr><tr><td>When to use</td><td>The steps are already solid</td><td>You are still learning what breaks</td></tr><tr><td>Performance or memory</td><td>As long as the steps, straight</td><td>A time box, and you must write the note</td></tr><tr><td>Common pitfall</td><td>Adding a step in the middle and calling it a pass</td><td>Calling clicking a session when there is no note</td></tr></tbody></table>
 <p>Pick scripted when the steps are solid, because the next person walks the same path. Pick exploratory when you are learning, and write a one-line note. Repeat the check that will run again on every build.</p>
-<p>The programs below are lesson models. They are not a test tool. They print a scripted or exploratory label. No browser runs here.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first model looks at written login steps. Guess the label.</p>
-<figure class="code"><figcaption><span>ScriptedCase.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ScriptedCase {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: scripted means the login steps are already written</span>
-        String steps = <span class="tok-s">&quot;open login, type the demo user, submit&quot;</span>;
-        <span class="tok-k">if</span> (!steps.isEmpty()) {
-            System.out.println(<span class="tok-s">&quot;scripted:login&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p>The steps are written. Which kind prints?</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>scripted:login</code></pre></figure>
-<p>The line is <code>scripted:login</code> because the steps were already written. Empty steps would not print this line. A person walks that same login case. The model does not open a browser. It only prints the name so scripted and exploratory stay apart.</p>
-<p>The second model prints the note from a charter. Guess both lines.</p>
-<figure class="code"><figcaption><span>ExploreNote.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ExploreNote {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: exploratory follows a charter and keeps a one-line note</span>
-        System.out.println(<span class="tok-s">&quot;exploratory&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;size S landed as M&quot;</span>);
-    }
-}</code></pre></figure>
-<p>What is the first line, and what does the note say? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>exploratory
-size S landed as M</code></pre></figure>
-<p>The first line is <code>exploratory</code>, because you are following a charter. The second line is the note: size S showed up as size M. This is the classroom cart. Without the note there is no record of the session. The same line can later become the actual result of a bug report. For now it is only the note.</p>
+<p>The first table shows a scripted login test case where the steps and expected result are written ahead of time.</p>
+<table><thead><tr><th>Case ID</th><th>Type</th><th>Steps</th><th>Expected Result</th><th>Status</th></tr></thead><tbody><tr><td>MT-01</td><td>Scripted</td><td>1. Open login page&lt;br&gt;2. Type the demo user&lt;br&gt;3. Click submit</td><td>Home screen text appears</td><td>Pass</td></tr></tbody></table>
+<p><code>MT-01</code> is scripted because the steps and expected result were already written. The tester walks those exact written steps and compares the screen text against the expected result.</p>
+<p>The second table shows an exploratory session charter and its observation note.</p>
+<table><thead><tr><th>Session ID</th><th>Type</th><th>Charter</th><th>Observation / Note</th><th>Next Action</th></tr></thead><tbody><tr><td>EX-01</td><td>Exploratory</td><td>Check classroom cart size and quantity flow</td><td>Size <code>S</code> landed as <code>M</code> on screen</td><td>Log actual <code>M</code> in a bug report</td></tr></tbody></table>
+<p>The session is <code>Exploratory</code>, because you are following a charter. The note records the fact: size <code>S</code> showed up as size <code>M</code>. This is the classroom cart. Without the note there is no record of the session. That same line can later become the actual result of a bug report. For now it is only the note.</p>
 <p>Try it yourself. The login steps are written, but you add a new click in the middle and call it a pass. Does this stay scripted, or does it break?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It breaks the scripted case. The pass belongs to the steps that were written. If the new click is required, update the case and run it again. The actual result is the text of the home screen, not a green dot.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
 <ul><li>Treating exploratory as random clicking and writing no note.</li><li>Adding a new step in the middle of a scripted case and calling it a pass.</li><li>Treating &quot;clicked around&quot; as the result of a session.</li><li>Repeating every first look immediately.</li><li>Calling both scripted and exploratory one hour of &quot;testing&quot;.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>A person.</strong> Manual testing is a check a person runs.</li><li><strong>Scripted.</strong> The steps are written, such as a login case.</li><li><strong>Exploratory.</strong> You follow a charter and write a note: size S landed as M.</li><li><strong>Repeat.</strong> Repeat the check that will run again on every build.</li><li><strong>Model.</strong> These programs show labels and one note. They are not a test tool.</li></ul>
+<ul><li><strong>A person.</strong> Manual testing is a check a person runs.</li><li><strong>Scripted.</strong> The steps are written, such as a login case.</li><li><strong>Exploratory.</strong> You follow a charter and write a note: size S landed as M.</li><li><strong>Repeat.</strong> Repeat the check that will run again on every build.</li><li><strong>Record.</strong> Without a written note, an exploratory session leaves no evidence behind.</li></ul>
 <p>The next chapter is Test Case Quality. There the title, the short steps, and the expected result have to be something a second person can judge.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>The login steps are already written. Is that scripted or exploratory, and when does the pass break?</li></ol>

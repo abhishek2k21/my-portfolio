@@ -4,7 +4,7 @@ slug: bug-lifecycle
 section: testing-basics
 description: "A bug moves through new, open, fixed, retest, and closed. Fixed is not closed until someone checks it. Severity and priority are different."
 tags: ["bug", "severity", "priority"]
-code: java
+code: none
 template: concept
 ---
 
@@ -48,50 +48,28 @@ The reverse happens too. A small typo is low severity, because the work does not
 
 Pick severity when you are writing the impact, because it says how bad the bug is. When you fix it today is priority. On a wrong total the two stay apart.
 
-The programs below are lesson models. They are not a test tool. They print the path of states and two ranks. No bug tracker runs here.
-
 ## Example
 
-The first model prints five states as one path. Guess the order.
+The first table shows five states as one path. After fixed, does closed come next, or retest? Read the transitions below.
 
-```java StatePath.java run
-public class StatePath {
-    public static void main(String[] args) {
-        // lesson model: a bug is not closed until retest follows fixed
-        System.out.println("new -> open -> fixed -> retest -> closed");
-    }
-}
-```
+| Step | State | Owner | Transition / Meaning |
+| :--- | :--- | :--- | :--- |
+| 1 | `new` | Tester | The bug note is written and enters the queue |
+| 2 | `open` | Developer | The team confirms the bug and starts fixing it |
+| 3 | `fixed` | Developer | The code change is ready for verification |
+| 4 | `retest` | Tester | The tester runs the old steps again on the new build |
+| 5 | `closed` | Tester | The bug closes only after the retest passes |
 
-After fixed, does closed come next, or retest? Guess, then read the output.
+The path starts at `new`, when the note is written. Then `open`, then `fixed`, then `retest`, then `closed`. `retest` sits between `fixed` and `closed`. Drop that middle step and closed happens without a check.
 
-```output
-new -> open -> fixed -> retest -> closed
-```
+The second table separates severity and priority for a wrong-total bug.
 
-The path starts at `new`, when the note is written. Then `open`, then `fixed`, then `retest`, then `closed`. `retest` sits between `fixed` and `closed`. Drop that middle and closed happens without a check. This line is labels. It does not move a ticket by itself.
+| Bug ID | Symptom | Checkout Blocked? | Severity | Priority | Reason |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| BUG-101 | Wrong fee total shown | No | High | Medium | Total is wrong (high impact), but checkout still runs today |
+| BUG-102 | Wrong fee total and pay button dead | Yes | High | High | Impact is high and checkout is blocked today |
 
-The second model prints two ranks for a wrong total. Guess the severity and the priority.
-
-```java SeverityRank.java run
-public class SeverityRank {
-    public static void main(String[] args) {
-        // lesson model: a wrong total is high severity and medium priority when checkout still works
-        boolean blocksCheckout = false;
-        String severity = "high-severity";
-        String priority = blocksCheckout ? "high-priority" : "medium-priority";
-        System.out.println(severity + " " + priority);
-    }
-}
-```
-
-Checkout does not stop today. Is the priority high or medium? Guess, then read the output.
-
-```output
-high-severity medium-priority
-```
-
-Severity is `high-severity` because the total is wrong. Priority is `medium-priority` because `blocksCheckout` is false. Checkout still runs today, so this is not the first fix. Severity does not become low because of that false. The two words share one line so you do not collapse them into one rank.
+In the first row, severity is `High` because the total is wrong. Priority is `Medium` because checkout still runs today, so this is not the first fix. Severity does not become low because of that. The two columns stay separate so you do not collapse them into one rank.
 
 Try it yourself. The same wrong total stops checkout today. What stays as the severity, and what is the priority?
 
@@ -113,7 +91,7 @@ Severity stays high, because the fee is still a lie. Priority becomes high, beca
 - **Retest.** Fixed is not closed until someone checks the change.
 - **Severity.** It says how bad the bug is. A wrong total is high.
 - **Priority.** It says when the fix comes. If checkout still runs today, priority can be medium.
-- **Model.** These programs show the path and the ranks. They are not a test tool.
+- **Retest loop.** If the retest fails, the bug does not close; it goes back to `open`.
 
 The next chapter is Bug Report. There the note is something another person can run again.
 

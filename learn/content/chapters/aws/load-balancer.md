@@ -34,9 +34,9 @@ Unhealthy target ko traffic dena band karna hi balancer ka fayda hai. Agar check
 
 ### ARN aur subnet jaan boojh kar gayab
 
-Load balancer ARN mein account id hoti hai. Isliye sample target group tak rukta hai aur ARN nahi likhta. Aap console mein apna ARN dekho ge. Use is course mein paste mat karna. Subnet ids bhi gayab hain. Balancer ko subnets chahiye hote hain, lekin woh ids invent nahi karni. Pehle VPC, phir subnets, phir balancer. Order yaad rakho.
+Load balancer ARN mein account id hoti hai. Isliye sample target group tak rukta hai aur ARN nahi likhta. Aap console mein apna ARN dekho ge. Use is course mein paste mat karna. Subnet ids bhi gayab hain. Balancer ko subnets chahiye hote hain, aur woh ids account ke andar banti hain. Pehle VPC, phir subnets, phir balancer. Order yaad rakho.
 
-Sticky session ek user ko ek target pe chipkata hai. Kabhi kabhi zaroorat hoti hai, aksar nahi. Sample ise on nahi karta. Pehle stateless health seekho. Koi session count yahan measured nahi hai. Idle timeout bhi aapka choice hoga. Main koi second ka number live metric ki tarah nahi de raha. Default docs mein hai. Use tab badalna jab app lambi request sach mein rakhti ho.
+Sticky session ek user ko ek target pe chipkata hai. Kabhi kabhi zaroorat hoti hai, aksar nahi. Sample ise on nahi karta. Pehle stateless health seekho. Koi session count yahan measured nahi hai. Idle timeout bhi aapka choice hoga. Default docs mein hai. Use tab badalna jab app lambi request sach mein rakhti ho.
 
 | | Instance IP | Load balancer |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Users ko balancer do, ek instance IP nahi, kyunki unhealthy target ko traffic ba
 
 Balancer tabhi useful hai jab `/health` sach ho. Hamesha `200` mat likh dena. Local pe path check karke dekho, phir group banao. Yeh page woh call nahi karti. Unhealthy targets ka count yahan nahi diya gaya kyunki koi fleet nahi hai. Jab chalaoge tab console number dikhayega. Us number ko is lesson ka hissa mat bana dena. Pehli cheez jo badlegi woh `Name` hai. Path tab badlega jab app `/health` na bolti ho. Counts tab badalna jab aapke paas apna reason ho.
 
-Local pe `/health` ko pehle check karo, phir target group banao. Path galat ho to saare targets unhealthy dikhte hain aur traffic ruk jaata hai. Yeh page woh call nahi karti. HTTPS aur certificate baad ka step hai, kyunki certificate ARN mein account id hoti hai. Sticky session tab sochna jab app sach mein ek target pe state rakhti ho. Shuruat mein stateless health kaafi hai. Console ka unhealthy count is lesson ka fact nahi banega. Instance id yahan nahi hai, kyunki target register baad ka step hai aur `i-` id invent nahi karni. Users DNS se aate hain, ek private IP se nahi. Yahin rukna kaafi hai.
+Local pe `/health` ko pehle check karo, phir target group banao. Path galat ho to saare targets unhealthy dikhte hain aur traffic ruk jaata hai. Yeh page woh call nahi karti. HTTPS aur certificate baad ka step hai, kyunki certificate ARN mein account id hoti hai. Sticky session tab sochna jab app sach mein ek target pe state rakhti ho. Shuruat mein stateless health kaafi hai. Console ka unhealthy count is lesson ka fact nahi banega. Instance id yahan nahi hai, kyunki target register baad ka step hai aur woh `i-` id account ke andar banti hai. Users DNS se aate hain, ek private IP se nahi. Yahin rukna kaafi hai.
 
 ## Example
 
@@ -71,7 +71,7 @@ Neeche ka target group health check ka shape hai. Balancer ARN nahi hai. Account
 }
 ```
 
-Pehle andaaza lagao ki healthy code 200 hai ya koi aur. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki healthy code 200 hai ya koi aur.
 
 ```output
 shape accepted
@@ -144,5 +144,5 @@ Load balancer ARN mein account id hoti hai. Sample use nahi rakhta. Sample targe
 :::qa
 Sticky session shuru mein kyun off rehti hai?
 ---
-Sticky ek user ko ek target pe chipkata hai. Aksar app ko yeh nahi chahiye. Pehle stateless health seekho. Sample sticky on nahi karta, aur koi session count measure nahi karta. Idle timeout bhi docs ka default hai. Use tab badalna jab app lambi request sach mein rakhti ho. Main koi second ka number live metric ki tarah nahi deta.
+Sticky ek user ko ek target pe chipkata hai. Aksar app ko yeh nahi chahiye. Pehle stateless health seekho. Sample sticky on nahi karta, aur koi session count measure nahi karta. Idle timeout bhi docs ka default hai. Use tab badalna jab app lambi request sach mein rakhti ho.
 :::

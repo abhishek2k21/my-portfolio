@@ -90,7 +90,7 @@ jobs:
         run: echo "unit tests passed"
 ```
 
-Guess whether the test line comes after checkout. The text below is example output, not a live server.
+Guess whether the test line comes after checkout.
 
 ```output
 checkout

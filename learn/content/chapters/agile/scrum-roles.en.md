@@ -48,7 +48,7 @@ Keep the three roles apart, because the order, the build, and the blocker are th
 
 ## Example
 
-Three lines are below. Guess which line belongs to which role, before you read the output. The text below is example output, not a live server.
+Three lines are below. Guess which line belongs to which role, before you read the output.
 
 ```text
 Refund status is first

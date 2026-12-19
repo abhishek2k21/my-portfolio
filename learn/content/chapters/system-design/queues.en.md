@@ -1,166 +1,155 @@
 ---
-title: "Queues"
+title: Queues
 slug: queues
 section: system-design
-description: "The deepest lesson queue holds 3. A backlog of 300 at 25 a second drains in 12 seconds."
-tags: ["queue","backlog","drain"]
-code: java
+description: "A queue decouples producers from slow consumers. Under a 300-job backlog draining at 25/sec, drain time is 12 seconds."
+tags: [queue, backlog, drain]
+code: none
 ---
 
 ## Why it matters
 
-If the program that accepts work waits for a slow worker, the user waits too. The work can sit in one place, and a worker can take it later. The line gets longer when arrivals beat completions. An interviewer wants that length and the time it takes to finish. Where you'll see this in a real job: an HTTP call can return when the work is accepted, not when it is finished. The deepest length in this lesson is 3. A backlog of 300, at 25 a second, finishes in 12 seconds. These numbers are assumptions, not a company's traffic.
+If an API handler waits synchronously for a slow downstream job—such as generating a PDF, resizing video, or sending an email—the user waits too, and connection pools exhaust under traffic spikes. Placing a queue between the producer and consumer lets the HTTP call return `202 Accepted` immediately while workers process the backlog asynchronously. In a system design interview, you must quantify queue depth, drain time, and failure handling. Under a simple lesson model—an arrival burst reaching depth `3` and a `300`-job backlog draining at `25` jobs/sec—the backlog clears in `12` seconds.
 
 ## Definition
 
-A queue is a buffer that holds work until a worker takes it. The producer finishes when the buffer accepts the message. The consumer works later. Depth is the length of that buffer. Drain time divides depth by how many the consumer finishes each second. A queue does not make the work faster. It moves the wait from the request onto the line.
+A message queue is a durable buffer that decouples **producers** (which enqueue work) from **consumers** (which dequeue and execute work):
 
-QueueDepth uses 1 to enqueue and -1 to dequeue. Enqueue means put into the buffer. Dequeue means take out of the buffer. The sequence 1, 1, 1, -1, 1, -1 reaches size 3 and never goes higher. The print is 3. DrainTime takes a lesson backlog of 300 and 25 completions a second. 300 / 25 is 12 exactly, and the ceiling division still prints 12.
-
-At-least-once means the message may arrive twice, so the handler must be safe if it runs twice. Otherwise it does the work twice. The queue chapter does not charge a card. Idempotency is a later chapter: if it runs a second time, there is no new effect. A poison message that always fails needs a place to go after retries, or it blocks the line. A retry means try again after a failure.
-
-The requirement is this: the HTTP call returns when the work is accepted, not when it is finished. The estimate is the sample events, then 300 jobs and 25 a second. The diagram is producer, queue, consumer. The deep dive is a max depth of 3 and a drain of 12 seconds. The trade-off: the producer is fast, and the user does not see the result until the consumer runs. The line can grow without a bound if arrivals stay ahead.
+- **Queue depth:** The number of pending messages currently sitting in the buffer. Depth grows whenever the arrival rate exceeds the consumer completion rate.
+- **Drain time:** `ceil(depth / completion_rate)` seconds—how long it takes the consumer pool to clear a backlog once new arrivals stop or drop below capacity. A queue does not speed up individual jobs; it shifts latency from the synchronous request path onto the buffer.
+- **At-least-once delivery:** A broker may deliver the same message more than once (for example, if a consumer crashes before acknowledging). Handlers must be **idempotent** so duplicate deliveries produce no duplicate side effects.
+- **Dead-letter queue (DLQ):** A quarantine queue where poison messages (messages that fail repeatedly) are moved after `max_receives` retries so they do not block healthy messages behind them.
 
 ## Example
 
-Brute means the first rough try: one bigger box, and a hope that it keeps up. Better means you split the work and still leave a hole, such as one hot piece, one old copy, or a retry that does the work twice. Optimal means the shape you would actually run: the diagram, plus a number you can compute again from the lesson inputs.
+In an interview, walk through **brute**, **better**, and **optimal**:
 
-In this chapter brute holds the caller until the worker finishes. Better puts the work in a buffer and never says the depth or the drain time, so a growing line stays invisible. Optimal is the diagram, the 3 from QueueDepth, and the 12 from DrainTime. You can compute both again from the events and from 300 / 25.
+- **Brute:** Execute the slow job synchronously inside the HTTP request thread. If a job takes `800 ms` and `300` requests arrive in a burst, request threads block, timeouts cascade, and the user stares at a spinner.
+- **Better:** Offload jobs to an in-memory queue inside the web server process. The API responds fast, but a process restart loses all pending jobs, and you cannot scale consumers independently of the web tier.
+- **Optimal:** Use a **durable distributed queue** (such as SQS or RabbitMQ) with **visibility timeouts**, **idempotent consumers**, **autoscaled worker pools**, and a **DLQ** for poison messages. Producers return `202 Accepted` with a job ID, and workers drain the backlog at a predictable rate.
 
 :::diagram
-title: The producer finishes at the queue
-caption: The producer finishes when the queue accepts the message. The consumer works later. A slow consumer makes the queue longer. In this picture it does not slow the producer's HTTP response.
-lane: producer | queue | consumer
+title: Producer decouples from slow consumer via durable queue and DLQ
+caption: Producers enqueue jobs and return 202 Accepted immediately. Workers pull batches, acknowledge on success, and route repeated failures to a dead-letter queue.
+lane: api producer | durable queue | worker pool | dead-letter queue
 :::
 
-The events are enqueue, enqueue, enqueue, dequeue, enqueue, dequeue. The print is the deepest size.
+Here is the HTTP async job contract, SQS-style queue configuration, and consumer message envelope:
 
-```java QueueDepth.java run
-public class QueueDepth {
-    public static void main(String[] args) {
-        // 1 enqueues a job, -1 dequeues one, and we keep the deepest size
-        java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<Integer>();
-        int[] events = {1, 1, 1, -1, 1, -1};
-        int max = 0;
-        for (int event : events) {
-            if (event == 1) queue.add(event);
-            else if (!queue.isEmpty()) queue.removeFirst();
-            if (queue.size() > max) max = queue.size();
-        }
-        System.out.println(max);
-    }
+```http
+POST /v1/exports HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+
+{ "account_id": "acct_901", "format": "csv" }
+```
+
+```json
+{
+  "job_id": "job_7741",
+  "status": "ACCEPTED",
+  "status_url": "/v1/exports/job_7741"
 }
 ```
 
-**Expected output**
-
-```output
-3
+```yaml
+queue:
+  name: exports-jobs
+  visibility_timeout_sec: 30
+  message_retention_sec: 345600
+  receive_wait_time_sec: 20
+  redrive_policy:
+    dead_letter_target: exports-jobs-dlq
+    max_receive_count: 5
 ```
 
-300 jobs are waiting. 25 finish each second. The print is the drain in seconds, rounded up.
-
-```java DrainTime.java run
-public class DrainTime {
-    public static void main(String[] args) {
-        // lesson assumption: 300 jobs wait and 25 finish each second
-        int depth = 300;
-        int perSecond = 25;
-        int seconds = (depth + perSecond - 1) / perSecond;
-        System.out.println(seconds);
-    }
-}
-```
-
-**Expected output**
-
-```output
-12
-```
-
-The first three events take the size to 1, then 2, then 3. Max becomes 3. Then -1 takes the size to 2. Then 1 takes the size to 3, and max stays 3. The last -1 takes the size to 2. The print is 3, not the final size. DrainTime computes `(300 + 25 - 1) / 25`. 324 / 25 in integer division is 12. 300 / 25 is also 12, so the ceiling is the same number here. If the consumer is 20, `(300 + 20 - 1) / 20 = 15`. Do not repeat the old 12. Do not tell the user the work is finished. The buffer accepted it.
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Peak burst depth | Events `+1, +1, +1, -1, +1, -1` | Max depth = `3`, final depth = `2` |
+| Backlog drain time | `300` queued jobs, `25` jobs/sec drain | `ceil(300 / 25) = 12` seconds |
+| Slower consumer drain | `300` queued jobs, `20` jobs/sec drain | `ceil(300 / 20) = 15` seconds |
+| Poison message quarantine | `max_receive_count = 5`, `30 s` visibility | Routed to DLQ after `~150 s` max |
+| Producer HTTP latency | Enqueue only (`2 ms` broker ACK) | `202 Accepted` in `< 10 ms` |
 
 ## Dry run
 
-Enqueue three times: size 1, then 2, then 3. Max is 3. Dequeue: size 2. Max stays 3. Enqueue: size 3. Max stays 3. Dequeue: size 2. The deepest was 3, so the print is 3. Then divide 300 by 25. 25 times 12 = 300, the remainder is 0, so the seconds are 12. The ceiling formula also gives 12. Match both prints to this walk before you trust the diagram alone. 3 is a count of jobs. 12 is seconds.
+Trace a burst of six enqueue/dequeue events followed by a 300-job backlog drain. First, three consecutive enqueue events (`+1, +1, +1`) raise queue depth to `1`, `2`, and `3`, setting peak depth to `3`. A worker dequeues one job (`-1`), dropping depth to `2` while peak remains `3`. Another enqueue (`+1`) brings depth back to `3`, and a final dequeue (`-1`) leaves depth at `2`. Now suppose `300` export jobs accumulate during a spike while the worker pool completes `25` jobs/sec. Dividing `300 / 25` gives exactly `12` seconds (`ceil((300 + 25 - 1) / 25) = 12`) to drain the backlog. If one worker crashes mid-job, its `30 s` visibility timeout expires, the broker redelivers the message to another worker, and after `5` failed attempts the poison message moves to `exports-jobs-dlq`.
 
 ## Common mistakes
 
-- Telling the user the work is finished when the queue has only accepted it.
-- Ignoring a handler that can see the message twice. At least once can bring a second delivery.
-- Leaving a poison message at the head of the line forever.
-- Expecting a queue to raise throughput. It stores the overflow.
-- Calling 12 a measured drain time from a company. It is 300 / 25.
+- Telling the client the job is `COMPLETED` when the queue has only accepted the message (`202 Accepted`).
+- Writing non-idempotent consumers under at-least-once delivery, causing duplicate emails or double charges on retry.
+- Retrying poison messages indefinitely at the head of the queue without a Dead-Letter Queue (DLQ).
+- Assuming a queue increases raw processing throughput; it only buffers overflow and smooths bursts.
+- Setting `visibility_timeout` shorter than the worker's p99 processing time, triggering premature duplicate deliveries.
 
 ## Summary
 
-- **Queue.** The buffer holds work until a worker takes it. The producer finishes on accept.
-- **Depth.** The sample events reach size 3 and print 3.
-- **Drain.** 300 jobs at 25 a second finish in 12 seconds.
-- **Twice.** At least once can bring the message twice, so the handler must be safe if it runs twice.
-- **Throughput.** A queue moves the wait. It does not itself finish more jobs in one second.
+- **Decoupling:** A queue buffers work so producers finish on `202 Accepted` without waiting for slow consumers.
+- **Peak vs. final depth:** Tracking `+1, +1, +1, -1, +1, -1` hits a peak depth of `3` even though the final depth is `2`.
+- **Drain math:** Clearing `300` jobs at `25` jobs/sec takes `12` seconds; dropping to `20` jobs/sec stretches drain time to `15` seconds.
+- **Idempotency:** At-least-once delivery means handlers can see the same message twice and must remain safe on replay.
+- **DLQ isolation:** Route repeatedly failing poison messages to a dead-letter queue after `max_receive_count` attempts so healthy jobs keep flowing.
 
 ## Practice
 
-1. What does QueueDepth print?
+1. For the event sequence `enqueue, enqueue, enqueue, dequeue, enqueue, dequeue`, what is the peak queue depth versus the final queue depth?
 
 :::answer
-3. That is the largest size while the six events run: three enqueues, one dequeue, one enqueue, one dequeue. The final size is 2. The print is the max, not the end.
+The peak queue depth is `3` (reached after the third enqueue and again after the fourth enqueue), while the final queue depth is `2` after the last dequeue.
 :::
 
-2. What does DrainTime print?
+2. A backlog of `300` jobs drains at `20` jobs/sec instead of `25` jobs/sec. How long does it take to drain?
 
 :::answer
-12. Dividing 300 by 25 is 12 seconds in this lesson. The ceiling formula `(300 + 25 - 1) / 25` also gives 12, because the remainder is 0. A slower consumer changes 12.
+`15` seconds (`ceil(300 / 20) = 15`), up from `12` seconds at `25` jobs/sec.
 :::
 
-3. Why must the handler tolerate a repeated message?
+3. Why must a queue consumer be idempotent even when the producer only enqueued the job once?
 
 :::answer
-At least once can hand the same message out again. That means the message may arrive twice, so the handler must be safe if it runs twice. The second run must not do the side effect twice. This chapter does not charge a card. That work belongs to a later idempotency key.
+Distributed queues typically provide at-least-once delivery. If a worker crashes after completing side effects but before acknowledging (deleting) the message, or if the visibility timeout expires, the broker redelivers the message to another worker.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does the producer wait for?
+What does the HTTP producer actually wait for when using a queue?
 ---
-The queue accepting the message, not the consumer finishing the job. A queue is a buffer that holds work until a worker takes it. That is why the HTTP call can return early. The user still does not get the result until the consumer runs. Accept and done are different. In the diagram the producer stops at the queue, not at the consumer.
+It waits only for the queue broker to durably accept and acknowledge the message, not for the consumer to finish executing the job. That lets the API return `202 Accepted` quickly while the client polls or listens for completion.
 :::
 
 :::qa
-Where do the 12 seconds come from?
+How do you calculate backlog drain time, and what happens if arrivals stay above capacity?
 ---
-Divide 300 jobs by 25 jobs a second. 25 times 12 = 300, so the seconds are 12. The ceiling division `(depth + perSecond - 1) / perSecond` also gives 12 here. The numbers are lesson assumptions, not a company's traffic. A slower consumer changes 12. At 20 completions the formula gives 15. Do not repeat the old 12.
+Drain time is `ceil(backlog_depth / consumer_rate)`. For `300` jobs at `25` jobs/sec, it is `12` seconds. If the arrival rate stays higher than `25` jobs/sec, the queue grows unboundedly until you autoscale consumers or apply backpressure/rate limiting at the producer.
 :::
 
 :::qa
-What is a poison message?
+What is a poison message and how do you prevent it from stalling the queue?
 ---
-One that fails every time. A retry means try again after a failure. Retries put it back. Without a separate place it sits at the head and blocks everyone behind it. A queue does not make that message faster. It keeps it on the line. Remove it, or the depth does not fall.
+A poison message is a malformed or unprocessable job that fails on every attempt. Without isolation, retries keep putting it back for workers to choke on. You configure a `max_receive_count` (such as `5`) and a redrive policy that moves it to a Dead-Letter Queue (DLQ) for inspection.
 :::
 
 :::qa
-What does at-least-once mean?
+What happens if `visibility_timeout` is set too low?
 ---
-The message may arrive twice, so the handler must be safe if it runs twice. It does not mean the card is charged more than once. That is why a later chapter keeps an idempotency key: if it runs a second time, there is no new effect. The queue chapter does not do that charge. It only shows depth 3 and drain 12.
+If a job takes `40` seconds to process but `visibility_timeout` is `30` seconds, the broker assumes the worker died and makes the message visible to a second worker at `t = 30 s`, causing two workers to run the same job concurrently.
 :::
 
 :::qa
-Can the queue grow forever?
+Does adding a queue increase system throughput?
 ---
-Yes, if arrivals stay above the drain rate. Depth is a signal to add consumers or to slow the producer, not a place to ignore. 300 jobs at 25 a second are 12 seconds. If arrivals stay above 25, that 12 keeps growing. A queue does not raise throughput. It moves the wait from the request onto the line.
+No. A queue does not process jobs faster; it absorbs traffic bursts so producers stay responsive and workers can process at a steady, sustainable rate. To raise throughput, you must scale the consumer pool or optimize the worker logic.
 :::
 
 ## Problems
 
-Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+Read these official references on durable queues, visibility timeouts, and HTTP async responses:
 
-1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
-2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
-3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
-4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
-5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
-6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
-7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
-8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)
+1. [Amazon SQS Developer Guide](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+2. [SQS Visibility Timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)
+3. [SQS Dead-Letter Queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)
+4. [HTTP 202 Accepted (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/202)
+5. [HTTP Semantics (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html)
+6. [Redis Streams Introduction](https://redis.io/docs/latest/develop/data-types/streams/)

@@ -78,7 +78,7 @@ jobs:
         run: echo "test step"
 ```
 
-Guess which line comes first. The text below is example output, not a live server.
+Guess which line comes first.
 
 ```output
 build step

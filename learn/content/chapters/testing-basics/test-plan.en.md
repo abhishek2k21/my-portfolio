@@ -4,7 +4,7 @@ slug: test-plan
 section: testing-basics
 description: "A test plan is one page. It says what you will check, what you will not, the risk, the environment, and when you stop."
 tags: ["test-plan", "scope", "exit"]
-code: java
+code: none
 template: concept
 ---
 
@@ -50,49 +50,27 @@ The plan stays on one page because the five decisions should show in one look. O
 
 Pick a test plan when you need the round's decision, because the outside, the risk, the environment, and the exit sit on one page. Pick the list of cases when you are writing behaviour, not in place of the plan.
 
-The programs below are lesson models. They are not a test tool. They print the scope lines and the exit. No login runs by itself here.
-
 ## Example
 
-The first model prints what is in and what is out. Guess both lines.
+The first table shows the scope of a test plan—what is in and what is out.
 
-```java ScopeLine.java run
-public class ScopeLine {
-    public static void main(String[] args) {
-        // lesson model: the plan names login as in scope and payments as out
-        System.out.println("scope:login");
-        System.out.println("out:payments");
-    }
-}
-```
+| Area | Scope Status | Reason |
+| :--- | :--- | :--- |
+| `Login` | In Scope | Login flow and error rules are checked in this round |
+| `Payments` | Out of Scope | Payment gateway is not connected in this build |
 
-Is login in, or are payments? Guess, then read the output.
+The first row keeps `Login` in: this round checks login. The second row puts `Payments` out: payments are not in this round. Both rows sit together so the inside line cannot pretend to be the whole plan. Hide payments and people will treat them as covered.
 
-```output
-scope:login
-out:payments
-```
+The second table shows the remaining decisions and the `exit` gate of this one-page test plan.
 
-The first line is `scope:login`. This round checks login. The second line is `out:payments`. Payments are not in this round. The two lines sit together so the inside line cannot pretend to be the whole plan. Hide payments and people will treat them as covered.
+| Plan Field | Decision |
+| :--- | :--- |
+| **Risk** | A wrong password must not let a valid user sign in |
+| **Environment** | Lesson staging build `v1.4`, demo user account |
+| **Entry** | Build is deployed and the demo user is active |
+| **Exit** | `no-open-blocker` (no blocker remains open) |
 
-The second model prints the line where you stop. Guess the words.
-
-```java ExitLine.java run
-public class ExitLine {
-    public static void main(String[] args) {
-        // lesson model: the plan stops when no blocker is open
-        System.out.println("exit:no-open-blocker");
-    }
-}
-```
-
-When does the round stop? Guess, then read the output.
-
-```output
-exit:no-open-blocker
-```
-
-`exit:no-open-blocker` means no blocker is still open. The count of cases is not in this line. If a blocker is open, this exit is not met, even when the login cases have already run. It is not a promise of zero bugs. It is the stop for this scope.
+`no-open-blocker` means no blocker is still open. The count of cases is not in this line. If a blocker is open, this exit is not met, even when the login cases have already run. It is not a promise of zero bugs; it is the stop for this scope.
 
 Try it yourself. The plan has only `scope:login` and no `out:payments`. What will a reader assume about payments?
 

@@ -133,7 +133,7 @@
 <table><thead><tr><th></th><th>User-defined bridge</th><th>Default bridge</th></tr></thead><tbody><tr><td>Kya hai</td><td>Aapka network, naam se DNS</td><td>Docker ka purana shared bridge</td></tr><tr><td>Syntax</td><td><code>docker network create demo-net</code> aur <code>--network demo-net</code></td><td>Bina <code>--network</code> ke <code>docker run</code></td></tr><tr><td>Kab use karo</td><td>Do containers ko naam se jodna ho</td><td>Ek akela container, naam ki zaroorat na ho</td></tr><tr><td>Speed ya memory</td><td>DNS lookup naam pe, IP recreate pe badal sakti hai</td><td>Naam resolve nahi hota, IP yaad rakhni padti hai</td></tr><tr><td>Common pitfall</td><td>Laptop se woh naam kholna</td><td><code>--link</code> ko naya style samajhna</td></tr></tbody></table>
 <p>User-defined bridge choose karo jab do containers baat karein, kyunki naam rehta hai aur IP recreate pe badal sakti hai.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Dono containers same user-defined network pe hain. <code>api</code> ka koi host publish nahi hai. IPs yahan nahi hain, kyunki woh stable nahi hote. Neeche ka text example output hai, live server nahi.</p>
+<p>Dono containers same user-defined network pe hain. <code>api</code> ka koi host publish nahi hai. IPs yahan nahi hain, kyunki woh stable nahi hote.</p>
 <figure class="code"><figcaption><span>demo-net.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker network create demo-net
 docker run -d --name web --network demo-net -p 127.0.0.1:8080:80 nginx:1.27
 docker run -d --name api --network demo-net demo-api:1</code></pre></figure>
@@ -198,7 +198,7 @@ api</code></pre></figure>
 <table><thead><tr><th></th><th>User-defined bridge</th><th>Default bridge</th></tr></thead><tbody><tr><td>What it is</td><td>Your network, with DNS by name</td><td>Docker's old shared bridge</td></tr><tr><td>Syntax</td><td><code>docker network create demo-net</code> and <code>--network demo-net</code></td><td><code>docker run</code> with no <code>--network</code></td></tr><tr><td>When to use</td><td>Two containers should find each other by name</td><td>One container, and you do not need a name</td></tr><tr><td>Speed or memory</td><td>DNS looks up the name, and the IP can change on recreate</td><td>The name does not resolve, so you would have to remember an IP</td></tr><tr><td>Common pitfall</td><td>Opening that name from the laptop</td><td>Treating <code>--link</code> as the current style</td></tr></tbody></table>
 <p>Pick a user-defined bridge when two containers talk, because the name stays and the IP can change when the container is recreated.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>Both containers are on the same user-defined network. <code>api</code> has no host publish. IPs are omitted here, because they are not stable. The text below is example output, not a live server.</p>
+<p>Both containers are on the same user-defined network. <code>api</code> has no host publish. IPs are omitted here, because they are not stable.</p>
 <figure class="code"><figcaption><span>demo-net.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker network create demo-net
 docker run -d --name web --network demo-net -p 127.0.0.1:8080:80 nginx:1.27
 docker run -d --name api --network demo-net demo-api:1</code></pre></figure>

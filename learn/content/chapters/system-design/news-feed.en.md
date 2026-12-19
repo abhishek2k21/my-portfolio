@@ -2,159 +2,166 @@
 title: News feed
 slug: news-feed
 section: system-design
-description: 200 followers mean 200 timeline rows, and past the cutoff the post is stored once and pulled.
+description: Fanout-on-write creates 200 timeline rows for 200 followers, while past the cutoff a celebrity post is stored once and pulled on read.
 tags: [fanout, timeline, pull]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-A new post has to reach the followers. That is the job of a feed. If you write a row into every follower timeline, the writes equal the followers. Past a cutoff, that same path gets very expensive for a large author. Where you'll see this in a real job, a small author and a large author are not stored the same way. An interviewer asks for fanout on write and fanout on read. In this lesson 200 followers mean 200 rows, and past the cutoff the store is 1.
+A new post has to reach followers quickly — that is the core job of a news feed. If you write a row into every follower's timeline, write cost scales linearly with follower count. Past a cutoff, that same write path overwhelms workers for celebrity authors. In production, small authors and large authors are not handled the same way. An interviewer expects fanout-on-write, fanout-on-read, and a hybrid cutoff. In this lesson, `200` followers mean `200` timeline rows, and past the cutoff the store is `1`.
 
 ## Definition
 
-Fanout on write means you write one timeline row for each follower when the post is saved. Fanout on read means you store the post once, and the reader pulls it when they arrive. Those are the two paths of a news feed.
+Fanout-on-write writes one timeline row for each follower as soon as a post is published. Reads are cheap because each timeline list is pre-built, but writes scale with followers (`200` followers = `200` writes). Fanout-on-read (pull) stores the post once (`1` write), and the reader pulls and merges fresh posts when opening their feed.
 
-A small author stays on the write path. An author past the cutoff moves to the pull path. Do not run both paths on one post. The timeline would show the copy twice.
+A hybrid feed combines both: authors below the follower cutoff use the write path, while celebrity authors above the cutoff use the pull path. Never run both paths for the same post, or the timeline shows duplicate entries. At read time, the feed service merges the reader's pre-built timeline rows with pulled celebrity posts using a unique post ID and timestamp cursor so scrolling across pages stays consistent even as new posts arrive.
 
-Here is the tiny example. `SmallFanout` prints 200. `CelebrityPull` prints 1. There are 200 rows. There is 1 store. This is not the inside of a real feed.
-
-## How it works
-
-### A small author, fanout on write
-
-`SmallFanout` sets followers to 200 and prints 200. In this lesson each follower timeline gets one row. The writes are 200 for that reason. The read is cheap. The timeline is already a list. The reader arrives. They read their list. The work is done. The effort already happened when the post was saved.
-
-The writes grow with the followers. 200 is a small input for now. Do not treat it as a company follower count. If the followers were 50, the rows would be 50. The program prints the number that sits in the variable. The point is that cost on the write path equals the followers. In this assumption there is one row per follower.
-
-The duplicate risk is this. If the same post is written and also pulled, the timeline shows it twice. For a small author you keep the pull path closed. Only the rows remain.
-
-### Pull past the cutoff
-
-When an author is past the cutoff, writing a row for every follower gets expensive. `CelebrityPull` sets writes to 1 and prints 1. The post is stored once. The reader reads their own timeline. They pull the fresh posts of authors past the cutoff and merge them. The write stays 1. The read does more work.
-
-The cutoff is a lesson choice. It is not a measured follower limit from a product. In this chapter the author of 200 is still on the write path. The celebrity program prints 1 on its own. Do not turn 200 into the cutoff unless the lesson says so. The two programs are two separate cases. One is the small fanout. One is the pull.
-
-The merge happens at read time. Put the rows of your timeline and the pulled celebrity posts onto one page. The sort key should be unique, or one post arrives from two places and repeats. So past the cutoff, do not fan out that author's post. Only pull. Otherwise 1 write would also create 200 rows. The design would pay both costs.
-
-### What this does not claim
-
-This is not the inside of a running feed. Not a product cutoff. Not its cache. Not its fanout worker. In an interview, say: small author fans out on write, large author is pulled on read, and the cutoff is an assumption. Do not invent the inside. The number the program prints is the number. 200 rows, or 1 store.
-
-The read gets expensive when many celebrities must be pulled on every page. The write gets expensive when the fanout runs across many followers. That is why the hybrid exists. One path does not fit both authors. Remember 200 and 1 because they are the two cases in this lesson. They are not points on a dashboard. If the followers were 40, the rows would be 40. The rule would stay.
-
-:::diagram
-title: A small fanout writes a row each
-caption: Two hundred followers each get one timeline row when the author posts. Past the lesson cutoff the celebrity post is stored once and the reader pulls it.
-lane: author | fanout writer | reader timeline
-:::
-
-| | fanout on write | pull on read |
+| | Fanout-on-write | Pull-on-read |
 | --- | --- | --- |
-| When | 200 followers, under the cutoff | A celebrity past the cutoff |
-| Writes | 200 timeline rows | 1, the post stored once |
-| Read | The timeline is already filled | The reader pulls and merges |
-| Cost | The write grows with followers | The read does work on each open |
-| Mistake | Using this fanout for a large author | Running write and pull on one post |
-
-Which path should you pick? When followers are under the cutoff, fan out on write. The read stays cheap. Past the cutoff, store once and pull on read. Do not run both on one post. 200 and 1 are lesson inputs. Change them and the print changes.
+| When | `200` followers, below cutoff | Celebrity past the cutoff |
+| Writes | `200` timeline rows | `1` post row stored once |
+| Read | Timeline is already populated | Reader pulls and merges at read time |
+| Cost | Writes grow with follower count | Reads do merge work on every open |
 
 ## Example
 
-First the small fanout. Then the celebrity pull. The guess is 200, then 1.
+Brute is running fanout-on-write for every author. Writing `200` rows for `200` followers is fine, but a celebrity with 10 million followers triggers `10,000,000` timeline writes on a single post and stalls the fanout queue.
 
-```java SmallFanout.java run
-public class SmallFanout {
-    public static void main(String[] args) {
-        // 200 followers, one timeline row each
-        int followers = 200;
-        System.out.println(followers);
-    }
+Better is running pull-on-read for every author. Writes drop to `1`, yet a user following 500 small authors forces the read path to query and merge 500 timelines on every feed refresh.
+
+Optimal is a hybrid fanout: below the cutoff (`200` followers) fan out on write (`200` rows), and above the cutoff store `1` post and pull on read.
+
+:::diagram
+title: A small fanout writes a row each
+caption: Two hundred followers each get one timeline row when the author posts, while past the cutoff a celebrity post is stored once and pulled on read.
+lane: author | fanout writer | reader timeline
+:::
+
+The hybrid fanout cutoff and timeline cache policy in YAML:
+
+```yaml
+news_feed_policy:
+  celebrity_follower_cutoff: 10000
+  small_author_sample_followers: 200
+  timeline_cache_max_items: 500
+  fanout_mode:
+    below_cutoff: push_to_follower_timelines
+    above_cutoff: store_once_pull_on_read
+```
+
+A `GET /v1/feed` response merging the precomputed timeline with a pulled celebrity post:
+
+```json
+{
+  "user_id": "u_88",
+  "items": [
+    {"post_id": "p_902", "author_id": "celeb_1", "source": "pull_on_read", "ts": 1712000500},
+    {"post_id": "p_899", "author_id": "friend_4", "source": "pushed_timeline", "ts": 1712000410}
+  ],
+  "next_cursor": "1712000410_p_899"
 }
 ```
 
-**Expected output**
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Small author writes | `200` followers × `1` timeline row | `200` writes per post |
+| Celebrity writes | Author above cutoff | `1` post write (pull on read) |
+| Writes saved (celebrity) | `1,000,000` followers -> `1` store | `999,999` writes avoided |
+| Timeline entry size | `64 B` (`post_id + author_id + ts`) | `32 KB` per 500-item user cache |
+| Hybrid read merge | `1` Redis timeline + `3` celebrity pulls | Merged top 20 items in ~15 ms |
 
-```output
-200
-```
+## Dry run
 
-```java CelebrityPull.java run
-public class CelebrityPull {
-    public static void main(String[] args) {
-        // past the cutoff the post is stored once and pulled
-        int writes = 1;
-        System.out.println(writes);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-```
-
-`SmallFanout` has followers at 200 and prints that same number. In the story of this lesson each follower gets one timeline row. So 200 means 200 writes. The program does not keep a separate variable for rows. The comment says: 200 followers, one timeline row each.
-
-`CelebrityPull` holds writes at 1. Past the cutoff the post is stored once. A copy is not written into every timeline. The print is 1. The reader pulls it later. That pull is not in this print. The print is only the store count.
-
-Compare 200 with 1. On the write path the cost is the followers. On the pull path the cost is 1 store, and the read merges. This is not a claim that a real feed measured the number. If the followers were 50, the print would be 50. If they were 40, the print would be 40.
+Suppose a small author (`200` followers) publishes post `p_899`. Because their follower count is below the cutoff, the fanout worker pushes `p_899` into each follower's Redis timeline list — `200` writes total. Next, a celebrity (`celeb_1`) publishes post `p_902`. Above the cutoff, the system writes `1` post row and skips fanout. When user `u_88` opens their feed, the server fetches their pre-filled timeline (`p_899`), pulls `p_902` from followed celebrities, deduplicates by `post_id`, merges by timestamp, and returns the top 20 items cleanly.
 
 ## Common mistakes
 
-- Calling 200 rows a measured fanout from a real feed.
-- Writing a row for every follower even for a celebrity.
-- Running write fanout and pull together past the cutoff, so the post repeats.
-- Treating 200 itself as the cutoff, when it is the input for the small author.
-- Stating a product's internal fanout as if it were written here.
-- Calling the pull "the read is free." The read still has to merge.
+- Treating `200` rows as a measured fanout from a live social network; it is a lesson input.
+- Pushing timeline rows to every follower even for celebrity authors.
+- Running both write fanout and pull-on-read for the same post, creating duplicate feed items.
+- Mistaking `200` for the celebrity cutoff itself when it represents a small author.
+- Assuming pull-on-read is free; read-time querying, merging, and deduplication carry latency cost.
 
 ## Summary
 
-- **Write fanout.** 200 followers mean 200 timeline rows. `SmallFanout` prints 200.
-- **Pull.** Past the cutoff the post is stored once. `CelebrityPull` prints 1.
-- **Read.** A small timeline is already filled. A large post is pulled and merged by the reader.
-- **One path.** Do not run write and pull on one post, or the row repeats.
-- **Assumption.** 200, 50, 40, and 1 are lesson inputs. This is not the inside of a real feed.
+- **Fanout-on-write.** `200` followers produce `200` timeline rows, keeping reads fast because lists are pre-built.
+- **Pull-on-read.** Past the cutoff, a post is stored once (`1` write) and merged at read time.
+- **Hybrid rule.** Small authors use the write path; celebrity authors use the read/pull path.
+- **No double path.** Never push and pull the same post, or duplicates appear in the feed.
+- **Scale trade-off.** Write fanout spends worker/storage IOPS; pull spends read-time query and merge latency.
 
 ## Practice
 
-1. On fanout on write, how many timeline rows do 200 followers produce?
+1. How many timeline rows does fanout-on-write create for a small author with `200` followers, and what about `50` followers?
 
 :::answer
-200. `SmallFanout` prints the followers, and in this lesson each follower has one row. This is not a measured count from a product. If the followers were 40, the rows would be 40. If they were 50, the rows would be 50. The cost on write stays equal to the followers.
+`200` timeline rows for `200` followers, and `50` rows for `50` followers. On the write path, write cost scales directly with follower count.
 :::
 
-2. How many times is a celebrity post stored past the cutoff?
+2. How many times is a celebrity post stored past the cutoff, and how does it reach readers?
 
 :::answer
-1. `CelebrityPull` prints writes of 1. The post stays once, and the reader pulls it. A copy is not made for every timeline. Do not add write fanout on that same post, or the 200 rows come back.
+It is stored `1` time in the author's posts store. When a follower opens their feed, the server pulls recent celebrity posts and merges them with the follower's pushed timeline.
+:::
+
+3. What bug occurs if both fanout-on-write and pull-on-read run on the same post?
+
+:::answer
+The same post arrives from both the pre-filled timeline and the celebrity pull, causing duplicate entries in the feed while paying both write and read costs.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between fanout on write and fanout on read?
+What is the core trade-off between fanout-on-write and fanout-on-read?
 ---
-Fanout on write puts one row into each follower timeline when the post is saved. In this lesson 200 followers mean 200 rows, and `SmallFanout` prints 200. The read is cheap because the list is already built. Fanout on read keeps the post once. `CelebrityPull` prints 1. When the reader arrives, they pull it and merge it with their list. The write stays cheap. The read does more work.
+Fanout-on-write writes `1` row per follower at publish time (`200` followers = `200` writes), making feed reads instant. Fanout-on-read stores the post once (`1` write) and queries followed authors at read time, making writes cheap and reads more expensive.
 :::
 
 :::qa
-Why is there a cutoff?
+Why does a hybrid feed use a follower cutoff for celebrities?
 ---
-When the followers are many, writing a row into every timeline gets expensive. Past the cutoff you choose pull: one store, many reads. This cutoff is not a measured limit from a product. In this chapter 200 is still the input of the small write path. The celebrity is 1 in a separate program. If the followers are 50 or 40, the rows are that same count. If you choose your own cutoff outside the lesson, the number of rows changes. The rule inside is this: one path per author.
+Running fanout-on-write for an author with 1,000,000 followers turns one post into `1,000,000` timeline writes and clogs fanout queues. Routing authors above the cutoff to pull-on-read keeps their write cost at `1`.
 :::
 
 :::qa
-Why not both paths on one post?
+How do you prevent duplicate items and pagination drift during read-time merge?
 ---
-If a row was written and the same post is then pulled, the timeline has two copies. A sort does not clean that repeat until you remove it by id. So past the cutoff, stop the fanout and leave only the pull. For a small author, keep the pull closed and leave only the rows. Hybrid does not mean both on every post. It means one path based on the size of the author. Do not build 1 store and 200 rows together.
+Assign each author strictly to either push or pull, deduplicate by `post_id` during the merge step, and use `(timestamp, post_id)` cursor pagination so scrolling never repeats or skips posts.
 :::
 
 :::qa
-Is this the design of a real feed?
+How do you avoid wasting fanout writes on inactive followers?
 ---
-No. There is no claim here about a product worker, a cache, or a cutoff. The lesson prints two numbers: 200 timeline rows on the small fanout, and 1 store when the post is pulled. 50 and 40 are only there to show that rows equal followers. Say that in an interview, and do not invent the inside. Change the number and the print changes. The point does not: a small author on write, a large author on read.
+Skip pushing timeline entries into warm caches for users who have not logged in for 30 days. When an inactive user returns, hydrate their timeline lazily from recent posts.
 :::
+
+:::qa
+Why are Redis sorted sets a common choice for pushed timelines?
+---
+Redis `ZADD` stores `post_id` keyed by timestamp score and `ZREVRANGE` fetches the latest K items in `O(log N + K)` time, keeping precomputed timeline reads fast in memory.
+:::
+
+:::qa
+How do you handle an author whose follower count oscillates near the celebrity cutoff?
+---
+Use a hysteresis band (for example, promote to pull-on-read at 10,000 followers and demote only below 8,000) so the author does not flip paths repeatedly, and apply the new path only to future posts while older posts age out naturally.
+:::
+
+:::qa
+Why should ranking and hydration happen at read time rather than write time?
+---
+Pre-built timelines store only compact `(post_id, author_id, timestamp)` tuples (`64 B`). Hydrating post text, media URLs, and like counts at read time avoids updating millions of timeline copies whenever a post is edited or liked.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+
+1. [Redis Sorted Sets for timelines](https://redis.io/docs/latest/develop/data-types/sorted-sets/)
+2. [Amazon DynamoDB feed design patterns](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-modeling-nosql.html)
+3. [Amazon SQS fanout workers](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [PostgreSQL keyset/cursor pagination](https://www.postgresql.org/docs/current/queries-limit.html)
+5. [HTTP Cache-Control (RFC 9111)](https://www.rfc-editor.org/rfc/rfc9111.html)
+6. [MDN HTTP pagination and caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching)

@@ -56,7 +56,7 @@ Team ka ek style choose karo aur usi se agli branch banao, kyunki squash aur reb
 
 ## Example
 
-`~/demo` se personal branch pehle push ho. URL example output hai, kisi company ka private repo nahi. Neeche ka text example output hai, live server nahi.
+`~/demo` se personal branch pehle push ho. URL example output hai, kisi company ka private repo nahi.
 
 ```bash open-pr.sh
 git push -u origin feature/menu

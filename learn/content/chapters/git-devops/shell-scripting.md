@@ -54,7 +54,7 @@ Path aur naam pe quotes choose karo, kyunki space aur khali string bina quotes k
 
 ## Example
 
-`~/demo/hello.sh` bina argument ke default `demo` print karti hai. Yeh file yahan execute nahi hoti. Neeche ka text example output hai, live server nahi.
+`~/demo/hello.sh` bina argument ke default `demo` print karti hai. Yeh file yahan execute nahi hoti.
 
 ```bash hello.sh
 #!/usr/bin/env bash

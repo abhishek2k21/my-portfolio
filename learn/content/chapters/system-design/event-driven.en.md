@@ -2,167 +2,156 @@
 title: "Event-driven architecture"
 slug: event-driven
 section: system-design
-description: "Outbox flags 1, 1, 0, and 1 leave a gap of 1. Version 3 against a known 2 is accepted as 0."
+description: "The outbox pattern keeps the order row and event in one transaction, and schema versioning protects consumers from unknown v3 payloads."
 tags: ["events","outbox","schema"]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-A service can save its own row and still fail to tell anyone else, or it can tell everyone and then roll the row back. An interviewer asks who decides the next step, and how the row and the event stay together. Where you'll see this in a real job: an order must not exist without its notice, and a listener must not act on a notice for an order that was rolled back. The lesson assumption is four outbox flags, 1, 1, 0, and 1, so the gap is 1, and an event version of 3 against a known version of 2, which is accepted as 0. These are not a product's missing-event rate.
+A service can save its own row and fail to tell anyone else, or broadcast an event and then roll the row back. An interviewer asks who decides the next step, and how the database row and the event stay consistent. In production, an order must not exist without its event, and a downstream listener must not act on an order that rolled back. In this lesson, outbox flags `1, 1, 0, 1` leave 1 gap, and an event at version 3 is rejected by a consumer that only knows versions 1 and 2.
 
 ## Definition
 
-In an event-driven design, a service finishes its own write and publishes an event, a record that something happened. Other services react. Choreography means there is no conductor: each service knows which events it cares about and what it will do. Orchestration means one service tells the others the next step, in order. The outbox keeps the row and the event in one database write, so you do not save one and lose the other.
+In an event-driven architecture, a service completes its local write and publishes an event recording that something happened, and other services react. Choreography has no central conductor: each service knows which events it subscribes to and what action to take. New listeners can join without modifying existing services, though missed events are quiet and the end-to-end flow is harder to trace. Orchestration puts one conductor service in charge of telling each participant the next step in order. The workflow is easy to read in one place, but the conductor can become a bottleneck and a single point of change.
 
-Picture a notice board. Each desk reads the notices it cares about and does its own next task. Nobody walks over and orders the next desk. A supervisor who calls each desk in order is the other shape: easy to follow, and easy to overload.
+The transactional outbox pattern closes the dual-write split. The order row and the outbox row are written inside the same database transaction: either both commit or neither does. A relay publisher reads the outbox and sends events to the broker. An event schema defines the payload shape and carries a version number so a consumer knowing versions 1 and 2 rejects version 3 rather than guessing new fields.
 
-A tiny example: flags 1, 1, 0, and 1 contain one 0, and `OutboxGap` prints 1. A consumer that knows versions 1 and 2 sees version 3 and does not accept it, so `SchemaFit` prints 0.
-
-## How it works
-
-### No conductor, or one conductor
-
-Choreography has no conductor. Each service knows which events it cares about and what it will do when one arrives. A new service can listen without the others changing. The cost is that the flow is loose and hard to follow. You cannot open one service and see every step. A missed event is quiet: the next desk never heard the notice, and no single place reports that silence.
-
-Orchestration puts one service in charge. That conductor tells the others the next step, in order. The flow is easy to read, because the steps sit in one place. The cost is that the conductor can become the bottleneck, and a single place that must stay up. Every new step is a change to that one service. Choreography stays loose. Orchestration stays readable. You pick from that trade, not from a product's private diagram.
-
-### The row and the notice, together
-
-The outbox pattern solves a split. You must not commit the order and then fail to send the event. The order would exist and nobody would be told. You must not send the event and then roll the order back. Listeners would act on an order that is not there. The fix is one database transaction: both rows are saved together, or neither is. Write the order row and the outbox row in that same transaction. A publisher reads the outbox and sends. If the publisher crashes after the send and before it marks the row sent, it may send twice. A repeat is not a gap. A gap means the outbox row was never written.
-
-Here four orders have outbox flags 1, 1, 0, and 1. A 1 means the outbox row was written with the order. A 0 means a gap. `OutboxGap` counts the zeros and prints 1. If the third flag were 1, the gap would be 0. The file keeps the 0, so it prints 1. These flags are lesson inputs, not a measured miss rate.
-
-An event schema is the shape of the payload, the fields the record carries, and it has a version. A consumer that understands versions 1 and 2 must reject version 3 instead of guessing fields. Guessing reads a new field as the wrong meaning. `SchemaFit` sets accepted to 1 only when the event version is at most the known version. Event version 3 against a known 2 fails that test, so accepted is 0, which means not accepted. The print is 0.
-
-:::diagram
-title: Order and notice commit together
-caption: The order row and the outbox row commit together. Flags 1, 1, 0, and 1 leave a gap of 1.
-lane: order row | outbox row | publisher | listener
-:::
-
-| | choreography | orchestration |
+| | Choreography | Orchestration |
 | --- | --- | --- |
-| What it is | Each service reacts to the events it cares about | One service tells the others the next step, in order |
-| Who decides the next step | The service that hears the event | The conductor |
-| Failure | A missed event is quiet, and the whole flow is hard to read in one place | The conductor can become the bottleneck and a single place that must stay up |
-| When to use | Services should stay loose, and a new listener can join without editing the others | The steps must be read in order, in one place |
-| Common pitfall | Nobody can point to the full path when a step never runs | Every new step is a change to the conductor |
-
-Which one should I pick? Pick choreography when services should stay independent and the flow is a set of reactions. Pick orchestration when you must read the steps in one place and the order of steps is strict. Either way, write the order row and the outbox row in one transaction. `OutboxGap` prints 1. `SchemaFit` prints 0. Change the third flag to 1 and the gap becomes 0.
-
+| What it is | Each service reacts to events | One conductor service directs each step |
+| Who decides next | The subscribing service | The conductor service |
+| Failure mode | Missed events stay silent | Conductor can become a bottleneck |
+| When to use | Loose coupling, easy new listeners | Strict step order, central visibility |
 
 ## Example
 
-The gap first. Then the version. Guess: 1, then 0.
+Brute is a naive dual write: the service commits the order to the database and then makes a separate network call to publish the event. A crash between those two steps produces flags `1, 1, 0, 1` across 4 orders — leaving 1 order without an event (gap = 1).
 
-```java OutboxGap.java run
-public class OutboxGap {
-    public static void main(String[] args) {
-        // 1 means the outbox row was written with the order
-        int[] outbox = {1, 1, 0, 1};
-        int gap = 0;
-        for (int row : outbox) if (row == 0) gap += 1;
-        System.out.println(gap);
-    }
-}
-```
+Better adds an outbox table so the row and event commit together, but sends unversioned payloads. Nothing is lost on commit, yet when a producer emits a breaking version 3 field, an older consumer guesses the shape and corrupts downstream state.
 
-**Expected output**
+Optimal combines the transactional outbox with a versioned JSON event envelope and a strict consumer schema check (`schema_version <= known_version`).
 
-```output
-1
-```
-
-Line by line, `outbox` holds 1, 1, 0, and 1. `gap` starts at 0. The loop looks at each flag and adds 1 when the flag is 0. Only the third flag is 0, so `gap` becomes 1. `println` prints 1. The comment says 1 means the outbox row was written with the order. The 0 is the order that was saved without its notice.
-
-```java SchemaFit.java run
-public class SchemaFit {
-    public static void main(String[] args) {
-        // consumer understands versions 1 through 2, and this event is 3
-        int eventVersion = 3;
-        int known = 2;
-        int accepted = eventVersion <= known ? 1 : 0;
-        System.out.println(accepted);
-    }
-}
-```
-
-**Expected output**
-
-```output
-0
-```
-
-Line by line, `eventVersion` is 3 and `known` is 2. `accepted` is 1 only when the event version is at most the known version. Three is not at most 2, so the ternary takes 0. `println` prints 0, which means not accepted. The comment says the consumer understands versions 1 through 2. Guessing the fields of version 3 would read them as the wrong meaning.
-
-Try it yourself. If the third flag were 1, what would the gap be?
-
-:::answer
-0. Flags 1, 1, 1, and 1 contain no zero, so the count of gaps is 0. The file keeps the third flag at 0, and `OutboxGap` prints 1. The version check is separate: version 3 against a known 2 still prints 0.
+:::diagram
+title: Order and notice commit together
+caption: The order row and outbox row commit in a single transaction, and the relay publisher forwards the versioned event to the listener.
+lane: order row | outbox row | publisher | listener
 :::
 
+Both the order and the outbox record are written in one atomic SQL transaction:
+
+```sql illustrative
+BEGIN;
+INSERT INTO orders (order_id, user_id, total_paise)
+VALUES ('ord_501', 'usr_88', 45000);
+
+INSERT INTO outbox_events (event_id, aggregate_id, event_type, schema_version, payload)
+VALUES ('evt_901', 'ord_501', 'OrderPlaced', 2, '{"order_id":"ord_501","total_paise":45000}');
+COMMIT;
+```
+
+The relay publisher emits this versioned JSON event envelope to the broker:
+
+```json
+{
+  "event_id": "evt_901",
+  "event_type": "OrderPlaced",
+  "schema_version": 2,
+  "occurred_at": "2026-04-01T10:15:00Z",
+  "payload": {
+    "order_id": "ord_501",
+    "total_paise": 45000
+  }
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Dual-write gap (brute) | Outbox flags `[1, 1, 0, 1]` | 1 missing event out of 4 |
+| Outbox gap (optimal) | Atomic `orders` + `outbox_events` commit | 0 missing events |
+| Event payload size | 512 B JSON envelope per order | 512 MB per 1M events |
+| Relay polling lag | Poll interval = 100 ms (or CDC tail) | <= 100 ms publish delay |
+| Schema check | Event v3 vs consumer known v2 | Rejected to DLQ (no guessing) |
+
+## Dry run
+
+Suppose the checkout service places `ord_501` for a customer. Within a single database transaction, it inserts the `orders` row and the `outbox_events` row (`schema_version: 2`, `event_id: evt_901`) and commits both atomically. The relay publisher polls `outbox_events`, reads `evt_901`, publishes it to the message broker, and updates `published_at`. If the relay crashes after publishing but before updating `published_at`, it will redeliver `evt_901` on restart, yet the outbox gap is never 1. Downstream, the consumer receives `evt_901`, checks that `schema_version` 2 is within its known version 2, deduplicates on `event_id`, and processes the order. If an unexpected version 3 arrives, the consumer routes it to the DLQ instead of guessing fields.
 
 ## Common mistakes
 
-- Committing the order and sending the event afterward. A crash in between leaves a row with no notice.
-- Sending the event and then rolling the order back. Listeners act on an order that is not there.
-- Guessing the fields of version 3. The consumer knows versions 1 and 2, and `SchemaFit` prints 0.
-- Looking for a conductor in a choreography. There is none, so the full flow is not in one file.
-- Calling the gap of 1 a measured miss rate. The flags 1, 1, 0, and 1 are lesson inputs.
+- Committing the order and publishing the event in a separate call; a crash in between leaves a row with no event.
+- Publishing the event first and rolling back the order; listeners act on a ghost order.
+- Guessing unknown fields on version 3 instead of rejecting incompatible schema versions.
+- Looking for a central conductor in choreography; the flow lives across event subscriptions, not in one file.
+- Treating the lesson's gap of 1 as a measured production miss rate.
 
 ## Summary
 
-- **Choreography.** Each service reacts to the events it cares about, and there is no conductor.
-- **Orchestration.** One service tells the others the next step, and that conductor can become the bottleneck.
-- **Outbox.** The order row and the outbox row are written in the same database transaction.
-- **Gap.** Flags 1, 1, 0, and 1 contain one missing row, and `OutboxGap` prints 1.
-- **Schema.** A consumer that knows version 2 rejects version 3, and `SchemaFit` prints 0.
-
-The outbox is one event written beside a row. The next chapter is CQRS and event sourcing. It makes the event log the source of truth and builds a separate read model.
+- **Choreography vs Orchestration.** Choreography keeps services loosely coupled; orchestration makes strict step ordering visible in one place.
+- **Transactional outbox.** The order row and outbox row must commit in the same database transaction.
+- **At-least-once relay.** A relay crash can cause a duplicate send, but an outbox row is never silently lost (gap = 0).
+- **Schema versioning.** Consumers must reject payloads newer than their known version rather than guessing fields.
+- **Idempotent consumers.** Consumers must deduplicate on `event_id` so relay retries never cause duplicate side effects.
 
 ## Practice
 
-1. What does `OutboxGap` print, and what is the gap if the third flag is 1?
+1. With outbox flags `[1, 1, 0, 1]` across 4 orders, how many orders are missing an event, and what does that count become with a transactional outbox?
 
 :::answer
-1. The flags are 1, 1, 0, and 1, and only one of them is 0, so the gap count is 1. If the third flag were 1, no flag would be 0 and the gap would be 0. The file keeps the 0, so `OutboxGap` prints 1. A 1 means the outbox row was written with the order.
+1 order is missing an event because the third flag is 0. With a transactional outbox, the order and event commit together in one transaction, so the gap becomes 0.
 :::
 
-
-2. Why does `SchemaFit` print 0?
+2. When a consumer understands only schema versions 1 and 2 and receives version 3, what should it do?
 
 :::answer
-The event version is 3 and the known version is 2. Accepted is 1 only when the event version is at most the known version. Three is greater than 2, so accepted is 0, which means not accepted. The consumer must reject version 3 instead of guessing fields. Guessing would read a new field as the wrong meaning.
+It should reject version 3 and route it to a dead-letter queue rather than guessing fields. Guessing can misinterpret new or changed fields and corrupt state.
 :::
 
+3. Why is adding a new listener easier in choreography than in orchestration?
+
+:::answer
+Choreography has no central conductor. A new listener simply subscribes to the event on the broker without editing the producer or other services.
+:::
 
 ## Interview Q&A
 
 :::qa
-How does the outbox close the two failure modes?
+Which two failure modes does the outbox pattern eliminate?
 ---
-One failure commits the order and then dies before the event is sent, so the order exists and nobody is told. The other sends the event and then rolls the order back, so listeners act on an order that is not there. Write the order row and the outbox row in the same database transaction: both rows save, or neither does. A publisher reads the outbox and sends. Flags 1, 1, 0, and 1 contain one gap, and `OutboxGap` prints 1.
+First, committing the order and crashing before sending the event, which causes silent data divergence. Second, publishing the event and then rolling back the order, which creates ghost orders. Writing both rows in one database transaction ensures both commit or both roll back together.
 :::
-
 
 :::qa
-How does the gap of 1 come from the flags?
+Can an outbox relay produce duplicate events after a crash?
 ---
-A 1 means the outbox row was written with the order. A 0 means that row is missing. The flags are 1, 1, 0, and 1, so one order has a gap. The loop adds 1 for each 0, and `OutboxGap` prints 1. If the third flag were 1, the gap would be 0. The file keeps the 0. These flags are lesson inputs, not a measured rate of missing events.
+Yes. If the relay publishes an event to the broker and crashes before marking the `outbox_events` row as sent, it will resend that event on restart. Consumers must therefore be idempotent on `event_id`.
 :::
-
 
 :::qa
-What is the difference between choreography and orchestration?
+When should you choose choreography over orchestration?
 ---
-Choreography has no conductor. Each service knows which events it cares about and what it will do. The flow is loose, a new listener can join without editing the others, and a missed event is quiet. Orchestration means one service tells the others the next step, in order. The steps are easy to read in one place, and the conductor can become the bottleneck. Neither choice removes the need for the outbox. The row and the event still commit together.
+Choose choreography when services should stay independent and new listeners need to subscribe without changing existing code. Choose orchestration when steps have strict ordering and require central visibility and retry state.
 :::
-
 
 :::qa
-Why does version 3 get a 0?
+Why is backward compatibility important for event schemas?
 ---
-An event schema is the shape of the payload, with a version. The consumer understands versions 1 and 2. `SchemaFit` sets accepted to 1 only when the event version is at most the known version. Version 3 fails that test, so accepted is 0, which means not accepted. Rejecting is safer than guessing fields, because a new field can be read as the wrong meaning. The print is 0, not an error string.
+Producers and consumers rarely deploy simultaneously. Adding optional fields and enforcing `schema_version` checks prevents older consumers from misreading breaking version 3 payloads.
 :::
+
+:::qa
+What is an alternative to polling the outbox table?
+---
+Change Data Capture (CDC) via transaction log tailing, such as Debezium. CDC reads the database write-ahead log and streams new `outbox_events` rows to the broker in near real time without repeated polling queries.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+
+1. [Amazon EventBridge](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html)
+2. [Amazon SNS fanout](https://docs.aws.amazon.com/sns/latest/dg/sns-common-scenarios.html)
+3. [PostgreSQL transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html)
+4. [PostgreSQL logical decoding (CDC)](https://www.postgresql.org/docs/current/logicaldecoding-explanation.html)
+5. [Redis Pub/Sub and Streams](https://redis.io/docs/latest/develop/data-types/streams/)
+6. [JSON Media Type (RFC 8259)](https://www.rfc-editor.org/rfc/rfc8259.html)

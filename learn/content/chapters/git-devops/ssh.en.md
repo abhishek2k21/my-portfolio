@@ -56,7 +56,7 @@ Pick a key for everyday login, with a passphrase, because the server never recei
 
 ## Example
 
-The empty passphrase is only for this demo. Do not share the private file. The fingerprint will differ on your machine. The text below is example output, not a live server.
+The empty passphrase is only for this demo. Do not share the private file. The fingerprint will differ on your machine.
 
 ```bash make-key.sh
 mkdir -p ~/demo

@@ -2,170 +2,168 @@
 title: "Consensus and quorum"
 slug: consensus-quorum
 section: system-design
-description: "N 5, R 3, aur W 3 ka overlap 1 hai. Split 3 aur 2 pe elect 1 aur 0 hai."
+description: "Raft leader election, majority quorum math, term fencing tokens, aur odd cluster sizing (3 vs 5 nodes)."
 tags: ["consensus","quorum"]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Paanch copies ek register rakhti hain. Kuch copies nayi likhai rakh lein aur baaki purani reh jaayein, to agla read purani value la sakta hai. Interviewer poochta hai ki read latest write se kaise mile, bina har copy ka wait kiye. Asli job mein order tab saved maana jaata hai jab kaafi copies entry apne log mein rakh lein, aur network kaat jaaye to do taraf leader na ban jaayein. Is lesson ki assumption yeh hai: N 5 hai, R 3 hai, W 3 hai, overlap 1 copy hai. Pehle chapter ne majority 3 print kar di thi. Woh alag fact hai. Yahan naya number overlap hai. Yeh kisi cluster ka naapa hua traffic nahi hai.
+Distributed databases, lock services (etcd, ZooKeeper), aur metadata stores ko ek hi sach par agree karna hota hai: "Abhi primary leader kaun hai?" Agar network partition ke dauran do nodes khud ko leader maan lein (split-brain), toh dono alag-alag writes accept karke data corrupt kar denge. Consensus algorithms (Raft, Paxos) majority quorum (`floor(N/2) + 1`) aur monotonic `term` numbers use karke guarantee karte hain ki kisi bhi term mein sirf ek hi leader elect ho aur committed log kabhi lost na ho.
 
 ## Definition
 
-Quorum woh sabse chhota set hai jise faisla karne ki ijazat hoti hai. N copies ki ginti hai. R batata hai ki read kitni copies ka wait karti hai. W batata hai ki write kitni copies ka wait karta hai. Jab R + W, N se bada ho, har read quorum har write quorum se milta hai, isliye read ko latest write ki kam se kam ek copy milti hai.
+Consensus woh protocol hai jisse distributed nodes ka ek cluster failures aur network partitions ke bawajood ek single value, log order, ya leader par agree karta hai.
 
-Paanch logon ki committee socho, ek hi slip pe. Likhai tab maan lo jab teen log apni copy rakh lein. Padhai teen logon se poochti hai. Teen aur teen, paanch se zyada hain, isliye jawab dene walon mein se kam se kam ek ke paas nayi slip hoti hai. Aap paanchon ka intezar nahi karte.
+**Majority quorum** `floor(N/2) + 1` nodes ka set hai. Kyunki kisi bhi `N`-node cluster mein do distinct majority sets exist nahi kar sakte, har decision pichle decision se kam se kam ek node overlap karta hai. **Raft** consensus ko teen hisson mein todta hai: (1) **Leader Election** (randomized election timeout + majority vote), (2) **Log Replication** (leader `AppendEntries` bhejta hai aur majority ACK par entry commit hoti hai), aur (3) **Safety / Term Fencing** (har election par `term` badhta hai; purana leader naya `term` dekhte hi step down kar deta hai).
 
-Chhota example: N 5 hai, R 3 hai, W 3 hai. Overlap 3 + 3 - 5 hai. `Overlap` 1 print karta hai. Woh 1 shared copy hai, majority 3 nahi.
+**Fencing token** ek monotonically increasing number (jaise Raft `term` + `logIndex`) hai jo storage layer ko bheja jaata hai taaki ek zombie/stale leader purane token se overwrite na kar sake.
 
-## How it works
-
-### Overlap
-
-N copies ki ginti hai. R batata hai read kitni copies ka wait karti hai. W batata hai write kitni copies ka wait karta hai. Promise tabhi hai jab R + W, N se bada ho. Barabar kaafi nahi. Common copies R + W - N hoti hain. Is lesson mein 3 + 3 - 5 barabar 1 hai, aur `Overlap` 1 print karta hai. Majority 3 pehle chapter ka number hai. Overlap naya number hai: read set aur write set ki common copies.
-
-Write 3 copies pe baith chuki hai, isliye sirf 2 copies khali reh sakti hain. Read 3 un 2 se banti nahi. Write 1, 2, 3 pe ho aur read 3, 4, 5 se aaye to common copy 3 hai. Sabse nayi value rakho, warna pehla purana jawab nayi copy ko chhupa sakta hai.
-
-R 2 aur W 2, N 5 pe, 2 + 2 - 5 barabar -1 hai. Negative ka matlab hai ki sets ko milna zaroori nahi. Write 1 aur 2 pe ho, read 4 aur 5 se aaye, to koi common copy nahi. R 2 aur W 3 ka yog 5 hai, jo N se bada nahi, isliye overlap 0 hai aur miss phir ho sakta hai. File R 3 aur W 3 rakhti hai, aur 1 print karti hai. Yeh lesson assumption hai, kisi cluster ki ginti nahi.
-
-### Raft aur chup side
-
-Raft ek ordered log rakhta hai, entries ki list jo sirf aakhir mein badhti hai. Leader client ki likhai append karta hai, aur commit tab karta hai jab majority followers ne entry store kar li ho. Follower client ki likhai khud nahi leta. Do majority milti hain, isliye agla leader committed entry miss nahi karta. Paxos purana idea hai: acceptor proposed value accept kar sake, aur value tab choose hoti hai jab majority acceptors accept kar lein. Message ke naam nahi chahiye.
-
-Split brain ka matlab hai ki do side dono apne aap ko leader maan lein. 5 nodes 3 aur 2 mein kat jaayein to majority `5 / 2 + 1` hai. Integer division se 2 banta hai, phir 1 jud kar 3. Yeh 3 pehle chapter ka print hai. 3 wali side elect karti hai, number 1. 2 wali side 3 se chhoti hai, isliye mana karti hai, number 0. Line `1 0` hai. 2 wali side bhi elect kar le to log do hisson mein bat jaata hai. 2 aur 2 pe koi side 3 tak nahi pahunchti, isliye koi elect nahi karta. Odd N isliye aam choice hai, taaki kaat ke baad bhi ek side majority rakh sake.
-
-:::diagram
-title: Shared copy aur chup side
-caption: N 5, R 3, aur W 3 pe overlap 1 copy hai. Split mein 2 wali side elect nahi kar sakti, sirf 3 wali side elect karti hai.
-lane: client | leader | follower | follower
-:::
-
-| | quorum overlap | Raft leader | two leaders |
-| --- | --- | --- | --- |
-| Kya hai | Read set aur write set ki common copies | Ek leader client ki likhai log mein append karta hai | Do side dono apne aap ko leader maante hain |
-| Kya agree kare | R + W, N se bada ho | Commit se pehle majority followers entry store kar lein | Sirf majority wali side elect kare |
-| Is lesson ka print | 1, jo 3 + 3 - 5 hai | Alag print nahi; commit majority ka wait karta hai | 1 0, side 3 elect karti hai aur side 2 mana karti hai |
-| Kab use karo | Copies pe read aur write, jab har read mein ek nayi copy honi chahiye | Ek ordered log aur ek writer | Kabhi nahi; yeh woh split hai jise mana karna hai |
-| Common pitfall | Overlap 1 ko majority 3 samajh lena | Entry store hue bina commit kar dena | 2 wali side ko elect karne dena |
-
-Kaun sa chunoon? Har read latest write ki ek copy se mile, to quorum overlap lo. Ek ordered log aur ek writer chahiye, to Raft leader lo. Do leader mat chuno. 2 wali side chup rahe. `Overlap` 1 print karta hai aur `SplitSide` `1 0` print karta hai.
-
+Requirement yeh hai: network split ya node crash ke dauran cluster mein at most 1 active leader rahe, aur committed writes kabhi rollback na hon.
 
 ## Example
 
-Pehle overlap. Phir split. Guess: 1, phir 1 0.
+Brute ka matlab pehla seedha tarika hai. Brute design mein cluster even number (`2` nodes) ya simple heartbeat timeout par failover karta hai bina quorum vote ke. Jab link kat ta hai, dono nodes ek doosre ko dead maan kar khud ko primary promote kar leti hain—classic split-brain.
 
-```java Overlap.java run
-public class Overlap {
-    public static void main(String[] args) {
-        // R + W > N leaves R + W - N copies in both quorums
-        int nodes = 5;
-        int readers = 3;
-        int writers = 3;
-        int overlap = readers + writers - nodes;
-        System.out.println(overlap);
-    }
-}
-```
+Better ka matlab ek step aage hai, lekin ek kharabi ke saath. Better design mein `4`-node cluster ya witness-less election rakha jaata hai, ya leader election ke baad storage layer par `term` fencing token check nahi kiya jaata. `4` nodes `3` nodes se zyada cost lete hain par phir bhi sirf 1 failure tolerate karte hain, aur stale leader GC pause ke baad purani write bhej sakta hai.
 
-**Expected output**
+Optimal ka matlab odd-sized Raft cluster (`N = 5`) + majority quorum (`3`) + monotonic `term` fencing hai. Neeche diya gaya diagram Raft leader replication aur majority commit flow dikhata hai.
 
-```output
-1
-```
-
-Har line pe, `nodes` 5 hai, `readers` 3 hai, `writers` 3 hai. `overlap` 3 + 3 - 5 hai, yani 1, aur `println` 1 print karta hai. Comment kehta hai ki yeh copies dono quorum mein baithti hain. Pehle chapter ne majority 3 print ki thi. Yeh print overlap hai.
-
-```java SplitSide.java run
-public class SplitSide {
-    public static void main(String[] args) {
-        // 5 nodes, majority 3; a side of 3 may elect and a side of 2 may not
-        int majority = 5 / 2 + 1;
-        int sideA = 3;
-        int sideB = 2;
-        int electA = sideA >= majority ? 1 : 0;
-        int electB = sideB >= majority ? 1 : 0;
-        System.out.println(electA + " " + electB);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1 0
-```
-
-Har line pe, `majority` `5 / 2 + 1` hai. Integer division mein `5 / 2` barabar 2 hota hai, phir 1 jud kar 3. `sideA` 3 hai, isliye `electA` 1 hai. `sideB` 2 hai, isliye `electB` 0 hai. `println` dono ko space se jodta hai, aur line `1 0` hai. 1 ka matlab hai 3 wali side elect kar sakti hai. 0 ka matlab hai 2 wali side elect nahi kar sakti.
-
-Khud try karo. R 2 aur W 2, N 5 pe overlap kya banta hai?
-
-:::answer
--1. 2 + 2 - 5 hai. Negative ka matlab hai ki read quorum aur write quorum ko milna zaroori nahi, isliye read latest write ko miss kar sakti hai. File readers 3 aur writers 3 rakhti hai, isliye `Overlap` 1 print karta hai. Inputs badloge to print badlega.
+:::diagram
+title: Raft leader commits on majority quorum
+caption: Client writes to Leader (Term 7). Leader replicates AppendEntries to Followers; once 2 followers ACK (3/5 quorum), the entry commits.
+lane: Client Write | Leader (Term 7) | 2 Followers ACK (3 of 5) | Committed State
 :::
 
+Neeche ek realistic etcd / Raft cluster configuration aur leader lease contract hai:
+
+```yaml
+consensus_cluster:
+  protocol: raft
+  nodes: 5
+  quorum_size: 3
+  heartbeat_interval_ms: 100
+  election_timeout_min_ms: 1000
+  election_timeout_max_ms: 2000
+  leader_lease_check: true
+```
+
+Aur jab Leader followers ko log entry replicate karta hai, toh RPC contract `term`, `prevLogIndex`, aur `leaderCommit` carry karta hai:
+
+```json
+{
+  "rpc": "AppendEntries",
+  "term": 7,
+  "leaderId": "node-1",
+  "prevLogIndex": 41,
+  "prevLogTerm": 7,
+  "entries": [{"index": 42, "cmd": "SET lock:order-99 node-1"}],
+  "leaderCommit": 41
+}
+```
+
+Ab cluster sizing (`N`), fault tolerance, aur split behavior ka math dekho:
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| `N = 3` cluster | Quorum = `floor(3/2)+1 = 2` | Tolerates `1` failure; split `2 vs 1` -> 1 leader |
+| `N = 4` cluster | Quorum = `floor(4/2)+1 = 3` | Tolerates `1` failure (same as 3, worse on `2 vs 2` split: 0 leaders!) |
+| `N = 5` cluster | Quorum = `floor(5/2)+1 = 3` | Tolerates `2` failures; split `3 vs 2` -> 1 leader, 0 on minority |
+| `N = 7` cluster | Quorum = `floor(7/2)+1 = 4` | Tolerates `3` failures; higher write RTT (4 ACKs needed) |
+| Randomized election timeout | `1000–2000 ms` across nodes | Prevents split-vote loops; elects new leader in ~1.5s |
+
+Trade-off yeh hai: `N = 5` cluster `2` simultaneous failures (jaise 1 planned maintenance + 1 sudden crash) jhel leta hai, jo `N = 3` nahi jhel sakta. Lekin `N = 7` par jaane se write latency badhti hai kyunki leader ko 3 ki jagah 4 followers ke ACK ka wait karna padta hai. Isliye etcd, Consul, aur ZooKeeper production mein almost hamesha `3` ya `5` nodes par chalte hain.
+
+## Dry run
+
+Maan lo 5-node Raft cluster (`node-1` se `node-5`) `term = 7` par chal raha hai aur `node-1` leader hai. Ek network partition `node-1, node-2, node-3` ko AZ-A mein aur `node-4, node-5` ko AZ-B mein alag kar deta hai. Client AZ-A ke `node-1` par write bhejta hai: `node-1` entry index `42` ko `node-2` aur `node-3` par replicate karta hai. Teeno mil kar quorum `3/5` poora karte hain, isliye entry `42` commit ho jaati hai.
+
+Isi beech AZ-B mein `node-4` ka election timeout expire hota hai aur woh `term = 8` ke saath `RequestVote` bhejta hai. `node-5` vote deta hai, par total votes sirf `2` hain (quorum `3` se kam). Isliye AZ-B `0` leaders elect karta hai aur writes reject karta hai—split-brain kabhi nahi hota.
 
 ## Common mistakes
 
-- Overlap 1 ko majority 3 samajh lena. Pehle chapter ne 3 print kiya tha. Is file ka naya number 1 hai.
-- R 2 aur W 2 pe bhi latest write ki ummeed rakhna. Overlap -1 hai, aur sets ko milna zaroori nahi.
-- Quorum ke pehle jawab ko hi sach maan lena, jabki nayi copy usi set mein baithi ho sakti hai.
-- Split mein 2 wali side ko elect karne dena. `SplitSide` ka doosra number 0 hai, mana.
-- Print 1 ko kisi cluster ka naapa hua overlap kehna. N, R, aur W lesson ke inputs hain.
+- Cluster size even (`2`, `4`, `6`) rakhna; `4`-node cluster `2 vs 2` partition mein bilkul freeze ho jaata hai (0 leaders) aur `3`-node se zyada fault tolerance bhi nahi deta.
+- Consensus cluster ko high-throughput data plane (jaise 100k writes/s blob store) ke liye use karna; consensus metadata, locks, aur config ke liye hota hai, bulk data ke liye sharded partitions use hote hain.
+- Fencing token (`term`) ignore karna; agar purana leader long JVM GC pause ke baad jaage aur bina `term` check kiye storage par likhe, toh woh naye leader ka data overwrite kar sakta hai.
+- Heartbeat interval aur election timeout barabar rakhna; `election_timeout` hamesha `heartbeat_interval` se kam se kam 5–10x bada aur randomized hona chahiye taaki unnecessary elections na hon.
 
 ## Summary
 
-- **Overlap.** N 5, R 3, aur W 3 se 3 + 3 - 5 banta hai, aur `Overlap` 1 print karta hai.
-- **Majority alag hai.** Pehle chapter ne 3 print kiya tha. Overlap common copies ka naya number hai.
-- **Raft.** Leader log mein append karta hai, aur commit tab hota hai jab majority ne entry store kar li ho.
-- **Paxos.** Value tab choose hoti hai jab majority acceptors use accept kar lein. Message ke naam nahi chahiye.
-- **Split.** 3 wali side elect karti hai aur 2 wali side mana karti hai, isliye print `1 0` hai.
+- **Majority quorum.** `floor(N/2) + 1` guarantee karta hai ki ek samay par sirf ek hi partition majority bana sake aur split-brain na ho.
+- **Odd sizes (`3` or `5`).** `5`-node cluster `2` failures jhelta hai aur `3 vs 2` split mein `1` leader chalta rehta hai; `4`-node cluster `2 vs 2` split mein ruk jaata hai.
+- **Raft safety.** Randomized election timeouts split-vote rokte hain, aur `term` numbers purane leaders ko step down karne par majboor karte hain.
+- **Fencing tokens.** Storage layer par monotonic `term`/`index` check lagao taaki zombie leaders purane writes na kar sakein.
+- **Control plane fit.** Consensus clusters (etcd, ZooKeeper, Raft) coordination aur metadata ke liye best hain, jahan latency se zyada correctness zaroori hai.
 
-Consensus ek log decide karta hai, ek entry ke liye ek hi kahani. Agle chapter ka naam Queues hai. Queue ek worker ko kaam deti hai, bina har message pe leader elect kiye.
+Agla chapter consistent hashing dekhta hai jo sharded caches aur databases mein nodes add/remove karne par minimum keys move karta hai.
 
 ## Practice
 
-1. `Overlap` kya print karta hai, aur woh number majority se alag kyun hai?
+1. Agar `5`-node Raft cluster `3` nodes aur `2` nodes mein split ho jaaye, toh kitne leaders elect honge aur kaun si side writes commit karegi?
 
 :::answer
-1. Readers 3 hain, writers 3 hain, nodes 5 hain, aur 3 + 3 - 5 barabar 1 hai. Yeh common copies hain. Majority 3 pehle chapter ka print hai, jo `5 / 2 + 1` se aata hai. Dono ko ek fact mat kehna. Overlap tabhi 1 rehta hai jab R aur W yeh hi hon.
+Sirf `1` leader 3-node side par chalega kyunki majority quorum `floor(5/2) + 1 = 3` sirf wahin poora hota hai. 2-node minority side par `0` leaders elect honge aur woh writes accept nahi karegi.
 :::
 
-
-2. 5 nodes 3 aur 2 mein kat jaayein to kaun si side elect kar sakti hai?
+2. `4`-node cluster ki jagah `3`-node ya `5`-node odd cluster kyun prefer kiya jaata hai?
 
 :::answer
-Sirf 3 wali side. Majority 3 hai, aur 3, 3 se kam nahi, isliye `electA` 1 hai. 2 wali side 3 se chhoti hai, isliye `electB` 0 hai. Line `1 0` hai. 2 aur 2 hota to koi side majority tak nahi pahunchti, aur koi elect nahi karta. Odd N isliye aam choice hai.
+`4`-node cluster ka quorum `3` hai, isliye woh bhi sirf `1` node failure hi tolerate karta hai (`3`-node ke barabar), lekin `2 vs 2` network split mein dono sides ke paas quorum nahi hota aur poora cluster down ho jaata hai.
 :::
 
+3. Raft mein election timeout randomized (`1000–2000 ms`) kyun rakha jaata hai?
+
+:::answer
+Agar saare followers ka timeout exact `1000 ms` ho, toh leader crash hote hi sab ek saath candidate ban kar khud ko vote denge (split vote) aur election baar-baar fail hoga. Randomization ek node ko pehle start karke fast majority dilata hai.
+:::
+
+4. Fencing token kya hota hai aur yeh GC pause ke dauran data corruption kaise rokta hai?
+
+:::answer
+Fencing token ek monotonically increasing number (jaise Raft `term`) hai jo har lock/lease grant ke saath milta hai. Agar purana leader GC pause se jaag kar purane token `term=6` ke saath write bheje, toh storage layer `term=7` dekh kar use reject kar deti hai.
+:::
 
 ## Interview Q&A
 
 :::qa
-R + W > N read ko latest write kaise dikhata hai?
+Raft aur Paxos mein conceptual similarity aur practical difference kya hai?
 ---
-Write ke bahar sirf N - W copies bachti hain. Read unse zyada maange to use write wali set se ek copy leni padti hai. Yahan bahar 2 hain aur read 3 maangti hai, isliye overlap 1 hai. `Overlap` 1 print karta hai. R jawabon mein se sabse nayi value rakho, warna purana jawab nayi copy ko chhupa sakta hai.
+Dono majority quorum (`N/2 + 1`) aur monotonic proposal/term numbers se consensus achieve karte hain. Paxos single-decree se shuru hota hai aur Multi-Paxos mein optimizations implementation-dependent hoti hain; Raft explicitly leader election, log replication, aur safety ko alag karke samajhne aur implement karne mein aasaan banaya gaya hai.
 :::
-
 
 :::qa
-Overlap 1 aur majority 3 ek fact kyun nahi hain?
+5-node cluster mein `N = 5` aksar `N = 3` se better kyun hota hai production mein?
 ---
-Majority yeh ginti hai ki kitni copies agree karein tab side faisla kare. 5 nodes pe 5 / 2 + 1 se 3 banta hai, aur pehle chapter ne yahi print kiya tha. Overlap common copies ginta hai. R 3, W 3, N 5 pe woh 1 hai. `Overlap` 1 print karta hai, 3 nahi. R 2 aur W 2 pe overlap -1 ho jaata hai, majority phir bhi 3 rehti hai.
+`N = 3` mein agar ek node rolling upgrade/maintenance ke liye down ho aur usi waqt doosra node crash ho jaaye, toh cluster quorum kho deta hai (1/3 up). `N = 5` mein ek node maintenance par hone ke bawajood ek aur sudden crash tolerate ho jaata hai (3/5 up).
 :::
-
 
 :::qa
-Raft leader commit kab karta hai?
+Raft mein "Split Vote" kya hota hai aur yeh kaise resolve hota hai?
 ---
-Leader client ki likhai log ke aakhir mein append karta hai, aur commit tab karta hai jab majority followers ne entry store kar li ho. Do majority milti hain, isliye agla leader committed entry miss nahi karta. Paxos mein value tab choose hoti hai jab majority acceptors accept kar lein. Message ke naam nahi chahiye. File overlap 1 aur split `1 0` print karti hai.
+Jab do candidates ek hi `term` mein election start karein aur dono ko 2-2 votes mil jaayein (5-node cluster mein), kisi ko majority (3) nahi milti. Dono randomized election timeout ka wait karke naya `term` start karte hain; jo pehle timeout hota hai woh majority jeet jaata hai.
 :::
-
 
 :::qa
-5 nodes ka split 3 aur 2 ho to 2 wali side kyun chup rehti hai?
+Kya Raft cluster reads bina leader ko touch kiye followers se serve kar sakta hai?
 ---
-Majority 3 hai, kyunki `5 / 2 + 1` integer division se 3 banta hai. 3 wali side elect karti hai, number 1. 2 wali side 3 se chhoti hai, number 0. `SplitSide` `1 0` print karta hai. 2 wali side bhi leader ban jaaye to dono taraf likhai chalegi aur log kat jaayega. 2 aur 2 pe koi majority nahi milti, isliye odd N aam choice hai.
+By default linearizable reads leader se jaani chahiye (ya leader lease + ReadIndex check ke saath), kyunki follower thoda peeche ho sakta hai. Agar application slightly stale reads afford kar sakti hai, toh follower reads allow kiye ja sakte hain.
 :::
+
+:::qa
+Distributed lock service (jaise etcd/ZooKeeper) ke liye quorum latency kyun matter karti hai?
+---
+Har write/lock acquisition ko majority followers tak disk `fsync` aur network RTT pay karna padta hai. Cross-region Raft cluster mein RTT 50–100 ms hone par write throughput bahut gir jaata hai, isliye Raft nodes usually ek region ke 3 availability zones mein rakhe jaate hain.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke official docs hain jin par yeh course khada hai.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

@@ -54,7 +54,7 @@ Read the logs first, then `OOMKilled` from `inspect`, because code `137` alone d
 
 ## Example
 
-First `ps -a`, then logs, then the three `State` fields. Read `137` together with `OOMKilled`. The numbers are examples. The text below is example output, not a live server.
+First `ps -a`, then logs, then the three `State` fields. Read `137` together with `OOMKilled`. The numbers are examples.
 
 ```bash why-stopped.sh
 docker ps -a --filter name=web

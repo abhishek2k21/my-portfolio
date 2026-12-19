@@ -132,7 +132,7 @@
 <table><thead><tr><th></th><th>Merge on <code>main</code></th><th>Rebase onto <code>origin/main</code></th></tr></thead><tbody><tr><td>Kya hai</td><td>Dono branches ka ek combine</td><td>Har commit ka alag replay</td></tr><tr><td>Syntax</td><td><code>git merge --continue</code> ya <code>git commit</code></td><td><code>git rebase --continue</code></td></tr><tr><td>Kab use karo</td><td>Ours <code>main</code> hai, theirs feature</td><td>Ours onto branch hai, theirs aapki commit</td></tr><tr><td>Speed ya memory</td><td>Ek stop, ek combined tree</td><td>Har commit pe alag stop ho sakta hai</td></tr><tr><td>Common pitfall</td><td>Ours ko hamesha <code>main</code> maan lena</td><td><code>--ours</code> se apna kaam phenk dena</td></tr></tbody></table>
 <p>Source file mein markers padh kar final text likho, <code>--ours</code> tabhi choose karo jab poori file ek side ki ho, kyunki rebase pe ours aapki feature nahi hoti.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p><code>~/demo</code> mein <code>main</code> pe merge adhoora hai aur <code>menu.txt</code> unmerged hai. <code>UU</code> ka matlab dono ne file badli. Neeche ka text example output hai, live server nahi.</p>
+<p><code>~/demo</code> mein <code>main</code> pe merge adhoora hai aur <code>menu.txt</code> unmerged hai. <code>UU</code> ka matlab dono ne file badli.</p>
 <figure class="code"><figcaption><span>see-conflict.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git status --short
 git diff --check</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>UU menu.txt
@@ -192,7 +192,7 @@ git merge --continue</code></pre></figure>
 <table><thead><tr><th></th><th>Merge on <code>main</code></th><th>Rebase onto <code>origin/main</code></th></tr></thead><tbody><tr><td>What it is</td><td>One combine of two branches</td><td>A separate replay of each commit</td></tr><tr><td>Syntax</td><td><code>git merge --continue</code> or <code>git commit</code></td><td><code>git rebase --continue</code></td></tr><tr><td>When to use</td><td>Ours is <code>main</code>, theirs is the feature</td><td>Ours is the onto branch, theirs is your commit</td></tr><tr><td>Speed or memory</td><td>One stop, one combined tree</td><td>Each commit can stop on its own</td></tr><tr><td>Common pitfall</td><td>Assuming ours is always <code>main</code></td><td>Throwing your work away with <code>--ours</code></td></tr></tbody></table>
 <p>In a source file, read the markers and write the final text, and pick <code>--ours</code> only when the whole file should be one side, because during a rebase ours is not your feature.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>In <code>~/demo</code>, a merge on <code>main</code> is unfinished and <code>menu.txt</code> is unmerged. <code>UU</code> means both sides changed the file. The text below is example output, not a live server.</p>
+<p>In <code>~/demo</code>, a merge on <code>main</code> is unfinished and <code>menu.txt</code> is unmerged. <code>UU</code> means both sides changed the file.</p>
 <figure class="code"><figcaption><span>see-conflict.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git status --short
 git diff --check</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>UU menu.txt

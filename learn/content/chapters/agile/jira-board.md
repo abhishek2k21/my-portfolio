@@ -48,7 +48,7 @@ Woh board chuno jo sab dekh saken. Jira tab lo jab team ek deewar share nahi kar
 
 ## Example
 
-Ek board neeche hai. Output se pehle guess karo: doosra card shuru karna hai ya nahi. Neeche ka text example output hai, live server nahi.
+Ek board neeche hai. Output se pehle guess karo: doosra card shuru karna hai ya nahi.
 
 ```text
 To do: receipt

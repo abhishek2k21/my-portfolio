@@ -143,7 +143,7 @@ spec:
     - name: http
       port: 80
       targetPort: 8080</code></pre></figure>
-<p>CLUSTER-IP column khali kyun nahi rahegi, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.</p>
+<p>CLUSTER-IP column khali kyun nahi rahegi, yeh pehle guess karo.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
 demo-web   ClusterIP   10.96.12.20   &lt;none&gt;        80/TCP    15s</code></pre></figure>
 <p><code>10.96.12.20</code> sample shape hai. Aapka cluster dusra address de sakta hai. EXTERNAL-IP <code>&lt;none&gt;</code> hai, kyunki type ClusterIP hai. In numbers ko public address mat samajhna.</p>
@@ -211,7 +211,7 @@ spec:
     - name: http
       port: 80
       targetPort: 8080</code></pre></figure>
-<p>Guess why the CLUSTER-IP column is not empty before you read the output. The text below is example output, not a live cluster.</p>
+<p>Guess why the CLUSTER-IP column is not empty before you read the output.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
 demo-web   ClusterIP   10.96.12.20   &lt;none&gt;        80/TCP    15s</code></pre></figure>
 <p><code>10.96.12.20</code> is a sample shape. Your cluster can assign a different address. EXTERNAL-IP is <code>&lt;none&gt;</code> because the type is ClusterIP. Do not treat these numbers as a public address.</p>

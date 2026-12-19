@@ -4,7 +4,7 @@ slug: test-plan
 section: testing-basics
 description: "Test plan ek page hai. Woh kehta hai kya check hoga, kya nahi, risk kya hai, environment kaun sa hai, aur rukna kab hai."
 tags: ["test-plan", "scope", "exit"]
-code: java
+code: none
 template: concept
 ---
 
@@ -50,49 +50,27 @@ Plan ek page pe isliye rehta hai kyunki paanch faisle ek nazar mein dikhne chahi
 
 Round ka faisla chahiye to test plan chuno, kyunki bahar, risk, environment, aur exit ek page pe hain. Cases ki list tab chuno jab behaviour likhna ho, plan ki jagah nahi.
 
-Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh scope ki lines aur exit print karte hain. Koi login yahan khud nahi chalta.
-
 ## Example
 
-Pehla model andar aur bahar print karta hai. Dono lines guess karo.
+Pehla table ek test plan ka scope dikhata hai—kya andar hai aur kya bahar hai.
 
-```java ScopeLine.java run
-public class ScopeLine {
-    public static void main(String[] args) {
-        // lesson model: the plan names login as in scope and payments as out
-        System.out.println("scope:login");
-        System.out.println("out:payments");
-    }
-}
-```
+| Area | Scope Status | Reason |
+| :--- | :--- | :--- |
+| `Login` | In Scope | Is round mein login flow aur error rules check honge |
+| `Payments` | Out of Scope | Payment gateway is build mein connected nahi hai |
 
-Login andar hai ya payments? Guess karke output padho.
+Pehli row `Login` ko andar rakhti hai: is round mein login check hoga. Doosri row `Payments` ko bahar rakhti hai: payments is round mein nahi. Dono rows saath isliye hain taaki sirf andar wali line plan na bane. Payments ko chhupao ge to log use cover maan lenge.
 
-```output
-scope:login
-out:payments
-```
+Doosra table isi ek-page test plan ke baaki faisle aur `exit` gate dikhata hai.
 
-Pehli line `scope:login` hai. Is round mein login check hoga. Doosri line `out:payments` hai. Payments is round mein nahi. Dono lines saath isliye hain taaki sirf andar wali line plan na bane. Payments ko chhupao ge to log use cover maan lenge.
+| Plan Field | Decision |
+| :--- | :--- |
+| **Risk** | Galat password sahi user ko login na kar de |
+| **Environment** | Lesson staging build `v1.4`, demo user account |
+| **Entry** | Build deploy ho chuki ho aur demo user active ho |
+| **Exit** | `no-open-blocker` (koi open blocker na bache) |
 
-Doosra model rukne ki line print karta hai. Shabd guess karo.
-
-```java ExitLine.java run
-public class ExitLine {
-    public static void main(String[] args) {
-        // lesson model: the plan stops when no blocker is open
-        System.out.println("exit:no-open-blocker");
-    }
-}
-```
-
-Round kab rukta hai? Guess karke output padho.
-
-```output
-exit:no-open-blocker
-```
-
-`exit:no-open-blocker` ka matlab hai koi open blocker nahi bacha. Cases ki ginti is line mein nahi hai. Blocker open ho to yeh exit nahi milti, chahe login ke cases chal chuke hon. Yeh promise nahi ki bug zero hain. Yeh is scope ka stop hai.
+`no-open-blocker` ka matlab hai koi open blocker nahi bacha. Cases ki ginti is line mein nahi hai. Blocker open ho to yeh exit nahi milti, chahe login ke cases chal chuke hon. Yeh promise nahi ki bug zero hain; yeh is scope ka stop hai.
 
 Khud try karo. Plan mein sirf `scope:login` hai, `out:payments` nahi. Reader payments ke baare mein kya maan lega?
 

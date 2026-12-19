@@ -56,7 +56,7 @@ Roz ke login ke liye key choose karo, passphrase ke saath, kyunki server ko priv
 
 ## Example
 
-Empty passphrase sirf is demo ke liye hai. Private file share mat karna. Fingerprint aapki machine pe alag hoga. Neeche ka text example output hai, live server nahi.
+Empty passphrase sirf is demo ke liye hai. Private file share mat karna. Fingerprint aapki machine pe alag hoga.
 
 ```bash make-key.sh
 mkdir -p ~/demo

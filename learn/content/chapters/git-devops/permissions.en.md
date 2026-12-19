@@ -56,7 +56,7 @@ Pick `644` for a data file, `755` for a program, and `600` for a secret, because
 
 ## Example
 
-In `~/demo` the script shows `644` first, then `754`. Owner and time will differ on your machine. This is not the mode of a key file. The text below is example output, not a live server.
+In `~/demo` the script shows `644` first, then `754`. Owner and time will differ on your machine. This is not the mode of a key file.
 
 ```bash chmod-demo.sh
 mkdir -p ~/demo

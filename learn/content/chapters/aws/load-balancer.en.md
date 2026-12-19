@@ -34,9 +34,9 @@ Stopping traffic to an unhealthy target is the point of a balancer. If the check
 
 ### The ARN and the subnets are absent on purpose
 
-A load balancer ARN contains an account id. That is why the sample stops at the target group and does not write an ARN. You will see your own ARN in the console. Do not paste it into this course. Subnet ids are absent too. A balancer needs subnets, but those ids must not be invented. First a VPC, then subnets, then a balancer. Remember that order.
+A load balancer ARN contains an account id. That is why the sample stops at the target group and does not write an ARN. You will see your own ARN in the console. Do not paste it into this course. Subnet ids are absent too. A balancer needs subnets, and those ids are created inside an account. First a VPC, then subnets, then a balancer. Remember that order.
 
-A sticky session pins one user to one target. Sometimes that is required, and often it is not. The sample does not turn it on. Learn a stateless health check first. No session count is measured here. Idle timeout will be your choice too. I am not giving a number of seconds as a live metric. The default is in the docs. Change it when the app truly keeps a long request.
+A sticky session pins one user to one target. Sometimes that is required, and often it is not. The sample does not turn it on. Learn a stateless health check first. No session count is measured here. Idle timeout will be your choice too. The default is in the docs. Change it when the app truly keeps a long request.
 
 | | Instance IP | Load balancer |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ The target group below is the shape of a health check. There is no balancer ARN.
 }
 ```
 
-Guess whether the healthy code is 200 or something else. The text below is example output, not a live server.
+Guess whether the healthy code is 200 or something else.
 
 ```output
 shape accepted
@@ -144,5 +144,5 @@ A load balancer ARN contains an account id. The sample does not include one. The
 :::qa
 Why does a sticky session stay off at the start?
 ---
-Sticky pins one user to one target. Often the app does not need that. Learn a stateless health check first. The sample does not turn sticky on, and it does not measure a session count. Idle timeout is also the docs default. Change it when the app truly keeps a long request. I do not give a number of seconds as a live metric.
+Sticky pins one user to one target. Often the app does not need that. Learn a stateless health check first. The sample does not turn sticky on, and it does not measure a session count. Idle timeout is also the docs default. Change it when the app truly keeps a long request.
 :::

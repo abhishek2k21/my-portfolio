@@ -1,196 +1,168 @@
 ---
-title: "Rate limiting"
+title: Rate limiting
 slug: rate-limiting
 section: system-design
-description: "Paanch tokens aur saat calls 5 allowed aur 2 rejected print karte hain. Leaky bucket 3 giraata hai aur 4 rakhta hai."
-tags: ["rate-limit","token-bucket","leaky-bucket"]
-code: java
+description: "Token bucket 5 tokens pe 5 calls allow aur 2 HTTP 429 se reject karti hai; capacity 4 ki leaky bucket 3 units spill karti hai."
+tags: [rate-limit, token-bucket, leaky-bucket]
+code: none
 ---
 
 ## Why it matters
 
-Ek caller itni requests bhej sakta hai ki baaki sab bahar ho jaayein. Rate limit ek cap hai ki ek caller time ki ek khidki mein kitni requests kar sake. Cap ke baad extra calls mana ho jaati hain. Token bucket har allowed call pe ek token kharch karta hai aur bucket khaali hone pe call reject karta hai. Leaky bucket kaam ko steady rate pe nikalta hai aur jo fit na ho use giraata hai. HTTP bahut saari requests ke liye 429 use karta hai. 500 service ke bug jaisa dikhega. Asli job mein public write endpoint ko cap chahiye taaki ek caller poori service na kha jaaye.
+Bina rate limiting ke ek akela noisy caller ya retry storm sabhi doosre users ke liye threads, database connections, aur downstream quotas khatam kar sakta hai. Rate limiter tay karta hai ki ek caller ek time window mein kitni requests bhej sakta hai aur limit paar hone par `429 Too Many Requests` (`500` kabhi nahi) lautata hai. Interview mein aapko sahi algorithm—bursts ke liye **token bucket** ya steady pacing ke liye **leaky bucket**—chunna aur exact math dikhana hota hai. Is lesson ke model mein: `5` tokens aur `7` calls par `5` allow aur `2` reject hote hain, jabki capacity `4`, leak `1`/tick, aur `3, 3, 3` arrivals wali leaky bucket `3` spill karti hai aur `4` rakhti hai.
 
 ## Definition
 
-Rate limit ek cap hai ki ek caller time ki ek khidki mein kitni requests kar sake. Window wahi samay ka tukda hai jise cap cover karta hai. Is lesson ka token program refill nahi karta, taaki aap woh pal dekh sako jab bucket khaali ho. Production token bucket samay ke saath tokens jodta hai, burst size tak. Asli limiter batate waqt woh refill bolo. Yeh file sirf kharch karti hai.
+Rate limiting har caller ke budget ko do classic algorithms se control karti hai:
 
-`TokenBucket` 5 tokens se shuru hota hai aur 7 calls dekhta hai. Paanch calls token kharch karti hain. Do bucket ko khaali paati hain. Print 5 2 hai. Token walk 5, 4, 3, 2, 1, phir 0, phir 0 hai. Allowed 5 hai. Rejected 2 hai.
-
-`LeakyBucket` khaali shuru hota hai, capacity 4, har tick leak 1, arrivals 3, 3, aur 3. Pehla tick 3 leta hai, isliye water 3 hai. Doosra tick 2 tak leak karta hai aur 3 mein se 2 leta hai, isliye 1 girta hai aur water 4 hai. Teesra tick 3 tak leak karta hai aur 3 mein se 1 leta hai, isliye 2 aur girte hain. Spilled 3 hai aur water 4 hai. Print 3 4 hai.
-
-429 se mana karna caller ko dheema hone ko kehta hai. Chhup kar drop limit chhupa deta hai. Yahan dubara nikalne wale prints 5 2 aur 3 4 hain. Yaad kiya hua 7, ya 75, ya 140, kisi aur input ka hai. Jo loop paanch writes mana kare woh chhota check hai. Woh in do buckets ki kamzor picture hai.
+- **Token bucket:** Ismein `capacity` (`5`) tak tokens rehte hain jo steady rate (`R` tokens/sec) par refill hote hain. Har allowed request `1` token kharch karti hai; jab tokens `0` ho jaayein, to aage ki calls `429` se reject hoti hain. Yeh chhote bursts allow karti hai.
+- **Leaky bucket:** Yeh capacity `4` ki ek fixed-size FIFO queue hai jo constant rate (`1` unit/tick) par drain ("leak") hoti hai. Naye bursts bachi jagah bharte hain; capacity se upar aane wala traffic spill (`429`) ho jaata hai. Yeh spiky traffic ko smooth banati hai.
+- **HTTP `429` + `Retry-After`:** Saaf rejection client ko rukne ka signal deta hai, jabki silent drop client se aur tez retries karwata hai.
 
 ## Example
 
-Brute ka matlab pehli seedhi koshish hai: badi service, aur ummeed ki ek caller shareef rahega. Better ka matlab yeh hai ki gino aur mana karo, aur ek kami reh jaati hai, jaise itna dhila limit ki caller phir bhi baaki ko bheed de, ya bina status ka drop. Optimal ka matlab diagram aur dono programs hain, aur ek aisa number jo aap dubara nikaal sako: 5 tokens aur 7 calls 5 2 print karte hain, aur leaky walk 3 4 print karti hai.
+Interview mein **brute**, **better**, aur **optimal** ke order mein samjhao:
+
+- **Brute:** Koi per-caller cap na rakhna, ya fixed-window counter (`INCR key`) lagana jo minute ke ant par reset ho. Caller `11:59:59` par `5` requests aur `12:00:01` par `5` aur bhej sakta hai—yani `2` seconds mein `10` requests (`2x` boundary spike).
+- **Better:** **Sliding window log** ya **leaky bucket** (`capacity = 4`, `leak = 1/tick`) use karo taaki bursts smooth hon. Leaky bucket downstream spikes rokti hai, par strict fixed drain rate un chhote bursts ko bhi delay karta hai jinhein token bucket aaram se handle kar leti.
+- **Optimal:** Redis mein atomic Lua script (`HMGET` `tokens`, `last_refill_ms`) se **token bucket** chalao, `(now - last) * rate` se `capacity` tak refill karo, allow par `1` token kato, aur reject par `429 Too Many Requests` ke saath `Retry-After` aur `X-RateLimit-Remaining` headers bhejo.
 
 :::diagram
-title: Two calls find an empty bucket
-caption: This lesson bucket starts with 5 tokens and sees 7 calls. Five calls are allowed and two are rejected. A rejected call is the one that finds no token.
-lane: calls 1 to 5 | token spent | allowed
-lane: calls 6 and 7 | no token | rejected
+title: Token bucket 5 calls allow aur 2 calls HTTP 429 se reject karti hai
+caption: Saat requests ek 5-token wali bucket par aati hain. Calls 1 se 5 ek-ek token kharch karke backend tak jaati hain, jabki calls 6 aur 7 ko 0 tokens milte hain aur HTTP 429 milta hai.
+lane: caller requests 1-5 | token bucket (5) | backend service
+lane: caller requests 6-7 | empty bucket (0) | http 429 reject
 :::
 
-Bucket 5 tokens se shuru hota hai aur 7 calls dekhta hai. Har allowed call ek kharch karti hai.
+Yahan HTTP `429` contract, gateway policy YAML, aur Redis token-bucket state hai:
 
-```java TokenBucket.java run
-public class TokenBucket {
-    public static void main(String[] args) {
-        // each allowed call spends one token; a call with zero tokens is rejected
-        int tokens = 5;
-        int requests = 7;
-        int allowed = 0;
-        int rejected = 0;
-        for (int i = 0; i < requests; i++) {
-            if (tokens > 0) {
-                tokens--;
-                allowed++;
-            } else {
-                rejected++;
-            }
-        }
-        System.out.println(allowed + " " + rejected);
-    }
+```http
+HTTP/1.1 429 Too Many Requests
+Content-Type: application/json
+X-RateLimit-Limit: 5
+X-RateLimit-Remaining: 0
+Retry-After: 1
+
+{
+  "error": "too_many_requests",
+  "algorithm": "token_bucket",
+  "retry_after_sec": 1
 }
 ```
 
-**Expected output**
-
-```output
-5 2
+```yaml
+rate_limit_policy:
+  algorithm: token_bucket
+  key: "user_id"
+  capacity: 5
+  refill_per_sec: 1
+  reject_status: 429
+  include_retry_after: true
 ```
 
-Capacity 4 hai. Har tick 1 leak karta hai, phir 3, 3, aur 3 ke arrivals use bharne ki koshish karte hain.
-
-```java LeakyBucket.java run
-public class LeakyBucket {
-    public static void main(String[] args) {
-        // each tick leaks one unit, then new arrivals fill what room is left
-        int capacity = 4;
-        int water = 0;
-        int leakPerTick = 1;
-        int[] arrivals = {3, 3, 3};
-        int spilled = 0;
-        for (int arrival : arrivals) {
-            water = Math.max(0, water - leakPerTick);
-            int room = capacity - water;
-            int take = Math.min(room, arrival);
-            spilled += arrival - take;
-            water += take;
-        }
-        System.out.println(spilled + " " + water);
-    }
+```json
+{
+  "bucket_key": "tb:user_42",
+  "tokens": 0,
+  "capacity": 5,
+  "last_refill_ms": 1714560000120,
+  "allowed_in_burst": 5,
+  "rejected_in_burst": 2
 }
 ```
 
-**Expected output**
-
-```output
-3 4
-```
-
-Design us order mein bolo jise sunne wala check kar sake. Requirement pehle aati hai. Ek caller poori service na kha jaaye, aur mana dikhai de. Estimate uske baad aata hai. 5 tokens. 7 calls. Capacity 4. Leak 1. Arrivals 3, 3, aur 3.
-
-Diagram calls 1 se 5 ko token kharch karte dikhata hai, aur calls 6 aur 7 ko bina token. Deep dive program hai. `TokenBucket` 5 2 print karta hai. `LeakyBucket` 3 4 print karta hai. Agar sunne wala token count badle, 5 2 ki hifazat se pehle dubara hisaab karo.
-
-Trade-off woh nuksan hai jo fayde ke saath aata hai. Sakht reject baaki sab ko bachata hai aur caller ko 429 deta hai. Reject ki jagah queue overload ko tab tak chhupati hai jab tak line bahut badi na ho. Sirf IP pe lagi limit kai callers ko ek bucket share karati hai jab woh ek address share karte hain. Yahin ruko.
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Token bucket burst | `5` shuru ke tokens, `7` calls, `0` refill | `5` allowed, `2` rejected (`HTTP 429`) |
+| Token bucket refill ke saath | `capacity = 5`, `refill = 1/sec`, `2 s` mein `7` calls | `7` allowed (`5 + 2` refilled) |
+| Leaky bucket overflow | `capacity = 4`, `leak = 1/tick`, arrivals `3, 3, 3` | `3` spilled, `4` bucket mein bache |
+| Fixed-window boundary spike | `limit = 5/min`, `:59 s` par `5` + `:01 s` par `5` | `2 s` mein `10` requests (`2x` burst) |
+| Redis state per active user | `2` integers (`tokens`, `ts`) + key overhead | `~100 bytes/key` (`10M` users ≈ `1 GB`) |
 
 ## Dry run
 
-Token bucket 5 se shuru karo. Call 1 use 4 kar deti hai. Call 2 use 3 kar deti hai. Call 3 use 2 kar deti hai. Call 4 use 1 kar deti hai. Call 5 use 0 kar deti hai. Calls 6 aur 7 ko 0 milta hai aur woh reject hoti hain. Allowed 5 hai. Rejected 2 hai. 5 2 print karo. Phir leaky bucket, capacity 4, water 0, leak 1. Khaali bucket pe arrival 3 mein se 3 leta hai, isliye water 3 hai aur spill 0 hai. Agla tick 2 tak leak karta hai, room 2 hai, arrival 3 mein se 2 leta hai aur 1 girata hai, aur water 4 hai. Aakhri tick 3 tak leak karta hai, room 1 hai, arrival 3 mein se 1 leta hai aur 2 girata hai. Spilled 1 plus 2 hai, jo 3 hai. Water 4 pe khatam hota hai. 3 4 print karo. Dono prints ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
+Dono buckets ko step by step trace karo. Pehle **token bucket** `5` tokens se shuru hoti hai aur bina refill ke ek saath `7` calls dekhti hai. Calls `1` se `5` tokens ko `5` se `4, 3, 2, 1, 0` karti hain aur allow hoti hain (`allowed = 5`). Call `6` ko `tokens = 0` milta hai aur woh `429` se reject hoti hai; call `7` ko bhi `tokens = 0` milta hai aur reject hoti hai (`rejected = 2`). Ab **leaky bucket** trace karo jiski `capacity = 4`, `leak = 1/tick`, shuru mein `water = 0`, aur arrivals `3, 3, 3` hain:
+- **Tick 1:** Leak `max(0, 0 - 1) = 0`; jagah = `4`; `3` liya; `water = 3`, `spilled = 0`.
+- **Tick 2:** Leak `3 - 1 = 2`; jagah = `2`; `3` mein se `2` liya; `water = 4`, `spilled = 1`.
+- **Tick 3:** Leak `4 - 1 = 3`; jagah = `1`; `3` mein se `1` liya; `water = 4`, `spilled = 1 + 2 = 3`.
+
+Ant mein leaky bucket ka haal: `3` spilled, `4` held.
 
 ## Common mistakes
 
-- Is token program ko aisa bucket maan lena jo refill kare. Yeh 7 calls pe sirf 5 tokens kharch karta hai.
-- Extra call ko bina status ke drop karna. 429 caller ko batata hai kya hua. 500 bug jaisa dikhega.
-- Itna dhila limit ki ek caller phir bhi baaki ko bheed de.
-- Aise refill ka varnan karna jo program karta hi nahi. Production bucket samay ke saath tokens jodta hai, burst tak.
-- In prints pe yaad kiya hua 75 ya 140 bol dena. Yahan prints 5 2 aur 3 4 hain.
+- Quota paar hone par `429 Too Many Requests` ke bajaye `500 Internal Server Error` lautana, jisse clients aur zyada retry karte hain.
+- `429` response mein `Retry-After` header na bhejna, jisse client ko pata nahi chalta kab dubara try kare.
+- Fixed-window counter use karna aur minute boundary par aane wale `2x` burst ko bhool jaana.
+- Token bucket (jo `capacity` tak bursts allow karti hai) aur leaky bucket (jo constant drain rate rakhti hai) ko ek samajhna.
+- Calls ko bina `429` diye chupchaap drop kar dena, jisse API consumers ke liye debugging namumkin ho jaati hai.
 
 ## Summary
 
-- Rate limit ek cap hai ki ek caller time ki ek khidki mein kitni requests kar sake.
-- Token bucket har allowed call pe ek token kharch karta hai. Paanch tokens aur saat calls 5 allowed aur 2 rejected print karte hain.
-- Leaky bucket har tick 1 leak karta hai aur jo fit na ho use giraata hai. Capacity 4 aur arrivals 3, 3, 3 se print 3 4 hai.
-- 429 woh status hai jo caller ko batata hai ki limit lagi. 500 service ke bug jaisa dikhega.
-- Yeh token program refill nahi karta. Production bucket samay ke saath tokens jodta hai, burst tak.
-
-Agla chapter us cap ki jagah hai: ek counter jo har machine share kare, ya har machine pe private counter.
+- **Token bucket:** `5` tokens se shuru hokar `7` burst calls par `5` allow karti hai aur `2` ko `HTTP 429` se reject karti hai.
+- **Leaky bucket:** `capacity = 4`, `leak = 1/tick`, aur `3, 3, 3` arrivals par `3` units spill hoti hain aur `4` bachti hain.
+- **Burst vs. smooth:** Token bucket capacity tak bursts allow karti hai; leaky bucket bursts ko steady drain rate mein badalti hai.
+- **Sahi signal:** Zyada calls ko hamesha `429 Too Many Requests` aur `Retry-After` header se roko, kabhi `500` ya silent drop se nahi.
+- **Fixed-window ki kami:** Burst-sensitive endpoints par naive fixed windows se bacho kyunki boundary par traffic double ho sakta hai.
 
 ## Practice
 
-1. TokenBucket kya print karta hai?
+1. Ek token bucket ki `capacity = 5` hai, shuru mein full hai, aur `1` token/sec refill hoti hai. Agar `0` seconds mein `7` calls aayein to kitni allow aur kitni reject hongi? Agar `7` calls `2` poore seconds mein fail kar aayein to?
 
 :::answer
-5 2. Paanch calls token kharch karti hain aur do bucket ko khaali paati hain. Walk 5, 4, 3, 2, 1, phir 0, phir 0 hai. Inputs 5 tokens aur 7 calls hain.
+`0` seconds mein (bina refill) `5` calls allow hongi aur `2` `429` se reject hongi. `2` poore seconds mein `2` naye tokens refill ho jaayenge, isliye saari `7` calls allow hongi.
 :::
 
-2. LeakyBucket kya print karta hai?
+2. Ek leaky bucket ki `capacity = 4`, `water = 0` hai, aur har tick `1` unit leak hoti hai. Agar arrivals `4, 2, 2` hon, to kitna spill hoga aur kitna paani bachega?
 
 :::answer
-3 4. Ticks ke dauran teen units girte hain, aur bucket 4 pe bhara khatam hota hai. Capacity 4 hai, leak 1 hai, aur arrivals 3, 3, aur 3 hain.
+Tick 1: `0 -> 0`, `4` liya (`water = 4`, `spilled = 0`). Tick 2: leak hokar `3`, jagah `1`, `2` mein se `1` liya (`water = 4`, `spilled = 1`). Tick 3: leak hokar `3`, jagah `1`, `2` mein se `1` liya (`water = 4`, `spilled = 2`). Kul spilled = `2`, bacha hua paani = `4`.
 :::
 
-3. Rejected HTTP call kaun sa status use kare?
+3. Rate limiter ko `500` ke bajaye `429` kyun lautana chahiye?
 
 :::answer
-429, taaki caller limit ko crash se alag pahchane. Giri hui connection yeh nahi kehti. 500 service ke bug jaisa dikhega. Token print 5 2 ginti hai, aur 429 woh status hai jo aap 2 rejected calls pe lagate ho.
-:::
-
-4. Agar limit per IP ho aur kai callers ek address share karein to kya hota hai?
-
-:::answer
-Woh ek bucket share karte hain aur ek doosre ko bheed dete hain. Limit ko us cheez ki key chahiye jise aap bacha rahe ho, jaise caller id. Lesson ke 5 tokens tab ek shared cap honge, aur 2 rejects unpe lagenge jo bucket khaali hone ke baad aayein.
+`500` server crash dikhata hai, jisse client libraries apne aap retry karti hain aur quota limit chhup jaati hai. `429 Too Many Requests` (`Retry-After` ke saath) client ko saaf kehta hai ki dheere chalo.
 :::
 
 ## Interview Q&A
 
 :::qa
-Do buckets mein kya farak hai?
+Token bucket aur leaky bucket ke behavior mein mukhya farq kya hai?
 ---
-Rate limit ek cap hai ki ek caller time ki ek khidki mein kitni requests kar sake. Token bucket bhejne ki ijaazat ginta hai: 5 tokens aur 7 calls 5 allowed aur 2 rejected print karte hain. Leaky bucket yeh smooth karta hai ki paani kitni tez nikle aur baaki giraata hai. Capacity 4, leak 1, aur arrivals 3, 3, 3 se print 3 4 hai. Token file refill nahi karti. Production token bucket samay ke saath tokens jodta hai, burst tak.
+Token bucket `capacity` tak chhote bursts allow karti hai jab tak tokens bache hon, isliye user-facing APIs ke liye best hai. Leaky bucket input spikes ke bawajood ek constant outflow rate rakhti hai, isliye fragile downstream workers ko bachane ke liye best hai.
 :::
 
 :::qa
-Token program refill kyun nahi karta?
+Fixed-window counter window boundaries par `2x` traffic kyun jaane deta hai?
 ---
-Taaki khaali pal saaf dikhe. Walk 5, 4, 3, 2, 1, phir 0, phir 0 jaati hai, aur print 5 2 hai. Asli bucket samay ke saath tokens jodta hai, burst size tak, yahi rate limit ki definition wali time ki khidki hai. Production limiter batate waqt woh refill bolo. Yeh file sirf diye gaye 5 tokens kharch karti hai.
+Agar limit `5` requests per minute hai, to caller `12:00:59` par `5` requests aur `12:01:01` par counter reset hote hi `5` aur requests bhej sakta hai. Dono windows `5` par rehti hain, par backend par `2` seconds mein `10` requests aati hain. Sliding-window ya token-bucket yeh edge spike rokte hain.
 :::
 
 :::qa
-429 kyun?
+Har user ke liye background timer chalaye bina Redis mein token bucket kaise banate hain?
 ---
-Yeh HTTP status hai bahut saari requests ke liye. Caller peeche hat sakta hai. 500 service ke bug jaisa dikhega. Chhup kar drop limit chhupa deta hai. Is lesson mein 7 mein se 2 rejected calls woh hain jinpe 429 hona chahiye. 5 allowed calls ne token kharch kiya aur unhe woh status nahi chahiye.
+Redis hash mein sirf `tokens` aur `last_refill_ms` rakho. Har request par Lua script `elapsed = now - last_refill_ms` nikaalti hai, `elapsed * refill_rate` ko `capacity` tak jodti hai, `tokens >= 1` check karti hai, aur dono fields atomically update karti hai—koi background timer nahi chahiye.
 :::
 
 :::qa
-Agar limit per IP ho aur kai callers ek address share karein to kya hota hai?
+Rate-limited response ke saath kaun se HTTP headers bhejne chahiye?
 ---
-Woh ek bucket share karte hain aur ek doosre ko bheed dete hain. Limit ko us cheez ki key chahiye jise aap bacha rahe ho, jaise caller id. Agar shared bucket 5 tokens se shuru ho, to un callers ki pehli 5 calls allowed hain aur bucket khaali hone ke baad agli calls 2 jaisi rejects hain. Leaky print 3 4 doosra bucket hai aur key ka alag sawal hai.
+Status `429 Too Many Requests` ke saath `Retry-After` (agla token milne tak ke seconds), `X-RateLimit-Limit` (bucket capacity), aur `X-RateLimit-Remaining` (`0`) bhejo. Isse SDKs bina andaza lagaye sahi backoff kar paate hain.
 :::
 
 :::qa
-Reject ki jagah queue kab lagayenge?
+10 million active users ke liye distributed token bucket ko kitni memory chahiye?
 ---
-Jab chhoti der theek ho aur mana theek na ho. Queue ka phir depth hota hai, aur rate-limit chapter ka reject wait ban jaata hai. Queue overload ko tab tak chhupa sakti hai jab tak line bahut badi na ho. Sakht reject baaki sab ko bachata hai aur 429 lautata hai. Is lesson ka token program 7 calls mein se 2 reject karta hai. Woh unhe queue mein nahi daalta.
-:::
-
-:::qa
-Agar koi in buckets ke liye 75 ya 140 bole to kya kaho?
----
-Inputs poochho. Yeh lesson 5 tokens aur 7 calls ke liye 5 2 print karta hai, aur capacity 4 with arrivals 3, 3, aur 3 ke liye 3 4. Yaad kiya hua 7, ya 75, ya 140, kisi aur assumption ka hai. Yahan 7 call count hai, koi azaad print nahi. Jo loop paanch writes mana kare woh chhota check hai, aur yeh in buckets ki kamzor picture hai. 5 se, 7 se, aur leaky ticks se dubara hisaab karo.
+Har key mein do numbers (`tokens` aur `last_refill_ms`) aur Redis key overhead mila kar lagbhag `100` bytes lagte hain. `10 million` active users ke liye yeh lagbhag `1 GB` RAM hai, jo ek chhote Redis shard ya cluster mein aaram se aa jaati hai.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+Rate-limiting algorithms, Redis atomicity, aur HTTP `429` semantics par yeh official docs padho:
 
-1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
-2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
-3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
-4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
-5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
-6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
-7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
-8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)
+1. [Redis Rate Limiting](https://redis.io/glossary/rate-limiting/)
+2. [Redis Lua Scripting](https://redis.io/docs/latest/develop/interact/programmability/eval-intro/)
+3. [AWS API Gateway Throttling](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html)
+4. [HTTP 429 Too Many Requests (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429)
+5. [HTTP Retry-After (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After)
+6. [HTTP Semantics (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html)

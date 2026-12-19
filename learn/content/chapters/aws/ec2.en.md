@@ -77,7 +77,7 @@ The request below is the shape of run-instances. There is no bucket here. The ac
 }
 ```
 
-Guess whether the output contains an instance id. The text below is example output, not a live server.
+Guess whether the output contains an instance id.
 
 ```output
 shape accepted
@@ -131,7 +131,7 @@ Choose stop when the machine should be off and the disk should usually remain. C
 :::qa
 How would you explain an EC2 instance in one answer?
 ---
-EC2 is a virtual machine. I choose a disk with an AMI, I choose CPU and memory with an instance type, and I start one instance. In the sample, ImageId is ami-placeholder, which is not a real id, and the type t3.micro is a lesson choice. The account id, a security group id, and a private key are not in this file. A running instance costs money, so after practice you stop or terminate it.
+EC2 is a virtual machine. You choose a disk with an AMI, choose CPU and memory with an instance type, and start one instance. In the sample, ImageId is ami-placeholder, which is not a real id, and the type t3.micro is a lesson choice. The account id, a security group id, and a private key are not in this file. A running instance costs money, so after practice you stop or terminate it.
 :::
 
 :::qa

@@ -132,7 +132,7 @@
 <table><thead><tr><th></th><th>File</th><th>Directory</th></tr></thead><tbody><tr><td>Kya hai</td><td>Bytes ka mode</td><td>Naam ki table ka mode</td></tr><tr><td>Syntax</td><td><code>chmod 644 file</code> ya <code>chmod u+x file</code></td><td><code>chmod 755 dir</code>, sticky ke liye aakhri <code>t</code></td></tr><tr><td>Kab use karo</td><td>Padhna, likhna, ya program chalana</td><td>List, enter, ya naam jodna aur hatana</td></tr><tr><td>Speed ya memory</td><td><code>x</code> kernel ko exec deta hai</td><td><code>x</code> path traverse karta hai, list nahi</td></tr><tr><td>Common pitfall</td><td><code>777</code> se koi aur script badal sakta hai</td><td><code>w</code> doosri file ka naam hata sakta hai</td></tr></tbody></table>
 <p>Data file pe <code>644</code> choose karo, program pe <code>755</code>, aur secret pe <code>600</code>, kyunki directory ka <code>x</code> chalana nahi, andar jaana hai, aur <code>777</code> likhne ka darwaza khol deta hai.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p><code>~/demo</code> mein script pehle <code>644</code> dikhegi, phir <code>754</code>. Owner aur time aapki machine pe alag honge. Yeh kisi key file ka mode nahi hai. Neeche ka text example output hai, live server nahi.</p>
+<p><code>~/demo</code> mein script pehle <code>644</code> dikhegi, phir <code>754</code>. Owner aur time aapki machine pe alag honge. Yeh kisi key file ka mode nahi hai.</p>
 <figure class="code"><figcaption><span>chmod-demo.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>mkdir -p ~/demo
 printf '#!/bin/sh\necho demo\n' &gt; ~/demo/deploy.sh
 chmod 644 ~/demo/deploy.sh
@@ -194,7 +194,7 @@ ls -l ~/demo/deploy.sh</code></pre></figure>
 <table><thead><tr><th></th><th>File</th><th>Directory</th></tr></thead><tbody><tr><td>What it is</td><td>The mode of the bytes</td><td>The mode of a table of names</td></tr><tr><td>Syntax</td><td><code>chmod 644 file</code> or <code>chmod u+x file</code></td><td><code>chmod 755 dir</code>, and a final <code>t</code> for sticky</td></tr><tr><td>When to use</td><td>Read, write, or run a program</td><td>List, enter, or add and remove a name</td></tr><tr><td>Speed or memory</td><td><code>x</code> lets the kernel exec</td><td><code>x</code> traverses the path, it does not list</td></tr><tr><td>Common pitfall</td><td><code>777</code> lets someone else change the script</td><td><code>w</code> can remove another file's name</td></tr></tbody></table>
 <p>Pick <code>644</code> for a data file, <code>755</code> for a program, and <code>600</code> for a secret, because <code>x</code> on a directory means enter rather than run, and <code>777</code> opens the door to writes.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>In <code>~/demo</code> the script shows <code>644</code> first, then <code>754</code>. Owner and time will differ on your machine. This is not the mode of a key file. The text below is example output, not a live server.</p>
+<p>In <code>~/demo</code> the script shows <code>644</code> first, then <code>754</code>. Owner and time will differ on your machine. This is not the mode of a key file.</p>
 <figure class="code"><figcaption><span>chmod-demo.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>mkdir -p ~/demo
 printf '#!/bin/sh\necho demo\n' &gt; ~/demo/deploy.sh
 chmod 644 ~/demo/deploy.sh

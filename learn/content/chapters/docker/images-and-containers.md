@@ -54,7 +54,7 @@ Image tab choose karo jab aapko template chahiye, aur container tab jab aapko pr
 
 ## Example
 
-`docker pull` image lata hai. `docker run --rm` exit pe container hata deta hai. Neeche ka text example output hai, live server nahi.
+`docker pull` image lata hai. `docker run --rm` exit pe container hata deta hai.
 
 ```bash pull-nginx.sh
 docker pull nginx:1.27

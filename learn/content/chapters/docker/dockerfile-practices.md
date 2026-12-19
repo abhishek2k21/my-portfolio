@@ -68,7 +68,7 @@ EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
 ```
 
-Dot context hai. `-t` naam deta hai. Neeche ka text example output hai, live server nahi.
+Dot context hai. `-t` naam deta hai.
 
 ```bash build-api.sh
 docker build -t demo-api:1 .

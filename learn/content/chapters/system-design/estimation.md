@@ -4,7 +4,7 @@ slug: estimation
 section: system-design
 description: "1000 users ki 20 actions 20000 requests print karti hain, aur 20000 rows, 500 bytes, aur 2 copies 20000000 bytes print karti hain."
 tags: ["estimation","assumption","storage"]
-code: java
+code: none
 ---
 
 ## Why it matters
@@ -29,7 +29,7 @@ Brute ka matlab pehla seedha tarika hai. Yahan brute ek gol number hai jise aapn
 
 Better ka matlab usse behtar kadam hai, jo ab bhi ek kharabi chhodta hai. Better mein aap guna karte ho. Phir bhi har input ko multiply se pehle round kar dete ho. Asli product chhup jaata hai.
 
-Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram assumptions dikhata hai. Ek program 20000 print karta hai. Doosra program 20000000 print karta hai.
+Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram, YAML capacity contract, aur math table saath dikhte hain.
 
 :::diagram
 title: Lesson numbers, not a company's traffic
@@ -37,45 +37,35 @@ caption: These are lesson assumptions. If 10 percent of 1 million accounts are a
 lane: 1 million users | 10 percent active | 100 thousand a day
 :::
 
-Lesson assumption: 1000 users, har ek ki 20 actions. Print product hai.
+Yahan workload aur storage sizing ka contract hai:
 
-```java DailyRequests.java run
-public class DailyRequests {
-    public static void main(String[] args) {
-        // lesson assumption, not a company's private traffic
-        int users = 1000;
-        int actions = 20;
-        int requests = users * actions;
-        System.out.println(requests);
-    }
+```yaml
+service: checkout-activity
+assumptions:
+  daily_users: 1000
+  actions_per_user_per_day: 20
+  bytes_per_row: 500
+  replication_factor: 2   # 1 primary + 1 replica
+  retention_days: 365
+```
+
+```json
+{
+  "daily_requests": 20000,
+  "avg_rps": 0.23,
+  "daily_raw_bytes": 10000000,
+  "daily_replicated_bytes": 20000000,
+  "yearly_replicated_gb": 7.3
 }
 ```
 
-**Expected output**
-
-```output
-20000
-```
-
-Lesson assumption: 20000 rows, har ek 500 bytes, ek primary aur ek replica.
-
-```java StorageBytes.java run
-public class StorageBytes {
-    public static void main(String[] args) {
-        // lesson assumption: 20000 rows, 500 bytes each, primary plus one replica
-        long records = 20000L;
-        int bytesEach = 500;
-        int copies = 2;
-        System.out.println(records * bytesEach * copies);
-    }
-}
-```
-
-**Expected output**
-
-```output
-20000000
-```
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Daily requests | 1,000 users × 20 actions/day | 20,000 req/day |
+| Average RPS | 20,000 req / 86,400 s | 0.23 req/s |
+| Daily raw storage | 20,000 rows × 500 B/row | 10,000,000 B (10 MB) |
+| Daily replicated storage | 10 MB × 2 copies (primary + replica) | 20,000,000 B (20 MB) |
+| 1-year replicated storage | 20 MB/day × 365 days | 7.3 GB |
 
 Diagram alag assumption dikhata hai. 1 million accounts. 10 percent active. 100 thousand ek din. Baaki estimate us number se shuru hota hai. Use 20000 se mat jodo. Woh do alag lessons hain.
 
@@ -106,16 +96,16 @@ Agla chapter speed aur purani value ko ek saath bolega. 960 wahan ek alag sum ha
 
 ## Practice
 
-1. DailyRequests kya print karta hai?
+1. Daily requests formula kya nikaalta hai?
 
 :::answer
-20000. Yeh 1000 guna 20 hai, requests ki lesson ginti, naapa hua peak nahi. Unit us period ki hai jo aapne maani, yahan roz ki 20 actions.
+20000 requests/day. Yeh 1000 guna 20 hai, requests ki lesson ginti, naapa hua peak nahi. Unit us period ki hai jo aapne maani, yahan roz ki 20 actions.
 :::
 
-2. StorageBytes kya print karta hai?
+2. Replicated storage formula kya nikaalta hai?
 
 :::answer
-20000000. Yeh 20000 rows guna 500 bytes guna 2 copies hai. Beech mein 20000 guna 500 hai 10000000. Phir replica usko do guna karta hai.
+20000000 bytes (20 MB). Yeh 20000 rows guna 500 bytes guna 2 copies hai. Beech mein 20000 guna 500 hai 10000000. Phir replica usko do guna karta hai.
 :::
 
 3. Replica hataoge to kya badlega?
@@ -183,7 +173,7 @@ Shard 2 pe, kyunki 42 mod 4 hai 2. Chhe sample users sabse garam shard pe 3 keys
 :::qa
 Do CAP stand-ins kya print karte hain?
 ---
-Dono 5 print karte hain. Ek 5 writes mana karta hai. Doosra 5 accept karta hai aur use divergence kehta hai. Woh concept models hain, cluster nahi. Paanch writes ka loop partitioned cluster nahi hai.
+Dono 5 dikhate hain. Ek 5 writes mana karta hai. Doosra 5 accept karta hai aur use divergence kehta hai. Woh simplified stand-ins hain, cluster nahi. Paanch writes ka model partitioned cluster nahi hai.
 :::
 
 :::qa

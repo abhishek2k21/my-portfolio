@@ -4,7 +4,7 @@ slug: sdlc-stlc
 section: testing-basics
 description: "SDLC is how the product is built. STLC is how that build is checked. Entry starts the check. Exit stops it."
 tags: ["sdlc", "stlc", "entry", "exit"]
-code: java
+code: none
 template: concept
 ---
 
@@ -24,7 +24,7 @@ Entry means the check may start. Exit means the check may stop. Tiny example: th
 
 The product moves in a line because each phase hands the next phase one clear thing. The requirement says what the user asked for. The design says the shape of the screen and the data. The code turns that shape into a program. The test checks that program. The release gives users that build. Maintenance handles later changes. If you call the code the whole SDLC, the design and the release disappear. Cases then grow from a need nobody wrote down. A wrong order starts the check late. A wrong requirement could have been caught on the first day.
 
-The lesson model does not print the whole cycle. It prints code, then test, then release. Code is first because a check needs a build. Test sits in the middle because a release without a check is only a guess. Release is last. The requirement and the design already happened before this print.
+The example table does not show the whole cycle. It shows code, then test, then release. Code is first because a check needs a build. Test sits in the middle because a release without a check is only a guess. Release is last. The requirement and the design already happened before this step.
 
 ### The check has its own cycle
 
@@ -50,53 +50,26 @@ Entry is permission to go forward. Exit is permission to stop. If both are missi
 
 Pick the SDLC when the question is about building, and pick the STLC when the question is about the check, because the two jobs are different.
 
-The programs below are lesson models. They are not a test tool. They print labels so the order and the two yes-or-no lines show up on the screen. No product is checked by itself here.
-
 ## Example
 
-The first model prints three phases in the order a build moves forward. Guess the three lines.
+The first table shows three phases in the order a build moves forward.
 
-```java PhaseOrder.java run
-public class PhaseOrder {
-    public static void main(String[] args) {
-        // lesson model of build order: code, then test, then release
-        System.out.println("code");
-        System.out.println("test");
-        System.out.println("release");
-    }
-}
-```
+| Step | Phase | Cycle | Purpose |
+| :--- | :--- | :--- | :--- |
+| 1 | `Code` | SDLC | Build the feature or fix |
+| 2 | `Test` | SDLC / STLC | Check that build against the rules |
+| 3 | `Release` | SDLC | Ship the verified build to users |
 
-Is the first line code or release? Guess, then read the output.
+The first step is `Code`, because a check needs a build. The second is `Test`. The third is `Release`. The requirement is not in this short table, because it already comes before the code. These three words are not the whole SDLC; they are the stretch where a fresher reverses the order.
 
-```output
-code
-test
-release
-```
+The second table shows the STLC entry and exit gates.
 
-The first line is `code`, because a check needs a build. The second line is `test`. The third line is `release`. The reverse order is not here. The requirement is not in this print, but it already comes before the code. These three words are not the whole SDLC. They are the stretch where a fresher reverses the order.
+| Gate | Condition | Status Required | Action if Not Met |
+| :--- | :--- | :--- | :--- |
+| `Entry` | Build is ready and test data is available | `build-ready` | Do not start testing; wait for the build |
+| `Exit` | No critical or blocker bug remains open | `no-open-blocker` | Hold release sign-off; retest after the fix |
 
-The second model prints entry and exit. Guess both lines.
-
-```java EntryExit.java run
-public class EntryExit {
-    public static void main(String[] args) {
-        // lesson model: the check starts when the build is ready and stops when no blocker is open
-        System.out.println("entry:build-ready");
-        System.out.println("exit:no-open-blocker");
-    }
-}
-```
-
-Is the first line entry or exit? Guess, then read the output.
-
-```output
-entry:build-ready
-exit:no-open-blocker
-```
-
-The first line says the check may start, because the build is ready. The second line says the check may stop, because no blocker is open. The two labels sit together so you do not swap the words. This program does not deploy a build. It only prints the two words you write at the start of a round and at the end of a round.
+The first row says the check may start when the build is ready. The second row says the check may stop when no blocker is open. The two gates stay separate so you do not swap the start and end rules.
 
 Try it yourself. The build is not ready, and a blocker is still open. What should the entry line be, and is exit met?
 
@@ -115,10 +88,10 @@ Entry is not `build-ready`, so the check does not start. Exit is not met either,
 ## Summary
 
 - **Two cycles.** The SDLC builds the product, and the STLC checks that build.
-- **Order.** The lesson model prints code, then test, then release.
+- **Order.** The build order is `code`, then `test`, then `release`.
 - **Entry.** The check starts when the build is ready.
 - **Exit.** The check stops when no blocker is still open.
-- **Model.** These programs show labels. They are not a test tool.
+- **Gate discipline.** Do not log a fail if entry is not met; wait until the check can actually run.
 
 The next chapter is Test Levels. There you will see how wide the check is.
 
@@ -153,7 +126,7 @@ Entry is the yes that allows the check to start. In this lesson that yes is `bui
 :::qa
 In what order do you name the SDLC phases?
 ---
-The requirement and the design come before the code. Then comes code, then test, then release, and after that maintenance. The lesson model prints code, test, and release, because those are the three people reverse. The full cycle is longer than those three words.
+The requirement and the design come before the code. Then comes code, then test, then release, and after that maintenance. The example table shows code, test, and release, because those are the three people reverse. The full cycle is longer than those three words.
 :::
 
 :::qa

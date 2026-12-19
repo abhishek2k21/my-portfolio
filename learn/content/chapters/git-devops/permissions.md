@@ -56,7 +56,7 @@ Data file pe `644` choose karo, program pe `755`, aur secret pe `600`, kyunki di
 
 ## Example
 
-`~/demo` mein script pehle `644` dikhegi, phir `754`. Owner aur time aapki machine pe alag honge. Yeh kisi key file ka mode nahi hai. Neeche ka text example output hai, live server nahi.
+`~/demo` mein script pehle `644` dikhegi, phir `754`. Owner aur time aapki machine pe alag honge. Yeh kisi key file ka mode nahi hai.
 
 ```bash chmod-demo.sh
 mkdir -p ~/demo

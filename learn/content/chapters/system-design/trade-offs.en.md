@@ -2,166 +2,157 @@
 title: Trade-offs
 slug: trade-offs
 section: system-design
-description: Eighty hits and twenty misses sum to 960 ms. A read at age 10 is still inside a 30 second TTL, so it can be stale.
+description: "80 cache hits (2 ms) + 20 misses (40 ms) total 960 ms vs 4,000 ms uncached, trading 3,040 ms savings against stale reads inside a 30s TTL."
 tags: [trade-off, cache, latency]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Every design improves one thing and makes another worse. An interviewer wants you to name the loss. Not only the gain. Where you'll see this in a real job is a fast copy that can show an old value. If you say only the speed, the design is unfinished. This chapter does the arithmetic on two lesson assumptions. `TradeoffTime` prints 960. `StaleRead` prints 1. Neither number is a company's traffic. They are the lesson inputs. You can change them and compute again.
+Every architecture choice improves one property while degrading another. In a system design interview, naming only the upside ("caching makes it faster") signals an incomplete answer—you must quantify both the **gain** and the **loss**, and state the condition under which each side wins. Under this lesson's baseline—`100` sequential read units where an origin call takes `40 ms` and a cache hit takes `2 ms`—an `80%` hit rate (`80` hits, `20` misses) drops total time from `4,000 ms` to `960 ms`, at the cost of serving potentially stale data while a read at `age = 10 s` sits inside a `30 s` TTL.
 
 ## Definition
 
-A trade-off is a choice where one thing improves and another gets worse. You name both. Then you say which side wins under which condition.
+A trade-off pairs a measurable gain with an explicit failure or staleness cost:
 
-The choice in this lesson is a copy. The copy is fast. The copy can be old. The origin is slow. The origin gives the current value. Do not say only fast. Name the old value too.
-
-Here is the small arithmetic. 80 hits, 2 ms each, and 20 misses, 40 ms each, sum to 960 ms. That is the added time of 100 requests. It is not one user's wait. An age of 10 seconds, inside a TTL of 30 seconds, is still inside the window. The value can be stale.
-
-## How it works
-
-### The speed arithmetic
-
-With no copy, every request goes to the origin. The lesson assumption is this. 100 requests, 40 ms each. That is 4000 ms. With a copy, 80 requests take 2 ms. 20 still take 40 ms. The program does `80 * 2 + 20 * 40`. 160 plus 800 is 960. The gain is the drop from 4000 to 960. The difference is a sum of 3040 ms. The loss is that some of the 80 hits can be old.
-
-The program does not say that 960 ms is one user's wait. It is the added time of 100 requests, one after another, so the comparison stays direct. Parallel workers do not turn this number into wall-clock time. The unit is a sum of milliseconds. Not a count of machines. Not a count of users.
-
-The hit rate is an assumption. If the hits become 50 and the misses become 50, the sum changes. 50 times 2 is 100. 50 times 40 is 2000. The sum is 2100 ms. In an interview, say the inputs first. Then multiply. A person who memorized 960 without 80 and 20 will miss the next question.
-
-### The stale arithmetic
-
-`StaleRead` takes a TTL of 30 seconds and a read age of 10 seconds. `age < ttl` is true. The print is 1. 1 means this read is still inside the window. The value can be stale. The print would be 0 if the age were outside the TTL. Then the lesson rule is to treat the copy as a miss. At age 30 the comparison is false. At age 31 it is false too. The print is 0.
-
-This program does not read a clock. Age and TTL are inputs. In production, a shorter TTL means less stale data. Misses rise. The 20 in `TradeoffTime` gets bigger. 960 rises. That is the same trade-off. You give up speed to gain freshness.
-
-:::diagram
-title: A hit skips the shelf
-caption: The counter answers from the list. A miss still walks to the shelf. The list is faster and can be old.
-lane: reader | counter list | shelf
-:::
-
-The diagram shows three boxes. The reader asks. The counter list is the fast copy. The shelf is the origin. A hit answers from the list. It does not reach the shelf. A miss walks to the shelf. The list is fast and can be old. The shelf is slow and gives the current value. Do not erase the box names. The reader, the list, and the shelf do different work.
-
-Other choices are said the same way. A replica adds reads and brings lag. A shard makes one machine's set smaller and makes a join ask in many places. A queue holds a burst and gives a long wait to the request at the end of the line. Each time, two sentences. What you gained. What you lost. Then one number, with the inputs.
-
-| | cache hit | origin read |
-| --- | --- | --- |
-| What it is | An answer from the list | An answer from the shelf |
-| Syntax | 2 ms, a lesson input | 40 ms, a lesson input |
-| When to use | When an old value is acceptable | When the value must be current |
-| Speed or memory | Fast, and it uses list memory | Slow, and it loads the origin |
-| Common pitfall | Treating every hit as correct | Sending every read to the origin |
-
-Which one should you pick? A copy for data like a menu, where 10 seconds old is acceptable. The origin for a fee or a seat lock, where an old value sells the wrong ticket. `TradeoffTime` is the menu arithmetic. A seat lock is not justified by this number. If the wrong seat is sold, the speed of 960 does not cover that loss.
+- **Latency vs. freshness (caching):** Serving from a cache cuts read time (`2 ms` vs. `40 ms`), but any read with `age < ttl` (`10 s < 30 s`) can return stale data if the origin changed after the cache filled.
+- **Read scaling vs. replication lag:** Adding read replicas increases read throughput, while asynchronous replication introduces replica lag where a user may not immediately see their own write.
+- **Write scaling vs. cross-shard queries:** Sharding shrinks per-node data, while queries lacking the shard key must scatter-gather across shards.
+- **Burst absorption vs. queue wait:** Queuing absorbs spikes without dropping requests, while tail requests wait in the buffer.
 
 ## Example
 
-First the added time. Then the stale window. The guess is 960, then 1.
+In an interview, walk through **brute**, **better**, and **optimal**:
 
-```java TradeoffTime.java run
-public class TradeoffTime {
-    public static void main(String[] args) {
-        // lesson assumption: 80 hits at 2 ms and 20 misses at 40 ms
-        int total = 80 * 2 + 20 * 40;
-        System.out.println(total);
-    }
-}
-```
+- **Brute:** Route `100%` of reads directly to the origin database (`100 × 40 ms = 4,000 ms` total read work). Every response is `100%` fresh, but the origin melts under read-heavy traffic such as product catalogs or menus.
+- **Better:** Add a cache with a long static TTL (`300 s`) on every endpoint without distinguishing staleness tolerance. Latency drops dramatically, but placing a seat lock or fee balance behind a `300 s` cache causes double-selling and wrong charges.
+- **Optimal:** Apply **selective caching with bounded TTLs and explicit invalidation**—cache stale-tolerant reads (menus, profiles) with a `30 s` TTL (`80` hits × `2 ms` + `20` misses × `40 ms` = `960 ms`, saving `3,040 ms`), while routing freshness-critical reads (seat locks, payment balances) straight to the authoritative origin.
 
-**Expected output**
-
-```output
-960
-```
-
-```java StaleRead.java run
-public class StaleRead {
-    public static void main(String[] args) {
-        // a read at age 10 is still inside a 30 second TTL, so it can be stale
-        int ttl = 30;
-        int age = 10;
-        System.out.println(age < ttl ? 1 : 0);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-```
-
-80 times 2 is 160. 20 times 40 is 800. 160 plus 800 is 960. With no copy, 100 times 40 is 4000. The difference is a sum of 3040 ms. Not one user's latency. The age is 10. The TTL is 30. The comparison is true. The print is 1. If the age were 30 or more, the print would be 0. At age 31 it is 0 as well.
-
-Try it yourself. If the hits are 50 and the misses are 50, what is the sum?
-
-:::answer
-50 times 2 is 100. 50 times 40 is 2000. The sum is 2100 ms. The hit rate fell, so the gain from the copy got smaller. The 1 from the TTL does not change in this question.
+:::diagram
+title: Cache hits skip the origin shelf while misses pay the origin cost
+caption: Readers check the fast counter list first (2 ms). An 80% hit rate skips the 40 ms origin shelf, trading 3,040 ms in total latency savings for potential staleness inside the 30s TTL.
+lane: reader | cache counter (2 ms) | origin shelf (40 ms)
 :::
+
+Here is the HTTP `Cache-Control` contract, JSON freshness telemetry, and cache policy YAML:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: public, max-age=30, stale-while-revalidate=5
+Age: 10
+X-Cache: HIT
+```
+
+```json
+{
+  "resource": "campus_menu",
+  "ttl_sec": 30,
+  "age_sec": 10,
+  "is_within_ttl": true,
+  "may_be_stale": true,
+  "latency_ms": 2
+}
+```
+
+```yaml
+caching_tradeoff_policy:
+  menu_catalog:
+    mode: cache_aside
+    ttl_sec: 30 # 10s age is valid (stale-tolerant)
+    expected_hit_rate: 0.80
+  seat_lock_and_fee:
+    mode: bypass_cache
+    ttl_sec: 0 # must read authoritative origin (40 ms)
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Uncached origin baseline | `100` reads × `40 ms` origin | `4,000 ms` total, `0 s` staleness |
+| 80% cache hit workload | `80 × 2 ms` + `20 × 40 ms` | `960 ms` total (`3,040 ms` saved) |
+| 50% cache hit workload | `50 × 2 ms` + `50 × 40 ms` | `2,100 ms` total (`1,900 ms` saved) |
+| Freshness window (`age = 10 s`) | `ttl = 30 s`, `age < ttl` (`10 < 30`) | Cache HIT (`1` = potentially stale) |
+| Expired entry (`age = 30 s`) | `ttl = 30 s`, `age < ttl` (`30 < 30` false) | Cache MISS (`0` = re-fetch origin) |
+
+## Dry run
+
+Trace `100` sequential read requests and a single `Age: 10` check under a `30`-second TTL. Without a cache, all `100` requests hit the origin at `40 ms` each (`100 × 40 = 4,000 ms`). With caching at an `80%` hit rate, `80` requests hit the cache (`80 × 2 = 160 ms`) and `20` miss and hit the origin (`20 × 40 = 800 ms`), summing to `160 + 800 = 960 ms`—a `3,040 ms` reduction. (If the hit rate drops to `50%`, `50 × 2 + 50 × 40 = 2,100 ms`.) Now inspect a single hit arriving `10` seconds after the key was cached (`ttl = 30 s`). Since `10 < 30` is true (`1`), the cache serves the value in `2 ms` without calling the origin, meaning the caller accepts up to `30` seconds of staleness. Once `age` reaches `30` or `31`, `age < ttl` is false (`0`), so the cache treats it as a miss and refreshes from the origin in `40 ms`.
 
 ## Common mistakes
 
-- Naming only the gain and leaving out the loss. The loss of a fast copy is an old value.
-- Calling 960 one user's wait. It is the added time of 100 requests. The difference of 3040 is a sum too.
-- Calling 960 a measured number from a company. The inputs 80, 2, 20, and 40 are lesson assumptions.
-- Treating a read inside the TTL as always fresh. Age 10, TTL 30, print 1, which means it can be stale.
-- Justifying a seat lock with this copy. An old value sells the wrong thing there. 960 does not cover that loss.
-- Leaving the boxes in the diagram unnamed. The reader, the list, and the shelf do different work.
+- Pitching caching as pure upside ("reduces latency from `4,000 ms` to `960 ms`") without mentioning the `30 s` staleness window.
+- Reading `960 ms` as a single user's wall-clock wait rather than the cumulative read time across `100` requests in this model.
+- Memorizing `960 ms` without remembering the inputs (`80` hits × `2 ms` + `20` misses × `40 ms`); changing hit rate to `50/50` changes the total to `2,100 ms`.
+- Putting strong-consistency data (seat locks, account balances, fees) behind a `30 s` TTL cache just to chase higher hit rates.
+- Shortening TTL to `1 s` without realizing misses rise, pushing total latency back toward `4,000 ms` and loading the origin.
 
 ## Summary
 
-- A copy is fast and can show an old value. Name both sides, not only the speed.
-- 960 is the sum of 80 hits at 2 ms and 20 misses at 40 ms. 160 plus 800 is 960.
-- Without a copy, the same 100 requests are a sum of 4000 ms. The difference is a sum of 3040 ms, not one user's wait.
-- Age 10 is still inside a TTL of 30, so the value can be stale. The program prints 1. At age 30 or 31 the print is 0.
-- Change the inputs and the print changes. At 50 hits and 50 misses the sum is 2100. Memorizing 960 is not enough.
-
-The next chapter does the arithmetic of a short code and a redirect. A copy shows up there too, one hop on a hit and two hops on a miss.
+- **Quantify both sides:** An `80%` hit rate cuts `100`-request read time from `4,000 ms` to `960 ms` (`3,040 ms` saved), while reads at `age = 10 s < 30 s` TTL can be stale.
+- **Inputs drive math:** At `50` hits and `50` misses, total time rises to `2,100 ms`; always state hit rate, hit latency, and miss latency.
+- **TTL boundary:** At `age = 10 s` (`< 30 s`), the cache serves (`1`); at `age >= 30 s`, the entry expires (`0`) and fetches fresh origin data.
+- **Workload fit:** Cache stale-tolerant reads like menus or catalogs (`2 ms`), and bypass cache for seat locks or fees (`40 ms`).
+- **Universal pattern:** Every distributed choice—replicas (throughput vs. lag), shards (scale vs. joins), queues (bursts vs. wait)—carries an explicit trade-off.
 
 ## Practice
 
-1. How does `TradeoffTime` become 960?
+1. If a cache hit takes `2 ms`, an origin miss takes `40 ms`, and `100` requests have a `50%` hit rate (`50` hits, `50` misses), what is the total latency compared to uncached?
 
 :::answer
-80 hits, 2 ms each, sum to 160. 20 misses, 40 ms each, sum to 800. 160 plus 800 is 960. That is the added time of 100 requests, not one user's wait. Without a copy those same 100 requests are 4000 ms.
+Cached total is `50 × 2 + 50 × 40 = 100 + 2,000 = 2,100 ms`, compared to `4,000 ms` uncached—saving `1,900 ms` (less than the `3,040 ms` saved at an `80%` hit rate).
 :::
 
-2. When does `StaleRead` print 0?
+2. With `TTL = 30` seconds, does a read at `age = 30` seconds count as a valid cache hit or a miss?
 
 :::answer
-When the age is not smaller than the TTL. At age 30 or 31 the comparison is false and the print is 0. The lesson rule is to treat that read as a miss. At age 10 the print stays 1, because 10 is smaller than 30.
+A miss (`30 < 30` is false). Once age reaches or exceeds the `30`-second TTL, the cached copy is expired and the request falls back to the origin.
+:::
+
+3. Why shouldn't a ticket-booking seat lock use a `30`-second TTL cache?
+
+:::answer
+A seat lock requires real-time accuracy. Serving a `10`-second-old cached `AVAILABLE` status (`2 ms`) lets two buyers claim the same seat, causing a double-sell whose cost far outweighs `38 ms` of saved read latency.
 :::
 
 ## Interview Q&A
 
 :::qa
-When is a trade-off answer unfinished?
+How should you state a trade-off clearly in a system design interview?
 ---
-When you name only the win. The win of a copy is speed, the sum of 960 versus 4000 in TradeoffTime. The loss is that a hit can be old. StaleRead prints 1 at age 10 and a TTL of 30, which means the window is still open. Without both sentences the design is a feature list, not a pitch. Say the difference of 3040 too, with the unit.
+State what you gain, what you lose, and a concrete metric for each: "Adding a `30 s` cache cuts `100`-request read cost from `4,000 ms` to `960 ms` at an `80%` hit rate, at the cost of serving up to `30 s` stale data for reads inside the TTL."
 :::
 
 :::qa
-Why not call 960 ms latency?
+What happens to origin load and total latency if you shrink the TTL from 30 seconds to 5 seconds?
 ---
-Latency is the wait of one request. 960 is the added time of one hundred requests, one after another. Parallel workers do not turn this sum into wall-clock time. In an interview, say the unit. A sum of milliseconds, not a count of users, not a count of machines. The inputs are 80, 2, 20, and 40. Without them 960 has no meaning.
+Freshness improves (max staleness drops from `30 s` to `5 s`), but cache misses increase (say from `20` to `50` out of `100`), raising total latency from `960 ms` to `2,100 ms` and increasing origin database load.
 :::
 
 :::qa
-What changes when you shorten the TTL?
+How can you get both low latency and high freshness without waiting for a 30s TTL to expire?
 ---
-The stale window gets smaller. The age falls outside the TTL sooner. StaleRead moves toward 0. At age 30 or 31 the print is already 0. Misses rise, so the second term in TradeoffTime gets bigger and 960 rises. You gained freshness and lost speed. That is the choice. One TTL is not right for every kind of data.
+Use active cache invalidation (delete or update the cache key on every origin write) alongside a safety TTL (`30 s`), or use `stale-while-revalidate` so callers get `2 ms` responses while a background fetch refreshes the key.
 :::
 
 :::qa
-Which data is wrong to copy?
+Give another example of a system design trade-off besides caching.
 ---
-Data where an old value causes harm. A seat or a fee stays on the origin in this lesson. A menu or a poster can be 10 seconds old, so a copy is acceptable. TradeoffTime is menu-style arithmetic. Do not use it as proof for a seat lock. If the wrong seat is sold, the speed of 960 does not cover that loss.
+Asynchronous read replicas increase read throughput and isolate analytics from the primary, at the cost of replication lag where a user who just updated their profile might briefly read old data (mitigated by read-your-own-writes routing).
 :::
 
 :::qa
-How do you say the assumptions in an interview?
+Why does `80 * 2 + 20 * 40 = 960 ms` not represent one user's single-request latency?
 ---
-First the numbers and the units. 80 hits, 2 ms, 20 misses, 40 ms. Then multiply. 160 plus 800 is 960. Then say this is a lesson assumption, not a live graph from a service. If the listener changes the hits to 50, compute 2100, and do not stay stuck on 960. 50 times 2 is 100. 50 times 40 is 2000. A person who can recompute has understood the trade-off.
+`960 ms` is the sum across `100` requests (`80` fast `2 ms` hits + `20` slower `40 ms` misses). An individual user sees either `2 ms` on a hit or `40 ms` on a miss—an average of `9.6 ms` per request.
 :::
+
+## Problems
+
+Read these official references on HTTP caching, replication trade-offs, and Redis eviction/TTL policies:
+
+1. [HTTP Caching (RFC 9111)](https://www.rfc-editor.org/rfc/rfc9111.html)
+2. [HTTP Cache-Control Header (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)
+3. [Redis Client-Side Caching](https://redis.io/docs/latest/develop/use/client-side-caching/)
+4. [Redis Key Expiration (EXPIRE)](https://redis.io/docs/latest/commands/expire/)
+5. [PostgreSQL Streaming Replication](https://www.postgresql.org/docs/current/warm-standby.html#STREAMING-REPLICATION)
+6. [CloudFront Cache Behavior](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html)

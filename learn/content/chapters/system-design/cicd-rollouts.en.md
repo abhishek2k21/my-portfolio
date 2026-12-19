@@ -2,162 +2,168 @@
 title: "CI/CD rollouts and production security"
 slug: cicd-rollouts
 section: system-design
-description: "Five percent of 200 requests is a canary of 10, and 6 instances in batches of 2 take 3 rolling steps."
-tags: ["cicd", "canary", "rollout"]
-template: concept
-code: java
+description: "Canary, blue-green, and rolling deployments, automated rollback gates, and backward-compatible DB migrations."
+tags: ["cicd","canary","rollout"]
+code: none
 ---
 
 ## Why it matters
 
-A new build that lands on every user at once lets one bug hit everyone. An interviewer asks how much traffic sees the new code first, and whether rollback was said before the start or hoped for later. Where you'll see this in a real job: a new build of a fee page goes to a small share first, a secret does not live in git, and the deploy login does not read the customer table. The lesson assumption is that 5 percent of 200 requests is 10. Six instances in a batch of 2 take 3 steps. This is not a measured deploy from a product.
+Shipping code is more than `git push`: if a new release has a bug and hits 100% of production traffic at once, the entire site goes down. Production rollout pipelines are designed to keep the blast radius small (e.g., 5% canary traffic), trigger automated rollbacks on error-rate or latency spikes, and allow old (`v1`) and new (`v2`) pods to share the same database safely. Zero-downtime deploys and fast, automated rollbacks are what separate reliable teams from outage-prone ones.
 
 ## Definition
 
-CI means the pipeline builds and tests every change. CD means a tested build can go to production. A rollout is how you shift traffic onto the new build. Blue-green keeps two full copies and switches in one move. A canary sends a small share first. Rolling replaces a few instances at a time.
+A CI/CD rollout is the controlled process of releasing a new build to production without downtime or an unbounded blast radius.
 
-Picture two notice boards. Blue-green swaps the whole board at once. A canary shows the new board to ten people first. Rolling replaces the boards two at a time, and during that work the old board and the new board both hang.
+A **rolling update** replaces old pods in small batches (`maxSurge`, `maxUnavailable`). **Blue-Green** runs two full fleets (Blue = v1, Green = v2) and flips the load balancer at once—giving near-instant rollback at 2x compute cost. A **canary rollout** routes 1%–5% of traffic to `v2` first, watches `5xx` rate and p99 latency gates, and only promotes to 25% -> 100% if metrics stay within SLO.
 
-A tiny example: `CanarySlice` prints 10. `RollingSteps` prints 3.
+**Expand-and-contract** is the rule for database migrations: while `v1` and `v2` run side by side, schema changes must be backward-compatible (add nullable column -> dual-write -> deploy `v2` -> drop legacy column in a later release).
 
-## How it works
-
-### Three ways to shift traffic
-
-Blue-green runs two full copies. Call the old copy blue and the new copy green. Traffic moves to green in one switch. The first moment the new build is visible, all of the traffic is new. Rollback is a switch back to blue. The price is that you pay for two full copies, even before the switch. A bad switch hits everyone at once if you never watched a small share.
-
-A canary sends a small share first. `CanarySlice` sets `traffic` to 200 and `percent` to 5. The expression multiplies first, then divides by 100. 200 times 5 is 1000, and 1000 divided by 100 is 10. The print is 10. The other 190 stay on the old build, in this lesson's picture. In integer arithmetic, 5 divided by 100 is 0, so do not divide first. The file multiplies first, which is why 10 appears. Ten requests can miss a rare bug. The canary can look fine and the rest of the traffic can fail later.
-
-Rolling replaces instances a few at a time. `RollingSteps` sets `instances` to 6 and `batch` to 2. 6 divided by 2 is 3. The print is 3. Each step replaces 2 instances. 6 divides evenly by 2, so no instance is left over. During those 3 steps, the instances that are not replaced yet still run the old code. The old build and the new build both serve. They must tolerate each other's data, or a request in the middle can break.
-
-### Flag, secret, and rollback
-
-A feature flag is a switch inside the running code. The build can already be deployed on the machines while the new behavior stays off. A canary sends traffic to the new build. A flag can open the behavior for a small share after the build is already on every machine. Both exist so a bad change does not hit everyone at once. In this lesson the canary number is 10. The flag has no separate percent.
-
-A secret is a password or a key the app needs. It is not committed to the git repo. Anyone who can read the repo would read the secret. The secret lives in a separate store. The deploy identity is the login the pipeline runs as. Least privilege means that login holds only the rights it needs. It may pull the new build and read the secret store it needs. Reading the customer table is not its job. An extra right lets a bad pipeline carry customer rows away.
-
-Rollback is the plan you say before you start. "If the canary's 10 requests look wrong, send the traffic back to the old build." Hoping after the canary looks wrong is not a plan. On blue-green the plan is a switch back. On rolling the plan is to put the old build back on the instances you already changed, and to stop the next batch.
-
-:::diagram
-title: A canary watches a small share first
-caption: The pipeline builds the new version, the canary watches 10 requests first, and the rest of the fleet moves only after that share looks right.
-lane: pipeline | canary | rest of fleet
-:::
-
-| | blue-green | canary | rolling |
-| --- | --- | --- | --- |
-| What it is | Two full copies, one switch | A small share first | A few instances at a time |
-| How much traffic sees the new build first | Everyone, at the switch | 5 percent of 200, which is 10 | The first batch, 2 of 6 |
-| Rollback | Switch back to the old copy | Stop the slice, send traffic to the old build | Put the old build on the instances already changed |
-| When to use | You can pay for two copies | You want to watch 10 requests first | You cannot keep two full copies |
-| Common pitfall | A bad switch hits everyone | 10 requests can miss a rare bug | During 3 steps both builds serve |
-
-Which one should I pick? Blue-green when you can pay for two full copies and you want one switch. A canary when you want to watch 10 first. Rolling when you cannot keep two copies, and the two builds must tolerate each other in the middle. The prints are 10 and 3. Change the traffic or the batch and the prints change.
-
-Say it again. Five percent of 200 is 10. Six instances in a batch of 2 take three steps. A secret does not go into git. The deploy login does not read the customer table. Rollback is said before the start.
+The requirement is clear: avoid capacity drops during rollout, cap blast radius at <= 5%, and complete rollbacks in under 60 seconds.
 
 ## Example
 
-The canary first. Then rolling. Guess: 10, then 3.
+Brute means the first naive approach. In a brute design, a deploy script stops all 20 pods at once to start `v2`, and runs `ALTER TABLE RENAME COLUMN` in the same step. Users hit 2–3 minutes of hard downtime, and rolling back takes 15 minutes of manual recovery.
 
-```java CanarySlice.java run
-public class CanarySlice {
-    public static void main(String[] args) {
-        // 5 percent of 200 requests
-        int traffic = 200;
-        int percent = 5;
-        System.out.println(traffic * percent / 100);
-    }
-}
-```
+Better means an improved step that still leaves a flaw. In a better design, rolling updates (`batch = 4`) prevent full downtime, yet there are no automated canary metric gates and DB migrations remain destructive. A bug rolls across all 20 pods before anyone notices an alert, and `v1` pods crash on rollback because the old column was dropped.
 
-**Expected output**
+Optimal means automated canary rollouts + SLO rollback gates + expand-and-contract migrations. The diagram below shows the 95%/5% canary split and automated gate.
 
-```output
-10
-```
-
-```java RollingSteps.java run
-public class RollingSteps {
-    public static void main(String[] args) {
-        // 6 instances, 2 at a time
-        int instances = 6;
-        int batch = 2;
-        System.out.println(instances / batch);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-```
-
-The comment in `CanarySlice` says this is 5 percent of 200 requests. `traffic` is 200. `percent` is 5. The next line prints `traffic * percent / 100`. 200 times 5 is 1000. 1000 divided by 100 is 10. The integer division is exact here. `println` writes 10. The other requests are not in this print. The print is only the first share.
-
-The comment in `RollingSteps` says there are 6 instances, 2 at a time. `instances` is 6. `batch` is 2. `println` writes 6 divided by 2, which is 3. Each step replaces two instances. The ones not replaced yet still run the old code. Both numbers are inputs for this lesson, not a measured time from a deploy.
-
-Try it yourself. What is 10 percent of 200? What does the file print?
-
-:::answer
-20. 200 times 10, divided by 100, is 20. The file keeps the percent at 5, so it prints 10. `RollingSteps` still prints 3, because 6 and 2 did not change.
+:::diagram
+title: Canary rollout gates promotion on live metrics
+caption: Load balancer sends 95% traffic to stable v1 and 5% to canary v2. Metrics gate promotes v2 only if 5xx and p99 stay within SLO, otherwise rolls back.
+lane: Load Balancer | Canary v2 (5% Traffic) | Metrics Gate (SLO Check) | Auto Rollback or Promote
 :::
+
+Below is a realistic Kubernetes / Argo Rollouts canary configuration contract:
+
+```yaml
+rollout_strategy:
+  canary:
+    max_surge: 2
+    max_unavailable: 0
+    steps:
+      - setWeight: 5
+      - pause: { duration: 180s }
+      - analysis:
+          max_5xx_rate_percent: 0.5
+          max_p99_latency_ms: 120
+      - setWeight: 25
+      - pause: { duration: 300s }
+      - setWeight: 100
+```
+
+For `v1` and `v2` coexistence, an expand-and-contract SQL migration contract avoids breaking rollbacks:
+
+```sql illustrative
+-- Step 1 (Expand): add new nullable column while v1 still reads/writes old column
+ALTER TABLE orders ADD COLUMN total_paise BIGINT;
+-- Step 2: deploy v2 writing both total_inr and total_paise, backfill old rows
+-- Step 3 (Contract, only after 100% v2): drop legacy column in a later release
+```
+
+Now check the blast radius, capacity, and rollout time math on a 20-pod fleet serving 10,000 RPS:
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Total fleet capacity | 20 pods serving 10,000 RPS (500 RPS/pod) | 0% capacity loss with `maxUnavailable: 0` |
+| Big-bang deploy blast radius | 100% traffic switched at once | 10,000 RPS affected if v2 has a bug |
+| Canary 5% blast radius | 5% weight (1 canary pod = 500 RPS) | Max 500 RPS exposed; auto-abort in <= 60s |
+| Rolling update batches | 20 pods, `maxSurge: 2`, 30s readiness/batch | 10 batches = ~5 min total rollout |
+| Blue-Green compute overhead | 20 Blue + 20 Green pods during deploy | 2x compute cost (40 pods), < 5s rollback |
+
+The trade-off has two sides. Canary rollouts minimize blast radius (5%) with automated validation, but add pipeline complexity and lengthen total deploy time (10+ min). Blue-Green gives < 5s rollback, but requires 2x compute capacity during the cutover window.
+
+## Dry run
+
+Suppose 20 pods of `order-service` serve 10,000 RPS on `v1`. CI pushes `v2.14` and triggers the rollout. Step 1 spins up canary pods with `maxSurge: 2`. Once `/healthz` readiness passes, the Load Balancer shifts 5% of traffic (`500 RPS`) to `v2.14`, leaving `9,500 RPS` safely on `v1`.
+
+Suppose `v2.14` has a null-pointer bug on checkout that throws `500` errors. Within 45 seconds, the Metrics Gate observes a `3.2%` `5xx` rate on the canary (above the `0.5%` threshold). The gate aborts the rollout, resets canary weight to `0%`, and drains traffic back to `v1`. 95% of users never see the outage.
 
 ## Common mistakes
 
-- Calling 10 the whole traffic. It is 5 percent of 200, and the other 190 stay on the old build.
-- Saying only the new code runs during a rolling update. During the 3 steps both builds run.
-- Dividing the percent by 100 first. In integer arithmetic, 5 divided by 100 is zero.
-- Putting a secret in the git repo, or letting the deploy login read the customer table.
-- Thinking of rollback after the canary looks wrong. You say the plan before the start.
+- Running destructive schema changes (`DROP COLUMN`, `RENAME COLUMN`) in the same deploy as app code; rolling back crashes `v1` pods against the missing column.
+- Deploying without a readiness probe (`/readyz`), causing new pods to receive live traffic before JVM/cache warm-up and return `502`/`503`.
+- Setting a tiny canary pause window (10s); catching slow memory leaks or rare code paths requires at least a 2–5 minute observation window.
+- Baking production secrets (API keys, DB passwords) into Docker images or git repos instead of injecting them from a runtime secret manager.
 
 ## Summary
 
-- **Canary.** Five percent of 200 requests is 10, and the rest stay on the old build.
-- **Rolling.** Six instances in a batch of 2 take 3 steps, and both builds run during them.
-- **Blue-green.** Two full copies change with one switch, and rollback is a switch back.
-- **Flag.** The build can be deployed while the new behavior stays off behind a switch.
-- **Rights.** A secret does not live in git, and the deploy login does not read the customer table.
+- **Blast radius control.** A canary rollout (5% -> 25% -> 100%) limits a buggy release on a 10,000 RPS fleet to 500 RPS.
+- **Zero-downtime rolling.** Setting `maxUnavailable: 0` and `maxSurge: 2` keeps fleet capacity at 100% throughout the rollout.
+- **Automated rollback gates.** When `5xx > 0.5%` or `p99 > 120 ms`, the pipeline reverts traffic to `v1` automatically without human intervention.
+- **Expand-and-contract DBs.** Keep schema migrations additive and backward-compatible so `v1` and `v2` coexist and rollbacks stay safe.
+- **Blue-Green vs Canary.** Blue-Green gives < 5s rollback at 2x compute cost; Canary validates progressively with minimal extra compute.
 
-Next is the news feed. A feed fanout is a write path you would canary before you send it to every follower.
+The next chapter covers circuit breakers, which automatically short-circuit calls to failing downstream dependencies.
 
 ## Practice
 
-1. What does `CanarySlice` print, and how does 10 arise?
+1. On a 20-pod fleet handling 10,000 RPS, if a 5% canary release has a bug causing `500` errors, how many RPS are exposed?
 
 :::answer
-10. Traffic is 200 and the percent is 5. Multiply first, 1000, then divide by 100, and the result is 10. That is the first share. The other 190 are not in this print. Divide first and 5 divided by 100 is 0 in integer arithmetic, which is why the file multiplies first.
+`5% of 10,000 = 500 RPS` are exposed to the canary, while the remaining `95% (9,500 RPS)` stay safely on stable `v1` pods.
 :::
 
-2. Why do the old code and the new code both run during the 3 rolling steps?
+2. What does setting `maxUnavailable: 0` and `maxSurge: 2` accomplish in a rolling update?
 
 :::answer
-`RollingSteps` divides 6 by 2 and prints 3. Each step replaces only 2 instances. The ones not replaced yet still run the old code. Requests in the middle can land on either build. The two builds must tolerate each other's data. Blue-green does not keep that middle. It moves everyone in one switch.
+No healthy `v1` pods are terminated until 2 new `v2` pods have started and passed their readiness probes. Total serving capacity never drops below 100% during the rollout.
+:::
+
+3. Why is running `ALTER TABLE orders DROP COLUMN legacy_fee` alongside an app rollout dangerous?
+
+:::answer
+During rollout, `v1` pods still read/write `legacy_fee`, and if you need to roll back from `v2` to `v1`, `v1` pods will crash because the column is gone. Remove code usage first and drop the column in a subsequent release.
+:::
+
+4. What is the main infrastructure trade-off of Blue-Green deployments?
+
+:::answer
+You must run both Blue (`v1`) and Green (`v2`) fleets simultaneously during the deploy and verification window, doubling temporary compute cost.
 :::
 
 ## Interview Q&A
 
 :::qa
-How does the canary become 10?
+When would you choose Canary vs Blue-Green vs Rolling deployments?
 ---
-`CanarySlice` sets traffic to 200 and the percent to 5. The expression is `traffic * percent / 100`. 200 times 5 is 1000, and 1000 divided by 100 is 10. The integer division is exact here. The other 190 stay on the old build, in this lesson's picture. Divide by 100 first and 5 divided by 100 is 0 in integer arithmetic. Ten requests can miss a rare bug, so a calm canary is not a promise for the rest of the fleet.
+Use Rolling updates by default for stateless services when minimizing compute cost. Use Blue-Green when you need an instant cutover and < 5s rollback (at 2x compute cost). Use Canary for high-traffic services where you want progressive validation (1–5% live traffic) with automated metric-driven rollback.
 :::
 
 :::qa
-What do you see during the 3 rolling steps?
+What is the difference between a Readiness probe and a Liveness probe?
 ---
-`RollingSteps` divides 6 instances by a batch of 2 and prints 3. Each step moves 2 instances onto the new build. The ones not replaced yet still run the old code, so the old build and the new build both serve. 6 divides evenly by 2. The two builds must tolerate each other's data. Rollback means stopping the next batch and putting the old build back on the instances you already changed.
+A Readiness probe signals whether a pod is ready to receive traffic (if it fails, the load balancer removes the pod from the pool without restarting it). A Liveness probe checks whether the process is alive vs deadlocked (if it fails, Kubernetes restarts the pod).
 :::
 
 :::qa
-Why is a feature flag separate from the deploy?
+How does an Expand-and-Contract database migration work?
 ---
-A deploy puts the build on the machines. A feature flag is a switch inside that running code. The build can be everywhere while the new behavior stays off. A canary is a share of traffic: in this lesson, 5 percent of 200, which is 10. A flag is a separate switch, so the behavior can open for a small group after the build is already out. Both keep a bad change away from everyone. This file has no separate percent for the flag.
+Phase 1 (Expand): add the new column/table without dropping the old one. Phase 2 (Migrate): deploy `v2` to dual-write both columns and backfill historical rows. Phase 3 (Contract): once 100% of traffic is stable on `v2` past the rollback window, drop the legacy column.
 :::
 
 :::qa
-Why does the deploy identity not read the customer table?
+What goes wrong with canary analysis on low-traffic services (e.g., 10 RPS)?
 ---
-The deploy identity is the login the pipeline runs as. Least privilege means it holds only the rights it needs. It may pull the new build and read the secret store it needs. Reading customer rows is not a deploy's job. An extra right lets a bad pipeline carry those rows away. A secret also stays out of the git repo, because anyone who can read the repo would see it. The rollback plan is separate from this right, and you say that plan before the start.
+5% of 10 RPS is only 0.5 RPS, which is too little traffic to reach statistical significance quickly—detecting a 2% error spike takes far too long. For low-traffic services, combine synthetic smoke tests with shadow traffic (dark launches).
 :::
+
+:::qa
+What security gates belong in a production CI/CD pipeline?
+---
+Immutable signed container images, automated CVE/dependency vulnerability scanning, least-privilege IAM roles, runtime secrets injection (never secrets in git or images), and peer approval with an audit log for production deploys.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis docs behind this course.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

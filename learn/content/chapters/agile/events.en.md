@@ -48,7 +48,7 @@ Keep all four events in this order, because each one answers a different questio
 
 ## Example
 
-Four lines are below. Guess which line is the standup, before you read the output. The text below is example output, not a live server.
+Four lines are below. Guess which line is the standup, before you read the output.
 
 ```text
 Goal: shopper can see refund status

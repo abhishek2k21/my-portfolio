@@ -4,7 +4,7 @@ slug: test-case-quality
 section: testing-basics
 description: "A useful case has a title that names the behaviour, short steps, and an expected result a second person can judge. One case, one behaviour."
 tags: ["test-case", "expected", "atomic"]
-code: java
+code: none
 template: concept
 ---
 
@@ -50,57 +50,25 @@ A case does not ride on another case's side effect. Each one brings its own dres
 
 Pick a useful case when a second person must judge it, because the expected result `Cart line shows size S` means one thing. Do not pick `works`, because two people make two decisions.
 
-The programs below are lesson models. They are not a test tool. They call a filled case pass and `works` weak. No dress opens by itself here.
-
 ## Example
 
-The first model fills the title, the steps, and the expected result. Is it pass or weak? Guess.
+The first table puts a strong test case and a weak test case side by side. Both have the title and steps filled, but the expected result differs.
 
-```java FilledCase.java run
-public class FilledCase {
-    public static void main(String[] args) {
-        // lesson model: a useful case has a behaviour title, short steps, and a judgeable expected result
-        String title = "Cart line shows size S";
-        String steps = "Open the dress. Choose S. Add it.";
-        String expected = "Cart line shows size S";
-        boolean filled = !title.isEmpty() && !steps.isEmpty() && !expected.isEmpty();
-        boolean judgeable = !expected.equals("works");
-        System.out.println(filled && judgeable ? "pass" : "weak");
-    }
-}
-```
+| Case ID | Title | Steps | Expected Result | Quality |
+| :--- | :--- | :--- | :--- | :--- |
+| TC-01 | Cart line shows size S | 1. Open the dress<br>2. Choose `S`<br>3. Add it to cart | `Cart line shows size S` | Strong (Judgeable) |
+| TC-02 | Cart line shows size S | 1. Open the dress<br>2. Choose `S`<br>3. Add it to cart | `works` | Weak (Vague) |
 
-The expected result names size S. Will it pass or be weak? Guess, then read the output.
+`TC-01` is strong because the title names the behaviour, the steps are short, and the expected result is `Cart line shows size S`. A second person can look at the cart line and say yes or no. This is one behaviour; the price is not in this case.
 
-```output
-pass
-```
+`TC-02` is weak because the expected word is `works`. The title and the steps are filled, and the case is still weak. Two people take two meanings from `works`—size `M` can look like works to someone. `Cart line shows size S` ends that argument.
 
-It prints `pass` because the title names the behaviour, the steps are short, and the expected result is `Cart line shows size S`. A second person can look at the cart line and say yes or no. This is one behaviour. The price is not in this case.
+The second table shows how to split two behaviours (`size` and `price`) into separate clean cases instead of mixing them.
 
-The second model sets the expected result to `works`. Guess the line.
-
-```java WorksWord.java run
-public class WorksWord {
-    public static void main(String[] args) {
-        // lesson model: the expected result "works" is too vague for a second person to judge
-        String title = "Cart line shows size S";
-        String steps = "Open the dress. Choose S. Add it.";
-        String expected = "works";
-        boolean filled = !title.isEmpty() && !steps.isEmpty() && !expected.isEmpty();
-        boolean judgeable = !expected.equals("works");
-        System.out.println(filled && judgeable ? "pass" : "weak");
-    }
-}
-```
-
-The fields are filled, but the expected result is `works`. Will it pass or be weak? Guess, then read the output.
-
-```output
-weak
-```
-
-It prints `weak` because the expected word is `works`. The title and the steps are filled, and the case is still weak. Two people take two meanings from `works`. Size M can look like works to someone. `Cart line shows size S` ends that argument.
+| Case ID | Behaviour | Steps | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| TC-03A | Size only | 1. Open the dress<br>2. Choose `S`<br>3. Add to cart | `Cart line shows size S` | Clean |
+| TC-03B | Price only | 1. Open the dress<br>2. Choose `S`<br>3. Add to cart | `Cart line shows price 100` | Clean |
 
 Try it yourself. The expected result is `Cart line shows size S and price 100`. Do you keep one case or split it, and why?
 
@@ -122,16 +90,16 @@ Split it. Size and price are two behaviours. Red would not say which one broke. 
 - **Steps.** The steps are short so a second person can walk them.
 - **Expected.** `Cart line shows size S` can be judged. `works` cannot.
 - **One behaviour.** One case holds one rule. Size and price are separate.
-- **Model.** These programs show pass and weak. They are not a test tool.
+- **Judgeable.** A strong case is one a second person can mark pass or fail without guessing.
 
 The next course is UI Automation. There you repeat the case that became something a second person can judge here.
 
 ## Practice
 
-1. The title, the steps, and the expected result are all filled. The expected result is `works`. What does the model print?
+1. The title, the steps, and the expected result are all filled, but the expected result is `works`. Is this case strong or weak, and why?
 
 :::answer
-The model prints `weak`. Filled is not enough. `works` means two things to two people. When the expected result is `Cart line shows size S`, those same fields pass.
+The case is weak. Filled is not enough. `works` means two things to two people. When the expected result is `Cart line shows size S`, those same fields become strong and judgeable.
 :::
 
 2. One case asks for both size S and the price. How do you split it?

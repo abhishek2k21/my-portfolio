@@ -4,7 +4,7 @@ slug: latency-throughput
 section: system-design
 description: "Teen sequential hops ka yog 75 ms hai, aur arrivals capacity se har second 220 aage hain."
 tags: ["latency","throughput","capacity"]
-code: java
+code: none
 ---
 
 ## Why it matters
@@ -27,7 +27,7 @@ Brute ka matlab pehla seedha tarika hai. Yahan brute ek badi machine hai. Aap um
 
 Better ka matlab usse behtar kadam hai, jo ab bhi ek kharabi chhodta hai. Better mein queue extra arrivals rok leti hai. Service girti nahi. Line ke aakhir ki request ka wait badh jaata hai. Completions workers ki speed pe ruk jaate hain.
 
-Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram teen hops dikhata hai. Ek program 75 print karta hai. Doosra program 220 print karta hai.
+Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram teen hops dikhata hai, aur YAML budget contract plus math table 75 ms aur 220 req/s ka gap saaf karte hain.
 
 :::diagram
 title: The sum of three hops
@@ -35,48 +35,42 @@ caption: Latency of this path is 20 + 40 + 15 = 75 ms. Throughput is how many of
 lane: app 20 ms | database 40 ms | network 15 ms
 :::
 
-Path sequential hai. App mein 20 ms hain. Database mein 40 ms hain. Network pe 15 ms hain.
+Yahan request latency budget aur service capacity contract hai:
 
-```java LatencyBudget.java run
-public class LatencyBudget {
-    public static void main(String[] args) {
-        // latency is the wait for one request, summed across hops in milliseconds
-        int app = 20;
-        int database = 40;
-        int network = 15;
-        System.out.println(app + database + network);
-    }
+```yaml
+service: checkout-api
+latency_budget_ms:
+  app: 20
+  database: 40
+  network: 15
+  total_sequential: 75
+capacity_model:
+  max_rps: 500
+  arrival_rps: 720
+  overflow_action: queue_with_bound
+```
+
+```json
+{
+  "sequential_latency_ms": 75,
+  "parallel_latency_ms": 40,
+  "single_worker_rps": 13.3,
+  "capacity_gap_rps": 220,
+  "backlog_after_10s": 2200
 }
 ```
 
-**Expected output**
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Sequential latency | 20 ms + 40 ms + 15 ms in series | 75 ms |
+| Parallel latency | max(20 ms, 40 ms, 15 ms) | 40 ms |
+| Single-worker throughput | 1,000 ms / 75 ms per request | 13.3 req/s |
+| Capacity gap | 720 arrival req/s - 500 max req/s | 220 req/s backlog growth |
+| 10-second burst backlog | 220 req/s × 10 s | 2,200 queued requests |
 
-```output
-75
-```
+Latency budget ka hisaab jod hai. 20 plus 40 hai 60. 60 plus 15 hai 75. Unit milliseconds hai. Yeh ek request ka wait hai. Teen hops ek ke baad ek chalte hain. Agar chaar hop ek saath chale, use is 75 mein mat jodo. Parallel kaam max leta hai. Yog nahi leta.
 
-Capacity ek second mein 500 khatam requests hai. Arrivals 720 hain. Print gap hai.
-
-```java ThroughputGap.java run
-public class ThroughputGap {
-    public static void main(String[] args) {
-        // throughput is how many requests finish per second
-        int capacity = 500;
-        int arrival = 720;
-        System.out.println(arrival - capacity);
-    }
-}
-```
-
-**Expected output**
-
-```output
-220
-```
-
-LatencyBudget ka hisaab jod hai. 20 plus 40 hai 60. 60 plus 15 hai 75. Unit milliseconds hai. Yeh ek request ka wait hai. Teen hops ek ke baad ek chalte hain. Agar chaar hop ek saath chale, use is 75 mein mat jodo. Parallel kaam max leta hai. Yog nahi leta.
-
-ThroughputGap ka hisaab ghataav hai. 720 minus 500 hai 220. Unit requests per second hai. Yeh 220 latency nahi hai. Yeh woh adhoora kaam hai jo us second mein khatam nahi hota. Backlog is rate se badhta hai jab tak arrivals na girein ya capacity na badhe.
+Capacity gap ka hisaab ghataav hai. 720 minus 500 hai 220. Unit requests per second hai. Yeh 220 latency nahi hai. Yeh woh adhoora kaam hai jo us second mein khatam nahi hota. Backlog is rate se badhta hai jab tak arrivals na girein ya capacity na badhe.
 
 Diagram padho. Pehla box app 20 ms hai. Doosra box database 40 ms hai. Teesra box network 15 ms hai. Arrow ek ke baad ek jaata hai. Isliye jod sahi hai. Ek saath chalne wale boxes is picture mein nahi hain.
 
@@ -88,7 +82,7 @@ Agar sunne wala 40 ko badal de, purana 75 mat bolo. Dubara jodo. Agar woh 720 ba
 
 Print ke saath unit likho. 75 milliseconds ka wait hai. 220 requests per second ka gap hai. In dono ko ek saath mat jodo. Vendor ka naam number ko zyada asal nahi banata. 500 benchmark nahi hai. 720 naapa hua peak nahi hai.
 
-Agar file sirf ek chhota model ho, use concept-model ka label do. Jo loop paanch writes mana kare, woh partitioned cluster nahi hai. Yahan program cluster nahi chala raha. Woh 75 aur 220 print kar raha hai.
+Yeh simplified model 75 ms aur 220 req/s ka hisaab dikhata hai, poora cluster benchmark nahi.
 
 ## Dry run
 
@@ -113,13 +107,13 @@ Agla chapter in assumptions ko multiply karke requests aur bytes nikalega.
 
 ## Practice
 
-1. LatencyBudget kya print karta hai?
+1. Sequential latency budget kitna banta hai?
 
 :::answer
-75. Hops 20, 40, aur 15 ms hain, ek ke baad ek. 20 plus 40 plus 15 hai 75. Yeh ek request ka wait hai.
+75 ms. Hops 20, 40, aur 15 ms hain, ek ke baad ek. 20 plus 40 plus 15 hai 75. Yeh ek request ka wait hai.
 :::
 
-2. ThroughputGap kya print karta hai, aur unit kya hai?
+2. Capacity gap kitna hai, aur unit kya hai?
 
 :::answer
 220. Yeh woh requests per second hain jo khatam nahi hoti, kyunki 720 aati hain aur 500 khatam hoti hain. Yeh milliseconds nahi hain.

@@ -54,7 +54,7 @@ Pehle SIGTERM choose karo, aur SIGKILL tab jab process 15 ke baad bhi dikhe, kyu
 
 ## Example
 
-`~/demo` se yeh dekhna practice hai. `4242` tutorial PID hai. Pehle CMD confirm karo. Aapki machine pe `sleep` ka PID alag hoga. Neeche ka text example output hai, live server nahi.
+`~/demo` se yeh dekhna practice hai. `4242` tutorial PID hai. Pehle CMD confirm karo. Aapki machine pe `sleep` ka PID alag hoga.
 
 ```bash see-process.sh
 ps -ef

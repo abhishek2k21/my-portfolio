@@ -107,7 +107,7 @@
       <p class="kicker"><a href="../">Kubernetes</a> · Chapter 9 of 10</p>
       <p class="lede">Helm chart templates aur default values ka package hai. Release us chart ka ek installed naam hai.</p>
       <ul class="meta">
-        <li>8 min read</li>
+        <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=kubernetes">kubernetes</a> <a class="tag" href="../../../search/?tag=helm">helm</a> <a class="tag" href="../../../search/?tag=values">values</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-chart-ke-hisse">Chart ke hisse</a></li><li><a href="#hi-release-aur-values">Release aur values</a></li><li><a href="#hi-upgrade-rollback-aur-public-charts">Upgrade, rollback, aur public charts</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -146,11 +146,11 @@ service:
   port: 80</code></pre></figure>
 <p>Template mein count aise likha hota hai. Yeh fence render se pehle valid YAML nahi hai.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>replicas: {{ .Values.replicaCount }}</code></pre></figure>
-<p>Render ke baad number values se aata hai. Neeche ka text example output hai, live cluster nahi.</p>
+<p>Render ke baad number values se aata hai.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>replicas: 2
 image: nginx:1.27
 servicePort: 80</code></pre></figure>
-<p><code>2</code>, <code>nginx:1.27</code>, aur <code>80</code> values ki keys hain. Release list aisi dikhti hai. Neeche ka text bhi example output hai. helm yahan nahi chal raha.</p>
+<p><code>2</code>, <code>nginx:1.27</code>, aur <code>80</code> values ki keys hain. Release list aisi dikhti hai.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME  NAMESPACE  REVISION  STATUS    CHART
 demo  default    1         deployed  demo-web-0.1.0</code></pre></figure>
 <p><code>demo</code> release hai. <code>demo-web-0.1.0</code> chart naam aur chart version hai. REVISION <code>1</code> pehli install hai. Yeh kisi company ki release list nahi hai.</p>
@@ -217,11 +217,11 @@ service:
   port: 80</code></pre></figure>
 <p>A template writes the count like this. This fence is not valid YAML until render.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>replicas: {{ .Values.replicaCount }}</code></pre></figure>
-<p>After render, the number comes from values. The text below is example output, not a live cluster.</p>
+<p>After render, the number comes from values.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>replicas: 2
 image: nginx:1.27
 servicePort: 80</code></pre></figure>
-<p><code>2</code>, <code>nginx:1.27</code>, and <code>80</code> come from the values keys. A release list looks like this. The text below is also example output. Helm is not running here.</p>
+<p><code>2</code>, <code>nginx:1.27</code>, and <code>80</code> come from the values keys. A release list looks like this.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME  NAMESPACE  REVISION  STATUS    CHART
 demo  default    1         deployed  demo-web-0.1.0</code></pre></figure>
 <p><code>demo</code> is the release. <code>demo-web-0.1.0</code> is the chart name and the chart version. REVISION <code>1</code> is the first install. This is not a company release list.</p>

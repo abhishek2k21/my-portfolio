@@ -2,195 +2,165 @@
 title: "Caching"
 slug: caching
 section: system-design
-description: "TTL 3 ticks wala menu 1 hit aur 3 misses print karta hai, aur invalidation phir 2 aur 2 print karta hai."
+description: "Cache-aside, TTL expiry, explicit invalidation, aur stampede protection ke saath read latency aur DB load kam karna."
 tags: ["cache","ttl","invalidation"]
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Database source hai. Wahi menu har sawal pe dubara nikalna dheema hai. Ek copy rakho to agla sawal dubara nahi nikalta. Copy ko delete ya expire na karo to user purana menu dekhta hai jab source badal chuka ho. Ghadi ek raasta hai. Seedha delete doosra raasta hai, jab source badle. Pehla program ghadi ginta hai. Doosra program delete ginta hai. Asli job mein yeh farq tab dikhta hai jab screen tez ho aur purana data dikhe.
+Database source of truth hai, lekin har read par wahi menu ya product row disk aur query engine se dubara nikalna mehnga aur dheema hai. Ek in-memory copy rakhne se agla read millisecond ke andar laut aata hai. Lekin agar aap us copy ko expire ya delete na karein, toh user purana menu dekhta rahega jabki database mein price badal chuki hai. Do raaste saath chalte hain: TTL (time-to-live) jo clock se entry expire karta hai, aur explicit invalidation jo write ke turant baad stale key delete karta hai. Production mein yeh farq tab dikhta hai jab p99 read latency 2 ms hoti hai ya cache stampede DB ko gira deta hai.
 
 ## Definition
 
-Cache ek chhoti tez copy hai us jawab ki jo aap abhi nikaal chuke ho, taaki agla sawal use dubara na nikale.
+Cache ek tez, chhoti in-memory copy hai jo pehle compute ya fetch kiye gaye result ko rakhti hai taaki agle reads database ko na chhuein.
 
-Hit copy return karta hai. Hit source ko nahi chhuta. Miss source padhta hai. Miss cache bharta hai. TTL woh ghadi hai jab tak copy fresh hai. Invalidation seedha delete hai jab source badle.
+Cache hit ka matlab key memory mein fresh mili aur response turant laut gaya; database touch nahi hota. Cache miss ka matlab key missing ya expired hai, isliye app database se padhta hai, result return karta hai, aur cache ko naye TTL ke saath bharta hai. TTL woh maximum duration hai jab tak entry bina refresh ke valid maani jaati hai. Invalidation ka matlab write ke baad cache entry ko explicitly `DEL` ya update karna taaki stale data na rahe.
 
-Pehla program key se us last tick tak ka map rakhta hai jab entry fresh hai. TTL 3 hai. Tick 1 pe menu missing hai. Woh miss hai. Expiry 4 banti hai. Tick 2 pe 2 ab bhi 4 ke andar hai. Woh hit hai. Tick 5 pe 5, 4 ke baad hai. Menu phir miss hota hai. Expiry 8 banti hai. Tick 5 pe fare pehli baar hai. Ek miss. Print 1 hit aur 3 misses hai.
+Cache stampede tab hota hai jab ek hot key expire ho aur dozens ya hundreds concurrent requests ek saath miss karke database par toot padein. Single-flight lock (request coalescing) aur probabilistic early refresh is bheed ko ek origin query tak simit rakhte hain.
 
-Doosra program ghadi use nahi karta. Woh miss karta hai, hit karta hai, delete karta hai, phir miss, phir hit. Do hits aur do misses. Print 2 2 hai. Pehli value v1 hai. Delete ke baad value v2 hai.
-
-Stampede ek hi key ke kai misses ek saath hain. Sab database padhte hain. Single-flight lock ya chhoti stale-while-revalidate policy aam damper hai. Program stampede nahi dikhata. Woh expiry aur delete dikhata hai.
-
-Requirement yeh hai. Fresh menu ki dohrayi read database ko chhode. Badla hua menu hamesha na reh jaaye. Estimate TTL 3 ticks hai. Chaar lookups hain. Yeh kisi company ka traffic nahi hai.
+Requirement yeh hai: repeated fresh reads database ko bypass karein, aur source update hone ke baad stale data zyada der tak serve na ho.
 
 ## Example
 
-Brute ka matlab pehla seedha tarika hai. Yahan brute har sawal pe database padhna hai. Aap ummeed rakhte ho ki source hamesha tez rahega. Woh ummeed load pe galat padti hai.
+Brute ka matlab pehla seedha tarika hai. Brute design mein koi cache nahi hota: har read seedha primary database par query chalata hai. Traffic badhne par DB CPU aur connection pool saturate ho jaate hain aur p99 latency spikes aati hain.
 
-Better ka matlab usse behtar kadam hai, jo ab bhi ek kharabi chhodta hai. Better mein aap copy rakhte ho aur use kabhi delete nahi karte. Agla sawal tez hai. User purana menu dekhta hai jab source badal chuka ho.
+Better ka matlab ek step aage hai, lekin ek badi kharabi ke saath. Better design mein app result ko Redis mein daal deta hai, par write path par `DEL` nahi chalata ya TTL bahut lamba (jaise 24 hours) rakh deta hai. Reads tez ho jaate hain, lekin price ya inventory badalne ke baad bhi users ghanton tak purana data dekhte hain.
 
-Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram hit aur miss alag dikhata hai. Ek program 1 3 print karta hai. Doosra program 2 2 print karta hai.
+Optimal ka matlab production-ready cache-aside architecture hai: short/medium TTL + write-time explicit invalidation + stampede ke liye single-flight lock. Neeche diya gaya diagram hit aur miss paths ko alag dikhata hai.
 
 :::diagram
 title: A hit never touches the database
-caption: A hit never reaches the database. A miss reads the database and stores the result in the cache with a TTL.
-lane: request | cache hit | return
-lane: request | cache miss | database | fill cache
+caption: A cache hit returns directly from memory without touching the database. A miss reads the database and stores the result in cache with a TTL.
+lane: Request | Cache Hit (Redis) | Return 200 JSON
+lane: Request | Cache Miss (Redis) | Primary DB | Fill Cache (TTL 60s)
 :::
 
-Keys menu, menu, menu, fare hain. Ticks 1, 2, 5, 5 hain. TTL 3 hai.
+Neeche ek realistic cache-aside contract hai jo read miss par Redis `SET` with TTL aur write par explicit `DEL` dikhata hai:
 
-```java CacheTtl.java run
-public class CacheTtl {
-    public static void main(String[] args) {
-        // TTL is the tick when a stored menu stops being fresh
-        java.util.HashMap<String, Integer> expiry = new java.util.HashMap<String, Integer>();
-        int hits = 0;
-        int misses = 0;
-        String[] keys = {"menu", "menu", "menu", "fare"};
-        int[] ticks = {1, 2, 5, 5};
-        int ttl = 3;
-        for (int i = 0; i < keys.length; i++) {
-            Integer exp = expiry.get(keys[i]);
-            if (exp != null && ticks[i] <= exp) {
-                hits++;
-            } else {
-                misses++;
-                expiry.put(keys[i], ticks[i] + ttl);
-            }
-        }
-        System.out.println(hits + " " + misses);
-    }
+```json
+{
+  "cacheKey": "tenant:42:menu:v3",
+  "ttlSeconds": 60,
+  "value": {
+    "items": [
+      { "id": "sku-101", "name": "Masala Chai", "priceInr": 40 }
+    ]
+  },
+  "storedAt": "2026-01-15T10:00:00Z"
 }
 ```
 
-**Expected output**
+Aur cache policy configuration mein TTL, eviction, aur single-flight stampede guard define hote hain:
 
-```output
-1 3
+```yaml
+cache_policy:
+  store: redis-cluster
+  pattern: cache-aside
+  ttl_seconds: 60
+  jitter_seconds: 10
+  maxmemory_policy: allkeys-lru
+  stampede_guard: singleflight_lock
+  invalidation_on_write: del_key
 ```
 
-Map menu rakhta hai, ek hit deta hai, key delete karta hai, aur use phir se rakhta hai.
+Ab capacity aur latency math dekho. Maan lo system 10,000 QPS serve karta hai aur cache hit ratio 95% hai. Sirf 5% misses (500 QPS) database tak jaate hain.
 
-```java CacheInvalidate.java run
-public class CacheInvalidate {
-    public static void main(String[] args) {
-        // invalidation deletes the entry so the next read misses
-        java.util.HashMap<String, String> cache = new java.util.HashMap<String, String>();
-        int hits = 0;
-        int misses = 0;
-        if (!cache.containsKey("menu")) { misses++; cache.put("menu", "v1"); }
-        if (cache.containsKey("menu")) hits++; else { misses++; cache.put("menu", "v1"); }
-        cache.remove("menu");
-        if (!cache.containsKey("menu")) { misses++; cache.put("menu", "v2"); }
-        if (cache.containsKey("menu")) hits++; else misses++;
-        System.out.println(hits + " " + misses);
-    }
-}
-```
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Total read traffic | 10,000 QPS steady load | 10,000 req/s |
+| Cache hit traffic | 95% hit ratio (Redis 1.5 ms p99) | 9,500 QPS served in 1.5 ms |
+| Cache miss traffic | 5% miss ratio (Postgres 25 ms p99) | 500 QPS hitting DB |
+| Blended read p99 | `0.95 * 1.5 + 0.05 * 25` ms | ~2.7 ms average, 25 ms miss tail |
+| Stampede without lock | 50 concurrent misses on 1 expired key | 50 DB queries at once |
+| Stampede with single-flight | 1 leader queries DB, 49 wait on result | 1 DB query (49 saved) |
 
-**Expected output**
-
-```output
-2 2
-```
-
-CacheTtl ka hisaab tick aur expiry ka hai. Tick 1, menu missing hai. Miss. Expiry 1 plus 3 hai, yaani 4. Tick 2, menu, 2 ab bhi 4 se chhota ya barabar hai. Hit. Tick 5, menu, 5, 4 ke baad hai. Miss. Nayi expiry 5 plus 3 hai, yaani 8. Tick 5, fare, pehli baar. Miss. Hits 1. Misses 3. Print 1 3 hai.
-
-CacheInvalidate ka hisaab delete ka hai. Pehli read menu missing paati hai. Miss. Store v1. Doosri read key dhoondhti hai. Hit. Phir remove. Teesri read missing paati hai. Miss. Store v2. Chauthi read key dhoondhti hai. Hit. Hits 2. Misses 2. Print 2 2 hai.
-
-Diagram padho. Upar wali lane request se cache hit se return tak jaati hai. Database is lane mein nahi hai. Neeche wali lane request se cache miss se database se fill cache tak jaati hai. Hit source ko nahi chhuta. Miss source padhta hai aur copy bharta hai.
-
-Trade-off yeh hai. Lamba TTL database reads bachata hai. Woh purana data deta hai. Invalidation tazaa hai. Woh writer se bharosemand signal maangta hai. Sirf speed bolo to design adhoora hai. Purane menu ka nuksan bhi bolo.
-
-Design is order mein bolo. Requirement pehle. Dohraya fresh read database ko chhode. Badla hua menu reh na jaaye. Phir assumptions. TTL 3. Ticks 1, 2, 5, 5. Keys menu aur fare. Phir print. 1 3 ghadi ka hai. 2 2 delete ka hai. Phir diagram. Hit wali lane pe ungli rakho. Miss wali lane pe ungli rakho.
-
-Agar sunne wala TTL 3 badal de, purana 1 3 mat bolo. Dubara ticks chalao. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jo dubara nikaal sake usne chapter samajh liya.
-
-Print ke saath unit likho. 1 aur 3 hits aur misses ki ginti hai. Yeh milliseconds nahi hain. Yeh machines nahi hain. Do alag units mat jodo. Vendor ka naam number ko zyada asal nahi banata.
-
-Agar file sirf ek chhota model ho, use concept-model ka label do. Jo loop paanch writes mana kare, woh partitioned cluster nahi hai. Yahan program cluster nahi chala raha. Woh 1 3 aur 2 2 print kar raha hai.
-
-Ek aur kharabi yaad rakho. Kai requests ek hi key ek saath miss karein to sab database padhti hain. Isse stampede kehte hain. Unmein se ek ko cache bharna chahiye. Sabko nahi. Shared key bhi galat hai jab do users ka menu alag ho. Key mein woh hona chahiye jo value ko alag banata hai.
+Trade-off yeh hai: lamba TTL database reads bachata hai, lekin stale data ki window badhata hai. Explicit invalidation data ko taaza rakhta hai, par writer se reliable delete signal maangta hai (agar delete fail ho jaaye toh TTL safety net ka kaam karta hai). Key design mein tenant ya user ID shamil karna zaroori hai jab data personalized ho, warna ek user ka menu doosre ko overwrite kar dega.
 
 ## Dry run
 
-Tick 1, menu. Miss. 4 tak fresh. Tick 2, menu. 2, 4 ke andar hai. Hit. Tick 5, menu. 5, 4 ke baad hai. Miss. 8 tak fresh. Tick 5, fare. Miss. 1 3 print karo. Doosri file mein pehle miss aur v1 store karo. Phir hit. Phir delete. Phir miss aur v2 store karo. Phir hit. 2 2 print karo. Print ko phir padho. Har digit ko is walk se milao. Diagram tab dekho jab hit wali lane database ko na chhue.
+Maan lo `tenant:42:menu:v3` abhi cache mein nahi hai. Request 1 API server par aati hai aur Redis se `GET tenant:42:menu:v3` karti hai. Result `nil` milta hai (cache miss). Server single-flight lock leta hai, Primary DB se menu padhta hai (25 ms), aur Redis mein `SETEX` se 60s + random 0–10s jitter ke saath store karta hai. Request 1 ko `200 OK` milta hai.
+
+Agle 50 milliseconds mein 49 aur requests aati hain; woh sab Redis cache hit paati hain (1.5 ms) aur DB ko touch nahi karti. Phir admin price 40 se 50 INR karta hai: write handler DB update karne ke turant baad Redis par `DEL tenant:42:menu:v3` chalata hai. Agli read phir miss karke DB se fresh 50 INR laati hai aur cache dubara bharti hai.
 
 ## Common mistakes
 
-- Hit ko yeh proof maan lena ki value database se milti hai. Woh copy se milti hai, TTL ya delete tak. Tick 2 wali hit source ko nahi chhuti.
-- Yeh bhoolna ki ek expiry pe kai misses database pe stampede kar sakte hain. Sab ko padhne dena galat hai.
-- Har user ke liye alag value ko ek shared key ke neeche cache karna. Do menu ek doosre ko overwrite karenge.
-- Database row delete karke cache entry ko waise hi chhod dena. Agla read purani copy dega jab tak delete na ho.
+- Cache hit ko yeh samajhna ki data database se aaya hai; hit sirf memory copy return karta hai jab tak TTL ya invalidation na ho.
+- Sab keys par ek hi exact TTL lagana bina jitter ke, jisse saari keys ek saath expire hokar thundering herd / stampede banati hain.
+- Personalized data ko shared key (`menu` instead of `user:12:menu`) par store karna, jisse ek user ka data doosre ko dikhta hai.
+- DB write ke baad cache key delete karna bhool jaana aur sirf lambe TTL par bharosa karna, jisse stale price ya inventory serve hoti hai.
 
 ## Summary
 
-- Cache ek chhoti tez copy hai. Hit copy return karta hai. Miss source padhta hai aur cache bharta hai.
-- TTL 3 ke saath chaar lookups 1 hit aur 3 misses print karte hain. Sirf tick 2 wali menu fresh hai.
-- Invalidation key delete karti hai. Aagli read miss hai. Doosri file 2 2 print karti hai, v1 ke baad v2.
-- Lamba TTL reads bachata hai aur purana data deta hai. Delete tazaa hai aur writer ka signal maangta hai.
-- Stampede ek hi key ke kai misses ek hi pal mein hain. Unmein se ek copy bhare, sab database na padhein.
+- **Cache-aside.** App pehle cache check karta hai; miss par DB padh kar TTL ke saath cache bharta hai, aur write par key delete karta hai.
+- **Hit vs miss.** 95% hit ratio par 10,000 QPS mein se sirf 500 QPS database tak pahunchte hain, jisse DB load 20x ghat ta hai.
+- **TTL + invalidation.** Invalidation writes ke baad freshness deta hai, aur TTL + jitter safety net deta hai agar delete miss ho jaaye.
+- **Stampede control.** Hot key expire hone par 50 concurrent misses ko single-flight lock se 1 DB query mein collapse kiya jaata hai.
+- **Key isolation.** Har alag tenant, locale, ya user variant ko cache key mein include karo taaki data leak ya overwrite na ho.
 
-Agla chapter edge pe rakhi copy ko alag se dekhega. Yahan copy abhi isi process ke map mein hai.
+Agla chapter edge par rakhi CDN cache ko dekhta hai jo users ke geographic paas static aur cacheable responses serve karta hai.
 
 ## Practice
 
-1. CacheTtl kya print karta hai?
+1. Agar ek system 10,000 QPS serve karta hai aur cache hit ratio 95% hai, toh kitni QPS primary database tak jaayengi?
 
 :::answer
-1 3. Sirf tick 2 wali menu lookup expiry 4 ke andar hai. Tick 1, tick 5 wali menu, aur tick 5 wali fare miss hoti hain. Teen misses aur ek hit.
+500 QPS. 95% (9,500 QPS) Redis cache hit se serve hoti hain aur sirf bachi hui 5% (500 QPS) cache miss hokar database par jaati hain.
 :::
 
-2. CacheInvalidate kya print karta hai?
+2. Write-through aur cache-aside mein write path par kya main farq hai?
 
 :::answer
-2 2. Do reads key dhoondhti hain, aur do reads use missing paati hain. Ek missing shuru mein hai. Ek missing delete ke baad hai. Values v1 phir v2 hain.
+Cache-aside mein writer database update karke cache key ko delete (`DEL`) karta hai aur agla reader miss par cache bharta hai. Write-through mein writer database aur cache dono ko synchronously update karta hai, isliye write latency thodi zyada hoti hai par agla read hit hota hai.
 :::
 
-3. Cache stampede kya hai?
+3. TTL ke saath random jitter (jaise `60s + 0..10s`) kyun add kiya jaata hai?
 
 :::answer
-Kai requests ek hi key ek saath miss karti hain aur sab database padhti hain. Unmein se ek ko cache bharna chahiye, sabko nahi. Single-flight lock yahi damper hai.
+Agar hazaaron keys ek saath load hui hon aur sabka exact 60s TTL ho, toh 60s baad woh sab ek hi second mein expire hongi aur database par massive spike (thundering herd) aayega. Jitter expiry times ko spread kar deta hai.
+:::
+
+4. Single-flight lock cache stampede ko kaise rokta hai?
+
+:::answer
+Jab ek expired key par 50 concurrent requests ek saath miss karti hain, single-flight sirf ek leader request ko database query chalane deta hai aur baaki 49 requests usi ek flight ka result wait karke share karti hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Tick 5 menu ko miss kyun karta hai?
+Cache-aside mein write ke baad cache update karne ki jagah delete (invalidate) kyun karte hain?
 ---
-Tick 1 pe store hui entry tick 4 tak fresh hai. TTL 3 hai, isliye 1 plus 3 hai 4. Tick 5 baad mein hai. Copy purani hai aur lookup miss gini jaati hai. Nayi expiry 8 banti hai, 5 plus 3.
+Do concurrent writes agar alag order mein cache overwrite karein, toh purani value cache mein reh sakti hai aur database mein nayi value hogi. Write ke baad `DEL` karna zyada safe hai kyunki agla read fresh value database se laakar bharta hai.
 :::
 
 :::qa
-Cache entry kaun delete kar sakta hai?
+Cache stampede kya hota hai aur ise kaise mitigate karte hain?
 ---
-Woh writer jisne source badla, ya TTL. Jo reader sirf hit kare woh akela raasta nahi hona chahiye jo change jaane. CacheInvalidate remove ke baad agla read miss hota hai aur v2 store karta hai.
+Jab ek popular key expire hoti hai aur kai requests ek saath miss karke database ko hit karti hain, use stampede ya thundering herd kehte hain. Mitigations mein single-flight request coalescing, TTL jitter, aur background probabilistic early refresh shamil hain.
 :::
 
 :::qa
-Ek shared key kya galat karti hai?
+Redis mein `allkeys-lru` aur `volatile-ttl` eviction policies mein kya farq hai?
 ---
-Do users jin ke menu alag hon ek doosre ko overwrite karenge. Key mein woh hona chahiye jo value ko alag banata hai. Sirf menu likhna kaafi nahi jab do logon ka menu alag ho. Alag key alag copy rakhti hai.
+`allkeys-lru` memory full hone par sabhi keys mein se least-recently-used key ko evict karta hai, chahe TTL set ho ya na ho. `volatile-ttl` sirf un keys ko evict karta hai jin par TTL laga hai aur sabse jaldi expire hone wali hain.
 :::
 
 :::qa
-Kya cache database ki jagah hai?
+Kya cache database ka replacement ho sakta hai?
 ---
-Nahi. Database source rehta hai. Cache copy hai jise aap gira sakte ho. Girane ke baad agli read miss hoti hai aur phir bharti hai. Hit copy se aata hai, source se nahi, jab tak TTL ya delete na aaye.
+Nahi. Cache volatile in-memory copy hai jise eviction ya restart par drop kiya ja sakta hai. Primary database durable source of truth rehta hai; cache girne par miss rate badhega par data loss nahi hona chahiye.
 :::
 
 :::qa
 Lambe TTL ka trade-off kya hai?
 ---
-Kam database reads, aur lambi khidki jisme copy source se alag ho. TTL 3 is lesson ki ghadi hai. Use lamba karo to tick 5 wali miss hit ban sakti hai, aur purana menu reh jaata hai. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
+Lamba TTL cache hit ratio badhata hai aur DB load kam karta hai, lekin agar invalidation event miss ho jaaye toh stale data dikhne ki window badh jaati hai. Isliye critical data (prices, permissions) par short TTL + explicit invalidation use hota hai.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke official docs hain jin par yeh course khada hai.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

@@ -86,7 +86,7 @@ spec:
             - containerPort: 80
 ```
 
-Guess why the READY column shows three of three before you read the output. The text below is example output, not a live cluster.
+Guess why the READY column shows three of three before you read the output.
 
 ```output
 NAME       READY   UP-TO-DATE   AVAILABLE   AGE

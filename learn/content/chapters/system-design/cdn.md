@@ -2,173 +2,163 @@
 title: "Content delivery network"
 slug: cdn
 section: system-design
-description: "Paanch lookups mein se do phir bhi origin tak jaati hain. 200 KB file ke chhe edge hits 1200 KB bachat hain."
+description: "Edge caching, Cache-Control headers, cache key scoping, aur origin bandwidth bachat ka math."
 tags: ["cdn","edge","origin"]
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Badi file tab slow hoti hai jab har byte ek door machine se aata hai. CDN ka matlab yeh hai ki files ki copies user ke paas rakhi jaati hain, taaki bytes ko chhota raasta mile. Us nazdeek ki copy ko edge kehte hain. Jis machine pe asli file rehti hai usko origin kehte hain. Hit ka matlab yeh hai ki edge pe file pehle se hai, isliye origin request nahi dekhta. Miss ka matlab yeh hai ki edge pe file nahi hai, isliye request origin tak jaati hai, aur edge agle user ke liye response store karta hai. Asli job mein public image edge se aa sakti hai, aur jis page pe ek user ka naam ho woh shared copy pe nahi jaana chahiye.
+Badi static file ya API response tab slow hota hai jab har byte ek door origin server se aata hai. CDN (Content Delivery Network) files ki copies user ke geographic paas wale edge PoPs (Points of Presence) par rakhta hai taaki round-trip time (RTT) kam ho. Jis machine par asli source file rehti hai use origin kehte hain. Edge hit par request origin ko touch kiye bina 15 ms mein laut aati hai. Edge miss par request origin tak jaati hai aur edge agle users ke liye response store kar leta hai. Production mein public images aur JS bundles edge se serve hote hain, jabki user-specific HTML par `Cache-Control: private` lagna chahiye warna ek user ka page doosre ko dikh jaayega.
 
 ## Definition
 
-CDN copies of files hain jo user ke paas rakhi jaati hain, taaki bytes ko chhota raasta mile. Yahi poora idea hai. English naam content delivery network hai, aur log ise CDN kehte hain. Edge un nazdeek ki copies mein se ek hai. Origin source hai. Database ke paas wala cache wahi hit aur miss idea hai. Copy ki jagah alag hai.
+CDN globally distributed edge servers ka network hai jo cacheable content ko users ke paas store aur serve karta hai.
 
-Is lesson mein misses paanch flags se ginti jaati hain. Flags yeh hain: true, true, false, true, false. Unmein se do false hain, isliye origin count 2 hai. Baaki teen edge hits hain, aur origin un teen ke liye kuch nahi dekhta. `CdnOrigin` wahi 2 print karta hai.
+Edge woh nearest PoP server hai jo user ki request receive karta hai. Origin woh central server ya object store (jaise S3) hai jahan authoritative copy rehti hai. Cache hit ka matlab edge ke paas valid copy hai aur origin par koi request nahi gayi. Cache miss ka matlab edge par copy nahi ya expire ho chuki hai, isliye edge origin se fetch karke client ko deta hai aur local disk/memory mein store karta hai.
 
-Bachi hui bytes doosri joori se aati hain. Ek file 200 KB hai. Edge uski 8 requests mein se 6 serve karta hai. `CdnSaved` 200 ko 6 se guna karta hai aur 1200 print karta hai. Woh 1200 is lesson mein woh kilobytes hain jo origin ne nahi bheje. Yeh un do inputs ka product hai. File size badlo to 1200 bhi badlega.
+Cache key decide karti hai ki kaun si requests ek hi cached object share karengi. Default key `(host, path, query)` hoti hai; agar response `Accept-Encoding` ya `Authorization` par depend karta hai, toh `Vary` ya `Cache-Control: private` zaroori hai. Invalidation (purge) saare global edge PoPs par purani copy drop karne ko kehte hain, jo single Redis cache se dheema hota hai kyunki kai shehron tak propagate karna padta hai.
 
-Edge key tab badalni chahiye jab bytes badlein. Jo cookie HTML badle, uska matlab hai ek shared object ek viewer ka page doosre viewer ko dikha dega. Public image ek key share kar sakti hai. Jo page har logged-in user ke liye alag ho, woh shared key chhod de. Invalidation ka matlab yeh hai ki edges ko purani copy drop karne ko kaha jaaye. Kai edges file rakhti hain, isliye delete us delete se dheema hota hai jo app ke paas ek cache mein hota hai.
-
-Yahan dubara nikalne wale prints 2 aur 1200 hain. Yaad kiya hua 7, ya 75, ya 140, kisi aur input ka hai. Jo loop paanch writes mana kare woh chhota check hai. Woh poore cluster ki picture ke liye kamzor hai.
+Requirement yeh hai: public assets door ke users ko fast milein aur origin bandwidth bache, jabki personalized responses kabhi shared edge par cache na hon.
 
 ## Example
 
-Brute ka matlab pehli seedhi koshish hai: ek bada origin, aur ummeed ki woh har user ko sambhal lega. Better ka matlab yeh hai ki user ke paas copy rakho, aur ek kami phir bhi reh jaati hai, jaise personal page ke liye ek shared key, ya aisa delete jo har sheher tak nahi pahuncha. Optimal ka matlab diagram aur dono programs hain, aur ek aisa number jo aap lesson inputs se dubara nikaal sako.
+Brute ka matlab pehla seedha tarika hai. Brute design mein har user seedha ek central origin server (jaise `us-east-1`) se 200 KB images aur JS bundles fetch karta hai. Door ke users ko 180 ms+ RTT lagta hai aur origin ka network egress bill aur CPU traffic ke saath linearly badhta hai.
+
+Better ka matlab ek step aage hai, lekin ek kharabi ke saath. Better design mein CDN laga diya jaata hai, par HTML pages par `Cache-Control: private` nahi lagta ya asset URLs versioned nahi hote (`/app.js` bina hash ke). Isse ya toh logged-in user ka page doosre ko dikh jaata hai, ya deploy ke baad global purge delay ke karan purana JS serve hota rehta hai.
+
+Optimal ka matlab production-ready CDN architecture hai: versioned static URLs (`/app.a1b2c3.js`) with `max-age=31536000, immutable`, dynamic/private routes par `Cache-Control: private, no-store`, aur origin misses kam karne ke liye Origin Shield. Neeche diya gaya diagram edge hit aur miss flow dikhata hai.
 
 :::diagram
 title: The edge answers a hit
 caption: If the edge has a copy, the origin sees no request. A miss goes to the origin, and then the edge stores the response.
-lane: browser | edge cache | origin
+lane: Browser | Edge Cache (PoP) | Origin Shield | Origin (S3 / App)
 :::
 
-Paanch edge flags. False flag phir bhi origin tak jaata hai. Print batata hai kitne jaate hain.
+Neeche ek realistic HTTP response contract hai jo immutable static asset ke liye CDN headers dikhata hai:
 
-```java CdnOrigin.java run
-public class CdnOrigin {
-    public static void main(String[] args) {
-        // a false edge flag means the request still goes to the origin
-        boolean[] edgeHasFile = {true, true, false, true, false};
-        int origin = 0;
-        for (boolean hit : edgeHasFile) if (!hit) origin++;
-        System.out.println(origin);
-    }
-}
+```http
+GET /assets/hero.8f3a2c.webp HTTP/1.1
+Host: cdn.example.com
+
+HTTP/1.1 200 OK
+Content-Type: image/webp
+Content-Length: 204800
+Cache-Control: public, max-age=31536000, immutable
+X-Cache: HIT
+Age: 43200
 ```
 
-**Expected output**
+Aur personalized user profile endpoint ke liye CDN rule aur header contract alag hota hai:
 
-```output
-2
+```yaml
+cdn_behaviors:
+  - path_pattern: "/assets/*"
+    cache_policy: caching_optimized
+    ttl_seconds: 31536000
+    origin_shield: true
+  - path_pattern: "/api/me/*"
+    cache_policy: caching_disabled
+    forward_headers: ["Authorization", "Cookie"]
+    response_cache_control: "private, no-store"
 ```
 
-Lesson file 200 KB hai. Edge unmein se 6 of 8 serve karta hai. Print woh kilobytes hain jo origin ne nahi bheje.
+Ab capacity, latency, aur egress bandwidth math dekho ek 200 KB image par 10,000 req/s traffic ke liye:
 
-```java CdnSaved.java run
-public class CdnSaved {
-    public static void main(String[] args) {
-        // lesson assumption: one image is 200 KB and the edge serves 6 of 8
-        int fileKb = 200;
-        int edgeHits = 6;
-        System.out.println(fileKb * edgeHits);
-    }
-}
-```
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Total edge traffic | 10,000 req/s for 200 KB image | 2.0 GB/s total egress to users |
+| Edge hit ratio | 90% served at nearest PoP (15 ms p99) | 9,000 req/s hit at edge |
+| Origin miss traffic | 10% miss rate (180 ms p99 cross-region) | 1,000 req/s reach origin |
+| Origin bandwidth saved | `9,000 req/s * 200 KB` | 1.8 GB/s saved (only 200 MB/s at origin) |
+| Latency improvement | Edge 15 ms vs Origin 180 ms | 165 ms saved per cache hit (12x faster) |
 
-**Expected output**
-
-```output
-1200
-```
-
-Design us order mein bolo jise sunne wala check kar sake. Requirement pehle aati hai. Jo user origin se door hai usko public file bina har baar origin ka wait kiye milni chahiye. Jo page user ke saath badle woh wait kar sakta hai, kyunki shared edge key do viewers ko mila degi. Estimate uske baad aata hai, unit ke saath. Paanch lookups. Do misses. 200 KB ki file. 8 mein se 6 edge hits. Requests ki ginti aur kilobytes ka size alag units hain, isliye dono factors ka naam lene ke baad hi guna karo.
-
-Diagram high-level shape hai. Browser poochta hai. Edge hit ka jawab deta hai. Miss origin tak jaati hai, aur edge phir response store karta hai. Edge box pe ungli rakho aur bolo yeh copy rakhta hai. Origin wali arrow pe ungli rakho aur bolo yeh sirf miss le jaati hai.
-
-Deep dive woh program hai jo build chalati hai. `CdnOrigin` paanch flags pe chalta hai aur 2 print karta hai. `CdnSaved` 1200 print karta hai, kyunki 200 guna 6 se 1200 banta hai. Agar sunne wala file ka size badle, purane 1200 ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samajh liya.
-
-Trade-off woh nuksan hai jo fayde ke saath aata hai. Edge shared public bytes ke liye tez hai. Wahi edge us page ke liye aukha hai jo har logged-in user ke liye alag ho. Invalidation kai copies tak jaati hai, isliye kuch users purane bytes tab tak paate rehte hain jab tak har edge unhe drop na kare. Yahin ruko. Vendor ka naam 2 ya 1200 ko zyada asal nahi banata.
+Trade-off yeh hai: edge caching public bytes ke liye latency aur origin cost dono dramatically kam karta hai. Lekin global invalidation (`PURGE /menu.json`) saare PoPs tak pahunchne mein seconds le sakta hai, isliye static assets ke liye purge par rely karne ki jagah content-hashed filenames (`/app.8f3a2c.js`) use kiye jaate hain taaki har deploy par naya URL turant fresh mile.
 
 ## Dry run
 
-Flags ko order mein padho: true, true, false, true, false. Pehla true edge hit hai. Doosra true edge hit hai. Pehla false miss hai, isliye origin count 1 ho jaata hai. Agla true edge hit hai. Aakhri false miss hai, isliye origin count 2 ho jaata hai. 2 print karo. Phir lesson file ko lesson hits se guna karo. 200 guna 6 se 1200 banta hai. 1200 print karo. 200 kilobytes hain. 6 edge hits ki ginti hai, aur file ke comment mein yeh 6 of 8 likha hai. Dono prints ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
+Ek user Mumbai se `GET /assets/hero.8f3a2c.webp` request bhejta hai. DNS Anycast user ko Mumbai edge PoP par route karta hai. Pehli baar edge par file nahi hai (`X-Cache: MISS`), isliye edge Origin Shield se hokar `us-east-1` S3 origin se 200 KB fetch karta hai (180 ms), user ko deta hai, aur `max-age=31536000, immutable` ke saath local disk par store karta hai.
+
+Agle second 9 aur users Mumbai se wahi image maangte hain. Edge PoP seedha memory/SSD se `X-Cache: HIT` aur `Age: 1` ke saath 15 ms mein response bhejta hai. Origin ne 10 mein se sirf 1 request dekhi aur 1,800 KB egress bacha liya. Wahin agar user `/api/me/orders` call kare, toh CDN behavior `caching_disabled` aur `private, no-store` dekh kar request seedha origin app par forward karta hai.
 
 ## Common mistakes
 
-- Personalized page ko ek shared edge object se bhejna.
-- Edge hit ko origin traffic ginnna. Origin ne sirf do misses dekhe.
-- 1200 ko naapa hua bill kehna. Yeh is lesson mein 200 guna 6 hai.
-- Yeh expect karna ki edge delete har sheher se usi pal gayab ho jaaye.
-- 7, ya 75, ya 140, yaad karke un flags pe wahi print bol dena.
+- Personalized ya authenticated HTML/JSON ko bina `Cache-Control: private` ke edge par cache karna, jisse ek user ka data doosre user ko leak ho jaata hai.
+- Edge hits ko origin load mein ginna; 90% hit ratio par origin sirf 10% miss traffic dekhta hai.
+- Unversioned filenames (`/bundle.js`) par lamba TTL lagana aur expect karna ki `PURGE` har sheher mein 0 ms mein effect dikha dega.
+- `Vary` header ignore karna jab origin `Accept-Encoding: br` aur `gzip` par alag bytes bhejta ho.
 
 ## Summary
 
-- CDN files ki copies user ke paas rakhta hai, taaki bytes ko chhota raasta mile. Origin source rehta hai.
-- Paanch lesson lookups mein se do miss hoti hain aur origin tak jaati hain. Print 2 hai.
-- 200 KB file ke chhe hits 1200 KB print karte hain jo origin ne nahi bheje. File comment mein yeh 6 of 8 hain.
-- Shared public bytes edge pe fit hain. Jo page har user pe badle usko apni key chahiye, warna shared edge chhod do.
-- Edge invalidation kai copies tak jaati hai, isliye woh ek local delete se dheemi hoti hai.
+- **Edge vs origin.** CDN static aur cacheable copies user ke paas edge PoPs par rakhta hai; origin source of truth rehta hai.
+- **Bandwidth & latency math.** 200 KB asset par 10,000 req/s aur 90% hit rate ke saath 1.8 GB/s origin egress bachta hai aur hit latency 180 ms se 15 ms ho jaati hai.
+- **Private data safety.** User-specific responses par `Cache-Control: private, no-store` lagao taaki shared edge cache unhe kabhi store na kare.
+- **Content-hashed URLs.** Global purge slow aur eventual hota hai; static assets ko `/app.<hash>.js` naam dekar `immutable` cache karo.
+- **Origin Shield.** Ek intermediate shield layer rakhne se alag-alag edge PoPs ki duplicate misses ek origin fetch mein collapse ho jaati hain.
 
-Agla chapter cache patterns hai: copy kaun bharta hai, aur kya hota hai jab kai callers ek hi key pe saath miss karen.
+Agla chapter dikhata hai ki distributed databases replicas ke beech consistency levels kaise manage karte hain.
 
 ## Practice
 
-1. CdnOrigin kya print karta hai?
+1. Agar ek 200 KB file par 10,000 req/s aati hain aur CDN edge hit ratio 90% hai, toh origin par kitni req/s aur kitna bandwidth jaayega?
 
 :::answer
-2. Paanch edge flags mein se do false hain, isliye woh do requests origin tak jaati hain. Teen true flags edge pe serve hote hain.
+10% misses matlab 1,000 req/s origin par jaayengi. `1,000 * 200 KB = 200 MB/s` origin egress hoga, jabki `9,000 * 200 KB = 1.8 GB/s` edge se serve hokar bach jaayega.
 :::
 
-2. CdnSaved kya print karta hai?
+2. Static JS/CSS assets par global CDN purge ki jagah content-hashed filenames (`/app.8f3a2c.js`) kyun prefer kiye jaate hain?
 
 :::answer
-1200. Lesson file 200 KB hai aur edge use 6 baar serve karta hai. 200 guna 6 se 1200 banta hai. File comment kehta hai ki yeh 6 of 8 hain.
+Global purge saare edge PoPs tak propagate hone mein seconds ya minutes le sakta hai, jisse kuch users ko purana aur naya code mix mil sakta hai. Content-hashed filenames har build par naya URL banate hain, isliye purge ki zaroorat hi nahi padti aur `max-age=31536000, immutable` safe rehta hai.
 :::
 
-3. Ek edge key kya share nahi karni chahiye?
+3. User-specific `/api/me/profile` response par kaunsa `Cache-Control` header lagana chahiye aur kyun?
 
 :::answer
-Woh response jo user ke saath badle, jaise woh page jisme us user ka naam ho. Ek key ek viewer ke bytes doosre viewer ko dikha degi.
+`Cache-Control: private, no-store` lagana chahiye taaki shared CDN edge servers us response ko store na karein aur ek user ka private profile doosre user ko na dikhe.
 :::
 
-4. Agar lesson ki file 100 KB ho jaaye aur edge phir bhi 6 hits serve kare, to product kya bolo?
+4. Origin Shield CDN architecture mein kya problem solve karta hai?
 
 :::answer
-600. 100 guna 6 se 600 banta hai. Disk pe program phir bhi 1200 print karta hai, kyunki file ab bhi 200 set karti hai. Input badle to dubara hisaab karo.
+Bina Origin Shield ke agar 20 alag edge PoPs ek hi samay par ek asset miss karein, toh 20 requests origin par jaati hain. Origin Shield ek shared mid-tier cache ban kar un 20 misses ko 1 origin request mein collapse kar deta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-CDN app cache se kaise alag hai?
+CDN edge hit aur miss mein latency aur origin load ka kya farq hota hai?
 ---
-Dono copies hain. CDN ki copy user ke paas baithti hai, isliye bytes ko chhota raasta milta hai. App cache database ke paas baithta hai. Kisi bhi copy pe miss source tak jaata hai. Is lesson mein CDN ka source origin hai, aur paanch flags mein se do wahi miss hain. Un misses ka print 2 hai.
+Edge hit par response nearest PoP se ~10–20 ms RTT mein laut aata hai aur origin ko zero traffic milta hai. Miss par edge ko origin region tak jaana padta hai (150–200 ms+ RTT), phir edge `Cache-Control` rules ke hisaab se response ko aane wale users ke liye cache kar leta hai.
 :::
 
 :::qa
-Origin count 2 kyun hai?
+Agar ek authenticated page galti se CDN par cache ho jaaye toh kya risk hai?
 ---
-Boolean list true, true, false, true, false hai. Do values false hain. Har false ek miss hai, isliye request origin tak jaati hai. Teen true values edge pe serve hoti hain, aur origin unke liye kuch nahi dekhta. `CdnOrigin` falses ginta hai aur 2 print karta hai.
+Yeh ek severe data leak hai: User A ka personal dashboard ya session data edge key `/dashboard` par store ho jaayega aur User B ko dikh jaayega. Isse rokne ke liye private routes par `Cache-Control: private, no-store` aur CDN rule mein caching disabled rakhte hain.
 :::
 
 :::qa
-200 aur 6 kahan se aate hain?
+`Cache-Control: max-age` aur `s-maxage` mein kya farq hai?
 ---
-Yeh lesson assumptions hain. Ek image 200 KB hai, aur edge uski 8 requests mein se 6 serve karta hai. Program sirf un do inputs ko guna karta hai aur 1200 print karta hai. Alag file size 1200 ko badal deti hai. 1200 un kilobytes ko ginta hai jo origin ne is lesson mein nahi bheje.
+`max-age` browser aur shared caches dono par apply hota hai, jabki `s-maxage` sirf shared caches (CDN/proxy) par `max-age` ko override karta hai. Isse aap CDN par 1 hour (`s-maxage=3600`) aur browser par 60 seconds (`max-age=60`) rakh sakte hain.
 :::
 
 :::qa
-Personalized HTML kharab edge object kyun hai?
+CDN invalidation (purge) kyun immediate nahi hota aur iska alternative kya hai?
 ---
-Ek shared key ek user ka page doosre user ko dikha degi. Key ko un bytes ke saath badalna chahiye jo badalte hain. Jo cookie HTML badle woh aisa hi change hai. Public image ek key rakh sakti hai, kyunki bytes har viewer ke liye same hain. Agar page bytes share nahi kar sakta, to shared edge chhod do.
+CDN mein duniya bhar mein hundreds of PoPs hote hain; sabko invalidation message bhejna aur confirm karna seconds leta hai. Isliye static assets ke liye URL versioning (`/v2/logo.png` ya content hash) use karte hain, aur `stale-while-revalidate` se background refresh karte hain.
 :::
 
 :::qa
-Edge invalidation dheemi kyun hai?
+Dynamic APIs ke liye CDN kaise madad kar sakta hai jab response cacheable na ho?
 ---
-Kai edges file rakhti hain. Delete ko un tak pahunchna hota hai. Jab tak woh na ho, kuch users purane bytes paate rehte hain. App ke paas ek cache ka delete usi ek jagah khatam hota hai. Edge invalidation isliye dheemi hai kyunki copy kai sheheron mein hai. 200 KB ki file size is wajah se nahi badli.
-:::
-
-:::qa
-Agar koi is lesson ke liye 7, ya 75, ya 140, bole to kya kaho?
----
-Inputs poochho. Yeh lesson origin misses ke liye 2 print karta hai aur 200 guna 6 ke liye 1200. Yaad kiya hua 7, ya 75, ya 140, kisi aur assumption ka hai. Jo loop paanch writes mana kare woh chhota check hai, aur yeh edge aur origin ki kamzor picture hai. Flags se aur 200 aur 6 se dubara hisaab karo.
+Even when `caching_disabled` ho, CDN edge PoPs TLS termination user ke paas karte hain aur edge-to-origin ke beech persistent, tuned TCP/HTTP2 connections rakhte hain, jisse TLS handshake RTT bachta hai aur tail latency kam hoti hai.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke official docs hain jin par yeh course khada hai.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

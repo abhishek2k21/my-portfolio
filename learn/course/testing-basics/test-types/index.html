@@ -126,45 +126,19 @@
 <p>Regression poochta hai ki jo pehle theek tha woh is change ke baad bhi theek hai. Lesson ka purana fee rule wahi sawal hai. Aap naya feature prove nahi kar rahe. Aap purane result ki hifazat kar rahe ho. Expected result tab badalta hai jab change note naya result likhe. Sirf isliye nahi badalta kyunki case red ho gaya aur aap green chahte ho. Note na ho to fail ko fail rehne do. Dono builds ka naam report mein rakho, taaki pata chale yeh pehle pass hota tha.</p>
 <table><thead><tr><th></th><th>Smoke</th><th>Sanity</th><th>Regression</th></tr></thead><tbody><tr><td>Kya hai</td><td>Build zinda hai ya nahi</td><td>Ek fix tikta hai ya nahi</td><td>Purane rules ab bhi tikte hain ya nahi</td></tr><tr><td>Syntax</td><td><code>smoke:login-opens</code></td><td><code>sanity:one-fix</code></td><td><code>regression:old-fee-rule</code></td></tr><tr><td>Kab use karo</td><td>Nayi build pe, gehre cases se pehle</td><td>Ek chhote fix ke turant baad</td><td>Jab change purane behaviour ko chhu sake</td></tr><tr><td>Speed ya memory</td><td>Chhota set, jaldi rukta hai</td><td>Ek case, gehra, chhota</td><td>Purani list, lambi chal sakti hai</td></tr><tr><td>Common pitfall</td><td>Ise poora functional suite samajhna</td><td>Green ko poore product ki suraksha bolna</td><td>Red hatane ke liye expected badal dena</td></tr></tbody></table>
 <p>Jaan ka sawal ho to smoke chuno. Ek fix ka sawal ho to sanity chuno. Purane rule ka sawal ho to regression chuno. Teeno ek case mein mat gholo, kyunki fail ka matlab alag hai.</p>
-<p>Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh sawal ka label print karte hain. Koi login page yahan khud nahi khulta.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla model do sawal print karta hai: login page khula, aur purana fee rule ab bhi tikta hai. Dono labels guess karo.</p>
-<figure class="code"><figcaption><span>SmokeRegress.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SmokeRegress {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: smoke asks if login opens, regression asks if the old fee rule holds</span>
-        <span class="tok-k">boolean</span> loginOpens = <span class="tok-l">true</span>;
-        <span class="tok-k">boolean</span> oldFeeHolds = <span class="tok-l">true</span>;
-        <span class="tok-k">if</span> (loginOpens) {
-            System.out.println(<span class="tok-s">&quot;smoke:login-opens&quot;</span>);
-        }
-        <span class="tok-k">if</span> (oldFeeHolds) {
-            System.out.println(<span class="tok-s">&quot;regression:old-fee-rule&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p>Pehli line smoke hai ya regression? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>smoke:login-opens
-regression:old-fee-rule</code></pre></figure>
-<p>Pehli line <code>smoke:login-opens</code> hai, kyunki sawal yeh hai ki login page khula. Doosri line <code>regression:old-fee-rule</code> hai, kyunki sawal yeh hai ki purana fee rule ab bhi tikta hai. Dono true hain, isliye dono lines aati hain. Yeh ek hi case nahi hai. Login band ho to pehli line nahi aati, aur purana fee rule alag sawal rehta hai.</p>
-<p>Doosra model ek fix ka sawal print karta hai. Label guess karo.</p>
-<figure class="code"><figcaption><span>SanityFix.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SanityFix {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: sanity asks if one bug fix holds</span>
-        <span class="tok-k">boolean</span> oneFixHolds = <span class="tok-l">true</span>;
-        <span class="tok-k">if</span> (oneFixHolds) {
-            System.out.println(<span class="tok-s">&quot;sanity:one-fix&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p>Ek fix tikta hai. Kaun sa type print hoga?</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>sanity:one-fix</code></pre></figure>
-<p><code>sanity:one-fix</code> isliye hai kyunki sawal ek bug fix ka hai, poori purani list ka nahi. <code>oneFixHolds</code> false ho to yeh line print nahi hoti. Model yeh nahi kehta ki baaki rules safe hain. Woh sirf is ek fix ko naam deta hai.</p>
+<p>Pehla table smoke aur regression ko alag karta hai: pehla puchta hai ki login page khula ya nahi, aur doosra puchta hai ki purana fee rule ab bhi tikta hai ya nahi.</p>
+<table><thead><tr><th>Case ID</th><th>Test Type</th><th>Question Asked</th><th>Check</th><th>Expected Result</th></tr></thead><tbody><tr><td>TT-01</td><td><code>Smoke</code></td><td>Kya build zinda hai?</td><td>Login page URL kholo</td><td>Login form bina error ke load ho</td></tr><tr><td>TT-02</td><td><code>Regression</code></td><td>Kya purana fee rule tikta hai?</td><td><code>100</code> fee pe purana discount rule chalao</td><td>Purana total rule ke mutabiq sahi aaye</td></tr></tbody></table>
+<p>Pehli row <code>Smoke</code> hai, kyunki sawal yeh hai ki login page khula. Doosri row <code>Regression</code> hai, kyunki sawal yeh hai ki purana fee rule ab bhi tikta hai. Yeh ek hi case nahi hai. Login band ho to smoke fail hoga, aur purana fee rule alag sawal rehta hai.</p>
+<p>Doosra table <code>Sanity</code> ka ek case dikhata hai, jo sirf ek bug fix ko check karta hai.</p>
+<table><thead><tr><th>Case ID</th><th>Test Type</th><th>Target</th><th>Check</th><th>Expected Result</th></tr></thead><tbody><tr><td>TT-03</td><td><code>Sanity</code></td><td>Ek fee bug fix</td><td>Wahi broken fee case dobara chalao</td><td>Fixed total sahi dikhe</td></tr></tbody></table>
+<p><code>TT-03</code> sanity isliye hai kyunki sawal ek bug fix ka hai, poori purani list ka nahi. Yeh case yeh nahi kehta ki baaki saare rules safe hain; woh sirf is ek fix ki tasalli deta hai.</p>
 <p>Khud try karo. Login page nahi khulta, aur ek fee fix bhi aaya hai. Pehle smoke chalaoge ya sanity, aur kyun?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Pehle smoke. Login page khule bina fix ko judge nahi kar sakte. Sanity uske baad aati hai, sirf us ek fix pe. Regression purane fee rule ke liye alag case hai. Teenon ko ek run mein gholne se fail ka matlab chhup jaata hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
 <ul><li>Smoke aur sanity ko ek shabd samajh lena, jabki ek jaan poochta hai aur doosra ek fix.</li><li>Smoke green ko yeh claim banana ki har fee rule theek hai.</li><li>Sanity green ko poore product ki suraksha bol dena.</li><li>Regression ka expected sirf isliye badal dena kyunki case red hai.</li><li>Functional rule aur time ya load ko ek hi case mein rakh dena.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Sawal.</strong> Test type yeh hai ki aap kya poochte ho, chaudai nahi.</li><li><strong>Functional.</strong> Rule tikta hai ya nahi, yeh base sawal hai.</li><li><strong>Smoke.</strong> Build zinda hai ya nahi, jaise login page khule.</li><li><strong>Sanity aur regression.</strong> Sanity ek fix hai. Regression purane rules hain.</li><li><strong>Model.</strong> Yeh programs labels print karte hain. Yeh test tool nahi hain.</li></ul>
+<ul><li><strong>Sawal.</strong> Test type yeh hai ki aap kya poochte ho, chaudai nahi.</li><li><strong>Functional.</strong> Rule tikta hai ya nahi, yeh base sawal hai.</li><li><strong>Smoke.</strong> Build zinda hai ya nahi, jaise login page khule.</li><li><strong>Sanity aur regression.</strong> Sanity ek fix hai. Regression purane rules hain.</li><li><strong>Non-functional.</strong> Speed, load, aur security alag questions hain, par unhe functional rules ke saath mat gholo.</li></ul>
 <p>Agla chapter Boundary Value Analysis hai. Wahan aap range ke edge pe <code>0</code>, <code>1</code>, <code>100</code>, aur <code>101</code> dekhenge.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Login page khulta hai, par aapne purana fee rule nahi chalaya. Smoke pass kis baat ko prove karta hai, aur kis baat ko nahi?</li></ol>
@@ -202,45 +176,19 @@ regression:old-fee-rule</code></pre></figure>
 <p>Regression asks whether what used to hold still holds after the change. The old fee rule is that question in this lesson. You are not proving a new feature. You are guarding the old result. The expected result changes when a change note writes a new result. It does not change only because the case went red and you want green. If there is no note, leave the fail as a fail. Put both build names in the report, so it is clear this used to pass.</p>
 <table><thead><tr><th></th><th>Smoke</th><th>Sanity</th><th>Regression</th></tr></thead><tbody><tr><td>What it is</td><td>Whether the build is alive</td><td>Whether one fix holds</td><td>Whether old rules still hold</td></tr><tr><td>Syntax</td><td><code>smoke:login-opens</code></td><td><code>sanity:one-fix</code></td><td><code>regression:old-fee-rule</code></td></tr><tr><td>When to use</td><td>On a new build, before deeper cases</td><td>Right after one small fix</td><td>When a change can touch old behaviour</td></tr><tr><td>Performance or memory</td><td>A small set, stops quickly</td><td>One case, deep, short</td><td>The old list, can run long</td></tr><tr><td>Common pitfall</td><td>Treating it as the full functional suite</td><td>Calling green a safe product</td><td>Changing expected only to clear a red</td></tr></tbody></table>
 <p>Pick smoke when the question is whether the build is alive. Pick sanity when the question is one fix. Pick regression when the question is an old rule. Do not mix the three in one case, because the fail means something different.</p>
-<p>The programs below are lesson models. They are not a test tool. They print the question's label. No login page opens by itself here.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first model prints two questions: the login page opened, and the old fee rule still holds. Guess both labels.</p>
-<figure class="code"><figcaption><span>SmokeRegress.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SmokeRegress {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: smoke asks if login opens, regression asks if the old fee rule holds</span>
-        <span class="tok-k">boolean</span> loginOpens = <span class="tok-l">true</span>;
-        <span class="tok-k">boolean</span> oldFeeHolds = <span class="tok-l">true</span>;
-        <span class="tok-k">if</span> (loginOpens) {
-            System.out.println(<span class="tok-s">&quot;smoke:login-opens&quot;</span>);
-        }
-        <span class="tok-k">if</span> (oldFeeHolds) {
-            System.out.println(<span class="tok-s">&quot;regression:old-fee-rule&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p>Is the first line smoke or regression? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>smoke:login-opens
-regression:old-fee-rule</code></pre></figure>
-<p>The first line is <code>smoke:login-opens</code>, because the question is whether the login page opened. The second line is <code>regression:old-fee-rule</code>, because the question is whether the old fee rule still holds. Both flags are true, so both lines appear. They are not one case. If login were shut, the first line would not appear, and the old fee rule would stay a separate question.</p>
-<p>The second model prints the question for one fix. Guess the label.</p>
-<figure class="code"><figcaption><span>SanityFix.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SanityFix {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: sanity asks if one bug fix holds</span>
-        <span class="tok-k">boolean</span> oneFixHolds = <span class="tok-l">true</span>;
-        <span class="tok-k">if</span> (oneFixHolds) {
-            System.out.println(<span class="tok-s">&quot;sanity:one-fix&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p>One fix holds. Which type prints?</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>sanity:one-fix</code></pre></figure>
-<p>The line is <code>sanity:one-fix</code> because the question is one bug fix, not the whole old list. If <code>oneFixHolds</code> were false, this line would not print. The model does not say the other rules are safe. It only names this one fix.</p>
+<p>The first table separates smoke and regression: the first asks whether the login page opened, and the second asks whether the old fee rule still holds.</p>
+<table><thead><tr><th>Case ID</th><th>Test Type</th><th>Question Asked</th><th>Check</th><th>Expected Result</th></tr></thead><tbody><tr><td>TT-01</td><td><code>Smoke</code></td><td>Is the build alive?</td><td>Open the login page URL</td><td>Login form loads without error</td></tr><tr><td>TT-02</td><td><code>Regression</code></td><td>Does the old fee rule still hold?</td><td>Run the old discount rule with fee <code>100</code></td><td>Old total matches the existing rule</td></tr></tbody></table>
+<p>The first row is <code>Smoke</code>, because the question is whether the login page opened. The second row is <code>Regression</code>, because the question is whether the old fee rule still holds. They are not one case. If login were shut, smoke would fail, and the old fee rule would stay a separate question.</p>
+<p>The second table shows a <code>Sanity</code> case that checks only one bug fix.</p>
+<table><thead><tr><th>Case ID</th><th>Test Type</th><th>Target</th><th>Check</th><th>Expected Result</th></tr></thead><tbody><tr><td>TT-03</td><td><code>Sanity</code></td><td>One fee bug fix</td><td>Re-run the exact broken fee case</td><td>Fixed total displays correctly</td></tr></tbody></table>
+<p><code>TT-03</code> is sanity because the question is one bug fix, not the whole old list. This case does not claim the other rules are safe; it only verifies this one fix.</p>
 <p>Try it yourself. The login page does not open, and a fee fix has also arrived. Do you run smoke or sanity first, and why?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Run smoke first. You cannot judge the fix while the login page is shut. Sanity comes after that, on that one fix only. Regression for the old fee rule is a separate case. Mixing the three into one run hides what the fail means.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
 <ul><li>Treating smoke and sanity as one word, when one asks if the build is alive and the other asks about one fix.</li><li>Turning a green smoke into a claim that every fee rule is fine.</li><li>Calling a green sanity a safe whole product.</li><li>Changing a regression expected result only because the case is red.</li><li>Putting a functional rule and a time or load check in the same case.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Question.</strong> A test type is what you ask, not how wide the check is.</li><li><strong>Functional.</strong> Whether the rule holds is the base question.</li><li><strong>Smoke.</strong> Whether the build is alive, such as a login page that opens.</li><li><strong>Sanity and regression.</strong> Sanity is one fix. Regression is the old rules.</li><li><strong>Model.</strong> These programs print labels. They are not a test tool.</li></ul>
+<ul><li><strong>Question.</strong> A test type is what you ask, not how wide the check is.</li><li><strong>Functional.</strong> Whether the rule holds is the base question.</li><li><strong>Smoke.</strong> Whether the build is alive, such as a login page that opens.</li><li><strong>Sanity and regression.</strong> Sanity is one fix. Regression is the old rules.</li><li><strong>Non-functional.</strong> Speed, load, and security are separate questions; do not mix them into functional rule checks.</li></ul>
 <p>The next chapter is Boundary Value Analysis. There you will look at <code>0</code>, <code>1</code>, <code>100</code>, and <code>101</code> on the edge of a range.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>The login page opens, but you did not run the old fee rule. What does a smoke pass prove, and what does it not prove?</li></ol>

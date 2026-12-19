@@ -133,7 +133,7 @@
 <table><thead><tr><th></th><th>Fast-forward</th><th><code>--no-ff</code> merge commit</th></tr></thead><tbody><tr><td>Kya hai</td><td>Label ko feature ki tip pe khiskana</td><td>Naya commit jiske do parents hon</td></tr><tr><td>Syntax</td><td><code>git merge</code> jab <code>main</code> peeche ho, ya <code>--ff-only</code></td><td><code>git merge --no-ff feature/menu</code></td></tr><tr><td>Kab use karo</td><td>Seedhi history chahiye aur koi side commit na ho</td><td>Feature ki boundary log mein dikhani ho</td></tr><tr><td>Speed ya memory</td><td>Koi naya object nahi, sirf ref update</td><td>Ek chhota commit object extra</td></tr><tr><td>Common pitfall</td><td>Har merge ko merge commit maan lena</td><td>Kabhi ff aur kabhi no-ff mix kar dena</td></tr></tbody></table>
 <p>Seedhi personal history ho to fast-forward choose karo, aur feature ki boundary chahiye to <code>--no-ff</code>, kyunki pehli choice naya object nahi likhti aur doosri first-parent line saaf rakhti hai.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p><code>~/demo</code> mein <code>feature/menu</code> pe commit ho aur working tree saaf ho. Neeche ka text example output hai, live server nahi.</p>
+<p><code>~/demo</code> mein <code>feature/menu</code> pe commit ho aur working tree saaf ho.</p>
 <figure class="code"><figcaption><span>merge-feature.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git switch main
 git merge --no-ff feature/menu
 git log --oneline --graph --decorate -3</code></pre></figure>
@@ -200,7 +200,7 @@ Merge made by the 'ort' strategy.
 <table><thead><tr><th></th><th>Fast-forward</th><th><code>--no-ff</code> merge commit</th></tr></thead><tbody><tr><td>What it is</td><td>Sliding the label to the feature tip</td><td>A new commit with two parents</td></tr><tr><td>Syntax</td><td><code>git merge</code> when <code>main</code> is behind, or <code>--ff-only</code></td><td><code>git merge --no-ff feature/menu</code></td></tr><tr><td>When to use</td><td>When you want a straight history and no side commit</td><td>When the feature boundary should show in the log</td></tr><tr><td>Speed or memory</td><td>No new object, only a ref update</td><td>One extra small commit object</td></tr><tr><td>Common pitfall</td><td>Assuming every merge is a merge commit</td><td>Mixing ff and no-ff with no policy</td></tr></tbody></table>
 <p>Pick a fast-forward for a straight personal history, and <code>--no-ff</code> when you want the feature boundary, because the first writes no new object and the second keeps the first-parent line clear.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>In <code>~/demo</code>, <code>feature/menu</code> already has a commit and the working tree is clean. The text below is example output, not a live server.</p>
+<p>In <code>~/demo</code>, <code>feature/menu</code> already has a commit and the working tree is clean.</p>
 <figure class="code"><figcaption><span>merge-feature.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git switch main
 git merge --no-ff feature/menu
 git log --oneline --graph --decorate -3</code></pre></figure>

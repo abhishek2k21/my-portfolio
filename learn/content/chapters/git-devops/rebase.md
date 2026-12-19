@@ -56,7 +56,7 @@ Sirf apni unpushed commits pe rebase choose karo, aur shared branch pe merge, ky
 
 ## Example
 
-`~/demo` mein pehle `git fetch` karo, phir personal branch `feature/menu` pe rebase. Yeh `main` pe mat chalao. Neeche ka text example output hai, live server nahi.
+`~/demo` mein pehle `git fetch` karo, phir personal branch `feature/menu` pe rebase. Yeh `main` pe mat chalao.
 
 ```bash rebase-feature.sh
 git fetch origin

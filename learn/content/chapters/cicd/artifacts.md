@@ -72,7 +72,7 @@ pipeline {
 }
 ```
 
-Pehle andaaza lagao ki archive ki line file banne ke baad aayegi. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki archive ki line file banne ke baad aayegi.
 
 ```output
 Archived build/app.txt

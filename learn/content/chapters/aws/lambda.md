@@ -24,7 +24,7 @@ Chhota example ka naam `demo-order-hook` placeholder hai. Runtime `nodejs20.x` h
 
 Handler tab chalta hai jab koi event aaye, jaise ek HTTP call ya ek queue message. Sample event ka JSON nahi dikhata, taaki function config aur event payload alag rahein. Payload baad mein aapki app ka hoga. `index.handler` ek naming habit hai. `index` file hai, `handler` export hai. Aap naam badal sakte ho, lekin config aur code ka naam match karna chahiye. Yahan koi JS file run nahi hoti, kyunki yeh chapter AWS start nahi karta. Docs [Lambda](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html) pe field naam check karo.
 
-Aap EC2 ki tarah us machine pe SSH nahi karte. Runtime version aap choose karte ho, jaise `nodejs20.x`. Purana runtime baad mein hat jaata hai, isliye version docs se check karte rehna. Sample ek runtime naam dikhata hai, koi guarantee ki tarikh nahi. Cold start ka matlab pehli call dheemi ho sakti hai jab environment naya bane. Main koi millisecond number nahi de raha, kyunki woh package pe depend karta hai aur yahan measure nahi hua. Package chhota rakho.
+Aap EC2 ki tarah us machine pe SSH nahi karte. Runtime version aap choose karte ho, jaise `nodejs20.x`. Purana runtime baad mein hat jaata hai, isliye version docs se check karte rehna. Sample ek runtime naam dikhata hai, koi guarantee ki tarikh nahi. Cold start ka matlab pehli call dheemi ho sakti hai jab environment naya bane. Exact millisecond number package pe depend karta hai aur environment ke hisaab se badalta hai. Package chhota rakho.
 
 ### Timeout aur memory lesson choices hain
 
@@ -68,7 +68,7 @@ Neeche ki config function ka naam, runtime, handler, aur do limits dikhati hai. 
 }
 ```
 
-Pehle andaaza lagao ki role output mein hoga ya nahi. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki role output mein hoga ya nahi.
 
 ```output
 shape accepted
@@ -123,7 +123,7 @@ Role ARN mein account id hoti hai. Sample use nahi rakhta. Aap apna role banao, 
 :::qa
 Lambda EC2 se alag kyun hai?
 ---
-Lambda event aane pe function chalata hai. Main server provision nahi karta, aur SSH nahi karta. AWS runtime deta hai, sample mein nodejs20.x. EC2 ek virtual machine hai jise main start karta hoon aur jo running rehne pe bill banati hai. Chhoti event call ke liye Lambda theek hai. Lambi process ke liye machine chahiye. Role ARN is file mein nahi hai.
+Lambda event aane pe function chalata hai. Aap server provision nahi karte, aur SSH nahi karte. AWS runtime deta hai, sample mein nodejs20.x. EC2 ek virtual machine hai jise aap start karte ho aur jo running rehne pe bill banati hai. Chhoti event call ke liye Lambda theek hai. Lambi process ke liye machine chahiye. Role ARN is file mein nahi hai.
 :::
 
 :::qa

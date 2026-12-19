@@ -78,7 +78,7 @@ pipeline {
 }
 ```
 
-Pehle andaaza lagao ki publish ki line command ke baad aayegi. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki publish ki line command ke baad aayegi.
 
 ```output
 run unit tests

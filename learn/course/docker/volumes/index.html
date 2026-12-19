@@ -132,7 +132,7 @@
 <table><thead><tr><th></th><th>Named volume</th><th>Bind mount</th></tr></thead><tbody><tr><td>Kya hai</td><td>Docker ka managed disk area, ek naam</td><td>Host ka folder, seedha chipka hua</td></tr><tr><td>Syntax</td><td><code>-v pgdata:/var/lib/postgresql/data</code></td><td><code>-v &quot;$PWD/demo-notes:/data&quot;</code></td></tr><tr><td>Kab use karo</td><td>Database ya uploads jo container se lambi hon</td><td>Dev mein source ya config jo editor dekhe</td></tr><tr><td>Speed ya memory</td><td>Docker path sambhalta hai, git ke bahar</td><td>Host ki disk aur permissions</td></tr><tr><td>Common pitfall</td><td>Password env ko init samajh lena jab data pehle se ho</td><td>Left pe slash bhool kar naam bana dena, ya root owner</td></tr></tbody></table>
 <p>Database ke liye named volume choose karo, kyunki host path har machine pe same nahi hota aur naam sentence mein aa sakta hai.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Password sirf <code>demo</code> hai. Ise asli secret mat samajhna. Volume container ke delete hone ke baad bhi reh sakta hai. Neeche ka text example output hai, live server nahi.</p>
+<p>Password sirf <code>demo</code> hai. Ise asli secret mat samajhna. Volume container ke delete hone ke baad bhi reh sakta hai.</p>
 <figure class="code"><figcaption><span>db-compose.yaml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>services:
   db:
     image: postgres:16
@@ -201,7 +201,7 @@ local     pgdata</code></pre></figure>
 <table><thead><tr><th></th><th>Named volume</th><th>Bind mount</th></tr></thead><tbody><tr><td>What it is</td><td>A disk area Docker manages, with a name</td><td>A host folder, attached directly</td></tr><tr><td>Syntax</td><td><code>-v pgdata:/var/lib/postgresql/data</code></td><td><code>-v &quot;$PWD/demo-notes:/data&quot;</code></td></tr><tr><td>When to use</td><td>A database or uploads that should outlive the container</td><td>Source or config the editor should see during development</td></tr><tr><td>Speed or memory</td><td>Docker handles the path, and it stays outside git</td><td>The host's disk and permissions</td></tr><tr><td>Common pitfall</td><td>Expecting a password env to re-init when data is already there</td><td>Forgetting the slash on the left and creating a name, or a root owner</td></tr></tbody></table>
 <p>Pick a named volume for a database, because a host path is not the same on every machine and the name can sit in a sentence.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The password is only <code>demo</code>. Do not treat it as a real secret. The volume can remain after the container is deleted. The text below is example output, not a live server.</p>
+<p>The password is only <code>demo</code>. Do not treat it as a real secret. The volume can remain after the container is deleted.</p>
 <figure class="code"><figcaption><span>db-compose.yaml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>services:
   db:
     image: postgres:16

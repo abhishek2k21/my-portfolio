@@ -132,7 +132,7 @@
 <table><thead><tr><th></th><th>Password</th><th>Key pair</th></tr></thead><tbody><tr><td>Kya hai</td><td>Server account ka secret, har login pe check</td><td>Private file aapke paas, public line server pe</td></tr><tr><td>Syntax</td><td>Prompt pe password</td><td><code>ssh-keygen -t ed25519</code> aur <code>authorized_keys</code></td></tr><tr><td>Kab use karo</td><td>Chhota demo jahan key abhi nahi</td><td>Roz ka login, taaki password server pe store na ho</td></tr><tr><td>Speed ya memory</td><td>Har session naya secret bhejta hai</td><td>Ek baar setup, phir signature</td></tr><tr><td>Common pitfall</td><td>Password chat mein reh jaata hai</td><td>Private file <code>644</code> pe SSH use ignore kar deta hai</td></tr></tbody></table>
 <p>Roz ke login ke liye key choose karo, passphrase ke saath, kyunki server ko private key milti nahi aur loose mode us file ko practically public bana deta hai.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Empty passphrase sirf is demo ke liye hai. Private file share mat karna. Fingerprint aapki machine pe alag hoga. Neeche ka text example output hai, live server nahi.</p>
+<p>Empty passphrase sirf is demo ke liye hai. Private file share mat karna. Fingerprint aapki machine pe alag hoga.</p>
 <figure class="code"><figcaption><span>make-key.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>mkdir -p ~/demo
 ssh-keygen -t ed25519 -C &quot;you@example.com&quot; -f ~/demo/demo_key -N &quot;&quot;
 ls -l ~/demo/demo_key ~/demo/demo_key.pub</code></pre></figure>
@@ -205,7 +205,7 @@ cat ~/demo/ssh-config-demo</code></pre></figure>
 <table><thead><tr><th></th><th>Password</th><th>Key pair</th></tr></thead><tbody><tr><td>What it is</td><td>The account secret, checked on every login</td><td>A private file you keep, and a public line on the server</td></tr><tr><td>Syntax</td><td>A password at the prompt</td><td><code>ssh-keygen -t ed25519</code> and <code>authorized_keys</code></td></tr><tr><td>When to use</td><td>A short demo before a key exists</td><td>Everyday login, so the password is not stored on the server</td></tr><tr><td>Speed or memory</td><td>Each session sends a new secret</td><td>One setup, then a signature</td></tr><tr><td>Common pitfall</td><td>The password stays in a chat</td><td>SSH ignores the private file when it is <code>644</code></td></tr></tbody></table>
 <p>Pick a key for everyday login, with a passphrase, because the server never receives the private key and a loose mode makes that file practically public.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The empty passphrase is only for this demo. Do not share the private file. The fingerprint will differ on your machine. The text below is example output, not a live server.</p>
+<p>The empty passphrase is only for this demo. Do not share the private file. The fingerprint will differ on your machine.</p>
 <figure class="code"><figcaption><span>make-key.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>mkdir -p ~/demo
 ssh-keygen -t ed25519 -C &quot;you@example.com&quot; -f ~/demo/demo_key -N &quot;&quot;
 ls -l ~/demo/demo_key ~/demo/demo_key.pub</code></pre></figure>

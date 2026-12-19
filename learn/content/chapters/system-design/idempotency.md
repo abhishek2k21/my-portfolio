@@ -4,7 +4,7 @@ slug: idempotency
 section: system-design
 description: "Wahi key 140 charge karti hai, aur bina key ke wahi amounts 240 charge karte hain."
 tags: ["idempotency","retry","key"]
-code: java
+code: none
 ---
 
 ## Why it matters
@@ -29,7 +29,7 @@ Brute ka matlab pehla seedha tarika hai. Yahan brute har retry pe charge hai. Aa
 
 Better ka matlab usse behtar kadam hai, jo ab bhi ek kharabi chhodta hai. Better mein aap key store kar lete ho. Phir bhi doosri call pe charge chala dete ho. Ya key ko retry khatam hone se pehle bhool jaate ho. Ya same key pe alag body return karte ho.
 
-Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram key K ko do baar dikhata hai. Charge ek baar hota hai. Program 140 print karta hai.
+Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram key K ko do baar dikhata hai, aur HTTP + SQL contract dikhata hai ki total 140 kaise rehta hai.
 
 :::diagram
 title: Key K twice, one charge
@@ -38,53 +38,39 @@ lane: POST pay key K | charge once | 200
 lane: same POST key K | no second charge | 200 same result
 :::
 
-Keys k1, k1, aur k2 hain. Amounts 100, 100, aur 40 hain. Dohrayi key phir nahi jodti.
+Client har retry pe wahi `Idempotency-Key` header bhejta hai:
 
-```java IdempotentCharge.java run
-public class IdempotentCharge {
-    public static void main(String[] args) {
-        // idempotency means the same key adds money only on the first call
-        java.util.HashSet<String> seen = new java.util.HashSet<String>();
-        String[] keys = {"k1", "k1", "k2"};
-        int[] amounts = {100, 100, 40};
-        int charged = 0;
-        for (int i = 0; i < keys.length; i++) {
-            if (seen.add(keys[i])) charged += amounts[i];
-        }
-        System.out.println(charged);
-    }
-}
+```http
+POST /v1/payments HTTP/1.1
+Host: api.example.com
+Idempotency-Key: k1
+Content-Type: application/json
+
+{"order_id": "ord_901", "amount": 100, "currency": "INR"}
 ```
 
-**Expected output**
+Server key aur stored response ko ek atomic table mein rakhta hai:
 
-```output
-140
+```sql illustrative
+CREATE TABLE idempotency_keys (
+  idem_key        TEXT PRIMARY KEY,
+  request_hash    TEXT NOT NULL,
+  status_code     INT NOT NULL,
+  response_body   JSONB NOT NULL,
+  expires_at      TIMESTAMPTZ NOT NULL
+);
 ```
 
-Wahi amounts, key ki yaad ke bina. Har retry jodta hai.
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Total with key | Keys k1, k1, k2; amounts 100, 100, 40 | 140 (second k1 skipped) |
+| Total without key | 3 calls; amounts 100, 100, 40 | 240 (double charge on retry) |
+| Key TTL window | Client max retry window = 24 h | >= 24 h retention |
+| Storage per key | 512 B (key + hash + JSON body) | 512 MB per 1M keys |
 
-```java DoubleCharge.java run
-public class DoubleCharge {
-    public static void main(String[] args) {
-        // without an idempotency key every retry adds the amount again
-        int[] amounts = {100, 100, 40};
-        int charged = 0;
-        for (int amount : amounts) charged += amount;
-        System.out.println(charged);
-    }
-}
-```
+Key store ke saath hisaab seedha hai. Pehla k1 naya hai. 100 jodo. Total 100 hai. Doosra k1 `idempotency_keys` mein pehle se hai. 0 jodo, stored 200 body lautao. Total 100 rehta hai. k2 naya hai. 40 jodo. Total 140 hai. Doosra 100 isliye nahi judta kyunki key wahi hai.
 
-**Expected output**
-
-```output
-240
-```
-
-IdempotentCharge ka hisaab set se hota hai. Pehla k1 naya hai. 100 jodo. Total 100 hai. Doosra k1 set mein pehle se hai. 0 jodo. Total 100 rehta hai. k2 naya hai. 40 jodo. Total 140 hai. Doosra 100 isliye nahi judta kyunki key wahi hai.
-
-DoubleCharge ka hisaab har amount jodta hai. 100 se shuru karo. Phir 200. Phir 240. Print 240 hai. Beech ka 200 woh line hai jab doosra 100 jud chuka ho. Key nahi thi, isliye retry asli doosra charge ban gaya.
+Bina key ke hisaab har amount jodta hai. 100 se shuru karo. Phir 200. Phir 240. Beech ka 200 woh line hai jab doosra 100 jud chuka ho. Key nahi thi, isliye retry asli doosra charge ban gaya.
 
 Diagram padho. Pehli lane POST pay key K hai. Charge ek baar hota hai. Jawab 200 hai. Doosri lane wahi POST hai, wahi key K. Doosra charge nahi hota. Jawab phir 200 hai, wahi result. Do boxes alag kaam dikhate hain. Pehla kaam karta hai. Doosra yaad lautata hai.
 
@@ -96,7 +82,7 @@ Agar sunne wala doosra amount badal de, purana 140 mat bolo. Dubara jodo. Key ha
 
 Print ke saath unit likho. 140 aur 240 paise ka charge hain, ya jo unit amounts ki hai. Yeh machines ki ginti nahi hai. Yeh milliseconds nahi hain. Vendor ka naam number ko zyada asal nahi banata.
 
-Agar file sirf ek chhota model ho, use concept-model ka label do. Jo loop paanch writes mana kare, woh partitioned cluster nahi hai. Yahan program cluster nahi chala raha. Woh 140 aur 240 print kar raha hai.
+Yeh simplified model 140 aur 240 ka farq dikhata hai, poora payment cluster nahi.
 
 ## Dry run
 
@@ -121,13 +107,13 @@ Agla hisaab status codes aur path ki id ka hai, agar aap API design pehle padh c
 
 ## Practice
 
-1. IdempotentCharge kya print karta hai?
+1. Key store ke saath total charge kitna hota hai?
 
 :::answer
-140. Doosra k1 apna 100 nahi jodta. k2 40 jodta hai. 100 plus 40 hai 140. Doosra 100 skip hai kyunki key pehle se set mein hai.
+140. Doosra k1 apna 100 nahi jodta. k2 40 jodta hai. 100 plus 40 hai 140. Doosra 100 skip hai kyunki key pehle se stored hai.
 :::
 
-2. DoubleCharge kya print karta hai?
+2. Bina idempotency key ke wahi calls kitna charge karti hain?
 
 :::answer
 240. Har amount judta hai, dohraya 100 bhi. 100 plus 100 plus 40 hai 240. Beech mein total 200 hota hai, phir 40 judta hai.

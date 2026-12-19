@@ -4,7 +4,7 @@ slug: test-levels
 section: testing-basics
 description: "A test level is how wide the check is. Unit is one method, integration is two parts, system is the whole product, and acceptance is the user job."
 tags: ["unit", "integration", "system", "acceptance"]
-code: java
+code: none
 template: concept
 ---
 
@@ -48,60 +48,24 @@ Acceptance is the user job. The rule is that the user sees the total they were p
 
 Pick unit when the rule lives in one method, because the fail stays in one place. Pick integration when two parts share a contract. Pick system for the whole screen. Pick acceptance when you need a yes on the user's promise.
 
-The programs below are lesson models. They are not a test tool. They print a width label. No screen runs by itself here.
-
 ## Example
 
-The first model gives one method and one screen two different widths. Guess both lines.
+The first table gives one method and one screen two different widths so the difference between unit and system is clear.
 
-```java FeeWidth.java run
-public class FeeWidth {
-    public static void main(String[] args) {
-        // lesson model: unit is one fee method, system is the whole checkout screen
-        System.out.println("unit:fee-method");
-        System.out.println("system:checkout-screen");
-    }
-}
-```
+| Case ID | Level | Scope / Width | Target | Expected Result |
+| :--- | :--- | :--- | :--- | :--- |
+| TL-U1 | `Unit` | One single method | `fee` calculation logic | Base fee rule matches for input `100` |
+| TL-S1 | `System` | Whole product flow | Checkout screen UI + backend | Final total displays correctly on screen |
 
-Is the fee method unit or system? Guess, then read the output.
+The first row is `Unit`, because the check is as wide as one method. The second row is `System`, because the checkout screen shows the whole product. They are not one case. If the method total is wrong, the first width runs first. If the screen total is wrong and the method is fine, the second width is the one that can see it.
 
-```output
-unit:fee-method
-system:checkout-screen
-```
+The second table shows the `Integration` level, where the fee calculation calls the tax rule to produce `100 + 10 = 110`.
 
-The first line is `unit:fee-method`, because the check is as wide as one method. The second line is `system:checkout-screen`, because the checkout screen shows the whole product. They are not one case. If the method total is wrong, the first width runs first. If the screen total is wrong and the method is fine, the second width is the one that can see it.
+| Case ID | Level | Parts Connected | Input | Expected Contract Result |
+| :--- | :--- | :--- | :--- | :--- |
+| TL-I1 | `Integration` | `fee` logic + `tax` logic (`10%`) | `amount = 100` | `tax = 10`, total `110` passes |
 
-The second model prints integration when the fee method calls the tax method. Guess the total, then the label.
-
-```java FeeCallsTax.java run
-public class FeeCallsTax {
-    static int tax(int amount) {
-        return amount / 10;
-    }
-
-    static int fee(int amount) {
-        return amount + tax(amount);
-    }
-
-    public static void main(String[] args) {
-        // lesson model: integration is the fee method calling the tax method
-        int total = fee(100);
-        if (total == 110) {
-            System.out.println("integration");
-        }
-    }
-}
-```
-
-`fee(100)` calls tax. Which word prints?
-
-```output
-integration
-```
-
-`tax(100)` returns `10`. `fee` adds that to `100`, so the total is `110`. Only then does the model print `integration`. That is a contract between two parts. If the tax method did not return `10`, this line would not print. The unit model never makes this call, so that miss walks past it.
+`tax(100)` returns `10`. `fee` adds that to `100`, so the total is `110`. That is a contract between two parts. If the tax rule did not return `10`, this integration case would fail. The unit check never makes this call, so that miss walks past it.
 
 Try it yourself. The checkout screen shows `110`, but the user was promised `100`. Which level catches that promise, and why does unit miss it?
 
@@ -123,7 +87,7 @@ Acceptance catches it, because the promised job was `100` and the screen shows `
 - **Unit.** One method, such as the fee method, with the outside world held still.
 - **Integration.** Two parts together, such as the fee method calling the tax method.
 - **System and acceptance.** System is the whole product. Acceptance is the user's promised job.
-- **Model.** These programs print labels. They are not a test tool.
+- **Level choice.** Run the narrowest width (`Unit`) first, then connected parts (`Integration`), then the whole screen (`System`).
 
 The next chapter is Test Types. The question there is what you are asking, not how wide the check is.
 

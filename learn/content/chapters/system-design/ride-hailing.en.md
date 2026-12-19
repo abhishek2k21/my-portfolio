@@ -2,158 +2,157 @@
 title: Ride dispatch
 slug: ride-hailing
 section: system-design
-description: The radius in this lesson holds 12 drivers, and the lock on one car gives the next rider 0.
+description: "Geo-indexed radius search narrows city-wide drivers to 12 nearby candidates, and an atomic lock assigns 1 free car so the second rider gets 0."
 tags: [dispatch, radius, lock]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-One rider asks for a car, and you do not count every driver in the city. Without a radius and without a lock you cannot stop one car from going to two riders. Where you'll see this in a real job, a location can be old, so the radius is an assumption. An interviewer asks which count is the supply, and how one car does not go to two riders. In this lesson there are 12 drivers inside the radius. There is one car and two riders. The first gets 1. The second gets 0.
+When a rider requests a pickup, you cannot scan every driver across an entire city, nor can you let two riders claim the same car at the exact same instant. Ride dispatch splits the problem into two distinct steps: **spatial supply discovery** (finding nearby drivers inside a radius) and **exclusive car assignment** (acquiring an atomic lock on one free vehicle). Under this lesson's baseline—a radius holding `12` nearby drivers, with `1` free car and `2` competing riders—the first rider acquires the lock (`1`) and the second rider receives `0` for that vehicle.
 
 ## Definition
 
-Ride dispatch picks one car from the nearby supply and locks it for one rider. The radius says which drivers to count. The lock stops the next rider from taking that same car. There is no ranking formula in this lesson.
+Ride dispatch coordinates real-time driver locations and exclusive trip claims:
 
-Here is the tiny example. `NearbyCount` prints 12. `OneCar` prints 1, then 0. Seats start at 1. The first rider takes the car. The second gets nothing. 12 is not the city total.
-
-## How it works
-
-### The radius
-
-`NearbyCount` prints 12. That is the count of drivers inside the radius of this lesson. You treat those 12 as the supply. The count of the whole city is not here. Change the radius and 12 can change. 12 is not a measured city. If the location is a little old, a driver who has already left can still show inside these 12. That is a weakness of the radius. Do not turn it into a matching score.
-
-Do not read 12 as an assignment. That many drivers are nearby, and that does not mean all of them are free. A free car is a separate count. In this lesson the free car was 1, so the second rider came back with 0. The radius only shows supply. If the radius were 4, the print would be 4. The lock rule would not change.
-
-How you rank among these 12 is not a claim of this chapter. A real dispatch service can keep its own formula, and you do not have that formula. The lesson only does this: a count of supply, then one lock. Even with no score, the two questions stay apart. Who is nearby, and who got the car.
-
-### The lock
-
-`OneCar` shows one car and two riders. `seats` starts at 1. The first rider sees `seats > 0`, so `first` is 1, and seats becomes 0. The second rider sees 0, so `second` is 0. The print is 1, then 0. That subtraction is the lock. Without it, a second read of the old seats can also write 1, and one car gets two riders.
-
-The lock does not replace the radius. The radius can return 12 and still only one car is free. You pick one car from the 12, then you lock it. The next rider gets 0 on that same car. They can join the line for another free car. In this lesson there was only one free car, so the second rider gets nothing. Even if the radius were 4, `OneCar` would still print 1 then 0.
-
-:::diagram
-title: One car inside the radius
-caption: The lesson radius holds 12 drivers. The lock gives the only free car to the first rider and leaves the second rider with no car.
-lane: riders | car lock | nearby drivers
-:::
-
-| | radius count | assignment lock |
-| --- | --- | --- |
-| What it is | Who is nearby | Who gets the car |
-| Lesson number | 12 drivers inside the radius | 1 car, then 0 for the next rider |
-| What it limits | A scan of the whole city in this lesson | Two riders taking one car |
-| Failure | An old location counts a driver who left | With no lock the lines are 1 and 1 |
-| Common pitfall | Calling 12 the city total | Dropping the lock because the radius returned a car |
-
-Which one comes first? Supply from the radius first. Then a lock on one car. 12 is not a ranking score. 1 and 0 are the assignment. Both numbers are a lesson assumption. 4 only shows that a changed radius changes the supply.
-
-Again. The radius holds 12 drivers. One car, two riders. The first gets 1, the second gets 0, because seats are 0 after the lock. Without the lock both could take 1.
+- **Geospatial radius (supply discovery):** Partitions the map into cells (such as Geohash or H3 hexagons) and queries only cells overlapping a pickup radius (`e.g. 3 km`). In this lesson, the radius returns `12` nearby drivers—a small candidate set, not the whole city.
+- **Stale location caveat:** Because drivers move continuously and GPS pings arrive every few seconds, a driver who just left the radius or accepted another trip may still appear in the `12`-driver candidate list until the location TTL expires.
+- **Atomic assignment lock:** A short-lived compare-and-set / `SET NX EX` lock (or transactional `UPDATE ... WHERE status = 'AVAILABLE'`) on `car_id` so two concurrent riders never book the same car.
 
 ## Example
 
-First the supply. Then the lock. The guess is 12, then 1 and 0.
+In an interview, walk through **brute**, **better**, and **optimal**:
 
-```java NearbyCount.java run
-public class NearbyCount {
-    public static void main(String[] args) {
-        // lesson radius holds 12 drivers
-        int drivers = 12;
-        System.out.println(drivers);
-    }
-}
-```
+- **Brute:** Store driver `(lat, lon)` in a relational table and run a full-table distance scan (`SELECT ... WHERE haversine(...) < 3km`) on every ride request, then update `driver.status = 'BUSY'` with a plain `read-then-write`. Both city-wide scans and race conditions fail under concurrent demand.
+- **Better:** Index drivers in an in-memory **Geohash / Redis GEO** store (`GEOSEARCH`) to narrow candidates to `12` nearby drivers without scanning the city, then check availability in the app before writing. The spatial query is fast, but without an atomic lock, two riders reading `seats = 1` simultaneously both assign themselves to the same car.
+- **Optimal:** Maintain hot driver locations in **Redis GEO** (or H3 sharded by city) with a `10 s` GPS TTL, fetch the `12` nearby candidates, rank by ETA, and claim the top car using an **atomic conditional lock** (`SET lock:car:<id> rider_id NX EX 15` or PostgreSQL `UPDATE ... WHERE status = 'FREE' RETURNING *`) so rider 1 gets `1` and rider 2 gets `0` and falls back to the next candidate.
 
-**Expected output**
-
-```output
-12
-```
-
-```java OneCar.java run
-public class OneCar {
-    public static void main(String[] args) {
-        // one car, two riders: the second gets nothing after the lock
-        int seats = 1;
-        int first = seats > 0 ? 1 : 0;
-        seats = seats - first;
-        int second = seats > 0 ? 1 : 0;
-        System.out.println(first);
-        System.out.println(second);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-0
-```
-
-`NearbyCount` prints 12. That is the supply inside the radius, not the city total. `OneCar` prints 1 then 0. Seats start at 1. The first rider takes the car, seats become 0, and the second gets nothing. The subtraction is the lock. If both had read the old seats, both could print 1. One car for two riders is that failure. 12 does not prove this assignment. It is a separate count.
-
-Try it yourself. If the radius holds 4 drivers, what does `NearbyCount` print, and does `OneCar` change?
-
-:::answer
-4, because the radius changed. `OneCar` still prints 1 then 0, because the lock is one car and two riders, not the driver count. 12 is the radius in this lesson. Without the lock both lines could have been 1.
+:::diagram
+title: Radius search finds 12 drivers and an atomic lock assigns 1 car
+caption: Dispatch queries the geo index for 12 nearby drivers within the pickup radius, then acquires an atomic car lock so rider 1 claims the free car and rider 2 receives 0.
+lane: competing riders | dispatch api | geo index (12) | atomic car lock
 :::
+
+Here is the HTTP dispatch contract, Redis GEO + lock commands, and relational trip claim schema:
+
+```http
+POST /v1/rides/dispatch HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+
+{
+  "rider_id": "rdr_501",
+  "pickup": { "lat": 12.9716, "lon": 77.5946 },
+  "radius_km": 3
+}
+```
+
+```json
+{
+  "ride_id": "ride_9910",
+  "status": "MATCHED",
+  "driver_id": "drv_108",
+  "nearby_candidates": 12,
+  "lock_ttl_sec": 15
+}
+```
+
+```sql illustrative
+-- Atomic claim: succeeds for exactly 1 competing rider
+UPDATE drivers
+SET status = 'DISPATCHED', current_ride_id = 'ride_9910'
+WHERE driver_id = 'drv_108'
+  AND status = 'AVAILABLE'
+RETURNING driver_id;
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Nearby supply (geo radius) | `3 km` radius in Geo/H3 index | `12` candidate drivers (not whole city) |
+| Competing riders on 1 free car | `1` free car, `2` concurrent riders | Rider 1 gets `1`, Rider 2 gets `0` |
+| Driver GPS ping load | `100k` active drivers, ping every `4 s` | `25,000` writes/sec to geo store |
+| Redis GEO query latency | `GEOSEARCH` returning `12` drivers | `~1–3 ms` p99 in-memory |
+| Driver accept lock TTL | `15 s` offer window (`SET NX EX 15`) | Auto-releases if driver ignores offer |
+
+## Dry run
+
+Trace two riders (`rdr_501` and `rdr_502`) requesting a pickup in the same neighborhood where the geo index holds `12` drivers inside a `3 km` radius, but only `1` car (`drv_108`) is actually `AVAILABLE`. First, both dispatch requests query `GEOSEARCH` and receive the same `12` nearby drivers in `~2 ms`. Next, both attempt to claim `drv_108`. Without a lock, both read `seats = 1` and both return `MATCHED`—double-booking the car. With an atomic lock (`SET lock:car:drv_108 rdr_501 NX EX 15` or conditional `UPDATE ... WHERE status = 'AVAILABLE'`), `rdr_501` arrives first, acquires the lock (`1`), and transitions `drv_108` to `DISPATCHED`. Milliseconds later, `rdr_502` attempts the same claim, receives `0` (already locked/dispatched), and immediately loops to the next available candidate—or queues if no other free car exists in the `12`-driver radius.
 
 ## Common mistakes
 
-- Calling 12 the total for the whole city.
-- Calling 12 a matching score from a company.
-- Dropping the lock because you saw the radius.
-- Forgetting the second rider's 0 and giving both a 1.
-- Calling an old location fresh supply.
-- Calling the lesson 12 measured city traffic. 4 is another input of the same rule.
+- Confusing the `12` drivers returned by the geo radius with the total driver count of the entire city.
+- Assuming all `12` drivers inside the radius are free and ready to accept; radius discovery is supply filtering, not availability locking.
+- Reading `seats > 0` in application memory and writing back separately without an atomic lock, causing two riders to book the same car.
+- Persisting every `4`-second GPS ping to a disk-backed relational database instead of an in-memory geo index with short TTLs.
+- Holding the car lock indefinitely if a driver's phone goes offline instead of using a `15`-second TTL (`EX 15`).
 
 ## Summary
 
-- **Radius.** The radius in this lesson holds 12 drivers, and that is the supply you count. 4 is a smaller input.
-- **Lock.** On one car the first rider gets 1, seats become 0, and the second rider gets 0.
-- **Apart.** 12 does not say who got the car. 1 and 0 do.
-- **No lock.** Both riders can read the old seats and take 1, and one car goes to two people.
-- **No formula.** Ranking is not a matching algorithm from a company. The lesson shows supply and a lock.
+- **Two-step dispatch:** First narrow city-wide supply to `12` nearby drivers via a geo radius, then acquire an atomic lock on `1` free car.
+- **Exclusive claim:** With `1` free car and `2` competing riders, an atomic lock gives `1` to the winner and `0` to the second rider.
+- **Radius vs. status:** A geo radius only lists who is physically nearby (subject to `4 s` GPS staleness); availability requires an atomic state check.
+- **In-memory geo:** Serve `25,000+` GPS updates/sec and `1–3 ms` radius queries from Redis GEO or sharded H3 indexes rather than full-table SQL scans.
+- **Expiring locks:** Attach a short TTL (`15 s`) to dispatch locks so an unanswered driver offer automatically releases the car back to supply.
 
 ## Practice
 
-1. Two riders and one car. What does the second rider get, and why?
+1. If a city has `50,000` active drivers and a `3 km` radius query returns `12` drivers, what happens if you skip the geo index and scan all `50,000` rows per request?
 
 :::answer
-0. `OneCar` takes seats from 1 to 0 when the first rider takes the car. The second fails the check `seats > 0`. That is the lock. Without that subtraction both could take 1. The radius of 12, or of 4, does not change this line.
+Every dispatch request forces a full-table `O(N)` Haversine distance calculation across `50,000` rows, burning CPU and database I/O. A Geohash/H3 or Redis GEO index narrows the search to the `12` nearby candidates in `~1–3 ms`.
 :::
 
-2. Why is 12 not a matching score?
+2. Why can `1` car still be double-booked even after the geo index returns the exact `12` nearby drivers?
 
 :::answer
-12 is the count of drivers inside the radius of this lesson. It is not the city total, and it is not a rank formula from a company. Who takes the car comes from the lock, as 1 and 0. Set the radius to 4 and the print is 4. The assignment rule does not change while there is one car and two riders.
+Because the geo query only discovers candidates; it does not lock them. If two riders read `available = 1` concurrently and neither uses an atomic compare-and-set (`SET NX` or `UPDATE ... WHERE status = 'AVAILABLE'`), both claim the same car.
+:::
+
+3. Why must a driver-offer lock have a short TTL (such as `15` seconds)?
+
+:::answer
+If the matched driver ignores the offer or loses cellular signal, an indefinite lock would freeze that car out of the supply pool. A `15`-second TTL ensures the lock expires automatically so the car can be offered to another rider.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why does the radius print 12?
+How do you partition driver locations so radius queries stay fast at city scale?
 ---
-`NearbyCount` prints the supply in this lesson. 12 drivers are inside the radius you look at. The whole city is not in this count. Make the radius larger and the number can change, so 12 is not a law. If the radius were 4, the print would be 4. An old location can keep a driver who has left inside these 12. Do not call that weakness a matching score.
+Divide the map into spatial cells using Geohash or Uber's H3 hexagons and store active drivers in an in-memory geo index (like Redis GEO) sharded by city/region. Queries only inspect the target cell and its immediate neighbors, returning the `12` nearby drivers in a few milliseconds.
 :::
 
 :::qa
-How does one car not go to two riders?
+How do you prevent two concurrent riders from matching with the same driver?
 ---
-`OneCar` starts seats at 1. The first rider takes 1 and seats become 0. The second rider gets 0. The print is 1, then 0. The subtraction is the lock. If the second rider also reads the old value 1, both get the car. A radius of 12 does not stop that bug. The lock is a separate step. Even with 4 drivers, the same 1 and 0 remain.
+Use an atomic claim operation: either `SET lock:car:<driver_id> <ride_id> NX EX 15` in Redis or `UPDATE drivers SET status = 'DISPATCHED' WHERE driver_id = $1 AND status = 'AVAILABLE' RETURNING *` in PostgreSQL. Exactly one rider gets `1` (success), and the other gets `0` and moves to the next candidate.
 :::
 
 :::qa
-Is this a matching algorithm from a company?
+Why shouldn't every 4-second driver GPS ping go straight to PostgreSQL?
 ---
-No. A real dispatch service can rank drivers with some formula, and that formula is not in this lesson. You are learning two things here: count the supply inside a radius, and lock one car to one rider. 12 is supply. 1 and 0 are the assignment. 4 is only a sample of a changed radius. Do not call them the inside design of a product.
+`100,000` drivers pinging every `4` seconds generate `25,000` writes/sec of ephemeral location data. Writing that churn to disk-backed relational indexes creates massive WAL and vacuum overhead; keep live coordinates in an in-memory geo store with a `10–15 s` TTL and persist only trip start/end events to SQL.
 :::
 
 :::qa
-What breaks when the location is old?
+What happens when a driver leaves the radius just before a rider queries?
 ---
-The radius can count a driver who has already left. The supply can show 12 when fewer people are actually nearby. That is a failure of the radius. The lock still protects one car from two riders, because seats go from 1 to 0. An old location does not make a ranking true. There is no ranking formula in the lesson. An input of 4 drivers is another number for this same radius, not for the lock.
+Because GPS pings arrive every few seconds, location data is slightly stale, so that driver may still appear among the `12` radius candidates. The dispatch ranker filters out offline or distant drivers and falls back to the next candidate if the lock or ETA check fails.
 :::
+
+:::qa
+How does the dispatch flow behave if the top-ranked driver rejects or times out?
+---
+The `15`-second offer lock expires (or is explicitly deleted on reject), returning `drv_108` to `AVAILABLE`. The dispatch orchestrator immediately advances down the ranked list of remaining candidates from the `12` nearby drivers without making the rider re-submit.
+:::
+
+## Problems
+
+Read these official references on geospatial indexing, atomic locks, and conditional updates:
+
+1. [Redis Geospatial Indexes](https://redis.io/docs/latest/develop/data-types/geospatial/)
+2. [Redis Distributed Locks (SET NX)](https://redis.io/docs/latest/develop/use/patterns/distributed-locks/)
+3. [PostgreSQL UPDATE RETURNING](https://www.postgresql.org/docs/current/dml-returning.html)
+4. [PostgreSQL Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+5. [DynamoDB Conditional Writes](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html#WorkingWithItems.ConditionalUpdate)
+6. [HTTP Semantics (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html)

@@ -2,168 +2,166 @@
 title: Retries and backoff
 slug: retries-and-backoff
 section: system-design
-description: The waits 1, 2, 4, and 8 add to 15. A budget of 7 stops after three tries.
+description: "Exponential waits 1, 2, 4, 8 sum to 15; a retry budget of 7 stops after 3 tries. Add jitter and idempotency keys to avoid retry storms."
 tags: [retry, backoff, timeout]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-A crowd that comes back at the same instant after a failure hits a falling program with a second wave. A longer wait before each next try moves that wave away from the failure. An interviewer wants the sum, and the budget where the next wait does not even start. Where you'll see this in a real job: the caller has to give up and return, or a slow program holds the threads. The waits in this lesson are 1, 2, 4, and 8. Their sum is 15. A budget of 7 takes the waits 1, 2, and 4. The programs print these counts. They do not print a clock.
+When a downstream service blips, thousands of clients retrying immediately at `t = 0` hit the recovering server with a synchronized thundering herd—turning a brief dip into a full outage. Exponential backoff spreads retries out over time, and a **retry budget** forces callers to fail fast instead of hanging request threads indefinitely. Under a simple lesson model—doubling base waits `1, 2, 4, 8`—four waits sum to `15` units, while a strict budget of `7` stops after `3` retries (`1 + 2 + 4 = 7`), never starting the `8`-unit wait.
 
 ## Definition
 
-A retry means try again after a failure. Backoff means wait longer between tries. Exponential backoff doubles the wait. `BackoffSum` adds four waits and prints 15. `TimeoutStop` keeps a budget of 7 and adds a wait only when used plus the next wait is inside the budget. It prints 3 first, then 7.
+Safe retry design combines four safeguards:
 
-The units are lesson counts, not a timestamp. There is no clock in the output. A tiny example: 1 plus 2 plus 4 plus 8 equals 15. Inside a budget of 7, the waits 1, 2, and 4 fit. The next wait, 8, does not start.
-
-## How it works
-
-### The sum
-
-`BackoffSum` starts the wait at 1 and the sum at 0. Four times, the loop adds the wait into the sum, then doubles the wait. The first time the sum is 1 and the wait is 2. The second time the sum is 3 and the wait is 4. The third time the sum is 7 and the wait is 8. The fourth time the sum is 15. The print is 15. That is 1 plus 2 plus 4 plus 8. Change the first wait and the sum changes. Do not remember 15 apart from these inputs.
-
-These are four pauses if you take every wait. An immediate retry has a wait of 0, and the sum is 0 too, but the knocks land together on the program that answers. Backoff moves one failure away from the next. 15 is the sum of that distance, in this lesson's units.
-
-### The budget
-
-`TimeoutStop` starts with budget 7, wait 1, used 0, and tries 0. 0 plus 1 is inside the budget, used becomes 1, wait becomes 2, and tries is 1. 1 plus 2 is inside, used is 3, wait is 4, and tries is 2. 3 plus 4 is inside, used is 7, wait is 8, and tries is 3. 7 plus 8 is outside the budget, so the loop stops. The print is 3 first, then 7.
-
-The next wait, 8, never starts. Used is the full 7 because 1 plus 2 plus 4 equals 7. That fit belongs to this budget. It is not a reading on a clock. If the budget were 6, the third wait of 4 would not fit, because 3 plus 4 is 7, which is greater than 6. Tries would stay 2, and used would stay 3. The page's 3 and 7 belong only to budget 7.
-
-### The output is not a clock
-
-There is no timestamp, no slept, and no wall time. If you want to call the unit a second, that name is yours. The program does not print that name. It prints tries and used, and the other file prints the sum. In an interview do not call 15 "3:15". 15 is the sum of wait units.
-
-A timeout on one try is a separate cap. It stops one attempt. The budget here stops the sum of the waits between tries. Both are limits. The program models the second one.
-
-A retry can repeat work. At least once means the message may arrive twice, so the handler must be safe if it runs twice. Backoff does not erase a duplicate. It only moves attempts away from the failure.
-
-| | full backoff | stop on a budget |
-| --- | --- | --- |
-| What it is | Every doubled wait is taken | The next wait stops when it would pass the budget |
-| Syntax | Add 1, then 2, then 4, then 8 | Loop while used plus the next wait is within 7 |
-| When to use | You want the full sum of the pauses | The caller must give up and return |
-| Performance or memory | The sum of the four waits is 15 | 3 tries use 7, and the next wait does not start |
-| Common pitfall | An immediate retry, so the waits never spread the load | Reading 7 as a clock time. The program prints counts |
-
-Which one should you pick? The full sum when you want to show 15. The budget when the caller must return. Jitter is a small difference that can vary per caller, so people who failed together do not come back together. The programs in this lesson do not print jitter. They print the base waits. 15 and 7 are the arithmetic of those base numbers.
+- **Exponential backoff:** Doubles the wait after each failed attempt (`1 -> 2 -> 4 -> 8`, summing to `15`) so load on a struggling dependency drops exponentially.
+- **Jitter:** Adds randomness (such as Full Jitter: `random(0, min(cap, base * 2^attempt))`) so callers that failed at the same millisecond do not wake up at the exact same millisecond.
+- **Retry budget / deadline:** Caps total wait time (`budget = 7` allows `3` waits totaling `7`, skipping `8`) and limits retry amplification across a service fleet (often `<= 10–20%` extra requests) so retries cannot overwhelm upstream capacity.
+- **Idempotency:** Retrying a non-idempotent write (`POST /payments`) without an `Idempotency-Key` can execute the side effect twice.
 
 ## Example
 
-First the sum of the four waits. 1 plus 2 plus 4 plus 8.
+In an interview, walk through **brute**, **better**, and **optimal**:
 
-```java BackoffSum.java run
-public class BackoffSum {
-    public static void main(String[] args) {
-        // waits of 1, 2, 4, and 8
-        int wait = 1;
-        int sum = 0;
-        for (int i = 0; i < 4; i++) {
-            sum += wait;
-            wait = wait * 2;
-        }
-        System.out.println(sum);
-    }
-}
-```
+- **Brute:** Retry immediately in a tight `while` loop (`0 ms` pause) with no cap on attempts. Every transient error triggers a `10x` thundering herd, saturating worker threads and keeping the downstream service down.
+- **Better:** Use fixed or deterministic exponential backoff (`1, 2, 4, 8` totaling `15` units) with `max_attempts = 4`. Load spreads across time, but callers that failed together still retry in synchronized waves, and slow upstream callers can exceed their own request deadline.
+- **Optimal:** Pair **exponential backoff with Full Jitter**, a **per-request deadline / retry budget** (`budget = 7` stops after `3` retries), **idempotency keys** on mutating calls, and a **client-side retry budget** that stops retrying non-critical calls if fleet-wide retry ratio exceeds `10%`.
 
-**Expected output**
-
-```output
-15
-```
-
-Now a budget of 7. Tries grow while the next wait still fits. The print is tries, then used.
-
-```java TimeoutStop.java run
-public class TimeoutStop {
-    public static void main(String[] args) {
-        // stop when the next wait would pass a budget of 7
-        int budget = 7;
-        int wait = 1;
-        int used = 0;
-        int tries = 0;
-        while (used + wait <= budget) {
-            used += wait;
-            wait = wait * 2;
-            tries++;
-        }
-        System.out.println(tries);
-        System.out.println(used);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-7
-```
-
-3 is the tries that used waits of 1, 2, and 4. 7 is their sum. The next wait of 8 did not run because 7 plus 8 is outside a budget of 7. The output is two lines. There is no time of day. Backoff moved the attempts apart. It did not erase a duplicate.
-
-Try it yourself. If the budget is 6, what are tries and used?
-
-:::answer
-Tries 2, used 3. Wait 1 fits, and used is 1. Wait 2 fits, and used is 3. Wait 4 does not fit because 3 plus 4 is 7, which is greater than 6. The page's 3 and 7 belong to budget 7.
+:::diagram
+title: Exponential backoff with jitter and a retry budget prevents thundering herds
+caption: Callers hit a transient 503, pause with exponential backoff plus jitter, and stop once the retry budget of 7 is spent after 3 attempts instead of firing the 8-unit wait.
+lane: client caller | retry budget (7) | backoff + jitter | downstream api
 :::
+
+Here is an HTTP retryable `503` response, client retry policy YAML, and retry-budget telemetry payload:
+
+```http
+HTTP/1.1 503 Service Unavailable
+Retry-After: 2
+Content-Type: application/json
+
+{
+  "error": "upstream_overloaded",
+  "retryable": true
+}
+```
+
+```yaml
+retry_policy:
+  base_wait_sec: 1
+  multiplier: 2
+  max_wait_sec: 8
+  jitter: full
+  total_wait_budget_sec: 7
+  retryable_statuses: [429, 502, 503, 504]
+  non_retryable_statuses: [400, 401, 403, 404, 422]
+```
+
+```json
+{
+  "request_id": "req_904",
+  "idempotency_key": "idem_771a",
+  "attempts": 3,
+  "waits_used": [1, 2, 4],
+  "budget_remaining": 0,
+  "outcome": "STOPPED_AT_BUDGET"
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Full 4-wait backoff sum | Waits `1, 2, 4, 8` (`base = 1`, `mult = 2`) | Total wait = `15` units |
+| Budget-capped retries | `budget = 7`, waits `1, 2, 4` (`+8` exceeds `7`) | `3` tries, `7` used (`8` skipped) |
+| Tighter budget cap | `budget = 6`, waits `1, 2` (`+4 = 7 > 6`) | `2` tries, `3` used (`4` skipped) |
+| Retry storm amplification | `3` tiers each retrying `3x` (`3^3`) | `27x` load spike at database |
+| Full Jitter wave spread | `1,000` failed callers, `max_wait = 8 s` | Spreads `1,000` retries across `0–8 s` |
+
+## Dry run
+
+Trace a caller with `budget = 7`, `wait = 1`, `used = 0`, and `tries = 0` hitting a `503 Service Unavailable` response:
+- **Attempt 1 fails:** Check `used + wait = 0 + 1 <= 7` (fits). Wait `1` unit (`used = 1`, `tries = 1`, next `wait = 2`).
+- **Attempt 2 fails:** Check `1 + 2 = 3 <= 7` (fits). Wait `2` units (`used = 3`, `tries = 2`, next `wait = 4`).
+- **Attempt 3 fails:** Check `3 + 4 = 7 <= 7` (fits). Wait `4` units (`used = 7`, `tries = 3`, next `wait = 8`).
+- **Attempt 4 fails:** Check `7 + 8 = 15 > 7` (exceeds budget). The caller stops immediately without sleeping `8` units and returns an error to its upstream caller.
+
+If the budget had been `6`, attempt 3 would check `3 + 4 = 7 > 6` and stop at `2` tries (`used = 3`). Note that `5`xx and `429` trigger retries, whereas `400 Bad Request` or `401 Unauthorized` fail immediately without wasting budget.
 
 ## Common mistakes
 
-- Retrying at once and sending a second wave at the program that answers.
-- Calling 15 a time of day. It is 1 plus 2 plus 4 plus 8.
-- Calling 7 a clock reading. The program prints tries and used.
-- Starting the next wait of 8 after the budget is already full.
-- Leaving a retry in a state where the second run makes a new effect.
-- Saying 3 and 7 for a budget of 6. That sum does not fit this budget.
+- Retrying `4xx` client errors like `400 Bad Request`, `401 Unauthorized`, or `404 Not Found` that will never succeed on retry.
+- Using deterministic exponential backoff (`1, 2, 4, 8`) without jitter, causing all failed clients to collide again in synchronized waves.
+- Retrying at every hop in a multi-tier call chain (`API -> Service A -> Service B`), multiplying traffic by `3^3 = 27x`.
+- Retrying non-idempotent `POST` mutations without an `Idempotency-Key`, risking duplicate orders or double charges.
+- Confusing a single-attempt socket timeout with a total retry budget; both limits are needed to bound tail latency.
 
 ## Summary
 
-- **Retry.** Try again after a failure. An immediate retry sends the crowd back together.
-- **Backoff.** Wait longer between tries. 1, 2, 4, and 8 add to 15.
-- **Budget.** Inside 7, the waits 1, 2, and 4 fit. Tries are 3, and used is 7.
-- **Stop.** The next wait of 8 does not start, because 7 plus 8 is outside the budget. The output is not a clock.
-- **Input.** On a budget of 6, tries are 2 and used is 3. The page's 3 and 7 are wrong for that input.
+- **Backoff math:** Doubling waits `1, 2, 4, 8` sums to `15` units, spreading load away from the initial failure.
+- **Budget cap:** With a total wait budget of `7`, only `1, 2, 4` fit (`3` tries, `7` used), and the `8`-unit wait never starts.
+- **Jitter matters:** Adding Full Jitter breaks synchronized retry waves across thousands of concurrent callers.
+- **Retryable vs. fatal:** Retry transient `429`/`503`/`504` errors with idempotency keys, and fail fast on `400`/`401`/`404`.
+- **Amplification guard:** Enforce retry budgets at each tier so cascading retries do not amplify a `1x` outage into a `27x` storm.
 
 ## Practice
 
-1. If the budget is 6, what are tries and used?
+1. With `base_wait = 1` and `multiplier = 2`, how many retries fit inside a total wait budget of `6` units, and how much budget is used?
 
 :::answer
-Tries 2 and used 3. The first wait of 1 makes used 1. The second wait of 2 makes used 3. The third wait of 4 does not fit, because 3 plus 4 is 7 and 7 is greater than a budget of 6. The 3 and 7 on this page belong to budget 7.
+`2` tries fit (`1 + 2 = 3` units used). The third wait of `4` would bring `used` to `3 + 4 = 7`, which exceeds the budget of `6`, so the caller stops at `2` tries and `3` units used.
 :::
 
-2. What is 1 plus 2 plus 4 plus 8?
+2. Why does deterministic exponential backoff (`1 s, 2 s, 4 s`) without jitter still cause traffic spikes?
 
 :::answer
-15. That is the sum the first program prints. It is not a time of day. It is the sum of four lesson waits. Change the first wait and 15 is wrong.
+If `1,000` callers fail at the exact same moment during a `100 ms` outage, all `1,000` sleep for exactly `1 s`, then wake up together at `t = 1 s`, then again at `t = 3 s`, creating synchronized retry waves. Jitter spreads those wake-ups randomly across the interval.
+:::
+
+3. If Service A retries `3` times, Service B retries `3` times, and Service C retries `3` times on a slow database, what is the worst-case query amplification?
+
+:::answer
+`3 × 3 × 3 = 27x` queries hitting the database for every single incoming request—which is why retries belong primarily at the edge or with strict per-request deadlines and fleet retry budgets.
 :::
 
 ## Interview Q&A
 
 :::qa
-How does the backoff sum become 15?
+What is the difference between a per-attempt timeout and a retry budget?
 ---
-A retry means try again after a failure. Backoff means wait longer between tries. The wait starts at 1 and doubles after each pause. The four waits are 1, 2, 4, and 8. Their sum is 15, which `BackoffSum` prints. These are lesson units. The program does not print a clock. If you change the first wait, the sum changes, so do not remember 15 on its own. An immediate retry does not give this sum. It knocks all at once.
+A per-attempt timeout bounds how long a single network call may hang before aborting (for example, `500 ms`). A retry budget bounds the total time or total retry volume spent across all attempts (`1 + 2 + 4 = 7`), ensuring the caller returns within its overall SLA.
 :::
 
 :::qa
-Why does the program print 3 and 7 on a budget of 7?
+Which HTTP status codes should a client retry, and which should it never retry?
 ---
-The loop adds a wait when used plus the next wait is less than or equal to 7. 1 fits, then 2, then 4. Used becomes 7 and tries is 3. The next wait is 8, and 7 plus 8 is outside the budget, so it does not start. The first line is tries. The second is used. There is no timestamp. If the budget were 6, the third wait would not fit, and tries would be 2 with used 3.
+Retry transient failures such as `429 Too Many Requests` (honoring `Retry-After`), `502 Bad Gateway`, `503 Service Unavailable`, and `504 Gateway Timeout`. Never retry deterministic client errors like `400`, `401`, `403`, `404`, or `422`.
 :::
 
 :::qa
-Why is there no clock in the output?
+How does Full Jitter work in exponential backoff?
 ---
-The program prints tries, used, and the sum. It does not name seconds and it does not write a time of day. 15 is the sum of wait units. 7 is the used amount of those units that fit inside the budget. You can call the unit a second yourself, and that would be your extra name. Do not treat it as the print. In an interview do not point at 15 on a clock.
+Instead of sleeping the full deterministic `wait = min(cap, base * 2^attempt)`, Full Jitter sleeps `random(0, wait)`. This cuts average wait time in half while maximally spreading concurrent callers across the `[0, wait]` window.
 :::
 
 :::qa
-Why can a retry still do the work twice after backoff?
+Why are idempotency keys mandatory when retrying writes?
 ---
-A long wait does not make the work happen once. The second try can arrive after the first try actually finished. At least once means the message may arrive twice, so the handler must be safe if it runs twice. Backoff moves attempts away from the failure. It does not erase a duplicate. Jitter separates the crowd, and these programs do not print it. 15 and 7 are the arithmetic of the base waits.
+A timeout means the client does not know whether the server never received the request, crashed mid-way, or succeeded just as the response was lost. Sending an `Idempotency-Key` lets the server safely deduplicate the retry without double-charging or creating duplicate records.
 :::
+
+:::qa
+How do you prevent retry amplification in a deep microservice call graph?
+---
+Propagate a request deadline (`x-request-deadline`) down the call chain so inner services skip retries when little time remains, and enforce a fleet-wide retry budget (such as capping retries at `10%` of total traffic) or retry only at one designated layer.
+:::
+
+## Problems
+
+Read these official references on exponential backoff, jitter, and retry budgets:
+
+1. [AWS SDK Retries and Exponential Backoff](https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html)
+2. [AWS Builders' Library: Timeouts, Retries, and Backoff with Jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+3. [HTTP 503 Service Unavailable (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/503)
+4. [HTTP Retry-After Header (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After)
+5. [HTTP Semantics — Idempotent Methods (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods)
+6. [DynamoDB Error Retries and Exponential Backoff](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html#Programming.Errors.RetryAndBackoff)

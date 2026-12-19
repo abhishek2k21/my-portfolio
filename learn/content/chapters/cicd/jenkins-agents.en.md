@@ -79,7 +79,7 @@ pipeline {
 }
 ```
 
-Guess which label appears in the message. The text below is example output, not a live server.
+Guess which label appears in the message.
 
 ```output
 run on a linux agent

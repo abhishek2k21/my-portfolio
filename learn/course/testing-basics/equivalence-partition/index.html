@@ -128,44 +128,13 @@
 <p>Boundary aur class ek doosre ki jagah nahi bolte. Boundary woh number hai jahan sign faisla karta hai, jaise <code>1</code> aur <code>100</code>. Class woh set hai jise rule ek jaisa treat kare, jaise <code>1</code> se <code>100</code> ka andar, jiska ek member <code>40</code> hai. Dono checks reh sakte hain. Edge sign pakadta hai. Representative baaki set ko ek run mein pakadta hai. Sirf edge chhod doge to beech ka behaviour andekha reh sakta hai jab koi doosra rule beech mein ho. Sirf <code>40</code> chhod doge to off-by-one chhup sakta hai. Is chapter ka model class dikhata hai, edge nahi.</p>
 <table><thead><tr><th></th><th>Boundary value</th><th>Equivalence class</th></tr></thead><tbody><tr><td>Kya hai</td><td>Range ka edge, jahan sign faisla kare</td><td>Inputs ka set jise rule ek jaisa treat kare</td></tr><tr><td>Syntax</td><td><code>0</code>, <code>1</code>, <code>100</code>, <code>101</code></td><td>Representative <code>40</code>, <code>-5</code>, <code>150</code></td></tr><tr><td>Kab use karo</td><td>Comparison ka sign prove karna ho</td><td>Ek branch ko ek value se cover karna ho</td></tr><tr><td>Speed ya memory</td><td>Char edge values</td><td>Ek value per class, poori list nahi</td></tr><tr><td>Common pitfall</td><td>Beech ko edge samajh lena</td><td>Do alag reasons ko ek invalid bucket mein daalna</td></tr></tbody></table>
 <p>Sign ka sawal ho to boundary value chuno, kyunki faisla edge pe hota hai. Ek jaisa treatment ho to equivalence class chuno, aur usme se ek representative chalao.</p>
-<p>Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh ek representative ka pass ya fail print karte hain. Poori class yahan loop nahi hoti.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla model valid class se <code>40</code> aur neeche wali class se <code>-5</code> leta hai. Dono lines guess karo.</p>
-<figure class="code"><figcaption><span>ValidClass.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ValidClass {
-    <span class="tok-k">static</span> String mark(<span class="tok-k">int</span> fee) {
-        <span class="tok-k">if</span> (fee &gt;= <span class="tok-n">1</span> &amp;&amp; fee &lt;= <span class="tok-n">100</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: one value from the valid class, one from the class at 0 and below</span>
-        System.out.println(<span class="tok-s">&quot;valid:40:&quot;</span> + mark(<span class="tok-n">40</span>));
-        System.out.println(<span class="tok-s">&quot;invalid:-5:&quot;</span> + mark(-<span class="tok-n">5</span>));
-    }
-}</code></pre></figure>
-<p><code>40</code> pass hai ya <code>-5</code>? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>valid:40:pass
-invalid:-5:fail</code></pre></figure>
-<p><code>40</code> pass hai kyunki woh <code>1</code> se <code>100</code> ki valid class mein hai. <code>-5</code> fail hai kyunki woh <code>0</code> aur usse neeche wali class mein hai. Model <code>41</code> ya <code>-4</code> nahi chalaata. Woh members isi branch pe jaate hain. <code>0</code> bhi neeche wali class mein hai, par representative <code>-5</code> hai.</p>
-<p>Doosra model upar wali invalid class se <code>150</code> leta hai. Line guess karo.</p>
-<figure class="code"><figcaption><span>AboveClass.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AboveClass {
-    <span class="tok-k">static</span> String mark(<span class="tok-k">int</span> fee) {
-        <span class="tok-k">if</span> (fee &gt;= <span class="tok-n">1</span> &amp;&amp; fee &lt;= <span class="tok-n">100</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: a second invalid class, above 100, uses representative 150</span>
-        System.out.println(<span class="tok-s">&quot;invalid:150:&quot;</span> + mark(<span class="tok-n">150</span>));
-    }
-}</code></pre></figure>
-<p><code>150</code> pass hoga ya fail? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>invalid:150:fail</code></pre></figure>
-<p><code>150</code> fail hai kyunki woh <code>100</code> se upar hai. Word <code>fail</code> wahi hai jo <code>-5</code> pe tha. Class wahi nahi hai. <code>-5</code> chhota hai, <code>150</code> bada hai. Dono ko ek bucket bol doge to baad ka alag message likhne ki jagah nahi bachegi. Yeh model sirf upar wali class dikhata hai. Neeche wali class pehle program mein hai.</p>
+<p>Pehla test-case table valid class (<code>1</code> se <code>100</code>) se <code>40</code> aur neeche wali invalid class (<code>0</code> aur usse neeche) se <code>-5</code> leta hai. Dono cases ka result guess karo.</p>
+<table><thead><tr><th>Case ID</th><th>Partition / Class</th><th>Representative Input</th><th>Expected Result</th><th>Reason</th></tr></thead><tbody><tr><td>EP-01</td><td>Valid (<code>1</code> to <code>100</code>)</td><td><code>40</code></td><td>Pass</td><td><code>1</code> se <code>100</code> ki valid class ka member hai</td></tr><tr><td>EP-02</td><td>Invalid below (<code>&lt;= 0</code>)</td><td><code>-5</code></td><td>Fail</td><td><code>0</code> aur usse neeche wali invalid class mein hai</td></tr></tbody></table>
+<p><code>40</code> pass hai kyunki woh <code>1</code> se <code>100</code> ki valid class mein hai. <code>-5</code> fail hai kyunki woh <code>0</code> aur usse neeche wali class mein hai. Table <code>41</code> ya <code>-4</code> nahi chalaata, kyunki woh members isi bucket mein aate hain. <code>0</code> bhi neeche wali class mein hai, par representative <code>-5</code> hai.</p>
+<p>Doosra test-case table upar wali invalid class (<code>&gt; 100</code>) se <code>150</code> leta hai.</p>
+<table><thead><tr><th>Case ID</th><th>Partition / Class</th><th>Representative Input</th><th>Expected Result</th><th>Reason</th></tr></thead><tbody><tr><td>EP-03</td><td>Invalid above (<code>&gt; 100</code>)</td><td><code>150</code></td><td>Fail</td><td><code>100</code> se upar wali alag invalid class mein hai</td></tr></tbody></table>
+<p><code>150</code> fail hai kyunki woh <code>100</code> se upar hai. Word <code>Fail</code> wahi hai jo <code>-5</code> pe tha, par class wahi nahi hai. <code>-5</code> chhota hai, <code>150</code> bada hai. Dono ko ek bucket bol doge to baad ka alag error message likhne ki jagah nahi bachegi. Isliye neeche wali class aur upar wali class ke liye alag cases bante hain.</p>
 <p>Khud try karo. <code>80</code> se upar extra confirm chahiye, aur <code>1</code> se <code>100</code> ab bhi numbers hain. <code>40</code> aur <code>90</code> ek class reh sakte hain ya nahi?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Nahi reh sakte. <code>40</code> seedha pass hai. <code>90</code> pe extra confirm aata hai. Treatment alag hai, isliye do valid classes hain. Representative bhi do honge. Extra confirm requirement mein na ho to <code>40</code> poori <code>1</code> se <code>100</code> class bol sakta hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
@@ -211,44 +180,13 @@ invalid:-5:fail</code></pre></figure>
 <p>A boundary and a class are not two names for one thing. A boundary is the number where the sign decides, such as <code>1</code> and <code>100</code>. A class is the set the rule treats the same, such as the inside of <code>1</code> to <code>100</code>, with <code>40</code> as one member. Both checks can stay. The edge catches the sign. The representative catches the rest of the set in one run. Leave only the edge and a second rule in the middle can go unseen. Leave only <code>40</code> and an off-by-one can hide. This chapter's model shows the class, not the edge.</p>
 <table><thead><tr><th></th><th>Boundary value</th><th>Equivalence class</th></tr></thead><tbody><tr><td>What it is</td><td>The edge of a range, where the sign decides</td><td>A set of inputs the rule treats the same</td></tr><tr><td>Syntax</td><td><code>0</code>, <code>1</code>, <code>100</code>, <code>101</code></td><td>Representatives <code>40</code>, <code>-5</code>, <code>150</code></td></tr><tr><td>When to use</td><td>You must prove the comparison sign</td><td>You cover one branch with one value</td></tr><tr><td>Performance or memory</td><td>Four edge values</td><td>One value per class, not the whole list</td></tr><tr><td>Common pitfall</td><td>Treating the middle as the edge</td><td>Putting two reasons in one invalid bucket</td></tr></tbody></table>
 <p>Pick a boundary value when the question is the sign, because the decision sits on the edge. Pick an equivalence class when the treatment is the same, and run one representative from it.</p>
-<p>The programs below are lesson models. They are not a test tool. They print pass or fail for one representative. The whole class is not looped here.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first model takes <code>40</code> from the valid class and <code>-5</code> from the class at or below <code>0</code>. Guess both lines.</p>
-<figure class="code"><figcaption><span>ValidClass.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ValidClass {
-    <span class="tok-k">static</span> String mark(<span class="tok-k">int</span> fee) {
-        <span class="tok-k">if</span> (fee &gt;= <span class="tok-n">1</span> &amp;&amp; fee &lt;= <span class="tok-n">100</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: one value from the valid class, one from the class at 0 and below</span>
-        System.out.println(<span class="tok-s">&quot;valid:40:&quot;</span> + mark(<span class="tok-n">40</span>));
-        System.out.println(<span class="tok-s">&quot;invalid:-5:&quot;</span> + mark(-<span class="tok-n">5</span>));
-    }
-}</code></pre></figure>
-<p>Does <code>40</code> pass, or does <code>-5</code>? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>valid:40:pass
-invalid:-5:fail</code></pre></figure>
-<p><code>40</code> passes because it sits in the valid class from <code>1</code> to <code>100</code>. <code>-5</code> fails because it sits in the class at <code>0</code> and below. The model does not run <code>41</code> or <code>-4</code>. Those members take this same branch. <code>0</code> is also in the below class, but the representative is <code>-5</code>.</p>
-<p>The second model takes <code>150</code> from the invalid class above <code>100</code>. Guess the line.</p>
-<figure class="code"><figcaption><span>AboveClass.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AboveClass {
-    <span class="tok-k">static</span> String mark(<span class="tok-k">int</span> fee) {
-        <span class="tok-k">if</span> (fee &gt;= <span class="tok-n">1</span> &amp;&amp; fee &lt;= <span class="tok-n">100</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: a second invalid class, above 100, uses representative 150</span>
-        System.out.println(<span class="tok-s">&quot;invalid:150:&quot;</span> + mark(<span class="tok-n">150</span>));
-    }
-}</code></pre></figure>
-<p>Does <code>150</code> pass or fail? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>invalid:150:fail</code></pre></figure>
-<p><code>150</code> fails because it is above <code>100</code>. The word <code>fail</code> is the same word used for <code>-5</code>. The class is not the same. <code>-5</code> is small and <code>150</code> is large. Call them one bucket and there is no place left for a later message that differs. This model shows only the above class. The below class is in the first program.</p>
+<p>The first test-case table takes <code>40</code> from the valid class (<code>1</code> to <code>100</code>) and <code>-5</code> from the invalid class at or below <code>0</code>. Guess both results.</p>
+<table><thead><tr><th>Case ID</th><th>Partition / Class</th><th>Representative Input</th><th>Expected Result</th><th>Reason</th></tr></thead><tbody><tr><td>EP-01</td><td>Valid (<code>1</code> to <code>100</code>)</td><td><code>40</code></td><td>Pass</td><td>Member of the valid class from <code>1</code> to <code>100</code></td></tr><tr><td>EP-02</td><td>Invalid below (<code>&lt;= 0</code>)</td><td><code>-5</code></td><td>Fail</td><td>Member of the invalid class at <code>0</code> and below</td></tr></tbody></table>
+<p><code>40</code> passes because it sits in the valid class from <code>1</code> to <code>100</code>. <code>-5</code> fails because it sits in the class at <code>0</code> and below. The table does not run <code>41</code> or <code>-4</code>, because those members belong to the same buckets. <code>0</code> is also in the below class, but the representative is <code>-5</code>.</p>
+<p>The second test-case table takes <code>150</code> from the invalid class above <code>100</code>.</p>
+<table><thead><tr><th>Case ID</th><th>Partition / Class</th><th>Representative Input</th><th>Expected Result</th><th>Reason</th></tr></thead><tbody><tr><td>EP-03</td><td>Invalid above (<code>&gt; 100</code>)</td><td><code>150</code></td><td>Fail</td><td>Member of the separate invalid class above <code>100</code></td></tr></tbody></table>
+<p><code>150</code> fails because it is above <code>100</code>. The word <code>Fail</code> is the same word used for <code>-5</code>, but the class is not the same. <code>-5</code> is small and <code>150</code> is large. Call them one bucket and there is no place left for a later error message that differs. That is why the below class and the above class get separate cases.</p>
 <p>Try it yourself. A fee above <code>80</code> needs an extra confirm, and the numbers still run from <code>1</code> to <code>100</code>. Can <code>40</code> and <code>90</code> stay in one class?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>They cannot. <code>40</code> passes directly. <code>90</code> asks for the extra confirm. The treatment differs, so there are two valid classes. There are two representatives too. If the requirement never mentions that confirm, <code>40</code> can speak for the whole class from <code>1</code> to <code>100</code>.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>

@@ -10,13 +10,13 @@ template: concept
 
 ## Why it matters
 
-Do networks ka range overlap ho to baad mein unhe jodna mushkil hota hai, aur SSH ko `0.0.0.0/0` de doge to poori internet try kar sakti hai. Asli job mein database private subnet mein rehta hai, web sirf tab public hota hai jab bahar se traffic chahiye. Interviewer CIDR, subnet, aur security group poochta hai. Yeh chapter woh private network sikhata hai. Subnet id yahan invent nahi hoti. Yeh page AWS call nahi karti.
+Do networks ka range overlap ho to baad mein unhe jodna mushkil hota hai, aur SSH ko `0.0.0.0/0` de doge to poori internet try kar sakti hai. Asli job mein database private subnet mein rehta hai, web sirf tab public hota hai jab bahar se traffic chahiye. Interviewer CIDR, subnet, aur security group poochta hai. Yeh chapter woh private network sikhata hai. Is sample mein subnet id nahi hai, kyunki woh account ke andar banti hai. Yeh page AWS call nahi karti.
 
 ## Definition
 
 VPC, yaani Virtual Private Cloud, woh private network hai jo aap AWS ke andar define karte ho. English mein isse VPC kehte hain. Uske andar subnets hote hain, alag address ranges. CIDR ek range likhne ka tarika hai. Sample `10.0.0.0/16` private address ka example hai.
 
-Chhota example sirf VPC ka CIDR aur naam `demo-vpc` rakhta hai. Subnet id, security group id, aur account id is JSON mein nahi hain. Yeh kisi company ka asal network nahi hai. Create ke baad VPC id `vpc-` se shuru hoti hai. Main use predict nahi karta.
+Chhota example sirf VPC ka CIDR aur naam `demo-vpc` rakhta hai. Subnet id, security group id, aur account id is JSON mein nahi hain. Yeh kisi company ka asal network nahi hai. Create ke baad VPC id `vpc-` se shuru hoti hai aur woh account ke andar banti hai.
 
 ## How it works
 
@@ -28,7 +28,7 @@ Tag ka `ResourceType` `vpc` hai, instance nahi. Galat type se tag lagta nahi. Ye
 
 ### Public subnet aur private subnet
 
-Subnet VPC ka tukda hai. Public subnet ki route table mein internet gateway ki taraf route hota hai. Private subnet mein woh route nahi hota. Database ko private mein rakho. Web ko public mein sirf tab rakho jab sach mein bahar se traffic chahiye. Sample JSON subnet create nahi karta. Sirf VPC ka CIDR hai. Subnet id `subnet-` se shuru hoti hai aur account ke andar banti hai. Main `subnet-placeholder` bhi nahi likh raha, taaki koi use real id na samajhe.
+Subnet VPC ka tukda hai. Public subnet ki route table mein internet gateway ki taraf route hota hai. Private subnet mein woh route nahi hota. Database ko private mein rakho. Web ko public mein sirf tab rakho jab sach mein bahar se traffic chahiye. Sample JSON subnet create nahi karta. Sirf VPC ka CIDR hai. Subnet id `subnet-` se shuru hoti hai aur account ke andar banti hai, isliye sample mein koi placeholder id nahi hai.
 
 Internet gateway VPC ko internet se jodta hai. Bina route ke gateway akela kaam nahi karta. Private subnet mein yeh route mat daalna. Sample JSON gateway create nahi karta, taaki pehle CIDR clear ho. NAT gateway private subnet ko bahar nikalne deta hai bina andar aane diye. Uske paise lagte hain. Yeh page NAT start nahi karti aur koi price number live tariff ki tarah nahi deti. Cost docs se padhna.
 
@@ -72,7 +72,7 @@ Neeche ki request VPC ka CIDR aur naam tag dikhati hai. Subnet id nahi hai. Acco
 }
 ```
 
-Pehle andaaza lagao ki output mein subnet id hogi ya nahi. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki output mein subnet id hogi ya nahi.
 
 ```output
 shape accepted
@@ -118,7 +118,7 @@ Yeh private address ka example hai jo courses aur docs mein chalta hai. Kisi com
 2. Security group pe SSH ko duniya kyun nahi dete?
 
 :::answer
-`0.0.0.0/0` poori internet ko source bana deta hai. SSH uspe khul jaaye to koi bhi try kar sakta hai. Source ko sirf woh address do jahan se aap sach mein login karte ho. Sample JSON mein security group hai hi nahi. Group id invent nahi karni. Pehle security group seekho, network ACL baad mein.
+`0.0.0.0/0` poori internet ko source bana deta hai. SSH uspe khul jaaye to koi bhi try kar sakta hai. Source ko sirf woh address do jahan se aap sach mein login karte ho. Sample JSON mein security group nahi hai, kyunki group id account ke andar banti hai. Pehle security group seekho, network ACL baad mein.
 :::
 
 ## Interview Q&A
@@ -126,13 +126,13 @@ Yeh private address ka example hai jo courses aur docs mein chalta hai. Kisi com
 :::qa
 VPC ko ek answer mein kaise bolo ge?
 ---
-VPC woh private network hai jo main AWS ke andar define karta hoon. CIDR range likhta hai, sample mein 10.0.0.0/16, jo example hai, kisi company ka network nahi. Subnet uska tukda hai. Public subnet mein internet gateway ki route hoti hai. Private mein nahi. Database private mein rehta hai. Subnet id, security group id, aur account id is file mein nahi hain.
+VPC woh private network hai jo aap AWS ke andar define karte ho. CIDR range likhta hai, sample mein 10.0.0.0/16, jo example hai, kisi company ka network nahi. Subnet uska tukda hai. Public subnet mein internet gateway ki route hoti hai. Private mein nahi. Database private mein rehta hai. Subnet id, security group id, aur account id is file mein nahi hain.
 :::
 
 :::qa
 Security group aur network ACL alag kyun hain?
 ---
-Security group instance ya database pe lagta hai. Main port aur source likhta hoon, aur return traffic khud allow hota hai. Network ACL subnet pe hota hai aur stateless hai, isliye return traffic alag se allow karna pad sakta hai. Beginner pehle security group seekhta hai. SSH ko 0.0.0.0/0 dena common galti hai. Sample mein dono ki id nahi hai.
+Security group instance ya database pe lagta hai. Aap port aur source likhte ho, aur return traffic khud allow hota hai. Network ACL subnet pe hota hai aur stateless hai, isliye return traffic alag se allow karna pad sakta hai. Beginner pehle security group seekhta hai. SSH ko 0.0.0.0/0 dena common galti hai. Sample mein dono ki id nahi hai.
 :::
 
 :::qa

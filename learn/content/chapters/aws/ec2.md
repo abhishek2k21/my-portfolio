@@ -77,7 +77,7 @@ Neeche ki request run-instances ka shape hai. Bucket yahan nahi hai. Account id 
 }
 ```
 
-Pehle andaaza lagao ki output mein instance id hogi ya nahi. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki output mein instance id hogi ya nahi.
 
 ```output
 shape accepted
@@ -131,7 +131,7 @@ Stop tab jab machine band karni ho aur disk aksar rehna chahiye. Terminate tab j
 :::qa
 EC2 instance ko ek line mein kaise explain karoge?
 ---
-EC2 ek virtual machine hai. Main AMI se disk chunta hoon, instance type se CPU aur memory ka size chunta hoon, aur ek instance start karta hoon. Sample mein ImageId ami-placeholder hai, jo asli id nahi hai, aur type t3.micro lesson choice hai. Account id, security group id, aur private key is file mein nahi hain. Running instance paise leti hai, isliye practice ke baad stop ya terminate karte hain.
+EC2 ek virtual machine hai. Aap AMI se disk chunte ho, instance type se CPU aur memory ka size chunte ho, aur ek instance start karte ho. Sample mein ImageId ami-placeholder hai, jo asli id nahi hai, aur type t3.micro lesson choice hai. Account id, security group id, aur private key is file mein nahi hain. Running instance paise leti hai, isliye practice ke baad stop ya terminate karte hain.
 :::
 
 :::qa

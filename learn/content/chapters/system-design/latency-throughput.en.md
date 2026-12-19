@@ -4,7 +4,7 @@ slug: latency-throughput
 section: system-design
 description: "Three sequential hops add to 75 ms, and arrivals exceed capacity by 220 each second."
 tags: ["latency","throughput","capacity"]
-code: java
+code: none
 ---
 
 ## Why it matters
@@ -27,7 +27,7 @@ Brute means the first simple try. Here the brute try is one bigger machine. You 
 
 Better means a step that improves the try and still leaves a problem. The better step lets a queue hold extra arrivals. The service does not fall over. The request at the end of the line waits longer. Completions stay at the speed of the workers.
 
-Optimal means the way you can recompute from the lesson numbers. The optimal step is the diagram plus the programs. One program prints 75. The other program prints 220.
+Optimal means the way you can recompute from the lesson numbers. The optimal step pairs the diagram with a YAML latency/capacity contract and a math table showing 75 ms and the 220 req/s gap.
 
 :::diagram
 title: The sum of three hops
@@ -35,48 +35,42 @@ caption: Latency of this path is 20 + 40 + 15 = 75 ms. Throughput is how many of
 lane: app 20 ms | database 40 ms | network 15 ms
 :::
 
-The path is sequential. The app takes 20 ms. The database takes 40 ms. The network takes 15 ms.
+Here is the request latency budget and service capacity contract:
 
-```java LatencyBudget.java run
-public class LatencyBudget {
-    public static void main(String[] args) {
-        // latency is the wait for one request, summed across hops in milliseconds
-        int app = 20;
-        int database = 40;
-        int network = 15;
-        System.out.println(app + database + network);
-    }
+```yaml
+service: checkout-api
+latency_budget_ms:
+  app: 20
+  database: 40
+  network: 15
+  total_sequential: 75
+capacity_model:
+  max_rps: 500
+  arrival_rps: 720
+  overflow_action: queue_with_bound
+```
+
+```json
+{
+  "sequential_latency_ms": 75,
+  "parallel_latency_ms": 40,
+  "single_worker_rps": 13.3,
+  "capacity_gap_rps": 220,
+  "backlog_after_10s": 2200
 }
 ```
 
-**Expected output**
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Sequential latency | 20 ms + 40 ms + 15 ms in series | 75 ms |
+| Parallel latency | max(20 ms, 40 ms, 15 ms) | 40 ms |
+| Single-worker throughput | 1,000 ms / 75 ms per request | 13.3 req/s |
+| Capacity gap | 720 arrival req/s - 500 max req/s | 220 req/s backlog growth |
+| 10-second burst backlog | 220 req/s × 10 s | 2,200 queued requests |
 
-```output
-75
-```
+The arithmetic in the latency budget is a sum. 20 plus 40 is 60. 60 plus 15 is 75. The unit is milliseconds. That is the wait of one request. The three hops run one after another. If a fourth hop runs beside them, do not add it into this 75. Parallel work takes the max. It does not take the sum.
 
-Capacity is 500 finished requests in one second. Arrivals are 720. The print is the gap.
-
-```java ThroughputGap.java run
-public class ThroughputGap {
-    public static void main(String[] args) {
-        // throughput is how many requests finish per second
-        int capacity = 500;
-        int arrival = 720;
-        System.out.println(arrival - capacity);
-    }
-}
-```
-
-**Expected output**
-
-```output
-220
-```
-
-The arithmetic in LatencyBudget is a sum. 20 plus 40 is 60. 60 plus 15 is 75. The unit is milliseconds. That is the wait of one request. The three hops run one after another. If a fourth hop runs beside them, do not add it into this 75. Parallel work takes the max. It does not take the sum.
-
-The arithmetic in ThroughputGap is a subtraction. 720 minus 500 is 220. The unit is requests per second. That 220 is not latency. It is the unfinished work of that second. The backlog grows at this rate until arrivals fall or capacity rises.
+The arithmetic in the capacity gap is a subtraction. 720 minus 500 is 220. The unit is requests per second. That 220 is not latency. It is the unfinished work of that second. The backlog grows at this rate until arrivals fall or capacity rises.
 
 Read the diagram. The first box is the app at 20 ms. The second box is the database at 40 ms. The third box is the network at 15 ms. The arrow moves one after another. The sum is right. Boxes that run at the same time are not in this picture.
 
@@ -88,7 +82,7 @@ If the listener changes 40, do not keep the old 75. Add again. If the listener c
 
 Write the unit beside the print. 75 is a wait in milliseconds. 220 is a gap in requests per second. Do not add those two into one total. A vendor name does not make the number more real. 500 is not a benchmark. 720 is not a measured peak.
 
-If a file is only a small stand-in, label it concept-model. A loop that refuses five writes is not a partitioned cluster. This program is not running a cluster. It prints 75 and 220.
+This simplified model shows how 75 ms and 220 req/s are computed rather than simulating a full cluster benchmark.
 
 ## Dry run
 
@@ -113,13 +107,13 @@ The next chapter multiplies assumptions into requests and into bytes.
 
 ## Practice
 
-1. What does LatencyBudget print?
+1. What is the sequential latency budget?
 
 :::answer
-75. The hops are 20, 40, and 15 ms, one after another. 20 plus 40 plus 15 is 75. That is the wait of one request.
+75 ms. The hops are 20, 40, and 15 ms, one after another. 20 plus 40 plus 15 is 75. That is the wait of one request.
 :::
 
-2. What does ThroughputGap print, and what is the unit?
+2. What is the capacity gap, and what is the unit?
 
 :::answer
 220. Those are the requests per second that do not finish, because 720 arrive and 500 finish. They are not milliseconds.

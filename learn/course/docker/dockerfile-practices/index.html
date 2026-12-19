@@ -140,7 +140,7 @@ RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin appuser &amp;&am
 USER appuser
 EXPOSE 8080
 ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;]</code></pre></figure>
-<p>Dot context hai. <code>-t</code> naam deta hai. Neeche ka text example output hai, live server nahi.</p>
+<p>Dot context hai. <code>-t</code> naam deta hai.</p>
 <figure class="code"><figcaption><span>build-api.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker build -t demo-api:1 .</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Successfully tagged demo-api:1</code></pre></figure>
 <p>Tag line ka matlab image ka naam ban gaya. Container is line se start nahi hota. Yeh page build nahi karti.</p>
@@ -205,7 +205,7 @@ RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin appuser &amp;&am
 USER appuser
 EXPOSE 8080
 ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;]</code></pre></figure>
-<p>The dot is the context. <code>-t</code> sets the name. The text below is example output, not a live server.</p>
+<p>The dot is the context. <code>-t</code> sets the name.</p>
 <figure class="code"><figcaption><span>build-api.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker build -t demo-api:1 .</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Successfully tagged demo-api:1</code></pre></figure>
 <p>The tag line means the image received a name. A container does not start from that line. This page does not run the build.</p>

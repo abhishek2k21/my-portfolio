@@ -2,180 +2,161 @@
 title: "Scalability"
 slug: scalability
 section: system-design
-description: "Ek machine 1700 se chhoti padti hai, aur 400 wali saat machines lesson load 2500 cover karti hain."
-tags: ["scalability","vertical","horizontal"]
-code: java
+description: "Ek vertical machine 800 req/s par rukti hai (1,700 ki kami vs 2,500), jabki 400 req/s wali 7 stateless horizontal nodes failover ke saath 2,500 sambhalti hain."
+tags: [scalability, vertical, horizontal]
+code: none
 ---
 
 ## Why it matters
 
-Zyada users aate hain to ek machine ruk jaati hai. Is lesson mein ek machine 800 orders ek second mein karti hai. Load 2500 hai. 800 se 2500 nahi banta. Interviewer yeh sunna chahta hai ki aap ek machine badhaoge ya machines jodoge. Asli job mein yeh choice tab aati hai jab ek computer ki limit aa jaaye. Pehla program gap print karta hai. Doosra program batata hai kitni 400 wali machines us load ko cover karti hain.
+Jaise-jaise user traffic badhta hai, ek akela server aakhirkar apne CPU, memory, ya network ki had par pahunch jaata hai. Is lesson ke baseline mein ek machine `800` orders/sec poori karti hai, jabki peak load `2,500` orders/sec maangta hai—yani `1,700` orders/sec ki kami. System design interview mein aapko yeh samjhana hota hai ki ek bada box kharidna hardware aur availability ki deewar se kyun takrata hai, aur **horizontal scaling** kaise **stateless nodes** aur **load balancer** ke saath `ceil(2500 / 400) = 7` machines se `2,500` orders/sec cover karti hai. Yeh throughput numbers scaling shapes ko compare karne ki assumptions hain, kisi vendor ka benchmark nahi.
 
 ## Definition
 
-Scalability ka matlab hai system tab bhi chalta hai jab zyada users aa jaayein. Vertical ka matlab ek badi machine hai. Horizontal ka matlab zyada machines hain.
+Scalability ka matlab hai ki load badhne par bhi system bina latency ya availability kharab kiye kaam karta rahe:
 
-Vertical mein aap usi machine mein CPU, memory, ya disk jodte ho. Request ka rasta nahi badalta. Aap us size pe pahunch jaate ho jo vendor bechta nahi. Phir vertical ruk jaata hai. Ek crash poori service le jaata hai. Kyunki failure ek hi machine pe hai. Doosri machine hai hi nahi jo kaam sambhale.
-
-Horizontal mein wahi program kai machines pe chalta hai. Doosri machine tabhi madad karti hai jab use pehli ki private memory ki zaroorat na ho. Is tarah ko stateless kehte hain. Matlab jawab us store se aata hai jahan har machine pahunch sake. Agar state sirf pehli machine pe hai, doosri machine woh order nahi dekhegi jo pehli ne accept kiya.
-
-Load balancer woh darwaza hai jo request ko ek zinda machine chunta hai. Client ko machines ki ginti pata nahi hoti. Har machine P units karti hai. Aapko N units chahiye. Machines ki ginti ceil(N / P) hai. Matlab N ko P se divide karo. Agar tukda bache, ek aur machine jodo. Integer division neeche round karti hai. Isliye woh kam padti hai. Program divide se pehle P - 1 jodta hai. Formula (N + P - 1) / P upar ka poora number deta hai.
-
-Is lesson ki requirement yeh hai. Service ko 2500 orders ek second mein khatam karne hain. Ek machine fail ho sakti hai. Doosri uska hissa le sake. Yeh wait kar sakta hai ki har order usi machine pe rahe. Estimate teen assumptions hain. Load 2500 hai. Ek akeli machine 800 karti hai. Har jodi hui machine 400 karti hai. Yeh kisi company ka traffic nahi hai. In numbers ko multiply aur subtract ke saath likho. Padhne wala ek input badal kar hisaab phir chala sake.
+- **Vertical scaling (scale-up):** Ek hi node mein zyada CPU, RAM, ya tez NVMe disk jodna. Request path simple rehta hai, par hardware ki ek pakki had hoti hai, cost tezi se badhti hai, aur ek crash poori service (`100%` downtime) gira deta hai.
+- **Horizontal scaling (scale-out):** Load balancer ke peeche ek jaisi stateless replicas chalana. Har jodi gayi machine `P` units (`400` orders/sec) jodti hai. `N = 2,500` orders/sec ke liye `ceil(N / P) = ceil(2500 / 400) = 7` machines chahiye (`6` machines sirf `2,400` karti hain aur `100` chhoot jaate hain).
+- **Stateless requirement:** Horizontal scaling tabhi kaam karti hai jab koi bhi node apni local RAM mein alag user state na rakhe; shared state bahar database ya cache mein rehti hai taaki koi bhi zinda replica koi bhi request chala sake.
 
 ## Example
 
-Brute ka matlab pehla seedha tarika hai. Yahan brute ek badi machine hai. Aap ummeed rakhte ho ki woh load sambhal legi. Woh ummeed galat hai. Ek machine 800 pe rukti hai. Load 2500 hai.
+Interview mein **brute**, **better**, aur **optimal** ke order mein samjhao:
 
-Better ka matlab usse behtar kadam hai, jo ab bhi ek kharabi chhodta hai. Better mein aap kaam kai machines pe rakhte ho. Phir bhi chhe machines sirf 2400 karti hain. 100 orders chhoot jaate hain. Neeche round karna yahi kharabi hai.
-
-Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram boxes dikhata hai. Program 7 print karta hai. 7 machines 2500 cover karti hain.
+- **Brute:** Ek hi monolith box ko vertically upgrade karke `800` orders/sec chalana aur ummeed karna ki traffic `2,500` tak na jaaye. Bada instance hone par bhi yeh `1,700` orders/sec ki kami chhodta hai ya restart aur hardware fault par single point of failure ban jaata hai.
+- **Better:** Load balancer ke peeche `6` horizontal replicas lagana bina capacity math ya health checks dekhe. `6 × 400 = 2,400` orders/sec peak par `100` orders/sec unserved chhodta hai, aur local in-memory session users ko marti hui node se chipka deta hai.
+- **Optimal:** Layer-7 load balancer ke peeche `7` stateless replicas (`7 × 400 = 2,800` orders/sec capacity, `300` orders/sec headroom) chalao, `/healthz` probes rakho, session/order state ko PostgreSQL/Redis mein bahar rakho, aur `N+1` redundancy rakho taaki ek node girne par bhi `2,400` chalti rahe jab tak autoscaling nayi node na laaye.
 
 :::diagram
-title: A second machine beside the first
-caption: Horizontal scaling adds app B beside app A. The load balancer chooses a machine. Vertical scaling makes one machine bigger instead of adding app B.
-lane: clients | load balancer | app A
-lane: load balancer | app B
+title: Load balancer requests ko stateless horizontal nodes par baantta hai
+caption: Clients load balancer par aate hain, jo traffic ko shared database se judi stateless app A aur app B par bhejta hai, aur single-node vertical limit se bachta hai.
+lane: clients | load balancer | app A | shared db
+lane: load balancer | app B | shared db
 :::
 
-Ek machine 800 pe rukti hai. Is lesson ki zarurat 2500 hai. Print shortfall hai. Shortfall ka matlab woh gap hai jo ek machine nahi karti.
+Yahan Kubernetes HorizontalPodAutoscaler spec, health-check HTTP contract, aur JSON status payload hai:
 
-```java VerticalLimit.java run
-public class VerticalLimit {
-    public static void main(String[] args) {
-        // lesson assumption: one machine tops out at 800 orders per second
-        int oneMachine = 800;
-        int needed = 2500;
-        int shortfall = needed - oneMachine;
-        System.out.println(shortfall);
-    }
+```http
+GET /healthz HTTP/1.1
+Host: orders-api.internal
+```
+
+```json
+{
+  "status": "ok",
+  "node": "orders-pod-07",
+  "db_pool": "healthy",
+  "inflight_requests": 42
 }
 ```
 
-**Expected output**
-
-```output
-1700
+```yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: orders-api-hpa
+spec:
+  scaleTargetRef:
+    kind: Deployment
+    name: orders-api
+  minReplicas: 7
+  maxReplicas: 16
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
 ```
 
-Har jodi hui machine 400 karti hai. Print batata hai 2500 ke liye kitni machines chahiye. Program upar round karta hai.
-
-```java HorizontalCount.java run
-public class HorizontalCount {
-    public static void main(String[] args) {
-        // lesson assumption: each added machine finishes 400 orders per second
-        int needed = 2500;
-        int perMachine = 400;
-        int machines = (needed + perMachine - 1) / perMachine;
-        System.out.println(machines);
-    }
-}
-```
-
-**Expected output**
-
-```output
-7
-```
-
-VerticalLimit ka hisaab seedha hai. 2500 minus 800 hai 1700. Isliye akeli machine 1700 se chhoti padti hai. HorizontalCount ka hisaab upar round hai. 2500 ko 400 se divide karo. 6.25 aata hai. Neeche round 6 hai. 6 guna 400 hai 2400. 2500 minus 2400 hai 100. Woh 100 kahin nahi chalte. Isliye saat machines chahiye.
-
-Program wahi 7 is tarah nikalta hai. 400 mein se 1 ghatao. 399 banta hai. 2500 plus 399 hai 2899. 2899 ko 400 se divide karo. Ank 7 hai. Integer division ab upar wale poore number pe pahunchti hai. Yaad rakho. P - 1 jodna hi ceiling hai.
-
-Diagram padho. Clients ek box hai. Load balancer doosra box hai. App A teesra box hai. App B chautha box hai. Arrow balancer se A tak jaata hai. Doosra arrow balancer se B tak jaata hai. Vertical mein app B nahi judti. Wahi ek machine badi hoti hai. Horizontal mein app B judti hai. Balancer chunta hai kaun si machine zinda hai.
-
-Trade-off yeh hai. Saat machines chalane mein mehengi hain. Unhe balancer chahiye. Fayda yeh hai ki ek machine mar sakti hai. Baaki chhe chalti rehti hain. Akeli badi machine sasti dikhti hai. Ek crash poori service rok deta hai. Dono side bolo. Sirf machines ki ginti mat bolo.
-
-Design is order mein bolo. Pehle requirement. 2500 khatam hone chahiye. Ek machine ka fail wait kar sakta hai, agar doosri hissa le. Phir assumptions, unit ke saath. 2500 orders ek second. 800 ek machine pe. 400 har nayi machine pe. Phir print. 1700 ek subtraction hai. 7 ek ceiling division hai. Phir diagram. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai.
-
-Agar sunne wala 800 badal de, purana 1700 mat bolo. Dubara subtract karo. Agar woh 400 badal de, purana 7 mat bolo. Dubara divide karo. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jo dubara nikaal sake usne chapter samajh liya.
-
-Print ke saath unit likho. 7 machines ki ginti hai. 1700 orders per second ka gap hai. Yeh seconds ki duration nahi hai. Yeh bytes ka size nahi hai. Do alag units ek saath mat jodo. Vendor ka naam number ko zyada asal nahi banata.
-
-Agar file sirf ek chhota model ho, use concept-model ka label do. Jo loop paanch writes mana kare, woh partitioned cluster nahi hai. Use cluster kehna galat hai. Yahan program cluster nahi chala raha. Woh sirf 1700 aur 7 print kar raha hai.
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Vertical shortfall | Target `2,500/s`, ek node max `800/s` | `1,700/s` ki kami (`68%` unserved) |
+| Under-provisioned fleet | `6` nodes × `400/s` per node | `2,400/s` (`100/s` overflow drop) |
+| Required horizontal fleet | `ceil(2500 / 400)` | `7` nodes (`2,800/s`, `+300/s` headroom) |
+| Single-node failure (`N-1`) | `7` mein se `1` node crash (`6` bachi) | `2,400/s` (`96%` capacity zinda) |
+| Load balancer hop overhead | L7 ALB + har `10 s` pe `/healthz` | `~1–2 ms` latency, `0` single-node SPOF |
 
 ## Dry run
 
-VerticalLimit mein 2500 se shuru karo. Usme se 800 ghatao. Bacha hua 1700 hai. Yahi print hai. HorizontalCount mein pehle 400 mein se 1 ghatao. 399 banta hai. 2500 plus 399 hai 2899. 2899 ko 400 se divide karo. Ank 7 hai. 7 print karo. Chhe machines 6 guna 400 karti hain. Woh 2400 hai. Lesson load 2500 hai. 100 orders chhoot jaate hain. Isliye neeche round karna galat hai. Print ko phir padho. Har digit ko is walk se milao. Diagram tab dekho jab number mil jaaye.
+`2,500` orders/sec ke peak ko trace karo. `800` orders/sec par capped ek vertically scaled machine par `2500 - 800` karne se `1,700` orders/sec queue ya timeout mein jaate hain; agar woh machine reboot ho to capacity `0` ho jaati hai. Ab `400` orders/sec per node wali horizontal scaling par aao: `2500 / 400 = 6.25`. Neeche round karke `6` nodes (`6 × 400 = 2,400`) lene par `100` orders/sec ke liye jagah nahi bachti. Ceiling division `(2500 + 400 - 1) / 400 = 2899 / 400 = 7` se `7` stateless nodes milti hain jo kul `2,800` orders/sec deti hain. Jab client `POST /orders` bhejta hai, load balancer use kisi bhi healthy pod (jaise `app A`) par bhejta hai, jo PostgreSQL mein likhkar `201 Created` lautata hai. Agar `app A` crash ho jaaye, to `10 s` ke andar `/healthz` fail hota hai, load balancer traffic rok deta hai, aur bachi `6` pods `2,400` orders/sec sambhalti hain jab tak Kubernetes nayi pod na chala de.
 
 ## Common mistakes
 
-- Badi machine ko horizontal kehna. Horizontal ka matlab zyada machines hai. Ek badi machine vertical hai.
-- 2500 ko 400 se divide karke 6 rakhna. 6.25 ka tukda bhi ek machine maangta hai. 100 orders reh jaate hain.
-- Machines jodna jab session state sirf pehli machine ki memory mein ho. Doosri machine woh order nahi dekhti.
-- 2500 ko naapa hua traffic kehna. Woh lesson assumption hai. Input badlo to print badlega.
+- Yeh maan lena ki vertical scaling ki koi hardware limit nahi hoti ya single-node deploy par ek crash se `100%` downtime aata hai.
+- `2500 / 400 = 6.25` ko neeche round karke `6` machines bolna, jisse peak par `100` orders/sec drop ho jaate hain.
+- Horizontal replicas badhana par user sessions ya shopping carts ko abhi bhi local process memory mein rakhna.
+- Web tier ko horizontally scale karna bina yeh check kiye ki shared database naya vertical bottleneck ban raha hai.
+- `N+1` headroom bhool jaana, jisse peak ke dauran ek node girte hi latency bigad jaati hai.
 
 ## Summary
 
-- Vertical scaling ek machine ko bada karta hai. Failure ek hi machine pe rehta hai. Crash poori service le jaata hai.
-- Horizontal scaling machines jodta hai. Load balancer unmein se ek zinda machine chunta hai.
-- Lesson shortfall 2500 minus 800 hai. Program 1700 print karta hai. Akeli machine itni se chhoti padti hai.
-- 400 wali saat machines 2500 cover karti hain. Chhe machines 2400 cover karti hain aur 100 chhodti hain.
-- 2500, 800, aur 400 lesson assumptions hain. Unhe badlo aur division phir chalao. 7 ko akela yaad mat rakho.
-
-Agla chapter ek request ka wait aur ek second ki completions alag karega.
+- **Vertical ceiling:** `800` orders/sec wali ek machine `2,500` orders/sec se `1,700` peeche rehti hai aur single point of failure hoti hai.
+- **Ceiling division:** `400` orders/sec per node par `ceil(2500 / 400) = 7` machines chahiye (`6` sirf `2,400` deti hain aur `100` chhoot jaate hain).
+- **Stateless nodes:** Horizontal scaling tabhi chalti hai jab user state shared store mein ho, taaki koi bhi replica koi bhi request chala sake.
+- **Load balancer:** `/healthz` checks se healthy nodes par traffic baantta hai aur single-node failures ko alag karta hai.
+- **Bottleneck shift:** App servers horizontally scale karne par dabav shared database par aata hai, jise baad mein read replicas, caching, ya sharding chahiye.
 
 ## Practice
 
-1. VerticalLimit kya print karta hai?
+1. Agar peak load `2,500` se badhkar `3,400` orders/sec ho jaaye aur har horizontal node abhi bhi `400` orders/sec sambhalti ho, to aapko kitni nodes chahiye?
 
 :::answer
-1700. Lesson load 2500 hai aur ek machine 800 karti hai. Gap 2500 minus 800 hai. Yeh orders per second ka shortfall hai, machines ki ginti nahi.
+`ceil(3400 / 400) = 9` nodes. `8` nodes sirf `3,200` orders/sec cover karti hain aur `200` bachte hain, isliye upar round karke `9` (`3,600` orders/sec capacity) chahiye.
 :::
 
-2. HorizontalCount 7 kyun hai, 6 kyun nahi?
+2. Agar login sessions local server memory mein rakhe hon, to doosra app server jodne se madad kyun nahi milti?
 
 :::answer
-2500 ko 400 se divide karo to 6.25 aata hai. Program upar round karta hai. Chhe machines 2400 karti hain. 100 orders chhoot jaate hain. Isliye print 7 hai.
+Agar user ka session sirf `app A` ki RAM mein hai, to load balancer ke zariye `app B` par jaane wali requests unauthenticated dikhengi—jisse sticky sessions lagani padti hain aur `app A` restart hone par session kho jaata hai.
 :::
 
-3. Doosri machine madad karne se pehle kya sach hona chahiye?
+3. Agar aap `7` nodes (`400` orders/sec har ek) chala rahe hain aur `2,500` orders/sec ke peak mein ek node crash ho jaaye, to kya hoga?
 
 :::answer
-Doosri machine request ko bina us private memory ke serve kar sake jo sirf pehli pe rehti hai. Warna balancer aisa kaam bhejta hai jo doosri machine dekh hi nahi sakti.
+Bachi `6` nodes `100%` outage ke bajaye `2,400` orders/sec (`96%` load) sambhaal lengi, jabki `100` orders/sec thodi der queue ya shed hongi jab tak autoscaling nayi node na laaye—isliye production fleets `N+1` headroom (`8` nodes) rakhti hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Vertical scaling ki ceiling kya hai?
+Vertical scaling asal mein horizontal scaling se behtar kab hoti hai?
 ---
-Sabse badi machine jo aap kharid sako, wahi ceiling hai. Uske baad vendor badi machine nahi bechta. Ek crash poori service rok deta hai. Zyada CPU doosra failure domain nahi jodta. Horizontal mein machines alag alag fail hoti hain.
+Vertical scaling tab simple rehti hai jab workload ko aasani se partition na kiya ja sake (jaise single-writer relational database) ya jab traffic warm standby ke saath ek modern instance par aaram se aa jaaye. Isse distributed-system complexity aur extra network hops bach jaate hain jab tak ek machine chhoti na pad jaaye.
 :::
 
 :::qa
-Horizontal count upar kyun round hota hai?
+Fleet size nikaalte waqt hum floor ke bajaye ceiling division `ceil(N / P)` kyun use karte hain?
 ---
-Kaam ka tukda phir bhi kahin chalna hai. 2500 ko 400 se divide karo to 6.25 aata hai. Floor 6 machines ko 2400 pe rok deta hai. 100 orders reh jaate hain. Program P - 1 jod kar upar round karta hai, isliye 7 aata hai.
+Floor division (`2500 / 400 = 6`) `100` orders/sec ko capacity se bahar chhod deta hai, jisse tail latency spikes aur `503` timeouts aate hain. Ceiling division (`(N + P - 1) / P = 7`) pakka karta hai ki kul capacity (`2,800`) peak demand (`2,500`) se kam na rahe.
 :::
 
 :::qa
-Yahan stateless ka matlab kya hai?
+Load balancer ko kaise pata chalta hai ki kisi mari hui replica par traffic bhejna band karna hai?
 ---
-Machine mar sakti hai aur doosri machine agali request shared store se jawab de sakti hai. Request us memory pe depend nahi karti jo sirf mari hui machine pe thi. Bina iske horizontal machines bekaar hain.
+Load balancer har kuch second mein ek halka health endpoint (jaise `GET /healthz`) poll karta hai. Lagataar failures (jaise `2` failed checks) ke baad woh us node ko unhealthy mark karke active target pool se hata deta hai.
 :::
 
 :::qa
-2500 kahan se aaya?
+Stateless app servers ko horizontally scale karne ke baad aksar agla bottleneck kya banta hai?
 ---
-Woh lesson assumption hai jo program ke saath likhi hai. Woh live service ka measurement nahi hai. 800 aur 400 bhi assumptions hain. Input badlo to 1700 aur 7 dono badal jaate hain. Yaad ki hui print kaafi nahi hai.
+Shared stateful tier—aksar primary relational database ka CPU, connection pool, ya disk IOPS. Ise connection pooling, Redis caching, read replicas, aur aage chalkar database sharding se kam kiya jaata hai.
 :::
 
 :::qa
-Machines ke aage kya jodte ho?
+`N+1` redundancy kya hai aur `7` nodes ke liye yeh kyun zaroori hai?
 ---
-Load balancer, ya koi aur chunne wala, taaki client ko pata na ho kaun si machine zinda hai. Balancer request ko app A ya app B pe bhejta hai. Agla chapter batayega ki ek request kitni der wait karti hai, aur ek second mein kitni khatam hoti hain.
+`N+1` (`7` ke bajaye `8` nodes) chalane se yeh pakka hota hai ki agar `2,500` orders/sec ke peak mein `1` node fail ho jaaye ya rolling deploy par jaaye, to bhi bachi `7` nodes bina ek bhi request drop kiye `2,800` orders/sec deti rahein.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+Autoscaling, load balancing, aur horizontal scaling architecture par yeh official docs padho:
 
-1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
-2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
-3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
-4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
-5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
-6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
-7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
-8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)
+1. [AWS EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html)
+2. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+3. [AWS ALB Target Health Checks](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html)
+4. [PostgreSQL High Availability and Load Balancing](https://www.postgresql.org/docs/current/high-availability.html)
+5. [HTTP Semantics (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html)
+6. [Redis Distributed Caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

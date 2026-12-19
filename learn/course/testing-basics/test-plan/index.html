@@ -129,30 +129,13 @@
 <p>Plan ek page pe isliye rehta hai kyunki paanch faisle ek nazar mein dikhne chahiye. Das pages mein scope ek line mein nahi milta. Cases ki file alag reh sakti hai. Plan un cases ka dher nahi hai. Dher yeh nahi batata kya bahar hai, kaun sa risk pehle hai, kaun si build hai, aur kab rukna hai. Interview mein pehla jawab wahi paanch lines hain. Lambi kahani uske baad aati hai, unki jagah nahi.</p>
 <table><thead><tr><th></th><th>Test plan</th><th>Pile of cases</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek page, paanch faisle</td><td>Cases ki lambi list</td></tr><tr><td>Syntax</td><td><code>scope:login</code>, <code>out:payments</code>, <code>exit:no-open-blocker</code></td><td>title, steps, expected, bar bar</td></tr><tr><td>Kab use karo</td><td>Round shuru hone se pehle</td><td>Jab har behaviour ka case likhna ho</td></tr><tr><td>Speed ya memory</td><td>Ek nazar, chhota</td><td>Lambi file, bahar chhup jaata hai</td></tr><tr><td>Common pitfall</td><td>Sirf andar likhna</td><td>List ko plan maan lena</td></tr></tbody></table>
 <p>Round ka faisla chahiye to test plan chuno, kyunki bahar, risk, environment, aur exit ek page pe hain. Cases ki list tab chuno jab behaviour likhna ho, plan ki jagah nahi.</p>
-<p>Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh scope ki lines aur exit print karte hain. Koi login yahan khud nahi chalta.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla model andar aur bahar print karta hai. Dono lines guess karo.</p>
-<figure class="code"><figcaption><span>ScopeLine.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ScopeLine {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: the plan names login as in scope and payments as out</span>
-        System.out.println(<span class="tok-s">&quot;scope:login&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;out:payments&quot;</span>);
-    }
-}</code></pre></figure>
-<p>Login andar hai ya payments? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>scope:login
-out:payments</code></pre></figure>
-<p>Pehli line <code>scope:login</code> hai. Is round mein login check hoga. Doosri line <code>out:payments</code> hai. Payments is round mein nahi. Dono lines saath isliye hain taaki sirf andar wali line plan na bane. Payments ko chhupao ge to log use cover maan lenge.</p>
-<p>Doosra model rukne ki line print karta hai. Shabd guess karo.</p>
-<figure class="code"><figcaption><span>ExitLine.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ExitLine {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: the plan stops when no blocker is open</span>
-        System.out.println(<span class="tok-s">&quot;exit:no-open-blocker&quot;</span>);
-    }
-}</code></pre></figure>
-<p>Round kab rukta hai? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>exit:no-open-blocker</code></pre></figure>
-<p><code>exit:no-open-blocker</code> ka matlab hai koi open blocker nahi bacha. Cases ki ginti is line mein nahi hai. Blocker open ho to yeh exit nahi milti, chahe login ke cases chal chuke hon. Yeh promise nahi ki bug zero hain. Yeh is scope ka stop hai.</p>
+<p>Pehla table ek test plan ka scope dikhata hai—kya andar hai aur kya bahar hai.</p>
+<table><thead><tr><th>Area</th><th>Scope Status</th><th>Reason</th></tr></thead><tbody><tr><td><code>Login</code></td><td>In Scope</td><td>Is round mein login flow aur error rules check honge</td></tr><tr><td><code>Payments</code></td><td>Out of Scope</td><td>Payment gateway is build mein connected nahi hai</td></tr></tbody></table>
+<p>Pehli row <code>Login</code> ko andar rakhti hai: is round mein login check hoga. Doosri row <code>Payments</code> ko bahar rakhti hai: payments is round mein nahi. Dono rows saath isliye hain taaki sirf andar wali line plan na bane. Payments ko chhupao ge to log use cover maan lenge.</p>
+<p>Doosra table isi ek-page test plan ke baaki faisle aur <code>exit</code> gate dikhata hai.</p>
+<table><thead><tr><th>Plan Field</th><th>Decision</th></tr></thead><tbody><tr><td><strong>Risk</strong></td><td>Galat password sahi user ko login na kar de</td></tr><tr><td><strong>Environment</strong></td><td>Lesson staging build <code>v1.4</code>, demo user account</td></tr><tr><td><strong>Entry</strong></td><td>Build deploy ho chuki ho aur demo user active ho</td></tr><tr><td><strong>Exit</strong></td><td><code>no-open-blocker</code> (koi open blocker na bache)</td></tr></tbody></table>
+<p><code>no-open-blocker</code> ka matlab hai koi open blocker nahi bacha. Cases ki ginti is line mein nahi hai. Blocker open ho to yeh exit nahi milti, chahe login ke cases chal chuke hon. Yeh promise nahi ki bug zero hain; yeh is scope ka stop hai.</p>
 <p>Khud try karo. Plan mein sirf <code>scope:login</code> hai, <code>out:payments</code> nahi. Reader payments ke baare mein kya maan lega?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Reader maan lega ki payments bhi cover hain, kyunki bahar wali line gayab hai. <code>out:payments</code> likho aur ek line mein reason likho. Sirf andar wali line plan adhoora chhodti hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
@@ -199,30 +182,13 @@ out:payments</code></pre></figure>
 <p>The plan stays on one page because the five decisions should show in one look. On ten pages the scope is not one line. The file of cases can stay separate. The plan is not that pile. The pile does not say what is out, which risk comes first, which build it is, and when to stop. In an interview the first answer is those five lines. A longer story comes after them, not instead of them.</p>
 <table><thead><tr><th></th><th>Test plan</th><th>Pile of cases</th></tr></thead><tbody><tr><td>What it is</td><td>One page, five decisions</td><td>A long list of cases</td></tr><tr><td>Syntax</td><td><code>scope:login</code>, <code>out:payments</code>, <code>exit:no-open-blocker</code></td><td>title, steps, expected, again and again</td></tr><tr><td>When to use</td><td>Before the round starts</td><td>When each behaviour needs a case</td></tr><tr><td>Performance or memory</td><td>One look, short</td><td>A long file, and the outside hides</td></tr><tr><td>Common pitfall</td><td>Writing only what is in</td><td>Treating the list as the plan</td></tr></tbody></table>
 <p>Pick a test plan when you need the round's decision, because the outside, the risk, the environment, and the exit sit on one page. Pick the list of cases when you are writing behaviour, not in place of the plan.</p>
-<p>The programs below are lesson models. They are not a test tool. They print the scope lines and the exit. No login runs by itself here.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first model prints what is in and what is out. Guess both lines.</p>
-<figure class="code"><figcaption><span>ScopeLine.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ScopeLine {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: the plan names login as in scope and payments as out</span>
-        System.out.println(<span class="tok-s">&quot;scope:login&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;out:payments&quot;</span>);
-    }
-}</code></pre></figure>
-<p>Is login in, or are payments? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>scope:login
-out:payments</code></pre></figure>
-<p>The first line is <code>scope:login</code>. This round checks login. The second line is <code>out:payments</code>. Payments are not in this round. The two lines sit together so the inside line cannot pretend to be the whole plan. Hide payments and people will treat them as covered.</p>
-<p>The second model prints the line where you stop. Guess the words.</p>
-<figure class="code"><figcaption><span>ExitLine.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ExitLine {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: the plan stops when no blocker is open</span>
-        System.out.println(<span class="tok-s">&quot;exit:no-open-blocker&quot;</span>);
-    }
-}</code></pre></figure>
-<p>When does the round stop? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>exit:no-open-blocker</code></pre></figure>
-<p><code>exit:no-open-blocker</code> means no blocker is still open. The count of cases is not in this line. If a blocker is open, this exit is not met, even when the login cases have already run. It is not a promise of zero bugs. It is the stop for this scope.</p>
+<p>The first table shows the scope of a test plan—what is in and what is out.</p>
+<table><thead><tr><th>Area</th><th>Scope Status</th><th>Reason</th></tr></thead><tbody><tr><td><code>Login</code></td><td>In Scope</td><td>Login flow and error rules are checked in this round</td></tr><tr><td><code>Payments</code></td><td>Out of Scope</td><td>Payment gateway is not connected in this build</td></tr></tbody></table>
+<p>The first row keeps <code>Login</code> in: this round checks login. The second row puts <code>Payments</code> out: payments are not in this round. Both rows sit together so the inside line cannot pretend to be the whole plan. Hide payments and people will treat them as covered.</p>
+<p>The second table shows the remaining decisions and the <code>exit</code> gate of this one-page test plan.</p>
+<table><thead><tr><th>Plan Field</th><th>Decision</th></tr></thead><tbody><tr><td><strong>Risk</strong></td><td>A wrong password must not let a valid user sign in</td></tr><tr><td><strong>Environment</strong></td><td>Lesson staging build <code>v1.4</code>, demo user account</td></tr><tr><td><strong>Entry</strong></td><td>Build is deployed and the demo user is active</td></tr><tr><td><strong>Exit</strong></td><td><code>no-open-blocker</code> (no blocker remains open)</td></tr></tbody></table>
+<p><code>no-open-blocker</code> means no blocker is still open. The count of cases is not in this line. If a blocker is open, this exit is not met, even when the login cases have already run. It is not a promise of zero bugs; it is the stop for this scope.</p>
 <p>Try it yourself. The plan has only <code>scope:login</code> and no <code>out:payments</code>. What will a reader assume about payments?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The reader will assume payments are covered too, because the outside line is missing. Write <code>out:payments</code> and a one-line reason. An inside line alone leaves the plan unfinished.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>

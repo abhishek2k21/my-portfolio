@@ -1,169 +1,167 @@
 ---
-title: Retry aur backoff
+title: Retries and backoff
 slug: retries-and-backoff
 section: system-design
-description: Waits 1, 2, 4, aur 8 ka jod 15 hai. Budget 7 teen tries ke baad ruk jaata hai.
+description: "Exponential waits 1, 2, 4, 8 ka yog 15 hai; 7 ka retry budget 3 tries ke baad ruk jaata hai. Retry storms rokne ke liye jitter aur idempotency keys jodo."
 tags: [retry, backoff, timeout]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Fail ke turant baad wahi bheed ek saath wapas jaati hai, aur girta hua program doosri lehar sehta hai. Har agli koshish se pehle wait lamba karo to woh lehar fail se door hoti hai. Interviewer woh jod chahta hai, aur woh budget bhi jahan agli wait shuru hi na ho. Asli job mein caller ko haar maan kar lautna padta hai, warna ek dheema program threads ko rok leta hai. Is lesson ke waits 1, 2, 4, aur 8 hain. Unka jod 15 hai. Budget 7 un waits ko lega jo 1, 2, aur 4 hain. Program yahi counts print karte hain. Woh clock print nahi karte.
+Jab koi downstream service thodi der ke liye ladkhadaye, aur hazaaron clients `t = 0` par turant retry kar dein, to woh recover hote server par ek saath thundering herd ki tarah girte hain—chhoti si dip ko poora outage bana dete hain. Exponential backoff retries ko samay par failata hai, aur **retry budget** caller ko threads latkane ke bajaye jaldi fail hone par majboor karta hai. Is lesson ke model mein—base waits `1, 2, 4, 8` ko double karte hue—chaar waits ka yog `15` units hai, jabki `7` ka strict budget `3` retries (`1 + 2 + 4 = 7`) ke baad ruk jaata hai aur `8`-unit wait shuru hi nahi karta.
 
 ## Definition
 
-Retry ka matlab hai fail ke baad phir se try karna. Backoff ka matlab hai har try ke beech wait lamba karna. Exponential backoff wait ko double karta hai. `BackoffSum` char waits jodta hai aur 15 print karta hai. `TimeoutStop` budget 7 rakhta hai aur wait tab jodta hai jab used aur agli wait budget ke andar hon. Woh pehle 3 print karta hai, phir 7.
+Safe retry design char surakshaon ko milati hai:
 
-Units lesson ke counts hain, timestamp nahi. Output mein clock nahi hai. Chhota example: 1 plus 2 plus 4 plus 8 equals 15. Budget 7 ke andar 1, 2, aur 4 fit hote hain. Agli wait 8 shuru nahi hoti.
-
-## How it works
-
-### Jod
-
-`BackoffSum` wait 1 se shuru karta hai aur sum 0 se. Chaar baar loop wait ko sum mein jodta hai, phir wait double hota hai. Pehli baar sum 1 hota hai aur wait 2. Doosri baar sum 3 hota hai aur wait 4. Teesri baar sum 7 hota hai aur wait 8. Chauthi baar sum 15 hota hai. Print 15 hai. Yeh 1 plus 2 plus 4 plus 8 hai. Pehla wait badlo to jod badlega. 15 ko in inputs se alag yaad mat karo.
-
-Yeh char pauses hain agar aap har wait lo. Turant retry ka wait 0 hota, aur jod bhi 0 hota, lekin server pe dastak ek saath padti. Server yahan woh program hai jo call ka jawab deta hai. Backoff isliye fail ko fail se door karta hai. 15 us doori ka jod hai, is lesson ki units mein.
-
-### Budget
-
-`TimeoutStop` budget 7, wait 1, used 0, tries 0 se shuru hota hai. 0 plus 1 budget ke andar hai, used 1 hota hai, wait 2, tries 1. 1 plus 2 andar hai, used 3, wait 4, tries 2. 3 plus 4 andar hai, used 7, wait 8, tries 3. 7 plus 8 budget ke bahar hai, loop rukta hai. Print pehle 3 hai, phir 7.
-
-Agli wait 8 shuru hi nahi hoti. 7 poora used isliye hai kyunki 1 plus 2 plus 4 barabar 7 hai. Yeh fit is budget ka hai. Yeh ghadi ka reading nahi hai. Budget 6 hota to teesri wait 4 fit nahi hoti, kyunki 3 plus 4 hai 7, jo 6 se bada hai. Tries 2 rehti, used 3. Page ka 3 aur 7 sirf budget 7 ka hai.
-
-### Output clock nahi hai
-
-Koi timestamp nahi, koi slept nahi, koi wall time nahi. Aap unit ko second kehna chaaho to woh aapka naam hai. Program yeh naam print nahi karta. Woh tries aur used print karta hai, aur doosri file sum print karti hai. Interview mein 15 ko "3 baj kar 15 minute" mat kehna. 15 wait units ka jod hai.
-
-Ek try ka timeout alag cap hai. Woh ek attempt ko rokta hai. Yahan ka budget tries ke beech ki waits ka jod rokta hai. Dono limits hain. Program doosri wali ko model karta hai.
-
-Retry kaam dohra sakti hai. At least once ka matlab hai message do baar aa sakta hai, isliye handler do baar chalne pe safe ho. Backoff duplicate ko nahi mitata. Woh sirf attempts ko fail se door karta hai.
-
-| | poora backoff | budget pe rukna |
-| --- | --- | --- |
-| Kya hai | Har doubled wait li jaati hai | Agli wait tab rukti hai jab woh budget ke bahar ho |
-| Syntax | 1, phir 2, phir 4, phir 8 jodo | Loop jab tak used aur agli wait 7 ke andar hon |
-| Kab use karo | Aap pauses ka poora jod chahte ho | Caller ko haar maan kar lautna hai |
-| Speed ya memory | Char waits ka jod 15 hai | 3 tries 7 use karti hain, agli wait shuru nahi hoti |
-| Common pitfall | Turant retry, waits load ko fail nahi karti | 7 ko clock time padhna. Program counts print karta hai |
-
-Kaun sa chunein? Poora jod jab aap 15 dikhana chahte ho. Budget jab caller ko lautna hai. Jitter ek chhota farq hai jo har caller pe alag ho sakta hai, taaki ek saath fail hue log ek saath na lautain. Is lesson ke programs jitter print nahi karte. Woh base waits print karte hain. 15 aur 7 un base numbers ka hisaab hai.
+- **Exponential backoff:** Har failed attempt ke baad wait ko double karta hai (`1 -> 2 -> 4 -> 8`, kul yog `15`) taaki ladkhadati dependency par load tezi se kam ho.
+- **Jitter:** Wait mein randomness jodta hai (jaise Full Jitter: `random(0, min(cap, base * 2^attempt))`) taaki ek hi millisecond par fail hue callers ek hi millisecond par wapas na aayein.
+- **Retry budget / deadline:** Kul wait time ko cap karta hai (`budget = 7` mein `3` waits kul `7` fit hote hain, `8` skip hota hai) aur fleet-level retry amplification (`<= 10–20%` extra requests) ko rokta hai.
+- **Idempotency:** Bina `Idempotency-Key` ke non-idempotent write (`POST /payments`) retry karne se side effect do baar chal sakta hai.
 
 ## Example
 
-Pehle char waits ka jod. 1 plus 2 plus 4 plus 8.
+Interview mein **brute**, **better**, aur **optimal** ke order mein samjhao:
 
-```java BackoffSum.java run
-public class BackoffSum {
-    public static void main(String[] args) {
-        // waits of 1, 2, 4, and 8
-        int wait = 1;
-        int sum = 0;
-        for (int i = 0; i < 4; i++) {
-            sum += wait;
-            wait = wait * 2;
-        }
-        System.out.println(sum);
-    }
-}
-```
+- **Brute:** Bina kisi cap aur pause (`0 ms` wait) ke tight `while` loop mein turant retry karna. Har transient error `10x` thundering herd banata hai, worker threads bhar jaate hain, aur downstream service uth hi nahi paati.
+- **Better:** Fixed ya deterministic exponential backoff (`1, 2, 4, 8` kul `15` units) ke saath `max_attempts = 4` lagana. Load samay par failta hai, par jo callers ek saath fail hue the woh phir bhi ek saath waves mein retry karte hain, aur dheeme callers apni request deadline paar kar jaate hain.
+- **Optimal:** **Exponential backoff with Full Jitter** ko **per-request deadline / retry budget** (`budget = 7` par `3` retries ke baad stop), mutations par **idempotency keys**, aur fleet-wide retry ratio `10%` se upar jaane par **client-side retry budget** ke saath jodo.
 
-**Expected output**
-
-```output
-15
-```
-
-Ab budget 7. Tries tab tak badhti hain jab tak agli wait andar ho. Print tries hai, phir used.
-
-```java TimeoutStop.java run
-public class TimeoutStop {
-    public static void main(String[] args) {
-        // stop when the next wait would pass a budget of 7
-        int budget = 7;
-        int wait = 1;
-        int used = 0;
-        int tries = 0;
-        while (used + wait <= budget) {
-            used += wait;
-            wait = wait * 2;
-            tries++;
-        }
-        System.out.println(tries);
-        System.out.println(used);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-7
-```
-
-3 woh tries hain jinme wait 1, 2, aur 4 lagi. 7 unka jod hai. Agli wait 8 isliye nahi lagi kyunki 7 plus 8 budget 7 se bahar hai. Output do lines hain. Koi time of day nahi. Backoff ne attempts ko door kiya. Usne duplicate nahi mitaya.
-
-Khud try karo. Budget 6 ho to tries aur used kya hain?
-
-:::answer
-Tries 2, used 3. Wait 1 fit hoti hai, used 1. Wait 2 fit hoti hai, used 3. Wait 4 fit nahi hoti kyunki 3 plus 4 hai 7, jo 6 se bada hai. Page ka 3 aur 7 budget 7 ke hain.
+:::diagram
+title: Jitter aur retry budget ke saath exponential backoff thundering herd rokta hai
+caption: Callers ko transient 503 milta hai, woh exponential backoff aur jitter ke saath rukte hain, aur 3 attempts mein 7 ka budget khatam hone par 8-unit wait shuru kiye bina ruk jaate hain.
+lane: client caller | retry budget (7) | backoff + jitter | downstream api
 :::
+
+Yahan retryable `503` HTTP response, client retry policy YAML, aur retry-budget telemetry payload hai:
+
+```http
+HTTP/1.1 503 Service Unavailable
+Retry-After: 2
+Content-Type: application/json
+
+{
+  "error": "upstream_overloaded",
+  "retryable": true
+}
+```
+
+```yaml
+retry_policy:
+  base_wait_sec: 1
+  multiplier: 2
+  max_wait_sec: 8
+  jitter: full
+  total_wait_budget_sec: 7
+  retryable_statuses: [429, 502, 503, 504]
+  non_retryable_statuses: [400, 401, 403, 404, 422]
+```
+
+```json
+{
+  "request_id": "req_904",
+  "idempotency_key": "idem_771a",
+  "attempts": 3,
+  "waits_used": [1, 2, 4],
+  "budget_remaining": 0,
+  "outcome": "STOPPED_AT_BUDGET"
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Full 4-wait backoff sum | Waits `1, 2, 4, 8` (`base = 1`, `mult = 2`) | Kul wait = `15` units |
+| Budget-capped retries | `budget = 7`, waits `1, 2, 4` (`+8 > 7`) | `3` tries, `7` used (`8` skipped) |
+| Tighter budget cap | `budget = 6`, waits `1, 2` (`+4 = 7 > 6`) | `2` tries, `3` used (`4` skipped) |
+| Retry storm amplification | `3` tiers har ek `3x` retry (`3^3`) | Database par `27x` load spike |
+| Full Jitter wave spread | `1,000` failed callers, `max_wait = 8 s` | `1,000` retries `0–8 s` mein failte hain |
+
+## Dry run
+
+Ek caller ko trace karo jiska `budget = 7`, `wait = 1`, `used = 0`, aur `tries = 0` hai aur use `503 Service Unavailable` milta hai:
+- **Attempt 1 fail:** Check `used + wait = 0 + 1 <= 7` (fit hai). `1` unit wait karo (`used = 1`, `tries = 1`, agla `wait = 2`).
+- **Attempt 2 fail:** Check `1 + 2 = 3 <= 7` (fit hai). `2` units wait karo (`used = 3`, `tries = 2`, agla `wait = 4`).
+- **Attempt 3 fail:** Check `3 + 4 = 7 <= 7` (fit hai). `4` units wait karo (`used = 7`, `tries = 3`, agla `wait = 8`).
+- **Attempt 4 fail:** Check `7 + 8 = 15 > 7` (budget se bahar). Caller `8` units wait kiye bina turant ruk jaata hai aur apne upstream caller ko error lautata hai.
+
+Agar budget `6` hota, to attempt 3 par `3 + 4 = 7 > 6` hota aur caller `2` tries (`used = 3`) par ruk jaata. Dhyaan rahe ki `5xx` aur `429` retry hote hain, jabki `400 Bad Request` ya `401 Unauthorized` bina budget kharch kiye turant fail hote hain.
 
 ## Common mistakes
 
-- Turant retry karke server pe doosri lehar daal dena.
-- 15 ko din ka time keh dena. Woh 1 plus 2 plus 4 plus 8 hai.
-- 7 ko ghadi ka reading keh dena. Program tries aur used print karta hai.
-- Agli wait 8 ko shuru kar dena jab budget poora ho chuka ho.
-- Retry ko aise chhod dena ki doosri baar naya effect ho jaye.
-- Budget 6 pe bhi 3 aur 7 bol dena. Woh jod is budget pe fit nahi hota.
+- `400 Bad Request`, `401 Unauthorized`, ya `404 Not Found` jaise `4xx` client errors ko retry karna jo dobara chalane par bhi kabhi pass nahi honge.
+- Bina jitter ke deterministic exponential backoff (`1, 2, 4, 8`) lagana, jisse saare failed clients ek hi wave mein dobara takrate hain.
+- Multi-tier call chain (`API -> Service A -> Service B`) ke har hop par retry lagana, jisse traffic `3^3 = 27x` badh jaata hai.
+- Bina `Idempotency-Key` ke non-idempotent `POST` mutations retry karna, jisse duplicate orders ya double charges ban sakte hain.
+- Single-attempt socket timeout ko total retry budget samajh lena; tail latency bound karne ke liye dono limits chahiye.
 
 ## Summary
 
-- **Retry.** Fail ke baad phir se try karna. Turant retry bheed ko ek saath wapas bhejta hai.
-- **Backoff.** Har try ke beech wait lamba karna. 1, 2, 4, aur 8 milkar 15 hain.
-- **Budget.** 7 ke andar 1, 2, aur 4 fit hote hain. Tries 3 hain, used 7 hai.
-- **Rukna.** Agli wait 8 shuru nahi hoti, kyunki 7 plus 8 budget ke bahar hai. Output clock nahi hai.
-- **Input.** Budget 6 pe tries 2 aur used 3 hain. Page ka 3 aur 7 us input pe galat hai.
+- **Backoff math:** `1, 2, 4, 8` ko double karke jodne par `15` units bante hain, jo load ko pehli failure se door failata hai.
+- **Budget cap:** `7` ke total wait budget mein sirf `1, 2, 4` fit hote hain (`3` tries, `7` used), aur `8`-unit wait shuru hi nahi hota.
+- **Jitter zaroori hai:** Full Jitter lagane se hazaaron concurrent callers ki synchronized retry waves toot jaati hain.
+- **Retryable vs. fatal:** Transient `429`/`503`/`504` errors ko idempotency keys ke saath retry karo, aur `400`/`401`/`404` par turant fail karo.
+- **Amplification guard:** Har tier par retry budgets rakho taaki cascading retries `1x` outage ko `27x` storm na bana dein.
 
 ## Practice
 
-1. Budget 6 ho to tries aur used kya hain?
+1. `base_wait = 1` aur `multiplier = 2` ke saath, `6` units ke total wait budget mein kitne retries fit honge aur kitna budget use hoga?
 
 :::answer
-Tries 2 aur used 3. Pehli wait 1 used ko 1 karti hai. Doosri wait 2 used ko 3 karti hai. Teesri wait 4 fit nahi hoti, kyunki 3 plus 4 hai 7 aur 7 budget 6 se bada hai. Is page ke 3 aur 7 budget 7 ke hain.
+`2` tries fit hongi (`1 + 2 = 3` units use hue). Teesri wait `4` ki hogi jisse `used = 3 + 4 = 7` ho jaayega jo `6` ke budget se zyada hai, isliye caller `2` tries aur `3` units par ruk jaata hai.
 :::
 
-2. 1 plus 2 plus 4 plus 8 kya hai?
+2. Bina jitter ke deterministic exponential backoff (`1 s, 2 s, 4 s`) abhi bhi traffic spikes kyun paida karta hai?
 
 :::answer
-15. Yahi jod pehla program print karta hai. Yeh time of day nahi hai. Yeh char lesson waits ka sum hai. Pehla wait badlo to 15 galat ho jaata hai.
+Agar `100 ms` ke outage mein `1,000` callers ek hi pal fail hon, to sabhi `1,000` bilkul `1 s` soyenge, phir `t = 1 s` par ek saath uthenge, aur phir `t = 3 s` par—synchronized waves banate hue. Jitter un wake-ups ko interval mein randomly faila deta hai.
+:::
+
+3. Agar Service A `3` baar, Service B `3` baar, aur Service C `3` baar slow database par retry kare, to worst-case query amplification kya hogi?
+
+:::answer
+Har ek incoming request ke liye database par `3 × 3 × 3 = 27x` queries aayengi—isliye retries mukhya roop se edge par ya strict per-request deadlines aur fleet retry budgets ke saath lagaye jaate hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Backoff ka jod 15 kaise banta hai?
+Per-attempt timeout aur retry budget mein kya farq hai?
 ---
-Retry ka matlab hai fail ke baad phir se try karna. Backoff ka matlab hai har try ke beech wait lamba karna. Wait 1 se shuru hoti hai aur har pause ke baad double hoti hai. Char waits 1, 2, 4, aur 8 hain. Unka jod 15 hai, jo `BackoffSum` print karta hai. Yeh lesson units hain. Program clock nahi chhaapta. Aap pehla wait badal doge to jod badlega, isliye 15 ko akela yaad mat rakho. Turant retry yeh jod nahi deta. Woh ek saath dastak deta hai.
+Per-attempt timeout yeh bound karta hai ki ek akeli network call kitni der latak sakti hai (jaise `500 ms`). Retry budget sabhi attempts ke kul time ya retry volume (`1 + 2 + 4 = 7`) ko bound karta hai, taaki caller apne overall SLA ke andar jawab de sake.
 :::
 
 :::qa
-Budget 7 pe program 3 aur 7 kyun print karta hai?
+Client ko kaun se HTTP status codes retry karne chahiye aur kaun se kabhi nahi?
 ---
-Loop wait tab jodta hai jab used plus agli wait 7 se chhota ya barabar ho. 1 fit hoti hai, phir 2, phir 4. Used 7 ho jaata hai aur tries 3. Agli wait 8 hai, aur 7 plus 8 budget ke bahar hai, isliye woh shuru nahi hoti. Pehli line tries hai, doosri used. Koi timestamp nahi hai. Budget 6 hota to teesri wait fit nahi hoti, aur tries 2, used 3 rehta.
+Transient failures retry karo jaise `429 Too Many Requests` (`Retry-After` maante hue), `502 Bad Gateway`, `503 Service Unavailable`, aur `504 Gateway Timeout`. Deterministic client errors jaise `400`, `401`, `403`, `404`, ya `422` kabhi retry mat karo.
 :::
 
 :::qa
-Output mein clock kyun nahi hai?
+Exponential backoff mein Full Jitter kaise kaam karta hai?
 ---
-Program tries, used, aur sum print karta hai. Woh seconds ka naam nahi leta aur time of day nahi likhta. 15 wait units ka jod hai. 7 un units ka used hai jo budget ke andar fit hue. Aap khud unit ko second keh sakte ho, aur woh aapka extra naam hoga. Use print mat samajhna. Interview mein 15 ko ghadi pe mat dikhao.
+Poori deterministic `wait = min(cap, base * 2^attempt)` sone ke bajaye, Full Jitter `random(0, wait)` sota hai. Isse average wait time aadha hota hai aur concurrent callers `[0, wait]` window mein sabse zyada failte hain.
 :::
 
 :::qa
-Retry backoff ke baad bhi kaam do baar kyun kar sakti hai?
+Writes ko retry karte waqt idempotency keys mandatory kyun hoti hain?
 ---
-Lambi wait kaam ko ek baar nahi banati. Doosri koshish pahunch sakti hai jab pehli koshish actually ho chuki ho. At least once ka matlab hai message do baar aa sakta hai, isliye handler do baar chalne pe safe ho. Backoff attempts ko fail se door karta hai. Woh duplicate mitaata nahi. Jitter bheed ko alag karta hai, aur yeh programs use print nahi karte. 15 aur 7 base waits ka hisaab hain.
+Timeout ka matlab hai client ko pata nahi ki server tak request pahunchi hi nahi, beech mein crash hui, ya kaam poora karke response kho gaya. `Idempotency-Key` bhejne se server retry ko safely deduplicate kar paata hai bina double charge ya duplicate record banaye.
 :::
+
+:::qa
+Deep microservice call graph mein retry amplification kaise rokte hain?
+---
+Call chain mein niche tak request deadline (`x-request-deadline`) bhejo taaki andar ki services kam time bachne par retry skip karein, aur fleet-wide retry budget (jaise retries ko kul traffic ke `10%` par cap karna) lagao ya sirf ek hi layer par retry karo.
+:::
+
+## Problems
+
+Exponential backoff, jitter, aur retry budgets par yeh official docs padho:
+
+1. [AWS SDK Retries and Exponential Backoff](https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html)
+2. [AWS Builders' Library: Timeouts, Retries, and Backoff with Jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+3. [HTTP 503 Service Unavailable (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/503)
+4. [HTTP Retry-After Header (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After)
+5. [HTTP Semantics — Idempotent Methods (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods)
+6. [DynamoDB Error Retries and Exponential Backoff](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html#Programming.Errors.RetryAndBackoff)

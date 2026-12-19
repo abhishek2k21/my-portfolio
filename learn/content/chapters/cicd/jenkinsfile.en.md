@@ -93,7 +93,7 @@ pipeline {
 }
 ```
 
-Guess whether the finished line comes after the stages or before them. The text below is example output, not a live server.
+Guess whether the finished line comes after the stages or before them.
 
 ```output
 compile the demo app

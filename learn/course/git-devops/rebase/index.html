@@ -132,7 +132,7 @@
 <table><thead><tr><th></th><th>Merge</th><th>Rebase</th></tr></thead><tbody><tr><td>Kya hai</td><td>Naya commit, do parents, purani ids waisi hi</td><td>Unique commits ka replay, nayi ids</td></tr><tr><td>Syntax</td><td><code>git merge feature/menu</code></td><td><code>git rebase origin/main</code></td></tr><tr><td>Kab use karo</td><td>Shared history jise do log already use kar rahe hon</td><td>Sirf aapki local commits, push se pehle</td></tr><tr><td>Speed ya memory</td><td>Ek extra commit, purane objects same</td><td>Har replay naya object, purane tab tak jab tak ref ho</td></tr><tr><td>Common pitfall</td><td>Lambi graph jisme feature boundary chhup jaaye</td><td>Shared branch pe <code>--force</code> se dusre ka kaam hat jaana</td></tr></tbody></table>
 <p>Sirf apni unpushed commits pe rebase choose karo, aur shared branch pe merge, kyunki rebase nayi ids likhta hai aur doosre log purani ids pe atak jaate hain.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p><code>~/demo</code> mein pehle <code>git fetch</code> karo, phir personal branch <code>feature/menu</code> pe rebase. Yeh <code>main</code> pe mat chalao. Neeche ka text example output hai, live server nahi.</p>
+<p><code>~/demo</code> mein pehle <code>git fetch</code> karo, phir personal branch <code>feature/menu</code> pe rebase. Yeh <code>main</code> pe mat chalao.</p>
 <figure class="code"><figcaption><span>rebase-feature.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git fetch origin
 git switch feature/menu
 git rebase origin/main</code></pre></figure>
@@ -192,7 +192,7 @@ Successfully rebased and updated refs/heads/feature/menu.</code></pre></figure>
 <table><thead><tr><th></th><th>Merge</th><th>Rebase</th></tr></thead><tbody><tr><td>What it is</td><td>A new commit, two parents, old ids unchanged</td><td>A replay of unique commits, new ids</td></tr><tr><td>Syntax</td><td><code>git merge feature/menu</code></td><td><code>git rebase origin/main</code></td></tr><tr><td>When to use</td><td>Shared history that other people already use</td><td>Only your local commits, before the push</td></tr><tr><td>Speed or memory</td><td>One extra commit, old objects unchanged</td><td>A new object per replay, old ones kept while a ref holds them</td></tr><tr><td>Common pitfall</td><td>A long graph where the feature boundary is hard to see</td><td><code>--force</code> on a shared branch drops someone else's work</td></tr></tbody></table>
 <p>Pick rebase only for your own unpushed commits, and merge on a shared branch, because rebase writes new ids and other people stay stuck on the old ones.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>In <code>~/demo</code>, fetch first, then rebase the personal branch <code>feature/menu</code>. Do not run this on <code>main</code>. The text below is example output, not a live server.</p>
+<p>In <code>~/demo</code>, fetch first, then rebase the personal branch <code>feature/menu</code>. Do not run this on <code>main</code>.</p>
 <figure class="code"><figcaption><span>rebase-feature.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git fetch origin
 git switch feature/menu
 git rebase origin/main</code></pre></figure>

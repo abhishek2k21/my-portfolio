@@ -2,172 +2,166 @@
 title: Payment system
 slug: payment-system
 section: system-design
-description: Lines 500, -500, 200, and -200 sum to 0. Keys 1, 1, and 2 produce 2 charges.
+description: Double-entry ledger lines balance to 0, idempotency keys deduplicate retries, and webhooks confirm PSP settlement.
 tags: [ledger, idempotency, webhook]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Mark a fee paid as soon as you send the request, and the user gets a receipt before any money has moved. Run that same request twice on a retry, and the money is taken twice. An interviewer asks for a payment. This is a fee payment, not a bank's internal ledger, and this lesson is our own model. Where you'll see this in a real job: a retry and a webhook both arrive on the same key, so the second call does not create a new charge. In this lesson the lines 500, -500, 200, and -200 sum to 0. Keys 1, 1, and 2 produce 2 charges. This is not a fee amount measured on a product.
+If you mark a fee paid the moment you send a charge request, the user gets a receipt before any money moves. If a network retry sends that same request twice without deduplication, the card is charged twice. In a real system, client retries and asynchronous Payment Service Provider (PSP) webhooks can arrive out of order or multiple times on the same attempt. Under a simple lesson model—two transfers of `500` and `200`—four balanced ledger lines (`+500, -500, +200, -200`) sum to `0`, and three requests with idempotency keys `1, 1, 2` produce `2` charges.
 
 ## Definition
 
-Double-entry means every movement is two lines that sum to zero: the student account and the fee account. A PSP, the payment service provider, is the outside service that actually moves card money. We do not store the card. We store our payment id and their reference. An idempotency key means the same key does not create a second charge. A webhook is the PSP calling us later, with success or failure. Reconciliation compares our ledger with the PSP report and lists the rows that disagree.
+A payment system separates **internal accounting** from **external card movement**:
 
-Think of a cash book. One page is the student, and the other page is the fee. The two lines of one movement have to sum to zero. If the sum is not zero, a line is missing.
-
-A tiny example: 500 and -500, then 200 and -200, and the sum is 0. Keys 1, 1, and 2 produce 2 charges, because the second 1 is the same attempt.
-
-## How it works
-
-### The ledger sum
-
-Each transfer is two lines. 500 leaves the student account, and 500 arrives in the fee account. The lines are +500 and -500. The second transfer is +200 and -200. `LedgerSum` adds these four. 500 plus -500 equals 0. 0 plus 200 equals 200. 200 plus -200 equals 0. The print is 0. A sum of 0 means the second line of each movement is present. If the sum is not 0, a line is missing. Remove -200 and the leftover sum is 200, which means the ledger is wrong. Do not ship a book whose lines do not balance. 500 and 200 are lesson amounts. Do not call them a number from a fee schedule.
-
-The two lines are the two sides of one transfer. Together the money moved from the student account to the fee account, and it did not vanish. That is double-entry.
-
-### The PSP, the key, and the webhook
-
-The PSP is the outside service. The card number goes there. Our store does not keep the card. We keep our own payment id, and we keep their reference, so a later report can meet that same payment. Sending the request is not success. The PSP may still be deciding, or the network may have broken in the middle.
-
-An idempotency key recognizes the same attempt. `ChargeOnce` keeps keys 1, 1, and 2. The length of seen is 3, indexes 0, 1, and 2. Key 1 arrives first, seen is empty, and charges becomes 1. Key 1 arrives again, seen is filled, so skip. Key 2 arrives, and charges becomes 2. The print is 2. The second 1 is not a new charge. It is a retry of the first attempt. A key of 3 or more does not fit in this toy array. The lesson keys are 1 and 2. The length 3 is a limit, not a real key store.
-
-A webhook is the call the PSP makes later, with success or failure. The same webhook can arrive twice, so the key collapses that too. Do not write a second success as a second payment. The key applies to the charge and to the webhook. The rule in both places is the same: the first time does the work, and the second time returns the same result.
-
-### Reconciliation, and when the fee is paid
-
-Reconciliation puts our ledger beside the PSP report and lists the rows that disagree. A row only on our side, or a row only on their side, is the work list. Do not delete a line until you know which side is missing. The sum check is local. The report check is against the PSP. They are separate. The local sum can be 0 and the report can still lack that payment, if the PSP refused it.
-
-Do not mark the fee paid when you only sent the request. Mark it paid when the ledger line and the PSP success both exist. A receipt on the request alone tells a lie. The ledger alone, with no PSP success, can mean we wrote the lines and they never moved the money. Their success alone, with no line of ours, leaves the report apart from our book. The fee is paid when both exist.
-
-Tell this design in the interview order from the interview-framework chapter, which comes earlier. Requirements: a fee payment, and the card is not stored here. Numbers: the lines sum to 0, and keys 1, 1, and 2 produce 2 charges. Diagram: API, ledger, PSP, webhook. Deep dive: `LedgerSum` and `ChargeOnce`. Trade-off: marking paid on the request is fast and wrong, and waiting for both sides is slower and right.
-
-:::diagram
-title: The fee is paid when both sides agree
-caption: The API writes two ledger lines. The PSP moves the card money. The webhook later reports success or failure, and the same key collapses a second call.
-lane: API | ledger | PSP | webhook
-:::
-
-| | our ledger | PSP charge |
-| --- | --- | --- |
-| What it is | Two lines for the student and the fee, summing to 0 | The outside movement of card money |
-| Who writes it | Our API, on a transfer | The PSP, when it moves the card |
-| How a retry behaves | The same key does not create a second pair of lines | The same key does not create a second charge |
-| When you trust it | When the sum is 0 and the success exists too | When their reference meets our payment id |
-| Common pitfall | Marking paid on the request alone | Keeping the card number in our store |
-
-Which one should I pick? You keep both. The ledger is our book. The PSP charge is their movement of card money. Trust the fee as paid when a balanced line and a PSP success both exist. A retry hits the idempotency key, not a second pair of lines. Do not keep the card in the store.
+- **Double-entry ledger:** Every money movement writes two balanced lines that sum to zero—a debit from the payer/clearing account and a credit to the fee/merchant account (`+500` and `-500`). If the sum across a transaction is not `0`, a line is missing and the book is corrupt.
+- **Payment Service Provider (PSP):** The external processor that tokenizes and moves card funds. Our database never stores raw card numbers; it stores our `payment_id` and the PSP's `psp_reference`.
+- **Idempotency key:** A client-generated key (UUID) attached to a payment attempt so retries or duplicate webhooks execute at most one charge and return the stored outcome.
+- **Webhook & Reconciliation:** Webhooks push asynchronous PSP settlement status to our API. Reconciliation compares our ledger against the PSP's daily settlement file to surface any mismatched rows.
 
 ## Example
 
-The ledger sum first. Then the charges. Guess: 0, then 2.
+In a system design interview, walk through **brute**, **better**, and **optimal**:
 
-```java LedgerSum.java run
-public class LedgerSum {
-    public static void main(String[] args) {
-        // each transfer is a debit and a credit
-        int[] lines = {500, -500, 200, -200};
-        int sum = 0;
-        for (int line : lines) sum += line;
-        System.out.println(sum);
-    }
-}
-```
+- **Brute:** Update `orders.status = 'PAID'` synchronously as soon as the client clicks Pay and fire a raw `POST /charges` to the PSP without an idempotency key. If the network times out and the client retries, the user is double-charged and there is no audit trail if the PSP call failed.
+- **Better:** Store an idempotency key on the payment record and wait for the PSP response before marking `PAID`. This stops duplicate charges on retries, but a single `status` column still cannot explain partial refunds, chargebacks, or where funds sit in transit, and missed responses leave orders stuck in `PENDING`.
+- **Optimal:** Combine an **append-only double-entry ledger** with **idempotent PSP calls**, **HMAC-verified webhooks**, and **daily reconciliation**. Requests transition a payment to `PENDING`, webhooks confirm `CAPTURED` and commit balanced ledger entries, and reconciliation catches any drift between our ledger and the PSP settlement report.
 
-**Expected output**
-
-```output
-0
-```
-
-```java ChargeOnce.java run
-public class ChargeOnce {
-    public static void main(String[] args) {
-        // key 1 is retried and must charge once
-        int[] keys = {1, 1, 2};
-        int[] seen = new int[3];
-        int charges = 0;
-        for (int key : keys) {
-            if (seen[key] == 0) {
-                seen[key] = 1;
-                charges += 1;
-            }
-        }
-        System.out.println(charges);
-    }
-}
-```
-
-**Expected output**
-
-```output
-2
-```
-
-`LedgerSum` sets the lines to 500, -500, 200, and -200, and starts sum at 0. Adding 500 makes 500. Adding -500 makes 0. Adding 200 makes 200. Adding -200 makes 0. The print is 0. There are two transfers, and each pair balances. `ChargeOnce` keeps keys 1, 1, and 2. The first 1 fills seen and sets charges to 1. The second 1 is skipped. Key 2 sets charges to 2. The print is 2. Three keys are visible, and the charges are two, because the middle 1 is the same attempt.
-
-Try it yourself. If -200 is missing, what is the sum? The file prints 0.
-
-:::answer
-200. 500 and -500 make 0, and 200 is left alone, because its second line is missing. The sum is not 0, so the ledger is wrong. The file keeps -200, so the four lines sum to 0 and the print is 0.
+:::diagram
+title: Payment flow with idempotency and double-entry ledger
+caption: The API validates the idempotency key, writes pending state, calls the PSP, and commits balanced double-entry ledger lines once the verified webhook confirms settlement.
+lane: client | payment api | ledger db | psp | webhook worker
 :::
+
+Here is the HTTP contract, webhook payload, and double-entry ledger schema:
+
+```http
+POST /v1/payments HTTP/1.1
+Host: api.example.com
+Idempotency-Key: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+Content-Type: application/json
+
+{
+  "order_id": "ord_4021",
+  "amount_cents": 50000,
+  "currency": "INR",
+  "payment_method_token": "pm_tok_visa_4242"
+}
+```
+
+```json
+{
+  "payment_id": "pay_8812",
+  "status": "PENDING",
+  "psp_reference": "ch_3P9xK2L",
+  "idempotency_key": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+}
+```
+
+```sql illustrative
+CREATE TABLE ledger_entries (
+  entry_id      BIGSERIAL PRIMARY KEY,
+  tx_id         UUID NOT NULL,
+  account_id    TEXT NOT NULL,
+  amount_cents  BIGINT NOT NULL, -- positive = credit, negative = debit
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Every tx_id must sum to 0 (e.g., +50000 fee_acct, -50000 clearing_acct)
+SELECT tx_id, SUM(amount_cents) AS net
+FROM ledger_entries
+GROUP BY tx_id
+HAVING SUM(amount_cents) <> 0;
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Ledger balance check | 2 transfers (`+500, -500`, `+200, -200`) | Sum = `0` (`0` missing lines) |
+| Missing credit detection | `-200` line dropped from 2nd transfer | Sum = `+200` (invariant violated) |
+| Idempotent charge count | 3 requests with keys `1, 1, 2` | `2` PSP charges (`1` retry deduplicated) |
+| Checkout p99 latency | Sync API (`15 ms` DB + `250 ms` PSP) | `~265 ms` to `PENDING`/`CAPTURED` |
+| Reconciliation lag | Daily PSP settlement batch at `02:00 UTC` | Max `24 h` to surface orphan rows |
+
+## Dry run
+
+Trace a `$500` (`50000` cents) fee payment where the client times out and retries. First, the client sends `POST /v1/payments` with `Idempotency-Key: key-1`. The Payment API inserts `(key-1, status='PENDING')` in a transaction, forwards the tokenized charge to the PSP, and gets `psp_reference: ch_3P9xK2L`, but the response drops before reaching the client. Two seconds later, the client retries with the same `Idempotency-Key: key-1`. The API sees `key-1` already exists and returns the stored `pay_8812` without calling the PSP again—preventing a second charge. Next, the PSP sends a signed webhook (`payment.captured`) twice due to its own retry policy. The webhook worker verifies the HMAC signature, deduplicates on `(psp_reference, event_id)`, updates `pay_8812` to `CAPTURED`, and inserts two ledger rows: `-50000` on `psp_clearing` and `+50000` on `fee_revenue`, summing to `0`.
 
 ## Common mistakes
 
-- Marking the fee paid as soon as the request is sent.
-- Keeping the card number in our store. The PSP moves the money.
-- Creating a second charge for the same idempotency key.
-- Treating the same webhook as a second success.
-- Calling the ledger fine when the sum is not 0.
+- Marking an order `PAID` the instant the outbound PSP request is sent, before confirmation arrives.
+- Storing raw PAN/CVV card numbers in your own database instead of delegating tokenization to the PSP (PCI-DSS scope violation).
+- Generating a new idempotency key on the server during a retry instead of requiring the client to send a stable key per checkout attempt.
+- Processing duplicate PSP webhooks without deduplicating on event ID, causing double ledger credits.
+- Updating a single `balance` column in place instead of using an immutable, append-only double-entry ledger.
 
 ## Summary
 
-- **Double-entry.** 500, -500, 200, and -200 sum to 0. If the sum is not 0, a line is missing.
-- **PSP.** The card moves outside. We keep our payment id and their reference.
-- **Key.** Keys 1, 1, and 2 produce 2 charges, because the second 1 is the same attempt.
-- **Webhook.** The same call can arrive twice, and the key collapses it to one result as well.
-- **Paid.** The fee is paid when the ledger line and the PSP success both exist, not when the request is sent.
-
-This course ends on this case. The interview-framework chapter comes earlier, and that is where the answer order lives: requirements, numbers, diagram, deep dive, trade-off. Reuse that order on this payment design.
+- **Double-entry:** Every transfer writes a balanced debit and credit pair (`+500, -500`) that sums to `0`; any non-zero sum signals a missing line.
+- **PSP boundary:** Keep raw card data out of your store; persist only your internal `payment_id` and the PSP's `psp_reference`.
+- **Idempotency:** Deduplicate both client payment retries and PSP webhook deliveries using stable keys so `keys 1, 1, 2` yield `2` charges.
+- **Settlement truth:** Mark a fee paid only when both the PSP capture confirmation and the balanced ledger entries exist.
+- **Reconciliation:** Compare your internal ledger against the PSP settlement report regularly to catch orphan or mismatched transactions.
 
 ## Practice
 
-1. Why is `LedgerSum` 0, and what happens if -200 is missing?
+1. In a double-entry ledger with entries `+500, -500, +200`, why does the balance check fail if `-200` is missing?
 
 :::answer
-The four lines are two transfers, each pair sums to zero, and so the total is 0. Remove -200 and 500, -500, and 200 remain, and the sum is 200. That 200 is a missing credit. The ledger is wrong. The file keeps the full pair, so the print is 0.
+The sum of `+500, -500, +200` is `+200`, not `0`. A non-zero sum proves that the offsetting credit/debit leg of the second transfer was never written, leaving the ledger unbalanced.
 :::
 
-2. Why does `ChargeOnce` print 2 when there are three keys?
+2. A client sends three payment requests with idempotency keys `k1`, `k1`, and `k2`. How many PSP charges occur and why?
 
 :::answer
-The keys are 1, 1, and 2. The first 1 creates a charge. The second 1 is already in seen, so it is skipped. Key 2 is the second charge. The print is 2. The same rule applies to a webhook. The second call does not take new money.
+Two charges occur. The first `k1` executes the PSP charge and stores the result; the second `k1` hits the idempotency store and returns the cached response without calling the PSP; `k2` is a new key and executes the second charge.
+:::
+
+3. Why do we still need daily reconciliation if we already use idempotency keys and webhooks?
+
+:::answer
+Webhooks can be delayed, dropped after max retries, or affected by bugs in either system. Daily reconciliation compares our ledger against the PSP's authoritative settlement file to detect any payments that settled at the PSP without matching ledger rows (or vice versa).
 :::
 
 ## Interview Q&A
 
 :::qa
-Why must the ledger sum to 0?
+Why use a double-entry ledger instead of simply updating a user's `balance` column?
 ---
-Double-entry writes every movement as two lines, the student account and the fee account. +500 and -500 are one transfer. +200 and -200 are the second. `LedgerSum` adds the four and prints 0. If the sum is not 0, a line is missing. Remove -200 and the sum becomes 200, and that ledger is wrong. 500 and 200 are lesson amounts, not a claim from a fee schedule.
+Updating a single `balance` column overwrites history and makes it impossible to audit how a number was reached or where money is in transit. An append-only double-entry ledger records every debit and credit immutably, enforces the zero-sum invariant per transaction, and cleanly models holds, captures, and refunds.
 :::
 
 :::qa
-How do keys 1, 1, and 2 become 2 charges?
+Where should the idempotency key be generated and stored?
 ---
-An idempotency key recognizes the same attempt. `ChargeOnce` grows the charge on the first 1 and skips the second 1. Key 2 is a new charge. The print is 2. Of the three calls, the middle one is a retry. The seen array has length 3, a limit of this toy, and keys 1 and 2 fit in it. Do not build a new ledger pair for the second call. The same key also collapses a second delivery of the webhook.
+The client should generate a unique key (such as a UUIDv4) per checkout attempt so retries reuse the exact same key. The server stores the key in a unique-indexed database table (or atomic cache + DB constraint) alongside the request hash and cached response.
 :::
 
 :::qa
-When do you mark the fee paid?
+What happens if a client reuses an idempotency key with a different payment amount?
 ---
-Do not mark it paid when you only sent the request. At that moment you do not know whether the PSP moved the money. Mark it paid when the ledger line exists and the PSP success exists too. Our lines alone, with no success from them, can mean we wrote and they never charged. Their success alone, with no line of ours, leaves the report apart from the book. Reconciliation shows the rows that do not match on both sides.
+The server should hash the request payload (amount, currency, order ID) and compare it against the stored hash for that idempotency key. If they differ, reject the request with `422 Unprocessable Entity` or `409 Conflict` to prevent accidental misuse.
 :::
 
 :::qa
-Where does the card stay, and why is this not a bank ledger?
+How do you secure PSP webhooks against spoofing and replay attacks?
 ---
-The PSP moves the card money. We do not store the card. We keep our payment id and their reference, so a report can meet that payment. This is a model of a fee payment, and it is not a bank's internal ledger. In an interview, tell your own diagram: API, ledger, PSP, webhook. The order is the one the interview-framework chapter gives earlier: requirements, numbers, diagram, deep dive, trade-off.
+Verify the PSP's cryptographic HMAC signature header against the raw request body using your webhook secret, check that the event timestamp is within a tight tolerance window (such as 5 minutes), and deduplicate on the PSP's unique `event_id`.
 :::
+
+:::qa
+When is it safe to mark an invoice or fee as `PAID`?
+---
+Only after the PSP confirms capture (synchronously or via a verified webhook) AND our database has atomically committed the payment status update along with the balanced double-entry ledger lines. Sending the request alone is never proof of payment.
+:::
+
+## Problems
+
+Read these official references on idempotency, transactional integrity, and HTTP semantics:
+
+1. [PostgreSQL Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html)
+2. [PostgreSQL Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+3. [AWS Lambda Idempotency](https://docs.aws.amazon.com/powertools/python/latest/utilities/idempotency/)
+4. [DynamoDB Transactions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html)
+5. [HTTP Semantics (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html)
+6. [Web Crypto HMAC (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/verify)

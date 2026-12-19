@@ -2,157 +2,161 @@
 title: Indexing
 slug: indexing
 section: system-design
-description: A full scan touches all 10000 fee rows, and halving that span until one row remains takes 13 steps.
+description: A full scan touches all 10,000 fee rows, while an index narrows the span to 1 row in 13 halving steps, and each extra index adds a write on insert.
 tags: [index, scan]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-A lookup feels slow when the database walks every row to find one. An interviewer wants the rows a scan touches, and the shorter path an index takes. Where you'll see this in a real job: a screen asks for one row inside a large table. This lesson sets the table at 10000 rows. A full scan touches all 10000. Halving that span until one row remains takes 13 steps. These counts are assumptions. The 400 byte row from the previous chapter does not enter this count.
+A lookup feels slow when the database walks every row to find one record. An interviewer wants to hear how many rows a full scan touches, and how much shorter an index path is. In production, a UI screen asks for one row inside a large table. In this lesson, the table has `10,000` rows: a full scan touches all `10,000`, whereas halving the span down to `1` row takes `13` steps.
 
 ## Definition
 
-An index is an extra structure that finds rows faster and costs space and write time. A full scan touches every row. A lookup through this lesson's index halves the remaining span until one row is left. The primary key is already an index, so a search by id already has that path. Each extra index is another place a write must update.
+An index is an auxiliary lookup structure that speeds up reads at the cost of extra disk space and write time. A full scan touches every row, so a `500`-row table touches `500` and a `10,000`-row table touches `10,000`. The primary key is already indexed, so lookups by `id` already have a fast path.
 
-A tiny example: `ScanRows` prints 10000. `IndexSteps` starts at 10000 and halves with integer division until the span is 1, and it prints 13.
+You add a secondary index when queries filter by another column, such as `month`. Every extra index must be updated on inserts and updates: in this lesson's model, 1 extra index means `2` writes per insert (row + index), and 2 extra indexes mean `3` writes. If `month` lookups are rare and inserts dominate, the extra index costs more than it saves. A composite index like `(month, student_id)` helps when queries filter on both columns together, because the leftmost prefix lets the engine narrow the range scan immediately.
 
-## How it works
-
-### The scan
-
-A scan is honest and expensive. If the row you want can sit anywhere, and you have no shorter path, you touch every row. This lesson's table has 10000 rows, so the scan touches 10000. The screen still shows one row. The work included the other 9999 rows as well. People call the screen slow and blame the one row they see. The row is one record. The scan is the whole table.
-
-`ScanRows` does not time the walk. It prints the row count, because that is the number of touches in this model. Change the table to 500 rows and a scan of that table touches 500. The program prints 10000 only because the file sets 10000. Carry this number only with that input. The 10000 is a count of rows. It is separate from a latency in milliseconds.
-
-### Halving, then the write
-
-`IndexSteps` is a model of narrowing. It is separate from a trace taken from a database engine. The span starts at 10000. While it is greater than 1, the program sets the span to span divided by 2, using integer division, and adds one step. The cuts are 5000, 2500, 1250, 625, 312, 156, 78, 39, 19, 9, 4, 2, and then 1. Count the cuts, not the starting 10000. There are 13. Integer division is why 625 becomes 312, not 312.5. A real tree can fan out by more than two, so a real engine may take fewer looks. This lesson prints the halving, so you can rerun it.
-
-The primary key is already an index. A lookup by id uses that index. You do not add a second index that repeats the id. You add an index when the search uses another column, such as the month. Each extra index is updated on the write. This lesson assumes one insert writes the row plus each extra index. One extra index means 2 writes. Two extra indexes mean 3 writes. Those 2 and 3 are assumptions about the write, separate from the 13 steps. If the month search is rare and inserts are common, the extra index costs more than it saves.
-
-:::diagram
-title: Halving the fee shelf
-caption: A full scan touches every one of the ten thousand fee rows. The index halves the remaining span until one row is left, in thirteen steps.
-lane: fee clerk | full shelf | index box
-:::
-
-| | full scan | index lookup |
+| | Full scan | Index lookup |
 | --- | --- | --- |
-| What it is | A walk over every row | A halving of the remaining span |
-| Syntax | read all 10000 rows | follow the index, 13 steps |
-| When to use | You need every row, or the shelf is tiny | You look up one fee by id or by month |
-| Performance or memory | 10000 row touches | 13 steps, and extra writes on insert |
-| Common pitfall | Calling the scan free because the screen shows one row | Adding a second index and forgetting the write |
-
-Which path should you pick? The scan when you truly need every row, or when the table is so small that 13 and the row count are close. The index when the lookup asks for one id or one month. The id path is already there, because the primary key is an index. The month path is the extra structure, and you pay for it on every insert. Say 10000 and 13 with their inputs. A listener who memorizes 13 and then changes the table to 500 rows will be wrong, because both the scan and the step count move with the input.
+| What it is | Sequential walk over every row | Halving the remaining span (or B-tree traversal) |
+| Lesson touches | All `10,000` rows | `13` halving steps (`10,000 -> 1`) |
+| Write cost | No extra index writes | +1 write per insert per extra index |
+| When to use | Need all rows or table is tiny | Lookup one `id` or filter by `month` |
 
 ## Example
 
-Guess the two prints before you read them: 10000, then 13.
+Brute is running a full table scan for every `month` query with no secondary index. Even though the screen renders 1 row, the database opened all `10,000` rows behind the scenes.
 
-```java ScanRows.java run
-public class ScanRows {
-    public static void main(String[] args) {
-        // lesson assumption: a full scan touches every row
-        int rows = 10000;
-        System.out.println(rows);
-    }
-}
-```
+Better is indexing every column blindly, including a redundant index on `id`. Reads are fast, but duplicate and unused indexes amplify write cost on every insert.
 
-**Expected output**
+Optimal is keeping the primary key index plus a targeted B-tree index on `month` only when read frequency justifies it — cutting lookups to `13` halving steps (or 2–3 B-tree page reads) while limiting write amplification to `2` writes per insert.
 
-```output
-10000
-```
-
-```java IndexSteps.java run
-public class IndexSteps {
-    public static void main(String[] args) {
-        // binary steps until one row remains
-        int span = 10000;
-        int steps = 0;
-        while (span > 1) {
-            span = span / 2;
-            steps++;
-        }
-        System.out.println(steps);
-    }
-}
-```
-
-**Expected output**
-
-```output
-13
-```
-
-The scan prints the table size. The index program prints the number of halvings. 10000 divided by 2 is 5000, then 2500, 1250, 625, 312, 156, 78, 39, 19, 9, 4, 2, and 1. That is 13 steps. The screen can still show one row either way. The difference is how many rows the lookup touched. The other 9999 rows are the cost of the scan when the screen needed one.
-
-One extra index, on month, turns an insert into 2 writes in this lesson: the row, and the month index. The primary key index is already part of having the row. You do not add it again. Two extra indexes would be 3 writes. `ScanRows` and `IndexSteps` do not print 2 or 3. Those are the write assumption, stated beside the programs. A shelf of 500 rows would make the scan print 500 if the file set 500. This file sets 10000.
-
-Try it yourself. If the span starts at 16, how many halving steps does the same loop take?
-
-:::answer
-4. The span goes 16, 8, 4, 2, 1. A scan of a 16 row table would touch 16. The file still prints 13 and 10000, because its span and its row count are 10000. Integer division still applies. 625 becomes 312 on the 10000 walk, not 312.5.
+:::diagram
+title: Halving the fee shelf
+caption: A full scan touches every one of the ten thousand fee rows, while the index narrows the span to one row in thirteen halving steps.
+lane: fee clerk | full shelf | index box
 :::
+
+The SQL schema and `EXPLAIN` contract for the targeted secondary index look like this:
+
+```sql illustrative
+CREATE TABLE fee_ledger (
+  fee_id     BIGINT PRIMARY KEY,
+  student_id BIGINT NOT NULL,
+  month      TEXT NOT NULL,
+  amount     INT NOT NULL
+);
+
+CREATE INDEX idx_fee_month ON fee_ledger (month);
+
+EXPLAIN SELECT fee_id, amount FROM fee_ledger WHERE month = '2026-04';
+```
+
+The scan versus index lookup summary in JSON:
+
+```json
+{
+  "table_rows": 10000,
+  "full_scan_touches": 10000,
+  "binary_halving_steps": 13,
+  "writes_per_insert_with_1_extra_index": 2
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Full table scan | 10,000 rows, no index on `month` | 10,000 row touches |
+| Binary halving model | Integer halving `10,000 -> 1` | 13 steps (`5000..1`) |
+| Real B-tree height | Fanout = 100 keys/page, 10,000 rows | ~2 to 3 page reads |
+| Write amplification | Row + `idx_fee_month` | 2 writes per insert |
+| Index memory footprint | ~32 B/entry × 10,000 rows | ~320 KB |
+
+## Dry run
+
+Suppose `fee_ledger` holds `10,000` rows and a user queries `month = '2026-04'`. Without an index, a full scan reads row 1 through row 10,000 sequentially from disk or buffer pool. In the halving model, the span starts at `10,000` and halves via integer division: `5000, 2500, 1250, 625, 312, 156, 78, 39, 19, 9, 4, 2, 1` — `13` steps total. When a new fee row is inserted, the database writes the table row (with its primary key) and updates `idx_fee_month`, totaling `2` writes per insert.
 
 ## Common mistakes
 
-- Saying the screen shows one row, so the scan touched one row. The scan touched 10000, including the other 9999.
-- Calling 13 a measured lookup time. It is the halving count for 10000, and 625 becomes 312, not 312.5.
-- Adding an index on the id when the primary key is already that index.
-- Forgetting that each extra index is another write on insert: 2 writes for one extra index, 3 for two.
-- Treating integer halving as a trace from a real engine. It is this lesson's model. A table of 500 rows is a different input.
+- Assuming a screen showing 1 row means the database touched only 1 row; a full scan touched all `10,000`.
+- Calling `13` steps a measured millisecond latency; it is the halving count for `10,000`.
+- Adding a redundant secondary index on the `id` column when the primary key is already indexed.
+- Forgetting write amplification: each extra index adds another write on insert (`1` extra index = `2` writes).
+- Confusing the integer halving teaching model with a real B-tree's multi-way page fanout.
 
 ## Summary
 
-- **Scan.** A full scan of this table touches all 10000 rows. The screen can still show one, and the other 9999 were opened too.
-- **13 steps.** Halving 10000 with integer division until the span is 1 takes 13 cuts. 625 becomes 312, not 312.5.
-- **Primary key.** The id is already an index, so you do not add a second index for it.
-- **Extra writes.** One extra index means 2 writes on insert, and two extra indexes mean 3. A 500 row table is a different scan.
-- **Assumption.** Change 10000 and both the scan and the step count change. A span of 16 takes 4 steps: 16, 8, 4, 2, 1. The 400 byte row stays out of this count.
-
-The next chapter is replication: the same rows written to more than one database so a copy survives a failure.
+- **Full scan.** Without an index on a `10,000`-row table, a lookup touches all `10,000` rows.
+- **13 halving steps.** Halving `10,000` via integer division down to `1` takes `13` cuts.
+- **Primary key.** `id` is already indexed, so you never add a duplicate index for it.
+- **Write trade-off.** One extra index turns an insert into `2` writes, and two extra indexes mean `3` writes.
+- **Workload fit.** Add a secondary index only when read queries on that column are frequent enough to pay for the write cost.
 
 ## Practice
 
-1. What do `ScanRows` and `IndexSteps` print, and what do the numbers count?
+1. On a `10,000`-row table, how many touches does a full scan make, and how many cuts does the binary halving model take?
 
 :::answer
-`ScanRows` prints 10000, the rows a full scan touches. `IndexSteps` prints 13, the integer halvings from 10000 down to 1. The cuts include 5000, 2500, 1250, 625, 312, 156, 78, 39, 19, 9, 4, 2, and 1. Neither number is a measured latency. The screen can still show a single row, while the scan also touched the other 9999.
+A full scan touches all `10,000` rows. The binary halving model takes `13` steps (`5000, 2500, ..., 1`) using integer division from `10,000` down to `1`.
 :::
 
-2. An insert adds an index on month, and the primary key already exists. How many writes does this lesson count?
+2. If the span starts at `16` rows instead of `10,000`, how many integer halving steps does the lookup take?
 
 :::answer
-2. The row write and the month index. The primary key index is already part of the row, so you do not add a third write for the id. Two extra indexes besides the primary key would be 3 writes. The 13 steps stay a separate count from the 2 writes. A 500 row table would change the scan, not this write assumption.
+4 steps. The span narrows `16 -> 8 -> 4 -> 2 -> 1`, which is `4` cuts. Both scan touches and step counts scale with table size.
+:::
+
+3. When `fee_id` is already the primary key and you add one index on `month`, how many writes does each insert perform?
+
+:::answer
+2 writes: the table row (including its primary key) and the `month` index entry. You do not count a third write for the primary key.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is a full scan expensive here?
+Why is a full table scan so expensive here?
 ---
-Because it touches every row in the table. This lesson's table has 10000 rows, and `ScanRows` prints 10000. The screen shows one row. The other 9999 rows were still opened. If the table were 500 rows, the scan would touch 500. The 10000 is the assumption in the file. It is a count of rows, and it is separate from a latency in milliseconds. The 400 byte row from the previous chapter does not enter this count.
+Without an index, the database does not know where matching rows live, so it reads all `10,000` rows. Even if the UI displays only 1 row, disk I/O and CPU are spent scanning the other `9,999` rows.
 :::
 
 :::qa
-Where does 13 come from?
+How do 13 halving steps compare to a real B-tree index?
 ---
-`IndexSteps` halves an integer span that starts at 10000 and stops when the span is 1. The cuts run 5000, 2500, 1250, 625, 312, 156, 78, 39, 19, 9, 4, 2, 1. That is 13 steps. Integer division turns 625 into 312, not 312.5. A real tree may branch wider than two, so this print is the lesson model, which you can rerun. A span that starts at 16 takes 4 steps: 16, 8, 4, 2, 1.
+13 steps is a binary halving (`fanout = 2`) mental model. A real B-tree stores 100+ keys per page, so locating a row among `10,000` entries typically takes only 2 to 3 page reads.
 :::
 
 :::qa
-Why is the primary key already an index?
+Why should you not add a second index on the primary key?
 ---
-A lookup by id already has a path. Adding another index on the same id repeats that path and still costs a write. You add an index for a different column, such as the month. This lesson then counts the row write plus that extra index as 2 writes. Two extra indexes are 3 writes. The programs print the scan and the steps, 10000 and 13. The 2 is the separate write assumption.
+The primary key already maintains a unique index. Adding another index on the same column does not speed up lookups; it only wastes disk space and adds an extra write on every insert and update.
 :::
 
 :::qa
-When do you skip the extra index?
+When should you skip adding a secondary index?
 ---
-When the month search is rare and inserts are common. Each insert updates the row and every extra index. Two extra indexes are 3 writes in this lesson. The scan of 10000 is the cost you accept when you skip those writes and still search by month. If the lookup searches by month all day, the 13-step shape earns the extra write. Say which search is common before you add the structure. A table of 500 rows is a different scan, and a span of 16 is a different step count.
+When queries on that column are rare and the table is write-heavy. Each extra index adds another write per insert (2 extra indexes = 3 writes), which can degrade write throughput.
 :::
+
+:::qa
+How does a covering index speed up reads even further?
+---
+When all columns requested by a query are included in the index itself (an index-only scan), the database skips reading the main table heap pages, avoiding extra random disk I/O.
+:::
+
+:::qa
+Why does column order matter in a composite index?
+---
+A B-tree index follows the leftmost prefix rule. An index on `(month, student_id)` speeds up `WHERE month = '2026-04'` and `WHERE month = '2026-04' AND student_id = 42`, whereas filtering only by `student_id = 42` cannot use the leading column and falls back to a scan.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+
+1. [PostgreSQL indexes introduction](https://www.postgresql.org/docs/current/indexes-intro.html)
+2. [PostgreSQL B-Tree indexes](https://www.postgresql.org/docs/current/btree.html)
+3. [PostgreSQL EXPLAIN query plans](https://www.postgresql.org/docs/current/using-explain.html)
+4. [Amazon DynamoDB secondary indexes](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html)
+5. [Amazon RDS indexing best practices](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.html)
+6. [Redis indexing and sorted sets](https://redis.io/docs/latest/develop/data-types/sorted-sets/)

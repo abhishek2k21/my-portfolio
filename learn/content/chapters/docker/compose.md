@@ -78,7 +78,7 @@ networks:
   shop:
 ```
 
-`depends_on` ki list yahan `service_started` jaisa order hai. Healthy alag `healthcheck` maangta hai. Neeche ka text example output hai, live server nahi.
+`depends_on` ki list yahan `service_started` jaisa order hai. Healthy alag `healthcheck` maangta hai.
 
 ```bash compose-up.sh
 docker compose up -d

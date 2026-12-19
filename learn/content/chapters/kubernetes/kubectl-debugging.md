@@ -73,7 +73,7 @@ rules:
       - list
 ```
 
-Pending pod ka pehla event kya kahega, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.
+Pending pod ka pehla event kya kahega, yeh pehle guess karo.
 
 ```output
 Events:

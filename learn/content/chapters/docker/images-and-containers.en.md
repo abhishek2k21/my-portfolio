@@ -54,7 +54,7 @@ Pick the image when you need the template, and the container when you need the p
 
 ## Example
 
-`docker pull` fetches the image. `docker run --rm` removes the container on exit. The text below is example output, not a live server.
+`docker pull` fetches the image. `docker run --rm` removes the container on exit.
 
 ```bash pull-nginx.sh
 docker pull nginx:1.27

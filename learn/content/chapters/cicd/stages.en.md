@@ -85,7 +85,7 @@ pipeline {
 }
 ```
 
-Guess whether the second line appears on main. The text below is example output, not a live server.
+Guess whether the second line appears on main.
 
 ```output
 unit tests

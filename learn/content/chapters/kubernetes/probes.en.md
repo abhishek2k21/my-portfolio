@@ -88,7 +88,7 @@ spec:
             failureThreshold: 3
 ```
 
-Guess whether RESTARTS rises on a readiness failure before you read the output. The text below is example output, not a live cluster.
+Guess whether RESTARTS rises on a readiness failure before you read the output.
 
 ```output
 NAME                        READY   STATUS    RESTARTS   AGE

@@ -80,7 +80,7 @@ Template mein count aise likha hota hai. Yeh fence render se pehle valid YAML na
 replicas: {{ .Values.replicaCount }}
 ```
 
-Render ke baad number values se aata hai. Neeche ka text example output hai, live cluster nahi.
+Render ke baad number values se aata hai.
 
 ```output
 replicas: 2
@@ -88,7 +88,7 @@ image: nginx:1.27
 servicePort: 80
 ```
 
-`2`, `nginx:1.27`, aur `80` values ki keys hain. Release list aisi dikhti hai. Neeche ka text bhi example output hai. helm yahan nahi chal raha.
+`2`, `nginx:1.27`, aur `80` values ki keys hain. Release list aisi dikhti hai.
 
 ```output
 NAME  NAMESPACE  REVISION  STATUS    CHART

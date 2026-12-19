@@ -2,168 +2,170 @@
 title: "Multi-region and active-active"
 slug: multi-region
 section: system-design
-description: "Distances 20, 80, and 150 pick nearest index 0, and writes on both sides mark a conflict of 1."
+description: "Among distances 20, 80, and 150 ms, the geo-router picks nearest index 0 (20 ms), while concurrent writes across both regions raise conflict flag 1."
 tags: ["multi-region", "active-active", "conflict"]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Two machine sets in two places let a user pick the near one, and a single truth for the write gets harder. An interviewer asks which value remains when both places write. Where you'll see this in a real job: a fee counter's far user pays the distance to the writer, and a nearer region that is only a standby cannot take the write. The lesson assumption is the distances 20, 80, and 150, so the smallest index is 0. If both regions write the same key, the conflict is 1. This is not a measured map from a product.
+Running infrastructure in multiple cities lets users connect to the nearest cluster, but keeping a single source of truth for writes becomes much harder. An interviewer asks which value survives when two regions write concurrently. In production, a far user in an active-passive setup pays the `150 ms` round-trip distance to the single writer even while a standby sits only `20 ms` away, and concurrent active-active writes raise conflict flag `1`.
 
 ## Definition
 
-A region is a separate set of machines in another place. Active-passive means one region takes writes and the other waits as a standby. Failover promotes that standby into the writer. Active-active means both regions take writes. Geo-routing sends the user to the nearest region.
+A region is an independent set of machines in a distinct geographic location. In active-passive, only one primary region accepts writes while the standby holds a replicated copy; failover promotes the standby if the primary fails, pausing writes during promotion with zero write conflicts.
 
-Picture two fee counters in two cities. If only one desk may stamp, the other desk waits. If both desks stamp before the post arrives, the same receipt can be written twice.
+In active-active, both regions accept writes and geo-routing sends each user to the lowest-latency region (`20 ms` vs `80 ms` vs `150 ms`). Cross-region replication is slower than intra-region replication because packets must cross long-haul fiber links, so never promise an instant local read in Region B for a write just committed in Region A. When both regions write the same key before replication arrives, a write conflict (`1`) occurs, requiring Last-Write-Wins (with Hybrid Logical Clocks) or CRDT merge rules so neither update is silently lost.
 
-A tiny example: among distances 20, 80, and 150, `NearestRegion` prints index 0. When both sides wrote, `WriteConflict` prints 1.
-
-## How it works
-
-### Active-passive
-
-In active-passive the write happens in one region. The other region is the standby. It may keep a copy of the rows, and it does not take a new write. There is no conflict, because the second write does not exist. If the writer dies, failover promotes the standby. Until that promotion, new writes stop. That is the price of having no conflict: one pen, and a wait when the pen breaks.
-
-A user far from the writer pays that distance. This lesson's list is 20, 80, and 150. If the writer sits on the farthest one, the user pays 150 even while a nearer region is standing by. The near one is a standby, so it does not write. Active-passive fits when one write's order must stay clear and a far user can live with the wait.
-
-### Active-active and the nearest index
-
-In active-active both regions write. Geo-routing sends the user to the nearest one, so the user does not pay 150 when 20 is available. `NearestRegion` holds `{20, 80, 150}`. `best` starts at 0, the first distance. The loop runs `i` from 1. 80 is not smaller than 20. 150 is not smaller than 20 either. `best` stays 0, and the print is 0. That is the nearest index. On a tie the earlier index stays, because the check is a strict less-than. This list has no tie.
-
-Cross-region replication is slower than replication inside one room. The room here is a single region, where the machines are close. A copy in the other place arrives later. Do not promise a local read in region A of a write that just happened in region B. A user who wrote in A and read at once in B can still see the old value. Make the promise after replication has carried that key to B.
-
-### Conflict
-
-If the same key is written in both regions before replication arrives, that is a conflict. `WriteConflict` sets `wroteA` to 1 and `wroteB` to 1. When both are 1, the conflict is 1. Otherwise it is 0. The program prints 1. It does not choose a winning value. It is only a flag.
-
-The winning rule has to be written separately. Last write wins means the value with the later timestamp remains. The clocks in two regions can sit a little apart, so "later" can crown the wrong write. The other rule keeps both values and merges them. A merge belongs to a different chapter. The code in this lesson prints 1 only when both sides wrote. If one side is 0, the print is 0, because the second write never arrived.
-
-:::diagram
-title: The user goes to the nearest region
-caption: The geo router sends the user to the nearest region. Both regions may write, and the copy reaches the other place after replication.
-lane: user | geo router | region A | region B
-:::
-
-| | active-passive | active-active |
+| | Active-passive | Active-active |
 | --- | --- | --- |
-| What it is | One region writes, the other waits | Both regions take writes |
-| Who may write | Only the writer | Both, and the user goes to the near one |
-| Conflict | None, because there is one write | 1 on the same key when both wrote |
-| When to use | The order must be clear, and a far user can wait | A near write, and a conflict rule already written |
-| Common pitfall | A far user pays the long distance | Promising a local read before the copy arrives |
-
-Which one should I pick? Active-passive when you need one writer and a far wait is acceptable. Active-active when the user should write at a near index such as 0, and the conflict rule is already written down. The prints are 0 and 1. Change the distances or the flags and the prints change.
-
-Say it again. 20 is the smallest, so the index is 0. A standby does not write, so active-passive has no conflict. If both sides wrote, the flag is 1. A fresh write in the other region is not a local read until the copy arrives.
+| What it is | One region writes, the other waits | Both regions accept writes |
+| Write latency | Far user pays `150 ms` | User writes to nearest region (`20 ms`) |
+| Conflict | Zero, because there is one writer | Concurrent writes raise conflict (`1`) |
+| When to use | Strict single-writer order required | Low-latency local writes with conflict rules |
 
 ## Example
 
-The nearest index first. Then the conflict. Guess: 0, then 1.
+Brute is sending all writes in an active-passive setup to a distant primary region (`150 ms`) while a standby `20 ms` away sits idle for writes. Ordering stays simple, but distant users suffer high write latency.
 
-```java NearestRegion.java run
-public class NearestRegion {
-    public static void main(String[] args) {
-        // distances in ms, pick the index of the smallest
-        int[] distance = {20, 80, 150};
-        int best = 0;
-        for (int i = 1; i < distance.length; i++) {
-            if (distance[i] < distance[best]) best = i;
-        }
-        System.out.println(best);
-    }
-}
-```
+Better is enabling active-active geo-routing so users hit `index 0` (`20 ms`), but omitting a conflict-resolution rule — causing concurrent writes to silently overwrite one another.
 
-**Expected output**
+Optimal pairs geo-routing with Hybrid Logical Clocks (HLC) or CRDT-based conflict resolution plus session pinning so users immediately see their own writes (read-your-own-writes).
 
-```output
-0
-```
-
-```java WriteConflict.java run
-public class WriteConflict {
-    public static void main(String[] args) {
-        // both regions wrote the same key before replication
-        int wroteA = 1;
-        int wroteB = 1;
-        int conflict = (wroteA == 1 && wroteB == 1) ? 1 : 0;
-        System.out.println(conflict);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-```
-
-The comment in `NearestRegion` says the distances are in ms and the code should pick the index of the smallest. The array is `{20, 80, 150}`. `best` starts at 0. The loop runs `i` from 1. At `i` 1 the value is 80, and 80 is not smaller than 20, so `best` stays 0. At `i` 2 the value is 150, and that is not smaller than 20 either. `println` writes 0. These milliseconds are not a measured trip. They are this lesson's list.
-
-The comment in `WriteConflict` says both regions wrote the same key before replication. `wroteA` is 1. `wroteB` is 1. The condition asks for both to be 1. Both are 1, so `conflict` becomes 1. `println` writes 1. If one side were 0, the print would be 0. The file does not choose a winning value.
-
-Try it yourself. If the distances were 90, 40, and 150, which index would you pick? What does the file print?
-
-:::answer
-Index 1. 40 is the smallest, and it sits in the second place. The file holds {20, 80, 150}, so it prints 0. 40 is not in that array. The conflict file still prints 1.
+:::diagram
+title: The user goes to the nearest region
+caption: The geo router sends the user to the nearest region, both regions accept writes, and replication carries the update to the other region afterward.
+lane: user | geo router | region A | region B
 :::
+
+The geo-routing and multi-region conflict policy contract in YAML:
+
+```yaml
+multi_region_policy:
+  mode: active_active
+  regions:
+    - id: ap-south-1
+      rtt_ms: 20
+    - id: eu-west-1
+      rtt_ms: 80
+    - id: us-east-1
+      rtt_ms: 150
+  conflict_resolution: last_write_wins_hlc
+  read_consistency: session_pin_after_write
+```
+
+A JSON conflict event when both regions write the same key before replication completes:
+
+```json
+{
+  "key": "cart:usr_42",
+  "nearest_region_index": 0,
+  "nearest_rtt_ms": 20,
+  "wrote_region_a": true,
+  "wrote_region_b": true,
+  "conflict_detected": true
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Nearest region RTT | Distances `[20, 80, 150]` ms | `20 ms` (region index `0`) |
+| Active-passive far RTT | Writer at index `2` | `150 ms` per write |
+| Cross-region replication lag | Region A <-> Region B | `80–150 ms` async window |
+| Concurrent write conflict | Both `wroteA` and `wroteB` in 80 ms | Conflict flag `1` (resolution needed) |
+| Active-passive failover RTO | Health check + DNS promotion | ~30 seconds write pause |
+
+## Dry run
+
+Suppose the region latencies are `[20, 80, 150]` ms. The geo-router starts at `best = 0` and selects Region A (`index 0`, `20 ms`) as nearest because neither `80` nor `150` is smaller than `20`. User `usr_42` updates `cart:usr_42` in Region A, and within the `80 ms` replication window a second device updates the same key in Region B. Because both `wroteA = 1` and `wroteB = 1` occurred before replication converged, conflict flag `1` is raised. The system reconciles the values via HLC timestamp or CRDT merge and pins the user's session to Region A briefly to prevent stale reads. If only Region A had written (`wroteB = 0`), the conflict flag would remain `0` and async replication would propagate cleanly.
 
 ## Common mistakes
 
-- Calling the conflict 0 after both regions wrote. `WriteConflict` prints 1.
-- Promising a local read of a write that just happened in the other region.
-- Calling the distances 20, 80, and 150 a measured map from a product.
-- Treating the standby as a writer. In active-passive only one region writes.
-- Calling last write wins a sure win without the clocks. The clocks can sit a little apart.
+- Assuming conflict is `0` after both regions wrote the same key concurrently.
+- Promising an instant local read in Region B right after a write in Region A.
+- Treating a standby region as an active writer in an active-passive deployment.
+- Relying on raw wall-clock Last-Write-Wins without accounting for NTP clock skew.
+- Treating the `[20, 80, 150]` ms lesson list as a fixed cloud latency map.
 
 ## Summary
 
-- **Nearest.** Among distances 20, 80, and 150, the smallest index is 0.
-- **Passive.** One region writes, the standby waits, and no conflict appears.
-- **Active.** Both regions write, and geo-routing sends the user to the near one.
-- **Conflict.** The same key on both sides, before replication, sets the flag to 1.
-- **Copy.** Cross-region replication is slower, so do not promise a local read.
-
-Next is retries and backoff. A cross-region call fails more often, and the next chapter shows why an immediate retry makes the failure worse.
+- **Nearest region.** Among `20, 80, 150` ms, the geo-router selects `index 0` (`20 ms`).
+- **Active-passive.** One region writes and the standby waits; conflicts are zero, but failover pauses writes.
+- **Active-active.** Both regions accept local writes, lowering latency for global users.
+- **Write conflict.** Writing the same key in both regions before replication raises conflict `1`, requiring LWW/HLC or CRDT resolution.
+- **Replication lag.** Cross-region copies lag behind local writes, so session pinning protects read-your-own-writes.
 
 ## Practice
 
-1. What does `NearestRegion` print, and why is it 0?
+1. If three regions have latencies `[90, 40, 150]` ms, which region index does the geo-router select?
 
 :::answer
-0. The array is 20, 80, and 150. `best` starts at 0. Both 80 and 150 are larger than 20, so the index does not change. The print is 0. These are the lesson's distances, not a product's map. Change the list and the index can change.
+Index `1` (`40 ms`), because `40` is the smallest latency. In the lesson's `[20, 80, 150]` array, `20` was smallest so index `0` was chosen.
 :::
 
-2. When does `WriteConflict` print 1?
+2. Why are write conflicts impossible in active-passive, and what is the trade-off?
 
 :::answer
-When `wroteA` and `wroteB` are both 1. That means both regions wrote the same key before replication. The program does not choose a winning value. If one flag is 0, the print is 0, because the second write never arrived. Last write wins is a separate rule, and it needs a clock.
+Only one primary region accepts writes while the standby only receives replicated copies. The trade-off is that distant users pay the full `150 ms` round-trip to the writer and writes pause during failover.
+:::
+
+3. Why is naive `Last-Write-Wins` risky when `wroteA = 1` and `wroteB = 1` in active-active?
+
+:::answer
+Physical clocks in two regions can drift apart (clock skew), making an older write appear newer and silently dropping a newer update. Hybrid Logical Clocks or CRDT merges avoid this.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is index 0 chosen?
+How does geo-routing reduce latency in an active-active architecture?
 ---
-`NearestRegion` holds the distances `{20, 80, 150}` and finds the index of the smallest. `best` starts at 0. 80 is not smaller than 20. 150 is not smaller either. The print is 0. Geo-routing sends the user to the region at that index, so the user does not pay the far distance. These milliseconds are inputs for the lesson, not a measured map from a product. Change the array and the index can change.
+Geo-routing uses latency-based DNS or anycast to direct each user to the nearest healthy region (`index 0`, `20 ms`), avoiding a long `150 ms` cross-continent round-trip on every write.
 :::
 
 :::qa
-Why is there no conflict in active-passive?
+When should you choose active-passive over active-active?
 ---
-Only one region writes. The other is a standby. It may keep a copy, and it does not take a new write. With no second write, the same key does not grow two values. Failover promotes the standby, and until then new writes can stop. A far user pays the distance to the writer even if a nearer standby is standing by. The wait is the price of having no conflict.
+Choose active-passive for financial ledgers or strict single-writer ordering where brief failover pauses are acceptable. Choose active-active when global users need low-latency local writes and you have explicit conflict resolution rules.
 :::
 
 :::qa
-What does a conflict of 1 mean?
+How do you prevent stale reads caused by cross-region replication lag?
 ---
-`WriteConflict` prints 1 when `wroteA` and `wroteB` are both 1. Both regions wrote the same key, and replication has not arrived. The program does not say which value won. Last write wins keeps the later timestamp, and the two clocks can disagree. Keeping both values and merging them belongs to a different chapter. If one side is 0, the print is 0.
+Pin the user's session to the region where they just wrote for a short window (read-your-own-writes), or route critical reads to a quorum/primary until replication catches up.
 :::
 
 :::qa
-Why is a write in the other region not a local read?
+When does a write conflict occur and how do you resolve it?
 ---
-Cross-region replication is slower than replication inside one room. A write in region A does not appear in region B at the same moment. A user who wrote in A and read at once in B can still see the old value. Make the promise after the copy has carried that key to the other place. Active-active gives a near write. It does not give an instant read in the other place. This is the lesson's rule, not a measured delay from a product.
+A conflict occurs when two regions accept writes to the same key before replication converges. You resolve it using Last-Write-Wins with Hybrid Logical Clocks, CRDTs (such as shopping-cart set merges), or application-level conflict resolution.
 :::
+
+:::qa
+How do you prevent split-brain during an active-passive failover?
+---
+Use fencing tokens or lease-based consensus to ensure the old primary steps down before promoting the standby, preventing both regions from accepting writes simultaneously.
+:::
+
+:::qa
+How do you handle data residency and compliance in a multi-region system?
+---
+Many regulations require user data to remain inside a specific geographic boundary. You combine geo-routing with tenant-level shard pinning so EU customer records stay exclusively in `eu-west-1` replicas, while only non-sensitive global routing metadata replicates across regions.
+:::
+
+:::qa
+What is the egress cost trade-off of active-active replication?
+---
+Every write in Region A must be replicated across the WAN to Region B (and vice versa), doubling cross-region network egress and storage IOPS compared to single-region writes. High-churn ephemeral keys such as rate-limit counters are often kept regional rather than globally replicated.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+
+1. [Amazon DynamoDB Global Tables](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html)
+2. [Amazon Route 53 latency-based routing](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html)
+3. [PostgreSQL high availability and failover](https://www.postgresql.org/docs/current/high-availability.html)
+4. [PostgreSQL replication](https://www.postgresql.org/docs/current/warm-standby.html)
+5. [Redis Active-Active Geo-Distribution](https://redis.io/docs/latest/operate/rs/databases/active-active/)
+6. [HTTP Cache-Control and stale responses (RFC 9111)](https://www.rfc-editor.org/rfc/rfc9111.html)

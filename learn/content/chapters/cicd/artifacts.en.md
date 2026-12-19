@@ -72,7 +72,7 @@ pipeline {
 }
 ```
 
-Guess whether the archive line comes after the file is created. The text below is example output, not a live server.
+Guess whether the archive line comes after the file is created.
 
 ```output
 Archived build/app.txt

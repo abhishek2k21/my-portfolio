@@ -128,40 +128,13 @@
 <p>Off-by-one ulta bhi hota hai. <code>fee &lt;= 101</code> <code>101</code> ko andar le aata hai. Pehla model <code>101</code> ko fail isliye rakhta hai taaki yeh ulta sign bhi pakda ja sake. Expected result requirement se aata hai, code se nahi. Code <code>fail</code> de aur requirement <code>pass</code> kahe to bug code mein hai. Aap expected ko code ke output se match karke green mat banao.</p>
 <table><thead><tr><th></th><th>Inclusive check</th><th>Off-by-one</th></tr></thead><tbody><tr><td>Kya hai</td><td>Dono ends shamil, <code>1</code> aur <code>100</code> pass</td><td>Upar wala sign <code>&lt;</code> hai, <code>100</code> bahar</td></tr><tr><td>Syntax</td><td><code>fee &gt;= 1 &amp;&amp; fee &lt;= 100</code></td><td><code>fee &gt;= 1 &amp;&amp; fee &lt; 100</code></td></tr><tr><td>Kab use karo</td><td>Requirement inclusive ho</td><td>Galat sign dikhana ho</td></tr><tr><td>Speed ya memory</td><td>Char values, chhota run</td><td>Do values, sirf toota hua edge</td></tr><tr><td>Common pitfall</td><td>Sirf <code>40</code> chala kar range ko done bolna</td><td><code>99</code> pass dekh kar <code>100</code> chhod dena</td></tr></tbody></table>
 <p>Inclusive requirement ho to <code>&lt;= 100</code> wala check chuno, kyunki <code>100</code> legal hai. <code>&lt; 100</code> tab dikhao jab aap off-by-one samjha rahe ho, kyunki wahi <code>100</code> ko fail karta hai.</p>
-<p>Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh pass aur fail print karte hain taaki edge dikhe. Koi fee yahan charge nahi hoti.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla model <code>0</code>, <code>1</code>, <code>100</code>, aur <code>101</code> ko inclusive rule se mark karta hai. Char lines guess karo.</p>
-<figure class="code"><figcaption><span>InclusiveFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InclusiveFee {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: a fee allows 1 to 100 inclusive, so 0 and 101 fail</span>
-        <span class="tok-k">int</span>[] fees = {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">100</span>, <span class="tok-n">101</span>};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> fee : fees) {
-            String mark = (fee &gt;= <span class="tok-n">1</span> &amp;&amp; fee &lt;= <span class="tok-n">100</span>) ? <span class="tok-s">&quot;pass&quot;</span> : <span class="tok-s">&quot;fail&quot;</span>;
-            System.out.println(fee + <span class="tok-s">&quot;:&quot;</span> + mark);
-        }
-    }
-}</code></pre></figure>
-<p><code>100</code> pass hai ya fail? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0:fail
-1:pass
-100:pass
-101:fail</code></pre></figure>
-<p><code>0</code> fail hai kyunki woh <code>1</code> se bahar hai. <code>1</code> pass hai kyunki neeche wala end shamil hai. <code>100</code> pass hai kyunki upar wala end shamil hai. <code>101</code> fail hai kyunki woh <code>100</code> se bahar hai. <code>&lt;=</code> hi woh sign hai jo <code>100</code> ko andar rakhta hai. Beech ka <code>40</code> is print mein nahi hai, kyunki woh edge nahi hai.</p>
-<p>Doosra model wahi range <code>fee &lt; 100</code> se check karta hai. <code>100</code> ki line guess karo.</p>
-<figure class="code"><figcaption><span>OffByFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OffByFee {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: fee &lt; 100 drops the included edge, so 100 fails</span>
-        <span class="tok-k">int</span>[] fees = {<span class="tok-n">99</span>, <span class="tok-n">100</span>};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> fee : fees) {
-            String mark = (fee &gt;= <span class="tok-n">1</span> &amp;&amp; fee &lt; <span class="tok-n">100</span>) ? <span class="tok-s">&quot;pass&quot;</span> : <span class="tok-s">&quot;fail&quot;</span>;
-            System.out.println(fee + <span class="tok-s">&quot;:&quot;</span> + mark);
-        }
-    }
-}</code></pre></figure>
-<p><code>99</code> pass rahega ya <code>100</code>? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>99:pass
-100:fail</code></pre></figure>
-<p><code>99</code> pass hai kyunki woh <code>100</code> se chhota hai. <code>100</code> fail hai kyunki <code>&lt;</code> usse bahar phenk deta hai. Requirement inclusive hai, isliye yeh fail bug hai. Sirf <code>99</code> wala case is bug ko nahi dekhta. Dono programs ka farq sirf upar wale sign ka hai.</p>
+<p>Pehla test-case table <code>0</code>, <code>1</code>, <code>100</code>, aur <code>101</code> ko inclusive rule (<code>1</code> se <code>100</code> dono shamil) ke hisaab se check karta hai. Har row ka expected result guess karo.</p>
+<table><thead><tr><th>Case ID</th><th>Input Fee</th><th>Rule</th><th>Expected Result</th><th>Reason</th></tr></thead><tbody><tr><td>BV-01</td><td><code>0</code></td><td><code>1 &lt;= fee &lt;= 100</code></td><td>Fail</td><td><code>1</code> se kam hai, lower bound ke bahar</td></tr><tr><td>BV-02</td><td><code>1</code></td><td><code>1 &lt;= fee &lt;= 100</code></td><td>Pass</td><td>Lower end shamil hai</td></tr><tr><td>BV-03</td><td><code>100</code></td><td><code>1 &lt;= fee &lt;= 100</code></td><td>Pass</td><td>Upper end shamil hai</td></tr><tr><td>BV-04</td><td><code>101</code></td><td><code>1 &lt;= fee &lt;= 100</code></td><td>Fail</td><td><code>100</code> se zyada hai, upper bound ke bahar</td></tr></tbody></table>
+<p><code>0</code> fail hai kyunki woh <code>1</code> se bahar hai. <code>1</code> pass hai kyunki neeche wala end shamil hai. <code>100</code> pass hai kyunki upar wala end shamil hai. <code>101</code> fail hai kyunki woh <code>100</code> se bahar hai. <code>&lt;=</code> hi woh shart hai jo <code>100</code> ko andar rakhta hai. Beech ka <code>40</code> is table mein nahi hai, kyunki woh edge nahi hai.</p>
+<p>Doosra test-case table dikhata hai ki agar implementation galti se <code>fee &lt; 100</code> check kare to upper edge pe kya hota hai.</p>
+<table><thead><tr><th>Case ID</th><th>Input Fee</th><th>Expected (Inclusive)</th><th>Actual (<code>fee &lt; 100</code>)</th><th>Status</th></tr></thead><tbody><tr><td>BV-05</td><td><code>99</code></td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>BV-06</td><td><code>100</code></td><td>Pass</td><td>Fail</td><td>Bug (Off-by-one)</td></tr></tbody></table>
+<p><code>99</code> pass hai kyunki woh <code>100</code> se chhota hai. <code>100</code> fail hai kyunki <code>&lt;</code> usse bahar phenk deta hai. Requirement inclusive hai, isliye yeh fail bug hai. Sirf <code>99</code> wala case is bug ko nahi dekhta. Dono tables ka farq sirf upar wale sign ka hai.</p>
 <p>Khud try karo. Rule ab <code>fee &lt; 100</code> sach mein ho, inclusive nahi. <code>100</code> pass hona chahiye ya fail, aur <code>99</code> kya karega?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>100</code> fail hona chahiye, kyunki woh ab legal nahi raha. <code>99</code> pass rahega, kyunki woh naya aakhri legal value hai. Expected requirement ke shabd se aata hai. Code ko dekh kar expected mat likho. Inclusive wapas aaye to <code>100</code> phir pass ho jayega.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
@@ -207,40 +180,13 @@
 <p>An off-by-one can point the other way. <code>fee &lt;= 101</code> pulls <code>101</code> inside. The first model keeps <code>101</code> as fail so that reversed sign can be caught too. The expected result comes from the requirement, not from the code. If the code says fail and the requirement says pass, the bug is in the code. Do not copy the code's output into the expected result just to go green.</p>
 <table><thead><tr><th></th><th>Inclusive check</th><th>Off-by-one</th></tr></thead><tbody><tr><td>What it is</td><td>Both ends included, <code>1</code> and <code>100</code> pass</td><td>The high sign is <code>&lt;</code>, so <code>100</code> is out</td></tr><tr><td>Syntax</td><td><code>fee &gt;= 1 &amp;&amp; fee &lt;= 100</code></td><td><code>fee &gt;= 1 &amp;&amp; fee &lt; 100</code></td></tr><tr><td>When to use</td><td>The requirement is inclusive</td><td>You are showing the wrong sign</td></tr><tr><td>Performance or memory</td><td>Four values, a short run</td><td>Two values, only the broken edge</td></tr><tr><td>Common pitfall</td><td>Running only <code>40</code> and calling the range done</td><td>Seeing <code>99</code> pass and skipping <code>100</code></td></tr></tbody></table>
 <p>When the requirement is inclusive, pick the <code>&lt;= 100</code> check, because <code>100</code> is legal. Show <code>&lt; 100</code> when you are explaining the off-by-one, because that is what fails <code>100</code>.</p>
-<p>The programs below are lesson models. They are not a test tool. They print pass and fail so the edge is visible. No fee is charged here.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first model marks <code>0</code>, <code>1</code>, <code>100</code>, and <code>101</code> with the inclusive rule. Guess the four lines.</p>
-<figure class="code"><figcaption><span>InclusiveFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InclusiveFee {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: a fee allows 1 to 100 inclusive, so 0 and 101 fail</span>
-        <span class="tok-k">int</span>[] fees = {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">100</span>, <span class="tok-n">101</span>};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> fee : fees) {
-            String mark = (fee &gt;= <span class="tok-n">1</span> &amp;&amp; fee &lt;= <span class="tok-n">100</span>) ? <span class="tok-s">&quot;pass&quot;</span> : <span class="tok-s">&quot;fail&quot;</span>;
-            System.out.println(fee + <span class="tok-s">&quot;:&quot;</span> + mark);
-        }
-    }
-}</code></pre></figure>
-<p>Does <code>100</code> pass or fail? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0:fail
-1:pass
-100:pass
-101:fail</code></pre></figure>
-<p><code>0</code> fails because it is outside <code>1</code>. <code>1</code> passes because the low end is included. <code>100</code> passes because the high end is included. <code>101</code> fails because it is outside <code>100</code>. The <code>&lt;=</code> sign is what keeps <code>100</code> inside. The middle value <code>40</code> is not in this print, because it is not the edge.</p>
-<p>The second model checks the same range with <code>fee &lt; 100</code>. Guess the line for <code>100</code>.</p>
-<figure class="code"><figcaption><span>OffByFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OffByFee {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: fee &lt; 100 drops the included edge, so 100 fails</span>
-        <span class="tok-k">int</span>[] fees = {<span class="tok-n">99</span>, <span class="tok-n">100</span>};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> fee : fees) {
-            String mark = (fee &gt;= <span class="tok-n">1</span> &amp;&amp; fee &lt; <span class="tok-n">100</span>) ? <span class="tok-s">&quot;pass&quot;</span> : <span class="tok-s">&quot;fail&quot;</span>;
-            System.out.println(fee + <span class="tok-s">&quot;:&quot;</span> + mark);
-        }
-    }
-}</code></pre></figure>
-<p>Does <code>99</code> pass, or does <code>100</code>? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>99:pass
-100:fail</code></pre></figure>
-<p><code>99</code> passes because it is less than <code>100</code>. <code>100</code> fails because <code>&lt;</code> throws it out. The requirement is inclusive, so this fail is a bug. A case that only sends <code>99</code> never sees it. The two programs differ only in the high sign.</p>
+<p>The first test-case table checks <code>0</code>, <code>1</code>, <code>100</code>, and <code>101</code> against the inclusive rule (<code>1</code> to <code>100</code>, both ends included). Guess the expected result for each row.</p>
+<table><thead><tr><th>Case ID</th><th>Input Fee</th><th>Rule</th><th>Expected Result</th><th>Reason</th></tr></thead><tbody><tr><td>BV-01</td><td><code>0</code></td><td><code>1 &lt;= fee &lt;= 100</code></td><td>Fail</td><td>Below <code>1</code>, outside the lower bound</td></tr><tr><td>BV-02</td><td><code>1</code></td><td><code>1 &lt;= fee &lt;= 100</code></td><td>Pass</td><td>Lower end is included</td></tr><tr><td>BV-03</td><td><code>100</code></td><td><code>1 &lt;= fee &lt;= 100</code></td><td>Pass</td><td>Upper end is included</td></tr><tr><td>BV-04</td><td><code>101</code></td><td><code>1 &lt;= fee &lt;= 100</code></td><td>Fail</td><td>Above <code>100</code>, outside the upper bound</td></tr></tbody></table>
+<p><code>0</code> fails because it is outside <code>1</code>. <code>1</code> passes because the low end is included. <code>100</code> passes because the high end is included. <code>101</code> fails because it is outside <code>100</code>. The <code>&lt;=</code> condition is what keeps <code>100</code> inside. The middle value <code>40</code> is not in this table, because it is not the edge.</p>
+<p>The second test-case table shows what happens at the upper edge if the implementation mistakenly checks <code>fee &lt; 100</code>.</p>
+<table><thead><tr><th>Case ID</th><th>Input Fee</th><th>Expected (Inclusive)</th><th>Actual (<code>fee &lt; 100</code>)</th><th>Status</th></tr></thead><tbody><tr><td>BV-05</td><td><code>99</code></td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>BV-06</td><td><code>100</code></td><td>Pass</td><td>Fail</td><td>Bug (Off-by-one)</td></tr></tbody></table>
+<p><code>99</code> passes because it is less than <code>100</code>. <code>100</code> fails because <code>&lt;</code> throws it out. The requirement is inclusive, so this fail is a bug. A case that only sends <code>99</code> never sees it. The two tables differ only in the high sign.</p>
 <p>Try it yourself. The real rule is now <code>fee &lt; 100</code>, not inclusive. Should <code>100</code> pass or fail, and what does <code>99</code> do?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>100</code> should fail, because it is no longer legal. <code>99</code> still passes, because it is the new last legal value. The expected result comes from the requirement words. Do not write it by watching the code. If the rule becomes inclusive again, <code>100</code> passes once more.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>

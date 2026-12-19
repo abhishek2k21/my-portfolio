@@ -4,7 +4,7 @@ slug: decision-table
 section: testing-basics
 description: "A decision table lists the conditions and the action for each combination, so two yes-or-no facts do not hide a case."
 tags: ["decision-table", "conditions", "actions"]
-code: java
+code: none
 template: concept
 ---
 
@@ -36,7 +36,7 @@ Name the row by the action, not by C1. `allow`, `deny`, and `refund` read straig
 
 Sometimes the system cannot produce a combination. Mark it impossible and write the reason in one line. Do not erase it in silence. Impossible and "not in this round" are different. The first cannot happen. The second belongs to a later round. Do not use one word for both. An unknown user is not impossible in login. It is an everyday case, so the deny row is required. The collapse exists only because the password does not change that row's action. If an unknown user with the right password had a different action, such as creating an account, the collapse would break. A different action means a different row.
 
-Do not grow the table until nobody will read it. Two facts are enough for this chapter. A third fact multiplies the combinations, which is why you join same-action rows in writing. Join without writing and the combinations look fewer than they are, and a case hides. The lesson model opens no network. It prints the action of each row, so you can count whether a row is missing.
+Do not grow the table until nobody will read it. Two facts are enough for this chapter. A third fact multiplies the combinations, which is why you join same-action rows in writing. Join without writing and the combinations look fewer than they are, and a case hides. Write the action next to each row, so you can count whether a row is missing.
 
 | | Paragraph of facts | Decision table |
 | --- | --- | --- |
@@ -48,73 +48,27 @@ Do not grow the table until nobody will read it. Two facts are enough for this c
 
 Pick a decision table when there are two yes-or-no facts, because each combination has a visible row. A paragraph is enough for one fact, because there is no second fact to hide.
 
-The programs below are lesson models. They are not a test tool. They print the action of a row. No login happens by itself here.
-
 ## Example
 
-The first model prints the three login rows. Guess the three words.
+The first decision table shows three login cases. Guess the expected action for each combination.
 
-```java LoginTable.java run
-public class LoginTable {
-    static String login(boolean knownUser, boolean rightPassword) {
-        if (knownUser && rightPassword) {
-            return "allow";
-        }
-        if (knownUser && !rightPassword) {
-            return "deny";
-        }
-        return "deny";
-    }
+| Case ID | Known User? | Right Password? | Expected Action | Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| DT-L1 | Yes | Yes | `Allow` | User is known and password is right |
+| DT-L2 | Yes | No | `Deny` | User is known but password is wrong |
+| DT-L3 | No | Any (`No` / `Yes`) | `Deny` | User is unknown; denied without checking password |
 
-    public static void main(String[] args) {
-        // lesson model: known and right allows, known and wrong denies, unknown denies
-        System.out.println(login(true, true));
-        System.out.println(login(true, false));
-        System.out.println(login(false, false));
-    }
-}
-```
+The first row is `Allow`, because the user is known and the password is right. The second row is `Deny`, because the user is known and the password is wrong. The third row is `Deny`, because the user is unknown. The rule denies an unknown user without reading the password. Even if the password were `Yes`, the third row would still be `Deny`, because the rule does not change for an unknown user. The row is not hidden; it is collapsed.
 
-Is the first line allow or deny? Guess, then read the output.
+The second decision table shows the paid and unpaid refund cases.
 
-```output
-allow
-deny
-deny
-```
+| Case ID | Paid? | Shipped? | Expected Action | Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| DT-R1 | Yes | No | `Refund` | Order is paid and has not shipped yet |
+| DT-R2 | Yes | Yes | `Deny` | Order is paid but has already shipped |
+| DT-R3 | No | Any (`No` / `Yes`) | `Deny` | Unpaid orders cannot be refunded |
 
-The first line is `allow`, because the user is known and the password is right. The second line is `deny`, because the user is known and the password is wrong. The third line is `deny`, because the user is unknown. The method denies an unknown user without reading the password. In this run the password is false. If it were true, the third line would still be deny, because the return sits outside those ifs. The row is not hidden.
-
-The second model prints the two paid refund rows. Guess both words.
-
-```java RefundTable.java run
-public class RefundTable {
-    static String refund(boolean paid, boolean shipped) {
-        if (paid && !shipped) {
-            return "refund";
-        }
-        if (paid && shipped) {
-            return "deny";
-        }
-        return "deny";
-    }
-
-    public static void main(String[] args) {
-        // lesson model: paid and not shipped refunds, paid and shipped denies
-        System.out.println(refund(true, false));
-        System.out.println(refund(true, true));
-    }
-}
-```
-
-On not shipped, is it refund or deny? Guess, then read the output.
-
-```output
-refund
-deny
-```
-
-The first line is `refund`, because the order is paid and not shipped. The second line is `deny`, because the order is paid and shipped. The unpaid `return "deny"` does not print in this run. That row stays on the paper, so you do not treat unpaid as a refund. The model shows only the two rows whose actions differ while paid is true.
+The first row is `Refund`, because the order is paid and not shipped. The second row is `Deny`, because the order is paid and shipped. The third row stays `Deny` on the table so you do not treat an unpaid order as a refund by mistake.
 
 Try it yourself. The user is unknown and the password is right. Is the action allow or deny, and why is there no separate row?
 
@@ -127,7 +81,7 @@ The action stays deny. For an unknown user the password does not change the acti
 - Treating a wrong password and an unknown user as one reason inside otherwise.
 - Deleting a same-action row without writing the collapse down.
 - Joining rows even when the actions differ.
-- Dropping the unpaid refund from the paper because the model did not print it.
+- Dropping the unpaid refund from the table because you only focused on paid cases.
 - Mixing two actions in one row.
 
 ## Summary
@@ -136,22 +90,22 @@ The action stays deny. For an unknown user the password does not change the acti
 - **Login.** Known and right allows. Known and wrong denies. Unknown denies.
 - **Collapse.** For an unknown user the password does not change the action, so that is one row, not a hidden gap.
 - **Refund.** Paid and not shipped refunds. Paid and shipped denies.
-- **Model.** These programs print actions. They are not a test tool.
+- **Unpaid row.** Writing the unpaid order as an explicit `Deny` row keeps the table free of gaps.
 
 The next chapter is Bug Life Cycle. There a bug moves through named states, and fixed is not closed until someone checks it.
 
 ## Practice
 
-1. Why is the third login line deny when the password is false? What would change if the password were true?
+1. Why is the third login row deny when the password is `No`? What would change if the password were `Yes`?
 
 :::answer
-The third line is an unknown user. The method denies without reading the password, so true would still deny. A separate row appears only when the action changes. Keep the same action as one written row. Do not delete it in silence.
+The third row is an unknown user. The rule denies without reading the password, so `Yes` would still deny. A separate row appears only when the action changes. Keep the same action as one written row. Do not delete it in silence.
 :::
 
 2. Paid and shipped denies. Which case hides if you drop unpaid from the table?
 
 :::answer
-The unpaid order hides. Someone can treat it as a refund, because the row is gone. Write unpaid as deny on the paper. The model does not print that row in this run, but the row still has to exist.
+The unpaid order hides. Someone can treat it as a refund, because the row is gone. Write unpaid as `Deny` in the table. Focusing only on paid rows does not mean the unpaid row can be skipped.
 :::
 
 ## Interview Q&A

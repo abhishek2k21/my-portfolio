@@ -149,7 +149,7 @@ spec:
                 name: demo-web
                 port:
                   number: 80</code></pre></figure>
-<p>ADDRESS khaali kyun reh sakti hai, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.</p>
+<p>ADDRESS khaali kyun reh sakti hai, yeh pehle guess karo.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       CLASS    HOSTS               ADDRESS   PORTS   AGE
 demo-web   &lt;none&gt;   shop.example.com    &lt;none&gt;    80      10s</code></pre></figure>
 <p>CLASS <code>&lt;none&gt;</code> ka matlab is file mein class nahi hai. ADDRESS <code>&lt;none&gt;</code> ka matlab kisi controller ne address nahi diya. Object maujood hai. Traffic tab aayega jab controller rule padhe.</p>
@@ -224,7 +224,7 @@ spec:
                 name: demo-web
                 port:
                   number: 80</code></pre></figure>
-<p>Guess why ADDRESS can stay empty before you read the output. The text below is example output, not a live cluster.</p>
+<p>Guess why ADDRESS can stay empty before you read the output.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       CLASS    HOSTS               ADDRESS   PORTS   AGE
 demo-web   &lt;none&gt;   shop.example.com    &lt;none&gt;    80      10s</code></pre></figure>
 <p>CLASS <code>&lt;none&gt;</code> means this file sets no class. ADDRESS <code>&lt;none&gt;</code> means no controller has given an address. The object exists. Traffic arrives when a controller reads the rule.</p>

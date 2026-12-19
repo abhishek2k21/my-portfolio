@@ -73,7 +73,7 @@ rules:
       - list
 ```
 
-Guess what the first event says for a Pending pod before you read the output. The text below is example output, not a live cluster.
+Guess what the first event says for a Pending pod before you read the output.
 
 ```output
 Events:

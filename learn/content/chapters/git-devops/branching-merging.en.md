@@ -58,7 +58,7 @@ Pick a fast-forward for a straight personal history, and `--no-ff` when you want
 
 ## Example
 
-In `~/demo`, `feature/menu` already has a commit and the working tree is clean. The text below is example output, not a live server.
+In `~/demo`, `feature/menu` already has a commit and the working tree is clean.
 
 ```bash merge-feature.sh
 git switch main

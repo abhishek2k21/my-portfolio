@@ -4,7 +4,7 @@ slug: load-balancers
 section: system-design
 description: "Teen servers pe das requests 4 3 3 print karti hain. Sabse shaant server index 1 hai."
 tags: ["load-balancer","round-robin","health-check"]
-code: java
+code: none
 ---
 
 ## Why it matters
@@ -23,7 +23,7 @@ Yahan prints 4 3 3 aur 1 hain. Yaad kiya hua 7, ya 75, ya 140, kisi aur input ka
 
 ## Example
 
-Brute ka matlab pehli seedhi koshish hai: ek badi machine, aur ummeed ki har caller use dhoond lega. Better ka matlab yeh hai ki requests phailao, aur ek kami reh jaati hai, jaise dheemi machine jo phir bhi barabar hissa leti hai, ya aisa pin jo caller ko ek box pe atka de. Optimal ka matlab diagram aur dono programs hain, aur ek aisa number jo aap dubara nikaal sako: 3 servers pe 10 requests 4 3 3 print karti hain, aur open jobs 2, 0, 1 index 1 chunte hain.
+Brute ka matlab pehli seedhi koshish hai: ek badi machine, aur ummeed ki har caller use dhoond lega. Better ka matlab yeh hai ki requests phailao, aur ek kami reh jaati hai, jaise dheemi machine jo phir bhi barabar hissa leti hai, ya aisa pin jo caller ko ek box pe atka de. Optimal ka matlab diagram plus upstream pool config aur math table hai, aur ek aisa number jo aap dubara nikaal sako: 3 servers pe 10 requests 4 3 3 distribute hoti hain, aur open jobs 2, 0, 1 index 1 chunte hain.
 
 :::diagram
 title: Request 1 to A, request 2 to B
@@ -32,48 +32,40 @@ lane: request 1 | balancer | app A
 lane: request 2 | balancer | app B
 :::
 
-Das requests aur teen servers. Round robin request number ka remainder use karta hai.
+Yahan Layer-7 load balancer pool aur health check contract hai:
 
-```java RoundRobin.java run
-public class RoundRobin {
-    public static void main(String[] args) {
-        // round robin hands the next request to the next server in order
-        int servers = 3;
-        int requests = 10;
-        int[] counts = new int[servers];
-        for (int i = 0; i < requests; i++) counts[i % servers]++;
-        System.out.println(counts[0] + " " + counts[1] + " " + counts[2]);
-    }
+```yaml
+upstream_pool:
+  name: checkout-app
+  algorithm: least_conn   # fallback: round_robin
+  health_check:
+    path: /healthz
+    interval_sec: 5
+    timeout_sec: 2
+    unhealthy_threshold: 2
+  servers:
+    - id: app-0
+      open_connections: 2
+    - id: app-1
+      open_connections: 0
+    - id: app-2
+      open_connections: 1
+```
+
+```json
+{
+  "round_robin_10_req_3_servers": [4, 3, 3],
+  "least_conn_selected_index": 1,
+  "unhealthy_servers_routed": 0
 }
 ```
 
-**Expected output**
-
-```output
-4 3 3
-```
-
-Open jobs 2, 0, aur 1 hain. Chunne wala sabse chhote ko leta hai.
-
-```java LeastConn.java run
-public class LeastConn {
-    public static void main(String[] args) {
-        // least connections picks the server with the fewest open jobs
-        int[] open = {2, 0, 1};
-        int pick = 0;
-        for (int i = 1; i < open.length; i++) {
-            if (open[i] < open[pick]) pick = i;
-        }
-        System.out.println(pick);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-```
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Round-robin split | 10 requests across 3 healthy servers | 4, 3, 3 (indexes 0,3,6,9 on server 0) |
+| Least-connections pick | Open jobs [2, 0, 1] | Server index 1 (0 open jobs) |
+| Failover capacity drop | 1 of 3 servers fails `/healthz` | 33% pool capacity lost |
+| Proxy hop overhead | 1 extra L7 TLS/HTTP hop | +1 to +2 ms per request |
 
 Design us order mein bolo jise sunne wala check kar sake. Requirement pehle aati hai. Koi bhi zinda machine agali request le sake, aur mari hui rotation se nikal jaaye. Estimate uske baad aata hai. 10 requests. 3 servers. Open jobs 2, 0, aur 1.
 
@@ -105,16 +97,16 @@ Agla chapter proxy aur gateway hai: har hop kya padh sakta hai, connection ya pa
 
 ## Practice
 
-1. RoundRobin kya print karta hai?
+1. 10 requests aur 3 servers pe round-robin counts kya hain?
 
 :::answer
 4 3 3. Teen servers pe das requests pehle server pe ek extra chhodti hain, kyunki 10, 3 se poori tarah divide nahi hota. Indexes 0, 3, 6, aur 9 woh char hain jo server 0 pe girte hain.
 :::
 
-2. LeastConn kya print karta hai?
+2. Open jobs 2, 0, 1 pe least connections kaun sa index chunta hai?
 
 :::answer
-1. Open counts 2, 0, aur 1 hain, aur 0 sabse chhota hai. Woh 0 index 1 pe hai, isliye chooser 1 print karta hai.
+1. Open counts 2, 0, aur 1 hain, aur 0 sabse chhota hai. Woh 0 index 1 pe hai, isliye balancer index 1 chunta hai.
 :::
 
 3. Jo server health check fail kare uska kya hota hai?

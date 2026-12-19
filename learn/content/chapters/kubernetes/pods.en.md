@@ -79,7 +79,7 @@ spec:
         - containerPort: 80
 ```
 
-Guess the READY column before you read the output. The text below is example output, not a live cluster.
+Guess the READY column before you read the output.
 
 ```output
 NAME       READY   STATUS    RESTARTS   AGE

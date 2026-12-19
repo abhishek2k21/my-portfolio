@@ -4,7 +4,7 @@ slug: equivalence-partition
 section: testing-basics
 description: "An equivalence class is a set of inputs the rule treats the same. Pick one representative from the class, not every value."
 tags: ["equivalence", "partition", "representative"]
-code: java
+code: none
 template: concept
 ---
 
@@ -48,63 +48,24 @@ A boundary and a class are not two names for one thing. A boundary is the number
 
 Pick a boundary value when the question is the sign, because the decision sits on the edge. Pick an equivalence class when the treatment is the same, and run one representative from it.
 
-The programs below are lesson models. They are not a test tool. They print pass or fail for one representative. The whole class is not looped here.
-
 ## Example
 
-The first model takes `40` from the valid class and `-5` from the class at or below `0`. Guess both lines.
+The first test-case table takes `40` from the valid class (`1` to `100`) and `-5` from the invalid class at or below `0`. Guess both results.
 
-```java ValidClass.java run
-public class ValidClass {
-    static String mark(int fee) {
-        if (fee >= 1 && fee <= 100) {
-            return "pass";
-        }
-        return "fail";
-    }
+| Case ID | Partition / Class | Representative Input | Expected Result | Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| EP-01 | Valid (`1` to `100`) | `40` | Pass | Member of the valid class from `1` to `100` |
+| EP-02 | Invalid below (`<= 0`) | `-5` | Fail | Member of the invalid class at `0` and below |
 
-    public static void main(String[] args) {
-        // lesson model: one value from the valid class, one from the class at 0 and below
-        System.out.println("valid:40:" + mark(40));
-        System.out.println("invalid:-5:" + mark(-5));
-    }
-}
-```
+`40` passes because it sits in the valid class from `1` to `100`. `-5` fails because it sits in the class at `0` and below. The table does not run `41` or `-4`, because those members belong to the same buckets. `0` is also in the below class, but the representative is `-5`.
 
-Does `40` pass, or does `-5`? Guess, then read the output.
+The second test-case table takes `150` from the invalid class above `100`.
 
-```output
-valid:40:pass
-invalid:-5:fail
-```
+| Case ID | Partition / Class | Representative Input | Expected Result | Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| EP-03 | Invalid above (`> 100`) | `150` | Fail | Member of the separate invalid class above `100` |
 
-`40` passes because it sits in the valid class from `1` to `100`. `-5` fails because it sits in the class at `0` and below. The model does not run `41` or `-4`. Those members take this same branch. `0` is also in the below class, but the representative is `-5`.
-
-The second model takes `150` from the invalid class above `100`. Guess the line.
-
-```java AboveClass.java run
-public class AboveClass {
-    static String mark(int fee) {
-        if (fee >= 1 && fee <= 100) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    public static void main(String[] args) {
-        // lesson model: a second invalid class, above 100, uses representative 150
-        System.out.println("invalid:150:" + mark(150));
-    }
-}
-```
-
-Does `150` pass or fail? Guess, then read the output.
-
-```output
-invalid:150:fail
-```
-
-`150` fails because it is above `100`. The word `fail` is the same word used for `-5`. The class is not the same. `-5` is small and `150` is large. Call them one bucket and there is no place left for a later message that differs. This model shows only the above class. The below class is in the first program.
+`150` fails because it is above `100`. The word `Fail` is the same word used for `-5`, but the class is not the same. `-5` is small and `150` is large. Call them one bucket and there is no place left for a later error message that differs. That is why the below class and the above class get separate cases.
 
 Try it yourself. A fee above `80` needs an extra confirm, and the numbers still run from `1` to `100`. Can `40` and `90` stay in one class?
 

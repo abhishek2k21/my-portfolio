@@ -1,175 +1,167 @@
 ---
-title: Consistent hashing
+title: "Consistent hashing"
 slug: consistent-hashing
 section: system-design
-description: Keys 0 se 9, modulo 4 se modulo 3 pe, 7 keys hilti hain, jabki ring sirf hatne wale node ki 2 keys hilata hai.
-tags: [hash, ring]
-template: concept
-code: java
+description: "Hash ring aur virtual nodes (vnodes) se cache/DB node add-remove hone par key movement ko 1/N tak simit rakhna."
+tags: ["hash","ring"]
+code: none
 ---
 
 ## Why it matters
 
-Jo key har baar machine badalti hai jab aap machine jodte ya hatate ho, woh lagbhag har key ko hilati hai. Interviewer yeh sunna chahta hai ki kitni keys hilti hain. Asli job mein pool se ek machine nikalti hai, aur aapko pata hona chahiye kaun si keys copy karni hain. Is lesson mein keys 0 se 9 hain. Modulo 4, phir modulo 3, unmein se 7 hilata hai. 100 ka ring, stations 0, 25, 50, aur 75, sirf woh 2 keys hilata hai jo 75 pe point karti thin. Yeh counts assumptions hain jinhe aap dubara chala sakte ho.
+Jab aap 4 Redis cache shards par `hash(key) % 4` chalate ho aur 1 node crash ya add ho jaaye (`N = 4 -> 3` ya `5`), toh lagbhag saari keys ka bucket badal jaata hai. Ek sath 75–80% cache keys miss hoti hain aur database par massive stampede aa jaata hai. Consistent hashing keys aur nodes dono ko ek circular hash ring (`0` se `2^32 - 1`) par map karta hai taaki node add ya remove hone par sirf `1/N` keys (us node ka hissa) hi move hon aur baaki `75–80%` cache hits safe rahein.
 
 ## Definition
 
-Consistent hashing ek tareeka hai yeh chunne ka ki kaun si machine key rakhe, taaki ek machine jodne pe sirf chhota hissa hile. Wahi idea tab dikhta hai jab ek machine chali jaaye: sirf woh keys chalti hain jo usi machine pe point karti thin. Modulo key ko key aur machine count ke remainder se rakhta hai. Count badlo to zyadatar remainders badal jaate hain.
+Consistent hashing ek partitioning scheme hai jo keys aur storage nodes ko ek circular hash space (`0` se `2^32 - 1`) par map karti hai; har key clockwise chal kar pehle milne wale node par assign hoti hai.
 
-Chhota example: `ModuloMove` 7 print karta hai. `RingMove` 2 print karta hai.
+Naive modulo hashing `hash(key) % N` mein `N` badalte hi lagbhag har key ka remainder badal jaata hai. Consistent hashing mein jab ek node ring se hat ta hai, toh sirf uske pichle node aur uske beech ki keys agle clockwise node par shift hoti hain (`~1/N` keys).
 
-## How it works
+**Virtual nodes (vnodes)** ka matlab har physical server ko ring par 1 position ki jagah 100–200 positions dena hai. Bina vnodes ke 4 physical nodes ring par unevenly baith sakte hain (ek node 50% keys le le, doosra 10%). Vnodes distribution ko uniform banate hain aur node fail hone par uska load ek neighbor ki jagah saare bache hue nodes par evenly baant dete hain.
 
-### Modulo
-
-`ModuloMove` keys 0 se 9 tak chalta hai. Key tab hilti hai jab `key % 4` aur `key % 3` alag hon. Keys 0, 1, aur 2 wahi remainder rakhti hain, kyunki dono divisors key se bade hain. Keys 3, 4, 5, 6, 7, 8, aur 9 badalti hain. 10 mein se 7 moves. Key 3 sabse saaf hai: 3 modulo 4 se 3 hai, aur 3 modulo 3 se 0 hai, isliye woh purani machine se jaati hai. Program ginta hai ki in das keys mein se kitni machine badalti.
-
-Char machines aur phir teen machines is lesson ki hain. Agar 5 se 4 pe giro, remainders dubara chalao. Print 7 sirf 4 phir 3 pe hai, keys 0 se 9 pe. Ek machine jodna is drop ka ulta hai. Jo hissa hilta hai woh keys hain jinka remainder badalta hai. Is gini hui drop mein woh hissa 7 keys hai, aur 0, 1, aur 2 rehti hain.
-
-### Ring
-
-`RingMove` das keys ko 100 ke gole pe rakhta hai: 0, 10, 20, 30, 40, 50, 60, 70, 80, aur 90. Stations 0, 25, 50, aur 75 hain. Agla station woh hai jiski clockwise distance sabse chhoti ho. Station key pe ya key se aage ho to distance station minus key hai. Station peeche ho to distance wrap karti hai: station plus 100 minus key. Distance 0 ka matlab hai key usi station pe hai.
-
-Hatne se pehle keys 60 aur 70 station 75 pe point karti hain. Key 60, 75 se 15 steps hai, aur 0 se lambe raaste 40 steps, isliye 75 jeetta hai. Key 70, 75 se 5 steps hai. Key 80 pehle se 0 ke zyada paas hai, wrap 20, 75 se nahi. Key 90 station 0 tak wrap 10 karti hai. 75 ke baad stations 0, 25, aur 50 hain. Keys 60 aur 70 ab station 0 leti hain. Baaki har key apna station rakhti hai. Program un farq ko ginta hai aur 2 print karta hai.
-
-Band hone se pehle owners yeh hain. Keys 0, 10, aur 20 station 0 ya 25 ki taraf hain. Keys 30, 40, aur 50 station 50 ki taraf hain. Keys 60 aur 70 station 75 pe hain. Keys 80 aur 90 pehle se 0 pe wrap karti hain. 75 hatao to sirf 60 aur 70 badalti hain. Isi gole pe ek station jodna sirf un keys ko hilayega jo naye station ko paas paayein. Yeh lesson hatane ko ginta hai, aur woh ginti 10 mein se 2 hai. Jo do keys hilti hain woh station 0 pe girti hain, jo zyada busy ho jaata hai. Is lesson mein har station pe ek point hai. Ek point kaafi hai 2 dekhne ke liye.
-
-:::diagram
-title: Band station ki keys hilti hain
-caption: Keys 60 aur 70 station 75 pe point karti thin. Station hatne pe sirf woh do keys aage chalkar station 0 pe jaati hain.
-lane: key 60 | station 75 | station 0
-:::
-
-| | modulo | hash ring |
-| --- | --- | --- |
-| Kya hai | Key ko node count se divide karke remainder | Gole pe clockwise agla station |
-| Syntax | key % 4, phir key % 3 | 100 ke gole pe sabse chhoti wrap distance |
-| Kab use karo | Node count fixed rahe | Node hat sake |
-| Performance ya memory | 10 mein se 7 keys hilti hain | 10 mein se 2 keys hilti hain |
-| Common pitfall | Node hatne pe modulo ko stable maan lena | Ek station band hone pe har key ko hilta samajhna |
-
-Kaun si placement chunein? Modulo jab machine count fixed rahe. Ring jab machine ja sake ya aa sake, kyunki sirf chhota hissa hilna chahiye. Print ke saath inputs bolo. Saat keys 0 se 9 hain, 4 machines se 3. Do keys 60 aur 70 hain, jo station 75 pe point karti thin. Ring ki baaki aath keys wahin rehti hain.
+Requirement yeh hai: node add/remove hone par key movement ko `~1/N` par cap karo aur physical servers ke beech load skew < 5% rakho.
 
 ## Example
 
-Prints ka guess: 7, phir 2.
+Brute ka matlab pehla seedha tarika hai. Brute design mein router `hash(key) % N` use karta hai. 1,000,000 cached keys par 4 se 5 nodes scale-out karte hi ~800,000 keys galat shard par route hoti hain, cache hit ratio 95% se 20% par gir jaata hai, aur origin DB crash ho jaata hai.
 
-```java ModuloMove.java run
-public class ModuloMove {
-    public static void main(String[] args) {
-        // keys 0..9 move when the node count drops from 4 to 3
-        int moved = 0;
-        for (int key = 0; key < 10; key++) {
-            if (key % 4 != key % 3) moved++;
-        }
-        System.out.println(moved);
-    }
-}
-```
+Better ka matlab ek step aage hai, lekin ek kharabi ke saath. Better design mein consistent hash ring use hota hai, par har physical node sirf 1 point par rakha jaata hai (no vnodes). Node count kam hone par ek server par 2x–3x zyada keys aa jaati hain (hotspot) aur ek node girne par uska saara load sirf ek agle neighbor par girta hai.
 
-**Expected output**
+Optimal ka matlab consistent hash ring + 150 virtual nodes (vnodes) per physical server + bounded replication factor (`RF = 3` next clockwise distinct physical nodes) hai. Neeche diya gaya diagram ring lookup flow dikhata hai.
 
-```output
-7
-```
-
-```java RingMove.java run
-public class RingMove {
-    public static void main(String[] args) {
-        // only keys that pointed at the removed node 75 move
-        int[] keys = {0, 10, 20, 30, 40, 50, 60, 70, 80, 90};
-        int[] nodes = {0, 25, 50, 75};
-        int moved = 0;
-        for (int key : keys) {
-            int before = next(key, nodes);
-            int after = next(key, new int[] {0, 25, 50});
-            if (before != after) moved++;
-        }
-        System.out.println(moved);
-    }
-    static int next(int key, int[] nodes) {
-        int best = nodes[0];
-        int bestDist = 1000;
-        for (int node : nodes) {
-            int dist = node >= key ? node - key : node + 100 - key;
-            if (dist < bestDist) {
-                bestDist = dist;
-                best = node;
-            }
-        }
-        return best;
-    }
-}
-```
-
-**Expected output**
-
-```output
-2
-```
-
-Modulo mein keys 0, 1, aur 2 rehti hain. Baaki saat machine badalti hain: 3, 4, 5, 6, 7, 8, aur 9. Ring pe station 75 hatao to sirf keys 60 aur 70 badalti hain, dono station 0 pe. Key 60 station 75 se 15 steps thi. Key 70 station 75 se 5 steps thi. Key 80 pehle se wrap 20 se station 0 pe thi. Key 90 wrap 10 karti thi. Yahi poori print 2 hai.
-
-Khud try karo. Modulo keys sirf 0, 1, aur 2 hoti to 4 machines se 3 pe kitni hilti?
-
-:::answer
-0. In keys ka remainder 4 pe aur 3 pe same hai. File phir bhi 7 print karti hai, kyunki woh keys 0 se 9 chalti hai. Is sawal mein ring ka 2 nahi badalta. Keys 60 aur 70 phir bhi wahi ring keys hain jo hilti hain.
+:::diagram
+title: Hash ring routes keys clockwise with vnodes
+caption: Client hashes the key onto the 32-bit ring and walks clockwise to the first vnode. Removing one server moves only its 1/N slice of keys.
+lane: Key Hash (0..2^32-1) | Hash Ring (150 Vnodes/Node) | First Clockwise Node | Minimal Rebalance (1/N)
 :::
+
+Neeche ek realistic distributed cache / shard ring configuration contract hai:
+
+```yaml
+hash_ring_policy:
+  hash_function: murmur3_32
+  ring_space: "0..4294967295"
+  virtual_nodes_per_server: 150
+  replication_factor: 3
+  health_check_interval_ms: 1000
+  rebalance_rate_limit_mbps: 50
+```
+
+Aur jab client router kisi key ke liye primary aur replica shards resolve karta hai, toh routing metadata contract aisa dikhta hai:
+
+```json
+{
+  "key": "session:usr_88412",
+  "keyHash": 2910448120,
+  "primaryVnode": "cache-02#v47",
+  "primaryHost": "10.0.2.14:6379",
+  "replicaHosts": ["10.0.3.21:6379", "10.0.1.09:6379"],
+  "lookupComplexity": "O(log(N * V))"
+}
+```
+
+Ab key movement aur load skew ka math dekho `1,000,000` keys aur `N = 4 -> 5` scale-out (ya `4 -> 3` node failure) par:
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Modulo `hash % N` (`4 -> 5` nodes) | 1M keys rehashed across 5 buckets | ~800,000 keys move (80% cache miss storm!) |
+| Consistent ring (`4 -> 5` nodes) | 1M keys, only `1/5` slice moves to new node | ~200,000 keys move (80% cache hits preserved) |
+| Consistent ring (`4 -> 3` failure) | 1 node dies, its `1/4` slice shifts clockwise | ~250,000 keys move (75% hits preserved) |
+| Skew without vnodes (1 point/node) | 4 random hashes on 32-bit ring | Up to ~2x–3x uneven shard load |
+| Skew with 150 vnodes/node | 600 vnodes total on ring | < 5% load variance; `O(log 600)` binary search |
+
+Trade-off yeh hai: vnodes ring metadata aur binary-search tree ko thoda bada banate hain (`4 * 150 = 600` entries), jo ~50 KB RAM mein fit hota hai aur `O(log 600)` (~10 comparisons) leta hai. Lekin yeh negligible cost load skew ko < 5% par laati hai aur heterogeneous hardware (jaise 64 GB node ko 300 vnodes, 32 GB node ko 150 vnodes) ko cleanly support karti hai.
+
+## Dry run
+
+Maan lo 4 cache nodes (`cache-01` se `cache-04`) ring par 150 vnodes each (600 total vnodes) ke saath chal rahe hain aur 1,000,000 keys stored hain (~250,000 keys per node). Client `session:usr_88412` ko MurmurHash3 se hash karta hai -> `2910448120`. Sorted vnode array mein binary search clockwise next vnode `cache-02#v47` (`10.0.2.14`) deta hai.
+
+Ab maan lo `cache-02` crash ho jaata hai. Ring se `cache-02` ke 150 vnodes remove hote hain. `cache-01`, `cache-03`, aur `cache-04` ki apni 750,000 keys bilkul nahi hiltin. Sirf `cache-02` ki 250,000 keys apni-apni vnode positions ke hisaab se `cache-01`, `cache-03`, aur `cache-04` par evenly (~83,333 keys each) shift ho jaati hain, isliye koi ek neighbor overload nahi hota.
 
 ## Common mistakes
 
-- 7 ko yaad rakhna bina keys 0 se 9 aur 4 machines se 3 ke drop ke.
-- Yeh kehna ki hata hui machine har key hilati hai. Is ring pe sirf station 75 ki 2 keys hilti hain.
-- Key 80 ko move maan lena. Woh pehle se station 0 pe point karti thi, wrap 20. Key 90 wrap 10 karti hai aur woh bhi rehti hai.
-- 7 ya 2 ko naapi hui migration kehna. Yeh is input ke counts hain. Key 3 remainder 3 se remainder 0 pe jaati hai.
-- Har station pe kai points jodna aur phir bhi is file se 2 expect karna.
+- Distributed cache ya sharded DB mein `hash(key) % N` use karna; node add/remove hote hi 75–80% keys miss hokar origin DB ko gira deti hain.
+- Virtual nodes ke bina consistent hashing chalana; kam physical nodes par ek server ko bahut bada arc aur doosre ko chhota arc mil jaata hai.
+- Replicas ke liye ring par next `RF` vnodes chunna bina distinct `physicalHost` check kiye; ek hi server ke do vnodes saath hon toh 2 copies ek hi machine par chali jaayengi.
+- Hot-key problem ko consistent hashing se solve hone ki ummeed karna; agar ek single celebrity key par 50% traffic ho, toh ring use ek hi node par bhejega—uske liye key salting ya local read-replica cache chahiye.
 
 ## Summary
 
-- **Modulo.** Keys 0 se 9, 4 machines se 3, 7 keys hilti hain. Machine jodna ya hatana zyadatar remainders badal deta hai.
-- **Wahin.** Keys 0, 1, aur 2 wahi remainder rakhti hain, aur keys 3 se 9 hilti hain.
-- **Ring.** Stations 0, 25, 50, aur 75 ek 100 ke gole pe hain. Keys 0, 10, 20, 30, 40, 50, 60, 70, 80, aur 90 pe hain.
-- **Do keys.** Sirf 60 aur 70 station 75 pe thin. Key 60 15 steps door hai aur key 70 5 steps door hai, isliye wahi do station 0 tak chalti hain.
-- **Assumption.** Keys ya stations badlo to prints badalti hain. 7 aur 2 isi input ke hain. Key 80 wrap 20 karti hai aur rehti hai.
+- **1/N key movement.** Consistent hashing node add/remove hone par sirf `1/N` keys move karta hai (20–25%), jabki `hash % N` 75–80% keys move karke cache storm laata hai.
+- **Virtual nodes (vnodes).** Har physical server ko 150 vnodes dene se load skew < 5% rehta hai aur failed node ka traffic sabhi bache hue nodes par evenly bat ta hai.
+- **Distinct physical replicas.** Replication factor `RF = 3` ke liye clockwise walk karte waqt same physical host ke duplicate vnodes skip karo.
+- **O(log(N*V)) lookup.** 600 vnodes ka sorted array sirf ~50 KB RAM aur ~10 binary-search comparisons leta hai.
+- **Hot keys note.** Consistent hashing keys ko evenly baant ta hai, par ek single viral key ka traffic todne ke liye local cache ya key-salting zaroori hai.
 
-Agla chapter load balancer hai: ek aisa front door jo requests ko machines pe phailata hai.
+Agla chapter CQRS aur Event Sourcing dekhta hai jo write event log aur read projections ko alag karta hai.
 
 ## Practice
 
-1. Kaun si modulo keys hilti hain, aur `ModuloMove` kya print karta hai?
+1. 1,000,000 keys wale 4-node cache cluster mein 1 naya node add karne (`4 -> 5`) par `hash(key) % N` vs consistent hashing mein kitni keys move hongi?
 
 :::answer
-Keys 3, 4, 5, 6, 7, 8, aur 9 hilti hain, kyunki unka remainder 4 pe aur 3 pe alag hai. Keys 0, 1, aur 2 rehti hain. Program 7 print karta hai. Inputs keys 0 se 9 hain aur 4 machines se 3 ka drop hai. Key 3 remainder 3 se remainder 0 pe jaati hai.
+`hash(key) % N` mein lagbhag 80% (`~800,000` keys) move hongi. Consistent hashing mein sirf `1/5 = 20%` (`~200,000` keys) naye node par shift hongi aur baaki 80% hits safe rahengi.
 :::
 
-2. Ring keys 80 aur 90 station 75 hatne pe kyun rehti hain?
+2. Consistent hashing ring mein virtual nodes (vnodes) kyun add kiye jaate hain?
 
 :::answer
-Unka clockwise agla station pehle se 0 hai. Key 80 station 0 tak 20 wrap karti hai, jo 75 se paas hai. Key 90 wrap 10 karti hai. 75 hatane se yeh choice nahi badalti, isliye woh 2 ka hissa nahi hain. Keys 60 aur 70 hilti hain, kyunki 60 station 75 se 15 steps hai aur 70 station 75 se 5 steps hai.
+Vnodes do problems solve karte hain: (1) kam physical nodes par ring arcs uneven hone se load skew rokna (< 5% variance), aur (2) ek node crash hone par uska load ek neighbor ki jagah sabhi remaining nodes par evenly baantna.
+:::
+
+3. Agar `RF = 3` ke liye aap ring par clockwise walk kar rahe ho aur agle 2 vnodes ek hi physical server ke hon, toh kya karna chahiye?
+
+:::answer
+Same physical host ke duplicate vnodes ko skip karke aage badhna chahiye jab tak `3` distinct physical servers na mil jaayein, warna node failure par data copies ek saath kho jaayengi.
+:::
+
+4. Kya consistent hashing ek single viral hot-key (jaise ek celebrity profile par 50,000 RPS) ka load balance kar sakta hai?
+
+:::answer
+Nahi. Ek key ka hash hamesha ek hi ring position par jaata hai, isliye saara traffic uske owner node par jaayega. Hot keys ke liye app-tier local cache, read replicas, ya key salting (`key#0..9`) use karni padti hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Modulo 7 keys kyun hilata hai?
+Modulo hashing (`hash % N`) aur Consistent Hashing mein main farq kya hai?
 ---
-`ModuloMove` keys 0 se 9 ke liye `key % 4` ko `key % 3` se compare karta hai. Keys 0, 1, aur 2 wahi remainder rakhti hain. Keys 3, 4, 5, 6, 7, 8, aur 9 nahi. Key 3 remainder 3 se remainder 0 pe jaati hai. Changes ki ginti 10 mein se 7 hai. Print is drop ki hai, 4 machines se 3. 5 machines se 4 ka drop naya loop maangta hai. Ek machine jodna isi tarah ka remainder change hai.
+Modulo hashing mein `N` badalne par lagbhag har key ka bucket index badal jaata hai (80%+ cache misses). Consistent hashing mein keys aur nodes ek shared `0..2^32-1` ring par hote hain, isliye node add/remove karne par sirf `1/N` keys apna owner badalti hain.
 :::
 
 :::qa
-Station 75 hatne pe kaun si ring keys hilti hain?
+Virtual nodes (vnodes) heterogeneous servers (jaise 32 GB aur 64 GB nodes) ko kaise handle karte hain?
 ---
-Sirf keys 60 aur 70. Band hone se pehle 60 station 75 se 15 steps hai aur 70 station 75 se 5 steps hai, aur dono station 0 se zyada paas hain. 60 se 0 tak lamba raasta 40 steps hai, isliye hatne se pehle 75 jeetta hai. Baad mein stations 0, 25, aur 50 hain, isliye woh do keys station 0 leti hain. Key 80 pehle se wrap 20 se 0 pe thi. `RingMove` farq ginta hai aur 2 print karta hai.
+Vnode count ko server capacity ke proportional rakha jaata hai: 32 GB server ko 150 vnodes aur 64 GB server ko 300 vnodes dene se 64 GB server automatically 2x keys aur 2x traffic serve karta hai.
 :::
 
 :::qa
-Distance formula kya karti hai?
+Consistent hashing mein lookup complexity kitni hoti hai aur ring metadata kahan rehta hai?
 ---
-Yeh 100 ke gole pe clockwise steps naapti hai. Station key pe ya key se aage ho to distance station minus key hai. Station peeche ho to distance station plus 100 minus key hai. Sabse chhoti distance jeetti hai. Tie pe array ka pehla station rehta hai, haalanki in keys pe tie nahi hai. Key 70 station 75 se 5 steps hai. Key 90 station 0 tak wrap 10 karti hai. Yeh lesson ka ring hai, aur aap ise dubara chala sakte ho.
+Sorted vnode array (ya balanced BST) par binary search `O(log(N * V))` time leta hai—e.g. 20 nodes * 150 vnodes = 3,000 entries (~12 comparisons, nanoseconds). Ring map client SDK, proxy (Envoy/Twemproxy), ya cluster gossip (Cassandra/DynamoDB) mein cached rehta hai.
 :::
 
 :::qa
-Modulo kab kaafi hai?
+Stateful database shards (jaise DynamoDB/Cassandra) mein consistent hashing par node add karne ke baad kya hota hai?
 ---
-Jab machine count fixed rahe. Char machines jo char hi rahen `key % 4` rakh sakti hain, aur us fixed count pe is lesson mein kuch nahi hilta. Ring tab jagah banata hai jab machine ja sake ya aap ek jod do, kyunki tab sirf chhota hissa chalta hai. Yahan hatana 7 ki jagah 2 keys hilata hai. Station 0 keys 60 aur 70 leta hai aur zyada busy ho jaata hai. Baaki aath keys rehti hain, 80 wrap 20 ke saath aur 90 wrap 10 ke saath.
+Sirf router update karna kaafi nahi hota; naye node ko apni `1/N` key ranges purane owners se background stream (rebalance/bootstrap) karni padti hain, rate-limit ke saath taaki live traffic saturate na ho.
 :::
+
+:::qa
+Rendezvous hashing (Highest Random Weight) consistent hashing se kaise alag hai?
+---
+Rendezvous hashing ring aur vnodes ke bina har node ke liye `hash(key, nodeId)` compute karke max score wala node chunta hai. Yeh `O(N)` per lookup leta hai (chhote `N` ke liye bahut clean aur zero vnode skew), jabki consistent hashing `O(log(N*V))` mein scale karta hai.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke official docs hain jin par yeh course khada hai.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

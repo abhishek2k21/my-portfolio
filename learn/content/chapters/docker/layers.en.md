@@ -54,7 +54,7 @@ Pick dependencies first when the download is slow, because the source changes on
 
 ## Example
 
-The sizes are examples. A `0B` step is often `ENV` or `USER`. There is no secret in this output. The text below is example output, not a live server.
+The sizes are examples. A `0B` step is often `ENV` or `USER`. There is no secret in this output.
 
 ```bash image-history.sh
 docker history demo-api:1

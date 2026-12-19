@@ -10,13 +10,13 @@ template: concept
 
 ## Why it matters
 
-Action star aur Resource star ek saath de doge to delete aur data dono khul jaate hain. Access key file mein ho to git use pakad leti hai. Asli job mein policy sirf woh action allow karti hai jo kaam ke liye chahiye. Interviewer least privilege, user, aur role poochta hai. Yeh chapter woh permission sikhata hai. User ARN yahan invent nahi hota. Root roz nahi chalta. Yeh page AWS call nahi karti.
+Action star aur Resource star ek saath de doge to delete aur data dono khul jaate hain. Access key file mein ho to git use pakad leti hai. Asli job mein policy sirf woh action allow karti hai jo kaam ke liye chahiye. Interviewer least privilege, user, aur role poochta hai. Yeh chapter woh permission sikhata hai. Sample mein user ARN nahi hai, kyunki ARN account ke andar banta hai. Root roz nahi chalta. Yeh page AWS call nahi karti.
 
 ## Definition
 
 IAM, yaani Identity and Access Management, woh service hai jo decide karti hai kaun sa principal kaun si API action kis resource pe call kar sakta hai. English mein principal kaun hai, action kya hai, aur resource kaun si cheez hai. Allow ka matlab yeh call ho sakti hai. Deny ka matlab nahi.
 
-Chhota example sirf `s3:ListAllMyBuckets` allow karta hai, `Resource` `*` pe. Yeh list action account-wide hoti hai. Object read allow nahi hai. `GetObject` is file mein nahi hai. Account id nahi hai, isliye user ARN invent nahi hua. Yeh identity policy ka shape hai.
+Chhota example sirf `s3:ListAllMyBuckets` allow karta hai, `Resource` `*` pe. Yeh list action account-wide hoti hai. Object read allow nahi hai. `GetObject` is file mein nahi hai. Account id is file mein nahi hai, isliye sample mein user ARN bhi nahi hai. Yeh identity policy ka shape hai.
 
 ## How it works
 
@@ -32,7 +32,7 @@ Least privilege ka matlab hai sirf woh action do jo kaam ke liye chahiye. List b
 
 Example output allowed action ka naam likhta hai aur `GetObject absent` likhta hai. Yeh simulator ka live result nahi hai. Jab policy simulator chalao tab apne user se test karna. Yahan koi user nahi hai.
 
-### User ARN invent nahi karte
+### User ARN account mein banta hai
 
 User ya role ka ARN account id ke bina poora nahi banta. Isliye sample mein user ka naam fake account ke saath nahi likha. Aap apne account mein user banaoge aur policy attach karoge. Woh id yahan paste mat karna. Access key ko policy file mein mat likhna. Key secret hai. IAM user banane ke baad key sirf ek baar dikhti hai. Use password manager mein rakho, git mein nahi. Sample mein `AccessKey` field hai hi nahi.
 
@@ -76,7 +76,7 @@ Neeche ki identity policy sirf buckets list karne deti hai. User ARN nahi hai. A
 }
 ```
 
-Pehle andaaza lagao ki GetObject allowed hoga ya nahi. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki GetObject allowed hoga ya nahi.
 
 ```output
 shape accepted
@@ -107,7 +107,7 @@ Action array mein sirf `s3:ListAllMyBuckets` hai. Yeh list account ke buckets ki
 - **Allow.** Sample sirf `s3:ListAllMyBuckets` allow karta hai. `GetObject` absent hai.
 - **Star.** Resource star is list ke liye hai. Action star ke bina yeh admin nahi hai.
 - **Role.** Machine ke liye role temporary credentials deta hai. Lambi key mat chipkao.
-- **Root.** Roz ke kaam se door rakho. User ARN is file mein invent nahi hua.
+- **Root.** Roz ke kaam se door rakho. Is sample mein user ARN nahi hai.
 
 Agle chapter VPC mein aap private network, CIDR, aur security group padhoge.
 
@@ -122,7 +122,7 @@ Action array mein sirf `s3:ListAllMyBuckets` hai. `GetObject` likha hi nahi hai.
 2. Identity policy aur bucket policy mein principal ka farak kya hai?
 
 :::answer
-Identity policy user ya role pe attach hoti hai, isliye principal JSON ke andar nahi hota. Resource policy, jaise S3 wali, principal andar likhti hai. Sample identity policy hai. Dono ko mix mat karna. Account id is file mein nahi hai, isliye user ARN invent nahi hua.
+Identity policy user ya role pe attach hoti hai, isliye principal JSON ke andar nahi hota. Resource policy, jaise S3 wali, principal andar likhti hai. Sample identity policy hai. Dono ko mix mat karna. Account id is file mein nahi hai, isliye sample mein user ARN bhi nahi hai.
 :::
 
 ## Interview Q&A
@@ -136,13 +136,13 @@ Policy sirf s3:ListAllMyBuckets allow karti hai. GetObject, PutObject, aur Delet
 :::qa
 IAM user aur role kab chunte ho?
 ---
-Insaan ke liye IAM user hota hai. EC2 ya Lambda ke liye role chunta hoon, kyunki role temporary credentials deta hai. Lambi access key machine pe chipkana leak ka risk hai. Wahi chhoti policy role pe bhi lag sakti hai. Group se ek policy kai users pe lagti hai, taaki har user pe alag copy update bhool na jaaye.
+Insaan ke liye IAM user hota hai. EC2 ya Lambda ke liye role chunte hain, kyunki role temporary credentials deta hai. Lambi access key machine pe chipkana leak ka risk hai. Wahi chhoti policy role pe bhi lag sakti hai. Group se ek policy kai users pe lagti hai, taaki har user pe alag copy update bhool na jaaye.
 :::
 
 :::qa
 Access key file mein kyun nahi likhte?
 ---
-Key secret hai. IAM user banane ke baad woh sirf ek baar dikhti hai. Use password manager mein rakho, git mein nahi. Sample mein AccessKey field hai hi nahi. User ARN bhi nahi hai, kyunki ARN account id ke bina poora nahi banta, aur account id invent nahi karni. Policy sirf action aur resource dikhati hai.
+Key secret hai. IAM user banane ke baad woh sirf ek baar dikhti hai. Use password manager mein rakho, git mein nahi. Sample mein AccessKey field hai hi nahi. User ARN bhi nahi hai, kyunki ARN account id ke bina poora nahi banta aur woh id account ke andar banti hai. Policy sirf action aur resource dikhati hai.
 :::
 
 :::qa

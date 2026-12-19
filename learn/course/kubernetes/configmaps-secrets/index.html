@@ -146,7 +146,7 @@ metadata:
 type: Opaque
 stringData:
   TOKEN: demo</code></pre></figure>
-<p>Pod in objects ko env se padhta hai. Missing key pe start rukega, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.</p>
+<p>Pod in objects ko env se padhta hai. Missing key pe start rukega, yeh pehle guess karo.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Warning  Failed  CreateContainerConfigError  secret &quot;app-token&quot; not found</code></pre></figure>
 <p>Secret object hi na ho to container start nahi hota. Key galat ho to message key not found hota hai. <code>optional: true</code> yeh warning chhupa deta hai. Sample use nahi karta.</p>
 <p><code>get -o yaml</code> plain <code>demo</code> nahi dikhata.</p>
@@ -216,7 +216,7 @@ metadata:
 type: Opaque
 stringData:
   TOKEN: demo</code></pre></figure>
-<p>The pod reads these objects as env. Guess that a missing key stops the start before you read the output. The text below is example output, not a live cluster.</p>
+<p>The pod reads these objects as env. Guess that a missing key stops the start before you read the output.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Warning  Failed  CreateContainerConfigError  secret &quot;app-token&quot; not found</code></pre></figure>
 <p>If the Secret object is missing, the container does not start. A wrong key says the key was not found. <code>optional: true</code> hides this warning. The sample does not use it.</p>
 <p><code>get -o yaml</code> does not show the plain word <code>demo</code>.</p>

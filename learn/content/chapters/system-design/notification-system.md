@@ -2,170 +2,159 @@
 title: "Notification system"
 slug: notification-system
 section: system-design
-description: "Push aur email on hain, SMS off hai, isliye jobs 2 hain, aur ids 7, 8, 7, 9 se unique sends 3 hain."
+description: "Push aur email on hain aur SMS off hai, isliye 2 jobs banti hain, aur event IDs 7, 8, 7, 9 se unique sends 3 rehti hain."
 tags: ["notification", "dedupe", "preference"]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Ek app socho, jaise fee ka reminder. Yeh kisi company ka andar ka system nahi hai. Ek event, fee due, kai sends ban sakta hai, aur ek retry doosri copy bhej sakta hai. Interviewer poochta hai ki doosri copy kaise ruke aur user ke channels kaise manein. Asli job mein push, SMS, aur email ki choice ek shared row mein rehti hai, aur password reset weekly digest se aage hona chahiye. Is lesson mein push on hai, SMS off hai, email on hai, isliye jobs 2 hain. Ids 7, 8, 7, aur 9 mein 7 do baar hai, isliye unique sends 3 hain. Yeh kisi product ka traffic nahi hai.
+Ek single event (jaise fee reminder ya password reset) kai delivery channels pe fan out ho sakta hai, aur ek network retry wahi notification dobara bhej sakta hai. Interviewer poochta hai ki duplicate send kaise rokte hain, user preferences kaise respect hoti hain, aur urgent alerts bulk digests ke peeche kaise nahi atakte. Is lesson mein push `1`, SMS `0`, aur email `1` hone se `2` jobs banti hain, aur event IDs `[7, 8, 7, 9]` mein `7` do baar aane par unique sends `3` rehti hain.
 
 ## Definition
 
-Ek event kai channel jobs ban sakta hai. Preference row batati hai kaun se channels user ne allowed kiye. Har allowed channel ek job hai. Job priority queue mein jaati hai, jahan urgent kaam aage baithta hai. Retry aur provider ka dohra call event id se dedupe hote hain, taaki doosri copy na jaye.
+Notification system ek event ko user ke allowed channels (`push`, `sms`, `email`) ke hisaab se alag-alag delivery jobs mein todta hai. Preference row ek shared database ya Redis store mein rehti hai, kisi ek app process ki memory mein nahi — warna Machine A pe SMS band karne ke baad bhi Machine B SMS bhej degi.
 
-Fee ki parchi socho. Ek hi "fee due" teen raaston se ja sakti hai: phone ka banner, SMS, aur email. User ne SMS band kiya ho to woh raasta band hai. Wahi parchi doosri baar aaye to aap use dobara nahi bhejte.
+Har job priority queue mein jaati hai taaki urgent password reset (`high` priority) weekly digest (`low` priority) ke peeche na atke. Per-user rate limit ek bug ko 100 SMS bhejne se rokti hai aur SMS provider bill bachati hai. Retries (exponential backoff ke saath) aur provider webhooks dono ek hi `event_id` dubara la sakte hain, isliye shared dedupe store `event_id` check karke duplicate sends ko drop karta hai.
 
-Chhota example: prefs `{1, 0, 1}` pe `ChannelJobs` 2 print karta hai. Ids `{7, 8, 7, 9}` pe `DedupeSend` 3 print karta hai.
-
-## How it works
-
-### Preference aur jobs
-
-Event "fee due" hai. Woh apne aap teen sends nahi hai. Pehle preference row padho. Is lesson mein push 1 hai, SMS 0 hai, email 1 hai. `ChannelJobs` array `{1, 0, 1}` rakhta hai. `jobs` 0 se shuru hota hai. Loop har value jodta hai. 1, phir 0, phir 1. Yog 2 hai. Print 2 hai. Beech wala 0 SMS ka hai, isliye SMS ki job banti hi nahi.
-
-Yeh choice sirf app process ki memory mein mat rakho. Machine A pe user ne SMS band kiya, aur choice us process ke andar hai. Machine B ko woh choice nahi milti, aur B SMS bhej deti hai. Preference row shared store mein hai, isliye dono machines wahi 1 aur 0 padhti hain. Doosri machine ka wujud yahi reason hai. Row na ho to jobs ka yog har machine pe alag ho sakta hai.
-
-### Priority, limit, aur dedupe
-
-Har job priority queue mein jaati hai. Priority queue ek aisi line hai jiska front urgent kaam ka hai. Password reset abhi chahiye. Weekly digest intezar kar sakta hai. Reset aage baithta hai, digest peeche. Bina is aage-peeche ke dono ek hi line mein hain, aur reset digest ke peeche atak sakta hai. Is file mein queue ka code nahi hai. Rule yahi hai: urgent job pehle nikle.
-
-Rate limit per user hai, taaki ek bug 100 SMS na bhej de. 100 is lesson ki chetavni hai, kisi app ka naapa hua volume nahi. Ek loop preference ko bhool kar SMS pe atak sakta hai. Limit us loop ko kaat ti hai. User ka phone aur provider ka bill dono bachte hain. SMS is lesson mein woh channel hai jisme har message pe paisa hai. Push app ke through jaata hai. Email beech ka hai: SMS se sasta, phir bhi muft nahi. Yeh daam lesson ki tasveer hai, kisi bill ka number nahi.
-
-Provider fail hota hai. Retry backoff ke saath hota hai: agla try turant nahi, thodi wait ke baad, warna girte provider pe aur load jata hai. Retry wahi event dobara bhej sakta hai. Provider ka webhook bhi dohra sakta hai. Webhook woh wapas call hai jis mein provider kehta hai ki send ho gaya, aur woh call do baar aa sakti hai. Dono repeats ka ilaj ek hai: event id. Same id doosri baar unique send nahi badhati.
-
-`DedupeSend` ids `{7, 8, 7, 9}` padhta hai. `seen` ki length 10 hai, kyunki sabse bada id 9 hai aur slot 0 se 9 tak hai. Yeh production wala set nahi hai. `unique` 0 se shuru hota hai. 7 pe `seen[7]` 0 hai, woh 1 hota hai, unique 1. 8 pe unique 2. 7 dubara aata hai, `seen[7]` pehle se 1 hai, body chhoot jaati hai. 9 pe unique 3. Print 3 hai. Chaar arrivals, teen sends. Doosri 7 na retry ho na webhook, count ek hi rehta hai.
-
-:::diagram
-title: Ek event allowed channels tak jaata hai
-caption: Fee due ek event hai. Preference row channels kaat ti hai, priority queue urgent job aage rakhti hai, aur provider sirf nayi event id bhejta hai.
-lane: event | preference | priority queue | provider
-:::
-
-| | push | SMS | email |
+| | Push | SMS | Email |
 | --- | --- | --- | --- |
 | Kya hai | App ka banner | Phone pe text | Inbox ka letter |
-| Speed | App ho to jaldi | Phone pe jaldi | Der se khul sakta hai |
-| Cost | Is lesson mein sasta, app ke through | Har message pe paisa | SMS se sasta, phir bhi muft nahi |
-| Kab use karo | User ke paas app ho | Push band ho aur phone pe chahiye | Baad mein kholne wala record |
-| Common pitfall | App na ho to pohchta nahi | Loop 100 messages bhej sakta hai | Fee due late dikh sakti hai |
-
-Kaun sa chunoon? Teenon mein se woh jo preference row 1 kahe. Is file mein push aur email, SMS nahi, isliye jobs 2. Urgent ho to queue ke aage. Dubara aaye to event id se ek hi send. 2 aur 3 lesson ke prints hain. Prefs ya ids badlo to prints badlenge.
-
-Dobara. `{1, 0, 1}` ka yog 2 hai. `{7, 8, 7, 9}` mein 7 do baar hai, unique 3 hai. Choice process ke andar nahi, row mein hai. Reset digest se aage hai.
+| Speed | App ho to fast | Phone pe fast | Der se khul sakta hai |
+| Cost | App ke through sasta | Har message pe paisa | SMS se sasta, muft nahi |
+| Common pitfall | App na ho to nahi pahunchta | Bug loop 100 SMS bhej sakta hai | Urgent alert late dikh sakta hai |
 
 ## Example
 
-Pehle jobs. Phir dedupe. Guess: 2, phir 3.
+Brute tarika hai request thread ke andar hi teeno channels pe synchronously call karna, bina shared preferences aur bina dedupe ke: checkout slow hota hai, SMS opt-out ignore hota hai, aur retry pe user ko do SMS milte hain.
 
-```java ChannelJobs.java run
-public class ChannelJobs {
-    public static void main(String[] args) {
-        // push, sms, email: 1 means the user allowed it
-        int[] prefs = {1, 0, 1};
-        int jobs = 0;
-        for (int pref : prefs) jobs += pref;
-        System.out.println(jobs);
-    }
-}
-```
+Better tarika hai async queue aur shared preference row (`{1, 0, 1}` -> `2` jobs) lagana, par ek hi FIFO queue aur bina `event_id` dedupe ke — jisse password reset weekly digest ke peeche ruk jaata hai aur webhook retry duplicate bhej deta hai.
 
-**Expected output**
+Optimal tarika hai shared preference store + priority queues (`high` vs `bulk`) + per-user rate limit + shared `event_id` dedupe table jo `[7, 8, 7, 9]` ko `3` unique sends mein badalta hai.
 
-```output
-2
-```
-
-```java DedupeSend.java run
-public class DedupeSend {
-    public static void main(String[] args) {
-        // event 7 arrives twice and must send once
-        int[] ids = {7, 8, 7, 9};
-        int[] seen = new int[10];
-        int unique = 0;
-        for (int id : ids) {
-            if (seen[id] == 0) {
-                seen[id] = 1;
-                unique += 1;
-            }
-        }
-        System.out.println(unique);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-```
-
-`ChannelJobs` ki comment kehti hai ki push, sms, aur email hain, aur 1 ka matlab allowed hai. `prefs` `{1, 0, 1}` hai. `jobs` 0 se shuru hota hai. Loop pehla 1 jodta hai, jobs 1. Phir 0 jodta hai, jobs 1 rehta hai. Phir 1 jodta hai, jobs 2. `println` 2 likhta hai. Beech wala 0 SMS hai. SMS ki job is yog mein nahi hai.
-
-`DedupeSend` ki comment kehti hai ki event 7 do baar aata hai aur ek baar send hona chahiye. `ids` `{7, 8, 7, 9}` hai. `seen` das zeros hai. `unique` 0 hai. 7 pe slot khali hai, unique 1. 8 pe unique 2. Doosra 7 slot bhara paata hai, isliye unique nahi badhta. 9 pe unique 3. `println` 3 likhta hai. Chaar ids, teen sends. `seen` ki length 10 is lesson ke chhote ids ke liye hai.
-
-Khud try karo. SMS bhi on ho to jobs kitne bante? File kya print karti hai?
-
-:::answer
-3. Prefs `{1, 1, 1}` ka yog 3 hota. File `{1, 0, 1}` rakhti hai, isliye 2 print hota hai. Beech wala 0 hatao to SMS ki job jud jaati hai. `DedupeSend` phir bhi 3 print karta hai.
+:::diagram
+title: Ek event allowed channels tak jaata hai
+caption: Fee due ek event hai. Shared preference row channels filter karti hai, priority queue urgent job aage rakhti hai, aur dedupe store sirf nayi event ID bhejta hai.
+lane: event | preference | priority queue | provider
 :::
+
+Shared preference aur dedupe ledger ka SQL contract aisa dikhta hai:
+
+```sql illustrative
+CREATE TABLE user_notification_prefs (
+  user_id      UUID PRIMARY KEY,
+  push_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  sms_enabled  BOOLEAN NOT NULL DEFAULT FALSE,
+  email_enabled BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE notification_dedup (
+  event_id     TEXT NOT NULL,
+  channel      TEXT NOT NULL,
+  sent_at      TIMESTAMPTZ NOT NULL,
+  PRIMARY KEY (event_id, channel)
+);
+```
+
+Router se priority queue mein jaane wala dispatch contract:
+
+```json
+{
+  "event_id": "evt_7",
+  "user_id": "u_42",
+  "priority": "high",
+  "allowed_channels": ["push", "email"],
+  "skipped_channels": ["sms"]
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Allowed channel jobs | `prefs = {push: 1, sms: 0, email: 1}` | `2` jobs (`push`, `email`) |
+| Unique sends | Arrivals `[7, 8, 7, 9]` with dedup | `3` unique sends (`7` deduped) |
+| Per-user SMS cap | Max `5` SMS/user/hour | Blocks 100-SMS infinite loop bug |
+| Priority queue SLA | Separate `high` and `bulk` queues | Reset `< 1 s`; digest `< 5 min` |
+| Dedup store (24h TTL) | 10M events/day × 64 B/key | 640 MB/day in Redis/DB |
+
+## Dry run
+
+Maan lo `evt_7` ("fee due") user `u_42` ke liye aata hai. Notification router shared `user_notification_prefs` padhta hai: push `1`, SMS `0`, email `1` — isliye `2` jobs (`push`, `email`) banti hain aur SMS skip hota hai. Dono jobs `high` priority queue mein jaati hain taaki weekly digest ke peeche na rukein. Worker `notification_dedup` mein `(evt_7, push)` aur `(evt_7, email)` insert karke send karta hai. Jab retry ya provider webhook se `[7, 8, 7, 9]` mein doosri baar `7` aata hai, to primary key conflict use skip kar deta hai, aur total unique sends `3` rehti hain.
 
 ## Common mistakes
 
-- User ki choice sirf app process mein rakhna. Doosri machine use nahi dekhegi.
-- Event 7 ki doosri arrival ko doosra send kehna. Unique 3 hai, chaar arrivals nahi.
-- SMS off hone pe bhi SMS job banana. Beech wala pref 0 hai, jobs 2 hain.
-- Password reset ko weekly digest ke peeche chhod dena.
-- 100 SMS ko kisi app ka naapa hua volume kehna. Woh loop ki chetavni hai.
+- User preference sirf ek app server ki memory mein rakhna; doosri machine purana SMS setting use kar legi.
+- Event `7` ki doosri arrival ko alag send maan lena; dedupe ke saath `[7, 8, 7, 9]` se `3` unique sends hoti hain.
+- SMS off (`0`) hone par bhi SMS job queue mein daal dena.
+- Password reset aur weekly digest ko ek hi FIFO queue mein daalna.
+- Per-user rate limit na lagana, jisse ek retry bug 100 SMS bhej kar user aur bill dono kharab kare.
 
 ## Summary
 
-- **Jobs.** Push on, SMS off, email on, isliye `{1, 0, 1}` ka yog 2 hai.
-- **Row.** Preference shared row mein rehti hai, ek process ki memory mein nahi.
-- **Queue.** Password reset weekly digest se aage baithta hai, urgent pehle niklata hai.
-- **Dedupe.** Ids 7, 8, 7, aur 9 mein 7 do baar hai, unique sends 3 rehte hain.
-- **Limit.** Per user limit ek bug ko 100 SMS bhejne se rokne ke liye hai.
-
-Agle chapter mein file storage hai. Notification chhota message hai. Agle chapter mein badi file chunks mein banti hai, metadata database mein rehta hai, aur bytes blob storage mein.
+- **Channel filtering.** Shared preference `{1, 0, 1}` se sirf `2` jobs (`push`, `email`) banti hain.
+- **Shared state.** Preferences aur dedupe keys shared store mein rehti hain, process memory mein nahi.
+- **Priority queues.** Password reset aur OTP high-priority queue mein weekly digest se aage chalte hain.
+- **Event-ID dedupe.** Retries aur duplicate webhooks `[7, 8, 7, 9]` mein se `7` ko skip karke `3` unique sends rakhte hain.
+- **Rate limiting.** Per-user caps bug loops aur runaway SMS bills ko rokte hain.
 
 ## Practice
 
-1. `ChannelJobs` kya print karta hai, aur 2 kaise banta hai?
+1. Agar user ke preferences `{push: 1, sms: 0, email: 1}` hon to kitni jobs banengi, aur agar SMS bhi `1` kar dein to kitni?
 
 :::answer
-2. Prefs push 1, SMS 0, email 1 hain. Loop 1, phir 0, phir 1 jodta hai. SMS ka 0 job nahi banata. Yeh shared row ka yog hai, process ki private memory nahi. SMS bhi 1 hota to yog 3 hota. File wahi `{1, 0, 1}` print karti hai.
+`{1, 0, 1}` pe `2` jobs (`push` aur `email`) banengi. Agar SMS bhi `1` ho jaaye (`{1, 1, 1}`), to `3` jobs banengi.
 :::
 
-2. Event 7 do baar aaye to unique 3 kyun rehta hai?
+2. Jab event IDs `[7, 8, 7, 9]` aati hain to unique sends `3` kyun rehti hain?
 
 :::answer
-Ids 7, 8, 7, aur 9 hain. Pehli 7 `seen` pe 1 likhti hai aur unique 1 karti hai. 8 unique 2 karta hai. Doosri 7 slot ko bhara paati hai, isliye unique nahi badhta. 9 unique 3 karta hai. Retry ho ya webhook, same id doosri copy nahi bhejti. `seen` ki length 10 is lesson ke chhote ids ke liye hai.
+Pehli baar `7` aane par `notification_dedup` mein record insert hota hai (`unique = 1`), `8` par `2`, doosri baar `7` aane par primary key conflict use skip karta hai, aur `9` par `3` hota hai.
+:::
+
+3. Password reset aur weekly digest ko alag priority queues mein kyun rakhte hain?
+
+:::answer
+Weekly digest mein lakhon bulk jobs ho sakti hain. Agar dono ek hi FIFO queue mein hon to urgent password reset lakhon digests ke peeche atak jaayega.
 :::
 
 ## Interview Q&A
 
 :::qa
-Jobs 2 kyun hain jab event ek hai?
+Ek event se 2 jobs kaise banti hain jab event ek hi hai?
 ---
-Event "fee due" hai, send nahi. Preference row batati hai kaun se channels allowed hain. `ChannelJobs` `{1, 0, 1}` jodta hai: push on, SMS off, email on. Yog 2 hai, aur program 2 print karta hai. Beech wala 0 SMS ki job nahi banne deta. Yeh row shared store mein honi chahiye. Sirf ek process ki memory ho to doosri machine SMS phir bhej sakti hai. SMS 1 ho jaye to yog 3 ho jaata hai.
+Event sirf trigger hai ("fee due"). Router shared preference row padhta hai (`push=1, sms=0, email=1`) aur har enabled channel ke liye ek alag delivery job banata hai, isliye 1 event se 2 jobs banti hain.
 :::
 
 :::qa
-Unique sends 3 kyun hain?
+Notification preferences ko app memory ke bajaye shared store mein kyun rakhte hain?
 ---
-`DedupeSend` ids `{7, 8, 7, 9}` padhta hai. 7 pehli baar unique 1 karta hai, 8 unique 2, doosra 7 `seen` mein pehle se hai isliye count nahi badhta, aur 9 unique 3 karta hai. Print 3 hai. Chaar arrivals mein se ek dohra hai. Retry wahi id dubara la sakta hai, aur provider ka webhook bhi dohra sakta hai. Dono ka ilaj same id hai. `seen` ki length 10 is lesson ke chhote ids ke liye hai, production set nahi.
+Multi-server deployment mein user Machine A pe SMS band kar sakta hai aur agla event Machine B pe aa sakta hai. Shared DB ya Redis store ensure karta hai ki har worker same preferences padhe.
 :::
 
 :::qa
-Password reset digest se aage kyun baithta hai?
+Retry aur duplicate provider webhooks ko kaise handle karte ho?
 ---
-Password reset abhi chahiye. Weekly digest intezar kar sakta hai. Priority queue ka front urgent job ka hai, isliye reset aage baithta hai aur digest peeche rehta hai. Bina is order ke dono ek hi line mein hain, aur reset lambi digest line ke peeche atak sakta hai. Is file mein queue ka loop nahi hai. Rule yahi hai. Rate limit alag hai: woh ek bug ko 100 SMS bhejne se rokne ke liye hai, aur 100 kisi app ka naapa hua volume nahi hai.
+Har dispatch ke saath ek unique `event_id + channel` key `notification_dedup` table ya Redis set mein store hoti hai. Retry ya duplicate webhook aane par key pehle se maujood milti hai aur doosri send skip ho jaati hai.
 :::
 
 :::qa
-Preference sirf process mein kyun nahi rakhte?
+Priority queues notification latency ko kaise protect karti hain?
 ---
-Machine A pe user SMS band kare aur choice us process ki memory mein ho, to machine B use nahi dekhti. B phir SMS bhej deti hai, chahe row 0 kehti ho. Preference shared row hai, isliye har machine wahi `{1, 0, 1}` padhti hai aur `ChannelJobs` 2 print karta hai. Doosri machine ka hona yahi test hai. Event id ka dedupe bhi shared hona chahiye, warna doosri machine doosri 7 ko naya send maan leti hai. Yeh lesson ka rule hai, kisi company ka andar ka system nahi.
+OTP aur password resets `high` priority queue mein jaate hain jinke paas dedicated workers hote hain, jabki marketing aur weekly digests `low` priority queue mein rehte hain taaki bulk spikes urgent alerts ko block na karein.
 :::
+
+:::qa
+Per-user rate limiting notification system mein kyun zaroori hai?
+---
+Kisi upstream bug ya retry storm mein ek user ko seconds mein 100 SMS jaa sakte hain. Per-user sliding-window limit (e.g. max 5 SMS/hour) user fatigue aur SMS provider cost dono ko bachati hai.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+
+1. [Amazon SNS mobile push and SMS](https://docs.aws.amazon.com/sns/latest/dg/welcome.html)
+2. [Amazon SQS FIFO and deduplication](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html)
+3. [PostgreSQL composite primary keys](https://www.postgresql.org/docs/current/ddl-constraints.html)
+4. [Redis rate limiting patterns](https://redis.io/glossary/rate-limiting/)
+5. [HTTP 429 Too Many Requests (RFC 6585)](https://www.rfc-editor.org/rfc/rfc6585.html)
+6. [MDN Web Push API](https://developer.mozilla.org/en-US/docs/Web/API/Push_API)

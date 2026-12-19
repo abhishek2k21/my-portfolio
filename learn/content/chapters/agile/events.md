@@ -48,7 +48,7 @@ Chaaron events is order mein rakho, kyunki har ek alag sawal ka jawab hai. Plann
 
 ## Example
 
-Char lines neeche hain. Output se pehle guess karo: kaun si line standup hai. Neeche ka text example output hai, live server nahi.
+Char lines neeche hain. Output se pehle guess karo: kaun si line standup hai.
 
 ```text
 Goal: shopper can see refund status

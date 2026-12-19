@@ -90,7 +90,7 @@ jobs:
         run: echo "unit tests passed"
 ```
 
-Pehle andaaza lagao ki test ki line checkout ke baad aayegi. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki test ki line checkout ke baad aayegi.
 
 ```output
 checkout

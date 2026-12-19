@@ -54,7 +54,7 @@ Dependencies pehle choose karo jab download slow ho, kyunki source har commit ba
 
 ## Example
 
-Sizes example hain. `0B` wala step aksar `ENV` ya `USER` hota hai. Secret is output mein nahi hai. Neeche ka text example output hai, live server nahi.
+Sizes example hain. `0B` wala step aksar `ENV` ya `USER` hota hai. Secret is output mein nahi hai.
 
 ```bash image-history.sh
 docker history demo-api:1

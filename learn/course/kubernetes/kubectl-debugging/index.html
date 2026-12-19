@@ -146,7 +146,7 @@ rules:
     verbs:
       - get
       - list</code></pre></figure>
-<p>Pending pod ka pehla event kya kahega, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.</p>
+<p>Pending pod ka pehla event kya kahega, yeh pehle guess karo.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Events:
   Warning  FailedScheduling  0/1 nodes are available: insufficient cpu</code></pre></figure>
 <p><code>insufficient cpu</code> request fit nahi hui. Image pull is event mein nahi hai. Node ka naam sample nahi, kyunki schedule hua hi nahi. <code>worker-1</code> yahan mat assume karo.</p>
@@ -217,7 +217,7 @@ rules:
     verbs:
       - get
       - list</code></pre></figure>
-<p>Guess what the first event says for a Pending pod before you read the output. The text below is example output, not a live cluster.</p>
+<p>Guess what the first event says for a Pending pod before you read the output.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Events:
   Warning  FailedScheduling  0/1 nodes are available: insufficient cpu</code></pre></figure>
 <p><code>insufficient cpu</code> means the request did not fit. The image pull is not in this event. There is no node name in the sample, because scheduling never happened. Do not assume <code>worker-1</code> here.</p>

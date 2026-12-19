@@ -4,7 +4,7 @@ slug: boundary-values
 section: testing-basics
 description: "Bug range ke edge pe baithta hai. Fee 1 se 100 tak hai, dono ends shamil, to 0 aur 101 fail hain aur 1 aur 100 pass."
 tags: ["boundary", "off-by-one", "inclusive"]
-code: java
+code: none
 template: concept
 ---
 
@@ -48,59 +48,27 @@ Off-by-one ulta bhi hota hai. `fee <= 101` `101` ko andar le aata hai. Pehla mod
 
 Inclusive requirement ho to `<= 100` wala check chuno, kyunki `100` legal hai. `< 100` tab dikhao jab aap off-by-one samjha rahe ho, kyunki wahi `100` ko fail karta hai.
 
-Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh pass aur fail print karte hain taaki edge dikhe. Koi fee yahan charge nahi hoti.
-
 ## Example
 
-Pehla model `0`, `1`, `100`, aur `101` ko inclusive rule se mark karta hai. Char lines guess karo.
+Pehla test-case table `0`, `1`, `100`, aur `101` ko inclusive rule (`1` se `100` dono shamil) ke hisaab se check karta hai. Har row ka expected result guess karo.
 
-```java InclusiveFee.java run
-public class InclusiveFee {
-    public static void main(String[] args) {
-        // lesson model: a fee allows 1 to 100 inclusive, so 0 and 101 fail
-        int[] fees = {0, 1, 100, 101};
-        for (int fee : fees) {
-            String mark = (fee >= 1 && fee <= 100) ? "pass" : "fail";
-            System.out.println(fee + ":" + mark);
-        }
-    }
-}
-```
+| Case ID | Input Fee | Rule | Expected Result | Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| BV-01 | `0` | `1 <= fee <= 100` | Fail | `1` se kam hai, lower bound ke bahar |
+| BV-02 | `1` | `1 <= fee <= 100` | Pass | Lower end shamil hai |
+| BV-03 | `100` | `1 <= fee <= 100` | Pass | Upper end shamil hai |
+| BV-04 | `101` | `1 <= fee <= 100` | Fail | `100` se zyada hai, upper bound ke bahar |
 
-`100` pass hai ya fail? Guess karke output padho.
+`0` fail hai kyunki woh `1` se bahar hai. `1` pass hai kyunki neeche wala end shamil hai. `100` pass hai kyunki upar wala end shamil hai. `101` fail hai kyunki woh `100` se bahar hai. `<=` hi woh shart hai jo `100` ko andar rakhta hai. Beech ka `40` is table mein nahi hai, kyunki woh edge nahi hai.
 
-```output
-0:fail
-1:pass
-100:pass
-101:fail
-```
+Doosra test-case table dikhata hai ki agar implementation galti se `fee < 100` check kare to upper edge pe kya hota hai.
 
-`0` fail hai kyunki woh `1` se bahar hai. `1` pass hai kyunki neeche wala end shamil hai. `100` pass hai kyunki upar wala end shamil hai. `101` fail hai kyunki woh `100` se bahar hai. `<=` hi woh sign hai jo `100` ko andar rakhta hai. Beech ka `40` is print mein nahi hai, kyunki woh edge nahi hai.
+| Case ID | Input Fee | Expected (Inclusive) | Actual (`fee < 100`) | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| BV-05 | `99` | Pass | Pass | Pass |
+| BV-06 | `100` | Pass | Fail | Bug (Off-by-one) |
 
-Doosra model wahi range `fee < 100` se check karta hai. `100` ki line guess karo.
-
-```java OffByFee.java run
-public class OffByFee {
-    public static void main(String[] args) {
-        // lesson model: fee < 100 drops the included edge, so 100 fails
-        int[] fees = {99, 100};
-        for (int fee : fees) {
-            String mark = (fee >= 1 && fee < 100) ? "pass" : "fail";
-            System.out.println(fee + ":" + mark);
-        }
-    }
-}
-```
-
-`99` pass rahega ya `100`? Guess karke output padho.
-
-```output
-99:pass
-100:fail
-```
-
-`99` pass hai kyunki woh `100` se chhota hai. `100` fail hai kyunki `<` usse bahar phenk deta hai. Requirement inclusive hai, isliye yeh fail bug hai. Sirf `99` wala case is bug ko nahi dekhta. Dono programs ka farq sirf upar wale sign ka hai.
+`99` pass hai kyunki woh `100` se chhota hai. `100` fail hai kyunki `<` usse bahar phenk deta hai. Requirement inclusive hai, isliye yeh fail bug hai. Sirf `99` wala case is bug ko nahi dekhta. Dono tables ka farq sirf upar wale sign ka hai.
 
 Khud try karo. Rule ab `fee < 100` sach mein ho, inclusive nahi. `100` pass hona chahiye ya fail, aur `99` kya karega?
 

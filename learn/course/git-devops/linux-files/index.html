@@ -133,7 +133,7 @@
 <table><thead><tr><th></th><th>Hard link</th><th>Symlink</th></tr></thead><tbody><tr><td>Kya hai</td><td>Doosra naam, same inode</td><td>Alag inode jisme target path ka text hai</td></tr><tr><td>Syntax</td><td><code>ln existing newlink</code></td><td><code>ln -s target link</code></td></tr><tr><td>Kab use karo</td><td>Same filesystem pe doosra equal naam</td><td>Doosri disk, ya aisa shortcut jo toot sake</td></tr><tr><td>Speed ya memory</td><td>Extra naam, data blocks share</td><td>Chhoti path string, follow karne pe target padhta hai</td></tr><tr><td>Common pitfall</td><td>Doosri disk pe <code>ln</code> fail ho jaata hai</td><td>Link move karne pe relative target toot jaata hai</td></tr></tbody></table>
 <p>Same disk pe doosra equal naam chahiye to hard link choose karo, aur path badal sakta ho ya disk alag ho to symlink, kyunki hard link inode number share karta hai aur symlink sirf text rakhti hai.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Commands <code>~/demo</code> ke andar chalti hain. Owner, size, aur time aapki machine pe alag honge. Neeche ka text example output hai, live server nahi.</p>
+<p>Commands <code>~/demo</code> ke andar chalti hain. Owner, size, aur time aapki machine pe alag honge.</p>
 <figure class="code"><figcaption><span>list-demo.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>mkdir -p ~/demo
 printf 'rice\n' &gt; ~/demo/menu.txt
 ls -la ~/demo</code></pre></figure>
@@ -195,7 +195,7 @@ drwxr-xr-x 3 dev dev 4096 Dec  6 10:00 ..
 <table><thead><tr><th></th><th>Hard link</th><th>Symlink</th></tr></thead><tbody><tr><td>What it is</td><td>Another name, the same inode</td><td>A separate inode that holds the target path as text</td></tr><tr><td>Syntax</td><td><code>ln existing newlink</code></td><td><code>ln -s target link</code></td></tr><tr><td>When to use</td><td>A second equal name on the same filesystem</td><td>Another disk, or a shortcut that is allowed to break</td></tr><tr><td>Speed or memory</td><td>An extra name, and the data blocks are shared</td><td>A short path string, and a follow reads the target</td></tr><tr><td>Common pitfall</td><td><code>ln</code> fails on another disk</td><td>Moving the link breaks a relative target</td></tr></tbody></table>
 <p>Pick a hard link when you need a second equal name on the same disk, and a symlink when the path may change or the disk differs, because a hard link shares an inode number and a symlink stores only text.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The commands run inside <code>~/demo</code>. Owner, size, and time will differ on your machine. The text below is example output, not a live server.</p>
+<p>The commands run inside <code>~/demo</code>. Owner, size, and time will differ on your machine.</p>
 <figure class="code"><figcaption><span>list-demo.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>mkdir -p ~/demo
 printf 'rice\n' &gt; ~/demo/menu.txt
 ls -la ~/demo</code></pre></figure>

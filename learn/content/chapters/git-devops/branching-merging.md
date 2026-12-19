@@ -58,7 +58,7 @@ Seedhi personal history ho to fast-forward choose karo, aur feature ki boundary 
 
 ## Example
 
-`~/demo` mein `feature/menu` pe commit ho aur working tree saaf ho. Neeche ka text example output hai, live server nahi.
+`~/demo` mein `feature/menu` pe commit ho aur working tree saaf ho.
 
 ```bash merge-feature.sh
 git switch main

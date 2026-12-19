@@ -107,7 +107,7 @@
       <p class="kicker"><a href="../">CI/CD with Jenkins &amp; GitHub Actions</a> · Chapter 3 of 8</p>
       <p class="lede">Controller schedule karta hai, agent steps chalata hai, aur label machine chunta hai.</p>
       <ul class="meta">
-        <li>9 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=jenkins">jenkins</a> <a class="tag" href="../../../search/?tag=agent">agent</a> <a class="tag" href="../../../search/?tag=label">label</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-do-role-alag-kyun-hain">Do role alag kyun hain</a></li><li><a href="#hi-controller-pe-build-mat-chalao">Controller pe build mat chalao</a></li><li><a href="#hi-label-tag-hai-scan-nahi">Label tag hai, scan nahi</a></li><li><a href="#hi-any-tabhi-theek-hai-jab-tools-same-hon">any tabhi theek hai jab tools same hon</a></li><li><a href="#hi-sample-agent-start-nahi-karta">Sample agent start nahi karta</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -148,7 +148,7 @@
         }
     }
 }</code></pre></figure>
-<p>Pehle andaaza lagao ki message mein kaun sa label aayega. Neeche ka text example output hai, live server nahi.</p>
+<p>Pehle andaaza lagao ki message mein kaun sa label aayega.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>run on a linux agent
 Finished: SUCCESS</code></pre></figure>
 <p>Echo line agent pe chalne wale step ko dikhati hai. <code>Finished: SUCCESS</code> sample ka end hai. Live run mein node ka naam aur timestamps extra aayenge. Waiting for agent ka matlab label se koi free agent nahi mila. Yeh page ne woh wait nahi kiya.</p>
@@ -217,7 +217,7 @@ Finished: SUCCESS</code></pre></figure>
         }
     }
 }</code></pre></figure>
-<p>Guess which label appears in the message. The text below is example output, not a live server.</p>
+<p>Guess which label appears in the message.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>run on a linux agent
 Finished: SUCCESS</code></pre></figure>
 <p>The echo line shows the step that would run on the agent. <code>Finished: SUCCESS</code> is the end of the sample. A live run adds a node name and timestamps. Waiting for an agent means no free agent carried that label. This page did not perform that wait.</p>

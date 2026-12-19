@@ -54,7 +54,7 @@ Pick quotes for a path and a name, because a space and an empty string without q
 
 ## Example
 
-`~/demo/hello.sh` prints the default `demo` when you run it with no argument. This file is not executed here. The text below is example output, not a live server.
+`~/demo/hello.sh` prints the default `demo` when you run it with no argument. This file is not executed here.
 
 ```bash hello.sh
 #!/usr/bin/env bash

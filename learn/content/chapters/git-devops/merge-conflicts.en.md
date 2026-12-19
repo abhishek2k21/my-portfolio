@@ -56,7 +56,7 @@ In a source file, read the markers and write the final text, and pick `--ours` o
 
 ## Example
 
-In `~/demo`, a merge on `main` is unfinished and `menu.txt` is unmerged. `UU` means both sides changed the file. The text below is example output, not a live server.
+In `~/demo`, a merge on `main` is unfinished and `menu.txt` is unmerged. `UU` means both sides changed the file.
 
 ```bash see-conflict.sh
 git status --short

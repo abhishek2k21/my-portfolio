@@ -58,7 +58,7 @@ For a review, pick three dots, because they show the feature side and do not pul
 
 ## Example
 
-`~/demo` is a local repo that has `main` and `feature/menu`. The hashes will differ in your repo. The text below is example output, not a live server.
+`~/demo` is a local repo that has `main` and `feature/menu`. The hashes will differ in your repo.
 
 ```bash read-log.sh
 git log --oneline --graph --decorate -5

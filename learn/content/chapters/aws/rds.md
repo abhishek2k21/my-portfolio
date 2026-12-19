@@ -10,7 +10,7 @@ template: concept
 
 ## Why it matters
 
-Database ko internet pe khol doge to koi bhi port try kar sakta hai, aur password JSON mein ho to git use pakad leti hai. Asli job mein aap SQL likhte ho, host ka patch AWS karta hai, aur master password file se bahar rehta hai. Interviewer engine, public flag, aur Secrets Manager poochta hai. Yeh chapter woh managed database sikhata hai. Endpoint yahan invent nahi hota. Yeh page AWS call nahi karti.
+Database ko internet pe khol doge to koi bhi port try kar sakta hai, aur password JSON mein ho to git use pakad leti hai. Asli job mein aap SQL likhte ho, host ka patch AWS karta hai, aur master password file se bahar rehta hai. Interviewer engine, public flag, aur Secrets Manager poochta hai. Yeh chapter woh managed database sikhata hai. Sample mein endpoint nahi hai, kyunki woh instance create hone par banta hai. Yeh page AWS call nahi karti.
 
 ## Definition
 
@@ -22,7 +22,7 @@ Chhota example ka identifier `demo-orders-db` hai, jo placeholder hai. `MasterUs
 
 ### Aap SQL likhte ho, host AWS sambhalta hai
 
-Engine `postgres` is sample mein hai. MySQL bhi choose ho sakta hai, lekin ek lesson mein ek engine kaafi hai. Version baad mein pin karna. Abhi itna hai ki SQL aapka kaam hai aur operating system ka patch aapka roz ka SSH kaam nahi hai. Endpoint hostname tab banta hai jab instance create hota hai. Main use invent nahi karunga, jaise koi fake host name. Jab apna instance banao tab console woh host dikhayega. Use is page pe wapas mat likhna. Docs [RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html) pe field naam check karo.
+Engine `postgres` is sample mein hai. MySQL bhi choose ho sakta hai, lekin ek lesson mein ek engine kaafi hai. Version baad mein pin karna. Abhi itna hai ki SQL aapka kaam hai aur operating system ka patch aapka roz ka SSH kaam nahi hai. Endpoint hostname tab banta hai jab instance create hota hai, isliye sample mein koi fake host name nahi hai. Jab apna instance banao tab console woh host dikhayega. Use is page pe wapas mat likhna. Docs [RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html) pe field naam check karo.
 
 `DBInstanceClass` `db.t3.micro` chhota class hai, test ke liye. `AllocatedStorage` `20` ka matlab 20 gibibyte lesson ke hisaab se hai, kisi database ka measured size nahi. Production size apne data se aayegi. Chhota class practice ke baad band ya delete karna zaroori hai, kyunki RDS running rehne pe bill banata hai. Yeh page instance create nahi karti. Example output shape dikhata hai, live endpoint nahi.
 
@@ -76,7 +76,7 @@ Neeche ki create request password field nahi rakhti. Identifier placeholder hai.
 }
 ```
 
-Pehle andaaza lagao ki password output mein dikhega ya nahi. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki password output mein dikhega ya nahi.
 
 ```output
 shape accepted
@@ -90,7 +90,7 @@ Output shape dikhata hai. Identifier placeholder hai. Password field absent hai.
 Khud try karo. `PubliclyAccessible` false kyun rehta hai?
 
 :::answer
-False database ko internet pe direct nahi kholta. App network ke andar se judti hai. True sirf isliye mat karna ki laptop se connect easy lage. Security group id yahan invent nahi hai. Password phir bhi JSON mein nahi likhte.
+False database ko internet pe direct nahi kholta. App network ke andar se judti hai. True sirf isliye mat karna ki laptop se connect easy lage. Is sample mein security group id nahi hai, kyunki woh id account ke andar banti hai. Password phir bhi JSON mein nahi likhte.
 :::
 
 ## Common mistakes
@@ -106,7 +106,7 @@ False database ko internet pe direct nahi kholta. App network ke andar se judti 
 - **Managed.** Aap SQL likhte ho. AWS host patch karta hai. Yeh EC2 jaisa roz ka SSH nahi hai.
 - **Engine.** Sample postgres hai. Class `db.t3.micro` aur storage `20` lesson choices hain.
 - **Password.** Field absent hai. `ManageMasterUserPassword` true use Secrets Manager mein rakhta hai.
-- **Private.** `PubliclyAccessible` false hai. Security group id invent nahi ki gayi.
+- **Private.** `PubliclyAccessible` false hai. Security group id account ke andar banti hai.
 - **Name.** `demo-orders-db` placeholder hai. Endpoint is file mein nahi hai.
 
 Agle chapter IAM mein aap principal, action, aur least privilege padhoge.
@@ -130,7 +130,7 @@ Yeh lesson choice hai, kisi database ka measured size nahi. Production size apne
 :::qa
 RDS aur EC2 pe khud ka database alag kyun hain?
 ---
-RDS pe main engine chunta hoon, jaise postgres, aur SQL likhta hoon. Host ka patch AWS karta hai. EC2 pe main operating system aur engine dono sambhalta hoon. Sample mein PubliclyAccessible false hai aur password JSON mein nahi hai. ManageMasterUserPassword true secret ko Secrets Manager mein rakhta hai. Account id aur endpoint is file mein nahi hain.
+RDS pe aap engine chunte ho, jaise postgres, aur SQL likhte ho. Host ka patch AWS karta hai. EC2 pe aap operating system aur engine dono sambhalte ho. Sample mein PubliclyAccessible false hai aur password JSON mein nahi hai. ManageMasterUserPassword true secret ko Secrets Manager mein rakhta hai. Account id aur endpoint is file mein nahi hain.
 :::
 
 :::qa
@@ -142,7 +142,7 @@ Yeh MasterUsername hai, placeholder username. Password field sample mein hai hi 
 :::qa
 PubliclyAccessible false ka matlab kya hai?
 ---
-Database internet pe direct open nahi hota. App ko network ke andar se jodna chahiye. Laptop se easy connect ke liye true mat karna. Security group id is JSON mein nahi hai, kyunki woh account ke andar banti hai aur main use invent nahi karta. Port field bhi nahi hai. Public flag aur password pehle seekho.
+Database internet pe direct open nahi hota. App ko network ke andar se jodna chahiye. Laptop se easy connect ke liye true mat karna. Is sample mein security group id nahi hai, kyunki woh id account ke andar banti hai. Port field bhi nahi hai. Public flag aur password pehle seekho.
 :::
 
 :::qa

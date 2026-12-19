@@ -2,156 +2,176 @@
 title: Observability
 slug: observability
 section: system-design
-description: A budget of 0.1 percent of one million calls is 1000 failures, and 999000 calls must pass.
+description: A 0.1 percent error budget on one million calls is 1,000 failures, requiring 999,000 calls to pass for a 99.9 percent SLO.
 tags: [logs, metrics, slo]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Without a signal you restart in the dark, and you cannot tell which call died. You cannot say what the system did without a log, a metric, and a trace. Where you'll see this in a real job, one error line does not ring the phone. A burning budget does. An interviewer wants the four signals named apart. In this lesson 0.1 percent of one million calls is 1000 failures, and 999000 calls must pass.
+Without telemetry signals, engineers restart services in the dark with no idea which call failed or why. In production, a single error log line should never wake an engineer; a burning error budget should. An interviewer expects you to distinguish logs, metrics, traces, and SLOs clearly. In this lesson, a `0.1%` error budget on `1,000,000` requests equals `1,000` allowed failures, meaning `999,000` calls must succeed.
 
 ## Definition
 
-Logs, metrics, and traces are the signals that tell you what the system did. That is observability. A log is one event. A metric is one number. A trace is the hops of one request.
+Observability rests on three core signals: a **Log** is a timestamped event record (what one call did, tagged with a `trace_id`), a **Metric** is a numeric counter or latency gauge tracked over time, and a **Trace** connects all service hops (spans) for a single request to pinpoint which hop was slow.
 
-An SLO is the budget you promise. An SLI is the number you measure. An alert is the page that wakes a person. Those three names do not change the signals.
+An **SLI** (Service Level Indicator) is the ratio you measure (such as request success rate or p99 latency), an **SLO** (Service Level Objective) is the target promise (`99.9%` success), and the **Error Budget** is the allowed failure margin (`0.1%` = `1/1000`). Alerts should page only when the error budget is burning rapidly, not on every isolated error line or noisy dashboard chart. Keeping logs, metrics, traces, and SLOs distinct ensures you know which signal wakes a human and which signals help debug the root cause.
 
-Here is the tiny example. `ErrorBudget` divides 1000000 by 1000 and prints 1000. `GoodCalls` prints 999000. The budget is 1000 failures. 999000 calls must pass. This is not a measured error rate from a company.
-
-## How it works
-
-### The log
-
-A log is an event. This request did this, at this time, with this id. The detail of one failure sits here. You join the lines of that call with the request id. One million lines are not a page. A person does not stand up from reading them.
-
-If the phone rings on every error, the log becomes noise. The real budget slips past. Keep the log. Do not make the log the alert. A list of ten vendor products is not this chapter. The name of a tool does not change the signal. An event stays an event, whether it sits in a file or in a collector. You ask which call this line belongs to.
-
-### The metric and the budget
-
-A metric is a number that moves with time. `ErrorBudget` sets requests to 1000000 and divides by 1000. 1000000 / 1000 = 1000. The comment says this is 0.1 percent of one million. The program prints 1000. That is a budget of 1000 failures in this lesson. Each failure is one unit of the budget. Past 1000 you have broken the promise.
-
-`GoodCalls` subtracts 1000 from 1000000 and prints 999000. That means 999000 calls must pass if the whole budget is 1000 failures. This is the floor for success. Add 1000 failures and 999000 successes and you are back at 1000000. The arithmetic is straight because the lesson wrote the percent as a divide by 1000. 0.1 percent = 1/1000.
-
-The SLO is the promise. In this lesson that promise is 99.9 percent success. The other side is a 0.1 percent failure budget. The SLI is the ratio you actually count. The budget is the share you can still spend. The page rings when the budget is burning, or when it is gone. It does not ring on one error line. It also does not ring for a wall of fifty charts, until one of those charts is the budget.
-
-### The trace
-
-A trace is the hops of one request. Gateway, then search, then a store. Each hop is a span. The metric says "slow." The trace says "which hop." A trace is not a log, because it is not the diary of one event. A trace is not the budget either, because a list of hops is not a promise.
-
-You open the trace after the number has already said something is wrong. Keeping a trace of every request can be expensive. This lesson does not print a sample rate. It only keeps the names apart.
-
-### Which page
-
-The page that wakes a person is the one tied to budget burn. For example, failures in this hour ate a large share of the budget. Then you stand up. Open the log first. Then the trace. Do the reverse and you read lines all night. In the morning you learn the budget was already gone yesterday.
-
-The page should be rare. Do not page on every metric. Page only on the signal that breaks the promise, or sits close to breaking it. Do not paste 1000 and 999000 onto a graph and call it a company SLO. These are inputs in this file. If requests were 100000, the budget would be 100, because the divide is still by 1000. The percent stays the same. The count changes. That formula is worth keeping. It is not a fixed outage.
-
-| | log | metric | trace | SLO |
+| | Log | Metric | Trace | SLO |
 | --- | --- | --- | --- | --- |
-| What it is | One event | One number | The hops of a request | A budget of failures |
-| When | The detail of one call | A rate, and the burn | Which hop is slow | What you promised |
-| In this lesson | An event, not a count | 1000 failures | Hops, not a product list | 0.1 percent, 999000 pass |
-| Page | A human does not stand up for every line | A human stands up on budget burn | A trace is a clue, not the page | When the budget is gone, page |
-| Mistake | Making the log the alert | Calling a number a trace | Keeping a trace of every request | Calling the SLO the name of a tool |
-
-Which signal should you pick? You want all four. The jobs differ. The log is detail. The metric is a count. The trace is hops. The SLO is the budget. The page sits only on the budget. A vendor catalogue is not the answer to this question.
+| What it is | One event record | Numeric time-series | Hops (spans) of one request | Failure budget promise |
+| Question | What failed in this call? | What is the rate and burn? | Which hop is slow? | Is our promise breaking? |
+| Alert rule | Never page per log line | Page on budget burn | Clue, not an alert | Fast budget burn -> page |
 
 ## Example
 
-First the budget. Then the calls that must pass. The guess is 1000, then 999000.
+Brute is paging the on-call engineer on every `ERROR` log line: across `1,000,000` calls, transient errors happen daily, causing alert fatigue and hiding real outages.
 
-```java ErrorBudget.java run
-public class ErrorBudget {
-    public static void main(String[] args) {
-        // 0.1 percent of one million requests
-        int requests = 1000000;
-        int budget = requests / 1000;
-        System.out.println(budget);
-    }
+Better is building 50 metric dashboards and tracing 100% of requests with no SLO or error budget: trace storage costs explode and engineers still cannot tell which chart warrants a page.
+
+Optimal combines structured JSON logs (carrying `trace_id`), a `99.9%` SLO (`1,000` error budget / `999,000` good calls per `1,000,000` requests), burn-rate alerts, and sampled distributed traces (`5%` baseline plus error-triggered).
+
+:::diagram
+title: Signals to error-budget alert
+caption: Structured logs, metrics, and traces capture request behavior, while only SLO error-budget burn wakes the on-call engineer.
+lane: request (trace_id) | metrics & logs | SLO error budget | on-call page
+:::
+
+The SLO and error-budget alerting policy in YAML:
+
+```yaml
+observability_policy:
+  service: checkout-api
+  slo_target_percent: 99.9
+  window_requests: 1000000
+  error_budget_failures: 1000
+  good_calls_floor: 999000
+  trace_sampling_rate: 0.05
+  alert_rule:
+    name: FastBudgetBurn
+    trigger: "burn_rate > 14.4x over 1h"
+```
+
+A structured JSON log event emitted when a request fails:
+
+```json
+{
+  "ts": "2026-04-01T11:22:05Z",
+  "level": "ERROR",
+  "service": "checkout-api",
+  "trace_id": "tr_991a",
+  "span_id": "sp_db_04",
+  "status": 500,
+  "latency_ms": 420,
+  "msg": "payment_gateway_timeout"
 }
 ```
 
-**Expected output**
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Error budget (1M calls) | `1,000,000 × 0.1%` (`1/1000`) | `1,000` allowed failures |
+| Good calls floor | `1,000,000 - 1,000` | `999,000` required passes (`99.9%`) |
+| Scaled window (100K calls) | `100,000 × 0.1%` | `100` allowed failures |
+| Trace storage (5% sample) | `1,000,000 × 5%` | `50,000` traces stored |
+| Alert threshold | Error burn exceeds fast threshold | Wakes on-call (no log-line spam) |
 
-```output
-1000
-```
+## Dry run
 
-```java GoodCalls.java run
-public class GoodCalls {
-    public static void main(String[] args) {
-        // the calls that must succeed if the budget is 1000
-        int good = 1000000 - 1000;
-        System.out.println(good);
-    }
-}
-```
-
-**Expected output**
-
-```output
-999000
-```
-
-`ErrorBudget` divides 1000000 by 1000. Integer division gives 1000. That is 0.1 percent, because 1/1000 is that same share. The program prints 1000. `GoodCalls` subtracts that same 1000 from 1000000. It leaves 999000. The two parts are the full count. 999000 + 1000 = 1000000.
-
-If you remember only 1000, you miss the success floor. If you remember only 999000, you forget that the budget is a count of failures. This print is not a page. It is the size of the budget. A page appears when real failures get close to this 1000. The lesson did not measure failures. It printed the count you are allowed. If requests were 100000, the budget would be 100. The 99.9 percent promise would stay.
+Suppose `checkout-api` runs under a `99.9%` SLO over a `1,000,000`-request window, giving an error budget of `1,000` failures and a good-calls floor of `999,000`. During one hour, a slow downstream payment gateway causes `500` errors (burning `50%` of the budget). The burn-rate alert pages the on-call engineer. The engineer first confirms the 5xx spike and p99 latency jump in metrics, filters structured logs to find `trace_id: tr_991a`, and opens the distributed trace to see that span `sp_db_04` took `420 ms` — pinpointing the bottleneck without reading a million log lines.
 
 ## Common mistakes
 
-- Paging on every log line, so a person drops the budget inside the noise.
-- Calling 1000 and 999000 a measured error rate from a company.
-- Calling log, metric, trace, and SLO one word, monitoring.
-- Treating a list of vendor products as observability itself.
-- Calling a trace the budget, or calling the budget a list of hops.
-- Giving SLI and SLO one name. One is a measure. The other is a promise.
+- Paging on every error log line, burying real budget-burning outages inside noise.
+- Calling `1,000` and `999,000` a live company error rate; they are the arithmetic of a `0.1%` SLO.
+- Lumping logs, metrics, traces, and SLOs together under "monitoring" without separating their roles.
+- Storing 100% of distributed traces without sampling, inflating telemetry storage costs.
+- Confusing SLI (the measured ratio) with SLO (the promised target).
 
 ## Summary
 
-- **Log.** It is one event. The detail is here. A person does not stand up for every line.
-- **Metric.** It is one number. In this lesson the budget is 1000 failures, 0.1 percent of one million.
-- **Trace.** It is the hops of one request. After a slow number, it says which hop.
-- **SLO.** It is the promise and the budget. 999000 calls must pass on this assumption, which is 99.9 percent.
-- **Page.** A person stands up when the budget burns. Not because of a tool catalogue.
+- **Logs.** Structured events (with `trace_id`) capture per-call failure details, but should not trigger pages directly.
+- **Metrics.** Time-series counts (`1,000` failures) track error rates and budget burn.
+- **Traces.** Request hops (spans) show which downstream dependency caused latency or failure.
+- **SLO & Budget.** Under a `99.9%` SLO on `1,000,000` calls, `1,000` failures are budgeted and `999,000` calls must pass.
+- **Actionable paging.** Wake on-call engineers on error-budget burn, not on a vendor tool checklist.
 
 ## Practice
 
-1. What does `ErrorBudget` print, and what is that number?
+1. For `1,000,000` requests under a `99.9%` SLO, what is the error budget, and what does it become for `100,000` requests?
 
 :::answer
-1000. One million requests divided by 1000, which is 0.1 percent, the same share as 1/1000. That is the budget of failures. It is not a measured rate from a company. If requests were 100000, the budget would be 100. The divide by 1000 can stay the same.
+`1,000,000 × 0.1% = 1,000` allowed failures (and `999,000` good calls). For a `100,000`-request window, `100,000 / 1,000 = 100` allowed failures.
 :::
 
-2. If the budget is 1000, how many calls must pass?
+2. When an error-budget page wakes an on-call engineer, in what order should they inspect metrics, logs, and traces?
 
 :::answer
-999000. `GoodCalls` does 1000000 minus 1000. The two parts add back to one million. That is the success floor, with the 99.9 percent promise. The page is for when failures eat this 1000, not for every error line.
+Start with metrics to identify which endpoint and status code spiked, pull a `trace_id` from structured logs, and then open the trace to see which span (`span_id`) slowed down or failed.
+:::
+
+3. Why do production systems sample distributed traces instead of storing 100% of requests?
+
+:::answer
+At high throughput, capturing and indexing every request trace costs significant network and storage overhead. Keeping a 1%–5% baseline sample (plus tail-based error sampling) gives full debugging power at low cost.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why are a log, a metric, a trace, and an SLO different?
+How do logs, metrics, traces, and SLOs differ?
 ---
-A log is an event, the detail of one call. A metric is a number, such as a count of failures. A trace is the hops of that request, so you can see which hop made the number slow. An SLO is the budget. In this lesson 0.1 percent of one million is 1000 failures, and 999000 calls pass. That is 99.9 percent success. Calling all four monitoring is not an answer. Each one answers a different question. The name of a tool does not change those questions.
+A log records details of a single event (with `trace_id`). A metric is a numeric aggregation over time (error count, p99 latency). A trace follows a request across service spans. An SLO is the reliability target (`99.9%` success = `1,000` error budget per `1M` calls).
 :::
 
 :::qa
-Which page wakes a person?
+Why should you not page on every error log line?
 ---
-The page tied to the burn of the error budget. You stand up when failures get close to the 1000 in this lesson. The phone does not ring on every log line, because many errors can appear among one million lines and the budget can still remain. After you stand up, open the log, then the trace. The reverse order reads all night and tells you in the morning that the promise broke yesterday.
+Across `1,000,000` requests, isolated transient errors are normal and fit inside the `1,000`-failure error budget. Paging on individual log lines causes alert fatigue; paging should be tied to SLO burn rate.
 :::
 
 :::qa
-Where do 1000 and 999000 come from?
+What is the difference between SLI, SLO, and SLA?
 ---
-`ErrorBudget` divides 1000000 by 1000 and prints 1000. That is 0.1 percent, because 1/1000 is that same share. `GoodCalls` subtracts 1000 from 1000000 and prints 999000. The sum is still 1000000. These are lesson inputs. If one million became 100000, the budget would be 100. The percent stays. The count changes. The 99.9 percent promise stays. Do not call these a screenshot from a dashboard.
+An SLI is the measured ratio (e.g., 99.95% successful HTTP responses). An SLO is the internal target promise (99.9%). An SLA is the external customer contract carrying financial credits or penalties if breached.
 :::
 
 :::qa
-Why is a vendor list not the answer?
+What happens when a team exhausts its error budget?
 ---
-Observability is the name of the signals, not a product catalogue. A log stays an event no matter which collector you send it to. A metric stays a number. A trace stays hops. An SLO stays a budget. Naming products in an interview does not show when the page should ring. The page rings on the budget. Separate the four signals first. Then say which signal wakes a person.
+Once the `1,000`-failure budget is spent, teams typically freeze risky feature launches and prioritize reliability fixes, timeout/retry tuning, and rollback safety until the budget recovers.
 :::
+
+:::qa
+Why is `trace_id` propagation essential in microservices?
+---
+One user request can cross five or more services. Propagating the same `trace_id` via HTTP headers (`traceparent`) and structured JSON logs lets engineers correlate logs and spans across all services instantly.
+:::
+
+:::qa
+How does tail-based sampling differ from head-based sampling?
+---
+Head-based sampling decides whether to keep a trace at the start of the request (e.g., 5%), which can miss rare 500 errors. Tail-based sampling waits until the request finishes so it can keep 100% of error traces and slow p99 outliers while dropping healthy baseline traffic.
+:::
+
+:::qa
+Why track p95 and p99 latency instead of average latency?
+---
+Average latency hides slow outliers behind fast majority requests. If 99% of requests take 20 ms and 1% take 2,000 ms, the average still looks healthy around 40 ms, whereas p99 immediately exposes the 2,000 ms tail degradation affecting users.
+:::
+
+:::qa
+Why is a list of vendor tools not an observability answer in an interview?
+---
+Tools and collectors do not define when to page or how to debug. Interviewers want to hear how logs, metrics, traces, and SLO error budgets work together to detect budget burn and isolate the failing span.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+
+1. [Amazon CloudWatch metrics and alarms](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html)
+2. [AWS X-Ray distributed tracing](https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html)
+3. [W3C Trace Context / HTTP headers](https://www.rfc-editor.org/rfc/rfc9110.html)
+4. [PostgreSQL logging and monitoring](https://www.postgresql.org/docs/current/runtime-config-logging.html)
+5. [Redis SLOWLOG and latency monitoring](https://redis.io/docs/latest/commands/slowlog-get/)
+6. [MDN Performance and Server-Timing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing)

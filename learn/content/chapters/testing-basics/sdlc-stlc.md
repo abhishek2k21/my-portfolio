@@ -4,7 +4,7 @@ slug: sdlc-stlc
 section: testing-basics
 description: "SDLC product banata hai aur STLC us build ko check karta hai. Entry se check shuru hota hai, exit se rukta hai."
 tags: ["sdlc", "stlc", "entry", "exit"]
-code: java
+code: none
 template: concept
 ---
 
@@ -24,7 +24,7 @@ Entry ka matlab hai check shuru ho sakta hai. Exit ka matlab hai check ruk sakta
 
 Product ek line mein isliye chalta hai kyunki har phase agle phase ko ek clear cheez deta hai. Requirement batati hai user kya maangta hai. Design screen aur data ka shape batati hai. Code us shape ko program banata hai. Test us program ko check karta hai. Release users ko woh build deta hai. Maintain baad ke changes sambhalta hai. Sirf code ko poora SDLC bolne se design aur release gayab ho jaate hain. Phir cases us need pe bante hain jo kisi ne likhi hi nahi. Galat order check ko late shuru karta hai. Galat requirement pehle din pakdi ja sakti thi.
 
-Lesson model poora cycle nahi chapta. Woh code, phir test, phir release print karta hai. Code pehle hai kyunki check ko ek build chahiye. Test beech mein hai kyunki bina check ke release andaza reh jaata hai. Release aakhir mein hai. Requirement aur design is print se pehle ho chuke hote hain.
+Example table poora cycle nahi dikhata. Woh sirf code, phir test, phir release dikhata hai. Code pehle hai kyunki check ko ek build chahiye. Test beech mein hai kyunki bina check ke release andaza reh jaata hai. Release aakhir mein hai. Requirement aur design isse pehle ho chuke hote hain.
 
 ### Check ka apna cycle
 
@@ -50,53 +50,26 @@ Entry aage badhne ki permission hai. Exit rukne ki permission hai. Dono missing 
 
 Banane ka sawal ho to SDLC chuno, aur check ka sawal ho to STLC chuno, kyunki dono alag kaam karte hain.
 
-Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh labels print karte hain taaki order aur do haan-naa lines screen pe dikhen. Koi product yahan khud check nahi hota.
-
 ## Example
 
-Pehla model teen phases ko us order mein print karta hai jisme build aage badhti hai. Teeno lines guess karo.
+Pehla table teen phases ko us order mein dikhata hai jisme build aage badhti hai.
 
-```java PhaseOrder.java run
-public class PhaseOrder {
-    public static void main(String[] args) {
-        // lesson model of build order: code, then test, then release
-        System.out.println("code");
-        System.out.println("test");
-        System.out.println("release");
-    }
-}
-```
+| Step | Phase | Cycle | Purpose |
+| :--- | :--- | :--- | :--- |
+| 1 | `Code` | SDLC | Feature ya fix ki build banana |
+| 2 | `Test` | SDLC / STLC | Us build ko rules ke khilaaf check karna |
+| 3 | `Release` | SDLC | Verified build ko users tak bhejna |
 
-Pehli line code hai ya release? Guess karke output padho.
+Pehla step `Code` hai, kyunki check se pehle ek build chahiye. Doosra `Test` hai. Teesri `Release` hai. Requirement is chhote table mein nahi hai, par woh code se pehle hi aati hai. Yeh teen shabd poora SDLC nahi hain; yeh woh hissa hain jahan fresher order ulta kar deta hai.
 
-```output
-code
-test
-release
-```
+Doosra table STLC ke entry aur exit gates dikhata hai.
 
-Pehli line `code` hai, kyunki check se pehle ek build chahiye. Doosri line `test` hai. Teesri line `release` hai. Ulta order yahan nahi hai. Requirement is print mein nahi hai, par woh code se pehle hi aati hai. Yeh teen shabd poora SDLC nahi hain. Yeh woh hissa hain jahan fresher order ulta kar deta hai.
+| Gate | Condition | Status Required | Action if Not Met |
+| :--- | :--- | :--- | :--- |
+| `Entry` | Build ready ho aur test data taiyaar ho | `build-ready` | Testing shuru mat karo, build ka wait karo |
+| `Exit` | Koi critical/blocker bug open na ho | `no-open-blocker` | Release sign-off roko, fix ke baad retest karo |
 
-Doosra model entry aur exit print karta hai. Dono lines guess karo.
-
-```java EntryExit.java run
-public class EntryExit {
-    public static void main(String[] args) {
-        // lesson model: the check starts when the build is ready and stops when no blocker is open
-        System.out.println("entry:build-ready");
-        System.out.println("exit:no-open-blocker");
-    }
-}
-```
-
-Shuru ki line entry hai ya exit? Guess karke output padho.
-
-```output
-entry:build-ready
-exit:no-open-blocker
-```
-
-Pehli line kehti hai check shuru ho sakta hai, kyunki build ready hai. Doosri line kehti hai check ruk sakta hai, kyunki koi open blocker nahi hai. Dono labels ek saath isliye hain taaki aap unhe ek doosre ki jagah na bol do. Yeh program kisi build ko deploy nahi karta. Yeh sirf woh do shabd print karta hai jo aap round ke shuru aur ant pe likhte ho.
+Pehli row kehti hai check shuru ho sakta hai jab build ready ho. Doosri row kehti hai check ruk sakta hai jab koi open blocker nahi hai. Dono gates alag hain taaki aap shuru aur ant ke rules ko ek na bana do.
 
 Khud try karo. Build ready nahi hai aur ek blocker ab bhi open hai. Entry ki line kya honi chahiye, aur exit milni chahiye ya nahi?
 
@@ -115,10 +88,10 @@ Entry `build-ready` nahi milti, isliye check shuru nahi hota. Exit bhi nahi milt
 ## Summary
 
 - **Do cycles.** SDLC product banata hai, aur STLC us build ko check karta hai.
-- **Order.** Lesson model code, phir test, phir release print karta hai.
+- **Order.** Build ka seedha order `code`, phir `test`, phir `release` hai.
 - **Entry.** Check tab shuru hota hai jab build ready ho.
 - **Exit.** Check tab rukta hai jab koi open blocker na bache.
-- **Model.** Yeh programs labels dikhate hain. Yeh test tool nahi hain.
+- **Gate discipline.** Entry na mile to fail mat likho; test round shuru hi mat karo.
 
 Agla chapter Test Levels hai. Wahan aap dekhenge ki check kitna chauda hai.
 
@@ -153,7 +126,7 @@ Entry woh haan hai jispe check shuru karna allowed hota hai. Is lesson mein woh 
 :::qa
 SDLC ke phases ko aap kis order mein bolte ho?
 ---
-Requirement aur design code se pehle aate hain. Phir code aata hai, phir test, phir release, aur uske baad maintain. Lesson model code, test, aur release print karta hai, kyunki yahi woh teen hain jinhe log ulta kar dete hain. Poora cycle un teen shabdon se lamba hai.
+Requirement aur design code se pehle aate hain. Phir code aata hai, phir test, phir release, aur uske baad maintain. Example table code, test, aur release dikhata hai, kyunki yahi woh teen hain jinhe log ulta kar dete hain. Poora cycle un teen shabdon se lamba hai.
 :::
 
 :::qa

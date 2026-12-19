@@ -2,156 +2,170 @@
 title: Observability
 slug: observability
 section: system-design
-description: Das lakh calls ka 0.1 percent budget 1000 failures hai, aur 999000 calls pass honi chahiye.
+description: Das lakh calls ka 0.1 percent error budget 1,000 failures hai, aur 99.9 percent SLO ke liye 999,000 calls pass honi chahiye.
 tags: [logs, metrics, slo]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Bina signal ke aap andhere mein restart karte ho, aur pata nahi chalta kaunsi call mari. Aap log, metric, aur trace ke bina yeh nahi bata sakte ki system ne kya kiya. Asli job mein ek error ki line se phone nahi bajta. Budget jalne se bajta hai. Interviewer chahta hai ki chaaron signal alag bol do. Yeh lesson mein das lakh calls ka 0.1 percent, yaani 1000 failures, aur 999000 calls pass honi chahiye.
+Bina telemetry signals ke aap andhere mein servers restart karte ho aur pata nahi chalta kaunsi call kahan mari. Asli job mein ek single error log line pe phone nahi bajta; error budget jalne pe on-call page bajta hai. Interviewer chahta hai ki aap log, metric, trace, aur SLO ko alag-alag samjhao. Is lesson mein `1,000,000` requests ka `0.1%` error budget `1,000` failures hai, aur `999,000` calls pass honi chahiye.
 
 ## Definition
 
-Logs, metrics, aur traces woh signals hain jo batate hain system ne kya kiya. Isi ko observability kehte hain. Log ek event hai. Metric ek number hai. Trace ek request ke hops hain.
+Observability teen core signals se banti hai: **Log** ek timestamped event hai (kis request ne kya kiya, `trace_id` ke saath), **Metric** ek numeric counter ya latency gauge hai jo waqt ke saath move hota hai, aur **Trace** ek request ke saare service hops (spans) ko jodta hai taaki pata chale kaunsa hop slow tha.
 
-SLO ek budget hai jo aap promise karte ho. SLI woh number hai jo aap naapte ho. Alert woh page hai jo insaan ko uthata hai. Yeh teen signals ka naam nahi badalte.
+**SLI** (Service Level Indicator) woh ratio hai jo aap naapte ho (jaise success rate), **SLO** (Service Level Objective) woh target promise hai (`99.9%` success), aur **Error Budget** uska bacha hua hissa hai (`0.1%` = `1/1000`). Alert sirf tab page kare jab error budget tezi se jal raha ho, har random log line pe nahi.
 
-Chhota example yeh hai. `ErrorBudget` 1000000 ko 1000 se bhaagta hai aur 1000 print karta hai. `GoodCalls` 999000 print karta hai. 1000 failures ka budget hai. 999000 calls pass honi chahiye. Yeh kisi company ka naapa hua error rate nahi hai.
-
-## How it works
-
-### Log
-
-Log ek event hai. Is request ne yeh kiya, is waqt, is id ke saath. Ek failure ki detail yahin milti hai. Aap request id se usi call ki lines jodte ho. Das lakh lines ek page nahi hain. Koi insaan unhe padh kar nahi uthata.
-
-Agar har error pe phone bajega to log noise ban jaayega. Asli budget chhoot jaayega. Log ko rakhna hai. Log ko hi alert nahi banana. Vendor ke das products ki list yeh chapter nahi hai. Tool ka naam signal nahi badalta. Event event rehta hai, chahe file mein ho ya kisi collector mein. Aap yeh poochte ho: yeh line kis call ki hai.
-
-### Metric aur budget
-
-Metric ek number hai jo waqt ke saath jaata hai. `ErrorBudget` requests ko 1000000 rakhta hai aur 1000 se bhaagta hai. 1000000 / 1000 = 1000. Comment kehta hai yeh das lakh ka 0.1 percent hai. Program 1000 print karta hai. Woh 1000 failures ka budget hai, is lesson mein. Har failure ek budget ki unit hai. 1000 se aage aap promise tod chuke ho.
-
-`GoodCalls` 1000000 mein se 1000 ghataata hai aur 999000 print karta hai. Matlab 999000 calls pass honi chahiye agar budget poora 1000 failures ka hai. Yeh success ka floor hai. Aap 1000 failures aur 999000 success ko jodoge to wapas 1000000. Hisaab isliye seedha hai kyunki lesson ne percent ko 1000 se bhaag kar likha hai. 0.1 percent = 1/1000.
-
-SLO promise hai. Is lesson mein 99.9 percent success hai. Uska ulta 0.1 percent failure budget hai. SLI woh ratio hai jo aap sach mein ginte ho. Budget woh bacha hua hissa hai jo aap ab bhi karch kar sakte ho. Budget jal raha ho, ya khatam ho, tab page bajta hai. Ek error ki line pe nahi. Pachaas charts ki deewar pe bhi nahi, jab tak unmein se ek chart budget na ho.
-
-### Trace
-
-Trace ek request ke hops hain. Gateway, phir search, phir ek store. Har hop ek span hai. Metric bole "dheema". Trace bole "kaunsa hop". Trace log nahi hai, kyunki woh ek event ki diary nahi. Trace budget bhi nahi hai, kyunki hops ki list promise nahi hoti.
-
-Aap trace tab kholte ho jab number pehle se bata chuka ho ki kuch galat hai. Har request ka trace rakh lena mehnga ho sakta hai. Lesson yahan sample nahi chhapta. Woh sirf naam alag rakhta hai. Hum yahan product ki list nahi ginte.
-
-### Kaunsa page
-
-Insaan ko woh page jagata hai jo budget ke burn se juda ho. Jaise is ghante mein failures budget ka bada hissa kha gaye. Tab aap uthte ho. Pehle log kholo. Phir trace. Ulta karoge to raat bhar lines padhte rahoge. Subah pata chalega ki budget kal hi khatam tha.
-
-Page kam hona chahiye. Har metric pe page nahi. Sirf woh signal jo promise todta hai, ya todne ke kareeb hai. 1000 aur 999000 ko graph pe chipka kar company ka SLO mat kehna. Yeh is file ke inputs hain. Requests 100000 hote to budget 100 hota, kyunki bhaag ab bhi 1000 se hai. Percent same rehta hai. Ginti badalti hai. Yaad rakhne layak formula hai. Fixed outage nahi.
-
-| | log | metric | trace | SLO |
+| | Log | Metric | Trace | SLO |
 | --- | --- | --- | --- | --- |
-| Kya hai | Ek event | Ek number | Request ke hops | Failure ka budget |
-| Kab | Ek call ki detail | Rate aur budget jalna | Kaunsa hop dheema hai | Promise kya thi |
-| Is lesson mein | Event, ginti nahi | 1000 failures | Hops, koi product list nahi | 0.1 percent, 999000 pass |
-| Page | Har line se insaan nahi uthata | Budget burn pe uthata hai | Trace clue hai, page nahi | Budget khatam, tab page |
-| Galati | Log ko hi alert bana dena | Number ko trace keh dena | Har request ka trace rakh lena | SLO ko tool ka naam kehna |
-
-Kaun sa signal chunoon? Charon chahiye. Kaam alag hai. Log detail hai. Metric ginti hai. Trace hops hain. SLO budget hai. Page sirf budget pe hai. Vendor ki catalogue is sawal ka jawab nahi hai.
+| Kya hai | Ek event record | Ek numeric time-series | Request ke hops (spans) | Failure ka budget |
+| Sawal | Kis call mein kya fail hua? | Rate aur burn kitna hai? | Kaunsa hop slow hai? | Promise toot rahi hai kya? |
+| Alert rule | Alert mat banao | Budget burn pe page karo | Clue hai, page nahi | Budget burn rate high -> page |
 
 ## Example
 
-Pehle budget. Phir woh calls jo pass honi chahiye. Guess yeh hai. Pehle 1000, phir 999000.
+Brute tarika hai har `ERROR` log line pe on-call engineer ko page bhejna: `1,000,000` calls mein chhote transient errors roz aate hain, jisse alert fatigue hota hai aur asli outage chhoot jaata hai.
 
-```java ErrorBudget.java run
-public class ErrorBudget {
-    public static void main(String[] args) {
-        // 0.1 percent of one million requests
-        int requests = 1000000;
-        int budget = requests / 1000;
-        System.out.println(budget);
-    }
+Better tarika hai 50 metric charts aur 100% full-request tracing rakhna, par bina SLO aur error budget ke: trace storage bill badh jaata hai aur engineer ko pata nahi hota ki kaunsa chart page-worthy hai.
+
+Optimal tarika hai structured JSON logs (`trace_id` ke saath), `99.9%` SLO (`1,000` error budget / `999,000` good calls per `1,000,000` requests), burn-rate alerts, aur sampled distributed traces (`5%` baseline + error-triggered).
+
+:::diagram
+title: Signals to error-budget alert
+caption: Structured logs, metrics, and traces capture request behavior, while only SLO error-budget burn wakes the on-call engineer.
+lane: request (trace_id) | metrics & logs | SLO error budget | on-call page
+:::
+
+SLO aur error-budget alerting contract YAML mein aise define hota hai:
+
+```yaml
+observability_policy:
+  service: checkout-api
+  slo_target_percent: 99.9
+  window_requests: 1000000
+  error_budget_failures: 1000
+  good_calls_floor: 999000
+  trace_sampling_rate: 0.05
+  alert_rule:
+    name: FastBudgetBurn
+    trigger: "burn_rate > 14.4x over 1h"
+```
+
+Request failure pe emit hone wala structured JSON log event:
+
+```json
+{
+  "ts": "2026-04-01T11:22:05Z",
+  "level": "ERROR",
+  "service": "checkout-api",
+  "trace_id": "tr_991a",
+  "span_id": "sp_db_04",
+  "status": 500,
+  "latency_ms": 420,
+  "msg": "payment_gateway_timeout"
 }
 ```
 
-**Expected output**
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Error budget (1M calls) | `1,000,000 × 0.1%` (`1/1000`) | `1,000` allowed failures |
+| Good calls floor | `1,000,000 - 1,000` | `999,000` required passes (`99.9%`) |
+| Scaled window (100K calls) | `100,000 × 0.1%` | `100` allowed failures |
+| Trace storage (5% sample) | `1,000,000 × 5%` | `50,000` traces stored |
+| Alert threshold | Error burn exceeds fast threshold | Wakes on-call (no log-line spam) |
 
-```output
-1000
-```
+## Dry run
 
-```java GoodCalls.java run
-public class GoodCalls {
-    public static void main(String[] args) {
-        // the calls that must succeed if the budget is 1000
-        int good = 1000000 - 1000;
-        System.out.println(good);
-    }
-}
-```
-
-**Expected output**
-
-```output
-999000
-```
-
-`ErrorBudget` 1000000 ko 1000 se bhaagta hai. Integer bhaag 1000 deta hai. Woh 0.1 percent hai, kyunki 1/1000 wahi percent hai. Program 1000 print karta hai. `GoodCalls` 1000000 mein se wahi 1000 ghataata hai. 999000 chhodta hai. Dono mil kar poori ginti hain. 999000 + 1000 = 1000000.
-
-Aap sirf 1000 yaad rakhoge to success ka floor chhoot jaayega. Sirf 999000 yaad rakhoge to yeh bhool jaoge ki budget failures ki ginti hai. Yeh page nahi hai. Yeh budget ka size hai. Page tab banta hai jab asli failures is 1000 ke kareeb jaayein. Lesson ne failures naape nahi. Usne ijazat ki ginti chhapi hai. Requests 100000 hoti to budget 100 hota. 99.9 percent wahi promise rehti.
+Maan lo `checkout-api` `1,000,000` requests ke window mein `99.9%` SLO pe chal rahi hai, yani error budget `1,000` failures aur good calls floor `999,000` hai. Ek ghante mein downstream payment gateway slow hone se `500` errors aate hain (budget ka `50%` burn). Burn-rate alert on-call engineer ko page karta hai. Engineer pehle metrics mein 5xx spike aur p99 latency dekhta hai, phir structured logs mein `trace_id: tr_991a` filter karta hai, aur distributed trace khol kar dekhta hai ki `sp_db_04` span `420 ms` le raha hai. Is tarah bina 50 dashboards khole root cause mil jaata hai.
 
 ## Common mistakes
 
-- Har log line pe page bhej dena, taaki insaan noise mein budget chhod de.
-- 1000 aur 999000 ko kisi company ka measured error rate keh dena.
-- Log, metric, trace, aur SLO ko ek hi monitoring keh dena.
-- Vendor ke products ki list ko hi observability samajh lena.
-- Trace ko budget keh dena, ya budget ko ek hop ki list keh dena.
-- SLI aur SLO ko ek naam de dena. Ek naap hai. Doosra promise hai.
+- Har error log line pe phone baja dena, jisse noise mein asli budget burn chhoot jaaye.
+- `1,000` aur `999,000` ko kisi company ka live error rate kehna; yeh `0.1%` SLO ki math hai.
+- Log, metric, trace, aur SLO sabko ek hi naam "monitoring" keh kar alag na karna.
+- 100% requests ke traces store karna bina sampling ke, jisse telemetry bill explode ho jaaye.
+- SLI (measured ratio) aur SLO (promised target) ko ek hi cheez samajhna.
 
 ## Summary
 
-- **Log.** Ek event hai. Detail yahin hai. Har line se insaan nahi uthata.
-- **Metric.** Ek number hai. Is lesson mein budget 1000 failures hai, das lakh ka 0.1 percent.
-- **Trace.** Ek request ke hops hain. Dheeme number ke baad kaunsa hop, yeh batata hai.
-- **SLO.** Promise aur budget hai. 999000 calls pass honi chahiye is assumption pe, yaani 99.9 percent.
-- **Page.** Insaan tab uthata hai jab budget jale. Tool ki catalogue se nahi.
+- **Logs.** Structured events (`trace_id` ke saath) ek call ki failure detail batate hain, par alert nahi bante.
+- **Metrics.** Time-series counts (`1,000` failures) rate aur budget burn dikhate hain.
+- **Traces.** Request ke hops/spans dikhate hain ki kaunsa downstream service slow hai.
+- **SLO & Budget.** `99.9%` SLO pe `1,000,000` calls mein `1,000` failures ka budget aur `999,000` good calls ka floor hota hai.
+- **Actionable paging.** On-call page sirf error budget burn pe bajta hai, vendor tools ki list pe nahi.
 
 ## Practice
 
-1. `ErrorBudget` kya print karta hai, aur woh number kya hai?
+1. `1,000,000` requests aur `99.9%` SLO pe error budget kitna hai, aur agar requests `100,000` hon to budget kya hoga?
 
 :::answer
-1000. Das lakh requests ko 1000 se bhaaga, yaani 0.1 percent, jo 1/1000 hai. Yeh failures ka budget hai. Company ka naapa hua rate nahi. Requests 100000 hoti to budget 100 hota. Bhaag ka 1000 same reh sakta hai.
+`1,000,000 × 0.1% = 1,000` failures ka error budget hai (`999,000` good calls). Agar window `100,000` requests ki ho to `100,000 / 1,000 = 100` failures ka budget hoga.
 :::
 
-2. Budget 1000 ho to kitni calls pass honi chahiye?
+2. Jab on-call engineer ko error-budget page milta hai, to logs aur traces ko kis order mein dekhna chahiye?
 
 :::answer
-999000. `GoodCalls` 1000000 minus 1000 karta hai. Dono hisse mil kar das lakh hain. Yeh success ka floor hai, 99.9 percent ki promise ke saath. Page tab hai jab failures is 1000 ko kha jaayein, har ek error line pe nahi.
+Pehle metric dashboard se confirm karo ki kaunsa endpoint/status fail ho raha hai, phir structured logs se `trace_id` nikaalo, aur phir trace khol kar dekho kaunsa hop (`span_id`) slow ya failing hai.
+:::
+
+3. Har request ka full distributed trace store karne ke bajaye sampling kyun use karte hain?
+
+:::answer
+High-throughput systems mein 100% traces store karne se network aur storage cost bahut badh jaati hai. 1%–5% baseline sampling (plus tail-based error sampling) kam cost mein debugging signal deti hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Log, metric, trace, aur SLO alag kyun hain?
+Log, metric, trace, aur SLO mein kya farq hai?
 ---
-Log ek event hai, ek call ki detail. Metric ek number hai, jaise failures ki ginti. Trace us request ke hops hain, taaki dheeme number ka hop pata chale. SLO budget hai. Is lesson mein das lakh ka 0.1 percent, yaani 1000 failures, aur 999000 calls pass. Yeh 99.9 percent success hai. Charon ko monitoring keh dena jawab nahi hai. Har ek ka sawal alag hai. Tool ka naam un sawalon ko nahi badalta.
+Log ek single event ki detail hai (`trace_id` ke saath). Metric ek numeric aggregation hai (error count, p99 latency). Trace ek request ke across-service hops (spans) dikhata hai. SLO reliability promise hai (`99.9%` success = `1,000` error budget per `1M` calls).
 :::
 
 :::qa
-Kaunsa page insaan ko jagata hai?
+Har error log line pe alert kyun nahi bhejna chahiye?
 ---
-Woh page jo error budget ke burn se juda ho. Jab failures is lesson ke 1000 ke kareeb jaayein, tab aap uthte ho. Har log line pe phone nahi bajta, kyunki das lakh lines mein se kai error roz aa sakte hain aur budget phir bhi bacha ho sakta hai. Uthne ke baad log kholo, phir trace. Ulta order raat bhar padhta hai aur subah batata hai ki promise kal toot chuki thi.
+`1,000,000` requests mein kuch transient errors normal hain aur `1,000`-failure error budget ke andar aate hain. Har log line pe page karne se alert fatigue hota hai; alert sirf SLO burn rate pe hona chahiye.
 :::
 
 :::qa
-1000 aur 999000 aate kahan se hain?
+SLI, SLO, aur SLA mein kya antar hai?
 ---
-`ErrorBudget` 1000000 ko 1000 se bhaagta hai, print 1000. Woh 0.1 percent hai, kyunki 1/1000 wahi hissa hai. `GoodCalls` 1000000 mein se 1000 ghataata hai, print 999000. Jod 1000000 hi hai. Yeh lesson inputs hain. Das lakh ki jagah 100000 hota to budget 100 hota. Percent wahi, ginti badal jaati. 99.9 percent wahi promise rehti. Inhe kisi dashboard ka screenshot mat kehna.
+SLI measured indicator hai (jaise 99.95% successful HTTP responses). SLO internal target promise hai (99.9%). SLA external customer contract hai jismein target tootne par penalty ya credits lagte hain.
 :::
 
 :::qa
-Vendor ki list kyun jawab nahi hai?
+Error budget khatam hone par engineering team kya karti hai?
 ---
-Observability signal ka naam hai, product ka catalogue nahi. Log event rehta hai chahe aap use kisi bhi collector mein bhejo. Metric number rehta hai. Trace hops rehte hain. SLO budget rehta hai. Interview mein products ginane se yeh nahi pata chalta ki page kab bajega. Page budget pe bajta hai. Pehle char signals alag karo. Phir bolo insaan kis signal pe uthata hai.
+Jab `1,000` failures ka budget burn ho jaaye, to naye feature rollouts pause karke reliability fixes, retries/timeouts tuning, aur rollback stability pe focus kiya jaata hai jab tak budget recover na ho.
 :::
+
+:::qa
+Trace correlation ke liye `trace_id` kyun zaroori hai?
+---
+Microservices mein ek request 5 services se guzarti hai. Jab har service apne structured JSON logs aur HTTP headers (`traceparent`) mein wahi `trace_id` propagate karti hai, tab saari logs aur spans ek saath jud paati hain.
+:::
+
+:::qa
+Tail-based sampling head-based sampling se kaise alag hai?
+---
+Head-based sampling request ke shuru mein hi 5% decide kar leti hai, jisse kuch rare 500 errors miss ho sakte hain. Tail-based sampling poori trace complete hone ke baad decide karti hai aur 100% errors aur slow p99 traces ko retain karti hai.
+:::
+
+:::qa
+Average latency ke bajaye p95 aur p99 latency kyun track karte hain?
+---
+Average latency fast requests ke peeche slow outliers ko chhupa deti hai. Agar 99% requests 20 ms aur 1% requests 2,000 ms lein, to average phir bhi ~40 ms dikhega, jabki p99 turant `2,000 ms` ka tail degradation pakad leta hai.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+
+1. [Amazon CloudWatch metrics and alarms](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html)
+2. [AWS X-Ray distributed tracing](https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html)
+3. [W3C Trace Context / HTTP headers](https://www.rfc-editor.org/rfc/rfc9110.html)
+4. [PostgreSQL logging and monitoring](https://www.postgresql.org/docs/current/runtime-config-logging.html)
+5. [Redis SLOWLOG and latency monitoring](https://redis.io/docs/latest/commands/slowlog-get/)
+6. [MDN Performance and Server-Timing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing)

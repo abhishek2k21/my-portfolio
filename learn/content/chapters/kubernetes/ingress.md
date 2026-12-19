@@ -77,7 +77,7 @@ spec:
                   number: 80
 ```
 
-ADDRESS khaali kyun reh sakti hai, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.
+ADDRESS khaali kyun reh sakti hai, yeh pehle guess karo.
 
 ```output
 NAME       CLASS    HOSTS               ADDRESS   PORTS   AGE

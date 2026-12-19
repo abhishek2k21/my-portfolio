@@ -130,7 +130,7 @@ webmvc aur validation. Maven unhe pom.xml se spring-boot-starter-webmvc aur spri
 :::qa
 Boot project pe Maven kya karta hai?
 ---
-Woh pom.xml padhta hai, starters aur unke jars download karta hai, src/main/java compile karta hai, src/main/resources copy karta hai, aur src/test/java se tests chalata hai. Parent spring-boot-starter-parent 4.2.0 jar versions chunta hai. Yeh course Java 21 set karta hai. Aap pom commit karte ho, jars nahi. Wrapper Maven Central ka Google mirror use karta hai, taaki download ek overloaded host pe na tike.
+Woh pom.xml padhta hai, starters aur unke jars download karta hai, src/main/java compile karta hai, src/main/resources copy karta hai, aur src/test/java se tests chalata hai. Parent spring-boot-starter-parent 4.2.0 jar versions chunta hai. Yeh course Java 21 set karta hai. Aap sirf pom commit karte ho, jars ko repo mein nahi daalte. Wrapper Maven Central ka Google mirror use karta hai, taaki download ek overloaded host pe na tike.
 :::
 
 :::qa

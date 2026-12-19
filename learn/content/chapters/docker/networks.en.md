@@ -58,7 +58,7 @@ Pick a user-defined bridge when two containers talk, because the name stays and 
 
 ## Example
 
-Both containers are on the same user-defined network. `api` has no host publish. IPs are omitted here, because they are not stable. The text below is example output, not a live server.
+Both containers are on the same user-defined network. `api` has no host publish. IPs are omitted here, because they are not stable.
 
 ```bash demo-net.sh
 docker network create demo-net

@@ -125,69 +125,28 @@
 <p>Row ka naam action se rakho, C1 se nahi. <code>allow</code>, <code>deny</code>, <code>refund</code> padhte hi samajh aate hain. Har row ek case ban sakti hai. Conditions preconditions hain. Action expected result hai. Do actions ek row mein mat gholo. Allow aur deny ek saath hon to fail yeh nahi batayega kaun sa fact toota. Same action wali rows tab judti hain jab aap likh do ki kaun sa fact matter nahi karta.</p>
 <h3 id="hi-impossible-aur-same-action"><a href="#hi-impossible-aur-same-action">Impossible aur same action</a></h3>
 <p>Kabhi combination system de hi nahi sakta. Use impossible likho aur ek line mein reason. Use chup chap mat mitao. Impossible aur &quot;is round mein nahi&quot; alag hain. Pehla ho hi nahi sakta. Doosra baad ke round ka hai. Dono ko ek shabd mat do. Login mein unknown user impossible nahi hai. Woh roz ka case hai, isliye deny ki row zaroori hai. Collapse sirf isliye hai kyunki password us row pe action nahi badalta. Agar unknown user aur right password pe alag action hota, jaise naya account banana, to collapse toot jaata. Alag action, alag row.</p>
-<p>Table ko itna bada mat banao ki koi use padhe nahi. Do facts kaafi hain is chapter ke liye. Teesra fact aaye to combinations badhte hain, aur wahi wajah hai ki aap same-action rows ko likh kar jodte ho. Jod bina likhe combinations kam dikhte hain aur case chhup jaata hai. Lesson model network nahi kholta. Woh rows ke actions print karta hai, taaki aap gin sako ki koi row gayab to nahi.</p>
+<p>Table ko itna bada mat banao ki koi use padhe nahi. Do facts kaafi hain is chapter ke liye. Teesra fact aaye to combinations badhte hain, aur wahi wajah hai ki aap same-action rows ko likh kar jodte ho. Jod bina likhe combinations kam dikhte hain aur case chhup jaata hai. Har row ke saamne uska action likho, taaki aap gin sako ki koi row gayab to nahi.</p>
 <table><thead><tr><th></th><th>Paragraph of facts</th><th>Decision table</th></tr></thead><tbody><tr><td>Kya hai</td><td>And aur otherwise wali ek line</td><td>Conditions aur har combination ka action</td></tr><tr><td>Syntax</td><td>&quot;known and right, otherwise deny&quot;</td><td><code>allow</code>, <code>deny</code>, <code>deny</code> alag rows</td></tr><tr><td>Kab use karo</td><td>Ek hi fact ho</td><td>Do haan-naa facts hon</td></tr><tr><td>Speed ya memory</td><td>Jaldi likhi, case chhup sakta hai</td><td>Har row dikhti hai, thodi lambi</td></tr><tr><td>Common pitfall</td><td>Otherwise ke andar do reasons ghol dena</td><td>Same action ki row bina note ke mita dena</td></tr></tbody></table>
 <p>Do haan-naa facts hon to decision table chuno, kyunki har combination ki row dikhti hai. Ek fact ho to paragraph kaafi hai, kyunki chhupane ke liye doosra fact hai hi nahi.</p>
-<p>Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh row ka action print karte hain. Koi login yahan khud nahi hota.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla model login ki teen rows print karta hai. Teen shabd guess karo.</p>
-<figure class="code"><figcaption><span>LoginTable.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LoginTable {
-    <span class="tok-k">static</span> String login(<span class="tok-k">boolean</span> knownUser, <span class="tok-k">boolean</span> rightPassword) {
-        <span class="tok-k">if</span> (knownUser &amp;&amp; rightPassword) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;allow&quot;</span>;
-        }
-        <span class="tok-k">if</span> (knownUser &amp;&amp; !rightPassword) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;deny&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;deny&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: known and right allows, known and wrong denies, unknown denies</span>
-        System.out.println(login(<span class="tok-l">true</span>, <span class="tok-l">true</span>));
-        System.out.println(login(<span class="tok-l">true</span>, <span class="tok-l">false</span>));
-        System.out.println(login(<span class="tok-l">false</span>, <span class="tok-l">false</span>));
-    }
-}</code></pre></figure>
-<p>Pehli line allow hai ya deny? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>allow
-deny
-deny</code></pre></figure>
-<p>Pehli line <code>allow</code> hai, kyunki user known hai aur password right hai. Doosri line <code>deny</code> hai, kyunki user known hai aur password wrong hai. Teesri line <code>deny</code> hai, kyunki user unknown hai. Method unknown pe password dekhe bina deny deta hai. Is run mein password false hai. True hota to bhi teesri line deny rehti, kyunki return us if ke bahar hai. Row chhupi nahi hai.</p>
-<p>Doosra model refund ki do paid rows print karta hai. Dono shabd guess karo.</p>
-<figure class="code"><figcaption><span>RefundTable.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RefundTable {
-    <span class="tok-k">static</span> String refund(<span class="tok-k">boolean</span> paid, <span class="tok-k">boolean</span> shipped) {
-        <span class="tok-k">if</span> (paid &amp;&amp; !shipped) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;refund&quot;</span>;
-        }
-        <span class="tok-k">if</span> (paid &amp;&amp; shipped) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;deny&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;deny&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: paid and not shipped refunds, paid and shipped denies</span>
-        System.out.println(refund(<span class="tok-l">true</span>, <span class="tok-l">false</span>));
-        System.out.println(refund(<span class="tok-l">true</span>, <span class="tok-l">true</span>));
-    }
-}</code></pre></figure>
-<p>Not shipped pe refund hai ya deny? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>refund
-deny</code></pre></figure>
-<p>Pehli line <code>refund</code> hai, kyunki paid hai aur shipped nahi. Doosri line <code>deny</code> hai, kyunki paid hai aur shipped hai. Unpaid wala <code>return &quot;deny&quot;</code> is run mein print nahi hota. Paper pe woh row rehti hai, taaki unpaid ko refund na samajh lo. Model sirf woh do rows dikhata hai jinka action alag hai aur paid true hai.</p>
+<p>Pehla decision table login ke teen cases dikhata hai. Har combination ka action guess karo.</p>
+<table><thead><tr><th>Case ID</th><th>Known User?</th><th>Right Password?</th><th>Expected Action</th><th>Reason</th></tr></thead><tbody><tr><td>DT-L1</td><td>Yes</td><td>Yes</td><td><code>Allow</code></td><td>User known hai aur password sahi hai</td></tr><tr><td>DT-L2</td><td>Yes</td><td>No</td><td><code>Deny</code></td><td>User known hai par password galat hai</td></tr><tr><td>DT-L3</td><td>No</td><td>Any (<code>No</code> / <code>Yes</code>)</td><td><code>Deny</code></td><td>User unknown hai, password check kiye bina deny</td></tr></tbody></table>
+<p>Pehli row <code>Allow</code> hai, kyunki user known hai aur password right hai. Doosri row <code>Deny</code> hai, kyunki user known hai aur password wrong hai. Teesri row <code>Deny</code> hai, kyunki user unknown hai. System unknown pe password dekhe bina deny deta hai. Agar password <code>Yes</code> bhi hota to bhi teesri row <code>Deny</code> rehti, kyunki unknown user pe rule nahi badalta. Row chhupi nahi hai, collapse hui hai.</p>
+<p>Doosra decision table refund ke paid aur unpaid cases dikhata hai.</p>
+<table><thead><tr><th>Case ID</th><th>Paid?</th><th>Shipped?</th><th>Expected Action</th><th>Reason</th></tr></thead><tbody><tr><td>DT-R1</td><td>Yes</td><td>No</td><td><code>Refund</code></td><td>Order paid hai aur abhi ship nahi hua</td></tr><tr><td>DT-R2</td><td>Yes</td><td>Yes</td><td><code>Deny</code></td><td>Order paid hai par ship ho chuka hai</td></tr><tr><td>DT-R3</td><td>No</td><td>Any (<code>No</code> / <code>Yes</code>)</td><td><code>Deny</code></td><td>Unpaid order pe refund nahi milta</td></tr></tbody></table>
+<p>Pehli row <code>Refund</code> hai, kyunki paid hai aur shipped nahi. Doosri row <code>Deny</code> hai, kyunki paid hai aur shipped hai. Teesri row <code>Deny</code> hai kyunki unpaid order ko table se hataya nahi ja sakta—paper pe woh row rehti hai, taaki unpaid ko refund na samajh lo.</p>
 <p>Khud try karo. Unknown user ke saath right password ho. Action allow hoga ya deny, aur row alag kyun nahi?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Action deny rahega. Unknown user pe password action nahi badalta, isliye alag row nahi banti. Collapse tab likho jab action same ho. Agar right password pe naya account banana ho, to action badla aur row alag hogi.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li>Otherwise ke andar galat password aur unknown user ko ek reason maan lena.</li><li>Same action wali row ko bina likhe hata dena.</li><li>Alag action hone pe bhi rows jod dena.</li><li>Unpaid refund ko paper se hata dena, kyunki model ne use print nahi kiya.</li><li>Do actions ko ek row mein ghol dena.</li></ul>
+<ul><li>Otherwise ke andar galat password aur unknown user ko ek reason maan lena.</li><li>Same action wali row ko bina likhe hata dena.</li><li>Alag action hone pe bhi rows jod dena.</li><li>Unpaid refund ko table se hata dena, kyunki sirf paid cases pe dhyan diya gaya.</li><li>Do actions ko ek row mein ghol dena.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Table.</strong> Decision table conditions aur har combination ka action likhti hai.</li><li><strong>Login.</strong> Known aur right allow hai. Known aur wrong deny hai. Unknown deny hai.</li><li><strong>Collapse.</strong> Unknown pe password action nahi badalta, isliye woh ek row hai, chhupa hua zero nahi.</li><li><strong>Refund.</strong> Paid aur not shipped refund hai. Paid aur shipped deny hai.</li><li><strong>Model.</strong> Yeh programs actions print karte hain. Yeh test tool nahi hain.</li></ul>
+<ul><li><strong>Table.</strong> Decision table conditions aur har combination ka action likhti hai.</li><li><strong>Login.</strong> Known aur right allow hai. Known aur wrong deny hai. Unknown deny hai.</li><li><strong>Collapse.</strong> Unknown pe password action nahi badalta, isliye woh ek row hai, chhupa hua zero nahi.</li><li><strong>Refund.</strong> Paid aur not shipped refund hai. Paid aur shipped deny hai.</li><li><strong>Unpaid row.</strong> Unpaid order ko bhi <code>Deny</code> row ke roop mein likhna zaroori hai taaki gap na rahe.</li></ul>
 <p>Agla chapter Bug Life Cycle hai. Wahan bug named states se guzrega, aur fixed tab tak closed nahi hoga jab tak koi check na kare.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li>Login ki teesri line deny kyun hai jab password false hai? Password true hota to kya badalta?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Teesri line unknown user hai. Method password dekhe bina deny deta hai, isliye true hone pe bhi deny rehta. Alag row tab banti jab action badle. Same action ko ek likhi hui row mein rakho, chup chap mat mitao.</p></div></details>
+<ol><li>Login table ki teesri row deny kyun hai jab password <code>No</code> hai? Password <code>Yes</code> hota to kya badalta?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Teesri row unknown user hai. Rule password dekhe bina deny deta hai, isliye <code>Yes</code> hone pe bhi deny rehta. Alag row tab banti jab action badle. Same action ko ek likhi hui row mein rakho, chup chap mat mitao.</p></div></details>
 <ol start="2"><li>Paid aur shipped deny hai. Unpaid ko table se hata doge to kaun sa case chhupta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Unpaid order chhup jaata hai. Koi use refund samajh sakta hai, kyunki woh row gayab hai. Paper pe unpaid deny likho. Model use is run mein print nahi karta, par row ka hona zaroori hai.</p></div></details>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Unpaid order chhup jaata hai. Koi use refund samajh sakta hai, kyunki woh row gayab hai. Table pe unpaid deny likho. Sirf paid rows dekh kar unpaid case ko chhodna galat hai.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Decision table kyun banate hain?</summary><div class="qa__a prose"><p>Do haan-naa facts ek paragraph mein chhup jaate hain. Otherwise ke andar do reasons ho sakte hain. Table har combination ko row banati hai, aur khali row dikhti hai. Ek fact ho to paragraph kaafi hai. Do facts hon to table chuno.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Unknown user ki alag password rows kyun nahi hain?</summary><div class="qa__a prose"><p>Unknown user pe right password aur wrong password dono deny hain. Action same hai, isliye ek row kaafi hai. Us row pe likho ki password matter nahi karta. Chup chap hataoge to reader sochega aap bhool gaye. Action badle to row alag karni padegi.</p></div></details>
@@ -218,69 +177,28 @@ deny</code></pre></figure>
 <p>Name the row by the action, not by C1. <code>allow</code>, <code>deny</code>, and <code>refund</code> read straight. Each row can become a case. The conditions are the preconditions. The action is the expected result. Do not mix two actions in one row. Allow and deny together leave a fail that cannot say which fact broke. Rows with the same action join only when you write down which fact does not matter.</p>
 <h3 id="en-impossible-and-the-same-action"><a href="#en-impossible-and-the-same-action">Impossible and the same action</a></h3>
 <p>Sometimes the system cannot produce a combination. Mark it impossible and write the reason in one line. Do not erase it in silence. Impossible and &quot;not in this round&quot; are different. The first cannot happen. The second belongs to a later round. Do not use one word for both. An unknown user is not impossible in login. It is an everyday case, so the deny row is required. The collapse exists only because the password does not change that row's action. If an unknown user with the right password had a different action, such as creating an account, the collapse would break. A different action means a different row.</p>
-<p>Do not grow the table until nobody will read it. Two facts are enough for this chapter. A third fact multiplies the combinations, which is why you join same-action rows in writing. Join without writing and the combinations look fewer than they are, and a case hides. The lesson model opens no network. It prints the action of each row, so you can count whether a row is missing.</p>
+<p>Do not grow the table until nobody will read it. Two facts are enough for this chapter. A third fact multiplies the combinations, which is why you join same-action rows in writing. Join without writing and the combinations look fewer than they are, and a case hides. Write the action next to each row, so you can count whether a row is missing.</p>
 <table><thead><tr><th></th><th>Paragraph of facts</th><th>Decision table</th></tr></thead><tbody><tr><td>What it is</td><td>One line that ends in otherwise</td><td>Conditions and the action for each combination</td></tr><tr><td>Syntax</td><td>&quot;known and right, otherwise deny&quot;</td><td>separate rows <code>allow</code>, <code>deny</code>, <code>deny</code></td></tr><tr><td>When to use</td><td>There is only one fact</td><td>There are two yes-or-no facts</td></tr><tr><td>Performance or memory</td><td>Fast to write, a case can hide</td><td>Every row is visible, a little longer</td></tr><tr><td>Common pitfall</td><td>Stirring two reasons into otherwise</td><td>Deleting a same-action row with no note</td></tr></tbody></table>
 <p>Pick a decision table when there are two yes-or-no facts, because each combination has a visible row. A paragraph is enough for one fact, because there is no second fact to hide.</p>
-<p>The programs below are lesson models. They are not a test tool. They print the action of a row. No login happens by itself here.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first model prints the three login rows. Guess the three words.</p>
-<figure class="code"><figcaption><span>LoginTable.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LoginTable {
-    <span class="tok-k">static</span> String login(<span class="tok-k">boolean</span> knownUser, <span class="tok-k">boolean</span> rightPassword) {
-        <span class="tok-k">if</span> (knownUser &amp;&amp; rightPassword) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;allow&quot;</span>;
-        }
-        <span class="tok-k">if</span> (knownUser &amp;&amp; !rightPassword) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;deny&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;deny&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: known and right allows, known and wrong denies, unknown denies</span>
-        System.out.println(login(<span class="tok-l">true</span>, <span class="tok-l">true</span>));
-        System.out.println(login(<span class="tok-l">true</span>, <span class="tok-l">false</span>));
-        System.out.println(login(<span class="tok-l">false</span>, <span class="tok-l">false</span>));
-    }
-}</code></pre></figure>
-<p>Is the first line allow or deny? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>allow
-deny
-deny</code></pre></figure>
-<p>The first line is <code>allow</code>, because the user is known and the password is right. The second line is <code>deny</code>, because the user is known and the password is wrong. The third line is <code>deny</code>, because the user is unknown. The method denies an unknown user without reading the password. In this run the password is false. If it were true, the third line would still be deny, because the return sits outside those ifs. The row is not hidden.</p>
-<p>The second model prints the two paid refund rows. Guess both words.</p>
-<figure class="code"><figcaption><span>RefundTable.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RefundTable {
-    <span class="tok-k">static</span> String refund(<span class="tok-k">boolean</span> paid, <span class="tok-k">boolean</span> shipped) {
-        <span class="tok-k">if</span> (paid &amp;&amp; !shipped) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;refund&quot;</span>;
-        }
-        <span class="tok-k">if</span> (paid &amp;&amp; shipped) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;deny&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;deny&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: paid and not shipped refunds, paid and shipped denies</span>
-        System.out.println(refund(<span class="tok-l">true</span>, <span class="tok-l">false</span>));
-        System.out.println(refund(<span class="tok-l">true</span>, <span class="tok-l">true</span>));
-    }
-}</code></pre></figure>
-<p>On not shipped, is it refund or deny? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>refund
-deny</code></pre></figure>
-<p>The first line is <code>refund</code>, because the order is paid and not shipped. The second line is <code>deny</code>, because the order is paid and shipped. The unpaid <code>return &quot;deny&quot;</code> does not print in this run. That row stays on the paper, so you do not treat unpaid as a refund. The model shows only the two rows whose actions differ while paid is true.</p>
+<p>The first decision table shows three login cases. Guess the expected action for each combination.</p>
+<table><thead><tr><th>Case ID</th><th>Known User?</th><th>Right Password?</th><th>Expected Action</th><th>Reason</th></tr></thead><tbody><tr><td>DT-L1</td><td>Yes</td><td>Yes</td><td><code>Allow</code></td><td>User is known and password is right</td></tr><tr><td>DT-L2</td><td>Yes</td><td>No</td><td><code>Deny</code></td><td>User is known but password is wrong</td></tr><tr><td>DT-L3</td><td>No</td><td>Any (<code>No</code> / <code>Yes</code>)</td><td><code>Deny</code></td><td>User is unknown; denied without checking password</td></tr></tbody></table>
+<p>The first row is <code>Allow</code>, because the user is known and the password is right. The second row is <code>Deny</code>, because the user is known and the password is wrong. The third row is <code>Deny</code>, because the user is unknown. The rule denies an unknown user without reading the password. Even if the password were <code>Yes</code>, the third row would still be <code>Deny</code>, because the rule does not change for an unknown user. The row is not hidden; it is collapsed.</p>
+<p>The second decision table shows the paid and unpaid refund cases.</p>
+<table><thead><tr><th>Case ID</th><th>Paid?</th><th>Shipped?</th><th>Expected Action</th><th>Reason</th></tr></thead><tbody><tr><td>DT-R1</td><td>Yes</td><td>No</td><td><code>Refund</code></td><td>Order is paid and has not shipped yet</td></tr><tr><td>DT-R2</td><td>Yes</td><td>Yes</td><td><code>Deny</code></td><td>Order is paid but has already shipped</td></tr><tr><td>DT-R3</td><td>No</td><td>Any (<code>No</code> / <code>Yes</code>)</td><td><code>Deny</code></td><td>Unpaid orders cannot be refunded</td></tr></tbody></table>
+<p>The first row is <code>Refund</code>, because the order is paid and not shipped. The second row is <code>Deny</code>, because the order is paid and shipped. The third row stays <code>Deny</code> on the table so you do not treat an unpaid order as a refund by mistake.</p>
 <p>Try it yourself. The user is unknown and the password is right. Is the action allow or deny, and why is there no separate row?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The action stays deny. For an unknown user the password does not change the action, so there is no separate row. Write a collapse when the action is the same. If a right password should create an account, the action changed and the row splits.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Treating a wrong password and an unknown user as one reason inside otherwise.</li><li>Deleting a same-action row without writing the collapse down.</li><li>Joining rows even when the actions differ.</li><li>Dropping the unpaid refund from the paper because the model did not print it.</li><li>Mixing two actions in one row.</li></ul>
+<ul><li>Treating a wrong password and an unknown user as one reason inside otherwise.</li><li>Deleting a same-action row without writing the collapse down.</li><li>Joining rows even when the actions differ.</li><li>Dropping the unpaid refund from the table because you only focused on paid cases.</li><li>Mixing two actions in one row.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Table.</strong> A decision table lists the conditions and the action for each combination.</li><li><strong>Login.</strong> Known and right allows. Known and wrong denies. Unknown denies.</li><li><strong>Collapse.</strong> For an unknown user the password does not change the action, so that is one row, not a hidden gap.</li><li><strong>Refund.</strong> Paid and not shipped refunds. Paid and shipped denies.</li><li><strong>Model.</strong> These programs print actions. They are not a test tool.</li></ul>
+<ul><li><strong>Table.</strong> A decision table lists the conditions and the action for each combination.</li><li><strong>Login.</strong> Known and right allows. Known and wrong denies. Unknown denies.</li><li><strong>Collapse.</strong> For an unknown user the password does not change the action, so that is one row, not a hidden gap.</li><li><strong>Refund.</strong> Paid and not shipped refunds. Paid and shipped denies.</li><li><strong>Unpaid row.</strong> Writing the unpaid order as an explicit <code>Deny</code> row keeps the table free of gaps.</li></ul>
 <p>The next chapter is Bug Life Cycle. There a bug moves through named states, and fixed is not closed until someone checks it.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>Why is the third login line deny when the password is false? What would change if the password were true?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The third line is an unknown user. The method denies without reading the password, so true would still deny. A separate row appears only when the action changes. Keep the same action as one written row. Do not delete it in silence.</p></div></details>
+<ol><li>Why is the third login row deny when the password is <code>No</code>? What would change if the password were <code>Yes</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The third row is an unknown user. The rule denies without reading the password, so <code>Yes</code> would still deny. A separate row appears only when the action changes. Keep the same action as one written row. Do not delete it in silence.</p></div></details>
 <ol start="2"><li>Paid and shipped denies. Which case hides if you drop unpaid from the table?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The unpaid order hides. Someone can treat it as a refund, because the row is gone. Write unpaid as deny on the paper. The model does not print that row in this run, but the row still has to exist.</p></div></details>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The unpaid order hides. Someone can treat it as a refund, because the row is gone. Write unpaid as <code>Deny</code> in the table. Focusing only on paid rows does not mean the unpaid row can be skipped.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>Why build a decision table?</summary><div class="qa__a prose"><p>Two yes-or-no facts hide in a paragraph. Otherwise can hold two reasons. A table turns each combination into a row, and an empty row is visible. One fact can stay in a paragraph. Two facts belong in a table.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why are there not separate password rows for an unknown user?</summary><div class="qa__a prose"><p>For an unknown user, a right password and a wrong password both deny. The action is the same, so one row is enough. Write on that row that the password does not matter. Delete it in silence and the reader thinks you forgot. If the action changes, the row has to split.</p></div></details>

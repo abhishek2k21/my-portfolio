@@ -2,165 +2,219 @@
 title: File storage
 slug: file-storage
 section: system-design
-description: 10_000_000 bytes with a 4_000_000 byte chunk need 3 chunks. One of four hashes is uploaded.
+description: A 10 MB file with a 4 MB chunk size requires 3 chunks. Delta sync uploads only the 1 changed chunk out of 4.
 tags: [chunks, blob, delta]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-A small edit that uploads the whole file again makes a shared drive feel slow, even though only one piece changed. An interviewer asks for a drive. This lesson is our own model, and it is not the inside of a product. Where you'll see this in a real job: the row that holds the name and the large bytes live in different places, because the row changes often and the bytes are large. In this lesson the file is 10_000_000 bytes and the chunk is 4_000_000, so three chunks are required. Two chunks hold only 8_000_000. This is not a measured upload time from a product.
+Re-uploading an entire file after a tiny edit makes a shared drive feel slow even though only one slice changed. An interviewer asks you to design a cloud drive. In production, the metadata row holding the file name and the large raw bytes live in separate stores because metadata changes frequently while bytes are large and immutable. In this lesson, a `10,000,000`-byte (10 MB) file with a `4,000,000`-byte (4 MB) chunk size requires `3` chunks.
 
 ## Definition
 
-File storage is a shared drive where a file is split into chunks, so a small edit does not upload the whole file again. The metadata row keeps the owner, the name, the chunk ids, and the version, and that row lives in a database. The bytes live in blob storage. Delta sync compares local hashes with remote hashes and sends only the chunk that differs. A conflict happens when two clients edit offline and both arrive with a new version. Do not quietly drop one version.
+File storage splits each file into fixed-size chunks so a small edit never forces a full-file re-upload. A metadata row in a relational database stores the owner, file name, ordered chunk IDs, and version, while raw bytes live in blob storage. Delta sync compares local chunk hashes against remote hashes and uploads only the chunks that differ.
 
-Think of a photo album. One photo changed, so the whole album does not travel again. Only that photo goes, and the list in the album gets a new number for it.
+Metadata writes and blob uploads are separate network calls. Never publish a chunk ID into metadata before the blob `PUT` succeeds — otherwise readers hit missing bytes and see a broken file. When two clients edit offline and both arrive with a new version, never silently drop one; preserve both or create a conflict copy.
 
-A tiny example: 10_000_000 bytes with a 4_000_000 byte chunk needs 3 chunks, because 2 chunks hold only 8_000_000. Hashes 1, 2, 3, 4 and hashes 1, 9, 3, 4 differ in one place, so one chunk goes up.
-
-## How it works
-
-### Why the count is three
-
-`ChunkCount` sets bytes to 10000000 and the chunk to 4000000. The print is 3. The formula is `(bytes + chunk - 1) / chunk`. Both values are ints, so the remainder of a division is dropped. A plain 10000000 / 4000000 in integer division is 2, and that count is short, because the leftover still needs a chunk. Adding chunk minus one pushes a partial last piece into the next whole number. 10000000 + 4000000 - 1 is 13999999. Divide that by 4000000 and the result is 3.
-
-Two full chunks hold 8_000_000 bytes. The file is 10_000_000. The gap is 2_000_000, so a third chunk is required. In this lesson the third chunk is not a full 4_000_000. It is the leftover. The chunk size is a lesson assumption. Change the size and the print changes. Do not say a drive product measured this size. Do not memorize the number alone. Say the input, then the formula, then the print.
-
-### The metadata row and the delta
-
-Metadata is the small row. It holds the owner, the name, the chunk ids, and the version. The row lives in a database because you look it up by name and the version changes often. The bytes live in blob storage because they are large and you put and get them by id. A read loads the row first. Then it fetches the blobs in chunk-id order. Then it stitches them into the file. A small edit replaces one chunk id. The other ids stay. The whole list is not written again.
-
-Delta sync compares hashes. A hash is a fingerprint of the bytes, a small mark, not the bytes themselves. In this lesson the hashes are small ints, not real long digest strings. Local is 1, 2, 3, 4. Remote is 1, 9, 3, 4. The second place differs, 2 against 9. The first, third, and fourth places match. `DeltaChunks` starts changed at 0 and adds 1 for each pair that differs. The print is 1. The client sends only the chunk that changed. Two different places would print 2. The arrays in the file differ in one place, so the upload is one chunk. These hashes are not a product's real fingerprints. They exist so the count is visible.
-
-### Conflict, the queue, and publish order
-
-Two clients edit offline, and both have a new version. If you keep the later write and quietly drop the earlier one, one person's work disappears. Keep both versions, or ask the user which one stays. The version on the row is how you see that both started from the same old version and both brought a new one. Do not run "the last write wins" when both were offline.
-
-A client that is offline does not freeze the screen waiting for the network. It builds a queue of the changed chunks. When the network returns, it sends those chunks from the queue, not the whole file. Delta sync still applies at that moment. The queue holds the chunks whose hash differed from the remote hash. A hash that matches is not sent again.
-
-The metadata write and the blob write can fail separately. Do not publish a chunk id until the blob put has succeeded. If you write the id first and the put fails, a reader asks for an id whose bytes are not in the store. Put the blob first. After the put succeeds, write the id into the row. If the row write fails after the put, the blob is left without a row. That leftover blob is waste, and you can clean it up later. Missing bytes are a broken file, and the reader cannot open it. The put comes first, and the publish comes after.
-
-:::diagram
-title: One changed chunk goes up
-caption: The client uploads only the chunk whose hash differs. The metadata row lists the chunk ids, and the blob store holds the bytes only after the put has succeeded.
-lane: client | metadata row | blob store
-:::
-
-| | metadata row | blob chunk |
+| | Metadata row | Blob chunk |
 | --- | --- | --- |
-| What it is | Owner, name, chunk ids, and version | The raw bytes of one piece of the file |
-| Size | A small database row | Up to 4_000_000 bytes in this lesson |
-| How it changes | One chunk id and the version change | Only the changed chunk is written again |
-| When you read it | First, by the file name | After the row, in chunk id order |
-| Common pitfall | Publishing an id before the blob put | Sending the whole file for one edit |
-
-Which one should I pick? You need both. One does not stand in for the other. The name, the owner, and the version come from the metadata row. The bytes come from the blob chunk. Write the id only after the blob put has succeeded. Do not try to keep 10_000_000 bytes in the row, and do not ask a blob for the version.
+| What it is | Owner, name, chunk IDs, version | Raw bytes of one file slice |
+| Size | Small DB row (~500 B) | Up to 4,000,000 bytes in this lesson |
+| How it changes | Update one chunk ID and version | Re-upload only the changed chunk |
+| Common pitfall | Publishing ID before blob put | Uploading the whole file on one edit |
 
 ## Example
 
-Chunk count first. Then the delta. Guess: 3, then 1.
+Brute is re-uploading the entire 10 MB file on every small edit, or storing raw file bytes inside a database BLOB column. This wastes bandwidth and slows down database backups and replication.
 
-```java ChunkCount.java run
-public class ChunkCount {
-    public static void main(String[] args) {
-        // 10_000_000 bytes, chunks of 4_000_000, rounded up
-        int bytes = 10000000;
-        int chunk = 4000000;
-        int chunks = (bytes + chunk - 1) / chunk;
-        System.out.println(chunks);
-    }
-}
-```
+Better splits the file into 4 MB chunks (`ceil(10M / 4M) = 3` chunks) in blob storage, but re-uploads all chunks on edit or commits metadata before the blob upload finishes.
 
-**Expected output**
+Optimal combines 4 MB chunking with delta sync (hash comparison), pre-signed blob upload first, and an optimistic-locked metadata commit afterward.
 
-```output
-3
-```
-
-```java DeltaChunks.java run
-public class DeltaChunks {
-    public static void main(String[] args) {
-        // upload only the chunk whose hash differs
-        int[] local = {1, 2, 3, 4};
-        int[] remote = {1, 9, 3, 4};
-        int changed = 0;
-        for (int i = 0; i < local.length; i++) if (local[i] != remote[i]) changed += 1;
-        System.out.println(changed);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-```
-
-`ChunkCount` sets bytes to 10000000 and chunk to 4000000. The next line runs `(bytes + chunk - 1) / chunk`. 10000000 + 4000000 - 1 equals 13999999. Integer division by 4000000 yields 3, and the remainder is dropped. The print is 3. Two times 4000000 is 8000000, which is less than 10000000, so 2 chunks are not enough. `DeltaChunks` sets the local and remote arrays, and changed starts at 0. At index 0, 1 and 1 match. At index 1, 2 and 9 differ, so changed becomes 1. At index 2, 3 and 3 match. At index 3, 4 and 4 match. The print is 1. One hash differed, so one chunk will go up.
-
-Try it yourself. If the remote hashes are 1, 9, 8, 4, two places differ. What would the print be? The file prints 1.
-
-:::answer
-2. Two positions differ, so changed becomes 2. In the file the remote array differs in only one place, 2 against 9, so the print is 1. The chunk count stays 3. That is the other program.
+:::diagram
+title: One changed chunk goes up
+caption: The client uploads only the changed chunk to the blob store, and the metadata row publishes the new version only after the put succeeds.
+lane: client | metadata row | blob store
 :::
+
+The metadata schema separates file versions from their ordered chunk manifests:
+
+```sql illustrative
+CREATE TABLE files (
+  file_id     UUID PRIMARY KEY,
+  owner_id    UUID NOT NULL,
+  name        TEXT NOT NULL,
+  version     INT NOT NULL,
+  updated_at  TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE file_chunks (
+  file_id     UUID REFERENCES files(file_id),
+  chunk_index INT NOT NULL,
+  chunk_hash  TEXT NOT NULL,
+  blob_key    TEXT NOT NULL,
+  PRIMARY KEY (file_id, chunk_index)
+);
+```
+
+The delta sync manifest exchange between client and metadata service looks like this:
+
+```json
+{
+  "file_id": "f_101",
+  "base_version": 3,
+  "local_hashes": ["h1", "h9", "h3", "h4"],
+  "remote_hashes": ["h1", "h2", "h3", "h4"],
+  "upload_required_indexes": [1]
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Chunk count | 10,000,000 B file / 4,000,000 B chunk | 3 chunks (2 full + 1 partial 2 MB) |
+| Delta upload | 4 chunks, 1 hash differs (`h9 != h2`) | 1 chunk uploaded (75% bandwidth saved) |
+| Metadata row size | 500 B per file | 5 GB for 10M files |
+| Upload latency (1 chunk) | 4 MB over 40 Mbps link | ~800 ms vs ~2,000 ms full file |
+
+## Dry run
+
+Suppose a user edits a 10 MB file so chunk index 1 changes hash from `h2` to `h9`. The client sends `local_hashes` to the metadata service. Comparing against `remote_hashes`, the server asks for only index `1`. The client uploads chunk `h9` to blob storage via `PUT` first. Once `200 OK` returns, the client commits the metadata update with `base_version: 3`; `files.version` advances to `4` and `file_chunks` index `1` points to `h9`.
 
 ## Common mistakes
 
-- Sending the whole file again when one chunk changed.
-- Publishing a chunk id in the metadata before the blob put.
-- Quietly dropping one of two versions that were edited offline.
-- Treating 2 chunks as enough for 10_000_000 bytes. They hold only 8_000_000.
-- Calling 3 and 1 a number measured on a drive product.
+- Re-uploading the entire 10 MB file when only one chunk changed.
+- Publishing a chunk ID into metadata before the blob `PUT` completes.
+- Silently overwriting one user's offline edit in a last-write-wins race.
+- Assuming 2 chunks can hold 10,000,000 bytes (2 chunks hold only 8,000,000 bytes).
 
 ## Summary
 
-- **Chunks.** 10_000_000 bytes and a 4_000_000 byte chunk need 3, because 2 hold only 8_000_000.
-- **Delta.** Hashes 1, 2, 3, 4 and 1, 9, 3, 4 differ in one place, so one chunk uploads.
-- **Two stores.** The metadata row lives in the database. The bytes live in blob storage.
-- **Conflict.** An offline client queues the changed chunks, and does not quietly drop one of two new versions.
-- **Publish.** Write the chunk id after the blob put has succeeded, and not before.
-
-Next comes video streaming. A file chunk is one blob. A video is many renditions of the same timeline, cut into short segments for the player.
+- **Chunking.** Using `(bytes + chunk - 1) / chunk`, a 10 MB file with 4 MB chunks requires 3 chunks.
+- **Delta sync.** Comparing local and remote chunk hashes uploads only modified chunks.
+- **Dual storage.** Small mutable metadata rows live in SQL; large immutable bytes live in blob storage.
+- **Put before publish.** Upload the blob first, then commit the chunk ID and new version in metadata.
+- **Offline conflicts.** Queue changed chunks offline and preserve conflict copies on version mismatch.
 
 ## Practice
 
-1. Why does `ChunkCount` print 3, and not 2?
+1. Why do 10,000,000 bytes with a 4,000,000-byte chunk size require 3 chunks instead of 2?
 
 :::answer
-With 10000000 and 4000000 the ceiling formula yields 3. Two chunks hold only 8000000 bytes, which is short of the file. The leftover goes into a third chunk. This is a lesson assumption. Change the chunk size and the print changes.
+Two chunks hold only 8,000,000 bytes. The remaining 2,000,000 bytes require a third partial chunk, which the ceiling formula `(bytes + chunk - 1) / chunk` computes.
 :::
 
-2. Why is `DeltaChunks` 1 when each array has four hashes?
+2. If local hashes are `[1, 9, 8, 4]` and remote hashes are `[1, 2, 3, 4]`, how many chunks are uploaded?
 
 :::answer
-Of the four pairs, only the second differs, 2 against 9. The other values, 1, 3, and 4, match on both sides. Changed starts at 0 and grows once. Two differing places would print 2. The arrays in the file differ once.
+2 chunks (index 1 and index 2), because only those two positions differ from the remote manifest.
+:::
+
+3. Why must the blob `PUT` succeed before committing the metadata row?
+
+:::answer
+If metadata commits first and the blob `PUT` fails, readers request a missing chunk and see a corrupt file. The reverse failure only leaves an orphan blob that background GC can remove.
 :::
 
 ## Interview Q&A
 
 :::qa
-How does the chunk count come out as 3?
+How is the chunk count of 3 calculated?
 ---
-The file is 10_000_000 bytes and the chunk is 4_000_000, and both are lesson assumptions. Plain integer division gives 2 and drops the last piece. `(bytes + chunk - 1) / chunk` rounds up. Dividing 13999999 by 4000000 gives 3. Two chunks hold only 8_000_000, so the third is required. Change the input and this 3 changes. Do not turn it into a claim about a drive product's chunk size.
+A 10,000,000-byte file divided by a 4,000,000-byte chunk gives 2 in integer division, dropping the 2,000,000-byte tail. The ceiling formula `(bytes + chunk - 1) / chunk` gives `13,999,999 / 4,000,000 = 3` chunks.
 :::
 
 :::qa
-Why does delta sync not send the whole file?
+Why does delta sync avoid sending the whole file?
 ---
-Each chunk has a hash, a fingerprint of its bytes. Local is 1, 2, 3, 4 and remote is 1, 9, 3, 4. One position differs, so `DeltaChunks` prints 1. The client sends only the chunk that changed. The other three hashes match, so those bytes do not travel again. These small ints are not real digests. If two positions differ, the count becomes 2.
+Each chunk has a cryptographic hash fingerprinting its bytes. The client uploads only chunks whose local hash differs from the remote manifest, reusing all unchanged chunks.
 :::
 
 :::qa
-What do you do with two offline edits?
+Why separate metadata rows from blob storage?
 ---
-Both clients have a new version, because both started from the same old version and changed it apart. Quietly dropping one erases that person's work. Keep both versions, or ask the user which one stays. The offline client keeps the changed chunks in a queue and sends them when the network returns. The whole file is not what sits in that queue.
+Metadata is small and queried or updated frequently by name, owner, and version, fitting a relational database. Raw bytes are large and immutable, fitting low-cost object storage.
 :::
 
 :::qa
-Why are the blob put and the metadata write separate?
+Why is put-before-publish critical?
 ---
-They are different calls, so one can succeed while the other fails. Publish a chunk id only after the blob put has succeeded. The reverse order gives a reader an id whose bytes are missing. If the row fails after the put, the blob is left over, and that is waste. Missing bytes are a broken file. Keep the put first. A reader loads the metadata row first, then the blobs by id.
+Blob upload and metadata commit are separate calls. Uploading the blob first guarantees no dangling pointers; if the metadata commit later fails, background garbage collection cleans up the orphan blob.
 :::
+
+:::qa
+How do you handle offline edits and conflicts?
+---
+An offline client queues modified chunks locally and uploads them on reconnect. If the server's `base_version` has already advanced, the system preserves a conflict copy instead of silently overwriting.
+:::
+
+:::qa
+How do pre-signed URLs scale uploads?
+---
+Instead of proxying 4 MB chunks through application servers, the metadata service issues a short-lived pre-signed URL so the client streams bytes directly to object storage.
+:::
+
+:::qa
+What is the benefit of content-addressable storage (CAS)?
+---
+Keying blobs by their SHA-256 hash lets different files or versions share identical chunks via deduplication, reducing total storage footprint.
+:::
+
+:::qa
+How are orphan blobs cleaned up?
+---
+A periodic garbage-collection job identifies blobs not referenced by any active metadata version and deletes them after a safety grace period (such as 24 hours).
+:::
+
+:::qa
+What is the trade-off in choosing chunk size?
+---
+Chunks that are too small (e.g., 64 KB) bloat metadata tables and HTTP overhead. Chunks that are too large (e.g., 64 MB) waste bandwidth on small edits. 4 MB is a balanced default.
+:::
+
+:::qa
+In what order should compression and encryption run?
+---
+Compress before encrypting on the client. Encrypted output looks random and cannot be compressed effectively, whereas compressing first reduces upload bytes.
+:::
+
+:::qa
+How do you download large files without exhausting memory?
+---
+The reader fetches the ordered chunk IDs from metadata and streams each chunk sequentially to the client rather than buffering the entire file in RAM.
+:::
+
+:::qa
+How does optimistic locking prevent lost metadata updates?
+---
+The SQL update checks `WHERE file_id = $1 AND version = $2`. If two clients race on version 3, one succeeds and the other gets `0 rows updated`, triggering a conflict flow.
+:::
+
+:::qa
+Does renaming a file re-upload any chunks?
+---
+No. Renaming updates only the `name` column and `version` in the metadata row; `file_chunks` and blob storage remain untouched.
+:::
+
+:::qa
+How are real-time sync updates pushed to other devices?
+---
+After a metadata commit, the server publishes an invalidation event over WebSockets or long-polling so connected clients fetch the new manifest.
+:::
+
+:::qa
+How do you keep deletes safe when chunks are deduplicated?
+---
+Use reference counting or mark-and-sweep garbage collection so deleting one file never removes a shared chunk still referenced by another file version.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+
+1. [Amazon S3 multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html)
+2. [Amazon S3 presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html)
+3. [PostgreSQL transactions and locking](https://www.postgresql.org/docs/current/mvcc-intro.html)
+4. [HTTP Range requests (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html#name-range-requests)
+5. [MDN HTTP conditional requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests)
+6. [Redis Pub/Sub notifications](https://redis.io/docs/latest/develop/pubsub/)

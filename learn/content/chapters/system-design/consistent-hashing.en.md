@@ -1,175 +1,167 @@
 ---
-title: Consistent hashing
+title: "Consistent hashing"
 slug: consistent-hashing
 section: system-design
-description: Keys 0 through 9 move 7 times when the node count drops from 4 to 3, while a ring moves only the 2 keys of the removed node.
-tags: [hash, ring]
-template: concept
-code: java
+description: "Using a hash ring and virtual nodes (vnodes) to cap key movement at 1/N when scaling caches or databases."
+tags: ["hash","ring"]
+code: none
 ---
 
 ## Why it matters
 
-A key that changes machine whenever you add or remove a machine forces almost every key to move. An interviewer wants how many keys move. Where you'll see this in a real job: one machine leaves a pool, and you need to know which keys must be copied. This lesson uses keys 0 through 9. Modulo 4, then modulo 3, moves 7 of them. A ring of 100 with stations at 0, 25, 50, and 75 moves only the 2 keys that pointed at 75. These counts are assumptions you can rerun.
+When you shard a 4-node Redis cache with `hash(key) % 4` and one node crashes or you scale to 5 nodes (`N = 4 -> 3` or `5`), nearly every key maps to a different bucket. Suddenly 75–80% of cached keys miss at once, triggering a massive stampede on the database. Consistent hashing maps both keys and nodes onto a circular hash ring (`0` to `2^32 - 1`) so adding or removing a node moves only `~1/N` of keys while preserving 75–80% of cache hits.
 
 ## Definition
 
-Consistent hashing is a way to pick which machine holds a key so adding one machine moves only a small slice. The same idea shows up when one machine leaves: only the keys that pointed at that machine walk to the next one. Modulo places a key by the remainder of the key divided by the machine count. Change the count and most remainders change.
+Consistent hashing is a partitioning scheme that maps keys and storage nodes onto a circular hash space (`0` to `2^32 - 1`), assigning each key to the first node encountered walking clockwise.
 
-A tiny example: `ModuloMove` prints 7. `RingMove` prints 2.
+In naive modulo hashing (`hash(key) % N`), changing `N` changes the remainder for almost every key. On a consistent hash ring, removing a node only shifts the keys between its predecessor and itself to the next clockwise node (`~1/N` of keys).
 
-## How it works
+**Virtual nodes (vnodes)** assign each physical server 100–200 positions around the ring instead of 1. Without vnodes, 4 physical nodes can land unevenly on the ring (one node owning 50% of keys, another 10%). Vnodes smooth distribution and spread a failed node's load evenly across all surviving servers instead of dumping it onto one neighbor.
 
-### Modulo
-
-`ModuloMove` loops keys 0 through 9. A key moves when `key % 4` differs from `key % 3`. Keys 0, 1, and 2 keep the same remainder, because both divisors are larger than the key. Keys 3, 4, 5, 6, 7, 8, and 9 change. That is 7 moves out of 10. Key 3 is the clearest: 3 modulo 4 is 3, and 3 modulo 3 is 0, so it leaves its old machine. The program counts how many of these ten keys would change machine.
-
-Four machines and then three machines are the lesson. If you drop from 5 machines to 4, you run the remainders again. The print 7 belongs only to 4 then 3, on keys 0 through 9. Adding one machine is the mirror of this drop. The slice that moves is the keys whose remainder changes. In this counted drop, that slice is 7 keys, and 0, 1, and 2 stay.
-
-### The ring
-
-`RingMove` puts ten keys on a circle of 100: 0, 10, 20, 30, 40, 50, 60, 70, 80, and 90. The stations are 0, 25, 50, and 75. The next station is the one with the smallest clockwise distance. If the station is at or ahead of the key, the distance is station minus key. If the station is behind, the distance wraps: station plus 100 minus key. A distance of 0 means the key sits on that station.
-
-Before the removal, keys 60 and 70 point at 75. Key 60 is 15 steps from 75, and 40 steps from 0 the long way around, so 75 wins. Key 70 is 5 steps from 75. Key 80 is already closer to 0, a wrap of 20, than to 75. Key 90 wraps by 10 to station 0. After 75 leaves, the stations are 0, 25, and 50. Keys 60 and 70 now take station 0. Every other key keeps its station. The program counts those differences and prints 2.
-
-List the owners before the close. Keys 0, 10, and 20 sit toward 0 or 25. Keys 30, 40, and 50 sit toward 50. Keys 60 and 70 sit on 75. Keys 80 and 90 already wrap to 0. Remove 75 and only 60 and 70 change. Adding one station on this same circle would move only the keys that now find the new station closer. This lesson counts the removal, and that count is 2 out of 10. The two keys that move land on station 0, which gets busier. This lesson uses one point per station. One point each is enough to see the 2.
-
-:::diagram
-title: Keys of the closed station move
-caption: Keys 60 and 70 pointed at station 75. When that station leaves, only those two keys walk onward to station 0.
-lane: key 60 | station 75 | station 0
-:::
-
-| | modulo | hash ring |
-| --- | --- | --- |
-| What it is | Remainder of the key divided by the node count | The next station clockwise on a circle |
-| Syntax | key % 4, then key % 3 | smallest wrap distance on a circle of 100 |
-| When to use | The node count stays fixed | A node can leave |
-| Performance or memory | 7 of 10 keys move | 2 of 10 keys move |
-| Common pitfall | Treating modulo as stable when a node leaves | Thinking every key moves when one station closes |
-
-Which placement should you pick? Modulo when the machine count stays fixed. The ring when a machine can leave or arrive, because only a small slice should move. Say the inputs with the print. Seven is keys 0 through 9, from 4 machines to 3. Two is keys 60 and 70, the ones that pointed at station 75. The other eight ring keys stay.
+The requirement is clear: bound key movement to `~1/N` during cluster membership changes while keeping load skew across physical servers under 5%.
 
 ## Example
 
-Guess the prints: 7, then 2.
+Brute means the first naive approach. In a brute design, the router uses `hash(key) % N`. Scaling a 1,000,000-key cache from 4 to 5 nodes invalidates ~800,000 keys at once, crashing the cache hit ratio from 95% to 20% and overwhelming the origin DB.
 
-```java ModuloMove.java run
-public class ModuloMove {
-    public static void main(String[] args) {
-        // keys 0..9 move when the node count drops from 4 to 3
-        int moved = 0;
-        for (int key = 0; key < 10; key++) {
-            if (key % 4 != key % 3) moved++;
-        }
-        System.out.println(moved);
-    }
-}
-```
+Better means an improved step that still leaves a flaw. In a better design, a consistent hash ring is used, but each physical server gets only 1 point on the ring (no vnodes). With a small cluster, one server can end up owning 2x–3x more keys than another, and a node crash dumps 100% of its traffic onto a single neighbor.
 
-**Expected output**
+Optimal means a consistent hash ring + 150 virtual nodes (vnodes) per physical server + distinct-host replication (`RF = 3` clockwise). The diagram below shows the ring lookup path.
 
-```output
-7
-```
-
-```java RingMove.java run
-public class RingMove {
-    public static void main(String[] args) {
-        // only keys that pointed at the removed node 75 move
-        int[] keys = {0, 10, 20, 30, 40, 50, 60, 70, 80, 90};
-        int[] nodes = {0, 25, 50, 75};
-        int moved = 0;
-        for (int key : keys) {
-            int before = next(key, nodes);
-            int after = next(key, new int[] {0, 25, 50});
-            if (before != after) moved++;
-        }
-        System.out.println(moved);
-    }
-    static int next(int key, int[] nodes) {
-        int best = nodes[0];
-        int bestDist = 1000;
-        for (int node : nodes) {
-            int dist = node >= key ? node - key : node + 100 - key;
-            if (dist < bestDist) {
-                bestDist = dist;
-                best = node;
-            }
-        }
-        return best;
-    }
-}
-```
-
-**Expected output**
-
-```output
-2
-```
-
-Keys 0, 1, and 2 stay under modulo. The other seven change machine: 3, 4, 5, 6, 7, 8, and 9. On the ring, remove station 75 and only keys 60 and 70 change, both to station 0. Key 60 was 15 steps from 75. Key 70 was 5 steps from 75. Key 80 already wrapped by 20 to station 0. Key 90 wrapped by 10. That is the whole print of 2.
-
-Try it yourself. If the modulo keys were only 0, 1, and 2, how many would move from 4 machines to 3?
-
-:::answer
-0. Each of those keys has the same remainder under 4 and under 3. The file still prints 7, because it loops keys 0 through 9. The ring's 2 does not change in this question. Keys 60 and 70 are still the only ring keys that move.
+:::diagram
+title: Hash ring routes keys clockwise with vnodes
+caption: Client hashes the key onto the 32-bit ring and walks clockwise to the first vnode. Removing one server moves only its 1/N slice of keys.
+lane: Key Hash (0..2^32-1) | Hash Ring (150 Vnodes/Node) | First Clockwise Node | Minimal Rebalance (1/N)
 :::
+
+Below is a realistic distributed cache / shard ring policy contract:
+
+```yaml
+hash_ring_policy:
+  hash_function: murmur3_32
+  ring_space: "0..4294967295"
+  virtual_nodes_per_server: 150
+  replication_factor: 3
+  health_check_interval_ms: 1000
+  rebalance_rate_limit_mbps: 50
+```
+
+When the client router resolves primary and replica shards for a key, the routing metadata contract looks like this:
+
+```json
+{
+  "key": "session:usr_88412",
+  "keyHash": 2910448120,
+  "primaryVnode": "cache-02#v47",
+  "primaryHost": "10.0.2.14:6379",
+  "replicaHosts": ["10.0.3.21:6379", "10.0.1.09:6379"],
+  "lookupComplexity": "O(log(N * V))"
+}
+```
+
+Now check the key movement and load-skew math for `1,000,000` keys across `N = 4 -> 5` scale-out (or `4 -> 3` node failure):
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Modulo `hash % N` (`4 -> 5` nodes) | 1M keys rehashed across 5 buckets | ~800,000 keys move (80% cache miss storm!) |
+| Consistent ring (`4 -> 5` nodes) | 1M keys, only `1/5` slice moves to new node | ~200,000 keys move (80% cache hits preserved) |
+| Consistent ring (`4 -> 3` failure) | 1 node dies, its `1/4` slice shifts clockwise | ~250,000 keys move (75% hits preserved) |
+| Skew without vnodes (1 point/node) | 4 random hashes on 32-bit ring | Up to ~2x–3x uneven shard load |
+| Skew with 150 vnodes/node | 600 vnodes total on ring | < 5% load variance; `O(log 600)` binary search |
+
+The trade-off has two sides. Vnodes increase the ring metadata table (`4 * 150 = 600` entries), which fits in ~50 KB of RAM and takes `O(log 600)` (~10 comparisons). That tiny cost keeps load skew under 5% and naturally supports heterogeneous hardware (e.g., 300 vnodes for a 64 GB node, 150 for a 32 GB node).
+
+## Dry run
+
+Suppose 4 cache nodes (`cache-01` to `cache-04`) sit on the ring with 150 vnodes each (600 total vnodes) holding 1,000,000 keys (~250,000 keys per node). The client hashes `session:usr_88412` with MurmurHash3 to `2910448120`. Binary search on the sorted vnode array finds the next clockwise vnode `cache-02#v47` (`10.0.2.14`).
+
+Now suppose `cache-02` crashes. Its 150 vnodes are removed from the ring. The 750,000 keys on `cache-01`, `cache-03`, and `cache-04` do not move at all. Only `cache-02`'s 250,000 keys shift clockwise to the remaining three nodes (~83,333 keys each), preventing any single neighbor from overloading.
 
 ## Common mistakes
 
-- Memorizing 7 without the keys 0 through 9 and the drop from 4 machines to 3.
-- Saying a removed machine moves every key. On this ring only the 2 keys of station 75 move.
-- Treating key 80 as a move. It already pointed at station 0, a wrap of 20. Key 90 wraps by 10 and also stays.
-- Calling 7 or 2 a measured migration. They are the counts for this input. Key 3 goes from remainder 3 to remainder 0.
-- Adding many points per station and still expecting this file to print 2.
+- Using `hash(key) % N` in a distributed cache or sharded DB; adding or removing a node invalidates 75–80% of keys and triggers an origin stampede.
+- Running consistent hashing without virtual nodes; small clusters suffer severe key skew and uneven failover traffic.
+- Picking the next `RF` vnodes for replication without checking for distinct `physicalHost`s, which can place two replicas on the same physical machine.
+- Expecting consistent hashing to solve a single viral hot key; one hot key always hashes to one node and requires local caching or key salting.
 
 ## Summary
 
-- **Modulo.** Keys 0 through 9, from 4 machines to 3, move 7 keys. Adding or removing a machine changes most remainders.
-- **Stay put.** Keys 0, 1, and 2 keep the same remainder, and keys 3 through 9 move.
-- **Ring.** Stations 0, 25, 50, and 75 sit on a circle of 100. Keys sit at 0, 10, 20, 30, 40, 50, 60, 70, 80, and 90.
-- **Two keys.** Only 60 and 70 pointed at 75. Key 60 is 15 steps away and key 70 is 5 steps away, so only those two walk to station 0.
-- **Assumption.** Change the keys or the stations and the prints change. 7 and 2 belong to this input. Key 80 wraps by 20 and stays.
+- **1/N key movement.** Consistent hashing moves only `1/N` of keys (20–25%) on node changes, whereas `hash % N` moves 75–80% and causes cache storms.
+- **Virtual nodes (vnodes).** Assigning 150 vnodes per server keeps load skew under 5% and spreads a failed node's traffic across all survivors.
+- **Distinct physical replicas.** When walking clockwise for `RF = 3` replicas, skip duplicate vnodes belonging to the same physical host.
+- **O(log(N*V)) lookup.** Binary search over 600 vnodes takes ~50 KB of RAM and ~10 comparisons.
+- **Hot keys note.** Consistent hashing balances key count evenly, but breaking a single viral key's traffic requires local caching or key salting.
 
-The next chapter is the load balancer: a front door that spreads requests across machines.
+The next chapter covers CQRS and Event Sourcing, separating the append-only write event log from read projections.
 
 ## Practice
 
-1. Which modulo keys move, and what does `ModuloMove` print?
+1. In a 4-node cache cluster holding 1,000,000 keys, how many keys move when scaling to 5 nodes (`4 -> 5`) under `hash(key) % N` vs consistent hashing?
 
 :::answer
-Keys 3, 4, 5, 6, 7, 8, and 9 move, because their remainder under 4 differs from the remainder under 3. Keys 0, 1, and 2 stay. The program prints 7. The inputs are keys 0 through 9 and a drop from 4 machines to 3. Key 3 goes from remainder 3 to remainder 0.
+Under `hash(key) % N`, roughly 80% (`~800,000` keys) move. Under consistent hashing, only `1/5 = 20%` (`~200,000` keys) shift to the new node while 80% stay put.
 :::
 
-2. Why do ring keys 80 and 90 stay when station 75 leaves?
+2. Why are virtual nodes (vnodes) added to a consistent hash ring?
 
 :::answer
-Their clockwise next station is already 0. Key 80 wraps by 20 to station 0, which is closer than station 75. Key 90 wraps by 10. Removing 75 does not change that choice, so they are not part of the 2. Keys 60 and 70 do move, because 60 is 15 steps from 75 and 70 is 5 steps from 75.
+Vnodes solve two problems: (1) eliminating uneven ring arcs and load skew (< 5% variance) in small clusters, and (2) spreading a crashed node's traffic evenly across all surviving nodes instead of overloading one neighbor.
+:::
+
+3. When walking clockwise for `RF = 3` replicas, what should you do if the next two vnodes belong to the same physical server?
+
+:::answer
+Skip duplicate vnodes on the same physical host and keep walking clockwise until you collect `3` distinct physical servers, so a single host failure cannot wipe out multiple replicas.
+:::
+
+4. Can consistent hashing balance a single viral hot key receiving 50,000 RPS?
+
+:::answer
+No. A single key always hashes to one ring position and hits its single owner node. Hot keys require app-tier local caching, read replicas, or key salting (`key#0..9`).
 :::
 
 ## Interview Q&A
 
 :::qa
-Why does modulo move 7 keys?
+What is the key difference between modulo hashing (`hash % N`) and consistent hashing?
 ---
-`ModuloMove` compares `key % 4` with `key % 3` for keys 0 through 9. Keys 0, 1, and 2 keep the same remainder. Keys 3, 4, 5, 6, 7, 8, and 9 do not. Key 3 goes from remainder 3 to remainder 0. The count of changes is 7 out of 10. The print belongs to this drop, from 4 machines to 3. A drop from 5 machines to 4 needs a new loop. Adding one machine is the same kind of remainder change.
+In modulo hashing, changing `N` changes the bucket index for nearly every key (80%+ cache misses). In consistent hashing, keys and nodes share a `0..2^32-1` ring, so adding or removing a node only moves `~1/N` of keys.
 :::
 
 :::qa
-Which ring keys move when station 75 leaves?
+How do virtual nodes handle heterogeneous hardware (e.g., 32 GB vs 64 GB servers)?
 ---
-Only keys 60 and 70. Before the close, 60 is 15 steps from 75 and 70 is 5 steps from 75, and both are closer to 75 than to station 0. The long way from 60 to 0 is 40 steps, so 75 wins before the removal. After the close the stations are 0, 25, and 50, so those two keys take station 0. Key 80 already wrapped by 20 to 0. `RingMove` counts the differences and prints 2.
+Assign vnodes proportional to capacity: giving 150 vnodes to a 32 GB server and 300 vnodes to a 64 GB server automatically routes 2x the keys and traffic to the larger machine.
 :::
 
 :::qa
-What does the distance formula do?
+What is the lookup complexity of consistent hashing and where does the ring live?
 ---
-It measures clockwise steps on a circle of 100. If the station is at or ahead of the key, the distance is station minus key. If the station is behind, the distance is station plus 100 minus key. The smallest distance wins. A tie keeps the earlier station in the array, though these keys do not tie. Key 70 is 5 steps from 75. Key 90 wraps by 10 to station 0. This is the lesson ring, and you can rerun it.
+Binary search on a sorted vnode array takes `O(log(N * V))`—for 20 nodes * 150 vnodes = 3,000 entries, that is ~12 comparisons in nanoseconds. The ring map is cached in client SDKs, proxies (Envoy/Twemproxy), or cluster gossip (Cassandra/DynamoDB).
 :::
 
 :::qa
-When is modulo enough?
+In a stateful sharded database (like Cassandra/DynamoDB), what must happen after adding a node to the ring?
 ---
-When the machine count stays fixed. Four machines that remain four can keep `key % 4`, and nothing in this lesson moves under that fixed count. The ring earns its place when a machine can leave or when you add one, because then only a small slice walks. Here the removal moves 2 keys instead of 7. Station 0 receives keys 60 and 70 and becomes busier. The other eight keys stay, including 80 with a wrap of 20 and 90 with a wrap of 10.
+Updating the router is not enough; the new node must stream (bootstrap) its `1/N` key ranges from existing owners in the background, rate-limited so live traffic is not saturated.
 :::
+
+:::qa
+How does Rendezvous hashing (Highest Random Weight) differ from consistent hashing?
+---
+Rendezvous hashing computes `hash(key, nodeId)` for every node and picks the maximum, requiring no ring or vnodes and giving zero skew. It is `O(N)` per lookup (great for small `N`), whereas consistent hashing scales at `O(log(N*V))`.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis docs behind this course.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

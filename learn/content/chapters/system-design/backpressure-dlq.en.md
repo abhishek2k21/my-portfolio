@@ -2,166 +2,165 @@
 title: "Backpressure and dead-letter queues"
 slug: backpressure-dlq
 section: system-design
-description: "Capacity 4 and 6 arrivals reject 2. Failure counts 1, 3, 0, and 5 with a limit of 3 move 2."
+description: "Bounded queues, load shedding (429/503), poison pill isolation, and DLQ retry math."
 tags: ["backpressure","dlq","poison"]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-A fast producer and a slow consumer build a line. If that line has no maximum, it grows until memory fails, and the producer never hears that it should slow down. An interviewer asks what the producer feels when the line is full, and what you do with a message that fails every time. Where you'll see this in a real job: a burst of jobs must not fill the process, and one bad job must not freeze every job behind it. The lesson assumption is capacity 4 with 6 arrivals, so 2 are rejected, and failure counts 1, 3, 0, and 5 with a limit of 3, so 2 move aside. These are not a queue's measured rates.
+When producers send work faster than workers can drain it, an unbounded queue exhausts memory and crashes the process or builds up an hours-long backlog. Backpressure enforces a strict capacity limit and sheds excess load with `429` or `503` so the system stays healthy. Meanwhile, if a malformed message (a poison pill) crashes a worker and keeps re-entering the queue, it wastes worker slots forever. A dead-letter queue (DLQ) isolates that message after `maxReceiveCount` failed attempts so healthy traffic keeps flowing.
 
 ## Definition
 
-Backpressure is the signal that tells a fast producer to slow down. A bounded queue has a maximum depth. When arrivals pass that depth, the extra jobs are rejected, and the producer learns the line is full. A poison message fails every time. If it stays at the head and you retry it forever, nobody behind it moves. After a failure limit, you move it to a dead-letter queue, a side line for messages you will look at later.
+Backpressure is the mechanism by which a downstream consumer slows down or sheds incoming load when it reaches capacity.
 
-Picture a shelf with four slots. Six boxes arrive. Two have nowhere to sit, so the person carrying them has to stop. One box that will not fit no matter how you turn it should leave the shelf, or every box behind it waits.
+A bounded queue caps maximum queue depth or in-flight concurrency; once full, the ingress rejects excess arrivals with `429 Too Many Requests` or `503 Service Unavailable` plus `Retry-After` (load shedding). A poison message is a corrupt or invalid payload that triggers a deterministic failure and never succeeds on retry. A dead-letter queue (DLQ) is a separate queue where poison messages are moved after `maxReceiveCount` failed deliveries so they cannot block the main queue.
 
-A tiny example: capacity 4 and 6 arrivals reject 2, and `BoundReject` prints 2. Failure counts 1, 3, 0, and 5 with a limit of 3 move the two counts that reach 3, and `PoisonMove` prints 2.
-
-## How it works
-
-### A line that can say no
-
-A fast producer and a slow consumer make a line of waiting jobs. An unbounded queue has no maximum depth. Every send is accepted, so the producer feels success and keeps going. The line grows until memory fails. A bounded queue stops at a capacity. Here the capacity is 4 and 6 jobs arrive, so `arrivals - capacity` is 2. `BoundReject` prints 2. That rejection is backpressure. The producer learns it must slow down, instead of the line growing forever. Some systems make the sender wait instead of rejecting. Both tell the producer the line is full. This lesson rejects, and the print is the rejected count.
-
-Load shedding is a different choice on a full system. You drop low-priority work on purpose so the important work still fits. Low-priority means work a caller can miss, such as a status ping. A payment should not vanish quietly. Shedding is a choice about what to drop. The reject in this file is a count of arrivals that did not fit, not a ranking of jobs. Capacity 4 and 4 arrivals reject 0, because nothing is left over. The file uses 6 arrivals, so it prints 2. These are lesson assumptions, not a measured reject rate.
-
-### The message that blocks the head
-
-A poison message fails every time. It is not a short blip that a later try would fix. If you retry it at the head forever, the messages behind it never move. That stall is head-of-line blocking: the first message holds the rest of the line. A failure limit stops that loop. Here the counts are 1, 3, 0, and 5, and the limit is 3. A count moves when it is at least 3. The count 1 is still under the limit, so it can be tried again. The count 0 has not failed. The counts 3 and 5 have reached the limit, so two messages move. `PoisonMove` prints 2.
-
-A dead-letter queue, a DLQ, is the side line those messages move to. The main line can take new work. You look at the side line later, when you know why the message failed. Replay means putting a fixed message back on the main line. Do not replay before you know why it failed. The same poison, sent back too soon, fails again and can block the head again. The limit of 3 is a lesson input. Raise it and fewer counts move. Lower it and the count of 1 would move too.
-
-:::diagram
-title: Two arrivals bounce, two failures leave
-caption: Capacity 4 rejects 2 of 6 arrivals, and a message whose failures reach 3 leaves the main line for the DLQ.
-lane: producer | bounded queue | consumer | DLQ
-:::
-
-| | unbounded queue | bounded reject | dead-letter queue |
-| --- | --- | --- | --- |
-| What it is | A line with no maximum depth | A line that stops at a capacity and refuses the rest | A side line for messages past the failure limit |
-| What the producer feels | Every send is accepted, so it never slows down | Rejection, the signal to slow down | The main line can take new work once the poison message leaves |
-| What happens to a poison message | It can sit at the head and be retried forever | A full line rejects new arrivals, and the poison message can still block the head | After the limit, it moves aside so the messages behind it can run |
-| When to use | A short burst you can absorb, with a separate alarm | A producer that can slow down or try later | A message that fails every time and must not block the line |
-| Common pitfall | The line grows until memory fails | Treating the reject as a mystery with no plan to try later | Replaying the message before you know why it failed |
-
-Which one should I pick? Pick a bounded reject when the producer can slow down or the caller can try later. Pick a dead-letter queue when a message has failed past the limit and must leave the head. An unbounded line fits only a short burst you can absorb, and it still needs an alarm. `BoundReject` prints 2. `PoisonMove` prints 2. Change the capacity or the limit and the prints change.
-
+The requirement is clear: bound memory and p99 queue lag during traffic spikes, and isolate failing messages into an inspectable DLQ instead of looping forever.
 
 ## Example
 
-The reject first. Then the move. Guess: 2, then 2.
+Brute means the first naive approach. In a brute design, an in-memory queue is unbounded and workers re-enqueue every failed message immediately in an infinite loop. Traffic spikes trigger OOM kills, and a single poison pill pins worker CPU at 100%.
 
-```java BoundReject.java run
-public class BoundReject {
-    public static void main(String[] args) {
-        // capacity 4, six arrivals, the rest are rejected
-        int capacity = 4;
-        int arrivals = 6;
-        int rejected = arrivals - capacity;
-        System.out.println(rejected);
-    }
-}
-```
+Better means an improved step that still leaves a flaw. In a better design, an external broker (SQS/Kafka) prevents OOM crashes, but there is no admission cap and no DLQ. Queue lag grows from seconds to hours, and poison messages keep retrying for days.
 
-**Expected output**
+Optimal means bounded admission + exponential backoff + a `maxReceiveCount` DLQ redrive policy. The diagram below shows normal flow, load shedding, and DLQ isolation.
 
-```output
-2
-```
-
-Line by line, `capacity` is 4, the maximum depth. `arrivals` is 6. `rejected` is `arrivals - capacity`, so 6 - 4, which is 2. `println` prints 2. The comment says the rest are rejected. That 2 is the backpressure signal: the producer learns it must slow down. Four arrivals into the same capacity would reject 0.
-
-```java PoisonMove.java run
-public class PoisonMove {
-    public static void main(String[] args) {
-        // move a message once its failures reach 3
-        int[] failures = {1, 3, 0, 5};
-        int limit = 3;
-        int moved = 0;
-        for (int count : failures) if (count >= limit) moved += 1;
-        System.out.println(moved);
-    }
-}
-```
-
-**Expected output**
-
-```output
-2
-```
-
-Line by line, `failures` holds 1, 3, 0, and 5. `limit` is 3. `moved` starts at 0. The loop looks at each count and adds 1 when the count is at least the limit. The count 3 qualifies, and the count 5 qualifies, so `moved` becomes 2. The counts 1 and 0 stay. `println` prints 2. Those two messages leave the head for the side line.
-
-Try it yourself. Capacity 4 and 4 arrivals reject how many?
-
-:::answer
-0. Four minus four is 0, so nothing is left over and the producer gets no reject. The file uses 6 arrivals, and `BoundReject` prints 2. The poison counts are a separate print: 1, 3, 0, and 5 against a limit of 3 still move 2.
+:::diagram
+title: Bounded queue sheds excess and isolates poison pills
+caption: Normal messages flow through the bounded queue to workers. Excess arrivals are shed with 429, and poison messages move to the DLQ after 3 attempts.
+lane: Producer | Bounded Queue (max 2000) | Worker Pool | Dead-Letter Queue (DLQ)
 :::
 
+Below is a realistic SQS consumer configuration defining bounded concurrency and a DLQ redrive policy:
+
+```yaml
+queue_consumer:
+  main_queue: "orders-events"
+  max_queue_depth: 2000
+  worker_concurrency: 40
+  visibility_timeout_seconds: 30
+  redrive_policy:
+    dead_letter_target_arn: "arn:aws:sqs:ap-south-1:123456:orders-events-dlq"
+    max_receive_count: 3
+```
+
+When `queueDepth` hits `2000`, the ingress gateway signals backpressure with `429 Too Many Requests`:
+
+```http
+POST /events/ingest HTTP/1.1
+Host: api.example.com
+
+HTTP/1.1 429 Too Many Requests
+Retry-After: 5
+Content-Type: application/json
+
+{"error": "QUEUE_SATURATED", "queueDepth": 2000, "maxDepth": 2000}
+```
+
+Now check the backlog and DLQ math when producers send 1,000 msg/s and workers drain 400 msg/s:
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Net arrival surplus | 1,000 msg/s in - 400 msg/s out | +600 msg/s backlog growth |
+| Unbounded queue (60s spike) | 60s * 600 msg/s = 36,000 queued | 90s drain lag (`36,000 / 400`) + OOM risk |
+| Bounded queue (`maxDepth: 2,000`) | Fills in `2,000 / 600` = 3.33 s | Excess 600 msg/s shed via `429`; max lag <= 5 s |
+| Poison pill without DLQ | 1 bad msg retried infinitely every 30s | Permanently consumes 1 worker slot & poll budget |
+| Poison pill with `maxReceiveCount: 3` | 3 attempts * 30s visibility timeout | Isolated to DLQ in 90s; 0 ongoing worker waste |
+
+The trade-off has two sides. A bounded queue with load shedding rejects excess requests with `429`, but preserves <= 5s p99 lag and system stability for accepted work. Setting `maxReceiveCount` too low (such as `1`) sends transient DB-glitch messages straight to the DLQ; `3–5` attempts with backoff let transient errors recover while isolating true poison pills.
+
+## Dry run
+
+Suppose `orders-events` has `max_queue_depth: 2000` and workers drain `400 msg/s`. During a flash sale, arrivals jump to `1,000 msg/s`. Every second adds `600` net messages, so the queue fills to `2,000` in `3.33 seconds`. From that moment, the gateway returns `429 Too Many Requests` (`Retry-After: 5`) to new arrivals. The 2,000 accepted messages drain in `2,000 / 400 = 5 seconds`.
+
+Meanwhile, one malformed JSON event enters the queue. Worker 1 fails to parse it. After the 30s visibility timeout, the message becomes visible again (`receiveCount = 2`), fails again, and on the third failure (`receiveCount = 3`) the broker moves it to `orders-events-dlq`. The main queue continues processing healthy events uninterrupted.
 
 ## Common mistakes
 
-- Calling an unbounded line safe. The producer never slows down, and the line grows until memory fails.
-- Treating the reject of 2 as a mystery. Capacity 4 and 6 arrivals leave 2, and that gap is the signal.
-- Retrying a poison message at the head forever. Counts 3 and 5 have reached the limit of 3 and should move.
-- Replaying a message before you know why it failed. The same failure can block the head again.
-- Calling either printed 2 a measured rate from a queue. The inputs are lesson assumptions.
+- Using unbounded in-memory queues; during traffic spikes, memory exhausts and crashes the entire process.
+- Running infinite retries without a DLQ, allowing one poison pill to pin worker capacity and flood logs indefinitely.
+- Returning `429` or `503` without a `Retry-After` header, causing clients to retry immediately and trigger a retry storm.
+- Treating the DLQ as a silent graveyard with no alerting or redrive tooling; DLQs require alerts, triage, and replay.
 
 ## Summary
 
-- **Bound.** Capacity 4 and 6 arrivals reject 2, and `BoundReject` prints 2.
-- **Signal.** That rejection tells the producer to slow down, instead of the line growing forever.
-- **Poison.** A message that fails every time must not sit at the head, or nothing behind it moves.
-- **Limit.** Counts 1, 3, 0, and 5 with a limit of 3 move the two that are at least 3.
-- **Replay.** Put a fixed message back on the main line only after you know why it failed.
+- **Bounded capacity.** Cap queue depth and concurrency; shed excess traffic with `429`/`503` + `Retry-After` to bound p99 lag.
+- **Backlog math.** At 1,000 msg/s in and 400 msg/s out, `max_queue_depth: 2,000` fills in 3.33s and caps drain lag at 5s.
+- **DLQ isolation.** Move poison messages to a DLQ after `maxReceiveCount: 3` so healthy traffic is never blocked.
+- **Transient vs permanent.** 3–5 retries with backoff absorb transient glitches; deterministic parse/schema bugs are isolated in the DLQ.
+- **Redrive loop.** Alert on DLQ depth, deploy the fix, and replay (redrive) messages back into the main queue.
 
-A bounded queue is one pipe. The next chapter is Event-driven architecture. It is about many services reacting to events, and the outbox that keeps the database and the event together.
+The next chapter looks at Bloom filters, which use a compact bit array to avoid unnecessary disk lookups.
 
 ## Practice
 
-1. What does `BoundReject` print, and what do 4 arrivals into capacity 4 reject?
+1. If producers send 1,000 msg/s, workers drain 400 msg/s, and `max_queue_depth` is 2,000, how fast does the queue fill and how long does a full queue take to drain?
 
 :::answer
-2. Arrivals are 6 and capacity is 4, so 6 - 4 is 2. That reject is the signal to slow down. Four arrivals into the same capacity reject 0, because nothing is left over. The file prints 2 because the arrivals in the file are 6.
+Net growth is `1,000 - 400 = 600 msg/s`, so the queue fills in `2,000 / 600 = 3.33 seconds`. Once full, draining 2,000 messages at 400 msg/s takes `2,000 / 400 = 5 seconds`.
 :::
 
-
-2. How many of 1, 3, 0, and 5 move when the limit is 3, and when is replay safe?
+2. What is the downside of setting `maxReceiveCount` to `1`?
 
 :::answer
-2. The counts 3 and 5 are at least 3, so `PoisonMove` adds 1 twice and prints 2. The counts 1 and 0 stay on the main line. Replay is safe only after you know why the message failed. Sending the same poison back too soon lets it block the head again.
+With `maxReceiveCount = 1`, even a brief transient error (such as a 200 ms DB timeout or network blip) sends a valid message straight to the DLQ without a single retry.
 :::
 
+3. Why is sending a `Retry-After` header with `429 Too Many Requests` critical during load shedding?
+
+:::answer
+Without `Retry-After`, clients often retry immediately in milliseconds, amplifying upstream load (a retry storm). `Retry-After` tells clients exactly how long to back off.
+:::
+
+4. Why is a poison pill even more dangerous in an ordered Kafka partition than in SQS?
+
+:::answer
+A Kafka partition is strictly ordered: if a consumer loops on a poison message without advancing its offset, every valid message behind it on that partition is blocked (head-of-line blocking) until the bad record is routed to a DLQ topic and the offset commits.
+:::
 
 ## Interview Q&A
 
 :::qa
-Why is the reject of 2 called backpressure?
+What is the difference between backpressure and rate limiting?
 ---
-A bounded queue has a maximum depth. Capacity 4 cannot hold 6 arrivals, so 2 are rejected, and `BoundReject` prints 2. The producer learns it must slow down, instead of the line growing forever. An unbounded line accepts every send, so the producer never hears the problem until memory fails. Waiting instead of rejecting is another way to push back. This lesson's signal is the reject, and the print is 2.
+Rate limiting enforces a fixed quota per client or tenant (e.g., 100 req/min per API key) regardless of backend load. Backpressure is driven by real-time system saturation: when a queue or worker pool fills up, downstream signals upstream to slow down or sheds load with `429`/`503`.
 :::
-
 
 :::qa
-Why must a poison message leave the head?
+What is the operational workflow after messages land in a DLQ?
 ---
-A poison message fails every time, not once and then recover. Retry it at the head forever and the messages behind it never move. That is head-of-line blocking: the first message holds the line. After a failure limit, move it to a dead-letter queue, a side line you look at later. Counts 1, 3, 0, and 5 with a limit of 3 move the two that are at least 3. `PoisonMove` prints 2. The count 1 can still be tried.
+(1) An alert fires when `dlq_depth > 0`, (2) an engineer inspects the payload and error stack trace, (3) a bug fix is deployed or malformed data is repaired, and (4) a redrive job replays the DLQ messages back into the main queue.
 :::
-
 
 :::qa
-How is load shedding different from this reject?
+How do SQS visibility timeout and `maxReceiveCount` work together?
 ---
-Load shedding drops low-priority work on purpose when the system is full, so important work still fits. Low-priority means work a caller can miss, such as a status ping. A payment should not disappear quietly. The reject in `BoundReject` is not a ranking. It is arrivals minus capacity, 6 minus 4, which prints 2. Shedding chooses what to drop. This file counts what did not fit.
+When a worker pulls a message, it becomes invisible to other workers for `visibilityTimeout` seconds (e.g., 30s). If the worker crashes or fails to delete it, the message reappears after 30s and `ApproximateReceiveCount` increments. Once it exceeds `maxReceiveCount` (e.g., 3), SQS moves it to the DLQ.
 :::
-
 
 :::qa
-When is it safe to replay a message from the side line?
+What happens when a service uses an unbounded queue during a traffic spike?
 ---
-Replay means putting a fixed message back on the main line. Do not do that before you know why it failed. The same poison, sent back too soon, fails again and can block the head again. The dead-letter queue holds it aside so the main line moves. Look at the failure, fix the cause, and only then put it back. The limit of 3 and the counts 1, 3, 0, and 5 are lesson inputs, not a measured failure rate.
+The queue accumulates millions of items, either exhausting RAM and causing an OOM crash or creating hours of processing lag so responses finish long after clients have timed out.
 :::
+
+:::qa
+When do you use pull-based backpressure vs HTTP `429` load shedding?
+---
+In streaming or stateful pipelines (gRPC streams, TCP, Kafka consumers), the consumer pauses or pulls only what it can handle. In stateless HTTP APIs, the server cannot hold connections open indefinitely, so it sheds excess requests immediately with `429` or `503`.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis docs behind this course.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

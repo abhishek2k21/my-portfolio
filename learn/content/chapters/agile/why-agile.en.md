@@ -48,7 +48,7 @@ Pick the one-week slice when a user's answer can change the next piece, because 
 
 ## Example
 
-Two plans are below. Guess which plan shows a tax bug this month, before you read the output. The text below is example output, not a live server.
+Two plans are below. Guess which plan shows a tax bug this month, before you read the output.
 
 ```text
 This week: refund status

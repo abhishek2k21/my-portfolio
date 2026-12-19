@@ -48,7 +48,7 @@ Keep both, because harm and time are different questions. High severity and medi
 
 ## Example
 
-One bug is below. Guess which word is the harm and which word is the time, before you read the output. The text below is example output, not a live server.
+One bug is below. Guess which word is the harm and which word is the time, before you read the output.
 
 ```text
 Page says refund failed after the bank sent the money

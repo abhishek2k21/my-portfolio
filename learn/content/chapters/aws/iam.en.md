@@ -10,13 +10,13 @@ template: concept
 
 ## Why it matters
 
-Give action star and resource star together and both delete and data open up. An access key in the file is kept by git. Where you'll see this in a real job, a policy allows only the action the work needs. An interviewer asks about least privilege, a user, and a role. This chapter teaches that permission. A user ARN is not invented here. This page does not call AWS.
+Give action star and resource star together and both delete and data open up. An access key in the file is kept by git. Where you'll see this in a real job, a policy allows only the action the work needs. An interviewer asks about least privilege, a user, and a role. This chapter teaches that permission. A user ARN is absent from the sample, because an ARN is created inside an account. This page does not call AWS.
 
 ## Definition
 
 IAM, Identity and Access Management, is the service that decides which principal may call which API action on which resource. A principal is who, an action is what, and a resource is which thing. Allow means the call can happen. Deny means it cannot.
 
-A small example allows only `s3:ListAllMyBuckets`, on `Resource` `*`. That list action is account-wide. Object read is not allowed. `GetObject` is not in this file. There is no account id, so no user ARN was invented. This is the shape of an identity policy.
+A small example allows only `s3:ListAllMyBuckets`, on `Resource` `*`. That list action is account-wide. Object read is not allowed. `GetObject` is not in this file. There is no account id in this file, so no user ARN is shown. This is the shape of an identity policy.
 
 ## How it works
 
@@ -32,7 +32,7 @@ Least privilege means you give only the action the work needs. `s3:ListAllMyBuck
 
 The example output writes the allowed action name and says `GetObject absent`. That is not a live result from the policy simulator. When you run the simulator, test with your own user. There is no user here.
 
-### Do not invent a user ARN
+### User ARNs come from your account
 
 A user or role ARN is not complete without an account id. That is why the sample does not write a user name next to a fake account. You will create a user in your own account and attach the policy. Do not paste that id here. Do not write an access key in the policy file. A key is a secret. After you create an IAM user, the key is shown once. Keep it in a password manager, not in git. The sample has no `AccessKey` field at all.
 
@@ -74,7 +74,7 @@ The identity policy below allows only listing buckets. There is no user ARN. The
 }
 ```
 
-Guess whether GetObject is allowed. The text below is example output, not a live server.
+Guess whether GetObject is allowed.
 
 ```output
 shape accepted
@@ -105,7 +105,7 @@ The Action array contains only `s3:ListAllMyBuckets`. That list is the buckets i
 - **Allow.** The sample allows only `s3:ListAllMyBuckets`. `GetObject` is absent.
 - **Star.** Resource star is for this list. Without action star this is not admin.
 - **Role.** A role for a machine gives temporary credentials. Do not stick a long-lived key on it.
-- **Root.** Keep it away from daily work. A user ARN was not invented in this file.
+- **Root.** Keep it away from daily work. This sample has no user ARN.
 
 In the next chapter, VPC, you will read a private network, a CIDR, and a security group.
 
@@ -120,7 +120,7 @@ The Action array contains only `s3:ListAllMyBuckets`. `GetObject` is not written
 2. What is the difference for the principal between an identity policy and a bucket policy?
 
 :::answer
-An identity policy is attached to a user or a role, so the principal is not inside the JSON. A resource policy, such as one on S3, writes the principal inside. The sample is an identity policy. Do not mix the two. This file has no account id, so no user ARN was invented.
+An identity policy is attached to a user or a role, so the principal is not inside the JSON. A resource policy, such as one on S3, writes the principal inside. The sample is an identity policy. Do not mix the two. This file has no account id, so no user ARN is shown.
 :::
 
 ## Interview Q&A
@@ -134,13 +134,13 @@ The policy allows only s3:ListAllMyBuckets. GetObject, PutObject, and DeleteBuck
 :::qa
 When do you choose an IAM user, and when a role?
 ---
-A person gets an IAM user. For EC2 or Lambda I choose a role, because a role gives temporary credentials. Sticking a long-lived access key on a machine is a leak risk. The same small policy can sit on a role. A group attaches one policy to many users, so you do not forget an update on a separate copy for every user.
+A person gets an IAM user. For EC2 or Lambda you choose a role, because a role gives temporary credentials. Sticking a long-lived access key on a machine is a leak risk. The same small policy can sit on a role. A group attaches one policy to many users, so you do not forget an update on a separate copy for every user.
 :::
 
 :::qa
 Why do you not write an access key in the file?
 ---
-A key is a secret. After you create an IAM user, it is shown once. Keep it in a password manager, not in git. The sample has no AccessKey field at all. There is no user ARN either, because an ARN is not complete without an account id, and an account id must not be invented. The policy only shows the action and the resource.
+A key is a secret. After you create an IAM user, it is shown once. Keep it in a password manager, not in git. The sample has no AccessKey field at all. There is no user ARN either, because an ARN needs an account id created inside an AWS account. The policy only shows the action and the resource.
 :::
 
 :::qa

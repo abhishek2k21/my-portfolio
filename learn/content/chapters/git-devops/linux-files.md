@@ -58,7 +58,7 @@ Same disk pe doosra equal naam chahiye to hard link choose karo, aur path badal 
 
 ## Example
 
-Commands `~/demo` ke andar chalti hain. Owner, size, aur time aapki machine pe alag honge. Neeche ka text example output hai, live server nahi.
+Commands `~/demo` ke andar chalti hain. Owner, size, aur time aapki machine pe alag honge.
 
 ```bash list-demo.sh
 mkdir -p ~/demo

@@ -4,7 +4,7 @@ slug: decision-table
 section: testing-basics
 description: "Decision table conditions aur har combination ka action likhti hai, taaki do haan-naa facts koi case na chhupayen."
 tags: ["decision-table", "conditions", "actions"]
-code: java
+code: none
 template: concept
 ---
 
@@ -36,7 +36,7 @@ Row ka naam action se rakho, C1 se nahi. `allow`, `deny`, `refund` padhte hi sam
 
 Kabhi combination system de hi nahi sakta. Use impossible likho aur ek line mein reason. Use chup chap mat mitao. Impossible aur "is round mein nahi" alag hain. Pehla ho hi nahi sakta. Doosra baad ke round ka hai. Dono ko ek shabd mat do. Login mein unknown user impossible nahi hai. Woh roz ka case hai, isliye deny ki row zaroori hai. Collapse sirf isliye hai kyunki password us row pe action nahi badalta. Agar unknown user aur right password pe alag action hota, jaise naya account banana, to collapse toot jaata. Alag action, alag row.
 
-Table ko itna bada mat banao ki koi use padhe nahi. Do facts kaafi hain is chapter ke liye. Teesra fact aaye to combinations badhte hain, aur wahi wajah hai ki aap same-action rows ko likh kar jodte ho. Jod bina likhe combinations kam dikhte hain aur case chhup jaata hai. Lesson model network nahi kholta. Woh rows ke actions print karta hai, taaki aap gin sako ki koi row gayab to nahi.
+Table ko itna bada mat banao ki koi use padhe nahi. Do facts kaafi hain is chapter ke liye. Teesra fact aaye to combinations badhte hain, aur wahi wajah hai ki aap same-action rows ko likh kar jodte ho. Jod bina likhe combinations kam dikhte hain aur case chhup jaata hai. Har row ke saamne uska action likho, taaki aap gin sako ki koi row gayab to nahi.
 
 | | Paragraph of facts | Decision table |
 | --- | --- | --- |
@@ -48,73 +48,27 @@ Table ko itna bada mat banao ki koi use padhe nahi. Do facts kaafi hain is chapt
 
 Do haan-naa facts hon to decision table chuno, kyunki har combination ki row dikhti hai. Ek fact ho to paragraph kaafi hai, kyunki chhupane ke liye doosra fact hai hi nahi.
 
-Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh row ka action print karte hain. Koi login yahan khud nahi hota.
-
 ## Example
 
-Pehla model login ki teen rows print karta hai. Teen shabd guess karo.
+Pehla decision table login ke teen cases dikhata hai. Har combination ka action guess karo.
 
-```java LoginTable.java run
-public class LoginTable {
-    static String login(boolean knownUser, boolean rightPassword) {
-        if (knownUser && rightPassword) {
-            return "allow";
-        }
-        if (knownUser && !rightPassword) {
-            return "deny";
-        }
-        return "deny";
-    }
+| Case ID | Known User? | Right Password? | Expected Action | Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| DT-L1 | Yes | Yes | `Allow` | User known hai aur password sahi hai |
+| DT-L2 | Yes | No | `Deny` | User known hai par password galat hai |
+| DT-L3 | No | Any (`No` / `Yes`) | `Deny` | User unknown hai, password check kiye bina deny |
 
-    public static void main(String[] args) {
-        // lesson model: known and right allows, known and wrong denies, unknown denies
-        System.out.println(login(true, true));
-        System.out.println(login(true, false));
-        System.out.println(login(false, false));
-    }
-}
-```
+Pehli row `Allow` hai, kyunki user known hai aur password right hai. Doosri row `Deny` hai, kyunki user known hai aur password wrong hai. Teesri row `Deny` hai, kyunki user unknown hai. System unknown pe password dekhe bina deny deta hai. Agar password `Yes` bhi hota to bhi teesri row `Deny` rehti, kyunki unknown user pe rule nahi badalta. Row chhupi nahi hai, collapse hui hai.
 
-Pehli line allow hai ya deny? Guess karke output padho.
+Doosra decision table refund ke paid aur unpaid cases dikhata hai.
 
-```output
-allow
-deny
-deny
-```
+| Case ID | Paid? | Shipped? | Expected Action | Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| DT-R1 | Yes | No | `Refund` | Order paid hai aur abhi ship nahi hua |
+| DT-R2 | Yes | Yes | `Deny` | Order paid hai par ship ho chuka hai |
+| DT-R3 | No | Any (`No` / `Yes`) | `Deny` | Unpaid order pe refund nahi milta |
 
-Pehli line `allow` hai, kyunki user known hai aur password right hai. Doosri line `deny` hai, kyunki user known hai aur password wrong hai. Teesri line `deny` hai, kyunki user unknown hai. Method unknown pe password dekhe bina deny deta hai. Is run mein password false hai. True hota to bhi teesri line deny rehti, kyunki return us if ke bahar hai. Row chhupi nahi hai.
-
-Doosra model refund ki do paid rows print karta hai. Dono shabd guess karo.
-
-```java RefundTable.java run
-public class RefundTable {
-    static String refund(boolean paid, boolean shipped) {
-        if (paid && !shipped) {
-            return "refund";
-        }
-        if (paid && shipped) {
-            return "deny";
-        }
-        return "deny";
-    }
-
-    public static void main(String[] args) {
-        // lesson model: paid and not shipped refunds, paid and shipped denies
-        System.out.println(refund(true, false));
-        System.out.println(refund(true, true));
-    }
-}
-```
-
-Not shipped pe refund hai ya deny? Guess karke output padho.
-
-```output
-refund
-deny
-```
-
-Pehli line `refund` hai, kyunki paid hai aur shipped nahi. Doosri line `deny` hai, kyunki paid hai aur shipped hai. Unpaid wala `return "deny"` is run mein print nahi hota. Paper pe woh row rehti hai, taaki unpaid ko refund na samajh lo. Model sirf woh do rows dikhata hai jinka action alag hai aur paid true hai.
+Pehli row `Refund` hai, kyunki paid hai aur shipped nahi. Doosri row `Deny` hai, kyunki paid hai aur shipped hai. Teesri row `Deny` hai kyunki unpaid order ko table se hataya nahi ja sakta—paper pe woh row rehti hai, taaki unpaid ko refund na samajh lo.
 
 Khud try karo. Unknown user ke saath right password ho. Action allow hoga ya deny, aur row alag kyun nahi?
 
@@ -127,7 +81,7 @@ Action deny rahega. Unknown user pe password action nahi badalta, isliye alag ro
 - Otherwise ke andar galat password aur unknown user ko ek reason maan lena.
 - Same action wali row ko bina likhe hata dena.
 - Alag action hone pe bhi rows jod dena.
-- Unpaid refund ko paper se hata dena, kyunki model ne use print nahi kiya.
+- Unpaid refund ko table se hata dena, kyunki sirf paid cases pe dhyan diya gaya.
 - Do actions ko ek row mein ghol dena.
 
 ## Summary
@@ -136,22 +90,22 @@ Action deny rahega. Unknown user pe password action nahi badalta, isliye alag ro
 - **Login.** Known aur right allow hai. Known aur wrong deny hai. Unknown deny hai.
 - **Collapse.** Unknown pe password action nahi badalta, isliye woh ek row hai, chhupa hua zero nahi.
 - **Refund.** Paid aur not shipped refund hai. Paid aur shipped deny hai.
-- **Model.** Yeh programs actions print karte hain. Yeh test tool nahi hain.
+- **Unpaid row.** Unpaid order ko bhi `Deny` row ke roop mein likhna zaroori hai taaki gap na rahe.
 
 Agla chapter Bug Life Cycle hai. Wahan bug named states se guzrega, aur fixed tab tak closed nahi hoga jab tak koi check na kare.
 
 ## Practice
 
-1. Login ki teesri line deny kyun hai jab password false hai? Password true hota to kya badalta?
+1. Login table ki teesri row deny kyun hai jab password `No` hai? Password `Yes` hota to kya badalta?
 
 :::answer
-Teesri line unknown user hai. Method password dekhe bina deny deta hai, isliye true hone pe bhi deny rehta. Alag row tab banti jab action badle. Same action ko ek likhi hui row mein rakho, chup chap mat mitao.
+Teesri row unknown user hai. Rule password dekhe bina deny deta hai, isliye `Yes` hone pe bhi deny rehta. Alag row tab banti jab action badle. Same action ko ek likhi hui row mein rakho, chup chap mat mitao.
 :::
 
 2. Paid aur shipped deny hai. Unpaid ko table se hata doge to kaun sa case chhupta hai?
 
 :::answer
-Unpaid order chhup jaata hai. Koi use refund samajh sakta hai, kyunki woh row gayab hai. Paper pe unpaid deny likho. Model use is run mein print nahi karta, par row ka hona zaroori hai.
+Unpaid order chhup jaata hai. Koi use refund samajh sakta hai, kyunki woh row gayab hai. Table pe unpaid deny likho. Sirf paid rows dekh kar unpaid case ko chhodna galat hai.
 :::
 
 ## Interview Q&A

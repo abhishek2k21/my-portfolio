@@ -91,7 +91,7 @@ spec:
               port: 8080
 ```
 
-Naya pod Ready na ho to status line kya kahegi, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.
+Naya pod Ready na ho to status line kya kahegi, yeh pehle guess karo.
 
 ```output
 Waiting for deployment "demo-web" rollout to finish: 1 out of 3 new replicas have been updated...

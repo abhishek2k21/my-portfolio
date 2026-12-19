@@ -107,7 +107,7 @@
       <p class="kicker"><a href="../">Software Testing Fundamentals</a> · Chapter 11 of 11</p>
       <p class="lede">Useful case ka title behaviour bolta hai, steps chhote hote hain, aur expected result doosra insaan judge kar sakta hai. Ek case, ek behaviour.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=test-case">test-case</a> <a class="tag" href="../../../search/?tag=expected">expected</a> <a class="tag" href="../../../search/?tag=atomic">atomic</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-title-behaviour-bole">Title behaviour bole</a></li><li><a href="#hi-expected-judge-ho-sake">Expected judge ho sake</a></li><li><a href="#hi-ek-case-ek-behaviour">Ek case, ek behaviour</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -129,48 +129,23 @@
 <p>Case doosre case ke side effect pe nahi chalta. Dono apna dress le kar aate hain. Pehla case cart mein S chhod de aur doosra usi cart ko maan le, to order badalne se result badlega. Akela chalao to doosra case atak jayega. Apni row lao. Yahi quality hai, speed ka nara nahi. Model tab <code>pass</code> print karta hai jab title, steps, aur expected teeno bhare hon aur expected <code>works</code> na ho. Doosra model sirf <code>works</code> dikhata hai aur <code>weak</code> kehta hai. Bhare hue <code>works</code> ko pass mat samajhna.</p>
 <table><thead><tr><th></th><th>Useful case</th><th>Weak case</th></tr></thead><tbody><tr><td>Kya hai</td><td>Title behaviour bole, expected judge ho</td><td>Expected ka word <code>works</code> hai</td></tr><tr><td>Syntax</td><td><code>Cart line shows size S</code></td><td><code>works</code></td></tr><tr><td>Kab use karo</td><td>Doosra insaan haan ya naa de sake</td><td>Kabhi nahi, yeh judge nahi hota</td></tr><tr><td>Speed ya memory</td><td>Ek behaviour, chhote steps</td><td>Ek shabd, do matlab</td></tr><tr><td>Common pitfall</td><td>Size aur price ek case mein gholna</td><td><code>works</code> ko bhara hua expected maan lena</td></tr></tbody></table>
 <p>Doosra insaan judge kar sake to useful case chuno, kyunki expected <code>Cart line shows size S</code> ek matlab rakhta hai. <code>works</code> mat chuno, kyunki do log do faisle karte hain.</p>
-<p>Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh bhare hue case ko pass aur <code>works</code> ko weak kehte hain. Koi dress yahan khud nahi khulti.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla model title, steps, aur expected bharta hai. Pass hai ya weak? Guess karo.</p>
-<figure class="code"><figcaption><span>FilledCase.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FilledCase {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: a useful case has a behaviour title, short steps, and a judgeable expected result</span>
-        String title = <span class="tok-s">&quot;Cart line shows size S&quot;</span>;
-        String steps = <span class="tok-s">&quot;Open the dress. Choose S. Add it.&quot;</span>;
-        String expected = <span class="tok-s">&quot;Cart line shows size S&quot;</span>;
-        <span class="tok-k">boolean</span> filled = !title.isEmpty() &amp;&amp; !steps.isEmpty() &amp;&amp; !expected.isEmpty();
-        <span class="tok-k">boolean</span> judgeable = !expected.equals(<span class="tok-s">&quot;works&quot;</span>);
-        System.out.println(filled &amp;&amp; judgeable ? <span class="tok-s">&quot;pass&quot;</span> : <span class="tok-s">&quot;weak&quot;</span>);
-    }
-}</code></pre></figure>
-<p>Expected size S bolta hai. Pass aayega ya weak? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass</code></pre></figure>
-<p><code>pass</code> isliye hai kyunki title behaviour bolta hai, steps chhote hain, aur expected <code>Cart line shows size S</code> hai. Doosra insaan cart line dekh kar haan ya naa keh sakta hai. Yeh ek behaviour hai. Price is case mein nahi hai.</p>
-<p>Doosra model expected ko <code>works</code> rakhta hai. Line guess karo.</p>
-<figure class="code"><figcaption><span>WorksWord.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> WorksWord {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: the expected result &quot;works&quot; is too vague for a second person to judge</span>
-        String title = <span class="tok-s">&quot;Cart line shows size S&quot;</span>;
-        String steps = <span class="tok-s">&quot;Open the dress. Choose S. Add it.&quot;</span>;
-        String expected = <span class="tok-s">&quot;works&quot;</span>;
-        <span class="tok-k">boolean</span> filled = !title.isEmpty() &amp;&amp; !steps.isEmpty() &amp;&amp; !expected.isEmpty();
-        <span class="tok-k">boolean</span> judgeable = !expected.equals(<span class="tok-s">&quot;works&quot;</span>);
-        System.out.println(filled &amp;&amp; judgeable ? <span class="tok-s">&quot;pass&quot;</span> : <span class="tok-s">&quot;weak&quot;</span>);
-    }
-}</code></pre></figure>
-<p>Fields bhare hain, par expected <code>works</code> hai. Pass aayega ya weak? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>weak</code></pre></figure>
-<p><code>weak</code> isliye hai kyunki expected ka word <code>works</code> hai. Title aur steps bhare hain, phir bhi case weak hai. Do log <code>works</code> ka alag matlab nikalte hain. Size M bhi kisi ko works lag sakti hai. <code>Cart line shows size S</code> us jhagde ko khatam karta hai.</p>
+<p>Pehla table ek strong aur ek weak test case ko saamne rakhta hai. Dono mein title aur steps bhare hain, par expected result alag hai.</p>
+<table><thead><tr><th>Case ID</th><th>Title</th><th>Steps</th><th>Expected Result</th><th>Quality</th></tr></thead><tbody><tr><td>TC-01</td><td>Cart line shows size S</td><td>1. Open the dress&lt;br&gt;2. Choose <code>S</code>&lt;br&gt;3. Add it to cart</td><td><code>Cart line shows size S</code></td><td>Strong (Judgeable)</td></tr><tr><td>TC-02</td><td>Cart line shows size S</td><td>1. Open the dress&lt;br&gt;2. Choose <code>S</code>&lt;br&gt;3. Add it to cart</td><td><code>works</code></td><td>Weak (Vague)</td></tr></tbody></table>
+<p><code>TC-01</code> strong hai kyunki title behaviour bolta hai, steps chhote hain, aur expected <code>Cart line shows size S</code> hai. Doosra insaan cart line dekh kar haan ya naa keh sakta hai. Yeh ek behaviour hai; price is case mein nahi hai.</p>
+<p><code>TC-02</code> weak hai kyunki expected ka word <code>works</code> hai. Title aur steps bhare hain, phir bhi case weak hai. Do log <code>works</code> ka alag matlab nikalte hain—size <code>M</code> bhi kisi ko works lag sakti hai. <code>Cart line shows size S</code> us jhagde ko khatam karta hai.</p>
+<p>Doosra table dikhata hai ki jab ek hi case mein do behaviours (<code>size</code> aur <code>price</code>) jod diye jaayein to kya hota hai, aur unhe kaise todna chahiye.</p>
+<table><thead><tr><th>Case ID</th><th>Behaviour</th><th>Steps</th><th>Expected Result</th><th>Status</th></tr></thead><tbody><tr><td>TC-03A</td><td>Size only</td><td>1. Open the dress&lt;br&gt;2. Choose <code>S</code>&lt;br&gt;3. Add to cart</td><td><code>Cart line shows size S</code></td><td>Clean</td></tr><tr><td>TC-03B</td><td>Price only</td><td>1. Open the dress&lt;br&gt;2. Choose <code>S</code>&lt;br&gt;3. Add to cart</td><td><code>Cart line shows price 100</code></td><td>Clean</td></tr></tbody></table>
 <p>Khud try karo. Expected <code>Cart line shows size S and price 100</code> hai. Yeh ek case rehne do ya todo, aur kyun?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Todo. Size aur price do behaviours hain. Red yeh nahi batayega kaun sa toota. Ek case size S bole. Doosra price bole. Dono ke steps chhote rahenge aur expected ek matlab rakhega.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
 <ul><li>Title ko &quot;test size&quot; ya &quot;case 1&quot; rakhna.</li><li>Expected mein <code>works</code> likhna aur use bhara hua maan lena.</li><li>Size aur price ko ek case mein ghol dena.</li><li>Steps mein &quot;etc&quot; likhna.</li><li>Doosra case pehle case ke chhode hue cart pe chalana.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Title.</strong> Useful title behaviour ka naam hai, method ka naam nahi.</li><li><strong>Steps.</strong> Steps chhote hote hain taaki doosra insaan unhe chala sake.</li><li><strong>Expected.</strong> <code>Cart line shows size S</code> judge hota hai. <code>works</code> nahi hota.</li><li><strong>Ek behaviour.</strong> Ek case ek rule pakadta hai. Size aur price alag hain.</li><li><strong>Model.</strong> Yeh programs pass aur weak dikhate hain. Yeh test tool nahi hain.</li></ul>
+<ul><li><strong>Title.</strong> Useful title behaviour ka naam hai, method ka naam nahi.</li><li><strong>Steps.</strong> Steps chhote hote hain taaki doosra insaan unhe chala sake.</li><li><strong>Expected.</strong> <code>Cart line shows size S</code> judge hota hai. <code>works</code> nahi hota.</li><li><strong>Ek behaviour.</strong> Ek case ek rule pakadta hai. Size aur price alag hain.</li><li><strong>Judgeable.</strong> Strong case woh hai jise doosra insaan bina sawaal poochhe pass ya fail bol sake.</li></ul>
 <p>Agla course UI Automation hai. Wahan wahi case repeat hoga jo yahan judge hone layak ban chuka hai.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li>Title, steps, aur expected teeno bhare hain. Expected <code>works</code> hai. Model kya print karega?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Model <code>weak</code> print karega. Bhara hona kaafi nahi. <code>works</code> do logon ke liye do matlab rakhta hai. Expected <code>Cart line shows size S</code> ho to wahi fields pass ho jaate hain.</p></div></details>
+<ol><li>Title, steps, aur expected teeno bhare hain, par expected <code>works</code> hai. Yeh case strong hai ya weak, aur kyun?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Yeh case weak hai. Bhara hona kaafi nahi. <code>works</code> do logon ke liye do matlab rakhta hai. Expected <code>Cart line shows size S</code> ho to wahi fields strong aur judgeable ho jaate hain.</p></div></details>
 <ol start="2"><li>Ek case size S aur price dono maangta hai. Use kaise todoge?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Do cases banao. Pehla expected cart line shows size S. Doosra expected price sheet se match kare. Ek red tab ek reason bolega. Steps chhote rahenge. Dono apna dress le kar aayenge.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
@@ -207,48 +182,23 @@
 <p>A case does not ride on another case's side effect. Each one brings its own dress. If the first case leaves S in the cart and the second assumes that cart, a new order changes the result. Run the second alone and it sticks. Bring your own row. That is the quality, not a slogan about speed. The model prints <code>pass</code> when the title, the steps, and the expected result are all filled and the expected result is not <code>works</code>. The second model shows only <code>works</code> and says <code>weak</code>. Do not treat a filled <code>works</code> as a pass.</p>
 <table><thead><tr><th></th><th>Useful case</th><th>Weak case</th></tr></thead><tbody><tr><td>What it is</td><td>The title names the behaviour, and the expected result can be judged</td><td>The expected word is <code>works</code></td></tr><tr><td>Syntax</td><td><code>Cart line shows size S</code></td><td><code>works</code></td></tr><tr><td>When to use</td><td>A second person can say yes or no</td><td>Never, it cannot be judged</td></tr><tr><td>Performance or memory</td><td>One behaviour, short steps</td><td>One word, two meanings</td></tr><tr><td>Common pitfall</td><td>Mixing size and price in one case</td><td>Treating <code>works</code> as a filled expected result</td></tr></tbody></table>
 <p>Pick a useful case when a second person must judge it, because the expected result <code>Cart line shows size S</code> means one thing. Do not pick <code>works</code>, because two people make two decisions.</p>
-<p>The programs below are lesson models. They are not a test tool. They call a filled case pass and <code>works</code> weak. No dress opens by itself here.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first model fills the title, the steps, and the expected result. Is it pass or weak? Guess.</p>
-<figure class="code"><figcaption><span>FilledCase.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FilledCase {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: a useful case has a behaviour title, short steps, and a judgeable expected result</span>
-        String title = <span class="tok-s">&quot;Cart line shows size S&quot;</span>;
-        String steps = <span class="tok-s">&quot;Open the dress. Choose S. Add it.&quot;</span>;
-        String expected = <span class="tok-s">&quot;Cart line shows size S&quot;</span>;
-        <span class="tok-k">boolean</span> filled = !title.isEmpty() &amp;&amp; !steps.isEmpty() &amp;&amp; !expected.isEmpty();
-        <span class="tok-k">boolean</span> judgeable = !expected.equals(<span class="tok-s">&quot;works&quot;</span>);
-        System.out.println(filled &amp;&amp; judgeable ? <span class="tok-s">&quot;pass&quot;</span> : <span class="tok-s">&quot;weak&quot;</span>);
-    }
-}</code></pre></figure>
-<p>The expected result names size S. Will it pass or be weak? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass</code></pre></figure>
-<p>It prints <code>pass</code> because the title names the behaviour, the steps are short, and the expected result is <code>Cart line shows size S</code>. A second person can look at the cart line and say yes or no. This is one behaviour. The price is not in this case.</p>
-<p>The second model sets the expected result to <code>works</code>. Guess the line.</p>
-<figure class="code"><figcaption><span>WorksWord.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> WorksWord {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: the expected result &quot;works&quot; is too vague for a second person to judge</span>
-        String title = <span class="tok-s">&quot;Cart line shows size S&quot;</span>;
-        String steps = <span class="tok-s">&quot;Open the dress. Choose S. Add it.&quot;</span>;
-        String expected = <span class="tok-s">&quot;works&quot;</span>;
-        <span class="tok-k">boolean</span> filled = !title.isEmpty() &amp;&amp; !steps.isEmpty() &amp;&amp; !expected.isEmpty();
-        <span class="tok-k">boolean</span> judgeable = !expected.equals(<span class="tok-s">&quot;works&quot;</span>);
-        System.out.println(filled &amp;&amp; judgeable ? <span class="tok-s">&quot;pass&quot;</span> : <span class="tok-s">&quot;weak&quot;</span>);
-    }
-}</code></pre></figure>
-<p>The fields are filled, but the expected result is <code>works</code>. Will it pass or be weak? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>weak</code></pre></figure>
-<p>It prints <code>weak</code> because the expected word is <code>works</code>. The title and the steps are filled, and the case is still weak. Two people take two meanings from <code>works</code>. Size M can look like works to someone. <code>Cart line shows size S</code> ends that argument.</p>
+<p>The first table puts a strong test case and a weak test case side by side. Both have the title and steps filled, but the expected result differs.</p>
+<table><thead><tr><th>Case ID</th><th>Title</th><th>Steps</th><th>Expected Result</th><th>Quality</th></tr></thead><tbody><tr><td>TC-01</td><td>Cart line shows size S</td><td>1. Open the dress&lt;br&gt;2. Choose <code>S</code>&lt;br&gt;3. Add it to cart</td><td><code>Cart line shows size S</code></td><td>Strong (Judgeable)</td></tr><tr><td>TC-02</td><td>Cart line shows size S</td><td>1. Open the dress&lt;br&gt;2. Choose <code>S</code>&lt;br&gt;3. Add it to cart</td><td><code>works</code></td><td>Weak (Vague)</td></tr></tbody></table>
+<p><code>TC-01</code> is strong because the title names the behaviour, the steps are short, and the expected result is <code>Cart line shows size S</code>. A second person can look at the cart line and say yes or no. This is one behaviour; the price is not in this case.</p>
+<p><code>TC-02</code> is weak because the expected word is <code>works</code>. The title and the steps are filled, and the case is still weak. Two people take two meanings from <code>works</code>—size <code>M</code> can look like works to someone. <code>Cart line shows size S</code> ends that argument.</p>
+<p>The second table shows how to split two behaviours (<code>size</code> and <code>price</code>) into separate clean cases instead of mixing them.</p>
+<table><thead><tr><th>Case ID</th><th>Behaviour</th><th>Steps</th><th>Expected Result</th><th>Status</th></tr></thead><tbody><tr><td>TC-03A</td><td>Size only</td><td>1. Open the dress&lt;br&gt;2. Choose <code>S</code>&lt;br&gt;3. Add to cart</td><td><code>Cart line shows size S</code></td><td>Clean</td></tr><tr><td>TC-03B</td><td>Price only</td><td>1. Open the dress&lt;br&gt;2. Choose <code>S</code>&lt;br&gt;3. Add to cart</td><td><code>Cart line shows price 100</code></td><td>Clean</td></tr></tbody></table>
 <p>Try it yourself. The expected result is <code>Cart line shows size S and price 100</code>. Do you keep one case or split it, and why?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Split it. Size and price are two behaviours. Red would not say which one broke. One case says size S. The other says the price. Both keep short steps, and each expected result means one thing.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
 <ul><li>Using a title such as &quot;test size&quot; or &quot;case 1&quot;.</li><li>Writing <code>works</code> as the expected result and treating it as filled.</li><li>Mixing size and price in one case.</li><li>Writing &quot;etc&quot; in the steps.</li><li>Running the second case on the cart the first case left behind.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Title.</strong> A useful title names the behaviour, not a method.</li><li><strong>Steps.</strong> The steps are short so a second person can walk them.</li><li><strong>Expected.</strong> <code>Cart line shows size S</code> can be judged. <code>works</code> cannot.</li><li><strong>One behaviour.</strong> One case holds one rule. Size and price are separate.</li><li><strong>Model.</strong> These programs show pass and weak. They are not a test tool.</li></ul>
+<ul><li><strong>Title.</strong> A useful title names the behaviour, not a method.</li><li><strong>Steps.</strong> The steps are short so a second person can walk them.</li><li><strong>Expected.</strong> <code>Cart line shows size S</code> can be judged. <code>works</code> cannot.</li><li><strong>One behaviour.</strong> One case holds one rule. Size and price are separate.</li><li><strong>Judgeable.</strong> A strong case is one a second person can mark pass or fail without guessing.</li></ul>
 <p>The next course is UI Automation. There you repeat the case that became something a second person can judge here.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>The title, the steps, and the expected result are all filled. The expected result is <code>works</code>. What does the model print?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The model prints <code>weak</code>. Filled is not enough. <code>works</code> means two things to two people. When the expected result is <code>Cart line shows size S</code>, those same fields pass.</p></div></details>
+<ol><li>The title, the steps, and the expected result are all filled, but the expected result is <code>works</code>. Is this case strong or weak, and why?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The case is weak. Filled is not enough. <code>works</code> means two things to two people. When the expected result is <code>Cart line shows size S</code>, those same fields become strong and judgeable.</p></div></details>
 <ol start="2"><li>One case asks for both size S and the price. How do you split it?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Make two cases. The first expected result is that the cart line shows size S. The second expected result is that the price matches the sheet. One red then has one reason. The steps stay short. Each case brings its own dress.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>

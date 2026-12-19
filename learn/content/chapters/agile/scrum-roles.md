@@ -48,7 +48,7 @@ Teeno roles alag rakho, kyunki order, build, aur blocker teen alag faisle hain. 
 
 ## Example
 
-Teen lines neeche hain. Output se pehle guess karo: kaun si line kis role ki hai. Neeche ka text example output hai, live server nahi.
+Teen lines neeche hain. Output se pehle guess karo: kaun si line kis role ki hai.
 
 ```text
 Refund status is first

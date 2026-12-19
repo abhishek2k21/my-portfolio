@@ -79,7 +79,7 @@ pipeline {
 }
 ```
 
-Pehle andaaza lagao ki message mein kaun sa label aayega. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki message mein kaun sa label aayega.
 
 ```output
 run on a linux agent

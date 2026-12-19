@@ -4,7 +4,7 @@ slug: test-levels
 section: testing-basics
 description: "Test level check ki chaudai hai. Unit ek method hai, integration do parts hain, system poora product hai, acceptance user ka kaam hai."
 tags: ["unit", "integration", "system", "acceptance"]
-code: java
+code: none
 template: concept
 ---
 
@@ -48,60 +48,24 @@ Acceptance user ka kaam hai. Rule yeh hai ki user woh total dekhe jispe usse baa
 
 Rule ek method mein ho to unit chuno, kyunki fail ek jagah rukta hai. Contract do parts ka ho to integration chuno. Poori screen ho to system. User ke promise pe haan chahiye to acceptance.
 
-Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh width ka label print karte hain. Koi screen yahan khud nahi chalti.
-
 ## Example
 
-Pehla model ek method aur ek screen ko alag width deta hai. Dono lines guess karo.
+Pehla table ek method aur ek screen ko alag width deta hai taaki unit aur system ka farq saaf dikhe.
 
-```java FeeWidth.java run
-public class FeeWidth {
-    public static void main(String[] args) {
-        // lesson model: unit is one fee method, system is the whole checkout screen
-        System.out.println("unit:fee-method");
-        System.out.println("system:checkout-screen");
-    }
-}
-```
+| Case ID | Level | Scope / Width | Target | Expected Result |
+| :--- | :--- | :--- | :--- | :--- |
+| TL-U1 | `Unit` | Ek akela method | `fee` calculation logic | `100` input pe base fee rule match kare |
+| TL-S1 | `System` | Poora product flow | Checkout screen UI + backend | Screen pe final total sahi dikhe |
 
-Fee method unit hai ya system? Guess karke output padho.
+Pehli row `Unit` hai, kyunki check ek method jitna chauda hai. Doosri row `System` hai, kyunki checkout screen poora product dikhati hai. Dono ek hi case nahi hain. Method ka total galat ho to pehli width pehle chalti hai. Screen ka total galat ho, aur method theek ho, to doosri width ka kaam hai.
 
-```output
-unit:fee-method
-system:checkout-screen
-```
+Doosra table `Integration` level dikhata hai, jahan fee calculation tax rule ko call karke `100 + 10 = 110` banata hai.
 
-Pehli line `unit:fee-method` hai, kyunki check ek method jitna chauda hai. Doosri line `system:checkout-screen` hai, kyunki checkout screen poora product dikhati hai. Dono ek hi case nahi hain. Method ka total galat ho to pehli width pehle chalti hai. Screen ka total galat ho, aur method theek ho, to doosri width ka kaam hai.
+| Case ID | Level | Parts Connected | Input | Expected Contract Result |
+| :--- | :--- | :--- | :--- | :--- |
+| TL-I1 | `Integration` | `fee` logic + `tax` logic (`10%`) | `amount = 100` | `tax = 10`, total `110` pass ho |
 
-Doosra model tab integration print karta hai jab fee method tax method ko call kare. Total guess karo, phir label.
-
-```java FeeCallsTax.java run
-public class FeeCallsTax {
-    static int tax(int amount) {
-        return amount / 10;
-    }
-
-    static int fee(int amount) {
-        return amount + tax(amount);
-    }
-
-    public static void main(String[] args) {
-        // lesson model: integration is the fee method calling the tax method
-        int total = fee(100);
-        if (total == 110) {
-            System.out.println("integration");
-        }
-    }
-}
-```
-
-`fee(100)` tax ko call karti hai. Kaun sa shabd print hoga?
-
-```output
-integration
-```
-
-`tax(100)` `10` deta hai. `fee` usse `100` mein jodti hai, total `110` hai. Tabhi model `integration` print karta hai. Yeh do parts ka contract hai. Agar tax method `10` na de, yeh line print nahi hogi. Unit wala model yeh call karta hi nahi, isliye woh miss uske paas se nikal jaati hai.
+`tax(100)` `10` deta hai. `fee` usse `100` mein jodti hai, total `110` hai. Yeh do parts ka contract hai. Agar tax rule `10` na de, yeh integration case fail ho jayega. Unit wala check yeh call karta hi nahi, isliye woh miss uske paas se nikal jaati hai.
 
 Khud try karo. Checkout screen `110` dikhati hai, par user se `100` ki baat hui thi. Kaun sa level yeh promise pakadta hai, aur unit kyun nahi?
 
@@ -123,7 +87,7 @@ Acceptance yeh pakadti hai, kyunki user ka promised kaam `100` tha aur screen `1
 - **Unit.** Ek method, jaise fee method, bahar ki duniya ke bina.
 - **Integration.** Do parts saath, jaise fee method tax method ko call kare.
 - **System aur acceptance.** System poora product hai. Acceptance user ka promised kaam hai.
-- **Model.** Yeh programs labels print karte hain. Yeh test tool nahi hain.
+- **Level choice.** Pehle chhoti width (`Unit`) chalao, phir jode hue parts (`Integration`) aur poori screen (`System`).
 
 Agla chapter Test Types hai. Wahan sawal yeh hoga ki aap kya pooch rahe ho, chaudai nahi.
 

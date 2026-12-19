@@ -2,182 +2,162 @@
 title: "API design"
 slug: api-design
 section: system-design
-description: "Six status codes fall into 3 successes, 2 client errors, and 1 server error, and two paths carry a numeric id."
+description: "Resource-oriented HTTP contracts: 2xx/4xx/5xx retry semantics, status codes, and client-server trade-offs."
 tags: ["api","http","status"]
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Two programs need an agreed name and a status. A pile of verbs is not enough. The name of the thing is a noun. GET reads. 2xx says the call worked. 4xx says the client sent something the server will not do. 5xx says the server failed. The client uses that class to decide whether to retry. Retrying 400 usually sends the same mistake again. Retrying 500 may be worth one try, with a limit. Where you'll see this in a real job is the client's retry rule.
+Two programs need an agreed contract: a resource name and a clear status code. A pile of verbs is not enough. The resource name is a noun, and the HTTP method states the action. `GET` reads. `2xx` says the call succeeded. `4xx` says the client sent something the server will not accept. `5xx` says the server failed. The client uses that status class to decide whether to retry or stop. Retrying `400` sends the same mistake again. Retrying `500` or `503` with a bounded cap and exponential backoff may recover. In real production systems, this distinction shows up in the client SDK retry policy and outage blast radius.
 
 ## Definition
 
-An API is the agreed way one program asks another program for something.
+An API is the agreed contract by which one program asks another program for data or an action.
 
-The name is the resource. The method says the work. GET reads. GET should not charge or create. A retry of a read does not make new work. POST creates. Repeating POST is not safe until the server remembers a key. That key is the topic of a later chapter. Put the id in the path when the URL names one thing. A list does not need a fake id.
+Keep resource names as nouns, such as `/orders` or `/orders/12`. The method states the work. `GET` only reads; `GET` should never charge a card or create a record, because retrying a read must not cause a side effect. `POST` creates a new resource. Repeating `POST` without an idempotency key is unsafe, because a retry after a network timeout can create a duplicate order.
 
-StatusClass walks 200, 201, 400, 404, 500, and 200. Two hundreds and one more 200 are three successes. 400 and 404 are two client errors. 500 is one server error. The print is 3 2 1. 2xx is success, from 200 up to but not including 300. 4xx is the client's fault, from 400 up to but not including 500. 5xx is the server, from 500 upward.
+Put the id in the path when the URL names a single resource, such as `/orders/12` or `/orders/12/items`. Collection endpoints such as `/orders` or `/health` do not need a fake id. Group status codes into three clear classes: `2xx` (`200 OK`, `201 Created`) for success, `4xx` (`400 Bad Request`, `404 Not Found`, `429 Too Many Requests`) for client errors or rate limits, and `5xx` (`500 Internal Server Error`, `503 Service Unavailable`) for server failures.
 
-ResourceIds splits paths on slashes. The third part of /orders/12 and of /orders/12/items is numeric. The third part of /health is not. The print is 2. The third part comes after the empty piece and the resource name. In /orders/12 that part is 12.
-
-The requirement is concrete. The client must separate success from its own mistake. The client must also separate success from your outage. The estimate is six codes. There are three paths. This is not a company's traffic.
+The core requirement is simple: the client must separate success from its own mistake, and separate its own mistake from a server outage. That prevents retry storms and speeds up debugging.
 
 ## Example
 
-Brute means the first simple try. Here the brute try puts a verb in the path and hides every failure as 200 with an error field. The client cannot tell whether to retry.
+Brute means the first naive approach. In a brute design, every endpoint is a verb-based RPC (`/getOrder`, `/chargeOrder`) and every failure is hidden inside `200 OK` with `{ "ok": false, "error": "bad_input" }`. Proxies, CDNs, and client SDKs see `200` and assume success, so monitoring alerts miss failures and client retry logic becomes blind.
 
-Better means a step that improves the try and still leaves a problem. The better step has status codes. You still retry every 4xx. Or you charge with GET. The same mistake goes out again.
+Better means an improved step that still leaves a flaw. A better design uses resource nouns (`/orders/12`) and proper status codes (`200`, `201`, `400`, `404`, `500`), yet the client blindly retries every non-200 response or sends `POST /orders` without an `Idempotency-Key`. That wastes capacity retrying `400` errors and creates duplicate orders on network timeouts.
 
-Optimal means the way you can recompute from the lesson numbers. The optimal step is the diagram plus the programs. The diagram reads one order with GET. One program prints 3 2 1. The other program prints 2.
+Optimal means a production-ready contract where resource paths, HTTP methods, status classes, and retry rules work together. The architecture diagram below shows the path for `GET` reads and idempotent `POST` writes.
 
 :::diagram
-title: GET reads one order
-caption: The path names one order, 12. The verb is GET, so the call reads. The body is JSON for order 12, not a list of every order.
-lane: client | GET /orders/12 | order service | 200 JSON
+title: API gateway routes reads and idempotent writes
+caption: Client sends GET /orders/12 for reads and POST /orders with an Idempotency-Key for writes; gateway enforces status classes and retry safety.
+lane: Client SDK | API Gateway | Order Service | Orders DB
 :::
 
-The codes are 200, 201, 400, 404, 500, and 200. Count each class.
+Below is a realistic HTTP contract defining headers and status codes for `GET /orders/12`:
 
-```java StatusClass.java run
-public class StatusClass {
-    public static void main(String[] args) {
-        // 2xx is success, 4xx is the client's fault, 5xx is the server's fault
-        int[] codes = {200, 201, 400, 404, 500, 200};
-        int ok = 0;
-        int client = 0;
-        int server = 0;
-        for (int code : codes) {
-            if (code >= 200 && code < 300) ok++;
-            else if (code >= 400 && code < 500) client++;
-            else if (code >= 500) server++;
-        }
-        System.out.println(ok + " " + client + " " + server);
-    }
+```http
+GET /orders/12 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: private, max-age=30
+
+{"orderId": "12", "status": "PAID", "totalInr": 499}
+```
+
+When a client sends an invalid payload on `POST /orders`, the error contract should be machine-readable:
+
+```json
+{
+  "error": {
+    "code": "INVALID_QUANTITY",
+    "message": "quantity must be >= 1",
+    "retryable": false,
+    "requestId": "req_9f2a1c"
+  }
 }
 ```
 
-**Expected output**
+Now look at the capacity and latency math. Suppose the service handles 2,000 RPS where 5% return `4xx` errors (100 RPS). If a misconfigured client retries each `4xx` 3 times, wasted traffic jumps by 300 RPS.
 
-```output
-3 2 1
-```
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Baseline traffic | 2,000 RPS total (80% GET, 20% POST) | 1,600 GET/s, 400 POST/s |
+| Client error rate | 5% of total traffic returns `400`/`404` | 100 failed req/s |
+| Misconfigured `4xx` retry | 3 retries per `4xx` | +300 wasted RPS (+15% load) |
+| Proper `4xx` no-retry | 0 retries on `400`/`404`, retry only `5xx`/`429` | 0 wasted RPS on bad input |
+| Gateway + service p99 | 2 ms gateway + 18 ms service + 8 ms DB | 28 ms total p99 latency |
 
-The paths are /orders/12, /orders/12/items, and /health. Count the paths whose third part is digits.
-
-```java ResourceIds.java run
-public class ResourceIds {
-    public static void main(String[] args) {
-        // a resource path that carries a numeric id is counted
-        String[] paths = {"/orders/12", "/orders/12/items", "/health"};
-        int withId = 0;
-        for (String path : paths) {
-            String[] parts = path.split("/");
-            if (parts.length >= 3 && parts[2].matches("\\d+")) withId++;
-        }
-        System.out.println(withId);
-    }
-}
-```
-
-**Expected output**
-
-```output
-2
-```
-
-The arithmetic in StatusClass is the class. 200 is success. 201 is success. 400 is the client. 404 is the client. 500 is the server. The last 200 is success again. Three, two, one. The print is 3 2 1. 201 is the success of a create. 200 is the success of a read. Both are 2xx. 404 says plainly that the id is missing. A vague 400 hides that.
-
-The arithmetic in ResourceIds is the path. Split on the slash. The third part of /orders/12 is 12. Those are digits. The third part of /orders/12/items is also 12. Items comes after that. /health is not long enough. There is no third numeric part. The print is 2.
-
-Read the diagram. The client is a box. GET /orders/12 is the next box. The order service is the next box. 200 JSON is the last box. The path names one thing. The verb is a read. The body is JSON for that one order. It is not a list of every order.
-
-The trade-off has two sides. A direct 404 helps the client. It says the id is missing. An attacker also learns that the id is not there. A vague 400 hides both. Name both sides.
-
-Say the design in this order. The requirement comes first. The client separates the three classes. Then the assumptions. Six codes. Three paths. Then the print. 3 2 1 is the statuses. 2 is the paths that carry an id. Then the diagram. Put a finger on the path and say it names one order.
-
-If the listener changes one code, do not keep the old 3 2 1. Count again. A person who memorizes 7, or 75, or 140, without the inputs, misses as soon as an assumption moves. A person who can recompute has understood the chapter.
-
-Write the unit beside the print. 3, 2, and 1 are counts of codes. 2 is a count of paths. They are not milliseconds. A vendor name does not make the number more real.
-
-If a file is only a small stand-in, label it concept-model. A loop that refuses five writes is not a partitioned cluster. This program is not running a cluster. It prints 3 2 1 and 2.
+The trade-off has two sides. Returning a direct `404 Not Found` helps a legitimate client know immediately that an order id does not exist. However, in a public or multi-tenant API, `404` vs `403` can let an attacker enumerate valid IDs. For sensitive resources, many teams fold unauthorized access into `404` so resource existence is not leaked. State both sides clearly in an interview.
 
 ## Dry run
 
-200 is success. 201 is success. 400 is the client. 404 is the client. 500 is the server. 200 is success. That is 3, 2, 1. Print 3 2 1. Move to the paths. The third part of /orders/12 is 12. The third part of /orders/12/items is 12. /health has no such part. Print 2. GET on this path reads. It does not create. Read the print again. Match each digit to this walk. Look at the diagram after the path shows an id.
+A client sends `POST /orders` with `{ "itemId": "sku-9", "qty": 0 }`. The request travels through the API Gateway to the Order Service. Input validation sees `qty < 1`, so without touching the database it returns `400 Bad Request` with `"retryable": false`. The client SDK sees the `4xx` status class and does not retry; wasted retries stay at `0`.
+
+In the next second, a client sends `GET /orders/12`. The Order Service reads the row from the Orders DB and returns `200 OK` with the JSON body. If the DB connection pool saturates for 100 ms and the service returns `503 Service Unavailable` with `Retry-After: 1`, the client sees the `5xx` class, runs a bounded retry with jitter, and succeeds with `200 OK`.
 
 ## Common mistakes
 
-- Retrying every 4xx. 400 and 404 are the client's request. The client will send the same bad request again.
-- Using GET to charge or to create. A retry of a read does not make new work. GET /orders/12 only reads.
-- Hiding every failure as 200 with an error field. The status class is the signal. 3 2 1 breaks when everything becomes 200.
-- Putting a verb in the path where the noun and the HTTP method already say the action. /orders/12 is enough.
+- Retrying every `4xx` response. `400` and `404` are client errors; resending the exact same request will be rejected again and wastes CPU.
+- Using `GET` to charge a payment or mutate state. Browsers, proxies, and link prefetchers can repeat `GET` requests automatically, causing double charges.
+- Hiding every failure inside `200 OK` with a JSON `"error"` field. That breaks HTTP metrics, alerting SLOs, and CDN caching rules.
+- Putting verbs in the URL path (`/createOrder`, `/deleteOrderById`) when the HTTP method (`POST`, `DELETE`) and noun (`/orders`, `/orders/12`) already state the action.
 
 ## Summary
 
-- An API is the agreed way one program asks another for something. The name is a noun. The method is the work.
-- 2xx is success, 4xx is the client's request, and 5xx is the server. The print of six codes is 3 2 1.
-- Retry 500 with a limit. Do not retry 400 blindly. 404 says the id is missing. A vague 400 hides it.
-- Two of the three lesson paths carry a numeric id. /orders/12 and /orders/12/items. The print is 2. /health does not.
-- GET reads. It does not create or charge. POST is new work until there is a key.
+- **Noun + Method.** Name resources as nouns (`/orders/12`) and express actions with HTTP methods (`GET`, `POST`, `DELETE`) instead of repeating verbs in paths.
+- **Status classes.** `2xx` is success, `4xx` is a client error (do not retry except `429`), and `5xx` is a server failure (bounded retry with backoff).
+- **Safe vs unsafe.** `GET` must be read-only and idempotent; `POST` creates new work and needs an `Idempotency-Key` for safe retries.
+- **Machine-readable errors.** Include a stable error `code`, `requestId`, and `retryable` flag in `4xx`/`5xx` bodies so clients do not parse prose strings.
+- **404 vs enumeration.** A direct `404` aids debugging, while multi-tenant APIs often return `404` for unauthorized IDs to prevent ID enumeration.
 
-The next chapter makes sending the same request twice do the same thing as sending it once. Without that, a retry of POST can make a second piece of work.
+The next chapter shows how to make `POST` retries safe with idempotency keys so network timeouts do not create duplicate work.
 
 ## Practice
 
-1. What does StatusClass print?
+1. If an API returns `400 Bad Request` when a client sends `qty: -5`, what should the client SDK do?
 
 :::answer
-3 2 1. Three codes are 2xx, the 200, the 201, and the last 200. Two are 4xx, 400 and 404. One is 5xx, 500.
+The client SDK should not retry. `400` is a `4xx` client error; resending the same payload will be rejected again. Surface the error to the caller and fix the input.
 :::
 
-2. What does ResourceIds print?
+2. Why does retry behavior differ between `GET /orders/12` and `POST /orders`?
 
 :::answer
-2. The third part of /orders/12 and of /orders/12/items is numeric. On both, that part is 12. /health has no third numeric part.
+`GET /orders/12` is read-only and safe, so retrying on a timeout does not mutate server state. `POST /orders` creates a new order; retrying it without an `Idempotency-Key` can create duplicate orders.
 :::
 
-3. Which class is worth a careful retry?
+3. At 2,000 RPS, if 5% of requests return `400` and the client retries each `400` 3 times, how much extra traffic is generated?
 
 :::answer
-5xx, with a limit. 500 might run again. A 4xx will usually fail the same way if you send it again unchanged. Do not retry 400 blindly.
+5% of 2,000 is 100 failed requests/s. Retrying each 3 times generates 300 extra requests/s, pushing total traffic to 2,300 RPS (+15% wasted load).
+:::
+
+4. In a multi-tenant system, why might requesting another user's `/orders/99` return `404` instead of `403`?
+
+:::answer
+Returning `403 Forbidden` confirms to an attacker that order `99` exists. Returning `404 Not Found` makes missing and unauthorized resources look identical, preventing ID enumeration.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why are resources nouns?
+Why should resources be nouns rather than verbs?
 ---
-The URL is the name of a thing. The method says what you do with it. GET with /orders/12 reads that one order. A verb in the path says the same thing twice and drifts. The noun and the method are enough.
+The URL identifies the resource, and the HTTP method specifies the operation. `GET /orders/12` and `DELETE /orders/12` express distinct actions cleanly on one path. Putting verbs in paths leads to inconsistent endpoints like `/getOrder` or `/fetchOrderDetails` and breaks standard HTTP semantics.
 :::
 
 :::qa
-What does 3 2 1 count?
+What should the retry policy be for 400, 404, 429, and 503?
 ---
-Successes, client errors, and server errors in the lesson list 200, 201, 400, 404, 500, 200. Three are 2xx. Two are 4xx. One is 5xx. The print is that count. It is not milliseconds.
+Never blindly retry `400` or `404`, because the request itself is invalid or targets a missing resource. `429 Too Many Requests` and `503 Service Unavailable` are transient: retry them using `Retry-After` or exponential backoff with jitter and a strict max-attempt cap (such as 2–3 attempts).
 :::
 
 :::qa
-Why not retry 400?
+What is the downside of returning 200 OK with a JSON error field for failures?
 ---
-The server understood the call and refused it. The same bytes will be refused again. Change the request, or stop. 404 is also the client's class. 500 is different, because the server failed, and you can think about one retry with a limit.
+Load balancers, API gateways, and monitoring dashboards rely on HTTP status codes for alerting and error-rate SLOs. Returning `200` hides `5xx` outages from dashboards, can cause CDNs to cache error payloads, and forces every client to parse response bodies to detect failures.
 :::
 
 :::qa
-When does a path count as carrying an id?
+Why should GET never mutate server state?
 ---
-When the third part, after the empty split piece and the resource name, is only digits. /orders/12 and /orders/12/items both pass that test. /health never reaches that shape. The print is 2, not 3.
+By HTTP specification, `GET` is a safe read method. Browsers, crawlers, link prefetchers, and reverse proxies may replay `GET` URLs without user confirmation. If `GET /orders/12/cancel` mutates state, a prefetch or crawler can accidentally cancel an order.
 :::
 
 :::qa
-What is a direct 404 worth?
+What are the common approaches to API versioning and their trade-offs?
 ---
-The client knows the id is missing, which is useful, and an attacker knows the id is not there, which you may not want. A vague 400 hides both. Name both sides. Do not name only the help to the client.
+The three main approaches are URI path (`/v1/orders`), HTTP header (`Accept: application/vnd.api+json;version=1`), and query parameter (`?version=1`). Path versioning is the easiest to route, cache, and debug in browsers, while header versioning keeps URLs clean at the cost of harder manual testing.
 :::
 
 ## Problems
 
-Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis docs behind this course.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

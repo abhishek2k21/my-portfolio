@@ -22,7 +22,7 @@ Collection requests ki named list hai. English mein ise collection kehte hain. F
 
 Bina naam ke teen requests teen alag notes hain. Koi doosra tester nahi jaanta ki yeh ek job hai. Collection ka naam desk-cards unhe ek list mein baandhta hai. Naam behaviour se aata hai, request1 se nahi, kyunki request1 yeh nahi kehta ki card banta hai ya hataata hai. Create card banata hai. Read usi card ko padhta hai. Delete usi card ko hataata hai. Teen naam ek folder mein hain, kyunki teenon ek job hain. Doosra job, jaise login, alag folder maangta hai. Ek folder mein do jobs mila doge to order ka matlab khatam ho jaata hai. Reader ko pata nahi chalta kaun si line kis kaam ki hai.
 
-Collection test plan nahi hai. Plan yeh kehta hai ki is round mein kaun sa folder chalega. Collection woh requests hain. Dono ko ek shabd mat do. Plan mein poori JSON mat chipkao. Naam kaafi hai. JSON shape neeche example hai, run nahi. Build kisi server ko call nahi karti.
+Collection test plan nahi hai. Plan yeh kehta hai ki is round mein kaun sa folder chalega. Collection woh requests hain. Dono ko ek shabd mat do. Plan mein poori JSON mat chipkao. Naam kaafi hai. JSON shape neeche example hai, run nahi.
 
 ### Folder ka order run ka order hai
 
@@ -32,7 +32,7 @@ Sahi order pe method ok lauta sakta hai. Program woh line print nahi karta, kyun
 
 ### JSON shape example hai, call nahi
 
-Neeche ki JSON collection ka chhota shape hai. `info.name` list ka naam hai. Bahar wala `item` folder hai. Andar wale teen `name` requests hain. Yahi order file mein likha hai. Postman is file ko yahan import nahi karti, aur build kisi server ko call nahi karti. Shape isliye dikhai hai taaki aap naam aur order ko file mein dekh sako, sirf Java array mein nahi. Response ka check agle chapter mein aayega. Yahan ghar hai, check nahi.
+Neeche ki JSON collection ka chhota shape hai. `info.name` list ka naam hai. Bahar wala `item` folder hai. Andar wale teen `name` requests hain. Yahi order file mein likha hai. Postman is file ko yahan import nahi karti. Shape isliye dikhai hai taaki aap naam aur order ko file mein dekh sako, sirf Java array mein nahi. Response ka check agle chapter mein aayega. Yahan ghar hai, check nahi.
 
 Ek akeli saved request order yaad nahi rakhti. Create ko alag save karo, read ko alag, aur delete ko alag, to agli baar koi bhi pehle chal sakta hai. Folder isliye hai kyunki teen calls ka sequence ek jagah likha rehta hai. Sequence tootne pe doosra case pehle case ka card nahi dekh pata. Yahi wajah hai ki delete pehle reject hai. Collection ka naam desk-cards sirf list ko bulata hai. Woh yeh nahi kehta ki card bana ya nahi. Naam dhoondhne ke liye hai. Order chalane ke liye hai. Dono ko ek line mein mat likho, warna reader naam ko result samajh baithta hai.
 
@@ -106,7 +106,7 @@ read
 delete
 ```
 
-Pehli line create hai, kyunki card pehle banta hai. Doosri read hai, kyunki id create ke baad aati hai. Teesri delete hai, kyunki card baad mein hataata hai. Array ka order hi run ka order hai. Build kisi server ko call nahi karti.
+Pehli line create hai, kyunki card pehle banta hai. Doosri read hai, kyunki id create ke baad aati hai. Teesri delete hai, kyunki card baad mein hataata hai. Array ka order hi run ka order hai.
 
 Doosra program delete ko create se pehle rakhta hai. Output se pehle guess karo: ok aayega ya reject.
 
@@ -137,7 +137,7 @@ Pehla naam delete hai aur doosra create hai, isliye method reject lautaata hai. 
 Khud try karo. Folder ka order delete, phir create ho. Check kya print karega, aur create pehle ho to rule kya kehta hai?
 
 :::answer
-Delete pehle ho to print reject hai, kyunki card bana hi nahi. Create pehle ho to wahi method ok lautaata hai, kyunki delete ke paas hatane ke liye card hota hai. Program sirf reject wala call chalata hai. Build kisi server ko call nahi karti.
+Delete pehle ho to print reject hai, kyunki card bana hi nahi. Create pehle ho to wahi method ok lautaata hai, kyunki delete ke paas hatane ke liye card hota hai. Program sirf reject wala call chalata hai.
 :::
 
 ## Common mistakes
@@ -154,7 +154,7 @@ Delete pehle ho to print reject hai, kyunki card bana hi nahi. Create pehle ho t
 - **Folder.** Folder ek job ko group karta hai. Cards job mein teen requests hain.
 - **Order.** Folder ka order hi run ka order hai. Create, phir read, phir delete.
 - **Reject.** Delete create se pehle ho to card nahi hota, isliye check reject kehta hai.
-- **Shape.** Chhoti JSON naam aur order dikhati hai. Build kisi server ko call nahi karti.
+- **Shape.** Chhoti JSON naam aur order dikhati hai.
 
 Agla chapter Postman Tests hai. Wahan request pe status aur name ka script check aata hai.
 
@@ -169,7 +169,7 @@ Order create, read, delete hai. Create card banata hai. Read usi card ko padhta 
 2. Delete create se pehle ho to kya print hota hai, aur wajah kya hai?
 
 :::answer
-Print reject hai. Delete ko hatane ke liye card chahiye, aur create abhi chala hi nahi. Method do naam compare karti hai. Yeh server ka jawab nahi hai. Build kisi server ko call nahi karti.
+Print reject hai. Delete ko hatane ke liye card chahiye, aur create abhi chala hi nahi. Method do naam compare karti hai. Yeh server ka jawab nahi hai.
 :::
 
 ## Interview Q&A

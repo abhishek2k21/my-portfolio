@@ -128,47 +128,19 @@
 <p>Acceptance user ka kaam hai. Rule yeh hai ki user woh total dekhe jispe usse baat hui thi. Screen pe <code>110</code> dikhna system ka sawal ho sakta hai. Acceptance ka sawal yeh hai ki <code>110</code> wahi number hai jo promise hua tha. System pass hone ke baad bhi acceptance alag reh sakti hai, kyunki screen apne aap se match kar sakti hai aur promise se nahi. Acceptance ka output haan ya naa hai, method ka code nahi. Naa ko layer ka guess mat banao jab tak neeche ka level chala na ho.</p>
 <table><thead><tr><th></th><th>Unit</th><th>Integration</th><th>System</th><th>Acceptance</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek method ki chaudai</td><td>Do parts saath</td><td>Poora product</td><td>User ka promised kaam</td></tr><tr><td>Syntax</td><td><code>unit:fee-method</code></td><td><code>integration</code> jab fee tax ko call kare</td><td><code>system:checkout-screen</code></td><td>User job pe haan ya naa</td></tr><tr><td>Kab use karo</td><td>Rule ek method mein ho</td><td>Do parts ka contract ho</td><td>Poori screen dikhe</td><td>Promise screen pe dikhe</td></tr><tr><td>Speed ya memory</td><td>Ek method, tez run</td><td>Do parts, beech ka time</td><td>Poora product, dheema</td><td>Ek faisla, bahut kam baar</td></tr><tr><td>Common pitfall</td><td>Poori class ko unit bol dena</td><td>Browser jod dena</td><td>Method ka bug yahin dhundhna</td><td>System pass ko user ki haan samajhna</td></tr></tbody></table>
 <p>Rule ek method mein ho to unit chuno, kyunki fail ek jagah rukta hai. Contract do parts ka ho to integration chuno. Poori screen ho to system. User ke promise pe haan chahiye to acceptance.</p>
-<p>Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh width ka label print karte hain. Koi screen yahan khud nahi chalti.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla model ek method aur ek screen ko alag width deta hai. Dono lines guess karo.</p>
-<figure class="code"><figcaption><span>FeeWidth.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FeeWidth {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: unit is one fee method, system is the whole checkout screen</span>
-        System.out.println(<span class="tok-s">&quot;unit:fee-method&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;system:checkout-screen&quot;</span>);
-    }
-}</code></pre></figure>
-<p>Fee method unit hai ya system? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>unit:fee-method
-system:checkout-screen</code></pre></figure>
-<p>Pehli line <code>unit:fee-method</code> hai, kyunki check ek method jitna chauda hai. Doosri line <code>system:checkout-screen</code> hai, kyunki checkout screen poora product dikhati hai. Dono ek hi case nahi hain. Method ka total galat ho to pehli width pehle chalti hai. Screen ka total galat ho, aur method theek ho, to doosri width ka kaam hai.</p>
-<p>Doosra model tab integration print karta hai jab fee method tax method ko call kare. Total guess karo, phir label.</p>
-<figure class="code"><figcaption><span>FeeCallsTax.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FeeCallsTax {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> tax(<span class="tok-k">int</span> amount) {
-        <span class="tok-k">return</span> amount / <span class="tok-n">10</span>;
-    }
-
-    <span class="tok-k">static</span> <span class="tok-k">int</span> fee(<span class="tok-k">int</span> amount) {
-        <span class="tok-k">return</span> amount + tax(amount);
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: integration is the fee method calling the tax method</span>
-        <span class="tok-k">int</span> total = fee(<span class="tok-n">100</span>);
-        <span class="tok-k">if</span> (total == <span class="tok-n">110</span>) {
-            System.out.println(<span class="tok-s">&quot;integration&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p><code>fee(100)</code> tax ko call karti hai. Kaun sa shabd print hoga?</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>integration</code></pre></figure>
-<p><code>tax(100)</code> <code>10</code> deta hai. <code>fee</code> usse <code>100</code> mein jodti hai, total <code>110</code> hai. Tabhi model <code>integration</code> print karta hai. Yeh do parts ka contract hai. Agar tax method <code>10</code> na de, yeh line print nahi hogi. Unit wala model yeh call karta hi nahi, isliye woh miss uske paas se nikal jaati hai.</p>
+<p>Pehla table ek method aur ek screen ko alag width deta hai taaki unit aur system ka farq saaf dikhe.</p>
+<table><thead><tr><th>Case ID</th><th>Level</th><th>Scope / Width</th><th>Target</th><th>Expected Result</th></tr></thead><tbody><tr><td>TL-U1</td><td><code>Unit</code></td><td>Ek akela method</td><td><code>fee</code> calculation logic</td><td><code>100</code> input pe base fee rule match kare</td></tr><tr><td>TL-S1</td><td><code>System</code></td><td>Poora product flow</td><td>Checkout screen UI + backend</td><td>Screen pe final total sahi dikhe</td></tr></tbody></table>
+<p>Pehli row <code>Unit</code> hai, kyunki check ek method jitna chauda hai. Doosri row <code>System</code> hai, kyunki checkout screen poora product dikhati hai. Dono ek hi case nahi hain. Method ka total galat ho to pehli width pehle chalti hai. Screen ka total galat ho, aur method theek ho, to doosri width ka kaam hai.</p>
+<p>Doosra table <code>Integration</code> level dikhata hai, jahan fee calculation tax rule ko call karke <code>100 + 10 = 110</code> banata hai.</p>
+<table><thead><tr><th>Case ID</th><th>Level</th><th>Parts Connected</th><th>Input</th><th>Expected Contract Result</th></tr></thead><tbody><tr><td>TL-I1</td><td><code>Integration</code></td><td><code>fee</code> logic + <code>tax</code> logic (<code>10%</code>)</td><td><code>amount = 100</code></td><td><code>tax = 10</code>, total <code>110</code> pass ho</td></tr></tbody></table>
+<p><code>tax(100)</code> <code>10</code> deta hai. <code>fee</code> usse <code>100</code> mein jodti hai, total <code>110</code> hai. Yeh do parts ka contract hai. Agar tax rule <code>10</code> na de, yeh integration case fail ho jayega. Unit wala check yeh call karta hi nahi, isliye woh miss uske paas se nikal jaati hai.</p>
 <p>Khud try karo. Checkout screen <code>110</code> dikhati hai, par user se <code>100</code> ki baat hui thi. Kaun sa level yeh promise pakadta hai, aur unit kyun nahi?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Acceptance yeh pakadti hai, kyunki user ka promised kaam <code>100</code> tha aur screen <code>110</code> dikha rahi hai. Unit fee method ko akela dekhti hai. Woh promise ka record nahi rakhti. System yeh dekh sakti hai ki screen <code>110</code> dikhati hai. Promise se match acceptance ka sawal hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
 <ul><li>Har class ko unit keh dena, chahe woh doosre part ko call karti ho.</li><li>Integration check mein browser aur login jod dena.</li><li>System pass ko acceptance ki haan samajh lena.</li><li>Fee ka rule method mein ho aur pehle poori checkout screen chalana.</li><li>Ek case mein unit aur system dono ke expected result ghol dena.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Width.</strong> Test level batata hai ki check kitna chauda hai.</li><li><strong>Unit.</strong> Ek method, jaise fee method, bahar ki duniya ke bina.</li><li><strong>Integration.</strong> Do parts saath, jaise fee method tax method ko call kare.</li><li><strong>System aur acceptance.</strong> System poora product hai. Acceptance user ka promised kaam hai.</li><li><strong>Model.</strong> Yeh programs labels print karte hain. Yeh test tool nahi hain.</li></ul>
+<ul><li><strong>Width.</strong> Test level batata hai ki check kitna chauda hai.</li><li><strong>Unit.</strong> Ek method, jaise fee method, bahar ki duniya ke bina.</li><li><strong>Integration.</strong> Do parts saath, jaise fee method tax method ko call kare.</li><li><strong>System aur acceptance.</strong> System poora product hai. Acceptance user ka promised kaam hai.</li><li><strong>Level choice.</strong> Pehle chhoti width (<code>Unit</code>) chalao, phir jode hue parts (<code>Integration</code>) aur poori screen (<code>System</code>).</li></ul>
 <p>Agla chapter Test Types hai. Wahan sawal yeh hoga ki aap kya pooch rahe ho, chaudai nahi.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Fee ka multiply ek method mein hai aur total galat hai. Pehle kaun sa level chalaoge, aur kyun?</li></ol>
@@ -208,47 +180,19 @@ system:checkout-screen</code></pre></figure>
 <p>Acceptance is the user job. The rule is that the user sees the total they were promised. A screen that shows <code>110</code> can be a system question. The acceptance question is whether <code>110</code> is the number that was promised. Acceptance can still be open after the system check passes, because the screen can match itself and miss the promise. The output of acceptance is a yes or a no, not the method's code. Do not guess the layer from that no until a narrower level has run.</p>
 <table><thead><tr><th></th><th>Unit</th><th>Integration</th><th>System</th><th>Acceptance</th></tr></thead><tbody><tr><td>What it is</td><td>The width of one method</td><td>Two parts together</td><td>The whole product</td><td>The user's promised job</td></tr><tr><td>Syntax</td><td><code>unit:fee-method</code></td><td><code>integration</code> when fee calls tax</td><td><code>system:checkout-screen</code></td><td>Yes or no on the user job</td></tr><tr><td>When to use</td><td>The rule lives in one method</td><td>Two parts share a contract</td><td>The whole screen must show it</td><td>The promise must show on screen</td></tr><tr><td>Performance or memory</td><td>One method, a fast run</td><td>Two parts, a middle cost</td><td>The whole product, slow</td><td>One decision, rarely</td></tr><tr><td>Common pitfall</td><td>Calling a whole class a unit</td><td>Adding a browser</td><td>Hunting a method bug here</td><td>Treating a system pass as the user's yes</td></tr></tbody></table>
 <p>Pick unit when the rule lives in one method, because the fail stays in one place. Pick integration when two parts share a contract. Pick system for the whole screen. Pick acceptance when you need a yes on the user's promise.</p>
-<p>The programs below are lesson models. They are not a test tool. They print a width label. No screen runs by itself here.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first model gives one method and one screen two different widths. Guess both lines.</p>
-<figure class="code"><figcaption><span>FeeWidth.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FeeWidth {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: unit is one fee method, system is the whole checkout screen</span>
-        System.out.println(<span class="tok-s">&quot;unit:fee-method&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;system:checkout-screen&quot;</span>);
-    }
-}</code></pre></figure>
-<p>Is the fee method unit or system? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>unit:fee-method
-system:checkout-screen</code></pre></figure>
-<p>The first line is <code>unit:fee-method</code>, because the check is as wide as one method. The second line is <code>system:checkout-screen</code>, because the checkout screen shows the whole product. They are not one case. If the method total is wrong, the first width runs first. If the screen total is wrong and the method is fine, the second width is the one that can see it.</p>
-<p>The second model prints integration when the fee method calls the tax method. Guess the total, then the label.</p>
-<figure class="code"><figcaption><span>FeeCallsTax.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FeeCallsTax {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> tax(<span class="tok-k">int</span> amount) {
-        <span class="tok-k">return</span> amount / <span class="tok-n">10</span>;
-    }
-
-    <span class="tok-k">static</span> <span class="tok-k">int</span> fee(<span class="tok-k">int</span> amount) {
-        <span class="tok-k">return</span> amount + tax(amount);
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: integration is the fee method calling the tax method</span>
-        <span class="tok-k">int</span> total = fee(<span class="tok-n">100</span>);
-        <span class="tok-k">if</span> (total == <span class="tok-n">110</span>) {
-            System.out.println(<span class="tok-s">&quot;integration&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p><code>fee(100)</code> calls tax. Which word prints?</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>integration</code></pre></figure>
-<p><code>tax(100)</code> returns <code>10</code>. <code>fee</code> adds that to <code>100</code>, so the total is <code>110</code>. Only then does the model print <code>integration</code>. That is a contract between two parts. If the tax method did not return <code>10</code>, this line would not print. The unit model never makes this call, so that miss walks past it.</p>
+<p>The first table gives one method and one screen two different widths so the difference between unit and system is clear.</p>
+<table><thead><tr><th>Case ID</th><th>Level</th><th>Scope / Width</th><th>Target</th><th>Expected Result</th></tr></thead><tbody><tr><td>TL-U1</td><td><code>Unit</code></td><td>One single method</td><td><code>fee</code> calculation logic</td><td>Base fee rule matches for input <code>100</code></td></tr><tr><td>TL-S1</td><td><code>System</code></td><td>Whole product flow</td><td>Checkout screen UI + backend</td><td>Final total displays correctly on screen</td></tr></tbody></table>
+<p>The first row is <code>Unit</code>, because the check is as wide as one method. The second row is <code>System</code>, because the checkout screen shows the whole product. They are not one case. If the method total is wrong, the first width runs first. If the screen total is wrong and the method is fine, the second width is the one that can see it.</p>
+<p>The second table shows the <code>Integration</code> level, where the fee calculation calls the tax rule to produce <code>100 + 10 = 110</code>.</p>
+<table><thead><tr><th>Case ID</th><th>Level</th><th>Parts Connected</th><th>Input</th><th>Expected Contract Result</th></tr></thead><tbody><tr><td>TL-I1</td><td><code>Integration</code></td><td><code>fee</code> logic + <code>tax</code> logic (<code>10%</code>)</td><td><code>amount = 100</code></td><td><code>tax = 10</code>, total <code>110</code> passes</td></tr></tbody></table>
+<p><code>tax(100)</code> returns <code>10</code>. <code>fee</code> adds that to <code>100</code>, so the total is <code>110</code>. That is a contract between two parts. If the tax rule did not return <code>10</code>, this integration case would fail. The unit check never makes this call, so that miss walks past it.</p>
 <p>Try it yourself. The checkout screen shows <code>110</code>, but the user was promised <code>100</code>. Which level catches that promise, and why does unit miss it?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Acceptance catches it, because the promised job was <code>100</code> and the screen shows <code>110</code>. Unit looks at the fee method alone. It does not hold the promise. System can see that the screen shows <code>110</code>. Matching the promise is the acceptance question.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
 <ul><li>Calling every class a unit, even when it calls another part.</li><li>Adding a browser and a login to an integration check.</li><li>Treating a system pass as the acceptance yes.</li><li>Running the whole checkout screen first when the fee rule lives in the method.</li><li>Mixing a unit expected result and a system expected result in one case.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Width.</strong> A test level says how wide the check is.</li><li><strong>Unit.</strong> One method, such as the fee method, with the outside world held still.</li><li><strong>Integration.</strong> Two parts together, such as the fee method calling the tax method.</li><li><strong>System and acceptance.</strong> System is the whole product. Acceptance is the user's promised job.</li><li><strong>Model.</strong> These programs print labels. They are not a test tool.</li></ul>
+<ul><li><strong>Width.</strong> A test level says how wide the check is.</li><li><strong>Unit.</strong> One method, such as the fee method, with the outside world held still.</li><li><strong>Integration.</strong> Two parts together, such as the fee method calling the tax method.</li><li><strong>System and acceptance.</strong> System is the whole product. Acceptance is the user's promised job.</li><li><strong>Level choice.</strong> Run the narrowest width (<code>Unit</code>) first, then connected parts (<code>Integration</code>), then the whole screen (<code>System</code>).</li></ul>
 <p>The next chapter is Test Types. The question there is what you are asking, not how wide the check is.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>The fee multiply lives in one method and the total is wrong. Which level do you run first, and why?</li></ol>

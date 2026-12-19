@@ -88,7 +88,7 @@ spec:
             failureThreshold: 3
 ```
 
-Readiness fail pe RESTARTS badhega ya nahi, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.
+Readiness fail pe RESTARTS badhega ya nahi, yeh pehle guess karo.
 
 ```output
 NAME                        READY   STATUS    RESTARTS   AGE

@@ -2,162 +2,168 @@
 title: "CI/CD rollouts and production security"
 slug: cicd-rollouts
 section: system-design
-description: "200 requests ka 5 percent canary 10 hai, aur 6 instances batch 2 mein 3 rolling steps lete hain."
-tags: ["cicd", "canary", "rollout"]
-template: concept
-code: java
+description: "Canary, blue-green, aur rolling deployments, automated rollback gates, aur backward-compatible DB migrations."
+tags: ["cicd","canary","rollout"]
+code: none
 ---
 
 ## Why it matters
 
-Nayi build ek saath sab users pe chadh jaaye to ek bug sabko lagta hai. Interviewer poochta hai ki pehle kitna traffic naya code dekhta hai, aur rollback pehle se bola hai ya baad mein ummeed hai. Asli job mein fee page ki nayi build pehle chhote hisse pe jaati hai, secret git mein nahi hota, aur deploy wala login customer table nahi padhta. Yeh lesson assumption hai: 200 requests ka 5 percent 10 hai. 6 instances, batch 2, steps 3 hain. Yeh kisi product ka naapa hua deploy nahi hai.
+Code ship karne ka matlab sirf `git push` nahi hai; agar nayi release mein bug ho aur woh ek saath 100% traffic par aa jaaye, toh poori site down ho jaati hai. Production systems mein rollouts aise design hote hain ki blast radius chhota rahe (jaise 5% canary traffic), health probes aur error-rate gates automatic rollback trigger karein, aur purane (v1) + naye (v2) pods ek hi database ke saath bina conflict ke chal sakein. Zero-downtime deploy aur fast rollback hi reliable delivery ki pehchan hai.
 
 ## Definition
 
-CI ka matlab pipeline har change ko build aur test karti hai. CD ka matlab tested build production tak ja sakti hai. Rollout woh tarika hai jis se traffic nayi build pe shift hota hai. Blue-green do poori copies rakhta hai aur ek kadam mein switch karta hai. Canary pehle chhota hissa bhejta hai. Rolling thodi instances ek saath badalta hai.
+CI/CD rollout woh controlled process hai jisse naya build production fleet par deploy hota hai bina downtime ya uncontrolled blast radius ke.
 
-Do notice boards socho. Blue-green poora board ek saath badal deta hai. Canary pehle das logon ko naya board dikhata hai. Rolling boards ko do-do karke badalta hai, beech mein purana aur naya dono latke rehte hain.
+**Rolling update** purane pods ko chhote batches (`maxSurge`, `maxUnavailable`) mein replace karta hai. **Blue-Green** do poori fleets (Blue = v1, Green = v2) chalata hai aur load balancer ko instant switch karta hai—jisse rollback seconds mein hota hai par double compute lagta hai. **Canary rollout** pehle sirf 1%–5% traffic naye version (v2) par bhejta hai, error rate (`5xx`) aur p99 latency metrics check karta hai, aur sab green hone par hi 25% -> 100% promote karta hai.
 
-Chhota example: `CanarySlice` 10 print karta hai. `RollingSteps` 3 print karta hai.
+**Expand-and-contract** DB migration rule hai: jab v1 aur v2 saath chal rahe hon, toh schema changes backward-compatible hone chahiye (pehle naya nullable column add karo, dual-write karo, phir v2 roll out karo, aur sabse end mein purana column drop karo).
 
-## How it works
-
-### Teen tarike
-
-Blue-green do poori copies chalata hai. Purani copy blue ho, nayi green. Traffic ek switch mein green pe chala jata hai. Pehla pal jis mein naya build dikhe, us pal sab traffic naya hai. Rollback wapas blue pe switch hai. Daam yeh hai ki aap do poori copies ka kharcha dete ho, switch se pehle bhi. Galat switch sabko ek saath lagta hai, agar aapne pehle chhota hissa na dekha ho.
-
-Canary pehle chhota hissa bhejta hai. `CanarySlice` `traffic` 200 aur `percent` 5 rakhta hai. Expression pehle guna karta hai, phir 100 se bhagta hai. 200 guna 5 hai 1000, aur 1000 bhaag 100 hai 10. Print 10 hai. Baaki 190 purani build pe rehte hain, is lesson ki tasveer mein. Integer mein 5 bhaag 100 zero hota hai, isliye divide pehle mat karo. File pehle guna karti hai, isliye 10 aata hai. 10 requests rare bug chhod sakti hain. Canary theek dikhe aur baaki traffic baad mein gire, yeh ho sakta hai.
-
-Rolling instances ko thodi thodi karke badalta hai. `RollingSteps` `instances` 6 aur `batch` 2 rakhta hai. 6 bhaag 2 hai 3. Print 3 hai. Har step 2 instances badalta hai. 6, 2 se poora kat ta hai, bachi hui instance nahi. Un 3 steps ke dauran jo instances abhi nahi badli, woh purana code chala rahi hain. Purana aur naya dono serve karte hain. Dono ko ek doosre ka data sehna padta hai, warna beech ka request toot sakta hai.
-
-### Flag, secret, aur rollback
-
-Feature flag running code ke andar ka switch hai. Build machines pe deploy ho chuki ho, aur naya behavior band reh sakta hai. Canary traffic ko nayi build pe bhejta hai. Flag behavior ko chhote hisse pe khol sakta hai jab build pehle se har machine pe ho. Dono ka maqsad ek hai: galat change sabko ek saath na lage. Is lesson mein canary ka number 10 hai. Flag ka alag percent nahi hai.
-
-Secret password ya key hai jo app ko chahiye. Woh git repo mein commit nahi hota. Repo padhne wala har aadmi secret padh leta. Secret alag store mein rehta hai. Deploy identity woh login hai jis se pipeline chalti hai. Least privilege ka matlab hai us login ke paas sirf zaroori hak hon. Woh nayi build kheench sakti hai aur jo secret store use chahiye use padh sakti hai. Customer table padhna uska kaam nahi. Extra hak se ek galat pipeline customer ki rows le ja sakti hai.
-
-Rollback woh plan hai jo aap shuru se pehle bolte ho. "Canary ke 10 requests galat dikhen to traffic purani build pe wapas." Canary bigadne ke baad ummeed rakhna plan nahi hai. Blue-green pe plan switch wapas hai. Rolling pe plan yeh hai ki badli hui instances pe purani build laut aaye, aur aage ki batch ruk jaye.
-
-:::diagram
-title: Canary pehle chhota hissa dekhta hai
-caption: Pipeline nayi build banati hai, canary pehle 10 requests dekhta hai, aur baaki fleet tab badalti hai jab woh hissa theek lage.
-lane: pipeline | canary | rest of fleet
-:::
-
-| | blue-green | canary | rolling |
-| --- | --- | --- | --- |
-| Kya hai | Do poori copies, ek switch | Pehle chhota hissa | Thodi instances ek saath |
-| Pehle kitna traffic naya build dekhta hai | Switch pe sab | 200 ka 5 percent, yaani 10 | Pehla batch, 6 mein se 2 |
-| Rollback | Wapas purani copy pe switch | Slice band, traffic purani build pe | Badli instances pe purani build |
-| Kab use karo | Do copies ka kharcha theek ho | Pehle 10 requests dekhni hon | Do poori copies na ho |
-| Common pitfall | Galat switch sabko lagta hai | 10 requests rare bug chhod sakti hain | 3 steps mein dono code chalte hain |
-
-Kaun sa chunoon? Do poori copies ka paisa ho aur ek switch chahiye to blue-green. Pehle 10 dekhne hon to canary. Do copies na ho to rolling, aur beech mein dono code ko sehna padega. Prints 10 aur 3 hain. Traffic ya batch badlo to prints badlenge.
-
-Dobara. 200 ka 5 percent 10 hai. 6 instances, batch 2, teen steps hain. Secret git mein nahi jaata. Deploy login customer table nahi padhti. Rollback pehle bola jata hai.
+Requirement yeh hai: rollout ke dauran capacity drop na ho, bug aane par blast radius <= 5% rahe, aur rollback < 60 seconds mein poora ho.
 
 ## Example
 
-Pehle canary. Phir rolling. Guess: 10, phir 3.
+Brute ka matlab pehla seedha tarika hai. Brute design mein deploy script saare 20 pods ek saath band karke v2 start karti hai, aur saath hi `ALTER TABLE RENAME COLUMN` chala deti hai. 2–3 minutes ka hard downtime aata hai aur agar v2 crash ho toh manual revert mein 15 minutes lagte hain.
 
-```java CanarySlice.java run
-public class CanarySlice {
-    public static void main(String[] args) {
-        // 5 percent of 200 requests
-        int traffic = 200;
-        int percent = 5;
-        System.out.println(traffic * percent / 100);
-    }
-}
-```
+Better ka matlab ek step aage hai, lekin ek kharabi ke saath. Better design mein rolling update (`batch = 4`) lagta hai, par koi canary metric gate nahi hai aur DB migration destructive hai. Naya bug saare 20 pods par roll out ho jaata hai usse pehle ki koi alert dekhe, aur v1 pods purane column ke drop hone se crash kar jaate hain.
 
-**Expected output**
+Optimal ka matlab automated canary rollout + metric rollback gates + expand-and-contract migrations hai. Neeche diya gaya diagram 95%/5% canary traffic split aur automated metric gate dikhata hai.
 
-```output
-10
-```
-
-```java RollingSteps.java run
-public class RollingSteps {
-    public static void main(String[] args) {
-        // 6 instances, 2 at a time
-        int instances = 6;
-        int batch = 2;
-        System.out.println(instances / batch);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-```
-
-`CanarySlice` ki comment kehti hai ki yeh 200 requests ka 5 percent hai. `traffic` 200 hai. `percent` 5 hai. Agli line `traffic * percent / 100` print karti hai. 200 guna 5 hai 1000. 1000 bhaag 100 hai 10. Integer divide yahan poora hai. `println` 10 likhta hai. Baaki requests is print mein nahi hain. Print sirf pehla hissa hai.
-
-`RollingSteps` ki comment kehti hai ki 6 instances hain, ek baar mein 2. `instances` 6 hai. `batch` 2 hai. `println` 6 bhaag 2 likhta hai, yaani 3. Har step do instances badalta hai. Jo abhi nahi badli, woh purana code chala rahi hain. Dono numbers lesson ke inputs hain, kisi deploy ka naapa hua time nahi.
-
-Khud try karo. 200 ka 10 percent kitna hai? File kya print karti hai?
-
-:::answer
-20. 200 guna 10, bhaag 100, 20 hai. File percent 5 rakhti hai, isliye 10 print hota hai. `RollingSteps` phir bhi 3 print karta hai, kyunki 6 aur 2 nahi badle.
+:::diagram
+title: Canary rollout gates promotion on live metrics
+caption: Load balancer sends 95% traffic to stable v1 and 5% to canary v2. Metrics gate promotes v2 only if 5xx and p99 stay within SLO, otherwise rolls back.
+lane: Load Balancer | Canary v2 (5% Traffic) | Metrics Gate (SLO Check) | Auto Rollback or Promote
 :::
+
+Neeche ek realistic Kubernetes / Argo Rollouts canary configuration contract hai:
+
+```yaml
+rollout_strategy:
+  canary:
+    max_surge: 2
+    max_unavailable: 0
+    steps:
+      - setWeight: 5
+      - pause: { duration: 180s }
+      - analysis:
+          max_5xx_rate_percent: 0.5
+          max_p99_latency_ms: 120
+      - setWeight: 25
+      - pause: { duration: 300s }
+      - setWeight: 100
+```
+
+Aur v1 + v2 coexistence ke liye expand-and-contract SQL migration contract aise dikhta hai:
+
+```sql illustrative
+-- Step 1 (Expand): add new nullable column while v1 still reads/writes old column
+ALTER TABLE orders ADD COLUMN total_paise BIGINT;
+-- Step 2: deploy v2 writing both total_inr and total_paise, backfill old rows
+-- Step 3 (Contract, only after 100% v2): drop legacy column in a later release
+```
+
+Ab blast radius, capacity, aur rollout time ka math dekho 20-pod fleet (10,000 RPS) par:
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Total fleet capacity | 20 pods serving 10,000 RPS (500 RPS/pod) | 0% capacity loss with `maxUnavailable: 0` |
+| Big-bang deploy blast radius | 100% traffic switched at once | 10,000 RPS affected if v2 has a bug |
+| Canary 5% blast radius | 5% weight (1 canary pod = 500 RPS) | Max 500 RPS exposed; auto-abort in <= 60s |
+| Rolling update batches | 20 pods, `maxSurge: 2`, 30s readiness/batch | 10 batches = ~5 min total rollout |
+| Blue-Green compute overhead | 20 Blue + 20 Green pods during deploy | 2x compute cost (40 pods), < 5s rollback |
+
+Trade-off yeh hai: Canary rollout sabse kam blast radius (5%) aur safe automation deta hai, lekin pipeline complex hoti hai aur deploy time lamba (10+ min) hota hai. Blue-Green instant rollback (< 5s) deta hai, par deploy ke dauran 2x infrastructure cost maangta hai.
+
+## Dry run
+
+Maan lo `order-service` ke 20 pods v1 par 10,000 RPS serve kar rahe hain. CI pipeline naya image `v2.14` push karti hai aur rollout shuru hota hai. Step 1 mein `maxSurge: 2` ke saath canary pods start hote hain aur readiness probe (`/healthz`) pass karne ke baad Load Balancer 5% traffic (`500 RPS`) `v2.14` par bhejta hai, jabki `9,500 RPS` abhi bhi `v1` par safe hai.
+
+Maan lo `v2.14` mein ek null-pointer bug hai jo checkout par `500` error deta hai. 45 seconds ke andar Metrics Gate dekhta hai ki canary `5xx` rate `3.2%` ho gaya hai (threshold `0.5%` se zyada). Gate rollout abort karta hai, canary weight `0%` par set karta hai, aur saara traffic wapas `v1` par aa jaata hai. 95% users ko is outage ka bilkul pata nahi chalta.
 
 ## Common mistakes
 
-- 10 ko poora traffic kehna. Woh 200 ka 5 percent hai, baaki 190 purane pe hain.
-- Rolling ke dauran sirf naya code chal raha hai, yeh kehna. 3 steps mein dono chalte hain.
-- Percent ko pehle 100 se bhaag dena. Integer mein 5 bhaag 100 zero hai.
-- Secret ko git repo mein rakhna, ya deploy login ko customer table padhne dena.
-- Rollback ko canary ke bigadne ke baad sochna. Plan shuru se pehle bolte ho.
+- Destructive DB schema changes (`DROP COLUMN`, `RENAME COLUMN`) ko app deploy ke saath chalana; rollback karne par purane v1 pods missing column se crash ho jaate hain.
+- Readiness probe (`/readyz`) ke bina rolling update chalana, jisse naya pod JVM/cache warm-up se pehle hi live traffic le kar `502`/`503` deta hai.
+- Canary pause window bahut chhota (10s) rakhna; slow memory leaks ya rare error paths pakadne ke liye kam se kam 2–5 minutes ka observation window chahiye.
+- Production secrets (API keys, DB passwords) ko Docker image ya git repo mein bake karna, runtime secret manager (Vault/AWS Secrets Manager) ki jagah.
 
 ## Summary
 
-- **Canary.** 200 requests ka 5 percent 10 hai, baaki purani build pe rehte hain.
-- **Rolling.** 6 instances batch 2 mein 3 steps lete hain, aur beech mein dono code chalte hain.
-- **Blue-green.** Do poori copies ek switch se badalti hain, rollback wapas switch hai.
-- **Flag.** Build deploy ho sakti hai jabki naya behavior switch se band rahe.
-- **Hak.** Secret git mein nahi hota, aur deploy login customer table nahi padhti.
+- **Blast radius control.** Canary rollout (5% -> 25% -> 100%) 10,000 RPS fleet par bug ka impact sirf 500 RPS tak simit rakhta hai.
+- **Zero-downtime rolling.** `maxUnavailable: 0` aur `maxSurge: 2` ensure karte hain ki rollout ke dauran fleet capacity 100% bani rahe.
+- **Automated rollback gates.** `5xx > 0.5%` ya `p99 > 120 ms` dekhte hi pipeline bina human intervention ke traffic `v1` par revert kar deti hai.
+- **Expand-and-contract DBs.** Schema changes ko additive aur backward-compatible rakho taaki v1 aur v2 pods saath chal sakein aur rollback safe rahe.
+- **Blue-Green vs Canary.** Blue-Green < 5s rollback deta hai (2x cost); Canary kam compute mein progressive validation deta hai.
 
-Agle chapter mein news feed hai. Feed ka fanout ek write path hai, jise aap har follower ko bhejne se pehle canary karoge.
+Agla chapter circuit breakers dekhta hai jo failing downstream calls ko automatically short-circuit karte hain.
 
 ## Practice
 
-1. `CanarySlice` kya print karta hai, aur 10 kaise banta hai?
+1. 10,000 RPS handle karne wali 20-pod fleet par agar 5% canary rollout mein ek bug `500` errors de, toh kitni RPS us bug se affected hongi?
 
 :::answer
-10. Traffic 200 hai aur percent 5 hai. Pehle guna, 1000, phir 100 se bhag, 10. Yeh pehla hissa hai. Baaki 190 is print mein nahi hain. Divide pehle karoge to integer mein 5 bhaag 100 zero ho jaata hai, isliye file guna pehle karti hai.
+`5% of 10,000 = 500 RPS` affected hongi, jabki baaki `95% (9,500 RPS)` stable `v1` pods par safely chalti rahengi.
 :::
 
-2. Rolling ke 3 steps mein purana aur naya code kyun ek saath chalte hain?
+2. Rolling update mein `maxUnavailable: 0` aur `maxSurge: 2` set karne ka kya matlab hai?
 
 :::answer
-`RollingSteps` 6 ko 2 se bhagta hai aur 3 print karta hai. Har step sirf 2 instances badalta hai. Jo 4 abhi purani hain, woh purana code chala rahi hain. Isliye beech ke requests dono builds pe ja sakte hain. Dono ko ek doosre ka data sehna padta hai. Blue-green aisa beech nahi rakhta, woh ek switch mein sab badal deta hai.
+Purane healthy pods ko tab tak terminate nahi kiya jaayega jab tak 2 naye pods start hokar apna readiness probe pass na kar lein. Isse rollout ke dauran total available capacity kabhi 100% se neeche nahi girti.
+:::
+
+3. Rollout ke saath `ALTER TABLE orders DROP COLUMN legacy_fee` chalana kyun dangerous hai?
+
+:::answer
+Rollout ke dauran v1 pods abhi bhi `legacy_fee` padh/likh rahe hote hain, aur agar aapko v2 se rollback karna pade toh v1 pods missing column ki wajah se crash ho jaayenge. Pehle sirf code se usage hatao, aur column ko baad ki release mein drop karo.
+:::
+
+4. Blue-Green deployment ka sabse bada infrastructure trade-off kya hai?
+
+:::answer
+Deploy aur verification window ke dauran aapko Blue (v1) aur Green (v2) dono environments ek saath chalane padte hain, jisse temporary compute cost 2x ho jaati hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Canary 10 kaise banta hai?
+Canary, Blue-Green, aur Rolling deployment mein kab kaunsa chunein?
 ---
-`CanarySlice` traffic 200 aur percent 5 rakhta hai. Expression `traffic * percent / 100` hai. 200 guna 5 hai 1000, aur 1000 bhaag 100 hai 10. Integer divide yahan poora hai. Baaki 190 purani build pe rehte hain, is lesson ki tasveer mein. Agar 100 se pehle bhag doge to 5 bhaag 100 integer mein 0 hai. 10 requests rare bug chhod sakti hain, isliye canary theek dikhna baaki fleet ki guarantee nahi hai.
+Rolling update default hai jab compute cost kam rakhni ho aur app stateless ho. Blue-Green tab chunein jab instant cutover aur < 5s rollback chahiye (2x compute ke saath). Canary tab best hai jab high-traffic services mein naye code ko real production traffic ke chhote hisse (1–5%) par test karke auto-rollback karna ho.
 :::
 
 :::qa
-Rolling ke 3 steps mein kya dikhta hai?
+Readiness probe aur Liveness probe mein kya farq hai?
 ---
-`RollingSteps` 6 instances ko batch 2 se bhagta hai aur 3 print karta hai. Har step 2 instances nayi build pe jaati hain. Jo abhi nahi badli, woh purana code chala rahi hain, isliye purana aur naya dono serve karte hain. 6, 2 se poora kat ta hai. Dono builds ko ek doosre ka data sehna padta hai. Rollback ka matlab aage ki batch rokna aur badli hui instances pe purani build lautana hai.
+Readiness probe batata hai ki pod traffic lene ke liye ready hai ya nahi (fail hone par Load Balancer pod ko pool se hata deta hai, par restart nahi karta). Liveness probe batata hai ki process zinda hai ya deadlock/hang ho gaya hai (fail hone par Kubernetes pod ko restart karta hai).
 :::
 
 :::qa
-Feature flag deploy se alag kyun hai?
+Backward-compatible database migration (Expand-and-Contract) kaise kaam karta hai?
 ---
-Deploy build ko machines pe le jaata hai. Feature flag us running code ke andar ka switch hai. Build har jagah ho sakti hai aur naya behavior band reh sakta hai. Canary traffic ka hissa hai: is lesson mein 200 ka 5 percent, yaani 10. Flag us hisse se alag switch hai, taaki behavior chhote group pe khule jab build pehle se lagi ho. Dono galat change ko sabse door rakhte hain. Flag ka alag percent is file mein nahi hai.
+Phase 1 (Expand): naya column/table add karo bina purana drop kiye. Phase 2 (Migrate): app v2 dono columns write karta hai aur purane rows backfill hote hain. Phase 3 (Contract): jab 100% traffic v2 par stable ho jaaye aur rollback window nikal jaaye, tab purana column drop karo.
 :::
 
 :::qa
-Deploy identity customer table kyun nahi padhti?
+Canary rollout mein agar traffic kam ho (jaise 10 RPS) toh kya problem aati hai?
 ---
-Deploy identity woh login hai jis se pipeline chalti hai. Least privilege ka matlab hai uske paas sirf zaroori hak hon. Woh nayi build kheench sakti hai aur jo secret store use chahiye use padh sakti hai. Customer ki rows padhna deploy ka kaam nahi hai. Extra hak se ek galat pipeline un rows ko le ja sakti hai. Secret git repo mein bhi nahi jaata, kyunki repo padhne wala har aadmi use dekh leta. Rollback ka plan is hak se alag hai, aur woh shuru se pehle bola jata hai.
+5% of 10 RPS sirf 0.5 RPS hoti hai, jo statistical significance ke liye bahut kam hai—errors detect karne mein bahut waqt lagega. Kam traffic par canary ki jagah synthetic smoke tests + shadow traffic (dark launches) better kaam karte hain.
 :::
+
+:::qa
+Production CI/CD pipeline mein security gates kya hone chahiye?
+---
+Immutable signed container images, automated dependency/CVE vulnerability scanning, least-privilege IAM roles, runtime secrets injection (no secrets in git/images), aur production deploys par peer approval + audit trail.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke official docs hain jin par yeh course khada hai.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

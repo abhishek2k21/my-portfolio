@@ -2,195 +2,165 @@
 title: "Caching"
 slug: caching
 section: system-design
-description: "A menu with a TTL of 3 ticks prints 1 hit and 3 misses, and invalidation then prints 2 and 2."
+description: "Reducing read latency and database load with cache-aside, TTL expiry, explicit invalidation, and stampede protection."
 tags: ["cache","ttl","invalidation"]
-code: java
+code: none
 ---
 
 ## Why it matters
 
-The database is the source. Computing the same menu again on every ask is slow. Keep a copy and the next ask does not compute it again. If you never delete or expire that copy, the user sees the old menu after the source has changed. A clock is one way. A direct delete is the other way, when the source changes. The first program counts the clock. The second program counts the delete. Where you'll see this in a real job is a fast screen that still shows old data.
+The database is the source of truth, but recomputing or reading the same menu or product row from disk on every request is slow and expensive. Keeping an in-memory copy lets the next read return in milliseconds. However, if you never expire or delete that copy, users see stale prices after the database has changed. Two mechanisms work together: TTL (time-to-live), which expires entries by clock, and explicit invalidation, which deletes stale keys right after a write. In production, this difference shows up as 2 ms p99 read latency versus a cache stampede taking down the database.
 
 ## Definition
 
-A cache is a small fast copy of an answer you just computed, so the next ask does not recompute it.
+A cache is a fast, bounded in-memory copy of previously fetched or computed results so future reads do not hit the primary database.
 
-A hit returns the copy. A hit does not touch the source. A miss reads the source. A miss fills the cache. TTL is the clock for how long the copy stays fresh. Invalidation is a direct delete when the source changes.
+A cache hit finds a fresh entry in memory and returns immediately without touching the database. A cache miss finds no valid entry, so the application reads from the database, returns the response, and populates the cache with a TTL. TTL is the maximum duration an entry stays valid without refresh. Invalidation is explicitly deleting (`DEL`) or updating a cache key when the underlying source changes.
 
-The first program keeps a map from a key to the last tick when the entry is fresh. The TTL is 3. At tick 1 the menu is missing. That is a miss. The expiry becomes 4. At tick 2, 2 is still inside 4. That is a hit. At tick 5, 5 is after 4. The menu misses again. The expiry becomes 8. At tick 5 the fare is seen for the first time. That is a miss. The print is 1 hit and 3 misses.
+A cache stampede occurs when a hot key expires and many concurrent requests miss at the same instant, all querying the database together. A single-flight lock (request coalescing) and probabilistic early refresh collapse that burst into a single origin query.
 
-The second program does not use the clock. It misses, hits, deletes, misses, and hits. Two hits and two misses. The print is 2 2. The first value is v1. The value after the delete is v2.
-
-A stampede is many misses of the same key at the same moment. All of them read the database. A single-flight lock, or a short stale-while-revalidate policy, is the usual damper. The program does not show a stampede. It shows expiry and delete.
-
-The requirement is concrete. A repeated read of a fresh menu should leave the database alone. A changed menu should not stay forever. The estimate is a TTL of 3 ticks. There are four lookups. This is not a company's traffic.
+The requirement is clear: repeated fresh reads must bypass the database, and updated records must not stay stale indefinitely.
 
 ## Example
 
-Brute means the first simple try. Here the brute try is a database read on every ask. You hope the source will always stay fast. That hope fails under load.
+Brute means the first naive approach. In a brute design, there is no cache: every read queries the primary database directly. As traffic grows, database CPU and connection pools saturate and p99 latency spikes.
 
-Better means a step that improves the try and still leaves a problem. The better step keeps a copy and never deletes it. The next ask is fast. The user sees the old menu after the source has changed.
+Better means an improved step that still leaves a flaw. In a better design, the application stores results in Redis, but never deletes keys on writes or sets an overly long TTL (such as 24 hours). Reads become fast, yet users keep seeing stale prices or inventory for hours after an update.
 
-Optimal means the way you can recompute from the lesson numbers. The optimal step is the diagram plus the programs. One program prints 1 3. The other program prints 2 2.
+Optimal means a production-ready cache-aside architecture: a bounded TTL with jitter + explicit invalidation on write + a single-flight lock for stampede protection. The diagram below separates the hit and miss paths.
 
 :::diagram
 title: A hit never touches the database
-caption: A hit never reaches the database. A miss reads the database and stores the result in the cache with a TTL.
-lane: request | cache hit | return
-lane: request | cache miss | database | fill cache
+caption: A cache hit returns directly from memory without touching the database. A miss reads the database and stores the result in cache with a TTL.
+lane: Request | Cache Hit (Redis) | Return 200 JSON
+lane: Request | Cache Miss (Redis) | Primary DB | Fill Cache (TTL 60s)
 :::
 
-The keys are menu, menu, menu, and fare. The ticks are 1, 2, 5, and 5. The TTL is 3.
+Below is a realistic cache-aside entry contract showing the scoped key and TTL metadata stored in Redis:
 
-```java CacheTtl.java run
-public class CacheTtl {
-    public static void main(String[] args) {
-        // TTL is the tick when a stored menu stops being fresh
-        java.util.HashMap<String, Integer> expiry = new java.util.HashMap<String, Integer>();
-        int hits = 0;
-        int misses = 0;
-        String[] keys = {"menu", "menu", "menu", "fare"};
-        int[] ticks = {1, 2, 5, 5};
-        int ttl = 3;
-        for (int i = 0; i < keys.length; i++) {
-            Integer exp = expiry.get(keys[i]);
-            if (exp != null && ticks[i] <= exp) {
-                hits++;
-            } else {
-                misses++;
-                expiry.put(keys[i], ticks[i] + ttl);
-            }
-        }
-        System.out.println(hits + " " + misses);
-    }
+```json
+{
+  "cacheKey": "tenant:42:menu:v3",
+  "ttlSeconds": 60,
+  "value": {
+    "items": [
+      { "id": "sku-101", "name": "Masala Chai", "priceInr": 40 }
+    ]
+  },
+  "storedAt": "2026-01-15T10:00:00Z"
 }
 ```
 
-**Expected output**
+A cache policy configuration defines the TTL, jitter, eviction policy, and stampede guard:
 
-```output
-1 3
+```yaml
+cache_policy:
+  store: redis-cluster
+  pattern: cache-aside
+  ttl_seconds: 60
+  jitter_seconds: 10
+  maxmemory_policy: allkeys-lru
+  stampede_guard: singleflight_lock
+  invalidation_on_write: del_key
 ```
 
-The map keeps the menu, gives one hit, deletes the key, and stores it again.
+Now check the capacity and latency math. Suppose the system serves 10,000 QPS with a 95% cache hit ratio. Only 5% of requests (500 QPS) reach the database.
 
-```java CacheInvalidate.java run
-public class CacheInvalidate {
-    public static void main(String[] args) {
-        // invalidation deletes the entry so the next read misses
-        java.util.HashMap<String, String> cache = new java.util.HashMap<String, String>();
-        int hits = 0;
-        int misses = 0;
-        if (!cache.containsKey("menu")) { misses++; cache.put("menu", "v1"); }
-        if (cache.containsKey("menu")) hits++; else { misses++; cache.put("menu", "v1"); }
-        cache.remove("menu");
-        if (!cache.containsKey("menu")) { misses++; cache.put("menu", "v2"); }
-        if (cache.containsKey("menu")) hits++; else misses++;
-        System.out.println(hits + " " + misses);
-    }
-}
-```
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Total read traffic | 10,000 QPS steady load | 10,000 req/s |
+| Cache hit traffic | 95% hit ratio (Redis 1.5 ms p99) | 9,500 QPS served in 1.5 ms |
+| Cache miss traffic | 5% miss ratio (Postgres 25 ms p99) | 500 QPS hitting DB |
+| Blended read latency | `0.95 * 1.5 + 0.05 * 25` ms | ~2.7 ms average, 25 ms miss tail |
+| Stampede without lock | 50 concurrent misses on 1 expired key | 50 DB queries at once |
+| Stampede with single-flight | 1 leader queries DB, 49 wait on result | 1 DB query (49 saved) |
 
-**Expected output**
-
-```output
-2 2
-```
-
-The arithmetic in CacheTtl is tick against expiry. Tick 1, the menu is missing. Miss. The expiry is 1 plus 3, which is 4. Tick 2, menu, 2 is still less than or equal to 4. Hit. Tick 5, menu, 5 is after 4. Miss. The new expiry is 5 plus 3, which is 8. Tick 5, fare, first time. Miss. Hits are 1. Misses are 3. The print is 1 3.
-
-The arithmetic in CacheInvalidate is the delete. The first read finds the menu missing. Miss. Store v1. The second read finds the key. Hit. Then remove. The third read finds it missing. Miss. Store v2. The fourth read finds the key. Hit. Hits are 2. Misses are 2. The print is 2 2.
-
-Read the diagram. The upper lane goes from request to cache hit to return. The database is not on that lane. The lower lane goes from request to cache miss to database to fill cache. A hit does not touch the source. A miss reads the source and fills the copy.
-
-The trade-off has two sides. A long TTL saves database reads. It also serves old data. Invalidation is fresh. It needs a reliable signal from the writer. If you name only the speed, the design is unfinished. Name the old menu too.
-
-Say the design in this order. The requirement comes first. A repeated fresh read leaves the database alone. A changed menu does not stay. Then the assumptions. TTL 3. Ticks 1, 2, 5, and 5. Keys menu and fare. Then the print. 1 3 is the clock. 2 2 is the delete. Then the diagram. Put a finger on the hit lane. Put a finger on the miss lane.
-
-If the listener changes the TTL of 3, do not keep the old 1 3. Run the ticks again. A person who memorizes 7, or 75, or 140, without the inputs, misses as soon as an assumption moves. A person who can recompute has understood the chapter.
-
-Write the unit beside the print. 1 and 3 are counts of hits and misses. They are not milliseconds. They are not machines. Do not add two different units. A vendor name does not make the number more real.
-
-If a file is only a small stand-in, label it concept-model. A loop that refuses five writes is not a partitioned cluster. This program is not running a cluster. It prints 1 3 and 2 2.
-
-Remember one more failure. Many requests can miss the same key at the same moment and all read the database. That is a stampede. One of them should fill the cache. Not all of them. A shared key is also wrong when two users have different menus. The key must contain whatever makes the value different.
+The trade-off has two sides. A longer TTL saves database reads, but widens the staleness window. Explicit invalidation keeps data fresh, but relies on the writer reliably emitting a delete (if a delete fails, the TTL acts as a safety net). Cache keys must also include tenant or user identifiers whenever data is personalized, otherwise one user's data overwrites another's.
 
 ## Dry run
 
-Tick 1, menu. Miss. Fresh until 4. Tick 2, menu. 2 is inside 4. Hit. Tick 5, menu. 5 is after 4. Miss. Fresh until 8. Tick 5, fare. Miss. Print 1 3. In the second file, miss and store v1. Then hit. Then delete. Then miss and store v2. Then hit. Print 2 2. Read the print again. Match each digit to this walk. Look at the diagram after the hit lane does not touch the database.
+Suppose `tenant:42:menu:v3` is not in Redis yet. Request 1 arrives at the API server and runs `GET tenant:42:menu:v3`. Redis returns `nil` (cache miss). The server acquires a single-flight lock, queries Primary DB (25 ms), and writes the result to Redis with `SETEX` using a 60s TTL plus 0–10s random jitter. Request 1 returns `200 OK`.
+
+Over the next 50 milliseconds, 49 more requests arrive; all 49 hit Redis in 1.5 ms without touching the database. Later, an admin updates the price from 40 to 50 INR: the write handler updates Postgres and immediately issues `DEL tenant:42:menu:v3`. The next read misses, fetches 50 INR from the DB, and repopulates Redis.
 
 ## Common mistakes
 
-- Treating a hit as proof that the value came from the database. It came from the copy, until the TTL or the delete. The hit at tick 2 does not touch the source.
-- Forgetting that many misses at one expiry can stampede the database. Letting all of them read is wrong.
-- Caching a different value for each user under one shared key. Two menus will overwrite each other.
-- Deleting the database row and leaving the cache entry in place. The next read serves the old copy until a delete happens.
+- Assuming a cache hit comes from the database; a hit returns the in-memory copy until TTL expiry or explicit invalidation.
+- Setting the exact same TTL on all keys without jitter, causing thousands of keys to expire simultaneously and trigger a thundering herd.
+- Caching per-user or per-tenant data under a shared key (`menu` instead of `tenant:42:menu`), causing cross-user data leaks or overwrites.
+- Updating or deleting a database row while leaving the cache entry intact, serving stale data until the TTL expires.
 
 ## Summary
 
-- A cache is a small fast copy. A hit returns the copy. A miss reads the source and fills the cache.
-- Four lookups with a TTL of 3 print 1 hit and 3 misses. Only the menu at tick 2 is fresh.
-- Invalidation deletes the key. The next read is a miss. The second file prints 2 2, with v2 after v1.
-- A long TTL saves reads and serves old data. A delete is fresh and needs a signal from the writer.
-- A stampede is many misses of one key at one moment. One of them should fill the copy, and the rest should not all read the database.
+- **Cache-aside.** The app checks cache first; on a miss it reads the DB and fills the cache with a TTL, and on a write it deletes the key.
+- **Hit vs miss.** At a 95% hit ratio on 10,000 QPS, only 500 QPS reach the database, cutting database load by 20x.
+- **TTL + invalidation.** Explicit invalidation keeps writes fresh, while TTL + jitter acts as a safety net if a delete is lost.
+- **Stampede control.** A single-flight lock collapses 50 concurrent misses on an expired hot key into 1 database query.
+- **Key isolation.** Include every dimension that changes the value (tenant, user, locale) in the cache key.
 
-The next chapter looks at a copy kept at the edge. Here the copy is still a map in this process.
+The next chapter looks at CDN caching at the network edge, serving cacheable responses close to users geographically.
 
 ## Practice
 
-1. What does CacheTtl print?
+1. If a service handles 10,000 QPS with a 95% cache hit ratio, how many QPS reach the primary database?
 
 :::answer
-1 3. Only the menu lookup at tick 2 is inside expiry 4. Tick 1, the menu at tick 5, and the fare at tick 5 all miss. That is three misses and one hit.
+500 QPS. 95% (9,500 QPS) are served by Redis cache hits, and only the remaining 5% (500 QPS) miss and query the database.
 :::
 
-2. What does CacheInvalidate print?
+2. What is the main difference between cache-aside and write-through on the write path?
 
 :::answer
-2 2. Two reads find the key, and two reads find it missing. One miss is at the start. One miss is after the delete. The values are v1 and then v2.
+In cache-aside, the writer updates the database and deletes (`DEL`) the cache key so the next reader repopulates it on a miss. In write-through, the writer updates both the database and the cache synchronously, trading higher write latency for immediate cache hits.
 :::
 
-3. What is a cache stampede?
+3. Why should you add random jitter to cache TTLs (e.g., `60s + 0..10s`)?
 
 :::answer
-Many requests miss the same key at the same time and all read the database. One of them should fill the cache, not all of them. A single-flight lock is that damper.
+If thousands of keys are populated at the same time with an identical 60s TTL, they all expire in the same second and cause a thundering herd against the database. Jitter spreads expirations over a window.
+:::
+
+4. How does a single-flight lock prevent a cache stampede?
+
+:::answer
+When 50 concurrent requests miss on an expired key at once, single-flight allows only one leader request to query the database while the other 49 wait on and share that single result.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why does the menu at tick 5 miss?
+Why do cache-aside systems usually delete (invalidate) the key on write instead of updating it?
 ---
-The entry stored at tick 1 is fresh until tick 4. The TTL is 3, so 1 plus 3 is 4. Tick 5 is later. The copy is old and the lookup counts as a miss. The new expiry becomes 8, which is 5 plus 3.
+If two concurrent writes update the database in one order and update the cache in the opposite order, the cache ends up holding stale data permanently until TTL expiry. Deleting (`DEL`) the key forces the next read to fetch the latest committed state from the database.
 :::
 
 :::qa
-Who can delete a cache entry?
+What is a cache stampede and how do you mitigate it?
 ---
-The writer that changed the source, or the TTL. A reader that only hits should not be the only path that hears about a change. After remove, the next read in CacheInvalidate misses and stores v2.
+A cache stampede (thundering herd) happens when a hot key expires and many concurrent requests miss simultaneously and hit the database. You mitigate it with single-flight request coalescing, TTL jitter, and background probabilistic early refresh.
 :::
 
 :::qa
-What does one shared key get wrong?
+What is the difference between `allkeys-lru` and `volatile-ttl` eviction in Redis?
 ---
-Two users with different menus will overwrite each other. The key must contain whatever makes the value different. Writing only menu is not enough when two people have different menus. A different key keeps a different copy.
+`allkeys-lru` evicts the least-recently-used key across the entire keyspace when memory is full, regardless of TTL. `volatile-ttl` only evicts keys that have an expiration set, preferring keys with the shortest remaining TTL.
 :::
 
 :::qa
-Is the cache a replacement for the database?
+Can a cache replace the primary database?
 ---
-No. The database stays the source. The cache is a copy you can drop. After the drop, the next read misses and then fills again. A hit comes from the copy, not from the source, until the TTL or a delete.
+No. A cache is a volatile in-memory copy that can be evicted or lost on restart. The primary database remains the durable source of truth; losing the cache increases miss latency, not data loss.
 :::
 
 :::qa
 What is the trade-off of a long TTL?
 ---
-Fewer database reads, and a longer window where the copy differs from the source. A TTL of 3 is the clock in this lesson. Make it longer and the miss at tick 5 can become a hit, and the old menu stays. This is a lesson number you can recompute from the inputs.
+A longer TTL improves hit ratio and lowers database load, but widens the window during which stale data is served if an invalidation event fails. Critical data like prices or permissions requires short TTLs paired with explicit invalidation.
 :::
 
 ## Problems
 
-Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis docs behind this course.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

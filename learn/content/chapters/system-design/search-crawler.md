@@ -2,169 +2,151 @@
 title: Search and web crawler
 slug: search-crawler
 section: system-design
-description: Last fetch 10, delay 5, ab 12, isliye wait 3 seconds hai. Postings 2, 5, 5, 9 se unique docs 3 hain.
+description: "Per-host politeness delays (last=10, delay=5, now=12 -> wait 3s) origins ko bachate hain, aur inverted index postings [2, 5, 5, 9] ko 3 unique docs mein badalta hai."
 tags: [crawler, index, politeness]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Query ke waqt har page padhoge to jawab der se aayega, aur ek host ko bina ruke maaroge to woh tumhe rok dega. Interviewer ek web search ka design poochta hai. Yeh lesson hamara apna model hai, kisi search company ka andar nahi. Asli job mein crawler pages laata hai aur searcher query ka jawab deta hai, dono ek hi loop nahi hain. Is lesson mein last fetch second 10 pe hua, delay 5 hai, ab clock 12 hai, isliye abhi 3 second wait hai. Postings 2, 5, 5, 9 se unique docs 3 hain. Yeh kisi product ka naapa hua crawl delay nahi hai.
+Agar search engine query ke waqt har web page ko scan kare, to jawab aane mein seconds ya minutes lag jaayenge. Doosri taraf, agar web crawler bina ruke ek hi host par lagataar requests bheje, to woh host aapka IP block kar dega ya crash ho jaayega. System design interview mein aapko **asynchronous crawl pipeline** (URL frontier, politeness, deduplication) aur **low-latency query pipeline** (inverted index) ko bilkul alag rakhna hota hai. Is lesson ke baseline mein—ek host ko aakhri baar `t = 10` par fetch kiya gaya, `crawl_delay = 5 s` hai, aur clock `t = 12` hai—crawler `10 + 5 - 12 = 3` seconds wait karta hai, jabki ek word ki postings `[2, 5, 5, 9]` `3` unique documents (`2, 5, 9`) dikhati hain.
 
 ## Definition
 
-Crawler pages fetch karta hai, aur searcher query ka jawab deta hai. URL frontier un addresses ki queue hai jinhe abhi fetch karna baaki hai. Politeness ka matlab hai ek host ko mat maaro: robots.txt batata hai kya fetch kar sakte ho, aur delay batata hai kitni der rukna hai. Dedup ka matlab hai jo URL pehle dekha ja chuka hai use dubara fetch mat karo. Inverted index ek word ko un documents se jodta hai jinmein woh word hai, taaki query pe har page scan na karna pade.
+Web search system ke do alag hisse hote hain:
 
-Kitaab ke aakhir ki shabd-suchi socho. Ek word dhundhne ke liye har page palatna nahi padta. Peeche ki list seedha page number bataati hai. Saamne ki to-do list woh addresses hain jahan abhi jaana baaki hai.
-
-Chhota example: last fetch 10, delay 5, ab 12, wait 3. Postings 2, 5, 5, 9 chaar mentions hain aur 3 unique docs, kyunki 5 do baar aaya.
-
-## How it works
-
-### Frontier, politeness, aur dedup
-
-Frontier queue hai. Fetcher usmein se ek address nikaalta hai aur page laata hai. Politeness ek host ko lagataar nahi maarti. robots.txt yeh kehta hai kaun sa path fetch ho sakta hai aur kaun sa nahi. Delay alag hai. Woh kehta hai agla fetch kitni der baad ho. `HostWait` last ko 10 rakhta hai, delay ko 5, aur now ko 12. Wait `last + delay - now` hai, yaani 10 + 5 - 12, jo 3 hai. Abhi 3 second rukna hai. Now 15 hota to wait 0 hota, fetch ab allowed hota. Now 16 pe yahi hisaab -1 deta hai. File negative ko guard nahi karti. Late clock negative print karegi. Asli crawler negative ko 0 maanta hai, matlab ab fetch kar sakte ho. Program woh guard nahi chalata. Print 3 hai kyunki now 12 hai.
-
-Dedup frontier ko chhota rakhta hai. Jo URL pehle aa chuka hai, use queue mein dubara mat daalo. Warna wahi page do baar fetch hoga aur host ko do baar maara jaayega, politeness ke delay ke baad bhi. Dekha hua URL index mein pehle se hai ya frontier mein wait kar raha hai. Teesri copy kaam nahi aati.
-
-### Inverted index
-
-Query pe har page scan karna mehnga hai, kyunki pages ki ginti sawal se badi hoti hai. Inverted index word se documents tak jaata hai. Postings us word ki list hai. Is lesson mein postings 2, 5, 5, 9 hain. Chaar mentions hain. 5 do baar aaya, isliye unique docs 3 hain: 2, 5, aur 9. `DocHits` seen array banata hai jiski lambai 10 hai, docs 0 se shuru hota hai. Doc 2 pe seen khali hai, use bharo, docs 1. Doc 5 pe khali hai, docs 2. Doc 5 dubara aaya, seen bhara hai, skip. Doc 9 pe khali hai, docs 3. Print 3 hai. Array ki lambai 10 is lesson ki had hai. Id 10 ya usse badi is toy mein fit nahi hoti. Asli index aisi chhoti array nahi rakhta. Yahan ids 2, 5, aur 9 hain, sab 10 se neeche.
-
-Scan aur index ka farq yahi hai. Scan har document kholta hai. Index seedha un documents pe jaata hai jinke ids postings mein hain. Query ka samay pages ki poori ginti se nahi, us word ki list se judta hai.
-
-### Rank, jo production ranker nahi hai
-
-Is lesson mein ranking unique-doc count hai. `DocHits` 3 print karta hai. Yeh poora score nahi hai. Asli rank baad mein term frequency aur doosre signals jodti hai. Yeh baat seedhi rakho. Is count ko production ranker mat kaho. Term frequency dekhti hai ki doc 5 mein word do baar aaya. Yeh program use ek hi doc maanta hai aur doosri mention chhod deta hai. Isliye 5 ki doosri posting ginti nahi badalti. Jo baad mein score banega, woh is 3 se aage jaayega. Abhi interview mein bolo: unique docs 3, mentions 4, score baaki hai.
-
-Frontier fetch ke dauran chhuta hai. Inverted index query ke waqt chhuta hai. Dono ko ek list mat banao. Query ko frontier mein daalna page laane ka kaam hai, jawab dene ka nahi. Aur fetch ke dauran poora index dubara banana har page pe mehnga hai. Page aane pe uske words ki postings update hoti hain. Yeh update is chapter ke program mein nahi hai. Program ek word ki list ginata hai.
-
-:::diagram
-title: Frontier se index tak ka rasta
-caption: Frontier addresses rakhta hai. Fetcher ek page laata hai. Robots check delay aur permission lagata hai, aur inverted index word ko documents se jodta hai.
-lane: frontier | fetcher | robots check | inverted index
-:::
-
-| | frontier | inverted index |
-| --- | --- | --- |
-| Kya hai | Abhi fetch hone wali addresses ki queue | Word se documents tak ki map |
-| Kya store karta hai | URLs jo dekhe nahi gaye | Postings, jaise 2, 5, 5, 9 |
-| Kab chhute ho | Jab crawler agla page maange | Jab koi query poochhe |
-| Cost | Host pe delay, yahan 3 second | Query pe poora scan nahi |
-| Common pitfall | Ek host ko bina ruke maarna | Unique count ko poora rank kehna |
-
-Kaun sa chunoon? Jab addresses abhi baaki hon, frontier. Jab koi insaan query likhe, inverted index. Query pe frontier mat gino, aur sawal ko frontier mein mat daalo. Unique-doc count is lesson ka rank hai, production score nahi.
+- **URL Frontier:** Uncrawled URLs ki priority aur politeness queue. Yeh har host ke `robots.txt` rules aur `Crawl-Delay` (`next_allowed = last_fetch + delay`) ka paalan karti hai taaki workers ek origin par flood na karein.
+- **URL Deduplication:** Naye mile links ko frontier par daalne se pehle Bloom filter ya URL-hash set mein check karti hai taaki ek hi page baar-baar fetch na ho.
+- **Inverted Index:** Har normalized token (`"sharding"`) ko uske document IDs ki **postings list** (`[2, 5, 5, 9]`) se map karta hai. Document `5` mein ek word ke kai baar aane par bhi unique document hits `3` (`2, 5, 9`) rehte hain, jisse query time par poora corpus scan nahi karna padta.
 
 ## Example
 
-Pehle wait. Phir unique docs. Guess: 3, phir 3.
+Interview mein **brute**, **better**, aur **optimal** ke order mein samjhao:
 
-```java HostWait.java run
-public class HostWait {
-    public static void main(String[] args) {
-        // last fetch at 10, delay 5, clock is 12
-        int last = 10;
-        int delay = 5;
-        int now = 12;
-        int wait = last + delay - now;
-        System.out.println(wait);
-    }
-}
-```
+- **Brute:** Bina kisi per-host delay ke ek FIFO queue se pages fetch karna aur search queries ke liye stored HTML blobs par `grep` / `LIKE '%term%'` chalana. Crawler hosts se ban ho jaata hai aur query latency total pages ke saath linearly (`O(N)`) badhti hai.
+- **Better:** `robots.txt` caching aur per-host `last_fetch + delay` check (`wait = max(0, 10 + 5 - 12) = 3 s`) jodo, aur nikala hua text SQL table mein rakho. Politeness theek ho jaati hai, par laakhon documents ke baad substring scans phir bhi atak jaate hain.
+- **Optimal:** **Politeness-sharded frontier queues** (hostname par consistent-hashed taaki ek host ek hi politeness timer dekhe, saath mein URL dedup ke liye Bloom filter) ko **sharded inverted index** se alag rakho jo postings (`[2, 5, 5, 9] -> 3` unique docs) deduplicate karke query time par BM25/TF-IDF se rank kare.
 
-**Expected output**
-
-```output
-3
-```
-
-```java DocHits.java run
-public class DocHits {
-    public static void main(String[] args) {
-        // postings for one word, count unique document ids
-        int[] postings = {2, 5, 5, 9};
-        int[] seen = new int[10];
-        int docs = 0;
-        for (int doc : postings) {
-            if (seen[doc] == 0) {
-                seen[doc] = 1;
-                docs += 1;
-            }
-        }
-        System.out.println(docs);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-```
-
-`HostWait` last 10, delay 5, aur now 12 set karti hai. Wait 10 + 5 - 12 hai, yaani 3. Print 3 hai. Negative ki guard is line mein nahi hai. `DocHits` postings 2, 5, 5, 9 rakhti hai aur seen ko 10 zeros se banati hai. Doc 2 pe seen khali hai, docs 1 ho jaata hai. Doc 5 pe khali hai, docs 2. Wahi 5 dubara aata hai, seen bhara hai, skip. Doc 9 pe khali hai, docs 3. Print 3 hai. Chaar mentions the, unique docs teen, kyunki 5 do baar aaya. Yeh 3 production rank nahi hai.
-
-Khud try karo. now 16 ho to wait kya hoga, agar negative ko guard bhi karo? File 3 print karti hai, kyunki now 12 hai.
-
-:::answer
-Guard lagao to now 16 pe wait 0 hai, kyunki 10 + 5 - 16 barabar -1 hai aur negative ko 0 maan lete ho. File guard nahi karti. Late clock negative print karegi, now 16 pe -1. Asli crawler negative ko 0 maanta hai, matlab ab fetch ho sakta hai. File now 12 rakhti hai, isliye print 3 hai.
+:::diagram
+title: Alag crawl frontier aur inverted index query path
+caption: Frontier host politeness delay ke hisaab se URLs schedule karti hai, fetcher robots.txt check aur deduplication karta hai, aur indexer tez search ke liye postings inverted index mein likhta hai.
+lane: url frontier | fetcher + robots | indexer | inverted index
 :::
+
+Yahan search HTTP query contract, `robots.txt` politeness rule, aur JSON response hai:
+
+```http
+GET /v1/search?q=sharding&limit=20 HTTP/1.1
+Host: search.example.com
+Accept: application/json
+```
+
+```json
+{
+  "query": "sharding",
+  "unique_docs": 3,
+  "doc_ids": [2, 5, 9],
+  "took_ms": 14
+}
+```
+
+```yaml
+crawler_politeness:
+  host: "docs.example.org"
+  robots_allowed: true
+  crawl_delay_sec: 5
+  last_fetch_epoch: 10
+  current_epoch: 12
+  wait_sec: 3 # max(0, 10 + 5 - 12)
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Per-host politeness wait | `last = 10`, `delay = 5`, `now = 12` | `3 s` wait (`now >= 15` par `0 s`) |
+| Unique doc count | Ek word ke liye postings `[2, 5, 5, 9]` | `4` mentions -> `3` unique docs (`2, 5, 9`) |
+| URL dedup memory (Bloom) | `1B` URLs aur `1%` false-positive rate | `~1.2 GB` RAM (`~9.6 bits/URL`) |
+| Crawl throughput | `1B` pages / `30` days (`2.59M s`) | `~386` pages/sec lagataar |
+| Inverted index lookup | Sharded postings list intersection | `~10–30 ms` p99 vs. seconds full scan |
+
+## Dry run
+
+System ke dono hisson ko trace karo. Pehle **crawl side** par, `docs.example.org` ka `Crawl-Delay: 5` hai aur aakhri baar `t = 10` par fetch hua tha. `t = 12` par worker us host ka URL uthata hai aur `wait = max(0, last + delay - now) = 10 + 5 - 12 = 3` seconds nikaalta hai, isliye woh host ko hammer karne ke bajaye URL ko `t = 15` ke liye wapas queue mein daal deta hai. (Agar `now` `16` hota, to `10 + 5 - 16 = -1` hota, jise `0` par clamp karke turant fetch kiya jaata.) Fetch hone ke baad URL hash dedup filter mein save hota hai taaki usi page ke wapas aane wale links ignore hon. Doosre, **index/query side** par, parser `"sharding"` word ke liye `[2, 5, 5, 9]` postings nikaalta hai. Indexer doc `2` (`count = 1`), doc `5` (`count = 2`) likhta hai, unique-doc count ke liye duplicate doc `5` skip karta hai (ranking ke liye term frequency `2` rakhte hue), aur doc `9` (`count = 3`) likhta hai. Query aane par search engine URL frontier ko chhue bina seedha un `3` unique docs ki list par jaata hai.
 
 ## Common mistakes
 
-- Ek host ko bina delay ke baar baar fetch karna.
-- Dekha hua URL frontier mein dubara daal dena.
-- Query pe har page scan karna, inverted index ki jagah.
-- Unique-doc count ko production ranker keh dena. Yeh sirf 3 docs hain.
-- Negative wait ko file ka theek print maan lena. File guard nahi karti.
+- URL frontier (crawl-time queue) aur inverted index (query-time lookup structure) ko ek hi list bana dena.
+- Distributed crawler workers mein per-host politeness (`last + delay - now`) ignore karna, jisse kai pods ek hi domain par ek saath toot padte hain.
+- Negative wait time (`10 + 5 - 16 = -1`) ko `0` par clamp na karna jab host pehle hi crawl ke liye ready ho.
+- Nikale gaye links par URL deduplication na lagana, jisse crawler infinite calendar ya session-ID loops mein phans jaata hai.
+- Sirf unique-document count (`3`) ko bina TF-IDF/BM25 ya PageRank signals ke poora production ranker maan lena.
 
 ## Summary
 
-- **Wait.** Last fetch 10, delay 5, ab 12, isliye `HostWait` 3 print karta hai.
-- **Politeness.** robots.txt permission kehta hai, aur delay agle fetch tak ka waqt kehta hai.
-- **Dedup.** Jo URL pehle dekha ja chuka hai, use frontier mein dubara nahi daalte.
-- **Index.** Postings 2, 5, 5, 9 chaar mentions hain aur 3 unique docs, print 3.
-- **Rank.** Yeh unique-doc count hai. Term frequency aur baaki signals baad mein aate hain.
-
-Agle chapter mein payment system hai. Search ek result ko do baar rank kar sakti hai aur user sirf duplicate dekhta hai. Payment do baar chale to user se do baar paise katte hain, isliye agla chapter ledger aur ek idempotency key rakhta hai.
+- **Two pipelines:** Asynchronous **URL frontier** (crawling) ko **inverted index** (low-latency search queries) se alag rakho.
+- **Politeness math:** `wait = max(0, last_fetch + delay - now)` nikaalo; `last = 10`, `delay = 5`, aur `now = 12` par crawler `3` seconds rukta hai.
+- **URL deduplication:** Dekhe hue URLs ko compact Bloom filter ya hash set mein rakho taaki cyclic links dobara queue mein na jaayein.
+- **Inverted index:** Har word ko uski postings list (`[2, 5, 5, 9]` -> `3` unique docs) se map karo taaki queries ko poora corpus scan na karna pade.
+- **Host sharding:** Ek hostname ke sabhi URLs ek hi frontier partition par bhejo taaki distributed workers ek single per-host delay timer maanein.
 
 ## Practice
 
-1. `HostWait` 3 kyun print karta hai?
+1. Ek host ka `Crawl-Delay = 5` aur `last_fetch = 10` hai. Agar `now = 12` ho to wait time kya hoga, aur `now = 17` ho to kya hoga?
 
 :::answer
-Last fetch second 10 pe hua, delay 5 hai, aur now 12 hai. 10 + 5 - 12 barabar 3 hai. Abhi 3 second rukna hai. Now 15 hota to 0 hota. File negative guard nahi karti, isliye late clock negative print karti hai. Asli crawler use 0 maanta hai.
+`now = 12` par `10 + 5 - 12 = 3` seconds wait hoga. `now = 17` par `10 + 5 - 17 = -2` aayega, jo `0` seconds par clamp hota hai—matlab crawler turant fetch kar sakta hai.
 :::
 
-2. Postings chaar hain aur `DocHits` 3 kyun hai?
+2. Ek hi hostname ke sabhi URLs ko ek hi frontier queue partition par kyun bhejna chahiye?
 
 :::answer
-2, 5, 5, aur 9 mein 5 do baar aaya. Unique docs 2, 5, aur 9 hain, ginti 3. Doosri 5 term frequency hai, aur yeh program use rank mein nahi jodta. Yeh production score nahi hai. Asli rank baad mein aur signals jodti hai.
+Agar do alag crawler workers alag queues se `example.com` ke URLs uthayein, to dono ko ek-doosre ka `last_fetch` timestamp nahi dikhega aur woh ek saath `Crawl-Delay` tod denge. Host-based partitioning pakka karti hai ki ek host par ek hi worker politeness lagu kare.
+:::
+
+3. Postings list `[2, 5, 5, 9]` mein `4` postings par `3` unique documents kyun hain, aur hum doc `5` ka term count phir bhi kyun rakhte hain?
+
+:::answer
+Document `5` mein woh word do baar aaya hai, jisse do postings bani (`3` unique docs `2, 5, 9` mein kul `4` mentions). Term frequency (`2` doc `5` mein) rakhne se BM25 jaise ranking algorithms doc `5` ko ek mention wale doc se upar score kar paate hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Politeness ka wait 3 second kyun hai?
+Distributed crawler workers bina global lock ke per-host politeness kaise lagu karte hain?
 ---
-Last fetch second 10 pe hua, delay 5 hai, aur clock 12 hai. `HostWait` 10 + 5 - 12 karta hai aur 3 print karta hai. Abhi us host ko nahi maarte. robots.txt alag se yeh kehta hai kaun sa path fetch ho sakta hai. Delay sirf allowed fetches ke beech ka waqt hai. Now 16 pe file -1 print karegi, kyunki guard nahi hai. Asli crawler negative ko 0 maanta hai. Yeh 5 lesson assumption hai.
+URL ke hostname par consistent hashing karke us domain ke sabhi URLs ko ek dedicated frontier queue/worker par bhejo. Woh akela worker us host ke liye `last_fetch + crawl_delay` apni memory mein rakhta hai, jisse cross-worker coordination ki zaroorat nahi padti.
 :::
 
 :::qa
-Inverted index scan se alag kaise hai?
+Web crawler ko infinite URL loops ya duplicates crawl karne se kaise rokte hain?
 ---
-Scan har page kholta hai, query ke waqt. Inverted index word ko un documents se jodta hai jinmein word hai. Postings 2, 5, 5, 9 seedha un ids pe le jaati hain. Samay poori library se nahi, us list se judta hai. Frontier is kaam mein nahi aata. Frontier woh queue hai jisse crawler agla page laata hai. Query ko us queue mein mat daalo.
+URLs ko normalize karo (host lowercase, fragments hatao, query params sort karo), frontier par daalne se pehle Bloom filter ya distributed hash set mein check karo, aur infinite calendars jaise crawler traps se bachne ke liye max URL depth aur per-domain page cap lagao.
 :::
 
 :::qa
-Mentions 4 hain aur unique docs 3 kyun?
+Inverted index SQL `LIKE '%word%'` query se itna tez kyun hota hai?
 ---
-Postings 2, 5, 5, 9 hain. Chaar numbers hain, aur 5 do baar aaya. `DocHits` pehli baar id ko seen mein likhta hai aur dubara skip karta hai. Print 3 hai: docs 2, 5, aur 9. Doosri 5 term frequency hai. Yeh lesson us frequency ko score mein nahi jodta. Isliye count 4 nahi, 3 hai. Array ki lambai 10 is toy ki had hai.
+`LIKE '%word%'` ko har document ka text scan (`O(N)`) karna padta hai. Inverted index pehle se `word -> [doc_id_1, doc_id_2, ...]` bana kar rakhta hai, isliye query `O(1)`/`O(log V)` mein seedha word dhoondh kar sirf matching postings list (yahan arabon ke bajaye `3` docs) padhti hai.
 :::
 
 :::qa
-Yeh count production ranker kyun nahi hai?
+Jab ek hi word ek document mein kai baar aaye to kya hota hai?
 ---
-Is lesson ka rank unique documents ki ginti hai, poora score nahi. Asli rank term frequency jodti hai, jaise doc 5 mein word do baar aaya, aur baad mein aur signals jodti hai. `DocHits` doosri mention ko nahi ginata. Interview mein seedha bolo: mentions 4, unique docs 3, score abhi nahi bana. Is 3 ko kisi search product ka ranker mat kaho. Yeh hamara model hai.
+Indexing ke dauran doc `5` ki kai occurrences ko postings list mein ek document entry mein joda jaata hai aur saath mein `term_frequency` (aur phrase queries ke liye positions) rakhi jaati hai. Isse unique doc count `3` rehta hai aur relevance signal bhi bachta hai.
 :::
+
+:::qa
+Har URL par fetch kiye bina `robots.txt` ko kaise handle karte hain?
+---
+Har host ki parsed `robots.txt` ko Redis ya local LRU cache mein ek TTL (jaise `24` hours) ke saath cache karo. Frontier se URL schedule karne se pehle fetcher cached allow/disallow rules aur `Crawl-Delay` check karta hai.
+:::
+
+## Problems
+
+Full-text indexing, Bloom/hash structures, aur HTTP caching/crawl semantics par yeh official docs padho:
+
+1. [PostgreSQL Full-Text Search & GIN Indexes](https://www.postgresql.org/docs/current/textsearch.html)
+2. [PostgreSQL GIN Implementation](https://www.postgresql.org/docs/current/gin.html)
+3. [Redis Bloom Filters](https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/)
+4. [Robots Exclusion Protocol (RFC 9309)](https://www.rfc-editor.org/rfc/rfc9309.html)
+5. [HTTP Caching (RFC 9111)](https://www.rfc-editor.org/rfc/rfc9111.html)
+6. [AWS OpenSearch Service Overview](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html)

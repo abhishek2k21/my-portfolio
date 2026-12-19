@@ -85,7 +85,7 @@ pipeline {
 }
 ```
 
-Pehle andaaza lagao ki main pe doosri line aayegi ya nahi. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki main pe doosri line aayegi ya nahi.
 
 ```output
 unit tests

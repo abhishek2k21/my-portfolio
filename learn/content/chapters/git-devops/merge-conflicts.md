@@ -56,7 +56,7 @@ Source file mein markers padh kar final text likho, `--ours` tabhi choose karo j
 
 ## Example
 
-`~/demo` mein `main` pe merge adhoora hai aur `menu.txt` unmerged hai. `UU` ka matlab dono ne file badli. Neeche ka text example output hai, live server nahi.
+`~/demo` mein `main` pe merge adhoora hai aur `menu.txt` unmerged hai. `UU` ka matlab dono ne file badli.
 
 ```bash see-conflict.sh
 git status --short

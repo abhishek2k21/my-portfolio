@@ -77,7 +77,7 @@ spec:
           averageUtilization: 70
 ```
 
-Guess what TARGETS shows when metrics are missing before you read the output. The text below is example output, not a live cluster.
+Guess what TARGETS shows when metrics are missing before you read the output.
 
 ```output
 NAME       REFERENCE             TARGETS         MINPODS   MAXPODS   REPLICAS
@@ -86,7 +86,7 @@ demo-web   Deployment/demo-web   <unknown>/70%   2         6         2
 
 `<unknown>` means no CPU number arrived. `70%` is the target from the file. REPLICAS sits at the min, `2`. This is not a company live load.
 
-When the metric arrives and use matches the request target, the line looks like this. The text below is also example output. kubectl is not running here.
+When the metric arrives and use matches the request target, the line looks like this.
 
 ```output
 NAME       REFERENCE             TARGETS   MINPODS   MAXPODS   REPLICAS

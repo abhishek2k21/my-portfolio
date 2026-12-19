@@ -80,7 +80,7 @@ A template writes the count like this. This fence is not valid YAML until render
 replicas: {{ .Values.replicaCount }}
 ```
 
-After render, the number comes from values. The text below is example output, not a live cluster.
+After render, the number comes from values.
 
 ```output
 replicas: 2
@@ -88,7 +88,7 @@ image: nginx:1.27
 servicePort: 80
 ```
 
-`2`, `nginx:1.27`, and `80` come from the values keys. A release list looks like this. The text below is also example output. Helm is not running here.
+`2`, `nginx:1.27`, and `80` come from the values keys. A release list looks like this.
 
 ```output
 NAME  NAMESPACE  REVISION  STATUS    CHART

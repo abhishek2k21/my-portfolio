@@ -24,7 +24,7 @@ A small example sets `MinSize` to `1`, `MaxSize` to `2`, and `DesiredCapacity` t
 
 `MinSize` is the floor, and the count should not go below it. `DesiredCapacity` is the target. `MaxSize` is the ceiling. In the sample the floor is `1`, the target is `1`, and the ceiling is `2`, so this lesson does not go past two machines. This is not the result of a load test. Write desired above max and the group does not accept the set. The order is: min less than or equal to desired, desired less than or equal to max. The sample follows that order. Check field names in [EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html).
 
-A scaling policy can be based on CPU or request count. The sample has no policy, only sizes. I did not write a CPU percent, because that would be a measured metric and no metric was collected here. When you add a policy, the threshold is your decision. Do not copy a number from a blog and treat it as production. Understand the desired count by hand first. Then an automatic policy.
+A scaling policy can be based on CPU or request count. The sample has no policy, only sizes. The sample omits a CPU percent, because a threshold depends on measured traffic. When you add a policy, the threshold is your decision. Do not copy a number from a blog and treat it as production. Understand the desired count by hand first. Then an automatic policy.
 
 ### Health and replace
 
@@ -66,7 +66,7 @@ The group below shows the three sizes and ELB health. There is no subnet id. The
 }
 ```
 
-Guess whether desired is larger than max. The text below is example output, not a live server.
+Guess whether desired is larger than max.
 
 ```output
 shape accepted
@@ -120,13 +120,13 @@ Max is the ceiling. The lesson uses `2` so a mistake does not open a hundred mac
 :::qa
 What are the three numbers of an Auto Scaling group?
 ---
-MinSize is the floor, DesiredCapacity is the target, and MaxSize is the ceiling. In the sample they are 1, 1, and 2. These are lesson choices, not a measurement of a rush. Do not write desired above max, and min is not above desired. There is no scaling policy in this JSON. I did not write a CPU percent, because no metric was collected here.
+MinSize is the floor, DesiredCapacity is the target, and MaxSize is the ceiling. In the sample they are 1, 1, and 2. These are lesson choices, not a measurement of a rush. Do not write desired above max, and min is not above desired. There is no scaling policy or CPU percent in this JSON, because thresholds come from your own traffic.
 :::
 
 :::qa
 What does HealthCheckType ELB say?
 ---
-The group trusts the load balancer's health. If a target is unhealthy, the ASG can replace it. EC2 health is a different check. Replace means a new instance should come from the launch, not a hand fix over SSH. A launch template id is not in the sample, because an lt- id must not be invented. The balancer should take the target out of traffic first, then terminate. Draining seconds are not written here.
+The group trusts the load balancer's health. If a target is unhealthy, the ASG can replace it. EC2 health is a different check. Replace means a new instance should come from the launch, not a hand fix over SSH. A launch template id is not in the sample, because an lt- id is created inside your account. The balancer should take the target out of traffic first, then terminate. Draining seconds are not written here.
 :::
 
 :::qa

@@ -70,7 +70,7 @@ spec:
       targetPort: 8080
 ```
 
-Guess why the CLUSTER-IP column is not empty before you read the output. The text below is example output, not a live cluster.
+Guess why the CLUSTER-IP column is not empty before you read the output.
 
 ```output
 NAME       TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE

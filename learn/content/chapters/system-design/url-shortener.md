@@ -2,171 +2,150 @@
 title: URL shortener
 slug: url-shortener
 section: system-design
-description: 100 million codes ke liye base 62 ki lambai 5 hai. Cache hit ek hop hai. Miss do hop hai.
+description: "100M short links ke liye kam se kam 5 base-62 characters (916M space > 100M) chahiye; redirects Redis par 1 hop ya database par 2 hops mein chalte hain."
 tags: [url, redirect, base62]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Chhota link ek interview ka pehla case hai. API chhoti hai aur numbers saaf hain. Interviewer short code, redirect, aur storage ka hisaab maangta hai. Asli job mein ek poster pe chhota code hota hai. Click store tak jaata hai. Yeh chapter company ka traffic nahi maanta. Lesson assumption 100 million codes hai. `Base62Length` 5 print karta hai. `RedirectHops` 1 phir 2 print karta hai. Pehla number code ki lambai hai. Doosra hop ki ginti hai.
+URL shortener sabse saaf system design interviews mein se ek hai kyunki API bahut chhoti hai (`POST /links` aur `GET /{code}`), phir bhi yeh key-space math, read-heavy caching, collision handling, aur write isolation test karti hai. Is lesson ke baseline mein—`62`-character alphabet (`0-9`, `a-z`, `A-Z`) ke saath `100,000,000` short links—`4` characters sirf `14.78M` codes dete hain (kam hain), isliye kam se kam code length `5` (`62^5 = 916,132,832` codes) chahiye. Redirect path par cache hit `1` internal hop mein jawab deti hai, jabki cache miss `302 Found` dene se pehle `2` internal hops (cache + database) leti hai.
 
 ## Definition
 
-URL shortener ek lamba URL ek chhote code se badalta hai. Click pe wapas lambe URL pe bhejta hai. Code ka set itna bada hona chahiye ki codes khatam na hon.
+URL shortener ek chhote, URL-safe token ko lambe destination URL se map karta hai:
 
-Alphabet digits, chhote letters, aur bade letters hai. Size 62 hai. Lambai tab tak badhti hai jab tak set need se chhota hai. Is lesson ki need 100 million hai. Program 5 print karta hai. Usse chhoti lambai set mein fit nahi hoti.
-
-Chhota hisaab do hisse ka hai. Lambai 5 code ke characters hain. Redirect pe cache hit 1 hop hai. Miss 2 hop hai, kyunki store bhi pucha jaata hai. Yeh company ka traffic nahi hai.
-
-## How it works
-
-### Lambai
-
-Lambai 1 pe 62 codes hain. Lambai 2 pe 62 guna 62. Program tab tak 62 se multiply karta hai jab tak space need se chhoti hai. Har multiply pe lambai ek badhti hai. Need `100_000_000` hai. Chaar pe space 14,776,336 hai. Yeh 100 million se chhota hai. Paanch pe space 916,132,832 hai. Yeh need se bada hai. Isliye print 5 hai. 14,776,336 ko 14776336 bhi likh sakte ho. Wahi number hai.
-
-Yeh collision ka proof nahi hai. Yeh sirf yeh hai ki set ka size need se bada hai. Agar do writers ek hi code chun len, store ko ek ko mana karna padega. Is chapter ka program woh race nahi chalata.
-
-Code random ho ya increment, lambai ka hisaab wahi rehta hai. Random pe collision jaldi dikhti hai jab set bharne lage. Increment pe lambai predictable hai. Koi agla code guess kar sakta hai. Trade-off yeh hai. Random chhupata hai aur reject maangta hai. Increment seedha hai aur guess hota hai. Lambai 5 dono pe is need ke liye kaafi hai.
-
-### Redirect
-
-`RedirectHops` hit pe 1 print karta hai. Miss pe 2. Hit ka matlab code ka lamba URL cache mein hai. Sirf cache tak ek hop. Miss pe cache ke baad store tak doosra hop. Program store ka naam nahi jaanta. Woh ginti karta hai. 302 redirect client ko lambe URL pe bhejta hai. Woh teesra network hop ho sakta hai, client se destination tak. Yeh program use nahi ginata. Yahan hop service ke andar hai. Cache, aur cache plus store.
-
-API do calls hai. `POST /links` body mein lamba URL leta hai aur code return karta hai. `GET /{code}` 302 aur `Location` deta hai. Code 5 characters ka lesson size hai. Path ka hissa. Data model ek row hai. Code, long URL. User id is chapter mein nahi hai. Analytics baad ka column hai. Use pehli row mein mat jodo. Warna har click ek write ban jaata hai aur read path bhaari ho jaata hai.
-
-:::diagram
-title: A short code finds the long URL
-caption: The client asks with the code. A hit answers from the cache. A miss also reads the store, then the client is sent to the long URL.
-lane: client | redirect | cache
-lane: redirect | store
-:::
-
-| | random code | increment |
-| --- | --- | --- |
-| Kya hai | Koi bhi khaali code | Agla number, base 62 mein |
-| Syntax | Reject jab code pehle se ho | Store ka counter |
-| Kab use karo | Jab agla code chhupana ho | Jab guess theek ho |
-| Speed ya memory | Retry, collision pe | Ek counter, garam ho sakta hai |
-| Common pitfall | Set bharne pe retry badhna | Public counter se agla code guess |
-
-Kaun sa chunoon? Is lesson mein lambai 5 dono pe kaafi hai, 100 million ke assumption pe. Public poster pe random sahi hai, kyunki increment agla code bata deta hai. Andar ke admin link pe increment chalega. Need 10 million karo to chaar lambai kaafi ho jaati hai. 62 ki chaar powers lagbhag 14.8 million hain. Woh 10 million se badi hain. 100 million wala 5 us naye need pe kaam nahi karta.
+- **Base-62 key space:** `62` characters (`0-9`, `a-z`, `A-Z`) use karta hai. Length `L` par kul combinations `62^L` hote hain. `100M` links (`100,000,000`) ke liye `62^4 = 14,776,336 < 100M`, jabki `62^5 = 916,132,832 > 100M`, isliye `L = 5` kaafi hai (aur `L = 4` `10M` ke liye theek hai).
+- **Random vs. sequential codes:** Base-62 mein sequential IDs kabhi collide nahi hote, par koi bhi agla link (`aB001 -> aB002`) guess karke aapki link volume ka andaza laga sakta hai. Random codes growth chhupate hain, par collision par `UNIQUE` check aur retry maangte hain.
+- **Redirect hops & async analytics:** `code -> long_url` ko chhota aur read-optimized rakho (`1` hop Redis hit par, `2` DB fallback par). Redirect row par kabhi synchronously click count `UPDATE` mat karo; click events queue/stream par asynchronously bhejo.
 
 ## Example
 
-Pehle lambai. Phir hops. Guess 5 hai, phir 1 aur 2.
+Interview mein **brute**, **better**, aur **optimal** ke order mein samjhao:
 
-```java Base62Length.java run
-public class Base62Length {
-    public static void main(String[] args) {
-        // lesson assumption: 100 million codes, alphabet size 62
-        long need = 100_000_000L;
-        long space = 1;
-        int len = 0;
-        while (space < need) {
-            space *= 62;
-            len++;
-        }
-        System.out.println(len);
-    }
-}
-```
+- **Brute:** Ek single database `BIGINT` ID auto-increment karo, Base-62 mein encode karo, har `GET /{code}` par PostgreSQL hit karo, aur redirect ke dauran synchronously `UPDATE links SET clicks = clicks + 1` chalao. Predictable codes business metrics leak karte hain, viral link primary DB ko gira deta hai, aur click writes read path par row-lock contention laati hain.
+- **Better:** `code` par `UNIQUE` index ke saath random `5`-character Base-62 codes (`62^5 ≈ 916M` space) banao, conflict par retry karo, aur PostgreSQL ke aage Redis cache lagao. Redirect hits `1` hop (`~1–2 ms`) par aa jaati hain, par analytics ko `302` response nahi rokna chahiye.
+- **Optimal:** Non-overlapping ID ranges pre-allocate karo (ya Key Generation Service / `UNIQUE` constraint ke saath random `5–7` char codes use karo), hot `code -> long_url` mappings Redis mein cache karo (hit par `1` hop, miss par `2`), `Location` ke saath `302 Found` lautao (ya CDN caching chahiye to `301`), aur click events offline aggregation ke liye Kafka/SQS par asynchronously bhejo.
 
-**Expected output**
-
-```output
-5
-```
-
-```java RedirectHops.java run
-public class RedirectHops {
-    public static void main(String[] args) {
-        // a cache hit is one hop; a miss also asks the store
-        int hit = 1;
-        int miss = hit + 1;
-        System.out.println(hit);
-        System.out.println(miss);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-2
-```
-
-62 ki chaar powers 14,776,336 deti hain. Yeh 14776336 hai. 100 million se chhota hai, isliye loop ek aur baar chalta hai. Paanchvi power 916,132,832 hai. Need se badi hai. Lambai 5 hai. Hit 1 hai. Miss usme store ka hop jodta hai. 2. Client se destination tak ka 302 is ginti mein nahi hai. Diagram mein client, redirect, cache, aur store alag boxes hain. Unhe ek box mat banao.
-
-Khud try karo. Need 10 million ho to lambai kya hogi?
-
-:::answer
-62 ki chaar powers lagbhag 14.8 million hain, jo 10 million se badi hain. Loop chaar pe rukega. Lambai 4 hogi. 100 million wala 5 is naye need pe kaam nahi karta.
+:::diagram
+title: Redirect Redis par 1 hop ya database par 2 hops mein chalta hai
+caption: Client GET /{code} maangta hai. Redirect service pehle Redis check karti hai (hit par 1 hop) aur miss par hi PostgreSQL padhti hai (2 hops), phir async click bhejkar HTTP 302 Location lautati hai.
+lane: client | redirect api | redis cache (1 hop)
+lane: redirect api | postgres store (2 hops)
 :::
+
+Yahan HTTP create/redirect contract, relational schema, aur response headers hain:
+
+```http
+POST /v1/links HTTP/1.1
+Host: sho.rt
+Content-Type: application/json
+
+{ "long_url": "https://example.com/courses/system-design/url-shortener" }
+```
+
+```http
+HTTP/1.1 302 Found
+Location: https://example.com/courses/system-design/url-shortener
+Cache-Control: private, max-age=60
+```
+
+```sql illustrative
+CREATE TABLE short_links (
+  code        VARCHAR(12) PRIMARY KEY,
+  long_url    TEXT NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- click_counts ko is row par nahi, alag async analytics pipeline mein rakho
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Base-62 length `L = 4` | `62^4` combinations | `14,776,336` codes (`< 100M`, `10M` ke liye sahi) |
+| Base-62 length `L = 5` | `100M` need ke liye `62^5` combinations | `916,132,832` codes (`~9.16x` headroom) |
+| Storage for `100M` links | `~500 bytes` per row (`code + url + index`) | `~50 GB` raw data |
+| Cache hit redirect | `80–90%` hot links Redis mein | `1` internal hop (`~1–2 ms` + `302`) |
+| Cache miss redirect | Cold link Redis mein nahi hai | `2` internal hops (Redis + DB, `~10–20 ms`) |
+
+## Dry run
+
+`100M` target links ke liye link creation aur redirection dono trace karo. Pehle capacity sizing `62` ki powers ginti hai: `62^1 = 62`, `62^2 = 3,844`, `62^3 = 238,328`, `62^4 = 14,776,336` (abhi bhi `< 100,000,000`), aur `62^5 = 916,132,832` (`>= 100,000,000`), isliye service length `5` (jaise `k9P2x`) chunti hai. `POST /v1/links` par API `short_links` mein `(code='k9P2x', long_url='...')` insert karti hai aur Redis warm karti hai (`SET url:k9P2x ... EX 86400`). Baad mein ek user `GET /k9P2x` click karta hai. Redirect API Redis check karti hai (`1` hop): **cache hit** par woh PostgreSQL ko chhue bina turant `Location: https://...` ke saath `302 Found` lautati hai. **Cache miss** par woh PostgreSQL (`2`nd hop) padhti hai, agli clicks ke liye Redis bharti hai, queue par async click event bhejti hai, aur `302 Found` lautati hai. (Client ka destination website par jaana hamari service ke bahar ka hop hai.)
 
 ## Common mistakes
 
-- 62 ki chaar lambai ko 100 million ke liye kaafi kehna. Space 14,776,336 chhoti padti hai.
-- 5 ko kisi product ki lambai kehna. Yeh lesson assumption ka result hai. Need 10 million pe lambai 4 hai.
-- Hit aur miss ko ek hi hop maanna. Miss store tak jaata hai. Print 1 phir 2 hai.
-- Har click ko long URL ki row pe write karna. Read path bhaari ho jaata hai. Analytics alag stream mein jaaye.
-- Increment code ko private maanna. Agli value guess hoti hai. Public counter se agla code dikhta hai.
-- Diagram mein client, redirect, cache, aur store ko ek box bana dena. Hit aur miss alag raste hain.
+- `62^5 = 916.13M` calculate kiye bina `100M`-link requirement ke liye length `4` (`14.78M` codes) chun lena.
+- `GET /{code}` ke dauran `short_links` table par synchronously `clicks = clicks + 1` `UPDATE` chalana, jisse har read ek database write lock ban jaati hai.
+- Public links par Base-62 mein sequential auto-increment counter dikhana, jisse competitors aapka traffic scrape kar sakein aur agle URLs guess kar sakein.
+- Jab aapko server-side click tracking chahiye ho tab `301 Moved Permanently` lautana (`301` browsers mein cache ho jaata hai aur repeat clicks aapke server par aati hi nahi).
+- Client ki destination website par aakhri request ko internal service hop ginna; internal hops `1` (cache) aur `2` (cache + DB) hain.
 
 ## Summary
 
-- Lambai 5, 100 million codes aur alphabet 62 pe. Chaar lambai ki space 14,776,336 chhoti padti hai.
-- Paanch pe 916,132,832 codes hain, need se zyada. Yeh collision impossible nahi banata. Set ko need se bada banata hai.
-- Cache hit 1 hop hai. Miss 2 hop hai, kyunki store bhi pucha jaata hai. Client ka 302 is ginti mein nahi hai.
-- POST `/links` code banata hai. GET `/{code}` 302 aur Location se lambe URL pe bhejta hai.
-- Need badlo to lambai badlegi. 10 million pe lambai 4 hai. 5 ko yaad mat rakho.
-
-Agla maujood chapter copy ke hit aur miss ko TTL aur delete se dekhega. Yahan hop ki ginti thi. Wahan tick ki ginti hogi.
+- **Key-space math:** `62` characters ke saath `100M` links ko length `5` (`62^5 = 916,132,832 > 100M`) chahiye, jabki `10M` links length `4` (`14.78M`) mein aa jaate hain.
+- **Random vs. sequential:** Random codes enumeration rokte hain (kabhi-kabhar collision retry ke saath); sequential counters collision-free hain par guess kiye ja sakte hain.
+- **Redirect hops:** Cache hit `1` internal hop (Redis) leti hai, aur cache miss `2` internal hops (Redis + database) leti hai.
+- **301 vs. 302:** Jab server par clicks ginne hon to `302 Found` use karo; `301` sirf tab use karo jab browser/CDN caching analytics se zyada zaroori ho.
+- **Async analytics:** `short_links` ko chhota (`code`, `long_url`) rakho aur click events asynchronously bhejo taaki reads write locks par na atkein.
 
 ## Practice
 
-1. `Base62Length` 4 kyun nahi hai?
+1. Agar ek company ko sirf `10,000,000` short URLs chahiye, to minimum Base-62 code length kya hogi, aur `5` yahan kyun nahi lagta?
 
 :::answer
-62 to the power 4 is 14776336, jo 100 million se chhota hai. Wahi space 14,776,336 hai. Loop tab tak chalta hai jab tak space need se chhoti hai, isliye lambai 5 tak jaati hai. Paanch pe 916,132,832 need se bada hai.
+Length `4` kaafi hai kyunki `62^4 = 14,776,336 > 10,000,000`. Length `5` (`916M`) sirf tab chahiye jab zaroorat `14.78M` se upar ho, jaise `100,000,000`.
 :::
 
-2. `RedirectHops` ki doosri line 2 kyun hai?
+2. `GET /{code}` handler ke andar `UPDATE short_links SET clicks = clicks + 1` chalane se kyun bachna chahiye?
 
 :::answer
-Miss cache ke baad store se bhi padhta hai. Hit sirf cache hai, 1. Miss usme ek hop jodta hai. Client ka aakhri 302 is ginti mein nahi hai. Woh destination tak ka alag hop hai.
+Ek viral short link par har second hazaaron clicks aa sakti hain. Har redirect par ek hi row ko synchronously update karne se bhaari database row-lock contention hoti hai aur `1`-hop cache read dheemi database write ban jaati hai. Iske bajaye click events asynchronously queue par bhejo.
+:::
+
+3. `302 Found` ke muqable `301 Moved Permanently` server-side click analytics par kya asar daalta hai?
+
+:::answer
+Browsers aur CDNs `301 Moved Permanently` ko aggressively cache kar lete hain aur repeat clicks ko aapke server par bheje bina local se redirect kar dete hain—jisse aapki analytics clicks kam ginti hai. `302 Found` (controlled `Cache-Control` ke saath) requests ko aapke redirect tier par laata rehta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Short code ki lambai kaise nikaalte ho?
+100 million URLs ke liye minimum short code length kaise calculate karte hain?
 ---
-Alphabet size 62 hai. Need lesson assumption hai, yahan 100 million, ya `100_000_000`. Base62Length space ko 62 se tab tak gunata hai jab tak woh need se chhoti hai. Chaar pe space 14,776,336 hai, jo 14776336 hai, chhoti. Paanch pe 916,132,832 hai, 916 million se zyada. Print 5 hai. Yeh collision impossible nahi banata. Yeh sirf set ko need se bada banata hai.
+Base-62 alphabet (`0-9`, `a-z`, `A-Z`) use karke `62` ko tab tak multiply karo jab tak `62^L >= 100,000,000` na ho jaaye. `62^4 = 14,776,336` chhota hai, jabki `62^5 = 916,132,832` `100M` se `~9x` headroom ke saath bada hai—isliye minimum length `5` hai.
 :::
 
 :::qa
-Random code aur increment mein kya haarta hai?
+Random codes use karne chahiye ya auto-incrementing counter?
 ---
-Random agla code chhupata hai aur collision pe reject maangta hai. Jab set bharne lage, retry badhti hai. Increment ek counter hai, seedha, aur public value se agla code guess hota hai. Lambai 5 dono pe is need ke liye kaafi hai. Public poster pe random. Andar ke link pe increment chal sakta hai. Counter garam ho sakta hai.
+Public links ke liye random codes (ya pre-generated Key Generation Service) use karo taaki bahar ke log agla URL guess na kar sakein aur na hi aapke daily link creation ka andaza laga sakein. Sequential Base-62 counters internal admin links ke liye theek hain jahan enumeration ki chinta nahi.
 :::
 
 :::qa
-Redirect pe cache kyun hai?
+Random 5-character codes banate waqt collisions kaise handle karte hain?
 ---
-Har click store tak jaaye to read path garam ho jaata hai. RedirectHops hit ko 1 hop aur miss ko 2 ginata hai. Cache purana URL dikha sakta hai agar long URL badla ho. TTL wahi trade-off hai jo pichhle chapter ne stale window se dikhaya. Analytics ko isi read pe mat likho. 302 client ko destination bhejta hai, aur woh hop is ginti mein nahi hai.
+Database mein `code` par `PRIMARY KEY` ya `UNIQUE` constraint lagao. Agar `INSERT` unique-violation error (PostgreSQL mein `23505`) dekar fail ho, to naya random code bana kar retry karo—jo `916M` space khali rehne tak bahut kam hota hai.
 :::
 
 :::qa
-Data model mein pehli row kya rakhti hai?
+Cache hit 1 hop aur miss 2 hops kyun hota hai?
 ---
-Code aur long URL. User id aur click count baad ke columns hain. Click count har GET pe write ban jaata hai aur redirect ko dheema karta hai. Use alag stream mein bhejo, is row mein nahi. GET 302 aur Location header deta hai. POST `/links` naya code deta hai. Code 5 characters ka lesson size hai.
+Cache hit par Redirect API Redis (`1`st hop) check karke turant `Location` header ke saath `302 Found` lautati hai. Cache miss par woh Redis (`1`st hop) check karti hai, phir PostgreSQL (`2`nd hop) par jaati hai, Redis warm karti hai, aur phir `302 Found` lautati hai.
 :::
 
 :::qa
-100 million kahan se aaya?
+Redirects ko dheema kiye bina click analytics ko kaise scale karte hain?
 ---
-Woh lesson assumption hai, program ke comment mein. Kisi company ka naapa hua count nahi. Need `100_000_000` hai. Need 10 million karo to 62 ki chaar powers kaafi hain, lagbhag 14.8 million, lambai 4. Jo 5 ko bina need ke yaad kare, agla assumption pe galat hoga. Paanch sirf tab hai jab need 100 million ho.
+`short_links` table ko sirf `(code, long_url, created_at)` tak seemit rakho aur `{code, timestamp, referrer}` event ko asynchronously Kafka ya SQS par publish karo (ya memory mein batch karo), taaki background consumers analytics store mein counts jod sakein.
 :::
+
+## Problems
+
+HTTP redirects, Redis caching, aur PostgreSQL unique constraints par yeh official docs padho:
+
+1. [HTTP 302 Found (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/302)
+2. [HTTP 301 Moved Permanently (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/301)
+3. [HTTP Semantics — Redirection 3xx (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html#name-redirection-3xx)
+4. [PostgreSQL Unique Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS)
+5. [Redis Caching Patterns](https://redis.io/docs/latest/develop/use/client-side-caching/)
+6. [DynamoDB Key Design](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html)

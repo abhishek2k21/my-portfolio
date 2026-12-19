@@ -107,7 +107,7 @@
       <p class="kicker"><a href="../">Git, Linux &amp; DevOps</a> · Chapter 10 of 12</p>
       <p class="lede">Shebang kernel ko bash batati hai, set -euo pipefail chhupi hui failure rokta hai, aur quotes space ko ek argument rakhte hain.</p>
       <ul class="meta">
-        <li>9 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=bash">bash</a> <a class="tag" href="../../../search/?tag=shell">shell</a> <a class="tag" href="../../../search/?tag=script">script</a> <a class="tag" href="../../../search/?tag=exit-code">exit-code</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-shebang-aur-strict-mode">Shebang aur strict mode</a></li><li><a href="#hi-quotes-arguments-aur-status">Quotes, arguments, aur status</a></li><li><a href="#hi-loop">Loop</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -131,7 +131,7 @@
 <table><thead><tr><th></th><th><code>&quot;$var&quot;</code></th><th>Bina quotes <code>$var</code></th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek argument, space ke saath</td><td>Shell split aur glob</td></tr><tr><td>Syntax</td><td><code>cp &quot;$src&quot; &quot;$dest&quot;</code></td><td><code>cp $src $dest</code></td></tr><tr><td>Kab use karo</td><td>Path, naam, ya koi bhi value jo ek rehni ho</td><td>Jaan bujh kar kai arguments</td></tr><tr><td>Speed ya memory</td><td>Ek string, extra copy nahi</td><td>Kai arguments, galat target sasta nahi padta</td></tr><tr><td>Common pitfall</td><td><code>&quot;$name_file&quot;</code> alag variable dhundhta hai</td><td>Khali value <code>rm</code> ko galat path de deti hai</td></tr></tbody></table>
 <p>Path aur naam pe quotes choose karo, kyunki space aur khali string bina quotes ke doosri file ya root tak pahunch sakte hain.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p><code>~/demo/hello.sh</code> bina argument ke default <code>demo</code> print karti hai. Yeh file yahan execute nahi hoti. Neeche ka text example output hai, live server nahi.</p>
+<p><code>~/demo/hello.sh</code> bina argument ke default <code>demo</code> print karti hai. Yeh file yahan execute nahi hoti.</p>
 <figure class="code"><figcaption><span>hello.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>#!/usr/bin/env bash
 set -euo pipefail
 name=&quot;${1:-demo}&quot;
@@ -191,7 +191,7 @@ pipefail:1</code></pre></figure>
 <table><thead><tr><th></th><th><code>&quot;$var&quot;</code></th><th>Unquoted <code>$var</code></th></tr></thead><tbody><tr><td>What it is</td><td>One argument, spaces included</td><td>Shell split and glob</td></tr><tr><td>Syntax</td><td><code>cp &quot;$src&quot; &quot;$dest&quot;</code></td><td><code>cp $src $dest</code></td></tr><tr><td>When to use</td><td>A path, a name, or any value that must stay one piece</td><td>When you mean several arguments</td></tr><tr><td>Speed or memory</td><td>One string, no extra copy</td><td>Several arguments, and a wrong target is not cheap</td></tr><tr><td>Common pitfall</td><td><code>&quot;$name_file&quot;</code> looks up a different variable</td><td>An empty value hands <code>rm</code> the wrong path</td></tr></tbody></table>
 <p>Pick quotes for a path and a name, because a space and an empty string without quotes can reach another file or the root.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p><code>~/demo/hello.sh</code> prints the default <code>demo</code> when you run it with no argument. This file is not executed here. The text below is example output, not a live server.</p>
+<p><code>~/demo/hello.sh</code> prints the default <code>demo</code> when you run it with no argument. This file is not executed here.</p>
 <figure class="code"><figcaption><span>hello.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>#!/usr/bin/env bash
 set -euo pipefail
 name=&quot;${1:-demo}&quot;

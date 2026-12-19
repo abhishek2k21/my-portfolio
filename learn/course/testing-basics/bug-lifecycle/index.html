@@ -107,7 +107,7 @@
       <p class="kicker"><a href="../">Software Testing Fundamentals</a> · Chapter 7 of 11</p>
       <p class="lede">Bug new, open, fixed, retest, aur closed se guzarta hai. Fixed tab tak closed nahi hota jab tak koi check na kare. Severity aur priority alag hain.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=bug">bug</a> <a class="tag" href="../../../search/?tag=severity">severity</a> <a class="tag" href="../../../search/?tag=priority">priority</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-naam-emotion-nahi-hain">Naam emotion nahi hain</a></li><li><a href="#hi-fixed-closed-nahi-hai">Fixed closed nahi hai</a></li><li><a href="#hi-severity-aur-priority">Severity aur priority</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -128,37 +128,19 @@
 <p>Ulta bhi hota hai. Ek chhota typo low severity hai, kyunki kaam nahi rukta. Launch ke din wahi typo banner pe ho to priority high ho sakti hai, kyunki aaj wahi dikhega. Dono numbers ek form pe alag lines hain. Ek number se dono ka kaam nahi chalta. Model <code>high-severity medium-priority</code> tab print karta hai jab galat total checkout ko aaj nahi rokta. <code>blocksCheckout</code> true hota to priority high hoti. Severity high us if se nahi badalti.</p>
 <table><thead><tr><th></th><th>Severity</th><th>Priority</th></tr></thead><tbody><tr><td>Kya hai</td><td>Bug kitna bura hai</td><td>Use kab theek karna hai</td></tr><tr><td>Syntax</td><td><code>high-severity</code></td><td><code>medium-priority</code></td></tr><tr><td>Kab use karo</td><td>Impact likhna ho</td><td>Aaj ka order likhna ho</td></tr><tr><td>Speed ya memory</td><td>Fact, calendar se nahi hilta</td><td>Order, aaj ke blocker se hil sakta hai</td></tr><tr><td>Common pitfall</td><td>Checkout chalta hai isliye severity low bolna</td><td>High severity ko hamesha aaj ki pehli fix maan lena</td></tr></tbody></table>
 <p>Impact likhna ho to severity chuno, kyunki woh batati hai bug kitna bura hai. Aaj kis order mein theek karna hai, yeh priority hai. Galat total pe dono alag rehte hain.</p>
-<p>Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh state ka path aur do ranks print karte hain. Koi bug tracker yahan nahi chalta.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla model paanch states ko ek path mein print karta hai. Order guess karo.</p>
-<figure class="code"><figcaption><span>StatePath.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StatePath {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: a bug is not closed until retest follows fixed</span>
-        System.out.println(<span class="tok-s">&quot;new -&gt; open -&gt; fixed -&gt; retest -&gt; closed&quot;</span>);
-    }
-}</code></pre></figure>
-<p>Fixed ke baad closed aata hai ya retest? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>new -&gt; open -&gt; fixed -&gt; retest -&gt; closed</code></pre></figure>
-<p>Path <code>new</code> se shuru hota hai, jab note likha gaya ho. Phir <code>open</code>, phir <code>fixed</code>, phir <code>retest</code>, phir <code>closed</code>. <code>fixed</code> aur <code>closed</code> ke beech <code>retest</code> hai. Us beech ko hataoge to closed bina check ke reh jayega. Yeh ek line labels hain. Yeh kisi ticket ko khud move nahi karti.</p>
-<p>Doosra model galat total ki do ranks print karta hai. Severity aur priority guess karo.</p>
-<figure class="code"><figcaption><span>SeverityRank.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SeverityRank {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: a wrong total is high severity and medium priority when checkout still works</span>
-        <span class="tok-k">boolean</span> blocksCheckout = <span class="tok-l">false</span>;
-        String severity = <span class="tok-s">&quot;high-severity&quot;</span>;
-        String priority = blocksCheckout ? <span class="tok-s">&quot;high-priority&quot;</span> : <span class="tok-s">&quot;medium-priority&quot;</span>;
-        System.out.println(severity + <span class="tok-s">&quot; &quot;</span> + priority);
-    }
-}</code></pre></figure>
-<p>Checkout aaj nahi rukta. Priority high hogi ya medium? Guess karke output padho.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>high-severity medium-priority</code></pre></figure>
-<p>Severity <code>high-severity</code> hai kyunki total galat hai. Priority <code>medium-priority</code> hai kyunki <code>blocksCheckout</code> false hai. Checkout aaj chal raha hai, isliye yeh pehli fix nahi. Severity us false se low nahi hoti. Dono shabd ek line pe hain taaki aap unhe ek rank na bana do.</p>
+<p>Pehla table paanch states ko ek path mein dikhata hai. Fixed ke baad closed aata hai ya retest? Table padh kar dekho.</p>
+<table><thead><tr><th>Step</th><th>State</th><th>Owner</th><th>Transition / Meaning</th></tr></thead><tbody><tr><td>1</td><td><code>new</code></td><td>Tester</td><td>Bug report likha gaya aur queue mein aaya</td></tr><tr><td>2</td><td><code>open</code></td><td>Developer</td><td>Team ne bug confirm kiya aur fix pe kaam shuru hua</td></tr><tr><td>3</td><td><code>fixed</code></td><td>Developer</td><td>Code change ho gaya aur check ke liye ready hai</td></tr><tr><td>4</td><td><code>retest</code></td><td>Tester</td><td>Tester usi build pe purane steps dobara chalata hai</td></tr><tr><td>5</td><td><code>closed</code></td><td>Tester</td><td>Retest pass hone ke baad bug band hota hai</td></tr></tbody></table>
+<p>Path <code>new</code> se shuru hota hai, jab note likha gaya ho. Phir <code>open</code>, phir <code>fixed</code>, phir <code>retest</code>, phir <code>closed</code>. <code>fixed</code> aur <code>closed</code> ke beech <code>retest</code> hai. Us beech ko hataoge to closed bina check ke reh jayega.</p>
+<p>Doosra table galat total ke bug ke liye severity aur priority ko alag karke dikhata hai.</p>
+<table><thead><tr><th>Bug ID</th><th>Symptom</th><th>Checkout Blocked?</th><th>Severity</th><th>Priority</th><th>Reason</th></tr></thead><tbody><tr><td>BUG-101</td><td>Galat fee total dikh raha hai</td><td>No</td><td>High</td><td>Medium</td><td>Total galat hai (bada impact), par checkout aaj chal raha hai</td></tr><tr><td>BUG-102</td><td>Galat fee total aur pay button dead</td><td>Yes</td><td>High</td><td>High</td><td>Impact bhi bada hai aur checkout aaj ruk gaya</td></tr></tbody></table>
+<p>Pehle row mein severity <code>High</code> hai kyunki total galat hai. Priority <code>Medium</code> hai kyunki checkout aaj chal raha hai, isliye yeh pehli fix nahi. Severity usse low nahi hoti. Dono columns alag hain taaki aap unhe ek rank na bana do.</p>
 <p>Khud try karo. Wahi galat total aaj checkout ko rok deta hai. Severity kya rahegi, aur priority kya hogi?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Severity high rahegi, kyunki fee phir bhi jhooth hai. Priority high ho jayegi, kyunki checkout aaj ruk gaya. Severity calendar se nahi hilti. Priority order hai, isliye blocker aate hi woh aage badhti hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
 <ul><li>Fixed ko closed bol dena, bina retest ke.</li><li>Retest pe naya data le aana aur purana total chhoot jaana.</li><li>Galat total ko low severity bolna sirf isliye ki checkout chal raha hai.</li><li>High severity ko hamesha aaj ki pehli fix maan lena.</li><li>Retest fail hone pe bhi closed likh dena.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>States.</strong> Bug new, open, fixed, retest, closed se guzarta hai.</li><li><strong>Retest.</strong> Fixed closed nahi hota jab tak koi change ko check na kare.</li><li><strong>Severity.</strong> Yeh batati hai bug kitna bura hai. Galat total high hai.</li><li><strong>Priority.</strong> Yeh batati hai fix kab aayegi. Checkout aaj chale to medium ho sakti hai.</li><li><strong>Model.</strong> Yeh programs path aur ranks dikhate hain. Yeh test tool nahi hain.</li></ul>
+<ul><li><strong>States.</strong> Bug new, open, fixed, retest, closed se guzarta hai.</li><li><strong>Retest.</strong> Fixed closed nahi hota jab tak koi change ko check na kare.</li><li><strong>Severity.</strong> Yeh batati hai bug kitna bura hai. Galat total high hai.</li><li><strong>Priority.</strong> Yeh batati hai fix kab aayegi. Checkout aaj chale to medium ho sakti hai.</li><li><strong>Retest loop.</strong> Agar retest fail ho to bug <code>closed</code> nahi hota, wapas <code>open</code> jaata hai.</li></ul>
 <p>Agla chapter Bug Report hai. Wahan note aisa hoga ki doosra insaan use dobara chala sake.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Developer ne change de diya aur aapne abhi chalaaya nahi. State fixed hai ya closed?</li></ol>
@@ -177,7 +159,7 @@
       <p class="kicker"><a href="../">Software Testing Fundamentals</a> · Chapter 7 of 11</p>
       <p class="lede">A bug moves through new, open, fixed, retest, and closed. Fixed is not closed until someone checks it. Severity and priority are different.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=bug">bug</a> <a class="tag" href="../../../search/?tag=severity">severity</a> <a class="tag" href="../../../search/?tag=priority">priority</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-names-are-not-feelings">The names are not feelings</a></li><li><a href="#en-fixed-is-not-closed">Fixed is not closed</a></li><li><a href="#en-severity-and-priority">Severity and priority</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -198,37 +180,19 @@
 <p>The reverse happens too. A small typo is low severity, because the work does not stop. On launch day that typo on a banner can be high priority, because it is what people will see today. The two numbers are separate lines on one form. One number cannot do both jobs. The model prints <code>high-severity medium-priority</code> when the wrong total does not stop checkout today. If <code>blocksCheckout</code> were true, the priority would be high. Severity stays high either way.</p>
 <table><thead><tr><th></th><th>Severity</th><th>Priority</th></tr></thead><tbody><tr><td>What it is</td><td>How bad the bug is</td><td>When you fix it</td></tr><tr><td>Syntax</td><td><code>high-severity</code></td><td><code>medium-priority</code></td></tr><tr><td>When to use</td><td>You are writing the impact</td><td>You are writing today's order</td></tr><tr><td>Performance or memory</td><td>A fact, it does not follow the calendar</td><td>An order, it can move for today's blocker</td></tr><tr><td>Common pitfall</td><td>Calling severity low because checkout still works</td><td>Treating high severity as always today's first fix</td></tr></tbody></table>
 <p>Pick severity when you are writing the impact, because it says how bad the bug is. When you fix it today is priority. On a wrong total the two stay apart.</p>
-<p>The programs below are lesson models. They are not a test tool. They print the path of states and two ranks. No bug tracker runs here.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first model prints five states as one path. Guess the order.</p>
-<figure class="code"><figcaption><span>StatePath.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StatePath {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: a bug is not closed until retest follows fixed</span>
-        System.out.println(<span class="tok-s">&quot;new -&gt; open -&gt; fixed -&gt; retest -&gt; closed&quot;</span>);
-    }
-}</code></pre></figure>
-<p>After fixed, does closed come next, or retest? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>new -&gt; open -&gt; fixed -&gt; retest -&gt; closed</code></pre></figure>
-<p>The path starts at <code>new</code>, when the note is written. Then <code>open</code>, then <code>fixed</code>, then <code>retest</code>, then <code>closed</code>. <code>retest</code> sits between <code>fixed</code> and <code>closed</code>. Drop that middle and closed happens without a check. This line is labels. It does not move a ticket by itself.</p>
-<p>The second model prints two ranks for a wrong total. Guess the severity and the priority.</p>
-<figure class="code"><figcaption><span>SeverityRank.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SeverityRank {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson model: a wrong total is high severity and medium priority when checkout still works</span>
-        <span class="tok-k">boolean</span> blocksCheckout = <span class="tok-l">false</span>;
-        String severity = <span class="tok-s">&quot;high-severity&quot;</span>;
-        String priority = blocksCheckout ? <span class="tok-s">&quot;high-priority&quot;</span> : <span class="tok-s">&quot;medium-priority&quot;</span>;
-        System.out.println(severity + <span class="tok-s">&quot; &quot;</span> + priority);
-    }
-}</code></pre></figure>
-<p>Checkout does not stop today. Is the priority high or medium? Guess, then read the output.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>high-severity medium-priority</code></pre></figure>
-<p>Severity is <code>high-severity</code> because the total is wrong. Priority is <code>medium-priority</code> because <code>blocksCheckout</code> is false. Checkout still runs today, so this is not the first fix. Severity does not become low because of that false. The two words share one line so you do not collapse them into one rank.</p>
+<p>The first table shows five states as one path. After fixed, does closed come next, or retest? Read the transitions below.</p>
+<table><thead><tr><th>Step</th><th>State</th><th>Owner</th><th>Transition / Meaning</th></tr></thead><tbody><tr><td>1</td><td><code>new</code></td><td>Tester</td><td>The bug note is written and enters the queue</td></tr><tr><td>2</td><td><code>open</code></td><td>Developer</td><td>The team confirms the bug and starts fixing it</td></tr><tr><td>3</td><td><code>fixed</code></td><td>Developer</td><td>The code change is ready for verification</td></tr><tr><td>4</td><td><code>retest</code></td><td>Tester</td><td>The tester runs the old steps again on the new build</td></tr><tr><td>5</td><td><code>closed</code></td><td>Tester</td><td>The bug closes only after the retest passes</td></tr></tbody></table>
+<p>The path starts at <code>new</code>, when the note is written. Then <code>open</code>, then <code>fixed</code>, then <code>retest</code>, then <code>closed</code>. <code>retest</code> sits between <code>fixed</code> and <code>closed</code>. Drop that middle step and closed happens without a check.</p>
+<p>The second table separates severity and priority for a wrong-total bug.</p>
+<table><thead><tr><th>Bug ID</th><th>Symptom</th><th>Checkout Blocked?</th><th>Severity</th><th>Priority</th><th>Reason</th></tr></thead><tbody><tr><td>BUG-101</td><td>Wrong fee total shown</td><td>No</td><td>High</td><td>Medium</td><td>Total is wrong (high impact), but checkout still runs today</td></tr><tr><td>BUG-102</td><td>Wrong fee total and pay button dead</td><td>Yes</td><td>High</td><td>High</td><td>Impact is high and checkout is blocked today</td></tr></tbody></table>
+<p>In the first row, severity is <code>High</code> because the total is wrong. Priority is <code>Medium</code> because checkout still runs today, so this is not the first fix. Severity does not become low because of that. The two columns stay separate so you do not collapse them into one rank.</p>
 <p>Try it yourself. The same wrong total stops checkout today. What stays as the severity, and what is the priority?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Severity stays high, because the fee is still a lie. Priority becomes high, because checkout stopped today. Severity does not follow the calendar. Priority is the order, so a blocker moves it forward.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
 <ul><li>Calling fixed closed, with no retest.</li><li>Bringing new data to the retest and skipping the old total.</li><li>Calling a wrong total low severity only because checkout still runs.</li><li>Treating high severity as always today's first fix.</li><li>Writing closed even when retest failed.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>States.</strong> A bug moves through new, open, fixed, retest, and closed.</li><li><strong>Retest.</strong> Fixed is not closed until someone checks the change.</li><li><strong>Severity.</strong> It says how bad the bug is. A wrong total is high.</li><li><strong>Priority.</strong> It says when the fix comes. If checkout still runs today, priority can be medium.</li><li><strong>Model.</strong> These programs show the path and the ranks. They are not a test tool.</li></ul>
+<ul><li><strong>States.</strong> A bug moves through new, open, fixed, retest, and closed.</li><li><strong>Retest.</strong> Fixed is not closed until someone checks the change.</li><li><strong>Severity.</strong> It says how bad the bug is. A wrong total is high.</li><li><strong>Priority.</strong> It says when the fix comes. If checkout still runs today, priority can be medium.</li><li><strong>Retest loop.</strong> If the retest fails, the bug does not close; it goes back to <code>open</code>.</li></ul>
 <p>The next chapter is Bug Report. There the note is something another person can run again.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>The developer handed over a change and you have not run it. Is the state fixed or closed?</li></ol>

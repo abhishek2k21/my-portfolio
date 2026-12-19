@@ -54,7 +54,7 @@ Pehle logs padho, phir `inspect` ka `OOMKilled`, kyunki code `137` akela memory 
 
 ## Example
 
-Pehle `ps -a`, phir logs, phir `State` ki teen fields. `137` aur `OOMKilled` ko saath padho. Numbers example hain. Neeche ka text example output hai, live server nahi.
+Pehle `ps -a`, phir logs, phir `State` ki teen fields. `137` aur `OOMKilled` ko saath padho. Numbers example hain.
 
 ```bash why-stopped.sh
 docker ps -a --filter name=web

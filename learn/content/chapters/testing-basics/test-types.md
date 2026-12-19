@@ -4,7 +4,7 @@ slug: test-types
 section: testing-basics
 description: "Test type woh sawal hai jo aap poochte ho. Functional rule poochta hai, smoke jaan, sanity ek fix, regression purane rules."
 tags: ["functional", "smoke", "sanity", "regression"]
-code: java
+code: none
 template: concept
 ---
 
@@ -44,58 +44,24 @@ Regression poochta hai ki jo pehle theek tha woh is change ke baad bhi theek hai
 
 Jaan ka sawal ho to smoke chuno. Ek fix ka sawal ho to sanity chuno. Purane rule ka sawal ho to regression chuno. Teeno ek case mein mat gholo, kyunki fail ka matlab alag hai.
 
-Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh sawal ka label print karte hain. Koi login page yahan khud nahi khulta.
-
 ## Example
 
-Pehla model do sawal print karta hai: login page khula, aur purana fee rule ab bhi tikta hai. Dono labels guess karo.
+Pehla table smoke aur regression ko alag karta hai: pehla puchta hai ki login page khula ya nahi, aur doosra puchta hai ki purana fee rule ab bhi tikta hai ya nahi.
 
-```java SmokeRegress.java run
-public class SmokeRegress {
-    public static void main(String[] args) {
-        // lesson model: smoke asks if login opens, regression asks if the old fee rule holds
-        boolean loginOpens = true;
-        boolean oldFeeHolds = true;
-        if (loginOpens) {
-            System.out.println("smoke:login-opens");
-        }
-        if (oldFeeHolds) {
-            System.out.println("regression:old-fee-rule");
-        }
-    }
-}
-```
+| Case ID | Test Type | Question Asked | Check | Expected Result |
+| :--- | :--- | :--- | :--- | :--- |
+| TT-01 | `Smoke` | Kya build zinda hai? | Login page URL kholo | Login form bina error ke load ho |
+| TT-02 | `Regression` | Kya purana fee rule tikta hai? | `100` fee pe purana discount rule chalao | Purana total rule ke mutabiq sahi aaye |
 
-Pehli line smoke hai ya regression? Guess karke output padho.
+Pehli row `Smoke` hai, kyunki sawal yeh hai ki login page khula. Doosri row `Regression` hai, kyunki sawal yeh hai ki purana fee rule ab bhi tikta hai. Yeh ek hi case nahi hai. Login band ho to smoke fail hoga, aur purana fee rule alag sawal rehta hai.
 
-```output
-smoke:login-opens
-regression:old-fee-rule
-```
+Doosra table `Sanity` ka ek case dikhata hai, jo sirf ek bug fix ko check karta hai.
 
-Pehli line `smoke:login-opens` hai, kyunki sawal yeh hai ki login page khula. Doosri line `regression:old-fee-rule` hai, kyunki sawal yeh hai ki purana fee rule ab bhi tikta hai. Dono true hain, isliye dono lines aati hain. Yeh ek hi case nahi hai. Login band ho to pehli line nahi aati, aur purana fee rule alag sawal rehta hai.
+| Case ID | Test Type | Target | Check | Expected Result |
+| :--- | :--- | :--- | :--- | :--- |
+| TT-03 | `Sanity` | Ek fee bug fix | Wahi broken fee case dobara chalao | Fixed total sahi dikhe |
 
-Doosra model ek fix ka sawal print karta hai. Label guess karo.
-
-```java SanityFix.java run
-public class SanityFix {
-    public static void main(String[] args) {
-        // lesson model: sanity asks if one bug fix holds
-        boolean oneFixHolds = true;
-        if (oneFixHolds) {
-            System.out.println("sanity:one-fix");
-        }
-    }
-}
-```
-
-Ek fix tikta hai. Kaun sa type print hoga?
-
-```output
-sanity:one-fix
-```
-
-`sanity:one-fix` isliye hai kyunki sawal ek bug fix ka hai, poori purani list ka nahi. `oneFixHolds` false ho to yeh line print nahi hoti. Model yeh nahi kehta ki baaki rules safe hain. Woh sirf is ek fix ko naam deta hai.
+`TT-03` sanity isliye hai kyunki sawal ek bug fix ka hai, poori purani list ka nahi. Yeh case yeh nahi kehta ki baaki saare rules safe hain; woh sirf is ek fix ki tasalli deta hai.
 
 Khud try karo. Login page nahi khulta, aur ek fee fix bhi aaya hai. Pehle smoke chalaoge ya sanity, aur kyun?
 
@@ -117,7 +83,7 @@ Pehle smoke. Login page khule bina fix ko judge nahi kar sakte. Sanity uske baad
 - **Functional.** Rule tikta hai ya nahi, yeh base sawal hai.
 - **Smoke.** Build zinda hai ya nahi, jaise login page khule.
 - **Sanity aur regression.** Sanity ek fix hai. Regression purane rules hain.
-- **Model.** Yeh programs labels print karte hain. Yeh test tool nahi hain.
+- **Non-functional.** Speed, load, aur security alag questions hain, par unhe functional rules ke saath mat gholo.
 
 Agla chapter Boundary Value Analysis hai. Wahan aap range ke edge pe `0`, `1`, `100`, aur `101` dekhenge.
 

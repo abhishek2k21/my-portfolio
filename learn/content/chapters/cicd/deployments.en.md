@@ -84,7 +84,7 @@ pipeline {
 }
 ```
 
-Guess whether the yes message comes before the echo. The text below is example output, not a live server.
+Guess whether the yes message comes before the echo.
 
 ```output
 Deploy the tested artifact to the demo environment?

@@ -48,7 +48,7 @@ Ek hafte ka slice chuno jab user ka jawab agla tukda badal sake, kyunki saal bha
 
 ## Example
 
-Neeche do plan hain. Output se pehle guess karo: tax bug is mahine kis plan mein dikhega. Neeche ka text example output hai, live server nahi.
+Neeche do plan hain. Output se pehle guess karo: tax bug is mahine kis plan mein dikhega.
 
 ```text
 This week: refund status

@@ -78,7 +78,7 @@ networks:
   shop:
 ```
 
-The `depends_on` list here is start order, like `service_started`. Healthy needs a separate `healthcheck`. The text below is example output, not a live server.
+The `depends_on` list here is start order, like `service_started`. Healthy needs a separate `healthcheck`.
 
 ```bash compose-up.sh
 docker compose up -d

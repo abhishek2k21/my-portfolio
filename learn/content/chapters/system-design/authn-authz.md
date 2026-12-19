@@ -2,187 +2,171 @@
 title: "AuthN and AuthZ"
 slug: authn-authz
 section: system-design
-description: "Session 12 hatne ke baad 2 rows bachte hain, aur clerk ke list mein refund nahi hai isliye allow 0 hai."
+description: "Authentication (401) vs Authorization (403), stateless JWT vs stateful sessions, revocation, aur RBAC contracts."
 tags: ["authn","authz","jwt"]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Fresher college login kholta hai taaki fee page dikhe. Login yeh batata hai ki yeh kaun hai. Refund ka button yeh poochta hai ki yeh kya kar sakta hai. Dono sawal ek nahi hain. Jo clerk login kar sake, woh refund bhi kar sake, yeh galat design hai. Session server pe ek row rakhta hai aur cookie mein sirf id. Is lesson ki sessions 11, 12, aur 13 hain. 12 hatane pe 2 bachti hain. Clerk role ke paas read aur pay hai. refund us list mein nahi hai, isliye allow 0 hai. Interviewer poochta hai ki token bhoolna kab possible nahi. Asli job mein fee login, clerk ka counter, aur gateway ka pehla check isi farq pe chalte hain. Yeh kisi app ka naapa hua login count nahi hai.
+Har protected API request ko do alag sawalon ka jawab chahiye: "Tum kaun ho?" (Authentication — AuthN) aur "Kya tum yeh action kar sakte ho?" (Authorization — AuthZ). In dono ko mix karne se security bugs aur galat HTTP status codes aate hain: invalid token par `401 Unauthorized` jaana chahiye, aur valid user ke unauthorized action par `403 Forbidden`. Production mein bada architectural decision yeh hota hai ki har request par central session store (Redis) check karein ya signed stateless JWT locally verify karein—aur jab kisi user ka password reset ya account compromise ho, toh token turant revoke kaise ho.
 
 ## Definition
 
-AuthN, poora naam authentication, yeh jawab deta hai ki aap kaun ho. AuthZ, poora naam authorization, yeh jawab deta hai ki aap kya kar sakte ho. Session server pe ek row hai, cookie mein sirf us row ki id. JWT ek signed token hai jo claims le kar chalta hai. Claim token ke andar ki ek baat hai, jaise user id. OAuth 2.0 woh grant hai jisme user app ko authorization server pe approve karta hai. RBAC mein role permissions rakhta hai aur user roles rakhta hai.
+Authentication (AuthN) caller ki identity verify karne ka process hai; Authorization (AuthZ) verified identity ko specific resource ya action ki permission dene ya rokne ka process hai.
 
-Counter ki diary socho. Diary mein row hai, haath pe sirf slip number hai. Row faad do to slip khatam. JWT us slip pe signed stamp hai, jo koi bhi counter bina diary ke padh sake.
+Stateful session mein server login par ek random opaque `sessionId` banata hai aur use Redis mein store karta hai; har request par gateway Redis se session lookup karta hai, jisse instant logout/revocation aasaan hota hai. Stateless JWT (JSON Web Token) mein user claims (`sub`, `role`, `exp`) cryptographic signature (RS256/EdDSA) ke saath token ke andar hote hain; koi bhi service JWKS public key se bina DB call ke verify kar sakti hai, par token expiry tak valid rehta hai jab tak explicit revocation list na ho.
 
-Chhota example: sessions 11, 12, 13. `SessionLeft` 12 hata kar 2 print karta hai.
+RBAC (Role-Based Access Control) permissions ko roles (`clerk`, `manager`, `admin`) se jodta hai, jabki ABAC (Attribute-Based Access Control) resource owner, tenant ID, ya IP jaise attributes bhi check karta hai.
 
-## How it works
-
-### Session row kyun, aur cookie mein sirf id
-
-Login sach maanne ke baad server ek row likhta hai. Browser ko poori row nahi milti. Cookie mein sirf id jaati hai. Cookie woh chhoti value hai jo browser agle request ke saath wapas bhejta hai. Server id se row dhundhta hai. Row mein user, expiry, aur extra baat reh sakti hai. Revoke ka matlab row delete karna hai. Delete ke baad wahi cookie aaye to row nahi milti, login gayab hai.
-
-Is lesson ki rows 11, 12, aur 13 hain. Revoke 12 hai. `SessionLeft` har id dekhta hai. Jo id 12 nahi, uspe `left` ek badhta hai. 11 ginta hai, 12 chhodta hai, 13 ginta hai. Print 2 hai. Code nayi array nahi banata. Woh sirf ginti karta hai. Ids print nahi hoti.
-
-Kai machines hon to row shared store mein honi chahiye. Agli request us machine pe ja sakti hai jisne login dekha hi nahi. Local row wahan dikhti nahi. Student logout jaisa lagta hai, ya machine missing row ko anonymous maan leti hai. Dono kharab hain. Shared row har machine ko wahi login dikhati hai. Delete bhi har machine ko dikhta hai. Isliye revoke ek jagah kaam karta hai.
-
-### JWT lookup kyun nahi karta, aur bhoolta kyun nahi
-
-JWT ek signed token hai. Signature yeh check hai ki token badla nahi gaya. Koi bhi machine public key se signature padh sakti hai. Row dhundhne ki zaroorat nahi. Kai machines pe yahi wajah JWT ko suit karti hai. Session jaisa shared lookup nahi chahiye.
-
-Daam yeh hai ki aap token ko expiry se pehle bhool nahi sakte. Signature sahi hai aur time abhi andar hai, to machine use maan leti hai. Denylist, matlab woh list jisme revoked token ids hon, lookup wapas le aati hai. Har request pe list dekho, tab hi chori hua token turant marta hai. List ke bina "lookup nahi" wala fayda rehta hai, aur chori hua token expiry tak jeeta rehta hai. Dono ek saath nahi milte. Chhoti expiry window chhoti karti hai. Woh abhi haath mein maujood token ko ghadi ke pehle nahi maarti.
-
-Claims mein permission bhi rakh sakte ho. Purani permission token ke andar tab tak rehti hai jab tak token mare. Role badla aur token purana hai, to user purana hak le jaata hai. Session row update hote hi naya hak dikhta hai. Yahi wajah se session revoke tez hai aur JWT scale tez hai.
-
-### OAuth 2.0 password store nahi hai
-
-OAuth 2.0 ek grant hai. User authorization server pe app ko approve karta hai. App ko token milta hai. App password ka ghar nahi banta. Fee app ko college password rakhne ki zaroorat nahi. Woh token dikhata hai. Authorization server woh jagah hai jo user se haan maangta hai. App alag hai. User ka password app ke database mein likh doge to ek leak poore college login ko khol degi. Grant isliye beech mein hai. Token baad mein AuthN ke kaam aata hai. Token milne ka matlab yeh nahi ki app har action kar sakti hai. AuthZ alag se permissions dekhta hai.
-
-### RBAC naam nahi, permission dekhta hai
-
-RBAC ka matlab role-based access control hai. Role permissions ka bundle hai. User roles rakhta hai. Clerk role ke paas read aur pay hai. refund us list mein nahi. `RoleAllow` `allowed` pe chalta hai. `action` refund hai. `allow` 0 se shuru hota hai. Naam barabar ho to `allow` 1 hota hai. read barabar nahi, pay barabar nahi, isliye print 0 rehta hai. Action pay hota to print 1 hota. File mein action refund hai, isliye file 0 print karti hai.
-
-Naam se check mat karo. Naye clerk ka naam har if mein likhna padega. Role do, permission list ek jagah rakho. Do logon ka naam clerk hai, yeh hak nahi deta. Hak list mein hona chahiye. refund missing hai, isliye allow 0 hai.
-
-### Gateway ek baar check karta hai
-
-API gateway services ke aage ka darwaza hai. Woh token ya session id ek baar check kar sakta hai, taaki har service parse na dohraye. Is lesson ki tasveer yahi hai: client, gateway, session row. Andar ki service bina check wali call pe bharosa na kare, yeh alag savdhani hai. Pehle ek process mein check rakh sakte ho. Services alag hon tab gateway pe shift hota hai. Agla chapter wahi baat karta hai.
-
-:::diagram
-title: Gateway session row padhta hai
-caption: Client sirf session id bhejta hai, aur gateway shared session row check karta hai, service tak pahunchne se pehle.
-lane: client | gateway | session row
-:::
-
-| | session | JWT |
-| --- | --- | --- |
-| Kya hai | Server ki row, cookie mein sirf id | Signed token jisme claims hain |
-| State kahan rehti hai | Shared store, taaki har machine row dekhe | Token ke andar, signature se check |
-| Revoke kaise | Row delete, agla request 2 mein se nahi, 12 hat gayi | Expiry tak nahi, jab tak denylist lookup na laaye |
-| Kab use karo | Turant bhoolna ho, jaise logout | Kai machines, bina har baar row ke |
-| Common pitfall | Row ko ek machine ki local memory mein rakhna | Denylist laga kar bhi "lookup nahi" kehna |
-
-Kaun sa chunoon? Logout aur turant revoke chahiye to session, row shared store mein. Kai machines bina lookup ke token padhein to JWT, aur chhoti expiry rakho. Denylist lagaoge to lookup wapas aa jayegi.
-
-Dobara. Sessions 11, 12, 13. 12 delete, left 2. Clerk ke paas read aur pay hai. refund missing hai, allow 0. `SessionLeft` 2 print karta hai. `RoleAllow` 0 print karta hai.
-
+Requirement yeh hai: identity aur permission checks kam latency mein chalein, aur compromised sessions minutes ke andar block ho sakein.
 
 ## Example
 
-Pehle bachi hui sessions. Phir permission. Guess: 2, phir 0.
+Brute ka matlab pehla seedha tarika hai. Brute design mein har microservice har request par central SQL `users` aur `sessions` table ko query karta hai. 10,000 RPS par database connection pool saturate ho jaata hai aur AuthN latency 20 ms+ pahunch jaati hai.
 
-```java SessionLeft.java run
-public class SessionLeft {
-    public static void main(String[] args) {
-        // revoke session 12 and count the rows that remain
-        int[] sessions = {11, 12, 13};
-        int revoke = 12;
-        int left = 0;
-        for (int id : sessions) if (id != revoke) left += 1;
-        System.out.println(left);
-    }
-}
-```
+Better ka matlab ek step aage hai, lekin ek kharabi ke saath. Better design mein 24-hour expiry wala stateless JWT use hota hai aur gateway signature verify karke request aage bhejta hai. Latency toh kam hoti hai, par agar employee resign kare ya account hack ho, toh 24 hours tak purana JWT valid rehta hai kyunki koi revocation check nahi hai.
 
-**Expected output**
+Optimal ka matlab hybrid architecture hai: short-lived JWT access tokens (5–15 min TTL) + JWKS local verification API Gateway par + Redis-backed refresh tokens aur sensitive actions (refund, password change) ke liye revocation denylist. Neeche diya gaya diagram AuthN aur AuthZ flow dikhata hai.
 
-```output
-2
-```
-
-`sessions` 11, 12, aur 13 hai. `revoke` 12 hai. `left` 0 se shuru hota hai. Loop 11 pe `left` 1 karta hai, 12 ko chhodta hai, 13 pe `left` 2 karta hai. `println` 2 likhta hai. Ids print nahi hoti. Sirf bachi hui ginti hoti hai.
-
-```java RoleAllow.java run
-public class RoleAllow {
-    public static void main(String[] args) {
-        // clerk may read and pay, and refund is absent
-        String[] allowed = {"read", "pay"};
-        String action = "refund";
-        int allow = 0;
-        for (String name : allowed) if (name.equals(action)) allow = 1;
-        System.out.println(allow);
-    }
-}
-```
-
-**Expected output**
-
-```output
-0
-```
-
-`allowed` mein read aur pay hain. `action` refund hai. `allow` 0 hai. Loop tab 1 karta hai jab naam barabar ho. refund kisi se barabar nahi. Print 0 rehta hai. Code return nahi karta. Woh poori list chalata hai.
-
-Khud try karo. Action pay hota to print kya hota?
-
-:::answer
-1. pay list mein hai, isliye `equals` ek baar sach hota aur `allow` 1 ho jaata. File mein action refund hai, isliye `RoleAllow` 0 print karta hai.
+:::diagram
+title: Gateway verifies JWT before RBAC check
+caption: API Gateway verifies the JWT signature locally via cached JWKS (401 on failure), then checks RBAC policy (403 on denial) before forwarding.
+lane: Client (Bearer JWT) | API Gateway (JWKS AuthN) | Policy Check (RBAC AuthZ) | Order Service
 :::
 
+Neeche ek realistic HTTP request aur `403` AuthZ denial contract hai jab `clerk` role `/refund` call karta hai:
+
+```http
+POST /orders/12/refund HTTP/1.1
+Host: api.example.com
+Authorization: Bearer eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9...
+
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": "FORBIDDEN_ACTION", "requiredPermission": "order:refund", "role": "clerk"}
+```
+
+Aur decoded JWT claims + RBAC policy config aise dikhte hain:
+
+```json
+{
+  "jwtClaims": {
+    "sub": "user_482",
+    "tenantId": "t_9",
+    "role": "clerk",
+    "jti": "tok_77a1c",
+    "exp": 1768471800
+  },
+  "rbacPolicy": {
+    "clerk": ["order:read", "order:create"],
+    "manager": ["order:read", "order:create", "order:refund"]
+  }
+}
+```
+
+Ab latency aur store load ka math dekho 10,000 RPS API traffic par:
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Stateful Redis session | 10,000 RPS, 1 Redis GET/req (1.5 ms) | 10,000 Redis ops/s; instant revocation |
+| Stateless JWT (JWKS cached) | 10,000 RPS, local EdDSA verify (0.3 ms) | 0 Redis ops/s; stale window = token TTL |
+| Hybrid (10-min JWT + refresh) | 10,000 RPS + refresh every 10 min | 0.3 ms auth p99 + ~17 refresh req/s |
+| Denylist size (revoked JTIs) | 500 revocations/hour, 10-min TTL | ~83 active keys in Redis (~8 KB RAM) |
+
+Trade-off yeh hai: pure stateful sessions instant revocation dete hain par har request par central Redis lookup aur network hop jodte hain. Pure stateless JWT zero network hop par scale karta hai, par expiry se pehle revoke nahi hota. Short-lived JWT + tiny Redis JTI denylist dono ke fayde balance karta hai.
+
+## Dry run
+
+Ek user `clerk` role wale JWT ke saath `POST /orders/12/refund` bhejta hai. API Gateway pehle `Authorization: Bearer ...` header parse karta hai aur cached JWKS public key se signature + `exp` check karta hai (`0.3 ms`). Token valid hai, isliye AuthN pass hota hai (`user_482`, `role: clerk`).
+
+Agle step mein AuthZ middleware `clerk` role ke permissions (`order:read`, `order:create`) ko required permission `order:refund` se match karta hai. Match nahi milta, isliye gateway Order Service ko call kiye bina `403 Forbidden` return karta hai. Agar wahi token expired ya tampered hota, toh pehle hi step par `401 Unauthorized` return hota.
 
 ## Common mistakes
 
-- Login ko permission samajhna. AuthN kaun hai. AuthZ kya kar sakta hai.
-- Session row ko ek machine ki local memory mein rakhna. Agli machine login nahi dekhegi.
-- JWT ko delete karke revoke samajhna. Expiry se pehle woh valid rehta hai, denylist ke bina.
-- Denylist laga kar "lookup nahi" wala fayda rakh lena. Denylist lookup wapas laati hai.
-- Clerk ka naam check karna. Permission check karo. refund list mein nahi, print 0 hai.
+- Invalid/missing token par `403` aur unauthorized role par `401` bhejna; `401` identity failure (AuthN) hai aur `403` permission failure (AuthZ) hai.
+- Stateless JWT ko 7 days ya 30 days ka TTL dena bina revocation denylist ke, jisse stolen token hafton tak chalta rehta hai.
+- JWT payload mein sensitive PII ya secrets rakhna; JWT base64-encoded hota hai (readable by anyone), encrypted nahi (jab tak JWE na ho).
+- Sirf role (`clerk`) check karna aur resource ownership (`tenantId` / `userId`) bhool jaana, jisse Tenant A ka user Tenant B ka order padh leta hai (IDOR bug).
 
 ## Summary
 
-- **Do sawal.** AuthN batata hai kaun ho. AuthZ batata hai kaun sa action allowed hai.
-- **Session.** Cookie mein sirf id hai. Row delete karo. 12 hatne pe 11 aur 13 bachti hain, ginti 2.
-- **JWT.** Signature bina lookup ke padhi jaati hai, aur expiry se pehle token bhoolta nahi.
-- **RBAC.** Clerk ke paas read aur pay hai. refund missing hai, isliye allow 0 hai.
-- **Gateway.** Token ek baar aage check ho sakta hai. Row kai machines ke liye shared honi chahiye.
+- **AuthN vs AuthZ.** AuthN (`401`) identity verify karta hai; AuthZ (`403`) verified user ke permissions aur resource ownership check karta hai.
+- **Stateful vs stateless.** Stateful sessions instant revocation dete hain par har request par Redis hit karte hain; stateless JWT 0.3 ms mein locally verify hota hai.
+- **Hybrid pattern.** Short-lived JWT (5–15 min) + stateful refresh token + tiny JTI denylist low latency aur fast revocation dono deta hai.
+- **RBAC + ABAC.** Role permissions (`order:refund`) ke saath `tenantId` ya `ownerId` check lagao taaki cross-tenant access (IDOR) na ho.
+- **Denylist math.** 10-minute JWT TTL par 500 revocations/hour sirf ~83 active keys (~8 KB RAM) leti hain.
 
-Agla chapter Monolith and services hai. Check pehle ek process mein baith sakta hai, aur services alag hone pe gateway pe chala jaata hai.
+Agla chapter queues mein backpressure aur dead-letter queues (DLQ) se poison messages handle karna dikhata hai.
 
 ## Practice
 
-1. `SessionLeft` 2 kyun print karta hai?
+1. Agar ek user valid JWT ke saath `/orders/12/refund` call kare jiske liye uske `clerk` role mein permission nahi hai, toh kaunsa HTTP status code return hona chahiye?
 
 :::answer
-Rows 11, 12, aur 13 hain. Revoke 12 hai. Loop un ids ko ginta hai jo 12 nahi. 11 aur 13 bachte hain, isliye left 2 hai. Code ids print nahi karta. Kai machines pe yeh row shared store mein honi chahiye, warna doosri machine login nahi dekhegi.
+`403 Forbidden`. User ki identity verify ho chuki hai (AuthN pass), lekin uske paas `order:refund` permission nahi hai (AuthZ fail). `401` sirf missing ya invalid credentials par jaata hai.
 :::
 
-
-2. Clerk refund pe `RoleAllow` 0 kyun print karta hai?
+2. 10,000 RPS par stateless JWT (JWKS cached) aur stateful Redis session mein central store load ka kya farq hota hai?
 
 :::answer
-Allowed list read aur pay hai. Action refund hai. Koi naam barabar nahi hota, isliye allow 0 rehta hai. Action pay hota to print 1 hota. File refund hi rakhti hai. Naam se nahi, permission se check hota hai.
+Stateful Redis session har request par 1 lookup karta hai (10,000 Redis ops/s). Stateless JWT mein gateway locally signature verify karta hai (0 Redis ops/s), aur sirf token refresh par (~17 req/s agar TTL 10 min ho) store hit hota hai.
 :::
 
+3. 10-minute TTL wale JWTs ke saath agar 500 users per hour logout ya revoke hon, toh Redis JTI denylist mein ek waqt par kitni keys rahengi?
+
+:::answer
+Kyunki har key sirf bache hue TTL (max 10 min = 1/6 hour) tak rakhni hoti hai, ek samay par lagbhag `500 / 6 ≈ 83` active keys hi denylist mein rahengi.
+:::
+
+4. Sirf RBAC check kafi kyun nahi hota jab multi-tenant API mein `/orders/12` access ho raha ho?
+
+:::answer
+RBAC sirf yeh check karta hai ki role ko `order:read` allow hai ya nahi; woh yeh nahi rokta ki Tenant A ka clerk Tenant B ka order `12` padh le. Resource ownership (`order.tenantId == claims.tenantId`) check karne ke liye ABAC/ownership check zaroori hai.
+:::
 
 ## Interview Q&A
 
 :::qa
-AuthN aur AuthZ mein farq kya hai?
+401 Unauthorized aur 403 Forbidden mein kya farq hai?
 ---
-AuthN yeh batata hai ki aap kaun ho. Login usi ka kaam hai. AuthZ yeh batata hai ki aap kya kar sakte ho. Refund ka button doosra sawal hai. Jo clerk login kar sake use refund de dena galat hai. Clerk ke paas read aur pay hai. refund missing hai, isliye `RoleAllow` 0 print karta hai. Dono checks alag rehte hain.
+`401 Unauthorized` (actually unauthenticated) tab aata hai jab request mein valid token ya credentials missing ya expired hon. `403 Forbidden` tab aata hai jab caller authenticated ho chuka hai, par uske role ya policy ke paas requested action ki permission nahi hai.
 :::
-
 
 :::qa
-Session 12 revoke karne pe kya bachta hai?
+Stateless JWT ko expiry se pehle kaise revoke kiya ja sakta hai?
 ---
-Rows 11, 12, aur 13 hain. Cookie mein sirf id hoti hai, poori row nahi. Revoke row delete karta hai. `SessionLeft` 12 ko chhod kar baaki ko ginta hai, isliye print 2 hai. Kai machines hon to row shared store mein rehni chahiye. Local row agle machine pe dikhti nahi, aur logout ya anonymous dono galat ho sakte hain.
+Access token ka TTL chhota (5–15 min) rakho aur refresh tokens ko Redis/DB mein store karo taaki logout par refresh block ho jaaye. Immediate revocation ke liye revoked token IDs (`jti`) ko unke remaining TTL ke saath ek chhoti Redis denylist mein rakhte hain.
 :::
-
 
 :::qa
-JWT ko turant bhoolna kyun mushkil hai?
+Microservices mein JWT signature har service verify kare ya sirf API Gateway?
 ---
-JWT signed token hai. Koi bhi machine signature public key se padh leti hai, row ke bina. Jab tak expiry na aaye aur signature sahi ho, token valid rehta hai. Denylist revoked ids rakhti hai aur lookup wapas le aati hai. List lagaoge to "bina lookup" wala fayda chala jaata hai. Chhoti expiry window chhoti karti hai, ghadi se pehle token nahi maarti.
+API Gateway edge par external JWT verify karke internal user context headers (`X-User-Id`, `X-Tenant-Id`, `X-Roles`) ya signed internal token aage bhej sakta hai. Zero-trust environments mein internal services bhi mTLS ya short-lived internal JWT verify karti hain.
 :::
-
 
 :::qa
-OAuth 2.0 app ko password kyun nahi deta?
+JWT mein kaun sa data kabhi nahi rakhna chahiye?
 ---
-OAuth 2.0 grant hai. User authorization server pe app ko approve karta hai, aur app ko token milta hai. App password ka store nahi banta. Fee app ke database mein college password likh doge to ek leak poora login khol degi. Token AuthN ke kaam aata hai. Har action ki ijaazat alag se RBAC dekhta hai. Gateway us token ko services ke aage ek baar check kar sakta hai.
+Passwords, API secrets, credit card numbers, ya sensitive PII. Standard JWT (JWS) sirf signed aur base64url-encoded hota hai, encrypted nahi—koi bhi client payload decode karke padh sakta hai.
 :::
+
+:::qa
+RBAC aur ABAC mein kab kaunsa chunein?
+---
+RBAC simple admin/editor/viewer roles ke liye best hai. Jab rules dynamic attributes par depend karein—jaise "sirf apna order cancel kar sake", "sirf business hours mein", ya "same `tenantId`"—tab ABAC ya RBAC + ownership checks use karte hain.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke official docs hain jin par yeh course khada hai.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

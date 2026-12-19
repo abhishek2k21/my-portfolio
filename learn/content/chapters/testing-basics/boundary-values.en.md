@@ -4,7 +4,7 @@ slug: boundary-values
 section: testing-basics
 description: "Bugs sit on the edge of a range. A fee from 1 to 100 inclusive passes at 1 and 100, and fails at 0 and 101."
 tags: ["boundary", "off-by-one", "inclusive"]
-code: java
+code: none
 template: concept
 ---
 
@@ -48,59 +48,27 @@ An off-by-one can point the other way. `fee <= 101` pulls `101` inside. The firs
 
 When the requirement is inclusive, pick the `<= 100` check, because `100` is legal. Show `< 100` when you are explaining the off-by-one, because that is what fails `100`.
 
-The programs below are lesson models. They are not a test tool. They print pass and fail so the edge is visible. No fee is charged here.
-
 ## Example
 
-The first model marks `0`, `1`, `100`, and `101` with the inclusive rule. Guess the four lines.
+The first test-case table checks `0`, `1`, `100`, and `101` against the inclusive rule (`1` to `100`, both ends included). Guess the expected result for each row.
 
-```java InclusiveFee.java run
-public class InclusiveFee {
-    public static void main(String[] args) {
-        // lesson model: a fee allows 1 to 100 inclusive, so 0 and 101 fail
-        int[] fees = {0, 1, 100, 101};
-        for (int fee : fees) {
-            String mark = (fee >= 1 && fee <= 100) ? "pass" : "fail";
-            System.out.println(fee + ":" + mark);
-        }
-    }
-}
-```
+| Case ID | Input Fee | Rule | Expected Result | Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| BV-01 | `0` | `1 <= fee <= 100` | Fail | Below `1`, outside the lower bound |
+| BV-02 | `1` | `1 <= fee <= 100` | Pass | Lower end is included |
+| BV-03 | `100` | `1 <= fee <= 100` | Pass | Upper end is included |
+| BV-04 | `101` | `1 <= fee <= 100` | Fail | Above `100`, outside the upper bound |
 
-Does `100` pass or fail? Guess, then read the output.
+`0` fails because it is outside `1`. `1` passes because the low end is included. `100` passes because the high end is included. `101` fails because it is outside `100`. The `<=` condition is what keeps `100` inside. The middle value `40` is not in this table, because it is not the edge.
 
-```output
-0:fail
-1:pass
-100:pass
-101:fail
-```
+The second test-case table shows what happens at the upper edge if the implementation mistakenly checks `fee < 100`.
 
-`0` fails because it is outside `1`. `1` passes because the low end is included. `100` passes because the high end is included. `101` fails because it is outside `100`. The `<=` sign is what keeps `100` inside. The middle value `40` is not in this print, because it is not the edge.
+| Case ID | Input Fee | Expected (Inclusive) | Actual (`fee < 100`) | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| BV-05 | `99` | Pass | Pass | Pass |
+| BV-06 | `100` | Pass | Fail | Bug (Off-by-one) |
 
-The second model checks the same range with `fee < 100`. Guess the line for `100`.
-
-```java OffByFee.java run
-public class OffByFee {
-    public static void main(String[] args) {
-        // lesson model: fee < 100 drops the included edge, so 100 fails
-        int[] fees = {99, 100};
-        for (int fee : fees) {
-            String mark = (fee >= 1 && fee < 100) ? "pass" : "fail";
-            System.out.println(fee + ":" + mark);
-        }
-    }
-}
-```
-
-Does `99` pass, or does `100`? Guess, then read the output.
-
-```output
-99:pass
-100:fail
-```
-
-`99` passes because it is less than `100`. `100` fails because `<` throws it out. The requirement is inclusive, so this fail is a bug. A case that only sends `99` never sees it. The two programs differ only in the high sign.
+`99` passes because it is less than `100`. `100` fails because `<` throws it out. The requirement is inclusive, so this fail is a bug. A case that only sends `99` never sees it. The two tables differ only in the high sign.
 
 Try it yourself. The real rule is now `fee < 100`, not inclusive. Should `100` pass or fail, and what does `99` do?
 

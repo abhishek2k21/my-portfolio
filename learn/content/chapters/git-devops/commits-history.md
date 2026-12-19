@@ -58,7 +58,7 @@ Review ke time teen dots choose karo, kyunki woh feature side dikhate hain aur t
 
 ## Example
 
-`~/demo` ek local repo hai jisme `main` aur `feature/menu` hon. Hashes aapke repo mein alag honge. Neeche ka text example output hai, live server nahi.
+`~/demo` ek local repo hai jisme `main` aur `feature/menu` hon. Hashes aapke repo mein alag honge.
 
 ```bash read-log.sh
 git log --oneline --graph --decorate -5

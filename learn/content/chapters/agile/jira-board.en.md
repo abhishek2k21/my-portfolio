@@ -48,7 +48,7 @@ Pick the board everyone can see. Take Jira when the team does not share one wall
 
 ## Example
 
-One board is below. Guess whether a second card should start, before you read the output. The text below is example output, not a live server.
+One board is below. Guess whether a second card should start, before you read the output.
 
 ```text
 To do: receipt

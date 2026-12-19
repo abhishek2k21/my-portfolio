@@ -2,181 +2,172 @@
 title: "Sharding"
 slug: sharding
 section: system-design
-description: "4 shards pe user 42 shard 2 pe girta hai. In keys mein sabse garam ke paas 3 hain."
-tags: ["shard","shard-key","hot-shard"]
-code: java
+description: "Sharding rows ko shard_key % 4 se 4 nodes par baantti hai (user 42 -> shard 2). Uneven keys se hot shard (6 mein se 3 keys shard 1 par) aur scatter-gather fan-out hota hai."
+tags: [shard, shard-key, hot-shard]
+code: none
 ---
 
 ## Why it matters
 
-Ek database aakhir mein utni rows rakh leta hai jitni ek machine nahi chahti. Sharding ka matlab yeh hai ki rows ko ek key se machines pe baanta jaaye. Har slice ek shard hai, apni machine pe. Shard key slice chunti hai. Jo key har mashhoor id ko same slice pe bheje woh hot shard banati hai, aur doosri machines kam kaam ke saath baithti hain. Jo query shard key na rakhe use har shard se poochna padta hai. Yahi split ki keemat hai. Asli job mein user id se lookup ek machine chhu sakti hai, aur jis report mein user id na ho use sab se poochna padta hai.
+Aakhirkar ek single database primary apni disk, IOPS, ya write-throughput ki had par pahunch jaata hai. **Sharding** (horizontal partitioning) rows ko ek **shard key** ke zariye kai independent database machines par baantti hai. Jis query mein shard key ho woh seedha `1` machine par jaati hai; jis query mein shard key na ho use har shard se poochna padta hai. Is lesson ke baseline mein—`user_id % 4` ke saath `4` shards—`user_id = 42` shard `2` par jaata hai, jabki keys `{1, 2, 3, 4, 5, 9}` mein se `6` mein se `3` keys shard `1` (`1, 5, 9`) par jama hokar **hot shard** bana deti hain.
 
 ## Definition
 
-Sharding rows ko ek key se machines pe baantna hai. Woh key shard key hai. Is lesson mein key user id hai, aur split remainder use karta hai.
+Sharding data aur write load ko alag-alag database nodes par baantti hai:
 
-`ShardIndex` 42 modulo 4 print karta hai, jo 2 hai. User 42 shard 2 pe rehta hai. 42 ko 4 se divide karo to 10 banta hai, aur remainder 2 hai. `HotShard` users 1, 2, 3, 4, 5, aur 9 ko usi remainder se bhejta hai. Counts barabar nahi hain. Remainders 1, 2, 3, 0, 1, 1 hain. Shard 1 un chhe keys mein se teen rakhta hai, aur program 3 print karta hai.
-
-Hash key sequential ids ko range se behtar phailati hai, aur hash phir bhi hot shard banata hai jab ek key bahut lokpriya ho. Baad mein shards hilana rows copy karna hai, aur ek khidki hai jisme key do machines pe ho sakti hai. Program kuch nahi hilata. Woh index aur dher dikhata hai.
-
-Yahan dubara nikalne wale prints 2 aur 3 hain. Yaad kiya hua 7, ya 75, ya 140, kisi aur input ka hai. Jo loop paanch writes mana kare woh chhota check hai. Woh in char shards ki kamzor picture hai.
+- **Shard:** Ek independent database instance jo table ki rows ka ek alag hissa rakhta hai.
+- **Shard key:** Woh column (jaise `user_id` ya `tenant_id`) jo tay karta hai ki row kis shard par rahegi. Hash/modulo sharding (`user_id % 4`) mein `42 % 4 = 2` user `42` ko shard `2` par bhejta hai.
+- **Hot shard:** Woh shard jis par zaroorat se zyada traffic ya data aaye—ya to keys ke ek hi remainder par aane se (`1, 5, 9` sab modulo `4` mein shard `1` par jaate hain) ya kisi ek celebrity tenant ke `100x` writes se.
+- **Scatter-gather:** Jin queries mein shard key na ho (jaise `user_id` se sharded table mein `email` dhoondhna), unhe sabhi `4` shards par jaakar results jodne padte hain, jisse latency aur read IOPS badh jaate hain.
 
 ## Example
 
-Brute ka matlab pehli seedhi koshish hai: ek bada database, aur ummeed ki woh har row rakhega. Better ka matlab yeh hai ki rows baant do, aur ek kami reh jaati hai, jaise ek hot shard ya aisi query jo har machine se pooche. Optimal ka matlab diagram aur dono programs hain, aur ek aisa number jo aap dubara nikaal sako: 42 modulo 4 se 2 banta hai, aur in chhe keys mein sabse vyast ke paas 3 hain.
+Interview mein **brute**, **better**, aur **optimal** ke order mein samjhao:
+
+- **Brute:** Saari rows ek hi bade primary database par rakhna aur read replicas jodna. Read replicas reads mein madad karti hain, par sabhi writes abhi bhi `1` primary par girte hain, aur multi-terabyte tables backups aur vacuuming ko dheema kar deti hain.
+- **Better:** `user_id % 4` se `4` shards par partition karo. `WHERE user_id = 42` jaisi point lookups sirf shard `2` (`1/4` load) par jaati hain, par modulo sharding resharding (`% 4 -> % 8` mein ~75% rows hilani padti hain) par toot jaati hai, aur bina `user_id` wali queries sabhi `4` shards par jaati hain.
+- **Optimal:** `user_id` (ya `tenant_id`) par **consistent hashing** (ya directory-based logical-to-physical shard map) use karo, alternate lookups ke liye **secondary lookup index** (`email -> user_id`) rakho taaki scatter-gather bache, aur hot keys ko **key salting** ya dedicated tenant isolation se sambhalo.
 
 :::diagram
-title: Id 1 and id 2 live on different shards
-caption: Each shard holds one slice of the rows. In this split id 1 and id 2 do not live on the same shard. A query for both has to ask both shards.
-lane: user id 1 | shard A
-lane: user id 2 | shard B
+title: Shard router user 1 aur user 2 ko alag shards par bhejta hai
+caption: Routing layer shard key hash karti hai taaki user 1 shard 1 par aur user 2 shard 2 par jaaye. Shard key wali queries ek shard hit karti hain; bina key wali sabhi shards par jaati hain.
+lane: client query | shard router | shard 1 (ids 1,5,9)
+lane: shard router | shard 2 (ids 2,42)
 :::
 
-User id 42 aur 4 shards. Index remainder hai.
+Yahan shard routing config, shard-aware SQL query, aur JSON routing trace hai:
 
-```java ShardIndex.java run
-public class ShardIndex {
-    public static void main(String[] args) {
-        // a shard is one slice; the user id picks the slice
-        int userId = 42;
-        int shards = 4;
-        System.out.println(userId % shards);
-    }
+```yaml
+sharding:
+  strategy: consistent_hash
+  shard_key: user_id
+  logical_shards: 4
+  shards:
+    - id: shard-0
+      host: db-shard-0.internal:5432
+    - id: shard-1
+      host: db-shard-1.internal:5432
+    - id: shard-2
+      host: db-shard-2.internal:5432
+    - id: shard-3
+      host: db-shard-3.internal:5432
+```
+
+```sql illustrative
+-- Routed single-shard query (user_id = 42 -> 42 % 4 = 2 -> shard-2)
+SELECT user_id, plan, updated_at
+FROM accounts
+WHERE user_id = 42;
+
+-- 4-shard scatter-gather se bachne ke liye secondary lookup index
+SELECT user_id FROM email_to_user_lookup WHERE email = 'asha@example.com';
+```
+
+```json
+{
+  "user_id": 42,
+  "shard_count": 4,
+  "target_shard": "shard-2",
+  "routed_shards": 1,
+  "scatter_gather": false
 }
 ```
 
-**Expected output**
-
-```output
-2
-```
-
-Users 1, 2, 3, 4, 5, aur 9, 4 shards pe. Print sabse vyast count hai.
-
-```java HotShard.java run
-public class HotShard {
-    public static void main(String[] args) {
-        // a hot shard is the slice that receives the most keys
-        int[] users = {1, 2, 3, 4, 5, 9};
-        int shards = 4;
-        int[] counts = new int[shards];
-        for (int user : users) counts[user % shards]++;
-        int max = 0;
-        for (int count : counts) if (count > max) max = count;
-        System.out.println(max);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-```
-
-Design us order mein bolo jise sunne wala check kar sake. Requirement pehle aati hai. Har row ek slice pe rahe, aur user id se lookup ek machine ko chhue. Bina key ki query wait kar sakti hai, kyunki use har shard se poochna padta hai. Estimate uske baad aata hai. 4 shards. User 42. Chhe sample users: 1, 2, 3, 4, 5, aur 9.
-
-Diagram id 1 ko ek shard pe dikhata hai aur id 2 ko doosri pe. Dono ki query dono se poochti hai. Is remainder mein 1 modulo 4 se 1 banta hai aur 2 modulo 4 se 2, isliye woh shard share nahi karte.
-
-Deep dive program hai. `ShardIndex` 2 print karta hai, kyunki 42 ko 4 se divide karne pe 10 remainder 2 banta hai. `HotShard` 3 print karta hai. Chhe remainders chalo: 1, 2, 3, 0, 1, 1. Shard 0 pe ek key hai, shard 1 pe teen, shard 2 pe ek, aur shard 3 pe ek. Max 3 hai. Agar sunne wala shard count badle, dono prints dubara nikaalo.
-
-Trade-off woh nuksan hai jo fayde ke saath aata hai. Shards har machine ki rows chhoti karte hain. Bina shard key ki query ko har shard se poochna padta hai. Lokpriya id hash ke neeche bhi ek shard pe rehti hai. Resharding rows copy karta hai. Yahin ruko. Vendor ka naam 2 ya 3 ko zyada asal nahi banata.
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Single-key routing | `user_id = 42`, `4` shards (`42 % 4`) | Shard `2` (`4` mein se `1` shard query hua) |
+| Skewed batch distribution | Keys `{1, 2, 3, 4, 5, 9}` mod `4` | Shard `1` par `3` keys (`50%` batch) |
+| Scatter-gather fan-out | Bina `user_id` ke query `4` shards par | `4` shards query hue, p99 = sabse dheema shard |
+| Resharding data movement | Modulo `% 4 -> % 8` vs. consistent hash | `~75%` keys move vs. `~50%` (1 add: `~20%`) |
+| Cross-shard transactions | `user 1` aur `user 2` ke beech transfer | Local ACID ke bajaye Saga/2PC chahiye |
 
 ## Dry run
 
-42 ko 4 se divide karo. 4 guna 10 se 40 banta hai, isliye quotient 10 hai aur remainder 2 hai. 2 print karo. Woh 2 user 42 ka shard index hai jab 4 shards hon. Phir users 1, 2, 3, 4, 5, aur 9 ko modulo 4 lo. Remainders 1, 2, 3, 0, 1, aur 1 hain. Shard 0 user 4 leta hai. Shard 1 users 1, 5, aur 9 leta hai, isliye uska count 3 hai. Shard 2 user 2 leta hai. Shard 3 user 3 leta hai. Sabse bada dher 3 hai. 3 print karo. Dono prints ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
+`4` shards (`0, 1, 2, 3`) par single-key routing aur hot-shard skew dono trace karo. Pehle `user_id = 42` ke liye request aati hai. Router `42 % 4` (`4 × 10 = 40`, remainder `2`) nikaalta hai aur query sirf `shard-2` par bhejta hai—sirf `1` machine chhui gayi. Ab chhe users `{1, 2, 3, 4, 5, 9}` ka modulo `4` dekho:
+- `1 % 4 = 1` -> `shard-1`
+- `2 % 4 = 2` -> `shard-2`
+- `3 % 4 = 3` -> `shard-3`
+- `4 % 4 = 0` -> `shard-0`
+- `5 % 4 = 1` -> `shard-1`
+- `9 % 4 = 1` -> `shard-1`
+
+Ginti `[1, 3, 1, 1]` hai: `shard-1` ke paas `6` mein se `3` keys (`50%`) hain, jabki baaki shards par `1-1` hai. Agar koi report bina `user_id` ke `WHERE created_at > ...` chalaye, to router ko sabhi `4` shards se poochkar sabse dheeme shard (`shard-1`) ka wait karna padega.
 
 ## Common mistakes
 
-- Bina shard key ke query karke yeh expect karna ki ek machine jawab degi.
-- Aisi key use karna jo aaj ke saare signups ek shard pe daal de.
-- Yeh maan lena ki hash hot keys hata deta hai. Mashhoor id phir bhi ek row ek shard pe hai.
-- Resharding ko muft rename samajhna. Rows ko hilna padta hai, aur hilte waqt key do machines pe ho sakti hai.
-- 7, ya 75, ya 140, yaad karke user 42 pe wahi print bol dena.
+- Lagataar badhne wala `timestamp` ya `region` shard key chunna, jisse `100%` naye writes ek hi hot shard par girte hain.
+- Production mein logical-shard directory ya consistent hashing ke bina raw `id % N` lagana, jisse baad mein shards badhana mushkil ho jaata hai.
+- Bina shard key ke aksar queries chalana aur phir bhi `1`-node latency ki ummeed karna.
+- Shards ke paar single-database ACID `JOIN`s aur foreign keys ke apne aap chalne ki ummeed karna.
+- Yeh bhool jaana ki uniform hash function bhi ek viral celebrity `user_id` se aane wale hot shard ko nahi rok sakta (jiske liye key salting ya isolation chahiye).
 
 ## Summary
 
-- Sharding rows ko ek key se machines pe baantta hai. Har shard apni machine pe ek slice hai.
-- 4 shards ke saath user 42 index 2 print karta hai, kyunki 42 ko 4 se divide karne pe 10 remainder 2 banta hai.
-- Chhe sample users, 1, 2, 3, 4, 5, aur 9, sabse garam shard pe 3 keys ka dher lagate hain.
-- Bina shard key ki query ko har shard se poochna padta hai. Is split mein id 1 aur id 2 shard share nahi karte.
-- Lokpriya key hashing ke neeche bhi garam rehti hai. Resharding rows copy karta hai. Yahan prints 2 aur 3 hain, yaad kiya hua 75 ya 140 nahi.
-
-Agla chapter consistent hashing hai: ek tareeka yeh chunne ka ki kaun si machine key rakhe, taaki ek machine jodne pe sirf chhota hissa hile.
+- **Keyed routing:** `4` shards par `user_id = 42` (`42 % 4`) seedha `shard-2` par jaata hai aur sirf `1` machine chhuta hai.
+- **Hot-shard skew:** Keys `{1, 2, 3, 4, 5, 9}` mod `4` mein `shard-1` par `3` keys (`1, 5, 9`) aati hain jabki baakiyon par `1-1`.
+- **Scatter-gather cost:** Shard key ke bina koi bhi query sabhi `4` shards par jaati hai, jisse latency aur read amplification badhte hain.
+- **Resharding & hashing:** Raw `id % N` ke bajaye consistent hashing ya logical-to-physical shard maps use karo taaki shards jodne par kam rows move hon.
+- **Lost features:** Horizontal write scaling ke badle cross-shard `JOIN`s aur local ACID transactions chhodni padti hain.
 
 ## Practice
 
-1. ShardIndex kya print karta hai?
+1. `user_id % 4` wale `4` shards mein `user_id = 55` kis shard par hoga? Agar aap `5` shards (`55 % 5`) par expand karein to kya hoga?
 
 :::answer
-2. User id 42 hai aur 4 shards hain. 42 ko 4 se divide karne pe 10 remainder 2 banta hai, isliye 42 modulo 4 se 2 banta hai.
+`4` shards par `55 % 4 = 3` (`shard-3`). Agar aap modulo use karke `5` shards par expand karein, to `55 % 5 = 0` (`shard-0`) ho jaayega—matlab user `55` ki rows `shard-3` se `shard-0` par migrate karni padengi.
 :::
 
-2. HotShard kya print karta hai?
+2. Agar ek celebrity user `100x` traffic laaye, to hash sharding (`hash(user_id) % 4`) mein bhi hot shard kyun banta hai?
 
 :::answer
-3. Yahi sabse bada dher hai jab users 1, 2, 3, 4, 5, aur 9 remainder se phailte hain. Remainders 1, 2, 3, 0, 1, 1 hain, aur shard 1 unmein se teen rakhta hai.
+Deterministic hash hamesha usi `user_id` ko bilkul usi shard par bhejta hai. Bhale hi keys ki ginti barabar ho, ek hi key par `100x` traffic aane se uska akela shard overload ho jaata hai—jiske liye writes par key salting (jaise `user_id + "_" + rand(0..9)`) lagani padti hai.
 :::
 
-3. Shard ke baad kaun si query mehengi ho jaati hai?
+3. Jab `users` table `user_id` se sharded ho, to `email` se user ko jaldi kaise dhoondhte hain?
 
 :::answer
-Jo query shard key na rakhe. Woh ek machine nahi chun sakti, isliye saare 4 shards se poochti hai. Jis lookup ke paas user 42 ho woh seedha shard 2 pe ja sakti hai.
-:::
-
-4. 4 shards pe id 1 aur id 2 kahan girte hain?
-
-:::answer
-Id 1 remainder 1 pe girta hai. Id 2 remainder 2 pe girta hai. Woh shard share nahi karte, isliye dono ki query dono machines se poochti hai. Sabse garam count 3 is joori se alag print hai.
+`email` se sharded ek halka secondary lookup table (ya Redis index) rakho jo `email -> user_id` map kare, aur phir sabhi shards par scatter karne ke bajaye `user_id` se seedha ek shard par lookup karo.
 :::
 
 ## Interview Q&A
 
 :::qa
-Shard key kya decide karti hai?
+Ek achhi shard key mein kya gun hone chahiye?
 ---
-Shard key decide karti hai ki kaun si machine row rakhti hai. Sharding rows ko usi key se machines pe baantta hai. Jis lookup ke paas key ho woh ek shard pe jaati hai. Bina key ke lookup har shard pe jaati hai. Is lesson mein key user id hai, 4 shards hain, aur user 42 index 2 print karta hai.
+Achhi shard key mein high cardinality hoti hai, woh writes ko shards par barabar baantti hai (monotonic timestamps se bachkar), aur aapki sabse zyada chalne wali queries ke `WHERE` clause mein aati hai taaki requests fan-out ke bajaye `1` shard par jaayein.
 :::
 
 :::qa
-User 42 ka ghar shard 2 kyun hai?
+4 shards se 8 shards badhate waqt raw `id % N` risky kyun hota hai?
 ---
-Kyunki lesson remainder use karta hai. 42 ko 4 se divide karne pe 10 banta hai, aur remainder 2 hai, isliye 42 modulo 4 se 2 banta hai. Alag function 42 ko kahin aur rakhega. Bolo aap kaun sa function matlab rakhte ho. Chhe sample users alag walk hain, aur unka sabse vyast shard 3 keys rakhta hai.
+`N` ko `4` se `8` karne par lagbhag `75%` keys ka `id % N` badal jaata hai, jisse bhaari background data copy karna padta hai. Consistent hashing ya pehle se kai logical shards (jaise `4` physical hosts par `1,024` virtual shards) banane se poore logical shards aasani se move ho jaate hain.
 :::
 
 :::qa
-Hot shard kya hai?
+Ek viral key ya celebrity tenant se banne wale hot shard ko kaise sambhalte hain?
 ---
-Woh slice jo apne hisse se zyada leti hai. Sample ki sabse vyast slice 6 keys mein se 3 rakhti hai. Users 1, 5, aur 9 sab remainder 1 chhodte hain, isliye shard 1 un teen ko rakhta hai. Doosri machines kam kaam karti hain: remainder 0, 2, aur 3 har ek chhe mein se ek rakhta hai. Mashhoor id hash ke baad bhi ek shard pe rehti hai.
+Hot key ko chhote random suffix (`salting`, jaise `celeb_id#0` se `celeb_id#9`) se tod do taaki writes `10` shards par fail jaayein, ya high-volume enterprise tenants ko alag dedicated physical shards par rakh do.
 :::
 
 :::qa
-Kya hashing balance ki guarantee deta hai?
+Sharding ke baad SQL `JOIN`s aur ACID transactions ka kya hota hai?
 ---
-Yeh sequential ids ko range se behtar phailata hai. Yeh ek bahut lokpriya id ko nahi baantta. Woh id phir bhi ek row ek shard pe hai. Is lesson mein remainder pehle se uneven dher chhodta hai: users 1, 2, 3, 4, 5, aur 9 mein se 3 keys ek shard pe. Balance counts pe naapte hain, aur program max print karta hai, jo 3 hai.
+Cross-shard `JOIN`s aur foreign keys ab ek database engine ke andar nahi chal sakte; aap ya to data ko usi shard par denormalize karte hain (user ke orders ko user ke shard par rakhna) ya application code mein join karte hain. Cross-shard writes ke liye Sagas ya 2PC chahiye.
 :::
 
 :::qa
-Resharding mehenga kyun hai?
+Sharding se kab poori tarah bachna chahiye?
 ---
-Rows ek machine se doosri pe jaati hain. Hilte waqt key do jagah ho sakti hai, aur reads ko pata hona chahiye kaun si jagah current hai. Program rows nahi hilata. Yeh sirf user 42 ke liye 2 print karta hai aur sabse vyast sample shard ke liye 3. Shard count 4 se badlo to dono numbers dubara nikaalo.
-:::
-
-:::qa
-Agar koi user 42 ke liye 75 ya 140 bole to kya kaho?
----
-Inputs poochho. Yeh lesson 2 print karta hai kyunki 42 modulo 4 se 2 banta hai, aur 3 print karta hai kyunki wahi chhe users mein sabse bada dher hai. Yaad kiya hua 7, ya 75, ya 140, kisi aur assumption ka hai. Jo loop paanch writes mana kare woh chhota check hai, aur yeh in 4 shards ki kamzor picture hai. 42 se, 4 se, aur users 1, 2, 3, 4, 5, aur 9 se dubara hisaab karo.
+Jab tak aap vertical scaling, query/index tuning, caching, aur read replicas poori tarah istemal na kar lein tab tak sharding mat karo. Sharding backups, schema migrations, resharding, aur cross-shard queries ki operational complexity badha deti hai.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+Partitioning, sharding, aur distributed data design par yeh official docs padho:
 
-1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
-2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
-3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
-4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
-5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
-6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
-7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
-8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)
+1. [PostgreSQL Table Partitioning](https://www.postgresql.org/docs/current/ddl-partitioning.html)
+2. [PostgreSQL Foreign Data Wrappers & Sharding](https://www.postgresql.org/docs/current/postgres-fdw.html)
+3. [DynamoDB Partitions and Data Distribution](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+4. [DynamoDB Write Sharding for Hot Keys](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html)
+5. [Redis Cluster Specification](https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/)
+6. [HTTP Semantics (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html)

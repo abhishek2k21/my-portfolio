@@ -54,7 +54,7 @@ Pick a blob when you need the content, a tree when you need the name, and a comm
 
 ## Example
 
-Run `git init` in `~/demo` so the commands run inside a repo. The first command writes the blob for `hello` and a newline. `-w` saves the object. Without `-w`, `cat-file` will not find it. The text below is example output, not a live server.
+Run `git init` in `~/demo` so the commands run inside a repo. The first command writes the blob for `hello` and a newline. `-w` saves the object. Without `-w`, `cat-file` will not find it.
 
 ```bash blob-id.sh
 printf 'hello\n' | git hash-object -w --stdin

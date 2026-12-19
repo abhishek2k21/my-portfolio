@@ -56,7 +56,7 @@ For a port and for HTTP, pick `ss` and then `curl`, and keep ping last, because 
 
 ## Example
 
-The shape of the output is an example. The process column can be empty without permission. The text below is example output, not a live server.
+The shape of the output is an example. The process column can be empty without permission.
 
 ```bash who-listens.sh
 ss -lntp

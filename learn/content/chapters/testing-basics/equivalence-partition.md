@@ -4,7 +4,7 @@ slug: equivalence-partition
 section: testing-basics
 description: "Equivalence class un inputs ka set hai jinhe rule ek jaisa treat kare. Class se ek representative chuno, har value nahi."
 tags: ["equivalence", "partition", "representative"]
-code: java
+code: none
 template: concept
 ---
 
@@ -48,63 +48,24 @@ Boundary aur class ek doosre ki jagah nahi bolte. Boundary woh number hai jahan 
 
 Sign ka sawal ho to boundary value chuno, kyunki faisla edge pe hota hai. Ek jaisa treatment ho to equivalence class chuno, aur usme se ek representative chalao.
 
-Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh ek representative ka pass ya fail print karte hain. Poori class yahan loop nahi hoti.
-
 ## Example
 
-Pehla model valid class se `40` aur neeche wali class se `-5` leta hai. Dono lines guess karo.
+Pehla test-case table valid class (`1` se `100`) se `40` aur neeche wali invalid class (`0` aur usse neeche) se `-5` leta hai. Dono cases ka result guess karo.
 
-```java ValidClass.java run
-public class ValidClass {
-    static String mark(int fee) {
-        if (fee >= 1 && fee <= 100) {
-            return "pass";
-        }
-        return "fail";
-    }
+| Case ID | Partition / Class | Representative Input | Expected Result | Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| EP-01 | Valid (`1` to `100`) | `40` | Pass | `1` se `100` ki valid class ka member hai |
+| EP-02 | Invalid below (`<= 0`) | `-5` | Fail | `0` aur usse neeche wali invalid class mein hai |
 
-    public static void main(String[] args) {
-        // lesson model: one value from the valid class, one from the class at 0 and below
-        System.out.println("valid:40:" + mark(40));
-        System.out.println("invalid:-5:" + mark(-5));
-    }
-}
-```
+`40` pass hai kyunki woh `1` se `100` ki valid class mein hai. `-5` fail hai kyunki woh `0` aur usse neeche wali class mein hai. Table `41` ya `-4` nahi chalaata, kyunki woh members isi bucket mein aate hain. `0` bhi neeche wali class mein hai, par representative `-5` hai.
 
-`40` pass hai ya `-5`? Guess karke output padho.
+Doosra test-case table upar wali invalid class (`> 100`) se `150` leta hai.
 
-```output
-valid:40:pass
-invalid:-5:fail
-```
+| Case ID | Partition / Class | Representative Input | Expected Result | Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| EP-03 | Invalid above (`> 100`) | `150` | Fail | `100` se upar wali alag invalid class mein hai |
 
-`40` pass hai kyunki woh `1` se `100` ki valid class mein hai. `-5` fail hai kyunki woh `0` aur usse neeche wali class mein hai. Model `41` ya `-4` nahi chalaata. Woh members isi branch pe jaate hain. `0` bhi neeche wali class mein hai, par representative `-5` hai.
-
-Doosra model upar wali invalid class se `150` leta hai. Line guess karo.
-
-```java AboveClass.java run
-public class AboveClass {
-    static String mark(int fee) {
-        if (fee >= 1 && fee <= 100) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    public static void main(String[] args) {
-        // lesson model: a second invalid class, above 100, uses representative 150
-        System.out.println("invalid:150:" + mark(150));
-    }
-}
-```
-
-`150` pass hoga ya fail? Guess karke output padho.
-
-```output
-invalid:150:fail
-```
-
-`150` fail hai kyunki woh `100` se upar hai. Word `fail` wahi hai jo `-5` pe tha. Class wahi nahi hai. `-5` chhota hai, `150` bada hai. Dono ko ek bucket bol doge to baad ka alag message likhne ki jagah nahi bachegi. Yeh model sirf upar wali class dikhata hai. Neeche wali class pehle program mein hai.
+`150` fail hai kyunki woh `100` se upar hai. Word `Fail` wahi hai jo `-5` pe tha, par class wahi nahi hai. `-5` chhota hai, `150` bada hai. Dono ko ek bucket bol doge to baad ka alag error message likhne ki jagah nahi bachegi. Isliye neeche wali class aur upar wali class ke liye alag cases bante hain.
 
 Khud try karo. `80` se upar extra confirm chahiye, aur `1` se `100` ab bhi numbers hain. `40` aur `90` ek class reh sakte hain ya nahi?
 

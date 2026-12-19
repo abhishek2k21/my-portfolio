@@ -2,162 +2,154 @@
 title: Video streaming
 slug: video-streaming
 section: system-design
-description: At 2500 kbps the highest fitting rung is 1500. A 60 second video with a 4 second segment has 15 segments.
+description: "Adaptive bitrate picks the 1,500 kbps rung under 2,500 kbps bandwidth, and a 60s video with 4s segments splits into 15 cacheable CDN chunks."
 tags: [hls, bitrate, segment]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Send a long video as one file and a slow network stops the player, even though the screen only needs a few seconds of buffer. An interviewer asks for a video app. This lesson is our own model, and it is not the inside of a video company. Where you'll see this in a real job: the player measures bandwidth and changes rung, or it stays stuck on a quality it cannot download. In this lesson 2500 kbps picks rung 1500, not 3000. A 60 second video with a 4 second segment has 15 segments. This is not a ladder measured on an app.
+If you serve a 1-hour video as a single monolithic MP4 download, a viewer on spotty mobile data stalls for minutes waiting to buffer or freezes mid-stream when bandwidth drops. Modern streaming splits every video into short, independently cacheable **segments** across multiple **bitrate rungs** (HLS/DASH) so playback starts on the first chunk and adapts mid-stream. Under this lesson's baseline—a bitrate ladder of `{800, 1500, 3000, 6000}` kbps at `2,500` kbps measured bandwidth—the player picks the `1,500` kbps rung (never `3,000`), and a `60`-second video with `4`-second segments produces `60 / 4 = 15` segments per rung.
 
 ## Definition
 
-Video streaming means the player does not wait for the whole file. Upload stores the original. A transcode DAG builds several rungs from that original, in this lesson 800, 1500, 3000, and 6000 kbps. HLS and DASH cut one rendition into short segments and write a manifest, which is the list of those segments. The player measures bandwidth and picks the highest rung it can sustain. Adaptive bitrate can drop a rung in the middle of play if the buffer stalls.
+Video streaming combines asynchronous transcoding, segmented manifests, and adaptive playback:
 
-Think of four thicknesses of the same story. Take the thickest copy your table can hold. If the table is small, take the thin copy. Do not freeze with the thick copy in your hands.
-
-A tiny example: at 2500 kbps, 1500 fits and 3000 does not. Divide 60 by 4 and you get 15 segments.
-
-## How it works
-
-### Upload and the transcode DAG
-
-Upload stores the original bytes. Transcode runs after that. A DAG means each rendition is a job that can run after the original is stored, and packaging waits until that rendition exists. Do not write a manifest for a rung that is not built yet. The list would name segments that are not in the store. The rungs in this lesson are 800, 1500, 3000, and 6000 kbps. This is not a ladder measured on a video app. Change a rung and the pick changes.
-
-The original stays once. Each rung is one quality of the same timeline, not a different story. 800 is thin, and 6000 is thick. 1500 and 3000 sit between them as separate sizes. Packaging cuts each rung into its own segments. One rung's segments are not another rung's segments. At one moment the player asks for the segments of one rung.
-
-### The ladder and the segments
-
-`LadderPick` sets bandwidth to 2500 and the rungs to 800, 1500, 3000, and 6000. pick starts at 0. 800 is under the bandwidth, so pick becomes 800. 1500 is also under it, so pick becomes 1500. 3000 is over it, so pick stays. 6000 is over it too. The print is 1500. The array climbs, so the last value that fit is the highest that fit. If the array were reversed, this same loop would keep the last fitting value, which might not be the highest. The lesson array is sorted, small to large. At a bandwidth of 4000, 3000 would fit and 6000 would not, so pick would be 3000. Under 800, pick would stay 0, and 0 is not a rung. The file's bandwidth is 2500, so the print is 1500.
-
-`SegmentCount` sets duration to 60 and the segment to 4. Integer division gives 15. 60 divides cleanly by 4, and the remainder is 0. The manifest is the list of those 15 segments for one rendition. Each rung has its own list. At 61 seconds this same formula still prints 15 and drops one second, because integer division throws the remainder away. The file prints 15 because 60 and 4 divide evenly. The segment length is a lesson assumption. Change 4 to 6 and the count changes.
-
-### The CDN, the origin, and adaptive bitrate
-
-The CDN caches hot segments, so every viewer does not hit the origin. A segment that many people ask for comes from a nearby copy. A cold video, which nobody has asked for yet, still comes from the origin. The origin is the first place the segments were stored. The CDN is a copy, not the original store. The copy can be old until the new segment arrives there. In an interview, say the hot segment comes from the CDN and the cold video comes from the origin.
-
-Adaptive bitrate means the player may drop a rung in the middle of play if the buffer stalls, rather than freezing on a rung it cannot download. Starting at 1500 and falling to 800 is allowed. If the bandwidth is 2500 and the player asks for 3000, the download falls behind and the screen stops. The player picks the highest rung it can sustain, and it picks again when the measurement changes. That switch is not inside this lesson's program. The program prints one pick, 1500.
-
-:::diagram
-title: The path from the upload to the player
-caption: Upload stores the original. Transcode builds the rungs. The origin holds the segments, the CDN caches a hot segment, and the player picks a rung from the bandwidth it measured.
-lane: upload | transcode | origin | CDN | player
-:::
-
-| | one big file | HLS or DASH |
-| --- | --- | --- |
-| What it is | The whole video as one download | Segments plus a manifest list |
-| How the player starts | It waits for the whole file | It plays from the first piece |
-| How it reacts to a slow network | The download stalls | It drops to a lower rung |
-| Cache | The whole file is one object | A hot segment sits on the CDN |
-| Common pitfall | A long video freezes | A manifest for a rung that does not exist |
-
-Which one should I pick? For a long video and viewers on different bandwidth, pick HLS or DASH, because the player can change rungs. For a short clip that everyone can take whole, one big file is enough, and a slow network stalls that entire download. 1500 and 15 are lesson numbers. Do not call them a product ladder.
+- **Transcode DAG:** After the raw upload lands in object storage, an asynchronous Directed Acyclic Graph (DAG) transcodes it into multiple quality rungs (`800, 1500, 3000, 6000` kbps) and packages each rung into `4`-second segments before publishing the manifest.
+- **HLS / DASH Manifest:** A lightweight playlist file (`.m3u8` or `.mpd`) listing the available bitrate rungs and the `15` segment URLs per rung (`60 s / 4 s = 15`).
+- **Adaptive Bitrate (ABR):** The client player continuously measures download throughput (`2,500` kbps) and requests the highest rung that fits (`1,500` kbps), stepping down to `800` kbps if the buffer drains instead of stalling playback.
+- **Origin vs. CDN:** Hot segments are served directly from edge CDN PoPs (`90%+` offload), while cold/long-tail segments fall back to object-storage origin.
 
 ## Example
 
-The rung first. Then the segments. Guess: 1500, then 15.
+In an interview, walk through **brute**, **better**, and **optimal**:
 
-```java LadderPick.java run
-public class LadderPick {
-    public static void main(String[] args) {
-        // highest rung that does not exceed 2500 kbps
-        int bandwidth = 2500;
-        int[] rungs = {800, 1500, 3000, 6000};
-        int pick = 0;
-        for (int rung : rungs) if (rung <= bandwidth) pick = rung;
-        System.out.println(pick);
-    }
-}
-```
+- **Brute:** Serve the raw uploaded `.mp4` directly from the origin server as a single progressive download. Viewers on `2,500` kbps connections stall trying to pull a `6,000` kbps source file, seeking requires byte-range guesses, and the origin saturates egress bandwidth.
+- **Better:** Transcode a single `1,500` kbps MP4 and put a CDN in front of it. Origin bandwidth drops, but viewers on `6,000` kbps fiber get blurry video while viewers on `900` kbps mobile data still buffer endlessly.
+- **Optimal:** Run an async **transcode DAG** producing a multi-rung ABR ladder (`800, 1500, 3000, 6000` kbps), segment each rung into `4`-second `.ts`/`.m4s` chunks (`15` segments for `60 s`), publish **HLS/DASH manifests** only after packaging finishes, and cache segments at the **CDN edge** so players switch rungs seamlessly on every segment boundary.
 
-**Expected output**
-
-```output
-1500
-```
-
-```java SegmentCount.java run
-public class SegmentCount {
-    public static void main(String[] args) {
-        // 60 seconds, each segment is 4 seconds
-        int duration = 60;
-        int segment = 4;
-        System.out.println(duration / segment);
-    }
-}
-```
-
-**Expected output**
-
-```output
-15
-```
-
-`LadderPick` sets bandwidth to 2500 and starts pick at 0. 800 is under 2500, so pick is 800. 1500 is also under it, so pick is 1500. 3000 is over it, so there is no assignment. 6000 is not assigned either. The print is 1500. The array climbs, so the last fit is the highest fit. `SegmentCount` divides 60 by 4. Both are ints, the remainder is dropped, and here the remainder is 0, so the print is 15. The manifest is the list of these 15 segments, for one rendition. 3000 is not chosen at 2500 because it sits above the bandwidth.
-
-Try it yourself. If the bandwidth is 4000, which rung does the ladder pick? The file prints 1500.
-
-:::answer
-3000. Among 800, 1500, 3000, and 6000, the first three are at or under 4000, and 6000 is over it, so the last assignment is 3000. The file sets bandwidth to 2500, so 3000 does not fit and the print is 1500.
+:::diagram
+title: Upload, transcode DAG, CDN edge, and adaptive player flow
+caption: Raw upload lands in origin storage. The transcode DAG builds bitrate rungs and 4-second segments, the CDN caches hot segments, and the player picks the 1,500 kbps rung at 2,500 kbps bandwidth.
+lane: creator upload | transcode dag | object origin | cdn edge | abr player
 :::
+
+Here is the HLS master playlist (`.m3u8`), media segment playlist, and transcode job YAML:
+
+```http
+GET /videos/vid_404/master.m3u8 HTTP/1.1
+Host: cdn.example.com
+Accept: application/vnd.apple.mpegurl
+```
+
+```yaml
+#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360
+rung_800/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=1500000,RESOLUTION=1280x720
+rung_1500/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1920x1080
+rung_3000/index.m3u8
+```
+
+```json
+{
+  "video_id": "vid_404",
+  "duration_sec": 60,
+  "segment_sec": 4,
+  "segments_per_rung": 15,
+  "measured_bandwidth_kbps": 2500,
+  "selected_rung_kbps": 1500
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| ABR rung at `2,500` kbps | Ladder `{800, 1500, 3000, 6000}` kbps | Picks `1,500` kbps (`3,000` exceeds `2,500`) |
+| ABR rung at `4,000` kbps | Ladder `{800, 1500, 3000, 6000}` kbps | Picks `3,000` kbps (`6,000` exceeds `4,000`) |
+| Segment count (`60 s` clip) | `duration = 60 s`, `segment = 4 s` | `60 / 4 = 15` segments per rung |
+| Total segment objects | `4` rungs × `15` segments | `60` immutable CDN-cacheable files |
+| `1,500` kbps segment size | `1,500 kbps × 4 s / 8` | `750 KB` per `4 s` chunk (`~11.25 MB`/min) |
+
+## Dry run
+
+Trace a `60`-second video upload and playback under `2,500` kbps bandwidth. First, the creator uploads the raw video to object storage. The transcode DAG fans out `4` parallel workers (`800, 1500, 3000, 6000` kbps), each slicing its `60`-second output into `60 / 4 = 15` segments (`seg_001.m4s` through `seg_015.m4s`). Only after all segments for a rung land in origin storage does the packager write `master.m3u8` (publishing a manifest early would cause `404`s). Next, a viewer opens the video with `2,500` kbps measured throughput. The player fetches `master.m3u8`, scans `{800, 1500, 3000, 6000}`, selects `1,500` kbps (highest rung `<= 2,500`), and downloads `rung_1500/seg_001.m4s` (`750 KB`) from the CDN edge. Playback begins in under `1` second. Halfway through, if bandwidth rises to `4,000` kbps, the player switches to `rung_3000/seg_008.m4s` at the next `4`-second boundary without restarting the video.
 
 ## Common mistakes
 
-- Picking the 3000 rung at 2500 kbps. It sits above the bandwidth.
-- Calling 60 divided by 4 something other than 15. In this file the division is exactly 15.
-- Sending every viewer to the origin and skipping the hot segment on the CDN.
-- Staying on a rung the player cannot download after the buffer stalls.
-- Calling 1500 and 15 the inside ladder of a video app.
+- Publishing the HLS/DASH `.m3u8` manifest before the transcode DAG finishes uploading all `15` segments, causing `404 Not Found` playback errors.
+- Picking a rung above measured bandwidth (choosing `3,000` kbps on a `2,500` kbps link), guaranteeing buffer stalls.
+- Serving a single unsegmented MP4 instead of `4`-second chunks, which prevents mid-stream quality switching and wastes CDN cache on partial seeks.
+- Letting cold long-tail videos bypass CDN caching assumptions—always remember hot segments hit the CDN while cold videos still hit origin on the first view.
+- Forgetting that `duration / segment` with a remainder (e.g., `61 s / 4 s`) leaves a short final trailing segment (`16` chunks total, not `15`) in real packagers.
 
 ## Summary
 
-- **Rungs.** 800, 1500, 3000, and 6000 kbps are this lesson's ladder. At 2500 the pick is 1500.
-- **DAG.** A rendition is built after the original, and packaging waits for that rendition.
-- **Segments.** A 60 second video and a 4 second segment give 15, because the division is exact.
-- **CDN.** A hot segment is cached. A cold video still comes from the origin.
-- **Adaptive.** If the buffer stalls, the player can drop a rung instead of freezing the screen.
-
-Next comes search and a web crawler. A video is found by a query, and the next chapter builds the inverted index a search reads.
+- **Segmented playback:** Splitting a `60`-second video into `4`-second chunks yields `15` segments per rung, letting playback start immediately on chunk `1`.
+- **ABR selection:** Against `{800, 1500, 3000, 6000}` kbps at `2,500` kbps bandwidth, the player selects `1,500` kbps (`3,000` would stall; `4,000` kbps selects `3,000`).
+- **Transcode DAG order:** Transcode and upload all segments before publishing the `.m3u8` / `.mpd` manifest so players never request missing chunks.
+- **CDN offload:** Immutable `4`-second segments (`~750 KB` at `1,500` kbps) cache cleanly at CDN edge PoPs, protecting origin storage.
+- **Seamless adaptation:** Standardized segment boundaries across rungs let the player step down (`1500 -> 800`) or up (`1500 -> 3000`) mid-stream.
 
 ## Practice
 
-1. Why does `LadderPick` print 1500, and not 3000?
+1. With the bitrate ladder `{800, 1500, 3000, 6000}` kbps, which rung does an ABR player pick at `4,000` kbps bandwidth, and what happens at `700` kbps?
 
 :::answer
-The bandwidth is 2500. 800 and 1500 are under it, so pick moves forward. 3000 and 6000 are over it, so the assignment stops. The array climbs, and the last fit is the highest. At 4000 the same loop picks 3000.
+At `4,000` kbps, the player picks `3,000` kbps (highest rung `<= 4,000`). At `700` kbps, no rung fits below `700`, so the player falls back to the lowest rung (`800` kbps) and buffers slightly longer before starting.
 :::
 
-2. Where does the 15 in `SegmentCount` come from?
+2. A `60`-second video is encoded into `4` bitrate rungs (`800, 1500, 3000, 6000` kbps) with `4`-second segments. How many total segment files exist across all rungs?
 
 :::answer
-The duration is 60 and the segment is 4. Integer division gives 15, and the remainder is 0. Each rendition has its own list of 15 segments. At 61 the same formula drops one second. The file prints 15 for 60 because 4 divides it evenly.
+Each rung has `60 / 4 = 15` segments. Across `4` rungs, there are `4 × 15 = 60` total segment files (plus `1` master playlist and `4` rung playlists).
+:::
+
+3. Why must the packager wait until transcoding completes before writing the HLS manifest?
+
+:::answer
+As soon as `master.m3u8` and `index.m3u8` are published, players immediately request `seg_001.m4s` through `seg_015.m4s` (or seek to the end). If those segment objects are not yet in origin storage, viewers hit `404` errors and playback crashes.
 :::
 
 ## Interview Q&A
 
 :::qa
-Which rung do you pick at 2500 kbps?
+Why split a video into 4-second segments instead of streaming one MP4 file?
 ---
-The ladder is 800, 1500, 3000, and 6000, a lesson assumption. The player picks the highest rung that is not above the bandwidth. `LadderPick` sets 800, then 1500, and stops at 3000. The print is 1500. 3000 cannot be sustained at this bandwidth. The array climbs, so the last fit is the highest fit. At a bandwidth of 4000 the pick would be 3000.
+Short segments let the player start playback after downloading just `1` chunk (`750 KB` instead of the whole video), allow seamless mid-stream bitrate switching at `4`-second boundaries, and let CDNs cache only the hot opening segments of a video.
 :::
 
 :::qa
-How do you get 15 segments?
+How does Adaptive Bitrate (ABR) prevent buffering stalls on mobile networks?
 ---
-The video is 60 seconds and each segment is 4 seconds. `SegmentCount` uses integer division and prints 15, because the remainder is 0. The manifest is the list of those segments. Each rung has its own list. At 61 seconds the same division still gives 15 and drops one second. The length is a lesson assumption, not a segment size from a video app.
+The player measures recent segment download speed and buffer occupancy. If bandwidth drops from `2,500` kbps to `1,000` kbps, the player switches from `rung_1500` to `rung_800` for the next segment instead of freezing on a `1,500` kbps download it cannot sustain.
 :::
 
 :::qa
-Why are the CDN and the origin separate?
+What is the difference between the hot path and cold path in video CDN delivery?
 ---
-The origin is the place where the segments are stored first. The CDN keeps a copy of a hot segment, so every viewer does not go to the origin. A cold video, which people are not asking for yet, still comes from the origin. The copy is not the original store. Until a new segment reaches the CDN, the copy can be old. In an interview, give the hot one to the CDN and the cold one to the origin.
+Viral/trending videos have their segments cached at regional CDN edge PoPs, serving viewers in milliseconds with high cache-hit ratios. Cold or newly uploaded videos miss the CDN edge on the first request and pull segments from object-storage origin.
 :::
 
 :::qa
-What does adaptive bitrate change during play?
+Why does segment duration (`4 s` vs. `10 s` vs. `2 s`) involve a trade-off?
 ---
-The player keeps measuring bandwidth. If the buffer stalls, it can drop to a lower rung, instead of freezing on a rung it cannot download. Falling from 1500 to 800 is allowed. Asking for 3000 at 2500 is not, because the download falls behind. `LadderPick` prints a single pick, 1500. The switch is a decision after that print, and it is not inside the program.
+Shorter segments (`2 s`) allow faster ABR reaction and lower live-stream latency, but create `2x` more HTTP requests, larger manifests, and slightly lower compression efficiency (more keyframes). `4–6 s` is a common VOD sweet spot.
 :::
+
+:::qa
+How do you speed up transcoding for a 2-hour movie?
+---
+Split the source video at keyframe/scene boundaries (GOP splitting) and transcode chunks in parallel across a worker fleet (a map-reduce transcode DAG), then concatenate/package the `4`-second segments per rung before publishing the manifest.
+:::
+
+## Problems
+
+Read these official references on CDN video delivery, object storage, and HTTP range/cache semantics:
+
+1. [Amazon CloudFront Streaming & Caching](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+2. [Amazon S3 Performance Guidelines](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html)
+3. [AWS Elemental MediaConvert](https://docs.aws.amazon.com/mediaconvert/latest/ug/what-is.html)
+4. [HTTP Caching (RFC 9111)](https://www.rfc-editor.org/rfc/rfc9111.html)
+5. [HTTP Range Requests (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html#name-range-requests)
+6. [Media Source Extensions (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Media_Source_Extensions_API)

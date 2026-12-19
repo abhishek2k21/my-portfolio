@@ -22,7 +22,7 @@ A collection is a named list of requests. The English term is collection. A fold
 
 Without a name, three requests are three separate notes. The next tester cannot tell that they are one job. The collection name desk-cards binds them into one list. The name comes from the behaviour, not from request1, because request1 does not say whether a card is created or removed. Create makes the card. Read reads that card. Delete removes that card. The three names sit in one folder, because all three are one job. A second job, such as login, needs its own folder. If you mix two jobs in one folder, the order stops meaning anything. A reader cannot tell which line belongs to which job.
 
-A collection is not a test plan. A plan says which folder this round will run. A collection is the requests. Do not give both ideas one word. Do not paste the whole JSON into the plan. The name is enough. The JSON below is the shape, not a run. The build does not call a server.
+A collection is not a test plan. A plan says which folder this round will run. A collection is the requests. Do not give both ideas one word. Do not paste the whole JSON into the plan. The name is enough. The JSON below is the shape, not a run.
 
 ### Folder order is run order
 
@@ -32,7 +32,7 @@ On the right order the method can return ok. The program does not print that lin
 
 ### The JSON shape is an example, not a call
 
-The JSON below is a small collection shape. `info.name` is the name of the list. The outer `item` is the folder. The three inner `name` fields are the requests. That is the order written in the file. Postman does not import this file here, and the build does not call a server. The shape is here so you can see the name and the order in a file, not only in a Java array. The check on a response comes in a later chapter. Here you have the home, not the check.
+The JSON below is a small collection shape. `info.name` is the name of the list. The outer `item` is the folder. The three inner `name` fields are the requests. That is the order written in the file. Postman does not import this file here. The shape is here so you can see the name and the order in a file, not only in a Java array. The check on a response comes in a later chapter. Here you have the home, not the check.
 
 One saved request does not remember an order. Save create alone, read alone, and delete alone, and the next person can run any of them first. The folder exists because the sequence of the three calls stays written in one place. When the sequence breaks, the next case cannot see the card from the first case. That is why delete first is reject. The collection name desk-cards only calls the list. It does not say whether the card was created. The name is for finding the list. The order is for running it. Do not write both jobs on one line, or a reader treats the name as the result.
 
@@ -106,7 +106,7 @@ read
 delete
 ```
 
-The first line is create, because the card is made first. The second is read, because the id comes after create. The third is delete, because the card is removed later. The array order is the run order. The build does not call a server.
+The first line is create, because the card is made first. The second is read, because the id comes after create. The third is delete, because the card is removed later. The array order is the run order.
 
 The second program places delete before create. Before the output, guess whether the line is ok or reject.
 
@@ -137,7 +137,7 @@ The first name is delete and the second is create, so the method returns reject.
 Try it yourself. The folder order is delete, then create. What does the check print, and what does the rule say when create comes first?
 
 :::answer
-If delete comes first, the print is reject, because the card was never created. If create comes first, the same method returns ok, because delete has a card to remove. The program runs only the reject call. The build does not call a server.
+If delete comes first, the print is reject, because the card was never created. If create comes first, the same method returns ok, because delete has a card to remove. The program runs only the reject call.
 :::
 
 ## Common mistakes
@@ -154,7 +154,7 @@ If delete comes first, the print is reject, because the card was never created. 
 - **Folder.** A folder groups one job. The cards job holds three requests.
 - **Order.** Folder order is run order. Create, then read, then delete.
 - **Reject.** If delete comes before create, there is no card, so the check says reject.
-- **Shape.** A small JSON shows the name and the order. The build does not call a server.
+- **Shape.** A small JSON shows the name and the order.
 
 The next chapter is Postman Tests. A script check for status and name on the request comes there.
 
@@ -169,7 +169,7 @@ The order is create, read, delete. Create makes the card. Read reads that card, 
 2. What prints when delete comes before create, and why?
 
 :::answer
-The print is reject. Delete needs a card to remove, and create has not run yet. The method compares two names. This is not a server answer. The build does not call a server.
+The print is reject. Delete needs a card to remove, and create has not run yet. The method compares two names. This is not a server answer.
 :::
 
 ## Interview Q&A

@@ -77,7 +77,7 @@ spec:
           averageUtilization: 70
 ```
 
-Metrics na hon to TARGETS kya dikhayega, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.
+Metrics na hon to TARGETS kya dikhayega, yeh pehle guess karo.
 
 ```output
 NAME       REFERENCE             TARGETS         MINPODS   MAXPODS   REPLICAS
@@ -86,7 +86,7 @@ demo-web   Deployment/demo-web   <unknown>/70%   2         6         2
 
 `<unknown>` ka matlab CPU number nahi mila. `70%` target file ka hai. REPLICAS `2` min pe pada hai. Yeh company ka live load nahi hai.
 
-Jab metric mile aur use request ke barabar ho, line aisi dikhti hai. Neeche ka text bhi example output hai. kubectl yahan nahi chal raha.
+Jab metric mile aur use request ke barabar ho, line aisi dikhti hai.
 
 ```output
 NAME       REFERENCE             TARGETS   MINPODS   MAXPODS   REPLICAS

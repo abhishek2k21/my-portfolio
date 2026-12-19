@@ -4,7 +4,7 @@ slug: bug-lifecycle
 section: testing-basics
 description: "Bug new, open, fixed, retest, aur closed se guzarta hai. Fixed tab tak closed nahi hota jab tak koi check na kare. Severity aur priority alag hain."
 tags: ["bug", "severity", "priority"]
-code: java
+code: none
 template: concept
 ---
 
@@ -48,50 +48,28 @@ Ulta bhi hota hai. Ek chhota typo low severity hai, kyunki kaam nahi rukta. Laun
 
 Impact likhna ho to severity chuno, kyunki woh batati hai bug kitna bura hai. Aaj kis order mein theek karna hai, yeh priority hai. Galat total pe dono alag rehte hain.
 
-Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh state ka path aur do ranks print karte hain. Koi bug tracker yahan nahi chalta.
-
 ## Example
 
-Pehla model paanch states ko ek path mein print karta hai. Order guess karo.
+Pehla table paanch states ko ek path mein dikhata hai. Fixed ke baad closed aata hai ya retest? Table padh kar dekho.
 
-```java StatePath.java run
-public class StatePath {
-    public static void main(String[] args) {
-        // lesson model: a bug is not closed until retest follows fixed
-        System.out.println("new -> open -> fixed -> retest -> closed");
-    }
-}
-```
+| Step | State | Owner | Transition / Meaning |
+| :--- | :--- | :--- | :--- |
+| 1 | `new` | Tester | Bug report likha gaya aur queue mein aaya |
+| 2 | `open` | Developer | Team ne bug confirm kiya aur fix pe kaam shuru hua |
+| 3 | `fixed` | Developer | Code change ho gaya aur check ke liye ready hai |
+| 4 | `retest` | Tester | Tester usi build pe purane steps dobara chalata hai |
+| 5 | `closed` | Tester | Retest pass hone ke baad bug band hota hai |
 
-Fixed ke baad closed aata hai ya retest? Guess karke output padho.
+Path `new` se shuru hota hai, jab note likha gaya ho. Phir `open`, phir `fixed`, phir `retest`, phir `closed`. `fixed` aur `closed` ke beech `retest` hai. Us beech ko hataoge to closed bina check ke reh jayega.
 
-```output
-new -> open -> fixed -> retest -> closed
-```
+Doosra table galat total ke bug ke liye severity aur priority ko alag karke dikhata hai.
 
-Path `new` se shuru hota hai, jab note likha gaya ho. Phir `open`, phir `fixed`, phir `retest`, phir `closed`. `fixed` aur `closed` ke beech `retest` hai. Us beech ko hataoge to closed bina check ke reh jayega. Yeh ek line labels hain. Yeh kisi ticket ko khud move nahi karti.
+| Bug ID | Symptom | Checkout Blocked? | Severity | Priority | Reason |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| BUG-101 | Galat fee total dikh raha hai | No | High | Medium | Total galat hai (bada impact), par checkout aaj chal raha hai |
+| BUG-102 | Galat fee total aur pay button dead | Yes | High | High | Impact bhi bada hai aur checkout aaj ruk gaya |
 
-Doosra model galat total ki do ranks print karta hai. Severity aur priority guess karo.
-
-```java SeverityRank.java run
-public class SeverityRank {
-    public static void main(String[] args) {
-        // lesson model: a wrong total is high severity and medium priority when checkout still works
-        boolean blocksCheckout = false;
-        String severity = "high-severity";
-        String priority = blocksCheckout ? "high-priority" : "medium-priority";
-        System.out.println(severity + " " + priority);
-    }
-}
-```
-
-Checkout aaj nahi rukta. Priority high hogi ya medium? Guess karke output padho.
-
-```output
-high-severity medium-priority
-```
-
-Severity `high-severity` hai kyunki total galat hai. Priority `medium-priority` hai kyunki `blocksCheckout` false hai. Checkout aaj chal raha hai, isliye yeh pehli fix nahi. Severity us false se low nahi hoti. Dono shabd ek line pe hain taaki aap unhe ek rank na bana do.
+Pehle row mein severity `High` hai kyunki total galat hai. Priority `Medium` hai kyunki checkout aaj chal raha hai, isliye yeh pehli fix nahi. Severity usse low nahi hoti. Dono columns alag hain taaki aap unhe ek rank na bana do.
 
 Khud try karo. Wahi galat total aaj checkout ko rok deta hai. Severity kya rahegi, aur priority kya hogi?
 
@@ -113,7 +91,7 @@ Severity high rahegi, kyunki fee phir bhi jhooth hai. Priority high ho jayegi, k
 - **Retest.** Fixed closed nahi hota jab tak koi change ko check na kare.
 - **Severity.** Yeh batati hai bug kitna bura hai. Galat total high hai.
 - **Priority.** Yeh batati hai fix kab aayegi. Checkout aaj chale to medium ho sakti hai.
-- **Model.** Yeh programs path aur ranks dikhate hain. Yeh test tool nahi hain.
+- **Retest loop.** Agar retest fail ho to bug `closed` nahi hota, wapas `open` jaata hai.
 
 Agla chapter Bug Report hai. Wahan note aisa hoga ki doosra insaan use dobara chala sake.
 

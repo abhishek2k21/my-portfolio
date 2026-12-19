@@ -68,7 +68,7 @@ Neeche ka group teen sizes aur ELB health dikhata hai. Subnet id nahi hai. Accou
 }
 ```
 
-Pehle andaaza lagao ki desired max se bada hai ya nahi. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki desired max se bada hai ya nahi.
 
 ```output
 shape accepted
@@ -128,7 +128,7 @@ MinSize floor hai, DesiredCapacity target hai, aur MaxSize ceiling hai. Sample m
 :::qa
 HealthCheckType ELB kya kehta hai?
 ---
-Group load balancer ke health ko maanta hai. Target unhealthy hai to ASG use replace kar sakta hai. EC2 health alag check hai. Replace ka matlab naya instance launch se aana chahiye, SSH se haath ka fix nahi. Launch template id sample mein nahi hai, kyunki lt- id invent nahi karni. Balancer pehle target ko bahar kare, phir terminate. Draining seconds yahan nahi likhe.
+Group load balancer ke health ko maanta hai. Target unhealthy hai to ASG use replace kar sakta hai. EC2 health alag check hai. Replace ka matlab naya instance launch se aana chahiye, SSH se haath ka fix nahi. Is sample mein launch template id nahi hai, kyunki lt- id account ke andar banti hai. Balancer pehle target ko bahar kare, phir terminate. Draining seconds yahan nahi likhe.
 :::
 
 :::qa

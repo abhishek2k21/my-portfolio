@@ -91,7 +91,7 @@ spec:
               port: 8080
 ```
 
-Guess what the status line says when the new pod is not Ready before you read the output. The text below is example output, not a live cluster.
+Guess what the status line says when the new pod is not Ready before you read the output.
 
 ```output
 Waiting for deployment "demo-web" rollout to finish: 1 out of 3 new replicas have been updated...

@@ -56,7 +56,7 @@ Port aur HTTP ke liye `ss` phir `curl` choose karo, ping ko aakhri rakho, kyunki
 
 ## Example
 
-Output ka shape example hai. Process column bina permission ke khali ho sakta hai. Neeche ka text example output hai, live server nahi.
+Output ka shape example hai. Process column bina permission ke khali ho sakta hai.
 
 ```bash who-listens.sh
 ss -lntp

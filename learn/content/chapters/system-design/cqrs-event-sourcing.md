@@ -2,169 +2,167 @@
 title: "CQRS and event sourcing"
 slug: cqrs-event-sourcing
 section: system-design
-description: "Events +100, -30, aur +10 ka fold 80 hai, aur log 10 minus applied 7 ka lag 3 hai."
-tags: ["cqrs", "event-sourcing", "projection"]
-template: concept
-code: java
+description: "Append-only event log, materialized read projections, snapshots, aur eventual projection lag math."
+tags: ["cqrs","event-sourcing","projection"]
+code: none
 ---
 
 ## Why it matters
 
-Fee account ki screen ek number dikhati hai, lekin us number ke peeche alag facts ho sakte hain. Interviewer poochta hai ki current row sach hai ya events ka log sach hai. Asli job mein balance wala page ek updated row se chal sakta hai, aur history wala page un facts se banta hai. Bina log ke aap yeh nahi bata sakte ki 30 kab kata. Yeh lesson assumption hai: events +100, -30, aur +10 ka fold 80 hai. Log mein 10 events hain aur projection ne 7 lagaye, isliye lag 3 hai. Yeh kisi product ka naapa hua traffic nahi hai.
+Traditional CRUD apps har update par purani row overwrite kar dete hain (`UPDATE balance = 80`), jisse audit history kho jaati hai aur complex read joins write path ko slow kar dete hain. Event Sourcing har state change ko ek immutable append-only event (`+100`, `-30`, `+10`) ke roop mein save karta hai, aur CQRS (Command Query Responsibility Segregation) write path ko fast read projections se alag karta hai. Production mein yeh ledger auditability, time-travel debugging, aur independent read/write scaling deta hai—bas aapko projection lag aur snapshots manage karne aane chahiye.
 
 ## Definition
 
-CQRS ka matlab command query responsibility segregation hai. Write model aur read model ek hi shape nahi hote. Command state badalne ki request hai. Write side rules check karti hai aur ek fact append karti hai. Read side projection hai, ek aisi table jo ek screen ke sawal ke liye bani ho. Woh facts laga kar banti hai, aur kuch events se peeche ho sakti hai.
+**Event Sourcing** state ko current snapshot ki jagah immutable domain events ke append-only log ke roop mein store karta hai; current state events ko replay (fold) karke banti hai.
 
-Event sourcing ka matlab yeh hai ki events ka log source of truth hai, ek current row nahi. Current state fold hai. Fold mein aap 0 se shuru karte ho aur har event lagate ho.
+**CQRS** write model (Commands jo invariants validate karke events append karte hain) aur read model (Queries jo pre-computed denormalized projections padhti hain) ko alag models aur databases mein split karta hai.
 
-Passbook socho. Har line ek fact hai, jaise +100. Current balance alag slip pe likha ho sakta hai. Jhagda ho to lines dubara judti hain, slip sach nahi maani jaati.
+**Projection** ek async consumer hai jo event log padh kar query-friendly read tables (Postgres, Redis, ya Elasticsearch) update karta hai. Agar log bahut lamba ho jaaye, toh **Snapshots** har `N` events (jaise 500 events) par current state save kar lete hain taaki replay index `0` se na karna pade. `event_log_head - last_applied_seq` ko **projection lag** kehte hain.
 
-Chhota example: +100, -30, aur +10 `FoldBalance` mein 80 print karte hain. Log 10 aur applied 7 `ProjectionLag` mein 3 print karte hain.
-
-## How it works
-
-### Command fact nahi hai
-
-Command request hai. "Fee account se 30 hatao" command hai. Event woh fact hai jo ho chuka, jaise -30. Write side pehle rule dekhti hai. Is lesson ki kahani mein balance 0 se neeche nahi jaana chahiye. Rule pass ho to fact log ke end pe judta hai. Purani line badalti nahi. Append isliye hai kyunki baad mein aap likhai ka order padh sakte ho. Current row sirf aakhri number rakhti hai. Usmein +100, -30, aur +10 alag nahi dikhte.
-
-`FoldBalance` array `{100, -30, 10}` rakhta hai. `balance` 0 se shuru hota hai. Pehla event 100 jodta hai, balance 100 hota hai. Doosra -30 jodta hai, balance 70 hota hai. Teesra 10 jodta hai, balance 80 hota hai. Print 80 hai. Yahi fold hai. Wahi array dubara chalao to wahi 80 aata hai. Ek updated row yeh dubara nahi bana sakti agar beech ki lines mit chuki hon. 100, phir 70, phir 80 is lesson ke kadam hain. Inputs badlo to aakhri number badlega. Rule nahi badlega: zero se shuru karo, har event jodo.
-
-### Projection screen ke liye hai
-
-Read model write model ki nakal nahi hoti. Projection ek table hai jo ek screen ke sawal ke shape mein bani hai. Balance screen ko ek number chahiye. History screen ko teen lines chahiye. Dono tables alag ho sakti hain, kyunki dono sawal alag hain. Reader lamba log shuru se nahi ghumta. Har screen pe poora log padhna mehnga ho sakta hai. Reader projection padhta hai.
-
-Projection log se peeche chal sakti hai. Worker events ek ek karke lagata hai. `ProjectionLag` `logged` 10 aur `applied` 7 rakhta hai. Farq 10 minus 7 hai, print 3 hai. Woh teen events log mein hain aur screen pe abhi nahi. User purana balance dekh sakta hai. Isliye "command likha, screen turant badli" ka wada mat karo jab projection alag chal rahi ho. Lag 3 is lesson ka assumption hai. Log 12 aur applied 7 hota to farq 5 hota. Peeche chalna rule hai. 3 ko kisi product ka naapa hua delay mat kaho.
-
-### Rebuild aur shape ka daam
-
-Projection galat ho to use hata kar log dubara fold karo. 0 se shuru, har event, naya 80. Sach log mein hai, screen mein nahi. Current row pe yeh raasta nahi hai. Wahan purana number chala gaya, aur aap use wapas nahi la sakte.
-
-Daam do jagah dikhta hai. Pehla, har event store hota hai. Chhoti screen ke liye yeh extra jagah hai, kyunki aapne sirf aakhri 80 chahiye tha aur aapne poori list rakh li. Doosra, event ka shape badle to consumers badalne padte hain. Naya field aaya aur purani projection use na samjhe, to fold ruk sakta hai ya galat number bana sakta hai. Purani line ko chupchap edit mat karo. Naya event type jodo, ya version rakho, taaki purana consumer purani line padh sake.
-
-Jahan ek updated row kaafi hai, wahan event sourcing mat lagao. Sirf current balance, bina history ke, ek row se chal sakta hai. Wahan lag nahi hota, extra log nahi hota, aur shape badalne ka darr nahi hota. History, rebuild, ya alag screen chahiye tab log aur projection lo.
-
-:::diagram
-title: Command fact banta hai, phir screen
-caption: Command rule ke baad event log mein judta hai. Projection us fact ko ek screen ki table pe lagati hai, aur reader teen events peeche ho sakta hai.
-lane: command | event log | projection | reader
-:::
-
-| | one current row | event log plus projection |
-| --- | --- | --- |
-| Kya hai | Aakhri balance ek row mein | Facts ka log, screen alag table |
-| Screen kaise padho | Wohi row seedha padho | Projection padho, log mat ghumo |
-| Purani bug kaise theek karo | Purana number wapas nahi aata | Log dubara fold karo, 0 se 80 |
-| Kab use karo | Sirf current balance | History, rebuild, alag screens |
-| Common pitfall | 30 kab kata, yeh pata nahi | Lag 3, shape badle to consumers |
-
-Kaun sa chunoon? Sirf aakhri balance ho to ek updated row. History ya dubara fold chahiye to event log aur projection. 80 aur 3 is lesson ke outputs hain. Inputs badlo to prints badlenge.
-
-Dobara. Fold 0 se +100, phir -30, phir +10 karta hai aur 80 deta hai. Projection 10 mein se 7 laga chuki hai, isliye 3 peeche hai. Log sach hai jab aapko history chahiye. Row kaafi hai jab aapne history chhod di ho.
+Requirement yeh hai: har write ka full immutable audit trail rakho, reads ko < 10 ms mein serve karo, aur projection lag ko observable aur idempotent rakho.
 
 ## Example
 
-Pehle fold. Phir lag. Guess: 80, phir 3.
+Brute ka matlab pehla seedha tarika hai. Brute design mein ek hi normalized SQL table par heavy `JOIN` queries aur transactional `UPDATE` writes saath chalti hain. Reporting queries write locks block karti hain aur audit history ke liye alag fragile triggers lagane padte hain.
 
-```java FoldBalance.java run
-public class FoldBalance {
-    public static void main(String[] args) {
-        // fold +100, -30, +10 from a zero balance
-        int[] events = {100, -30, 10};
-        int balance = 0;
-        for (int event : events) balance += event;
-        System.out.println(balance);
-    }
-}
-```
+Better ka matlab ek step aage hai, lekin ek kharabi ke saath. Better design mein events append-only log mein likhe jaate hain, lekin har read par `0` se saare events replay kiye jaate hain (no CQRS read projection, no snapshots). 100,000 events wale account ka balance padhne mein 450 ms+ lag jaate hain.
 
-**Expected output**
+Optimal ka matlab CQRS + Event Sourcing + periodic Snapshots + idempotent Projections hai. Neeche diya gaya diagram command aur query paths ko alag dikhata hai.
 
-```output
-80
-```
-
-```java ProjectionLag.java run
-public class ProjectionLag {
-    public static void main(String[] args) {
-        // 10 events are in the log and 7 are applied to the read model
-        int logged = 10;
-        int applied = 7;
-        System.out.println(logged - applied);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-```
-
-`FoldBalance` ki comment kehti hai ki fold zero balance se shuru hota hai. `events` wali line `{100, -30, 10}` rakhti hai. Agli line `balance` ko 0 karti hai. Loop har event ko balance mein jodta hai. Pehle 100. Phir 100 aur -30 milkar 70. Phir 70 aur 10 milkar 80. `println` 80 likhta hai. Is file mein current row nahi hai. Sirf events hain, aur fold unse aakhri number banata hai.
-
-`ProjectionLag` ki comment kehti hai ki log mein 10 events hain aur read model pe 7 lage hain. `logged` 10 hai. `applied` 7 hai. `println` 10 minus 7 likhta hai, yaani 3. Woh 3 screen pe abhi nahi aaye. Yeh ghadi ka time nahi hai. Yeh baaki events ki ginti hai. Dono numbers lesson ke inputs hain.
-
-Khud try karo. Sirf +100 aur -30 fold karo to kitna banta hai? File kya print karti hai?
-
-:::answer
-70. 100 aur -30 ka yog 70 hai. File `{100, -30, 10}` fold karti hai, isliye 80 print hota hai. Teesra event hatao to 70 banta hai. `ProjectionLag` phir bhi 3 print karta hai, kyunki uske inputs 10 aur 7 hain.
+:::diagram
+title: CQRS separates command log from read projections
+caption: Commands append immutable events to the Event Store. An async Projector updates the Read Projection DB with checkpoints, serving fast queries.
+lane: Command API | Event Store (Append Log) | Async Projector | Read Projection DB
 :::
+
+Neeche ek realistic immutable domain event contract hai jo optimistic concurrency (`expectedVersion`) ke saath append hota hai:
+
+```json
+{
+  "eventId": "evt_9012a",
+  "aggregateId": "wallet:usr_42",
+  "version": 10,
+  "type": "WalletDebited",
+  "amountInr": 30,
+  "occurredAt": "2026-01-15T10:12:00Z"
+}
+```
+
+Aur event store + idempotent projection table schema aise dikhta hai:
+
+```sql illustrative
+CREATE TABLE domain_events (
+  aggregate_id TEXT NOT NULL,
+  version INT NOT NULL,
+  event_type TEXT NOT NULL,
+  payload JSONB NOT NULL,
+  PRIMARY KEY (aggregate_id, version)
+);
+-- Projection tracks last_applied_version so replayed events are idempotent
+```
+
+Ab replay latency, snapshot sizing, aur projection lag ka math dekho:
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Full replay without snapshot | 100,000 events/aggregate (~4.5 us/event) | ~450 ms per read/command load! |
+| Replay with snapshot (`N = 500`) | Load snapshot + replay max 500 events | ~2.2 ms load time (~200x faster) |
+| Read projection query | Pre-materialized `wallet_summary` row | ~2 ms p99 `O(1)` lookup |
+| Async projection lag | 5,000 events/s, 50 ms consumer delay | ~250 events lag between write & read DB |
+| Storage growth | 1M events/day * 300 bytes/event | ~300 MB/day (~110 GB/year raw) |
+
+Trade-off yeh hai: CQRS + Event Sourcing complete audit trail, zero read-write lock contention, aur multiple read views (SQL + Search) deta hai. Lekin read projection **eventually consistent** hoti hai (`~50 ms` lag), aur event schemas evolve hone par purane events ke liye upcasters (version adapters) likhne padte hain.
+
+## Dry run
+
+Maan lo `wallet:usr_42` par `WalletCredited(+100)`, `WalletDebited(-30)`, aur `WalletCredited(+10)` events hain. Naya command `Debit(20)` aata hai. Command handler snapshot + recent events load karke balance `80` verify karta hai (`80 >= 20`) aur `domain_events` mein `(wallet:usr_42, version=10, WalletDebited(-20))` append karta hai. `PRIMARY KEY (aggregate_id, version)` concurrent double-spend ko rokta hai.
+
+Async Projector event `version=10` pick karta hai, check karta hai ki `wallet_summary.last_applied_version` `9` hai (`10 > 9`), balance `80 - 20 = 60` update karta hai, aur `last_applied_version = 10` save karta hai. Agar projector crash hokar event `10` dubara deliver kare, toh `10 <= 10` dekh kar woh duplicate apply skip kar deta hai.
 
 ## Common mistakes
 
-- Current row ko history ka sach kehna, jabki 30 kab kata yeh row nahi batati.
-- Lag 3 ko zero maan lena. Projection log se peeche chal sakti hai.
-- Event ki purani line edit karna. Log ke end pe naya fact judta hai.
-- Event ka shape badal kar purane consumers chhod dena.
-- Jahan ek updated row kaafi hai wahan bhi poora event log rakhna.
+- Har simple CRUD service mein CQRS + Event Sourcing lagana; unnecessary complexity aur eventual consistency bugs aate hain jahan simple SQL table kaafi thi.
+- Projectors ko non-idempotent banana (`balance = balance - 20` bina `last_applied_version` check kiye), jisse at-least-once broker redelivery par balance do baar kat jaata hai.
+- Snapshots ke bina lambi aggregate histories replay karna, jisse 100k events par command latency seconds mein pahunch jaati hai.
+- Eventual read projection lag ignore karna; user ko write ke turant baad read-your-writes chahiye toh command response se hi updated version return karo.
 
 ## Summary
 
-- **Fold.** +100, -30, aur +10 zero se jud kar balance 80 banate hain.
-- **Lag.** Log 10 aur applied 7 ka farq 3 hai, projection peeche chal sakti hai.
-- **Sach.** History chahiye to event log source of truth hai, ek current row nahi.
-- **Rebuild.** Purani screen galat ho to log dubara fold hota hai, 0 se lekar 80 tak.
-- **Daam.** Har event store hota hai, aur shape badle to consumers badalne padte hain.
+- **Immutable event log.** Event Sourcing current state overwrite karne ki jagah har change ko append-only event ke roop mein store karta hai.
+- **CQRS split.** Commands event store par optimistic concurrency (`PRIMARY KEY (aggregate_id, version)`) se likhte hain; queries fast denormalized projections padhti hain.
+- **Snapshots cut replay.** Har 500 events par snapshot lene se 100k-event replay latency ~450 ms se ~2.2 ms par aa jaati hai.
+- **Idempotent projectors.** `last_applied_version` track karo taaki duplicate event delivery par state corrupt na ho.
+- **Eventual read lag.** Read projection async lag (~50 ms) ke saath update hoti hai, isliye strict immediate reads ke liye command output ya primary state use karo.
 
-Agle chapter mein chat hai. Chat ka message ek event hai, jise aap thread mein fold kar sakte ho. Woh chapter chhote group ka fanout aur bade group ka pull dikhata hai.
+Agla chapter CRDTs dekhta hai jo multi-leader replicas ko bina central lock ke automatically merge karte hain.
 
 ## Practice
 
-1. `FoldBalance` kya print karta hai, aur 80 kaise banta hai?
+1. Agar ek aggregate par 100,000 events hain aur har event replay karne mein 4.5 microseconds lagte hain, toh bina snapshot ke vs every-500-events snapshot ke saath load time kitna hoga?
 
 :::answer
-80. Events 100, -30, aur 10 hain. Balance 0 se shuru hota hai. Pehle 100, phir 70, phir 80. Yeh fold hai. Is program mein current row nahi hai. Wahi teen events dubara chalao to wahi 80 aata hai.
+Bina snapshot ke `100,000 * 4.5 us = 450 ms` lagenge. Har 500 events par snapshot rakhne se worst case mein sirf 500 events replay karne padte hain: `500 * 4.5 us ≈ 2.25 ms` (~200x faster).
 :::
 
-2. Projection 3 peeche kyun ho sakti hai?
+2. `domain_events` table par `PRIMARY KEY (aggregate_id, version)` lagane se kya concurrency bug rukta hai?
 
 :::answer
-Log mein 10 events hain aur projection ne 7 lagaye. `ProjectionLag` 10 minus 7 print karta hai, jo 3 hai. Reader tab purani screen dekhta hai. Command likhte hi screen badal gayi, yeh wada mat karo jab worker baaki events abhi laga raha ho.
+Yeh optimistic concurrency control deta hai: agar do concurrent commands ek hi `version = 9` padh kar `version = 10` likhne ki koshish karein, toh ek insert primary key conflict se fail hokar retry hoga aur double-spend rukega.
+:::
+
+3. Projector mein `last_applied_version` track karna kyun zaroori hai?
+
+:::answer
+Message brokers at-least-once delivery dete hain, isliye wahi event dubara aa sakta hai. `if event.version <= last_applied_version` check karne se duplicate event skip ho jaata hai aur balance do baar update nahi hota.
+:::
+
+4. Event-sourced system mein event schema badalne par purane events kaise padhe jaate hain?
+
+:::answer
+Purane immutable events ko edit nahi kiya jaata; uski jagah read/replay time par **upcasters** (adapter functions) lagaye jaate hain jo `v1` event payload ko `v2` format mein transform kar dete hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Fold 80 kyun print hota hai?
+CQRS aur Event Sourcing kya ek hi cheez hain, ya alag-alag use ho sakte hain?
 ---
-`FoldBalance` balance ko 0 rakhta hai aur `{100, -30, 10}` ke har event ko jodta hai. 0 aur 100 milkar 100 hote hain. 100 aur -30 milkar 70 hote hain. 70 aur 10 milkar 80 hote hain. `println` wahi 80 likhta hai. Yahi fold hai: shuru zero, har fact lagao, aakhri number current state. Current row is file mein nahi hai. Array badloge to print badlega, zero se jodne ka rule nahi.
+Dono alag patterns hain jo aksar saath use hote hain. Aap Event Sourcing ke bina bhi CQRS use kar sakte hain (jaise Postgres primary par writes aur CDC/Debezium se Elasticsearch mein reads). Aur Event Sourcing bhi bina alag read DB ke chal sakta hai, par scale par CQRS projections zaroori ho jaati hain.
 :::
 
 :::qa
-Projection lag 3 ka matlab kya hai?
+User ne abhi order place kiya aur turant `/orders` page par gaya, par projection 50 ms peeche hai—ise kaise handle karte ho?
 ---
-Log mein 10 events hain aur read model pe 7 lag chuke hain. `ProjectionLag` 10 minus 7 print karta hai, isliye 3. Woh teen facts sach ho chuke hain, screen pe abhi nahi. Projection log se peeche chal sakti hai kyunki worker alag chal raha hota hai. User purana balance dekh sakta hai. 3 is lesson ka assumption hai, kisi product ka naapa hua delay nahi. Log aur applied badlo to farq badlega.
+Teen tarike hain: (1) Command API response mein hi naya state return kar do taaki UI optimistically render kare, (2) Query par `minVersion` pass karo aur agar projection peeche ho toh brief wait/fallback kare, ya (3) UI ko projection lag ke liye designed rakho.
 :::
 
 :::qa
-Event log aur ek current row mein farq kya hai?
+Event Sourcing mein GDPR "Right to be Forgotten" (user PII delete karna) kaise implement karte hain?
 ---
-Current row sirf aakhri balance rakhti hai. Usse yeh nahi pata chalta ki +100 hua, phir -30, phir +10. Event log har fact append karta hai, purani line edit nahi hoti. Screen projection padhti hai, jo un facts se bani table hai. Bug purani projection mein ho to aap log ko 0 se dubara fold karte ho aur 80 wapas bana lete ho. Sirf row ho to purana number chala gaya.
+Kyunki event log immutable hai, PII fields (name, email) ko ek per-user encryption key se encrypt karke event mein rakhte hain (crypto-shredding). Jab user deletion maangta hai, toh key vault se us user ki key delete kar dete hain—events immutable rehte hain par PII unreadable ho jaati hai.
 :::
 
 :::qa
-Event sourcing kab nahi lagana?
+Projection ko naye business requirement ke liye rebuild kaise karte hain?
 ---
-Jahan ek updated row kaafi ho, jaise sirf current balance, bina history ke. Wahan extra log, lag, aur event ke shape ka kharcha bekaar hai. Shape badle to purane consumers badalne padte hain, nahi to fold galat number bana sakta hai. History, rebuild, ya alag screen chahiye tab log rakho aur projection alag banao. Is lesson ke prints 80 aur 3 hain. Unhe product ka traffic mat kaho.
+Kyunki source of truth complete event log hai, aap ek naya projection table/index bana kar offset `0` se saare historical events replay kar sakte hain, aur catch up hone par read traffic naye table par switch kar sakte hain.
 :::
+
+:::qa
+Kya CQRS + Event Sourcing har microservice ke liye sahi hai?
+---
+Nahi. Yeh financial ledgers, audit-heavy workflows, aur complex read/write scaling ke liye great hai. Simple CRUD services (settings, user preferences) mein yeh unnecessary operational overhead aur eventual consistency complexity jodta hai.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke official docs hain jin par yeh course khada hai.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

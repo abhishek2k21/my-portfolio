@@ -75,7 +75,7 @@ EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
 ```
 
-Final history should not show `mvn`. The sizes are examples. The text below is example output, not a live server.
+Final history should not show `mvn`. The sizes are examples.
 
 ```bash history-final.sh
 docker history demo-api:1

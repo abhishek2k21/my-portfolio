@@ -54,7 +54,7 @@ Content dekhna ho to blob choose karo, naam dekhna ho to tree, aur save ka point
 
 ## Example
 
-`~/demo` mein `git init` karo, taaki commands ek repo ke andar chalein. Pehli command `hello` aur newline ka blob likhti hai. `-w` object save karta hai. Bina `-w` ke `cat-file` object nahi dhoondhega. Neeche ka text example output hai, live server nahi.
+`~/demo` mein `git init` karo, taaki commands ek repo ke andar chalein. Pehli command `hello` aur newline ka blob likhti hai. `-w` object save karta hai. Bina `-w` ke `cat-file` object nahi dhoondhega.
 
 ```bash blob-id.sh
 printf 'hello\n' | git hash-object -w --stdin

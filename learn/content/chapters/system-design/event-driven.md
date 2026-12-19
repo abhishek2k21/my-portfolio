@@ -2,167 +2,156 @@
 title: "Event-driven architecture"
 slug: event-driven
 section: system-design
-description: "Outbox flags 1, 1, 0, 1 ka gap 1 hai. Version 3, known 2, accept 0 hai."
+description: "Outbox pattern order row aur event ko ek transaction mein rakhta hai, aur schema version consumer ko unknown v3 payload se bachata hai."
 tags: ["events","outbox","schema"]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Service apni row bacha le aur kisi ko batana bhool jaaye, ya sabko bata de aur phir row rollback ho jaaye. Interviewer poochta hai agla step kaun decide karta hai, aur row aur event saath kaise rehte hain. Asli job mein order bina notice ke na bache, aur listener aise notice pe kaam na kare jiska order rollback ho chuka ho. Is lesson ki assumption yeh hai: chaar outbox flags 1, 1, 0, aur 1 hain, gap 1 hai, aur event version 3, known 2, accept 0 hai. Yeh kisi product ki missing-event rate nahi hai.
+Service apni row bacha le aur kisi ko batana bhool jaaye, ya sabko bata de aur phir row rollback ho jaaye. Interviewer poochta hai agla step kaun decide karta hai, aur row aur event saath kaise rehte hain. Asli job mein order bina notice ke na bache, aur listener aise notice pe kaam na kare jiska order rollback ho chuka ho. Is lesson mein 4 orders ke outbox flags `1, 1, 0, 1` se 1 gap banta hai, aur version 3 event known version 2 wale consumer pe reject hota hai.
 
 ## Definition
 
-Event-driven design mein service apni likhai khatam karti hai aur event publish karti hai. Event ek record hai ki kuch ho chuka. Doosri services react karti hain. Choreography ka matlab hai koi conductor nahi: har service jaanti hai kaun se events uske kaam ke hain aur woh kya karegi. Orchestration ka matlab hai ek service baaki ko agla step, order mein, batati hai. Outbox row aur event ko ek hi database likhai mein rakhta hai, taaki ek bache aur doosra na kho jaaye.
+Event-driven design mein service apni likhai khatam karti hai aur event publish karti hai. Event ek record hai ki kuch ho chuka, aur doosri services react karti hain. Choreography mein koi conductor nahi hota: har service jaanti hai kaun se events uske kaam ke hain aur woh kya karegi. Naya listener baaki ko badle bina jud sakta hai, par chhuta hua event chup rehta hai aur poora flow ek jagah nahi dikhta. Orchestration mein ek conductor service baaki ko order mein agla step batati hai. Steps ek jagah padhne aasan hain, par conductor bottleneck aur single point of change ban sakta hai.
 
-Notice board socho. Har desk woh notices padhta hai jo uske kaam ki hon, aur apna agla kaam khud karta hai. Koi doosre desk ko hukm dene nahi jaata. Jo supervisor har desk ko order mein bulaye, woh doosri shape hai: padhna aasan, aur bhar jaana bhi aasan.
+Transactional outbox pattern dual-write split ko band karta hai. Order row aur outbox row ek hi database transaction mein likhe jaate hain: dono rows bachti hain, ya koi nahi. Ek relay publisher outbox padhta hai aur broker ko bhejta hai. Event schema payload ki shape aur version carry karta hai. Consumer jo version 1 aur 2 samajhta hai, version 3 ko reject kare, fields guess na kare.
 
-Chhota example: flags 1, 1, 0, aur 1 mein ek 0 hai, aur `OutboxGap` 1 print karta hai. Consumer jo version 1 aur 2 jaanta hai, version 3 ko accept nahi karta, isliye `SchemaFit` 0 print karta hai.
-
-## How it works
-
-### Conductor nahi, ya ek conductor
-
-Choreography mein conductor nahi hota. Har service jaanti hai kaun se events uske kaam ke hain, aur event aane pe woh kya karegi. Nayi service sun sakti hai, baaki ko badle bina. Daam yeh hai ki flow loose rehta hai aur use follow karna mushkil hota hai. Ek service kholo to har step nahi dikhta. Chhuta hua event chup rehta hai: agle desk ne notice suna hi nahi, aur koi ek jagah us khamoshi ki report nahi karti.
-
-Orchestration ek service ko zimma deti hai. Woh conductor baaki ko agla step, order mein, batata hai. Flow padhna aasan hai, kyunki steps ek jagah baithe hain. Daam yeh hai ki conductor bottleneck ban sakta hai, aur ek aisi jagah ban sakta hai jise up rehna hi hai. Har naya step usi ek service ka badlaav hai. Choreography loose rehti hai. Orchestration padhne mein seedhi rehti hai. Chunav isi trade se hota hai, kisi product ke private diagram se nahi.
-
-### Row aur notice, saath
-
-Outbox pattern ek phat ko band karta hai. Order commit karke event bhejna bhool jao, yeh mana hai. Order bach jaayega aur kisi ko pata nahi chalega. Event bhej kar order rollback kar do, yeh bhi mana hai. Listener aise order pe kaam kar baithega jo hai hi nahi. Ilaj ek database transaction hai: dono rows saath bachti hain, ya koi nahi. Order row aur outbox row usi transaction mein likho. Publisher outbox padhta hai aur bhejta hai. Publisher send ke baad, row ko sent mark karne se pehle, crash ho jaaye to woh do baar bhej sakta hai. Repeat gap nahi hai. Gap ka matlab hai outbox row likhi hi nahi gayi.
-
-Yahan chaar orders ke outbox flags 1, 1, 0, aur 1 hain. 1 ka matlab hai outbox row order ke saath likhi gayi. 0 ka matlab hai gap. `OutboxGap` zeros ginta hai aur 1 print karta hai. Teesra flag 1 hota to gap 0 hota. File 0 rakhti hai, isliye 1 print karti hai. Yeh flags lesson ke inputs hain, naapi hui miss rate nahi.
-
-Event schema payload ki shape hai, woh fields jo record le jaata hai, aur uspe version hota hai. Consumer jo version 1 aur 2 samajhta hai, version 3 ko reject kare, fields guess na kare. Guess naye field ko galat matlab de deta hai. `SchemaFit` accepted ko 1 tabhi rakhta hai jab event version known version se bada na ho. Event version 3, known 2, us test pe fail hota hai, isliye accepted 0 hai, matlab accept nahi hua. Print 0 hai.
-
-:::diagram
-title: Order aur notice saath commit
-caption: Order row aur outbox row saath commit hote hain. Flags 1, 1, 0, aur 1 ek gap 1 chhodte hain.
-lane: order row | outbox row | publisher | listener
-:::
-
-| | choreography | orchestration |
+| | Choreography | Orchestration |
 | --- | --- | --- |
-| Kya hai | Har service un events pe react karti hai jo uske kaam ke hon | Ek service baaki ko agla step, order mein, batati hai |
-| Agla step kaun decide karta hai | Woh service jisne event suna | Conductor |
-| Failure | Chhuta event chup rehta hai, aur poora flow ek jagah nahi padh sakte | Conductor bottleneck ban sakta hai, aur ek jagah jo up rahe |
-| Kab use karo | Services alag rahein, aur naya listener baaki ko edit kiye bina jud sake | Steps ek jagah, order mein, padhne hon | 
-| Common pitfall | Jab step chale hi na, koi poora path na dikha sake | Har naya step conductor ka badlaav hai |
-
-Kaun sa chunoon? Choreography lo jab services alag rehni chahiye aur flow reactions ka set ho. Orchestration lo jab steps ek jagah padhne hon aur unka order sakht ho. Dono mein order row aur outbox row ek hi transaction mein likho. `OutboxGap` 1 print karta hai. `SchemaFit` 0 print karta hai. Teesra flag 1 kar do to gap 0 ho jaata hai.
-
+| Kya hai | Har service events pe react karti hai | Ek conductor service agla step batati hai |
+| Agla step kaun decide karta hai | Event sunne wali service | Conductor service |
+| Failure mode | Chhuta event chup rehta hai | Conductor bottleneck ban sakta hai |
+| Kab use karo | Services loose rahein, naya listener aasani se jude | Steps ek jagah strict order mein padhne hon |
 
 ## Example
 
-Pehle gap. Phir version. Guess: 1, phir 0.
+Brute ka matlab pehla seedha tarika hai: dual write, jahan service pehle order DB mein commit karti hai aur phir alag network call se broker ko event bhejti hai. Beech mein crash aane par 4 orders mein flags `1, 1, 0, 1` bante hain — yani 1 order bina event ke reh gaya (gap = 1).
 
-```java OutboxGap.java run
-public class OutboxGap {
-    public static void main(String[] args) {
-        // 1 means the outbox row was written with the order
-        int[] outbox = {1, 1, 0, 1};
-        int gap = 0;
-        for (int row : outbox) if (row == 0) gap += 1;
-        System.out.println(gap);
-    }
-}
-```
+Better ka matlab hai outbox table jorna, par unversioned payload bhejna. Row aur event saath commit hote hain, lekin jab producer naya field ya version 3 bhejta hai to purana consumer fields guess karta hai aur galat data save kar leta hai.
 
-**Expected output**
+Optimal ka matlab hai transactional outbox ke saath versioned event contract aur strict schema check. Dono rows ek transaction mein commit hoti hain, aur consumer `schema_version <= known_version` check karta hai.
 
-```output
-1
-```
-
-Har line pe, `outbox` 1, 1, 0, aur 1 rakhta hai. `gap` 0 se shuru hota hai. Loop har flag dekhta hai aur 1 jodta hai jab flag 0 ho. Sirf teesra flag 0 hai, isliye `gap` 1 ban jaata hai. `println` 1 print karta hai. Comment kehta hai 1 ka matlab hai outbox row order ke saath likhi gayi. 0 woh order hai jo bina notice ke bacha.
-
-```java SchemaFit.java run
-public class SchemaFit {
-    public static void main(String[] args) {
-        // consumer understands versions 1 through 2, and this event is 3
-        int eventVersion = 3;
-        int known = 2;
-        int accepted = eventVersion <= known ? 1 : 0;
-        System.out.println(accepted);
-    }
-}
-```
-
-**Expected output**
-
-```output
-0
-```
-
-Har line pe, `eventVersion` 3 hai aur `known` 2 hai. `accepted` 1 tabhi hota hai jab event version known version se bada na ho. Teen, 2 se bada hai, isliye ternary 0 leta hai. `println` 0 print karta hai, matlab accept nahi hua. Comment kehta hai consumer version 1 se 2 tak jaanta hai. Version 3 ke fields guess karoge to unka matlab galat padh jaayega.
-
-Khud try karo. Teesra flag 1 hota to gap kya hota?
-
-:::answer
-0. Flags 1, 1, 1, aur 1 mein koi zero nahi, isliye gap ki ginti 0 hai. File teesra flag 0 rakhti hai, aur `OutboxGap` 1 print karta hai. Version alag hai: version 3, known 2, phir bhi 0 print hota hai.
+:::diagram
+title: Order aur notice saath commit
+caption: Order row aur outbox row ek hi transaction mein commit hote hain, aur relay publisher versioned event listener tak bhejta hai.
+lane: order row | outbox row | publisher | listener
 :::
 
+Order aur outbox row ek hi atomic SQL transaction mein likhe jaate hain:
+
+```sql illustrative
+BEGIN;
+INSERT INTO orders (order_id, user_id, total_paise)
+VALUES ('ord_501', 'usr_88', 45000);
+
+INSERT INTO outbox_events (event_id, aggregate_id, event_type, schema_version, payload)
+VALUES ('evt_901', 'ord_501', 'OrderPlaced', 2, '{"order_id":"ord_501","total_paise":45000}');
+COMMIT;
+```
+
+Relay publisher broker ko yeh JSON event envelope bhejta hai:
+
+```json
+{
+  "event_id": "evt_901",
+  "event_type": "OrderPlaced",
+  "schema_version": 2,
+  "occurred_at": "2026-04-01T10:15:00Z",
+  "payload": {
+    "order_id": "ord_501",
+    "total_paise": 45000
+  }
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Dual-write gap (brute) | Outbox flags `[1, 1, 0, 1]` | 1 missing event out of 4 |
+| Outbox gap (optimal) | Atomic `orders` + `outbox_events` commit | 0 missing events |
+| Event payload size | 512 B JSON envelope per order | 512 MB per 1M events |
+| Relay polling lag | Poll interval = 100 ms (or CDC tail) | <= 100 ms publish delay |
+| Schema check | Event v3 vs consumer known v2 | Rejected to DLQ (no guessing) |
+
+## Dry run
+
+Maan lo checkout service `ord_501` place karti hai. Ek hi transaction mein `orders` row aur `outbox_events` row (`schema_version: 2`) commit hoti hain. Relay publisher `evt_901` padhta hai aur broker pe publish karta hai, phir `published_at` mark karta hai. Agar mark karne se pehle relay crash ho, to woh dubara bhej sakta hai, par gap kabhi 1 nahi hota. Consumer `evt_901` receive karta hai, dekhta hai `schema_version` 2 hai jo uske known version 2 ke andar hai, aur order process kar deta hai. Agar producer galti se version 3 bheje, to consumer use guess karne ke bajaye DLQ mein bhej deta hai.
 
 ## Common mistakes
 
-- Order commit karke event baad mein bhejna. Beech ka crash row chhod jaata hai, notice nahi.
-- Event bhej kar order rollback kar dena. Listener aise order pe kaam karta hai jo hai hi nahi.
-- Version 3 ke fields guess karna. Consumer 1 aur 2 jaanta hai, aur `SchemaFit` 0 print karta hai.
-- Choreography mein conductor dhundhna. Koi nahi hai, isliye poora flow ek file mein nahi hota.
-- Gap 1 ko naapi hui miss rate kehna. Flags 1, 1, 0, aur 1 lesson ke inputs hain.
+- Order commit karke event alag call mein bhejna; beech ka crash row chhod jaata hai, notice nahi.
+- Event bhej kar order rollback kar dena; listener ghost order pe kaam kar baithta hai.
+- Version 3 ke unknown fields guess karna instead of schema check se reject karna.
+- Choreography mein conductor dhundhna; wahan flow reactions mein banta hai, ek file mein nahi.
+- Outbox flags ke lesson gap 1 ko production ki naapi hui miss rate kehna.
 
 ## Summary
 
-- **Choreography.** Har service un events pe react karti hai jo uske kaam ke hon, aur conductor nahi hota.
-- **Orchestration.** Ek service baaki ko agla step batati hai, aur woh conductor bottleneck ban sakta hai.
-- **Outbox.** Order row aur outbox row ek hi database transaction mein likhte ho.
-- **Gap.** Flags 1, 1, 0, aur 1 mein ek missing row hai, aur `OutboxGap` 1 print karta hai.
-- **Schema.** Consumer jo version 2 jaanta hai, version 3 ko reject karta hai, aur `SchemaFit` 0 print karta hai.
-
-Outbox ek event hai jo row ke saath likha gaya. Agle chapter ka naam CQRS and event sourcing hai. Woh event log ko source of truth banata hai aur alag read model khada karta hai.
+- **Choreography vs Orchestration.** Choreography services ko loose rakhti hai; orchestration strict order ek jagah dikhata hai.
+- **Transactional outbox.** Order row aur outbox row ek hi database transaction mein commit hone chahiye.
+- **At-least-once relay.** Relay crash hone par duplicate bhej sakta hai, par outbox row kabhi miss nahi hoti (gap = 0).
+- **Schema versioning.** Consumer ko known version se bada payload guess karne ke bajaye reject karna chahiye.
+- **Idempotent consumers.** Relay ke duplicate deliveries ko handle karne ke liye har consumer ko `event_id` dedup karna chahiye.
 
 ## Practice
 
-1. `OutboxGap` kya print karta hai, aur teesra flag 1 ho to gap kya hota hai?
+1. Agar 4 orders ke outbox flags `[1, 1, 0, 1]` hain, to kitne orders bina event ke reh gaye, aur outbox transaction lagane pe yeh count kya hoga?
 
 :::answer
-1. Flags 1, 1, 0, aur 1 hain, aur unmein se ek hi 0 hai, isliye gap ki ginti 1 hai. Teesra flag 1 hota to koi flag 0 na hota aur gap 0 hota. File 0 rakhti hai, isliye `OutboxGap` 1 print karta hai. 1 ka matlab hai outbox row order ke saath likhi gayi.
+1 order bina event ke reh gaya kyunki teesra flag 0 hai. Transactional outbox mein order aur event ek hi `COMMIT` mein likhe jaate hain, isliye gap 0 ho jaata hai.
 :::
 
-
-2. `SchemaFit` 0 kyun print karta hai?
+2. Jab consumer sirf schema version 1 aur 2 samajhta hai aur version 3 aata hai, to use kya karna chahiye?
 
 :::answer
-Event version 3 hai aur known version 2 hai. Accepted 1 tabhi hota hai jab event version known version se bada na ho. Teen, 2 se bada hai, isliye accepted 0 hai, matlab accept nahi hua. Consumer version 3 ko reject kare, fields guess na kare. Guess naye field ko galat matlab de deta hai.
+Consumer ko version 3 reject karke DLQ mein bhejna chahiye, fields guess nahi karne chahiye. Guess karne se naye ya badle hue fields ka galat matlab nikal sakta hai.
 :::
 
+3. Choreography mein naya listener add karna orchestration se aasan kyun hota hai?
+
+:::answer
+Choreography mein koi central conductor nahi hota. Naya listener sirf broker se event subscribe karta hai bina producer ya doosri services ka code badle.
+:::
 
 ## Interview Q&A
 
 :::qa
-Outbox do failure modes kaise band karta hai?
+Outbox pattern dual-write ke kaun se do failure modes band karta hai?
 ---
-Ek failure order commit karti hai aur event bhejne se pehle mar jaati hai, isliye order bachta hai aur kisi ko pata nahi. Doosri event bhej deti hai aur phir order rollback kar deti hai, isliye listener aise order pe kaam karta hai jo hai hi nahi. Order row aur outbox row ek hi database transaction mein likho: dono rows bachte hain, ya koi nahi. Publisher outbox padhta hai aur bhejta hai. Flags 1, 1, 0, aur 1 mein ek gap hai, aur `OutboxGap` 1 print karta hai.
+Pehla failure: order commit ho jaaye aur event bhejne se pehle service crash ho jaaye, jisse silent data divergence hota hai. Doosra: event publish ho jaaye aur phir order rollback ho jaaye, jisse ghost order banta hai. Ek hi DB transaction mein dono rows likhne se dono saath commit ya rollback hoti hain.
 :::
-
 
 :::qa
-Gap 1 flags se kaise banta hai?
+Outbox relay crash hone par duplicate event aa sakta hai kya?
 ---
-1 ka matlab hai outbox row order ke saath likhi gayi. 0 ka matlab hai woh row missing hai. Flags 1, 1, 0, aur 1 hain, isliye ek order ka gap hai. Loop har 0 pe 1 jodta hai, aur `OutboxGap` 1 print karta hai. Teesra flag 1 hota to gap 0 hota. File 0 rakhti hai. Yeh flags lesson ke inputs hain, missing events ki naapi hui rate nahi.
+Haan. Agar relay broker ko event bhej de aur `outbox_events` row ko sent mark karne se pehle crash ho jaaye, to restart pe woh wahi event dubara bhejega. Isliye consumers ko `event_id` pe idempotent hona chahiye.
 :::
-
 
 :::qa
-Choreography aur orchestration mein farq kya hai?
+Choreography aur orchestration mein kab kaun sa chunna chahiye?
 ---
-Choreography mein conductor nahi hota. Har service jaanti hai kaun se events uske kaam ke hain aur woh kya karegi. Flow loose rehta hai, naya listener baaki ko edit kiye bina jud sakta hai, aur chhuta event chup rehta hai. Orchestration ka matlab hai ek service baaki ko agla step, order mein, batati hai. Steps ek jagah padhne aasan hain, aur conductor bottleneck ban sakta hai. Dono choice outbox ki zaroorat nahi mitaatin. Row aur event phir bhi saath commit hote hain.
+Choreography chuno jab services independent hon aur naye listeners aasani se judne chahiye. Orchestration chuno jab workflow ke steps strict order mein hon aur ek jagah visibility aur retry state chahiye.
 :::
-
 
 :::qa
-Version 3 ko 0 kyun milta hai?
+Schema evolution mein backward compatibility kyun zaroori hai?
 ---
-Event schema payload ki shape hai, version ke saath. Consumer version 1 aur 2 jaanta hai. `SchemaFit` accepted ko 1 tabhi rakhta hai jab event version known version se bada na ho. Version 3 us test pe fail hota hai, isliye accepted 0 hai, matlab accept nahi hua. Fields guess karne se reject behtar hai, kyunki naya field galat matlab se padh jaata hai. Print 0 hai, koi error string nahi.
+Purane consumers aur naye producers ek saath deploy nahi hote. Optional fields add karna aur `schema_version` check rakhna ensure karta hai ki consumer unknown breaking version ko guess na kare.
 :::
+
+:::qa
+Polling outbox ke alawa relay kaise banaya ja sakta hai?
+---
+Transaction log tailing (CDC, jaise Debezium) se. CDC database WAL padh kar `outbox_events` inserts ko near-real-time mein broker pe stream karta hai bina database pe baar-baar polling queries maare.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+
+1. [Amazon EventBridge](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html)
+2. [Amazon SNS fanout](https://docs.aws.amazon.com/sns/latest/dg/sns-common-scenarios.html)
+3. [PostgreSQL transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html)
+4. [PostgreSQL logical decoding (CDC)](https://www.postgresql.org/docs/current/logicaldecoding-explanation.html)
+5. [Redis Pub/Sub and Streams](https://redis.io/docs/latest/develop/data-types/streams/)
+6. [JSON Media Type (RFC 8259)](https://www.rfc-editor.org/rfc/rfc8259.html)

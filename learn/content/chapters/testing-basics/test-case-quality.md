@@ -4,7 +4,7 @@ slug: test-case-quality
 section: testing-basics
 description: "Useful case ka title behaviour bolta hai, steps chhote hote hain, aur expected result doosra insaan judge kar sakta hai. Ek case, ek behaviour."
 tags: ["test-case", "expected", "atomic"]
-code: java
+code: none
 template: concept
 ---
 
@@ -50,57 +50,25 @@ Case doosre case ke side effect pe nahi chalta. Dono apna dress le kar aate hain
 
 Doosra insaan judge kar sake to useful case chuno, kyunki expected `Cart line shows size S` ek matlab rakhta hai. `works` mat chuno, kyunki do log do faisle karte hain.
 
-Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh bhare hue case ko pass aur `works` ko weak kehte hain. Koi dress yahan khud nahi khulti.
-
 ## Example
 
-Pehla model title, steps, aur expected bharta hai. Pass hai ya weak? Guess karo.
+Pehla table ek strong aur ek weak test case ko saamne rakhta hai. Dono mein title aur steps bhare hain, par expected result alag hai.
 
-```java FilledCase.java run
-public class FilledCase {
-    public static void main(String[] args) {
-        // lesson model: a useful case has a behaviour title, short steps, and a judgeable expected result
-        String title = "Cart line shows size S";
-        String steps = "Open the dress. Choose S. Add it.";
-        String expected = "Cart line shows size S";
-        boolean filled = !title.isEmpty() && !steps.isEmpty() && !expected.isEmpty();
-        boolean judgeable = !expected.equals("works");
-        System.out.println(filled && judgeable ? "pass" : "weak");
-    }
-}
-```
+| Case ID | Title | Steps | Expected Result | Quality |
+| :--- | :--- | :--- | :--- | :--- |
+| TC-01 | Cart line shows size S | 1. Open the dress<br>2. Choose `S`<br>3. Add it to cart | `Cart line shows size S` | Strong (Judgeable) |
+| TC-02 | Cart line shows size S | 1. Open the dress<br>2. Choose `S`<br>3. Add it to cart | `works` | Weak (Vague) |
 
-Expected size S bolta hai. Pass aayega ya weak? Guess karke output padho.
+`TC-01` strong hai kyunki title behaviour bolta hai, steps chhote hain, aur expected `Cart line shows size S` hai. Doosra insaan cart line dekh kar haan ya naa keh sakta hai. Yeh ek behaviour hai; price is case mein nahi hai.
 
-```output
-pass
-```
+`TC-02` weak hai kyunki expected ka word `works` hai. Title aur steps bhare hain, phir bhi case weak hai. Do log `works` ka alag matlab nikalte hain—size `M` bhi kisi ko works lag sakti hai. `Cart line shows size S` us jhagde ko khatam karta hai.
 
-`pass` isliye hai kyunki title behaviour bolta hai, steps chhote hain, aur expected `Cart line shows size S` hai. Doosra insaan cart line dekh kar haan ya naa keh sakta hai. Yeh ek behaviour hai. Price is case mein nahi hai.
+Doosra table dikhata hai ki jab ek hi case mein do behaviours (`size` aur `price`) jod diye jaayein to kya hota hai, aur unhe kaise todna chahiye.
 
-Doosra model expected ko `works` rakhta hai. Line guess karo.
-
-```java WorksWord.java run
-public class WorksWord {
-    public static void main(String[] args) {
-        // lesson model: the expected result "works" is too vague for a second person to judge
-        String title = "Cart line shows size S";
-        String steps = "Open the dress. Choose S. Add it.";
-        String expected = "works";
-        boolean filled = !title.isEmpty() && !steps.isEmpty() && !expected.isEmpty();
-        boolean judgeable = !expected.equals("works");
-        System.out.println(filled && judgeable ? "pass" : "weak");
-    }
-}
-```
-
-Fields bhare hain, par expected `works` hai. Pass aayega ya weak? Guess karke output padho.
-
-```output
-weak
-```
-
-`weak` isliye hai kyunki expected ka word `works` hai. Title aur steps bhare hain, phir bhi case weak hai. Do log `works` ka alag matlab nikalte hain. Size M bhi kisi ko works lag sakti hai. `Cart line shows size S` us jhagde ko khatam karta hai.
+| Case ID | Behaviour | Steps | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| TC-03A | Size only | 1. Open the dress<br>2. Choose `S`<br>3. Add to cart | `Cart line shows size S` | Clean |
+| TC-03B | Price only | 1. Open the dress<br>2. Choose `S`<br>3. Add to cart | `Cart line shows price 100` | Clean |
 
 Khud try karo. Expected `Cart line shows size S and price 100` hai. Yeh ek case rehne do ya todo, aur kyun?
 
@@ -122,16 +90,16 @@ Todo. Size aur price do behaviours hain. Red yeh nahi batayega kaun sa toota. Ek
 - **Steps.** Steps chhote hote hain taaki doosra insaan unhe chala sake.
 - **Expected.** `Cart line shows size S` judge hota hai. `works` nahi hota.
 - **Ek behaviour.** Ek case ek rule pakadta hai. Size aur price alag hain.
-- **Model.** Yeh programs pass aur weak dikhate hain. Yeh test tool nahi hain.
+- **Judgeable.** Strong case woh hai jise doosra insaan bina sawaal poochhe pass ya fail bol sake.
 
 Agla course UI Automation hai. Wahan wahi case repeat hoga jo yahan judge hone layak ban chuka hai.
 
 ## Practice
 
-1. Title, steps, aur expected teeno bhare hain. Expected `works` hai. Model kya print karega?
+1. Title, steps, aur expected teeno bhare hain, par expected `works` hai. Yeh case strong hai ya weak, aur kyun?
 
 :::answer
-Model `weak` print karega. Bhara hona kaafi nahi. `works` do logon ke liye do matlab rakhta hai. Expected `Cart line shows size S` ho to wahi fields pass ho jaate hain.
+Yeh case weak hai. Bhara hona kaafi nahi. `works` do logon ke liye do matlab rakhta hai. Expected `Cart line shows size S` ho to wahi fields strong aur judgeable ho jaate hain.
 :::
 
 2. Ek case size S aur price dono maangta hai. Use kaise todoge?

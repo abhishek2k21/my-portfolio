@@ -107,7 +107,7 @@
       <p class="kicker"><a href="../">Kubernetes</a> · Chapter 7 of 10</p>
       <p class="lede">HPA replica count metric se badalta hai. CPU percent request ke against hota hai, limit ke against nahi.</p>
       <ul class="meta">
-        <li>8 min read</li>
+        <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=kubernetes">kubernetes</a> <a class="tag" href="../../../search/?tag=hpa">hpa</a> <a class="tag" href="../../../search/?tag=autoscaling">autoscaling</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-percent-request-se-banta-hai">Percent request se banta hai</a></li><li><a href="#hi-min-max-aur-metrics-server">min, max, aur metrics-server</a></li><li><a href="#hi-upar-jaldi-neeche-dheere">Upar jaldi, neeche dheere</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -150,11 +150,11 @@ spec:
         target:
           type: Utilization
           averageUtilization: 70</code></pre></figure>
-<p>Metrics na hon to TARGETS kya dikhayega, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.</p>
+<p>Metrics na hon to TARGETS kya dikhayega, yeh pehle guess karo.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       REFERENCE             TARGETS         MINPODS   MAXPODS   REPLICAS
 demo-web   Deployment/demo-web   &lt;unknown&gt;/70%   2         6         2</code></pre></figure>
 <p><code>&lt;unknown&gt;</code> ka matlab CPU number nahi mila. <code>70%</code> target file ka hai. REPLICAS <code>2</code> min pe pada hai. Yeh company ka live load nahi hai.</p>
-<p>Jab metric mile aur use request ke barabar ho, line aisi dikhti hai. Neeche ka text bhi example output hai. kubectl yahan nahi chal raha.</p>
+<p>Jab metric mile aur use request ke barabar ho, line aisi dikhti hai.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       REFERENCE             TARGETS   MINPODS   MAXPODS   REPLICAS
 demo-web   Deployment/demo-web   70%/70%   2         6         2</code></pre></figure>
 <p><code>70%/70%</code> ka matlab current average target ke barabar hai. Count badhega jab current percent target se upar rahe, max <code>6</code> tak. Limit <code>500m</code> is column ko nahi badalti.</p>
@@ -225,11 +225,11 @@ spec:
         target:
           type: Utilization
           averageUtilization: 70</code></pre></figure>
-<p>Guess what TARGETS shows when metrics are missing before you read the output. The text below is example output, not a live cluster.</p>
+<p>Guess what TARGETS shows when metrics are missing before you read the output.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       REFERENCE             TARGETS         MINPODS   MAXPODS   REPLICAS
 demo-web   Deployment/demo-web   &lt;unknown&gt;/70%   2         6         2</code></pre></figure>
 <p><code>&lt;unknown&gt;</code> means no CPU number arrived. <code>70%</code> is the target from the file. REPLICAS sits at the min, <code>2</code>. This is not a company live load.</p>
-<p>When the metric arrives and use matches the request target, the line looks like this. The text below is also example output. kubectl is not running here.</p>
+<p>When the metric arrives and use matches the request target, the line looks like this.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       REFERENCE             TARGETS   MINPODS   MAXPODS   REPLICAS
 demo-web   Deployment/demo-web   70%/70%   2         6         2</code></pre></figure>
 <p><code>70%/70%</code> means the current average equals the target. The count rises when the current percent stays above the target, up to max <code>6</code>. The limit <code>500m</code> does not change this column.</p>

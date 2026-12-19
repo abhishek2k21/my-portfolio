@@ -4,7 +4,7 @@ slug: test-types
 section: testing-basics
 description: "A test type is the question you ask. Functional asks if the rule holds, smoke if the build is alive, sanity if one fix holds, and regression if old rules still hold."
 tags: ["functional", "smoke", "sanity", "regression"]
-code: java
+code: none
 template: concept
 ---
 
@@ -44,58 +44,24 @@ Regression asks whether what used to hold still holds after the change. The old 
 
 Pick smoke when the question is whether the build is alive. Pick sanity when the question is one fix. Pick regression when the question is an old rule. Do not mix the three in one case, because the fail means something different.
 
-The programs below are lesson models. They are not a test tool. They print the question's label. No login page opens by itself here.
-
 ## Example
 
-The first model prints two questions: the login page opened, and the old fee rule still holds. Guess both labels.
+The first table separates smoke and regression: the first asks whether the login page opened, and the second asks whether the old fee rule still holds.
 
-```java SmokeRegress.java run
-public class SmokeRegress {
-    public static void main(String[] args) {
-        // lesson model: smoke asks if login opens, regression asks if the old fee rule holds
-        boolean loginOpens = true;
-        boolean oldFeeHolds = true;
-        if (loginOpens) {
-            System.out.println("smoke:login-opens");
-        }
-        if (oldFeeHolds) {
-            System.out.println("regression:old-fee-rule");
-        }
-    }
-}
-```
+| Case ID | Test Type | Question Asked | Check | Expected Result |
+| :--- | :--- | :--- | :--- | :--- |
+| TT-01 | `Smoke` | Is the build alive? | Open the login page URL | Login form loads without error |
+| TT-02 | `Regression` | Does the old fee rule still hold? | Run the old discount rule with fee `100` | Old total matches the existing rule |
 
-Is the first line smoke or regression? Guess, then read the output.
+The first row is `Smoke`, because the question is whether the login page opened. The second row is `Regression`, because the question is whether the old fee rule still holds. They are not one case. If login were shut, smoke would fail, and the old fee rule would stay a separate question.
 
-```output
-smoke:login-opens
-regression:old-fee-rule
-```
+The second table shows a `Sanity` case that checks only one bug fix.
 
-The first line is `smoke:login-opens`, because the question is whether the login page opened. The second line is `regression:old-fee-rule`, because the question is whether the old fee rule still holds. Both flags are true, so both lines appear. They are not one case. If login were shut, the first line would not appear, and the old fee rule would stay a separate question.
+| Case ID | Test Type | Target | Check | Expected Result |
+| :--- | :--- | :--- | :--- | :--- |
+| TT-03 | `Sanity` | One fee bug fix | Re-run the exact broken fee case | Fixed total displays correctly |
 
-The second model prints the question for one fix. Guess the label.
-
-```java SanityFix.java run
-public class SanityFix {
-    public static void main(String[] args) {
-        // lesson model: sanity asks if one bug fix holds
-        boolean oneFixHolds = true;
-        if (oneFixHolds) {
-            System.out.println("sanity:one-fix");
-        }
-    }
-}
-```
-
-One fix holds. Which type prints?
-
-```output
-sanity:one-fix
-```
-
-The line is `sanity:one-fix` because the question is one bug fix, not the whole old list. If `oneFixHolds` were false, this line would not print. The model does not say the other rules are safe. It only names this one fix.
+`TT-03` is sanity because the question is one bug fix, not the whole old list. This case does not claim the other rules are safe; it only verifies this one fix.
 
 Try it yourself. The login page does not open, and a fee fix has also arrived. Do you run smoke or sanity first, and why?
 
@@ -117,7 +83,7 @@ Run smoke first. You cannot judge the fix while the login page is shut. Sanity c
 - **Functional.** Whether the rule holds is the base question.
 - **Smoke.** Whether the build is alive, such as a login page that opens.
 - **Sanity and regression.** Sanity is one fix. Regression is the old rules.
-- **Model.** These programs print labels. They are not a test tool.
+- **Non-functional.** Speed, load, and security are separate questions; do not mix them into functional rule checks.
 
 The next chapter is Boundary Value Analysis. There you will look at `0`, `1`, `100`, and `101` on the edge of a range.
 

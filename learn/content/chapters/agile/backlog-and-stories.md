@@ -48,7 +48,7 @@ Story chuno jab yeh decide karna ho ki kya banega, kyunki kyun batata hai kab ru
 
 ## Example
 
-Do lines neeche hain. Output se pehle guess karo: tester kaun si line chala sakta hai. Neeche ka text example output hai, live server nahi.
+Do lines neeche hain. Output se pehle guess karo: tester kaun si line chala sakta hai.
 
 ```text
 Add a status column

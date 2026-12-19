@@ -93,7 +93,7 @@ pipeline {
 }
 ```
 
-Pehle andaaza lagao ki finished line stage ke baad aayegi ya pehle. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki finished line stage ke baad aayegi ya pehle.
 
 ```output
 compile the demo app

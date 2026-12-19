@@ -58,7 +58,7 @@ Pick a hard link when you need a second equal name on the same disk, and a symli
 
 ## Example
 
-The commands run inside `~/demo`. Owner, size, and time will differ on your machine. The text below is example output, not a live server.
+The commands run inside `~/demo`. Owner, size, and time will differ on your machine.
 
 ```bash list-demo.sh
 mkdir -p ~/demo

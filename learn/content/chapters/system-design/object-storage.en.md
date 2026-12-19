@@ -2,182 +2,159 @@
 title: "Object and blob storage"
 slug: object-storage
 section: system-design
-description: "A file of 25000000 bytes with parts of 8000000 needs 4 parts, and at second 150 the presign has 10 seconds left."
+description: "A 25,000,000-byte file with 8,000,000-byte parts requires 4 parts, and a presigned URL issued at second 100 with 60s TTL has 10 seconds left at second 150."
 tags: ["object","blob","presign"]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-A fresher uploads a photo of the fee receipt. The file is large, and the account key must not sit in the browser. An object store keeps the whole file as one object. Changing one byte in the middle is not this design. A presigned URL, also called a presign, is a temporary permission so the browser can upload or download without that key. In this lesson the presign was issued at second 100 with a TTL of 60, so at second 150 there are 10 seconds left. Multipart upload splits a big file. A file of 25_000_000 bytes with an 8_000_000 byte part needs 4 parts, because 3 parts hold only 24_000_000. An interviewer asks why the photo is not edited the way a disk is. Where you'll see this in a real job: a receipt, a notes PDF, and a profile photo land in this store. This is not a measured bill from an app.
+A student uploads a fee receipt photo or PDF: the file is large, and the storage account key must never sit in the browser. An object store keeps each file as an immutable blob plus metadata, so you never edit one byte in the middle like a block disk. A presigned URL grants short-lived upload permission (`issued = 100s, TTL = 60s` -> `10s` left at second `150`), and multipart upload splits `25,000,000` bytes into `8,000,000`-byte parts, requiring `4` parts.
 
 ## Definition
 
-An object is a blob plus its metadata. A blob is the bytes. Metadata is the key, the size, the content type, and the etag. The key is the name you look the object up by. The content type says what kind of bytes they are. The etag is a fingerprint of the bytes, so you can tell whether they changed. You do not edit one byte in the middle. You put a whole new object. A presign is a temporary permission. Multipart splits a big file into parts.
+An object pairs a raw blob (bytes) with metadata (`key`, `size`, `content-type`, `etag`). The ETag is a fingerprint of the bytes that changes whenever the object is replaced. Object stores do not support in-place middle-byte edits; a new `PUT` on the same key replaces the entire object.
 
-Picture a sealed envelope. To change one word you replace the whole envelope. You do not erase a single letter in the middle. A visitor slip dies in the evening. You do not hand the visitor the account key.
+A presigned URL is a cryptographically signed temporary permission scoped to one key, action (`PUT`/`GET`), and expiry (`issued + ttl`). If an upload stalls past expiry (`160s`), the client must request a fresh presign. Multipart upload splits large files into independent parts so a single failure retries only that part. Lifecycle rules move aging objects to cheaper cold tiers, and CDNs cache hot blobs at the edge while queryable metadata lives in a database.
 
-A tiny example: 25_000_000 bytes and a part of 8_000_000. `PartCount` prints 4.
-
-## How it works
-
-### Why the whole object, not one byte
-
-A block disk gives you sectors, so byte 40 can change in place. A file share gives you a path and a byte range. An object store gives you a key. A get returns the whole blob, and a put stores a whole new blob. A middle edit is not the API's job, because the store would still rewrite the blob. A new put on the same key replaces the old bytes. The etag changes with the fingerprint. The size is the new blob's size, and the content type, such as image/jpeg, stays separate metadata. The key can stay.
-
-To crop one corner of the receipt you put the new photo whole. The old photo does not remain on that key. If you need the old photo, keep a new key, such as receipt-v2. This lesson's code counts parts, not versions.
-
-### Why the presign dies at second 160
-
-If the account key reaches the browser, anyone who has it can read or write objects until you change the key. A presign is a URL on which the store has signed the key, the action, and the expiry. The browser uploads or downloads on that URL. It never holds the account key. In this lesson the URL was issued at second 100. TTL means time to live, and here it is 60 seconds. The death second is 100 + 60 = 160. At second 150, `issued + ttl - now` is 10. `PresignLeft` prints 10. At second 160, left is 0 and the URL is dead. At second 161, left is negative and the store rejects it. The file checks 150, not 161.
-
-A short TTL exists so a leaked URL stops working soon. A leaked account key does not stop until you rotate it. A presign is a permission, not the key. If an upload stalls and second 160 passes, you need a new presign. The old URL does no more work.
-
-### Why four parts, not three
-
-A multipart upload cuts a big file into parts. Each part travels on its own. If one part fails, you do not send the whole file again. Parts that already arrived stay. When every part is in, the store assembles one object. Until then the user does not get the whole photo.
-
-In this lesson the bytes are 25_000_000 and the part is 8_000_000. Plain integer division of 25_000_000 / 8_000_000 is 3. Three parts hold 24_000_000. The leftover 1_000_000 still needs a part, so 3 is wrong. The code adds `part - 1` before it divides: `(25000000 + 8000000 - 1) / 8000000` is 4. `PartCount` prints 4. Dropping the remainder would hide the fourth piece.
-
-A file of 16_000_000 bytes at the same part size is exactly 2 parts, because 2 * 8_000_000 = 16_000_000. The file still contains 25_000_000, so it still prints 4. Do not call 4 a product's upload setting.
-
-### Lifecycle, and a CDN caches the blob
-
-An old receipt is rarely opened. A lifecycle rule moves it to a colder tier, a storage class that is cheaper and slower to read. You do not copy by hand. The key stays and the tier changes. This lesson does not price that bill.
-
-A CDN can keep a copy of the blob near the user, so the same receipt image does not pull every byte from the origin. The key, the size, the content type, and the etag stay in the object store. A CDN hit does not mean the store forgot the object. If the etag changes, the cache key has to change too, or the old photo keeps showing.
-
-A question such as every receipt for roll number 17 is not a get-by-key. That query belongs in a database. The blob stays in the object store.
-
-:::diagram
-title: The browser puts the blob through a presign
-caption: The browser receives a presigned URL and puts the blob in the object store without ever holding the account key.
-lane: browser | presign | object store | blob
-:::
-
-| | block disk | file share | object store |
+| | Block disk | File share | Object store |
 | --- | --- | --- | --- |
-| What it is | Sectors, by byte offset | A path and a byte range | A whole blob by key, plus metadata |
-| How you change bytes | A middle byte can change in place | You can write a range | You put a whole new object |
-| Metadata | Thin, and the filesystem keeps it aside | Name and size on the path | Key, size, content type, etag |
-| When to use | A database's own disk | A shared office folder | A receipt photo, a PDF, a large file |
-| Common pitfall | Treating one sector as an object | Leaving the account key on the folder | Editing a middle byte, or treating a presign as the key |
-
-Which one should I pick? An object store for a receipt photo and a PDF. A block disk or a file share when a middle byte must change. Give the browser a presign, not the account key.
-
+| What it is | Sectors by byte offset | Path and byte range | Whole blob by key + metadata |
+| Byte edits | In-place middle byte | Byte-range writes | Full object replacement on `PUT` |
+| Metadata | Managed by filesystem | Name and size on path | Key, size, content-type, ETag |
+| When to use | Database storage volumes | Shared office folders | Receipt photos, PDFs, videos, backups |
 
 ## Example
 
-Parts first. Then the time left. Guess: 4, then 10.
+Brute is embedding the storage account key in browser JavaScript or uploading 25 MB in a single non-resumable `PUT`: a leaked key exposes the entire bucket, and a network drop at 90% forces a full 25 MB retry.
 
-```java PartCount.java run
-public class PartCount {
-    public static void main(String[] args) {
-        // 25_000_000 bytes, parts of 8_000_000, rounded up
-        int bytes = 25000000;
-        int part = 8000000;
-        int parts = (bytes + part - 1) / part;
-        System.out.println(parts);
-    }
-}
-```
+Better is proxying the 25 MB upload through application servers: the account key stays private, but app-tier memory and network bandwidth are wasted relaying blobs.
 
-**Expected output**
+Optimal pairs a short-lived presigned URL (`TTL = 60s`) with multipart upload (`ceil(25,000,000 / 8,000,000) = 4` parts) so the browser streams directly to object storage and retries only failed parts.
 
-```output
-4
-```
-
-`bytes` is 25000000 and `part` is 8000000. Plain `25000000 / 8000000` is 3 in integer division, and that falls short. The code computes `(25000000 + 8000000 - 1) / 8000000`. 32999999 / 8000000 is 4 in integer division. `println` writes 4. Three parts hold 24000000. The leftover 1000000 goes into the fourth part.
-
-```java PresignLeft.java run
-public class PresignLeft {
-    public static void main(String[] args) {
-        // issued at second 100, TTL 60, checked at second 150
-        int issued = 100;
-        int ttl = 60;
-        int now = 150;
-        int left = issued + ttl - now;
-        System.out.println(left);
-    }
-}
-```
-
-**Expected output**
-
-```output
-10
-```
-
-`issued` is 100, `ttl` is 60, and `now` is 150. `100 + 60 - 150` is 10. The URL dies at second 160. The check is at 150, so 10 seconds remain. `println` writes 10. The code does not check 160 or 161.
-
-Try it yourself. How many parts does a 16_000_000 byte file need at the same part size?
-
-:::answer
-2. 16000000 / 8000000 is exactly 2, with no remainder. The file still stores 25000000, so `PartCount` still prints 4. The print changes only after the byte count in the file changes.
+:::diagram
+title: The browser puts the blob through a presign
+caption: The browser receives a short-lived presigned URL and uploads multipart blob data directly to object storage without holding the account key.
+lane: browser | presign | object store | blob
 :::
 
+The browser uploads part 4 directly to object storage using the presigned URL:
+
+```http
+PUT /receipts/stu_17/fee.pdf?partNumber=4&uploadId=up_99&X-Amz-Expires=60 HTTP/1.1
+Host: s3.example.amazonaws.com
+Content-Length: 1000000
+Content-Type: application/pdf
+```
+
+The presign timing and multipart sizing contract in JSON:
+
+```json
+{
+  "key": "receipts/stu_17/fee.pdf",
+  "size_bytes": 25000000,
+  "part_size_bytes": 8000000,
+  "total_parts": 4,
+  "presign_issued_sec": 100,
+  "presign_ttl_sec": 60,
+  "checked_at_sec": 150,
+  "seconds_remaining": 10
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Multipart count | `ceil(25,000,000 / 8,000,000)` B | `4` parts (3 × 8 MB + 1 × 1 MB) |
+| Exact 2-part file | `16,000,000 / 8,000,000` B | `2` parts (0 remainder) |
+| Presign expiry time | Issued at `100s` + TTL `60s` | Expires at `160s` |
+| Remaining TTL at 150s | `160s - 150s` | `10s` remaining (`161s` -> rejected) |
+| App bandwidth saved | Direct browser-to-store upload | `25 MB` offloaded from app tier |
+
+## Dry run
+
+Suppose student `stu_17` uploads a `25,000,000`-byte PDF receipt. At `t = 100s`, the backend issues a presigned URL with a `60s` TTL (expiring at `t = 160s`), without exposing any storage account keys to the browser. The client splits the file into `8,000,000`-byte parts: `3` parts hold `24,000,000` bytes, so the remaining `1,000,000` bytes require part `4`. At `t = 150s`, the client `PUT`s part `4` — with `160 - 150 = 10s` left, the store accepts the part, assembles the multipart object, and returns a fresh `ETag` fingerprint.
 
 ## Common mistakes
 
-- Editing one byte in the middle of a blob. You put a whole new object.
-- Handing the account key to the browser. A presign is a temporary permission, not the key.
-- Calling the URL dead at second 150. Ten seconds remain. It dies at second 160.
-- Saying 3 parts. Three parts hold only 24_000_000, and the fourth takes the leftover 1_000_000.
-- Treating the CDN as the source of metadata. The blob can be cached. The key, the size, and the etag stay in the store.
+- Trying to edit a single byte in the middle of a blob; object stores replace the entire object on `PUT`.
+- Shipping the storage account key to browser code instead of issuing short-lived presigned URLs.
+- Calling a presigned URL expired at second `150` when `100 + 60 = 160s` leaves `10s`.
+- Answering `3` parts for `25,000,000` bytes at `8,000,000` per part; `3` parts hold only `24,000,000`.
+- Treating a CDN as the source for queryable metadata; structured queries belong in a database.
 
 ## Summary
 
-- **Object.** The blob is the bytes, and the metadata is the key, the size, the content type, and the etag.
-- **Replace.** A middle byte does not change. A new put on the same key replaces the whole object.
-- **Presign.** Issued at second 100, TTL 60, and at second 150 there are 10 seconds left.
-- **Parts.** 25_000_000 bytes with an 8_000_000 byte part need 4, by the ceiling.
-- **Place.** A CDN can cache the blob. Metadata you must query belongs in a database.
-
-The next chapter is SQL and NoSQL. Metadata you must query belongs in a database. The blob stays in the object store.
+- **Object model.** An object combines raw blob bytes with metadata (`key`, `size`, `content-type`, `etag`).
+- **Full replace.** Middle bytes never edit in place; a new `PUT` on the same key replaces the whole object.
+- **Presigned URLs.** Issued at `100s` with `60s` TTL, the URL expires at `160s` and has `10s` left at `150s`.
+- **Multipart math.** `(25,000,000 + 8,000,000 - 1) / 8,000,000 = 4` parts, allowing per-part retries.
+- **Storage + DB.** CDNs cache blobs, lifecycle rules move cold objects, and relational/NoSQL DBs handle metadata queries.
 
 ## Practice
 
-1. Why does `PartCount` print 4, not 3?
+1. With `25,000,000` bytes and an `8,000,000`-byte part size, why are `4` parts required instead of `3`, and how many parts does `16,000,000` bytes need?
 
 :::answer
-25000000 / 8000000 is 3 in integer division, and 3 parts hold only 24000000. The leftover 1000000 needs a fourth part. The code gets 4 from `(bytes + part - 1) / part`. A file of 16000000 would be 2 at this part size, and the file still prints 4.
+Three parts hold only `24,000,000` bytes, so the remaining `1,000,000` bytes require a fourth part (`ceil = 4`). A `16,000,000`-byte file divides evenly by `8,000,000`, requiring exactly `2` parts.
 :::
 
-
-2. How many seconds does the presign have left at second 150?
+2. If a presigned URL is issued at second `100` with a `60s` TTL, what happens at second `150` and second `161`?
 
 :::answer
-10. It was issued at 100, the TTL is 60, and it dies at 160. 160 minus 150 is 10. `PresignLeft` prints that. At second 161, left would be negative and the URL would be rejected. The file does not check that second.
+The URL expires at `100 + 60 = 160s`. At second `150`, `10` seconds remain so the upload succeeds; at second `161`, remaining time is `-1s` and the object store rejects it with `403 Forbidden`.
 :::
 
+3. Why should you not run "find all receipts over 500 for student 17" directly against object storage?
+
+:::answer
+Object storage is optimized for get-by-key lookups, not secondary-attribute filtering. Store searchable attributes in a database, query for the matching keys, and then fetch the blobs from object storage.
+:::
 
 ## Interview Q&A
 
 :::qa
-Why can you not change one byte in the middle of an object?
+Why does an object store disallow editing one byte in the middle?
 ---
-An object store keeps a whole blob under a key. A put writes a whole new set of bytes. A middle edit would still make the store rewrite the blob, so the API does not offer that path. A new put on the same key replaces the old bytes and changes the etag. A block disk can change a sector. A receipt photo belongs in the object store, not in that in-place edit.
+Object stores manage immutable blobs under keys with replication and erasure coding. Even a single-byte change would require rewriting the underlying blob, so the API exposes full-object `PUT` replacement that generates a new `ETag`.
 :::
-
 
 :::qa
-How long does the presign still live at second 150?
+How do presigned URLs improve both security and scalability?
 ---
-The URL was issued at second 100 and the TTL is 60, so it dies at second 160. 160 minus 150 is 10. `PresignLeft` prints 10. The browser never holds the account key. A short TTL exists so a leaked URL stops soon. At second 161, left is negative and the store rejects the URL.
+The browser never receives the master account key; it gets only a scoped, short-lived signed URL (`TTL = 60s`). In addition, bytes flow directly from the browser to object storage, offloading bandwidth and memory from app servers.
 :::
-
 
 :::qa
-Why do 25_000_000 bytes need 4 parts?
+Why is multipart upload essential for large files?
 ---
-The part is 8_000_000 bytes. Three parts hold 24_000_000, which is one million short of 25_000_000. Plain integer division gives 3 and drops the leftover piece. `(25000000 + 8000000 - 1) / 8000000` gives 4. `PartCount` prints that. A failed part can be sent again without sending the whole file.
+Splitting a 25 MB or 5 GB file into `8 MB` parts lets the client upload parts in parallel and retry only a single failed part on a network drop instead of restarting the entire file.
 :::
-
 
 :::qa
-After a CDN caches the blob, where does the metadata stay?
+How do you prevent stale CDN reads when an object is updated?
 ---
-A CDN can keep a copy of the blob near the user, so every download does not reach the origin. The key, the size, the content type, and the etag stay in the object store. A CDN hit does not mean the store forgot the object. If the etag changes, the cache key should change too. Listing every receipt for a roll number is a database question. The blob stays in the store.
+Prefer immutable versioned keys (such as `receipt-v2.pdf`) or content-hashed keys rather than overwriting the same key, or trigger CDN invalidation whenever the object's `ETag` changes.
 :::
+
+:::qa
+How do lifecycle policies reduce object storage costs?
+---
+Automated lifecycle rules transition rarely accessed receipts or logs after 30 or 90 days into cheaper cold storage tiers (such as S3 Glacier) while keeping the same object key.
+:::
+
+:::qa
+How do you handle an incomplete multipart upload if the client drops mid-way?
+---
+Parts that already uploaded remain staged in object storage until a `CompleteMultipartUpload` call assembles them. Configure a bucket lifecycle abort rule (e.g., abort incomplete multipart uploads after 7 days) so abandoned parts do not accumulate silent storage charges.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+
+1. [Amazon S3 presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)
+2. [Amazon S3 multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html)
+3. [Amazon S3 lifecycle management](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html)
+4. [HTTP ETag header (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html#name-etag)
+5. [MDN HTTP conditional requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests)
+6. [PostgreSQL metadata indexing](https://www.postgresql.org/docs/current/indexes-intro.html)

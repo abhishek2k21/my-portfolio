@@ -54,7 +54,7 @@ Pick SIGTERM first, and SIGKILL only when the process is still there after 15, b
 
 ## Example
 
-Looking from `~/demo` is the practice. `4242` is a tutorial PID. Confirm CMD first. The PID of `sleep` will differ on your machine. The text below is example output, not a live server.
+Looking from `~/demo` is the practice. `4242` is a tutorial PID. Confirm CMD first. The PID of `sleep` will differ on your machine.
 
 ```bash see-process.sh
 ps -ef

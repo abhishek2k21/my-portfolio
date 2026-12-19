@@ -2,164 +2,161 @@
 title: "CAP"
 slug: cap
 section: system-design
-description: "A partitioned stand-in that wants the newest data refuses 5 writes. One that always answers diverges by 5."
+description: "Trade-off between CP (consistency with rejections) and AP (availability with divergence) during a network partition, plus quorum math."
 tags: ["cap","partition","availability"]
-code: java
+code: none
 ---
 
 ## Why it matters
 
-When the network is cut in the middle, the two sides cannot talk. You choose between answering with the newest data and always answering. That choice is called CAP. It is not a slogan for an ordinary afternoon. An interviewer wants the decision during the split, not a poster for a healthy network. Where you'll see this in a real job: one write sits on two copies and the line between them breaks, so you either refuse one side or you let the copies disagree. This lesson has 5 writes. If you choose the newest data, 5 are refused. If you choose to always answer, the divergence is 5. These programs are concept models: one loop, one boolean, one count. They are not a cluster.
+When a network link between two data centers or availability zones breaks, the two sides cannot talk. During that split, a distributed system must choose: either answer only with the latest confirmed data and reject the minority side (CP), or keep answering on both sides and let copies temporarily diverge (AP). That choice is the CAP theorem. An interviewer does not want a healthy-network slogan; they want the concrete behavior during a split and how the cluster recovers. In production, this choice separates a payment ledger (CP) from a shopping cart or view counter (AP).
 
 ## Definition
 
-CAP means that during a network split you choose between answering with the newest data and always answering. That split is called a partition. Consistency here is whether readers see the latest write, which is the newest data. Availability here means the partitioned side still answers. It is not a green dashboard.
+CAP states that during a network partition (`P`), a distributed data store can guarantee either linearizable consistency (`C`) or full availability (`A`), but not both.
 
-CapRefuse sets partition and preferConsistency. All 5 writes take the refuse branch. The print is 5. CapDiverge turns the preference off, so the condition that refuses is false, all 5 writes are accepted, and divergence is 5 because a partition is on. When there is no partition, CAP does not force the choice. PACELC is the reminder that even then you trade latency against consistency. Latency is the wait the caller feels. The files do not model PACELC. They model the partition branch only.
+A partition (`P`) means nodes are split into isolated groups and packets between them are dropped. Consistency (`C`, specifically linearizability) means every read observes the most recent committed write, regardless of which node serves it. Availability (`A`) means every non-failing node returns a non-error response to every request, even if it has not seen the latest write.
 
-The requirement is this: during the split, say whether a side can answer. The estimate is 5 writes and one boolean. That is not a company's traffic. The high-level design is two lanes: answer both sides, and the copies may differ; stop one side, and the copies that still answer stay equal. The deep dive is the two programs. The trade-off comes after the number. Refusing saves one value and turns clients away. Answering serves the clients and lets the copies stay apart until they can talk again. If you cannot name the loss, the drawing is unfinished.
+When there is no partition, CAP does not force a choice, yet **PACELC** reminds us that you still trade off **L**atency versus **C**onsistency: synchronous replication adds cross-AZ latency, while asynchronous replication is fast but can serve stale reads.
+
+The requirement is explicit: define whether a partitioned minority rejects writes with `503` or accepts them locally, and specify how conflicts reconcile when the link heals.
 
 ## Example
 
-Brute means the first rough try: one bigger box, and a hope that it keeps up. Better means you split the work and still leave a hole, such as one hot piece, one old copy, or a retry that does the work twice. Optimal means the shape you would actually run: the diagram, plus a number you can compute again from the lesson inputs.
+Brute means the first naive approach. In a brute design, a team assumes the network never splits and promises both 100% availability and strong consistency during an outage. In reality, that causes silent data corruption or split-brain double writes.
 
-In this chapter the brute hope is that every client still gets the newest data during the split. Better stops one side or answers both, and never says the print, so the choice stays a slogan. Optimal is the two programs. Refuse prints 5. Diverge prints 5. You can compute both again from 5 writes.
+Better means an improved step that still leaves a flaw. A better design picks CP or AP on paper, but forgets fencing or quorum enforcement on the minority side, or picks AP without defining a conflict resolution rule (last-write-wins versus CRDTs).
+
+Optimal means explicit quorum rules and partition behavior: a CP system requires a majority quorum (`N/2 + 1`) so the minority rejects writes; an AP system accepts local writes and reconciles them using timestamps or vector clocks. The diagram below shows both paths during a partition.
 
 :::diagram
 title: One choice during a partition
 caption: During a partition, serving both sides lets the copies diverge. Refusing one side keeps the copies that still answer equal.
-lane: partition | answer both sides | copies may differ
-lane: partition | stop one side | copies stay equal
+lane: Network Partition | Serve Both Sides (AP) | Copies Diverge
+lane: Network Partition | Stop Minority Side (CP) | Quorum Stays Consistent
 :::
 
-This is a stand-in, not a cluster. A partition plus the consistency preference refuses every write in the loop.
+Below is a CP cluster policy contract where writes require a majority quorum and the minority partition rejects writes with `503`:
 
-```java CapRefuse.java run
-public class CapRefuse {
-    public static void main(String[] args) {
-        // concept-model: one loop stands in for a partitioned cluster that prefers consistency
-        boolean partition = true;
-        boolean preferConsistency = true;
-        int writes = 5;
-        int refused = 0;
-        for (int i = 0; i < writes; i++) {
-            if (partition && preferConsistency) refused++;
-        }
-        System.out.println(refused);
-    }
-}
+```yaml
+cluster_policy:
+  nodes: 5
+  mode: CP
+  write_quorum: 3
+  read_concern: linearizable
+  minority_partition_behavior: reject_with_503
+  heartbeat_timeout_ms: 1500
 ```
 
-**Expected output**
+When a client sends a write to the minority side, the API contract returns a clear retryable error:
 
-```output
-5
+```http
+POST /ledger/transfer HTTP/1.1
+Host: payments.internal
+
+HTTP/1.1 503 Service Unavailable
+Retry-After: 2
+Content-Type: application/json
+
+{"error": "QUORUM_UNAVAILABLE", "reachableNodes": 2, "requiredQuorum": 3}
 ```
 
-The same loop accepts writes when consistency is off. The print is how far the copies can diverge.
+Now look at the capacity, latency, and partition math for a 5-node cluster (3 in AZ-A, 2 in AZ-B):
 
-```java CapDiverge.java run
-public class CapDiverge {
-    public static void main(String[] args) {
-        // concept-model: one loop stands in for a partitioned cluster that prefers availability
-        boolean partition = true;
-        boolean preferConsistency = false;
-        int writes = 5;
-        int accepted = 0;
-        for (int i = 0; i < writes; i++) {
-            if (!(partition && preferConsistency)) accepted++;
-        }
-        int divergence = partition ? accepted : 0;
-        System.out.println(divergence);
-    }
-}
-```
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Cluster quorum | 5 nodes total (`floor(5/2) + 1`) | 3 nodes required for majority |
+| Healthy CP write latency | 1 ms local + 11 ms cross-AZ quorum ACK | 12 ms p99 write latency |
+| Healthy AP write latency | 1 ms local ACK, async replication | 1–2 ms p99 write latency |
+| Split (3 vs 2): CP minority | 2 nodes in AZ-B receive 400 RPS writes | 400 RPS rejected (`503`), 0 divergence |
+| Split (3 vs 2): AP minority | 2 nodes in AZ-B accept 400 RPS writes | 0 rejected, up to 400 writes/s diverge |
 
-**Expected output**
-
-```output
-5
-```
-
-In CapRefuse, `partition` is true and `preferConsistency` is true. The loop runs `i` from 0 through 4. Each pass adds 1 to `refused`. The end is 5, and the print is 5. These are not 5 machines. These are 5 refused writes. In CapDiverge the preference is false, so `partition && preferConsistency` is false, and the opposite of that is true. All 5 writes are accepted. The partition is on, so divergence equals the accepted count, and the print is 5 again. If the partition were false, divergence would be 0, because the line is `partition ? accepted : 0`. The file does not print that case. The comment says concept-model. Do not call the loop a cluster.
-
-Say the design in this order. The requirement: during the split, newest data or always an answer. The estimate: 5 writes, one boolean. The diagram: partition, answer both sides, or stop one side. The deep dive: refuse 5, diverge 5. The trade-off: refusing turns clients away. Answering lets the copies stay apart. A vendor name does not make the number more real. If the listener changes the writes to 7, do not repeat the old 5. With the same boolean, 7 are refused or the divergence is 7.
+The trade-off has two sides. CP (`reject_with_503`) protects data integrity and invariants like account balances, but causes an outage for clients routed to the minority zone. AP (`accept_both_sides`) keeps serving every client, but requires merging concurrent writes once the partition heals. State both sides clearly.
 
 ## Dry run
 
-Partition is true, prefer consistency is true, and the loop runs 5 times. Each pass adds 1 to refused. After 0 the count is 1, then 2, then 3, then 4, then 5. The print is 5. Then prefer consistency is false. The same 5 passes are accepted, because the condition that refuses is false. Divergence equals the accepted count, because the partition is on. The print is 5 again. Match both prints to this walk before you trust the diagram alone. The unit is writes, not machines.
+Suppose a 5-node cluster has 3 nodes in AZ-A and 2 nodes in AZ-B. A fiber cut drops packets between AZ-A and AZ-B. A client sends `POST /ledger/transfer` to a node in AZ-B.
+
+In CP mode, the AZ-B node checks quorum: only 2 nodes are reachable, which is below the required quorum of `3`. Without committing to disk, it returns `503 Service Unavailable` (`0` divergence). Meanwhile, the 3 nodes in AZ-A still form a quorum of `3` and continue accepting writes. If the same cluster were in AP mode, AZ-B would accept the write locally, and once the link healed, both sides would reconcile using timestamps or CRDT merge rules.
 
 ## Common mistakes
 
-- Applying CAP to a quiet network. The choice is about a partition.
-- Using the word availability for a green dashboard. Here it means the partitioned side answers.
-- Treating the loop as a real cluster. The comment says concept-model.
-- Promising both an unrefused service and the same copies during the split.
-- Calling 5 a measured outage count from a company. These are the lesson's writes.
+- Applying CAP to a healthy network; CAP only forces a choice during a partition (`P`), while normal operation trades off latency vs consistency (PACELC).
+- Treating CAP Availability as a 99.99% uptime SLA; in CAP, `A` means every non-failing node returns a non-error response to every request.
+- Promising both linearizable consistency and 100% availability during a network split, which is mathematically impossible.
+- Choosing an AP design without specifying how conflicting writes are resolved after healing (LWW, vector clocks, or CRDTs).
 
 ## Summary
 
-- **CAP.** During a network split you choose between answering with the newest data and always answering.
-- **Refuse.** The stand-in that wants consistency refuses 5 writes and prints 5.
-- **Diverge.** The stand-in that wants availability accepts 5 writes and prints a divergence of 5.
-- **Model.** These files are concept models. They are not a running cluster.
-- **No partition.** CAP does not force that choice. A trade of latency against consistency remains, and these files do not compute it.
+- **CAP choice.** During a network partition (`P`), a distributed store can guarantee linearizable consistency (`C`) or full availability (`A`), not both.
+- **CP behavior.** A 5-node cluster needs a majority quorum of `3`; the 2-node minority returns `503` on writes, keeping divergence at `0`.
+- **AP behavior.** Both partitioned sides accept writes (`0` rejections), requiring conflict reconciliation once the network heals.
+- **PACELC.** Even without a partition (`E` = Else), systems trade off Latency (`L`) against Consistency (`C`).
+- **Workload fit.** Payment ledgers and inventory locks demand CP; shopping carts, counters, and caches can use AP.
+
+The next chapter explores consistency models (strong, causal, eventual) and how reads and writes behave under each.
 
 ## Practice
 
-1. What does CapRefuse print?
+1. In a 5-node CP cluster split into 3 nodes on one side and 2 nodes on the other, which side accepts writes?
 
 :::answer
-5. All five writes are refused because the stand-in is partitioned and wants the newest data. Consistency here is whether a reader sees the latest write. The loop adds to refused on every pass, from 0 to 5.
+The 3-node side accepts writes because it meets the majority quorum `floor(5/2) + 1 = 3`. The 2-node minority side rejects writes with `503 Service Unavailable`.
 :::
 
-2. What does CapDiverge print?
+2. What trade-off does PACELC describe during a healthy (non-partitioned) network?
 
 :::answer
-5. All five writes are accepted, and that count is the divergence while the partition is on. The preference is false, so the condition that refuses does not run. The choice to always answer lets the copies stay apart.
+Under normal operation (`Else`), the system trades off Latency (`L`) versus Consistency (`C`): waiting for synchronous replica ACKs preserves strong consistency at higher write latency, while ACKing locally and replicating asynchronously lowers latency at the risk of stale reads.
 :::
 
-3. Why are these programs a concept model?
+3. If a 2-node minority partition in AP mode accepts 400 RPS of writes for 10 seconds, how many writes can diverge?
 
 :::answer
-One loop and one boolean stand in for a cluster. The build runs them. They do not open sockets and they do not drop packets. The comment itself says concept-model. Do not call 5 a running fleet.
+`400 * 10 = 4,000` writes are accepted locally on the minority side without the majority knowing; all of them must be reconciled when the partition heals.
+:::
+
+4. Why is CP preferred for a payment balance and AP for a shopping cart?
+
+:::answer
+Payment balances cannot tolerate stale reads or double-spending, so rejecting minority writes (CP) is safer. A shopping cart can merge items later (e.g., via a set-union CRDT) so users are never blocked from adding items (AP).
 :::
 
 ## Interview Q&A
 
 :::qa
-When does CAP apply?
+What does "Availability" mean precisely in the CAP theorem?
 ---
-When a partition stops the two sides from talking. CAP means that during that split you choose between answering with the newest data and always answering. On a healthy network you still choose latency against consistency, and that choice is named PACELC. These files do not compute that else case. They only show the partition branch, with 5 writes.
+In CAP, Availability does not mean a 99.9% uptime SLA. It formally means every request received by a non-failing node must receive a non-error response, without guaranteeing that the response contains the most recent write.
 :::
 
 :::qa
-What does the refuse path save?
+Can a distributed system be CA (Consistent and Available without Partition tolerance)?
 ---
-One value in the copies that still answer. A reader sees the latest write, because the refused side does not write. Clients on the refused side do not get the write. In this lesson all 5 writes are refused, and the print is 5. These are not 5 machines. These are 5 refused writes. The loss is that some clients get a refusal.
+Only a single-node database can be CA because it has no network partitions. In any multi-node distributed system, network partitions (switch failures, fiber cuts, long GC pauses) are inevitable, so real distributed systems choose between CP and AP.
 :::
 
 :::qa
-What does the diverge path allow?
+How does PACELC extend the CAP theorem?
 ---
-Both sides answer. The copies can hold different writes until the partition heals. The print is the count of those accepted writes. In this file the preference is false, all 5 are accepted, and the divergence is 5 because the partition is on. An answer always arrives. The newest data does not arrive on both sides at once.
+CAP only describes behavior during a partition (`P`), which is relatively rare. PACELC states: if there is a Partition, choose Availability or Consistency; Else (normal operation), choose Latency or Consistency. DynamoDB and Cassandra default to PA/EL, while Spanner is PC/EC.
 :::
 
 :::qa
-Why not call this a cluster test?
+What is split-brain and how does a CP cluster prevent it?
 ---
-Nothing connects two processes. The boolean is the partition. The page should say concept model, and the comment does say that. A loop that refuses five writes is not a partitioned cluster. Calling it a cluster is a bigger mistake than the refusal. Write the unit with the print: these are writes.
+Split-brain occurs when both sides of a partition believe they are the leader and accept conflicting writes. A CP cluster prevents it using majority quorums (`N/2 + 1`) and fencing tokens, because at most one partition can hold a majority of nodes.
 :::
 
 :::qa
-What is left when the network is fine?
+How do AP systems resolve conflicts after a partition heals?
 ---
-A trade of latency against how soon a read sees a write. Latency is the wait the caller feels. PACELC names that else case. These files do not compute it. CAP does not force the choice when there is no partition. If the partition were false, CapDiverge's divergence would be 0, because the line checks the partition. The file does not print that case.
+Common mechanisms include Last-Write-Wins (LWW, which can drop concurrent updates under clock skew), vector clocks (detecting concurrent versions for application-level merge), and CRDTs (Conflict-free Replicated Data Types) that merge deterministically.
 :::
 
 ## Problems
 
-Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis docs behind this course.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

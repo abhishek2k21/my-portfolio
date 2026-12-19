@@ -4,7 +4,7 @@ slug: estimation
 section: system-design
 description: "1000 users taking 20 actions print 20000 requests, and 20000 rows, 500 bytes, and 2 copies print 20000000 bytes."
 tags: ["estimation","assumption","storage"]
-code: java
+code: none
 ---
 
 ## Why it matters
@@ -29,7 +29,7 @@ Brute means the first simple try. Here the brute try is a round number with a un
 
 Better means a step that improves the try and still leaves a problem. The better step multiplies. It still rounds each input before the multiply. The real product stays hidden.
 
-Optimal means the way you can recompute from the lesson numbers. The optimal step is the diagram plus the programs. One program prints 20000. The other program prints 20000000.
+Optimal means the way you can recompute from the lesson numbers. The optimal step pairs the diagram with a YAML capacity contract and a sizing math table.
 
 :::diagram
 title: Lesson numbers, not a company's traffic
@@ -37,45 +37,35 @@ caption: These are lesson assumptions. If 10 percent of 1 million accounts are a
 lane: 1 million users | 10 percent active | 100 thousand a day
 :::
 
-Lesson assumption: 1000 users, 20 actions each. The print is the product.
+Here is the workload and storage sizing contract:
 
-```java DailyRequests.java run
-public class DailyRequests {
-    public static void main(String[] args) {
-        // lesson assumption, not a company's private traffic
-        int users = 1000;
-        int actions = 20;
-        int requests = users * actions;
-        System.out.println(requests);
-    }
+```yaml
+service: checkout-activity
+assumptions:
+  daily_users: 1000
+  actions_per_user_per_day: 20
+  bytes_per_row: 500
+  replication_factor: 2   # 1 primary + 1 replica
+  retention_days: 365
+```
+
+```json
+{
+  "daily_requests": 20000,
+  "avg_rps": 0.23,
+  "daily_raw_bytes": 10000000,
+  "daily_replicated_bytes": 20000000,
+  "yearly_replicated_gb": 7.3
 }
 ```
 
-**Expected output**
-
-```output
-20000
-```
-
-Lesson assumption: 20000 rows, 500 bytes each, one primary and one replica.
-
-```java StorageBytes.java run
-public class StorageBytes {
-    public static void main(String[] args) {
-        // lesson assumption: 20000 rows, 500 bytes each, primary plus one replica
-        long records = 20000L;
-        int bytesEach = 500;
-        int copies = 2;
-        System.out.println(records * bytesEach * copies);
-    }
-}
-```
-
-**Expected output**
-
-```output
-20000000
-```
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Daily requests | 1,000 users × 20 actions/day | 20,000 req/day |
+| Average RPS | 20,000 req / 86,400 s | 0.23 req/s |
+| Daily raw storage | 20,000 rows × 500 B/row | 10,000,000 B (10 MB) |
+| Daily replicated storage | 10 MB × 2 copies (primary + replica) | 20,000,000 B (20 MB) |
+| 1-year replicated storage | 20 MB/day × 365 days | 7.3 GB |
 
 The diagram shows a different assumption. 1 million accounts. 10 percent active. 100 thousand in a day. The rest of the estimate starts from that number. Do not add it to 20000. Those are two different lessons.
 
@@ -106,16 +96,16 @@ The next chapter names speed and an old value together. 960 there is a different
 
 ## Practice
 
-1. What does DailyRequests print?
+1. What does the daily requests formula produce?
 
 :::answer
-20000. That is 1000 times 20, a lesson count of requests, not a measured peak. The unit is the period you assumed, here 20 actions per day.
+20000 requests/day. That is 1000 times 20, a lesson count of requests, not a measured peak. The unit is the period you assumed, here 20 actions per day.
 :::
 
-2. What does StorageBytes print?
+2. What does the replicated storage formula produce?
 
 :::answer
-20000000. That is 20000 rows times 500 bytes times 2 copies. In the middle, 20000 times 500 is 10000000. Then the replica doubles it.
+20000000 bytes (20 MB). That is 20000 rows times 500 bytes times 2 copies. In the middle, 20000 times 500 is 10000000. Then the replica doubles it.
 :::
 
 3. What changes if you remove the replica?
@@ -183,7 +173,7 @@ On shard 2, because 42 mod 4 is 2. Six sample users keep 3 keys on the hottest s
 :::qa
 What do the two CAP stand-ins print?
 ---
-Both print 5. One refuses 5 writes. The other accepts 5 and calls that divergence. Those are concept models, not a cluster. A loop of five writes is not a partitioned cluster.
+Both show 5. One refuses 5 writes. The other accepts 5 and calls that divergence. Those are simplified stand-ins, not a cluster. A model of five writes is not a partitioned cluster.
 :::
 
 :::qa

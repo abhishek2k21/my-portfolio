@@ -2,182 +2,153 @@
 title: "Object and blob storage"
 slug: object-storage
 section: system-design
-description: "25_000_000 bytes aur 8_000_000 ka part 4 parts maangta hai, aur second 150 pe presign ke 10 second bachte hain."
+description: "25,000,000 bytes aur 8,000,000 byte part size 4 parts maangta hai, aur second 100 pe 60s TTL ke saath second 150 pe presign ke 10 second bachte hain."
 tags: ["object","blob","presign"]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Fresher fee ki receipt photo upload karta hai. File badi hai, aur account key browser mein nahi rakhni. Object store poori file ek object ki tarah rakhta hai. Beech ka ek byte khol kar badalna is design mein hota hi nahi. Presigned URL, jise presign bhi kehte hain, thodi der ki permission hai, taaki browser key ke bina upload ya download kar sake. Is lesson mein presign second 100 pe mili, TTL 60 hai, aur second 150 pe 10 second bache hain. Multipart badi file ko tukdon mein kaatta hai. 25_000_000 bytes aur 8_000_000 ka part 4 parts maangta hai, kyunki 3 parts sirf 24_000_000 rakhte hain. Interviewer poochta hai ki photo disk ki tarah edit kyun nahi hoti. Asli job mein receipt, notes ki PDF, aur profile photo isi store mein jaate hain. Yeh kisi app ka naapa hua bill nahi hai.
+User fee receipt ya PDF upload karta hai: file badi hai, aur storage account key browser mein nahi rakhni. Object store poori file ko ek immutable blob + metadata ki tarah rakhta hai, isliye block disk ki tarah beech ka ek byte edit nahi hota. Presigned URL browser ko bina account key ke short-lived upload permission deti hai (`issued = 100s, TTL = 60s` -> second `150` pe `10s` bache hain), aur multipart upload `25,000,000` bytes ko `8,000,000`-byte parts mein tod kar `4` parts mein bhejta hai.
 
 ## Definition
 
-Object ek blob aur uski metadata hai. Blob bytes ko kehte hain. Metadata key, size, content type, aur etag hai. Key woh naam hai jisse object dhundhte ho. Content type batata hai bytes kis tarah ki hain. Etag bytes ki pehchaan hai, taaki pata chale woh badli hain ya nahi. Beech ka byte nahi badalta. Poora naya object put hota hai. Presign ek temporary permission hai. Multipart badi file ko parts mein todta hai.
+Object ek raw blob (bytes) aur uske metadata (`key`, `size`, `content-type`, `etag`) ka joda hai. ETag bytes ka fingerprint hai jo badalne par naya banta hai. Object store mein in-place byte edit nahi hota; same key pe naya `PUT` poora purana object replace karta hai.
 
-Lifaafe ko socho. Ek shabd badalna ho to poora lifafa badalte ho. Beech se kagaz ka ek akshar nahi mitate. Visitor slip shaam ko khatam ho jaati hai. Account ki chaabi visitor ke haath mein nahi dete.
+Presigned URL ek cryptographic signature wali temporary permission hai jo sirf ek key, action (`PUT`/`GET`), aur expiry (`issued + ttl`) ke liye valid rehti hai. Agar upload fail ho aur expiry (`160s`) nikal jaaye, to naya presign lena padta hai. Multipart upload badi file ko parts mein todta hai taaki ek part fail hone par sirf wahi part dubara jaaye. Lifecycle rules purane objects ko saste colder tiers mein move karti hain, aur CDN popular blobs ko edge pe cache karta hai jabki searchable metadata SQL DB mein rehta hai.
 
-Chhota example: 25_000_000 bytes, part 8_000_000. `PartCount` 4 print karta hai.
-
-## How it works
-
-### Poora object kyun, ek byte kyun nahi
-
-Block disk sector deta hai. Aap byte 40 ko usi jagah badal sakte ho. File share path deta hai aur byte range bhi. Object store key deta hai. Get poora blob laata hai. Put poora naya blob rakhta hai. Beech ka edit is API ka kaam nahi, kyunki store ko blob phir bhi poora likhna padta. API woh bhram deti hi nahi. Same key pe naya put purane bytes ko poora replace karta hai. Etag badalta hai, kyunki bytes ki pehchaan badal gayi. Size bhi naye blob ka hai. Content type alag se metadata hai, jaise image/jpeg. Key wahi reh sakti hai. User ko naya naam yaad nahi karna padta.
-
-Receipt ki photo pe ek kona kaatna ho to aap ek byte nahi bhejte. Aap nayi photo poori put karte ho. Purani photo us key pe nahi rehti. Yeh lossy edit nahi hai. Yeh replace hai. Version chahiye ho to nayi key rakho, jaise receipt-v2. Is lesson ka code version nahi ginta. Woh parts ginta hai.
-
-### Presign second 160 pe kyun marti hai
-
-Account key browser mein aa gayi to us key se koi bhi object padh ya likh sakta hai, jab tak aap key na badlo. Presign woh URL hai jisme store ne key, action, aur expiry sign kar diya. Browser us URL pe upload ya download karta hai. Account key uske paas nahi hoti. Is lesson mein URL second 100 pe mili. TTL, matlab time to live, 60 second hai. Marne ka second 100 + 60 = 160 hai. Second 150 pe `issued + ttl - now` 10 hai. `PresignLeft` 10 print karta hai. Second 160 pe left 0 hai, URL khatam. Second 161 pe left negative hai, store use reject karta hai. File 150 check karti hai, 161 nahi.
-
-Chhota TTL isliye hai kyunki URL leak ho to woh jaldi band ho. Account key leak ho to band nahi hoti, jab tak aap use rotate na karo. Presign permission hai, chaabi nahi. Upload adhoora chhoot jaye aur 160 nikal jaye, to naya presign chahiye. Purana URL phir kaam nahi karta.
-
-### Char parts kyun, teen kyun nahi
-
-Multipart upload badi file ko parts mein kaatta hai. Har part alag se jaata hai. Ek part fail ho to poori file dubara nahi bhejni. Jo parts pahunch chuke, woh rehte hain. Saare parts aa jayein tab store unhe ek object banaata hai. Usse pehle user ko poori photo nahi milti.
-
-Is lesson mein bytes 25_000_000 hain aur part 8_000_000 hai. Seedhi integer division 25_000_000 / 8_000_000 = 3 hai. Teen parts 24_000_000 rakhte hain. Bacha hua 1_000_000 abhi bhi ek part maangta hai. 3 galat hai. Code pehle `part - 1` jodta hai, phir divide karta hai: `(25000000 + 8000000 - 1) / 8000000`. Woh 32_999_999 / 8_000_000 hai, integer mein 4. `PartCount` 4 print karta hai. Yahi ceiling hai jo waves wale hisaab mein thi. Remainder ko giraane se chautha tukda gayab ho jaata.
-
-16_000_000 bytes isi part size pe theek 2 parts hain, kyunki 2 * 8_000_000 = 16_000_000. File ke andar 25_000_000 likha hai, isliye file 4 hi print karti hai. Part size badlo to ginti badlegi. 4 ko kisi product ki upload setting mat kaho.
-
-### Lifecycle, aur CDN blob cache karta hai
-
-Purani receipt kam khulti hai. Lifecycle ek rule hai jo purane object ko colder tier pe le jaata hai. Tier storage ki class hai. Colder ka matlab sasta aur padhne mein dheema. Aap haath se copy nahi karte. Key rehti hai. Tier badalta hai. Padhne wala thodi der aur intezar karta hai, bill ghatta hai. Is lesson ne us bill ka number nahi diya. Rule yeh hai, rupaya nahi.
-
-CDN blob ki copy user ke paas rakh sakta hai. Kai students ek hi receipt image maangte hain to origin tak har byte nahi jaata. Metadata object store mein rehti hai. Key, size, content type, aur etag ka source CDN nahi hai. CDN hit ka matlab yeh nahi ki store object bhool gaya. Etag badle to purani copy galat ho sakti hai. Cache key ko etag ya version se jodna padta hai, warna purani photo naya put ke baad bhi dikhti rahegi.
-
-Jo cheez aap query karna chahte ho, jaise roll number 17 ki saari receipts, woh object store ka kaam nahi. Store key se get karta hai. List bhi mil sakti hai, lekin "jin receipts ka amount 500 se bada ho" wala sawal database ka hai. Blob yahin rehta hai. Metadata ki query agle chapter ka kaam hai.
-
-:::diagram
-title: Browser presign se blob rakhta hai
-caption: Browser ko presigned URL milti hai, aur woh account key ke bina blob object store mein put karta hai.
-lane: browser | presign | object store | blob
-:::
-
-| | block disk | file share | object store |
+| | Block disk | File share | Object store |
 | --- | --- | --- | --- |
-| Kya hai | Sectors, byte offset se | Path aur byte range | Key se poora blob, metadata ke saath |
-| Bytes kaise badalte hain | Beech ka byte usi jagah badal sakta hai | Range likh sakte ho | Poora naya object put hota hai |
-| Metadata | Kam, filesystem alag se rakhta hai | Naam aur size path pe | Key, size, content type, etag |
-| Kab use karo | Database ka apna disk | Office ki shared folder | Receipt photo, PDF, badi file |
-| Common pitfall | Ek sector ko object samajhna | Account key ko folder pe chhod dena | Beech ka byte edit karna, ya presign ko chaabi samajhna |
-
-Kaun sa chunoon? Receipt photo aur PDF ke liye object store. Beech ka byte badalna ho to block disk ya file share. Presign browser ko do, account key mat do.
-
+| Kya hai | Sectors, byte offset se | Path aur byte range | Key se poora blob + metadata |
+| Bytes edit | Beech ka byte in-place badalta hai | Range likh sakte ho | Poora naya object `PUT` hota hai |
+| Metadata | Filesystem alag rakhta hai | Naam aur size path pe | Key, size, content-type, ETag |
+| Kab use karo | Database ki apni disk | Shared office folder | Receipt photo, PDF, video, backups |
 
 ## Example
 
-Pehle parts. Phir bacha hua time. Guess: 4, phir 10.
+Brute tarika hai browser ko storage account key de dena ya 25 MB ki file ko single non-resumable `PUT` mein bhejna: key leak hone par poora bucket khul jaata hai aur 90% upload ke baad drop hone par poori 25 MB dubara bhejni padti hai.
 
-```java PartCount.java run
-public class PartCount {
-    public static void main(String[] args) {
-        // 25_000_000 bytes, parts of 8_000_000, rounded up
-        int bytes = 25000000;
-        int part = 8000000;
-        int parts = (bytes + part - 1) / part;
-        System.out.println(parts);
-    }
-}
-```
+Better tarika hai 25 MB file ko app server ke through proxy karna: account key server pe safe rehti hai, par app servers ki memory aur network bandwidth waste hoti hai.
 
-**Expected output**
+Optimal tarika hai short-lived presigned URL (`TTL = 60s`) ke saath multipart upload (`ceil(25,000,000 / 8,000,000) = 4` parts) taaki browser seedhe object store pe upload kare aur failed part akele retry ho sake.
 
-```output
-4
-```
-
-`bytes` 25000000 hai aur `part` 8000000 hai. Seedha `25000000 / 8000000` integer mein 3 hai, jo kam padta hai. Code `(25000000 + 8000000 - 1) / 8000000` karta hai. 32999999 / 8000000 integer mein 4 hai. `println` 4 likhta hai. Teen parts 24000000 rakhte hain. Bacha 1000000 chauthe part mein jaata hai.
-
-```java PresignLeft.java run
-public class PresignLeft {
-    public static void main(String[] args) {
-        // issued at second 100, TTL 60, checked at second 150
-        int issued = 100;
-        int ttl = 60;
-        int now = 150;
-        int left = issued + ttl - now;
-        System.out.println(left);
-    }
-}
-```
-
-**Expected output**
-
-```output
-10
-```
-
-`issued` 100 hai, `ttl` 60 hai, `now` 150 hai. `100 + 60 - 150` 10 hai. URL second 160 pe khatam hoti hai. Check 150 pe hai, isliye 10 second bache hain. `println` 10 likhta hai. Code 160 ya 161 check nahi karta.
-
-Khud try karo. 16_000_000 byte ki file isi part size pe kitne parts maangti hai?
-
-:::answer
-2. 16000000 / 8000000 theek 2 hai, remainder nahi bachta. File mein 25000000 likha hai, isliye `PartCount` 4 hi print karta hai. Bytes badlo tab print badlega.
+:::diagram
+title: Browser presign se blob rakhta hai
+caption: Browser ko short-lived presigned URL milti hai aur woh account key ke bina multipart blob seedhe object store mein put karta hai.
+lane: browser | presign | object store | blob
 :::
 
+Browser seedhe object store ko presigned multipart part `PUT` karta hai:
+
+```http
+PUT /receipts/stu_17/fee.pdf?partNumber=4&uploadId=up_99&X-Amz-Expires=60 HTTP/1.1
+Host: s3.example.amazonaws.com
+Content-Length: 1000000
+Content-Type: application/pdf
+```
+
+Server ki presign metadata aur lifecycle contract JSON mein:
+
+```json
+{
+  "key": "receipts/stu_17/fee.pdf",
+  "size_bytes": 25000000,
+  "part_size_bytes": 8000000,
+  "total_parts": 4,
+  "presign_issued_sec": 100,
+  "presign_ttl_sec": 60,
+  "checked_at_sec": 150,
+  "seconds_remaining": 10
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Multipart count | `ceil(25,000,000 / 8,000,000)` B | `4` parts (3 × 8 MB + 1 × 1 MB) |
+| Exact 2-part file | `16,000,000 / 8,000,000` B | `2` parts (0 remainder) |
+| Presign expiry time | Issued at `100s` + TTL `60s` | Expires at `160s` |
+| Remaining TTL at 150s | `160s - 150s` | `10s` remaining (`161s` -> rejected) |
+| App bandwidth saved | Direct browser-to-store upload | `25 MB` offloaded from app tier |
+
+## Dry run
+
+Maan lo student `stu_17` `25,000,000` bytes ki PDF upload karta hai. Server `t = 100s` pe `60s` TTL wali presigned URL deta hai (expiry `t = 160s`). Client file ko `8,000,000`-byte parts mein todta hai: `3` parts `24,000,000` bytes rakhte hain, isliye bache `1,000,000` bytes ke liye `4th` part banta hai. Second `150` pe client `4th` part `PUT` karta hai — abhi `160 - 150 = 10s` bache hain, isliye store upload accept karke multipart object complete karta hai aur naya ETag return karta hai.
 
 ## Common mistakes
 
-- Blob ke beech ka ek byte edit karna. Poora naya object put hota hai.
-- Account key browser ko de dena. Presign temporary permission hai, chaabi nahi.
-- Second 150 pe URL ko dead kehna. 10 second bache hain. Dead second 160 pe hoti hai.
-- 3 parts bolna. Teen parts sirf 24_000_000 rakhte hain, chautha 1_000_000 leta hai.
-- CDN ko metadata ka source maan lena. Blob cache ho sakta hai. Key, size, aur etag store mein rehte hain.
+- Object ke beech ka ek byte edit karne ki koshish karna; object store poora naya object `PUT` karta hai.
+- Storage account key browser JS mein rakh dena instead of short-lived presigned URLs.
+- Second `150` pe presigned URL ko expired maan lena; `100 + 60 = 160s` pe expire hoti hai.
+- `25,000,000` bytes ke liye `3` parts bolna; `3 × 8,000,000 = 24,000,000` hi hote hain.
+- CDN ko metadata query ka source maan lena; searchable metadata database mein rehta hai.
 
 ## Summary
 
-- **Object.** Blob bytes hain, aur metadata key, size, content type, aur etag hai.
-- **Replace.** Beech ka byte nahi badalta. Same key pe naya put poora object badalta hai.
-- **Presign.** Second 100 pe mili, TTL 60, second 150 pe 10 second bache hain.
-- **Parts.** 25_000_000 bytes aur 8_000_000 ka part 4 maangta hai, ceiling se.
-- **Jagah.** CDN blob cache kar sakta hai. Query wali metadata database ka kaam hai.
-
-Agla chapter SQL and NoSQL hai. Jo metadata aapko query karni hai woh database mein rehti hai. Blob object store mein rehta hai.
+- **Object model.** Object = raw blob bytes + metadata (`key`, `size`, `content-type`, `etag`).
+- **Full replace.** Beech ka byte nahi badalta; same key pe naya `PUT` poora object replace karta hai.
+- **Presigned URLs.** Second `100` pe `60s` TTL wali URL second `160` pe expire hoti hai, isliye `150s` pe `10s` bachte hain.
+- **Multipart math.** `(25,000,000 + 8,000,000 - 1) / 8,000,000 = 4` parts, taaki fail part akele retry ho.
+- **Storage + DB.** CDN blob cache karta hai, lifecycle older blobs ko cold tier bhejta hai, aur queries SQL DB mein rehti hain.
 
 ## Practice
 
-1. `PartCount` 4 kyun print karta hai, 3 kyun nahi?
+1. `25,000,000` bytes aur `8,000,000` byte part size pe `3` ke bajaye `4` parts kyun chahiye, aur `16,000,000` bytes pe kitne lagenge?
 
 :::answer
-25000000 / 8000000 integer mein 3 hai, lekin 3 parts sirf 24000000 rakhte hain. Bacha 1000000 chautha part maangta hai. Code `(bytes + part - 1) / part` se 4 nikalta hai. 16000000 isi part pe 2 hota, file phir bhi 4 print karti hai.
+3 parts sirf `24,000,000` bytes rakhte hain, isliye bache `1,000,000` bytes ke liye `4th` part chahiye (`ceil = 4`). `16,000,000` bytes `8,000,000` se poori tarah divide hota hai, isliye theek `2` parts lagenge.
 :::
 
-
-2. Second 150 pe presign ke kitne second bache hain?
+2. Agar presigned URL second `100` pe `60s` TTL ke saath issue hui hai, to second `150` aur `161` pe kya hoga?
 
 :::answer
-10. Issued 100 hai, TTL 60 hai, khatam 160 pe hoti hai. 160 minus 150 = 10. `PresignLeft` yahi print karta hai. Second 161 pe left negative hota, aur URL reject hoti hai. File woh check nahi karti.
+URL `100 + 60 = 160s` pe expire hoti hai. Second `150` pe `10` seconds bache hain isliye upload chalega; second `161` pe `left = -1` hoga aur object store request `403 Forbidden` se reject kar dega.
 :::
 
+3. Object store mein "student 17 ki 500 se badi saari receipts" query kyun nahi chalani chahiye?
+
+:::answer
+Object store sirf `key` se lookup ke liye bana hai. Rich filtering aur range queries ke liye metadata SQL/NoSQL database mein rakhte hain aur wahan se mili `key` se object store fetch karte hain.
+:::
 
 ## Interview Q&A
 
 :::qa
-Object ke beech ka ek byte kyun nahi badalta?
+Object store mein beech ka ek byte in-place edit kyun nahi hota?
 ---
-Object store key se poora blob rakhta hai. Put poori nayi bytes likhta hai. Beech ka edit store ko phir bhi poora blob likhata, isliye API woh rasta deti hi nahi. Same key pe naya put purane bytes ko replace karta hai aur etag badalta hai. Block disk sector badal sakta hai. Receipt photo ke liye object store hai, disk wala edit nahi.
+Object store immutable blobs ko key ke under rakhta hai aur erasure coding/replication ke saath poora object write karta hai. Partial edit API dene pe bhi store ko poora blob rewrite karna padta, isliye same key pe naya `PUT` poora object replace karta hai aur naya `ETag` deta hai.
 :::
-
 
 :::qa
-Presign second 150 pe kitni der jeeti rehti hai?
+Presigned URLs security aur scalability dono kaise improve karti hain?
 ---
-URL second 100 pe mili aur TTL 60 hai, isliye woh second 160 pe marti hai. 160 minus 150 = 10. `PresignLeft` 10 print karta hai. Browser ke paas account key nahi hoti. Leak hui URL jaldi band ho, yahi chhote TTL ki wajah hai. Second 161 pe left negative hai aur store URL reject karta hai.
+Browser ko kabhi master account key nahi milti; use sirf ek scoped, short-lived signed URL (`TTL = 60s`) milti hai. Saath hi bytes app servers se bypass hokar seedhe object store pe jaate hain, jisse app tier bandwidth bachti hai.
 :::
-
 
 :::qa
-25_000_000 bytes 4 parts kyun maangte hain?
+Multipart upload badi files ke liye kyun zaroori hai?
 ---
-Part 8_000_000 bytes ka hai. Teen parts 24_000_000 rakhte hain, jo 25_000_000 se ek million kam hai. Seedhi integer division 3 deti hai aur bacha tukda gira deti hai. `(25000000 + 8000000 - 1) / 8000000` 4 deta hai. `PartCount` wahi print karta hai. Fail hua part dubara ja sakta hai, poori file nahi.
+25 MB ya 5 GB ki file ko `8 MB` parts mein todne se parts parallel upload ho sakte hain, aur agar 1 part network drop pe fail ho to poori file ke bajaye sirf wahi part retry hota hai.
 :::
-
 
 :::qa
-CDN pe blob rakhne ke baad metadata kahan rehti hai?
+CDN ke saath object update karne par stale cache kaise rokte hain?
 ---
-CDN blob ki copy user ke paas rakh sakta hai, taaki har download origin tak na jaye. Key, size, content type, aur etag object store mein rehte hain. CDN hit ka matlab yeh nahi ki store object bhool gaya. Etag badle to cache key bhi badalni chahiye. Roll number se saari receipts nikalna database ka sawal hai. Blob store mein rehta hai.
+Purane object ko same key pe overwrite karne ke bajaye versioned keys (jaise `receipt-v2.pdf`) ya content hash keys use karte hain, ya ETag change pe CDN cache invalidation trigger karte hain.
 :::
+
+:::qa
+Lifecycle policies object storage cost kaise kam karti hain?
+---
+30 ya 90 din purane receipts aur logs jo rarely open hote hain, unhe automatic rule se S3 Glacier jaise colder tier pe move kar diya jaata hai, jisse per-GB cost kaafi ghat jaati hai aur key wahi rehti hai.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+
+1. [Amazon S3 presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)
+2. [Amazon S3 multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html)
+3. [Amazon S3 lifecycle management](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html)
+4. [HTTP ETag header (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html#name-etag)
+5. [MDN HTTP conditional requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests)
+6. [PostgreSQL metadata indexing](https://www.postgresql.org/docs/current/indexes-intro.html)

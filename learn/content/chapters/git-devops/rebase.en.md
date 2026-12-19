@@ -56,7 +56,7 @@ Pick rebase only for your own unpushed commits, and merge on a shared branch, be
 
 ## Example
 
-In `~/demo`, fetch first, then rebase the personal branch `feature/menu`. Do not run this on `main`. The text below is example output, not a live server.
+In `~/demo`, fetch first, then rebase the personal branch `feature/menu`. Do not run this on `main`.
 
 ```bash rebase-feature.sh
 git fetch origin

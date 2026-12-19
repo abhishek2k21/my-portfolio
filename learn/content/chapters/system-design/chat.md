@@ -1,162 +1,169 @@
 ---
-title: Chat
+title: "Chat"
 slug: chat
 section: system-design
-description: Chhote group mein 8 members ke liye 8 copies store hoti hain. Bada room message ek baar likh kar pull karwata hai.
-tags: [chat, fanout, pull]
-template: concept
-code: java
+description: "Real-time chat architecture: WebSocket gateways, fanout-on-write vs fanout-on-read, message ordering, aur offline push."
+tags: ["chat","fanout","pull"]
+code: none
 ---
 
 ## Why it matters
 
-Chhote group mein har member ke paas message ki apni stored copy ho sakti hai. Bada room yeh nahi kar sakta, kyunki likhai members ke saath badhti hai. Interviewer yeh poochta hai ki copy likhte waqt banti hai ya padhte waqt. Asli job mein chhoti list pe inbox jaldi khulta hai, aur bade room pe ek hi body store hoti hai. Yeh lesson assumption hai: 8 members ka group 8 print karta hai, aur bada room 1 print karta hai. Yeh kisi chat company ka andar ka group size nahi hai. Aap 8 ko input ki tarah padho.
+Real-time chat mein har message milliseconds mein online users tak pahunchna chahiye aur offline users ke liye safely store rehna chahiye. Yahan do alag scales ek saath chalte hain: 1:1 ya 8-member family group, aur 50,000-member public announcement channel. Agar aap har group par ek hi fanout strategy lagayein, toh ya toh 50,000-member room par write storm aayega ya chhote chats par read slow hogi. Production mein WebSocket gateways, Redis Pub/Sub, aur partitioned message storage mil kar isse solve karte hain.
 
 ## Definition
 
-Fanout on write har member ke inbox mein message ki ek stored copy rakhta hai. Pull message ko ek baar rakhta hai, aur har member room khol kar padhta hai. Read receipt alag likhai hai. Woh body ki extra copy nahi hai, aur woh 8 ya 1 ke andar nahi ginti.
+Real-time chat system persistent bidirectional connections (WebSockets) aur durable message storage ko jodta hai taaki messages ordered, delivered, aur offline-resilient rahein.
 
-Chhota example: 8 members, 8 stored copies. Bada room, 1 stored body. Group 5 ho to copies 5 hoti hain. Room phir bhi 1 rehta hai.
+Fanout-on-write (push) ka matlab ek message aate hi har member ke inbox mein copy likhna: 8-member group mein 8 writes, par inbox read ekdum tez (`O(1)`). Fanout-on-read (pull) ka matlab message ko ek hi baar channel log mein likhna, aur active readers `last_seen_msg_id` ke baad ke messages pull karte hain.
 
-## How it works
+Message ordering ke liye har channel ke andar monotonic sequence ID (Snowflake / server timestamp + sequence) use hota hai, kyunki client clocks skewed ho sakti hain. Presence (online/offline) aur active gateway routing Redis mein store hoti hai taaki Chat Service jaan sake ki Recipient B kis WebSocket gateway pod par connected hai.
 
-### Chhota group
-
-`FanoutWrites` members ko 8 rakhta hai aur 8 print karta hai. Har member ke paas stored copy hai. Inbox kholna apni copy ki read hai. Likhai ne kharcha pehle de diya. Is lesson ka group 8 hai. Group 5 hota to print 5 hoti, agar aap input badalte. 8 ko product ki limit mat maan na.
-
-Read sasti hai kyunki copy pehle se aapki jagah pe hai. Mehnat likhai pe hai. Members badhen to copies badhti hain. Isliye yeh shape tab theek hai jab list chhoti ho. Badi list pe yahi shape likhai ko phula deti hai. 8 copies ka matlab 8 bodies hai, 8 log nahi jinhe kisi company ne naapa ho.
-
-### Bada room
-
-`PullReads` 1 print karta hai. Body ek baar store hoti hai. Members pull karte hain. Pull ka matlab hai room khol kar wahi ek copy padhna. Likhai room ke size ke saath nahi badhti. Har open ek read karti hai. Aap yeh tab chuno jab har member ki copy likhai ko badi list se guna kar de. Lesson us list ka size 8 se aage naam nahi deta. Woh sirf contrast hai.
-
-Pull ka nuksan yeh hai ki padhne wala kaam khud karta hai. Fanout ka nuksan yeh hai ki bhejne wala kaam sabke liye karta hai. Dono message ko store karte hain. Farq copies ki ginti ka hai: 8 ya 1.
-
-### Receipt alag hai
-
-Receipt yeh likhti hai ki member M ne message X dekh liya. Yeh doosri likhai hai. Aap use message ki likhai ke andar chhupao to writes ka estimate galat ho jaata hai. Aath members receipt bhej sakte hain, aur woh aath extra bodies nahi hain. Body ki ginti 8 ya 1 rehti hai. Receipt uske bagal mein hai, andar nahi.
-
-Online push bhi storage ki ginti nahi hai. Aap inbox likhne ke baad ek signal bhej sakte ho. Stored copies phir bhi 8 rehti hain, chhote group mein. Signal ko 8 mein mat jodo. Bade room mein signal 1 ko 2 nahi banata.
-
-### Bytes
-
-Body ka storage copies guna body hai. Program copy ki ginti print karte hain, 8 aur 1, byte total nahi. Aap baad mein body ka size assume karo to group ke liye 8 se guna karo aur room ke liye 1 se. Woh size aapki assumption hogi. Program ne use nahi naapa. Kisi company ke message size se mat jodo.
-
-:::diagram
-title: Eight inboxes or one room copy
-caption: A small group writes one stored copy into each member inbox. A large room writes the message once, and each member pulls that same copy.
-lane: sender | eight inboxes | one room copy
-:::
-
-| | chhota group | bada room |
-| --- | --- | --- |
-| Kya hai | Har member ki ek stored copy | Ek stored message, members pull karte hain |
-| Syntax | writes member count ke barabar, yahan 8 | body ke liye ek write |
-| Kab use karo | List chhoti ho aur inbox read sasti chahiye | Room bada ho aur copy per member likhai ko phula de |
-| Speed ya memory | Is lesson mein body ki 8 copies | Body ki 1 copy, har open ek read |
-| Common pitfall | Isi shape ko bahut bade room pe lagana | Read receipt ko us 1 write ke andar chhupa dena |
-
-Kaun sa chunein? Chhoti list pe fanout, kyunki read sasti hai aur likhai 8 hai. Bade room pe pull, kyunki likhai 1 rehti hai aur har open ek read hai. Receipt teesri ginti hai. 5 members pe copies 5 hoti hain.
+Requirement yeh hai: online users ko < 100 ms mein message deliver ho, offline users ko push notification + sync mile, aur bade channels write amplification se crash na hon.
 
 ## Example
 
-Pehle chhota group. Members 8 hain, print 8 hai. Ek message, aath stored copies.
+Brute ka matlab pehla seedha tarika hai. Brute design mein har client har 2 seconds par HTTP polling (`GET /messages?since=...`) karta hai. 1 million concurrent users par yeh 500,000 req/s ki bekaar polling banata hai, jisme 99% responses khaali hoti hain aur message delivery 2 seconds tak delay hoti hai.
 
-```java FanoutWrites.java run
-public class FanoutWrites {
-    public static void main(String[] args) {
-        // a group of 8 gets one stored copy each
-        int members = 8;
-        System.out.println(members);
-    }
-}
-```
+Better ka matlab ek step aage hai, lekin ek kharabi ke saath. Better design mein WebSockets lag jaate hain, lekin har chat—chahe 2 logon ki ho ya 50,000 logon ki—fanout-on-write use karti hai. Ek message 50,000-member channel mein aate hi 50,000 DB writes aur 50,000 push events trigger hote hain, jisse message broker aur DB lag kar jaate hain.
 
-**Expected output**
+Optimal ka matlab hybrid fanout + stateful WebSocket gateways + Redis Pub/Sub hai: chhote groups (<= 500 members) par fanout-on-write, bade channels (> 500 members) par fanout-on-read (1 write + pull/broadcast), aur offline users ke liye APNs/FCM push. Neeche diya gaya diagram message delivery path dikhata hai.
 
-```output
-8
-```
-
-Ab bada room. Message ek baar store hota hai. Print 1 hai.
-
-```java PullReads.java run
-public class PullReads {
-    public static void main(String[] args) {
-        // a large room stores the message once
-        int writes = 1;
-        System.out.println(writes);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-```
-
-8 ka matlab aath bodies hain. 1 ka matlab room ki body ek hai. Receipt aati hai to woh nayi row hai. Use 1 mein jod kar 2 mat banao, aur use 8 mein jod kar 9 mat banao. Dono programs message ki storage gin rahe hain, receipt nahi. Push signal bhi is ginti mein nahi aata.
-
-Khud try karo. Fanout group 5 ho to kitni stored copies hain?
-
-:::answer
-5. Program 8 print karta hai kyunki is lesson ke members 8 hain. Naya group naya input hai. Room phir bhi 1 hi body rakhta hai. Receipt us 5 ke andar nahi aati.
+:::diagram
+title: WebSocket gateway routes live chat via PubSub
+caption: Sender pushes a message over WebSocket to Chat Service, which persists it to the Message Store and publishes to Redis Pub/Sub for the recipient's gateway.
+lane: Sender Client | WebSocket Gateway A | Chat Service | Message Store + Redis | WebSocket Gateway B
 :::
+
+Neeche ek realistic WebSocket JSON message envelope aur ACK contract hai:
+
+```json
+{
+  "type": "chat.message",
+  "channelId": "grp_8841",
+  "clientMsgId": "cmsg_991a",
+  "serverMsgId": "728491029384192",
+  "senderId": "usr_12",
+  "body": "Standup starts in 5 mins",
+  "sentAt": "2026-01-15T10:05:00Z"
+}
+```
+
+Aur message history store karne ke liye Cassandra/ScyllaDB-style partitioned table schema aise dikhta hai:
+
+```sql illustrative
+CREATE TABLE channel_messages (
+  channel_id TEXT,
+  message_id BIGINT,
+  sender_id TEXT,
+  body TEXT,
+  created_at TIMESTAMP,
+  PRIMARY KEY (channel_id, message_id)
+) WITH CLUSTERING ORDER BY (message_id DESC);
+```
+
+Ab capacity, gateway sizing, aur fanout math dekho 10M DAU aur 1M concurrent WebSocket connections par:
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| WebSocket gateway fleet | 1M concurrent conns, 50,000 conns/pod | 20 gateway pods (+ 25% headroom = 25 pods) |
+| Gateway connection RAM | ~30 KB per open TLS + WS socket | ~1.5 GB RAM per pod (50k conns) |
+| Small group (8 members) | Fanout-on-write (8 inbox writes) | 8 writes/msg; instant `O(1)` inbox read |
+| Large room (50,000 members) | Fanout-on-write vs fanout-on-read | 50,000 writes/msg vs 1 write/msg (50,000x less write load) |
+| End-to-end live delivery p99 | WS 10 ms + DB 8 ms + Redis Pub/Sub 4 ms | ~22 ms intra-region delivery |
+
+Trade-off yeh hai: fanout-on-write chhote groups mein inbox reads ko instant (`O(1)`) banata hai, lekin bade rooms mein write amplification explode kar deta hai. Fanout-on-read bade rooms ko 1 write par rakhta hai, par user jab app kholta hai toh use har active large room se `since_id` pull karna padta hai. Hybrid threshold (jaise `<= 500` members push, `> 500` pull) dono workloads ko cleanly handle karta hai.
+
+## Dry run
+
+User A ek 8-member group `grp_8841` mein message bhejta hai. Frame User A ke open WebSocket se Gateway A par pahunchta hai. Chat Service `serverMsgId: 728491029384192` assign karti hai, `channel_messages` table mein `(grp_8841, 728491029384192)` write karti hai, aur `clientMsgId` ke saath User A ko ACK bhejti hai (duplicate retry rokne ke liye).
+
+Phir Chat Service Redis mein `grp_8841` ke 7 baaki members ki presence check karti hai: 5 online hain (Gateway B aur C par connected), aur 2 offline hain. Online 5 members ke liye Redis Pub/Sub par event publish hota hai aur unke gateways ~22 ms mein frame push kar dete hain. Offline 2 members ke liye notification queue se FCM/APNs push bheja jaata hai; jab woh baad mein app kholte hain, toh `message_id > last_seen_id` sync karke missed messages le lete hain.
 
 ## Common mistakes
 
-- 8 ko kisi chat company ka group limit keh dena.
-- Bade room pe bhi har member ki copy likh dena, phir likhai ke size pe hairaan hona.
-- Read receipt ko message ki body ki likhai mein chhupa dena.
-- Pull ke 1 ko is baat ka proof maan lena ki read muft hai. Open pe read hoti hai.
-- Push signal ko stored copies mein jod dena.
-- Kisi product ka andar ka storage claim kar dena. Yeh lesson ka model hai.
+- Har room size ke liye fanout-on-write lagana; ek 50,000-member room mein har message 50,000 writes karke DB aur queues choke kar dega.
+- Message ordering ke liye client device timestamp par bharosa karna; skewed phone clocks chat history ko ulta-pulta kar deti hain.
+- `clientMsgId` idempotency key na rakhna, jisse weak mobile network par retry karne se chat mein wahi message 2–3 baar dikhta hai.
+- WebSocket connections ko stateless REST servers ki tarah treat karna; WebSocket stateful TCP socket hai, isliye gateway-to-user mapping Redis mein track karni padti hai.
 
 ## Summary
 
-- **Fanout.** 8 members ke group mein ek message ki 8 stored copies hoti hain.
-- **Pull.** Bada room body ek baar rakhta hai, aur members use khol kar padhte hain.
-- **Receipt.** Dekha gaya, yeh alag likhai hai. Yeh 8 ya 1 ke andar nahi ginti.
-- **Bytes.** Program copy ki ginti deta hai. Body ka size aap baad mein guna karte ho.
-- **Input.** Group 5 ho to copies 5 hain. Page ka 8 us input pe galat hai.
+- **WebSockets over polling.** 1M concurrent users par HTTP polling 500k wasted req/s banati hai; stateful WebSocket gateways ~22 ms mein push delivery dete hain.
+- **Hybrid fanout.** Chhote groups (8 members) mein fanout-on-write (8 writes) use karo; bade rooms (50,000 members) mein fanout-on-read (1 write + pull) use karo.
+- **Server-side ordering.** Har channel mein server-generated monotonic IDs (Snowflake) se strict message order maintain hota hai.
+- **Idempotent retries.** `clientMsgId` dedup ensure karta hai ki flaky 4G/5G reconnects par duplicate messages na chhapein.
+- **Offline sync.** Offline users ko push notification milta hai aur reconnect par `message_id > last_seen_id` query se gap sync hota hai.
+
+Agla chapter CI/CD rollouts (blue-green, canary, aur rolling deployments) se bina downtime code ship karna dikhata hai.
 
 ## Practice
 
-1. Fanout group mein 5 members hon to kitni stored copies hain?
+1. 1 million concurrent WebSocket connections ke liye agar ek gateway pod 50,000 connections aur ~30 KB per connection RAM handle kare, toh kitne pods aur kitni RAM per pod chahiye?
 
 :::answer
-5. Ek member, ek copy. Is page ka program 8 print karta hai kyunki members 8 set hain. 5 naya input hai. Room ka pull is hisaab se nahi badalta. Woh 1 rehta hai.
+`1,000,000 / 50,000 = 20` gateway pods minimum (plus 25% headroom ke liye 25 pods). Har pod par `50,000 * 30 KB = 1.5 GB` RAM sirf open socket buffers ke liye lagegi.
 :::
 
-2. Kya read receipt `PullReads` ko 1 se 2 kar deti hai?
+2. 50,000-member announcement channel mein fanout-on-write ki jagah fanout-on-read kyun use karte hain?
 
 :::answer
-Nahi. Receipt alag likhai hai. Message ki body phir bhi ek baar store hai. Receipt ki row us 1 ke andar nahi hai. Aap use alag se gino. 8 wale fanout mein bhi receipt bodies ki ginti nahi badalti.
+Fanout-on-write mein har ek message par 50,000 inbox writes aur 50,000 notifications generate honge (severe write amplification). Fanout-on-read sirf 1 baar channel log mein likhta hai aur active users scroll/open par pull karte hain.
+:::
+
+3. Chat message payload mein `clientMsgId` aur `serverMsgId` dono kyun hote hain?
+
+:::answer
+`clientMsgId` idempotency key hai: agar client network drop par wahi message retry kare toh server duplicate insert rok deta hai. `serverMsgId` monotonic sequence hai jo sabhi users ko ek consistent message order dikhata hai.
+:::
+
+4. Agar ek user message bhejte waqt Recipient offline ho, toh message delivery kaise hoti hai?
+
+:::answer
+Message pehle durable `channel_messages` store mein persist hota hai, phir offline recipient ke liye FCM/APNs push notification trigger hoti hai. Jab recipient wapas online aata hai, client apna `last_seen_id` bhej kar missed messages sync karta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Chhote group aur bade room ki storage mein kya farq hai?
+WebSocket gateway pod crash hone par 50,000 connected users ka kya hota hai?
 ---
-Chhote group mein fanout har member ke liye ek copy likhta hai. Fanout on write ka matlab har inbox mein ek stored copy hai. Is lesson mein members 8 hain, isliye print 8 hai. Bada room message ek baar rakhta hai aur members pull karte hain, isliye print 1 hai. Pull ka matlab wahi ek copy khol kar padhna hai. Likhai pehle shape mein members ke saath badhti hai. Doosri shape mein likhai 1 rehti hai aur padhai har open pe hoti hai. Yeh kisi company ka group size nahi hai.
+Un 50,000 clients ka TCP connection drop hota hai. Clients exponential backoff + jitter ke saath reconnect karte hain (taaki thundering herd na ho), load balancer unhe healthy gateway pods par distribute karta hai, aur client `last_seen_id` bhej kar gap sync kar leta hai.
 :::
 
 :::qa
-Read receipt message ki likhai ka hissa kyun nahi hai?
+User A aur User B ke messages ka order kaise guarantee karte ho jab network latency alag ho?
 ---
-Receipt yeh fact hai ki member ne message dekha. Body ka text nahi hai. Use 8 copies mein jodoge to aap bodies aur receipts ko ek kar doge. Use 1 mein jodoge to room ki body do ho jayegi, jo galat hai. Alag likhai alag estimate maangti hai. Is lesson ke programs sirf body ki copies print karte hain. Push signal bhi is ginti mein nahi aata.
+Channel ki saari writes ek single partition/sequence generator (jaise channel ID par sharded Chat Service + Snowflake ID) se guzarti hain. Server arrival order par monotonic `serverMsgId` assign karta hai, aur clients isi ID ke hisaab se render karte hain.
 :::
 
 :::qa
-8 aur 1 ko aap kaise bolo ge?
+Presence ("Online / Last Seen") ko 1M users par kaise scale karte hain?
 ---
-Pehle bolo ki yeh lesson assumption hai. Group ke members 8 hain, har ek ki ek stored copy, print 8. Room ek baar likhta hai, print 1. Agar sunne wala group 5 kare, 8 mat dohrao. Copies 5 hain. Room 1 rehta hai. In numbers ko kisi chat product ke measured internals mat kehna. Receipt ko in dono mein se kisi mein mat jodo.
+Clients har 30 seconds par lightweight heartbeat bhejte hain jo Redis mein user key ka TTL (e.g., 60s) refresh karta hai. Agar heartbeat ruk jaaye toh key auto-expire hokar user ko offline mark kar deti hai. Presence updates sirf active chat contacts ko fan out kiye jaate hain, sabko nahi.
 :::
 
 :::qa
-Fanout hamesha tez kyun nahi hota?
+Group chat mein `clientMsgId` deduplication kaise implement karte hain?
 ---
-Fanout read ko sasta karta hai kyunki copy inbox mein pehle se hai. Likhai mehngi hoti hai jab members badhte hain. Is lesson mein woh kharcha 8 copies hai. Badi list pe wahi kharcha phool jaata hai, isliye room pull karta hai aur likhai 1 rakhta hai. Tez ka matlab poochho: likhai tez chahiye ya padhai. Dono ek saath is contrast mein nahi milte.
+Chat Service Redis mein `dedup:{senderId}:{clientMsgId}` short TTL (jaise 5 minutes) ke saath `SET NX` karti hai, ya DB mein unique constraint rakhti hai. Retry par wahi existing `serverMsgId` ACK wapas milta hai.
 :::
+
+:::qa
+Read receipts ("Seen by 5") ko bade group mein kaise handle karte hain?
+---
+Har message par per-user read row likhne ki jagah, user sirf ek `last_read_msg_id` watermark per `(channel_id, user_id)` update karta hai. Isse 100 unread messages padhne par 100 writes ki jagah sirf 1 watermark update hota hai.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke official docs hain jin par yeh course khada hai.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

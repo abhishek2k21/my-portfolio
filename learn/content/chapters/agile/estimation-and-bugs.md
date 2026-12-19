@@ -48,7 +48,7 @@ Dono rakho, kyunki harm aur waqt alag sawal hain. High severity aur medium prior
 
 ## Example
 
-Ek bug neeche hai. Output se pehle guess karo: kaun sa shabd harm hai aur kaun sa waqt. Neeche ka text example output hai, live server nahi.
+Ek bug neeche hai. Output se pehle guess karo: kaun sa shabd harm hai aur kaun sa waqt.
 
 ```text
 Page says refund failed after the bank sent the money

@@ -4,7 +4,7 @@ slug: idempotency
 section: system-design
 description: "The same key charges 140, and the same amounts with no key charge 240."
 tags: ["idempotency","retry","key"]
-code: java
+code: none
 ---
 
 ## Why it matters
@@ -29,7 +29,7 @@ Brute means the first simple try. Here the brute try is a charge on every retry.
 
 Better means a step that improves the try and still leaves a problem. The better step stores the key. It still runs the charge on the second call. Or it forgets the key before the retries end. Or it returns a different body for the same key.
 
-Optimal means the way you can recompute from the lesson numbers. The optimal step is the diagram plus the program. The diagram shows key K twice. The charge happens once. The program prints 140.
+Optimal means the way you can recompute from the lesson numbers. The optimal step pairs the diagram with an HTTP request contract, a SQL storage schema, and a trade-off math table showing why the total stays 140.
 
 :::diagram
 title: Key K twice, one charge
@@ -38,53 +38,39 @@ lane: POST pay key K | charge once | 200
 lane: same POST key K | no second charge | 200 same result
 :::
 
-The keys are k1, k1, and k2. The amounts are 100, 100, and 40. A repeated key does not add again.
+The client sends the same `Idempotency-Key` header on every retry:
 
-```java IdempotentCharge.java run
-public class IdempotentCharge {
-    public static void main(String[] args) {
-        // idempotency means the same key adds money only on the first call
-        java.util.HashSet<String> seen = new java.util.HashSet<String>();
-        String[] keys = {"k1", "k1", "k2"};
-        int[] amounts = {100, 100, 40};
-        int charged = 0;
-        for (int i = 0; i < keys.length; i++) {
-            if (seen.add(keys[i])) charged += amounts[i];
-        }
-        System.out.println(charged);
-    }
-}
+```http
+POST /v1/payments HTTP/1.1
+Host: api.example.com
+Idempotency-Key: k1
+Content-Type: application/json
+
+{"order_id": "ord_901", "amount": 100, "currency": "INR"}
 ```
 
-**Expected output**
+The server stores the key and response atomically in a lookup table:
 
-```output
-140
+```sql illustrative
+CREATE TABLE idempotency_keys (
+  idem_key        TEXT PRIMARY KEY,
+  request_hash    TEXT NOT NULL,
+  status_code     INT NOT NULL,
+  response_body   JSONB NOT NULL,
+  expires_at      TIMESTAMPTZ NOT NULL
+);
 ```
 
-The same amounts, with no memory of a key. Every retry adds.
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Total with key | Keys k1, k1, k2; amounts 100, 100, 40 | 140 (second k1 skipped) |
+| Total without key | 3 calls; amounts 100, 100, 40 | 240 (double charge on retry) |
+| Key TTL window | Client max retry window = 24 h | >= 24 h retention |
+| Storage per key | 512 B (key + hash + JSON body) | 512 MB per 1M keys |
 
-```java DoubleCharge.java run
-public class DoubleCharge {
-    public static void main(String[] args) {
-        // without an idempotency key every retry adds the amount again
-        int[] amounts = {100, 100, 40};
-        int charged = 0;
-        for (int amount : amounts) charged += amount;
-        System.out.println(charged);
-    }
-}
-```
+The arithmetic with the key store is direct. The first k1 is new. Add 100. The total is 100. The second k1 is already in `idempotency_keys`. Add 0 and return the stored 200 body. The total stays 100. k2 is new. Add 40. The total is 140. The second 100 is not added because the key is the same.
 
-**Expected output**
-
-```output
-240
-```
-
-The arithmetic in IdempotentCharge uses the set. The first k1 is new. Add 100. The total is 100. The second k1 is already in the set. Add 0. The total stays 100. k2 is new. Add 40. The total is 140. The second 100 is not added because the key is the same.
-
-The arithmetic in DoubleCharge adds every amount. Start at 100. Then 200. Then 240. The print is 240. The middle 200 is the line after the second 100 has been added. There was no key, so the retry became a real second charge.
+The arithmetic without a key adds every amount. Start at 100. Then 200. Then 240. The middle 200 is the line after the second 100 has been added. There was no key, so the retry became a real second charge.
 
 Read the diagram. The first lane is POST pay with key K. The charge happens once. The answer is 200. The second lane is the same POST, the same key K. There is no second charge. The answer is 200 again, the same result. The two lanes do different work. The first one charges. The second one returns the memory.
 
@@ -96,7 +82,7 @@ If the listener changes the second amount, do not keep the old 140. Add again. R
 
 Write the unit beside the print. 140 and 240 are a charge in the unit of the amounts. They are not a count of machines. They are not milliseconds. A vendor name does not make the number more real.
 
-If a file is only a small stand-in, label it concept-model. A loop that refuses five writes is not a partitioned cluster. This program is not running a cluster. It prints 140 and 240.
+This simplified model contrasts 140 against 240 rather than simulating a full payment cluster.
 
 ## Dry run
 
@@ -121,13 +107,13 @@ The next piece of arithmetic is status codes and the id in a path, once you have
 
 ## Practice
 
-1. What does IdempotentCharge print?
+1. What is the total charge with the idempotency key store?
 
 :::answer
-140. The second k1 does not add its 100. k2 adds 40. 100 plus 40 is 140. The second 100 is a skip because the key is already in the set.
+140. The second k1 does not add its 100. k2 adds 40. 100 plus 40 is 140. The second 100 is skipped because the key is already stored.
 :::
 
-2. What does DoubleCharge print?
+2. What do the same calls charge without an idempotency key?
 
 :::answer
 240. Every amount is added, including the repeated 100. 100 plus 100 plus 40 is 240. The total passes through 200, and then 40 is added.

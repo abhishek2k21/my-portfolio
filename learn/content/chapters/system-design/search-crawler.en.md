@@ -2,169 +2,151 @@
 title: Search and web crawler
 slug: search-crawler
 section: system-design
-description: Last fetch at 10, delay 5, clock 12, so the wait is 3 seconds. Postings 2, 5, 5, and 9 point at 3 unique docs.
+description: "Per-host politeness delays (last=10, delay=5, now=12 -> wait 3s) protect origins, while an inverted index deduplicates postings [2, 5, 5, 9] into 3 unique docs."
 tags: [crawler, index, politeness]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Read every page at query time and the answer arrives late. Hammer one host without a pause and that host will stop you. An interviewer asks for a web search. This lesson is our own model, and it is not the inside of a search company. Where you'll see this in a real job: a crawler fetches pages and a searcher answers a query, and those are not the same loop. In this lesson the last fetch was at second 10, the delay is 5, and the clock is 12, so you still wait 3 seconds. Postings 2, 5, 5, and 9 point at 3 unique docs. This is not a crawl delay measured on a product.
+If a search engine scans every web page at query time, answers take seconds or minutes. Conversely, if a web crawler hammers a single host without pausing, that host blocks your IP or crashes. In a system design interview, you must cleanly separate the **asynchronous crawl pipeline** (URL frontier, politeness, deduplication) from the **low-latency query pipeline** (inverted index). Under this lesson's baseline—a host last fetched at `t = 10` with a `5 s` crawl delay when the clock is `t = 12`—the crawler waits `10 + 5 - 12 = 3` seconds, while postings `[2, 5, 5, 9]` for one term resolve to `3` unique documents (`2, 5, 9`).
 
 ## Definition
 
-A crawler fetches pages, and a searcher answers a query. The URL frontier is the queue of addresses still to fetch. Politeness means you do not hammer one host: robots.txt says what you may fetch, and a delay says how long to wait. Dedup means a URL already seen is not fetched again. An inverted index maps a word to the documents that contain it, so a query does not scan every page.
+A web search system has two decoupled halves:
 
-Think of the word list at the back of a book. You do not turn every page to find one word. The list at the back names the page. The to-do list in front is the addresses you still have to visit.
-
-A tiny example: last fetch at 10, delay 5, clock at 12, wait 3. Postings 2, 5, 5, and 9 are four mentions and 3 unique docs, because 5 shows up twice.
-
-## How it works
-
-### The frontier, politeness, and dedup
-
-The frontier is a queue. The fetcher takes one address from it and brings the page back. Politeness does not hit one host in a tight loop. robots.txt says which path may be fetched and which path may not. The delay is separate. It says how long until the next fetch. `HostWait` sets last to 10, delay to 5, and now to 12. The wait is `last + delay - now`, which is 10 + 5 - 12, and that is 3. You still wait 3 seconds. If now were 15, the wait would be 0, and a fetch would be allowed now. At now 16 the same arithmetic gives -1. The file does not guard a negative. A late clock would print a negative. A real crawler treats a negative as 0, which means a fetch is allowed now. The program does not run that guard. The print is 3 because now is 12.
-
-Dedup keeps the frontier small. A URL that has already arrived must not go back on the queue. Otherwise the same page is fetched twice, and the host is hit twice, even after the politeness delay. A seen URL is already in the index, or it is already waiting on the frontier. A third copy does not help.
-
-### The inverted index
-
-Scanning every page at query time is expensive, because the number of pages is larger than the question. An inverted index goes from a word to documents. Postings are the list for that word. In this lesson the postings are 2, 5, 5, and 9. There are four mentions. 5 appears twice, so the unique docs are 3: 2, 5, and 9. `DocHits` builds a seen array of length 10, and docs starts at 0. At doc 2, seen is empty, so fill it and docs becomes 1. At doc 5, seen is empty, so docs becomes 2. Doc 5 arrives again, seen is filled, so skip. At doc 9, seen is empty, so docs becomes 3. The print is 3. The length 10 is a limit of this lesson. An id of 10 or more does not fit in this toy. A real index does not keep an array that small. The ids here are 2, 5, and 9, all under 10.
-
-That is the split between a scan and an index. A scan opens every document. An index goes straight to the documents whose ids are in the postings. Query time follows that word's list, not the full count of pages.
-
-### A rank that is not a production ranker
-
-Ranking in this lesson is the unique-doc count. `DocHits` prints 3. This is not a full score. A real rank adds term frequency and other signals later. Say that plainly. Do not pretend this count is a production ranker. Term frequency would notice that doc 5 contains the word twice. This program counts doc 5 once, so the second posting does not raise the count.
-
-The frontier is touched while fetching. The inverted index is touched at query time. Do not make them one list. A query does not belong on the frontier, and this program only counts the list for one word.
-
-:::diagram
-title: The path from the frontier to the index
-caption: The frontier holds addresses still to fetch. The fetcher brings one page. The robots check applies the delay and the permission, and the inverted index maps a word to documents.
-lane: frontier | fetcher | robots check | inverted index
-:::
-
-| | frontier | inverted index |
-| --- | --- | --- |
-| What it is | The queue of addresses still to fetch | A map from a word to documents |
-| What it stores | URLs that have not been seen | Postings, such as 2, 5, 5, 9 |
-| When you touch it | When the crawler wants the next page | When a person asks a query |
-| Cost | A delay on the host, here 3 seconds | No full scan at query time |
-| Common pitfall | Hammering one host without a pause | Calling the unique count a full rank |
-
-Which one should I pick? While addresses are still waiting, the frontier. When a person types a query, the inverted index. Do not walk the frontier to answer a query, and do not put the question on the frontier. The unique-doc count is the rank in this lesson, not a production score.
+- **URL Frontier:** The priority + politeness queue of uncrawled URLs. It enforces per-host `robots.txt` rules and `Crawl-Delay` (`next_allowed = last_fetch + delay`) so workers never flood one origin.
+- **URL Deduplication:** Checks a Bloom filter or URL-hash set before pushing discovered links onto the frontier so the same page is not fetched repeatedly.
+- **Inverted Index:** Maps each normalized token (`"sharding"`) to its **postings list** of document IDs (`[2, 5, 5, 9]`). Multiple occurrences of a word in document `5` collapse to `3` unique document hits (`2, 5, 9`), avoiding a full-corpus scan at query time.
 
 ## Example
 
-The wait first. Then the unique docs. Guess: 3, then 3.
+In an interview, walk through **brute**, **better**, and **optimal**:
 
-```java HostWait.java run
-public class HostWait {
-    public static void main(String[] args) {
-        // last fetch at 10, delay 5, clock is 12
-        int last = 10;
-        int delay = 5;
-        int now = 12;
-        int wait = last + delay - now;
-        System.out.println(wait);
-    }
-}
-```
+- **Brute:** Fetch pages in a single FIFO queue with no per-host delay and answer search queries with `grep` / `LIKE '%term%'` across stored HTML blobs. The crawler gets banned by hosts for hammering, and query latency scales linearly (`O(N)`) with total pages.
+- **Better:** Add `robots.txt` caching and a per-host `last_fetch + delay` check (`wait = max(0, 10 + 5 - 12) = 3 s`), and store extracted text in a SQL table. Politeness is solved, but query-time substring scans still choke as the corpus grows past millions of documents.
+- **Optimal:** Separate **politeness-sharded frontier queues** (consistent-hashed by hostname so one host hits one politeness timer, plus a Bloom filter for URL dedup) from a **sharded inverted index** that deduplicates postings (`[2, 5, 5, 9] -> 3` unique docs) and scores matches with BM25/TF-IDF at query time.
 
-**Expected output**
-
-```output
-3
-```
-
-```java DocHits.java run
-public class DocHits {
-    public static void main(String[] args) {
-        // postings for one word, count unique document ids
-        int[] postings = {2, 5, 5, 9};
-        int[] seen = new int[10];
-        int docs = 0;
-        for (int doc : postings) {
-            if (seen[doc] == 0) {
-                seen[doc] = 1;
-                docs += 1;
-            }
-        }
-        System.out.println(docs);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-```
-
-`HostWait` sets last to 10, delay to 5, and now to 12. The wait is 10 + 5 - 12, which is 3. The print is 3. There is no guard against a negative on that line. `DocHits` keeps postings 2, 5, 5, and 9, and builds seen from 10 zeros. At doc 2, seen is empty, so docs becomes 1. At doc 5, seen is empty, so docs becomes 2. The same 5 arrives again, seen is filled, so it is skipped. At doc 9, seen is empty, so docs becomes 3. The print is 3. There were four mentions and three unique docs, because 5 arrived twice. This 3 is not a production rank.
-
-Try it yourself. If now is 16, what is the wait once a negative is guarded? The file prints 3, because now is 12.
-
-:::answer
-With a guard, now 16 waits 0, because 10 + 5 - 16 equals -1 and a negative is treated as 0. The file does not guard a negative. A late clock would print a negative, and at now 16 that print is -1. A real crawler treats a negative as 0, which means a fetch is allowed now. The file keeps now at 12, so the print is 3.
+:::diagram
+title: Decoupled crawl frontier and inverted index query path
+caption: The frontier schedules URLs by host politeness delay, the fetcher checks robots.txt and deduplicates content, and the indexer writes postings into an inverted index for fast search queries.
+lane: url frontier | fetcher + robots | indexer | inverted index
 :::
+
+Here is the search HTTP query contract, `robots.txt` politeness rule, and inverted-index postings schema:
+
+```http
+GET /v1/search?q=sharding&limit=20 HTTP/1.1
+Host: search.example.com
+Accept: application/json
+```
+
+```json
+{
+  "query": "sharding",
+  "unique_docs": 3,
+  "doc_ids": [2, 5, 9],
+  "took_ms": 14
+}
+```
+
+```yaml
+crawler_politeness:
+  host: "docs.example.org"
+  robots_allowed: true
+  crawl_delay_sec: 5
+  last_fetch_epoch: 10
+  current_epoch: 12
+  wait_sec: 3 # max(0, 10 + 5 - 12)
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Per-host politeness wait | `last = 10`, `delay = 5`, `now = 12` | Wait `3 s` (`0 s` once `now >= 15`) |
+| Unique doc count | Postings `[2, 5, 5, 9]` for one term | `4` mentions -> `3` unique docs (`2, 5, 9`) |
+| URL dedup memory (Bloom) | `1B` URLs at `1%` false-positive rate | `~1.2 GB` RAM (`~9.6 bits/URL`) |
+| Crawl throughput | `1B` pages / `30` days (`2.59M s`) | `~386` pages/sec sustained |
+| Inverted index lookup | Sharded postings list intersection | `~10–30 ms` p99 vs. seconds for full scan |
+
+## Dry run
+
+Trace both halves of the system. First, on the **crawl side**, `docs.example.org` has `Crawl-Delay: 5` and was last fetched at `t = 10`. At `t = 12`, a worker pops a URL for that host and computes `wait = max(0, last + delay - now) = 10 + 5 - 12 = 3` seconds, so it re-queues the URL for `t = 15` instead of hammering the host. (If `now` were `16`, `10 + 5 - 16 = -1`, clamped to `0` so it fetches immediately.) Once fetched, the URL hash is recorded in the dedup filter so outbound links pointing back to the same page are ignored. Second, on the **index/query side**, a page parser emits postings `[2, 5, 5, 9]` for the word `"sharding"`. The indexer records doc `2` (`count = 1`), doc `5` (`count = 2`), skips duplicate doc `5` for unique-doc counting (while keeping term frequency `2` for ranking), and records doc `9` (`count = 3`). A search query for `"sharding"` jumps straight to that postings list of `3` unique documents without touching the URL frontier.
 
 ## Common mistakes
 
-- Fetching one host again and again with no delay.
-- Putting a URL that was already seen back on the frontier.
-- Scanning every page at query time, instead of using an inverted index.
-- Calling the unique-doc count a production ranker. It is only 3 docs.
-- Treating a negative wait as the right print of this file. The file does not guard it.
+- Mixing the URL frontier (crawl-time queue) with the inverted index (query-time lookup structure).
+- Neglecting per-host politeness (`last + delay - now`) across distributed crawler workers, causing multiple pods to hit the same domain simultaneously.
+- Failing to clamp negative wait times (`10 + 5 - 16 = -1`) to `0` when a host is already overdue for a crawl.
+- Skipping URL deduplication on extracted links, trapping the crawler in infinite calendar or session-ID loops.
+- Treating a raw unique-document hit count (`3`) as a complete production ranking score without TF-IDF/BM25 or PageRank signals.
 
 ## Summary
 
-- **Wait.** Last fetch at 10, delay 5, clock 12, so `HostWait` prints 3.
-- **Politeness.** robots.txt states the permission, and the delay states the time until the next fetch.
-- **Dedup.** A URL already seen does not go back on the frontier.
-- **Index.** Postings 2, 5, 5, and 9 are four mentions and 3 unique docs, and the print is 3.
-- **Rank.** This is a unique-doc count. Term frequency and the other signals come later.
-
-Next comes the payment system. Search can rank a result twice and the user only sees a duplicate. A payment that runs twice charges the user twice, so the next chapter keeps a ledger and an idempotency key.
+- **Two pipelines:** Decouple the asynchronous **URL frontier** (crawling) from the **inverted index** (low-latency search queries).
+- **Politeness math:** Compute `wait = max(0, last_fetch + delay - now)`; with `last = 10`, `delay = 5`, and `now = 12`, the crawler waits `3` seconds.
+- **URL deduplication:** Track seen URLs in a compact Bloom filter or hash set so cyclic links are never re-queued.
+- **Inverted index:** Map each word to its postings list (`[2, 5, 5, 9]` -> `3` unique docs) so queries never scan the entire corpus.
+- **Host sharding:** Route all URLs for the same hostname to one frontier partition so distributed workers respect a single per-host delay timer.
 
 ## Practice
 
-1. Why does `HostWait` print 3?
+1. A host has `Crawl-Delay = 5` and `last_fetch = 10`. What is the wait time if `now = 12`, and what is it if `now = 17`?
 
 :::answer
-The last fetch was at second 10, the delay is 5, and now is 12. 10 + 5 - 12 equals 3. You still wait 3 seconds. If now were 15, the wait would be 0. The file does not guard a negative, so a late clock prints a negative. A real crawler treats that as 0.
+At `now = 12`, `10 + 5 - 12 = 3` seconds wait. At `now = 17`, `10 + 5 - 17 = -2`, which clamps to `0` seconds—so the crawler can fetch immediately.
 :::
 
-2. Why is `DocHits` 3 when there are four postings?
+2. Why must URLs for the same hostname be routed to the same frontier queue partition?
 
 :::answer
-In 2, 5, 5, and 9, the id 5 arrives twice. The unique docs are 2, 5, and 9, and the count is 3. The second 5 is term frequency, and this program does not add it into the rank. This is not a production score. A real rank adds more signals later.
+If two different crawler workers pull URLs for `example.com` from separate queues, neither sees the other's `last_fetch` timestamp and they will violate `Crawl-Delay` concurrently. Host-based partitioning guarantees one worker enforces politeness per host.
+:::
+
+3. For the postings list `[2, 5, 5, 9]`, why are there `4` postings but `3` unique documents, and why do we still keep the term count for doc `5`?
+
+:::answer
+Document `5` contains the word twice, producing two postings (`4` total mentions across `3` unique docs: `2, 5, 9`). Keeping the term frequency (`2` in doc `5`) lets ranking algorithms like BM25 score doc `5` higher than a single mention.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the politeness wait 3 seconds?
+How do distributed crawler workers enforce per-host politeness without a global lock?
 ---
-The last fetch was at second 10, the delay is 5, and the clock is 12. `HostWait` computes 10 + 5 - 12 and prints 3. You do not hit that host yet. robots.txt separately says which path may be fetched. The delay is only the time between fetches you are allowed to make. At now 16 the file would print -1, because there is no guard. A real crawler treats a negative as 0. This delay of 5 is a lesson assumption.
+Use consistent hashing on the URL's hostname to route all URLs for a given domain to a dedicated frontier queue/worker. That single worker maintains `last_fetch + crawl_delay` locally in memory for that host, eliminating cross-worker coordination.
 :::
 
 :::qa
-How is an inverted index different from a scan?
+How do you prevent a web crawler from falling into infinite URL loops or crawling duplicates?
 ---
-A scan opens every page, at query time. An inverted index maps a word to the documents that contain it. Postings 2, 5, 5, and 9 take you straight to those ids. The time follows that list, not the whole library. The frontier is not part of this answer. The frontier is the queue the crawler uses to fetch the next page. Do not put a query on that queue.
+Normalize URLs (lowercase host, strip fragments, sort query params), check a Bloom filter or distributed hash set before enqueuing onto the frontier, and enforce a maximum URL depth and per-domain page cap to avoid crawler traps like infinite calendars.
 :::
 
 :::qa
-Why are there 4 mentions and 3 unique docs?
+Why is an inverted index so much faster than a SQL `LIKE '%word%'` query?
 ---
-The postings are 2, 5, 5, and 9. There are four numbers, and 5 appears twice. `DocHits` writes an id into seen the first time and skips it the second time. The print is 3: docs 2, 5, and 9. The second 5 is term frequency. This lesson does not add that frequency into the score. That is why the count is 3, not 4. The array length 10 is a limit of this toy.
+`LIKE '%word%'` requires scanning every document's text (`O(N)`). An inverted index pre-computes `word -> [doc_id_1, doc_id_2, ...]`, so a query looks up the word in `O(1)`/`O(log V)` and touches only the matching postings list (`3` docs here instead of billions).
 :::
 
 :::qa
-Why is this count not a production ranker?
+What happens when a single word appears multiple times in the same document?
 ---
-The rank in this lesson is a count of unique documents, not a full score. A real rank adds term frequency, such as the word appearing twice in doc 5, and it adds other signals later. `DocHits` does not count the second mention. Say it plainly in an interview: 4 mentions, 3 unique docs, and no score yet. Do not call this 3 the ranker of a search product. This is our own model.
+During indexing, multiple occurrences in doc `5` are collapsed into one entry per document in the postings list along with a `term_frequency` (and optional word positions for phrase queries). That keeps unique doc count at `3` while preserving relevance signals.
 :::
+
+:::qa
+How do you handle `robots.txt` without fetching it on every single URL?
+---
+Cache each host's parsed `robots.txt` in Redis or local LRU cache with a TTL (such as `24` hours). Before scheduling a URL from the frontier, the fetcher checks the cached allow/disallow rules and `Crawl-Delay`.
+:::
+
+## Problems
+
+Read these official references on full-text indexing, Bloom/hash structures, and HTTP caching/crawl semantics:
+
+1. [PostgreSQL Full-Text Search & GIN Indexes](https://www.postgresql.org/docs/current/textsearch.html)
+2. [PostgreSQL GIN Implementation](https://www.postgresql.org/docs/current/gin.html)
+3. [Redis Bloom Filters](https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/)
+4. [Robots Exclusion Protocol (RFC 9309)](https://www.rfc-editor.org/rfc/rfc9309.html)
+5. [HTTP Caching (RFC 9111)](https://www.rfc-editor.org/rfc/rfc9111.html)
+6. [AWS OpenSearch Service Overview](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html)

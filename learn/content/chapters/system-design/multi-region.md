@@ -2,168 +2,164 @@
 title: "Multi-region and active-active"
 slug: multi-region
 section: system-design
-description: "Distances 20, 80, aur 150 mein sabse paas index 0 hai, aur dono regions likhein to conflict 1 hai."
+description: "Distances 20, 80, aur 150 ms mein geo-router nearest index 0 (20 ms) chunta hai, aur dono regions ke concurrent writes conflict flag 1 banate hain."
 tags: ["multi-region", "active-active", "conflict"]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Do shehron mein machines ke do alag set hon to user paas wale ko chunta hai, lekin likhai ka ek hi sach banana mushkil ho jata hai. Interviewer poochta hai ki dono jagah likhne pe kaun si value rehti hai. Asli job mein fee counter ka door wala user writer tak ka distance bharta hai, aur paas wala region sirf standby ho to woh likh nahi sakta. Yeh lesson assumption hai: distances 20, 80, aur 150 hain, sabse chhota index 0 hai. Dono regions same key likhein to conflict 1 hai. Yeh kisi product ka naapa hua map nahi hai.
+Do shehron mein machines ke alag clusters hon to user paas wale region ko chunta hai, lekin dono jagah writes lene pe ek hi sach banana mushkil ho jaata hai. Interviewer poochta hai ki dono regions likhein to kaun si value rehti hai. Asli job mein door wala user active-passive writer tak ka `150 ms` distance bharta hai, jabki paas wala standby region sirf `20 ms` door khada rehta hai.
 
 ## Definition
 
-Region doosri jagah ki machines ka alag set hai. Active-passive mein ek region likhta hai aur doosra standby bankar intezar karta hai. Failover us standby ko writer bana deta hai. Active-active mein dono regions likhte hain. Geo-routing user ko sabse paas region bhejti hai.
+Region ek alag geographic location pe chalne wala independent infrastructure cluster hai. Active-passive mein sirf ek primary region writes leta hai aur doosra standby bankar replication copy rakhta hai; writer girne par failover standby ko promote karta hai, par promotion tak writes rukti hain aur conflict kabhi nahi banta.
 
-Do fee counters socho, do shehron mein. Ek hi daftar pe mohar lage to doosra daftar ruk kar wait karta hai. Dono daftar mohar laga den, aur daak abhi na pahunche, to ek hi receipt do baar likh sakti hai.
+Active-active mein dono regions writes lete hain aur geo-routing user ko sabse kam latency wale region (`20 ms` vs `80 ms` vs `150 ms`) pe bhejti hai. Cross-region replication single-region se dheemi hoti hai, isliye Region A ki nayi likhai ko Region B mein turant local read ka wada nahi karna chahiye. Jab replication pahunchne se pehle dono regions ek hi key likh dein, to write conflict (`1`) banta hai, jise Last-Write-Wins (HLC/clock ke saath) ya CRDT merge se resolve karna padta hai.
 
-Chhota example: distances 20, 80, aur 150 mein `NearestRegion` index 0 print karta hai. Dono taraf likhai ho to `WriteConflict` 1 print karta hai.
-
-## How it works
-
-### Active-passive
-
-Active-passive mein likhai ek hi region pe hoti hai. Doosra region standby hai. Woh rows ki copy rakh sakta hai, lekin naya write nahi leta. Conflict nahi banta, kyunki doosri likhai hai hi nahi. Writer gir jaye to failover standby ko writer bana deta hai. Us promotion se pehle nayi likhai rukti hai. Yahi daam hai bina conflict ke: ek hi qalam, aur qalam tootne pe intezar.
-
-Door wala user writer tak ka distance bharta hai. Is lesson ki list mein 20, 80, aur 150 hain. Writer agar sabse door wale pe ho to user 150 bharta hai, chahe paas wala region khada ho. Paas wala standby hai, likhta nahi. Isliye active-passive tab theek hai jab ek hi likhai ka order pakka chahiye aur door ka user woh wait seh sake.
-
-### Active-active aur paas wala index
-
-Active-active mein dono regions likhte hain. Geo-routing user ko sabse paas bhejti hai, taaki woh 150 na bhare jab 20 available ho. `NearestRegion` array `{20, 80, 150}` rakhta hai. `best` 0 se shuru hota hai, yaani pehli distance. Loop `i` ko 1 se chalata hai. 80, 20 se chhota nahi hai. 150 bhi 20 se chhota nahi hai. `best` 0 rehta hai aur print 0 hai. Yahi nearest index hai. Tie pe pehla index rehta hai, kyunki check strict chhota hai. Is list mein tie nahi hai.
-
-Cross-region replication kamre ke andar ki replication se dheemi hoti hai. Kamra yahan ek hi region hai, jahan machines paas hain. Doosri jagah ki copy baad mein pahunchti hai. Isliye region B pe abhi hui likhai ko region A ki local read ka wada mat karo. User ne A pe likha aur B pe turant padha, to purani value mil sakti hai. Wada tab do jab replication us key ko B tak le ja chuki ho.
-
-### Conflict
-
-Same key dono regions pe likh jaaye, replication se pehle, to conflict hai. `WriteConflict` `wroteA` 1 aur `wroteB` 1 rakhta hai. Dono 1 hon to conflict 1 hai, warna 0. Program 1 print karta hai. Woh jeetne wala number nahi chunta. Woh sirf flag hai.
-
-Jeet ka rule alag se likhna padta hai. Last write wins ka matlab hai jo timestamp baad ka ho, wahi value reh jaaye. Do regions ki ghadi thodi alag ho sakti hai, isliye "baad" galat likhai ko jeeta hua dikha sakta hai. Doosra rule dono values rakhta hai aur unhe merge karta hai. Merge alag chapter ka kaam hai. Is lesson ka code sirf 1 print karta hai jab dono ne likha. Ek taraf 0 ho to print 0 hota, kyunki doosri likhai aayi hi nahi.
-
-:::diagram
-title: User paas wale region pe jaata hai
-caption: Geo router user ko sabse paas region bhejta hai. Dono regions likh sakte hain, aur copy doosri jagah replication ke baad pahunchti hai.
-lane: user | geo router | region A | region B
-:::
-
-| | active-passive | active-active |
+| | Active-passive | Active-active |
 | --- | --- | --- |
-| Kya hai | Ek region likhta hai, doosra standby | Dono regions likhte hain |
-| Kaun likh sakta hai | Sirf writer | Dono, user paas wale pe |
-| Conflict | Nahi, kyunki ek hi likhai hai | Same key pe 1, jab dono likhen |
-| Kab use karo | Order pakka ho, door ka user wait kare | Paas ki likhai ho, conflict ka rule ho |
-| Common pitfall | Door wala user lamba distance bharta hai | Local read ka wada, copy se pehle |
-
-Kaun sa chunoon? Ek hi writer chahiye aur door ka wait theek ho to active-passive. User ko index 0 jaisi paas ki likhai chahiye, aur conflict ka rule pehle se likha ho, to active-active. Prints 0 aur 1 hain. Distances ya flags badlo to prints badlenge.
-
-Dobara. 20 sabse chhota hai, isliye index 0. Standby likhta nahi, isliye active-passive pe conflict nahi. Dono likhen to flag 1 hai. Doosri region ki nayi likhai local read nahi hai jab tak copy na pahunche.
+| Kya hai | Ek region likhta hai, doosra standby | Dono regions writes lete hain |
+| Write latency | Door wala user `150 ms` bharta hai | User nearest region (`20 ms`) pe likhta hai |
+| Conflict | Zero, kyunki ek hi writer hai | Concurrent writes pe conflict (`1`) banta hai |
+| Kab use karo | Strict single-writer order chahiye | Low-latency local writes aur conflict rule ho |
 
 ## Example
 
-Pehle nearest index. Phir conflict. Guess: 0, phir 1.
+Brute tarika hai active-passive setup mein saari writes ek hi door wale region (`150 ms`) pe bhejna, jabki user se `20 ms` door standby cluster idle baitha ho. Order safe rehta hai, par door wale users ko har write slow lagti hai.
 
-```java NearestRegion.java run
-public class NearestRegion {
-    public static void main(String[] args) {
-        // distances in ms, pick the index of the smallest
-        int[] distance = {20, 80, 150};
-        int best = 0;
-        for (int i = 1; i < distance.length; i++) {
-            if (distance[i] < distance[best]) best = i;
-        }
-        System.out.println(best);
-    }
-}
-```
+Better tarika hai active-active geo-routing lagana taaki user `index 0` (`20 ms`) pe likhe, par conflict resolution rule na likhna — jisse concurrent writes mein ek user ki update chupke overwrite ho jaati hai.
 
-**Expected output**
+Optimal tarika hai geo-routing ke saath hybrid logical clock (HLC) ya CRDT-based conflict resolution aur session pinning taaki user ko apni hi write turant dikhe (read-your-own-writes).
 
-```output
-0
-```
-
-```java WriteConflict.java run
-public class WriteConflict {
-    public static void main(String[] args) {
-        // both regions wrote the same key before replication
-        int wroteA = 1;
-        int wroteB = 1;
-        int conflict = (wroteA == 1 && wroteB == 1) ? 1 : 0;
-        System.out.println(conflict);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-```
-
-`NearestRegion` ki comment kehti hai ki distances ms mein hain aur sabse chhote ka index chahiye. Array `{20, 80, 150}` hai. `best` 0 se shuru hota hai. Loop `i` ko 1 se chalata hai. `i` 1 pe 80 hai, aur 80, 20 se chhota nahi, isliye `best` 0 rehta hai. `i` 2 pe 150 hai, woh bhi 20 se chhota nahi. `println` 0 likhta hai. Yeh ms kisi safar ka naapa hua time nahi hai. Yeh lesson ki list hai.
-
-`WriteConflict` ki comment kehti hai ki dono regions ne same key likhi, replication se pehle. `wroteA` 1 hai. `wroteB` 1 hai. Condition dono ko 1 maangti hai. Dono 1 hain, isliye `conflict` 1 hota hai. `println` 1 likhta hai. Ek taraf 0 hota to print 0 hota. File jeetne wali value nahi chunti.
-
-Khud try karo. Distances 90, 40, aur 150 hon to kaun sa index chunta? File kya print karti hai?
-
-:::answer
-Index 1. 40 sabse chhota hai, aur woh doosri jagah hai. File `{20, 80, 150}` rakhti hai, isliye 0 print hota hai. 40 us array mein hai hi nahi. Conflict wala file phir bhi 1 print karta hai.
+:::diagram
+title: User paas wale region pe jaata hai
+caption: Geo router user ko nearest region pe bhejta hai, dono regions writes lete hain, aur replication baad mein doosre region tak pahunchti hai.
+lane: user | geo router | region A | region B
 :::
+
+Geo-routing aur multi-region conflict policy ka YAML contract aisa dikhta hai:
+
+```yaml
+multi_region_policy:
+  mode: active_active
+  regions:
+    - id: ap-south-1
+      rtt_ms: 20
+    - id: eu-west-1
+      rtt_ms: 80
+    - id: us-east-1
+      rtt_ms: 150
+  conflict_resolution: last_write_wins_hlc
+  read_consistency: session_pin_after_write
+```
+
+Replication se pehle dono regions mein same key likhne par conflict detection ka JSON payload:
+
+```json
+{
+  "key": "cart:usr_42",
+  "nearest_region_index": 0,
+  "nearest_rtt_ms": 20,
+  "wrote_region_a": true,
+  "wrote_region_b": true,
+  "conflict_detected": true
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Nearest region RTT | Distances `[20, 80, 150]` ms | `20 ms` (region index `0`) |
+| Active-passive far RTT | Writer at index `2` | `150 ms` per write |
+| Cross-region replication lag | Region A <-> Region B | `80–150 ms` async window |
+| Concurrent write conflict | Both `wroteA` and `wroteB` in 80 ms | Conflict flag `1` (resolution needed) |
+| Active-passive failover RTO | Health check + DNS promotion | ~30 seconds write pause |
+
+## Dry run
+
+Maan lo regions ki distances `[20, 80, 150]` ms hain. Geo-router `best = 0` se compare karke `20 ms` wale Region A (`index 0`) ko chunta hai. User `cart:usr_42` Region A pe update karta hai, aur `80 ms` replication window ke andar ek doosra device Region B pe wahi key update kar deta hai. Dono flags `wroteA = 1` aur `wroteB = 1` hone se conflict flag `1` raise hota hai. System HLC timestamp ya CRDT merge rule se dono updates ko reconcile karta hai, aur user ke session ko kuch seconds Region A pe pin rakhta hai taaki stale read na mile. Agar sirf ek region ne likha hota (`wroteB = 0`), to conflict flag `0` rehta aur async replication binā merge ke copy complete kar deti.
 
 ## Common mistakes
 
-- Dono regions ne likha ho aur conflict ko 0 kehna. `WriteConflict` 1 print karta hai.
-- Doosri region ki abhi ki likhai ko local read ka wada karna.
-- Distances 20, 80, aur 150 ko kisi product ka naapa hua map kehna.
-- Standby ko writer samajhna. Active-passive mein sirf ek region likhta hai.
-- Last write wins ko ghadi ke bina pakka jeet kehna. Clocks thodi alag ho sakti hain.
+- Dono regions pe concurrent write hone ke baad bhi conflict ko zero maan lena.
+- Region A mein abhi hui write ko Region B pe bina replication lag ke local read ka wada kar dena.
+- Active-passive ke standby region ko active writer samajh lena.
+- Wall-clock Last-Write-Wins ko bina NTP/HLC clock skew check ke safe maan lena.
+- Lesson ki `[20, 80, 150]` ms list ko kisi cloud provider ka fixed map samajh lena.
 
 ## Summary
 
-- **Nearest.** Distances 20, 80, aur 150 mein sabse chhota index 0 hai.
-- **Passive.** Ek region likhta hai, standby intezar karta hai, conflict nahi banta.
-- **Active.** Dono regions likhte hain, aur user geo-routing se paas wale pe jaata hai.
-- **Conflict.** Same key dono taraf, replication se pehle, to flag 1 hai.
-- **Copy.** Cross-region replication dheemi hai, isliye local read ka wada mat karo.
-
-Agle chapter mein retry aur backoff hai. Cross-region call zyada baar fail hoti hai, aur woh chapter dikhata hai ki turant retry failure ko aur bura kyun bana deta hai.
+- **Nearest region.** Distances `20, 80, 150` ms mein geo-router `index 0` (`20 ms`) chunta hai.
+- **Active-passive.** Ek region likhta hai aur standby wait karta hai; conflict zero rehta hai par failover pe writes rukti hain.
+- **Active-active.** Dono regions local writes lete hain aur user ko kam latency milti hai.
+- **Write conflict.** Replication se pehle dono regions same key likhein to conflict `1` banta hai, jise LWW/HLC ya CRDT se resolve karna hota hai.
+- **Replication lag.** Cross-region copy dheemi hoti hai, isliye session pinning se read-your-own-writes bachate hain.
 
 ## Practice
 
-1. `NearestRegion` kya print karta hai, aur 0 kyun hai?
+1. Agar teen regions ki distances `[90, 40, 150]` ms hon, to geo-router kaun sa region index chunega?
 
 :::answer
-0. Array 20, 80, aur 150 hai. `best` 0 se shuru hota hai. 80 aur 150 dono 20 se bade hain, isliye index nahi badalta. Print 0 hai. Yeh lesson ki distances hain, kisi product ka map nahi. List badlo to index badal sakta hai.
+Index `1` (`40 ms`), kyunki `40` sabse chhoti latency hai. Lesson ke `[20, 80, 150]` array mein sabse chhota `20` tha isliye wahan index `0` aaya.
 :::
 
-2. `WriteConflict` 1 kab print karta hai?
+2. Active-passive setup mein write conflict kyun nahi banta, aur uski keemat kya hai?
 
 :::answer
-Jab `wroteA` aur `wroteB` dono 1 hon. Iska matlab dono regions ne same key likhi, replication se pehle. Program jeetne wali value nahi chunta. Ek flag 0 ho to print 0 hai, kyunki doosri likhai aayi hi nahi. Last write wins alag rule hai, ghadi ke saath.
+Kyunki sirf ek primary region writes accept karta hai aur standby sirf replication copy rakhta hai. Iski keemat yeh hai ki door wale users ko writer tak ki poori latency (`150 ms`) bharni padti hai aur failover ke dauran writes rukti hain.
+:::
+
+3. Active-active mein `wroteA = 1` aur `wroteB = 1` hone par sirf `Last-Write-Wins` pe bharosa karna risky kyun hai?
+
+:::answer
+Do regions ki physical clocks thodi aage-peeche (clock skew) ho sakti hain, jisse purani write ka timestamp naya dikh sakta hai aur nayi write overwrite ho sakti hai. Isliye HLC ya CRDT merge use karte hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Index 0 kyun chuna jata hai?
+Geo-routing active-active architecture mein latency kaise kam karti hai?
 ---
-`NearestRegion` distances `{20, 80, 150}` rakhta hai aur sabse chhote ka index nikalta hai. `best` 0 se shuru hota hai. 80, 20 se chhota nahi. 150 bhi nahi. Isliye print 0 hai. Geo-routing user ko usi index wale region pe bhejti hai, taaki woh door wala distance na bhare. Yeh ms lesson ke inputs hain, kisi product ka naapa hua map nahi. Array badloge to index badal sakta hai.
+Geo-routing DNS ya anycast se user ki latency check karke sabse paas wale healthy region (`index 0`, `20 ms`) pe bhejti hai, taaki user ko door wale `150 ms` region tak round-trip na karna pade.
 :::
 
 :::qa
-Active-passive mein conflict kyun nahi banta?
+Active-passive aur active-active mein kab kaun sa chunein?
 ---
-Sirf ek region likhta hai. Doosra standby hai, copy rakh sakta hai, naya write nahi leta. Do likhai na hon to same key pe do values nahi banti. Failover standby ko writer banata hai, aur usse pehle nayi likhai ruk sakti hai. Door wala user writer tak ka distance bharta hai, chahe paas mein standby khada ho. Bina conflict ka daam yahi intezar hai.
+Jab financial ledger ya strict single-writer ordering chahiye aur failover wait chal sakta ho, tab active-passive chuno. Jab global users ko low-latency local writes chahiye aur conflict resolution rule (LWW/CRDT) tay ho, tab active-active chuno.
 :::
 
 :::qa
-Conflict 1 ka matlab kya hai?
+Cross-region replication lag se stale reads kaise rokte hain?
 ---
-`WriteConflict` tab 1 print karta hai jab `wroteA` aur `wroteB` dono 1 hon. Dono regions ne same key likhi, aur replication abhi nahi aayi. Program yeh nahi batata kaun si value jeeti. Last write wins baad wala timestamp rakhta hai, lekin do ghadiyan alag ho sakti hain. Dono values rakh kar merge karna alag chapter hai. Ek taraf 0 ho to print 0 hai.
+Write ke baad user ke session ko kuch seconds ke liye usi region pe pin kar dete hain (read-your-own-writes), ya critical reads ko primary/quorum pe route karte hain jab tak replication complete na ho.
 :::
 
 :::qa
-Doosri region ki likhai ko local read kyun nahi kehna?
+Write conflict kab banta hai aur isse kaise resolve karte hain?
 ---
-Cross-region replication kamre ke andar ki replication se dheemi hoti hai. Region A ki likhai region B pe usi pal nahi dikhti. User ne A pe likha aur B pe turant padha to purani value mil sakti hai. Wada tab do jab copy us key ko doosri jagah le ja chuki ho. Active-active paas ki likhai deta hai, instant doosri-jagah ki read nahi. Yeh lesson ka rule hai, kisi product ka naapa hua delay nahi.
+Jab replication poori hone se pehle do regions ek hi key pe write accept kar lein. Ise Last-Write-Wins (Hybrid Logical Clocks ke saath), CRDTs (jaise shopping cart set merge), ya application-level conflict UI se resolve karte hain.
 :::
+
+:::qa
+Active-passive failover ke dauran split-brain kaise rokte hain?
+---
+Fencing tokens ya lease-based consensus use karke purane primary ko step down karwaya jaata hai before standby ko naya writer promote kiya jaaye, taaki dono ek saath writes na lein.
+:::
+
+:::qa
+Multi-region setup mein data residency aur compliance kaise handle karte hain?
+---
+Kai countries user data ko apni geographic boundary ke andar rakhna mandatory karti hain. Iske liye geo-routing ko tenant shard mapping ke saath jodte hain, taaki EU users ka data sirf `eu-west-1` mein store aur replicate ho, jabki global metadata hi cross-region sync ho.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+
+1. [Amazon DynamoDB Global Tables](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html)
+2. [Amazon Route 53 latency-based routing](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html)
+3. [PostgreSQL high availability and failover](https://www.postgresql.org/docs/current/high-availability.html)
+4. [PostgreSQL replication](https://www.postgresql.org/docs/current/warm-standby.html)
+5. [Redis Active-Active Geo-Distribution](https://redis.io/docs/latest/operate/rs/databases/active-active/)
+6. [HTTP Cache-Control and stale responses (RFC 9111)](https://www.rfc-editor.org/rfc/rfc9111.html)

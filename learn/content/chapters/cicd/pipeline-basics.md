@@ -78,7 +78,7 @@ jobs:
         run: echo "test step"
 ```
 
-Pehle andaaza lagao ki kaun si line pehle aayegi. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki kaun si line pehle aayegi.
 
 ```output
 build step

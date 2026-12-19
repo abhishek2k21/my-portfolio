@@ -2,173 +2,163 @@
 title: "Content delivery network"
 slug: cdn
 section: system-design
-description: "Two of five lookups still reach the origin. Six edge hits of a 200 KB file avoid 1200 KB."
+description: "Edge caching, Cache-Control headers, cache key scoping, and origin bandwidth savings math."
 tags: ["cdn","edge","origin"]
-code: java
+code: none
 ---
 
 ## Why it matters
 
-A large file is slow when every byte comes from one far machine. A CDN keeps copies of files near the user so the bytes travel a shorter path. The nearby copy is called the edge. The machine that holds the original file is called the origin. A hit means the edge already has the file, so the origin sees no request. A miss means the edge does not have the file, so the request still goes to the origin, and the edge stores the response for the next user. Where you'll see this in a real job: a public image can come from the edge, and a page that prints one user's name should stay off that shared copy.
+A large static file or cacheable response is slow when every byte travels from a distant origin server. A CDN (Content Delivery Network) places copies at edge PoPs (Points of Presence) geographically close to users, cutting round-trip time (RTT). The authoritative source machine is the origin. On an edge hit, the response returns in ~15 ms without touching the origin. On an edge miss, the request goes to the origin and the edge caches the response for subsequent users. In production, public images and JS bundles serve from the edge, while user-specific HTML must carry `Cache-Control: private` so one user's page is never served to another.
 
 ## Definition
 
-A CDN is copies of files kept near the user so the bytes travel a shorter path. That is the whole idea. The English name is content delivery network, and people shorten it to CDN. The edge is one of those nearby copies. The origin is the source. A cache beside the database is the same hit and miss idea, with the copy in a different place.
+A CDN is a globally distributed network of edge servers that caches and serves content close to end users.
 
-This lesson counts the misses with five flags. The flags are true, true, false, true, false. Two of them are false, so the origin count is 2. The other three are edge hits, and the origin sees nothing for those three. `CdnOrigin` prints that 2.
+The edge is the nearest PoP server receiving the client's request. The origin is the central application server or object store (such as S3) holding the source of truth. A cache hit means the edge has a valid copy and the origin sees zero requests. A cache miss means the edge lacks a fresh copy, so it fetches from the origin, returns it to the client, and stores it locally.
 
-The saved bytes use a second pair of inputs. One file is 200 KB. The edge serves 6 of 8 requests for it. `CdnSaved` multiplies 200 by 6 and prints 1200. That 1200 counts kilobytes the origin did not send in this lesson. It is the product of those two inputs. Change the file size and the 1200 changes with it.
+The cache key determines which requests share a cached object, typically `(host, path, query)`. If a response varies by `Accept-Encoding` or `Authorization`, you need `Vary` or `Cache-Control: private`. Invalidation (purging) asks global edge PoPs to drop stale copies, which is slower than deleting a single Redis key because it must propagate across cities.
 
-The edge key has to change when the bytes change. A cookie that changes the HTML means one shared object would show one viewer's page to another viewer. A public image can share one key. A page that is different for every logged-in user should skip that shared key. Invalidation means telling the edges to drop an old copy. Many edges hold the file, so a delete takes longer to finish than a delete in one cache beside the app.
-
-The prints to recompute here are 2 and 1200. A memorized 7, or 75, or 140, belongs to a different input. A loop that refuses five writes is a small check. It is a poor picture of a whole cluster.
+The requirement is clear: serve public assets fast to distant users while saving origin bandwidth, and never cache personalized responses on a shared edge.
 
 ## Example
 
-Brute means the first plain try: one bigger origin, and a hope that it keeps up with every user. Better means you place a copy near the user, and a gap still remains, such as one shared key for a personal page, or a delete that has not reached every city. Optimal means the diagram plus the two programs, and a number you can recompute from the lesson inputs.
+Brute means the first naive approach. In a brute design, every user worldwide fetches 200 KB images and JS bundles directly from one central origin (e.g., `us-east-1`). Distant users pay 180 ms+ RTT, and origin egress costs and CPU load grow linearly with traffic.
+
+Better means an improved step that still leaves a flaw. In a better design, a CDN is placed in front of the origin, but personalized HTML lacks `Cache-Control: private` or static assets use unversioned URLs (`/app.js`). That either leaks one logged-in user's page to another or serves stale JS during global purge propagation.
+
+Optimal means a production-ready CDN architecture: content-hashed static URLs (`/app.8f3a2c.js`) with `max-age=31536000, immutable`, `Cache-Control: private, no-store` on personalized routes, and an Origin Shield to collapse misses. The diagram below shows the edge hit and miss paths.
 
 :::diagram
 title: The edge answers a hit
 caption: If the edge has a copy, the origin sees no request. A miss goes to the origin, and then the edge stores the response.
-lane: browser | edge cache | origin
+lane: Browser | Edge Cache (PoP) | Origin Shield | Origin (S3 / App)
 :::
 
-Five edge flags. A false flag still goes to the origin. The print is how many do.
+Below is a realistic HTTP response contract for an immutable static asset served from the edge:
 
-```java CdnOrigin.java run
-public class CdnOrigin {
-    public static void main(String[] args) {
-        // a false edge flag means the request still goes to the origin
-        boolean[] edgeHasFile = {true, true, false, true, false};
-        int origin = 0;
-        for (boolean hit : edgeHasFile) if (!hit) origin++;
-        System.out.println(origin);
-    }
-}
+```http
+GET /assets/hero.8f3a2c.webp HTTP/1.1
+Host: cdn.example.com
+
+HTTP/1.1 200 OK
+Content-Type: image/webp
+Content-Length: 204800
+Cache-Control: public, max-age=31536000, immutable
+X-Cache: HIT
+Age: 43200
 ```
 
-**Expected output**
+For personalized endpoints, the CDN behavior disables caching and forwards auth headers:
 
-```output
-2
+```yaml
+cdn_behaviors:
+  - path_pattern: "/assets/*"
+    cache_policy: caching_optimized
+    ttl_seconds: 31536000
+    origin_shield: true
+  - path_pattern: "/api/me/*"
+    cache_policy: caching_disabled
+    forward_headers: ["Authorization", "Cookie"]
+    response_cache_control: "private, no-store"
 ```
 
-A lesson file is 200 KB. The edge serves 6 of 8 of them. The print is the kilobytes the origin did not send.
+Now check the capacity, latency, and egress math for a 200 KB image at 10,000 req/s:
 
-```java CdnSaved.java run
-public class CdnSaved {
-    public static void main(String[] args) {
-        // lesson assumption: one image is 200 KB and the edge serves 6 of 8
-        int fileKb = 200;
-        int edgeHits = 6;
-        System.out.println(fileKb * edgeHits);
-    }
-}
-```
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Total edge traffic | 10,000 req/s for 200 KB image | 2.0 GB/s total egress to users |
+| Edge hit ratio | 90% served at nearest PoP (15 ms p99) | 9,000 req/s hit at edge |
+| Origin miss traffic | 10% miss rate (180 ms p99 cross-region) | 1,000 req/s reach origin |
+| Origin bandwidth saved | `9,000 req/s * 200 KB` | 1.8 GB/s saved (only 200 MB/s at origin) |
+| Latency improvement | Edge 15 ms vs Origin 180 ms | 165 ms saved per cache hit (12x faster) |
 
-**Expected output**
-
-```output
-1200
-```
-
-Say the design in an order a listener can check. The requirement comes first. A user far from the origin should get a public file without waiting on the origin every time. A page that changes per user may wait, because a shared edge key would mix two viewers. The estimate comes next, with the unit. Five lookups. Two misses. A file of 200 KB. Six edge hits out of 8. A count of requests is a different unit from a size in kilobytes, so you multiply only after you name both factors.
-
-The diagram is the high-level shape. The browser asks. The edge answers a hit. A miss continues to the origin, and the edge then stores the response. Point at the edge box and say it holds the copy. Point at the arrow to the origin and say it carries only the miss.
-
-The deep dive is the program the build runs. `CdnOrigin` walks the five flags and prints 2. `CdnSaved` prints 1200, because 200 times 6 is 1200. If a listener changes the file to a different size, recompute before you defend the old 1200. The person who can recompute understood the chapter.
-
-The trade-off is the loss that comes with the gain. The edge is fast for shared public bytes. The same edge is awkward for a page that is different for every logged-in user. Invalidation reaches many copies, so some users can still receive the old bytes until every edge drops them. Stop there. A vendor name does not make the 2 or the 1200 more real.
+The trade-off has two sides. Edge caching dramatically cuts latency and origin egress cost for public bytes. However, global invalidation (`PURGE /menu.json`) takes seconds to reach every PoP worldwide, so static assets avoid relying on purges by using content-hashed filenames (`/app.8f3a2c.js`) where every deploy introduces a brand-new URL.
 
 ## Dry run
 
-Read the flags in order: true, true, false, true, false. The first true is an edge hit. The second true is an edge hit. The first false is a miss, so the origin count becomes 1. The next true is an edge hit. The last false is a miss, so the origin count becomes 2. Print 2. Then multiply the lesson file by the lesson hits. 200 times 6 is 1200. Print 1200. The 200 is kilobytes. The 6 is a count of edge hits, and the comment in the file says those 6 are out of 8. Read both prints again and match each digit to this walk before you trust the diagram.
+A user in Mumbai requests `GET /assets/hero.8f3a2c.webp`. Anycast DNS routes the user to the Mumbai edge PoP. On the first request, the edge has no copy (`X-Cache: MISS`), so it routes through Origin Shield to the `us-east-1` S3 origin to fetch 200 KB (180 ms), returns it to the user, and stores it on local SSD with `max-age=31536000, immutable`.
+
+Over the next second, 9 more users in Mumbai request the same image. The edge PoP responds directly from memory/SSD with `X-Cache: HIT` and `Age: 1` in 15 ms. The origin saw only 1 out of 10 requests and saved 1,800 KB of egress. Meanwhile, if a user calls `/api/me/orders`, the CDN matches `caching_disabled` and forwards the request straight to the origin app.
 
 ## Common mistakes
 
-- Sending a personalized page through one shared edge object.
-- Counting an edge hit as origin traffic. The origin saw the two misses only.
-- Treating 1200 as a measured bill. It is 200 times 6 in this lesson.
-- Expecting an edge delete to vanish from every city in the same instant.
-- Memorizing 7, or 75, or 140, and then quoting that print for these flags.
+- Caching personalized or authenticated HTML/JSON at the edge without `Cache-Control: private`, leaking one user's data to another.
+- Counting edge hits as origin traffic; at a 90% hit ratio, the origin only sees the 10% miss traffic.
+- Putting a long TTL on unversioned filenames (`/bundle.js`) and expecting a global `PURGE` to take effect in 0 ms everywhere.
+- Ignoring the `Vary` header when the origin serves different bytes for `Accept-Encoding: br` vs `gzip`.
 
 ## Summary
 
-- A CDN keeps copies of files near the user so the bytes travel a shorter path. The origin remains the source.
-- Two of five lesson lookups miss and reach the origin. The print is 2.
-- Six hits of a 200 KB file print 1200 KB the origin did not send. Those six are 6 of 8 in the file comment.
-- Shared public bytes fit an edge. A page that changes per user needs its own key, or it should skip the shared edge.
-- Edge invalidation reaches many copies, so it takes longer than one local delete.
+- **Edge vs origin.** A CDN caches public copies at edge PoPs near users while keeping the origin as the source of truth.
+- **Bandwidth & latency math.** For a 200 KB asset at 10,000 req/s and 90% hit rate, 1.8 GB/s of origin egress is saved and hit latency drops from 180 ms to 15 ms.
+- **Private data safety.** Mark user-specific responses `Cache-Control: private, no-store` so shared edge caches never store them.
+- **Content-hashed URLs.** Global purges are eventual; name static assets `/app.<hash>.js` and cache them as `immutable`.
+- **Origin Shield.** A mid-tier shield collapses duplicate misses from multiple edge PoPs into a single origin fetch.
 
-The next chapter is cache patterns: who fills the copy, and what happens when many callers miss the same key together.
+The next chapter examines how distributed databases manage consistency levels across replicas.
 
 ## Practice
 
-1. What does CdnOrigin print?
+1. If a 200 KB file receives 10,000 req/s and the CDN edge hit ratio is 90%, how many req/s and how much bandwidth reach the origin?
 
 :::answer
-2. Two of the five edge flags are false, so those two requests reach the origin. The three true flags are served at the edge.
+10% misses means 1,000 req/s reach the origin. `1,000 * 200 KB = 200 MB/s` of origin egress is used, while `9,000 * 200 KB = 1.8 GB/s` is served from the edge.
 :::
 
-2. What does CdnSaved print?
+2. Why are content-hashed filenames (`/app.8f3a2c.js`) preferred over global CDN purges for static JS/CSS assets?
 
 :::answer
-1200. The lesson file is 200 KB and the edge serves it 6 times. 200 times 6 is 1200. The file comment says those 6 are out of 8.
+A global purge takes seconds or minutes to propagate to every PoP worldwide, risking mixed old and new assets. Content-hashed filenames create a new URL on every build, eliminating the need to purge and making `max-age=31536000, immutable` safe.
 :::
 
-3. What should not share one edge key?
+3. Which `Cache-Control` header should be set on a user-specific `/api/me/profile` response and why?
 
 :::answer
-A response that changes with the user, such as a page that includes that user's name. One key would show one viewer's bytes to another viewer.
+Set `Cache-Control: private, no-store` so shared CDN edge servers never store the response and one user's private profile cannot leak to another user.
 :::
 
-4. If the file size in the lesson becomes 100 KB and the edge still serves 6 hits, what product should you say?
+4. What problem does an Origin Shield solve in a CDN architecture?
 
 :::answer
-600. 100 times 6 is 600. The program on disk still prints 1200, because the file still sets 200. Recompute when the input changes.
+Without an Origin Shield, if 20 separate edge PoPs miss on the same asset at once, 20 requests hit the origin. An Origin Shield acts as a shared mid-tier cache that collapses those 20 misses into 1 origin fetch.
 :::
 
 ## Interview Q&A
 
 :::qa
-How is a CDN different from the app cache?
+How do latency and origin load differ between a CDN edge hit and miss?
 ---
-Both are copies. The CDN copy sits near the user, so the bytes travel a shorter path. The app cache sits near the database. A miss on either copy still goes to its source. In this lesson the CDN source is the origin, and two of the five flags are that miss. The print for those misses is 2.
+On an edge hit, the response returns from the nearest PoP in ~10–20 ms RTT and the origin receives zero traffic. On a miss, the edge must traverse to the origin region (150–200 ms+ RTT) and then caches the response according to `Cache-Control` headers for subsequent users.
 :::
 
 :::qa
-Why is the origin count 2?
+What is the risk if an authenticated page is accidentally cached by a CDN?
 ---
-The boolean list is true, true, false, true, false. Two values are false. Each false is a miss, so the request still reaches the origin. The three true values are served at the edge, and the origin sees nothing for them. `CdnOrigin` counts the falses and prints 2.
+It causes a severe data leak: User A's personal dashboard or session data is stored under the shared key `/dashboard` and served to User B. Prevent this by setting `Cache-Control: private, no-store` and disabling caching on authenticated routes.
 :::
 
 :::qa
-Where do 200 and 6 come from?
+What is the difference between `Cache-Control: max-age` and `s-maxage`?
 ---
-They are lesson assumptions. One image is 200 KB, and the edge serves 6 of 8 requests for it. The program only multiplies those two inputs and prints 1200. A different file size changes the 1200. The 1200 counts kilobytes the origin did not send in this lesson.
+`max-age` applies to both browsers and shared caches, while `s-maxage` overrides `max-age` only for shared caches (CDNs/proxies). This lets you cache at the CDN for 1 hour (`s-maxage=3600`) while keeping browser caching at 60 seconds (`max-age=60`).
 :::
 
 :::qa
-Why is personalized HTML a bad edge object?
+Why is CDN invalidation not instantaneous, and what is the alternative?
 ---
-One shared key would show one user's page to another user. The key has to vary with whatever changes the bytes. A cookie that changes the HTML is one such change. A public image can keep one key, because the bytes are the same for every viewer. If the page cannot share bytes, it should skip the shared edge.
+A CDN has hundreds of PoPs globally; broadcasting and applying a purge across all of them takes seconds. For static assets, teams use content-hashed URLs (`/app.8f3a2c.js`) or `stale-while-revalidate` instead of relying on instant purges.
 :::
 
 :::qa
-What is slow about edge invalidation?
+How can a CDN still help dynamic APIs when responses are uncacheable?
 ---
-Many edges hold the file. A delete has to reach them. Until it does, some users still get the old bytes. A delete in one cache beside the app finishes in that one place. Edge invalidation is slower to roll out because the copy exists in many cities, not because the file size of 200 KB changed.
-:::
-
-:::qa
-What should you say if someone quotes 7, or 75, or 140, for this lesson?
----
-Ask for the inputs. This lesson prints 2 for the origin misses and 1200 for 200 times 6. A memorized 7, or 75, or 140, belongs to a different assumption. A loop that refuses five writes is a small check, and it is a poor picture of this edge and origin. Recompute from the flags and from 200 and 6.
+Even with `caching_disabled`, edge PoPs terminate TLS close to the user and maintain persistent, tuned TCP/HTTP2 connections back to the origin, saving TLS handshake round-trips and reducing tail latency.
 :::
 
 ## Problems
 
-Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis docs behind this course.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

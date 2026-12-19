@@ -70,7 +70,7 @@ spec:
       targetPort: 8080
 ```
 
-CLUSTER-IP column khali kyun nahi rahegi, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.
+CLUSTER-IP column khali kyun nahi rahegi, yeh pehle guess karo.
 
 ```output
 NAME       TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE

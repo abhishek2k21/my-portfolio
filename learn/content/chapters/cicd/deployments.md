@@ -84,7 +84,7 @@ pipeline {
 }
 ```
 
-Pehle andaaza lagao ki haan wala message echo se pehle aayega. Neeche ka text example output hai, live server nahi.
+Pehle andaaza lagao ki haan wala message echo se pehle aayega.
 
 ```output
 Deploy the tested artifact to the demo environment?

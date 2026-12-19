@@ -107,7 +107,7 @@
       <p class="kicker"><a href="../">Kubernetes</a> · Chapter 8 of 10</p>
       <p class="lede">Rolling update naye pods Ready hone ke baad purane hataata hai. Readiness fail ho to rollout atak jaata hai.</p>
       <ul class="meta">
-        <li>8 min read</li>
+        <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=kubernetes">kubernetes</a> <a class="tag" href="../../../search/?tag=rollout">rollout</a> <a class="tag" href="../../../search/?tag=readiness">readiness</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-surge-aur-unavailable">Surge aur unavailable</a></li><li><a href="#hi-readiness-gate">Readiness gate</a></li><li><a href="#hi-history-aur-undo">History aur undo</a></li><li><a href="#hi-recreate">Recreate</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -162,7 +162,7 @@ spec:
             httpGet:
               path: /ready
               port: 8080</code></pre></figure>
-<p>Naya pod Ready na ho to status line kya kahegi, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.</p>
+<p>Naya pod Ready na ho to status line kya kahegi, yeh pehle guess karo.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Waiting for deployment &quot;demo-web&quot; rollout to finish: 1 out of 3 new replicas have been updated...</code></pre></figure>
 <p>Ek naya replica update hua, teen nahi. Rollout finished nahi likha. Purane pods ab bhi hain. Readiness pass hone pe agli line success ho sakti hai.</p>
 <p>Undo pichhli revision maangta hai.</p>
@@ -247,7 +247,7 @@ spec:
             httpGet:
               path: /ready
               port: 8080</code></pre></figure>
-<p>Guess what the status line says when the new pod is not Ready before you read the output. The text below is example output, not a live cluster.</p>
+<p>Guess what the status line says when the new pod is not Ready before you read the output.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Waiting for deployment &quot;demo-web&quot; rollout to finish: 1 out of 3 new replicas have been updated...</code></pre></figure>
 <p>One new replica is updated, not three. It does not say the rollout finished. The old pods are still there. After readiness passes, a later line can say success.</p>
 <p>Undo asks for the previous revision.</p>

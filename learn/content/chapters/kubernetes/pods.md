@@ -79,7 +79,7 @@ spec:
         - containerPort: 80
 ```
 
-File apply hone ke baad READY column kya dikhayegi, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.
+File apply hone ke baad READY column kya dikhayegi, yeh pehle guess karo.
 
 ```output
 NAME       READY   STATUS    RESTARTS   AGE

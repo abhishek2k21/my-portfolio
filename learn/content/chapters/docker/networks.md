@@ -58,7 +58,7 @@ User-defined bridge choose karo jab do containers baat karein, kyunki naam rehta
 
 ## Example
 
-Dono containers same user-defined network pe hain. `api` ka koi host publish nahi hai. IPs yahan nahi hain, kyunki woh stable nahi hote. Neeche ka text example output hai, live server nahi.
+Dono containers same user-defined network pe hain. `api` ka koi host publish nahi hai. IPs yahan nahi hain, kyunki woh stable nahi hote.
 
 ```bash demo-net.sh
 docker network create demo-net

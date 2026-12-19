@@ -133,7 +133,7 @@
 <table><thead><tr><th></th><th>Do dots <code>A..B</code></th><th>Teen dots <code>A...B</code></th></tr></thead><tbody><tr><td>Kya hai</td><td>A ki tree se B ki tree tak seedha patch</td><td>Merge-base se B tak ka patch</td></tr><tr><td>Syntax</td><td><code>git diff A..B</code></td><td><code>git diff A...B</code></td></tr><tr><td>Kab use karo</td><td>Do endpoints ka farq chahiye</td><td>Review mein sirf ek side ka kaam chahiye</td></tr><tr><td>Speed ya memory</td><td>Dono taraf ke changes ek patch mein aa sakte hain</td><td>Sirf B side, isliye patch chhota rehta hai</td></tr><tr><td>Common pitfall</td><td>Review mein target ki history bhi dikh jaati hai</td><td>Ek dot kam likh dena aur matlab badal jaana</td></tr></tbody></table>
 <p>Review ke time teen dots choose karo, kyunki woh feature side dikhate hain aur target branch ki purani history ko dobara patch mein nahi laate.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p><code>~/demo</code> ek local repo hai jisme <code>main</code> aur <code>feature/menu</code> hon. Hashes aapke repo mein alag honge. Neeche ka text example output hai, live server nahi.</p>
+<p><code>~/demo</code> ek local repo hai jisme <code>main</code> aur <code>feature/menu</code> hon. Hashes aapke repo mein alag honge.</p>
 <figure class="code"><figcaption><span>read-log.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git log --oneline --graph --decorate -5
 git show --stat --oneline -1</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>* a1b2c3d (HEAD -&gt; main) Add menu cache
@@ -204,7 +204,7 @@ index 1111111..2222222 100644
 <table><thead><tr><th></th><th>Two dots <code>A..B</code></th><th>Three dots <code>A...B</code></th></tr></thead><tbody><tr><td>What it is</td><td>A straight patch from the tree of A to the tree of B</td><td>A patch from the merge base to B</td></tr><tr><td>Syntax</td><td><code>git diff A..B</code></td><td><code>git diff A...B</code></td></tr><tr><td>When to use</td><td>When you need the difference of two endpoints</td><td>When a review should show only one side</td></tr><tr><td>Speed or memory</td><td>Changes from both sides can land in one patch</td><td>Only the B side, so the patch stays smaller</td></tr><tr><td>Common pitfall</td><td>A review also shows the history of the target</td><td>Writing one dot too few and changing the meaning</td></tr></tbody></table>
 <p>For a review, pick three dots, because they show the feature side and do not pull the old history of the target branch back into the patch.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p><code>~/demo</code> is a local repo that has <code>main</code> and <code>feature/menu</code>. The hashes will differ in your repo. The text below is example output, not a live server.</p>
+<p><code>~/demo</code> is a local repo that has <code>main</code> and <code>feature/menu</code>. The hashes will differ in your repo.</p>
 <figure class="code"><figcaption><span>read-log.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git log --oneline --graph --decorate -5
 git show --stat --oneline -1</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>* a1b2c3d (HEAD -&gt; main) Add menu cache

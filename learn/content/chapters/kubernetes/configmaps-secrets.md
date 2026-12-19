@@ -76,7 +76,7 @@ stringData:
   TOKEN: demo
 ```
 
-Pod in objects ko env se padhta hai. Missing key pe start rukega, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.
+Pod in objects ko env se padhta hai. Missing key pe start rukega, yeh pehle guess karo.
 
 ```output
 Warning  Failed  CreateContainerConfigError  secret "app-token" not found

@@ -1,166 +1,155 @@
 ---
-title: "Queues"
+title: Queues
 slug: queues
 section: system-design
-description: "Sabse gehra lesson queue 3 rakhta hai. 25 ek second pe 300 ka backlog 12 seconds mein khatam hota hai."
-tags: ["queue","backlog","drain"]
-code: java
+description: "Queue producer ko dheeme consumer se alag karti hai. 25/sec pe 300 jobs ka backlog 12 seconds mein drain hota hai."
+tags: [queue, backlog, drain]
+code: none
 ---
 
 ## Why it matters
 
-Jo kaam karta hai agar dheeme worker ka wait kare, to user bhi wait karta hai. Kaam ek jagah pada rahe, aur worker use baad mein uthaye. Line tab lambi hoti hai jab aane wala kaam khatam hone wale kaam se aage ho. Interviewer us lambai ko aur uske khatam hone ka time chahta hai. Asli job mein HTTP call tab laut sakti hai jab kaam accept ho, jab woh khatam ho tab nahi. Is lesson ki sabse gehari lambai 3 hai. 300 ka backlog, 25 ek second pe, 12 seconds mein khatam hota hai. Yeh numbers assumption hain, kisi company ka traffic nahi.
+Agar ek API handler dheeme kaam—jaise PDF banana, video resize karna, ya email bhejna—ke khatam hone ka wait kare, to user bhi wait karta hai aur traffic spike mein connection pools bhar jaate hain. Producer aur consumer ke beech queue rakhne se HTTP call turant `202 Accepted` return kar sakti hai, aur workers backlog ko asynchronously khatam karte hain. Interview mein aapko queue depth, drain time, aur failure handling batani hoti hai. Is lesson ke model mein peak depth `3` tak jaati hai aur `25` jobs/sec par `300` jobs ka backlog `12` seconds mein saaf hota hai.
 
 ## Definition
 
-Queue ek buffer hai jo kaam tab tak rok kar rakhta hai jab tak koi worker use na le. Producer tab khatam hota hai jab buffer message accept kar le. Consumer baad mein kaam karta hai. Depth us buffer ki lambai hai. Drain time depth ko usse divide karta hai jitna consumer har second khatam karta hai. Queue kaam ko tez nahi karti. Woh wait ko request se line pe le jaati hai.
+Message queue ek durable buffer hai jo **producers** (jo kaam daalte hain) ko **consumers** (jo kaam nikaal kar chalate hain) se alag rakhta hai:
 
-QueueDepth 1 se enqueue karta hai aur -1 se dequeue. Enqueue ka matlab buffer mein daalna hai. Dequeue ka matlab buffer se nikalna hai. Sequence 1, 1, 1, -1, 1, -1 size 3 tak jaati hai aur usse upar nahi. Print 3 hai. DrainTime 300 ka lesson backlog aur ek second mein 25 completions leta hai. 300 / 25 bilkul 12 hai, aur ceiling division phir bhi 12 print karti hai.
-
-At-least-once ka matlab hai message do baar aa sakta hai, isliye handler do baar chalne pe safe ho. Warna woh kaam do baar karega. Queue chapter card charge nahi karta. Idempotency baad ka chapter hai: doosri baar chale to naya asar na ho. Poison message jo hamesha fail ho use retries ke baad ek jagah chahiye, warna woh line rok deta hai. Retry ka matlab hai fail ke baad phir se try karna.
-
-Requirement yeh hai: HTTP call tab return ho jab kaam accept ho, jab woh khatam ho tab nahi. Estimate sample events hain, phir 300 jobs aur ek second mein 25. Diagram producer, queue, consumer hai. Deep dive max depth 3 hai aur drain 12 seconds hai. Trade-off: producer tez hai, aur user result tab tak nahi dekhta jab tak consumer na chale. Line bina bound ke badh sakti hai agar arrivals aage rahein.
+- **Queue depth:** Buffer mein abhi kitne pending messages pade hain. Depth tab badhti hai jab arrival rate consumer ke completion rate se zyada ho.
+- **Drain time:** `ceil(depth / completion_rate)` seconds—jab naye arrivals ruk jaayein ya capacity se kam hon, to worker pool backlog ko kitni der mein khatam karega. Queue kaam ko tez nahi karti; woh wait ko request path se buffer pe shift karti hai.
+- **At-least-once delivery:** Broker ek hi message ko do baar de sakta hai (jaise agar consumer acknowledge karne se pehle crash ho jaaye). Isliye handlers **idempotent** hone chahiye taaki duplicate delivery dobara side effect na kare.
+- **Dead-letter queue (DLQ):** Ek alag quarantine queue jahan poison messages (jo baar-baar fail hon) `max_receives` retries ke baad bheje jaate hain taaki woh peeche ke sahi messages ko na rokein.
 
 ## Example
 
-Brute ka matlab pehli seedhi koshish hai: ek bada box, aur ummeed ki woh load sambhal lega. Better ka matlab yeh hai ki aap kaam baantte ho, phir bhi ek ched chhodte ho, jaise ek garam hissa, ek purani copy, ya ek retry jo kaam do baar kare. Optimal ka matlab woh shape hai jo aap chalaoge: diagram, aur ek number jo aap lesson ke inputs se dubara nikaal sako.
+Interview mein **brute**, **better**, aur **optimal** ke order mein samjhao:
 
-Is chapter mein brute caller ko worker ke khatam hone tak rokta hai. Better kaam buffer mein daalta hai aur depth ya drain time nahi batata, isliye badhti hui line dikhti nahi. Optimal diagram hai, QueueDepth ka 3, aur DrainTime ka 12. Dono aap events aur 300 / 25 se dubara nikaal sakte ho.
+- **Brute:** Dheema kaam seedha HTTP request thread ke andar chalana. Agar ek job `800 ms` leti hai aur `300` requests ek saath aa jaayein, to request threads block ho jaate hain, timeouts failte hain, aur user spinner dekhta rehta hai.
+- **Better:** Web server process ke andar in-memory queue mein jobs daalna. API tez jawab deti hai, par process restart hone par saare pending jobs kho jaate hain aur aap consumers ko web tier se alag scale nahi kar sakte.
+- **Optimal:** **Durable distributed queue** (jaise SQS ya RabbitMQ) use karo jisme **visibility timeouts**, **idempotent consumers**, **autoscaled worker pools**, aur poison messages ke liye **DLQ** ho. Producer `202 Accepted` ke saath job ID deta hai aur workers backlog ko steady rate pe drain karte hain.
 
 :::diagram
-title: The producer finishes at the queue
-caption: The producer finishes when the queue accepts the message. The consumer works later. A slow consumer makes the queue longer. In this picture it does not slow the producer's HTTP response.
-lane: producer | queue | consumer
+title: Durable queue aur DLQ ke zariye producer dheeme consumer se alag hota hai
+caption: Producers jobs enqueue karke turant 202 Accepted return karte hain. Workers batches uthate hain, success par ack karte hain, aur baar-baar fail hone wale jobs ko DLQ mein bhejte hain.
+lane: api producer | durable queue | worker pool | dead-letter queue
 :::
 
-Events enqueue, enqueue, enqueue, dequeue, enqueue, dequeue hain. Print sabse gehra size hai.
+Yahan HTTP async job contract, SQS-style queue config, aur response payload hai:
 
-```java QueueDepth.java run
-public class QueueDepth {
-    public static void main(String[] args) {
-        // 1 enqueues a job, -1 dequeues one, and we keep the deepest size
-        java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<Integer>();
-        int[] events = {1, 1, 1, -1, 1, -1};
-        int max = 0;
-        for (int event : events) {
-            if (event == 1) queue.add(event);
-            else if (!queue.isEmpty()) queue.removeFirst();
-            if (queue.size() > max) max = queue.size();
-        }
-        System.out.println(max);
-    }
+```http
+POST /v1/exports HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+
+{ "account_id": "acct_901", "format": "csv" }
+```
+
+```json
+{
+  "job_id": "job_7741",
+  "status": "ACCEPTED",
+  "status_url": "/v1/exports/job_7741"
 }
 ```
 
-**Expected output**
-
-```output
-3
+```yaml
+queue:
+  name: exports-jobs
+  visibility_timeout_sec: 30
+  message_retention_sec: 345600
+  receive_wait_time_sec: 20
+  redrive_policy:
+    dead_letter_target: exports-jobs-dlq
+    max_receive_count: 5
 ```
 
-300 jobs wait karti hain. 25 har second khatam hoti hain. Print drain ke seconds hain, upar round karke.
-
-```java DrainTime.java run
-public class DrainTime {
-    public static void main(String[] args) {
-        // lesson assumption: 300 jobs wait and 25 finish each second
-        int depth = 300;
-        int perSecond = 25;
-        int seconds = (depth + perSecond - 1) / perSecond;
-        System.out.println(seconds);
-    }
-}
-```
-
-**Expected output**
-
-```output
-12
-```
-
-Pehle teen events size ko 1, 2, 3 karte hain. Max 3 ho jaata hai. Phir -1 size ko 2 karta hai. Phir 1 size ko 3 karta hai, max 3 rehta hai. Aakhri -1 size ko 2 karta hai. Print 3 hai, ant ka size nahi. DrainTime `(300 + 25 - 1) / 25` karta hai. 324 / 25 integer division mein 12 hai. 300 / 25 bhi 12 hai, isliye ceiling yahan wahi number hai. Consumer 20 ho to `(300 + 20 - 1) / 20 = 15`. Purana 12 mat dohrao. User ko mat kaho ki kaam khatam hai. Buffer ne use accept kiya hai.
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Peak burst depth | Events `+1, +1, +1, -1, +1, -1` | Max depth = `3`, final depth = `2` |
+| Backlog drain time | `300` queued jobs, `25` jobs/sec drain | `ceil(300 / 25) = 12` seconds |
+| Slower consumer drain | `300` queued jobs, `20` jobs/sec drain | `ceil(300 / 20) = 15` seconds |
+| Poison message quarantine | `max_receive_count = 5`, `30 s` visibility | Max `~150 s` ke baad DLQ mein |
+| Producer HTTP latency | Sirf enqueue (`2 ms` broker ACK) | `202 Accepted` `< 10 ms` mein |
 
 ## Dry run
 
-Teen baar enqueue: size 1, phir 2, phir 3. Max 3 hai. Dequeue: size 2. Max 3 rehta hai. Enqueue: size 3. Max 3 rehta hai. Dequeue: size 2. Sabse gehra 3 tha, isliye print 3 hai. Phir 300 ko 25 se divide karo. 25 times 12 = 300, remainder 0, isliye seconds 12 hain. Ceiling formula bhi 12 deta hai. Dono prints ko is walk se milao, diagram pe bharosa karne se pehle. 3 jobs ki ginti hai. 12 seconds hain.
+Chhe enqueue/dequeue events ke burst aur phir 300-job backlog drain ko trace karo. Pehle teen lagataar enqueue events (`+1, +1, +1`) queue depth ko `1`, `2`, aur `3` tak le jaate hain, jisse peak depth `3` ho jaati hai. Ek worker ek job dequeue karta hai (`-1`), jisse depth `2` hoti hai par peak `3` rehti hai. Agla enqueue (`+1`) depth phir `3` karta hai, aur aakhri dequeue (`-1`) depth ko `2` pe chhodta hai. Ab maan lo ek spike mein `300` export jobs jama ho gayi hain jabki worker pool `25` jobs/sec khatam karta hai. `300 / 25` karne par bilkul `12` seconds (`ceil((300 + 25 - 1) / 25) = 12`) lagte hain backlog saaf hone mein. Agar ek worker beech kaam mein crash ho jaaye, to uska `30 s` visibility timeout khatam hota hai, broker message doosre worker ko deta hai, aur `5` failed attempts ke baad poison message `exports-jobs-dlq` mein chala jaata hai.
 
 ## Common mistakes
 
-- User ko kehna ki kaam khatam hai jab sirf queue ne use accept kiya.
-- Us handler ko ignore karna jo message do baar dekhe. At least once doosri delivery laa sakta hai.
-- Poison message ko line ke sir pe hamesha chhod dena.
-- Yeh expect karna ki queue throughput badhayegi. Woh overflow store karti hai.
-- 12 ko company ka naapa hua drain time keh dena. Yeh 300 / 25 hai.
+- Client ko yeh bol dena ki kaam `COMPLETED` ho gaya jabki queue ne sirf message accept (`202 Accepted`) kiya hai.
+- At-least-once delivery ke neeche non-idempotent consumers likhna, jisse retry par duplicate emails ya double charges ho jaayein.
+- Dead-Letter Queue (DLQ) ke bina poison messages ko queue ke sir par hamesha retry karte rehna.
+- Yeh maan lena ki queue raw processing throughput badhati hai; woh sirf overflow buffer karti hai aur bursts ko smooth karti hai.
+- `visibility_timeout` ko worker ke p99 processing time se chhota rakhna, jisse samay se pehle duplicate deliveries hone lagein.
 
 ## Summary
 
-- **Queue.** Buffer kaam tab tak rokta hai jab tak worker use na le. Producer accept pe khatam hota hai.
-- **Depth.** Sample events size 3 tak jaate hain aur 3 print karte hain.
-- **Drain.** 25 ek second pe 300 jobs 12 seconds mein khatam hoti hain.
-- **Do baar.** At least once message do baar laa sakta hai, isliye handler do baar chalne pe safe ho.
-- **Throughput.** Queue wait ko hilati hai. Woh khud zyada jobs ek second mein khatam nahi karti.
+- **Decoupling:** Queue kaam buffer karti hai taaki producers dheeme consumers ka wait kiye bina `202 Accepted` pe khatam ho sakein.
+- **Peak vs. final depth:** `+1, +1, +1, -1, +1, -1` ki sequence peak depth `3` tak jaati hai, bhale hi aakhri depth `2` rahe.
+- **Drain math:** `25` jobs/sec par `300` jobs saaf hone mein `12` seconds lagte hain; rate `20` jobs/sec ho to `15` seconds lagte hain.
+- **Idempotency:** At-least-once delivery ka matlab hai handler ko ek hi message do baar mil sakta hai, isliye use replay-safe hona chahiye.
+- **DLQ isolation:** Baar-baar fail hone wale poison messages ko `max_receive_count` attempts ke baad DLQ mein bhejo taaki baaki jobs chalti rahein.
 
 ## Practice
 
-1. QueueDepth kya print karta hai?
+1. `enqueue, enqueue, enqueue, dequeue, enqueue, dequeue` sequence ke liye peak queue depth aur final queue depth kya hogi?
 
 :::answer
-3. Yahi sabse bada size hai jab chhe events chalte hain: teen enqueue, ek dequeue, ek enqueue, ek dequeue. Ant ka size 2 hai. Print max hai, ant nahi.
+Peak queue depth `3` hai (teesre enqueue aur chauthe enqueue ke baad), jabki aakhri dequeue ke baad final queue depth `2` hai.
 :::
 
-2. DrainTime kya print karta hai?
+2. Agar `300` jobs ka backlog `25` jobs/sec ke bajaye `20` jobs/sec par drain ho, to kitna time lagega?
 
 :::answer
-12. 300 ko 25 se divide is lesson mein 12 seconds hai. Ceiling formula `(300 + 25 - 1) / 25` bhi 12 deta hai, kyunki remainder 0 hai. Consumer dheema ho to 12 badal jaata hai.
+`15` seconds (`ceil(300 / 20) = 15`), jabki `25` jobs/sec par `12` seconds lagte the.
 :::
 
-3. Handler ko dohraya message kyun sehna chahiye?
+3. Jab producer ne job sirf ek hi baar enqueue ki hai, tab bhi queue consumer ko idempotent kyun hona chahiye?
 
 :::answer
-At least once wahi message phir de sakti hai. Matlab message do baar aa sakta hai, isliye handler do baar chalne pe safe ho. Doosra run side effect do baar nahi kare. Yeh chapter card charge nahi karta. Woh kaam baad ki idempotency key ka hai.
+Distributed queues aksar at-least-once delivery deti hain. Agar worker side effects poora karne ke baad message acknowledge (delete) karne se pehle crash ho jaaye, ya visibility timeout khatam ho jaaye, to broker wahi message doosre worker ko dobara bhej deta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Producer kis ka wait karta hai?
+Queue use karne par HTTP producer asal mein kis cheez ka wait karta hai?
 ---
-Queue ke message accept karne ka, consumer ke job khatam karne ka nahi. Queue ek buffer hai jo kaam tab tak rokta hai jab tak worker use na le. Isliye HTTP call jaldi return ho sakti hai. User ko tab bhi result nahi milta jab tak consumer chale. Accept aur done alag hain. Diagram mein producer queue pe rukta hai, consumer pe nahi.
+Woh sirf queue broker ke message ko durably accept aur acknowledge karne ka wait karta hai, consumer ke kaam khatam karne ka nahi. Isse API jaldi `202 Accepted` return kar paati hai aur client baad mein status poll ya listen karta hai.
 :::
 
 :::qa
-12 seconds kaise aate hain?
+Backlog drain time kaise nikaalte hain, aur agar arrivals capacity se zyada rahein to kya hoga?
 ---
-300 jobs ko 25 jobs ek second se divide. 25 times 12 = 300, isliye seconds 12 hain. Ceiling division `(depth + perSecond - 1) / perSecond` yahan bhi 12 deti hai. Numbers lesson assumptions hain, kisi company ka traffic nahi. Dheema consumer 12 ko badal deta hai. 20 completions pe formula 15 deta hai. Purana 12 mat dohrao.
+Drain time `ceil(backlog_depth / consumer_rate)` hota hai. `25` jobs/sec par `300` jobs ke liye yeh `12` seconds hai. Agar arrival rate lagataar `25` jobs/sec se upar rahe, to queue bina ruke badhti jaayegi jab tak aap consumers autoscale na karein ya producer par backpressure/rate limiting na lagayein.
 :::
 
 :::qa
-Poison message kya hai?
+Poison message kya hota hai aur aap use queue ko rokne se kaise bachaate hain?
 ---
-Jo har baar fail ho. Retry ka matlab hai fail ke baad phir se try karna. Retries use wapas rakhte hain. Bina alag jagah ke woh sir pe baithta hai aur peeche sabko rokta hai. Queue us message ko tez nahi karti. Woh use line mein rakhti hai. Usko hatao, warna depth girti nahi.
+Poison message ek kharab ya unprocessable job hai jo har attempt pe fail hoti hai. Isolation ke bina retries use baar-baar wapas daalte hain. Aap `max_receive_count` (jaise `5`) aur redrive policy lagate hain jo use inspection ke liye Dead-Letter Queue (DLQ) mein bhej deti hai.
 :::
 
 :::qa
-At-least-once ka matlab kya hai?
+Agar `visibility_timeout` bahut kam set kiya jaaye to kya hota hai?
 ---
-Message do baar aa sakta hai, isliye handler do baar chalne pe safe ho. Iska matlab yeh nahi ki card ek se zyada baar charge ho. Isliye baad wala chapter idempotency key rakhta hai: doosri baar chale to naya asar na ho. Queue chapter woh charge nahi karta. Woh sirf depth 3 aur drain 12 dikhata hai.
+Agar ek job ko chalne mein `40` seconds lagte hain par `visibility_timeout` `30` seconds hai, to broker maan leta hai ki worker mar gaya aur `t = 30 s` par wahi message doosre worker ko dikha deta hai—jisse do workers ek saath wahi kaam chala dete hain.
 :::
 
 :::qa
-Kya queue hamesha badh sakti hai?
+Kya queue lagane se system ka throughput badh jaata hai?
 ---
-Haan, agar arrivals drain rate se upar rahein. Depth signal hai consumers jodne ka ya producer dheema karne ka, ignore karne ki jagah nahi. 300 jobs aur 25 ek second pe 12 seconds hain. Arrivals 25 se upar rahein to woh 12 badhta jaata hai. Queue throughput nahi badhati. Woh wait ko request se line pe le jaati hai.
+Nahi. Queue jobs ko tez process nahi karti; woh traffic bursts ko absorb karti hai taaki producers responsive rahein aur workers steady rate pe kaam karein. Throughput badhane ke liye aapko consumer pool scale karna hoga ya worker logic tez karni hogi.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+Durable queues, visibility timeouts, aur HTTP async responses par yeh official docs padho:
 
-1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
-2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
-3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
-4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
-5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
-6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
-7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
-8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)
+1. [Amazon SQS Developer Guide](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+2. [SQS Visibility Timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)
+3. [SQS Dead-Letter Queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)
+4. [HTTP 202 Accepted (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/202)
+5. [HTTP Semantics (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html)
+6. [Redis Streams Introduction](https://redis.io/docs/latest/develop/data-types/streams/)

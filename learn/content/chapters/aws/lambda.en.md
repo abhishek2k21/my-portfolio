@@ -24,7 +24,7 @@ In a small example the name `demo-order-hook` is a placeholder. The runtime is `
 
 The handler runs when an event arrives, such as an HTTP call or a queue message. The sample does not show the event JSON, so the function config and the event payload stay apart. The payload will be your app's later. `index.handler` is a naming habit. `index` is the file, and `handler` is the export. You can change the name, but the config and the code must match. No JS file runs here, because this chapter does not start AWS. Check field names in the [Lambda guide](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html).
 
-You do not SSH to the machine the way you do with EC2. You choose the runtime version, such as `nodejs20.x`. An old runtime is removed later, so keep checking the version in the docs. The sample shows one runtime name, not a guarantee date. A cold start means the first call can be slow while a new environment is created. I am not giving a millisecond number, because it depends on the package and it was not measured here. Keep the package small.
+You do not SSH to the machine the way you do with EC2. You choose the runtime version, such as `nodejs20.x`. An old runtime is removed later, so keep checking the version in the docs. The sample shows one runtime name, not a guarantee date. A cold start means the first call can be slow while a new environment is created. The exact millisecond number depends on the package and runtime environment. Keep the package small.
 
 ### Timeout and memory are lesson choices
 
@@ -68,7 +68,7 @@ The config below shows the function name, the runtime, the handler, and two limi
 }
 ```
 
-Guess whether a role appears in the output. The text below is example output, not a live server.
+Guess whether a role appears in the output.
 
 ```output
 shape accepted
@@ -123,7 +123,7 @@ A role ARN contains an account id. The sample does not include one. Create your 
 :::qa
 Why is Lambda different from EC2?
 ---
-Lambda runs a function when an event arrives. I do not provision a server, and I do not SSH. AWS provides the runtime, nodejs20.x in the sample. EC2 is a virtual machine I start, and it costs money while it runs. Lambda fits a small event call. A long process needs a machine. A role ARN is not in this file.
+Lambda runs a function when an event arrives. You do not provision a server, and you do not SSH. AWS provides the runtime, nodejs20.x in the sample. EC2 is a virtual machine you start, and it costs money while it runs. Lambda fits a small event call. A long process needs a machine. A role ARN is not in this file.
 :::
 
 :::qa

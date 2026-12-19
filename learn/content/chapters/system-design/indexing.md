@@ -2,157 +2,161 @@
 title: Indexing
 slug: indexing
 section: system-design
-description: Poori scan 10000 fee rows chhuati hai, aur us span ko ek row tak aadha karte jaane mein 13 steps lagte hain.
+description: Poori scan 10,000 fee rows chhuati hai, jabki index span ko 13 halving steps mein 1 row tak laata hai, aur har extra index insert pe ek write jodta hai.
 tags: [index, scan]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Lookup tab dheemi lagti hai jab database ek row ke liye har row chale. Interviewer yeh sunna chahta hai ki scan kitni rows chhuati hai, aur index kitna chhota raasta hai. Asli job mein screen badi table ke andar ek row maangti hai. Is lesson mein table 10000 rows hai. Poori scan 10000 chhuati hai. Us span ko ek row tak aadha karte jaane mein 13 steps lagte hain. Yeh counts assumptions hain. Pichhle chapter ki 400 byte row is count mein nahi aati.
+Lookup tab dheemi lagti hai jab database ek row dhoondhne ke liye poori table chhuaye. Interviewer yeh sunna chahta hai ki scan kitni rows chhuati hai, aur index kitna chhota raasta deta hai. Asli job mein screen badi table ke andar ek row maangti hai. Is lesson mein table `10,000` rows hai: poori scan `10,000` rows chhuati hai, jabki span ko `1` row tak aadha karte jaane mein `13` steps lagte hain.
 
 ## Definition
 
-Index ek extra structure hai jo rows tez dhundhta hai aur space aur write time leta hai. Poori scan har row ko chhuati hai. Is lesson ka index bachi hui span ko aadha karta rehta hai jab tak ek row na bache. Primary key pehle se index hai, isliye id se search ka raasta pehle se hai. Har extra index ek aur jagah hai jise write update kare.
+Index ek extra lookup structure hai jo reads tez karta hai aur disk space plus write time maangta hai. Full scan har row padhti hai, isliye table `500` rows ho to `500` aur `10,000` rows ho to `10,000` touches hoti hain. Primary key pehle se indexed hoti hai, isliye `id` se lookup ko alag index nahi chahiye.
 
-Chhota example: `ScanRows` 10000 print karta hai. `IndexSteps` 10000 se shuru karta hai aur integer division se aadha karta hai jab tak span 1 na ho, aur 13 print karta hai.
+Aap extra index tab jodte ho jab query doosre column (jaise `month`) pe filter kare. Har extra index insert aur update pe maintain hota hai: is lesson ki assumption mein 1 extra index matlab `2` writes per insert (row + index), aur 2 extra indexes matlab `3` writes. Agar `month` lookup rare hai aur inserts bahut zyada hain, to extra index bachata kam hai aur lagta zyada hai. Composite index `(month, student_id)` tab kaam aata hai jab queries dono columns pe saath filter karein, kyunki leftmost column prefix se hi range scan tez hoti hai.
 
-## How it works
-
-### Scan
-
-Scan imandaar hai aur mehngi hai. Agar row kahin bhi ho sakti hai, aur chhota raasta nahi hai, to aap har row chhute ho. Is lesson ki table pe 10000 rows hain, isliye scan 10000 chhuati hai. Screen phir bhi ek row dikhati hai. Kaam mein baaki 9999 rows bhi thin. Log screen ko dheema kehte hain aur jo ek row dikhti hai usko blame karte hain. Row ek record hai. Scan poori table hai.
-
-`ScanRows` walk ka time nahi nikalta. Yeh row count print karta hai, kyunki is model mein touches wahi hain. Table 500 rows ho to us table ki scan 500 chhuati hai. Program 10000 isliye print karta hai kyunki file 10000 set karti hai. Is number ko usi input ke saath le jao. 10000 rows ki ginti hai. Yeh milliseconds ki latency se alag hai.
-
-### Aadha karna, phir write
-
-`IndexSteps` narrowing ka model hai. Yeh database engine ke trace se alag hai. Span 10000 se shuru hoti hai. Jab tak woh 1 se badi hai, program span ko span / 2 karta hai, integer division se, aur ek step jodta hai. Cuts yeh hain: 5000, 2500, 1250, 625, 312, 156, 78, 39, 19, 9, 4, 2, aur phir 1. Cuts gino, shuru ka 10000 nahi. 13 hain. Integer division isliye 625 ko 312 banati hai, 312.5 nahi. Asli tree do se zyada fan out kar sakta hai, isliye asli engine kam looks le sakta hai. Yeh lesson halving print karta hai, taaki aap ise dubara chala sako.
-
-Primary key pehle se index hai. Id se lookup usi index ko use karta hai. Aap doosra index nahi jodte jo id ko dohraye. Index tab jodte ho jab search doosre column pe ho, jaise month. Har extra index write pe update hota hai. Is lesson ki assumption hai ki ek insert row likhta hai aur har extra index bhi. Ek extra index matlab 2 writes. Do extra indexes matlab 3 writes. Yeh 2 aur 3 write ki assumptions hain, 13 steps se alag. Agar month search rare hai aur inserts common hain, extra index bachata kam hai aur lagta zyada hai.
-
-:::diagram
-title: Fee shelf ko aadha karna
-caption: Poori scan das hazaar fee rows mein se har row ko chhuati hai. Index bachi span ko aadha karta hai jab tak ek row bache, terah steps mein.
-lane: fee clerk | poori shelf | index box
-:::
-
-| | full scan | index lookup |
+| | Full scan | Index lookup |
 | --- | --- | --- |
-| Kya hai | Har row ki walk | Bachi span ko aadha karna |
-| Syntax | saari 10000 rows padho | index pe chalo, 13 steps |
-| Kab use karo | Har row chahiye, ya shelf chhoti hai | Ek fee id se ya month se dhoondho |
-| Performance ya memory | 10000 row touches | 13 steps, aur insert pe extra writes |
-| Common pitfall | Scan ko free kehna kyunki screen pe ek row hai | Doosra index jodna aur write bhoolna |
-
-Kaun sa raasta chunein? Scan jab sach mein har row chahiye, ya table itni chhoti ho ki 13 aur row count paas hon. Index jab lookup ek id ya ek month maange. Id ka raasta pehle se hai, kyunki primary key index hai. Month ka raasta extra structure hai, aur har insert pe uski keemat dete ho. 10000 aur 13 ko inputs ke saath bolo. Jo sirf 13 yaad rakhe aur table 500 rows kar de, woh galat hoga, kyunki scan aur step count dono input ke saath hilte hain.
+| Kya hai | Har row ki sequential walk | Bachi span ko aadha karna (ya B-tree traverse) |
+| Lesson touches | Saari `10,000` rows | `13` halving steps (`10,000 -> 1`) |
+| Write cost | Koi extra index write nahi | Har extra index pe +1 write per insert |
+| Kab use karo | Saari rows chahiye ya table chhoti hai | Ek `id` ya `month` dhoondhna ho |
 
 ## Example
 
-Dono prints se pehle guess karo: 10000, phir 13.
+Brute tarika hai bina secondary index ke har `month` query pe full table scan chalana. Screen sirf 1 row dikhati hai, par database ne pichhe `10,000` rows kholi hoti hain.
 
-```java ScanRows.java run
-public class ScanRows {
-    public static void main(String[] args) {
-        // lesson assumption: a full scan touches every row
-        int rows = 10000;
-        System.out.println(rows);
-    }
-}
-```
+Better tarika hai har column pe (yahan tak ki `id` pe dubara) index bana dena. Read fast ho jaati hai, par har insert pe duplicate `id` index aur unused indexes write amplification badha dete hain.
 
-**Expected output**
+Optimal tarika hai primary key index ke saath sirf frequent query column (`month`) pe targeted B-tree index rakhna, jisse read `13` halving steps (aur real B-tree mein 2–3 page reads) mein ruk jaati hai aur write cost sirf `2` writes/insert tak seemit rehti hai.
 
-```output
-10000
-```
-
-```java IndexSteps.java run
-public class IndexSteps {
-    public static void main(String[] args) {
-        // binary steps until one row remains
-        int span = 10000;
-        int steps = 0;
-        while (span > 1) {
-            span = span / 2;
-            steps++;
-        }
-        System.out.println(steps);
-    }
-}
-```
-
-**Expected output**
-
-```output
-13
-```
-
-Scan table ka size print karti hai. Index program halvings ki ginti print karta hai. 10000 / 2 se 5000, phir 2500, 1250, 625, 312, 156, 78, 39, 19, 9, 4, 2, aur 1. Yeh 13 steps hain. Screen dono raaston pe ek row dikha sakti hai. Farq itna hai ki lookup ne kitni rows chhui. Baaki 9999 rows us scan ki keemat hain jab screen ko ek chahiye thi.
-
-Month pe ek extra index insert ko is lesson mein 2 writes bana deta hai: row, aur month index. Primary key ka index row ke saath pehle se hai. Use dubara mat jodo. Do extra indexes 3 writes honge. `ScanRows` aur `IndexSteps` 2 ya 3 print nahi karte. Woh write ki assumption hai, programs ke bagal mein. 500 rows ki table scan ko 500 print karati agar file 500 set karti. Yeh file 10000 set karti hai.
-
-Khud try karo. Span 16 se shuru ho to wahi loop kitne halving steps lega?
-
-:::answer
-4. Span 16, 8, 4, 2, 1 jaati hai. 16 row ki table ki scan 16 chhuati. File phir bhi 13 aur 10000 print karti hai, kyunki uski span aur row count 10000 hain. Integer division phir bhi lagti hai. 10000 wali walk pe 625 se 312 banta hai, 312.5 nahi.
+:::diagram
+title: Fee shelf ko aadha karna
+caption: Poori scan das hazaar fee rows mein se har row ko chhuati hai, jabki index span ko terah halving steps mein ek row tak laata hai.
+lane: fee clerk | poori shelf | index box
 :::
+
+Targeted secondary index aur query plan ka SQL contract aisa dikhta hai:
+
+```sql illustrative
+CREATE TABLE fee_ledger (
+  fee_id     BIGINT PRIMARY KEY,
+  student_id BIGINT NOT NULL,
+  month      TEXT NOT NULL,
+  amount     INT NOT NULL
+);
+
+CREATE INDEX idx_fee_month ON fee_ledger (month);
+
+EXPLAIN SELECT fee_id, amount FROM fee_ledger WHERE month = '2026-04';
+```
+
+Scan aur index lookup ka comparison JSON summary mein:
+
+```json
+{
+  "table_rows": 10000,
+  "full_scan_touches": 10000,
+  "binary_halving_steps": 13,
+  "writes_per_insert_with_1_extra_index": 2
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Full table scan | 10,000 rows, no index on `month` | 10,000 row touches |
+| Binary halving model | Integer halving `10,000 -> 1` | 13 steps (`5000..1`) |
+| Real B-tree height | Fanout = 100 keys/page, 10,000 rows | ~2 to 3 page reads |
+| Write amplification | Row + `idx_fee_month` | 2 writes per insert |
+| Index memory footprint | ~32 B/entry × 10,000 rows | ~320 KB |
+
+## Dry run
+
+Maan lo `fee_ledger` mein `10,000` rows hain aur user `month = '2026-04'` maangta hai. Bina index ke full scan row 1 se 10,000 tak har row check karti hai. Index model mein span `10,000` se shuru hokar integer division se aadha hota hai: `5000, 2500, 1250, 625, 312, 156, 78, 39, 19, 9, 4, 2, 1` — kul `13` steps. Jab nayi fee row insert hoti hai, to database pehle table row aur primary key likhta hai, phir `idx_fee_month` update karta hai, yani total `2` writes.
 
 ## Common mistakes
 
-- Yeh kehna ki screen pe ek row hai, isliye scan ne ek row chhui. Scan ne 10000 chhui, baaki 9999 ke saath.
-- 13 ko naapa hua lookup time kehna. Yeh 10000 ki halving count hai, aur 625 se 312 banta hai, 312.5 nahi.
-- Id pe index jodna jab primary key pehle se wahi index hai.
-- Yeh bhoolna ki har extra index insert pe ek aur write hai: ek extra index pe 2 writes, do pe 3.
-- Integer halving ko asli engine ka trace samajhna. Yeh is lesson ka model hai. 500 rows ki table alag input hai.
+- Yeh maan lena ki screen pe 1 row dikhi to scan ne sirf 1 row chhui; scan ne saari `10,000` rows kholi.
+- `13` steps ko naapi hui millisecond latency kehna; yeh `10,000` ki halving ginti hai.
+- Primary key `id` pe ek aur redundant index jod dena.
+- Yeh bhoolna ki har extra index insert pe write cost badhata hai (`1` extra index = `2` writes).
+- Integer halving model ko real B-tree engine ka exact fanout samajh lena.
 
 ## Summary
 
-- **Scan.** Is table ki poori scan saari 10000 rows chhuati hai. Screen ek dikha sakti hai, aur baaki 9999 bhi khuli thin.
-- **13 steps.** 10000 ko integer division se 1 tak aadha karne mein 13 cuts hain. 625 se 312 banta hai, 312.5 nahi.
-- **Primary key.** Id pehle se index hai, isliye uske liye doosra index nahi jodte.
-- **Extra writes.** Ek extra index insert pe 2 writes hai, aur do extra indexes pe 3. 500 row ki table alag scan hai.
-- **Assumption.** 10000 badlo to scan aur step count dono badalte hain. 16 ki span 4 steps leti hai: 16, 8, 4, 2, 1. 400 byte wali row is count se bahar rehti hai.
-
-Agla chapter replication hai: wahi data ek se zyada database pe likha jaata hai, taaki ek copy failure ke baad bhi bachi rahe.
+- **Full scan.** `10,000` rows ki table mein bina index lookup saari `10,000` rows chhuati hai.
+- **13 halving steps.** `10,000` ko integer division se `1` tak aadha karne mein `13` cuts lagte hain.
+- **Primary key.** `id` pehle se indexed hai, isliye us par duplicate index nahi lagate.
+- **Write trade-off.** Ek extra index insert ko `2` writes banata hai, do extra indexes `3` writes.
+- **Workload fit.** Index tabhi jodo jab read queries us column pe frequent hon.
 
 ## Practice
 
-1. `ScanRows` aur `IndexSteps` kya print karte hain, aur numbers kya ginte hain?
+1. `10,000` rows ki table pe full scan aur binary halving model mein kitni touches/steps lagti hain?
 
 :::answer
-`ScanRows` 10000 print karta hai, jitni rows poori scan chhuati hai. `IndexSteps` 13 print karta hai, 10000 se 1 tak integer halvings. Cuts mein 5000, 2500, 1250, 625, 312, 156, 78, 39, 19, 9, 4, 2, aur 1 hain. Dono mein se koi naapi hui latency nahi hai. Screen ek row dikha sakti hai, jabki scan ne baaki 9999 bhi chhui.
+Full scan saari `10,000` rows chhuati hai. Binary halving model `10,000` ko integer division se `1` tak aadha karne mein `13` steps (`5000, 2500, ..., 1`) leta hai.
 :::
 
-2. Insert month pe index jodta hai, aur primary key pehle se hai. Is lesson ki kitni writes hain?
+2. Agar span `16` rows se shuru ho, to integer halving loop kitne steps lega?
 
 :::answer
-2. Row write aur month index. Primary key index row ka hissa pehle se hai, isliye id ke liye teesri write nahi jodte. Primary key ke alawa do extra indexes 3 writes honge. 13 steps 2 writes se alag count rehte hain. 500 row ki table scan badlegi, yeh write assumption nahi.
+4 steps. Span `16 -> 8 -> 4 -> 2 -> 1` chalta hai, jo `4` cuts hain. Table size badalne par scan touches aur step count dono badalte hain.
+:::
+
+3. Jab `fee_id` pehle se primary key hai aur aap `month` pe ek index jodte ho, to har insert kitni writes karta hai?
+
+:::answer
+2 writes: ek table row (primary key ke saath) aur ek `month` index entry. Primary key ke liye alag teesri write nahi jodi jaati.
 :::
 
 ## Interview Q&A
 
 :::qa
-Poori scan yahan mehngi kyun hai?
+Full table scan yahan itna mehnga kyun hai?
 ---
-Kyunki yeh table ki har row chhuati hai. Is lesson ki table pe 10000 rows hain, aur `ScanRows` 10000 print karta hai. Screen ek row dikhati hai. Baaki 9999 rows phir bhi khuli. Table 500 rows hoti to scan 500 chhuati. 10000 file ki assumption hai. Yeh rows ki ginti hai, aur yeh milliseconds ki latency se alag hai. Pichhle chapter ki 400 byte row is count mein nahi aati.
+Kyunki bina index ke database ko pata nahi hota ki target row kahan hai, isliye woh saari `10,000` rows padhta hai. Screen chahe sirf 1 row dikhaye, I/O aur CPU baaki `9,999` rows pe bhi kharch hota hai.
 :::
 
 :::qa
-13 kahan se aata hai?
+13 halving steps aur real B-tree index mein kya farq hai?
 ---
-`IndexSteps` integer span ko 10000 se aadha karta hai aur span 1 hone pe rukta hai. Cuts 5000, 2500, 1250, 625, 312, 156, 78, 39, 19, 9, 4, 2, 1 hain. Yeh 13 steps hain. Integer division 625 ko 312 banati hai, 312.5 nahi. Asli tree do se zyada branch kar sakta hai, isliye yeh print lesson ka model hai, jise aap dubara chala sakte ho. Jo span 16 se shuru ho woh 4 steps leti hai: 16, 8, 4, 2, 1.
+13 steps binary halving (`fanout = 2`) ka mental model hai. Real B-tree index ek page mein 100+ keys rakhta hai, isliye `10,000` rows ke liye sirf 2 se 3 page reads hi lagti hain.
 :::
 
 :::qa
-Primary key pehle se index kyun hai?
+Primary key pe doosra index kyun nahi jodte?
 ---
-Id se lookup ka raasta pehle se hai. Usi id pe doosra index us raaste ko dohrata hai aur write phir bhi lagti hai. Aap index doosre column ke liye jodte ho, jaise month. Is lesson mein row write aur woh extra index milkar 2 writes hain. Do extra indexes 3 writes hain. Programs scan aur steps print karte hain, 10000 aur 13. 2 alag write assumption hai.
+Primary key pehle se ek unique index ke saath aati hai. Usi column pe doosra index lookup speed nahi badhata, balki sirf disk space aur har insert/update pe extra write cost jodta hai.
 :::
 
 :::qa
-Extra index kab chhodte ho?
+Extra secondary index kab skip karna chahiye?
 ---
-Jab month search rare ho aur inserts common hon. Har insert row aur har extra index update karta hai. Do extra indexes is lesson mein 3 writes hain. 10000 ki scan woh keemat hai jo aap tab lete ho jab writes nahi chahte aur phir bhi month se dhoondte ho. Agar lookup din bhar month se dhoondhe, 13-step shape extra write ki keemat chukaati hai. Structure jodne se pehle bolo kaun si search common hai. 500 rows ki table alag scan hai, aur 16 ki span alag step count hai.
+Jab us column pe queries bahut rare hon aur table write-heavy ho. Har extra index insert pe ek aur write maangta hai (2 extra indexes = 3 writes), jo write throughput ko slow kar sakta hai.
 :::
+
+:::qa
+Covering index read performance ko aur kaise tez karta hai?
+---
+Agar query ke saare requested columns index mein hi maujood hon (index-only scan), to database ko main table heap page padhne ki zaroorat hi nahi padti, jisse random disk I/O aur kam ho jaati hai.
+:::
+
+:::qa
+Composite index mein column order kyun matter karta hai?
+---
+B-tree index leftmost prefix rule follow karta hai. Agar index `(month, student_id)` par hai, to `WHERE month = '2026-04'` aur `WHERE month = '2026-04' AND student_id = 42` dono fast hain, par sirf `WHERE student_id = 42` index use nahi kar paata aur full scan pe gir sakta hai.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+
+1. [PostgreSQL indexes introduction](https://www.postgresql.org/docs/current/indexes-intro.html)
+2. [PostgreSQL B-Tree indexes](https://www.postgresql.org/docs/current/btree.html)
+3. [PostgreSQL EXPLAIN query plans](https://www.postgresql.org/docs/current/using-explain.html)
+4. [Amazon DynamoDB secondary indexes](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html)
+5. [Amazon RDS indexing best practices](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.html)
+6. [Redis indexing and sorted sets](https://redis.io/docs/latest/develop/data-types/sorted-sets/)

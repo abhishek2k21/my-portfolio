@@ -2,184 +2,156 @@
 title: "WebSockets, SSE and long polling"
 slug: realtime-transports
 section: system-design
-description: "Das second mein har 2 second ka poll 4 requests waste karta hai, aur 3 events long poll pe 3 holds hain jab SSE pe response 1 hai."
-tags: ["websocket","sse","polling"]
-template: concept
-code: java
+description: "10s mein har 2s pe short polling 4 requests barbaad karti hai; long polling 3 events pe 3 holds leti hai, jabki SSE 1 stream aur WebSocket 2-way frames deta hai."
+tags: [websocket, sse, polling]
+code: none
 ---
 
 ## Why it matters
 
-Fresher ne fee jama kar di aur receipt ka status dekhta rehta hai. Server ko nayi khabar client tak pahunchani hai. Client khud baar baar poochhe, ya connection khuli rahe, yeh alag designs hain. Short polling har 2 second pe poochti hai. Is lesson ki 10 second window mein 5 requests jaati hain, aur sirf 1 mein event hota hai, isliye 4 waste hain. Long polling request ko tab tak rok kar rakhti hai jab tak event ya timeout na aa jaye, phir client phir poochhta hai. 3 events ka matlab 3 held requests hai. SSE ek HTTP response khula rakhta hai. WebSocket dono taraf bolne deta hai. Interviewer poochta hai ki khali response kaun sa design mitaata hai. Asli job mein order status, receipt ready, ya class chat ka naya message isi sawal pe aata hai. Yeh kisi app ka naapa hua traffic nahi hai.
+Jab client live receipt status, chat room, ya score feed dekh raha ho, to server ko bina page refresh kiye updates bhejne hote hain. Har kuch second mein polling karne se API par khali responses ki baadh aa jaati hai; persistent connection khula rakhne se proxies, load balancers, aur connection pools ka behavior badal jaata hai. Is lesson ke model mein—`10`-second ki window aur `1` event—har `2` second par short polling `5` requests bhejti hai (`4` bekaar), long polling `3` events ke liye `3` held requests kholti hai, aur Server-Sent Events (SSE) sabhi `3` events `1` HTTP response par bhejti hai.
 
 ## Definition
 
-Realtime transport woh tarika hai jisse server client ko naya event batata hai, bina user ke refresh ke. Short polling har thodi der pe naya HTTP request bhejti hai. Long polling us request ko hold pe rakhti hai. SSE, poora naam Server-Sent Events, ek response khola rakhta hai aur server usi pe text likhta hai. WebSocket HTTP se shuru hota hai aur phir do-tarfa frame channel ban jaata hai. Frame ek chhota message hai.
+Realtime transports protocol ki complexity aur bekaar requests ya directionality ke beech trade-off karte hain:
 
-Darwaze pe khade clerk ko socho. Har do minute pe jaakar poochna short poll hai. Darwaze pe rukna, jab tak clerk bole, long poll hai. Khuli khidki se clerk chillata rahe, yeh SSE hai. Dono taraf baat karne wala phone WebSocket hai.
-
-Chhota example: 10 second mein har 2 second ka poll 5 requests banata hai. Useful 1 hai. `PollWaste` 4 print karta hai.
-
-## How it works
-
-### Short poll pe 4 waste kyun hain
-
-Short poll sabse seedha HTTP hai. Client har interval pe GET bhejta hai. Server turant jawab deta hai, chahe kuch naya na ho. Is lesson mein window 10 second hai aur interval 2 second hai. Integer division `10 / 2` 5 deta hai. Un 5 mein se ek response event le kar aata hai. Baaki 4 khali hain. `PollWaste` `requests - useful` karta hai aur 4 print karta hai. Event window mein ek baar hota hai. Baaki poochne wale us waqt kuch nahi paate.
-
-Interval chhota karo to user kam intezar karta hai aur waste badhta hai. Interval bada karo to waste ghatta hai aur status der se dikhta hai. Window 20 second ho aur interval 2 hi rahe, to requests 10 hoti hain. Useful phir 1 maan lo to waste 9 hai. File ke numbers 10 aur 2 hain, isliye file 4 hi print karti hai. 4 ko production metric mat kaho.
-
-Do second ka gap bhi ek daam hai. Event poll ke beech mein aaye to user agle poll tak andha rehta hai. Is lesson mein woh wait 2 second tak ja sakta hai.
-
-### Long poll har event pe naya hold kyun kholta hai
-
-Long polling khali jawab mitaane ke liye request ko rok kar rakhti hai. Server tab tak response nahi likhta jab tak event na aaye, ya timeout na ho. Timeout ka matlab hai hold event ke bina bhi khatam ho jata hai. Event aate hi hold khatam hota hai. HTTP ka request tab complete hota hai jab response khatam ho. Client ko agla event sunne ke liye naya hold kholna padta hai. Isliye 3 events ka matlab 3 held requests hai. `HoldCount` `longPolls = events` likhta hai aur 3 print karta hai.
-
-Timeout wala khali hold bhi ek request hai. Is file ka code timeout nahi jodta. Woh sirf events ginta hai, isliye print 3 rehta hai.
-
-Hold khatam hone aur naya hold khulne ke beech ek chhota gap hota hai. Us gap mein aaya event tab tak nahi dikhta jab tak server use buffer na kare. Buffer na ho to event gir sakta hai. Long poll "hamesha connected" nahi hai. Woh ek ke baad ek hold hai.
-
-### SSE ek response pe kyun rehta hai
-
-SSE ek HTTP response ko khula rakhta hai. Server us response pe text events likhta hai, jaise `data:` se shuru hone wali line, aur response ko finish nahi karta. 3 events usi ek response pe nikalte hain. `HoldCount` `sseResponses = 1` likhta hai. Print `3 1` hai: long poll 3, SSE 1.
-
-Client usi response pe event wapas nahi bhej sakta. HTTP request tab khatam ho chuka hota hai jab response shuru hota hai. Keystroke, jaise chat ka ek akshar, us response pe upar nahi chadh sakta. Keystroke ke liye doosra HTTP request chahiye, aur woh alag design hai. SSE tab theek hai jab server sirf text push kare. Receipt ready, order shipped, score badla: yeh server se client ki taraf hain. Client sirf sunta hai.
-
-### WebSocket tab jab client bhi bheje
-
-WebSocket HTTP request se shuru hota hai, taaki jo proxy HTTP jaanti hai woh use pehle se guzarne de. Phir Upgrade hota hai. Upgrade usi connection ko doosre protocol pe le jaata hai. Uske baad dono taraf frames bhejte hain. Chat ka keystroke upar jaata hai. Naya message neeche aata hai. Ek channel dono kaam karta hai. SSE yeh upar wala rasta nahi deta.
-
-WebSocket ka daam yeh hai ki yeh khaas protocol hai. Kuch proxy upgrade ko buffer karti hain ya time pe kaat deti hain. Connection tootne pe client ko khud dubara judna padta hai. Server ko pata chalna chahiye ki purana socket gayab hai, warna woh message ek band channel pe likhta rahega.
-
-Long polling tab lo jab khaas protocol hold nahi kar sakte. Purana client, ya aisi proxy jo sirf normal HTTP request khatam hone deti hai, SSE aur upgrade ko nahi nibhaati. Short polling tab fallback hai jab kuch aur allowed hi nahi. Us fallback pe waste ka bill aata hai. Is lesson mein woh bill 4 hai.
-
-:::diagram
-title: Hold event pe khatam hota hai
-caption: Client request ko hold pe rakhta hai jab tak server event na likhe, aur agla event naya hold maangta hai.
-lane: client | hold | server event
-:::
-
-| | short poll | long poll | SSE | WebSocket |
-| --- | --- | --- | --- | --- |
-| Kya hai | Har interval pe naya GET | Request event ya timeout tak ruki rehti hai | Ek khula HTTP response, text events | HTTP se upgrade, phir frames |
-| Direction | Client poochta hai | Client poochta hai, server der se jawab deta hai | Server se client, wapas nahi | Dono taraf |
-| Is lesson ki requests | 10 second mein 5, waste 4 | 3 events pe 3 holds | 3 events pe 1 response | Dono taraf ek channel |
-| Kab use karo | Jab aur kuch allowed na ho | Jab khaas protocol na rakh sako | Jab server sirf text push kare | Jab client bhi bheje, jaise keystroke |
-| Common pitfall | 4 khali requests ko useful kehna | Hold ke gap mein event gira dena | Keystroke usi response pe bhejna | Sirf push ke liye upgrade ka daam dena |
-
-Kaun sa chunoon? Server sirf text bole to SSE. Client bhi keystroke bheje to WebSocket. Khaas protocol na ho sake to long poll. Kuch aur allowed na ho to short poll, aur waste 4 chukaao.
-
+- **Short polling:** Client ek fixed timer (`every 2 s`) par normal `GET` bhejta hai. Simple aur stateless hai, par events kam hon to `5` mein se `4` requests khali lautati hain aur updates poll interval tak delay hote hain.
+- **Long polling:** Client `GET` bhejta hai jise server tab tak hold karta hai jab tak event na aaye ya timeout (`30 s`) na ho, phir client turant naya hold kholta hai. `3` events ke liye `3` lagataar held requests lagti hain, aur holds ke beech gap mein events buffer karne padte hain.
+- **Server-Sent Events (SSE):** Client `1` HTTP connection (`Accept: text/event-stream`) kholta hai, aur server usi ek response par `data:` lines stream karta rehta hai. Yeh sirf ek-tarfa (server -> client) hai.
+- **WebSockets:** HTTP `101 Switching Protocols` upgrade se shuru hota hai, phir ek full-duplex binary/text frame channel ban jaata hai jahan client aur server dono ek saath messages bhej sakte hain.
 
 ## Example
 
-Pehle waste. Phir holds. Guess: 4, phir 3 1.
+Interview mein **brute**, **better**, aur **optimal** ke order mein samjhao:
 
-```java PollWaste.java run
-public class PollWaste {
-    public static void main(String[] args) {
-        // 10 seconds, a poll every 2 seconds, and one useful response
-        int window = 10;
-        int interval = 2;
-        int requests = window / interval;
-        int useful = 1;
-        System.out.println(requests - useful);
-    }
-}
-```
+- **Brute:** Har khule tab se har `2` second mein `GET /v1/receipts/42` short-poll karna. `10` seconds mein `1` event ke saath `5` mein se `4` requests (`80%`) bina kisi kaam ke CPU, TLS handshakes, aur database reads jalati hain.
+- **Better:** Jab purane corporate proxies long-lived streams block karein, to **long polling** pe aao. Khali responses lagbhag khatam hote hain, par `3` events ke liye phir bhi `3` baar HTTP request band aur shuru hoti hai, aur sequence cursor na ho to beech gap mein events miss ho sakte hain.
+- **Optimal:** Server-to-client feeds (notifications, live order status, AI token streaming) ke liye **SSE** (`text/event-stream` aur `Last-Event-ID` resume) use karo, aur jab client ko bhi tez upstream frames bhejne hon (chat typing indicators, multiplayer state) to **WebSockets** (`wss://`) use karo.
 
-**Expected output**
-
-```output
-4
-```
-
-`window` 10 hai aur `interval` 2 hai. `requests` `10 / 2` hai, matlab 5. `useful` 1 hai. `5 - 1` 4 hai. `println` 4 likhta hai. Woh 4 khali polls hain. Event wala ek response is subtraction mein hat gaya hai.
-
-```java HoldCount.java run
-public class HoldCount {
-    public static void main(String[] args) {
-        // three events: long polling opens one hold each, SSE stays on one response
-        int events = 3;
-        int longPolls = events;
-        int sseResponses = 1;
-        System.out.println(longPolls + " " + sseResponses);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3 1
-```
-
-`events` 3 hai. `longPolls` usi 3 ko copy karta hai, kyunki har event ek hold khatam karta hai. `sseResponses` 1 hai, kyunki wahi response khula rehta hai. Print `3 1` hai, beech mein ek space. Code timeout nahi jodta.
-
-Khud try karo. Window 20 second ho aur interval 2 hi rahe, to waste kya hoga?
-
-:::answer
-9. 20 / 2 = 10 requests, useful 1, waste 9. File mein window 10 hai, isliye `PollWaste` 4 hi print karta hai. Naya window file mein likho tab print badlega.
+:::diagram
+title: Long polling har event par naya hold leti hai jabki SSE aur WebSockets ek stream rakhte hain
+caption: Short polling 10s mein 5 mein se 4 requests barbaad karti hai. Long polling har event par 1 hold leti hai (3 events ke liye 3 holds). SSE server push ke liye 1 stream aur WebSockets 2-way frames dete hain.
+lane: client tab | edge proxy | realtime server | event bus
 :::
 
+Yahan WebSocket upgrade handshake, SSE stream wire format, aur ALB proxy timeout config hai:
+
+```http
+GET /v1/chat/stream HTTP/1.1
+Host: rt.example.com
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Sec-WebSocket-Version: 13
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/event-stream
+Cache-Control: no-cache
+
+id: evt_101
+event: receipt_ready
+data: {"receipt_id":"rcpt_42","status":"PAID"}
+
+```
+
+```yaml
+realtime_gateway:
+  transport: sse_and_websocket
+  idle_timeout_sec: 3600
+  heartbeat_interval_sec: 25
+  sse_reconnect_header: Last-Event-ID
+  max_connections_per_pod: 10000
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Short poll waste | `10 s` window, `2 s` interval, `1` event | `5` requests, `4` khali (`80%` waste) |
+| Long poll requests | `3` events lagataar deliver hue | `3` held HTTP requests (+ reconnect gaps) |
+| SSE responses | HTTP/2 par `3` server-push events | `1` khula response (`Last-Event-ID` resume) |
+| WebSocket framing | Bidirectional chat (`100` bytes/msg) | `1` TCP socket, `2–6 bytes` frame overhead |
+| Idle connection memory | `10,000` concurrent sockets, `32 KB` buffers | `~320 MB` RAM per pod |
+
+## Dry run
+
+Order tracker ke liye `10` seconds mein aane wale `3` status events (`PAID`, `PACKED`, `SHIPPED`) trace karo. **Short polling** (`2 s` interval) mein client `t = 2, 4, 6, 8, 10 s` par `5` `GET` requests bhejta hai; agar window mein sirf `1` event aaye to `4` requests bina badlav ke lautati hain (`5 - 1 = 4` bekaar). **Long polling** mein request 1 `t = 2 s` par `PAID` aane tak rukti hai, khatam hoti hai, phir client `PACKED` ke liye request 2 aur `SHIPPED` ke liye request 3 kholta hai—kul `3` poore HTTP cycles. **SSE** mein client `Accept: text/event-stream` ke saath ek `GET` bhejta hai, aur server usi `1` khule response par `id: 1`, `id: 2`, aur `id: 3` push karta hai; agar Wi-Fi gir jaaye, to `EventSource` apne aap `Last-Event-ID: 2` ke saath reconnect karta hai taaki `SHIPPED` miss na ho. Agar user ko live typing keystrokes bhi bhejne hon, to connection ko `101 Switching Protocols` se **WebSocket** par upgrade karo.
 
 ## Common mistakes
 
-- Paanch polls ko sab useful kehna. Useful 1 hai, waste 4 hai.
-- Long poll ko SSE samajhna. 3 events pe long poll 3 holds kholta hai, SSE 1 response pe rehta hai.
-- SSE ke khule response pe client ka keystroke bhejna. Woh rasta upar nahi jaata.
-- Sirf server push pe WebSocket kholna, jab SSE text ke liye kaafi hai.
-- 4 ko kisi app ka measured waste kehna. Window 20 pe waste 9 hota, file 4 print karti hai.
+- Hazaaron idle tabs se `1–2 s` interval par short polling chalana, jisse backend par `80%+` bekaar load padta hai.
+- Long polling ko "always connected" samajhna aur ek hold band hone aur agla shuru hone ke beech ke gap mein aane wale events buffer na karna.
+- Ek-tarfa server-to-client feeds (jaise stock tickers ya LLM streaming) ke liye WebSockets chunna jabki simple HTTP-native SSE apne aap reconnect aur `Last-Event-ID` deta hai.
+- Proxy idle timeouts (kai load balancers par `60 s` default) aur heartbeat pings (`every 25 s`) bhool jaana, jisse connections chupchaap toot jaate hain.
+- Khule hue SSE response par client se server ko message bhejne ki koshish karna, jabki uske liye alag `POST` ya WebSocket chahiye.
 
 ## Summary
 
-- **Short poll.** 10 second mein har 2 second ka sawal 5 requests banata hai, aur 4 waste hain.
-- **Long poll.** Har event hold khatam karta hai, isliye 3 events ka matlab 3 held requests hai.
-- **SSE.** Ek response khula rehta hai, server text likhta hai, aur client usi pe wapas nahi bhej sakta.
-- **WebSocket.** HTTP upgrade ke baad dono taraf frames chalte hain, jaise chat ka keystroke.
-- **Fallback.** Khaas protocol na ho to long poll. Aur kuch allowed na ho to short poll, waste ke saath.
-
-Agla chapter Idempotency hai. Dobara bheja hua real-time send do baar lag sakta hai, jab tak key wahi na rahe.
+- **Short polling ki barbaadi:** `10` seconds mein har `2` second par poll karne se `5` requests jaati hain; `1` event par `4` requests bilkul bekaar hain.
+- **Long polling:** Har request ko event ya timeout tak hold karta hai, isliye `3` events ke liye `3` alag holds aur reconnect gap buffer chahiye.
+- **1-way push ke liye SSE:** `1` khule HTTP response par `data:` events stream karta hai aur browser mein auto-reconnect + `Last-Event-ID` resume deta hai.
+- **2-way ke liye WebSockets:** HTTP ko full-duplex frames mein upgrade karta hai jab client aur server dono ko tez messages bhejne hon.
+- **Operational sachai:** Persistent transports ke liye `25 s` heartbeats, tuned load-balancer idle timeouts, aur `~32 KB` per-socket memory budget zaroori hai.
 
 ## Practice
 
-1. `PollWaste` 4 kyun print karta hai?
+1. Agar ek client `20`-second ki window mein har `2` second par short-poll karta hai aur sirf `1` response mein naya event aata hai, to kul kitni requests jaayengi aur kitni bekaar hongi?
 
 :::answer
-Window 10 hai aur interval 2 hai, isliye requests 5 hain. Useful response 1 hai. 5 minus 1 = 4. Woh 4 khali polls hain. Window 20 ho to yahi rule 9 dega, lekin file 4 print karti hai.
+Kul `20 / 2 = 10` requests jaayengi. Kyunki sirf `1` mein event hai, isliye `10 - 1 = 9` requests bekaar hongi.
 :::
 
-
-2. 3 events pe long poll 3 aur SSE 1 kyun hai?
+2. Server crash na hone par bhi long polling mein ek event miss kaise ho sakta hai?
 
 :::answer
-Long poll har event pe hold khatam karta hai, phir client naya hold kholta hai. SSE ek response khula rakhta hai aur teen events usi pe likhta hai. `HoldCount` `3 1` print karta hai. Timeouts is ginti mein nahi hain.
+Jab ek held HTTP response khatam hota hai aur client ki agli `GET` request server tak pahunchti hai, unke beech ek chhota gap hota hai. Agar us gap mein event aa jaaye aur server use cursor (`since_id`) se buffer/replay na kare, to client use miss kar deta hai.
 :::
 
+3. Aapko WebSockets ke bajaye SSE kab chunna chahiye?
+
+:::answer
+Jab communication sirf server-to-client ho (notifications, live scores, progress bars, AI token streaming) tab SSE chuno. SSE standard HTTP/2 par chalta hai, proxies se aaram se guzarta hai, aur `Last-Event-ID` ke saath auto-reconnect deta hai.
+:::
 
 ## Interview Q&A
 
 :::qa
-Short polling ke 4 requests waste kyun kehte ho?
+SSE aur WebSockets mein directionality aur protocol ka kya farq hai?
 ---
-Das second ki window mein poll har 2 second pe jaata hai, isliye 5 requests banti hain. Event ek response mein aata hai. Baaki 4 khali hain. `PollWaste` 5 minus 1 karke 4 print karta hai. Interval ghatane se wait kam hota hai aur khali requests badhti hain. Yeh kisi app ka naapa hua traffic nahi hai.
+SSE standard HTTP (`Content-Type: text/event-stream`) par ek-tarfa (server se client) hai, isliye client-to-server actions normal `POST` requests use karte hain. WebSockets HTTP `101 Switching Protocols` handshake karke ek do-tarfa, full-duplex TCP frame channel banate hain.
 :::
-
 
 :::qa
-Long polling 3 events pe 3 requests kyun kholta hai?
+Load balancers ke peeche WebSockets ya SSE connections chupchaap kyun toot jaate hain?
 ---
-Server request ko tab tak hold karta hai jab tak event ya timeout na ho. Event aate hi response khatam hota hai. Agle event ke liye client naya hold kholta hai. Isliye 3 events ka matlab 3 held requests hai. SSE unhi 3 events ko ek khule response pe likhta hai, isliye uski ginti 1 hai. `HoldCount` dono ko `3 1` print karta hai.
+Reverse proxies aur load balancers idle timeouts (aksar `60` seconds) rakhte hain. Agar us window mein socket par koi byte na chale, to proxy TCP connection band kar deti hai. Har `25` seconds mein ek halka heartbeat (`: ping` SSE mein ya `PING` frame WebSocket mein) bhejne se connection zinda rehta hai.
 :::
-
 
 :::qa
-SSE pe chat ka keystroke kyun nahi jaata?
+WebSocket ya SSE client reconnect hone par events khone se kaise bachate hain?
 ---
-SSE server se client ki taraf text likhta hai. Jab response shuru hota hai, HTTP request khatam ho chuka hota hai. Client usi response pe frame upar nahi bhej sakta. Keystroke ke liye doosra request chahiye. WebSocket upgrade ke baad dono taraf bhejta hai, isliye chat ka akshar usi channel pe ja sakta hai. Sirf receipt status ho to SSE kaafi hai.
+Har event ko ek badhta hua sequence ID (`id: evt_101`) do. Reconnect par SSE apne aap `Last-Event-ID` bhejta hai (aur WebSocket clients handshake mein `last_seq` bhejte hain), jisse server Redis Stream ya Kafka buffer se chhoote hue events replay kar sakta hai.
 :::
-
 
 :::qa
-Long poll kab WebSocket se behtar jagah hai?
+Jab User A Pod 1 par ho aur User B Pod 2 par, to WebSockets horizontally kaise scale hote hain?
 ---
-Jab aap khaas protocol hold nahi kar sakte. Kuch proxy sirf normal HTTP ko khatam hone deti hai, aur upgrade ya khule SSE ko kaat deti hai. Tab har event pe ek held request theek hai. Short poll usse bhi peeche ka fallback hai, jab hold bhi allowed na ho, aur uspe is lesson ka waste 4 hai. Dono ko chat ke keystroke pe mat utaar do.
+Har pod apne local socket file descriptors rakhta hai, isliye Pod 1 seedha Pod 2 par User B ke socket pe nahi likh sakta. WebSocket pods ke peeche ek pub/sub backplane (jaise Redis Pub/Sub ya Kafka) lagao taaki Pod 1 message publish kare aur Pod 2 use User B tak pahunchaye.
 :::
+
+:::qa
+Long polling abhi bhi SSE ya WebSockets se behtar kab hoti hai?
+---
+Jab purane enterprise proxies ya legacy clients ko support karna ho jo streaming HTTP responses ko buffer kar lete hain ya `Upgrade: websocket` headers block karte hain. Long polling simple request-response HTTP use karti hai jise har proxy samajhta hai.
+:::
+
+## Problems
+
+WebSockets, Server-Sent Events, aur proxy timeouts par yeh official docs padho:
+
+1. [The WebSocket Protocol (RFC 6455)](https://www.rfc-editor.org/rfc/rfc6455.html)
+2. [Server-Sent Events API (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events)
+3. [WebSockets API (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API)
+4. [AWS ALB WebSocket & Idle Timeout](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html#connection-idle-timeout)
+5. [Redis Pub/Sub](https://redis.io/docs/latest/develop/interact/pubsub/)
+6. [HTTP Semantics (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html)

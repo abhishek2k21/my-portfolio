@@ -48,7 +48,7 @@ Pick the story when you are deciding what to build, because the why tells you wh
 
 ## Example
 
-Two kinds of lines are below. Guess which line a tester can run, before you read the output. The text below is example output, not a live server.
+Two kinds of lines are below. Guess which line a tester can run, before you read the output.
 
 ```text
 Add a status column

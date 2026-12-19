@@ -54,7 +54,7 @@ Pick the team's one style and start the next branch from it, because squash and 
 
 ## Example
 
-From `~/demo`, the personal branch is already pushed. The URL is example output, not a private company repo. The text below is example output, not a live server.
+From `~/demo`, the personal branch is already pushed. The URL is example output, not a private company repo.
 
 ```bash open-pr.sh
 git push -u origin feature/menu

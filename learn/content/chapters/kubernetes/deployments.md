@@ -86,7 +86,7 @@ spec:
             - containerPort: 80
 ```
 
-READY column teen ke teen kyun dikhegi, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.
+READY column teen ke teen kyun dikhegi, yeh pehle guess karo.
 
 ```output
 NAME       READY   UP-TO-DATE   AVAILABLE   AGE

@@ -131,7 +131,7 @@
 <table><thead><tr><th></th><th><code>docker logs</code></th><th><code>docker inspect</code></th></tr></thead><tbody><tr><td>Kya hai</td><td>Stdout aur stderr ki lines</td><td><code>State</code> object: status, exit, OOM</td></tr><tr><td>Syntax</td><td><code>docker logs --tail 100 web</code></td><td><code>docker inspect web --format</code> State fields</td></tr><tr><td>Kab use karo</td><td>App ne kya print kiya</td><td>Code <code>137</code> memory tha ya <code>SIGKILL</code></td></tr><tr><td>Speed ya memory</td><td><code>--tail</code> disk ki puri file nahi kholta</td><td>Ek JSON read, process start nahi karta</td></tr><tr><td>Common pitfall</td><td>Khali logs ko Docker ki galti samajhna</td><td>Sirf exit code padh kar OOM maan lena</td></tr></tbody></table>
 <p>Pehle logs padho, phir <code>inspect</code> ka <code>OOMKilled</code>, kyunki code <code>137</code> akela memory prove nahi karta.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehle <code>ps -a</code>, phir logs, phir <code>State</code> ki teen fields. <code>137</code> aur <code>OOMKilled</code> ko saath padho. Numbers example hain. Neeche ka text example output hai, live server nahi.</p>
+<p>Pehle <code>ps -a</code>, phir logs, phir <code>State</code> ki teen fields. <code>137</code> aur <code>OOMKilled</code> ko saath padho. Numbers example hain.</p>
 <figure class="code"><figcaption><span>why-stopped.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker ps -a --filter name=web
 docker logs --tail 20 web
 docker inspect web --format 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}'</code></pre></figure>
@@ -195,7 +195,7 @@ status=exited exit=137 oom=false</code></pre></figure>
 <table><thead><tr><th></th><th><code>docker logs</code></th><th><code>docker inspect</code></th></tr></thead><tbody><tr><td>What it is</td><td>The lines from stdout and stderr</td><td>The <code>State</code> object: status, exit, OOM</td></tr><tr><td>Syntax</td><td><code>docker logs --tail 100 web</code></td><td><code>docker inspect web --format</code> on the State fields</td></tr><tr><td>When to use</td><td>What the app printed</td><td>Whether code <code>137</code> was memory or <code>SIGKILL</code></td></tr><tr><td>Speed or memory</td><td><code>--tail</code> does not open the whole file on disk</td><td>One JSON read, and it does not start a process</td></tr><tr><td>Common pitfall</td><td>Calling empty logs a Docker bug</td><td>Reading the exit code alone and calling it OOM</td></tr></tbody></table>
 <p>Read the logs first, then <code>OOMKilled</code> from <code>inspect</code>, because code <code>137</code> alone does not prove memory.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>First <code>ps -a</code>, then logs, then the three <code>State</code> fields. Read <code>137</code> together with <code>OOMKilled</code>. The numbers are examples. The text below is example output, not a live server.</p>
+<p>First <code>ps -a</code>, then logs, then the three <code>State</code> fields. Read <code>137</code> together with <code>OOMKilled</code>. The numbers are examples.</p>
 <figure class="code"><figcaption><span>why-stopped.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker ps -a --filter name=web
 docker logs --tail 20 web
 docker inspect web --format 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}'</code></pre></figure>

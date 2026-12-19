@@ -75,7 +75,7 @@ EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
 ```
 
-Final history mein `mvn` nahi hona chahiye. Sizes example hain. Neeche ka text example output hai, live server nahi.
+Final history mein `mvn` nahi hona chahiye. Sizes example hain.
 
 ```bash history-final.sh
 docker history demo-api:1

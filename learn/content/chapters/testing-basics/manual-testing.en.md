@@ -4,7 +4,7 @@ slug: manual-testing
 section: testing-basics
 description: "Manual testing is a person running the check. Scripted means the steps are written. Exploratory follows a charter and writes notes."
 tags: ["manual", "scripted", "exploratory"]
-code: java
+code: none
 template: concept
 ---
 
@@ -48,52 +48,23 @@ Scripted and exploratory take different time. Scripted time is as long as the st
 
 Pick scripted when the steps are solid, because the next person walks the same path. Pick exploratory when you are learning, and write a one-line note. Repeat the check that will run again on every build.
 
-The programs below are lesson models. They are not a test tool. They print a scripted or exploratory label. No browser runs here.
-
 ## Example
 
-The first model looks at written login steps. Guess the label.
+The first table shows a scripted login test case where the steps and expected result are written ahead of time.
 
-```java ScriptedCase.java run
-public class ScriptedCase {
-    public static void main(String[] args) {
-        // lesson model: scripted means the login steps are already written
-        String steps = "open login, type the demo user, submit";
-        if (!steps.isEmpty()) {
-            System.out.println("scripted:login");
-        }
-    }
-}
-```
+| Case ID | Type | Steps | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| MT-01 | Scripted | 1. Open login page<br>2. Type the demo user<br>3. Click submit | Home screen text appears | Pass |
 
-The steps are written. Which kind prints?
+`MT-01` is scripted because the steps and expected result were already written. The tester walks those exact written steps and compares the screen text against the expected result.
 
-```output
-scripted:login
-```
+The second table shows an exploratory session charter and its observation note.
 
-The line is `scripted:login` because the steps were already written. Empty steps would not print this line. A person walks that same login case. The model does not open a browser. It only prints the name so scripted and exploratory stay apart.
+| Session ID | Type | Charter | Observation / Note | Next Action |
+| :--- | :--- | :--- | :--- | :--- |
+| EX-01 | Exploratory | Check classroom cart size and quantity flow | Size `S` landed as `M` on screen | Log actual `M` in a bug report |
 
-The second model prints the note from a charter. Guess both lines.
-
-```java ExploreNote.java run
-public class ExploreNote {
-    public static void main(String[] args) {
-        // lesson model: exploratory follows a charter and keeps a one-line note
-        System.out.println("exploratory");
-        System.out.println("size S landed as M");
-    }
-}
-```
-
-What is the first line, and what does the note say? Guess, then read the output.
-
-```output
-exploratory
-size S landed as M
-```
-
-The first line is `exploratory`, because you are following a charter. The second line is the note: size S showed up as size M. This is the classroom cart. Without the note there is no record of the session. The same line can later become the actual result of a bug report. For now it is only the note.
+The session is `Exploratory`, because you are following a charter. The note records the fact: size `S` showed up as size `M`. This is the classroom cart. Without the note there is no record of the session. That same line can later become the actual result of a bug report. For now it is only the note.
 
 Try it yourself. The login steps are written, but you add a new click in the middle and call it a pass. Does this stay scripted, or does it break?
 
@@ -115,7 +86,7 @@ It breaks the scripted case. The pass belongs to the steps that were written. If
 - **Scripted.** The steps are written, such as a login case.
 - **Exploratory.** You follow a charter and write a note: size S landed as M.
 - **Repeat.** Repeat the check that will run again on every build.
-- **Model.** These programs show labels and one note. They are not a test tool.
+- **Record.** Without a written note, an exploratory session leaves no evidence behind.
 
 The next chapter is Test Case Quality. There the title, the short steps, and the expected result have to be something a second person can judge.
 

@@ -2,155 +2,160 @@
 title: Rate limiter design
 slug: rate-limiter-design
 section: system-design
-description: Char machines, har ek ka local cap 10, hopping caller ko 40 deti hain, jabki ek shared counter 10 pe rehta hai.
-tags: [rate-limit, placement]
-template: concept
-code: java
+description: Char machines local cap 10 ke saath hopping caller ko 40 requests deti hain, jabki ek shared Redis counter cap ko 10 pe rakhta hai.
+tags: [rate-limit, placement, redis]
+code: none
 ---
 
 ## Why it matters
 
-Cap 10 jhoot hai jab caller un machines pe kude jinme har ek akeli ginti kare. Interviewer yeh sunna chahta hai ki counter kahan baitha hai. Asli job mein jo caller ek machine pe mana paaye woh agali request doosri machine pe bhejta hai aur naya allowance ikattha karta hai. Pichhla chapter ek bucket ke liye 5 allowed aur 2 rejected print kar chuka hai, jo 5 tokens se shuru hota hai, 7 calls dekhta hai, aur refill nahi karta. Yeh chapter woh bucket dobara nahi banata. Yeh sirf placement dikhane ke liye seedha cap 10 use karta hai. Char machines times 10 se 40 banta hai. Ek shared counter 10 pe rehta hai.
+`10` requests per minute ki rate limit bekaar ho jaati hai agar caller char stateless nodes ke beech kud sake jo har ek apni local memory mein ginti rakhti hon. System design interview mein algorithm (token bucket ya sliding window) sirf aadha jawab hai; baaki aadha yeh hai ki **counter kahan baitha hai** aur **counter store fail hone par kya hota hai**. Is lesson ke model mein—char machines har ek local cap `10` ke saath—round-robin caller `4 × 10 = 40` requests le jaata hai, jabki ek shared counter asli cap ko `10` pe rokta hai.
 
 ## Definition
 
-Rate limit ek cap hai ki ek caller time ki ek khidki mein kitni requests kar sake. Rate limiter un calls ko ek key ke liye ginta hai aur cap ke baad us key ko rokta hai. Is lesson ki key caller hai, machine nahi. Local counter ek machine ke andar rehta hai, isliye har machine ka apna 10 hai. Shared counter ek number hai jise har machine padhti hai, isliye caller kahin bhi pooche, cap 10 rehta hai.
+Rate limiter placement yeh tay karta hai ki limit kaun sa tier lagayega aur state kahan rahegi:
 
-Chhota example: `LocalLimit` 40 print karta hai. `SharedLimit` 10 print karta hai.
-
-## How it works
-
-### Counter kahan baitha hai
-
-Case ek caller aur char machines ka hai. Har machine us caller ki 10 calls allow karti hai agar woh akeli gine. Caller call bhejta hai, haan milta hai, aur agli call doosri machine pe girti hai. Char haan 4 times 10 hain, matlab 40. `LocalLimit` wahi product print karta hai. Caller ne kabhi ek cap 10 nahi dekha. Har machine ki apni tally thi.
-
-Wahi cap ek shared counter mein rakho. Jo machine poochi jaye, woh usi ek number ko padhti aur badalti hai. Dasvi call aakhri unit kharch karti hai, aur agli call har machine pe mana hoti hai. `SharedLimit` 10 print karta hai. Machines ka code sakht nahi hua. Unki private tallies gayi.
-
-Gateway is check ka common darwaza hai, aur darwaza poora jawab nahi hai. Char gateway copies, har ek ka local 10, wahi bug hai jo char app machines mein hai. Hopping caller phir bhi 40 ikattha karta hai. Aapne code hilaya aur counter local chhod diya. Counter wohi ek shared number hona chahiye. App machines apni tally ke bina reh sakti hain, aur gateway copies sab usi store se poochti hain.
-
-Key caller id hai. Machine id pe rakhi limit machines ginti hai, callers nahi. Jo address caller ke kudne pe badal jaaye, us pe rakhi limit addresses ginti hai. Is lesson ka 10 tab lagta hai jab har machine wahi caller key dekhe. Ek machine ho aur kudne ki jagah na ho, to wahi local 10 asli cap hota.
-
-### Shared store band ho
-
-Shared counter pahunch se bahar ho sakta hai. Aap phir bhi naya bucket nahi banate. Aap placement ki failure chunte ho. Fail closed call ko mana karta hai, isliye store chup ho to cap paar nahi hoti. Fail open call ko allow karta hai, isliye service chalti rehti hai aur 10 lagu nahi hota. Is lesson mein us choice ka teesra number nahi chhapta. Aap choice shabdon mein kehte ho. Pichhla bucket, 7 calls se 5 allowed aur 2 rejected, ab bhi batata hai ki ek counter apni units kaise kharch karta hai. Yahan naya fact sirf itna hai ki kaun si machines us counter ko saath padhti hain.
-
-:::diagram
-title: Mess ke darwaze pe ek tally
-caption: Local das wale char counters hopping student ko chaalis plates de sakte hain. Darwaze ki ek shared tally us student ko das pe rokhti hai.
-lane: hopping student | shared tally | mess counter
-:::
-
-| | local counter | shared counter |
-| --- | --- | --- |
-| Kya hai | Ek machine ke andar rakhi ginti | Ek ginti jise har machine padhe |
-| Syntax | 4 machines times cap 10 | ek counter 10 |
-| Kab use karo | Ek hi machine poora darwaza ho | Caller machines ke beech kud sake |
-| Performance ya memory | Kudne se 40 ikattha ho sakta hai | Caller 10 pe rukta hai |
-| Common pitfall | Char darwazon ko ek cap maan lena | Char gateway copies jinme har ek ka local 10 ho |
-
-Kahan rakhna chahiye? Ek machine ho to local 10 asli cap hai, kyunki kudne ki jagah nahi. Char machines hon to shared counter chahiye, warna cap 40 ban jaati hai. Check gateway pe rakhne se yeh nahi badalta. Gateway copies ko counter share karna hoga. Us counter ki key caller id hai. 40 se pehle 4 times 10 bolo. Pichhle 5 aur 2 bucket chapter mein rehte hain. Woh is 10 ke andar chhupe nahi hain.
+- **Local in-memory counter:** Har application ya gateway instance apni memory mein `caller_id -> count` rakhti hai. Yeh tez (`0` network hops) hai, par `N` instances effective cap ko `N` guna (`4 × 10 = 40`) kar deti hain jab tak sticky routing caller ko ek node pe na baandhe.
+- **Shared distributed counter:** Har gateway ya API node ek hi central store (aksar Redis) mein `caller_id` (user ID, API key, ya tenant ID) ke hisaab se atomically ginti padhti aur badhati hai. Sabhi nodes bilkul wahi `10`-request cap dekhti hain.
+- **Fail-closed vs. fail-open:** Jab shared Redis store unreachable ho, to **fail-closed** downstream services ko bachane ke liye requests reject (`503` ya `429`) karta hai, jabki **fail-open** limit bypass karke valid traffic chalne deta hai.
 
 ## Example
 
-Prints ka guess: 40, phir 10.
+Interview mein **brute**, **better**, aur **optimal** ke order mein samjhao:
 
-```java LocalLimit.java run
-public class LocalLimit {
-    public static void main(String[] args) {
-        // four machines each allow 10, so a hopping caller gets 40
-        int machines = 4;
-        int each = 10;
-        System.out.println(machines * each);
-    }
-}
-```
+- **Brute:** Charon application servers ke andar `limit = 10` ka in-memory counter rakh dena. Round-robin load balancer ke peeche caller charon servers par jaata hai aur `10` ke bajaye `40` allowed requests paa leta hai, aur yahi local counter `4` gateway instances par le jaane se bhi wahi `40` wala bug rehta hai.
+- **Better:** Load balancer par sticky sessions lagao taaki ek `caller_id` hamesha ek hi node par jaaye. Isse local counting `10` ke kareeb rehti hai, par autoscaling, node restarts, ya uneven key distribution se cap toot sakti hai ya ek node overload ho sakti hai.
+- **Optimal:** Rate-limit check ko **API gateway** par rakho aur peeche **shared Redis cluster** mein atomic Lua scripts (ya `INCR` + `EXPIRE`) chalao, standard `429 Too Many Requests` aur `Retry-After` headers wapas bhejo, aur har route ke hisaab se **fail-open** ya **fail-closed** policy tay rakho.
 
-**Expected output**
-
-```output
-40
-```
-
-```java SharedLimit.java run
-public class SharedLimit {
-    public static void main(String[] args) {
-        // one shared counter allows 10 no matter which machine is asked
-        int shared = 10;
-        System.out.println(shared);
-    }
-}
-```
-
-**Expected output**
-
-```output
-10
-```
-
-Char times 10 se 40 banta hai. Yeh hopping caller hai private tallies ke against. Shared print multiply nahi karti. Ek counter, ek cap, 10, har machine pe. Pichhle chapter ke 5 aur 2 usi chapter mein rehte hain. Unhone 7 calls pe bucket ka token kharch dikhaya. Woh 10 ke andar chhupa doosra cap nahi hain.
-
-Shared store band ho to fail closed ya fail open ka naam lo. Na `LocalLimit` na `SharedLimit` woh branch print karta hai. Files sirf counter ki jagah dikhati hain. Fail closed mana karta hai. Fail open allow karta hai, aur store chup ho to 10 lagu nahi hota.
-
-Khud try karo. 4 machines hon aur har local cap 5 ho, to hopping caller kitna ikattha karta hai?
-
-:::answer
-20. Char times 5 se 20 banta hai. File phir bhi 40 print karti hai, kyunki uska local cap 10 hai. Shared counter 5 pe set ho to 5 print hoga, aur is file ka shared counter 10 print karta hai. Pichhle bucket ke 5 allowed aur 2 rejected 7 calls se aaye, jo alag chapter hai.
+:::diagram
+title: Gateway par shared counter hopping caller ko 10 pe rokta hai
+caption: Char gateway nodes sab ek hi shared Redis counter se caller_id ke hisaab se poochti hain. Nodes ke beech kudne wala caller wahi ginti hit karta hai aur 10 requests ke baad ruk jaata hai.
+lane: hopping caller | api gateway nodes | shared redis counter | backend service
 :::
+
+Yahan HTTP `429` contract, gateway rate-limit config, aur atomic Redis key pattern hai:
+
+```http
+HTTP/1.1 429 Too Many Requests
+Content-Type: application/json
+X-RateLimit-Limit: 10
+X-RateLimit-Remaining: 0
+Retry-After: 42
+
+{
+  "error": "rate_limit_exceeded",
+  "message": "Caller exceeded 10 requests per 60s window."
+}
+```
+
+```yaml
+rate_limiter:
+  tier: api-gateway
+  key_by: caller_id
+  limit: 10
+  window_sec: 60
+  store:
+    type: redis-cluster
+    timeout_ms: 5
+    failure_mode: fail_open # login ya payment endpoints ke liye fail_closed rakho
+```
+
+```json
+{
+  "redis_key": "rl:caller_882:1714560000",
+  "ttl_sec": 60,
+  "current_count": 10,
+  "decision": "ALLOW_LAST"
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Local counters across 4 nodes | `4` machines × local cap `10` | Caller ko `40` requests milti hain (`4x` leak) |
+| Shared Redis counter | `1` atomic key per `caller_id`, cap `10` | Caller `10` requests pe rukta hai |
+| Redis check overhead | In-AZ mein `1` Lua `EVAL` round-trip | p99 mein `~0.5–1.5 ms` judta hai |
+| Redis outage (fail-open) | `5 ms` timeout pe local fallback | `0%` valid traffic drop, cap dheeli |
+| Redis outage (fail-closed) | `5 ms` timeout pe request reject | Origin `100%` safe, callers ko `503` |
+
+## Dry run
+
+Ek caller (`caller_882`) ko trace karo jo round-robin load balancer ke peeche `4` API gateway instances par ek minute mein `12` requests bhejta hai. Local counters ke saath requests `1–4` nodes 1–4 par girti hain (har counter `1` hota hai), aur caller node 1 par `10` tak pahunchne se pehle `40` requests le chuka hota hai. Ab shared Redis counter `rl:caller_882:<window>` par `limit = 10` ke saath switch karo. Request 1 gateway node 1 par jaati hai, jo atomic Redis check (`count = 1 <= 10`) chalakar request aage bhejti hai. Request 2 gateway node 2 par jaati hai, jo wahi Redis key padhti hai (`count = 2 <= 10`) aur allow karti hai. Request 10 (node 2 par) pe Redis `count = 10`, `X-RateLimit-Remaining: 0` deta hai aur allow karta hai. Request 11 (node 3 par) pe Redis `count > 10` dekhta hai, isliye node 3 backend service ko chhue bina turant `429 Too Many Requests` aur `Retry-After` lautata hai.
 
 ## Common mistakes
 
-- 40 ko naapi hui bheed kehna. Yeh 4 machines times local cap 10 hai.
-- Check gateway pe le jaana aur har copy ka local 10 chhod dena, jo phir bhi 40 ikattha karta hai.
-- Counter ki key machine rakhna, taaki hopping caller har baar nayi key lage.
-- Yahan token bucket dobara banana. Pichhla chapter 7 calls se 5 aur 2 print kar chuka hai.
-- Band store chhupana. Fail closed ya fail open bolo, aur teesri print mat banao.
+- `40` ko koi achanak aayi bheed samajhna jabki woh `4` machines ke local cap `10` ka gunaa hai.
+- Rate limiter ko app servers se `4` API gateway instances par le jaana par counter local memory mein chhod dena—jisse phir bhi `40` requests nikal jaati hain.
+- Counter ki key `caller_id` ya `api_key` ke bajaye `machine_id` ya NAT ke peeche badalne wale IP par rakhna.
+- Redis timeouts ya outages ko ignore karna, jabki har endpoint ke liye `fail_open` ya `fail_closed` tay hona chahiye.
+- Redis mein `GET` ke baad alag se `INCR` chalana, jisse race condition mein concurrent requests cap paar kar jaati hain.
 
 ## Summary
 
-- **Local 40.** Char machines times private cap 10 se hopping caller 40 tak pahunchta hai.
-- **Shared 10.** Ek counter 10 pe rehta hai, chahe kaun si machine poochi jaye.
-- **Darwaza.** Private tens wali gateway copies wahi 40 hain jo char app machines hain.
-- **Key.** Counter caller id dekhta hai, machine nahi, aur badalta hua address nahi.
-- **Band store.** Fail closed mana karta hai aur fail open allow. Yeh lesson dono mein se koi print nahi karta. Pichhle 5 aur 2, 7 calls se, bucket chapter mein rehte hain.
-
-Agla chapter poochta hai ki ek process kab kaafi hai, aur deploy kab split hona chahiye.
+- **Local leak:** Private cap `10` wali char stateless machines ek round-robin caller ko `40` requests tak jaane deti hain.
+- **Shared state:** `caller_id` par bana ek central Redis counter har node par asli cap `10` lagu karta hai.
+- **Gateway placement:** Gateway par rate limiting lagane se backend bachta hai, bas sabhi gateway replicas ko ek hi counter store share karna chahiye.
+- **Atomic updates:** Redis Lua script ya atomic `INCR` + `EXPIRE` use karo taaki concurrent requests limit na tod sakein.
+- **Failure mode:** Shared store timeout hone par saaf chuno ki **fail-closed** (login jaise sensitive routes bachao) ya **fail-open** (availability bachao) chahiye.
 
 ## Practice
 
-1. `LocalLimit` aur `SharedLimit` kya print karte hain, aur numbers alag kyun hain?
+1. Agar `4` gateway instances apni memory mein local cap `5` rakhti hain, to round-robin caller har jagah block hone se pehle kitni requests bhej sakta hai?
 
 :::answer
-`LocalLimit` 40 print karta hai, kyunki har machine akeli gine to 4 times 10 se 40 banta hai. `SharedLimit` 10 print karta hai, kyunki counter ek hai. Caller dono cases mein kud sakta hai. Sirf count ki jagah badli. Inhi 4 machines pe local cap 5 hota to 20 hota, aur yeh file phir bhi 10 use karti hai.
+`20` requests (`4` instances × `5` local cap har ek). Code ko gateway par le jaane se leak band nahi hota jab tak har instance akeli ginti rakhti hai.
 :::
 
-2. Char gateway machines memory se 10 allow karti hain. Hopping caller ko kya milta hai?
+2. Distributed rate limiter mein Redis ke andar `GET` ke baad `SET` chalana unsafe kyun hai?
 
 :::answer
-40. Code gateway pe hai, aur counter phir bhi local hai, isliye yeh wahi product hai jo char app machines deti hain. Us gateway pe shared counter 10 pe rehta. Darwaze ne private tally theek nahi ki. Pichhle chapter ke 5 allowed aur 2 rejected, 7 calls se, is 40 ko nahi badalte.
+Ek hi caller ki do concurrent requests ek saath `count = 9` padh sakti hain, dono `< 10` check pass kar sakti hain, aur dono `10` likh sakti hain—jisse `11` ya zyada requests nikal jaayengi. Atomic Redis Lua script ya `INCR` is race ko rokta hai.
+:::
+
+3. Redis unreachable hone par aap `fail_open` ke bajaye `fail_closed` kab chunenge?
+
+:::answer
+Security-critical ya mehnge endpoints—jaise password login, OTP verification, ya LLM inference—par `fail_closed` chuno, jahan bina limit ka traffic credential stuffing ya heavy resource bill la sakta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Char machines pe local cap galat kyun hai?
+Horizontally scaled service mein local in-memory rate limiter fail kyun hota hai?
 ---
-Har machine usi caller ke liye 10 allow karti hai aur doosri tallies nahi dekhti. Jo caller kude, woh 4 times 10 ikattha karta hai, matlab 40. `LocalLimit` 40 print karta hai. Design ne kaha tha ki cap 10 hai. Cap har machine pe 10 tha. Ek machine ho aur kudne ki jagah na ho, to wahi local 10 asli cap hota. In 4 machines pe local cap 5 hota to 20 ikattha hota.
+Har node sirf unhi requests ko ginti hai jo uske paas aati hain. `4` nodes aur local cap `10` ke saath, sabhi `4` nodes par jaane wala caller `4 × 10 = 40` requests paa leta hai. Shared counter ke bina effective limit instance count ke saath badhti jaati hai.
 :::
 
 :::qa
-Limiter gateway pe rakhne se theek hota hai?
+Kya rate limiter ko API gateway par rakhne se problem apne aap solve ho jaati hai?
 ---
-Tab jab gateway copies ek counter share karte hon. Char gateway processes, har ek ka local 10, phir bhi 40 ki shape print karti hain. Aapne check hilaya aur number private chhod diya. `SharedLimit` 10 print karta hai kyunki har machine wahi counter padhti hai. Us counter ki key caller id hai. Machine id ya naya address caller ko naya caller bana deta hai. Bucket chapter ke 5 aur 2, 7 calls se, alag print hain.
+Sirf tab jab sabhi gateway replicas ek central counter store jaise Redis ko share karti hon. Local in-memory counters wali char gateway replicas phir bhi `40` requests allow karengi, bas app tier ke bajaye edge par.
 :::
 
 :::qa
-Shared store band ho to kya karte ho?
+Shared Redis counter update karte waqt race conditions kaise rokte hain?
 ---
-Aap fail closed ya fail open chunte ho, aur yeh kehte ho. Fail closed call mana karta hai, isliye chup store cap paar karne ka raasta nahi banta. Fail open call allow karta hai, isliye service chalti rehti hai aur 10 lagu nahi hota. Yeh lesson teesra number nahi chhapta. Yeh naya bucket bhi nahi banata. Pichhla chapter ek counter ke liye 5 allowed aur 2 rejected dikha chuka hai, jisne 7 calls dekhi aur refill nahi kiya.
+Read, increment, aur TTL assignment ko ek single atomic Redis Lua script (`EVAL`) ke andar chalao ya `INCR` ke saath `EXPIRE` use karo. Redis har Lua script ko apne single-threaded event loop par atomically chalata hai, jisse concurrent requests purani ginti nahi padh paatin.
 :::
 
 :::qa
-10 pichhle 5 jaisa number kyun nahi hai?
+Jab har API request Redis check karti hai to latency par kya asar padta hai?
 ---
-Pichhle lesson ne bucket 5 tokens se shuru kiya aur 7 calls bheji, isliye usne 5 allowed aur 2 rejected print kiye, refill ke bina. Yeh lesson woh loop dubara nahi chalata. Yeh cap 10 set karta hai taaki 4 machines se multiply ho. 40 aur 10 placement ke numbers hain. 5 aur 2 bucket ke numbers hain. Shared counter 5 pe set ho to 5 print hoga, aur 4 machines times local 5 se 20 print hoga. Har assumption ko apne chapter mein rakho.
+In-AZ co-located Redis call request latency mein lagbhag `0.5–1.5 ms` jodta hai. Bahut bade scale par network round-trips aur kam karne ke liye gateways local token allowances ko periodically sync kar sakti hain (thodi strictness chhodkar Redis load kam karne ke liye).
 :::
+
+:::qa
+Redis cluster down hone par rate limiter ko kaise behave karna chahiye?
+---
+Aapko `fail_open` (requests aage jaane do, ya ek generous local emergency cap lagao) aur `fail_closed` (`503`/`429` se reject karo) mein se ek chunna hota hai. Public read APIs aksar self-inflicted outage se bachne ke liye fail open hoti hain, jabki auth aur billing endpoints aksar fail closed rehte hain.
+:::
+
+## Problems
+
+Distributed rate limiting, Redis atomicity, aur HTTP `429` headers par yeh official docs padho:
+
+1. [Redis Rate Limiting Pattern](https://redis.io/glossary/rate-limiting/)
+2. [Redis Lua Scripting](https://redis.io/docs/latest/develop/interact/programmability/eval-intro/)
+3. [AWS API Gateway Throttling](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html)
+4. [HTTP 429 Too Many Requests (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429)
+5. [HTTP Retry-After Header (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After)
+6. [HTTP Semantics (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html)

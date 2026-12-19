@@ -76,7 +76,7 @@ stringData:
   TOKEN: demo
 ```
 
-The pod reads these objects as env. Guess that a missing key stops the start before you read the output. The text below is example output, not a live cluster.
+The pod reads these objects as env. Guess that a missing key stops the start before you read the output.
 
 ```output
 Warning  Failed  CreateContainerConfigError  secret "app-token" not found

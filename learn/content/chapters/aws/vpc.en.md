@@ -16,7 +16,7 @@ If two networks overlap in range, joining them later is hard, and if you give SS
 
 A VPC, a Virtual Private Cloud, is the private network you define inside AWS. Inside it are subnets, separate address ranges. A CIDR is a way to write a range. The sample `10.0.0.0/16` is an example of a private address.
 
-A small example keeps only the VPC CIDR and the name `demo-vpc`. A subnet id, a security group id, and an account id are not in this JSON. This is not a company's real network. After create, a VPC id starts with `vpc-`. I do not predict one.
+A small example keeps only the VPC CIDR and the name `demo-vpc`. A subnet id, a security group id, and an account id are not in this JSON. This is not a company's real network. After create, a VPC id starts with `vpc-` and is generated inside your account.
 
 ## How it works
 
@@ -28,7 +28,7 @@ The tag `ResourceType` is `vpc`, not instance. The wrong type means the tag does
 
 ### A public subnet and a private subnet
 
-A subnet is a piece of the VPC. A public subnet has a route toward an internet gateway in its route table. A private subnet does not have that route. Keep the database in the private one. Put the web tier in the public one only when traffic from outside is truly required. The sample JSON does not create a subnet. It only has the VPC CIDR. A subnet id starts with `subnet-` and is created inside an account. I am not writing `subnet-placeholder` either, so nobody treats it as a real id.
+A subnet is a piece of the VPC. A public subnet has a route toward an internet gateway in its route table. A private subnet does not have that route. Keep the database in the private one. Put the web tier in the public one only when traffic from outside is truly required. The sample JSON does not create a subnet. It only has the VPC CIDR. A subnet id starts with `subnet-` and is created inside an account, so the sample omits placeholder ids.
 
 An internet gateway joins the VPC to the internet. Without a route, the gateway alone does nothing. Do not put that route in a private subnet. The sample JSON does not create a gateway, so the CIDR stays clear first. A NAT gateway lets a private subnet go out without letting traffic in. It costs money. This page does not start a NAT, and it does not give a price number as a live tariff. Read cost from the docs.
 
@@ -70,7 +70,7 @@ The request below shows the VPC CIDR and a name tag. There is no subnet id. The 
 }
 ```
 
-Guess whether the output contains a subnet id. The text below is example output, not a live server.
+Guess whether the output contains a subnet id.
 
 ```output
 shape accepted
@@ -124,13 +124,13 @@ It is an example of a private address that appears in courses and docs. It is no
 :::qa
 How would you explain a VPC in one answer?
 ---
-A VPC is the private network I define inside AWS. I write a CIDR range, in the sample 10.0.0.0/16, which is an example, not a company's network. A subnet is a piece of it. A public subnet has a route to an internet gateway. A private one does not. The database stays private. A subnet id, a security group id, and an account id are not in this file.
+A VPC is the private network you define inside AWS. You write a CIDR range, in the sample 10.0.0.0/16, which is an example, not a company's network. A subnet is a piece of it. A public subnet has a route to an internet gateway. A private one does not. The database stays private. A subnet id, a security group id, and an account id are not in this file.
 :::
 
 :::qa
 Why are a security group and a network ACL different?
 ---
-A security group sits on an instance or a database. I write a port and a source, and return traffic is allowed on its own. A network ACL sits on the subnet and is stateless, so return traffic may need a separate allow. A beginner learns the security group first. Giving SSH 0.0.0.0/0 is a common mistake. The sample has neither id.
+A security group sits on an instance or a database. You write a port and a source, and return traffic is allowed on its own. A network ACL sits on the subnet and is stateless, so return traffic may need a separate allow. A beginner learns the security group first. Giving SSH 0.0.0.0/0 is a common mistake. The sample has neither id.
 :::
 
 :::qa

@@ -4,7 +4,7 @@ slug: manual-testing
 section: testing-basics
 description: "Manual testing mein ek insaan check chalata hai. Scripted ke steps likhe hote hain. Exploratory ek charter aur notes ke saath chalti hai."
 tags: ["manual", "scripted", "exploratory"]
-code: java
+code: none
 template: concept
 ---
 
@@ -48,52 +48,23 @@ Scripted aur exploratory ka time alag hai. Scripted ka time steps jitna hai. Exp
 
 Steps pakke hon to scripted chuno, kyunki doosra insaan wahi raasta chalta hai. Seekhna ho to exploratory chuno, aur ek line ka note likho. Repeat us check ko do jo har build pe dubara chalega.
 
-Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh scripted ya exploratory ka label print karte hain. Koi browser yahan nahi chalta.
-
 ## Example
 
-Pehla model likhe hue login steps dekhta hai. Label guess karo.
+Pehla table ek scripted login test case dikhata hai jahan steps aur expected result pehle se likhe hain.
 
-```java ScriptedCase.java run
-public class ScriptedCase {
-    public static void main(String[] args) {
-        // lesson model: scripted means the login steps are already written
-        String steps = "open login, type the demo user, submit";
-        if (!steps.isEmpty()) {
-            System.out.println("scripted:login");
-        }
-    }
-}
-```
+| Case ID | Type | Steps | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| MT-01 | Scripted | 1. Login page kholo<br>2. Demo user type karo<br>3. Submit dabao | Home screen text dikhe | Pass |
 
-Steps likhe hain. Kaun sa type print hoga?
+`MT-01` scripted isliye hai kyunki steps aur expected result pehle se likhe hain. Tester wahi likhe hue steps chalata hai aur screen ke text se expected match karta hai.
 
-```output
-scripted:login
-```
+Doosra table ek exploratory session ka charter aur uski note dikhata hai.
 
-`scripted:login` isliye hai kyunki steps pehle se likhe hain. Khali steps pe yeh line nahi aati. Yeh insaan wahi login case chalata hai. Model browser nahi kholta. Woh sirf naam print karta hai taaki scripted aur exploratory alag dikhen.
+| Session ID | Type | Charter | Observation / Note | Next Action |
+| :--- | :--- | :--- | :--- | :--- |
+| EX-01 | Exploratory | Classroom cart ka size aur quantity flow check karo | Size `S` screen pe `M` ban kar dikhi | Bug report mein actual `M` likho |
 
-Doosra model charter ka note print karta hai. Do lines guess karo.
-
-```java ExploreNote.java run
-public class ExploreNote {
-    public static void main(String[] args) {
-        // lesson model: exploratory follows a charter and keeps a one-line note
-        System.out.println("exploratory");
-        System.out.println("size S landed as M");
-    }
-}
-```
-
-Pehli line kya hai, aur note kya kehti hai? Guess karke output padho.
-
-```output
-exploratory
-size S landed as M
-```
-
-Pehli line `exploratory` hai, kyunki aap charter follow kar rahe ho. Doosri line note hai: size S size M ban kar dikhi. Yeh classroom cart hai. Note ke bina session ka koi record nahi. Yahi line baad mein bug report ka actual ban sakti hai. Abhi yeh sirf note hai.
+Pehla column session ko `Exploratory` dikhata hai, kyunki aap charter follow kar rahe ho. Note mein likha hai: size `S` size `M` ban kar dikhi. Yeh classroom cart hai. Note ke bina session ka koi record nahi. Yahi line baad mein bug report ka actual ban sakti hai. Abhi yeh sirf note hai.
 
 Khud try karo. Login ke steps likhe hain, par aap beech mein ek naya click jod kar pass kar dete ho. Yeh scripted rehta hai ya toot jaata hai?
 
@@ -115,7 +86,7 @@ Yeh scripted toot jaata hai. Pass unhi steps ka hai jo likhe the. Naya click zar
 - **Scripted.** Steps likhe hote hain, jaise login ka case.
 - **Exploratory.** Charter follow hota hai aur note likhi jaati hai: size S landed as M.
 - **Repeat.** Woh check repeat karo jo har build pe dubara chalega.
-- **Model.** Yeh programs labels aur ek note dikhate hain. Yeh test tool nahi hain.
+- **Record.** Bina note ke exploratory session ka koi saboot nahi bachta.
 
 Agla chapter Test Case Quality hai. Wahan title, chhote steps, aur expected result doosre insaan ke judge ke layak hone chahiye.
 

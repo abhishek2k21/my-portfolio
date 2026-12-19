@@ -4,7 +4,7 @@ slug: load-balancers
 section: system-design
 description: "Ten requests across three servers print 4 3 3. The quietest server is index 1."
 tags: ["load-balancer","round-robin","health-check"]
-code: java
+code: none
 ---
 
 ## Why it matters
@@ -23,7 +23,7 @@ The prints here are 4 3 3 and 1. A memorized 7, or 75, or 140, belongs to a diff
 
 ## Example
 
-Brute means the first plain try: one bigger machine, and a hope that every caller can find it. Better means you spread the requests, and a gap remains, such as a slow machine that still receives an equal share, or a pin that traps a caller on one box. Optimal means the diagram plus the two programs, and a number you can recompute: 10 requests across 3 servers print 4 3 3, and open jobs 2, 0, 1 pick index 1.
+Brute means the first plain try: one bigger machine, and a hope that every caller can find it. Better means you spread the requests, and a gap remains, such as a slow machine that still receives an equal share, or a pin that traps a caller on one box. Optimal means the diagram plus the upstream pool config and math table, and numbers you can recompute: 10 requests across 3 servers split 4 3 3, and open jobs 2, 0, 1 pick index 1.
 
 :::diagram
 title: Request 1 to A, request 2 to B
@@ -32,48 +32,40 @@ lane: request 1 | balancer | app A
 lane: request 2 | balancer | app B
 :::
 
-Ten requests and three servers. Round robin uses the remainder of the request number.
+Here is the Layer-7 load balancer pool and health-check contract:
 
-```java RoundRobin.java run
-public class RoundRobin {
-    public static void main(String[] args) {
-        // round robin hands the next request to the next server in order
-        int servers = 3;
-        int requests = 10;
-        int[] counts = new int[servers];
-        for (int i = 0; i < requests; i++) counts[i % servers]++;
-        System.out.println(counts[0] + " " + counts[1] + " " + counts[2]);
-    }
+```yaml
+upstream_pool:
+  name: checkout-app
+  algorithm: least_conn   # fallback: round_robin
+  health_check:
+    path: /healthz
+    interval_sec: 5
+    timeout_sec: 2
+    unhealthy_threshold: 2
+  servers:
+    - id: app-0
+      open_connections: 2
+    - id: app-1
+      open_connections: 0
+    - id: app-2
+      open_connections: 1
+```
+
+```json
+{
+  "round_robin_10_req_3_servers": [4, 3, 3],
+  "least_conn_selected_index": 1,
+  "unhealthy_servers_routed": 0
 }
 ```
 
-**Expected output**
-
-```output
-4 3 3
-```
-
-Open jobs are 2, 0, and 1. The chooser picks the smallest.
-
-```java LeastConn.java run
-public class LeastConn {
-    public static void main(String[] args) {
-        // least connections picks the server with the fewest open jobs
-        int[] open = {2, 0, 1};
-        int pick = 0;
-        for (int i = 1; i < open.length; i++) {
-            if (open[i] < open[pick]) pick = i;
-        }
-        System.out.println(pick);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-```
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Round-robin split | 10 requests across 3 healthy servers | 4, 3, 3 (indexes 0,3,6,9 on server 0) |
+| Least-connections pick | Open jobs [2, 0, 1] | Server index 1 (0 open jobs) |
+| Failover capacity drop | 1 of 3 servers fails `/healthz` | 33% pool capacity lost |
+| Proxy hop overhead | 1 extra L7 TLS/HTTP hop | +1 to +2 ms per request |
 
 Say the design in an order a listener can check. The requirement comes first. Any live machine can take the next request, and a dead one leaves the rotation. The estimate comes next. 10 requests. 3 servers. Open jobs 2, 0, and 1.
 
@@ -105,16 +97,16 @@ The next chapter is the proxy and the gateway: what each hop is allowed to read,
 
 ## Practice
 
-1. What does RoundRobin print?
+1. What are the round-robin counts for 10 requests across 3 servers?
 
 :::answer
 4 3 3. Ten requests across three servers leave one extra on the first server, because 10 is not divisible by 3. Indexes 0, 3, 6, and 9 are the four that hit server 0.
 :::
 
-2. What does LeastConn print?
+2. Which index does least connections pick for open jobs 2, 0, 1?
 
 :::answer
-1. The open counts are 2, 0, and 1, and 0 is the smallest. That 0 sits at index 1, so the chooser prints 1.
+1. The open counts are 2, 0, and 1, and 0 is the smallest. That 0 sits at index 1, so the balancer picks index 1.
 :::
 
 3. What happens to a server that fails the health check?

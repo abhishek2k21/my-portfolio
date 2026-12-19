@@ -2,165 +2,156 @@
 title: "Kafka and event streams"
 slug: kafka-streams
 section: system-design
-description: "Key 42 aath partitions pe 2 pe jaati hai. Log end 100 aur offset 88 ka lag 12 hai."
+description: "Key 42 aath partitions pe partition 2 pe jaati hai. Log end 100 aur consumer offset 88 ka lag 12 records hai."
 tags: ["kafka","partition","lag"]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Jo kaam ek reader ke baad mit jaaye, use doosri baar koi nahi padh sakta, aur dheema reader yeh nahi dikhata ki woh kitna peeche hai. Interviewer poochta hai ki order kahan rehta hai, aur lag kya hai. Asli job mein ek customer ki updates ek hi order mein rehni chahiye, aur slow reader ka gap naapna aana chahiye. Is lesson ki assumption yeh hai: key 42, 8 partitions pe, 2 pe jaati hai, aur log end 100 mein se offset 88 ghatao to lag 12 hai. Yeh kisi cluster ka traffic nahi hai.
+Jo kaam ek reader ke ack ke baad mit jaaye, use doosri baar koi nahi padh sakta, aur dheema reader yeh nahi dikhata ki woh kitna peeche hai. Interviewer poochta hai ki ordering kahan rehti hai, aur consumer lag kya hai. Asli job mein ek customer ke saare events ek hi order mein rehne chahiye, aur slow consumer ka gap naapna aana chahiye. Is lesson mein key `42`, `8` partitions pe partition `2` pe jaati hai (`42 % 8 = 2`), aur log end `100` mein se offset `88` ghataane par lag `12` banta hai.
 
 ## Definition
 
-Event stream ek append-only log hai. Record sirf aakhir mein judta hai, beech ki line rewrite nahi hoti. Topic us log ka naam hai. Partition topic ka ek ordered tukda hai. Key remainder se woh tukda chunti hai, isliye wahi key ek hi order mein rehti hai. Offset us partition mein ek record ki position hai.
+Event stream ek append-only log hai jahan naye records sirf aakhir mein judte hain. Topic us log ka naam hai, aur partition topic ka ek ordered slice hai. Producer key ke hash/modulo se partition chunta hai, isliye wahi key hamesha ek hi partition pe jaati hai aur uska order bana rehta hai. Partition count badalne par modulo badalta hai aur nayi writes doosre slice pe ja sakti hain.
 
-Ek register socho jismein nayi line sirf neeche judti hai. Queue ek parchi hai jise kaam ke nishaan ke baad phenk dete ho, isliye doosra reader use nahi dekh pata. Register tab tak rehta hai jab tak purane panne na hata diye jaayein, isliye purani line se phir shuru kar sakte ho.
+Offset us partition ke andar ek record ki position hai. Consumer group readers ka woh set hai jo topic ki partitions baantta hai: ek group ke andar har partition sirf ek consumer ko milti hai taaki order na toote. Alag consumer group apna offset alag track karta hai aur retention window khatam hone se pehle purane offset se replay kar sakta hai. Traditional queue ack ke baad message delete kar deti hai, jabki log retention tak rakhta hai.
 
-Chhota example: key 42 aur 8 partitions pe `42 % 8` hota hai, aur `PartitionOf` 2 print karta hai. Log end 100 mein se offset 88 ghatao to 12, aur `ConsumerLag` 12 print karta hai.
-
-## How it works
-
-### Ek key, ek tukda
-
-Order poore topic ka nahi hota. Woh ek partition ka hota hai, ek ordered tukda. Key us tukde ko remainder se chunti hai. `PartitionOf` key 42 aur 8 partitions leta hai aur `42 % 8` print karta hai, jo 2 hai, kyunki 8 guna 5 barabar 40 hai aur bacha 2 hai. Wahi key hamesha wahi remainder chhodti hai, isliye key 42 ke saare records partition 2 pe, append ke order mein, rehte hain. Doosri key usi tukde pe aa sakti hai. Key 50 ka remainder bhi 2 hai. Dono ek slice share karti hain, aur slice ka order ek hi rehta hai. Key 40 ka remainder 0 hai, alag slice, aur file 0 print nahi karti. Woh 2 print karti hai.
-
-Partition count badlo to remainder badalta hai aur key hilti hai. Purane records purane slice pe rehte hain. Naye records usi key ke doosri jagah ja sakte hain, aur ek order do slices mein toot jaata hai. Isliye is lesson mein partition count fixed hai jab aap order ki baat karte ho. Aath partitions yahan lesson ka input hain, kisi cluster ki ginti nahi.
-
-### Offset, lag, aur doosri padhai
-
-Offset ek bookmark hai: us partition mein ek record ki position. Consumer offset batata hai reader kahan tak pahuncha. Log end sabse naye record ke baad ki position hai. Lag log end minus consumer offset hai. End 100 aur offset 88 se 12 bachta hai. `ConsumerLag` 12 print karta hai. Woh 12 records ab bhi log mein hain, intezar mein. Lag is baat ki nishani hai ki consumer peeche hai. Yeh kisi company ki live metric nahi hai. End ya offset badloge to print badlega.
-
-Consumer group readers ka woh set hai jo topic baantta hai. Har partition group ke ek hi consumer ko milta hai, taaki us group ke do reader ek slice ko cheer kar uska order na todein. Doosra group readers ka alag set hai, apne offsets ke saath. Yeh tabhi ho sakta hai jab log record ko rakhe. Replay ka matlab hai purane offset se phir shuru karna, jab tak record wahan ho. Retention woh limit hai, time ki ya size ki, jiske baad purane records delete ho jaate hain. Retention unhe hata de to woh purana offset chala jaata hai, aur un records ka replay fail hota hai.
-
-Traditional queue ack ke baad message hata deti hai. Ack consumer ka signal hai ki usne message le liya. Parchi phenk di to use phir nahi padh sakte. Producer ko dubara bhejna padta. Log ko woh dubara bhejna nahi chahiye. Record retention tak rehta hai, aur naya reader, ya wahi reader peeche khiska hua, purane offset se shuru kar sakta hai.
-
-:::diagram
-title: Key 42 ek hi slice pe
-caption: Key 42, 8 partitions pe, partition 2 pe jaati hai, aur log end 100 mein se offset 88 ghatao to lag 12 bachta hai.
-lane: producer | partition | consumer group
-:::
-
-| | queue | append-only log |
+| | Traditional queue | Append-only event log |
 | --- | --- | --- |
-| Kya hai | Kaam ki ek line | Topic, us log ka naam jo sirf aakhir mein badhta hai |
-| Consumer khatam hone ke baad | Ack message hata deta hai, phir use nahi padh sakte | Record retention tak rehta hai |
-| Order | Ek line, ek sequence | Order ek partition ke andar hai, key remainder pe tikti hai |
-| Replay | Jo message ja chuka, usse phir shuru nahi kar sakte | Purane offset se shuru karo, jab tak log use rakhe |
-| Common pitfall | Doosre reader se wahi job ki ummeed | Partitions ke aar paar order maan lena, ya lag 12 ko live metric kehna |
-
-Kaun sa chunoon? Queue lo jab kaam ek baar ho aur use phir padhna na ho. Append-only log lo jab replay chahiye, ek se zyada reader group chahiye, ya key ka order chahiye. `PartitionOf` 2 print karta hai. `ConsumerLag` 12 print karta hai. Key ya end badloge to print badlega.
-
+| Kya hai | Kaam ki ek line | Partitioned log jo sirf end mein badhta hai |
+| Ack ke baad | Message delete ho jaata hai | Record retention tak rehta hai |
+| Order | Ek line, parallel workers pe order toot sakta hai | Partition ke andar strict order (`key % partitions`) |
+| Replay | Gone message dubara nahi padh sakte | Purane offset se replay possible hai |
 
 ## Example
 
-Pehle partition. Phir lag. Guess: 2, phir 12.
+Brute tarika hai bina partition key aur retention ke ek traditional queue use karna: ack ke baad message gayab ho jaata hai, isliye doosra analytics service replay nahi kar sakta, aur multiple workers ek hi customer ke events out-of-order process kar sakte hain.
 
-```java PartitionOf.java run
-public class PartitionOf {
-    public static void main(String[] args) {
-        // key 42 on 8 partitions stays on the remainder
-        int key = 42;
-        int partitions = 8;
-        System.out.println(key % partitions);
-    }
-}
-```
+Better tarika hai 8 partitions wala topic banana, par producer pe partition key na bhejna (round-robin). Throughput badhta hai, lekin key `42` ke events alag-alag partitions pe bikhar jaate hain aur order toot jaata hai.
 
-**Expected output**
+Optimal tarika hai keyed partitioning (`42 % 8 = 2`), consumer group isolation (1 partition -> 1 consumer per group), aur offset/lag monitoring ke saath retention window.
 
-```output
-2
-```
-
-Har line pe, `key` 42 hai aur `partitions` 8 hain. `println` `key % partitions` print karta hai. 8 guna 5 barabar 40 hai, aur 42 mein se 40 ghatao to 2 bachta hai, isliye line 2 hai. Comment kehta hai ki key usi remainder pe rehti hai. Wahi key hamesha partition 2 pe jaati hai, isliye uske records ek hi order mein rehte hain.
-
-```java ConsumerLag.java run
-public class ConsumerLag {
-    public static void main(String[] args) {
-        // log end 100, consumer offset 88
-        int end = 100;
-        int offset = 88;
-        System.out.println(end - offset);
-    }
-}
-```
-
-**Expected output**
-
-```output
-12
-```
-
-Har line pe, `end` 100 hai, log ka end. `offset` 88 hai, consumer ka offset. `println` `end - offset` print karta hai, jo 12 hai. Comment un dono positions ka naam leta hai. Lag 12 ka matlab hai reader end se 12 records peeche hai. Records log mein ab bhi hain. Queue ack ke baad unhe hata deti.
-
-Khud try karo. Key 40, 8 partitions pe, kaun sa remainder chhodti hai?
-
-:::answer
-0. 8 guna 5 barabar 40 hai, remainder 0 hai, isliye woh key partition 0 pe jaati. File key 42 rakhti hai, aur `PartitionOf` 2 print karta hai. Key badloge to slice badlega. Lag alag hai: 100 minus 88 phir bhi 12 hai.
+:::diagram
+title: Key 42 stays on one slice
+caption: Key 42 across 8 partitions routes to partition 2, and log end 100 minus consumer offset 88 leaves a lag of 12 records.
+lane: producer | partition | consumer group
 :::
 
+Topic, consumer group, aur retention policy ka YAML contract aisa dikhta hai:
+
+```yaml
+stream_topic:
+  name: order-events
+  partitions: 8
+  replication_factor: 3
+  retention_hours: 168   # 7 days replay window
+consumer_group:
+  name: billing-v1
+  assignment: one_partition_per_consumer
+  offset_commit: after_processing
+```
+
+Partition `2` pe consumer lag ka JSON telemetry snapshot:
+
+```json
+{
+  "topic": "order-events",
+  "partition": 2,
+  "sample_key": 42,
+  "log_end_offset": 100,
+  "consumer_offset": 88,
+  "lag_records": 12
+}
+```
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Partition selection | Key `42` across `8` partitions (`42 % 8`) | Partition `2` (`8 * 5 + 2`) |
+| Consumer lag | Log end `100` - consumer offset `88` | `12` records behind |
+| Max parallel consumers | `8` partitions in topic | `8` active consumers per group |
+| Daily log storage | 10,000 events/s × 500 B × 86,400 s | 432 GB/day (before compression) |
+| Lag drain time | 12 queued records at 4 records/s | 3 seconds to catch up |
+
+## Dry run
+
+Maan lo producer key `42` ke saath ek event bhejta hai. `42 % 8 = 2` hone se event partition `2` ke end pe offset `99` pe append hota hai, aur log end `100` ho jaata hai. `billing-v1` consumer group mein partition `2` ek hi worker ko assigned hai, jo abhi offset `88` pe hai — yani lag `100 - 88 = 12` records hai. Is beech ek naya `analytics-v1` group usi partition `2` ko offset `0` se replay kar sakta hai kyunki 7-day retention ne purane records rakhe hue hain.
 
 ## Common mistakes
 
-- Poore topic ko ek order samajhna. Order ek partition ke andar hai, aur key 42 partition 2 pe rehti hai.
-- Ack ke baad doosri padhai ki ummeed rakhna. Queue message hata deti hai. Log use retention tak rakhta hai.
-- Lag 12 ko kisi cluster ki live metric kehna. End 100 aur offset 88 lesson ke inputs hain.
-- Partition count badal kar purani key ko purane slice pe maan lena. Remainder hilta hai.
-- Ek hi group ke do consumers ko ek partition dekar us slice ka order todna.
+- Poore topic ko globally ordered samajhna; order sirf ek partition ke andar rehta hai (`key 42` -> partition `2`).
+- Traditional queue mein ack ke baad replay ki ummeed rakhna.
+- Lag `12` ko kisi live cluster ka benchmark kehna; `100` aur `88` lesson assumptions hain.
+- Partition count badal kar purani key ko purane slice pe maan lena; modulo badalte hi key move hoti hai.
+- Ek hi consumer group ke do workers ko ek hi partition de dena, jisse ordering toot jaati hai.
 
 ## Summary
 
-- **Partition.** Key 42, 8 partitions pe, remainder 2 chhodti hai, aur `PartitionOf` 2 print karta hai.
-- **Order.** Wahi key usi slice pe rehti hai, isliye uske records append ke order mein rehte hain.
-- **Lag.** Log end 100 mein se offset 88 ghatao to 12, aur `ConsumerLag` 12 print karta hai.
-- **Replay.** Purane offset se phir shuru karte ho, jab tak retention record ko rakhe.
-- **Queue.** Ack ke baad message ja chuka hota hai, isliye doosra reader use nahi dekh sakta.
-
-Lag 12 is baat ki nishani hai ki consumer peeche hai. Agle chapter ka naam Backpressure and dead-letter queues hai. Woh batata hai ki line bhar jaaye, ya message hamesha fail ho, to kya karna hai.
+- **Partitioning.** Key `42`, `8` partitions pe remainder `2` deti hai, isliye uske saare events partition `2` pe ordered rehte hain.
+- **Consumer lag.** Log end `100` minus consumer offset `88` barabar `12` pending records hai.
+- **Replay.** Append-only log records ko retention tak rakhta hai, isliye naya ya peeche khiska group purane offset se padh sakta hai.
+- **Consumer groups.** Ek group mein ek partition ek hi consumer ko milti hai; alag group apne offsets alag rakhta hai.
+- **Partition count.** Partition count badalne se `key % partitions` badalta hai aur ordering split ho sakti hai.
 
 ## Practice
 
-1. `PartitionOf` kya print karta hai, aur key 40 kahan jaati hai?
+1. Key `42` aur key `40`, `8` partitions wale topic pe kis partition pe jaayengi?
 
 :::answer
-2. Key 42 modulo 8 barabar 2 hai, kyunki 8 guna 5 barabar 40 hai aur bacha 2 hai. Key 40 modulo 8 barabar 0 hai, isliye woh key partition 0 pe jaati. File 2 print karti hai kyunki file ki key 42 hai. Wahi key, wahi remainder, wahi slice.
+Key `42` partition `2` pe jaayegi kyunki `42 % 8 = 2`. Key `40` partition `0` pe jaayegi kyunki `40 % 8 = 0`. Har key hamesha apne modulo partition pe jaati hai.
 :::
 
-
-2. Lag 12 kaise banta hai, aur log ko phir kyun padh sakte hain?
+2. Agar log end offset `100` hai aur consumer offset `88` hai, to lag kitna hai aur log replay kyun de sakta hai?
 
 :::answer
-Log end 100 mein se consumer offset 88 ghatao to 12. `ConsumerLag` wahi farq print karta hai. Records retention tak log mein rehte hain, isliye replay purane offset se shuru ho sakta hai. Queue ack ke baad message hata deti hai, aur phir padhne ko kuch nahi bachta.
+Lag `100 - 88 = 12` records hai. Log replay isliye de sakta hai kyunki append-only log records ko ack ke baad delete nahi karta, balki retention limit tak rakhta hai.
 :::
 
+3. Ek consumer group mein 8 partitions pe 10 consumer instances chalane par kitni instances active rahengi?
+
+:::answer
+Sirf 8 instances active rahengi aur 2 idle baithengi, kyunki ek group ke andar ek partition ek time pe sirf ek consumer ko assign ho sakti hai.
+:::
 
 ## Interview Q&A
 
 :::qa
-Key 42 partition 2 pe kyun jaati hai?
+Key 42 partition 2 pe kyun jaati hai aur ordering kaise banti hai?
 ---
-Partition topic ka ek ordered tukda hai, aur key us tukde ko remainder se chunti hai. 8 guna 5 barabar 40 hai, 42 mein se 40 ghatao to 2, isliye `42 % 8` barabar 2 hai. `PartitionOf` 2 print karta hai. Wahi key hamesha wahi remainder chhodti hai, isliye uske records ek hi order mein rehte hain. Key 40 remainder 0 chhodti. Partition count badloge to remainder key ko doosre slice pe le ja sakta hai.
+Topic ke har partition ke andar records strict append order mein rehte hain. Producer `key % partitions` (`42 % 8 = 2`) se partition chunta hai, isliye key `42` ke saare events hamesha partition `2` pe ek sequence mein likhe jaate hain.
 :::
-
 
 :::qa
-Lag kya hai, aur yahan 12 ka matlab kya hai?
+Consumer lag kya hai aur isse kya pata chalta hai?
 ---
-Lag log end minus consumer offset hai. Offset us partition mein reader ki position hai. End 100 aur offset 88 se 12 bachta hai, aur `ConsumerLag` 12 print karta hai. Woh 12 records log mein ab bhi hain. Number kehta hai reader peeche hai. Yeh lesson assumption hai, kisi cluster ka naapa hua lag nahi. Offset aage badhao to lag ghatta hai.
+Lag `log_end_offset - consumer_offset` hota hai (`100 - 88 = 12`). Yeh batata hai ki consumer group kitne records peeche chal raha hai; lag lagatar badhe to consumer scaling ya slow downstream dependency check karni chahiye.
 :::
-
 
 :::qa
-Log replay kyun de sakta hai aur queue kyun nahi?
+Event log replay kaise deta hai jabki traditional queue nahi deti?
 ---
-Queue ack ke baad message hata deti hai. Ack woh signal hai ki consumer ne message le liya. Message ja chuka ho to doosri padhai tabhi hoti hai jab producer dubara bheje. Append-only log record ko retention tak rakhta hai. Retention time ya size ki limit hai, uske baad delete hota hai. Replay purane offset se phir shuru karna hai, jab tak record wahan ho. Retention ke baad woh offset nahi rehta.
+Queue consumer ke ack ke baad message hata deti hai, isliye doosra reader use nahi padh sakta. Event log records ko retention window (jaise 7 days) tak disk pe rakhta hai, isliye koi bhi consumer group purane offset se dubara padh sakta hai.
 :::
-
 
 :::qa
-Consumer group har partition ek consumer ko kyun deta hai?
+Partition count badalne se ordering pe kya asar padta hai?
 ---
-Order ek partition ke andar rehta hai. Us group ke do consumer ek hi slice padhein to sequence toot sakti hai aur key ka order kharab ho jaata hai. Group har partition ek consumer ko deta hai taaki woh slice ek sequence rahe. Doosra group alag readers hain, apne offsets ke saath, kyunki log records ab bhi rakhta hai. Ek group doosre ke liye log delete nahi karta.
+Partition count `8` se `16` karne par `42 % 16 = 10` ho jaata hai. Purane records partition `2` pe rehte hain aur naye partition `10` pe jaate hain, jisse kuch der ke liye key `42` ki ordering do slices mein toot sakti hai.
 :::
+
+:::qa
+Consumer group mein hot-key skew kaise aata hai aur kaise bachate hain?
+---
+Agar ek hi customer key pe 80% traffic aaye to uska single partition bottleneck ban jaata hai. Ise composite key (jaise `customer_id + bucket`) ya high-volume keys ko alag topic mein route karke handle karte hain.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+
+1. [Amazon MSK (Kafka) partitions and consumers](https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html)
+2. [Amazon Kinesis Data Streams shards](https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html)
+3. [Redis Streams consumer groups](https://redis.io/docs/latest/develop/data-types/streams/)
+4. [PostgreSQL write-ahead logging (WAL)](https://www.postgresql.org/docs/current/wal-intro.html)
+5. [PostgreSQL logical decoding](https://www.postgresql.org/docs/current/logicaldecoding-explanation.html)
+6. [JSON Media Type (RFC 8259)](https://www.rfc-editor.org/rfc/rfc8259.html)

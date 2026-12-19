@@ -2,182 +2,162 @@
 title: "API design"
 slug: api-design
 section: system-design
-description: "Chhe status codes 3 safalta, 2 client errors, aur 1 server error mein girte hain, aur do paths numeric id rakhte hain."
+description: "Resource-oriented HTTP contracts: 2xx/4xx/5xx retry semantics, status codes, aur client-server trade-offs."
 tags: ["api","http","status"]
-code: java
+code: none
 ---
 
 ## Why it matters
 
-Do programs ko ek tai naam chahiye aur ek status chahiye. Verbs ka dher kaafi nahi hai. Cheez ka naam noun hai. GET padhta hai. 2xx kehta hai call chali. 4xx kehta hai client ne woh bheja jo server nahi karega. 5xx kehta hai server fail hua. Client us class se decide karta hai ki retry kare ya nahi. 400 ko retry karna aam taur pe wahi galti phir bhejta hai. 500 ko retry shayad ek baar ke laayak ho, ek limit ke saath. Asli job mein yeh farq client ke retry rule mein dikhta hai.
+Do programs ko ek tai contract chahiye: resource ka naam aur ek clear status code. Sirf verbs ka dher kaafi nahi hai. Resource ka naam noun hota hai aur HTTP method kaam batata hai. `GET` padhta hai. `2xx` kehta hai call chali. `4xx` kehta hai client ne woh bheja jo server accept nahi karega. `5xx` kehta hai server fail hua. Client isi status class se decide karta hai ki retry kare ya ruk jaaye. `400` ko retry karna wahi galti phir bhejta hai. `500` ya `503` ko bounded retry aur exponential backoff ke saath dubara bhejna safe ho sakta hai. Asli production systems mein yeh farq client SDK ke retry policy aur outage blast radius mein dikhta hai.
 
 ## Definition
 
-API woh tai hua tarika hai jisse ek program doosre program se kuch maangta hai.
+API woh tai hua contract hai jisse ek program doosre program se data ya action maangta hai.
 
-Naam resource ka hai. Method kaam batata hai. GET padhta hai. GET ko charge ya create nahi karna chahiye. Read ka retry naya kaam nahi karta. POST create karta hai. POST dohrana safe nahi hai jab tak server ek key yaad na rakhe. Woh key agle chapter ka topic hai. Id path mein rakho jab URL ek cheez ka naam ho. List ko nakli id nahi chahiye.
+Resource ka naam noun rakho, jaise `/orders` ya `/orders/12`. Method kaam batata hai. `GET` sirf padhta hai; `GET` ko kabhi payment charge ya record create nahi karna chahiye, kyunki read ka retry naya side effect nahi karta. `POST` naya resource create karta hai. `POST` ko bina idempotency key ke repeat karna unsafe hai, kyunki network timeout par retry karne se duplicate order ban sakta hai.
 
-StatusClass 200, 201, 400, 404, 500, aur 200 pe chalta hai. Do hundreds aur ek aur 200 teen safalta hain. 400 aur 404 do client errors hain. 500 ek server error hai. Print 3 2 1 hai. 2xx safalta hai, 200 se 299 tak. 4xx client ki galti hai, 400 se 499 tak. 5xx server hai, 500 se aage.
+Path mein id tab rakho jab URL ek single resource ka naam ho, jaise `/orders/12` ya `/orders/12/items`. Collection endpoints jaise `/orders` ya `/health` ko nakli id nahi chahiye. Status codes ko teen clear classes mein baanto: `2xx` (`200 OK`, `201 Created`) safalta ke liye, `4xx` (`400 Bad Request`, `404 Not Found`, `429 Too Many Requests`) client ki galti ya rate limit ke liye, aur `5xx` (`500 Internal Server Error`, `503 Service Unavailable`) server failure ke liye.
 
-ResourceIds paths ko slashes pe todta hai. /orders/12 aur /orders/12/items ka teesra hissa numeric hai. /health ka nahi. Print 2 hai. Teesra hissa khaali piece aur resource name ke baad aata hai. /orders/12 mein woh hissa 12 hai.
-
-Requirement yeh hai. Client safalta ko apni galti se alag kare. Client aapke outage se bhi alag kare. Estimate chhe codes hain. Teen paths hain. Yeh kisi company ka traffic nahi hai.
+Requirement yeh hai: client safalta ko apni galti se alag kare, aur apni galti ko server outage se alag kare. Isse retry storm rukta hai aur debugging tez hoti hai.
 
 ## Example
 
-Brute ka matlab pehla seedha tarika hai. Yahan brute path mein verb rakhna hai, aur har failure ko 200 ke saath error field mein chhupana hai. Client ko pata nahi chalta retry kare ya nahi.
+Brute ka matlab pehla seedha tarika hai. Brute design mein har endpoint verb-based RPC hota hai (`/getOrder`, `/chargeOrder`) aur har failure ko `200 OK` ke andar `{ "ok": false, "error": "bad_input" }` mein chhupa diya jaata hai. Proxy, CDN, aur client SDK sab `200` dekh kar maante hain ki call safal rahi, isliye monitoring alerts miss hote hain aur client retry logic andha ho jaata hai.
 
-Better ka matlab usse behtar kadam hai, jo ab bhi ek kharabi chhodta hai. Better mein status codes hain. Phir bhi aap har 4xx ko retry karte ho. Ya GET se charge karte ho. Wahi galti phir jaati hai.
+Better ka matlab usse behtar kadam hai, jo ab bhi ek kharabi chhodta hai. Better design mein resource nouns (`/orders/12`) aur sahi status codes (`200`, `201`, `400`, `404`, `500`) use hote hain, lekin client har non-200 response ko retry karta hai ya `POST /orders` bina `Idempotency-Key` ke bhejta hai. Isse `400` par bekaar retries badhte hain aur network timeout par duplicate orders create ho jaate hain.
 
-Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram GET se ek order padhta hai. Ek program 3 2 1 print karta hai. Doosra program 2 print karta hai.
+Optimal ka matlab production-ready contract hai jahan resource paths, HTTP methods, status classes, aur retry rules ek saath kaam karte hain. Neeche diya gaya architecture diagram ek `GET` read aur `POST` write ke beech ka safar dikhata hai.
 
 :::diagram
-title: GET reads one order
-caption: The path names one order, 12. The verb is GET, so the call reads. The body is JSON for order 12, not a list of every order.
-lane: client | GET /orders/12 | order service | 200 JSON
+title: API gateway routes reads and idempotent writes
+caption: Client sends GET /orders/12 for reads and POST /orders with an Idempotency-Key for writes; gateway enforces status classes and retry safety.
+lane: Client SDK | API Gateway | Order Service | Orders DB
 :::
 
-Codes 200, 201, 400, 404, 500, aur 200 hain. Har class gino.
+Neeche ek realistic HTTP contract hai jo `GET /orders/12` aur `POST /orders` ke liye status codes aur headers define karta hai:
 
-```java StatusClass.java run
-public class StatusClass {
-    public static void main(String[] args) {
-        // 2xx is success, 4xx is the client's fault, 5xx is the server's fault
-        int[] codes = {200, 201, 400, 404, 500, 200};
-        int ok = 0;
-        int client = 0;
-        int server = 0;
-        for (int code : codes) {
-            if (code >= 200 && code < 300) ok++;
-            else if (code >= 400 && code < 500) client++;
-            else if (code >= 500) server++;
-        }
-        System.out.println(ok + " " + client + " " + server);
-    }
+```http
+GET /orders/12 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: private, max-age=30
+
+{"orderId": "12", "status": "PAID", "totalInr": 499}
+```
+
+Aur client jab `POST` se naya order banata hai ya galat payload bhejta hai, toh error contract machine-readable hona chahiye:
+
+```json
+{
+  "error": {
+    "code": "INVALID_QUANTITY",
+    "message": "quantity must be >= 1",
+    "retryable": false,
+    "requestId": "req_9f2a1c"
+  }
 }
 ```
 
-**Expected output**
+Ab capacity aur latency ke numbers dekho. Maan lo service 2,000 RPS serve karti hai jisme 5% `4xx` errors hain (100 RPS). Agar client galti se `4xx` ko 3 baar retry kare, toh bekaar load 300 RPS badh jaata hai.
 
-```output
-3 2 1
-```
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Baseline traffic | 2,000 RPS total (80% GET, 20% POST) | 1,600 GET/s, 400 POST/s |
+| Client error rate | 5% of total traffic returns `400`/`404` | 100 failed req/s |
+| Misconfigured `4xx` retry | 3 retries per `4xx` | +300 wasted RPS (+15% load) |
+| Proper `4xx` no-retry | 0 retries on `400`/`404`, retry only `5xx`/`429` | 0 wasted RPS on bad input |
+| Gateway + service p99 | 2 ms gateway + 18 ms service + 8 ms DB | 28 ms total p99 latency |
 
-Paths /orders/12, /orders/12/items, aur /health hain. Un paths ko gino jinka teesra hissa digits ho.
-
-```java ResourceIds.java run
-public class ResourceIds {
-    public static void main(String[] args) {
-        // a resource path that carries a numeric id is counted
-        String[] paths = {"/orders/12", "/orders/12/items", "/health"};
-        int withId = 0;
-        for (String path : paths) {
-            String[] parts = path.split("/");
-            if (parts.length >= 3 && parts[2].matches("\\d+")) withId++;
-        }
-        System.out.println(withId);
-    }
-}
-```
-
-**Expected output**
-
-```output
-2
-```
-
-StatusClass ka hisaab class ka hai. 200 safalta hai. 201 safalta hai. 400 client hai. 404 client hai. 500 server hai. Aakhri 200 phir safalta hai. Teen, do, ek. Print 3 2 1 hai. 201 create ki safalta hai. 200 read ki safalta hai. Dono 2xx hain. 404 seedha kehta hai id missing hai. Dhundhla 400 use chhupata hai.
-
-ResourceIds ka hisaab path ka hai. Slash pe todo. /orders/12 ka teesra hissa 12 hai. Woh digits hain. /orders/12/items ka teesra hissa bhi 12 hai. Items uske baad aata hai. /health itna lamba nahi hai. Teesra numeric hissa nahi milta. Print 2 hai.
-
-Diagram padho. Client box hai. GET /orders/12 agla box hai. Order service agla box hai. 200 JSON aakhri box hai. Path ek cheez ka naam hai. Verb read hai. Body us ek order ka JSON hai. Har order ki list nahi hai.
-
-Trade-off yeh hai. Seedha 404 client ki madad karta hai. Yeh bata deta hai ki id missing hai. Attacker ko bhi pata chal jaata hai ki id wahan nahi. Dhundhla 400 dono chhupata hai. Dono side bolo.
-
-Design is order mein bolo. Requirement pehle. Client teen classes alag kare. Phir assumptions. Chhe codes. Teen paths. Phir print. 3 2 1 status ka hai. 2 id wale paths ka hai. Phir diagram. Ungli path pe rakho aur bolo yeh ek order ka naam hai.
-
-Agar sunne wala ek code badal de, purana 3 2 1 mat bolo. Dubara gino. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jo dubara nikaal sake usne chapter samajh liya.
-
-Print ke saath unit likho. 3, 2, aur 1 codes ki ginti hai. 2 paths ki ginti hai. Yeh milliseconds nahi hain. Vendor ka naam number ko zyada asal nahi banata.
-
-Agar file sirf ek chhota model ho, use concept-model ka label do. Jo loop paanch writes mana kare, woh partitioned cluster nahi hai. Yahan program cluster nahi chala raha. Woh 3 2 1 aur 2 print kar raha hai.
+Trade-off yeh hai: seedha `404 Not Found` valid client ki madad karta hai kyunki use turant pata chalta hai ki order id exist nahi karti. Lekin public ya multi-tenant API mein `404` kisi attacker ko valid IDs enumerate karne ka signal de sakta hai. Sensitive resources par kai teams `404` aur `403` ko ek hi `404` mein fold karti hain taaki existence leak na ho. Dono sides interview mein clear bolni chahiye.
 
 ## Dry run
 
-200 safalta. 201 safalta. 400 client. 404 client. 500 server. 200 safalta. Yeh 3, 2, 1 hai. 3 2 1 print karo. Paths pe jao. /orders/12 ka teesra hissa 12 hai. /orders/12/items ka teesra hissa 12 hai. /health ka aisa hissa nahi. 2 print karo. GET is path pe padhta hai. Woh create nahi karta. Print ko phir padho. Har digit ko is walk se milao. Diagram tab dekho jab path ek id dikhaaye.
+Ek client `POST /orders` bhejta hai `{ "itemId": "sku-9", "qty": 0 }` ke saath. Request API Gateway se Order Service par jaati hai. Validation check dekhta hai `qty < 1`, isliye DB ko touch kiye bina `400 Bad Request` aur `"retryable": false` return hota hai. Client SDK status class `4xx` dekhta hai aur retry nahi karta; wasted retries `0` rehte hain.
+
+Agle second client `GET /orders/12` bhejta hai. Order Service DB se row padh kar `200 OK` aur JSON body lautati hai. Agar beech mein DB connection pool 100 ms ke liye saturate ho jaaye aur service `503 Service Unavailable` (`Retry-After: 1`) bheje, toh client `5xx` class dekh kar jitter ke saath ek bounded retry karta hai aur agla attempt `200 OK` par safal ho jaata hai.
 
 ## Common mistakes
 
-- Har 4xx ko retry karna. 400 aur 404 client ki request hain. Client wahi kharab request phir bhejega.
-- Charge ya create ke liye GET use karna. Read ka retry naya kaam nahi kare. GET /orders/12 sirf padhta hai.
-- Har failure ko 200 aur error field mein chhupana. Status class hi signal hai. 3 2 1 tab bigad jaata hai jab sab 200 ban jaayein.
-- Path mein verb rakhna jahan noun aur HTTP method pehle se action kehte hon. /orders/12 kaafi hai.
+- Har `4xx` response ko retry karna. `400` aur `404` client ki galti hain; wahi request dubara bhejne se server phir mana karega aur CPU waste hoga.
+- State change ya payment charge karne ke liye `GET` use karna. Browsers, proxies, aur prefetches `GET` ko repeat kar sakte hain, jisse double charge ho sakta hai.
+- Har error ko `200 OK` aur JSON `"error"` field mein chhupana. Isse HTTP metrics, alerts, aur CDN caching sab toot jaate hain.
+- URL path mein verbs daalna (`/createOrder`, `/deleteOrderById`) jab HTTP method (`POST`, `DELETE`) aur noun (`/orders`, `/orders/12`) pehle se action clear karte hain.
 
 ## Summary
 
-- API woh tai hua tarika hai jisse ek program doosre se kuch maangta hai. Naam noun hai. Method kaam hai.
-- 2xx safalta hai, 4xx client ki request hai, 5xx server hai. Chhe codes ka print 3 2 1 hai.
-- 500 ko limit ke saath retry karo. 400 ko andha retry mat karo. 404 missing id batata hai. Dhundhla 400 use chhupata hai.
-- Teen lesson paths mein se do numeric id rakhte hain. /orders/12 aur /orders/12/items. Print 2 hai. /health nahi.
-- GET padhta hai. Woh create ya charge nahi karta. POST naya kaam hai jab tak key na ho.
+- **Noun + Method.** Resource ka naam noun rakho (`/orders/12`) aur kaam HTTP method (`GET`, `POST`, `DELETE`) se dikhao; path mein verbs repeat mat karo.
+- **Status classes.** `2xx` safalta hai, `4xx` client ki galti hai (retry mat karo, `429` chhod kar), aur `5xx` server failure hai (bounded retry with backoff).
+- **Safe vs unsafe.** `GET` idempotent aur read-only hona chahiye; `POST` naya kaam karta hai isliye retry safety ke liye `Idempotency-Key` chahiye.
+- **Machine-readable errors.** `4xx`/`5xx` body mein stable error `code`, `requestId`, aur `retryable` flag do taaki clients blind parsing na karein.
+- **404 vs enumeration.** Seedha `404` debugging aasaan karta hai, lekin multi-tenant APIs mein unauthorized IDs par `404` return karke existence leak rokni padti hai.
 
-Agla chapter wahi request do baar bhejne ko ek baar jaisa banata hai. Bina uske POST ka retry doosra kaam bana sakta hai.
+Agla chapter dikhata hai ki `POST` retries ko idempotency keys se kaise safe banaya jaata hai taaki network timeout par duplicate kaam na ho.
 
 ## Practice
 
-1. StatusClass kya print karta hai?
+1. Agar ek API `400 Bad Request` return kare jab client `qty: -5` bheje, toh client SDK ko kya karna chahiye?
 
 :::answer
-3 2 1. Teen codes 2xx hain, 200, 201, aur aakhri 200. Do 4xx hain, 400 aur 404. Ek 5xx hai, 500.
+Client SDK ko retry nahi karna chahiye. `400` ek `4xx` client error hai; wahi payload dubara bhejne se server phir reject karega. Error user ya caller ko dikhao aur request fix karo.
 :::
 
-2. ResourceIds kya print karta hai?
+2. `GET /orders/12` aur `POST /orders` mein retry behavior alag kyun hota hai?
 
 :::answer
-2. /orders/12 aur /orders/12/items ka teesra hissa numeric hai. Dono pe woh hissa 12 hai. /health ka teesra numeric hissa nahi hai.
+`GET /orders/12` read-only aur safe hai, isliye timeout par retry karne se server state nahi badalti. `POST /orders` naya order create karta hai; bina `Idempotency-Key` ke retry karne se duplicate orders ban sakte hain.
 :::
 
-3. Kaun si class careful retry ke laayak hai?
+3. 2,000 RPS par agar 5% requests `400` return karein aur client har `400` ko 3 baar retry kare, toh kitna extra traffic aayega?
 
 :::answer
-5xx, ek limit ke saath. 500 shayad dubara chal sake. 4xx aam taur pe waise hi fail hoga agar aap use bina badle phir bhejo. 400 ko andha retry mat karo.
+5% of 2,000 = 100 failed requests/s. Har ek par 3 retries karne se 300 extra requests/s aayengi, jo total traffic ko 2,300 RPS (+15% wasted load) bana dega.
+:::
+
+4. Multi-tenant system mein kisi doosre user ka `/orders/99` maangne par `403` ki jagah `404` kyun diya jaata hai?
+
+:::answer
+`403 Forbidden` attacker ko confirm kar deta hai ki order `99` exist karta hai. `404 Not Found` dene se missing aur unauthorized dono cases ek jaise dikhte hain aur ID enumeration rukta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Resources nouns kyun hain?
+Resources nouns kyun hone chahiye, verbs kyun nahi?
 ---
-URL cheez ka naam hai. Method batata hai aap uske saath kya karte ho. GET ke saath /orders/12 us ek order ko padhta hai. Path mein verb wahi baat do baar kehta hai aur bhatak jata hai. Noun aur method kaafi hain.
+URL cheez ka address hai aur HTTP method action batata hai. `GET /orders/12` aur `DELETE /orders/12` ek hi resource path par alag operations clean tarike se express karte hain. Path mein verbs daalne se `/getOrder`, `/fetchOrderDetails` jaise inconsistent endpoints badhte hain aur HTTP semantics bekaar ho jaate hain.
 :::
 
 :::qa
-3 2 1 kya ginta hai?
+400, 404, 429, aur 503 mein retry policy kya honi chahiye?
 ---
-Lesson list 200, 201, 400, 404, 500, 200 mein safalta, client errors, aur server errors. Teen 2xx hain. Do 4xx hain. Ek 5xx hai. Print yahi ginti hai. Yeh milliseconds nahi hain.
+`400` aur `404` ko kabhi blindly retry mat karo kyunki request hi galat ya missing resource par hai. `429 Too Many Requests` aur `503 Service Unavailable` transient hain: inhe `Retry-After` header ya exponential backoff with jitter aur max retry cap (jaise 2–3 attempts) ke saath retry karna chahiye.
 :::
 
 :::qa
-400 retry kyun nahi?
+Har error ko 200 OK ke andar JSON error field mein bhejne ka nuksan kya hai?
 ---
-Server ne call samjhi aur mana kar diya. Wahi bytes phir mana honge. Request badlo, ya ruk jao. 404 bhi client ki class hai. 500 alag hai, kyunki server fail hua, aur ek limit ke saath retry soch sakte ho.
+Load balancers, API gateways, aur monitoring tools HTTP status codes par alerts aur error-rate SLOs track karte hain. Sab kuch `200` bhejne se 5xx outages dashboards par zero dikhte hain, CDN galat response cache kar sakta hai, aur client SDKs ko har body parse karni padti hai.
 :::
 
 :::qa
-Path mein id kab gini jaati hai?
+GET request se state change kyun nahi karna chahiye?
 ---
-Jab teesra hissa, khaali split piece aur resource name ke baad, sirf digits ho. /orders/12 aur /orders/12/items dono yeh test paas karte hain. /health us shape tak pahunchta hi nahi. Isliye print 2 hai, 3 nahi.
+HTTP spec ke hisaab se `GET` safe hai. Browsers, link prefetchers, aur reverse proxies `GET` URLs ko bina user ke pooche dubara call kar sakte hain. Agar `GET /orders/12/cancel` state badal de, toh ek crawler ya browser prefetch order cancel kar sakta hai.
 :::
 
 :::qa
-Seedhe 404 ki keemat kya hai?
+API versioning ke common tarike aur trade-offs kya hain?
 ---
-Client jaanta hai id missing hai, jo useful hai, aur attacker jaanta hai id wahan nahi, jo aap nahi chahoge. Dhundhla 400 dono chhupata hai. Dono side bolo. Sirf client ki madad mat bolo.
+Teen main tarike hain: URI path (`/v1/orders`), header (`Accept: application/vnd.api+json;version=1`), aur query param (`?version=1`). Path versioning sabse visible aur CDN/routing friendly hai, jabki header versioning URLs ko clean rakhta hai par browser ya curl debugging thodi mushkil karta hai.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke official docs hain jin par yeh course khada hai.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

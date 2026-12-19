@@ -30,7 +30,7 @@ The engine in this sample is `postgres`. MySQL can be chosen too, but one engine
 
 There is no `MasterUserPassword` field in this sample. `ManageMasterUserPassword` true names the feature that keeps the password in Secrets Manager. Write the password in the JSON and it goes into git. Do not do that. `demo_admin` is a placeholder username. Keep your own username different, but still do not write the password in the file. Do not print the password in logs. Do not commit a connection string to a public repo.
 
-If the account does not show that feature, enter the password in the console, not in the repo. Match the field name to the docs. I chose this flag because it keeps the password out of the file. The example output says `password field absent`. That is not the response of a live create.
+If the account does not show that feature, enter the password in the console, not in the repo. Match the field name to the docs. The sample uses this flag because it keeps the password out of the file. The example output says `password field absent`. That is not the response of a live create.
 
 ### The public flag stays false
 
@@ -40,7 +40,7 @@ Do not set the flag to true just so a laptop can connect directly. That feels ea
 
 ### Backup and delete
 
-RDS can keep an automated backup. The sample does not write a backup retention, so you read the default from the docs instead of memorizing a made-up number. Having a backup and trying a restore yourself are different. I do not know a company's restore time, and The sample does not include one. This page has no database at all.
+RDS can keep an automated backup. The sample does not write a backup retention, so you read the default from the docs instead of memorizing a made-up number. Having a backup and trying a restore yourself are different. Restore time depends on your database size and is not part of this sample. This page has no database at all.
 
 Do not treat `demo-orders-db` as a production name. On delete the data goes away if you do not take a final snapshot. Give a practice instance a clearly demo name so nobody deletes a real one thinking it is practice, or the reverse.
 
@@ -74,7 +74,7 @@ The create request below has no password field. The identifier is a placeholder.
 }
 ```
 
-Guess whether a password appears in the output. The text below is example output, not a live server.
+Guess whether a password appears in the output.
 
 ```output
 shape accepted
@@ -128,7 +128,7 @@ It is a lesson choice, not the measured size of a database. A production size sh
 :::qa
 Why is RDS different from a database on your own EC2?
 ---
-On RDS I choose an engine, such as postgres, and I write SQL. AWS patches the host. On EC2 I handle both the operating system and the engine. In the sample, PubliclyAccessible is false and the password is not in the JSON. ManageMasterUserPassword true keeps the secret in Secrets Manager. The account id and the endpoint are not in this file.
+On RDS you choose an engine, such as postgres, and write SQL. AWS patches the host. On EC2 you handle both the operating system and the engine. In the sample, PubliclyAccessible is false and the password is not in the JSON. ManageMasterUserPassword true keeps the secret in Secrets Manager. The account id and the endpoint are not in this file.
 :::
 
 :::qa

@@ -56,7 +56,7 @@ Database ke liye named volume choose karo, kyunki host path har machine pe same 
 
 ## Example
 
-Password sirf `demo` hai. Ise asli secret mat samajhna. Volume container ke delete hone ke baad bhi reh sakta hai. Neeche ka text example output hai, live server nahi.
+Password sirf `demo` hai. Ise asli secret mat samajhna. Volume container ke delete hone ke baad bhi reh sakta hai.
 
 ```yaml db-compose.yaml
 services:

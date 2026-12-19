@@ -1,161 +1,169 @@
 ---
-title: CRDTs
+title: "CRDTs"
 slug: crdts
 section: system-design
-description: Do replicas 2 aur 3 ko bina lock ke 5 bana dete hain, aur set merge 3 members chhodta hai.
-tags: [crdt, merge, replica]
-template: concept
-code: java
+description: "Conflict-free Replicated Data Types: G-Counter, PN-Counter, OR-Set, aur lock-free multi-region convergence."
+tags: ["crdt","merge","replica"]
+code: none
 ---
 
 ## Why it matters
 
-Do machines ek hi state likhti hain jab network beech mein toot jaata hai. Lock ke bina aap yeh nahi bata sakte aakhir kaun si value rehti hai, jab tak merge ka rule na ho. Asli job mein doosri machine offline ho sakti hai, isliye aap hamesha ek lock nahi pakad sakte. Interviewer poochta hai ki concurrent updates kaise milte hain. Yeh lesson mein ek replica ne 2 gine, doosre ne 3, merge 5 hai. Sets {1,2} aur {2,3} milkar 3 members banate hain.
+Multi-region apps aur offline-first mobile clients (jaise collaborative notes, shopping carts, ya global like counters) har write ke liye cross-region lock ya Raft consensus ka wait nahi kar sakte—kyunki 150 ms cross-ocean RTT aur network partitions UX tod dete hain. Lekin agar do regions bina lock ke ek hi scalar counter update karein, toh Last-Write-Wins (LWW) ek update ko silent tarike se overwrite kar deta hai. CRDTs (Conflict-free Replicated Data Types) aise data structures hain jo locally bina lock ke update hote hain aur kisi bhi order mein merge karne par mathematically exact same state par converge karte hain.
 
 ## Definition
 
-CRDT ek data type hai jo concurrent updates ko bina central lock ke merge karti hai. Isi ko CRDT kehte hain. Do replicas alag likh sakte hain. Baad mein woh state jodte hain. Merge ka rule pehle se likha hota hai, isliye dono taraf se milane pe wahi result aata hai.
+CRDT (Conflict-free Replicated Data Type) ek replicated data structure hai jise multiple replicas independently modify kar sakti hain aur bina central coordination ke deterministically merge kar sakti hain.
 
-Lock order banata hai. CRDT woh order nahi maangta. Kuch set types remove pe ek haari hui add gira dete hain. Yeh lost edit hai.
+State-based CRDT (CvRDT) ka `merge(A, B)` function teen mathematical properties satisfy karta hai: **Commutative** (`merge(A, B) = merge(B, A)`), **Associative** (`merge(merge(A, B), C) = merge(A, merge(B, C))`), aur **Idempotent** (`merge(A, A) = A`). Is wajah se agar gossip messages duplicate hon ya out-of-order aayein, toh bhi saari replicas identical final state par pahunchti hain.
 
-Chhota example yeh hai. 2 aur 3 milkar 5 hote hain. {1,2} aur {2,3} milkar 3 members hote hain. 4 aur 1 bhi 5 banenge. Yeh kisi product ka merge nahi hai.
+Common CRDTs mein **G-Counter** (har replica ka alag slot, merge mein `max(A[i], B[i])`), **PN-Counter** (do G-Counters: increments `P` aur decrements `N`, value = `sum(P) - sum(N)`), aur **OR-Set** (Observed-Remove Set, jahan har add ko unique tag milta hai aur remove sirf observed tags ko tombstone karta hai) shamil hain.
 
-## How it works
-
-### Counter
-
-`CounterMerge` do replicas ki ginti jodta hai. `replicaA` 2 hai. `replicaB` 3 hai. Print 5 hai. Har replica ne apne increments gine. A ne apni slot pe 2 kiye. B ne apni slot pe 3. Merge slots ka yog hai. Aap max nahi lete, kyunki dono numbers alag replicas ke hain. Max tab hota jab wahi slot do baar aaye, aur bada wala nayi ginti ho. Is lesson ka code alag slots ko ek baar jodta hai. Ek slot ko do baar jodoge to jhoot banega.
-
-Lock hota to ek replica intezar karta aur phir ek hi total likhta. Order lock se aata. CRDT woh order nahi maangta. Dono likh lete hain, phir merge 5 bana deta hai. Partition ke dauran bhi increment rukta nahi. Daam yeh hai ki aapko slot ka rule yaad rakhna hai. 2 aur 3 lesson inputs hain. 4 aur 1 bhi 5 banenge. Number yaad mat karo. Rule yaad karo.
-
-### Set
-
-`SetMerge` {1,2} ko {2,3} se milata hai. `seen` har value pe 1 karta hai, phir bits ka yog nikalta hai. Array 4 lambi hai, taaki 1, 2, aur 3 usme aa saken. 1, 2, aur 3 teen members hain. Shared 2 ek baar gina jata hai. Print 3 hai. Yeh grow-only union hai. Is merge ne koi edit nahi giraya. Jo dono taraf tha, woh ek member bankar reh gaya. Size 4 tab hota jab 2 do baar ginta, aur woh galat hai.
-
-Kuch set types remove allow karte hain. Maan lo ek replica 4 add karta hai aur doosra 4 remove karta hai, aur rule kehta hai ki jis remove ne add dekh liya woh jeet gaya. Merge ke baad 4 gayab hai. Woh add ek lost edit hai. Lock hota to add aur remove ka order hota. Jo baad mein chalta, wahi rehta. CRDT clock ki jagah rule lagata hai, aur kuch set types haari hui add ko wapas nahi laate.
-
-Is lesson ka `SetMerge` remove nahi karta, isliye 3 print hota hai aur kuch nahi girta. Aap drop ka naam isliye rakhte ho taaki set type chunte waqt jaano. Seat ki ginti aise set pe mat rakho jo add gira de. Yeh lesson ki chetavni hai. Kisi product ka claim nahi. Hum yahan counter ko yog se milate hain, set ko union se.
-
-| | CRDT merge | lock |
-| --- | --- | --- |
-| Kya hai | Replicas state jodte hain | Ek writer pehle chalta hai |
-| Counter | 2 aur 3 milkar 5 | Doosri likhai intezar karti hai |
-| Set | {1,2} aur {2,3} se 3 members | Likhai ka order banta hai |
-| Lost edit | Kuch set types haari add gira dete hain | Lock dono likhai ko order mein rakhta hai |
-| Common pitfall | Ek hi slot ko do baar jodna | Replica down ho to lock atak jaata hai |
-
-Kaun sa chunoon? Partition ke dauran likhai chahiye to CRDT, aur rule pehle likho. Order pakka chahiye, jaise ek seat, to lock. 5 aur 3 is lesson ke outputs hain. Inputs badlo to outputs badlenge, rule nahi. 4 add aur 4 remove wale set pe lost edit aa sakta hai.
-
-Dobara. Replica 2 aur 3 ka merge 5 hai. Sets ka merge 3 members hai. Lock order banata hai. CRDT bina central lock ke milata hai. Jo set remove karta hai woh ek haari edit gira sakta hai.
+Requirement yeh hai: multi-region ya offline writes ko local speed (~1 ms) par accept karo, aur concurrent updates ko bina data loss ke converge karo.
 
 ## Example
 
-Pehle counter. Phir set. Guess yeh hai. Pehle 5, phir 3.
+Brute ka matlab pehla seedha tarika hai. Brute design mein saare regions har counter increment ya cart edit ke liye ek single primary region (`us-east-1`) se distributed lock lete hain. Europe aur Asia ke users ko har click par 120–180 ms RTT lagta hai aur partition par writes fail ho jaati hain.
 
-```java CounterMerge.java run
-public class CounterMerge {
-    public static void main(String[] args) {
-        // two replicas each counted their own increments
-        int replicaA = 2;
-        int replicaB = 3;
-        System.out.println(replicaA + replicaB);
-    }
-}
-```
+Better ka matlab ek step aage hai, lekin ek kharabi ke saath. Better design mein har region locally ek scalar value (`likes = 5`) likhta hai aur Last-Write-Wins (timestamp) se sync karta hai. Agar US aur India ek hi pal mein `likes` ko `2` se `+1` aur `+1` karein, toh dono `3` likhte hain aur merge ke baad `3` bachta hai—ek increment hamesha ke liye kho jaata hai.
 
-**Expected output**
+Optimal ka matlab CRDT state vectors hai: PN-Counter per-replica counts rakhta hai aur OR-Set unique element tags rakhta hai, jisse concurrent updates `merge()` mein 100% preserve hoti hain. Neeche diya gaya diagram multi-region local write aur deterministic merge dikhata hai.
 
-```output
-5
-```
-
-```java SetMerge.java run
-public class SetMerge {
-    public static void main(String[] args) {
-        // {1,2} merged with {2,3} has three members
-        int[] left = {1, 2};
-        int[] right = {2, 3};
-        int unique = 0;
-        int[] seen = new int[4];
-        for (int value : left) seen[value] = 1;
-        for (int value : right) seen[value] = 1;
-        for (int bit : seen) unique += bit;
-        System.out.println(unique);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-```
-
-`CounterMerge` 5 print karta hai kyunki 2 + 3 hai. Dono replicas ne apni ginti rakhi. Program mein lock nahi hai. Lock hota to ek replica rukta aur ek total likhta. CRDT dono ko likhne deta hai aur slots jodta hai. 4 + 1 bhi 5 hai. Max mat lena jab slots alag hon.
-
-`SetMerge` 3 print karta hai. Members 1, 2, aur 3 hain. Shared 2 ek baar hai. `seen` ki lambai 4 hai. Yeh union kuch nahi girata. Size 4 galat hota, kyunki shared 2 do baar ginta.
-
-Drop alag type pe hai. Ek replica 4 add kare aur doosra use hata de, aur remove jeet jaye, to 4 merge ke baad nahi rehta. Woh lost edit hai. Is file ka set remove nahi karta, isliye output 3 hai. Aap dono ko mila kar "har CRDT edit girata hai" mat kehna.
-
-Khud try karo. Replicas 4 aur 1 hon to counter kya print kare?
-
-:::answer
-5. 4 + 1 hai. Rule wahi hai jo 2 aur 3 pe tha. Alag replicas ki slots judti hain. Max tab lo jab wahi slot do baar aaye. Yahan slots alag hain. Set ka 3 is sawal ka jawab nahi hai.
+:::diagram
+title: Replicas write locally and merge deterministically
+caption: Replica A and Replica B accept local updates without locks, then exchange state via gossip and merge with element-wise max or set union.
+lane: Replica A (Local Write) | Gossip Sync | Replica B (Local Write) | Converged State (Max / Union)
 :::
+
+Neeche ek realistic PN-Counter aur OR-Set CRDT state payload contract hai jo 3 regions (`us`, `eu`, `ap`) ke beech sync hota hai:
+
+```json
+{
+  "key": "cart:usr_42",
+  "pnCounter": {
+    "P": { "us": 3, "eu": 2, "ap": 0 },
+    "N": { "us": 1, "eu": 0, "ap": 0 },
+    "computedValue": 4
+  },
+  "orSet": {
+    "adds": { "sku-9": ["tag_us_101", "tag_eu_204"] },
+    "tombstones": ["tag_us_101"]
+  }
+}
+```
+
+Aur CRDT gossip/replication engine policy config aise dikhti hai:
+
+```yaml
+crdt_sync:
+  gossip_interval_ms: 500
+  merge_semantics: "state_based_aci"
+  tombstone_gc_ttl_days: 7
+  max_replicas_in_vector: 16
+```
+
+Ab latency, lost updates, aur payload overhead ka math dekho 5-region deployment par:
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Cross-region lock write | 120 ms cross-ocean RTT to primary | 120 ms write p99; 0 writes during partition |
+| Scalar LWW write | Local write (1 ms), timestamp overwrite | 1 ms write p99; concurrent increments lost! |
+| PN-Counter CRDT write | Local write (1 ms), per-region map (`5 * 8` B) | 1 ms write p99; 0 lost increments; ~80 B payload |
+| Duplicate gossip packet | Same state received twice (`idempotent`) | `merge(A, A) = A` -> 0 double counting |
+| OR-Set metadata growth | 10,000 cart edits/day with tombstones | Needs 7-day tombstone GC to bound memory |
+
+Trade-off yeh hai: CRDTs local-first availability aur lock-free convergence dete hain, lekin metadata overhead (`O(R)` per counter jahan `R` replica count hai, aur OR-Set tombstones) badhta hai. Saath hi CRDTs strict invariants jaise "account balance >= 0" enforce nahi kar sakte—kyunki do offline regions ek saath last 500 INR spend kar sakti hain.
+
+## Dry run
+
+Maan lo `us` aur `ap` replicas ek PN-Counter ke liye `P: {us: 2, ap: 0}, N: {us: 0, ap: 0}` par synced hain (total = `2`). Network partition ke dauran `us` par 2 increments hote hain (`P.us` becomes `4`), aur `ap` par 3 increments aur 1 decrement hota hai (`P.ap = 3, N.ap = 1`). Dono writes local memory mein `1 ms` mein succeed hoti hain.
+
+Partition heal hone par dono replicas apna state exchange karti hain. `merge()` har replica slot ka `max` leta hai: `P = {us: max(4,2)=4, ap: max(0,3)=3}` aur `N = {us: max(0,0)=0, ap: max(0,1)=1}`. Dono replicas par net value `(4 + 3) - (0 + 1) = 6` banti hai. Agar wahi gossip packet network glitch se dubara aa jaaye, toh `max(4, 4) = 4` ki wajah se value `6` hi rehti hai.
 
 ## Common mistakes
 
-- 2 aur 3 ka max 3 nikalna, jabki slots alag hain aur yog 5 hai.
-- Ek hi slot ko do baar jod dena.
-- {1,2} aur {2,3} ko 4 members kehna. Shared 2 ek hai, print 3 hai.
-- Har set type ko grow-only samajhna. Kuch remove pe edit gira dete hain, jaise 4 add aur 4 remove.
-- 5 ko kisi product ka measured counter kehna.
-- Seat ko aise set pe rakhna jo haari add wapas nahi lata.
+- Financial balance ya seat inventory par CRDT use karna jahan `balance >= 0` ya "no oversell" invariant zaroori ho; CRDTs mergeable hain par global hard limits check nahi kar sakte.
+- Plain scalar value par Last-Write-Wins (LWW) ko CRDT samajhna; LWW concurrent updates drop kar deta hai aur clock skew par dependent hota hai.
+- OR-Set tombstones ko kabhi garbage-collect na karna, jisse deleted items ki metadata memory hamesha badhti rehti hai.
+- Replica IDs ko unbounded client/device IDs par rakhna (millions of mobile devices) jabki server-side region/shard IDs (`5–16` replicas) se vector size chhota reh sakta hai.
 
 ## Summary
 
-- **Counter.** Replica 2 aur replica 3 ka merge 5 hai, aur 4 aur 1 bhi 5 banenge, kyunki har slot apni ginti rakhti hai.
-- **Set.** {1,2} aur {2,3} milkar 3 members banate hain, shared 2 ek baar ginta hai. `seen` ki lambai 4 hai.
-- **Bina lock.** CRDT concurrent updates ko bina central lock ke merge karta hai.
-- **Lock.** Lock likhai ko order deta hai, isliye aap keh sakte ho kaun sa write baad mein tha.
-- **Lost edit.** Jo set 4 ko remove karta hai woh haari hui add ko gira sakta hai. Yeh product claim nahi hai.
+- **Lock-free convergence.** CRDTs replicas ko bina coordination `1 ms` mein local writes lene dete hain aur baad mein identical state par converge karte hain.
+- **ACI merge rules.** Commutative, Associative, aur Idempotent `merge()` duplicate ya out-of-order gossip messages par bhi double-counting nahi hone deta.
+- **G-Counter & PN-Counter.** Per-replica slots par `max()` lene se concurrent increments/decrements kabhi lost nahi hote (unlike scalar LWW).
+- **OR-Set & tombstones.** Unique add-tags aur tombstones concurrent add/remove conflicts solve karte hain; memory bound rakhne ke liye tombstone GC zaroori hai.
+- **Invariant limit.** CRDTs AP workloads (carts, counters, collaborative text) ke liye best hain; hard constraints (bank balances, ticket seats) ke liye CP consensus chahiye.
+
+Agla chapter multi-region active-active architecture mein CRDTs aur replication topologies ko ek saath dekhta hai.
 
 ## Practice
 
-1. Replicas 4 aur 1 hon to merge kya print karta hai?
+1. Agar `us` replica ke paas `P: {us: 4, eu: 1}` aur `eu` replica ke paas `P: {us: 2, eu: 5}` hai, toh G-Counter `merge()` ke baad final `P` aur total count kya hoga?
 
 :::answer
-5. 4 + 1 wahi rule hai jo 2 + 3 pe 5 deta hai. Har replica apni slot rakhta hai. Max mat lena jab tak dono numbers ek hi slot ke na hon. Is lesson mein woh alag replicas hain. Set wala 3 is counter ka print nahi hai.
+`merge()` har replica slot ka `max` leta hai: `P = {us: max(4,2)=4, eu: max(1,5)=5}`. Total count `4 + 5 = 9` hoga.
 :::
 
-2. Ek set CRDT edit kyun gira sakta hai jab lock use order mein rakhta?
+2. Duplicate gossip message milne par G-Counter mein double-counting kyun nahi hoti?
 
 :::answer
-Merge rule faisla karti hai, clock nahi. Kuch set types remove ko jeeta hua maante hain, aur add wapas nahi aati. Ek replica 4 add kare aur doosra 4 hata de, to woh lost edit merge ke baad gayab hai. Lock ek likhai ko rukwata hai taaki aap keh sako kaun si baad mein thi. Is lesson ka counter nahi girata: 2 aur 3 se 5. Grow-only set nahi girata: size 3 hai.
+Kyunki `merge()` idempotent hai (`max(x, x) = x`). Wahi state map dubara merge karne se koi slot value nahi badhti, jabki `+1` delta messages replay karne par double-counting ho jaati hai.
+:::
+
+3. Bank account balance (`balance >= 0`) ke liye PN-Counter CRDT kyun galat choice hai?
+
+:::answer
+Do partitioned regions offline hokar dono `balance = 100` dekh kar `-80` aur `-80` accept kar sakti hain. Merge karne par balance `-60` ho jaayega kyunki CRDTs cross-replica hard invariants enforce nahi kar sakte.
+:::
+
+4. OR-Set mein tombstones ko periodically garbage-collect karna kyun zaroori hai?
+
+:::answer
+Har delete operation removed tag ko tombstone set mein rakhta hai taaki stale replica se purana add wapas na aa jaaye. Agar tombstones kabhi clean na hon, toh set ki memory size sirf badhti rahegi bhale hi active items kam hon.
 :::
 
 ## Interview Q&A
 
 :::qa
-2 aur 3 merge pe 5 kyun hote hain?
+State-based CRDT (CvRDT) aur Operation-based CRDT (CmRDT) mein kya farq hai?
 ---
-Har replica ne apne increments apni slot pe gine. A ki slot 2 hai, B ki slot 3 hai. Merge un slots ka yog hai, max nahi, kyunki dono numbers alag logon ki ginti hain. `CounterMerge` yahi 5 print karta hai. 4 aur 1 bhi 5 banenge. Agar dono reports ek hi slot ki hon to aap bada wala rakhte ho, dono ko nahi jodte. Is file mein slots alag hain.
+State-based CRDT poora state object (jaise vector map) bhejta hai aur `merge()` ACI (commutative, associative, idempotent) hota hai, isliye unreliable network par duplicate/out-of-order packets safe hain. Operation-based CRDT sirf chhote operations (`+1`) bhejta hai, jo kam bandwidth leta hai par network se exactly-once causal delivery maangta hai.
 :::
 
 :::qa
-Set merge 3 kyun print karta hai?
+Last-Write-Wins (LWW) Register mein kya risk hota hai?
 ---
-{1,2} aur {2,3} ka union 1, 2, aur 3 hai. Shared 2 ek member hai, do nahi. `SetMerge` `seen` pe 1 karta hai. Array 4 lambi hai. Bits ka yog 3 nikalta hai. Yeh grow-only merge hai. Isne koi add nahi giraya. Size 4 tab hota jab 2 do baar ginta, aur woh galat hai.
+LWW physical wall-clock timestamps par depend karta hai. Agar Node A ki clock 500 ms aage ho (NTP drift), toh Node A ki purani write Node B ki nayi write ko silently overwrite kar degi. Concurrent increments bhi lost ho jaate hain.
 :::
 
 :::qa
-Lock aur CRDT mein farq kya hai?
+Shopping cart ke liye OR-Set (Observed-Remove Set) kaise kaam karta hai?
 ---
-Lock ek writer ko pehle chalata hai. Doosri likhai intezar karti hai, isliye order banta hai. CRDT dono replicas ko likhne deta hai aur state ko rule se jodta hai, bina central lock ke. Counter pe rule yog hai, isliye 2 aur 3 se 5. Set pe rule union hai, isliye 3 members. Lock replica down ho to atak sakta hai. CRDT us rukavat ke bina milta hai, aur rule aapko pehle chunna padta hai.
+Jab user item `sku-9` add karta hai, client ek unique tag (`tag_1`) ke saath `(sku-9, tag_1)` add karta hai. Remove karne par sirf woh tags tombstone hote hain jo us replica ne observe kiye hon. Agar kisi offline device ne `sku-9` ko naye `tag_2` ke saath add kiya tha, toh merge ke baad `sku-9` preserved rehta hai.
 :::
 
 :::qa
-Kaun sa set ek edit gira deta hai?
+PN-Counter ka memory size kaise control mein rakhte hain?
 ---
-Jo set remove allow karta hai, woh ek add ko lost maan sakta hai jab remove ne us add ko dekh liya ho. Ek replica 4 add kare aur doosra 4 hata de, to merge ke baad woh member nahi rehta. Lock hota to add aur remove ka order hota, aur baad wali likhai rehti. Is lesson ka `SetMerge` remove nahi karta, isliye output 3 hai. Seat ya paise aise set pe mat rakho. Yeh kisi product ke andar ka claim nahi hai.
+Counter vector ko har client device ki jagah server/region replicas (`N = 5` ya `10` data centers) par key karo. Isse vector sirf `5–10` integers (~40–80 bytes) ka rehta hai, chahe millions of users hon.
 :::
+
+:::qa
+Real-world production systems mein CRDTs kahan use hote hain?
+---
+Redis Enterprise active-active geo-replication (CRDT counters/sets), Riak distributed data types, SoundCloud/TomTom state sync, aur collaborative text editors (Figma/Automerge/Yjs) mein jahan offline/multi-region edits bina lock ke merge karne hon.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke official docs hain jin par yeh course khada hai.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

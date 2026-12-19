@@ -78,7 +78,7 @@ pipeline {
 }
 ```
 
-Guess whether the publish line comes after the command. The text below is example output, not a live server.
+Guess whether the publish line comes after the command.
 
 ```output
 run unit tests

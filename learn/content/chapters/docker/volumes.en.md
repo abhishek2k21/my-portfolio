@@ -56,7 +56,7 @@ Pick a named volume for a database, because a host path is not the same on every
 
 ## Example
 
-The password is only `demo`. Do not treat it as a real secret. The volume can remain after the container is deleted. The text below is example output, not a live server.
+The password is only `demo`. Do not treat it as a real secret. The volume can remain after the container is deleted.
 
 ```yaml db-compose.yaml
 services:

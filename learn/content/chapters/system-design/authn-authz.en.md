@@ -2,183 +2,171 @@
 title: "AuthN and AuthZ"
 slug: authn-authz
 section: system-design
-description: "Revoking session 12 leaves 2 rows, and refund is missing from the clerk list so the allow print is 0."
+description: "Authentication (401) vs Authorization (403), stateless JWT vs stateful sessions, revocation, and RBAC contracts."
 tags: ["authn","authz","jwt"]
-template: concept
-code: java
+code: none
 ---
 
 ## Why it matters
 
-A fresher opens the college login so the fee page will show. Login says who this person is. The refund button asks what this person may do. Those are not the same question. A design that lets every clerk who can log in also refund is the wrong design. A session stores a row on the server and puts only the id in the cookie. This lesson's sessions are 11, 12, and 13. Removing 12 leaves 2. The clerk role has read and pay. refund is not in that list, so the allow print is 0. An interviewer asks when a token cannot be forgotten. Where you'll see this in a real job: the fee login, the clerk's counter, and the first check at a gateway all sit on this split. This is not a measured login count from an app.
+Every protected API request needs answers to two distinct questions: "Who are you?" (Authentication — AuthN) and "Are you allowed to do this?" (Authorization — AuthZ). Mixing them up causes security bugs and wrong HTTP status codes: an invalid token must return `401 Unauthorized`, while a valid user lacking permission must return `403 Forbidden`. In production, a core architectural choice is whether to check a central session store (Redis) on every request or verify a signed stateless JWT locally—and how to revoke access quickly when an account is compromised.
 
 ## Definition
 
-AuthN, short for authentication, answers who you are. AuthZ, short for authorization, answers what you may do. A session is a row on the server, and the cookie holds only that row's id. A JWT is a signed token that carries claims. A claim is one fact inside the token, such as a user id. OAuth 2.0 is the grant in which the user approves an app at an authorization server. In RBAC a role holds permissions and a user holds roles.
+Authentication (AuthN) verifies the caller's identity; Authorization (AuthZ) decides whether that verified identity may perform an action on a specific resource.
 
-Picture a counter notebook. The notebook keeps the row, and the hand holds only the slip number. Tear up the row and the slip is finished. A JWT is a signed stamp on that slip, which any counter can read without the notebook.
+In a stateful session, the server issues an opaque `sessionId` stored in Redis; every request looks up the session in Redis, making instant logout and revocation trivial. In a stateless JWT (JSON Web Token), claims (`sub`, `role`, `exp`) are cryptographically signed (RS256/EdDSA); any service can verify the token locally using cached JWKS public keys without a database hop, though the token remains valid until expiry unless a revocation list is checked.
 
-A tiny example: sessions 11, 12, and 13. `SessionLeft` removes 12 and prints 2.
+RBAC (Role-Based Access Control) binds permissions to roles (`clerk`, `manager`, `admin`), while ABAC (Attribute-Based Access Control) also checks attributes like `tenantId`, resource owner, or IP.
 
-## How it works
-
-### Why a session row, and why the cookie holds only the id
-
-After login is accepted, the server writes a row. The browser does not receive the whole row. Only the id goes into the cookie. A cookie is the small value the browser sends back on the next request. The server looks the row up by that id. The row can hold the user, an expiry, and extra facts. Revoke means deleting the row. When the same cookie arrives after the delete, the row is gone and the login is gone.
-
-This lesson's rows are 11, 12, and 13. Revoke is 12. `SessionLeft` looks at each id. For an id that is not 12, `left` grows by one. It counts 11, skips 12, and counts 13. The print is 2. The code does not build a new array. It only counts. The ids are not printed.
-
-With many machines the row has to live in a shared store. The next request can land on a machine that never saw the login. A local row is invisible there. The student looks logged out, or the machine treats a missing row as anonymous. Both are wrong. A shared row shows the same login to every machine. The delete shows up on every machine too. That is why one revoke works everywhere.
-
-### Why a JWT skips the lookup, and why it cannot be forgotten
-
-A JWT is a signed token. The signature is the check that the token was not edited. Any machine can read the signature with the public key. It does not need to find a row. That is why a JWT fits many machines. It does not need the shared lookup a session needs.
-
-The cost is that you cannot forget the token before it expires. A valid signature inside the time window is accepted. A denylist of revoked token ids brings the lookup back, and only that list kills a stolen token at once. Without the list, the stolen token lives until expiry. A short expiry shrinks the window. It does not kill the token before the clock. A claim can also carry a permission, and that old permission stays until the token dies, while a session row shows a new right as soon as the row changes.
-
-### OAuth 2.0 is not a password store
-
-OAuth 2.0 is a grant. The user approves an app at an authorization server, and the app receives a token. The app is not the password store. The fee app shows the token instead of keeping the college password. Write that password into the app database and one leak opens the whole login. The token later serves AuthN. It does not by itself allow every action. AuthZ still looks at permissions.
-
-### RBAC checks the permission, not the name
-
-RBAC means role-based access control. A role is a bundle of permissions. A user holds roles. The clerk role has read and pay. refund is not in that list. `RoleAllow` walks `allowed`. The `action` is refund. `allow` starts at 0. It becomes 1 when a name is equal. read is not equal, pay is not equal, so the print stays 0. If the action were pay, the print would be 1. The file's action is refund, so the file prints 0.
-
-Do not check the person's name. A new clerk would otherwise need a new condition in every check. Give the role, and keep the permission list in one place. refund is missing, so allow is 0.
-
-### The gateway checks once
-
-An API gateway is the door in front of the services. It can check the token or the session id once, so each service does not repeat the parse. This lesson's picture is that door: client, gateway, session row. A service should still not trust a naked call from inside, and that is a separate caution. The check can sit in one process first. When services split, it moves to the gateway. The next chapter is that move.
-
-:::diagram
-title: The gateway reads the session row
-caption: The client sends only the session id, and the gateway checks the shared session row before the request reaches a service.
-lane: client | gateway | session row
-:::
-
-| | session | JWT |
-| --- | --- | --- |
-| What it is | A server row, with only the id in the cookie | A signed token that carries claims |
-| Where state lives | A shared store, so every machine sees the row | Inside the token, checked by the signature |
-| How you revoke | Delete the row. 12 is gone and 2 remain | Not until expiry, unless a denylist brings the lookup back |
-| When to use | When you must forget at once, such as logout | Many machines, without a row on every call |
-| Common pitfall | Keeping the row in one machine's local memory | Adding a denylist and still saying there is no lookup |
-
-Which one should I pick? A session when logout and an instant revoke matter, with the row in a shared store. A JWT when many machines read the token without a lookup, and keep the expiry short. Add a denylist and the lookup comes back.
-
+The requirement is clear: keep identity and policy checks low-latency while ensuring compromised sessions can be blocked within minutes.
 
 ## Example
 
-The sessions that remain, first. Then the permission. Guess: 2, then 0.
+Brute means the first naive approach. In a brute design, every microservice queries a central SQL `users` and `sessions` table on every request. At 10,000 RPS, the database connection pool saturates and AuthN latency climbs past 20 ms.
 
-```java SessionLeft.java run
-public class SessionLeft {
-    public static void main(String[] args) {
-        // revoke session 12 and count the rows that remain
-        int[] sessions = {11, 12, 13};
-        int revoke = 12;
-        int left = 0;
-        for (int id : sessions) if (id != revoke) left += 1;
-        System.out.println(left);
-    }
-}
-```
+Better means an improved step that still leaves a flaw. In a better design, the system issues a 24-hour stateless JWT and verifies the signature at the gateway. Latency drops, but if an employee leaves or a token leaks, that JWT remains valid for up to 24 hours because there is no revocation mechanism.
 
-**Expected output**
+Optimal means a hybrid architecture: short-lived JWT access tokens (5–15 min TTL) verified locally via JWKS at the API Gateway, paired with stateful refresh tokens in Redis and a small JTI revocation denylist for immediate blocks. The diagram below shows the AuthN and AuthZ flow.
 
-```output
-2
-```
-
-`sessions` holds 11, 12, and 13. `revoke` is 12. `left` starts at 0. The loop sets `left` to 1 on 11, skips 12, and sets `left` to 2 on 13. `println` writes 2. The ids are not printed. Only the count that remains is printed.
-
-```java RoleAllow.java run
-public class RoleAllow {
-    public static void main(String[] args) {
-        // clerk may read and pay, and refund is absent
-        String[] allowed = {"read", "pay"};
-        String action = "refund";
-        int allow = 0;
-        for (String name : allowed) if (name.equals(action)) allow = 1;
-        System.out.println(allow);
-    }
-}
-```
-
-**Expected output**
-
-```output
-0
-```
-
-`allowed` holds read and pay. `action` is refund. `allow` is 0. The loop sets 1 only when a name is equal. refund equals neither. The print stays 0. The code does not return early. It walks the whole list.
-
-Try it yourself. If the action were pay, what would the print be?
-
-:::answer
-1. pay is in the list, so `equals` is true once and `allow` becomes 1. The file's action is refund, so `RoleAllow` prints 0.
+:::diagram
+title: Gateway verifies JWT before RBAC check
+caption: API Gateway verifies the JWT signature locally via cached JWKS (401 on failure), then checks RBAC policy (403 on denial) before forwarding.
+lane: Client (Bearer JWT) | API Gateway (JWKS AuthN) | Policy Check (RBAC AuthZ) | Order Service
 :::
 
+Below is a realistic HTTP request and `403` AuthZ denial contract when a `clerk` role attempts to issue a refund:
+
+```http
+POST /orders/12/refund HTTP/1.1
+Host: api.example.com
+Authorization: Bearer eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9...
+
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": "FORBIDDEN_ACTION", "requiredPermission": "order:refund", "role": "clerk"}
+```
+
+The decoded JWT claims and RBAC policy configuration look like this:
+
+```json
+{
+  "jwtClaims": {
+    "sub": "user_482",
+    "tenantId": "t_9",
+    "role": "clerk",
+    "jti": "tok_77a1c",
+    "exp": 1768471800
+  },
+  "rbacPolicy": {
+    "clerk": ["order:read", "order:create"],
+    "manager": ["order:read", "order:create", "order:refund"]
+  }
+}
+```
+
+Now check the latency and store load math at 10,000 RPS:
+
+| Metric | Assumption | Result |
+| --- | --- | --- |
+| Stateful Redis session | 10,000 RPS, 1 Redis GET/req (1.5 ms) | 10,000 Redis ops/s; instant revocation |
+| Stateless JWT (JWKS cached) | 10,000 RPS, local EdDSA verify (0.3 ms) | 0 Redis ops/s; stale window = token TTL |
+| Hybrid (10-min JWT + refresh) | 10,000 RPS + refresh every 10 min | 0.3 ms auth p99 + ~17 refresh req/s |
+| Denylist size (revoked JTIs) | 500 revocations/hour, 10-min TTL | ~83 active keys in Redis (~8 KB RAM) |
+
+The trade-off has two sides. Pure stateful sessions give instant revocation, but add a central Redis lookup and network hop to every request. Pure stateless JWTs scale with zero network hops, but cannot be revoked before expiry. Short-lived JWTs plus a small Redis JTI denylist balance both.
+
+## Dry run
+
+A user with the `clerk` role sends `POST /orders/12/refund` with a Bearer JWT. The API Gateway parses the header and verifies the EdDSA signature and `exp` timestamp against cached JWKS keys (`0.3 ms`). The token is valid, so AuthN succeeds (`user_482`, `role: clerk`).
+
+Next, the AuthZ middleware checks the `clerk` role's permissions (`order:read`, `order:create`) against the required permission `order:refund`. It does not match, so the gateway immediately returns `403 Forbidden` without calling the Order Service. If the token had been expired or tampered with, the first step would have returned `401 Unauthorized`.
 
 ## Common mistakes
 
-- Treating login as a permission. AuthN says who you are. AuthZ says what you may do.
-- Keeping the session row in one machine's local memory. The next machine will not see the login.
-- Revoking a JWT by deleting it. It stays valid until expiry, unless a denylist exists.
-- Keeping the "no lookup" gain after you add a denylist. The denylist brings the lookup back.
-- Checking the clerk's name. Check the permission. refund is not in the list, so the print is 0.
+- Returning `403` for a missing/invalid token or `401` for an unauthorized role; `401` is an identity failure (AuthN) and `403` is a permission failure (AuthZ).
+- Issuing stateless JWTs with a 7-day or 30-day TTL and no revocation denylist, leaving stolen tokens usable for weeks.
+- Storing sensitive PII or secrets inside JWT claims; standard JWTs are base64-encoded (readable by anyone), not encrypted (unless using JWE).
+- Checking only the role (`clerk`) while ignoring resource ownership (`tenantId` / `userId`), allowing Tenant A to read Tenant B's order (IDOR vulnerability).
 
 ## Summary
 
-- **Two questions.** AuthN says who you are. AuthZ says which action is allowed.
-- **Session.** The cookie holds only the id. Delete the row. Removing 12 leaves 11 and 13, and the count is 2.
-- **JWT.** The signature is checked with no lookup, and the token is not forgotten before expiry.
-- **RBAC.** The clerk has read and pay. refund is missing, so allow is 0.
-- **Gateway.** The token can be checked once in front. The row must be shared for many machines.
+- **AuthN vs AuthZ.** AuthN (`401`) verifies identity; AuthZ (`403`) checks permissions and resource ownership for that verified user.
+- **Stateful vs stateless.** Stateful sessions allow instant revocation at the cost of a Redis hit per request; stateless JWTs verify locally in 0.3 ms.
+- **Hybrid pattern.** Short-lived JWTs (5–15 min) + stateful refresh tokens + a small JTI denylist deliver both low latency and fast revocation.
+- **RBAC + ABAC.** Combine role permissions (`order:refund`) with ownership checks (`tenantId` or `ownerId`) to prevent cross-tenant IDOR bugs.
+- **Denylist math.** With a 10-minute JWT TTL, 500 revocations/hour require only ~83 active keys (~8 KB RAM) in Redis.
 
-The next chapter is Monolith and services. The check can sit in one process first, and move to the gateway when services split.
+The next chapter covers backpressure and dead-letter queues (DLQ) for handling traffic spikes and poison messages.
 
 ## Practice
 
-1. Why does `SessionLeft` print 2?
+1. If a user presents a valid JWT for `POST /orders/12/refund` but their `clerk` role lacks `order:refund`, which HTTP status code should be returned?
 
 :::answer
-The rows are 11, 12, and 13. Revoke is 12. The loop counts the ids that are not 12. 11 and 13 remain, so left is 2. The code does not print the ids. With many machines that row has to live in a shared store, or the next machine will not see the login.
+`403 Forbidden`. The user's identity is authenticated (AuthN passed), but their role lacks permission for the action (AuthZ failed). `401` is only for missing or invalid credentials.
 :::
 
-
-2. Why does `RoleAllow` print 0 for a clerk refund?
+2. At 10,000 RPS, how does central store load compare between stateful Redis sessions and cached-JWKS stateless JWTs?
 
 :::answer
-The allowed list is read and pay. The action is refund. No name is equal, so allow stays 0. If the action were pay, the print would be 1. The file keeps refund. The check is the permission, not a person's name.
+Stateful Redis sessions execute 10,000 Redis GETs/s (one per request). Cached-JWKS stateless JWTs verify locally with 0 Redis ops/s on API calls, hitting the store only on token refresh (~17 req/s for a 10-minute TTL).
 :::
 
+3. With a 10-minute JWT TTL and 500 revocations per hour, roughly how many keys sit in the Redis JTI denylist at any moment?
+
+:::answer
+Each revoked `jti` only needs to be stored for its remaining TTL (at most 10 minutes = 1/6 hour), so roughly `500 / 6 ≈ 83` active keys sit in the denylist at any time.
+:::
+
+4. Why is RBAC alone insufficient when accessing `/orders/12` in a multi-tenant API?
+
+:::answer
+RBAC only checks whether the role has `order:read`; it does not stop a `clerk` in Tenant A from reading Tenant B's order `12`. Enforcing `order.tenantId == claims.tenantId` (ABAC/ownership) is required to prevent IDOR leaks.
+:::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between AuthN and AuthZ?
+What is the difference between 401 Unauthorized and 403 Forbidden?
 ---
-AuthN says who you are. Login does that job. AuthZ says what you may do. The refund button is the second question. Giving a refund to every clerk who can log in is wrong. The clerk has read and pay. refund is missing, so `RoleAllow` prints 0. The two checks stay separate.
+`401 Unauthorized` (unauthenticated) is returned when credentials or tokens are missing, malformed, or expired. `403 Forbidden` is returned when the caller is authenticated, but their role or policy does not allow the requested action.
 :::
-
 
 :::qa
-What remains when session 12 is revoked?
+How can you revoke a stateless JWT before it expires?
 ---
-The rows are 11, 12, and 13. The cookie holds only the id, not the whole row. Revoke deletes the row. `SessionLeft` skips 12 and counts the rest, so the print is 2. With many machines the row has to live in a shared store. A local row is invisible on the next machine, and both a false logout and an anonymous accept are wrong.
+Keep access token TTLs short (5–15 minutes) and store refresh tokens statefully in Redis/DB so logout blocks future refreshes. For immediate revocation, store revoked `jti` values in a Redis denylist with a TTL equal to the token's remaining lifetime.
 :::
-
 
 :::qa
-Why is a JWT hard to forget at once?
+Should every microservice verify the JWT, or only the API Gateway?
 ---
-A JWT is a signed token. Any machine reads the signature with the public key, with no row. Until expiry, and while the signature is valid, the token stays accepted. A denylist stores revoked ids and brings the lookup back. Add the list and the "no lookup" gain is gone. A short expiry shrinks the window. It does not kill the token before the clock.
+The API Gateway verifies the external JWT at the edge and forwards trusted identity context (`X-User-Id`, `X-Tenant-Id`, `X-Roles`) or a signed internal token. In zero-trust architectures, internal services also verify mTLS or short-lived internal JWTs.
 :::
-
 
 :::qa
-Why does OAuth 2.0 not hand the app the password?
+What data should never be placed inside a standard JWT?
 ---
-OAuth 2.0 is a grant. The user approves the app at an authorization server, and the app receives a token. The app does not become the password store. Write the college password into the fee app's database and one leak opens the whole login. The token serves AuthN. RBAC still decides each action. A gateway can check that token once, in front of the services.
+Passwords, API secrets, credit card numbers, or sensitive PII. A standard JWT (JWS) is signed and base64url-encoded, not encrypted—anyone who intercepts the token can decode and read the payload.
 :::
+
+:::qa
+When should you choose RBAC vs ABAC?
+---
+RBAC works well for coarse-grained roles like admin, editor, and viewer. Use ABAC (or RBAC + ownership checks) when access depends on dynamic attributes such as `tenantId`, `ownerId`, resource status, or time/IP constraints.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis docs behind this course.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)
