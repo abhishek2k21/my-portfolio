@@ -2,269 +2,127 @@
 title: "TCP and UDP"
 slug: tcp-vs-udp
 section: cs-fundamentals
-description: "TCP has three steps: SYN, SYN-ACK, ACK. UDP sends and does not wait for an ack. One datagram stays lost in this story."
+description: "TCP delivers a reliable ordered byte stream via a 3-way handshake, sequence numbers, and congestion control, while UDP sends low-latency datagrams."
 tags: [tcp, udp, handshake, datagram]
+template: concept
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-TCP means Transmission Control Protocol. It builds a connection, then tries to deliver bytes in order. The handshake is three messages: client SYN, server SYN-ACK, client ACK. SYN means synchronize, the start of a new sequence number. ACK means acknowledgement, I have received up to this number. The sequence numbers 100 and 500 in this program belong to the lesson. They are not a packet from a capture. A socket does not open. The comment says concept-model.
+On a live video call, skipping one dropped frame is better than freezing the stream, whereas on a bank transfer or SQL query, losing or reordering a single byte breaks correctness. Understanding TCP's handshake, `TIME_WAIT` states, and head-of-line blocking is essential for debugging production latency and answering backend or distributed-systems interview questions. Interviewers routinely test the 3-way handshake, flow vs congestion control, and why protocols like DNS and QUIC choose UDP.
 
-UDP means User Datagram Protocol. A datagram is a short packet that travels alone. UDP does not build a connection and does not wait for an ack. If a datagram is lost, the sender does not retry in this story. The second program prints that. That is not their protocol. We are not touching their server.
+## Definition
 
-## 1. Three steps
+**TCP (Transmission Control Protocol)** is a connection-oriented, reliable transport protocol that establishes a session with a 3-way handshake and guarantees an ordered, lossless byte stream using sequence numbers, acknowledgements (ACKs), retransmissions, flow control, and congestion control. **UDP (User Datagram Protocol)** is a connectionless transport protocol that sends independent datagrams with no handshake, no retries, and no ordering guarantees to keep latency and header overhead minimal.
 
-### 1.1 The handshake
+Think of TCP as registered courier mail: sender and receiver confirm readiness first, every box is numbered, and any missing box is resent. UDP is a live radio broadcast: packets that arrive play immediately, and dropped packets are never paused for.
 
-TcpHandshakeDemo has four lines. client SYN seq=100. server SYN-ACK seq=500 ack=101. client ACK ack=501. connection established. ack=101 is there because the next byte expected from the client, after 100, is 101. ack=501 is after the server's 500. That is the small arithmetic of a sequence. Real TCP options, the window, and the checksum are not here. In an interview, say the three names, then these numbers. Do not invent a capture dump.
+## How it works
 
-Connection established means both sides may send data now. The handshake itself is not the data. The menu GET is not in this program. It was in the HTTP chapter, and it will return in the URL chapter. Here the question is only the three steps. If the third ACK is lost, the connection stays unfinished. We did not show that loss in this print. The UDP program is where the loss is. Do not make them one story.
+### TCP 3-Way Handshake and Reliable Delivery
 
-concept-model: SYN seq=100, SYN-ACK seq=500 ack=101, ACK ack=501, connection established. No socket.
+Before sending application bytes, client and server synchronize their initial sequence numbers via a **3-way handshake**:
 
-```java TcpHandshakeDemo.java run
-public class TcpHandshakeDemo {
-    public static void main(String[] args) {
-        // concept-model: three steps before any payload. No socket is opened.
-        System.out.println("client SYN seq=100");
-        System.out.println("server SYN-ACK seq=500 ack=101");
-        System.out.println("client ACK ack=501");
-        System.out.println("connection established");
-    }
-}
-```
+1. **SYN:** The client sends a segment with its initial sequence number (`seq = x`) and enters `SYN_SENT`.
+2. **SYN-ACK:** The server replies with its own `seq = y` and `ack = x + 1`, entering `SYN_RCVD`.
+3. **ACK:** The client replies with `ack = y + 1`, and both sides move to `ESTABLISHED`.
 
-**Expected output**
+Closing a connection uses a 4-way teardown (`FIN` -> `ACK` -> `FIN` -> `ACK`), after which the side that initiated the close stays in `TIME_WAIT` briefly so delayed packets from the old connection cannot corrupt a new one on the same ports.
 
-```output
-client SYN seq=100
-server SYN-ACK seq=500 ack=101
-client ACK ack=501
-connection established
-```
+### Flow Control vs Congestion Control and UDP
 
-### 1.2 The sequence number
+TCP protects two different bottlenecks. **Flow Control** protects the receiver: every ACK advertises `rwnd` (receive window) so a fast sender never overflows a slow receiver's buffer. **Congestion Control** protects the network path: the sender maintains `cwnd` (congestion window), ramps up via slow start, and backs off when packet loss or ECN signals congestion.
 
-A sequence number is a count of bytes, not a packet serial, in this simple picture. Each new byte increases the number. An ack says I want this number next. So the ack of 100 is 101, not 100 again. People get stuck here. Remember: the ack is the next number wanted, not the last one received. The lesson picked 100 and 500 so the arithmetic is easy to see. Not a random number, so the print stays the same every run.
+**UDP** adds only an 8-byte header (source port, destination port, length, checksum) compared to TCP's minimum 20 bytes. It avoids handshakes and transport-level head-of-line blocking; when a protocol like **HTTP/3 (QUIC)** wants reliability over UDP, it implements per-stream recovery in user space.
 
-An ISN, the initial sequence number, is hard to guess in real TCP, for security. We kept 100 and 500 fixed. Say: this is not an ISN, these are board numbers. If someone asks where the real ISN is, say it is not in this file. A security chapter would be separate. Here only the order of three messages is present.
+Because UDP has no built-in congestion control, applications that send high-volume UDP streams (such as video conferencing over WebRTC or custom game protocols) must implement application-level rate adaptation and pacing. Otherwise, a fast UDP sender can flood intermediate router queues and trigger severe packet loss for both itself and neighboring TCP traffic sharing the link.
 
-## 2. What TCP promises
-
-### 2.1 Order and loss
-
-TCP's promise is: the bytes that arrive are in order, or the gap gets filled. Retransmit means send the same bytes again when the ack does not arrive in time. A timeout is how long you waited. We did not print a timeout, because there is no clock. The handshake program is only the setup. The reliability code is not in this file. In an interview, say the promise, then say there is no retry line in the print. Do not add a lie.
-
-Flow control is the window: the receiver says you may send this many more bytes. Congestion control slows down when the network is full. Both are names in this chapter, not code. Do not mix them with the handshake sequence. A window is permission for bytes. A sequence is a count of bytes. Congestion is a guess about the path. Three different questions.
-
-### 2.2 Closing
-
-A close often uses FIN, up to four messages, because the two sides close separately. Half-close means one direction is shut and the other is still open. We did not print FIN. Opening with the handshake and closing are different questions. In an interview, say the three steps open it, FIN closes it, and this file has no FIN. RST is when one side breaks it at once. RST did not print either.
-
-TIME_WAIT is a short period when the port is not reused quickly, so an old packet does not enter a new connection. Remember the name, and do not invent the number. We did not print a wait. The port opens in the next chapter after this one, in the ports lesson. Here only this: after a close, old bytes can still be on the path.
-
-## 3. UDP
-
-### 3.1 Send and move on
-
-UdpSendDemo has five lines. datagram 1 sent. datagram 2 sent. no ack waited. datagram 2 lost in this story. sender does not retry. The program chose the loss itself, not with a random call, so the output stays the same every run. A real network might drop 2, or might not. The lesson fixes one story. Say: this is not a probability, this is a written loss. UDP itself does not retry. An app can retry from above if it wants.
-
-A checksum can exist in UDP, to drop a corrupt packet. We did not print a checksum. There is no promise of order: datagram 2 can arrive first, and 1 later. In this print the order is the send order, and the loss is a separate line. Say: send order and arrival order can differ. TCP fills that gap itself. UDP does not.
-
-concept-model: two datagrams sent, no ack, datagram 2 lost, no retry. Not random.
-
-```java UdpSendDemo.java run
-public class UdpSendDemo {
-    public static void main(String[] args) {
-        // concept-model: UDP sends and does not wait. A lost datagram stays lost here.
-        System.out.println("datagram 1 sent");
-        System.out.println("datagram 2 sent");
-        System.out.println("no ack waited");
-        System.out.println("datagram 2 lost in this story");
-        System.out.println("sender does not retry");
-    }
-}
-```
-
-**Expected output**
-
-```output
-datagram 1 sent
-datagram 2 sent
-no ack waited
-datagram 2 lost in this story
-sender does not retry
-```
-
-### 3.2 When UDP
-
-Voice and a live location often do not want the old packet. The next packet is newer, and a retry of the old one only adds delay. UDP fits there. A file, a payment, and a menu page need order, so TCP fits. We do not know which line is which for them, and we are not writing a number. The question is the transport choice, not a company dump.
-
-QUIC is another transport that brings connection-like behavior on top of UDP, often with HTTP. The name is enough. We did not print QUIC. Do not mix it with the TCP handshake in this chapter. When someone asks, say: QUIC is separate, and here we have three TCP steps and a UDP loss. That is all.
-
-## 4. The choice
-
-### 4.1 Two prints
-
-A menu page, a seat booking, a payment: TCP, because a loss should not hide and order matters. A live dot on a map, one voice blip: you can think UDP, because the old blip is useless. Both programs are concept models. A WhatsApp message id is not in this output. Their port list is not here. The next long walk is the URL chapter, where this handshake comes after DNS, then TLS.
-
-If you send a payment on UDP without your own retry and idempotency, the money can happen twice or zero times. TCP is not exactly-once for the application either. It can send bytes again. The app may still have to ignore the same payment id. That is the delivery idea. The transport alone does not finish it.
-
-### 4.2 What is not in the file
-
-A socket, a bind, and a port number come in later chapters, after the URL walk. 443 did not print here either. The handshake did not go to an address, because the address was in the DNS chapter and this program did not use it. Joining them is the job of the URL walk. Do not treat this file as a copy of that walk. Here there are only three messages and one lost datagram.
-
-The interview order: what TCP means, the three steps, the ack is the next number, retransmit is a name and not a print, UDP does not wait, the loss is written, the choice follows the job. Fifty seconds. No packet dump. No WhatsApp internals. That is enough for this chapter.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: TCP opens with SYN, SYN-ACK, and ACK. Then the connection is established. | seq 100 and seq 500 are lesson numbers.
-line: The ack is the next byte, so 100 is acked as 101. | Not the last byte received.
-line: Retransmit is a promise I can name. It is not a line in this print. | No clock.
-line: UDP sent datagram 2 and did not retry when the story lost it. | The loss is written, not random.
-line: A file wants TCP. A stale live blip can use UDP. | Not a WhatsApp protocol dump.
-line: This file did not bind a port and did not open a socket. | The port comes later.
+:::diagram
+title: TCP 3-way handshake sequence
+caption: Client and server exchange SYN, SYN-ACK, and ACK to synchronize sequence numbers before application bytes flow.
+lane: Client (SYN seq=x) | Server (SYN-ACK seq=y, ack=x+1) | Client (ACK ack=y+1) | ESTABLISHED Stream
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+### TCP vs UDP comparison
+
+| Aspect | TCP | UDP |
+| --- | --- | --- |
+| Connection setup | Connection-oriented (3-way handshake) | Connectionless (0-RTT send) |
+| Reliability | Guaranteed delivery via ACKs and retries | Best-effort; lost packets are not retried |
+| Ordering | Strict in-order byte stream | No ordering; packets may arrive out of order |
+| Header overhead | 20 to 60 bytes | Fixed 8 bytes |
+| Traffic control | Flow control (`rwnd`) + Congestion control (`cwnd`) | None built-in |
+| Common protocols | HTTP/1.1, HTTP/2, SSH, PostgreSQL, Kafka | DNS, QUIC (HTTP/3), WebRTC, VoIP, Gaming |
+
+## Example
+
+Using `tcpdump`, you can inspect the exact `[S]`, `[S.]`, `[.]`, and payload segments of a live TCP connection on the wire.
+
+```sh
+tcpdump -i eth0 -nn -c 4 'host 203.0.113.10 and port 80'
+```
+
+```output
+14:22:01.001120 IP 192.0.2.15.52410 > 203.0.113.10.80: Flags [S], seq 1000, win 64240, options [mss 1460], length 0
+14:22:01.019450 IP 203.0.113.10.80 > 192.0.2.15.52410: Flags [S.], seq 5000, ack 1001, win 65160, options [mss 1460], length 0
+14:22:01.019510 IP 192.0.2.15.52410 > 203.0.113.10.80: Flags [.], ack 5001, win 64240, length 0
+14:22:01.045890 IP 192.0.2.15.52410 > 203.0.113.10.80: Flags [P.], seq 1001:1079, ack 5001, win 64240, length 78
+```
+
+The first three lines are the 3-way handshake: `Flags [S]` (`seq 1000`), the server's `Flags [S.]` (`seq 5000, ack 1001`), and the client's `Flags [.]` (`ack 5001`). On the fourth line, the client sends 78 bytes of HTTP data (`seq 1001:1079`). Notice `win 64240` and `mss 1460`, which advertise the receive window and maximum segment size right inside the handshake.
+
+## Common mistakes
+
+- Treating flow control and congestion control as the same mechanism. Flow control (`rwnd`) protects the receiver's buffer; congestion control (`cwnd`) protects intermediate routers and network links from overload.
+- Assuming UDP delivers corrupted bytes because it is unreliable. UDP includes a checksum and drops corrupted packets — it simply does not retransmit lost ones.
+- Thinking of TCP as message-framed. TCP is a raw **byte stream**, so two separate `write()` calls on the sender can arrive merged in one `read()` on the receiver unless the application adds framing or delimiters.
+- Panicking over `TIME_WAIT` entries in `ss` or `netstat`. `TIME_WAIT` is normal TCP behavior that prevents delayed packets from corrupting a future connection; connection pooling and `SO_REUSEADDR` handle port reuse.
 
 ## Summary
 
-- **1. Three steps.** TcpHandshakeDemo has four lines. client SYN seq=100. server SYN-ACK seq=500 ack=101. client ACK ack=501. connection established. ack=101 is there because the next byte expected from the client, after 100, is 101. ack=501 is after the server's 500. That is the small arithmetic of a sequence. Real TCP options, the window, and the checksum are not here. In an interview, say the three names, then these numbers. Do not invent a capture dump.
-- **2. What TCP promises.** TCP's promise is: the bytes that arrive are in order, or the gap gets filled. Retransmit means send the same bytes again when the ack does not arrive in time. A timeout is how long you waited. We did not print a timeout, because there is no clock. The handshake program is only the setup. The reliability code is not in this file. In an interview, say the promise, then say there is no retry line in the print. Do not add a lie.
-- **3. UDP.** UdpSendDemo has five lines. datagram 1 sent. datagram 2 sent. no ack waited. datagram 2 lost in this story. sender does not retry. The program chose the loss itself, not with a random call, so the output stays the same every run. A real network might drop 2, or might not. The lesson fixes one story. Say: this is not a probability, this is a written loss. UDP itself does not retry. An app can retry from above if it wants.
-- **4. The choice.** A menu page, a seat booking, a payment: TCP, because a loss should not hide and order matters. A live dot on a map, one voice blip: you can think UDP, because the old blip is useless. Both programs are concept models. A WhatsApp message id is not in this output. Their port list is not here. The next long walk is the URL chapter, where this handshake comes after DNS, then TLS.
-- **5. Edge.** A security ISN is not in this file.
+- **TCP guarantees.** A 3-way handshake, sequence numbers, ACKs, and retransmissions provide a reliable, ordered byte stream.
+- **UDP speed.** With no handshake and an 8-byte header, UDP minimizes latency and never stalls for lost packets.
+- **Flow vs Congestion.** Flow control (`rwnd`) prevents receiver overflow, while congestion control (`cwnd`) prevents network link saturation.
+- **Head-of-line blocking.** A single lost TCP packet stalls all subsequent bytes in the stream; QUIC/HTTP/3 runs over UDP to isolate packet loss per stream.
+- **Wire inspection.** `tcpdump` exposes `[S]`, `[S.]`, `[.]`, `seq`, `ack`, and `win` fields so you can verify handshakes and window sizes directly.
 
-## Practice Questions
+## Practice
 
-1. What are the four lines of the handshake?
-
-:::answer
-**Answer:** SYN seq=100, SYN-ACK seq=500 ack=101, ACK ack=501, connection established.
-
-1. ack 101 is the next byte, not 100.
-2. The numbers belong to the lesson, not a capture.
-3. No socket opened.
-
-**Edges:** GET is not in this print.
-:::
-
-2. Why is the ack not the last byte?
+1. During a TCP 3-way handshake, the client chooses `seq = 4000` and the server chooses `seq = 9000`. What `ack` numbers appear in the server's `SYN-ACK` and the client's final `ACK`?
 
 :::answer
-**Answer:** The ack is the next number wanted. The ack of 100 is 101.
-
-1. The ack of 500 is 501.
-2. The ISN here is a fixed board number.
-3. Not random, so the print stays the same.
-
-**Edges:** A security ISN is not in this file.
+The server's `SYN-ACK` carries `seq = 9000` and `ack = 4001` (because `SYN` consumes one sequence number). The client's final `ACK` carries `seq = 4001` and `ack = 9001`.
 :::
 
-3. Why is retransmit not in the print?
+2. You are building a real-time multiplayer game that broadcasts player coordinates 30 times per second. Would you choose TCP or UDP, and why?
 
 :::answer
-**Answer:** There is no clock. Say the promise, and do not add the line.
-
-1. A timeout is how long you waited.
-2. The window is flow control.
-3. Congestion is a different question.
-
-**Edges:** The handshake is only the setup.
+Choose UDP. In a real-time game, retransmitting a 100 ms-old player position is pointless because a newer coordinate update is already on the way. TCP's retransmissions and head-of-line blocking cause visible lag spikes, whereas UDP delivers the latest state without waiting.
 :::
 
-4. What do the five UDP lines say?
-
-:::answer
-**Answer:** Two sent, no ack waited, datagram 2 lost, the sender does not retry.
-
-1. The loss is not random. It is written.
-2. An app can retry from above.
-3. There is no promise of order.
-
-**Edges:** A checksum did not print.
-:::
-
-5. Why might a file and a live blip use different transports?
-
-:::answer
-**Answer:** A file needs order, so TCP. An old blip is useless, so you can think UDP.
-
-1. A WhatsApp protocol is not here.
-2. A payment on UDP is a risk.
-3. TCP is not exactly-once for the app either.
-
-**Edges:** Idempotency can remain the app's job.
-:::
-
-6. Why is FIN not in this file?
-
-:::answer
-**Answer:** Close is a different question. The three steps only open.
-
-1. RST did not print either.
-2. A TIME_WAIT number was not invented.
-3. The port comes later.
-
-**Edges:** 443 is not in this program.
-:::
-
-## Assignment
-
-Print the four TCP lines: SYN seq=100, SYN-ACK seq=500 ack=101, ACK ack=501, connection established. Then UDP: datagram 1 sent, datagram 2 sent, no ack waited, datagram 2 lost in this story, sender does not retry. Write concept-model in a comment. Do not use random or a socket. Do not write a company's protocol.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What are the three messages of the TCP handshake?
+Why does TCP need a 3-way handshake instead of a 2-way handshake?
 ---
-Client SYN seq=100, server SYN-ACK seq=500 ack=101, client ACK ack=501. Then connection established. SYN is the start, and the ack is the next number. This is not a capture. The numbers belong to the lesson.
-
-No socket opened. Options, the window, and the checksum are not in this print. GET is not either. If the third ACK is lost, the connection stays unfinished, and that loss is not shown here.
+A 3-way handshake proves to both sides that they can both send and receive segments, and synchronizes initial sequence numbers (`ISN`) in both directions. In a 2-way handshake, the server would have no confirmation that the client actually received its `SYN-ACK` and initial sequence number.
 :::
 
 :::qa
-Why is the ack 101 and not 100?
+What is the difference between TCP flow control and congestion control?
 ---
-The ack is the next byte wanted, not the last one received. After 100 comes 101. After the server's 500, the client says 501. People get stuck by saying the last byte.
-
-100 and 500 are board numbers, not a security ISN. Not random, so the print stays the same. A real ISN is not in this file.
+Flow control is end-to-end receiver protection where the receiver advertises its available buffer (`rwnd`) so the sender does not overwhelm it. Congestion control is network-wide protection where the sender adjusts `cwnd` to avoid overwhelming intermediate routers and links.
 :::
 
 :::qa
-How are retransmit, the window, and congestion different?
+Why did HTTP/3 move from TCP to UDP via QUIC?
 ---
-Retransmit is the same bytes again, when the ack is late. The window is the receiver's permission for how many more bytes. Congestion is speed when the path is full. Three questions. No line in the print, and no clock.
-
-FIN is close, and the handshake is open. RST is a sudden break. TIME_WAIT keeps an old packet away from a new connection. Do not invent the number. They did not print here.
+HTTP/2 multiplexes multiple streams over a single TCP connection, so one lost TCP packet stalls all streams at the OS kernel level (TCP head-of-line blocking). QUIC runs over UDP and handles loss recovery independently per stream, while combining transport and TLS 1.3 setup into 1-RTT or 0-RTT.
 :::
 
 :::qa
-What does UDP do in this story?
+Why does `TIME_WAIT` exist in TCP?
 ---
-It sends two datagrams, does not wait for an ack, leaves datagram 2 lost, and the sender does not retry. The loss is written, not random. UDP itself does not retry.
-
-There is no promise of order. An app can add a retry above. A checksum did not print. QUIC is a separate transport, and it is not this chapter's print.
+The side that initiates the close stays in `TIME_WAIT` for 2 * MSL (Maximum Segment Lifetime) for two reasons: to retransmit the final `ACK` if the peer resends `FIN`, and to ensure any delayed packets still wandering the network expire before a new connection reuses the same IP and port tuple.
 :::
-
-:::qa
-What is the choice for a file and for a live blip?
----
-A file, a payment, a menu: TCP, because order matters and a loss should not hide. A live blip: you can think UDP, because the old packet is useless. WhatsApp could keep both. Their protocol is not here.
-
-A UDP payment without idempotency can happen twice or zero times. TCP is not application exactly-once either, because bytes can be sent again. The transport alone does not finish the account.
-:::
-
-:::qa
-Why did this chapter not use an address?
----
-The address was in the DNS map. Here the question was three messages and one datagram. 443 did not print. A socket was not bound.
-
-The URL chapter will join DNS, the handshake, and TLS in order. Do not treat this file as a copy of that walk. There is no company message id.
-:::
-

@@ -2,276 +2,120 @@
 title: "OSI aur TCP/IP"
 slug: osi-and-tcpip
 section: cs-fundamentals
-description: "Saat OSI layers aur chaar TCP/IP layers. Packet neeche jaata hai aur upar wapas. Koi wire nahi."
+description: "OSI saat layers ki conceptual map hai, jabki internet TCP/IP ke chaar layers par chalta hai jahan har layer packet par apna header jodti hai."
 tags: [osi, tcpip, layers, network]
+template: concept
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-OSI ek model hai, saat layers ke naam, taaki log packet ki yatra alag alag kaam mein baant saken. Layer ek kaam ka hissa hai, poori app nahi. TCP/IP wahi yatra kam naam mein karta hai: application, transport, internet, link. Google Maps ka tile server yeh file nahi hai. Program lines print karta hai. Koi socket nahi khulta. Wire par bits nahi jaate.
+Jab production mein ek service doosri service se connect nahi ho paati, to debugging layer-by-layer hoti hai: kya cable/NIC link up hai (Layer 1/2), kya IP route aur ping chal raha hai (Layer 3), kya TCP port open hai (Layer 4), ya TLS/HTTP handshake fail ho raha hai (Layer 7)? OSI aur TCP/IP models aapko exact vocabulary dete hain taaki aap load balancers (L4 vs L7), firewalls, aur `tcpdump` packet captures ko sahi layer par diagnose kar sakein.
 
-Pehla program hello ko saat layers se neeche le jaata hai: application, presentation, session, transport, network, data link, physical. Phir bits on the wire, phir upar wapas application hello. Doosra program wahi GET /menu ko chaar TCP/IP naam se neeche dikhata hai aur peer application tak pahunchata hai. Menu yahan ek example path hai, kisi company ka private API nahi.
+## Definition
 
-## 1. Saat naam
+**OSI (Open Systems Interconnection)** ek 7-layer conceptual reference model hai jo network communication ko Physical, Data Link, Network, Transport, Session, Presentation, aur Application layers mein baant-ta hai. **TCP/IP** internet ka practical 4-layer model hai jo OSI ki upari teen layers ko **Application** mein aur neeche ki do layers ko **Link (Network Access)** mein mila deta hai, beech mein **Transport** aur **Internet** rakhta hai.
 
-### 1.1 Neeche ka order
+Socho ek courier parcel: aap letter likhte ho (Application), use envelope par recipient door number (Port / Transport) likh kar daalte ho, phir shehar aur pin code (IP / Internet) likh kar outer box par lagate ho, aur delivery van (Ethernet Frame / Link) local road par chalaati hai.
 
-Application woh hai jo user dekhta hai, jaise GET ya hello. Presentation format aur encryption ki purani jagah hai. Session connection ki baat ko naam deti hai. Transport port aur reliability, TCP yahan baithta hai. Network IP address se machine dhoondhti hai. Data link ek hop, MAC, frame. Physical bit, cable ya radio. Saat naam ratna kaafi nahi. Har naam ka ek kaam bolo. LayerWalkDemo yahi order print karta hai, down 1 se down 7.
+## How it works
 
-Neeche jaate waqt har layer apna header jodti hai. Upar aate waqt utarti hai. Isliye receiver ulta order chalata hai: physical pehle, application aakhir mein. Program upar sirf ek line print karta hai, up physical then application hello, taaki aap ulta order yaad rakho. Har header ka byte dump yahan nahi hai. Idea encapsulation of headers hai, OOP wala encapsulation nahi. Naam same, matlab packet ke andar chhupana.
+### Encapsulation aur Decapsulation
 
-Hello saat layers se neeche jaata hai, bits, phir upar application tak.
+Jab koi application data bhejti hai (jaise ek HTTP `GET` request), to data stack mein upar se neeche utarta hai. Har layer neeche jaate waqt pichli layer ke payload ke aage apna header (aur Link layer par trailer/FCS) lagati hai — ise **encapsulation** kehte hain.
 
-```java LayerWalkDemo.java run
-public class LayerWalkDemo {
-    public static void main(String[] args) {
-        // A short hello walks down seven OSI layers. The peer walks back up.
-        String[] layers = {"application", "presentation", "session", "transport", "network", "data link", "physical"};
-        for (int i = 0; i < layers.length; i++) {
-            System.out.println("down " + (i + 1) + " " + layers[i]);
-        }
-        System.out.println("bits on the wire");
-        System.out.println("up physical then application hello");
-    }
-}
-```
+- **Application Layer (L7):** HTTP, DNS, SMTP jaise protocols raw message bytes banate hain.
+- **Transport Layer (L4):** TCP ya UDP port numbers, sequence numbers, aur checksum jod kar **Segment** (ya UDP Datagram) banata hai.
+- **Internet / Network Layer (L3):** Source aur destination IP address jod kar **Packet** banta hai, jise routers hop-by-hop aage bhejte hain.
+- **Link & Physical Layer (L2/L1):** Next-hop MAC address (Ethernet header) aur CRC trailer jod kar **Frame** banta hai, jo wire ya Wi-Fi par bits bankar jaata hai.
 
-**Expected output**
+Receiver par ulta process (**decapsulation**) hota hai: har layer apna header padh kar validate karti hai, use hataati hai, aur bacha hua payload upar wali layer ko de deti hai.
 
-```output
-down 1 application
-down 2 presentation
-down 3 session
-down 4 transport
-down 5 network
-down 6 data link
-down 7 physical
-bits on the wire
-up physical then application hello
-```
+### L4 vs L7 Load Balancing aur Routers
 
-### 1.2 Kaun si aaj zinda hai
+Networking devices aur cloud load balancers isi layering par kaam karte hain. Ek Ethernet switch Layer 2 par MAC addresses dekh kar frames forward karta hai. Ek router Layer 3 par IP headers dekh kar packets route karta hai. Ek L4 load balancer sirf IP aur TCP/UDP port dekh kar connections forward karta hai (fast, TLS inspect nahi karta), jabki ek L7 load balancer (jaise Nginx ya ALB) HTTP path, headers, aur cookies dekh kar routing decision leta hai.
 
-Aaj ki applications TCP aur IP seedhe bolti hain. Presentation aur session alag products kam hain. Unka kaam TLS aur app ke andar chala gaya. Phir bhi OSI poochha jaaye to saat naam sahi order mein hone chahiye. Galat order, jaise network ko physical se neeche, packet ko tod deta hai. Order yaad rakho: application se physical tak neeche. Upar ulta.
-
-Map tile request bhi yahi layers use karti hai. App tile maangti hai. Transport usko TCP mein rakhta hai. Network IP se server tak le jaata hai. Link ek hop. Physical radio ya cable. Google Maps jaisa system aise tile la sakta hai. Hum unka tile size nahi likh rahe. Path /menu example hai, unka URL nahi.
-
-## 2. Chaar naam
-
-### 2.1 Application se link
-
-TcpIpWalkDemo chaar lines neeche karta hai: application HTTP GET /menu, transport TCP, internet IP, link ethernet. Phir peer application receives GET /menu. Link yahan ethernet likha hai, ek example. Wi-Fi bhi link hai. Internet layer ka naam network layer se milta hai OSI mein. Transport wahi TCP. Application mein HTTP, DNS, aur bahut kuch aata hai. Chaar naam saat ka summary hain, replacement nahi jab koi saat poochhe.
-
-Peer ka matlab doosri side ka wahi layer. Application peer application se baat karti hai, beech ki layers unke liye chhupi hoti hain. Isliye aap HTTP likhte ho aur cable nahi. Cable phir bhi zaroori hai. Model yeh chhupata hai taaki aap ek layer badal sako. Ethernet ko Wi-Fi se badlo, GET same reh sakta hai. Yahi layering ka fayda hai.
-
-GET /menu application, TCP, IP, ethernet se neeche jaata hai aur peer application tak pahunchta hai.
-
-```java TcpIpWalkDemo.java run
-public class TcpIpWalkDemo {
-    public static void main(String[] args) {
-        // TCP/IP uses fewer names for the same trip down the stack.
-        System.out.println("application HTTP GET /menu");
-        System.out.println("transport TCP");
-        System.out.println("internet IP");
-        System.out.println("link ethernet");
-        System.out.println("peer application receives GET /menu");
-    }
-}
-```
-
-**Expected output**
-
-```output
-application HTTP GET /menu
-transport TCP
-internet IP
-link ethernet
-peer application receives GET /menu
-```
-
-### 2.2 Header alag kaam
-
-Teen addresses mix mat karo. Port 443 application ko chunta hai, TLS wali. IP machine ko chunta hai, jaise documentation address baad ke chapter mein. MAC ek local hop ka hardware address hai, router ke baad badal jaata hai. Packet har hop par naya MAC le sakta hai aur IP same rakh sakta hai. Isliye MAC ko end to end mat bolo. IP end to end hai is simple picture mein. Port bhi end to end hai, application tak.
-
-PDU ka naam exam mein aata hai. Application data, transport segment, network packet, link frame, physical bits. Naam yaad rakhna kaam se kam zaroori hai. Kaam yeh hai ki neeche jaate header badhta hai. Hamne PDU print nahi kiya. Agar poochha jaaye: segment TCP ka hai, packet IP ka, frame link ka. Teen shabd.
-
-## 3. Kya model nahi karta
-
-### 3.1 Koi packet nahi gaya
-
-Yeh programs network interface use nahi karte. Koi DNS lookup nahi, koi TCP handshake nahi. Woh agle chapters hain. Yahan sirf naam ka order hai. Agar aap socho ki hello kisi server tak gaya, woh galat hai. Print local hai. Concept itna hai ki neeche header jodna aur upar hatana. Implementation baad mein.
-
-OSI ko kabhi kabhi protocol suite samajh liya jaata hai. Woh model hai. TCP/IP suite sach mein chalti hai. Dono ko ek product mat bolo. Model sawal poochhne ke liye hai: yeh kaam kis layer ka hai? Suite code hai. Interview mein yeh farq aapko galat byte dump se bachata hai.
-
-### 3.2 Security kahan hai
-
-HTTPS agle chapter mein khulega. Yahan itna: TLS application data ko encrypt karti hai TCP ko dene se pehle. Link layer encryption, jaise Wi-Fi password, sirf ek hop hai. Router ke baad woh khul sakti hai. End to end ke liye TLS chahiye. OSI mein log ise presentation ke paas rakhte hain. TCP/IP mein yeh application ke neeche, transport ke upar, ek practical jagah hai. Naam se ladna kam, jagah sahi rakhna zyada.
-
-Firewall aksar transport ya network par filter karta hai, port aur IP se. Woh application ka poora matlab nahi dekhata jab TLS ho, kyunki bytes cipher hain. Isliye sirf port 443 allow karna HTTP path nahi dekh sakta. Yeh limit bolo. Security layer ek hi nahi hai. Har layer par alag sawal hai.
-
-## 4. Agla HTTP hai
-
-### 4.1 Naam ka order
-
-Dono programs ek hi trip hain. Saat naam model hai. Chaar naam suite ki bhasha hai. GET /menu neeche gaya aur peer tak wapas aaya, print mein. Koi tile download nahi hua. Google Maps jaisa system layers use kar sakta hai. Hum unka server nahi bula rahe. Agla chapter HTTP request aur HTTPS ka TLS hai.
-
-Interview mein saat naam ek saans mein, phir har ek ka ek kaam, phir chaar naam ka map. Port, IP, aur MAC ko teen alag addresses bolo. End to end IP aur port. MAC ek hop. Yeh pachas second ka jawab hai. Byte dump mat shuru karo jab tak poochha na jaaye.
-
-### 4.2 Jo abhi nahi hua
-
-Is chapter ne sirf order diya. DNS, TCP handshake, aur HTTP status baaki hain. Unhe yahin mat ghusa dena. Har chapter ek sawal. Yahan sawal: layer ka naam aur uska kaam. Agla sawal: request kaisi dikhti hai aur TLS kahan baithta hai. Phir DNS. Phir TCP aur UDP. Phir poora URL. Phir port aur socket. Ek sawal ko doosre chapter mein mat phenko.
-
-Path /menu aur hello dono examples hain. Kisi company ka internal path nahi. Documentation address bhi abhi nahi aaya. Jab aaye, 203.0.113 jaise test range hoga, sachchi machine nahi. Abhi sirf naam hain. Agla chapter request line kholega, aur uske baad DNS address dega. Yahan packet bahar nahi gaya, kisi server tak nahi.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: OSI goes down from application to physical, seven names. | OSI application se physical tak neeche jaata hai, saat naam.
-line: TCP/IP says application, transport, internet, and link. | TCP/IP application, transport, internet, aur link kehta hai.
-line: A port chooses the app. An IP address chooses the machine. A MAC address is one hop. | Port app chunta hai. IP machine chunta hai. MAC ek hop hai.
-line: TLS is end to end. A Wi-Fi password is one hop. | TLS end to end hai. Wi-Fi password ek hop hai.
-line: OSI is a model. TCP/IP is the suite that runs. | OSI model hai. TCP/IP suite hai jo chalti hai.
-line: This print did not open a socket. | Is print ne socket nahi khola.
+:::diagram
+title: TCP/IP encapsulation from application to wire
+caption: Har layer upar se neeche jaate waqt apna header jodti hai; receiver side par har layer apna header strip karti hai.
+lane: Application (HTTP Data) | Transport (TCP Header + Data) | Internet (IP Header + Segment) | Link (MAC Frame + FCS)
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+### OSI vs TCP/IP comparison
+
+| OSI Layer | TCP/IP Layer | PDU Name | Key Protocols & Devices |
+| --- | --- | --- | --- |
+| 7. Application, 6. Presentation, 5. Session | 4. Application | Data / Message | HTTP, HTTPS, TLS, DNS, gRPC, SSH |
+| 4. Transport | 3. Transport | Segment (TCP) / Datagram (UDP) | TCP, UDP, QUIC; L4 Load Balancer |
+| 3. Network | 2. Internet | Packet | IPv4, IPv6, ICMP, BGP; Routers |
+| 2. Data Link, 1. Physical | 1. Link (Network Access) | Frame / Bits | Ethernet, Wi-Fi (802.11), ARP; Switches, NIC |
+
+## Example
+
+Linux par `tcpdump -e` chalakar aap ek hi packet ke andar Link layer (MAC addresses), Internet layer (IP addresses), aur Transport layer (TCP ports aur flags) teeno ko real wire par dekh sakte ho.
+
+```sh
+tcpdump -i eth0 -nn -e -c 2 port 443
+```
+
+```output
+11:04:12.184210 02:42:ac:11:00:02 > 02:42:ac:11:00:05, ethertype IPv4 (0x0800), length 74: 192.0.2.15.51422 > 203.0.113.10.443: Flags [S], seq 291840122, win 64240, options [mss 1460], length 0
+11:04:12.185940 02:42:ac:11:00:05 > 02:42:ac:11:00:02, ethertype IPv4 (0x0800), length 74: 203.0.113.10.443 > 192.0.2.15.51422: Flags [S.], seq 881024911, ack 291840123, win 65160, options [mss 1460], length 0
+```
+
+Is output mein har layer saaf dikh rahi hai: `02:42:ac:11:00:02 > 02:42:ac:11:00:05` Layer 2 Ethernet MAC addresses hain; `ethertype IPv4` aur `192.0.2.15 > 203.0.113.10` Layer 3 IP headers hain; aur `.51422 > .443: Flags [S]` Layer 4 TCP SYN segment dikhata hai. Jab TLS handshake complete ho jaayega, tab isi TCP connection ke andar Layer 7 HTTP payload encrypted bytes ke roop mein chalega.
+
+## Common mistakes
+
+- Yeh maanna ki internet strictly OSI ki 7 alag-alag layers implement karta hai. Real internet TCP/IP ke 4 layers par chalta hai; Session aur Presentation ka kaam aksar Application protocols (jaise TLS aur HTTP) khud handle karte hain.
+- MAC address aur IP address ka role mix kar dena. MAC address sirf current local link (hop-to-hop) par frame pahunchaata hai aur har router hop par badalta hai, jabki IP address end-to-end source se destination tak same rehta hai (NAT ko chhod kar).
+- TLS ko Layer 4 protocol samajh lena. TLS TCP (Layer 4) ke upar chalta hai aur Application data ko encrypt/authenticate karta hai, isliye use Layer 6/7 ke beech ya Application layer par rakha jaata hai.
+- Debugging mein seedha Application logs check karna jabki Layer 3 route ya Layer 4 firewall port hi blocked ho.
 
 ## Summary
 
-- **1. Saat naam.** Application woh hai jo user dekhta hai, jaise GET ya hello. Presentation format aur encryption ki purani jagah hai. Session connection ki baat ko naam deti hai. Transport port aur reliability, TCP yahan baithta hai. Network IP address se machine dhoondhti hai. Data link ek hop, MAC, frame. Physical bit, cable ya radio. Saat naam ratna kaafi nahi. Har naam ka ek kaam bolo. LayerWalkDemo yahi order print karta hai, down 1 se down 7.
-- **2. Chaar naam.** TcpIpWalkDemo chaar lines neeche karta hai: application HTTP GET /menu, transport TCP, internet IP, link ethernet. Phir peer application receives GET /menu. Link yahan ethernet likha hai, ek example. Wi-Fi bhi link hai. Internet layer ka naam network layer se milta hai OSI mein. Transport wahi TCP. Application mein HTTP, DNS, aur bahut kuch aata hai. Chaar naam saat ka summary hain, replacement nahi jab koi saat poochhe.
-- **3. Kya model nahi karta.** Yeh programs network interface use nahi karte. Koi DNS lookup nahi, koi TCP handshake nahi. Woh agle chapters hain. Yahan sirf naam ka order hai. Agar aap socho ki hello kisi server tak gaya, woh galat hai. Print local hai. Concept itna hai ki neeche header jodna aur upar hatana. Implementation baad mein.
-- **4. Agla HTTP hai.** Dono programs ek hi trip hain. Saat naam model hai. Chaar naam suite ki bhasha hai. GET /menu neeche gaya aur peer tak wapas aaya, print mein. Koi tile download nahi hua. Google Maps jaisa system layers use kar sakta hai. Hum unka server nahi bula rahe. Agla chapter HTTP request aur HTTPS ka TLS hai.
-- **5. Edge.** Galat order packet ko tod deta hai.
+- **Two models.** OSI 7-layer ek reference vocabulary hai, jabki TCP/IP 4-layer (Application, Transport, Internet, Link) practical internet stack hai.
+- **Encapsulation.** Data neeche utarte waqt har layer apna header jodti hai (Message -> Segment -> Packet -> Frame) aur receiver par strip karti hai.
+- **MAC vs IP.** MAC address local link hop ke liye hota hai, jabki IP address end-to-end routing ke liye use hota hai.
+- **L4 vs L7.** L4 devices IP aur ports par route karte hain; L7 proxies HTTP paths, headers, aur TLS terminate karke decision leti hain.
+- **Packet inspection.** `tcpdump -e` ek hi line mein L2 MAC, L3 IP, aur L4 TCP flags dikha kar layer-by-layer debugging aasaan bana deta hai.
 
-## Practice Questions
+## Practice
 
-1. OSI ke saat naam neeche kis order mein hain?
-
-:::answer
-**Jawab:** Application, presentation, session, transport, network, data link, physical.
-
-1. Upar aate waqt ulta.
-2. Har layer header jodti hai.
-3. Physical bits hain.
-
-**Edges:** Galat order packet ko tod deta hai.
-:::
-
-2. TCP/IP ke chaar naam kya hain?
+1. Jab aapka laptop ek router ke through remote server ko packet bhejta hai, to har router hop par source/destination MAC address aur source/destination IP address mein se kya badalta hai aur kya same rehta hai?
 
 :::answer
-**Jawab:** Application, transport, internet, link.
-
-1. GET /menu application hai.
-2. TCP transport hai.
-3. Ethernet link ka ek example hai.
-
-**Edges:** Chaar saat ka summary hain, jab koi saat poochhe tab bhi saat bolo.
+Har router hop par source aur destination **MAC addresses** badalte hain kyunki Layer 2 frame sirf agle local hop (laptop -> router -> next router) tak jaata hai. End-to-end **IP addresses** (bina NAT ke) same rehte hain kyunki Layer 3 routing final destination tak pahunchaati hai.
 :::
 
-3. Port, IP, aur MAC alag kaise hain?
+2. Aapki service `curl https://api.example.com` par timeout ho rahi hai. Layer-by-layer check karne ke liye aap `ping` (L3) aur `nc -zv` (L4) kis order mein use karoge?
 
 :::answer
-**Jawab:** Port application. IP machine. MAC ek hop, router ke baad badal sakta hai.
-
-1. 443 TLS wali application hai.
-2. IP end to end is simple picture mein.
-3. MAC end to end nahi.
-
-**Edges:** Teen addresses ek mat bolo.
+Pehle DNS resolve hone ke baad `ping` (ya `traceroute`) se Layer 3 IP reachability check karo. Agar IP reachable hai, to `nc -zv api.example.com 443` se Layer 4 TCP port 443 open hai ya firewall blocked hai yeh verify karo; uske baad hi Layer 7 TLS/HTTP (`curl -v`) check karo.
 :::
 
-4. TLS kis jagah baithta hai?
-
-:::answer
-**Jawab:** Application data ko TCP se pehle encrypt. Link encryption ek hop hai.
-
-1. HTTPS agle chapter mein hai.
-2. Wi-Fi password end to end nahi.
-3. Firewall port dekhta hai, path nahi jab cipher ho.
-
-**Edges:** Security ek layer nahi hai.
-:::
-
-5. OSI suite kyun nahi hai?
-
-:::answer
-**Jawab:** Woh model hai. TCP/IP suite chalti hai. Model sawal poochhta hai, suite code hai.
-
-1. Session aaj aksar app mein chhupi hai.
-2. Naam phir bhi saat hone chahiye.
-3. Byte dump yahan nahi hai.
-
-**Edges:** GET /menu kisi company ka private path nahi.
-:::
-
-6. Is program ne socket kyun nahi khola?
-
-:::answer
-**Jawab:** Sirf naam ka order chahiye tha. Packet bahar nahi gaya.
-
-1. DNS aur handshake agle chapters hain.
-2. Print local hai.
-3. Tile download nahi hua.
-
-**Edges:** Company ka tile size nahi likha.
-:::
-
-## Assignment
-
-Saat OSI naam neeche ke order mein print karo, phir ek line upar wapas application tak. Phir GET /menu ko application, TCP, IP, ethernet se neeche dikhao. Comment mein likho port, IP, aur MAC teen alag addresses hain, aur koi socket nahi khula. Company ka URL path mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-OSI ki saat layers ka kaam ek ek line mein kya hai?
+OSI aur TCP/IP models mein kya difference hai?
 ---
-Application user ka message. Presentation format. Session baat ka naam. Transport port aur reliability. Network machine tak IP. Data link ek hop. Physical bits.
-
-Neeche har layer header jodti hai. Upar hatati hai. Order application se physical tak hai. Ulta order packet ko tod deta hai. Saat naam model hain, suite nahi.
+OSI ek 7-layer conceptual reference model hai (Physical, Data Link, Network, Transport, Session, Presentation, Application). TCP/IP ek 4-layer practical model hai jo real internet par chalta hai: yeh OSI ki top 3 layers ko Application mein aur bottom 2 layers ko Link mein merge karta hai, aur beech mein Transport aur Internet layers rakhta hai.
 :::
 
 :::qa
-TCP/IP saat ko chaar mein kaise samet-ta hai?
+Encapsulation kya hota hai aur PDU names har layer par kaise badalte hain?
 ---
-Application mein HTTP aur DNS. Transport TCP. Internet IP, OSI network jaisa. Link ethernet ya Wi-Fi, data link aur physical ka hissa. Session aur presentation aksar app aur TLS mein chhup jaate hain.
-
-Chaar naam summary hain. Koi saat poochhe to saat bolo. GET /menu neeche jaakar peer application tak pahunchta hai, print mein. Koi socket nahi khula.
+Encapsulation woh process hai jisme har layer upper layer se aaye data par apna control header lagati hai. Application layer par ise Data/Message kehte hain, Transport layer par Segment (TCP) ya Datagram (UDP), Internet layer par Packet (IP), aur Link layer par Frame (Ethernet).
 :::
 
 :::qa
-Port, IP, aur MAC ko ek address kyun nahi kehte?
+L4 Load Balancer aur L7 Load Balancer mein kya antar hai?
 ---
-Port application chunta hai, jaise 443. IP machine chunta hai. MAC sirf is hop ka hardware hai aur router ke baad badal sakta hai. IP aur port end to end hain is picture mein. MAC nahi.
-
-Packet naya MAC le sakta hai aur IP same rakh sakta hai. Isliye MAC ko end to end mat bolo. Teen sawal, teen numbers.
+L4 load balancer sirf Transport layer (IP address aur TCP/UDP port) padh kar packets forward karta hai, isliye yeh fast hota hai aur encrypted TLS traffic ko bina decrypt kiye pass kar sakta hai. L7 load balancer Application layer par TLS terminate karke HTTP URL path, headers, ya cookies dekh kar smart routing kar sakta hai.
 :::
 
 :::qa
-TLS link encryption se alag kaise hai?
+Agar ping kaam kar raha hai par HTTP request fail ho rahi hai, to kaun si layers healthy hain aur problem kahan ho sakti hai?
 ---
-TLS application data ko TCP se pehle encrypt karti hai, end to end. Wi-Fi password ek hop hai. Router ke baad woh khul sakti hai. End to end ke liye TLS chahiye.
-
-Firewall port 443 dekhta hai aur cipher ke andar ka path nahi. Security ek layer nahi. HTTPS agle chapter mein khulega.
+Agar `ping` (ICMP) kaam kar raha hai, to Layer 1, 2, aur 3 (Link aur Internet routing) healthy hain. Problem Layer 4 par ho sakti hai (port 80/443 firewall se blocked ya server listen nahi kar raha) ya Layer 7 par (TLS certificate error, wrong Host header, ya application 5xx error).
 :::
-
-:::qa
-PDU ke teen naam kya hain?
----
-Segment TCP ka hai. Packet IP ka. Frame link ka. Neeche jaate header badhta hai. Naam kaam se kam zaroori hai, phir bhi exam mein aata hai.
-
-Hamne byte dump nahi diya. Idea header jodna aur hatana hai. OOP wala encapsulation yahan packet ke andar chhupana hai, class ka private field nahi.
-:::
-
-:::qa
-Is chapter ne network kyun nahi chhua?
----
-Sawaal naam ka order tha. DNS, handshake, aur HTTP status agle chapters hain. Print local hai. Hello kisi server tak nahi gaya.
-
-Google Maps jaisa system layers use kar sakta hai. Tile size aur unka path yahan nahi hai. /menu example hai.
-:::
-

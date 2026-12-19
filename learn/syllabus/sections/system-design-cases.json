@@ -2,6 +2,7 @@
   "id": "system-design-cases",
   "track": "sde",
   "order": 60,
+  "status": "secondary",
   "title": "System Design Case Studies",
   "blurb": "URL shortener se lekar file storage tak, har case mein requirements, estimation, API, data model, design, deep dive, aur trade-off. Numbers lesson assumption hain.",
   "blurbEn": "From a URL shortener to file storage, each case walks requirements, estimation, API, data model, design, a deep dive, and a trade-off. Numbers are lesson assumptions.",

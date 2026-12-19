@@ -2,268 +2,134 @@
 title: "Process and thread"
 slug: process-and-thread
 section: cs-fundamentals
-description: "A process has its own memory. A thread keeps its own stack in that memory. Two threads share one menu."
+description: "A process owns an isolated virtual address space, while a thread keeps a private stack inside that space and shares the heap."
 tags: [process, thread, os, stack]
+template: concept
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-A process is a running program with its own memory. The operating system gives it a number, a pid, a process id. Our pid 41 is a study number, not a fact about a machine. A thread is one line of work inside that process. A thread has its own stack, the call frames. Heap memory, such as a menu, is shared by the threads. This file is not a browser from Google. The program is a trace, not a live race.
+Every time you run a backend service in production, open a new browser tab, or size a JVM worker pool, your first architectural choice is whether work needs a separate process or multiple threads inside one process. If one worker crashes and must not bring down the rest of the system, a process boundary protects you. If workers must share an in-memory cache or connection pool with low overhead, threads are faster and cheaper. Interviewers check whether you can connect textbook definitions to context switching, memory isolation, and real Linux inspection with `ps -eLf`.
 
-The first program shows one process, memory menu, and two threads: the cooker's stack is chop, the packer's stack is box. Shared memory is still one menu. The second program walks thread states: new, runnable, running, terminated. This is a trace of one thread, not two real threads at once. That is why the output is the same every time. A race happens when two threads write one field together. That code is not here.
+## Definition
 
-## 1. A process has memory
+A process is a running program to which the operating system assigns an isolated virtual address space, open file descriptors, and a unique process ID (PID). A thread is the smallest unit of execution inside a process; each thread has its own call stack, program counter, and CPU registers, while sharing the heap, code segment, and open files with other threads in the same process.
 
-### 1.1 Pid and address space
+Think of a restaurant kitchen (process) with its own walls, refrigerator, and menu board (heap). Inside that kitchen, two chefs (threads) work concurrently: one chops vegetables and one packs boxes. Each chef has a private cutting board (stack), while both read and update the same menu board and refrigerator.
 
-An address space is the addresses a process treats as its own. The menu is in that space. Another process, pid 42, keeps a separate space. It cannot change 41's menu with a direct pointer. The operating system builds this wall. That is why one bad process does not easily break another. To talk, you need a pipe, a socket, or a file. That is a different chapter. Here the name of the wall is enough.
+## How it works
 
-Creating a process is expensive because a new address space and resources are needed. Creating a thread is cheaper because the space stays the same. That is why one server keeps many threads, not many processes, when the work should be shared. A separate process is for when you want the wall, such as a plugin whose crash should spare the main process. Both are choices. Do not always say threads, and do not always say processes either.
+### Address space and isolation
 
-### 1.2 One menu, two jobs
+The operating system builds a virtual memory wall around every process. If PID 1842 writes to virtual address `0x7ffd1020`, PID 1905 maps that same virtual address to a completely different physical RAM page. One process cannot read or corrupt another process's heap through a raw pointer. When two processes need to exchange data, they must ask the OS for an IPC mechanism such as a pipe, Unix domain socket, shared memory segment, or TCP socket.
 
-ProcessThreadDemo prints four lines. process pid=41 memory=menu. thread cooker stack=chop. thread packer stack=box. shared memory still one menu. The stack is private, so chop and box do not overwrite each other. The menu is shared, so if the cooker changes a price the packer sees that new price. That is the benefit and the home of the bug. The benefit: no copy. The bug: a write without a rule.
+This is why modern browsers use a multi-process architecture: if one tab's renderer crashes, the remaining tabs and the browser shell keep running. By contrast, a microservice's request handlers usually run as multiple threads inside one process so the runtime does not allocate a fresh address space per request and threads can read shared caches without serialization overhead.
 
-Local variables live on the stack. Objects, such as a menu list, live on the heap. A static field is also shared between threads, like the heap. A local int is not shared. This is true in Java too. Two threads that add to one ArrayList without a lock can break the list. We did not do that add. The trace has only names. Lock code already belongs to a concurrency chapter. Here the definition is the point.
+### Thread states and context switching
 
-One process, one menu, two stacks. The menu does not become two copies.
+A thread moves through standard OS states during its lifetime: `NEW` (created, not yet queued), `RUNNABLE` / `READY` (ready to run and waiting for a CPU core), `RUNNING` (currently executing on a core), `BLOCKED` / `WAITING` (paused for I/O, sleep, or a mutex lock), and `TERMINATED` (finished). Note that Java's `Thread.State.RUNNABLE` groups both OS ready and OS running states under one enum value, so in interviews you should explicitly state whether you mean OS states or JVM states.
 
-```java ProcessThreadDemo.java run
-public class ProcessThreadDemo {
-    public static void main(String[] args) {
-        // One process owns the menu memory. Two threads keep separate stacks.
-        System.out.println("process pid=41 memory=menu");
-        System.out.println("thread cooker stack=chop");
-        System.out.println("thread packer stack=box");
-        System.out.println("shared memory still one menu");
-    }
-}
-```
+When the CPU stops executing one thread and picks up another, it performs a context switch. The OS saves the outgoing thread's CPU registers, program counter, and stack pointer, then restores those of the incoming thread. When both threads belong to the same process, the virtual memory mapping (page table base register) stays unchanged and the TLB does not need to be flushed. Switching between threads of two different processes changes the address space, invalidates TLB entries, and triggers more CPU cache misses, making cross-process switches noticeably more expensive.
 
-**Expected output**
-
-```output
-process pid=41 memory=menu
-thread cooker stack=chop
-thread packer stack=box
-shared memory still one menu
-```
-
-## 2. A thread's state
-
-### 2.1 Four names
-
-ThreadStatesDemo prints start new, then new to runnable, runnable to running, and running to terminated. Runnable means ready, waiting for a CPU. Running means the CPU is giving time to this one now. The difference is that ready and running are not the same. Many threads can be runnable. In this simple model a CPU runs one at a time. The scheduler is the next chapter. Here only the names.
-
-Blocked or waiting is another state, when a thread has stopped on a lock or a sleep. You do not call it runnable until it is ready again. This state is not in our trace, so four names stay clear. Java's Thread.State has NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, and TERMINATED. Our runnable and running are OS words. Inside Java's RUNNABLE the OS can hide both. Do not mix the names. Say which language.
-
-The state goes from new to runnable, running, then terminated. A trace of one thread.
-
-```java ThreadStatesDemo.java run
-public class ThreadStatesDemo {
-    public static void main(String[] args) {
-        // A thread walks new, runnable, running, then terminated in this trace.
-        String[] states = {"new", "runnable", "running", "terminated"};
-        System.out.println("start " + states[0]);
-        for (int i = 1; i < states.length; i++) {
-            System.out.println(states[i - 1] + " -> " + states[i]);
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-start new
-new -> runnable
-runnable -> running
-running -> terminated
-```
-
-### 2.2 A context switch
-
-A context switch means the CPU leaves one thread and picks up another. Save the old stack pointer, load the new one. Registers too. The OS does this work. During the switch your menu code is not running. Too many threads, too many switches, less work. So building a thousand threads is not always faster. Our trace does not print a switch. One thread finishes. Learn the name so you can use it in the scheduler chapter.
-
-The difference between a user thread and a kernel thread is not deep here. This much: if the OS knows, it can switch. A green thread, which the language runs itself while the OS sees one, is a different model. Java today uses OS threads. The old story was different. In an interview, say the current model: one Java thread, one OS thread, in the common setup. Do not invent a proof about every JVM.
-
-## 3. The rule of sharing
-
-### 3.1 What is shared
-
-Two threads can run the same method. The instructions are shared. The local variables are not. That is because the method frame is built on the stack. The menu object is one on the heap, and both references can see it. If you make a local copy of the menu, sharing ends, consistency is easier, and memory doubles. It is a choice. In our trace no copy was made. The line clearly says one menu.
-
-Sharing is fine when the write has a rule. Reading alone is often safe. Writing wants a lock or an atomic. Atomic means one small update does not break in the middle. An int increment can also break with two threads without an atomic. We did not show an increment. Say: share the read, give the write a rule. Do not start threads without a rule.
-
-### 3.2 When a separate process
-
-A browser keeps many processes so one tab's crash does not take the whole browser. This is a public idea, not a company's private number. Our pid 41 shows one process. Add a second process when you say isolation. Add threads when you say sharing. Both can exist together: many processes, and many threads in each. First one question: do you need the wall or not.
-
-Fork means a new process, starting from a copy of the old memory. Threads do not fork. They share. In Java the word fork is rare. ProcessBuilder can start a new process. We did not call ProcessBuilder, because the output would depend on the OS. The trace is fixed. When you start a real process, the pid will change. 41 is a constant here.
-
-## 4. No race here
-
-### 4.1 Why a trace
-
-If main started two Java threads and both wrote the menu, the OS would decide the print order and the expected output would break. So we did not start threads. We printed their names. This is not a lie. It is a diagram. When you want to show a race, write a test with a lock whose result is fixed, such as an atomic count. Do not build a flaky test without a lock.
-
-A deadlock is not here either. The opposite order of two locks will be a trace in a later OS chapter, not a hang. The base of process and thread is this: a wall around memory, a stack that is not shared, and four state names. The scheduler sits on top of this. We will see it with time in the next chapter.
-
-### 4.2 Next is time
-
-The account of the process chapter: pid 41, one menu, two stacks chop and box. States new, runnable, running, terminated. The name context switch arrived, not a print. Java's RUNNABLE and the OS word running are different words. The next chapter is CPU scheduling: first come first served, and round robin with a quantum. There will be numbers of time there.
-
-In an interview, one line: a process is a wall around memory, and a thread is work inside that wall. A second line: the stack is private, the heap is shared. A third: pid 41 is for study. We are not writing their process count.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A process has its own memory. A thread shares that memory and keeps its own stack. | One menu, two stacks.
-line: Pid 41 is a study number, not a live process. | The output stays fixed.
-line: Runnable means ready. Running means the CPU is on this thread. | Do not mix them with Java's one word.
-line: A context switch saves one stack and loads another. | That time is not your code.
-line: I use a process when I want a wall, and a thread when I want to share. | Both can exist together.
-line: I did not start two threads, because a race would change the print. | The trace is a diagram.
+:::diagram
+title: Process memory layout and thread stacks
+caption: One process shares its code, heap, and file descriptors across threads while each thread owns a private stack.
+lane: Process PID 1842 | Shared Heap + Code + Open FDs | Thread 1 Stack (SP1) | Thread 2 Stack (SP2)
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+:::diagram
+title: Thread lifecycle transitions
+caption: The OS scheduler dispatches ready threads onto a CPU core; I/O or lock contention moves a thread to blocked.
+node: new | NEW
+node: ready | READY / RUNNABLE | new
+node: running | RUNNING | ready
+node: blocked | BLOCKED / WAITING | running
+node: done | TERMINATED | running
+link: blocked | ready | I/O complete / Lock acquired
+:::
+
+### Process vs Thread comparison
+
+| Aspect | Process | Thread |
+| --- | --- | --- |
+| Memory space | Own isolated virtual address space | Shares parent process heap and code |
+| Private data | Everything (heap, stack, file descriptors) | Only stack, registers, and thread-local storage |
+| Creation cost | High (`fork` / `exec`, page tables, OS tables) | Low (allocates only a stack and TCB) |
+| Context switch | Heavy (address space and TLB flush possible) | Light (same page table remains active) |
+| Communication | Requires IPC (pipe, socket, shared memory) | Shared heap variables (synchronization required) |
+| Fault isolation | One crash does not kill other processes | An unhandled crash can kill the whole process |
+
+## Example
+
+On Linux, you can inspect any running process and its kernel threads with `ps -eLf`. Here `PID` is the process ID, `LWP` (Light Weight Process) is the kernel thread ID, and `NLWP` shows how many threads belong to that process.
+
+```sh
+ps -eLf | grep -E "PID|java" | head -n 6
+```
+
+```output
+UID        PID  PPID   LWP  C NLWP STIME TTY          TIME CMD
+appuser   1842     1  1842  0   14 10:12 ?        00:00:01 java -jar orders.jar
+appuser   1842     1  1843  1   14 10:12 ?        00:00:04 java -jar orders.jar
+appuser   1842     1  1844  0   14 10:12 ?        00:00:02 java -jar orders.jar
+appuser   1842     1  1845  2   14 10:12 ?        00:00:05 java -jar orders.jar
+appuser   1842     1  1846  0   14 10:12 ?        00:00:00 java -jar orders.jar
+```
+
+Look closely at the columns: every row shares `PID` `1842` because all threads live inside the same JVM process, and `NLWP` `14` confirms 14 active threads. However, `LWP` differs on every row (`1842`, `1843`, `1844`, `1845`, `1846`) because the Linux kernel schedules each thread as its own task. If you want to watch live per-thread CPU consumption for this process, you can run `top -H -p 1842`.
+
+## Common mistakes
+
+- Assuming threads share everything with zero private state. Each thread owns its own call stack and registers, so local variables stay isolated unless you publish a reference onto the heap.
+- Treating Java's `RUNNABLE` state as identical to the OS `RUNNING` state. In Java, a `RUNNABLE` thread may either be executing on a core or waiting in the OS ready queue.
+- Spawning thousands of threads for every task. Excessive threads consume megabytes of stack memory and waste CPU cycles on context switching.
+- Forgetting that an unhandled segmentation fault or fatal error in one thread terminates the entire process because all threads share the same address space.
 
 ## Summary
 
-- **1. A process has memory.** An address space is the addresses a process treats as its own. The menu is in that space. Another process, pid 42, keeps a separate space. It cannot change 41's menu with a direct pointer. The operating system builds this wall. That is why one bad process does not easily break another. To talk, you need a pipe, a socket, or a file. That is a different chapter. Here the name of the wall is enough.
-- **2. A thread's state.** ThreadStatesDemo prints start new, then new to runnable, runnable to running, and running to terminated. Runnable means ready, waiting for a CPU. Running means the CPU is giving time to this one now. The difference is that ready and running are not the same. Many threads can be runnable. In this simple model a CPU runs one at a time. The scheduler is the next chapter. Here only the names.
-- **3. The rule of sharing.** Two threads can run the same method. The instructions are shared. The local variables are not. That is because the method frame is built on the stack. The menu object is one on the heap, and both references can see it. If you make a local copy of the menu, sharing ends, consistency is easier, and memory doubles. It is a choice. In our trace no copy was made. The line clearly says one menu.
-- **4. No race here.** If main started two Java threads and both wrote the menu, the OS would decide the print order and the expected output would break. So we did not start threads. We printed their names. This is not a lie. It is a diagram. When you want to show a race, write a test with a lock whose result is fixed, such as an atomic count. Do not build a flaky test without a lock.
-- **5. Edge.** Blocked is when it has stopped on a lock.
+- **Process isolation.** Each process has its own virtual address space and PID, preventing one crashing process from directly corrupting another.
+- **Shared heap, private stack.** Threads in the same process share the heap, code, and open file descriptors while keeping private stacks and registers.
+- **Context switch cost.** Switching between threads of the same process avoids page-table swaps and TLB flushes, making it cheaper than switching processes.
+- **Thread lifecycle.** Threads move across `NEW`, `READY/RUNNABLE`, `RUNNING`, `BLOCKED/WAITING`, and `TERMINATED` states under OS scheduling.
+- **Real inspection.** Commands like `ps -eLf` and `top -H -p <PID>` expose multiple `LWP` thread IDs inside a single `PID` on Linux.
 
-## Practice Questions
+## Practice
 
-1. How do two threads see the menu of pid 41?
-
-:::answer
-**Answer:** One copy. If the cooker changes a price, the packer sees it.
-
-1. The stacks differ, chop and box.
-2. The heap is shared.
-3. Another process cannot write with a direct pointer.
-
-**Edges:** A local int is not shared.
-:::
-
-2. What is the difference between runnable and running?
+1. If four threads run inside one process and one thread writes to a shared `HashMap` without a lock while the other three read from it, will process isolation prevent the bug? Why or why not?
 
 :::answer
-**Answer:** Runnable is ready. Running has the CPU now.
-
-1. Many can be runnable.
-2. In this model a CPU runs one.
-3. Java's RUNNABLE can hide both.
-
-**Edges:** Blocked is when it has stopped on a lock.
+No. Process isolation only separates distinct processes. Because all four threads run inside the same process and share the same heap memory, unsynchronized writes to a shared `HashMap` can corrupt its internal buckets or cause infinite loops. You need a `ConcurrentHashMap`, a lock, or proper synchronization.
 :::
 
-3. Why is a context switch expensive?
+2. In the output of `ps -eLf`, you see `PID=2410`, `NLWP=8`, and `LWP=2415`. What does each number tell you?
 
 :::answer
-**Answer:** The stack and registers are saved and loaded. Your code does not run in the middle.
-
-1. Too many threads, too many switches.
-2. A thousand threads are not always faster.
-3. The trace did not print a switch.
-
-**Edges:** The OS does the switch.
+`PID=2410` is the process ID that owns the virtual address space. `NLWP=8` means that process currently has 8 kernel threads. `LWP=2415` is the kernel-level scheduling ID for one specific thread among those 8 threads.
 :::
 
-4. When do you take a separate process?
-
-:::answer
-**Answer:** When you need the wall, such as a crash staying apart.
-
-1. If you need sharing, use a thread.
-2. Both can exist together.
-3. Fork starts from a copy.
-
-**Edges:** ProcessBuilder was not called here. The pid is fixed.
-:::
-
-5. Why is a race not in this file?
-
-:::answer
-**Answer:** The OS can change the print order of two threads. The expected output would break.
-
-1. We did not start threads.
-2. We printed the names.
-3. A test with a lock should be fixed.
-
-**Edges:** Do not build a flaky test.
-:::
-
-6. The difference between stack and heap in one line?
-
-:::answer
-**Answer:** The stack is the thread's private frames. The heap is shared objects, such as the menu.
-
-1. A static is shared too.
-2. A local int is not shared.
-3. A write needs a lock.
-
-**Edges:** A read is often safe.
-:::
-
-## Assignment
-
-Print a trace: process pid 41 memory menu, two threads cooker chop and packer box, and one line that shared memory is still one menu. Then print states new, runnable, running, terminated. Do not start two Java threads. In a comment, say the stack is private and the heap is shared. Do not make the pid random.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the difference between a process and a thread?
+What is the main difference between a process and a thread?
 ---
-A process has its own memory, an address space, and the OS gives it a pid. A thread is one line of work inside that process. The thread's stack is its own. Heap memory such as a menu is shared.
-
-Creating a process is expensive because a new space is needed. A thread is cheaper because the space stays. If you need the wall, use a process. If you need sharing, use a thread. Both can exist together.
+A process is an independent execution unit with its own isolated virtual address space, file descriptors, and PID. A thread is an execution path inside a process that shares the heap, code, and open files with sibling threads while maintaining its own private stack, registers, and program counter.
 :::
 
 :::qa
-How can two threads break one menu?
+Why is a thread context switch faster than a process context switch?
 ---
-Both write one field without a lock. One write can break in the middle. Reading alone is often safe. A local int is on the stack and is not shared.
-
-That write is not in this file, because the OS would change the print order. The trace shows names. A race test should be fixed, with a lock or an atomic.
+Threads in the same process share the same virtual address space and page table, so switching between them only swaps CPU registers, the stack pointer, and the program counter. Switching between two different processes requires changing the active page table, which can flush TLB entries and increase CPU cache misses.
 :::
 
 :::qa
-Why are runnable and Java's RUNNABLE different?
+Why do browsers like Chrome use multiple processes for tabs instead of only threads?
 ---
-In the OS, runnable means ready and running means the CPU is given. Java's RUNNABLE can keep both under one name. BLOCKED and WAITING are separate, when the thread has stopped.
-
-Our trace shows four steps: new, runnable, running, terminated. Blocked is not in it, so the names stay clear. Say the language. Do not mix them.
+Browsers prioritize fault isolation and security. Running tabs in separate processes ensures that a crash or memory corruption bug in one tab does not take down other tabs or the main browser UI, and prevents one tab from directly reading another tab's memory.
 :::
 
 :::qa
-What does a context switch save?
+What do threads share and what do they keep private?
 ---
-The old thread's stack pointer and registers, then a load of the new one. Your code does not run in the middle. Too many switches mean less work.
-
-That is why a thousand threads are not always faster. The trace did not print a switch. The name is for the scheduler chapter.
+Threads share the process's code segment, global and static variables, heap memory, and open file descriptors. Each thread keeps its own call stack (local variables and frames), CPU registers, program counter, and thread-local storage (TLS).
 :::
-
-:::qa
-Why is pid 41 not a fact?
----
-It is a study constant so the output stays the same. A real process pid is given by the OS and it changes. ProcessBuilder did not run here.
-
-Another process cannot write this menu directly. Talk happens through a file or a socket. A browser keeps many processes for isolation. That is a public idea, not a count.
-:::
-
-:::qa
-What is the difference between fork and a thread?
----
-Fork is a new process, starting from a copy of memory. A thread shares, it does not copy. In Java a new process can be ProcessBuilder. A thread is the Thread class.
-
-We did not start either. The trace is fixed. When you run the real thing, the pid and the order will change. Here 41 and chop and box are constants.
-:::
-

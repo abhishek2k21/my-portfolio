@@ -2,269 +2,124 @@
 title: "Ports and sockets"
 slug: ports-and-sockets
 section: cs-fundamentals
-description: "53 is DNS, 80 is HTTP, 443 is HTTPS, and the client port is 51515. A socket is an IP address plus a port. Nothing binds."
+description: "An IP address identifies a host and a port identifies a service on that host. Every active TCP connection is uniquely identified by its 4-tuple socket pair."
 tags: [port, socket, listen, ephemeral]
+template: concept
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-A port is a number that picks the program on a machine. The range is 0 to 65535, because the number is 16 bits. Well-known ports are the small numbers people already agree on: 53 for DNS, 80 for HTTP, 443 for HTTPS. An ephemeral port is a high number the client takes for one connection. In this lesson that number is fixed at 51515, so the print does not change. A real operating system picks some free high port, and the number can change every run. A Zerodha login port is not here. We are not connecting to their server.
+When Nginx (port 443), PostgreSQL (port 5432), and a Java backend (port 8080) run on the same Linux host, the OS uses ports to deliver every incoming packet to the right process. When production throws `Address already in use` or `Too many open files`, the root cause lies in listening sockets, ephemeral port exhaustion, or file descriptor limits. Interviewers regularly test `listen()` vs `accept()`, 4-tuple uniqueness, and reading `ss -tulnp`.
 
-A socket is one end: an IP address, a port, and a protocol. The protocol is TCP or UDP. A connection is a pair of sockets, client and server. Listen means the server socket waits. Accept means one incoming connection was taken and reading and writing can start. Bind means attaching a socket to an address and a port. This chapter does not bind. SocketTraceDemo says concept-model in the comment, because no real port opens. PortMapDemo only prints names. 203.0.113.10 and 198.51.100.20 are both documentation ranges.
+## Definition
 
-## 1. Well-known ports
+A **port** is a 16-bit unsigned integer (`0` to `65535`) that identifies a specific service or endpoint on a host. A **socket** is an OS kernel communication endpoint (backed by a file descriptor) that binds an IP address, port, and transport protocol together; an active TCP connection is uniquely identified by its **4-tuple** `(source_ip, source_port, dest_ip, dest_port)`.
 
-### 1.1 Three doors
+Think of an apartment building: the street address is the **IP**, and each apartment number is the **port**. When a courier (TCP packet) arrives at the building, the apartment number routes it to the right household (process), and two callers contacting the same apartment stay separate because their return addresses (client IP + ephemeral port) differ.
 
-PortMapDemo prints four lines: port 53 DNS, port 80 HTTP, port 443 HTTPS, ephemeral client port 51515. This program does not pretend to be a server. The comment says it does not open these ports. DNS questions arrive on 53, often UDP, sometimes TCP. Plain HTTP sits on 80. HTTPS sits on 443, which means HTTP after TLS. The scheme chose the port in the URL chapter. Here the same number stands alone, so you can remember it. We do not know their extra ports and we are not writing them.
+## How it works
 
-Ports from 0 to 1023 are often treated as privileged. Binding them usually needs extra permission on the machine. We did not bind at all, so the permission question does not come up. A high number such as 8080 is often used by an app without that permission, during development. The lesson's server number is 443, in the story. 8080 did not print. The right IP address on the wrong port is still the wrong program, the same point as the URL walk.
+### Port Ranges and Ephemeral Ports
 
-Names only: 53 DNS, 80 HTTP, 443 HTTPS, client 51515. No port is opened.
+The 16-bit port space is divided into three ranges:
+- **Well-known ports (`0–1023`):** Reserved for standard services such as `22` (SSH), `53` (DNS), `80` (HTTP), and `443` (HTTPS). Binding these on Linux requires root or `CAP_NET_BIND_SERVICE`.
+- **Registered ports (`1024–49151`):** Commonly used by databases and application servers, such as `3306` (MySQL), `5432` (PostgreSQL), `6379` (Redis), and `8080` (HTTP alt).
+- **Dynamic / Ephemeral ports (`49152–65535`, Linux default `32768–60999`):** Automatically assigned by the OS as the source port for outgoing client connections.
 
-```java PortMapDemo.java run
-public class PortMapDemo {
-    public static void main(String[] args) {
-        // Names of well-known ports. This program does not open any of them.
-        System.out.println("port 53 DNS");
-        System.out.println("port 80 HTTP");
-        System.out.println("port 443 HTTPS");
-        System.out.println("ephemeral client port 51515");
-    }
-}
-```
+### Server Socket Lifecycle: bind, listen, accept
 
-**Expected output**
+A TCP server starts with four syscalls: `socket()` creates a kernel socket object, `bind(0.0.0.0:443)` attaches it to a local IP and port, `listen()` turns it into a **listening socket** with kernel SYN and Accept queues, and `accept()` pulls a completed 3-way handshake from the queue and returns a new **connected socket** (a new file descriptor).
 
-```output
-port 53 DNS
-port 80 HTTP
-port 443 HTTPS
-ephemeral client port 51515
-```
+Crucially, a single server on port `443` can serve 50,000+ concurrent clients at once. Why? Because the listening socket only accepts incoming handshakes, while each client gets its own connected socket identified by a distinct **4-tuple** `(client_ip, client_port, server_ip, 443)`. The real ceiling is file descriptors (`ulimit -n`), RAM, and CPU — not the port number.
 
-### 1.2 The client port
+Inside the kernel, `listen(fd, backlog)` manages two queues: the **SYN queue** for half-open connections awaiting the final `ACK`, and the **Accept queue** for completed 3-way handshakes waiting for the application to call `accept()`. If the application's event loop or worker threads fall behind, the Accept queue fills up and new client connections start timing out or receiving `RST` packets even though the process is still alive.
 
-When a client talks to a server, it has its own port. The server listens on 443. The client sends from 51515 in this print. Together they identify the connection. Two browsers can reach the same server port 443 from different client ports. The server keeps them apart. If the client port is also the same and the IP address is the same, it is one connection. The lesson wrote 51515 because a random call would change the print. Say: the number is frozen, the operating system is not.
-
-Ephemeral means a short life. When the connection closes, that number can return to the pool, after TIME_WAIT, which was a name in the TCP chapter. A wait does not print here. Do not treat 51515 as the client port forever. The next connection can be 51516 on a real machine. In an interview, say the difference: well-known belongs to the server, ephemeral belongs to the client.
-
-## 2. The socket
-
-### 2.1 Two ends
-
-The first two lines of SocketTraceDemo are: server socket 203.0.113.10:443 listen, client socket 198.51.100.20:51515. The colon joins the IP address and the port. 203.0.113.10 is the same documentation server as in the URL walk. 198.51.100.20 is a second documentation range, for the client. Neither is a real Zerodha machine. Assume the protocol is TCP on this line, because GET is read later. A UDP socket can exist too, and it is not in this trace. Four things identify the ends: two IP addresses, two ports. The protocol is the fifth.
-
-A file descriptor is the operating system's number that points at a socket inside a process. We did not print that number. Java has Socket and ServerSocket classes that really bind. We did not use them. The print is a string. If you call those classes here, the program can block on a port or ask for permission. The lesson stays deterministic because it is a string, not a network.
-
-concept-model: server 203.0.113.10:443 listen, client 198.51.100.20:51515, accept, read GET /menu, write 200. No bind.
-
-```java SocketTraceDemo.java run
-public class SocketTraceDemo {
-    public static void main(String[] args) {
-        // concept-model: sockets named as ip and port. Nothing binds a real port.
-        System.out.println("server socket 203.0.113.10:443 listen");
-        System.out.println("client socket 198.51.100.20:51515");
-        System.out.println("accept connection");
-        System.out.println("read GET /menu");
-        System.out.println("write 200");
-    }
-}
-```
-
-**Expected output**
-
-```output
-server socket 203.0.113.10:443 listen
-client socket 198.51.100.20:51515
-accept connection
-read GET /menu
-write 200
-```
-
-### 2.2 Listen and accept
-
-The last three lines are: accept connection, read GET /menu, write 200. The listen socket stays, and accept hands back a new connected socket in this picture. If many clients come, the listen socket accepts again and again. We showed one client. The backlog is the line of connections waiting for accept. A backlog number did not print, because there is no queue. Say: listen is the door, accept is one guest. Do not treat them as one object.
-
-Read and write happen on the connected socket, not on the listen socket. GET /menu is the same request as line 5 of the URL walk. 200 is the same success status. The body idli is not written in this trace, so the socket question stays separate. If you want the whole page, look at the URL program. Here the question is which IP address and which port. The flavor of the data already arrived earlier.
-
-## 3. What did not bind
-
-### 3.1 The concept model
-
-concept-model is written because the print looks like a server and is not one. No thread slept on accept. No firewall rule changed. There is no port conflict, because the port was never taken. If two students bind real 443 on the same machine, the second fails. In the lesson both prints must stay the same. The string is that guarantee. This program does not go to Zerodha on 443. The address is documentation.
-
-localhost, 127.0.0.1, is your own machine. We did not choose it either, so nobody can say the program took a port on your laptop. A documentation range is not a lesson shop even if a packet were sent. And we sent no packet. Say both: the address is a fake target, and the call never happened.
-
-### 3.2 A UDP socket is different
-
-A TCP socket is the end of a connection. A UDP socket is a number where a datagram arrives, without a handshake. Port 53 is often UDP. Port 443 in this trace is TCP, because HTTPS wants a connection. The same number 53 can also be open on TCP for DNS, for a large answer. A port without a protocol is incomplete. In an interview, say five things: client IP address, client port, server IP address, server port, protocol.
-
-NAT, network address translation, on a home router turns a private address into one public address and can change the port too. We did not print NAT. The documentation addresses are already public-looking test numbers, not private 10.x. Say: NAT happens on a real path, not in this string. Do not push it into the definition of a socket.
-
-## 4. The interview
-
-### 4.1 Thirty seconds
-
-The speaking order: a port is a 16-bit number. 53, 80, and 443 are well-known. 51515 is the lesson's ephemeral number. A socket is one end. A connection is two sockets. Listen is the wait. Accept is one client. Read and write are on the connected socket. Then say the print is a string, not the ServerSocket class, and concept-model is there where it looks like a server. A Zerodha host was not touched. That is under fifty seconds if you do not change the examples.
-
-A wrong answer is that a socket is only a port, or that 443 is always open on your machine, or that 51515 is every client's permanent number. All three are wrong. A port alone is not a socket. 443 is open only when someone binds. 51515 is the lesson's choice. Remember these three corrections. Without them the diagram looks unfinished.
-
-### 4.2 The whole journey
-
-The URL walk gave the order from the browser to the response. DNS gave the name 203.0.113.10. TCP gave three messages. HTTP gave GET and 200. This chapter sits them on a socket: server 203.0.113.10:443, client 198.51.100.20:51515, accept, GET, 200. One story, separate questions. Do not merge the questions. Show the print that was asked for.
-
-There is no live lab later in this module. If you ever write a real server, then use ServerSocket, bind, and a port that is free, and only on your own machine. Do not send a packet at a documentation address and do not make a company's 443 the test target. Up to here a string was enough. The print is deterministic. That is the account for the exam.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Port 53 is DNS, 80 is HTTP, and 443 is HTTPS. | The program does not open them.
-line: 51515 is a fixed ephemeral client port for this lesson. | A real OS may pick another.
-line: A socket is an IP address, a port, and a protocol. A connection is two sockets. | Documentation addresses only.
-line: Listen is the door. Accept is one guest. Read is on the connected socket. | One client in the print.
-line: I did not bind. The trace is a concept model, a string, not ServerSocket. | No Zerodha host.
-line: Five words: client IP, client port, server IP, server port, protocol. | NAT is not in the string.
+:::diagram
+title: Server socket lifecycle and 4-tuple connection
+caption: The listening socket waits on port 443 while accept() creates a dedicated 4-tuple connected socket per client.
+lane: socket() + bind(:443) | listen() (SYN & Accept Queue) | accept() -> Connected FD | 4-Tuple (ClientIP:51515 -> ServerIP:443)
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+### Listening Socket vs Connected Socket
+
+| Aspect | Listening Socket | Connected (Accepted) Socket |
+| --- | --- | --- |
+| Kernel state | `LISTEN` | `ESTABLISHED` (later `CLOSE_WAIT` / `TIME_WAIT`) |
+| Tuple identity | Local IP + Local Port (`0.0.0.0:443`) | Full 4-tuple (`srcIP:srcPort -> dstIP:dstPort`) |
+| Purpose | Accepts incoming TCP 3-way handshakes | Reads and writes actual application bytes |
+| Count per service | Usually 1 per bound port | 1 per active client connection |
+| `ss` flag | Shown with `ss -l` (`LISTEN`) | Shown with `ss -t` (`ESTAB`) |
+
+## Example
+
+On Linux, `ss -tulnp` lists all listening TCP/UDP ports and their owning processes, while `ss -tanp` inspects active `ESTAB` 4-tuple connections.
+
+```sh
+ss -tulnp | head -n 6
+```
+
+```output
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+tcp   LISTEN 0      4096   0.0.0.0:443         0.0.0.0:*         users:(("nginx",pid=912,fd=6))
+tcp   LISTEN 0      128    127.0.0.1:5432      0.0.0.0:*         users:(("postgres",pid=2104,fd=5))
+tcp   LISTEN 0      1024   0.0.0.0:8080        0.0.0.0:*         users:(("java",pid=1842,fd=42))
+udp   UNCONN 0      0      127.0.0.53%lo:53    0.0.0.0:*         users:(("systemd-resolve",pid=510,fd=13))
+```
+
+Notice three key details in this output: `nginx` listens on `0.0.0.0:443` with `Send-Q=4096` (its accept backlog limit). `postgres` is bound to `127.0.0.1:5432`, meaning it accepts connections only from localhost, never from external hosts. And `java` (`pid=1842`) listens on port `8080` via `fd=42`; each incoming client handshake produces a new `fd` in `ESTAB` state.
+
+## Common mistakes
+
+- Thinking a server on port `443` can serve only one client at a time. Thousands of clients can connect to port `443` simultaneously because each connection is distinguished by its full 4-tuple `(srcIP, srcPort, dstIP, dstPort)`.
+- Confusing `0.0.0.0:8080` with `127.0.0.1:8080`. Binding `127.0.0.1` accepts traffic only from the local loopback interface; external clients or load balancers require binding `0.0.0.0` (all interfaces) or the host's routable IP.
+- Assuming `Address already in use` always means another process is running. Leftover `TIME_WAIT` sockets after a restart can block `bind()` if `SO_REUSEADDR` is not enabled.
+- Ignoring ephemeral port exhaustion on proxies or load generators: opening and closing tens of thousands of short-lived connections from one source IP to one `dstIP:dstPort` can exhaust local ephemeral ports (`32768–60999`) sitting in `TIME_WAIT`.
 
 ## Summary
 
-- **1. Well-known ports.** PortMapDemo prints four lines: port 53 DNS, port 80 HTTP, port 443 HTTPS, ephemeral client port 51515. This program does not pretend to be a server. The comment says it does not open these ports. DNS questions arrive on 53, often UDP, sometimes TCP. Plain HTTP sits on 80. HTTPS sits on 443, which means HTTP after TLS. The scheme chose the port in the URL chapter. Here the same number stands alone, so you can remember it. We do not know their extra ports and we are not writing them.
-- **2. The socket.** The first two lines of SocketTraceDemo are: server socket 203.0.113.10:443 listen, client socket 198.51.100.20:51515. The colon joins the IP address and the port. 203.0.113.10 is the same documentation server as in the URL walk. 198.51.100.20 is a second documentation range, for the client. Neither is a real Zerodha machine. Assume the protocol is TCP on this line, because GET is read later. A UDP socket can exist too, and it is not in this trace. Four things identify the ends: two IP addresses, two ports. The protocol is the fifth.
-- **3. What did not bind.** concept-model is written because the print looks like a server and is not one. No thread slept on accept. No firewall rule changed. There is no port conflict, because the port was never taken. If two students bind real 443 on the same machine, the second fails. In the lesson both prints must stay the same. The string is that guarantee. This program does not go to Zerodha on 443. The address is documentation.
-- **4. The interview.** The speaking order: a port is a 16-bit number. 53, 80, and 443 are well-known. 51515 is the lesson's ephemeral number. A socket is one end. A connection is two sockets. Listen is the wait. Accept is one client. Read and write are on the connected socket. Then say the print is a string, not the ServerSocket class, and concept-model is there where it looks like a server. A Zerodha host was not touched. That is under fifty seconds if you do not change the examples.
-- **5. Edge.** An extra company port was not written.
+- **Port vs Socket.** A port is a 16-bit service number (`0–65535`); a socket is a kernel endpoint (file descriptor) combining IP, port, and protocol.
+- **4-tuple uniqueness.** Every TCP connection is identified by `(srcIP, srcPort, dstIP, dstPort)`, allowing hundreds of thousands of concurrent clients on port `443`.
+- **Server lifecycle.** A server runs `socket() -> bind() -> listen() -> accept()`, where `accept()` returns a fresh connected FD per client.
+- **Bind address matters.** `127.0.0.1` restricts access to localhost, whereas `0.0.0.0` listens across all network interfaces.
+- **Linux inspection.** `ss -tulnp` immediately reveals listening ports, accept backlog (`Send-Q`), bind IP, and owning `pid`/`fd`.
 
-## Practice Questions
+## Practice
 
-1. What are 53, 80, and 443 for?
-
-:::answer
-**Answer:** 53 is DNS, 80 is HTTP, 443 is HTTPS. The lesson client port is 51515.
-
-1. The program does not open the port.
-2. 53 is often UDP.
-3. 443 wants a TCP connection.
-
-**Edges:** An extra company port was not written.
-:::
-
-2. What identifies a socket?
+1. Two different clients (`192.0.2.10` and `192.0.2.11`) connect to your server `203.0.113.10:443` at the same time, and both happen to pick ephemeral source port `51515`. Will the server hit a socket collision? Why or why not?
 
 :::answer
-**Answer:** IP address, port, and protocol. A connection is a pair of sockets.
-
-1. Server 203.0.113.10:443.
-2. Client 198.51.100.20:51515.
-3. Both are documentation addresses.
-
-**Edges:** A file descriptor did not print.
+No collision occurs. The first client's 4-tuple is `(192.0.2.10, 51515, 203.0.113.10, 443)` and the second's is `(192.0.2.11, 51515, 203.0.113.10, 443)`. Because the source IP addresses differ, both 4-tuples are unique and the kernel routes them to separate connected sockets.
 :::
 
-3. Why are listen and accept different?
+2. You start a web server inside a Docker container bound to `127.0.0.1:8080` and publish `-p 8080:8080`, yet `curl localhost:8080` from the host fails. What will `ss -tulnp` show inside the container, and how do you fix it?
 
 :::answer
-**Answer:** Listen is the door. Accept is one client. Read happens on the connected socket.
-
-1. A backlog number did not print.
-2. One client was shown.
-3. GET /menu is the line from the URL walk.
-
-**Edges:** The body idli is not in this trace.
+`ss -tulnp` will show the server listening only on `127.0.0.1:8080` (the container's internal loopback), so forwarded traffic arriving on the container's `eth0` interface is rejected. Binding the server to `0.0.0.0:8080` fixes the issue immediately.
 :::
 
-4. Why is 51515 ephemeral?
-
-:::answer
-**Answer:** A high client port, fixed in the lesson. An OS can change it on a real run.
-
-1. A random call would change the print.
-2. Well-known belongs to the server.
-3. Two clients can reach the same 443 from different ports.
-
-**Edges:** TIME_WAIT did not print here.
-:::
-
-5. Why was there no bind?
-
-:::answer
-**Answer:** A string is deterministic. A real 443 brings a conflict and a permission.
-
-1. The ServerSocket class was not used.
-2. A firewall did not change.
-3. It did not go to Zerodha.
-
-**Edges:** 127.0.0.1 was not chosen either.
-:::
-
-6. What are the five things of a connection?
-
-:::answer
-**Answer:** Client IP address, client port, server IP address, server port, protocol.
-
-1. There is no handshake on UDP.
-2. NAT is not in this string.
-3. The same port can differ on TCP and UDP.
-
-**Edges:** Private 10.x was not used.
-:::
-
-## Assignment
-
-Print four port lines: 53 DNS, 80 HTTP, 443 HTTPS, ephemeral client port 51515. Then the socket trace: server 203.0.113.10:443 listen, client 198.51.100.20:51515, accept, read GET /menu, write 200. Write concept-model in the program that looks like a server. Do not call ServerSocket. Do not write a Zerodha host.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What do a port and the well-known numbers mean?
+How does a web server on a single port 443 handle thousands of concurrent users?
 ---
-A port is a 16-bit number, 0 to 65535, that picks the program. 53 is DNS, 80 is HTTP, 443 is HTTPS. 51515 is the lesson's client port, ephemeral, fixed so the print stays the same.
-
-0 to 1023 are privileged. We did not bind, so no extra permission is needed. 8080 did not print. An extra Zerodha port was not written.
+Port `443` is only the local port of the passive listening socket. For each incoming client handshake, `accept()` returns a separate connected socket file descriptor identified by the full 4-tuple `(clientIP, clientPort, serverIP, 443)`. As long as 4-tuples are unique and file descriptors (`ulimit -n`) are available, thousands of connections share port `443`.
 :::
 
 :::qa
-What is the difference between a socket and a connection?
+What is the difference between `listen()` and `accept()`?
 ---
-A socket is one end: IP address, port, protocol. A connection is a pair of sockets. Server 203.0.113.10:443 and client 198.51.100.20:51515. Both are documentation addresses.
-
-A file descriptor is the operating system's number, and it did not print. Java's Socket class was not used. A UDP socket is not in this trace, because GET assumes TCP.
+`listen()` converts a bound socket into a passive listening socket and allocates the kernel SYN and Accept queues for incoming handshakes. `accept()` dequeues one completed TCP connection from the Accept queue and returns a new connected socket file descriptor used for `read()` and `write()`.
 :::
 
 :::qa
-How are listen, accept, and read different?
+What is the difference between binding to `0.0.0.0` and `127.0.0.1`?
 ---
-Listen is the wait, the door. Accept takes one client and returns a connected socket. Read and write are on that connected socket, not on the listen socket.
-
-There is no backlog number. There is one client. GET /menu and 200 belong to earlier chapters. The body idli is left out of this trace on purpose.
+`127.0.0.1` is the loopback address, meaning only processes on the same host can connect (useful for local-only services). `0.0.0.0` is the IPv4 wildcard address, which binds to all network interfaces on the host so external clients and load balancers can connect.
 :::
 
 :::qa
-Why is concept-model on the socket trace?
+When does ephemeral port exhaustion happen and how do you prevent it?
 ---
-The print looks like a server and is not one. No thread slept, no port was taken, no firewall changed. A string keeps the print the same every run.
-
-If two people bind real 443, the second fails. The lesson does not want that conflict. The program does not go to Zerodha on 443. 127.0.0.1 was not chosen either.
+It happens when a client or reverse proxy rapidly opens and closes tens of thousands of short-lived connections to the same `dstIP:dstPort`, filling the OS ephemeral port range (`32768–60999` on Linux) with `TIME_WAIT` sockets. You prevent it with HTTP keep-alive connection pooling, adding source/destination IPs, or tuning port ranges.
 :::
-
-:::qa
-How are a TCP socket and a UDP socket different on one port?
----
-TCP is the end of a connection, with listen and accept. UDP is a number for a datagram, without a handshake. The same number 53 can be a different socket on each protocol.
-
-Five things: client IP address, client port, server IP address, server port, protocol. NAT can change a port on a real path. NAT is not in this string.
-:::
-
-:::qa
-Why should the URL walk and this chapter stay apart?
----
-The URL is the order of seven lines, from the browser to the response. This chapter is the door number and two sockets. It is one story, and the questions are separate.
-
-Show the print that was asked for. There is no live lab later. If there is a real server, use your own machine, a free port, and not a company's 443 as the target.
-:::
-

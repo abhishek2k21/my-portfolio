@@ -621,6 +621,225 @@
       status.textContent = english ? "Search index could not be loaded." : "Search index load nahi hua.";
     });
 
+  window.__learnTrack = function (name, detail) {
+    try {
+      document.dispatchEvent(new CustomEvent("learn:track", { detail: { name: name, data: detail || {} } }));
+      if (typeof window.gtag === "function") window.gtag("event", name, detail || {});
+    } catch (error) {
+      /* analytics is optional */
+    }
+  };
+
+  function setupGoalPicker() {
+    var picker = document.querySelector("[data-goal-picker]");
+    if (!picker) return;
+    var buttons = picker.querySelectorAll("[data-goal-set]");
+    var foot = picker.querySelector("[data-goal-foot]");
+    var summary = picker.querySelector("[data-goal-summary]");
+    var start = picker.querySelector("[data-goal-start]");
+    var courses = document.querySelectorAll(".home-course[data-track]");
+
+    function applyGoal(goal, persist) {
+      if (persist) {
+        try {
+          localStorage.setItem("learn-goal", goal);
+        } catch (error) {
+          /* ignore storage errors */
+        }
+        window.__learnTrack("goal_select", { goal: goal });
+      }
+      var activeBtn = null;
+      buttons.forEach(function (btn) {
+        var on = btn.getAttribute("data-goal-set") === goal;
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        if (on) activeBtn = btn;
+      });
+      courses.forEach(function (item) {
+        if (!goal || goal === "all") {
+          item.classList.remove("is-goal-dim", "is-goal-match");
+        } else {
+          var match = item.getAttribute("data-track") === goal;
+          item.classList.toggle("is-goal-match", match);
+          item.classList.toggle("is-goal-dim", !match);
+        }
+      });
+      if (foot && summary && start) {
+        if (goal && goal !== "all" && activeBtn) {
+          var english = englishNow();
+          summary.textContent = activeBtn.getAttribute(english ? "data-en" : "data-hi") || "";
+          start.setAttribute("href", activeBtn.getAttribute("data-goal-href") || "course/");
+          foot.hidden = false;
+        } else {
+          foot.hidden = true;
+        }
+      }
+    }
+
+    var saved = "all";
+    try {
+      saved = localStorage.getItem("learn-goal") || "all";
+    } catch (error) {
+      saved = "all";
+    }
+    applyGoal(saved, false);
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyGoal(btn.getAttribute("data-goal-set") || "all", true);
+      });
+    });
+
+    document.querySelectorAll("[data-lang-set]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var current = "all";
+        try { current = localStorage.getItem("learn-goal") || "all"; } catch (e) { current = "all"; }
+        applyGoal(current, false);
+      });
+    });
+  }
+
+  function setupChapterQuiz() {
+    var host = document.querySelector("[data-chapter-quiz]");
+    if (!host) return;
+    var chapterId = host.getAttribute("data-chapter-id") || "";
+
+    function readJson(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (error) {
+        /* ignore */
+      }
+    }
+
+    function bumpStreak() {
+      var today = new Date().toISOString().slice(0, 10);
+      var streak = readJson("learn-streak", { count: 0, lastDate: "" });
+      if (streak.lastDate === today) return streak.count || 1;
+      var yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      streak.count = streak.lastDate === yest ? (streak.count || 0) + 1 : 1;
+      streak.lastDate = today;
+      writeJson("learn-streak", streak);
+      return streak.count;
+    }
+
+    function snippet(text) {
+      var clean = String(text || "").replace(/\s+/g, " ").trim();
+      return clean.length > 130 ? clean.slice(0, 127) + "..." : clean;
+    }
+
+    function renderQuiz() {
+      var english = englishNow();
+      var view = document.querySelector(english ? ".lang-en" : ".lang-hi");
+      if (!view) return;
+      var qaNodes = Array.prototype.slice.call(view.querySelectorAll("details.qa"));
+      if (qaNodes.length < 4) {
+        host.hidden = true;
+        return;
+      }
+      host.hidden = false;
+      var items = qaNodes.slice(0, 5).map(function (node) {
+        var q = (node.querySelector("summary") || {}).textContent || "";
+        var a = (node.querySelector(".qa__a") || {}).textContent || "";
+        return { q: q.trim(), a: snippet(a) };
+      });
+      var scores = readJson("learn-quiz-scores", {});
+      var streak = readJson("learn-streak", { count: 0, lastDate: "" });
+      var best = scores[chapterId] ? scores[chapterId].best : null;
+      var state = { answered: {}, correct: 0, total: items.length };
+
+      host.innerHTML = "";
+      var head = document.createElement("div");
+      head.className = "quiz-box__head";
+      var h2 = document.createElement("h2");
+      h2.textContent = english ? "Quick Check Quiz (" + items.length + " Qs)" : "Quick Check Quiz (" + items.length + " sawal)";
+      var stats = document.createElement("p");
+      stats.className = "quiz-stats";
+      function paintStats() {
+        var bestTxt = best != null ? (english ? " · Best: " : " · Best: ") + best + "/" + items.length : "";
+        var streakTxt = streak.count ? (english ? " · Streak: " + streak.count + "d" : " · Streak: " + streak.count + " din") : "";
+        stats.textContent = (english ? "Score: " : "Score: ") + state.correct + "/" + items.length + bestTxt + streakTxt;
+      }
+      paintStats();
+      head.appendChild(h2);
+      head.appendChild(stats);
+      host.appendChild(head);
+
+      items.forEach(function (item, idx) {
+        var box = document.createElement("div");
+        box.className = "quiz-q";
+        var prompt = document.createElement("p");
+        prompt.className = "quiz-q__prompt";
+        prompt.textContent = (idx + 1) + ". " + item.q;
+        box.appendChild(prompt);
+
+        var pool = items.filter(function (_, j) { return j !== idx; }).map(function (x) { return x.a; });
+        var opts = [item.a].concat(pool.slice(0, 3));
+        opts.sort(function (a, b) {
+          return ((a.length + idx * 7) % 11) - ((b.length + idx * 5) % 11);
+        });
+
+        var list = document.createElement("div");
+        list.className = "quiz-opts";
+        opts.forEach(function (optText) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-opt";
+          btn.textContent = optText;
+          btn.addEventListener("click", function () {
+            if (state.answered[idx]) return;
+            state.answered[idx] = true;
+            var ok = optText === item.a;
+            if (ok) state.correct += 1;
+            Array.prototype.forEach.call(list.children, function (sibling) {
+              sibling.disabled = true;
+              if (sibling.textContent === item.a) sibling.classList.add("quiz-opt--ok");
+              else if (sibling === btn && !ok) sibling.classList.add("quiz-opt--bad");
+            });
+            if (Object.keys(state.answered).length === items.length) {
+              var prev = scores[chapterId] ? scores[chapterId].best : 0;
+              best = Math.max(prev, state.correct);
+              scores[chapterId] = { best: best, total: items.length };
+              writeJson("learn-quiz-scores", scores);
+              streak.count = bumpStreak();
+              window.__learnTrack("quiz_complete", { chapter: chapterId, score: state.correct, total: items.length });
+            }
+            paintStats();
+          });
+          list.appendChild(btn);
+        });
+        box.appendChild(list);
+        host.appendChild(box);
+      });
+
+      var foot = document.createElement("div");
+      foot.className = "quiz-box__foot";
+      var retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "btn btn--ghost";
+      retry.textContent = english ? "Retry quiz" : "Dobara try karo";
+      retry.addEventListener("click", renderQuiz);
+      foot.appendChild(retry);
+      host.appendChild(foot);
+    }
+
+    renderQuiz();
+    document.querySelectorAll("[data-lang-set]").forEach(function (btn) {
+      btn.addEventListener("click", renderQuiz);
+    });
+  }
+
+  setupGoalPicker();
+  setupChapterQuiz();
+
   window.__learnRerender = function () {
     render(input ? input.value : "");
   };

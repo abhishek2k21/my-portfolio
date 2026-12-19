@@ -2,275 +2,122 @@
 title: "URL type karna"
 slug: typing-a-url
 section: cs-fundamentals
-description: "Browser, DNS, TCP, TLS, HTTP, server, response. Is order mein. missing.local par TCP se pehle ruk jao."
+description: "Browser mein URL type karne se page render hone tak ka poora safar: cache check, DNS lookup, TCP handshake, TLS negotiation, HTTP request, aur DOM parsing."
 tags: [url, dns, tcp, tls, http]
+template: concept
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Browser woh program hai jo address bar dikhata hai aur request shuru karta hai. URL ka matlab Uniform Resource Locator hai, poora pata: scheme, host, path. Scheme https hai, matlab TLS ke saath HTTP. Host example.local hai, machine ka naam. Path /menu hai, resource. Amazon ki dukaan yeh URL nahi hai. Hum unka homepage type nahi kar rahe. example.local padhai ka naam hai. TypeUrlDemo saat line is order mein print karta hai: browser, DNS, TCP, TLS, HTTP, server, response.
+"What happens when you type a URL in the browser and press Enter?" — yeh SDE interviews ka sabse classic systems question hai kyunki is ek sawal mein DNS, TCP, TLS, HTTP, load balancers, caching, aur browser rendering sab ek saath test ho jaate hain. Production mein jab page slow khulta hai, to yahi step-by-step timeline batati hai ki time DNS mein gaya, TLS mein, server TTFB mein, ya frontend rendering mein.
 
-DNS Domain Name System hai, naam ko IP address mein badalta hai. IP address machine ka number hai. 203.0.113.10 documentation range hai, kisi dukaan ka server nahi. TCP Transmission Control Protocol hai, connection. Handshake us connection ke teen messages hain. Port number hai jo us machine par program chunta hai. 443 HTTPS ka usual port hai. TLS Transport Layer Security hai, encryption. HTTP Hypertext Transfer Protocol hai, request aur response. Server woh program hai jo jawab banata hai. Response status aur body hai. 200 success hai. Body yahan idli hai. Koi socket nahi khulta. Comment concept-model hai.
+## Definition
 
-## 1. Browser
+URL type karke Enter dabane par browser ek ordered pipeline chalaata hai: URL parse karna, browser/HSTS/DNS cache check karna, DNS se server IP nikaalna, TCP 3-way handshake aur TLS handshake karna, encrypted HTTP `GET` request bhejna, server se response (`200 OK` HTML) receive karna, aur HTML/CSS/JS ko parse karke screen par pixels paint karna.
 
-### 1.1 URL ke teen tukde
+Socho ek restaurant order: pehle aap check karte ho ki menu card pehle se table par hai ya nahi (cache), phir reception se table number poochte ho (DNS), host se handshake karke seat lete ho (TCP + TLS), order dete ho (HTTP `GET`), aur dish aane par plate lagate ho (DOM render).
 
-Pehli print line hai: 1 browser reads https://example.local/menu. Browser ne abhi tak network nahi chhua. Usne string tod kar scheme, host, aur path nikaale. Query string, woh ? ke baad ka hissa, yahan nahi hai. Fragment, # ke baad, server tak jaata bhi nahi, browser ke andar rehta hai. Hamne fragment nahi likha. Amazon ka product path yahan nahi hai. Sirf /menu hai, taaki aage ki lines ek hi resource par rahein.
+## How it works
 
-https aur http alag scheme hain. http port 80 sochta hai aur TLS nahi. https port 443 sochta hai aur TLS maangta hai. Browser scheme dekh kar agla kaam choose karta hai. Galat scheme se aap bina encryption ke baat kar sakte ho. Is walk mein scheme https hai, isliye line 4 TLS hai. Scheme ko host mat samjho. Host naam hai. Scheme niyam hai.
+### 1. URL Parsing, HSTS, aur DNS Lookup
 
-### 1.2 Saat line ka order
+Browser sabse pehle URL (`https://shop.example.com/orders`) ko scheme (`https`), host (`shop.example.com`), port (`443` default), aur path (`/orders`) mein todta hai. Agar user ne `http://` type kiya ho aur domain **HSTS (HTTP Strict Transport Security)** preload list mein ho, to browser bina unencrypted request bheje khud use `https://` mein upgrade kar deta hai.
 
-TypeUrlDemo ka order badalna mana hai. 1 browser. 2 DNS example.local se 203.0.113.10. 3 TCP handshake us address ke port 443 par. 4 TLS handshake. 5 HTTP GET /menu. 6 server builds the menu. 7 response 200 body=idli. Agar aap TLS ko DNS se pehle karo, aapke paas abhi number hi nahi. Agar HTTP ko TLS se pehle bhejo, path wire par khula reh sakta hai. Order hi suraksha aur sahi machine hai. Amazon jaisa system bhi naam se shuru hota hai. Hum unki machine nahi chhu rahe.
+Phir browser cache check karta hai: agar valid HTTP cache (`Cache-Control: max-age`) maujood ho to network call hi skip ho jaati hai. Cache miss par DNS lookup chalta hai (browser DNS cache -> OS `/etc/hosts` & OS cache -> recursive resolver -> root/TLD/authoritative). Agar domain invalid ho (`NXDOMAIN`), to pipeline yahin ruk jaati hai aur TCP connect nahi hota.
 
-Har line ek pehle wali par tikti hai. Browser URL todta hai. DNS number deta hai. TCP us number tak connection banata hai. TLS us connection ko encrypt karti hai. HTTP path maangta hai. Server body banata hai. Response client ko 200 aur idli deta hai. Is paragraph ko yaad rakho. Aage ke sections isi order ko kholte hain, ulta nahi. Koi line beech mein jump nahi karti.
+### 2. TCP, TLS, HTTP, aur Browser Rendering
 
-concept-model: 1 browser, 2 DNS, 3 TCP port 443, 4 TLS, 5 HTTP GET /menu, 6 server, 7 response 200 body=idli.
+IP milne par browser destination port (`443`) par **TCP 3-way handshake** (`SYN`, `SYN-ACK`, `ACK`) karta hai, aur phir **TLS handshake** mein server certificate verify karke symmetric session key aur ALPN (`h2` ya `http/1.1`) negotiate karta hai.
 
-```java TypeUrlDemo.java run
-public class TypeUrlDemo {
-    public static void main(String[] args) {
-        // concept-model: browser, DNS, TCP, TLS, HTTP, server, response. Sample addresses only.
-        System.out.println("1 browser reads https://example.local/menu");
-        System.out.println("2 DNS example.local -> 203.0.113.10");
-        System.out.println("3 TCP handshake with 203.0.113.10 port 443");
-        System.out.println("4 TLS handshake");
-        System.out.println("5 HTTP GET /menu");
-        System.out.println("6 server builds the menu");
-        System.out.println("7 response 200 body=idli");
-    }
-}
-```
+Uske baad encrypted tunnel mein `GET /orders HTTP/2` jaata hai. Request CDN / reverse proxy / L7 load balancer se hokar backend application server tak pahunchti hai, jo database/cache se data laakar `200 OK` HTML (ya `301`/`302` redirect) bhejta hai. Browser HTML parse karke **DOM** aur CSS parse karke **CSSOM** banata hai, dono ko mila kar **Render Tree** tayaar karta hai, layout compute karta hai, aur GPU par pixels paint karta hai.
 
-**Expected output**
-
-```output
-1 browser reads https://example.local/menu
-2 DNS example.local -> 203.0.113.10
-3 TCP handshake with 203.0.113.10 port 443
-4 TLS handshake
-5 HTTP GET /menu
-6 server builds the menu
-7 response 200 body=idli
-```
-
-## 2. DNS
-
-### 2.1 Naam se number
-
-Line 2 hai: 2 DNS example.local -> 203.0.113.10. A record naam ko IPv4 se jodta hai. IPv4 dotted number hai. Resolver woh hissa hai jo sawal poochhta hai. Yahan resolver ek map hai, pehle chapter jaisa, aur is file ne map dubara nahi likha. Usne jawab seedha print kiya. 203.0.113.10 test range hai. Amazon ka IP yahan nahi likha gaya. Agar number galat ho, baaki chhe line galat machine par jaayengi. Isliye DNS doosra hai, pehla network step.
-
-Cache purana jawab rakh sakta hai. TTL uski der hai. Is walk mein cache ki line nahi hai, taaki order saaf rahe. Bolo: real browser cache dekh sakta hai, phir poochhta hai. Lesson seedha jawab dikhata hai. NXDOMAIN, matlab naam zone mein nahi, is section ka success path nahi hai. Woh aakhri section mein walk ko rokega. Yahan naam mil gaya.
-
-### 2.2 Number ke bina aage nahi
-
-TCP hostname se nahi, number se juda hai is picture mein. Browser pehle DNS karta hai, phir SYN bhejta hai. Agar aap line 3 ko line 2 se pehle likho, reader ko lagta hai handshake hawa mein hai. Print ne yeh order rakha. Port 443 line 3 par hai, number ke saath. Port akela kaafi nahi. Same port kai machines par hota hai. Machine IP se chunti hai, program port se.
-
-IPv6 AAAA record hota. Is walk mein nahi hai. Bolo: lesson IPv4 dikhata hai. Dono families ko ek number mat bana dena. Amazon ke paas kai addresses ho sakte hain. Hum ek bhi unka nahi likh rahe. Documentation number kaafi hai order samajhne ke liye. Walk IPv4 par hi tikta hai.
-
-## 3. TCP phir TLS
-
-### 3.1 Port 443 par handshake
-
-Line 3: 3 TCP handshake with 203.0.113.10 port 443. Handshake SYN, SYN-ACK, ACK hai, pichhle chapter ke numbers ke saath. Is file ne seq=100 dubara nahi likha, taaki walk ki line chhoti rahe. Connection established ke baad hi app bytes bhejta hai. Port 443 ka matlab hai is machine par woh program jo HTTPS sunta hai. 80 HTTP hota, bina TLS. Humne 80 is walk mein nahi chuna, kyunki scheme https hai. Galat port par sahi IP bhi galat program hai.
-
-Client ka apna port bhi hota hai, ephemeral, ek connection ke liye. Woh is line mein nahi hai. Server port 443 fix si kahani hai. Client port baad ke chapter mein 51515 bankar aayega. Yahan usse chhupaya, taaki saat line mein server ka darwaza saaf dikhe. Dono ports milkar connection identify karte hain. Ek port akela nahi.
-
-### 3.2 TLS handshake
-
-Line 4: 4 TLS handshake. TLS TCP ke upar aur HTTP ke neeche baithta hai. Pehle keys, phir HTTP bytes encrypt. Certificate server ka naam check karta hai, taaki aap galat machine se baat na karo jab DNS ya koi beech wala bhatka de. Is print mein certificate nahi hai. example.local ka real cert nahi banaya. Bolo: order TCP, phir TLS, phir HTTP. Certificate ka byte dump alag sawal hai. Wire par idli nahi dikhega, pehle HTTP chapter jaisa ciphertext.
-
-Agar TLS fail ho, HTTP line 5 shuru mat karo. Warning ignore karke aage badhna wahi galti hai jo certificate avoid karti hai. Lesson mein fail TLS print nahi hua. Success path line 4 ke baad line 5 hai. Rukna sirf tab dikhaya gaya hai jab DNS hi na mile, aakhri program mein. Do rukne alag hain: naam nahi, ya naam hai par TLS nahi mana. Unhe ek mat bolo.
-
-## 4. HTTP, server, response
-
-### 4.1 Ant ki teen line
-
-Line 5 HTTP GET /menu hai. GET method hai, padhna, body nahi bhejna. Path wahi hai jo browser ne URL se nikala. Line 6 server builds the menu. Server application hai jo request padh kar jawab banati hai. Woh TCP nahi hai. Line 7 response 200 body=idli. Status code 200 ka matlab safal. Body data hai, yahan idli. 404 hota agar path na milta. Hamne 404 is success walk mein nahi rakha. Amazon ka order page nahi hai. idli example hai.
-
-Poora walk ek saans mein: browser URL padhta hai, DNS number deta hai, TCP 443 par connection banata hai, TLS chhupata hai, HTTP GET maangta hai, server menu banata hai, response 200 aur idli lautata hai. Saat numbers, saat kaam. Interview mein isi order mein bolo. Beech mein QUIC ya HTTP/2 ka naam tab do jab poochha jaaye. Default walk yahi saat line hai. Company ka latency number mat jodo.
-
-### 4.2 Naam na mile to ruk jao
-
-UrlFailDemo paanch line hai. 1 browser reads https://missing.local/menu. 2 DNS missing.local -> NXDOMAIN. stop before TCP. no TLS. no HTTP. NXDOMAIN ka matlab naam zone mein nahi. Null ko address mat banao, DNS chapter wahi kehta tha. Yahan asar dikhta hai: bina number ke handshake nahi. Log phir bhi koi purana IP try karte hain. Woh andaza hai. Andaza galat dukaan khol sakta hai. Amazon ke kisi IP par fallback mat likho. Print ruk jaata hai.
-
-Do programs ka farq sirf naam ka milna hai. example.local saat line tak jaata hai. missing.local do line ke baad rukta hai. Dono concept-model hain. Dono example.local ko company nahi banate. Agla chapter port aur socket hai: 443, 80, 53, aur client ka 51515. Woh darwaze ka number hai. Yeh chapter un darwazon tak pahunchne ka order tha.
-
-concept-model: missing.local NXDOMAIN, stop before TCP, no TLS, no HTTP. Koi address invent nahi.
-
-```java UrlFailDemo.java run
-public class UrlFailDemo {
-    public static void main(String[] args) {
-        // concept-model: DNS has no answer, so TCP, TLS, and HTTP never start.
-        System.out.println("1 browser reads https://missing.local/menu");
-        System.out.println("2 DNS missing.local -> NXDOMAIN");
-        System.out.println("stop before TCP");
-        System.out.println("no TLS");
-        System.out.println("no HTTP");
-    }
-}
-```
-
-**Expected output**
-
-```output
-1 browser reads https://missing.local/menu
-2 DNS missing.local -> NXDOMAIN
-stop before TCP
-no TLS
-no HTTP
-```
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: I type a URL and I say seven steps: browser, DNS, TCP, TLS, HTTP, server, response. | Main URL type karta hoon aur saat steps bolta hoon: browser, DNS, TCP, TLS, HTTP, server, response.
-line: The scheme is https, the host is example.local, and the path is /menu. | Scheme https hai, host example.local hai, aur path /menu hai.
-line: DNS gives 203.0.113.10, a documentation address, before any handshake. | DNS 203.0.113.10 deta hai, documentation address, handshake se pehle.
-line: TCP connects on port 443, then TLS, then HTTP GET /menu. | TCP port 443 par judta hai, phir TLS, phir HTTP GET /menu.
-line: The server builds the menu and the response is 200 with body idli. | Server menu banata hai aur response 200 hai body idli ke saath.
-line: On missing.local I stop at NXDOMAIN, before TCP, TLS, and HTTP. | missing.local par main NXDOMAIN par rukta hoon, TCP, TLS, aur HTTP se pehle.
+:::diagram
+title: End-to-end journey of typing a URL
+caption: Browser cache miss ke baad request DNS, TCP, TLS, HTTP origin, aur browser render pipeline se step-by-step guzarti hai.
+lane: Browser Cache Check | DNS Lookup (A/AAAA) | TCP + TLS 1.3 | HTTP GET & Origin 200 | DOM + CSSOM Render
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+### Phase breakdown and failure modes
+
+| Phase | Protocol / Layer | Typical Cold Time | Common Failure Signal |
+| --- | --- | --- | --- |
+| DNS Lookup | UDP/53 (DoH/53) | 5–40 ms | `NXDOMAIN` or DNS timeout |
+| TCP Handshake | TCP (L4) | 1 RTT (10–80 ms) | Connection refused (`RST`) or firewall drop |
+| TLS Handshake | TLS 1.3 (L6/L7) | 1 RTT (10–80 ms) | Expired certificate or untrusted CA |
+| HTTP Request -> TTFB | HTTP/2 (L7) | 20–300 ms | `404`, `429`, `502`, `504` |
+| Download + Render | Browser Engine | 50–500 ms | Render-blocking JS/CSS, large images |
+
+## Example
+
+`curl -w` (write-out) format se aap terminal mein URL pipeline ke har phase ka exact time seconds mein measure kar sakte ho: DNS lookup, TCP connect, TLS handshake, server TTFB, aur total time.
+
+```sh
+curl -s -o /dev/null -w "dns=%{time_namelookup}s\ntcp=%{time_connect}s\ntls=%{time_appconnect}s\nttfb=%{time_starttransfer}s\ntotal=%{time_total}s\ncode=%{http_code}\n" https://example.com/
+```
+
+```output
+dns=0.014210s
+tcp=0.036840s
+tls=0.079120s
+ttfb=0.118450s
+total=0.121900s
+code=200
+```
+
+Dhyaan rakho ki `curl -w` cumulative timestamps report karta hai start se lekar: DNS `14.2 ms` mein khatam hua, TCP connect `36.8 ms` par complete hua (matlab TCP handshake mein `36.8 - 14.2 = 22.6 ms` lage), TLS handshake `79.1 ms` par complete hua (`42.3 ms` TLS cost), aur pehla response byte (`ttfb`) `118.4 ms` par aaya (`39.3 ms` server processing + network return). Total transfer `121.9 ms` mein `200` status ke saath poora hua.
+
+## Common mistakes
+
+- Yeh bhool jaana ki `curl -w` ke `time_connect` aur `time_appconnect` cumulative hote hain, per-step delta nahi. Har step ka alag duration nikaalne ke liye pichle timestamp ko ghatana padta hai.
+- Har URL walk mein DNS ko seedha root nameserver par bhej dena. Asal mein browser cache, OS cache, `/etc/hosts`, aur recursive resolver cache pehle check hote hain — warm load par DNS `0 ms` lagta hai.
+- TLS ko DNS se pehle bol dena ya TCP se pehle HTTP bol dena. Bina IP address ke TCP `SYN` nahi ja sakta, aur bina TCP connection ke TLS handshake aur HTTP request nahi chal sakte (QUIC/HTTP/3 ko chhod kar jahan UDP + TLS ek saath chalta hai).
+- HTML aate hi kaam khatam maan lena. Interviewer browser ke DOM, CSSOM, render-blocking `<script>`, aur subresource (CSS/JS/API) fetches ka zikr bhi sunna chahta hai.
 
 ## Summary
 
-- **1. Browser.** Pehli print line hai: 1 browser reads https://example.local/menu. Browser ne abhi tak network nahi chhua. Usne string tod kar scheme, host, aur path nikaale. Query string, woh ? ke baad ka hissa, yahan nahi hai. Fragment, # ke baad, server tak jaata bhi nahi, browser ke andar rehta hai. Hamne fragment nahi likha. Amazon ka product path yahan nahi hai. Sirf /menu hai, taaki aage ki lines ek hi resource par rahein.
-- **2. DNS.** Line 2 hai: 2 DNS example.local -> 203.0.113.10. A record naam ko IPv4 se jodta hai. IPv4 dotted number hai. Resolver woh hissa hai jo sawal poochhta hai. Yahan resolver ek map hai, pehle chapter jaisa, aur is file ne map dubara nahi likha. Usne jawab seedha print kiya. 203.0.113.10 test range hai. Amazon ka IP yahan nahi likha gaya. Agar number galat ho, baaki chhe line galat machine par jaayengi. Isliye DNS doosra hai, pehla network step.
-- **3. TCP phir TLS.** Line 3: 3 TCP handshake with 203.0.113.10 port 443. Handshake SYN, SYN-ACK, ACK hai, pichhle chapter ke numbers ke saath. Is file ne seq=100 dubara nahi likha, taaki walk ki line chhoti rahe. Connection established ke baad hi app bytes bhejta hai. Port 443 ka matlab hai is machine par woh program jo HTTPS sunta hai. 80 HTTP hota, bina TLS. Humne 80 is walk mein nahi chuna, kyunki scheme https hai. Galat port par sahi IP bhi galat program hai.
-- **4. HTTP, server, response.** Line 5 HTTP GET /menu hai. GET method hai, padhna, body nahi bhejna. Path wahi hai jo browser ne URL se nikala. Line 6 server builds the menu. Server application hai jo request padh kar jawab banati hai. Woh TCP nahi hai. Line 7 response 200 body=idli. Status code 200 ka matlab safal. Body data hai, yahan idli. 404 hota agar path na milta. Hamne 404 is success walk mein nahi rakha. Amazon ka order page nahi hai. idli example hai.
-- **5. Edge.** example.local padhai ka naam hai.
+- **Ordered pipeline.** URL parse -> cache/HSTS check -> DNS -> TCP -> TLS -> HTTP -> DOM/CSSOM render.
+- **Early stops.** DNS par `NXDOMAIN`, TCP par firewall drop, ya TLS par expired cert aane par aage ke steps kabhi run nahi hote.
+- **Warm vs Cold.** Browser cache, DNS TTL, aur HTTP keep-alive/TLS resumption warm loads par latency ko kaafi kam kar dete hain.
+- **Backend + Frontend.** Server `200 OK` HTML bhejta hai, uske baad browser DOM, CSSOM, layout, aur paint chalaata hai.
+- **Measure with curl.** `curl -w` se `time_namelookup`, `time_connect`, `time_appconnect`, aur `time_starttransfer` dekh kar bottleneck turant alag hota hai.
 
-## Practice Questions
+## Practice
 
-1. Saat line ka order kya hai?
-
-:::answer
-**Jawab:** Browser, DNS, TCP port 443, TLS, HTTP GET /menu, server builds the menu, response 200 body=idli.
-
-1. Scheme https hai.
-2. Host example.local hai.
-3. Path /menu hai.
-
-**Edges:** Order ulta mat karo.
-:::
-
-2. URL ke tukde kya hain?
+1. Agar `curl -w` mein `dns=0.004s`, `tcp=0.025s`, `tls=0.068s`, aur `ttfb=2.450s` dikhe, to bottleneck network handshake mein hai ya origin server processing mein?
 
 :::answer
-**Jawab:** Scheme niyam, host naam, path resource. Fragment server tak nahi jaata.
-
-1. http 80 sochta hai, https 443.
-2. Query yahan nahi hai.
-3. Amazon ka path nahi hai.
-
-**Edges:** example.local padhai ka naam hai.
+Bottleneck origin server processing (TTFB) mein hai. DNS sirf `4 ms`, TCP `21 ms`, aur TLS `43 ms` mein complete ho gaya, lekin server se pehla byte aane mein `2.450 - 0.068 = 2.382` seconds lage — matlab backend code, database query, ya upstream API slow hai.
 :::
 
-3. DNS is walk mein kya deta hai?
+2. User browser mein `http://bank.example.com` type karta hai, aur domain HSTS preload list mein hai. Kya browser pehle port 80 par plaintext request bhejega?
 
 :::answer
-**Jawab:** example.local se 203.0.113.10. Documentation range. Company ka IP nahi.
-
-1. A record IPv4 hai.
-2. Bina number TCP nahi.
-3. Cache ki line is print mein nahi.
-
-**Edges:** Galat number baaki lines ko galat machine bhejta hai.
+Nahi. HSTS preload list mein hone ki wajah se browser network par koi bhi port 80 plaintext HTTP request bheje bina khud URL ko `https://bank.example.com` par rewrite kar deta hai aur seedha port 443 par connect karta hai.
 :::
 
-4. TLS HTTP se pehle kyun?
-
-:::answer
-**Jawab:** Taaki path aur body wire par plain na hon. Pehle TCP, phir TLS, phir GET.
-
-1. Certificate is print mein nahi.
-2. TLS fail par GET mat chalu karo.
-3. 80 is walk mein nahi, scheme https hai.
-
-**Edges:** Ciphertext pehle HTTP chapter mein tha.
-:::
-
-5. 200 aur body kya hain?
-
-:::answer
-**Jawab:** 200 success status hai. Body data hai, idli. Server ne menu banaya.
-
-1. GET padhta hai, body nahi bhejta.
-2. 404 is success walk mein nahi.
-3. Server TCP nahi hai.
-
-**Edges:** Latency ka company number mat jodo.
-:::
-
-6. missing.local par kya rukta hai?
-
-:::answer
-**Jawab:** DNS NXDOMAIN, phir stop before TCP, no TLS, no HTTP.
-
-1. Purana IP try mat karo.
-2. Amazon IP fallback nahi.
-3. Dono programs concept-model hain.
-
-**Edges:** Naam milne aur TLS fail alag rukne hain.
-:::
-
-## Assignment
-
-Saat line print karo: browser https://example.local/menu, DNS se 203.0.113.10, TCP port 443, TLS, HTTP GET /menu, server builds the menu, response 200 body=idli. Phir missing.local par NXDOMAIN ke baad stop before TCP, no TLS, no HTTP. Comment concept-model. Amazon ka path ya IP mat likhna. Socket mat kholna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-URL type karte hi kaun se saat kaam order mein hote hain?
+Browser mein URL type karne se page dikhne tak ke main steps kya hain?
 ---
-Browser URL padhta hai. DNS naam ko IP deta hai. TCP port 443 par handshake karta hai. TLS encrypt karta hai. HTTP GET /menu bhejta hai. Server menu banata hai. Response 200 aur body idli deta hai.
-
-Order mat badlo. TLS se pehle number chahiye. HTTP se pehle TLS, warna path khula reh sakta hai. example.local Amazon ki dukaan nahi hai. Address documentation range hai.
+Pehle browser URL parse karta hai aur HTTP cache/HSTS check karta hai. Cache miss par DNS lookup (browser -> OS -> recursive resolver -> root/TLD/authoritative) se IP milta hai. Phir TCP 3-way handshake aur TLS handshake ke baad encrypted HTTP `GET` request jaati hai. Server `200 OK` HTML return karta hai, jise browser DOM aur CSSOM mein parse karke layout aur paint karta hai.
 :::
 
 :::qa
-Scheme, host, path, aur fragment alag kya hain?
+Agar server `301 Moved Permanently` return kare to browser kya karta hai?
 ---
-Scheme niyam hai, https ya http. Host naam hai, example.local. Path resource hai, /menu. Fragment # ke baad browser ke andar rehta hai, server tak nahi jaata.
-
-http port 80 aur bina TLS. https port 443 aur TLS. Query ? yahan nahi hai. Amazon ka product path is string mein nahi hai.
+Browser response ke `Location` header mein diya naya URL padhta hai aur us naye URL ke liye pipeline dobara chalata hai (agar naya host alag ho to naya DNS + TCP + TLS, ya same host ho to existing keep-alive connection reuse). `301` ko browser cache bhi kar sakta hai.
 :::
 
 :::qa
-Line 2 aur line 3 ek doosre par kaise tikte hain?
+Warm page load cold page load se itna fast kyun hota hai?
 ---
-Line 2 DNS se 203.0.113.10 deta hai. Line 3 usi number par port 443 se handshake karti hai. Bina number handshake hawa mein hai. Port akela machine nahi chunta.
-
-A record IPv4 hai. IPv6 is walk mein nahi. Galat IP baaki lines ko galat machine bhejta hai. Company ka address likha nahi gaya.
+Warm load par DNS record local cache mein hota hai, HTTP assets (`Cache-Control` / `ETag`) disk/memory cache se mil sakte hain, aur active TCP + TLS connections keep-alive ya TLS session resumption (0-RTT/1-RTT) se reuse ho jaate hain, jisse kai round-trips bach jaate hain.
 :::
 
 :::qa
-TLS is walk mein kahan baithta hai?
+Latency debug karte waqt aap DNS, TLS, aur server processing ko kaise alag karoge?
 ---
-TCP ke baad aur HTTP se pehle, line 4. Keys, phir GET encrypt. Certificate naam check karta hai, par is print mein certificate nahi hai.
-
-TLS fail ho to GET shuru mat karo. Woh rukna NXDOMAIN wale rukne se alag hai. NXDOMAIN par TCP hi nahi banta. Wire par idli plain nahi dikhta.
+`curl -w` ke `time_namelookup`, `time_connect`, `time_appconnect`, aur `time_starttransfer` timestamps print karke. Inke beech ke deltas batate hain ki waqt DNS resolution mein laga, TCP/TLS handshake mein, ya backend TTFB mein.
 :::
-
-:::qa
-Server aur response ka matlab kya hai?
----
-Server application hai jo menu banati hai, line 6. Woh TCP nahi hai. Response line 7 status 200 aur body idli hai. 200 safal hai. GET ne body nahi bheji.
-
-404 success walk mein nahi hai. QUIC ya HTTP/2 tab bolo jab poochha jaaye. Company ka latency mat jodo. idli example hai.
-:::
-
-:::qa
-missing.local walk ko kahan kaat-ta hai?
----
-Browser URL padhta hai, DNS NXDOMAIN deta hai, phir stop before TCP, no TLS, no HTTP. Naam nahi mila to number nahi, to handshake nahi.
-
-Purana IP try mat karo aur kisi company ke address par fallback mat likho. example.local wala program saat line tak jaata hai. Dono concept-model hain.
-:::
-

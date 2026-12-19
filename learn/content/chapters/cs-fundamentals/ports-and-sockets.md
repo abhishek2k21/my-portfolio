@@ -2,269 +2,122 @@
 title: "Port aur socket"
 slug: ports-and-sockets
 section: cs-fundamentals
-description: "53 DNS, 80 HTTP, 443 HTTPS, client port 51515. Socket IP aur port ka pair hai. Koi bind nahi."
+description: "IP machine ko pehchaanta hai aur port us machine par chal rahi service ko. Ek TCP connection 4-tuple socket pair se uniquely identify hota hai."
 tags: [port, socket, listen, ephemeral]
+template: concept
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Port ek number hai jo us machine par program chunta hai. Range 0 se 65535 tak hoti hai, kyunki number 16 bit ka hai. Well-known ports chhote numbers hain jin ka matlab log maan chuke hain: 53 DNS, 80 HTTP, 443 HTTPS. Ephemeral port woh ooncha number hai jo client ek connection ke liye leta hai. Is lesson mein woh 51515 fix hai, taaki print badle nahi. Asli operating system koi free ooncha port chunega aur number har run badal sakta hai. Zerodha ka login port yahan nahi hai. Hum unke server se connect nahi kar rahe.
+Jab ek hi Linux server par Nginx (port 443), PostgreSQL (port 5432), aur aapka Java backend (port 8080) ek saath chal rahe hote hain, to OS ports ke zariye hi har incoming packet ko sahi process tak pahunchaata hai. Aur jab production mein `Address already in use` ya `Too many open files` error aata hai, to uske peeche listening sockets, ephemeral port exhaustion, ya file descriptor limits hote hain. Interviewer `listen()` vs `accept()`, 4-tuple uniqueness, aur `ss -tulnp` reading zaroor test karte hain.
 
-Socket ek kinara hai: IP address, port, aur protocol. Protocol TCP ya UDP hota hai. Connection do sockets ka pair hai, client aur server. Listen ka matlab server ka socket wait karta hai. Accept ka matlab ek aane wali connection pakdi gayi aur ab padhna likhna chalu. Bind ka matlab socket ko address aur port se chipkana. Is chapter mein bind nahi hota. SocketTraceDemo comment mein concept-model kehta hai, kyunki koi real port nahi khulta. PortMapDemo sirf naam print karta hai. 203.0.113.10 aur 198.51.100.20 dono documentation ranges hain.
+## Definition
 
-## 1. Well-known ports
+**Port** ek 16-bit unsigned integer (`0` se `65535`) hai jo ek host ke andar specific network service ya endpoint ko identify karta hai. **Socket** OS kernel ka ek communication endpoint (aur file descriptor) hai jo IP address, port, aur transport protocol ko jodta hai; ek active TCP connection apne **4-tuple** `(source_ip, source_port, dest_ip, dest_port)` se uniquely identify hota hai.
 
-### 1.1 Teen darwaze
+Socho ek apartment building: building ka street address **IP** hai, aur har flat ka door number **Port** hai. Jab ek courier (TCP packet) building par aata hai, to flat number dekh kar sahi ghar (process) ko milta hai; aur jab do alag clients ek hi flat par call karte hain, to dono ke return address (client IP + ephemeral port) alag hone se baatcheet mix nahi hoti.
 
-PortMapDemo char line print karta hai: port 53 DNS, port 80 HTTP, port 443 HTTPS, ephemeral client port 51515. Yeh program server ka natak nahi karta. Comment kehta hai yeh in ports ko kholta nahi. 53 par DNS sawal aata hai, aksar UDP, kabhi TCP. 80 par plain HTTP. 443 par HTTPS, matlab TLS ke baad HTTP. Scheme ne URL chapter mein port choose kiya tha. Yahan wahi number akela khada hai, taaki aap use yaad rakho. Zerodha in teen ko use kar sakta hai publicly. Unka extra port hum nahi jaante aur likh nahi rahe.
+## How it works
 
-0 se 1023 tak ke ports aksar privileged maane jaate hain. Unhe bind karne ke liye machine par extra ijazat chahiye hoti hai. Hamne bind kiya hi nahi, isliye ijazat ka sawal nahi uthta. 8080 jaisa ooncha number aksar bina us ijazat ke app ke liye use hota hai, development mein. Lesson ka server number 443 hai, story mein. 8080 print nahi hua. Galat port par sahi IP phir bhi galat program hai, URL wale walk ka hi point.
+### Port Ranges aur Ephemeral Ports
 
-Sirf naam: 53 DNS, 80 HTTP, 443 HTTPS, client 51515. Koi port open nahi hota.
+16-bit port space teen ranges mein bat-ta hai:
+- **Well-known ports (`0–1023`):** Standard services ke liye reserved, jaise `22` (SSH), `53` (DNS), `80` (HTTP), `443` (HTTPS). Linux par inhe bind karne ke liye root ya `CAP_NET_BIND_SERVICE` chahiye.
+- **Registered ports (`1024–49151`):** Databases aur app servers ke liye commonly used, jaise `3306` (MySQL), `5432` (PostgreSQL), `6379` (Redis), `8080` (HTTP alt).
+- **Dynamic / Ephemeral ports (`49152–65535`, Linux default `32768–60999`):** Jab client outgoing connection kholta hai, to OS automatically ek free ephemeral port assign karta hai.
 
-```java PortMapDemo.java run
-public class PortMapDemo {
-    public static void main(String[] args) {
-        // Names of well-known ports. This program does not open any of them.
-        System.out.println("port 53 DNS");
-        System.out.println("port 80 HTTP");
-        System.out.println("port 443 HTTPS");
-        System.out.println("ephemeral client port 51515");
-    }
-}
-```
+### Server Socket Lifecycle: bind, listen, accept
 
-**Expected output**
+Ek TCP server chaar syscalls se start hota hai: `socket()` ek kernel socket object banata hai, `bind(0.0.0.0:443)` use local IP aur port par chipkaata hai, `listen()` use **listening socket** bana kar SYN aur Accept queues kholta hai, aur `accept()` queue se complete 3-way handshake nikaal kar ek naya **connected socket** (naya file descriptor) return karta hai.
 
-```output
-port 53 DNS
-port 80 HTTP
-port 443 HTTPS
-ephemeral client port 51515
-```
+Zaroori baat: ek hi port `443` par server 50,000 concurrent clients handle kar sakta hai! Kyun? Kyunki listening socket sirf naye connections accept karta hai, jabki har client ka connected socket ek alag **4-tuple** `(client_ip, client_port, server_ip, 443)` rakhta hai. Limit port number nahi, balki file descriptors (`ulimit -n`), RAM, aur CPU hoti hai.
 
-### 1.2 Client ka port
-
-Client jab server se baat karta hai, uska apna port hota hai. Server 443 sunta hai. Client 51515 se bhejta hai is print mein. Dono milkar connection alag pehchaan dete hain. Do browsers same server 443 par alag client ports se ja sakte hain. Tab server unhe alag rakhta hai. Agar dono ka client port bhi same ho aur IP bhi same, woh ek hi connection hai. Lesson ne 51515 isliye likha kyunki random se print badal jaata. Bolo: number frozen hai, OS frozen nahi hai.
-
-Ephemeral ka matlab chhota jeewan. Connection band hote hi woh number wapas pool mein ja sakta hai, TIME_WAIT ke baad, jo TCP chapter ka naam tha. Yahan wait print nahi hota. 51515 ko hamesha ka client port mat samajh lena. Agli connection 51516 ho sakti hai asli machine par. Interview mein farq bolo: well-known server ka hai, ephemeral client ka hai.
-
-## 2. Socket
-
-### 2.1 Do kinare
-
-SocketTraceDemo pehli do line yeh hain: server socket 203.0.113.10:443 listen, client socket 198.51.100.20:51515. Colon IP aur port ko jodta hai. 203.0.113.10 wahi documentation server hai jo URL walk mein tha. 198.51.100.20 doosri documentation range hai, client ke liye. Dono asli Zerodha machines nahi hain. Protocol is line mein TCP maan lo, kyunki baad mein GET padha jaata hai. UDP socket bhi ho sakta hai, par woh is trace mein nahi. Char cheezen pehchaan hain: do IP, do port. Protocol paanchvi hai.
-
-File descriptor operating system ka number hai jo process ke andar socket ko point karta hai. Hamne woh number print nahi kiya. Java mein Socket aur ServerSocket classes hoti hain jo sach mein bind karti hain. Humne unhe use nahi kiya. Print string hai. Agar aap un classes ko yahan bulaoge, program port par ruk sakta hai ya permission maang sakta hai. Lesson deterministic rehti hai kyunki string hai, network nahi.
-
-concept-model: server 203.0.113.10:443 listen, client 198.51.100.20:51515, accept, read GET /menu, write 200. Bind nahi.
-
-```java SocketTraceDemo.java run
-public class SocketTraceDemo {
-    public static void main(String[] args) {
-        // concept-model: sockets named as ip and port. Nothing binds a real port.
-        System.out.println("server socket 203.0.113.10:443 listen");
-        System.out.println("client socket 198.51.100.20:51515");
-        System.out.println("accept connection");
-        System.out.println("read GET /menu");
-        System.out.println("write 200");
-    }
-}
-```
-
-**Expected output**
-
-```output
-server socket 203.0.113.10:443 listen
-client socket 198.51.100.20:51515
-accept connection
-read GET /menu
-write 200
-```
-
-### 2.2 Listen aur accept
-
-Aakhri teen line: accept connection, read GET /menu, write 200. Listen socket wahi rehta hai, aur accept naya connected socket deta hai is picture mein. Kai clients hon to listen socket baar baar accept karta hai. Hamne ek client dikhaya. Backlog un connections ki line hai jo accept ka wait kar rahi hain. Backlog ka number print nahi hua, kyunki koi queue nahi hai. Bolo: listen darwaza hai, accept ek mehmaan hai. Dono ko ek object mat samjho.
-
-Read aur write connected socket par hote hain, listen socket par nahi. GET /menu wahi request hai jo URL walk ki line 5 thi. 200 wahi success status hai. Body idli is trace mein nahi likhi, taaki socket ka sawal alag rahe. Poora page chahiye to URL wala program dekho. Yahan sawal hai kaun sa IP aur kaun sa port. Data ka swad pehle aa chuka hai.
-
-## 3. Kya bind nahi hua
-
-### 3.1 Concept model
-
-Concept-model isliye likha hai kyunki print server jaisa dikhta hai aur server nahi hai. Koi thread accept par soya nahi. Koi firewall rule nahi badla. Koi port conflict nahi, kyunki port liya hi nahi. Agar do students same machine par sachcha 443 bind karen, doosra fail hoga. Lesson mein dono ka print same rehna chahiye. String woh guarantee hai. Zerodha ke 443 par yeh program nahi jaata. Address documentation hai.
-
-localhost, 127.0.0.1, aapki apni machine hai. Humne use bhi nahi chuna, taaki koi soch kar na kahe program ne aapke laptop ka port liya. Documentation range packet bhejne par bhi lesson ki dukaan nahi hai. Aur humne packet bheja nahi. Dono baat bolo: address fake target hai, aur call hui hi nahi.
-
-### 3.2 UDP socket alag hai
-
-TCP socket connection ka kinara hai. UDP socket ek number hai jahan datagram aata hai, bina handshake ke. Port 53 aksar UDP hai. Port 443 is trace mein TCP hai, kyunki HTTPS connection maangta hai. Same number 53 TCP par bhi DNS ke liye khul sakta hai, bade jawab ke liye. Protocol ke bina port adhura hai. Interview mein paanch cheez bolo: client IP, client port, server IP, server port, protocol.
-
-NAT, network address translation, ghar ke router par private address ko ek public address mein badal deta hai aur port bhi badal sakta hai. Hamne NAT print nahi kiya. Documentation addresses already public-looking test numbers hain, private 10.x nahi. Bolo: NAT asli path par hota hai, is string mein nahi. Use socket ke definition mein mat ghusa dena.
-
-## 4. Interview
-
-### 4.1 Tees second
-
-Bolne ka order: port 16-bit number hai. 53, 80, 443 well-known hain. 51515 ephemeral lesson number hai. Socket ek kinara hai. Connection do sockets hain. Listen wait hai. Accept ek client hai. Read aur write connected socket par hain. Phir kaho print string hai, ServerSocket class nahi, concept-model wahan hai jahan server jaisa dikhta hai. Zerodha ka host nahi chhua. Itna pachaas second se kam hai agar aap examples na badlo.
-
-Galat jawab yeh hai ki socket sirf port hai, ya 443 hamesha khula hai aapki machine par, ya 51515 har client ka permanent number hai. Teeno galat hain. Port akela socket nahi. 443 tabhi khula hai jab koi bind kare. 51515 lesson ki choice hai. Yeh teen corrections yaad rakho. Unke bina diagram adhura lagta hai.
-
-### 4.2 Poori journey
-
-URL walk ne browser se response tak order diya. DNS ne naam ko 203.0.113.10 diya. TCP ne teen messages diye. HTTP ne GET aur 200 diye. Yeh chapter unhe socket par baithata hai: server 203.0.113.10:443, client 198.51.100.20:51515, accept, GET, 200. Ek kahani, alag sawal. Sawal mat mila dena. Jo poochha jaaye wahi print dikhao.
-
-Aage koi live lab nahi hai is module mein. Agar kabhi sachcha server likho, tab ServerSocket, bind, aur ek port jo free ho, aur sirf apni machine par. Documentation address par packet mat bhejo aur kisi company ke 443 ko test target mat banao. Yahan tak string kaafi thi. Print deterministic hai. Wahi exam ka hisaab hai.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Port 53 is DNS, 80 is HTTP, and 443 is HTTPS. | Port 53 DNS hai, 80 HTTP hai, aur 443 HTTPS hai.
-line: 51515 is a fixed ephemeral client port for this lesson. | 51515 is lesson ka fixed ephemeral client port hai.
-line: A socket is an IP address, a port, and a protocol. A connection is two sockets. | Socket IP, port, aur protocol hai. Connection do sockets hain.
-line: Listen is the door. Accept is one guest. Read is on the connected socket. | Listen darwaza hai. Accept ek mehmaan hai. Read connected socket par hai.
-line: I did not bind. The trace is a concept model, a string, not ServerSocket. | Maine bind nahi kiya. Trace concept model hai, string, ServerSocket nahi.
-line: Five words: client IP, client port, server IP, server port, protocol. | Paanch shabd: client IP, client port, server IP, server port, protocol.
+:::diagram
+title: Server socket lifecycle and 4-tuple connection
+caption: Listening socket port 443 par wait karta hai; accept() har client ke liye alag 4-tuple connected socket banata hai.
+lane: socket() + bind(:443) | listen() (SYN & Accept Queue) | accept() -> Connected FD | 4-Tuple (ClientIP:51515 -> ServerIP:443)
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+### Listening Socket vs Connected Socket
+
+| Aspect | Listening Socket | Connected (Accepted) Socket |
+| --- | --- | --- |
+| Kernel state | `LISTEN` | `ESTABLISHED` (later `CLOSE_WAIT` / `TIME_WAIT`) |
+| Tuple identity | Local IP + Local Port (`0.0.0.0:443`) | Full 4-tuple (`srcIP:srcPort -> dstIP:dstPort`) |
+| Purpose | Accepts incoming TCP 3-way handshakes | Reads and writes actual application bytes |
+| Count per service | Usually 1 per bound port | 1 per active client connection |
+| `ss` flag | Shown with `ss -l` (`LISTEN`) | Shown with `ss -t` (`ESTAB`) |
+
+## Example
+
+Linux par `ss -tulnp` se saare listening TCP/UDP ports aur unhe hold karne wale processes dikhte hain, aur `ss -tanp` se active `ESTAB` 4-tuple connections dikhte hain.
+
+```sh
+ss -tulnp | head -n 6
+```
+
+```output
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+tcp   LISTEN 0      4096   0.0.0.0:443         0.0.0.0:*         users:(("nginx",pid=912,fd=6))
+tcp   LISTEN 0      128    127.0.0.1:5432      0.0.0.0:*         users:(("postgres",pid=2104,fd=5))
+tcp   LISTEN 0      1024   0.0.0.0:8080        0.0.0.0:*         users:(("java",pid=1842,fd=42))
+udp   UNCONN 0      0      127.0.0.53%lo:53    0.0.0.0:*         users:(("systemd-resolve",pid=510,fd=13))
+```
+
+Is output mein teen zaroori baatein dekho: `nginx` `0.0.0.0:443` par listen kar raha hai (`Send-Q=4096` uska accept backlog limit hai). `postgres` `127.0.0.1:5432` par bind hai — matlab woh sirf localhost se connections accept karega, bahar ke network se nahi. Aur `java` (`pid=1842`) port `8080` par `fd=42` ke zariye listen kar raha hai; jab koi client connect karega, to kernel `accept()` par ek naya `fd` dega aur connection `ESTAB` state mein dikhega.
+
+## Common mistakes
+
+- Yeh sochna ki ek server port `443` par ek waqt mein sirf ek hi client connect kar sakta hai. Ek listening port par hazaaron clients connect ho sakte hain kyunki har connection apne 4-tuple `(srcIP, srcPort, dstIP, dstPort)` se alag hota hai.
+- `0.0.0.0:8080` aur `127.0.0.1:8080` ko ek hi samajhna. `127.0.0.1` sirf local machine (loopback) se traffic leta hai; bahar ke clients ya load balancer ko connect karne ke liye `0.0.0.0` (all interfaces) ya host IP par bind karna padta hai.
+- `Address already in use` error ko sirf "doosra process chal raha hai" samajhna. Kai baar purane sockets `TIME_WAIT` mein hote hain aur server restart par `SO_REUSEADDR` set na hone par `bind()` fail ho jaata hai.
+- Outgoing proxy ya load-tester par ephemeral port exhaustion bhool jaana: ek single client IP se ek single `dstIP:dstPort` par lagbhag 28,000–64,000 connections ke baad ephemeral ports khatam ho sakte hain agar `TIME_WAIT` jama ho jaaye.
 
 ## Summary
 
-- **1. Well-known ports.** PortMapDemo char line print karta hai: port 53 DNS, port 80 HTTP, port 443 HTTPS, ephemeral client port 51515. Yeh program server ka natak nahi karta. Comment kehta hai yeh in ports ko kholta nahi. 53 par DNS sawal aata hai, aksar UDP, kabhi TCP. 80 par plain HTTP. 443 par HTTPS, matlab TLS ke baad HTTP. Scheme ne URL chapter mein port choose kiya tha. Yahan wahi number akela khada hai, taaki aap use yaad rakho. Zerodha in teen ko use kar sakta hai publicly. Unka extra port hum nahi jaante aur likh nahi rahe.
-- **2. Socket.** SocketTraceDemo pehli do line yeh hain: server socket 203.0.113.10:443 listen, client socket 198.51.100.20:51515. Colon IP aur port ko jodta hai. 203.0.113.10 wahi documentation server hai jo URL walk mein tha. 198.51.100.20 doosri documentation range hai, client ke liye. Dono asli Zerodha machines nahi hain. Protocol is line mein TCP maan lo, kyunki baad mein GET padha jaata hai. UDP socket bhi ho sakta hai, par woh is trace mein nahi. Char cheezen pehchaan hain: do IP, do port. Protocol paanchvi hai.
-- **3. Kya bind nahi hua.** Concept-model isliye likha hai kyunki print server jaisa dikhta hai aur server nahi hai. Koi thread accept par soya nahi. Koi firewall rule nahi badla. Koi port conflict nahi, kyunki port liya hi nahi. Agar do students same machine par sachcha 443 bind karen, doosra fail hoga. Lesson mein dono ka print same rehna chahiye. String woh guarantee hai. Zerodha ke 443 par yeh program nahi jaata. Address documentation hai.
-- **4. Interview.** Bolne ka order: port 16-bit number hai. 53, 80, 443 well-known hain. 51515 ephemeral lesson number hai. Socket ek kinara hai. Connection do sockets hain. Listen wait hai. Accept ek client hai. Read aur write connected socket par hain. Phir kaho print string hai, ServerSocket class nahi, concept-model wahan hai jahan server jaisa dikhta hai. Zerodha ka host nahi chhua. Itna pachaas second se kam hai agar aap examples na badlo.
-- **5. Edge.** Extra company port nahi likha.
+- **Port vs Socket.** Port 16-bit service number (`0–65535`) hai; socket IP, port, aur protocol ka kernel endpoint (file descriptor) hai.
+- **4-tuple uniqueness.** Har TCP connection `(srcIP, srcPort, dstIP, dstPort)` se identify hota hai, isliye port `443` par laakhon concurrent connections chal sakte hain.
+- **Server lifecycle.** Server `socket() -> bind() -> listen() -> accept()` chalata hai; `accept()` har client ke liye naya connected FD deta hai.
+- **Bind address matters.** `127.0.0.1` sirf localhost allow karta hai, jabki `0.0.0.0` saare network interfaces par listen karta hai.
+- **Linux inspection.** `ss -tulnp` listening ports, backlog (`Send-Q`), bind IP, aur owning `pid`/`fd` turant dikha deta hai.
 
-## Practice Questions
+## Practice
 
-1. 53, 80, aur 443 kis kaam ke hain?
-
-:::answer
-**Jawab:** 53 DNS, 80 HTTP, 443 HTTPS. Client lesson port 51515 hai.
-
-1. Program port kholta nahi.
-2. 53 aksar UDP hota hai.
-3. 443 TCP connection maangta hai.
-
-**Edges:** Extra company port nahi likha.
-:::
-
-2. Socket ki pehchaan kya hai?
+1. Agar do alag clients (`192.0.2.10` aur `192.0.2.11`) ek hi waqt par aapke server `203.0.113.10:443` se connect karein, aur dono ka OS unhe same ephemeral port `51515` de de, to kya server par socket collision hoga? Kyun ya kyun nahi?
 
 :::answer
-**Jawab:** IP, port, aur protocol. Connection do sockets ka pair hai.
-
-1. Server 203.0.113.10:443.
-2. Client 198.51.100.20:51515.
-3. Dono documentation hain.
-
-**Edges:** File descriptor print nahi hua.
+Collision nahi hoga. Pehle client ka 4-tuple `(192.0.2.10, 51515, 203.0.113.10, 443)` hai aur doosre ka `(192.0.2.11, 51515, 203.0.113.10, 443)`. Kyunki source IP alag hai, dono 4-tuples unique hain aur kernel dono ko alag connected sockets par route karega.
 :::
 
-3. Listen aur accept alag kyun hain?
+2. Aapne Docker container ke andar ek web server `127.0.0.1:8080` par start kiya aur host se `-p 8080:8080` publish kiya, phir bhi host se `curl localhost:8080` fail ho raha hai. `ss -tulnp` mein kya problem dikhegi aur fix kya hai?
 
 :::answer
-**Jawab:** Listen darwaza hai. Accept ek client hai. Read connected socket par hota hai.
-
-1. Backlog ka number nahi chhapa.
-2. Ek client dikhaya.
-3. GET /menu URL walk ki line hai.
-
-**Edges:** Body idli is trace mein nahi.
+`ss -tulnp` dikhayega ki server `127.0.0.1:8080` (sirf container ke loopback interface) par listen kar raha hai, isliye container ke eth0 interface se aane wala host traffic reject ho raha hai. Server ko `0.0.0.0:8080` par bind karne se problem turant solve ho jaayegi.
 :::
 
-4. 51515 ephemeral kyun hai?
-
-:::answer
-**Jawab:** Client ka ooncha port, lesson mein fix. OS asli run par badal sakta hai.
-
-1. Random print badal deta.
-2. Well-known server ka hota hai.
-3. Do clients alag ports se same 443 ja sakte hain.
-
-**Edges:** TIME_WAIT yahan print nahi hua.
-:::
-
-5. Bind kyun nahi kiya?
-
-:::answer
-**Jawab:** String deterministic hai. Sachcha 443 conflict aur permission laata hai.
-
-1. ServerSocket class use nahi hui.
-2. Firewall nahi badla.
-3. Zerodha par gaye nahi.
-
-**Edges:** 127.0.0.1 bhi nahi chuna.
-:::
-
-6. Paanch cheez connection ki kya hain?
-
-:::answer
-**Jawab:** Client IP, client port, server IP, server port, protocol.
-
-1. UDP par handshake nahi.
-2. NAT is string mein nahi.
-3. Same port TCP aur UDP par alag ho sakta hai.
-
-**Edges:** Private 10.x use nahi hua.
-:::
-
-## Assignment
-
-Char port line print karo: 53 DNS, 80 HTTP, 443 HTTPS, ephemeral client port 51515. Phir socket trace: server 203.0.113.10:443 listen, client 198.51.100.20:51515, accept, read GET /menu, write 200. Jis program mein server jaisa dikhe usme concept-model likho. ServerSocket mat bulao. Zerodha ka host mat likho.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Port aur well-known numbers ka matlab kya hai?
+Ek single port 443 par web server hazaaron concurrent users ko kaise handle karta hai?
 ---
-Port 16-bit number hai, 0 se 65535, jo program chunta hai. 53 DNS, 80 HTTP, 443 HTTPS. 51515 is lesson ka client port hai, ephemeral, fix isliye taaki print same rahe.
-
-0 se 1023 privileged hote hain. Hamne bind nahi kiya, isliye ijazat nahi chahiye. 8080 print nahi hua. Zerodha ka extra port nahi likha.
+Port `443` sirf listening socket ka local port hai jo naye handshakes accept karta hai. Har incoming connection ke liye `accept()` ek naya connected socket file descriptor banata hai jo poore 4-tuple `(clientIP, clientPort, serverIP, 443)` se identify hota hai. Jab tak 4-tuples unique hain aur file descriptors (`ulimit -n`) available hain, port `443` par hazaaron connections ek saath chal sakte hain.
 :::
 
 :::qa
-Socket aur connection ka farq kya hai?
+`listen()` aur `accept()` syscalls mein kya difference hai?
 ---
-Socket ek kinara hai: IP, port, protocol. Connection do sockets ka pair hai. Server 203.0.113.10:443 aur client 198.51.100.20:51515. Dono documentation addresses hain.
-
-File descriptor OS ka number hota hai, print nahi hua. Java ki Socket class use nahi hui. UDP socket is trace mein nahi, GET TCP maanta hai.
+`listen()` ek bound socket ko passive listening mode mein daalta hai aur kernel mein SYN queue aur Accept queue banata hai. `accept()` us Accept queue se ek completed TCP connection nikaal kar ek naya connected socket file descriptor return karta hai jis par `read()` aur `write()` chalta hai.
 :::
 
 :::qa
-Listen, accept, read alag kaise hain?
+`bind()` karte waqt `0.0.0.0` aur `127.0.0.1` mein kya farq hai?
 ---
-Listen wait hai, darwaza. Accept ek client pakadta hai aur connected socket deta hai. Read aur write us connected socket par hain, listen socket par nahi.
-
-Backlog ka number nahi hai. Ek client hai. GET /menu aur 200 pehle ke chapters ke hain. Body idli is trace mein jaan boojh kar nahi hai.
+`127.0.0.1` loopback address hai — is par bind service sirf usi machine ke andar se reachable hoti hai (jaise local database). `0.0.0.0` wildcard address hai jo machine ke saare network interfaces (loopback, LAN, public IP) par incoming connections accept karta hai.
 :::
 
 :::qa
-concept-model socket trace par kyun hai?
+Ephemeral port exhaustion kab hota hai aur ise kaise avoid karte hain?
 ---
-Print server jaisa dikhta hai aur server nahi hai. Koi thread nahi soya, koi port liya nahi, koi firewall nahi badla. String se print har run same rehta hai.
-
-Do log sachcha 443 bind karen to doosra fail hota hai. Lesson woh conflict nahi chahta. Program Zerodha ke 443 par nahi jaata. 127.0.0.1 bhi nahi chuna.
+Jab ek client ya reverse proxy ek hi destination `IP:Port` par har second hazaaron short-lived TCP connections kholta aur band karta hai, to uske local ephemeral ports (`32768–60999`) `TIME_WAIT` mein bhar sakte hain. Ise HTTP keep-alive connection pooling, multiple local/destination IPs, ya TCP reuse tuning se avoid kiya jaata hai.
 :::
-
-:::qa
-TCP socket aur UDP socket ek port par kaise alag hain?
----
-TCP connection ka kinara hai, listen aur accept. UDP datagram ka number hai, bina handshake. Same number 53 dono protocols par alag socket ho sakta hai.
-
-Paanch cheez: client IP, client port, server IP, server port, protocol. NAT port badal sakta hai asli path par. Is string mein NAT nahi hai.
-:::
-
-:::qa
-URL walk aur yeh chapter alag kyun rehne chahiye?
----
-URL saat line ka order hai, browser se response tak. Yeh chapter darwaze ka number aur do sockets hai. Ek kahani hai, sawal alag hain.
-
-Jo poochha jaaye wahi print dikhao. Aage live lab nahi. Sachcha server ho to apni machine, free port, company ka 443 target nahi.
-:::
-

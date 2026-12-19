@@ -2,287 +2,122 @@
 title: "Virtual memory"
 slug: virtual-memory
 section: cs-fundamentals
-description: "Virtual address 22, page size 8, page 2 offset 6. FIFO on three frames causes 4 faults."
+description: "Virtual memory gives each process a private contiguous address space while the MMU and page tables map virtual pages to physical RAM frames."
 tags: [virtual-memory, page-fault, fifo, os]
+template: concept
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-A virtual address is the number the process uses. A physical address is the real place in RAM. A page is a fixed piece of the virtual space. A frame is a piece of RAM of the same size. A page table joins a page number to a frame number. The offset is the distance inside the page, how many bytes from the start. A page fault happens when the page is not in a frame and the OS brings it in. This file is not a player from Netflix. The numbers are for study.
+When a JVM requests a 4 GB heap on a host alongside a database and monitoring agents, every process still sees its own clean, contiguous address space. If physical RAM runs short or a service leaks memory, Linux OOM kills or disk thrashing can freeze the entire machine. Interviewers use virtual memory questions to check whether you understand virtual size (VSZ), resident physical RAM (RSS), page tables, the TLB, and page faults.
 
-The first program runs three frames and references 1, 2, 3, 1, and 4. FIFO, first in first out, removes the oldest frame. There are 4 faults. Page 1 the second time is a hit. Page 4 replaces frame 0. The second program splits address 22 by page size 8. Page 2, offset 6. If the frame is 5, the physical address is 5 times 8 plus 6, which is 46. This is small arithmetic, not a full MMU. The MMU is the hardware that runs this translation.
+## Definition
 
-## 1. Splitting an address
+Virtual memory is an OS and hardware (MMU) abstraction that gives each process a private, contiguous virtual address space even when its data sits in scattered physical RAM frames or on swap storage. The OS divides memory into fixed-size blocks called **pages** (commonly 4 KB) in virtual memory and **frames** in physical RAM.
 
-### 1.1 Page and offset
+Think of a library catalog (the page table): every chapter number (virtual page number) maps to a specific shelf location (physical frame number). A reader sees chapters in continuous order, even though the physical shelves live in different rooms.
 
-AddressSplitDemo prints virtual=22, page=2, offset=6. The page size is 8. Integer divide 22/8 is 2. The remainder 22%8 is 6. The offset is that remainder. The Kafka offset was a different thing, the position of a message. Here the offset is bytes inside the page. The name is the same and the meaning differs. In an interview, say which offset. Do not give both one definition.
+## How it works
 
-A page size is a power of two so the divide can be a shift. 8 and 4096 are common teaching and hardware sizes. Our 8 is for study, not a real RAM page. Do not say 4096 and turn it into a company's hardware. The idea of translation does not depend on the size: a page number and an offset. Change the size and the numbers change, not the idea.
+### Address translation, MMU, and TLB
 
-Virtual 22, page size 8, page 2, offset 6. With frame 5 the physical address is 46.
+When the CPU accesses a virtual address, the Memory Management Unit (MMU) splits it into a Virtual Page Number (VPN) and a Page Offset. For a 4 KB (`4096 = 2^12` bytes) page size, the lower 12 bits form the offset and the upper bits form the VPN. Translation never alters the offset — the MMU only translates the VPN into a Physical Frame Number (PFN) via the page table and combines `PFN + Offset` to reach physical RAM.
 
-```java AddressSplitDemo.java run
-public class AddressSplitDemo {
-    public static void main(String[] args) {
-        // Virtual address 22, page size 8. Page is the quotient, offset the remainder.
-        int address = 22;
-        int pageSize = 8;
-        int page = address / pageSize;
-        int offset = address % pageSize;
-        int frame = 5;
-        System.out.println("virtual=" + address);
-        System.out.println("page=" + page);
-        System.out.println("offset=" + offset);
-        System.out.println("physical=" + (frame * pageSize + offset));
-    }
-}
-```
+Reading a page table in RAM on every memory instruction would be far too slow, so the CPU includes a small, fast hardware cache called the **TLB (Translation Lookaside Buffer)**. On a TLB hit, address translation finishes in a single CPU cycle. On a TLB miss, the hardware or OS walks the page table and caches the resulting mapping in the TLB.
 
-**Expected output**
+### Page faults and replacement policies
 
-```output
-virtual=22
-page=2
-offset=6
-physical=46
-```
+If a page table entry's valid/present bit is `0`, the hardware raises a **page fault** trap and hands control to the OS kernel. There are two kinds: a **minor (soft) fault**, where the page is already in RAM (such as a shared library or copy-on-write page) and only needs a page-table link; and a **major (hard) fault**, where the OS must read the page from disk or swap into a free RAM frame.
 
-### 1.2 Frame and physical
+When all physical frames are full, the OS must evict an existing page. **FIFO** evicts the oldest loaded page, **LRU (Least Recently Used)** evicts the page untouched for the longest time, and real kernels (like Linux) use Clock / Second-Chance and active/inactive lists. If the active working set exceeds physical RAM, the system spends most of its time swapping pages in and out — a state called **thrashing**, which collapses CPU utilization.
 
-The physical address is frame times page size plus the offset. 5 times 8 plus 6 is 46. The process sees 22. RAM uses 46. The page table is the map from 2 to 5. We did not print a table. We wrote frame 5 directly. A real table has an entry for each page, with a present bit. If present is 0, that is a fault. The second program does not fault. It only splits. The first program faults.
-
-Two processes can keep the same virtual 22 and different physical addresses. Their page tables differ. This is isolation, the mechanism of the wall from the process chapter. Without a page table both would fight over one RAM place. The table separates them. A shared page is also possible, such as read-only code, one frame in two tables. We did not show sharing. One process, one map, is enough.
-
-## 2. Page fault
-
-### 2.1 Four faults
-
-PageFaultDemo has three frames, starting empty at -1. Reference 1 faults, frames 1,-1,-1. Then 2, then 3. Now the frames are 1, 2, 3. Reference 1 is a hit, because 1 is present. Reference 4 uses FIFO to remove frame 0, the one that arrived first, page 1. Frames become 4, 2, 3. Faults are 4. There is one hit. This trace is worth remembering. FIFO is first in first out, a name like FCFS in scheduling, and a different thing. Here it is the age of a page, not a job's burst.
-
-A fault is expensive because the page must be brought from disk or a file. A hit is cheap. It is already in a frame. We did not add time, only a count. 4 faults means it had to be brought 4 times. Production latency is not here. The count is enough. Thrashing is when faults are so many that the CPU brings pages more than it works. On three frames and these references, that is not the case. Remember the name.
-
-References 1, 2, 3, 1, 4. Three frames. FIFO. 4 faults. Page 1 hits, and page 4 replaces frame 0.
-
-```java PageFaultDemo.java run
-public class PageFaultDemo {
-    public static void main(String[] args) {
-        // Three frames. A missing page is a fault and enters by FIFO.
-        int[] frames = {-1, -1, -1};
-        int[] refs = {1, 2, 3, 1, 4};
-        int faults = 0;
-        int next = 0;
-        for (int page : refs) {
-            boolean hit = false;
-            for (int frame : frames) if (frame == page) hit = true;
-            if (hit) {
-                System.out.println("page " + page + " hit");
-            } else {
-                frames[next] = page;
-                next = (next + 1) % frames.length;
-                faults += 1;
-                System.out.println("page " + page + " fault frames=" + frames[0] + "," + frames[1] + "," + frames[2]);
-            }
-        }
-        System.out.println("faults=" + faults);
-    }
-}
-```
-
-**Expected output**
-
-```output
-page 1 fault frames=1,-1,-1
-page 2 fault frames=1,2,-1
-page 3 fault frames=1,2,3
-page 1 hit
-page 4 fault frames=4,2,3
-faults=4
-```
-
-### 2.2 Another policy
-
-The LRU cache chapter was a similar idea, on keys. Here the items are pages. LRU in frames would remove the page touched longest ago. In this trace the hit on page 1 makes it recent. FIFO does not look at use, only at arrival time. So FIFO removed page 1 even though it had just hit. LRU would not remove it. We coded FIFO because the queue is direct. Say the LRU name, and write the code when someone asks.
-
-The optimal policy looks at the future, the page needed furthest ahead. It is a lower bound on an exam. An OS cannot run it because the future is unknown. Say: optimal is for comparison, not for implementation. FIFO and LRU run without the future. Our FIFO runs, and optimal stays only as a comparison.
-
-## 3. The process does not need all of RAM
-
-### 3.1 Demand paging
-
-Demand paging means bring a page when you touch it. Do not fill all of RAM in advance. A process can then run with a virtual space larger than RAM, as long as the pages it needs at one time fit in frames. The working set is the pages in active use now. If the working set is larger than the frames, that is thrashing. We did not count a working set. The idea: only the pages that are needed.
-
-A swap file on disk holds pages that left a frame. They come back from there on a fault. We did not create a disk file. A fault only changes the frame array. Say: this is a replacement trace, not I/O time. A real fault can take milliseconds. Here it is one line.
-
-### 3.2 Internal fragmentation
-
-Internal fragmentation is empty space inside a page. 10 bytes of data do not fit in a page of 8. Two pages, and 6 bytes empty in the second. That is waste. External fragmentation is empty space between variable-size holes, which paging reduces. Paging gives simple replacement. The waste is tied to the page size. A small page wastes less and needs more table entries. A large page is the opposite. 8 is not our compromise. It is a demo.
-
-The TLB, translation lookaside buffer, is a small hardware cache of the page table. It makes a repeated translation of the same page cheap. A TLB miss reads the table. We did not build a TLB. The name is enough: reading the page table from RAM on every access is expensive, so there is a cache. The LRU idea, on hardware. The detail belongs to the chip.
-
-## 4. The account of two programs
-
-### 4.1 Splitting and a fault
-
-The first question: where is 22? Page 2 offset 6, and on frame 5 the physical address is 46. The second question: which references fault on three frames? 1, 2, 3, and 4 fault, 1 hits, and FIFO removed 1 to keep 4. Do not turn them into one number. 46 is not the fault count. 4 is not the address. If an interviewer mixes them, you separate them.
-
-The MMU, the TLB, and disk time are not in this code. There is a frame array and an integer divide. That is enough for the idea. A real OS does this with hardware. Do not write their datasheet from here. We are not writing their RAM size.
-
-### 4.2 Next is deadlock
-
-The account of virtual memory: page size 8, address 22, page 2, offset 6, physical 46. FIFO faults 4, a hit on page 1, and after replace the frames are 4, 2, 3. The offset here is bytes. Demand paging and thrashing are names, not times. The next chapter is deadlock. Two threads will take two locks in opposite order, in a print, without getting stuck.
-
-In an interview, first define page and frame, then the arithmetic of 22, then one line of FIFO. Three steps. Do not guess a company's RAM. 8 and 3 frames are the demo, and 46 is a physical address, not the fault count. Those two numbers answer different questions, so do not add them into one reply.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A page is virtual. A frame is RAM. The offset is the distance inside the page. | Address 22 is page 2 offset 6.
-line: Frame 5 and offset 6 make physical address 46. | Five times 8 plus 6.
-line: FIFO on three frames faults four times. Page 1 hits once. | Then page 4 replaces the oldest.
-line: This offset is bytes, not a Kafka message position. | Say which one.
-line: Demand paging brings a page when you touch it. | The rest can stay on disk.
-line: Eight is a study page size, not a company's RAM. | Do not invent hardware.
+:::diagram
+title: Virtual address translation via TLB and Page Table
+caption: The MMU translates the virtual page number through the TLB or page table into a physical frame number while keeping the offset intact.
+lane: Virtual Address (VPN \| Offset) | TLB Cache (Fast Lookup) | Page Table (VPN -> PFN) | Physical RAM (PFN \| Offset)
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+### Paging vs Segmentation comparison
+
+| Aspect | Paging | Segmentation |
+| --- | --- | --- |
+| Block size | Fixed-size pages and frames (e.g., 4 KB) | Variable-size logical segments (code, stack, heap) |
+| External fragmentation | None (any free frame fits any page) | Yes (variable-size gaps between segments) |
+| Internal fragmentation | Small (last page may be partially unused) | None for exact segment size |
+| Address split | Virtual Page Number + Offset | Segment Selector + Offset |
+| Modern OS usage | Primary mechanism in Linux, Windows, macOS | Minimal; mostly flat segments on x86-64 |
+
+## Example
+
+On Linux, `ps` lets you inspect each process's virtual memory (`VSZ`), resident physical memory (`RSS`), minor page faults (`min_flt`), and major disk faults (`maj_flt`) side by side.
+
+```sh
+ps -eo pid,vsz,rss,min_flt,maj_flt,comm --sort=-rss | head -n 6
+```
+
+```output
+  PID    VSZ   RSS MIN_FLT MAJ_FLT COMMAND
+ 1842 4285400 1248320 48210   12 java
+ 2104 1894200  612480 19400    4 postgres
+  912  412800   48120  3210    0 nginx
+ 3105  298400   31240  1840    0 node
+  418   98240   12400   950    0 sshd
+```
+
+Here `java` (PID `1842`) shows a `VSZ` of roughly 4.28 GB (reserved virtual address space, shared libraries, and uncommitted heap regions), while its `RSS` is 1.24 GB — the physical RAM frames actually resident right now. `MIN_FLT` is `48210`, showing 48,210 minor faults resolved purely in RAM during lazy allocation, whereas `MAJ_FLT` is only `12` (very few disk reads). If `MAJ_FLT` climbs rapidly, the host is hitting RAM pressure or swapping.
+
+## Common mistakes
+
+- Mistaking `VSZ` for actual physical RAM usage. `VSZ` is only reserved virtual address space; `RSS` reports how many physical RAM frames the process actually occupies.
+- Assuming every page fault triggers disk I/O. Minor page faults resolve inside RAM (such as demand-zero pages or shared libraries); only major page faults read from disk or swap.
+- Confusing the TLB with a disk cache. The TLB is a small CPU hardware cache that stores recent virtual-to-physical page translations, not file data.
+- Diagnosing thrashing as a CPU bottleneck. When a host swaps heavily, CPU user time drops while threads block waiting on disk I/O.
 
 ## Summary
 
-- **1. Splitting an address.** AddressSplitDemo prints virtual=22, page=2, offset=6. The page size is 8. Integer divide 22/8 is 2. The remainder 22%8 is 6. The offset is that remainder. The Kafka offset was a different thing, the position of a message. Here the offset is bytes inside the page. The name is the same and the meaning differs. In an interview, say which offset. Do not give both one definition.
-- **2. Page fault.** PageFaultDemo has three frames, starting empty at -1. Reference 1 faults, frames 1,-1,-1. Then 2, then 3. Now the frames are 1, 2, 3. Reference 1 is a hit, because 1 is present. Reference 4 uses FIFO to remove frame 0, the one that arrived first, page 1. Frames become 4, 2, 3. Faults are 4. There is one hit. This trace is worth remembering. FIFO is first in first out, a name like FCFS in scheduling, and a different thing. Here it is the age of a page, not a job's burst.
-- **3. The process does not need all of RAM.** Demand paging means bring a page when you touch it. Do not fill all of RAM in advance. A process can then run with a virtual space larger than RAM, as long as the pages it needs at one time fit in frames. The working set is the pages in active use now. If the working set is larger than the frames, that is thrashing. We did not count a working set. The idea: only the pages that are needed.
-- **4. The account of two programs.** The first question: where is 22? Page 2 offset 6, and on frame 5 the physical address is 46. The second question: which references fault on three frames? 1, 2, 3, and 4 fault, 1 hits, and FIFO removed 1 to keep 4. Do not turn them into one number. 46 is not the fault count. 4 is not the address. If an interviewer mixes them, you separate them.
-- **5. Edge.** FIFO does not look at use. It looks at arrival time.
+- **Address isolation.** Virtual memory gives each process a private contiguous virtual space mapped onto physical RAM frames by the MMU.
+- **Page and offset.** A virtual address splits into VPN and Offset; translation replaces only the VPN while the offset inside the page stays unchanged.
+- **TLB speedup.** The Translation Lookaside Buffer caches recent VPN-to-PFN mappings so most instructions avoid a full page-table walk.
+- **Minor vs Major fault.** Minor faults resolve in RAM without disk reads, whereas major faults fetch pages from disk or swap.
+- **VSZ vs RSS.** In `ps`, `VSZ` is virtual reservation and `RSS` is actual resident RAM; rising `MAJ_FLT` signals memory pressure and potential thrashing.
 
-## Practice Questions
+## Practice
 
-1. On address 22 and page size 8, what are the page and the offset?
-
-:::answer
-**Answer:** Page 2, offset 6. 22 divided by 8 is 2, remainder 6.
-
-1. The offset is the distance inside the page.
-2. This is not a Kafka offset.
-3. On frame 5 the physical address is 46.
-
-**Edges:** 8 is a study page size.
-:::
-
-2. How many faults are in the FIFO trace?
+1. If a system uses a 4 KB (`4096`-byte) page size and a process accesses virtual address `10250`, what are its Virtual Page Number (VPN) and page offset?
 
 :::answer
-**Answer:** 4. Page 1 the second time is a hit.
-
-1. The references are 1, 2, 3, 1, 4.
-2. Page 4 replaces frame 0.
-3. The frames end as 4, 2, 3.
-
-**Edges:** FIFO does not look at use. It looks at arrival time.
+`10250 / 4096 = 2` (integer quotient) and `10250 % 4096 = 2058`. So the VPN is `2` and the offset inside the page is `2058` bytes. During translation, `2058` remains unchanged while VPN `2` is replaced by the Physical Frame Number from the page table.
 :::
 
-3. Why is a page fault more expensive than a hit?
+2. On a production host, `ps -eo pid,vsz,rss,min_flt,maj_flt,comm` shows `MAJ_FLT` climbing by thousands per second while request latency spikes. What does this indicate, and what should you check next?
 
 :::answer
-**Answer:** A fault brings the page from disk. A hit is already in a frame.
-
-1. We only counted. We did not add time.
-2. Thrashing is the name for too many faults.
-3. This trace is not thrashing.
-
-**Edges:** A swap file was not created here.
+Rapidly rising `MAJ_FLT` means the system is swapping or thrashing — the active working set no longer fits in physical RAM (`RSS`), forcing the OS to read pages from disk. You should run `free -h` and `vmstat 1` (checking `si`/`so`) and inspect the top `RSS` processes.
 :::
 
-4. How do two processes keep the same virtual 22?
-
-:::answer
-**Answer:** Different page tables, different physical addresses. That is the wall.
-
-1. Without a table they fight over one RAM place.
-2. Shared code can be one frame in two tables.
-3. We did not show sharing.
-
-**Edges:** This demo has one process's map.
-:::
-
-5. What is internal fragmentation?
-
-:::answer
-**Answer:** Empty space inside a page. Because the size is fixed.
-
-1. 10 bytes need two pages of 8.
-2. External holes are reduced by paging.
-3. 8 is a demo, not a compromise.
-
-**Edges:** A small page wastes less and needs more entries.
-:::
-
-6. Why does the OS not run the optimal policy?
-
-:::answer
-**Answer:** The future is unknown. It is a lower bound on an exam.
-
-1. FIFO and LRU run without the future.
-2. This code has FIFO.
-3. LRU here is a name, not the loop.
-
-**Edges:** FIFO still removed page 1 after the hit.
-:::
-
-## Assignment
-
-Split address 22 by page size 8 and print the page, the offset, and the physical address on frame 5. Then run references 1, 2, 3, 1, 4 with FIFO on three frames and show 4 faults. In a comment, say the offset here is bytes, not the Kafka one, and 8 is not a real RAM page. Do not create a disk file.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What are a page, a frame, and an offset?
+What are the two biggest benefits of virtual memory?
 ---
-A page is a fixed piece of virtual space. A frame is a piece of RAM of the same size. The offset is the distance inside the page, in bytes. Address 22 with size 8 is page 2 offset 6.
-
-The physical address is frame times size plus the offset. On frame 5 that is 46. A page table joins a page to a frame. Two processes can keep the same virtual address and different physical addresses.
+First, isolation and security: each process gets its own virtual address space, so one process cannot read or corrupt another's memory. Second, flexibility and efficiency: programs see a contiguous address space larger than physical RAM while the OS keeps only actively used pages resident in physical frames.
 :::
 
 :::qa
-How do 4 faults happen in this FIFO trace?
+What is the TLB, and what happens to it on a context switch?
 ---
-1, 2, and 3 fill empty frames, three faults. 1 again is a hit. 4 arrives and removes the oldest frame, page 1, and keeps 4. That is the fourth fault. The frames are 4, 2, 3.
-
-FIFO does not look at use. LRU would treat page 1 as recent after the hit. We coded FIFO because the queue is direct. Say the LRU name, and write the loop when someone asks.
+The TLB (Translation Lookaside Buffer) is a fast hardware cache inside the CPU's MMU that stores recent virtual-to-physical page translations. When the OS switches between two different processes, old TLB entries become invalid for the new address space (or are tagged by ASID/PCID), causing extra TLB misses until warmed up.
 :::
 
 :::qa
-Why is this offset different from the Kafka offset?
+How does a minor page fault differ from a major page fault?
 ---
-Here the offset is the bytes inside the page, the remainder. In Kafka the offset was the position of a message in a partition. The name is the same and the question differs. In an interview, say which one.
-
-The remainder of 22 divided by 8 is 6. A message position started at 0 in the log. Do not join them with one definition.
+A minor page fault happens when the target page is already in physical RAM (for example, a shared library or zeroed page) but not yet linked in the process's page table; the OS just updates the table. A major page fault happens when the page is not in RAM and must be loaded from disk or swap, costing milliseconds.
 :::
 
 :::qa
-How does demand paging run a space larger than RAM?
+What is thrashing and how do you spot it?
 ---
-Only a touched page comes into a frame. The rest can stay on disk. The working set should fit in the frames. If it is larger, that is thrashing.
-
-We did not count a working set and did not create a disk file. A fault changes the frame array. Time was not added. That is the idea.
+Thrashing occurs when the combined working set of active processes exceeds available physical RAM. The OS continuously swaps pages between RAM and disk, driving disk I/O near 100%, spiking `maj_flt` and `vmstat` `si`/`so` counters, and causing useful CPU work to collapse.
 :::
-
-:::qa
-How is internal fragmentation different from external?
----
-Internal is empty space inside a page, because the size is fixed. External is empty space between variable holes. Paging reduces the external kind.
-
-A small page wastes less and needs more table entries. 8 is a demo. The TLB is a hardware cache of the page table, not in the code.
-:::
-
-:::qa
-Why not make 46 and 4 one question?
----
-46 is the physical address on frame 5. 4 is the fault count of the FIFO trace. The two programs differ. If you mix them, the number becomes the answer to the wrong question.
-
-The MMU and disk time are not in the code. A company's RAM size is not here. 8 and 3 frames are for study.
-:::
-

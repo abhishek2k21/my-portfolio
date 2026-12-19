@@ -3,79 +3,79 @@
   "track": "sde",
   "order": 100,
   "title": "CS Fundamentals for Interviews",
-  "blurb": "Process, scheduling, memory, deadlock, aur network. URL ka order browser se response tak hai. Servers yahan nahi chalte.",
-  "blurbEn": "Processes, scheduling, memory, deadlock, and the network. The URL order runs from the browser to the response. Servers do not run here.",
+  "blurb": "Process, scheduling, memory, deadlock, aur network. OS internals se lekar browser mein URL type karne tak har layer ka practical walkthrough.",
+  "blurbEn": "Processes, scheduling, memory, deadlock, and the network. A practical walkthrough from OS internals to typing a URL in the browser.",
   "chapters": [
     {
       "slug": "process-and-thread",
       "title": "Process aur thread",
-      "summary": "Ek pid, ek menu, do stacks. State new se terminated tak.",
-      "summaryEn": "One pid, one menu, two stacks. States from new to terminated.",
+      "summary": "Isolated address space, shared heap, private thread stacks, aur context switching ka practical inspection.",
+      "summaryEn": "Isolated address spaces, shared heaps, private thread stacks, and practical inspection of context switching.",
       "group": "Operating systems"
     },
     {
       "slug": "cpu-scheduling",
       "title": "CPU scheduling",
-      "summary": "FCFS total 6. Round robin quantum 2, jobs 4 aur 3.",
-      "summaryEn": "FCFS totals 6. Round robin uses quantum 2 on bursts 4 and 3.",
+      "summary": "Ready queue, FCFS, SJF, Round Robin quantum, aur multi-level feedback queues wait time aur throughput ke hisaab se.",
+      "summaryEn": "Ready queues, FCFS, SJF, Round Robin quanta, and multi-level feedback queues compared by wait time and throughput.",
       "group": "Operating systems"
     },
     {
       "slug": "virtual-memory",
       "title": "Virtual memory",
-      "summary": "Page aur frame alag hain. Offset page ke andar ki doori hai.",
-      "summaryEn": "A page and a frame are different. The offset is the distance inside the page.",
+      "summary": "Virtual address translation, page tables, TLB hits, page faults, aur FIFO/LRU replacement.",
+      "summaryEn": "Virtual address translation, page tables, TLB hits, page faults, and FIFO/LRU replacement.",
       "group": "Operating systems"
     },
     {
       "slug": "os-deadlock",
       "title": "Deadlock",
-      "summary": "A lock 1, B lock 2, phir dono wait. Trace return karta hai.",
-      "summaryEn": "A holds lock 1, B holds lock 2, then both wait. The trace returns.",
+      "summary": "Coffman ki chaar conditions, circular wait cycles, aur lock ordering se deadlock rokne ke tareeke.",
+      "summaryEn": "The four Coffman conditions, circular wait cycles, and preventing deadlocks with consistent lock ordering.",
       "group": "Operating systems"
     },
     {
       "slug": "osi-and-tcpip",
       "title": "OSI aur TCP/IP",
-      "summary": "OSI saat naam. TCP/IP unhe application, transport, internet, link mein samet-ta hai.",
-      "summaryEn": "OSI has seven names. TCP/IP folds them into application, transport, internet, and link.",
+      "summary": "OSI ki saat layers, TCP/IP ka chaar-layer model, aur encapsulation ke saath packet travel.",
+      "summaryEn": "The seven OSI layers, the four-layer TCP/IP model, and packet travel with encapsulation.",
       "group": "Networks"
     },
     {
       "slug": "http-and-https",
       "title": "HTTP aur HTTPS",
-      "summary": "Request line, status 200, aur TLS ke baad ciphertext.",
-      "summaryEn": "A request line, status 200, and ciphertext after TLS.",
+      "summary": "HTTP request/response headers, status codes, aur TLS handshake ke baad encrypted traffic.",
+      "summaryEn": "HTTP request/response headers, status codes, and encrypted traffic after the TLS handshake.",
       "group": "Networks"
     },
     {
       "slug": "dns",
       "title": "DNS: naam se address",
-      "summary": "Naam pucho, documentation address mile, ya NXDOMAIN. Map zone ka stand-in hai.",
-      "summaryEn": "Ask a name, get a documentation address, or NXDOMAIN. The map stands in for a zone.",
+      "summary": "Recursive resolver, root, TLD, authoritative nameservers, A/AAAA/CNAME records, TTL, aur NXDOMAIN.",
+      "summaryEn": "Recursive resolvers, root, TLD, and authoritative nameservers, A/AAAA/CNAME records, TTL, and NXDOMAIN.",
       "group": "Networks"
     },
     {
       "slug": "tcp-vs-udp",
       "title": "TCP aur UDP",
-      "summary": "Handshake ke baad connection. UDP mein retry nahi. Numbers lesson ke hain.",
-      "summaryEn": "A connection after the handshake. No retry in UDP. The numbers belong to the lesson.",
+      "summary": "TCP 3-way handshake, flow aur congestion control, aur UDP ki low-latency datagram delivery.",
+      "summaryEn": "The TCP 3-way handshake, flow and congestion control, and UDP's low-latency datagram delivery.",
       "group": "Networks"
     },
     {
       "slug": "typing-a-url",
       "title": "URL type karna",
-      "summary": "Saat line ka walk, documentation address, aur NXDOMAIN par stop.",
-      "summaryEn": "A seven-line walk, a documentation address, and a stop on NXDOMAIN.",
+      "summary": "Browser cache se DNS, TCP, TLS, HTTP request, server processing, aur DOM render tak ka poora safar.",
+      "summaryEn": "The full journey from browser cache through DNS, TCP, TLS, HTTP request, server handling, and DOM rendering.",
       "group": "Networks"
     },
     {
       "slug": "ports-and-sockets",
       "title": "Port aur socket",
-      "summary": "Naam wale ports, do documentation addresses, listen phir accept. Koi real port nahi khula.",
-      "summaryEn": "Named ports, two documentation addresses, listen then accept. No real port opened.",
+      "summary": "Well-known aur ephemeral ports, 4-tuple socket pairs, aur listen se accept tak ka server lifecycle.",
+      "summaryEn": "Well-known and ephemeral ports, 4-tuple socket pairs, and the server lifecycle from listen to accept.",
       "group": "Networks"
     }
   ],
-  "status": "soon"
+  "status": "secondary"
 }

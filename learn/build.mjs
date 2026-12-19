@@ -21,6 +21,12 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const CONTENT = path.join(ROOT, "content");
 const SRC = path.join(ROOT, "src");
 const SITE_URL = "https://abhishek2k21.github.io/my-portfolio/learn/";
+// Set either token/ID to enable free privacy-friendly analytics on rebuild.
+const ANALYTICS_CONFIG = {
+  cfBeaconToken: process.env.LEARN_CF_BEACON || "",
+  gaMeasurementId: process.env.LEARN_GA_ID || "",
+};
+const COMMUNITY_URL = "https://github.com/abhishek2k21/my-portfolio/discussions";
 const DRAFT = process.argv.includes("--draft");
 const SKIP_JAVA = process.argv.includes("--no-java");
 
@@ -1061,6 +1067,11 @@ const DIAGRAM_CHAPTERS = new Set([
   "system-design-cases/payments", "system-design-cases/autocomplete",
   "system-design-cases/distributed-cache", "system-design-cases/checkout",
   "system-design-cases/file-storage",
+  "cs-fundamentals/process-and-thread", "cs-fundamentals/cpu-scheduling",
+  "cs-fundamentals/virtual-memory", "cs-fundamentals/os-deadlock",
+  "cs-fundamentals/osi-and-tcpip", "cs-fundamentals/http-and-https",
+  "cs-fundamentals/dns", "cs-fundamentals/tcp-vs-udp",
+  "cs-fundamentals/typing-a-url", "cs-fundamentals/ports-and-sockets",
 ]);
 
 const GENERIC_BOX = /^(start|check|result|edge|shuru|trace|node|step|ok)$/i;
@@ -2439,7 +2450,7 @@ function socialTags({ title, description, path, ogType, noindex }) {
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="${esc(title)}">
-  <meta name="twitter:description" content="${esc(description)}">${robots}`;
+  <meta name="twitter:description" content="${esc(description)}">${robots}${analyticsTags()}`;
 }
 
 function layout({ title, description, titleEn, descriptionEn, depth, active, main, extraHead = "", reading = false, path = "", ogType = "website", noindex = false }) {
@@ -2765,6 +2776,50 @@ function progressWidgets(section, hrefFor) {
   return `<p class="progress-label" data-course-progress data-chapters="${esc(ids)}">${bi(`0 / ${path.length} ho gaye`, `0 / ${path.length} done`)}</p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${path.length}" aria-valuenow="0" aria-label="Chapters you marked done"><span data-course-meter style="width:0"></span></div><p class="continue-row"><a class="btn btn--ghost" data-continue-course="${esc(section.id)}" href="${esc(path[0].href)}">${bi("Aage", "Continue")}</a></p><script type="application/json" data-course-path="${esc(section.id)}">${JSON.stringify(path)}</script>`;
 }
 
+function analyticsTags() {
+  const parts = [];
+  if (ANALYTICS_CONFIG.cfBeaconToken) {
+    parts.push(`<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${esc(JSON.stringify({ token: ANALYTICS_CONFIG.cfBeaconToken }))}'></script>`);
+  }
+  if (ANALYTICS_CONFIG.gaMeasurementId) {
+    const id = esc(ANALYTICS_CONFIG.gaMeasurementId);
+    parts.push(`<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","${id}",{anonymize_ip:true});</script>`);
+  }
+  return parts.length ? `\n  ${parts.join("\n  ")}` : "";
+}
+
+function captureBanner(compact = false) {
+  return `<aside class="capture-box${compact ? " capture-box--compact" : ""}" data-capture-box>
+      <div class="capture-box__copy">
+        <p class="kicker"><span class="lang-hi">Free Study Group & Cheat Sheets</span><span class="lang-en">Free Study Group & Cheat Sheets</span></p>
+        <h3><span class="lang-hi">Roz ke Java, System Design, aur Interview notes ek jagah</span><span class="lang-en">Daily Java, System Design, and Interview notes in one place</span></h3>
+        <p class="muted"><span class="lang-hi">Doubts poochho, weekly cheat sheets pao, aur peer group ke saath streak banao.</span><span class="lang-en">Ask doubts, grab weekly cheat sheets, and keep your study streak going with peers.</span></p>
+      </div>
+      <div class="capture-box__actions">
+        <a class="btn" href="${esc(COMMUNITY_URL)}" target="_blank" rel="noopener"><span class="lang-hi">Study group join karo</span><span class="lang-en">Join study group</span></a>
+      </div>
+    </aside>`;
+}
+
+function goalPickerBlock() {
+  return `<section class="goal-picker" data-goal-picker aria-label="Goal picker">
+      <div class="goal-picker__head">
+        <h2><span class="lang-hi">Apna goal chuno</span><span class="lang-en">Pick your goal</span></h2>
+        <button type="button" class="goal-reset" data-goal-set="all" aria-pressed="true"><span class="lang-hi">Sab dikhao</span><span class="lang-en">Show all</span></button>
+      </div>
+      <div class="goal-pills" role="group" aria-label="Learning tracks">
+        <button type="button" class="goal-pill" data-goal-set="sde" data-goal-href="course/java-core/" data-hi="Java Core → DSA → SQL → Spring Boot → System Design" data-en="Java Core → DSA → SQL → Spring Boot → System Design" aria-pressed="false"><span class="lang-hi">Java Backend / SDE</span><span class="lang-en">Java Backend / SDE</span></button>
+        <button type="button" class="goal-pill" data-goal-set="sdet" data-goal-href="course/testing-basics/" data-hi="Testing Basics → UI Automation → API → Test Frameworks → Desk Suite" data-en="Testing Basics → UI Automation → API → Test Frameworks → Desk Suite" aria-pressed="false"><span class="lang-hi">SDET / QA Automation</span><span class="lang-en">SDET / QA Automation</span></button>
+        <button type="button" class="goal-pill" data-goal-set="devops" data-goal-href="course/git-devops/" data-hi="Git & Linux → Docker → Kubernetes → CI/CD → AWS" data-en="Git & Linux → Docker → Kubernetes → CI/CD → AWS" aria-pressed="false"><span class="lang-hi">DevOps & Cloud</span><span class="lang-en">DevOps & Cloud</span></button>
+        <button type="button" class="goal-pill" data-goal-set="career" data-goal-href="course/agile/" data-hi="Agile → CS Fundamentals → DSA → System Design Cases" data-en="Agile → CS Fundamentals → DSA → System Design Cases" aria-pressed="false"><span class="lang-hi">Placement & Agile</span><span class="lang-en">Placement & Agile</span></button>
+      </div>
+      <div class="goal-picker__foot" data-goal-foot hidden>
+        <p class="muted" data-goal-summary></p>
+        <a class="btn" data-goal-start href="course/java-core/"><span class="lang-hi">Is path se shuru karo</span><span class="lang-en">Start this path</span></a>
+      </div>
+    </section>`;
+}
+
 function courseListItem(section, index) {
   const num = `<span class="num">${index + 1}</span>`;
   const name = esc(section.title);
@@ -2775,7 +2830,7 @@ function courseListItem(section, index) {
     ? `<span class="badge badge--ready">${bi("Shuru yahin se", "Start here")}</span>`
     : `<span class="badge">${bi("Khola hai", "Also open")}</span>`;
   const progress = progressWidgets(section, (chapter) => `course/${section.id}/${chapter.slug}/`);
-  return `<li class="home-course"><a href="course/${esc(section.id)}/">${num}${name}${note}</a>${progress}</li>`;
+  return `<li class="home-course" data-course-id="${esc(section.id)}" data-track="${esc(section.track || "sde")}"><a href="course/${esc(section.id)}/">${num}${name}${note}</a>${progress}</li>`;
 }
 
 function renderHome(sections, posts) {
@@ -2823,6 +2878,7 @@ function renderHome(sections, posts) {
         <a class="btn btn--ghost" href="blog/"><span class="lang-hi">Blog kholo</span><span class="lang-en">Open the blog</span></a>
       </div>
     </section>
+    ${goalPickerBlock()}
     ${featuredBlock}
     <p class="continue-row"><a class="btn btn--ghost" data-continue data-continue-course="${esc(featured ? featured.id : "")}" href="${esc(startHref)}"><span class="lang-hi">Jahan chhoda tha, wahan se</span><span class="lang-en">Continue where you left off</span></a></p>
     <section class="track-block">
@@ -2833,7 +2889,8 @@ function renderHome(sections, posts) {
       <summary><span class="lang-hi">Roadmap: baaki courses</span><span class="lang-en">Roadmap: the other courses</span></summary>
       ${roadmap}
     </details>
-    ${latest}`;
+    ${latest}
+    ${captureBanner(false)}`;
   const sidebar = trackNav(sections, 0);
   return withSidebar(
     layout({
@@ -3115,11 +3172,18 @@ function readingTools(section, chapter) {
 }
 
 function renderChapter(section, chapter, index) {
+  const isOpen = courseStatus(section) !== "soon" && chapterIsReady(chapter);
+  const quizHtml = isOpen
+    ? `<section class="quiz-box" data-chapter-quiz data-chapter-id="${esc(`${section.id}/${chapter.slug}`)}" aria-label="Chapter quick quiz"></section>`
+    : "";
+  const captureHtml = isOpen ? captureBanner(true) : "";
   const main = `<article class="doc">
       ${readingTools(section, chapter)}
       <h1><span class="lang-hi">${esc(chapter.title)}</span><span class="lang-en">${esc(chapter.enTitle || chapter.title)}</span></h1>
       ${chapterView(section, chapter, index, "hi")}
       ${chapterView(section, chapter, index, "en")}
+      ${quizHtml}
+      ${captureHtml}
       ${(chapter.blocks || []).some((block) => block.type === "company") ? `<p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>` : ""}
     </article>`;
   return layout({

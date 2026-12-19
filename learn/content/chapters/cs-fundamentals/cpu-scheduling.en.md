@@ -2,283 +2,126 @@
 title: "CPU scheduling"
 slug: cpu-scheduling
 section: cs-fundamentals
-description: "First come first served, then round robin with quantum 2. The times are fixed numbers."
+description: "The OS scheduler picks runnable threads from the ready queue for CPU cores. FCFS, SJF, Round Robin, and MLFQ balance wait time and responsiveness."
 tags: [scheduler, fcfs, round-robin, os]
+template: concept
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-The CPU is the processor that runs one piece of work at a time in this model. The scheduler is the part that chooses the next among ready jobs. A job's burst is the time it needs the CPU. FCFS means first come, first served: whoever arrived first runs to the end and is not removed in the middle. A quantum is round robin's time slice, a small piece. This file is not a fleet scheduler from Amazon. The numbers are for study.
+When 500 threads are runnable on a production machine with only 8 CPU cores, the OS scheduler decides which thread gets the next millisecond and which ones wait. A poor scheduling policy or unpreempted CPU-bound work can push interactive API tail latency (p99) into seconds. Interviewers ask about FCFS, SJF, Round Robin, and Linux CFS to test whether you understand the real trade-off between throughput and responsiveness.
 
-The first program runs three jobs, bursts 3, 1, and 2. Start 0 end 3, then 3 to 4, then 4 to 6. The total is 6. There is no preemption. Preemption means taking the CPU before the job finishes. The second program uses quantum 2. Job 1 has burst 4 and job 2 has burst 3. They run 0 to 2, then 2 to 4, then 4 to 6, then 6 to 7. A long job stops in the middle so a short job also sees the CPU.
+## Definition
 
-## 1. FCFS
+CPU scheduling is the operating system mechanism that selects a runnable thread from the ready queue and assigns it to an available CPU core. Its goal is to balance four metrics: throughput (jobs completed per second), turnaround time (total time from arrival to completion), waiting time (time spent waiting in the ready queue), and response time (time from arrival until the thread first runs).
 
-### 1.1 The whole burst
+Imagine a bank counter (CPU core) where one customer needs 30 minutes of loan paperwork (a CPU-bound job) and another needs a 10-second passbook stamp (an interactive job). If the counter serves the first customer completely, the quick task waits 30 minutes; if the counter switches every 2 minutes, both tasks make steady progress.
 
-FcfsScheduleDemo uses the burst array 3, 1, and 2. Time starts at 0. Each job takes its whole burst, then the next. The print is job 1 start=0 end=3, job 2 start=3 end=4, job 3 start=4 end=6, total=6. Short job 2 waited behind long job 1, even though it only needed 1 time. That cost of FCFS is a convoy. The benefit is that it is easy to understand and the switches are few. There is no preemption, so a new short job does not remove an old long one in the middle.
+## How it works
 
-Arrival here is assumed at 0 for all, in order 1 then 2 then 3. If job 2 arrived at time 0 and job 1 at time 1, the order would change. We did not keep separate arrivals, so the burst math stays clear. In an interview, say: this is the same arrival. If arrivals differ, whoever came first runs first, even if the burst is short. FCFS does not look at the burst. It looks at arrival.
+### Preemptive vs Non-preemptive scheduling
 
-Bursts 3, 1, and 2. Ends at 3, 4, and 6. Total 6. Nobody is removed in the middle.
+In non-preemptive scheduling, once a thread gets a CPU core, it keeps running until it finishes or blocks on I/O. First-Come First-Served (FCFS) and non-preemptive Shortest Job First (SJF) work this way. Context-switch overhead stays low, but one long CPU-bound job stalls all short interactive jobs behind it — a problem known as the convoy effect.
 
-```java FcfsScheduleDemo.java run
-public class FcfsScheduleDemo {
-    public static void main(String[] args) {
-        // First come, first served. Jobs run in arrival order without a pause.
-        int[] burst = {3, 1, 2};
-        int time = 0;
-        for (int i = 0; i < burst.length; i++) {
-            int end = time + burst[i];
-            System.out.println("job " + (i + 1) + " start=" + time + " end=" + end);
-            time = end;
-        }
-        System.out.println("total=" + time);
-    }
-}
-```
+In preemptive scheduling, the OS sets a hardware timer interrupt (tick). When a thread's time slice (quantum) expires or a higher-priority thread becomes ready, the scheduler pauses the running thread, returns it to the ready queue, and dispatches the next thread. Round Robin (RR) and Multi-Level Feedback Queues (MLFQ) are preemptive, keeping interactive systems responsive.
 
-**Expected output**
+### Classic algorithms and Linux CFS
 
-```output
-job 1 start=0 end=3
-job 2 start=3 end=4
-job 3 start=4 end=6
-total=6
-```
+FCFS uses a strict FIFO queue: whichever thread arrives first runs first. If P1 has a 24 ms burst and P2, P3 have 3 ms bursts, P2 and P3 wait 24 ms and 27 ms respectively. SJF runs the shortest burst next, which mathematically minimizes average waiting time, but a real OS cannot know future CPU bursts in advance and long jobs can starve.
 
-### 1.2 Wait time
+Round Robin gives each thread a fixed time quantum `q` (for example, 10 ms) and rotates it to the back of the queue if it has not finished. If `q` is too large, Round Robin degrades into FCFS; if `q` is too small (such as 0.1 ms), context switches consume most of the CPU time. Modern general-purpose systems like Linux CFS (Completely Fair Scheduler) track virtual runtime (`vruntime`) to divide CPU time fairly, while MLFQ boosts I/O-bound interactive threads over long CPU-bound ones.
 
-If everyone is ready at time 0, wait equals the start. Job 1 waits 0, job 2 waits 3, and job 3 waits 4. The average is 7/3. Turnaround is the end time under this assumption, 3, 4, and 6. The average is 13/3. These numbers come out of the printed start and end. The program does not write the average. You can add it. In FCFS the first job is happy and the last one waits. A convoy makes this average large.
-
-Response time is when the CPU is first given. In FCFS it matches wait, because the job finishes in one go. In round robin the response can be small and the turnaround large, because the job stops in the middle. The two metrics differ. In an interview, pick one metric and compute its number. Do not mix all three names without the arithmetic.
-
-## 2. Round robin
-
-### 2.1 A slice of 2
-
-RoundRobinDemo uses the left array 4 and 3, quantum 2. The first slice is job 1, time 0 to 2, left 2. Then job 2, 2 to 4, left 1. Then job 1, 4 to 6, left 0, finished. Then job 2, 6 to 7, left 0, because the remainder 1 was smaller than the quantum. The slice is the minimum of quantum and left. That is why the last piece is 1, not 2. The total time is 7, bursts 4 plus 3. No time disappeared. Only the order changed.
-
-If the quantum is tiny, there are many context switches. If the quantum is huge, it looks like FCFS and a short job waits. 2 is a study number in the middle. A production quantum is chosen by the OS. We do not invent that number and call it a company's. Here 2 exists so job 1 shows in two slices. If it finished in one slice, preemption would not show.
-
-Quantum 2. Job 1 burst 4 and job 2 burst 3 run in slices. The last piece is 1.
-
-```java RoundRobinDemo.java run
-public class RoundRobinDemo {
-    public static void main(String[] args) {
-        // Round robin with quantum 2. A long job yields so the other job runs.
-        int[] left = {4, 3};
-        int quantum = 2;
-        int time = 0;
-        int alive = 2;
-        int index = 0;
-        while (alive > 0) {
-            if (left[index] > 0) {
-                int slice = Math.min(quantum, left[index]);
-                int start = time;
-                time += slice;
-                left[index] -= slice;
-                System.out.println("job " + (index + 1) + " " + start + "->" + time + " left=" + left[index]);
-                if (left[index] == 0) alive -= 1;
-            }
-            index = (index + 1) % left.length;
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-job 1 0->2 left=2
-job 2 2->4 left=1
-job 1 4->6 left=0
-job 2 6->7 left=0
-```
-
-### 2.2 Preemption
-
-Preemption does not happen in FCFS. It happens in round robin when left is larger than the quantum. Job 1 keeps left 2 the first time, which means it needs 2 more. It is not terminated. It is runnable. The word from the state chapter works here. Leave running, become runnable, and the other becomes running. The switch cost is not added into the time in this program. We assume the switch takes 0 time. On a real machine a switch takes a little. Say this assumption.
-
-Starvation is when some job never gets the CPU. Not in FCFS. Everyone's turn comes, late. Not in round robin either. The quantum keeps arriving. It can happen in priority scheduling if high priority keeps arriving. We did not write priority. The name is enough: priority is a number, and a high one goes first. Without aging, a low job can stay hungry. Aging raises priority slowly. That code is not here.
-
-## 3. Which metric
-
-### 3.1 First time and finish
-
-In round robin job 2 gets the CPU at time 2, so the response is 2, even though it finishes at time 7. In FCFS, if job 2 were third, the response would be larger. An interactive screen wants a small response. A batch report wants turnaround, finished soon in total. So one scheduler is not right everywhere. A small quantum for a screen. FCFS or a long quantum for a long calculation. We are not writing their queue.
-
-Throughput is how many jobs finish per time. In 6 time FCFS finished 3 jobs. Round robin finished 2 jobs in 7 time. The numbers differ because the jobs differ. Do not call one better than the other without the same jobs. On the same jobs the total CPU time stays the same when the switch is 0. Throughput falls when there is a switch cost. Our assumption is 0, so CPU time is the sum of the bursts.
-
-### 3.2 One line on many cores
-
-With two cores, two jobs can run together. The FCFS total of 6 is on one core. On two cores the time can be smaller if the jobs are independent. We kept one core so the timeline is one line. In an interview, say: this is a uniprocessor trace. On a multiprocessor the ready queue can be many and the cache also matters. That detail is not here. First one line should be correct.
-
-I/O wait is different. If a job waits for disk, the CPU can be free and another job can run. Our bursts are only CPU. There is no disk. If there were disk, FCFS could also give the CPU to someone else during I/O. That is not preemption. It is a block. The state is waiting. It is not in the trace. The name is enough.
-
-## 4. Remember the numbers
-
-### 4.1 Two timelines
-
-People see total 6 and 7 and call FCFS faster. The jobs differ. 3 plus 1 plus 2 is 6, and 4 plus 3 is 7. The scheduler did not create the time. The bursts did. A comparison is when the same bursts run on both policies. That can be an assignment. Here there are two different questions: what a convoy is, and what a quantum slice is. Do not make them one race.
-
-The output is deterministic because arrival and burst are fixed. There is no random priority. The test will be the same every run. When you look at a real OS scheduler, the numbers will change. The idea will stay: a ready queue, one CPU in this model, preemption or not. This is a trace of one queue.
-
-### 4.2 Next is memory
-
-The account of the scheduling chapter: FCFS 0 to 3, 3 to 4, 4 to 6, total 6. Round robin quantum 2, left 4 and 3, last slice 1, time 7. Preemption only in round robin. Switch cost assumed 0. One core. The next chapter is virtual memory: page, frame, and page fault. There will be small numbers there too, 22 and a page size of 8.
-
-In an interview, one sentence for the FCFS convoy, one sentence for the round robin quantum, and the point that 6 and 7 are not a comparison. The third sentence saves you from a false win. A company's queue time is not here, and the switch cost is assumed zero in this trace.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: FCFS runs the whole burst. A short job can wait behind a long one. | The convoy. Total 6.
-line: Round robin quantum 2 stops a long job so the other can run. | Last slice is 1.
-line: Response is the first CPU. Turnaround is the finish. | Do not mix the metrics.
-line: I will not call 6 faster than 7. The jobs are different. | Same bursts, then compare.
-line: This trace is one CPU. Switch time is assumed zero. | Say the assumption.
-line: Preemption takes the CPU. An I/O block is the job waiting. | Not the same thing.
+:::diagram
+title: Preemptive Round Robin scheduler loop
+caption: Threads move from the ready queue to a CPU core and return to the tail of the queue when their quantum expires.
+node: rq | Ready Queue (FIFO)
+node: cpu | CPU Core (Quantum q) | rq
+node: io | I/O Wait Queue | cpu
+node: done | Terminated | cpu
+link: cpu | rq | Quantum expired
+link: io | rq | I/O complete
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+### Scheduling algorithms comparison
+
+| Algorithm | Preemptive? | Main strength | Main drawback | Best suited for |
+| --- | --- | --- | --- | --- |
+| FCFS | No | Zero starvation, simple FIFO queue | Convoy effect, high average wait | Batch jobs with similar runtimes |
+| SJF / SRTF | Optional | Minimum average waiting time | Starvation for long jobs; burst unknown | Known short tasks / theoretical baseline |
+| Round Robin | Yes | Fair CPU share, bounded response time | High context switches if quantum is tiny | Time-sharing, interactive APIs |
+| MLFQ / CFS | Yes | Balances interactive latency and fairness | Complex tuning across priority queues | General-purpose OS (Linux, macOS) |
+
+## Example
+
+On Linux, running `vmstat 1 4` lets you observe how many runnable threads are queued (`r`), how many context switches per second (`cs`) occur, and how CPU time splits across user (`us`), kernel (`sy`), and idle (`id`).
+
+```sh
+vmstat 1 4
+```
+
+```output
+procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 6  1      0 842120 112400 945320    0    0    12    48 4120 9840 62 18 16  4  0
+ 8  0      0 841800 112400 945400    0    0     0    24 4890 12450 74 16 10  0  0
+ 5  1      0 841950 112400 945410    0    0     8    16 3910 8720 58 14 25  3  0
+ 7  0      0 842010 112400 945410    0    0     0     0 4510 11100 68 15 17  0  0
+```
+
+Look at the `r` column: on the second line `r = 8`, meaning 8 threads are runnable and competing for CPU cores. If your host has 4 cores and `r` stays at 8 or 16, threads are queuing up for CPU time (CPU saturation). The `cs` column shows context switches per second (8,720 to 12,450/sec here). If `cs` spikes 10x while `sy` (kernel system time) climbs sharply, the scheduler is spending excessive time switching threads rather than running application code.
+
+## Common mistakes
+
+- Assuming a smaller time quantum always improves response time. A quantum that is too small drives up context-switch overhead and hurts both throughput and latency.
+- Presenting SJF as a drop-in production scheduler without caveats. A real OS does not know exact future CPU bursts, so it relies on heuristics like MLFQ or fair runtime accounting.
+- Confusing waiting time with turnaround time. Turnaround time spans arrival to completion (waiting plus execution), whereas waiting time counts only time spent in the ready queue.
+- Ignoring starvation in priority scheduling. If high-priority jobs keep arriving, low-priority jobs may never run unless the scheduler uses aging.
 
 ## Summary
 
-- **1. FCFS.** FcfsScheduleDemo uses the burst array 3, 1, and 2. Time starts at 0. Each job takes its whole burst, then the next. The print is job 1 start=0 end=3, job 2 start=3 end=4, job 3 start=4 end=6, total=6. Short job 2 waited behind long job 1, even though it only needed 1 time. That cost of FCFS is a convoy. The benefit is that it is easy to understand and the switches are few. There is no preemption, so a new short job does not remove an old long one in the middle.
-- **2. Round robin.** RoundRobinDemo uses the left array 4 and 3, quantum 2. The first slice is job 1, time 0 to 2, left 2. Then job 2, 2 to 4, left 1. Then job 1, 4 to 6, left 0, finished. Then job 2, 6 to 7, left 0, because the remainder 1 was smaller than the quantum. The slice is the minimum of quantum and left. That is why the last piece is 1, not 2. The total time is 7, bursts 4 plus 3. No time disappeared. Only the order changed.
-- **3. Which metric.** In round robin job 2 gets the CPU at time 2, so the response is 2, even though it finishes at time 7. In FCFS, if job 2 were third, the response would be larger. An interactive screen wants a small response. A batch report wants turnaround, finished soon in total. So one scheduler is not right everywhere. A small quantum for a screen. FCFS or a long quantum for a long calculation. We are not writing their queue.
-- **4. Remember the numbers.** People see total 6 and 7 and call FCFS faster. The jobs differ. 3 plus 1 plus 2 is 6, and 4 plus 3 is 7. The scheduler did not create the time. The bursts did. A comparison is when the same bursts run on both policies. That can be an assignment. Here there are two different questions: what a convoy is, and what a quantum slice is. Do not make them one race.
-- **5. Edge.** Arrival is assumed at 0 for all.
+- **Scheduler's job.** Pick a runnable thread from the ready queue for a CPU core while balancing throughput, wait time, and response time.
+- **Convoy effect.** In non-preemptive FCFS, one long CPU-bound job blocks every short interactive job queued behind it.
+- **Round Robin trade-off.** A fixed quantum gives every thread a fair turn, but making the quantum too small wastes CPU cycles on context switches.
+- **MLFQ and aging.** Multi-level queues favor I/O-bound interactive threads while aging prevents low-priority threads from starving.
+- **Linux inspection.** In `vmstat 1`, the `r` (runnable count), `cs` (context switches/sec), and `us`/`sy` columns reveal CPU scheduling pressure immediately.
 
-## Practice Questions
+## Practice
 
-1. What is the FCFS total for bursts 3, 1, and 2?
-
-:::answer
-**Answer:** 6. The ends are 3, 4, and 6.
-
-1. Job 2 starts at 3.
-2. That is a convoy, a short job behind a long one.
-3. There is no preemption.
-
-**Edges:** Arrival is assumed at 0 for all.
-:::
-
-2. How long is the last slice at quantum 2?
+1. Three jobs P1 (burst 12 ms), P2 (burst 2 ms), and P3 (burst 2 ms) arrive at time 0 in that order. What is the average waiting time under FCFS, and how much does P2's waiting time drop under Round Robin with quantum = 4 ms?
 
 :::answer
-**Answer:** 1. Job 2's remainder 1 was smaller than the quantum.
-
-1. The slice is the minimum of quantum and left.
-2. The time is 6 to 7.
-3. Total CPU time is 7, 4 plus 3.
-
-**Edges:** The switch cost is assumed to be 0.
+Under FCFS, P1 waits 0 ms, P2 waits 12 ms, and P3 waits 14 ms, giving an average waiting time of `(0 + 12 + 14) / 3 = 8.67 ms`. Under Round Robin (`q = 4 ms`), P1 runs for 4 ms first, then P2 runs at `t = 4` and finishes at `t = 6`. P2's waiting time drops from 12 ms down to 4 ms.
 :::
 
-3. How are response and turnaround different?
+2. On a 4-core server, `vmstat 1` reports `r = 24`, `us = 55`, `sy = 38`, and `cs = 90000`. What does this tell you about CPU scheduling?
 
 :::answer
-**Answer:** Response is the first CPU. Turnaround is the finish time.
-
-1. In round robin job 2 has response 2 and ends at 7.
-2. In FCFS they are often the same.
-3. A screen wants response.
-
-**Edges:** Pick one metric and compute the number.
+With `r = 24` on 4 cores, roughly 6 runnable threads are competing per core (CPU saturation). The high `sy = 38` and `90,000` context switches per second indicate heavy kernel scheduling and lock/syscall overhead, meaning you should likely reduce the worker thread pool size.
 :::
 
-4. Why not compare 6 and 7?
-
-:::answer
-**Answer:** The jobs differ. 3 plus 1 plus 2, and 4 plus 3. The scheduler did not create the time.
-
-1. Compare on the same bursts.
-2. If the switch is 0, CPU time is the sum of the bursts.
-3. These are two different questions.
-
-**Edges:** Do not make the convoy and the slice one race.
-:::
-
-5. Why are two cores not in this trace?
-
-:::answer
-**Answer:** So the timeline stays one line. This is a uniprocessor.
-
-1. Two cores can run two jobs together.
-2. The ready queue can be many.
-3. First one line should be correct.
-
-**Edges:** I/O wait is not in this trace.
-:::
-
-6. Why is there no starvation in round robin?
-
-:::answer
-**Answer:** The quantum keeps arriving. There is no priority here.
-
-1. In FCFS a turn also comes, late.
-2. In priority it can happen without aging.
-3. Aging is not in the code.
-
-**Edges:** The name is enough. The algorithm is not.
-:::
-
-## Assignment
-
-Run FCFS on bursts 3, 1, and 2 and show total 6. Then run round robin with quantum 2 on bursts 4 and 3, last slice 1, time 7. In a comment, say these are not the same jobs, the switch cost is 0, and there is one CPU. Do not add priority or disk.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the FCFS convoy?
+What is the convoy effect and which scheduling algorithm suffers from it?
 ---
-A short job gets stuck behind a long job. The job with burst 1 starts at 3 because burst 3 ran first. There is no preemption, so nothing is removed in the middle.
-
-The benefit is fewer switches and direct arithmetic. If arrivals differ, whoever came first runs first, without looking at the burst. Here every arrival is assumed at 0.
+The convoy effect happens when one long CPU-bound process holds the CPU core while many short I/O-bound or interactive processes sit waiting behind it in the ready queue. Non-preemptive FCFS suffers most from it, whereas preemptive Round Robin and MLFQ prevent it by switching after a time quantum.
 :::
 
 :::qa
-Why is the last slice 1 at quantum 2?
+What is the trade-off when choosing a time quantum in Round Robin?
 ---
-Job 2 has 1 left, which is smaller than quantum 2. The slice is the minimum of the quantum and left. The time is 6 to 7. The total is 7, bursts 4 plus 3.
-
-A tiny quantum means many switches. A huge one looks like FCFS. 2 is a study number so job 1 shows in two slices. It is not a company's quantum.
+If the time quantum is too large, Round Robin behaves like FCFS and interactive response times suffer. If the quantum is too small, the OS performs thousands of extra context switches per second, wasting CPU cycles on saving/restoring registers and warming caches.
 :::
 
 :::qa
-How is response time different from turnaround?
+What is starvation in priority scheduling, and how does aging solve it?
 ---
-Response is the first time the CPU is given. In round robin job 2 gets it at time 2. Turnaround is the finish time, 7. In FCFS a job often finishes in one go, so the two sit close.
-
-A screen wants a small response. A batch wants a small turnaround. One scheduler is not right for every goal. Pick a metric and compute the number.
+Starvation occurs when a stream of high-priority threads keeps arriving and prevents a low-priority thread from ever getting CPU time. Aging solves this by gradually increasing the priority of any thread the longer it waits in the ready queue, guaranteeing it eventually runs.
 :::
 
 :::qa
-Why not call 6 faster than 7?
+How do turnaround time, waiting time, and response time differ?
 ---
-The jobs differ. 3 plus 1 plus 2, and 4 plus 3. The scheduler did not create the time. The bursts did. On the same jobs, CPU time stays the same when the switch is 0.
-
-A comparison is when the same bursts run on both policies. Here there are two questions: the convoy and the slice. Do not make them one race.
+Turnaround time is the total duration from a process's arrival to its completion. Waiting time is only the time spent sitting in the ready queue waiting for a core. Response time is the delay from arrival until the thread first gets the CPU (or produces its first response).
 :::
-
-:::qa
-How are preemption and an I/O block different?
----
-Preemption takes the CPU while the job still wants it. Round robin does this. On an I/O block the job itself stops, waiting for disk, state waiting.
-
-This trace has no disk. The switch cost is 0. There is one CPU. A two-core timeline is not here.
-:::
-
-:::qa
-Where does starvation happen?
----
-In FCFS and round robin a turn arrives. In priority scheduling, if high priority keeps arriving, a low job can stay hungry. Aging raises priority slowly.
-
-The aging code is not here. The name is enough. There is no random priority either, so the output is fixed.
-:::
-

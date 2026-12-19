@@ -2,269 +2,136 @@
 title: "HTTP aur HTTPS"
 slug: http-and-https
 section: cs-fundamentals
-description: "GET request aur 200 response. HTTPS wahi HTTP hai TLS ke baad. Wire par idli cipher hai."
+description: "HTTP ek stateless request-response protocol hai, aur HTTPS usi HTTP ko TLS encryption aur server certificate verification ke andar chalata hai."
 tags: [http, https, tls, status]
+template: concept
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-HTTP ek application protocol hai. Client request bhejta hai, server response deta hai. Request line method, path, aur version hai, jaise GET /menu HTTP/1.1. Header extra jaankari hai, jaise Host. Body tab hota hai jab data bhejna ho. GET mein body nahi. Response status line se shuru hota hai, jaise 200 OK. LinkedIn ka feed yeh file nahi hai. Path /menu example hai.
+Har web API, mobile app backend, aur microservice call HTTP ya HTTPS par chalta hai. Jab production mein `502 Bad Gateway`, CORS failure, ya expired TLS certificate error aata hai, to aapko exactly pata hona chahiye ki problem TCP connect par ruki, TLS handshake par tooti, ya HTTP status/header mein hai. Interviewer HTTP methods (idempotency), status codes, aur TLS handshake ke through symmetric session key kaise banti hai yeh zaroor poochte hain.
 
-HTTPS HTTP hai TLS ke upar. TLS pehle handshake karti hai, phir HTTP bytes encrypt hote hain. Wire par idli shabd nahi dikhta, ciphertext dikhta hai. Pehla program plain HTTP print karta hai: request, Host example.local, 200, body idli. Doosra program TCP, TLS, phir HTTP, phir status 200, phir wire ciphertext. example.local sachchi company nahi hai. Koi socket nahi khulta.
+## Definition
 
-## 1. Request
+**HTTP (Hypertext Transfer Protocol)** ek stateless application-layer request-response protocol hai jo client aur server ke beech structured text ya binary messages (`GET`, `POST`, headers, status codes, body) exchange karta hai. **HTTPS (HTTP Secure)** koi alag protocol nahi hai, balki wahi HTTP hai jo **TLS (Transport Layer Security)** encrypted tunnel ke andar chalta hai taaki wire par koi data padh, badal, ya server ko spoof na kar sake.
 
-### 1.1 Teen hisse
+Socho HTTP ek khula postcard hai jise daakiya aur raaste mein koi bhi padh sakta hai. HTTPS usi letter ko ek tamper-proof sealed envelope (TLS) mein daalta hai, jisme receiver ki verified stamp (certificate) bhi hoti hai.
 
-Method batata hai kya karna hai. GET padho, POST bhejo, PUT badlo, DELETE hatao. Path resource hai, /menu. Version HTTP/1.1. Host header batata hai kaun si site, kyunki ek IP par kai naam ho sakte hain. Bina Host ke server galat site chun sakta hai. HttpTraceDemo yahi line aur header print karta hai. Body nahi, kyunki GET data nahi bhej raha. POST par body hoti, jaise form. Yahan nahi.
+## How it works
 
-Safe method ka matlab hai server ki state na badle. GET safe maana jaata hai. POST nahi. Idempotent ka matlab hai ek baar ya kai baar, same effect. PUT aur DELETE aksar idempotent hote hain. POST nahi, do baar do orders. Yeh delivery wale idempotent se milta hai. HTTP method choose karte waqt yeh do shabd bolo. Galat method do baar click par do orders bana deta hai.
+### HTTP Request, Response, aur Status Codes
 
-Plain HTTP: GET /menu HTTP/1.1, Host example.local, status 200, body idli. Koi socket nahi.
+Ek HTTP/1.1 request mein request line (`GET /orders/42 HTTP/1.1`), headers (`Host`, `Authorization`, `Accept`), aur optional body hoti hai. Server status line (`HTTP/1.1 200 OK`), response headers (`Content-Type`, `Cache-Control`), aur body bhejta hai. `GET`, `PUT`, aur `DELETE` **idempotent** maane jaate hain (baar-baar chalane par server state same rehti hai), jabki `POST` non-idempotent hota hai.
 
-```java HttpTraceDemo.java run
-public class HttpTraceDemo {
-    public static void main(String[] args) {
-        // A minimal HTTP request and the status line that answers it.
-        System.out.println("request GET /menu HTTP/1.1");
-        System.out.println("header Host example.local");
-        System.out.println("response HTTP/1.1 200 OK");
-        System.out.println("body idli");
-    }
-}
-```
+Status codes paanch classes mein aate hain: `2xx` success (`200 OK`, `201 Created`, `204 No Content`), `3xx` redirect (`301`, `304 Not Modified`), `4xx` client error (`400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `429 Too Many Requests`), aur `5xx` server error (`500 Internal Server Error`, `502 Bad Gateway`, `503 Service Unavailable`, `504 Gateway Timeout`).
 
-**Expected output**
+### TLS Handshake aur Encryption
 
-```output
-request GET /menu HTTP/1.1
-header Host example.local
-response HTTP/1.1 200 OK
-body idli
-```
+HTTPS mein TCP 3-way handshake ke baad pehle **TLS handshake** hota hai. Server apna X.509 certificate bhejta hai jise ek trusted Certificate Authority (CA) ne sign kiya hota hai. Client verify karta hai ki certificate domain name se match karta hai, expire nahi hua, aur trusted CA chain se juda hai.
 
-### 1.2 Status code
+Uske baad asymmetric cryptography (jaise ECDHE key exchange aur RSA/ECDSA signature) se dono sides ek **shared symmetric session key** derive karte hain. Asli HTTP request aur response isi fast symmetric key (jaise AES-GCM ya ChaCha20) se encrypt hote hain. TLS 1.3 mein yeh poora handshake sirf 1-RTT (ek round trip) mein complete ho jaata hai.
 
-Status teen families hain. 2xx safal, 200 OK, 201 created. 4xx client ki galti, 400 bad request, 401 login nahi, 403 mana, 404 nahi mila, 429 bahut requests. 5xx server ki galti. Hamara print 200 hai kyunki menu mil gaya. 404 tab hota jab path galat ho. 500 tab jab server exception le. Client ko 500 par retry sochna, 404 par path theek karna. Dono par andha retry mat karo.
-
-Body response ka data hai, yahan idli. Header Content-Type batata hai yeh text hai ya JSON. Hamne woh header print nahi kiya, taaki line chhoti rahe. Interview mein bolo: status pehle, phir headers, phir body. Galat order parser tod deta hai. HTTP/1.1 text hai. HTTP/2 binary frames hain, idea same. Yahan 1.1 ka text hai.
-
-## 2. HTTPS
-
-### 2.1 Pehle TLS
-
-HttpsExtraDemo order yeh hai: TCP connected, TLS handshake done, HTTP GET /menu inside TLS, status 200, wire shows ciphertext. Bina TLS ke pehla program idli dikhata hai. TLS ke saath wire idli nahi dikhati. Beech ka router path nahi padh sakta. Yahi end to end tha OSI chapter mein. Certificate server ka naam sach karta hai. example.local ka certificate yahan nahi hai. Handshake ka byte bhi nahi. Order kaafi hai.
-
-TLS version aur cipher suite yahan nahi hain. Purana SSL naam ab TLS hai. SSL bolte waqt TLS ka matlab rakho, purana broken protocol nahi. Certificate expire ho to browser warning deta hai. Hamne warning print nahi ki. Bolo: naam match hona chahiye, warna aap galat server se baat kar sakte ho. LinkedIn jaisa system HTTPS use karta hai publicly. Hum unka certificate nahi dikha rahe.
-
-TCP, phir TLS, phir HTTP. Status 200. Wire par ciphertext, idli nahi.
-
-```java HttpsExtraDemo.java run
-public class HttpsExtraDemo {
-    public static void main(String[] args) {
-        // HTTPS is HTTP after TLS. The wire carries ciphertext, not the word idli.
-        System.out.println("TCP connected");
-        System.out.println("TLS handshake done");
-        System.out.println("HTTP GET /menu inside TLS");
-        System.out.println("status 200");
-        System.out.println("wire shows ciphertext");
-    }
-}
-```
-
-**Expected output**
-
-```output
-TCP connected
-TLS handshake done
-HTTP GET /menu inside TLS
-status 200
-wire shows ciphertext
-```
-
-### 2.2 Cookie aur cache
-
-Cookie server ka chhota data hai jo browser agle request par wapas bhejta hai. Session id yahin rakhi jaati hai. HttpOnly flag JavaScript ko cookie padhne se rokta hai. Secure flag sirf HTTPS par bhejta hai. Hamne cookie print nahi ki. Naam itne hain. Session ko URL mein mat daalo, log mein leak hota hai. Cookie header mein rakho.
-
-Cache-Control batata hai response kitni der rakha jaaye. 304 Not Modified kehta hai body dobara mat bhejo, purana theek hai. Yeh bandwidth bachata hai. Private page par public cache mat lagao, warna doosra user aapka menu dekh sakta hai. Redis wala cache alag tha, server ke paas. Yahan browser cache hai. Dono stale ho sakte hain. Dono ko ek mat bolo.
-
-## 3. Galat status
-
-### 3.1 200 ka matlab data
-
-Kai APIs 200 ke body mein error chhupa deti hain. Client sochta hai safal, phir field missing. Status ko sach rakho. 4xx client theek kare. 5xx server theek kare. 200 tab jab menu idli jaisa data ho. Hamara body idli hai, error nahi. Yeh chhoti imaandari badi debugging bachati hai.
-
-Redirect 301 ya 302 doosra URL deta hai. Browser khud naya request karta hai. Hamne redirect nahi dikhaya. Loop tab banta hai jab do URL ek doosre ko bhejen. Ek redirect kaafi hai example ke liye, code mein nahi. Bolo: 3xx ka matlab yahan nahi, wahan jao. Loop se browser atak jaata hai.
-
-### 3.2 Timeout
-
-Timeout ek number hai jitni der client wait kare. Uske baad error. GET ko ek baar retry kar sakte ho. POST ko nahi, jab tak idempotency key na ho. Warna do orders. Rate limit 429 aaye to turant retry mat karo. Thoda ruko. Yeh Redis wale rate se milta hai. Yahan HTTP ka shabd hai. Clock is program mein nahi, isliye timeout print nahi hua.
-
-Connection reuse HTTP/1.1 keep-alive hai. Ek TCP par kai requests. Handshake ki cost bachti hai. HTTP/2 ek connection par kai streams. Idea: TCP baar baar mat kholo. Hamne ek hi request dikhayi. Doosri request same connection par ho sakti hai. Code mein nahi. Naam kaafi hai. Naya handshake har request par mehnga padta hai.
-
-## 4. Agla DNS hai
-
-### 4.1 example.local
-
-HTTP chapter ka hisaab: GET /menu HTTP/1.1, Host example.local, 200, body idli. HTTPS par wahi request TLS ke andar, wire ciphertext. 200 ka matlab sach mein data. Cookie aur cache naam hain, print nahi. LinkedIn jaisa system HTTPS dikha sakta hai. Hum unka path nahi likh rahe. Fingerprint bhi nahi hai.
-
-Agla chapter DNS hai. Browser Host naam ko IP mein badalta hai, phir TCP. Bina DNS ke GET kis machine par jaaye, pata nahi. example.local ka address agle program mein documentation range hoga. Abhi sirf naam hai. Koi live lookup is file mein nahi chalti. Socket bhi yahan nahi khulta.
-
-### 4.2 Jo wire par hai
-
-Do programs ka farq sirf TLS hai. Request same hai. Status same hai. Wire alag hai. Interview mein yeh do prints ek saath dikhao. Phir bolo certificate naam match kare. Phir bolo 200 ke andar error mat chhupao. Teen points. Company ka certificate fingerprint yahan nahi hai. Path bhi unka nahi hai.
-
-Method GET safe hai is example mein. POST hota to body hoti aur do baar click do orders. Idempotency key tab zaroori. Yahan menu padh rahe hain, likh nahi rahe. Isliye GET. Galat method se demo mat badalna. Body khali rehti hai. Status 200 isi GET ke saath aata hai.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The request line is GET /menu HTTP/1.1, and the Host is example.local. | Request line GET /menu HTTP/1.1 hai, aur Host example.local hai.
-line: Status 200 means the body idli is real data, not a hidden error. | Status 200 ka matlab body idli sachcha data hai, chhupa error nahi.
-line: HTTPS is HTTP after TLS. The wire shows ciphertext, not idli. | HTTPS HTTP hai TLS ke baad. Wire ciphertext dikhati hai, idli nahi.
-line: I retry GET. I do not retry POST without an idempotency key. | Main GET retry karta hoon. POST ko bina idempotency key retry nahi karta.
-line: A cookie is not a session in the URL. URLs leak into logs. | Cookie URL mein session nahi hai. URL logs mein leak hota hai.
-line: example.local is a study name. It is not a company's path. | example.local padhai ka naam hai. Yeh kisi company ka path nahi.
+:::diagram
+title: HTTPS connection and TLS tunnel
+caption: TCP connect ke baad TLS handshake server certificate verify karta hai aur session key banata hai, phir HTTP encrypted chalta hai.
+lane: Client | TCP Handshake (SYN/ACK) | TLS 1.3 Handshake (Cert + Key) | Encrypted HTTP/2 Request & Response
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+### HTTP vs HTTPS comparison
+
+| Aspect | HTTP | HTTPS |
+| --- | --- | --- |
+| Default port | `80` | `443` |
+| Wire payload | Plaintext (headers, cookies, body readable) | Encrypted ciphertext via TLS |
+| Authentication | None (anyone on path can spoof) | Server verified via X.509 CA certificate |
+| Integrity | No tamper detection | Authenticated encryption (AEAD) detects tampering |
+| Handshake overhead | TCP only (1 RTT) | TCP + TLS 1.3 (+1 RTT, or 0-RTT on resume) |
+| Browser & SEO | Marked "Not Secure"; blocks HTTP/2 in browsers | Standard; enables HTTP/2 multiplexing and HSTS |
+
+## Example
+
+`curl -v` chalakar aap ek hi command mein TCP connect, TLS handshake, ALPN protocol negotiation, HTTP request headers, aur response status sab inspect kar sakte ho.
+
+```sh
+curl -v https://api.example.com/health
+```
+
+```output
+* Trying 203.0.113.10:443...
+* Connected to api.example.com (203.0.113.10) port 443 (#0)
+* ALPN: offers h2,http/1.1
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384
+* ALPN: server accepted h2
+> GET /health HTTP/2
+> Host: api.example.com
+> user-agent: curl/8.4.0
+> accept: */*
+>
+< HTTP/2 200
+< content-type: application/json
+< cache-control: no-store
+<
+{"status":"ok"}
+```
+
+Is trace ko dekho: pehle TCP port `443` par connect hua, phir `TLSv1.3` handshake mein `Certificate` verify hua aur `TLS_AES_256_GCM_SHA384` symmetric cipher choose hua. `ALPN: server accepted h2` batata hai ki connection HTTP/2 par upgrade hua, aur uske baad encrypted tunnel ke andar `GET /health HTTP/2` bhej kar `HTTP/2 200` JSON response mila.
+
+## Common mistakes
+
+- Yeh bolna ki HTTPS har HTTP byte ko asymmetric (RSA) encryption se encrypt karta hai. Asymmetric crypto sirf TLS handshake mein authentication aur key exchange ke liye use hota hai; bulk HTTP data fast symmetric encryption (AES-GCM) se encrypt hota hai.
+- `401 Unauthorized` aur `403 Forbidden` ko mix kar dena. `401` ka matlab client authenticated nahi hai (missing ya invalid token); `403` ka matlab client ki identity pata hai par uske paas is resource ki permission nahi hai.
+- `502 Bad Gateway` aur `504 Gateway Timeout` ko ek hi samajhna. `502` mein upstream ne invalid response diya ya connection reset kiya; `504` mein proxy ne wait kiya par upstream time limit ke andar jawaab nahi bhej paaya.
+- HTTP/1.1 ke keep-alive aur HTTP/2 multiplexing ko bhool jaana: bina keep-alive ke har request par naya TCP+TLS handshake latency badha deta hai.
 
 ## Summary
 
-- **1. Request.** Method batata hai kya karna hai. GET padho, POST bhejo, PUT badlo, DELETE hatao. Path resource hai, /menu. Version HTTP/1.1. Host header batata hai kaun si site, kyunki ek IP par kai naam ho sakte hain. Bina Host ke server galat site chun sakta hai. HttpTraceDemo yahi line aur header print karta hai. Body nahi, kyunki GET data nahi bhej raha. POST par body hoti, jaise form. Yahan nahi.
-- **2. HTTPS.** HttpsExtraDemo order yeh hai: TCP connected, TLS handshake done, HTTP GET /menu inside TLS, status 200, wire shows ciphertext. Bina TLS ke pehla program idli dikhata hai. TLS ke saath wire idli nahi dikhati. Beech ka router path nahi padh sakta. Yahi end to end tha OSI chapter mein. Certificate server ka naam sach karta hai. example.local ka certificate yahan nahi hai. Handshake ka byte bhi nahi. Order kaafi hai.
-- **3. Galat status.** Kai APIs 200 ke body mein error chhupa deti hain. Client sochta hai safal, phir field missing. Status ko sach rakho. 4xx client theek kare. 5xx server theek kare. 200 tab jab menu idli jaisa data ho. Hamara body idli hai, error nahi. Yeh chhoti imaandari badi debugging bachati hai.
-- **4. Agla DNS hai.** HTTP chapter ka hisaab: GET /menu HTTP/1.1, Host example.local, 200, body idli. HTTPS par wahi request TLS ke andar, wire ciphertext. 200 ka matlab sach mein data. Cookie aur cache naam hain, print nahi. LinkedIn jaisa system HTTPS dikha sakta hai. Hum unka path nahi likh rahe. Fingerprint bhi nahi hai.
-- **5. Edge.** POST par body hoti. Yahan nahi.
+- **Stateless HTTP.** HTTP request-response messages (`GET`, `POST`, headers, status codes) exchange karta hai aur har request self-contained hoti hai.
+- **HTTPS = HTTP + TLS.** HTTPS wahi HTTP semantics rakhta hai lekin TLS ke zariye confidentiality, integrity, aur server authentication deta hai.
+- **Hybrid cryptography.** TLS handshake mein asymmetric keys session key negotiate karti hain, phir saara HTTP traffic symmetric cipher se encrypt hota hai.
+- **Status code clarity.** `2xx` success, `3xx` redirect, `4xx` client fault (`401` auth vs `403` permission), aur `5xx` server/gateway fault dikhate hain.
+- **CLI inspection.** `curl -v` ek hi output mein TCP connect, TLS version/cipher, ALPN negotiation, aur HTTP request/response headers dikha deta hai.
 
-## Practice Questions
+## Practice
 
-1. GET /menu ki request line kya hai?
-
-:::answer
-**Jawab:** GET /menu HTTP/1.1, Host example.local, body nahi.
-
-1. Method GET hai.
-2. Path /menu hai.
-3. Host ke bina galat site chun sakti hai.
-
-**Edges:** POST par body hoti. Yahan nahi.
-:::
-
-2. 200 aur 404 mein farq?
+1. Agar ek API client ko `401 Unauthorized` ke bajaye `403 Forbidden` mil raha hai, to server ne authentication ke baare mein kya decide kiya aur ab problem kahan hai?
 
 :::answer
-**Jawab:** 200 data mil gaya. 404 path nahi mila. 500 server ki galti.
-
-1. Body idli 200 ke saath hai.
-2. 404 par path theek karo.
-3. 200 ke andar error mat chhupao.
-
-**Edges:** 4xx client, 5xx server.
+`403 Forbidden` ka matlab hai server ne client ki identity authenticate kar li hai (token ya session valid hai), lekin us user ya role ke paas requested resource access karne ki authorization/permission nahi hai. Problem authentication mein nahi, RBAC ya permission policy mein hai.
 :::
 
-3. HTTPS par wire kya dikhati hai?
+2. `curl -v https://api.example.com/health` chalane par output `TLS handshake, Certificate (11)` ke baad `SSL certificate problem: certificate has expired` par ruk jaata hai. Kya koi HTTP request server tak pahunchi?
 
 :::answer
-**Jawab:** Ciphertext, idli nahi. Status 200 phir bhi hai.
-
-1. Pehle TCP, phir TLS, phir HTTP.
-2. Router path nahi padh sakta.
-3. Certificate naam match kare.
-
-**Edges:** SSL purana naam hai. Matlab TLS rakho.
+Nahi. TLS handshake HTTP layer se pehle fail ho gaya kyunki client ne expired certificate reject kar diya. Isliye TCP connection close ho gaya aur `GET /health` HTTP request kabhi wire par bheji hi nahi gayi.
 :::
 
-4. GET retry safe kyun hai?
-
-:::answer
-**Jawab:** GET state nahi badalta. POST do baar do orders bana sakta hai.
-
-1. Idempotent same effect kai baar.
-2. PUT aksar idempotent hota hai.
-3. 429 par turant retry mat karo.
-
-**Edges:** Timeout is program mein print nahi hua.
-:::
-
-5. Cookie URL mein session se behtar kyun?
-
-:::answer
-**Jawab:** URL log mein leak hota hai. Cookie header mein rehta hai.
-
-1. HttpOnly JavaScript ko rokta hai.
-2. Secure sirf HTTPS.
-3. Print mein cookie nahi hai.
-
-**Edges:** Public cache private page par mat lagao.
-:::
-
-6. example.local company kyun nahi hai?
-
-:::answer
-**Jawab:** Yeh padhai ka naam hai. LinkedIn ka path nahi.
-
-1. Address agle chapter mein aayega.
-2. Koi socket nahi khula.
-3. Body idli example hai.
-
-**Edges:** Certificate yahan nahi dikhaya.
-:::
-
-## Assignment
-
-Plain HTTP print karo: GET /menu HTTP/1.1, Host example.local, 200, body idli. Phir HTTPS order: TCP, TLS, GET inside TLS, 200, wire ciphertext. Comment mein likho 200 ke body mein error mat chhupana, aur POST ko bina idempotency key ke retry mat karna. Socket mat kholna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-HTTP request ke teen hisse kya hain?
+HTTPS mein asymmetric aur symmetric encryption dono kyun use hote hain?
 ---
-Request line: method, path, version. Headers, jaise Host. Body, jab data ho. GET mein body nahi. Host ke bina ek IP par galat site chun sakti hai.
-
-Response status se shuru hota hai, phir headers, phir body. 200 par idli. 404 path. 500 server. 200 ke andar error mat chhupao.
+Asymmetric cryptography (jaise ECDHE aur RSA/ECDSA certificates) bina pehle se shared secret ke server identity verify karne aur safely ek shared secret derive karne ke liye zaroori hai, lekin yeh CPU-heavy hoti hai. Isliye handshake ke baad dono sides derived symmetric key (AES-GCM ya ChaCha20) par switch kar jaate hain jo gigabits/sec speed par bulk HTTP data encrypt karti hai.
 :::
 
 :::qa
-HTTPS HTTP se alag kya karta hai?
+HTTP/1.1 aur HTTP/2 mein sabse bada performance difference kya hai?
 ---
-TLS handshake pehle, phir HTTP encrypt. Wire par idli nahi, ciphertext. Status 200 same reh sakta hai. Beech ka router path nahi padh sakta.
-
-Certificate server ka naam sach karta hai. Expire ya mismatch par warning. Purana SSL naam TLS ka matlab rakho. Certificate yahan print nahi hua.
+HTTP/1.1 ek TCP connection par ek waqt mein ek request-response pipeline karta hai, jisse application-level head-of-line blocking hoti hai aur browsers ko 6 parallel TCP connections kholne padte hain. HTTP/2 ek hi TCP+TLS connection ke andar binary frames aur streams ke zariye multiple requests aur responses ko parallel multiplex karta hai aur HPACK se headers compress karta hai.
 :::
 
 :::qa
-GET aur POST retry mein farq?
+Idempotent HTTP methods kaun se hain aur retries ke liye yeh kyun important hain?
 ---
-GET safe hai, state nahi badalta, ek retry chal sakta hai. POST do baar do orders bana sakta hai jab tak idempotency key na ho.
-
-429 par turant retry mat karo. Thoda ruko. Timeout clock maangta hai, is program mein print nahi. Andha retry server ko aur bimaar karta hai.
+`GET`, `HEAD`, `PUT`, aur `DELETE` idempotent hain — ek hi request ko ek baar ya paanch baar chalane par server resource par final effect same rehta hai. Network timeout par client ya load balancer idempotent requests ko safely retry kar sakta hai, jabki `POST` non-idempotent hone ke kaaran duplicate orders ya payments bana sakta hai bina idempotency key ke.
 :::
 
 :::qa
-Cookie aur browser cache alag kaise hain?
+`401`, `403`, `502`, aur `504` status codes kab aate hain?
 ---
-Cookie chhota token hai jo agle request par wapas jaata hai, session ke liye. Cache purana response dubara use karta hai, 304 se body bacha kar.
-
-HttpOnly aur Secure flags cookie ko kam expose karte hain. Session URL mein mat daalo. Private page par public cache mat lagao. Redis cache server ke paas tha. Yeh browser hai.
+`401 Unauthorized` tab aata hai jab valid authentication credentials missing hon. `403 Forbidden` tab aata hai jab user authenticated ho par permission na ho. `502 Bad Gateway` tab aata hai jab reverse proxy ko upstream server se invalid ya broken response mile, aur `504 Gateway Timeout` tab jab upstream proxy ke timeout ke andar respond hi na kare.
 :::
-
-:::qa
-Status families ka matlab kya hai?
----
-2xx safal. 3xx kahin aur jao. 4xx client theek kare, 404 path, 429 rate. 5xx server theek kare. 200 tab jab data sach ho.
-
-Redirect loop do URL ka ek doosre ko bhejna hai. Hamne 3xx print nahi kiya. Client ko family dekh kar action choose karna chahiye, andha retry nahi.
-:::
-
-:::qa
-example.local ko company kyun nahi maante?
----
-Yeh padhai ka Host hai. LinkedIn ka path nahi. Body idli example hai. Koi socket nahi khula aur koi certificate nahi dikhaya.
-
-Agla chapter is naam ko address dega, documentation range mein. Abhi sirf HTTP ka shape hai. Company ka fingerprint yahan nahi hai.
-:::
-

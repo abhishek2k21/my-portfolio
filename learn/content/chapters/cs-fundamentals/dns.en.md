@@ -2,266 +2,127 @@
 title: "DNS: name to address"
 slug: dns
 section: cs-fundamentals
-description: "The A record for example.local is 203.0.113.10. missing.local gets NXDOMAIN. There is no live lookup."
+description: "DNS translates human-readable domain names into IP addresses through recursive resolvers, root, TLD, and authoritative nameservers with TTL caching."
 tags: [dns, a-record, nxdomain, ttl]
+template: concept
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-DNS means Domain Name System. It turns a name into an address. example.local is a name. An IP address is a machine's number. IPv4 is the dotted form, such as 203.0.113.10. An A record is the row that joins a name to an IPv4 address. A zone is the table of those rows. A resolver is the program that asks the question. The program in this chapter is not a resolver. It is a local map, and the comment says concept-model, because no DNS server is running.
+If DNS fails or serves stale records, your backend can be `100%` healthy and still remain unreachable to users. Forgetting to lower TTL before a production migration keeps sending traffic to the old server for hours, and stale DNS caches inside microservice runtimes can cause mysterious connection failures. Interviewers test DNS hierarchy, record types, TTL caching, and the difference between `NXDOMAIN` and a network timeout.
 
-203.0.113.10 is from a documentation range, the kind reserved for examples. It is not a shop and it is not a Google server. The first program asks question A example.local and answers 203.0.113.10. The second program asks missing.local and answers NXDOMAIN. NXDOMAIN means Non-Existent Domain: the name is not in the zone. We do not invent a new address. We are not running their resolver.
+## Definition
 
-## 1. The A record
+**DNS (Domain Name System)** is the internet's distributed, hierarchical phonebook that translates human-readable domain names (such as `api.example.com`) into routable IP addresses (such as `203.0.113.10` or an IPv6 address). Every DNS record carries a **TTL (Time To Live)** in seconds telling resolvers how long they may cache the answer before querying again.
 
-### 1.1 Question and answer
+Think of a large company directory: you ask the reception desk (recursive resolver) for someone's extension. If reception has a fresh sticky note (cache), it answers immediately; otherwise it checks the main building index (root), the floor index (TLD), and finally the department desk (authoritative server).
 
-DnsLookupDemo prints two lines: question A example.local, then answer 203.0.113.10. A means an IPv4 address is wanted. AAAA would be for IPv6, and it is not here. The map is a LinkedHashMap so the order stays stable. Get returns the value for the key. This is not a recursive resolver. Recursive means the resolver keeps asking further servers until an answer arrives. We put the whole zone in one map, so there is no second round. A packet does not leave the laptop.
+## How it works
 
-The name must be exact in this map, including case and the dot. example.local and Example.Local would be different keys, because a Java string compare looks at case. Real DNS often ignores case. We are not running that rule. In an interview, say: the lesson map is case-sensitive, and a zone often is not. Do not treat them as one. A wrong key returns null, and the next program turns that null into NXDOMAIN.
+### Recursive Resolution Hierarchy
 
-concept-model: the map is the zone. question A example.local, answer 203.0.113.10. No live lookup.
+When an application requests the IP for `api.example.com`, the OS checks its local cache and `/etc/hosts` first. On a cache miss, the query goes to a **Recursive Resolver** (such as an ISP resolver or `1.1.1.1` / `8.8.8.8`). If the resolver also misses its cache, it runs iterative queries down the tree:
 
-```java DnsLookupDemo.java run
-public class DnsLookupDemo {
-    public static void main(String[] args) {
-        // concept-model: a map stands in for a DNS zone. No live lookup.
-        java.util.Map<String, String> zone = new java.util.LinkedHashMap<>();
-        zone.put("example.local", "203.0.113.10");
-        String name = "example.local";
-        System.out.println("question A " + name);
-        System.out.println("answer " + zone.get(name));
-    }
-}
-```
+1. **Root Nameserver (`.`):** The resolver asks a root server, which replies with the `.com` TLD nameservers.
+2. **TLD Nameserver (`.com`):** The resolver asks the `.com` TLD server, which returns the **Authoritative Nameserver** (`NS` record) for `example.com`.
+3. **Authoritative Nameserver:** This is the final source of truth for the domain; it returns the `A` record (`203.0.113.10`) and its `TTL`.
 
-**Expected output**
+The recursive resolver caches the answer for `TTL` seconds and returns it to the client. If the domain does not exist, the authoritative server returns **`NXDOMAIN`** (Non-Existent Domain) — meaning the name is invalid, not that the network is down.
 
-```output
-question A example.local
-answer 203.0.113.10
-```
+### DNS over UDP vs TCP and Caching
 
-### 1.2 The documentation range
+Standard DNS queries run over **UDP port 53** because a single-packet request and single-packet response avoid TCP's 3-way handshake overhead. However, DNS falls back to **TCP port 53** when a response exceeds size limits (such as large `TXT` or DNSSEC payloads, indicated by the `TC` truncation flag) or during zone transfers (`AXFR`). Modern clients also use **DoH (DNS over HTTPS)** or **DoT (DNS over TLS)** for privacy.
 
-Test networks are addresses written in examples so that a real machine is not the target. 203.0.113.10 is from that family. If you sent a packet to this number, it would not arrive at a lesson shop. We did not send a packet either. The address of a Google homepage is not here. The company name is only there to say that a large system resolves names. Their zone file is not in this repo.
+Negative answers are cached too: when an authoritative server returns `NXDOMAIN`, it includes an `SOA` (Start of Authority) record with a minimum TTL so recursive resolvers cache the non-existence briefly instead of hammering root and authoritative servers for typos. Many cloud environments also use split-horizon DNS, where internal cluster names like `orders.internal` resolve to private VPC IPs inside the cluster while public names resolve externally.
 
-A CNAME sends one name to another name, not to an address. MX is for mail. NS is the names of the zone's servers. TXT is short text rows. We kept only an A record, because the question was an IP address. In an interview, say these four names in one line, then say this program has only A. Do not build code for extra types when the question is A.
-
-## 2. NXDOMAIN
-
-### 2.1 The name was not found
-
-DnsMissDemo keeps example.local in the zone, then asks missing.local. map.get returns null. Do not turn null into an address. The program prints null as answer NXDOMAIN. NXDOMAIN means the name does not exist, not that the server is down. SERVFAIL is when the resolver itself fails. We do not print SERVFAIL, because the map worked and the row was absent. Keep this difference clear in an interview. Bad code turns null into 0.0.0.0, which is a lie.
-
-A browser does not start TCP on NXDOMAIN. The URL chapter will show that stop. Here only the DNS answer is present. If you connect anyway, you are guessing. A guess can be the wrong machine. So stop on a missing name. example.local was found. missing.local was not. The two programs are different questions. Do not mix one output with the other.
-
-concept-model: null for missing.local, print answer NXDOMAIN. No address is invented.
-
-```java DnsMissDemo.java run
-public class DnsMissDemo {
-    public static void main(String[] args) {
-        // concept-model: an unknown name gets NXDOMAIN. No address is invented.
-        java.util.Map<String, String> zone = new java.util.LinkedHashMap<>();
-        zone.put("example.local", "203.0.113.10");
-        String name = "missing.local";
-        String answer = zone.get(name);
-        System.out.println("question A " + name);
-        System.out.println(answer == null ? "answer NXDOMAIN" : "answer " + answer);
-    }
-}
-```
-
-**Expected output**
-
-```output
-question A missing.local
-answer NXDOMAIN
-```
-
-### 2.2 Negative cache
-
-A negative cache means you also remember a missing-name answer for a while, so every click does not send the full question. TTL, time to live, is the seconds a cache may keep an answer. NXDOMAIN can have a TTL too. We did not print a TTL, because the map has no clock. Say: the lesson has no cache, only one get. A real resolver asks again after the TTL. Do not stick an old NXDOMAIN on forever.
-
-If a name is added later and your cache still holds the old NXDOMAIN, you will not see the site until the TTL ends. It looks like a bug, and it is the design. In a debug, think of a cache flush first, then the zone. Our program is a fresh map every run, so this bug does not appear here. In an interview, give the example, and do not change the code. A TTL without a clock is a lie.
-
-## 3. Cache and TTL
-
-### 3.1 What TTL is
-
-A resolver keeps an answer in a cache so the next page opens faster. A short TTL shows a change sooner, and the questions are more. A long TTL means fewer questions, and an old address keeps working longer. In the lesson we do not choose a TTL. We are not writing their number, because it is private or it changes. Say: TTL is a tradeoff, and there is no single correct second.
-
-An authoritative server is the one that holds the real copy of the zone. A cache server holds a copy. Our map behaves a bit like authoritative, because it is the only copy, and it is still not a server. The concept-model comment says that. If two copies differ, the cache is stale. In a debug, compare with the authoritative copy. There is no compare here. There is one map.
-
-### 3.2 Where the resolver sits
-
-A browser does not keep the zone file itself. It asks a stub, the stub asks a recursive resolver, and the resolver can start at the root and walk to the zone. Root, a TLD such as .com, then authoritative. We did not print that walk. One get is enough for the lesson question. In an interview, say the names of the walk, then say the code is only map.get. Building the full walk is a different project, and it needs servers that are not here.
-
-A hosts file is a local override that can match before DNS. If example.local is in hosts at some other number, the map's 203.0.113.10 will not be used. We did not touch a hosts file. Say: the lesson's source of truth is this Java map, not the machine's file. If you mix the two, the print and the browser will give different answers.
-
-## 4. This is not a server
-
-### 4.1 What printed
-
-Remember the two prints. Hit: question A example.local, answer 203.0.113.10. Miss: question A missing.local, answer NXDOMAIN. Both are concept models. A public Google name is not in this output. Their TTL is not here. The next chapter is TCP and UDP, where a connection and a datagram are different. The DNS answer should arrive before TCP, or you will start a handshake without a number.
-
-If an interviewer asks for the recursive walk, say the names: stub, recursive, root, TLD, authoritative, cache, TTL, NXDOMAIN, SERVFAIL. Then say this file only showed map.get. More code makes that question muddy. A short print, a clear difference. That is the account of this chapter. Say the names before the one line of code.
-
-### 4.2 What not to do
-
-Do not turn 0.0.0.0 or 127.0.0.1 into the answer for a missing name. 127.0.0.1 is loopback, your own machine. That is not NXDOMAIN. A bad mapping makes you talk to yourself when you thought it was a far site. This program did not do that. Null became NXDOMAIN directly. Repeat this line in an interview.
-
-A company's internal DNS, split horizon, and a private zone are not here. Split horizon means a different answer inside and outside. We kept one map. For Google too, the public story is only that a name can be resolved. Not an internal design. The next question is the TCP handshake, three packets, sequence numbers that belong to the lesson.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: DNS turns example.local into 203.0.113.10 with an A record. | The map is a concept model.
-line: NXDOMAIN means the name is missing. I do not invent an address. | Not 0.0.0.0.
-line: 203.0.113.10 is a documentation address, not a Google server. | No packet left.
-line: TTL is a tradeoff. This program has no clock, so no TTL printed. | No company number.
-line: The code is map.get. The recursive walk is only names I can say. | Stub, root, TLD, authoritative.
-line: A hosts file is not the source of this lesson. | One map is the truth here.
+:::diagram
+title: Recursive DNS resolution flow
+caption: On a cache miss, the recursive resolver queries root, TLD, and authoritative nameservers in sequence to resolve the IP.
+lane: Client App | Recursive Resolver (Cache Check) | Root NS (.) | TLD NS (.com) | Authoritative NS (example.com)
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+### Common DNS record types
+
+| Record Type | Maps From -> To | Purpose | Example Value |
+| --- | --- | --- | --- |
+| `A` | Hostname -> IPv4 address | Connects domain to IPv4 server | `203.0.113.10` |
+| `AAAA` | Hostname -> IPv6 address | Connects domain to IPv6 server | `2001:db8::10` |
+| `CNAME` | Alias -> Canonical domain | Points one hostname to another name | `cdn.example.net.` |
+| `NS` | Domain -> Nameserver | Delegates zone to authoritative servers | `ns1.example.com.` |
+| `MX` | Domain -> Mail server | Routes incoming email with priority | `10 mail.example.com.` |
+| `TXT` | Domain -> Arbitrary text | SPF/DKIM email auth, domain verification | `"v=spf1 include:..."` |
+
+## Example
+
+The `dig` utility lets you inspect the exact record type, remaining TTL, response status (`NOERROR` vs `NXDOMAIN`), and answer section from a resolver.
+
+```sh
+dig api.example.com A +noall +answer +comments
+```
+
+```output
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 48219
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; ANSWER SECTION:
+api.example.com.        298     IN      A       203.0.113.10
+```
+
+In this output, `status: NOERROR` confirms a valid lookup, and `298` in the `ANSWER SECTION` is the remaining TTL in seconds (if the original TTL was `300`, this came from a cache 2 seconds after being fetched). Querying a non-existent host like `dig missing.example.com A` returns `status: NXDOMAIN` with `ANSWER: 0`, telling you immediately not to expect a TCP connection.
+
+## Common mistakes
+
+- Expecting DNS changes to propagate worldwide instantly. Resolvers keep serving cached records until the old `TTL` expires, so you must lower the TTL (for example, to `60` seconds) well ahead of a migration.
+- Placing a `CNAME` record at the zone apex (`example.com` without `www`). Because the apex requires `NS` and `SOA` records, standard DNS forbids a `CNAME` there (providers offer `ALIAS` or `ANAME` flattening instead).
+- Confusing `NXDOMAIN` with a DNS timeout. `NXDOMAIN` is an authoritative answer saying the domain does not exist; a timeout means the DNS server or UDP port 53 is unreachable.
+- Overlooking runtime DNS caching: some language runtimes (including older JVM defaults) cache resolved IPs aggressively unless configured via `networkaddress.cache.ttl`.
 
 ## Summary
 
-- **1. The A record.** DnsLookupDemo prints two lines: question A example.local, then answer 203.0.113.10. A means an IPv4 address is wanted. AAAA would be for IPv6, and it is not here. The map is a LinkedHashMap so the order stays stable. Get returns the value for the key. This is not a recursive resolver. Recursive means the resolver keeps asking further servers until an answer arrives. We put the whole zone in one map, so there is no second round. A packet does not leave the laptop.
-- **2. NXDOMAIN.** DnsMissDemo keeps example.local in the zone, then asks missing.local. map.get returns null. Do not turn null into an address. The program prints null as answer NXDOMAIN. NXDOMAIN means the name does not exist, not that the server is down. SERVFAIL is when the resolver itself fails. We do not print SERVFAIL, because the map worked and the row was absent. Keep this difference clear in an interview. Bad code turns null into 0.0.0.0, which is a lie.
-- **3. Cache and TTL.** A resolver keeps an answer in a cache so the next page opens faster. A short TTL shows a change sooner, and the questions are more. A long TTL means fewer questions, and an old address keeps working longer. In the lesson we do not choose a TTL. We are not writing their number, because it is private or it changes. Say: TTL is a tradeoff, and there is no single correct second.
-- **4. This is not a server.** Remember the two prints. Hit: question A example.local, answer 203.0.113.10. Miss: question A missing.local, answer NXDOMAIN. Both are concept models. A public Google name is not in this output. Their TTL is not here. The next chapter is TCP and UDP, where a connection and a datagram are different. The DNS answer should arrive before TCP, or you will start a handshake without a number.
-- **5. Edge.** This is not the recursive walk.
+- **Hierarchical lookup.** DNS resolves names to IPs via client -> recursive resolver -> root -> TLD -> authoritative nameserver.
+- **TTL caching.** Every record's Time To Live controls how long resolvers and OS caches may reuse the answer.
+- **Key record types.** `A` (IPv4), `AAAA` (IPv6), `CNAME` (alias), `NS` (nameserver delegation), `MX` (mail), and `TXT` (verification).
+- **NXDOMAIN vs NOERROR.** `NOERROR` returns valid records, while `NXDOMAIN` proves the domain does not exist and stops the request before TCP.
+- **UDP 53 and TCP 53.** Standard lookups use fast UDP 53; truncated/large responses, DNSSEC, and zone transfers fall back to TCP 53.
 
-## Practice Questions
+## Practice
 
-1. What does an A record hold?
-
-:::answer
-**Answer:** A name to an IPv4 address. example.local to 203.0.113.10.
-
-1. AAAA would be IPv6, and it is not here.
-2. A CNAME is another name, not an address.
-3. Get returns the value from the map.
-
-**Edges:** This is not the recursive walk.
-:::
-
-2. What is the difference between NXDOMAIN and SERVFAIL?
+1. You are migrating a production API to a new IP address tomorrow, and the current `A` record has a TTL of `86400` seconds (24 hours). What should you change a day before the migration, and why?
 
 :::answer
-**Answer:** NXDOMAIN means the name is absent. SERVFAIL means the resolver failed. We print only NXDOMAIN.
-
-1. Do not turn null into 0.0.0.0.
-2. missing.local is not in the zone.
-3. example.local is found.
-
-**Edges:** A browser does not open TCP on NXDOMAIN.
+At least 24 hours before the migration, lower the `A` record TTL from `86400` down to `60` seconds. If you swap the IP without lowering the TTL first, recursive resolvers worldwide may keep caching the old IP for up to 24 hours and continue routing users to the old server.
 :::
 
-3. Why was 203.0.113.10 chosen?
+2. Running `dig checkout.example.com A` returns `status: NXDOMAIN` and `ANSWER: 0`. Will `curl` initiate a TCP handshake afterward?
 
 :::answer
-**Answer:** It is a documentation range. Not a shop, and not a Google server.
-
-1. A packet was not sent.
-2. A homepage address is not here.
-3. The zone file is not the company's.
-
-**Edges:** A test range is for examples.
+No. `NXDOMAIN` means the authoritative nameserver confirmed `checkout.example.com` does not exist. Without a resolved IP address, the client cannot send a TCP `SYN` packet, so the request fails right at the DNS step.
 :::
 
-4. What tradeoff is TTL?
-
-:::answer
-**Answer:** A short TTL shows change sooner and asks more. A long TTL asks less and keeps an old address.
-
-1. There is no clock in the program.
-2. A company's second was not written.
-3. A negative cache also keeps NXDOMAIN.
-
-**Edges:** A number without a TTL clock is a lie.
-:::
-
-5. How are stub and authoritative different?
-
-:::answer
-**Answer:** A stub is the small asker. Authoritative holds the real copy of the zone.
-
-1. The browser does not keep the zone file.
-2. Our map is not a server.
-3. The walk did not print.
-
-**Edges:** A hosts file is not the source of this lesson.
-:::
-
-6. Why is case different in the lesson and in DNS?
-
-:::answer
-**Answer:** A Java key looks at case. Real DNS often does not. Do not call them one.
-
-1. example.local must be exact.
-2. A wrong key is null.
-3. Null becomes NXDOMAIN.
-
-**Edges:** The rule was not changed in the code.
-:::
-
-## Assignment
-
-Put example.local to 203.0.113.10 in a map. Print question A example.local and the answer. Then turn null for missing.local into answer NXDOMAIN, not 0.0.0.0. Write concept-model in a comment and say this is not a Google zone. Do not open a socket.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What do DNS, an A record, and a zone mean?
+What is the difference between a recursive resolver and an authoritative nameserver?
 ---
-DNS turns a name into an address. An A record joins a name to IPv4. A zone is the table of those rows. A resolver asks the question. Our program is not a resolver. It is a map.
-
-203.0.113.10 is a documentation range. Not a Google server. The comment says concept-model because no DNS server is running. A packet does not leave.
+A recursive resolver does the legwork on behalf of the client: it checks its cache and, on a miss, queries root, TLD, and authoritative servers until it gets the IP. An authoritative nameserver is the official owner and final source of truth for a specific domain zone such as `example.com`.
 :::
 
 :::qa
-When does NXDOMAIN print?
+Why does DNS primarily use UDP, and when does it switch to TCP?
 ---
-When map.get returns null, as with missing.local. It means the name is not in the zone. Not SERVFAIL, because the map worked. Do not turn null into 0.0.0.0 or 127.0.0.1.
-
-127.0.0.1 is loopback, your machine. That is not the answer for a missing name. A browser does not open TCP on this answer. The URL chapter will show that stop.
+Most DNS queries and replies fit inside a single small packet, so UDP port 53 avoids the extra round-trip latency of TCP's 3-way handshake. DNS switches to TCP port 53 when a response exceeds size limits (indicated by the `TC` truncation flag), for large DNSSEC payloads, or during zone transfers (`AXFR`).
 :::
 
 :::qa
-What do TTL and a negative cache do?
+How does an `A` record differ from a `CNAME` record?
 ---
-TTL is the seconds a cache may keep an answer. A short TTL shows change sooner and asks more. A long one does the opposite. A negative cache also keeps NXDOMAIN for a while.
-
-There is no clock in the program, so a TTL did not print. A company's second was not written. Do not stick an old NXDOMAIN on forever. Flush, then the zone.
+An `A` record maps a hostname directly to an IPv4 address (`203.0.113.10`). A `CNAME` (Canonical Name) is an alias that maps one hostname to another hostname (such as `www.example.com -> example.cdn.net`), requiring the resolver to perform another lookup for the target's `A` or `AAAA` record.
 :::
 
 :::qa
-How do I say the recursive walk apart from the code?
+If a DNS server goes down, what happens to already-connected users?
 ---
-The names: stub, recursive resolver, root, TLD, authoritative. The browser does not keep the zone. The code is only map.get. The full walk needs servers that are not here.
-
-Authoritative is the real copy. A cache is a copy. If two copies differ, it is stale. Here there is one map, and no compare. A hosts file was not touched.
+Users with active TCP/TLS connections or whose OS and recursive resolver still hold a cached entry within its TTL will continue working until the TTL expires or connections reset. New lookups after cache expiry will fail until DNS recovers.
 :::
-
-:::qa
-What is one line for CNAME, MX, NS, and TXT?
----
-CNAME is another name. MX is mail. NS is the zone's servers. TXT is short text. The program has only A, because the question was an IP address.
-
-Do not build extra types when the question is A. Case matters in Java, and real DNS often ignores it. Say that difference.
-:::
-
-:::qa
-Why is this map not called Google's DNS?
----
-Their name is not in the output, their TTL is not, and their zone file is not. The company only says a large system can resolve a name. The address is documentation.
-
-Split horizon and a private zone are not here. One map, one answer. The next chapter is the TCP handshake. The DNS number is needed before that.
-:::
-

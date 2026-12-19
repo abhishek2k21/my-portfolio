@@ -2,287 +2,122 @@
 title: "Virtual memory"
 slug: virtual-memory
 section: cs-fundamentals
-description: "Virtual address 22, page size 8, page 2 offset 6. Teen frames par FIFO faults 4 hain."
+description: "Virtual memory har process ko ek contiguous address space deti hai. MMU aur page tables virtual pages ko physical RAM frames par map karte hain."
 tags: [virtual-memory, page-fault, fifo, os]
+template: concept
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Virtual address woh number hai jo process use karta hai. Physical address RAM ki asli jagah hai. Page virtual space ka fixed tukda hai. Frame RAM ka utna hi tukda hai. Page table page number ko frame number se jodti hai. Offset page ke andar ki doori hai, shuru se kitne bytes. Page fault tab hota hai jab page kisi frame mein nahi aur OS use laati hai. Netflix ka player yeh file nahi hai. Numbers padhai ke hain.
+Jab ek server par JVM ko 4 GB heap chahiye aur saath mein database aur monitoring agent bhi chal rahe hain, tab bhi har process ko lagta hai ki uske paas poora contiguous address space hai. Agar RAM kam pade ya koi service memory leak kare, to Linux OOM killer ya thrashing poori machine ko freeze kar sakti hai. Interviewer virtual memory se yeh check karte hain ki kya aap virtual address (VSZ), resident physical RAM (RSS), page tables, TLB, aur page faults ko samajhte ho.
 
-Pehla program teen frames aur references 1, 2, 3, 1, 4 chalata hai. FIFO, first in first out, sabse purana frame hataata hai. Faults 4 hain. Page 1 doosri baar hit hai. Page 4 frame 0 ko replace karta hai. Doosra program address 22 ko page size 8 se todta hai. Page 2, offset 6. Frame 5 maan lo to physical 5*8+6=46. Yeh chhota hisaab hai, poori MMU nahi. MMU hardware hai jo yeh translation chalti hai.
+## Definition
 
-## 1. Address todna
+Virtual memory ek OS aur hardware (MMU) abstraction hai jo har process ko ek private, contiguous virtual address space deti hai, bhale hi uska data physical RAM mein scattered frames par ya disk swap par rakha ho. OS memory ko fixed-size chunks mein baant-ta hai — virtual memory mein inhe **pages** (aksar 4 KB) aur physical RAM mein **frames** kehte hain.
 
-### 1.1 Page aur offset
+Socho ek library catalog (page table): har book ka chapter number (virtual page number) ek shelf location (physical frame number) par map hota hai. Reader ko lagta hai ki saare chapters lagatar rakhe hain, par asal mein shelves alag-alag kamron mein ho sakti hain.
 
-AddressSplitDemo virtual=22, page=2, offset=6 print karta hai. Page size 8 hai. Integer divide 22/8 = 2. Remainder 22%8 = 6. Offset yahi remainder hai. Kafka wala offset alag cheez thi, message ki position. Yahan offset bytes hain page ke andar. Naam same, matlab alag. Interview mein bolo kaun sa offset. Dono ko ek definition mat do.
+## How it works
 
-Page size power of two hoti hai taaki divide shift ban sake. 8, 4096, aam sizes. Hamara 8 padhai hai, RAM ki sachchi page nahi. 4096 bol kar company ka hardware mat banana. Translation ka idea size se independent hai: page number aur offset. Size badlo to numbers badlenge, idea nahi.
+### Address translation, MMU, aur TLB
 
-Virtual 22, page size 8, page 2, offset 6. Frame 5 par physical 46.
+Jab CPU ek virtual address access karta hai, to Memory Management Unit (MMU) use do hisson mein todti hai: Virtual Page Number (VPN) aur Page Offset. Agar page size 4 KB (`4096 = 2^12` bytes) hai, to neeche ke 12 bits offset hote hain aur upar ke bits VPN hote hain. Offset translation mein bilkul nahi badalta — sirf VPN ko Page Table ke zariye Physical Frame Number (PFN) mein badla jaata hai, aur `PFN + Offset` milkar physical RAM address banta hai.
 
-```java AddressSplitDemo.java run
-public class AddressSplitDemo {
-    public static void main(String[] args) {
-        // Virtual address 22, page size 8. Page is the quotient, offset the remainder.
-        int address = 22;
-        int pageSize = 8;
-        int page = address / pageSize;
-        int offset = address % pageSize;
-        int frame = 5;
-        System.out.println("virtual=" + address);
-        System.out.println("page=" + page);
-        System.out.println("offset=" + offset);
-        System.out.println("physical=" + (frame * pageSize + offset));
-    }
-}
-```
+Kyunki har memory access par RAM mein rakhi page table padhna slow hoga, CPU ke andar ek chhota, super-fast hardware cache hota hai jise **TLB (Translation Lookaside Buffer)** kehte hain. Agar VPN TLB mein mil jaaye (TLB hit), to translation single CPU cycle mein ho jaata hai. TLB miss hone par MMU page table walk karti hai aur result ko TLB mein cache kar leti hai.
 
-**Expected output**
+### Page faults aur replacement policies
 
-```output
-virtual=22
-page=2
-offset=6
-physical=46
-```
+Agar page table entry ka valid/present bit `0` ho, to hardware **page fault** trap trigger karta hai aur OS kernel control leta hai. Do tarah ke page faults hote hain: **minor (soft) fault**, jab page pehle se RAM mein hai (jaise shared library ya copy-on-write page) bas process ki page table mein map nahi tha; aur **major (hard) fault**, jab OS ko disk ya swap se page padh kar kisi free RAM frame mein laana padta hai.
 
-### 1.2 Frame aur physical
+Jab saare physical frames bhare hon, to OS ko ek purana page evict karna padta hai. **FIFO** sabse pehle aaye hue page ko nikaalta hai, **LRU (Least Recently Used)** us page ko nikaalta hai jo sabse zyada der se use nahi hua, aur real kernels (jaise Linux) Clock / Second-Chance aur active/inactive lists use karte hain. Agar working set physical RAM se bada ho jaaye, to system lagatar pages swap-in aur swap-out karta rehta hai — ise **thrashing** kehte hain, aur CPU utilization gir jaati hai.
 
-Physical address frame * page size + offset hai. 5*8+6=46. Process 22 dekhta hai. RAM 46 use karti hai. Page table yeh 2 se 5 ka map hai. Hamne table print nahi ki, seedha frame 5 likha. Asli table mein har page ki entry hoti hai, present bit ke saath. Present 0 ho to fault. Yahan second program fault nahi karta. Woh sirf todta hai. Pehla program fault karta hai.
-
-Do processes same virtual 22 rakh sakte hain aur alag physical. Unki page tables alag hain. Yahi isolation hai, process chapter ki deewar ka mechanism. Bina page table ke dono ek hi RAM jagah par ladte. Table unhe alag karti hai. Shared page bhi ho sakta hai, jaise read-only code, ek frame do tables. Hamne share nahi dikhaya. Ek process, ek map, kaafi hai.
-
-## 2. Page fault
-
-### 2.1 Char faults
-
-PageFaultDemo frames teen hain, shuru -1 khali. Reference 1 fault, frames 1,-1,-1. Phir 2, phir 3. Ab frames 1,2,3. Reference 1 hit, kyunki 1 maujood hai. Reference 4 FIFO se frame 0 hataata hai, jo sabse pehle aaya tha, page 1. Frames 4,2,3. Faults 4. Hit ek. Yeh trace yaad rakhne layak hai. FIFO first in first out hai, scheduling wala FCFS jaisa naam, alag cheez. Yahan page ki umar hai, job ka burst nahi.
-
-Fault mehnga hai kyunki disk ya file se page lana padta hai. Hit sasta hai, frame mein hai. Hamne time nahi joda, sirf count. 4 faults ka matlab 4 baar laana pada. Production latency yahan nahi. Count kaafi hai. Thrashing tab hoti hai jab faults itne hon ki CPU kaam se zyada pages laaye. Teen frames par char references mein yeh nahi. Naam yaad rakho.
-
-References 1 2 3 1 4. Teen frames. FIFO. Faults 4. Page 1 hit, page 4 frame 0 replace.
-
-```java PageFaultDemo.java run
-public class PageFaultDemo {
-    public static void main(String[] args) {
-        // Three frames. A missing page is a fault and enters by FIFO.
-        int[] frames = {-1, -1, -1};
-        int[] refs = {1, 2, 3, 1, 4};
-        int faults = 0;
-        int next = 0;
-        for (int page : refs) {
-            boolean hit = false;
-            for (int frame : frames) if (frame == page) hit = true;
-            if (hit) {
-                System.out.println("page " + page + " hit");
-            } else {
-                frames[next] = page;
-                next = (next + 1) % frames.length;
-                faults += 1;
-                System.out.println("page " + page + " fault frames=" + frames[0] + "," + frames[1] + "," + frames[2]);
-            }
-        }
-        System.out.println("faults=" + faults);
-    }
-}
-```
-
-**Expected output**
-
-```output
-page 1 fault frames=1,-1,-1
-page 2 fault frames=1,2,-1
-page 3 fault frames=1,2,3
-page 1 hit
-page 4 fault frames=4,2,3
-faults=4
-```
-
-### 2.2 Doosri policy
-
-LRU cache chapter page replacement jaisa idea tha, keys par. Yahan pages hain. LRU frames mein use woh page hataaye jo sabse pehle chhua gaya. Is trace mein page 1 hit usko recent bana deta. FIFO use nahi dekhta, sirf aane ka time. Isliye FIFO ne page 1 hata diya chahe abhi hit hua tha. LRU use na hataata. Humne FIFO isliye code kiya kyunki queue seedha hai. LRU ka naam bolo, code tab likho jab poochha jaaye.
-
-Optimal policy future dekhti hai, jo page sabse der baad chahiye. Woh exam mein lower bound hai, OS use nahi chala sakti kyunki future nahi pata. Bolo: optimal comparison ke liye hai, implementation ke liye nahi. FIFO aur LRU chalte hain bina future ke. Hamara FIFO chalta hai, aur optimal sirf comparison ke liye reh jaata hai.
-
-## 3. Process ko RAM poori nahi chahiye
-
-### 3.1 Demand paging
-
-Demand paging ka matlab hai page tab lao jab use chuo, pehle se saari RAM mat bharo. Isse process apni virtual space se badi RAM par bhi chal sakta hai, jab tak ek waqt par kaam ke pages frames mein aa jayein. Working set woh pages hain jo abhi actively use ho rahe hain. Working set frames se bada ho to thrashing. Hamne working set count nahi kiya. Idea: sirf chahiye hue pages.
-
-Swap file disk par woh pages hain jo frame se hat gaye. Wapas fault par wahin se aate hain. Hamne disk file nahi banayi. Fault sirf frame array badalta hai. Bolo: yeh replacement ka trace hai, I/O ka time nahi. Asli fault milliseconds le sakta hai. Yahan ek line hai.
-
-### 3.2 Internal fragmentation
-
-Internal fragmentation page ke andar ki khali jagah hai. 10 bytes ka data page 8 mein nahi aata, do pages, aur doosre mein 6 bytes khali. Woh waste hai. External fragmentation variable size holes ke beech ki khali jagah hai, paging se kam hoti hai. Paging simple replacement deti hai. Waste page size se judi hai. Chhoti page kam waste, zyada table entries. Bada page ulta. 8 hamara compromise nahi, demo hai.
-
-TLB, translation lookaside buffer, page table ka chhota cache hai hardware mein. Bar bar same page ka translation sasta karta hai. TLB miss table padhta hai. Hamne TLB nahi banaya. Naam itna: page table har access par RAM se padhna mehnga hai, isliye cache. LRU wala idea hardware par. Detail chip ka hai.
-
-## 4. Do programs ka hisaab
-
-### 4.1 Todna aur fault
-
-Pehla sawal: 22 kahan hai? Page 2 offset 6, frame 5 par physical 46. Doosra sawal: teen frames par kaun fault hai? 1, 2, 3, 4 fault, 1 hit, FIFO ne 1 hata kar 4 rakha. Dono ko ek number mat banao. 46 faults nahi hai. 4 address nahi hai. Interviewer mix kare to aap alag karo.
-
-MMU, TLB, aur disk time is code mein nahi. Frame array aur integer divide hain. Yeh kaafi hai idea ke liye. Asli OS inhe hardware se karti hai. Aap unka datasheet yahan se mat likho. Netflix jaisa system badi files ko pages mein rakh sakta hai. Hum unki RAM size nahi likh rahe.
-
-### 4.2 Agla deadlock hai
-
-Virtual memory ka hisaab: page size 8, address 22, page 2, offset 6, physical 46. FIFO faults 4, hit page 1, replace se frames 4,2,3. Offset yahan bytes hain. Demand paging aur thrashing naam hain, time nahi. Agla chapter deadlock hai. Do threads do locks ulta pakdenge, print mein, bina atke.
-
-Interview mein pehle page aur frame define karo, phir 22 ka hisaab, phir FIFO ki ek line. Teen kadam. Company ki RAM mat guess karo. 8 aur 3 frames demo hain, aur 46 physical address hai, fault count nahi. Dono numbers alag sawal hain, isliye unhe ek jawab mein mat jod dena.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A page is virtual. A frame is RAM. The offset is the distance inside the page. | Page virtual hai. Frame RAM hai. Offset page ke andar ki doori hai.
-line: Frame 5 and offset 6 make physical address 46. | Frame 5 aur offset 6 physical address 46 banate hain.
-line: FIFO on three frames faults four times. Page 1 hits once. | Teen frames par FIFO chaar faults karta hai. Page 1 ek baar hit hai.
-line: This offset is bytes, not a Kafka message position. | Yeh offset bytes hain, Kafka message ki position nahi.
-line: Demand paging brings a page when you touch it. | Demand paging page tab laati hai jab aap use chhuo.
-line: Eight is a study page size, not a company's RAM. | Aath padhai ki page size hai, company ki RAM nahi.
+:::diagram
+title: Virtual address translation via TLB and Page Table
+caption: MMU virtual page number ko TLB ya page table se physical frame number mein badalti hai, jabki offset same rehta hai.
+lane: Virtual Address (VPN \| Offset) | TLB Cache (Fast Lookup) | Page Table (VPN -> PFN) | Physical RAM (PFN \| Offset)
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+### Paging vs Segmentation comparison
+
+| Aspect | Paging | Segmentation |
+| --- | --- | --- |
+| Block size | Fixed-size pages and frames (e.g., 4 KB) | Variable-size logical segments (code, stack, heap) |
+| External fragmentation | None (any free frame fits any page) | Yes (variable holes between segments) |
+| Internal fragmentation | Small (last page may be partially unused) | None for exact segment size |
+| Address split | Virtual Page Number + Offset | Segment Selector + Offset |
+| Modern OS usage | Primary mechanism in Linux, Windows, macOS | Minimal; mostly flat segments on x86-64 |
+
+## Example
+
+Linux par aap `ps` se har process ki virtual memory (`VSZ`), physical resident memory (`RSS`), minor page faults (`min_flt`), aur major disk faults (`maj_flt`) ek saath dekh sakte ho.
+
+```sh
+ps -eo pid,vsz,rss,min_flt,maj_flt,comm --sort=-rss | head -n 6
+```
+
+```output
+  PID    VSZ   RSS MIN_FLT MAJ_FLT COMMAND
+ 1842 4285400 1248320 48210   12 java
+ 2104 1894200  612480 19400    4 postgres
+  912  412800   48120  3210    0 nginx
+ 3105  298400   31240  1840    0 node
+  418   98240   12400   950    0 sshd
+```
+
+Yahan `java` (PID `1842`) ka `VSZ` lagbhag 4.28 GB hai (reserved virtual address space, shared libraries, aur unallocated heap pages samet), lekin `RSS` sirf 1.24 GB hai — itni hi physical RAM abhi frames mein actually mapped hai. `MIN_FLT` `48210` dikhata hai ki demand paging aur lazy allocation ke dauran 48,210 minor faults hue bina disk access ke, jabki `MAJ_FLT` sirf `12` hai (bahut kam disk reads). Agar `MAJ_FLT` tezi se badhe to samjho RAM pressure ya swapping ho rahi hai.
+
+## Common mistakes
+
+- `VSZ` ko actual RAM usage samajh lena. `VSZ` sirf reserved virtual address space hai; `RSS` batata hai ki process ne kitni physical RAM frames pakad rakhi hain.
+- Yeh maan lena ki har page fault disk I/O karta hai. Minor page fault RAM ke andar hi resolve ho jaata hai (jaise demand zeroing ya shared pages); sirf major page fault disk ya swap padhta hai.
+- TLB ko disk cache samajh lena. TLB CPU ke andar ek hardware cache hai jo sirf recent virtual-to-physical page translations store karta hai.
+- Thrashing ko CPU bottleneck samajh lena. Jab process memory se zyada swap par depend kare, to CPU idle dikh sakta hai kyunki threads disk I/O par block hote rehte hain.
 
 ## Summary
 
-- **1. Address todna.** AddressSplitDemo virtual=22, page=2, offset=6 print karta hai. Page size 8 hai. Integer divide 22/8 = 2. Remainder 22%8 = 6. Offset yahi remainder hai. Kafka wala offset alag cheez thi, message ki position. Yahan offset bytes hain page ke andar. Naam same, matlab alag. Interview mein bolo kaun sa offset. Dono ko ek definition mat do.
-- **2. Page fault.** PageFaultDemo frames teen hain, shuru -1 khali. Reference 1 fault, frames 1,-1,-1. Phir 2, phir 3. Ab frames 1,2,3. Reference 1 hit, kyunki 1 maujood hai. Reference 4 FIFO se frame 0 hataata hai, jo sabse pehle aaya tha, page 1. Frames 4,2,3. Faults 4. Hit ek. Yeh trace yaad rakhne layak hai. FIFO first in first out hai, scheduling wala FCFS jaisa naam, alag cheez. Yahan page ki umar hai, job ka burst nahi.
-- **3. Process ko RAM poori nahi chahiye.** Demand paging ka matlab hai page tab lao jab use chuo, pehle se saari RAM mat bharo. Isse process apni virtual space se badi RAM par bhi chal sakta hai, jab tak ek waqt par kaam ke pages frames mein aa jayein. Working set woh pages hain jo abhi actively use ho rahe hain. Working set frames se bada ho to thrashing. Hamne working set count nahi kiya. Idea: sirf chahiye hue pages.
-- **4. Do programs ka hisaab.** Pehla sawal: 22 kahan hai? Page 2 offset 6, frame 5 par physical 46. Doosra sawal: teen frames par kaun fault hai? 1, 2, 3, 4 fault, 1 hit, FIFO ne 1 hata kar 4 rakha. Dono ko ek number mat banao. 46 faults nahi hai. 4 address nahi hai. Interviewer mix kare to aap alag karo.
-- **5. Edge.** FIFO use nahi dekhta, aane ka time dekhta hai.
+- **Address isolation.** Virtual memory har process ko apna contiguous virtual space deti hai aur MMU use physical RAM frames par map karti hai.
+- **Page aur offset.** Virtual address VPN aur Offset mein bat-ta hai; translation mein sirf VPN badalta hai, page ke andar ka offset same rehta hai.
+- **TLB speedup.** Translation Lookaside Buffer recent VPN-to-PFN mappings cache karta hai taaki har instruction par RAM se page table na padhni pade.
+- **Minor vs Major fault.** Minor fault bina disk read ke RAM mein resolve hota hai, jabki major fault disk ya swap se page laata hai.
+- **VSZ vs RSS.** `ps` mein `VSZ` virtual reservation dikhata hai aur `RSS` actual resident physical memory; thrashing se bachne ke liye `MAJ_FLT` par nazar rakho.
 
-## Practice Questions
+## Practice
 
-1. Address 22 page size 8 par page aur offset?
-
-:::answer
-**Jawab:** Page 2, offset 6. 22/8 = 2, remainder 6.
-
-1. Offset page ke andar ki doori hai.
-2. Yeh Kafka offset nahi hai.
-3. Frame 5 par physical 46.
-
-**Edges:** 8 padhai ki page size hai.
-:::
-
-2. FIFO trace mein faults kitne hain?
+1. Agar ek system mein page size 4 KB (`4096` bytes) hai aur ek process virtual address `10250` access karta hai, to uska Virtual Page Number (VPN) aur offset kya hoga?
 
 :::answer
-**Jawab:** 4. Page 1 doosri baar hit hai.
-
-1. References 1, 2, 3, 1, 4.
-2. Page 4 frame 0 replace karta hai.
-3. Frames end 4,2,3.
-
-**Edges:** FIFO use nahi dekhta, aane ka time dekhta hai.
+`10250 / 4096 = 2` (integer quotient) aur `10250 % 4096 = 2058`. Isliye VPN `2` hoga aur page ke andar offset `2058` bytes hoga. Physical address nikaalte waqt `2058` offset bilkul same rahega, sirf VPN `2` ko page table se mile Physical Frame Number se replace kiya jaayega.
 :::
 
-3. Page fault hit se mehnga kyun hai?
+2. Ek production box par `ps -eo pid,vsz,rss,min_flt,maj_flt,comm` chalane par `MAJ_FLT` har second hazaaron mein badh raha hai aur latency spike ho rahi hai. Yeh kya signal hai aur pehla check kya hona chahiye?
 
 :::answer
-**Jawab:** Fault page ko disk se laata hai. Hit frame mein pehle se hai.
-
-1. Hamne sirf count kiya, time nahi.
-2. Thrashing bahut faults ka naam hai.
-3. Yeh trace thrashing nahi hai.
-
-**Edges:** Swap file yahan banayi nahi gayi.
+Tezi se badhta `MAJ_FLT` batata hai ki system heavy swapping ya thrashing mein hai — working set physical RAM (`RSS`) mein fit nahi ho raha, isliye OS baar-baar disk se pages laa raha hai. Pehle `free -h` aur `vmstat 1` (`si`/`so` columns) check karke memory pressure aur top `RSS` processes verify karne chahiye.
 :::
 
-4. Do processes same virtual 22 kaise rakhte hain?
-
-:::answer
-**Jawab:** Alag page tables, alag physical. Yahi deewar hai.
-
-1. Bina table ke woh ek RAM jagah par ladte.
-2. Shared code ek frame do tables mein ho sakta hai.
-3. Hamne share nahi dikhaya.
-
-**Edges:** Ek process ka map is demo mein hai.
-:::
-
-5. Internal fragmentation kya hai?
-
-:::answer
-**Jawab:** Page ke andar ki khali jagah. Fixed size ki wajah se.
-
-1. 10 bytes page 8 mein do pages maangte hain.
-2. External holes paging se kam hote hain.
-3. 8 demo hai, compromise nahi.
-
-**Edges:** Chhoti page kam waste, zyada entries.
-:::
-
-6. Optimal policy OS kyun nahi chalaati?
-
-:::answer
-**Jawab:** Future nahi pata. Woh exam ka lower bound hai.
-
-1. FIFO aur LRU bina future ke chalte hain.
-2. Is code mein FIFO hai.
-3. LRU yahan naam hai, loop nahi.
-
-**Edges:** Hit page 1 ko FIFO ne phir bhi hata diya.
-:::
-
-## Assignment
-
-Address 22 ko page size 8 se todo aur page, offset, aur frame 5 par physical print karo. Phir teen frames par references 1, 2, 3, 1, 4 FIFO se chalao aur faults 4 dikhao. Comment mein likho offset yahan bytes hain, Kafka wala nahi, aur 8 RAM ki sachchi page nahi. Disk file mat banao.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Page, frame, aur offset kya hain?
+Virtual memory ke do sabse bade fayde kya hain?
 ---
-Page virtual space ka fixed tukda hai. Frame RAM ka utna hi tukda hai. Offset page ke andar ki doori hai, bytes. Address 22 size 8 par page 2 offset 6 hai.
-
-Physical frame times size plus offset hai. Frame 5 par 46. Page table page ko frame se jodti hai. Do processes same virtual alag physical rakh sakte hain.
+Pehla fayda memory isolation aur security hai: har process ka apna virtual address space hota hai isliye ek process doosre ki memory corrupt nahi kar sakta. Doosra fayda efficiency hai: programs contiguous memory dekh sakte hain aur physical RAM se bade address space use kar sakte hain kyunki OS sirf active pages ko RAM frames mein rakhta hai.
 :::
 
 :::qa
-Is FIFO trace mein 4 faults kaise bante hain?
+TLB kya hai aur context switch ke waqt iska kya hota hai?
 ---
-1, 2, aur 3 khali frames bharte hain, teen faults. 1 dobara hit hai. 4 aata hai aur sabse purana frame, page 1, hata kar 4 rakhta hai. Chaarvi fault. Frames 4, 2, 3.
-
-FIFO use nahi dekhta. LRU hit ke baad page 1 ko recent maanta. Humne FIFO code kiya kyunki queue seedhi hai. LRU ka naam bolo, loop tab likho jab poochha jaaye.
+TLB (Translation Lookaside Buffer) CPU ke MMU ke paas ek fast hardware cache hai jo recent virtual-to-physical page mappings store karta hai. Jab OS do alag processes ke beech context switch karta hai, to purani TLB entries invalid ho sakti hain (ya ASID/PCID tags se alag ki jaati hain), jisse naye process ke shuru mein TLB misses badhte hain.
 :::
 
 :::qa
-Yeh offset Kafka wale offset se alag kyun hai?
+Minor page fault aur major page fault mein kya difference hai?
 ---
-Yahan offset page ke andar ke bytes hain, remainder. Kafka mein offset message ki position thi partition mein. Naam same hai, sawal alag. Interview mein bolo kaun sa.
-
-22/8 ka remainder 6 hai. Message position 0 se shuru hoti thi log mein. Dono ko ek definition se mat jodo.
+Minor page fault tab hota hai jab page pehle se physical RAM mein maujood ho (jaise shared library ya zero-filled page) par process ki page table mein mapped na ho; OS sirf table entry update karta hai. Major page fault tab hota hai jab page RAM mein na ho aur OS ko disk ya swap partition se page load karna pade, jo milliseconds le sakta hai.
 :::
 
 :::qa
-Demand paging RAM se badi space kaise chalaati hai?
+Thrashing kya hoti hai aur ise kaise pehchaante hain?
 ---
-Sirf chhua hua page frame mein aata hai. Baaki disk par reh sakta hai. Working set frames mein fit hona chahiye. Bada ho to thrashing.
-
-Hamne working set count nahi kiya aur disk file nahi banayi. Fault frame array badalta hai. Time nahi joda. Idea yeh hai.
+Thrashing tab hoti hai jab active processes ka working set available physical RAM se bada ho jaata hai. OS lagatar pages ko RAM aur disk ke beech swap karta rehta hai, jisse disk I/O 100% par pahunch jaata hai, `maj_flt` aur `si`/`so` spike karte hain, aur actual CPU work (user time) dramatically gir jaata hai.
 :::
-
-:::qa
-Internal fragmentation external se alag kaise hai?
----
-Internal page ke andar ki khali jagah hai, fixed size ki wajah se. External variable holes ke beech ki khali jagah hai. Paging external kam karti hai.
-
-Chhoti page kam waste aur zyada table entries. 8 demo hai. TLB page table ka hardware cache hai, code mein nahi.
-:::
-
-:::qa
-46 aur 4 ko ek sawal kyun nahi banana?
----
-46 physical address hai frame 5 par. 4 fault count hai FIFO trace ka. Dono programs alag hain. Mix karoge to number galat sawal ka jawab ban jaayega.
-
-MMU aur disk time code mein nahi. Company ki RAM size nahi. 8 aur 3 frames padhai hain.
-:::
-

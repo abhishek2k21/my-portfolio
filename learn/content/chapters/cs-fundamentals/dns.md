@@ -2,266 +2,125 @@
 title: "DNS: naam se address"
 slug: dns
 section: cs-fundamentals
-description: "example.local ka A record 203.0.113.10 hai. missing.local par NXDOMAIN. Koi live lookup nahi."
+description: "DNS human-readable domain names ko IP addresses mein badalta hai. Recursive resolver, root, TLD, aur authoritative servers TTL ke saath milkar lookup karte hain."
 tags: [dns, a-record, nxdomain, ttl]
+template: concept
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-DNS ka matlab Domain Name System hai. Yeh naam ko address mein badalta hai. example.local ek naam hai. IP address machine ka number hai. IPv4 dotted form hai, jaise 203.0.113.10. A record woh row hai jo naam ko IPv4 se jodti hai. Zone un rows ka table hai. Resolver woh program hai jo sawal poochhta hai. Is chapter ka program resolver nahi hai. Woh ek local map hai, comment mein concept-model likha hai, kyunki koi DNS server nahi chal raha.
+Agar DNS down ho jaaye ya galat record cache ho jaaye, to aapka backend server `100%` healthy hone ke baad bhi users tak nahi pahunchta. Production migrations mein TTL kam na karna ghanton tak purane server par traffic bhejta rehta hai, aur microservice clusters mein DNS caching bugs stale IPs par requests fail kara dete hain. Interviewer DNS hierarchy, record types, TTL caching, aur `NXDOMAIN` vs timeout ka difference zaroor check karte hain.
 
-203.0.113.10 documentation range se hai, jise test networks kehte hain. Yeh kisi dukaan ka address nahi hai aur Google ka server nahi hai. Pehla program sawal A example.local poochhta hai aur answer 203.0.113.10 deta hai. Doosra program missing.local poochhta hai aur answer NXDOMAIN deta hai. NXDOMAIN ka matlab Non-Existent Domain hai: zone mein yeh naam nahi hai. Hum koi naya address nahi banate. Google jaisa system naam resolve kar sakta hai. Hum unka resolver nahi chala rahe.
+## Definition
 
-## 1. A record
+**DNS (Domain Name System)** internet ki distributed, hierarchical phonebook hai jo human-readable domain names (jaise `api.example.com`) ko machine-routable IP addresses (jaise `203.0.113.10` ya IPv6 address) mein translate karti hai. Har DNS record ke saath ek **TTL (Time To Live)** seconds mein aata hai jo batata hai ki resolvers us jawab ko kitni der tak cache mein rakh sakte hain.
 
-### 1.1 Sawal aur jawab
+Socho ek company directory: aap reception (recursive resolver) se kisi ka naam poochte ho. Agar reception ke paas sticky note (cache) par number likha hai, to woh turant de deta hai; warna woh building directory (root), phir floor directory (TLD), aur phir department desk (authoritative server) se exact extension pooch kar laata hai.
 
-DnsLookupDemo do line print karta hai: question A example.local, phir answer 203.0.113.10. A ka matlab IPv4 address chahiye. AAAA IPv6 ke liye hota, yahan nahi. Map LinkedHashMap hai taaki order stable rahe. Get seedha key se value deta hai. Yeh recursive resolver nahi hai. Recursive ka matlab hota resolver aage ke servers se poochhta rahe jab tak jawab na mile. Hamne poora zone ek map mein rakh diya, isliye doosra round nahi hai. Packet laptop se bahar nahi jaata.
+## How it works
 
-Naam case aur dot ke saath exact hona chahiye is map mein. example.local aur Example.Local alag keys honge, kyunki Java string compare case dekhta hai. Asli DNS aksar case ko ignore karta hai. Hum woh rule nahi chala rahe. Interview mein bolo: lesson ka map case-sensitive hai, zone aksar nahi. Dono ko ek mat samjho. Galat key null degi, aur agla program us null ko NXDOMAIN banata hai.
+### Recursive Resolution Hierarchy
 
-concept-model: map zone hai. question A example.local, answer 203.0.113.10. Live lookup nahi.
+Jab client `api.example.com` ka IP maangta hai, to pehle local OS cache aur `/etc/hosts` check hota hai. Cache miss hone par query **Recursive Resolver** (aksar ISP ya `1.1.1.1` / `8.8.8.8`) ke paas jaati hai. Agar resolver ke cache mein bhi entry nahi hai, to woh iterative queries chalaata hai:
 
-```java DnsLookupDemo.java run
-public class DnsLookupDemo {
-    public static void main(String[] args) {
-        // concept-model: a map stands in for a DNS zone. No live lookup.
-        java.util.Map<String, String> zone = new java.util.LinkedHashMap<>();
-        zone.put("example.local", "203.0.113.10");
-        String name = "example.local";
-        System.out.println("question A " + name);
-        System.out.println("answer " + zone.get(name));
-    }
-}
-```
+1. **Root Nameserver (`.`):** Resolver root se poochta hai; root jawab deta hai ki `.com` ke TLD nameservers kahan milenge.
+2. **TLD Nameserver (`.com`):** Resolver TLD server se poochta hai; woh `example.com` ke **Authoritative Nameserver** ka address (`NS` record) deta hai.
+3. **Authoritative Nameserver:** Yeh domain ka final source of truth hai; yeh `api.example.com` ka `A` record (`203.0.113.10`) aur uska `TTL` return karta hai.
 
-**Expected output**
+Recursive resolver is record ko `TTL` seconds ke liye cache karta hai aur client ko wapas bhejta hai. Agar domain exist hi nahi karta, to authoritative server **`NXDOMAIN`** (Non-Existent Domain) status return karta hai — iska matlab domain galat hai, network down nahi.
 
-```output
-question A example.local
-answer 203.0.113.10
-```
+### DNS over UDP vs TCP aur Caching
 
-### 1.2 Documentation range
+Standard DNS queries **UDP port 53** par chalti hain kyunki ek single packet request aur single packet response mein 3-way handshake ka overhead nahi hota. Lekin jab response 512 bytes se bada ho (jaise DNSSEC signatures ya bade `TXT` records) ya zone transfer (`AXFR`) ho raha ho, to DNS **TCP port 53** par fallback karta hai. Modern browsers privacy ke liye **DoH (DNS over HTTPS)** ya **DoT (DNS over TLS)** bhi use karte hain.
 
-Test networks woh addresses hain jo examples mein likhe jaate hain taaki koi asli machine target na bane. 203.0.113.10 usi family se hai. Agar aap is number par packet bhejo, woh kisi lesson ki dukaan tak nahi pahunchega. Hamne packet bheja bhi nahi. Google ke homepage ka address yahan nahi hai. Company ka naam sirf yeh batane ke liye hai ki ek bada system naam resolve karta hai. Unka zone file is repo mein nahi hai.
-
-CNAME ek naam ko doosre naam par bhejta hai, address par nahi. MX mail ke liye hota hai. NS zone ke servers ke naam hain. TXT chhoti text rows hain. Hamne sirf A record rakha, kyunki sawal IP tha. Interview mein yeh char naam ek line mein bolo, phir kaho is program mein sirf A hai. Extra types ka code mat banao jab question A ho.
-
-## 2. NXDOMAIN
-
-### 2.1 Naam nahi mila
-
-DnsMissDemo zone mein example.local rakhta hai, phir missing.local poochhta hai. map.get null deta hai. Null ko address mat banao. Program null ko answer NXDOMAIN print karta hai. NXDOMAIN ka matlab naam exist nahi karta, server down nahi. SERVFAIL tab hota jab resolver khud fail ho. Hum SERVFAIL print nahi karte, kyunki map ne kaam kiya aur row gayab thi. Yeh farq interview mein clear rakho. Galat code null ko 0.0.0.0 bana deta hai, jo jhoot hai.
-
-Browser NXDOMAIN par TCP shuru nahi karta. URL chapter yahi rok dikhayega. Yahan sirf DNS ka jawab hai. Agar aap phir bhi connect karo, aap andaza laga rahe ho. Andaza galat machine ho sakti hai. Isliye missing name par ruko. example.local mil gaya tha, missing.local nahi. Dono programs alag sawal hain. Ek ko doosre ke output se mat milao.
-
-concept-model: missing.local par null, print answer NXDOMAIN. Koi address invent nahi.
-
-```java DnsMissDemo.java run
-public class DnsMissDemo {
-    public static void main(String[] args) {
-        // concept-model: an unknown name gets NXDOMAIN. No address is invented.
-        java.util.Map<String, String> zone = new java.util.LinkedHashMap<>();
-        zone.put("example.local", "203.0.113.10");
-        String name = "missing.local";
-        String answer = zone.get(name);
-        System.out.println("question A " + name);
-        System.out.println(answer == null ? "answer NXDOMAIN" : "answer " + answer);
-    }
-}
-```
-
-**Expected output**
-
-```output
-question A missing.local
-answer NXDOMAIN
-```
-
-### 2.2 Negative cache
-
-Negative cache ka matlab hai galat naam ka jawab bhi thodi der yaad rakho, taaki har click par poora sawal na jaaye. TTL, time to live, woh seconds hain jitni der cache answer rakhe. NXDOMAIN ka bhi TTL ho sakta hai. Hamne TTL print nahi kiya, kyunki map mein time nahi hai. Bolo: lesson mein cache nahi, sirf ek get. Asli resolver TTL ke baad dubara poochhta hai. Purana NXDOMAIN hamesha ke liye mat chipkao.
-
-Agar koi naam baad mein add ho aur aapka cache purana NXDOMAIN pakde, aapko site nahi dikhegi jab tak TTL khatam na ho. Yeh bug lagta hai, par design hai. Debug mein pehle cache flush socho, phir zone. Hamara program har run fresh map hai, isliye yeh bug yahan nahi aata. Interview mein example do, code mat badlo. Clock ke bina TTL jhoot hota.
-
-## 3. Cache aur TTL
-
-### 3.1 TTL kya hai
-
-Resolver jawab ko cache mein rakhta hai taaki agla page jaldi khule. TTL chhota ho to badlav jaldi dikhe, sawal zyada hon. TTL lamba ho to sawal kam, purana address der tak chale. Lesson mein hum TTL choose nahi karte. Google jaisa system apna TTL rakh sakta hai. Hum unka number nahi likh rahe, kyunki woh private ya badalta rehta hai. Bolo: TTL ek tradeoff hai, koi ek sahi second nahi.
-
-Authoritative server woh hai jiske paas zone ki asli copy hai. Cache server copy rakhta hai. Hamara map authoritative jaisa behave karta hai, kyunki yahi ek copy hai, par yeh server nahi hai. Comment concept-model yahi kehta hai. Agar do copy alag hon, cache stale hai. Debug mein authoritative se compare karo. Yahan compare nahi, ek hi map hai.
-
-### 3.2 Resolver kahan baithta hai
-
-Browser khud zone file nahi rakhta. Woh stub se poochhta hai, stub recursive resolver se, resolver root se shuru karke zone tak ja sakta hai. Root, TLD jaise .com, phir authoritative. Yeh walk hamne print nahi kiya. Ek get kaafi hai lesson ke sawal ke liye. Interview mein walk ke naam bolo, phir kaho code mein sirf map.get hai. Poora walk banana alag project hai, aur server chahiye jo yahan nahi hai.
-
-Hosts file ek local override hai jo DNS se pehle mil sakta hai. Agar example.local hosts mein kisi aur number par ho, map ka 203.0.113.10 use nahi hoga. Hamne hosts file nahi chhui. Bolo: lesson ka source of truth yeh Java map hai, machine ki file nahi. Dono ko mix karoge to print aur browser alag jawab denge.
-
-## 4. Yeh server nahi hai
-
-### 4.1 Kya print hua
-
-Do prints yaad rakho. Hit: question A example.local, answer 203.0.113.10. Miss: question A missing.local, answer NXDOMAIN. Dono concept-model hain. Google ka public naam is output mein nahi hai. Unka TTL nahi hai. Agla chapter TCP aur UDP hai, jahan connection aur datagram alag hain. DNS ka jawab TCP se pehle aana chahiye, warna aap number ke bina handshake shuru karoge.
-
-Agar interviewer poochhe recursive walk, naam bolo: stub, recursive, root, TLD, authoritative, cache, TTL, NXDOMAIN, SERVFAIL. Phir kaho is file ne sirf map.get dikhaya. Zyada code us sawal ko dhundla karta hai. Chhota print, saaf farq. Yahi chapter ka hisaab hai. Pehle naam, phir ek line code ki, yaad rakho.
-
-### 4.2 Jo nahi karna
-
-0.0.0.0 aur 127.0.0.1 ko missing name ka jawab mat banao. 127.0.0.1 loopback hai, aapki apni machine. Woh NXDOMAIN nahi hai. Galat mapping aapko khud se baat karwa deti hai jab aap soch rahe the door door ki site. Is program ne yeh nahi kiya. Null seedha NXDOMAIN bana. Yeh line interview mein dohrao.
-
-Company ke andar ka DNS, split horizon, private zone, yeh sab yahan nahi hai. Split horizon ka matlab andar aur bahar alag jawab. Humne ek hi map rakha. Google ke liye bhi ek hi public story: naam resolve ho sakta hai. Andar ka design nahi. Agla sawal TCP ka handshake hai, teen packets, sequence numbers jo lesson ke hain.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: DNS turns example.local into 203.0.113.10 with an A record. | DNS example.local ko A record se 203.0.113.10 banata hai.
-line: NXDOMAIN means the name is missing. I do not invent an address. | NXDOMAIN ka matlab naam gayab hai. Main address invent nahi karta.
-line: 203.0.113.10 is a documentation address, not a Google server. | 203.0.113.10 documentation address hai, Google ka server nahi.
-line: TTL is a tradeoff. This program has no clock, so no TTL printed. | TTL tradeoff hai. Is program mein clock nahi, isliye TTL nahi chhapa.
-line: The code is map.get. The recursive walk is only names I can say. | Code map.get hai. Recursive walk sirf naam hain jo main bol sakta hoon.
-line: A hosts file is not the source of this lesson. | Hosts file is lesson ka source nahi hai.
+:::diagram
+title: Recursive DNS resolution flow
+caption: Cache miss hone par recursive resolver root, TLD, aur authoritative nameservers se step-by-step IP resolve karta hai.
+lane: Client App | Recursive Resolver (Cache Check) | Root NS (.) | TLD NS (.com) | Authoritative NS (example.com)
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+### Common DNS record types
+
+| Record Type | Maps From -> To | Purpose | Example Value |
+| --- | --- | --- | --- |
+| `A` | Hostname -> IPv4 address | Connects domain to IPv4 server | `203.0.113.10` |
+| `AAAA` | Hostname -> IPv6 address | Connects domain to IPv6 server | `2001:db8::10` |
+| `CNAME` | Alias -> Canonical domain | Points one hostname to another name | `cdn.example.net.` |
+| `NS` | Domain -> Nameserver | Delegates zone to authoritative servers | `ns1.example.com.` |
+| `MX` | Domain -> Mail server | Routes incoming email with priority | `10 mail.example.com.` |
+| `TXT` | Domain -> Arbitrary text | SPF/DKIM email auth, domain verification | `"v=spf1 include:..."` |
+
+## Example
+
+`dig` command se aap kisi bhi domain ka exact DNS record type, TTL, status code (`NOERROR` vs `NXDOMAIN`), aur answering resolver dekh sakte ho.
+
+```sh
+dig api.example.com A +noall +answer +comments
+```
+
+```output
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 48219
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; ANSWER SECTION:
+api.example.com.        298     IN      A       203.0.113.10
+```
+
+Is output mein `status: NOERROR` batata hai ki lookup safal raha, aur `ANSWER SECTION` mein `298` bacha hua TTL seconds mein hai (matlab agar initial TTL `300` tha, to yeh cache se 2 second baad aaya hai). Agar aap koi non-existent subdomain query karoge jaise `dig missing.example.com A`, to header mein `status: NXDOMAIN` aayega aur `ANSWER: 0` dikhega — jisse turant pata chal jaata hai ki TCP connect try karne ka koi matlab nahi.
+
+## Common mistakes
+
+- Yeh maanna ki DNS change karte hi poori duniya mein turant update ho jaata hai. Resolvers purane record ko tab tak cache rakhte hain jab tak uska purana `TTL` expire na ho jaaye, isliye migration se pehle TTL ko `60` seconds par kam karna padta hai.
+- `CNAME` record ko zone apex (`example.com` bina `www` ke) par lagana. DNS spec ke mutabiq apex par `NS` aur `SOA` records hona zaroori hai, isliye wahan `CNAME` invalid hota hai (providers `ALIAS` ya `ANAME` flatteners use karte hain).
+- `NXDOMAIN` aur DNS timeout ko ek hi samajhna. `NXDOMAIN` ek authoritative jawab hai ki domain exist nahi karta; timeout ka matlab hai DNS server ya UDP port 53 reachable hi nahi hai.
+- JVM ya application-level DNS caching bhool jaana: kuch runtimes DNS results ko indefinitely ya lambe waqt tak cache kar lete hain jab tak `networkaddress.cache.ttl` configure na ho.
 
 ## Summary
 
-- **1. A record.** DnsLookupDemo do line print karta hai: question A example.local, phir answer 203.0.113.10. A ka matlab IPv4 address chahiye. AAAA IPv6 ke liye hota, yahan nahi. Map LinkedHashMap hai taaki order stable rahe. Get seedha key se value deta hai. Yeh recursive resolver nahi hai. Recursive ka matlab hota resolver aage ke servers se poochhta rahe jab tak jawab na mile. Hamne poora zone ek map mein rakh diya, isliye doosra round nahi hai. Packet laptop se bahar nahi jaata.
-- **2. NXDOMAIN.** DnsMissDemo zone mein example.local rakhta hai, phir missing.local poochhta hai. map.get null deta hai. Null ko address mat banao. Program null ko answer NXDOMAIN print karta hai. NXDOMAIN ka matlab naam exist nahi karta, server down nahi. SERVFAIL tab hota jab resolver khud fail ho. Hum SERVFAIL print nahi karte, kyunki map ne kaam kiya aur row gayab thi. Yeh farq interview mein clear rakho. Galat code null ko 0.0.0.0 bana deta hai, jo jhoot hai.
-- **3. Cache aur TTL.** Resolver jawab ko cache mein rakhta hai taaki agla page jaldi khule. TTL chhota ho to badlav jaldi dikhe, sawal zyada hon. TTL lamba ho to sawal kam, purana address der tak chale. Lesson mein hum TTL choose nahi karte. Google jaisa system apna TTL rakh sakta hai. Hum unka number nahi likh rahe, kyunki woh private ya badalta rehta hai. Bolo: TTL ek tradeoff hai, koi ek sahi second nahi.
-- **4. Yeh server nahi hai.** Do prints yaad rakho. Hit: question A example.local, answer 203.0.113.10. Miss: question A missing.local, answer NXDOMAIN. Dono concept-model hain. Google ka public naam is output mein nahi hai. Unka TTL nahi hai. Agla chapter TCP aur UDP hai, jahan connection aur datagram alag hain. DNS ka jawab TCP se pehle aana chahiye, warna aap number ke bina handshake shuru karoge.
-- **5. Edge.** Browser NXDOMAIN par TCP nahi kholta.
+- **Hierarchical lookup.** DNS domain names ko IP addresses mein badalta hai: client -> recursive resolver -> root -> TLD -> authoritative nameserver.
+- **TTL caching.** Har record ka Time To Live batata hai ki resolvers aur OS kitni der tak jawab cache kar sakte hain.
+- **Key record types.** `A` (IPv4), `AAAA` (IPv6), `CNAME` (alias), `NS` (nameserver delegation), `MX` (mail), aur `TXT` (verification).
+- **NXDOMAIN vs NOERROR.** `NOERROR` valid answer deta hai, jabki `NXDOMAIN` batata hai ki domain exist hi nahi karta aur aage TCP connect nahi hoga.
+- **UDP 53 aur TCP 53.** Normal lookups fast UDP 53 par chalte hain; bade responses, DNSSEC, aur zone transfers TCP 53 use karte hain.
 
-## Practice Questions
+## Practice
 
-1. A record kya rakhta hai?
-
-:::answer
-**Jawab:** Naam se IPv4 address. example.local se 203.0.113.10.
-
-1. AAAA IPv6 hota, yahan nahi.
-2. CNAME doosra naam hai, address nahi.
-3. Map get se value aati hai.
-
-**Edges:** Yeh recursive walk nahi hai.
-:::
-
-2. NXDOMAIN aur SERVFAIL mein farq?
+1. Aap apni production API ko naye IP address par migrate karne wale ho, aur abhi `A` record ka TTL `86400` seconds (24 hours) hai. Migration se ek din pehle aapko kya change karna chahiye aur kyun?
 
 :::answer
-**Jawab:** NXDOMAIN naam nahi hai. SERVFAIL resolver fail hua. Hum sirf NXDOMAIN print karte hain.
-
-1. null ko 0.0.0.0 mat banao.
-2. missing.local zone mein nahi hai.
-3. example.local milta hai.
-
-**Edges:** Browser NXDOMAIN par TCP nahi kholta.
+Migration se kam se kam 24 ghante pehle `A` record ka TTL `86400` se ghata kar `60` seconds kar dena chahiye. Agar aap bina TTL kam kiye IP badloge, to duniya bhar ke recursive resolvers purane IP ko 24 ghante tak cache mein rakh sakte hain aur users purane server par jaate rahenge.
 :::
 
-3. 203.0.113.10 kyun chuna?
+2. `dig checkout.example.com A` chalane par `status: NXDOMAIN` aur `ANSWER: 0` milta hai. Kya iske baad `curl` TCP handshake shuru karega?
 
 :::answer
-**Jawab:** Documentation range hai. Dukaan nahi, Google ka server nahi.
-
-1. Packet bheja nahi gaya.
-2. Homepage ka address yahan nahi.
-3. Zone file company ki nahi hai.
-
-**Edges:** Test range example ke liye hoti hai.
+Nahi. `NXDOMAIN` ka matlab hai authoritative nameserver ne confirm kar diya hai ki `checkout.example.com` exist nahi karta. Bina destination IP address mile client TCP `SYN` packet bhej hi nahi sakta, isliye connection DNS step par hi ruk jaata hai.
 :::
 
-4. TTL kya tradeoff hai?
-
-:::answer
-**Jawab:** Chhota TTL jaldi badlav, zyada sawal. Lamba TTL kam sawal, purana address.
-
-1. Program mein clock nahi hai.
-2. Company ka second nahi likha.
-3. Negative cache NXDOMAIN ko bhi rakhti hai.
-
-**Edges:** TTL ke bina number jhoot hota.
-:::
-
-5. Stub aur authoritative alag kaise hain?
-
-:::answer
-**Jawab:** Stub chhota poochhne wala hai. Authoritative zone ki asli copy rakhta hai.
-
-1. Browser zone file nahi rakhta.
-2. Hamara map server nahi hai.
-3. Walk print nahi hui.
-
-**Edges:** Hosts file is lesson ka source nahi.
-:::
-
-6. Case lesson aur DNS mein alag kyun hai?
-
-:::answer
-**Jawab:** Java key case dekhti hai. Asli DNS aksar nahi. Dono ko ek mat bolo.
-
-1. example.local exact hona chahiye.
-2. Galat key null hai.
-3. Null NXDOMAIN banta hai.
-
-**Edges:** Rule code mein nahi badla.
-:::
-
-## Assignment
-
-Ek map mein example.local ko 203.0.113.10 do. question A example.local aur answer print karo. Phir missing.local par null ko answer NXDOMAIN banao, 0.0.0.0 nahi. Comment mein concept-model likho aur likho yeh Google ka zone nahi hai. Koi socket mat kholna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-DNS, A record, aur zone ka matlab kya hai?
+Recursive resolver aur authoritative nameserver mein kya farq hai?
 ---
-DNS naam ko address banata hai. A record naam ko IPv4 se jodta hai. Zone un rows ka table hai. Resolver sawal poochhta hai. Hamara program resolver nahi, ek map hai.
-
-203.0.113.10 documentation range hai. Google ka server nahi. Comment concept-model hai kyunki koi DNS server nahi chal raha. Packet bahar nahi jaata.
+Recursive resolver client ki taraf se poori lookup journey karta hai — woh pehle apna cache check karta hai, aur miss hone par root, TLD, aur authoritative servers se pooch kar final IP laata hai. Authoritative nameserver kisi specific domain zone (jaise `example.com`) ka actual owner aur final source of truth hota hai.
 :::
 
 :::qa
-NXDOMAIN kab print hota hai?
+DNS mainly UDP par kyun chalta hai, aur TCP kab use hota hai?
 ---
-Jab map.get null de, jaise missing.local. Matlab naam zone mein nahi. SERVFAIL nahi, kyunki map ne kaam kiya. Null ko 0.0.0.0 ya 127.0.0.1 mat banao.
-
-127.0.0.1 loopback hai, aapki machine. Woh missing name ka jawab nahi. Browser is jawab par TCP nahi kholta. URL chapter woh rukna dikhayega.
+DNS queries chhoti hoti hain aur aksar ek packet request aur ek packet response mein fit ho jaati hain, isliye UDP port 53 TCP 3-way handshake ki extra round-trip latency bachata hai. TCP port 53 tab use hota hai jab response 512 bytes se bada ho (bina EDNS0 ya truncation flag `TC=1` aane par), DNSSEC payloads bade hon, ya zone transfers (`AXFR`) chal rahe hon.
 :::
 
 :::qa
-TTL aur negative cache kya karte hain?
+`A` record aur `CNAME` record mein kya difference hai?
 ---
-TTL seconds hain jitni der cache answer rakhe. Chhota TTL jaldi badlav, zyada sawal. Lamba ulta. Negative cache NXDOMAIN ko bhi thodi der rakhta hai.
-
-Program mein clock nahi, isliye TTL print nahi hua. Company ka second nahi likha. Purana NXDOMAIN hamesha ke liye mat chipkao. Flush, phir zone.
+`A` record ek domain name ko seedha IPv4 address (`203.0.113.10`) par map karta hai. `CNAME` (Canonical Name) ek alias record hai jo ek domain ko doosre domain name par point karta hai (jaise `www.example.com -> example.cdn.net`), jiske liye resolver ko phir target domain ka `A`/`AAAA` lookup karna padta hai.
 :::
 
 :::qa
-Recursive walk ko code se alag kaise bolun?
+Agar DNS server down ho jaaye to kya already-connected users par asar padega?
 ---
-Naam: stub, recursive resolver, root, TLD, authoritative. Browser zone nahi rakhta. Code sirf map.get hai. Poora walk server maangta hai jo yahan nahi hai.
-
-Authoritative asli copy hai. Cache copy hai. Do copy alag hon to stale. Yahan ek hi map hai, compare nahi. Hosts file chhui nahi gayi.
+Jo users pehle se active TCP/TLS connection par hain ya jinke OS/resolver cache mein valid TTL ke saath IP maujood hai, unka traffic TTL expire hone tak chalta rahega. Naye clients ya TTL expire hone ke baad wale requests domain resolve nahi kar paayenge aur fail ho jaayenge.
 :::
-
-:::qa
-CNAME, MX, NS, TXT ka ek line kya hai?
----
-CNAME doosra naam. MX mail. NS zone ke servers. TXT chhoti text. Program mein sirf A hai, kyunki sawal IP tha.
-
-Extra type ka code mat banao jab question A ho. Case Java mein matter karti hai, asli DNS aksar nahi. Yeh farq bolo.
-:::
-
-:::qa
-Is map ko Google ka DNS kyun nahi kehte?
----
-Output mein unka naam nahi, unka TTL nahi, unka zone file nahi. Company sirf yeh kehti hai ki bada system resolve kar sakta hai. Address documentation hai.
-
-Split horizon aur private zone yahan nahi. Ek map, ek jawab. Agla chapter TCP handshake hai. DNS ka number usse pehle chahiye.
-:::
-
