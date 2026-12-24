@@ -9,21 +9,21 @@ code: none
 
 ## Why it matters
 
-Kai programs ko same dishes chahiye. Comma wali file dosa aur idli rakh sakti hai. Woh yeh promise nahi karti ki id 1 unique rahe jab do programs likhein. Database management system woh program hai jo table rakhta hai, key check karta hai, aur un programs ko jawab deta hai. Asli job mein menu aur price ek table mein rehte hain, aur har service usi table ko padhti hai. Interviewer pehle row aur column ka naam poochta hai.
+Ek saath kai programs ko same menu data ki zaroorat padti hai. Ek comma-separated file `dosa` aur `idli` ko store to kar sakti hai, lekin woh yeh guarantee nahi de sakti ki jab do programs ek saath likhein to `id` 1 unique rahe. Database management system (DBMS) woh software hai jo table ko store karta hai, key rules check karta hai, aur sabhi programs ko consistent jawab deta hai. Real-world job mein menu aur prices ek hi table mein rehte hain jahan se har service data padhti hai, aur interviews mein aksar aage badhne se pehle aapko row aur column mein farak batane ke liye kaha jaata hai.
 
 ## Definition
 
-Table rows aur columns hai. Har row ek record hai. Har column us record ka ek fact hai. Jo program table rakhta hai use database management system kehte hain, DBMS. Jis bhasha se aap usse baat karte ho use SQL kehte hain.
+Table rows aur columns ka ek structure hai, jahan har row ek record hota hai aur har column us record ka ek specific fact batata hai. Jo program is table ko manage karta hai use database management system (DBMS) kehte hain, aur jis language se aap usse baat karte hain use SQL kehte hain.
 
-Is table ka naam dish hai. Ek row dosa hai, 120 rupaye. Doosri row idli hai, 40 rupaye. Columns id, name, aur price hain. id aur price integers hain. name text hai. Primary key ek row ko pehchanti hai. Yahan primary key id hai, isliye number 1 dosa ka hai aur doosri row ka nahi ho sakta.
+Is example mein table ka naam `dish` hai, jisme teen columns hain: `id` aur `price` integers hain, aur `name` text hai. Ek row mein `dosa` 120 rupaye mein hai, aur doosri row mein `idli` 40 rupaye mein. Primary key har row ko uniquely pehchanti hai; yahan `id` primary key hai, isliye number `1` sirf `dosa` ka hai aur kisi doosri row ko nahi mil sakta.
 
-Table ki shape schema hai. Rows data hain. CREATE schema likhta hai. INSERT data likhta hai. SELECT data padhta hai. Query wahi padhai hai. Is script mein filter nahi hai, isliye dono rows wapas aati hain.
+Table ke structure ko **schema** kehte hain aur uske andar ki rows ko **data**. `CREATE` schema banata hai, `INSERT` data likhta hai, aur `SELECT` data ko padhta hai—isi read operation ko **query** kehte hain. Is script mein koi filter nahi hai, isliye dono rows wapas aati hain.
 
-Build script ko naye SQLite database pe chalata hai. Jo statement sirf table banati hai ya rows daalti hai, woh kuch print nahi karti. SELECT column names print karta hai, phir har row ek line, cells ke beech pipe. Missing cell ka shabd NULL hai. Is script mein koi missing cell nahi hai.
+Build system is script ko ek naye SQLite database par chalata hai. Jo statements sirf table banate hain ya rows daalte hain woh kuch print nahi karte, jabki `SELECT` pehle column names print karta hai aur phir har row ko ek nayi line par, jahan cells ke beech pipe (`|`) hota hai. Missing cell ko `NULL` likh kar dikhaya jaata hai, halanki is script mein koi missing cell nahi hai.
 
-MySQL aur Postgres maan te hain ki table rows aur columns hai. Har rule pe woh agree nahi karte. Postgres unquoted naam ko lowercase kar deta hai, isliye Dish aur dish same naam hain jab tak aap quotes na lagao. MySQL mein table-name ka case operating system aur lower_case_table_names pe depend karta hai. || se text jodna Postgres aur SQLite mein hota hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho. Postgres LIKE case-sensitive hai. MySQL ki aam utf8mb4 collation nahi hai. Yeh farak aap tab dekho ge jab baad ka chapter text filter kare.
+MySQL aur Postgres is baat par agree karte hain ki table rows aur columns se banti hai, lekin har rule par dono same nahi hain. Postgres unquoted naam ko lowercase mein badal deta hai, isliye bina quotes ke `Dish` aur `dish` ek hi maane jaate hain, jabki MySQL mein table-name ka case operating system aur `lower_case_table_names` setting par depend karta hai. Text ko `||` se jodna Postgres aur SQLite mein kaam karta hai, lekin MySQL ko `CONCAT` chahiye hota hai jab tak `PIPES_AS_CONCAT` on na ho. Isi tarah Postgres mein `LIKE` case-sensitive hota hai, jabki MySQL ki default `utf8mb4` collation case-insensitive hoti hai—yeh farak aapko aage ke chapters mein text filter karte waqt dikhega.
 
-Isolation transactions chapter ka topic hai. Yahan ek fact kaafi hai. Postgres default READ COMMITTED use karta hai, aur READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, isliye statement woh row nahi dekhti jo abhi commit nahi hui. MySQL InnoDB default REPEATABLE READ use karta hai. Doosre engine ki uncommitted value ko Postgres ka result mat kehna.
+Isolation alag se transactions chapter ka topic hai, isliye yahan ek basic rule jaan lena kaafi hai. Postgres default taur par `READ COMMITTED` use karta hai aur `READ UNCOMMITTED` ko bhi `READ COMMITTED` ki tarah treat karta hai, isliye koi query aisi row nahi dekhti jo abhi commit nahi hui hai. MySQL InnoDB default `REPEATABLE READ` use karta hai, isliye kisi doosre engine ke uncommitted read behavior ko Postgres ka result maan kar mat chaliye.
 
 ## Example
 

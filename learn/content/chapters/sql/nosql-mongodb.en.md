@@ -9,27 +9,19 @@ code: none
 
 ## Why it matters
 
-Every dish does not share one shape. One dosa has sizes. One thali holds many items. A table wants a column for each new field, or a lot of empty cells. A document keeps those fields in one object. Where you'll see this in a real job: a menu, a profile, and an event log all turn on one question. Do you read the whole object at once, or do you join the pieces? An interviewer asks when the table should stay, and when a document fits.
+Not every dish shares the same fixed shape—a `dosa` might have size options, while a `thali` bundles a list of items. In a rigid table, every new attribute forces either a new column or lots of empty cells, whereas a document stores all of those fields together in one object. In a real-world job, menus, user profiles, and event logs all hinge on one question: do you load the whole object at once, or do you need to filter and join its pieces? In interviews, you will be asked when a relational table should stay and when a document store fits better.
 
 ## Definition
 
-NoSQL, in this chapter, means you are allowed to skip a table of fixed columns. MongoDB is a document store. A document is one JSON object. A collection is a set of those documents. Documents in one collection can carry different fields. One document can have a size. The next one can omit size.
+In this chapter, **NoSQL** means you do not have to force every record into a fixed-column table. **MongoDB** is a document store where each **document** is a JSON-like object and a **collection** is a group of those documents—and documents in the same collection can have different fields (one might include `sizes`, while the next omits it).
 
-This CI run has no MongoDB server. The query that runs is the SQL row of the same facts. Id 1, name dosa, price 120. The build checks that row. The document story uses these numbers, so you can see both shapes on one dish.
+Because this CI runner has no MongoDB server, the executable query in this chapter checks the equivalent SQL row (`id` 1, `name` `'dosa'`, `price` `120`), while the document discussion maps those exact same values onto JSON.
 
-A document is not a table. A collection is not forced through a foreign key. MongoDB does not reject a bad id by your rule unless the application checks it. Postgres and MySQL can reject it with a foreign key. That is a large difference.
+Unlike a relational table, a MongoDB collection does not enforce foreign keys on its own—it will not reject a bad reference ID unless your application code checks it, whereas Postgres and MySQL can enforce it with a foreign key constraint. Both Postgres (`jsonb`, which can also be indexed) and MySQL (`JSON`) can store JSON objects inside a column for flexible extra fields, while still keeping regular columns for anything you need to filter or join on.
 
-Postgres can store JSON. `jsonb` is the binary form, and you can index it. MySQL's JSON type can store an object too. Both still want columns when you ask for a join and a constraint. A JSON column is a fair place for an extra field. Take the whole table back when you filter and join on the pieces.
+Choose a document when you typically read the whole object by ID and its shape varies from record to record. Embed data that is always loaded together (like a dosa's sizes), and keep a reference for shared data (like a city name used across many menus)—because copying the city name into every document creates the same stale-update drift that normalization warns against.
 
-Choose a document when you read the whole object by id, and the shape changes from row to row. Embed the part you always load together. The sizes of a dosa can live inside that object. Keep a reference for a city that many menus use. Copy the city name into every document, and one rename leaves old copies behind. That is the same drift normalization showed, now inside an object.
-
-Choose a table when you filter on price, join to a city, and the price must live in one place. The dosa row in this course is that tool. A document can exist beside it. Keep the row. Pick the store for the question.
-
-A write of one document is atomic. The whole object lands, or it does not. A transaction across many documents has existed since MongoDB 4.0. It is a separate tool from the short transfer you write on Postgres every day. On MongoDB, first check whether one document is enough. If it is, one write is atomic. If you need many documents, the transaction is a different tool, and it comes with a longer lock.
-
-The output of this build is SQL. The header is `id|name|price` and the line is `1|dosa|120`. A Mongo shell does not run here. You can still read the document as JSON: name dosa, price 120, and maybe an array of sizes. The SQL row does not hold that array in a column unless you add a JSON column. Both shapes are sound, for different questions.
-
-MySQL and Postgres can store JSON in this chapter, and they still ask for a schema when you want a join. MongoDB does not ask for the schema first. The application has to catch a bad type itself. That is the freedom. That is also the risk.
+Choose a relational table when you filter on `price`, join to `city`, and need `price` to live in one authoritative place. Writing a single MongoDB document is atomic (the whole object lands or nothing does); multi-document transactions exist since MongoDB 4.0, but they carry heavier locking and are a separate tool from everyday single-row or short Postgres transactions. Because MongoDB does not enforce a schema upfront, your application must validate field types itself—giving you flexibility at the cost of extra responsibility.
 
 ## Example
 

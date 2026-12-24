@@ -9,27 +9,19 @@ code: none
 
 ## Why it matters
 
-Har dish ka shape ek jaisa nahi hota. Ek dosa ke sizes hain. Ek thali ke andar kai items hain. Table mein har naye field ke liye column chahiye, ya bahut si NULL cells. Document woh fields ek object mein rakh leta hai. Asli job mein menu, profile, aur event log is sawal pe tikte hain: kya aap poora object ek saath padhte ho, ya tukde jodte ho. Interviewer poochta hai kab table rehni chahiye, aur kab document.
+Har dish ka structure ek jaisa nahi hota—ek `dosa` ke alag sizes ho sakte hain, jabki ek `thali` mein kai items ki list hoti hai. Rigid table mein har naye field ke liye ya to naya column banana padta hai ya bahut saari empty cells chhodni padti hain, jabki ek document un saare fields ko ek hi object mein rakh leta hai. Real-world job mein menus, user profiles, aur event logs ek hi sawal par depend karte hain: kya aap poora object ek saath padhte hain, ya uske tukdon ko filter aur join karte hain? Interviews mein poochha jaata hai ki kab relational table use karni chahiye aur kab document store sahi rehta hai.
 
 ## Definition
 
-NoSQL ka matlab yahan hai: data ko fixed columns ki ek table mein baandhna zaroori nahi. MongoDB ek document store hai. Document ek JSON object hai. Collection un documents ka set hai. Ek collection ke documents ke fields alag ho sakte hain. Ek document mein size ho sakta hai. Doosre mein size na ho.
+Is chapter mein **NoSQL** ka matlab hai ki aapko har record ko fixed columns wali table mein baandhne ki zaroorat nahi hai. **MongoDB** ek document store hai jahan har **document** ek JSON object jaisa hota hai aur **collection** un documents ka group hoti hai—ek hi collection ke alag-alag documents mein alag fields ho sakte hain (ek mein `sizes` ho sakta hai, aur doosre mein nahi).
 
-Is CI run mein MongoDB server nahi hai. Jo query chalti hai woh unhi facts ki SQL row hai. Id 1, name dosa, price 120. Build yahi row check karti hai. Document ki kahani is row ke numbers se judi hai, taaki aap dono shapes ko ek hi dish pe dekh sako.
+Kyunki is CI runner mein MongoDB server nahi hai, isliye executable query usi data ki SQL row (`id` 1, `name` `'dosa'`, `price` `120`) check karti hai, aur document wali kahani unhi numbers ko JSON par map karti hai.
 
-Document table nahi hai. Collection ko foreign key se majboor nahi kiya jaata. MongoDB galat id ko aapke rule se khud nahi rokta, jab tak aap application mein check na likho. Postgres aur MySQL foreign key rok sakte hain. Yahi ek bada farak hai.
+Relational table ke ulta, MongoDB collection apne aap foreign keys enforce nahi karti—woh galat reference ID ko tab tak nahi rokegi jab tak aapka application code khud check na kare, jabki Postgres aur MySQL foreign key constraint se use rok sakte hain. Postgres (`jsonb`, jis par index bhi ban sakta hai) aur MySQL (`JSON`) dono flexible extra fields ke liye JSON store kar sakte hain, lekin filter aur join karne ke liye woh phir bhi regular columns maangte hain.
 
-Postgres JSON rakh sakta hai. `jsonb` binary form hai, aur uspe index ban sakta hai. MySQL ka JSON type bhi object rakh sakta hai. Dono phir bhi join aur constraint ke liye columns chahte hain. JSON column ek extra field ke liye theek hai. Poori table ki jagah tab lo jab aap tukdon pe filter aur join karte ho.
+Document tab chunein jab aap aksar ID se poora object padhte hain aur har record ka shape alag ho sakta hai. Jo hissa hamesha saath load hota hai (jaise dosa ke sizes) use document ke andar embed karein, aur jo data kai documents share karte hain (jaise city ka naam) uske liye reference rakhein—kyunki har document mein city copy karne par wahi stale-data drift aata hai jo normalization mein dikha tha.
 
-Document tab chuno jab aap id se poora object padhte ho, aur shape har row pe badalta hai. Jo hissa hamesha saath load hota hai, use document ke andar embed karo. Dosa ke sizes usi object mein reh sakte hain. City jo kai menus use karti hai, use reference rakho. City ka naam har document mein copy karoge, to ek rename kai documents ko chhod dega. Yahi normalization wala drift hai, ab object ke andar.
-
-Table tab chuno jab aap price pe filter karte ho, city se join karte ho, aur price ek hi jagah rehni chahiye. Is course ki dosa row wahi tool hai. Document maujood hai, isliye row mat phenko. Sawal ke hisaab se store chuno.
-
-Ek document ka write atomic hota hai. Poora object ek saath lagta hai, ya nahi lagta. Kai documents ka transaction MongoDB 4.0 ke baad maujood hai. Woh har chhoti likhai ka default mental model nahi hai. Postgres pe transfer ka chhota transaction aam hai. MongoDB pe pehle dekho kya ek document kaafi hai. Kaafi ho, to ek write atomic hai. Kai documents chahiye, to transaction alag tool hai, aur woh lambi lock ke saath aata hai.
-
-Is build ki output SQL ki hai. `id|name|price` aur `1|dosa|120`. Mongo shell yahan nahi chalti. Aap document ko JSON ki tarah padh sakte ho: name dosa, price 120, aur shayad sizes ka array. SQL row sizes ka array ek column mein nahi rakhti, jab tak aap JSON column na jodo. Dono shapes sahi hain, alag sawal ke liye.
-
-MySQL aur Postgres is chapter mein JSON rakh sakte hain, aur phir bhi schema maangte hain jab aap join chahte ho. MongoDB schema pehle se nahi maangta. Galat type application ko khud pakadna padta hai. Yahi leniency hai, aur yahi risk hai.
+Relational table tab chunein jab aapko `price` par filter karna ho, `city` se join karna ho, aur `price` ko ek hi authoritative jagah rakhna ho. MongoDB mein ek document ka write atomic hota hai (poora object save hoga ya bilkul nahi); MongoDB 4.0 ke baad multi-document transactions bhi aaye hain, lekin woh heavy locking ke saath aate hain aur rozmarra ke chhote Postgres transactions se alag tool hain. Kyunki MongoDB pehle se schema enforce nahi karta, galat types ko pakadne ki zimmedari aapki application ki hoti hai—yahi iski flexibility bhi hai aur risk bhi.
 
 ## Example
 

@@ -9,23 +9,23 @@ tags: [react, state, useState, hook]
 
 ## Introduction
 
-Start with the definition, then place it on a real screen. This definition is A hook. A hook is a function whose name starts with use. It lets a component remember a value, or connect to something outside the render, and React relies on the order of these calls. A Zomato quantity control uses the useState hook so the count survives from one render to the next. The sample prints 1, then 2, then 3. That pair of getter and setter is the teaching model of useState. Call hooks at the top level of the component, not inside an if. The effects chapter walks the full rules, because the order is the memory. When you speak, keep a hook separate from an ordinary helper.
+A hook is a function whose name starts with `use`. It lets a component remember a value across renders or connect to something outside render, and React relies on the exact call order of these hooks. A Zomato quantity control uses `useState` so the count survives from one render to the next; our sample prints `1`, then `2`, then `3`, modelling that getter-and-setter pair. Always call hooks at the top level of your component, never inside an `if`, because React uses call order as its memory. Keep hooks distinct from ordinary helper functions.
 
-In review, hunt for this pattern first. useState is described as a variable that you assign, like qty = 2, and the screen is expected to update. A local assignment disappears when the function returns. The setter is what asks React to remember and render again. Call the setter. Do not assign the state variable. A Zomato plus button must call setQty. A line that only does qty = qty + 1 changes nothing on the next render. A hook's name starts with use. useState remembers a value, and I change it with the setter.
+Never treat `useState` like a plain variable you can reassign with `qty = 2` and expect the screen to update. A local variable assignment disappears as soon as the function returns; only calling the setter (`setQty`) asks React to remember the new value and render again.
 
 ## 1. A hook
 
 ### 1.1 A name that starts with use
 
-Hook order is the idea to name first. React stores hook data in a list that follows the order of hook calls, so the first useState is always the same slot. A Zomato card that always calls useState for quantity first can trust that slot to be the count. If a hook moves inside an if, the list shifts and the next hook reads the wrong slot. That is why the rule is simple: call hooks at the top level, every render, in the same order. Details continue in the effects chapter. When you speak, keep the call order separate from the memory slot.
+React stores hook data in an internal list ordered by hook calls, so the first `useState` always maps to the first slot. A Zomato card that always calls `useState` for quantity first can rely on that slot holding the count. If a hook is placed inside an `if`, the list shifts and subsequent hooks read the wrong slots. Always call hooks at the top level, in the exact same order on every render.
 
-Retire this slip before it becomes a habit. useState is skipped when quantity is hidden, so a later hook slides into the quantity slot. React does not name the slots in the model of hooks. It uses position. Call the hook every time, and use the value to decide what to show. A Zomato card can hide the quantity text and still call useState so the count is not forgotten. I call hooks at the top level in the same order every render.
+Do not skip calling `useState` when the quantity text is hidden, or a later hook will slide into the quantity slot. Because React identifies hooks by position rather than by name, call the hook unconditionally every render and use its value to decide what to display.
 
 ### 1.2 Value and setter
 
-Give the picture a name before you touch the tools. The name is useState. useState returns the current value and a setter. Calling the setter asks React to remember the next value and render again. The Zomato sample prints 1, then 2 after setQty(2), then 3 after the function updater. The model keeps a box so you can see the pair. Real React also re-runs the component, which this file does not do. The concept-model comment is there so you do not confuse the box with React's renderer. When you speak, keep the value separate from the setter.
+`useState` returns a pair: the current value and a setter function. Calling the setter tells React to store the next value and schedule a re-render. Our Zomato sample prints `1`, then `2` after `setQty(2)`, and then `3` after the updater function. The Node model uses a box object so you can observe the pair, whereas real React also re-runs the component function—which is why the `concept-model` comment marks the difference between the box and React's renderer.
 
-Say the trap out loud so you can hear it. The code changes qty by assignment and never calls setQty. The local name is the value from this render. Assigning it does not schedule the next render. Call the setter with the next number, or with a function of the previous number. A Zomato plus control that only assigns a local stays on the old quantity on screen. I change state by calling the setter. Assignment does not render.
+Never update `qty` by direct assignment instead of calling `setQty`. Assigning a local variable only changes this render's binding and never schedules a re-render, leaving a Zomato plus button stuck on the old quantity. Always call the setter with the next value or with a function of the previous value.
 
 This file is a concept model, not the real React or Next runtime. useState gives a value and a setter. Real React runs the render again. This model only shows the pair. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -61,9 +61,9 @@ console.log(getQty());
 
 ### 2.1 Separate slots
 
-One case you can retell is enough to show that you understand Two hooks. Two useState calls are two slots. Updating one does not rewrite the other. The Zomato sample prints 2:mild and then 2:hot, so quantity stayed 2 while spice changed. If both numbers changed together, you stored them in one object and replaced the whole object. One object is fine when the fields always change together. Separate hooks are clearer when they do not. When you speak, keep quantity separate from spice.
+Two `useState` calls create two independent slots, so updating one does not overwrite the other. The Zomato sample prints `2:mild` and then `2:hot`, showing that `qty` stayed `2` while `spice` changed. Storing fields in a single object works fine when they always change together, whereas separate hooks are cleaner when they update independently. Keep `qty` and `spice` conceptually separate when they change on different user actions.
 
-Write the wrong move down, then replace it. A single state object is updated with setOrder({ qty: 2 }) and the spice field disappears. The setter replaces the state value. It does not merge fields unless you merge them. Spread the previous object inside a function setter, or use two hooks. A Zomato order that loses spice when quantity changes forgot to copy the other field. Replacing an object state drops fields I do not copy. Separate hooks avoid that.
+Avoid updating a single state object with `setOrder({ qty: 2 })`, because React's `useState` setter replaces the state value rather than merging fields. Any field you omit—like `spice`—simply disappears unless you spread the previous object inside a function setter or split them into two separate hooks.
 
 This file is a concept model, not the real React or Next runtime. Two state values are separate, and changing one does not change the other. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -94,37 +94,37 @@ console.log(qtyState.get() + ":" + spice.get());
 
 ### 2.2 A function setter
 
-Start with the definition, then place it on a real screen. This definition is Updater function. If you pass a function to the setter, React calls it with the latest state and uses the return value as the next state. The quantity sample goes from 2 to 3 with setQty((n) => n + 1), which does not close over an old n. Use this form when the next value depends on the previous one, such as plus or minus. setQty(qty + 1) can be fine in a simple click if qty is from this render. The function form is the safe habit for rapid updates. When you speak, keep the latest value separate from a stale copy.
+When you pass an updater function to the setter, React calls it with the latest queued state and uses its return value as the next state. Our quantity sample moves from `2` to `3` via `setQty((n) => n + 1)`, avoiding any stale closure over an old `n`. While `setQty(qty + 1)` works for a single click, the updater function is the safe habit whenever the next value depends on the previous one.
 
-In review, hunt for this pattern first. Two plus clicks both compute from the same qty they saw at render, so two clicks add only one. Each handler closed over the same number, and neither saw the other's update. Pass n => n + 1 so each update reads the latest value. A Zomato stepper that lags by one after a double tap was adding a stale quantity. When the next state depends on the previous state, I pass a function to the setter.
+Watch out for rapid double-clicks where two handlers both compute from the same `qty` captured during render, causing two clicks to add only `1`. Passing `n => n + 1` ensures each update reads the latest value so a Zomato stepper never lags behind after a quick double tap.
 
 ## 3. Props and state
 
 ### 3.1 Who remembers
 
-Ownership is the idea to name first. Props are owned by the parent for this render. State is owned by this component across renders. A Zomato dish name can be a prop from the menu, while the quantity the guest picks is state. If the value should reset whenever the parent passes a new dish, it might be better as a prop or a key, not as forgotten state. Lifting state, a later chapter, is what you do when a parent must own the quantity too. When you speak, keep props separate from state.
+Props are owned by the parent for the current render, whereas state is owned by the component itself across renders. A Zomato dish name comes from the menu as a prop, while the quantity a guest picks is local state. If a value needs to reset whenever the parent switches dishes, it belongs in props or under a new `key`, not in stale state. When the parent also needs to own the quantity, you lift state up (covered in a later chapter).
 
-Retire this slip before it becomes a habit. The dish name is copied into state on the first render and never updated when the parent changes dishes. State initialises once. It does not follow later props unless you write that sync on purpose. Render the name from props. Keep state for the quantity the user changes. A Zomato page that still shows Idli after the parent switched to Dosa copied the name into state. I render incoming facts from props. I use state for what this component changes.
+Do not copy a prop like `dishName` into state on the first render and expect it to stay in sync when the parent switches dishes. State initialises only once; render incoming facts directly from `props` and reserve state for values this component actually changes.
 
 ### 3.2 The first value
 
-Give the picture a name before you touch the tools. The name is Initial state. The argument to useState is the initial state. React uses it when the slot is created, not as a reset on every render. A Zomato quantity that starts at 1 stays at 3 after plus clicks, even though the source still says useState(1). If you need a reset when the dish id changes, set a key on the component or call the setter when the id changes. Do not expect the initial argument to rerun the memory. Passing a function, useState(() => expensive()), means React calls it only for the initial value. When you speak, keep the initial argument separate from the remembered value.
+The argument passed to `useState` is the initial state: React uses it only when creating the slot on the first render, not as a reset on every render. A Zomato quantity starting at `1` stays at `3` after plus clicks even though the code still reads `useState(1)`. If you need an expensive computation for the initial value, pass a function like `useState(() => expensive())` so React calls it only once.
 
-Say the trap out loud so you can hear it. useState(props.qty) is used as a live binding, and a parent update never appears. The prop is read for the initial value only. If the parent owns the quantity, do not copy it. Take it as a prop and a change callback. A Zomato cart that owns quantity should pass the number down, which is lifting state, not a one-time useState. useState(initial) uses initial once. Later values come from the setter.
+Never write `useState(props.qty)` expecting it to act as a live binding to parent updates. If the parent owns the quantity, do not copy it into state—receive it as a prop along with a change callback instead.
 
 ## 4. The screen update
 
 ### 4.1 A new render
 
-One case you can retell is enough to show that you understand Re-render. After setState, React renders the component again so the description uses the new value. A Zomato quantity label shows the number from this render. The next render shows the number the setter stored. The Node model updates a box without re-running a component body. Say that out loud so the limit is clear. You do not push the number into the DOM yourself. You return it in the description on the next render. When you speak, keep the setter separate from the next description.
+After calling the setter, React renders the component again so the returned UI description reflects the new value. You never push the updated number into the DOM yourself; you simply return it in the description on the next render. Our Node model updates a box without re-running a component body, so keep that limitation in mind.
 
-Write the wrong move down, then replace it. The setter is called during render to keep the value corrected, which loops. A set during render schedules another render, and doing it unconditionally never stops. Call the setter from an event, which is the next chapter, or from an effect when you are syncing outside data. A Zomato plus button's onClick is the right place for setQty, not the body of the component. The setter schedules a render. I call it from an event, not from the render body.
+Never call a state setter unconditionally during the render body itself. Calling `setState` during render schedules another render immediately, creating an infinite loop. Always call setters from event handlers (the next chapter) or from effects when syncing with external data—a Zomato plus button's `onClick` is the right place for `setQty`.
 
 ### 4.2 Limit of the model
 
-Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in shows the pair and the updates. It does not implement React's list, batching, or re-render. A Zomato lesson can still learn 1 then 2 then 3 from QtyState.js without a browser. Read the concept-model comment before you copy the box into an app. In a real component you call useState from React and return JSX that reads the value. When you speak, keep the model separate from React.
+The Node stand-in shows the `[value, setter]` pair and updates, without implementing React's hook list, batching, or re-rendering. You can still follow `1`, `2`, `3` in `QtyState.js` without a browser, as long as you read the `concept-model` comment before writing real app code.
 
-In review, hunt for this pattern first. The box is treated as a global store shared by every dish card. Each component instance has its own hook slots. A shared box would couple every card. Remember that real useState memory belongs to the component instance that called it. Two Zomato cards need two quantities, not one module-level number. The file models one pair. Real state belongs to each component instance.
+Do not treat the sample's `box` as a global store shared across every dish card. In real React, each component instance has its own isolated hook slots, so two Zomato cards maintain two separate quantities rather than sharing one module-level number.
 
 ## Speak it
 

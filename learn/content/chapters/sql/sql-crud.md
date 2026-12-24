@@ -9,19 +9,19 @@ code: none
 
 ## Why it matters
 
-Jo table kabhi nahi badalta, woh sirf ek baar padhi hui list hai. Aap dish jodte ho, price badalte ho, aur gayab dish hataate ho. Yeh teen writes INSERT, UPDATE, aur DELETE hain. SELECT woh read hai jo dikhata hai write ne kya kiya. Asli job mein counter idli ko 40 se 50 karta hai, aur agla read 50 dikhana chahiye, purana 40 nahi. Interviewer join se pehle poochta hai ki missing WHERE kya karti hai.
+Jo table kabhi nahi badalti, woh sirf ek baar padhi jaane wali static list hoti hai. Asal kaam mein aap nayi dishes add karte hain, prices update karte hain, aur jo dish menu se hat gayi ho use delete karte hain—yeh teeno writes `INSERT`, `UPDATE`, aur `DELETE` se hote hain, aur `SELECT` dikhata hai ki write ke baad kya badla. Real-world job mein jab counter `idli` ko 40 se 50 rupaye karta hai, to agle read mein 50 dikhna chahiye na ki purana 40; interviews mein bhi join se pehle aksar yeh poochha jaata hai ki agar `WHERE` lagana bhool jaayein to kya hoga.
 
 ## Definition
 
-CRUD ek row ke chaar kaam hain. Create row jodta hai. Read rows lautaata hai. Update un rows ke columns badalta hai jo match karein. Delete un rows ko hataata hai jo match karein. SQL mein yeh shabd INSERT, SELECT, UPDATE, aur DELETE hain.
+CRUD ek row par hone wale chaar basic operations ko kehte hain: **Create** nayi row add karta hai (`INSERT`), **Read** rows wapas laata hai (`SELECT`), **Update** matching rows ke columns badalta hai (`UPDATE`), aur **Delete** matching rows ko hataata hai (`DELETE`).
 
-Dono scripts ka input same menu hai. id 1 dosa hai, 120. id 2 idli hai, 40. Pehli script sirf idli badalti hai. Doosri script sirf idli hataati hai. Har script ko naya SQLite database milta hai, isliye delete updated price se shuru nahi hoti. Woh phir se 40 se shuru hoti hai.
+Dono scripts same menu se shuru hoti hain: `id` 1 `dosa` hai `120` par, aur `id` 2 `idli` hai `40` par. Pehli script sirf `idli` ko update karti hai, jabki doosri sirf `idli` ko delete karti hai. Kyunki build har script ko ek naye SQLite database par chalata hai, delete wali script updated `50` se nahi balki dubara `40` se shuru hoti hai.
 
-WHERE rows ka naam leti hai. WHERE id = 2 ka matlab hai woh row jiski primary key 2 hai. UPDATE pe missing WHERE har row badal deti hai. DELETE pe missing WHERE har row hata deti hai. WHERE ke andar = comparison hai. Change khud SET hai. SET price = 50 matched row ke price column mein 50 likhta hai.
+`WHERE` clause un rows ko chunta hai jin par kaam karna hai—jaise `WHERE id = 2` sirf us row ko target karta hai jiski primary key `2` hai. `UPDATE` mein `WHERE` chhod dene par table ki saari rows badal jaati hain, aur `DELETE` mein `WHERE` chhod dene par saari rows delete ho jaati hain. `WHERE` ke andar `=` comparison ke liye hota hai, jabki value badalne ke liye `SET` use hota hai: `SET price = 50` matched row ke `price` column mein `50` likhta hai.
 
-Postgres INSERT, UPDATE, ya DELETE pe RETURNING laga sakta hai aur usi statement mein chhui hui row wapas bhej sakta hai. SQLite bhi yeh kar sakta hai. MySQL nahi kar sakta. Yeh scripts RETURNING use nahi karti. Woh change ke baad SELECT chalati hain. Woh SELECT woh output hai jise aap MySQL pe, Postgres pe, aur SQLite pe bharosa kar sakte ho.
+Postgres aur SQLite dono mein aap `INSERT`, `UPDATE`, ya `DELETE` ke saath `RETURNING` laga kar usi statement mein modified row wapas paa sakte hain, lekin MySQL mein yeh support nahi hai. Isliye yeh scripts `RETURNING` use nahi kartin, balki change ke turant baad ek `SELECT` chalati hain jo MySQL, Postgres, aur SQLite teeno par bharosemand output deta hai.
 
-Primary key ab bhi ek row ko pehchanti hai. id 1 ka doosra INSERT fail hota hai, kyunki 1 pehle se dosa ka hai. UPDATE row nahi jodta. DELETE row ko khaali price ke saath nahi chhodta. Row gayab ho jaati hai.
+Primary key ab bhi har row ko uniquely pehchanti hai: `id` 1 ko dubara `INSERT` karne par error aayega kyunki `1` pehle se `dosa` ke paas hai. `UPDATE` nayi row nahi banata, aur `DELETE` row ko khaali price ke saath nahi chhodta balki poori row hi hata deta hai.
 
 ## Example
 

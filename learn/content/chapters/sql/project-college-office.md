@@ -9,27 +9,17 @@ code: none
 
 ## Why it matters
 
-Join, GROUP BY, HAVING, aur window alag chapters the. College office unhe ek database pe maangta hai. Course desk poochta hai kaun se course ki fee 40 ya usse zyada jami hai. City desk poochta hai us city ka running total kya hai, bina student ki line mitaye. Asli job mein do reports ek hi enroll table se nikalni hoti hain. Is lesson mein Java ki 2 seats hain aur total 80 hai. SQL course ki fee 30 hai, isliye HAVING use hata deta hai. Chennai ka running 10, phir 50, phir 90 hai.
+Pichhle chapters mein aapne joins, `GROUP BY`, `HAVING`, aur window functions alag-alag padhe the—yeh college office capstone un sabko ek hi database par saath laata hai. Course desk ko yeh jaanna hai ki kis course ne 40 ya usse zyada fee jama ki hai, jabki city desk har city ka running total chahta hai bina kisi student ki row mitaye. Real-world job mein ek hi `enroll` table se kai reports nikalti hain: yahan `Java` ki 2 seats aur total `80` aata hai, `SQL` ka total `30` hone ki wajah se `HAVING` use hata deta hai, aur Chennai ka running total `10`, `50`, `90` badhta hai.
 
 ## Definition
 
-Yeh capstone teen tables jodta hai: student, course, aur enroll. student naam aur city rakhta hai. course title rakhta hai. enroll batata hai kaun sa student kaun se course mein hai, aur fee kitni hai.
+Yeh capstone teen tables ko jodta hai: `student` (naam aur city), `course` (title), aur `enroll` (kaun sa student kis course mein hai aur kitni fee hai). Poore dataset mein teen students, do courses, aur chaar enrollments hain: Chennai se Meera Java (`40`) aur SQL (`10`) mein hai, Chennai se Arun sirf Java (`40`) mein hai, aur Pune se Leela sirf SQL (`20`) mein hai.
 
-Meera Chennai se hai. Woh Java mein hai, fee 40, aur SQL mein hai, fee 10. Arun Chennai se hai, sirf Java, fee 40. Leela Pune se hai, sirf SQL, fee 20. Char enroll rows hain. Teen students hain. Do courses hain.
+Pehli report course ke hisaab se hai. `enroll` ko `course` se join karne par title milta hai, `GROUP BY c.title` har course ko ek row banata hai, `COUNT(*)` seats ginta hai, aur `SUM(e.fee)` fees jodta hai—jisse `Java` ko 2 seats aur `80` milte hain, aur `SQL` ko `30`. `HAVING SUM(e.fee) >= 40` grouping ke *baad* chalta hai aur `Java` (`80`) ko rakh kar `SQL` (`30`) ko hata deta hai. (Agar `WHERE` lagate to woh summing se *pehle* rows hataata, jabki `HAVING` pehle `10` aur `20` ko `30` banne deta hai aur phir poora group hataata hai.)
 
-Pehli report course ki hai. Join enroll ko course se milata hai, taaki title aa sake. GROUP BY title har course ko ek row bana deta hai. COUNT seats hai. SUM fee ka total hai. Java mein do log hain, 40 aur 40, isliye seats 2 aur total 80. SQL mein Meera 10 aur Leela 20 hain, total 30.
+Doosri report city ke hisaab se hai aur window function use karti hai taaki har student row dikhti rahe. `SUM(e.fee) OVER (PARTITION BY s.city ORDER BY e.fee, s.name)` har city ka alag running total `(fee, name)` order mein nikaalta hai: Chennai mein Meera ki `10` par running `10`, Arun ki `40` par `50`, aur Meera ki doosri `40` par `90` aata hai; Pune mein Leela ki `20` akeli `20` dikhati hai. Dhyan rahe ki `OVER` ke andar ka `ORDER BY` running total ki ginti karta hai, jabki bahar wala `ORDER BY s.city, e.fee, s.name` print order set karta hai.
 
-HAVING group ke baad chalta hai. Shart SUM(fee) >= 40 hai. Java ka 80 paas hai. SQL ka 30 fail hai. SQL output se bahar hai. WHERE yahan kaam alag hota. WHERE row ko group se pehle hataata hai. HAVING group ko sum ke baad hataata hai. Is script mein HAVING hai, isliye 10 aur 20 pehle sum mein aate hain, phir poora group bahar hota hai.
-
-Doosri report city ki hai. Window row ko nahi mitati. PARTITION BY city har city ka alag hisaab rakhta hai. ORDER BY fee, phir name, us city ke andar order hai. SUM(fee) OVER us order mein ab tak ka jod likhta hai. Chennai mein pehle Meera ki 10 hai, running 10. Phir Arun ki 40, running 50. Phir Meera ki doosri 40, running 90. Pune mein sirf Leela ki 20 hai, running 20. 90 teen fees ka jod hai. 2 seats ka number nahi hai.
-
-Window ka ORDER BY aur query ka ORDER BY alag kaam hain. Window wala order running sum banata hai. Query wala order print ki line banata hai. Is script mein dono city, fee, name pe hain, isliye print aur running ek hi order mein dikhte hain. Query ka ORDER BY hataoge, to numbers rows pe chipke rehte hain, print ka order badal sakta hai.
-
-Har script ka naya SQLite database hai. Doosri script course table nahi banati, kyunki window ko title nahi chahiye. Pehli script ka Java row doosri script mein maujood nahi hota. Doosri script student aur enroll khud daalti hai.
-
-MySQL aur Postgres is shape pe agree karte hain jab OVER available ho. Postgres OVER jaanta hai. MySQL 8 OVER jaanta hai. MySQL 5.7 OVER pe error deta hai. SQLite yeh script chala leta hai, aur CI ka pipe table wahi hai. Postgres unquoted naam lowercase karta hai. MySQL ka table-name case operating system aur lower_case_table_names pe depend karta hai. Yahan naam simple hain, isliye teeno unhe le lete hain.
-
-Fee badloge to 80 aur 90 purane ho jaate hain. Dubara jodo. Meera do courses mein hai, isliye uski do enroll rows hain. Java group mein do log hain. SQL group mein bhi do log hain, lekin unki fee chhoti hai, isliye HAVING unhe report se hata deta hai. Window un dono Meera rows ko alag rakhta hai.
+Har script ek naye SQLite database par chalti hai, isliye doosri script `course` table banaye bina khud `student` aur `enroll` daalti hai. Postgres aur MySQL 8+ dono `OVER` support karte hain (purana MySQL 5.7 nahi karta), aur simple lowercase table names teeno engines mein bina kisi issue ke chalte hain. Note karein ki agar aap koi fee badlein to purane totals `80` aur `90` stale ho jaayenge aur dobara calculate honge—aur Meera do courses mein hone ki wajah se window output mein do alag rows mein dikhti hai.
 
 ## Example
 

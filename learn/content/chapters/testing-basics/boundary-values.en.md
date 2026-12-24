@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-A middle number can pass while the comparison sign is wrong. A fee of `40` is still inside when the code throws `100` out. The edge is where the sign makes the decision. An interviewer asks for the list `0`, `1`, `100`, and `101`. Where you'll see this in a real job: the last legal value of an allowed range and the first illegal value are separate cases, not one happy path.
+A middle number can easily pass even when the comparison sign in the code is wrong—for instance, a fee of `40` still looks valid when the code mistakenly rejects `100`. The edge of the range is where the comparison sign actually makes the decision, which is why interviewers routinely ask for the exact list `0`, `1`, `100`, and `101`. On a real team, the last legal value of an allowed range and the first illegal value right outside it are treated as separate test cases, never lumped into one happy path.
 
 ## Definition
 
-A boundary value is the edge of a range, where the rule decides inside from outside. The English term is boundary value. A bug sits here because the comparison sign can be wrong on this number. A middle number can pass under both signs. The edge cannot.
+A boundary value is the exact edge of a valid range, where a rule separates what is inside from what is outside. Bugs tend to hide right at this edge because a wrong comparison sign (`<` instead of `<=`, or `>` instead of `>=`) breaks only on the boundary number while a middle value passes under both signs.
 
-Tiny example: a fee from `1` to `100` is allowed, both ends included. `1` and `100` pass. `0` and `101` fail. A sign that pushes `100` outside is an off-by-one. Those four numbers are the check in this chapter.
+For example, suppose a fee from `1` to `100` is allowed with both ends included: `1` and `100` should pass, while `0` and `101` should fail. Any sign that pushes `100` outside is an off-by-one bug, and those four edge numbers are the exact checks we care about here.
 
 ## How it works
 
 ### The sign decides at the edge
 
-A range rule is a comparison. Inclusive means both ends count. A fee from `1` to `100` needs both `fee >= 1` and `fee <= 100`. `1` is the first legal value. `100` is the last legal value. `0` is the first illegal value on the low side. `101` is the first illegal value on the high side. You run these four because the sign shows up here. `40` is not one of the four. `40` still passes when the high sign is `<`, because `40` is less than `100`. The wrong sign stays hidden until you send `100`.
+A range rule boils down to a comparison, and "inclusive" means both endpoints count. A fee from `1` to `100` requires both `fee >= 1` and `fee <= 100`. That gives you four key numbers: `1` as the first legal value, `100` as the last legal value, `0` as the first illegal value on the low side, and `101` as the first illegal value on the high side. We test these four because the comparison sign only reveals itself at the edges. A middle value like `40` isn't one of the four because it still passes even if the upper check is mistakenly written as `<`, leaving the bug hidden until someone finally sends `100`.
 
-The spoken phrase "1 to 100" does not say whether `100` is inside. Read the requirement words: up to, less than, at least, inclusive. This lesson says inclusive, so `100` passes. An open range would fail `100` and make `99` the last legal value. Change the requirement word and the four numbers change. Remember the shape, not a memorised list. The fee is an integer. `abc` is not a boundary, because it is not a number. That is a different question.
+In everyday speech, saying "1 to 100" doesn't tell you whether `100` is included, so you have to read the requirement wording carefully—look for phrases like *up to*, *less than*, *at least*, or *inclusive*. Since this rule is inclusive, `100` passes; an open-ended range would fail `100` and make `99` the last legal value. Whenever the wording changes, those four test numbers shift with it, so remember the pattern rather than memorizing a fixed list. Also note that we're assuming the fee is an integer—sending `"abc"` isn't a boundary test, because non-numeric input is a type/format question rather than a range edge.
 
 ### Four values, four cases
 
-`0` fails because it is one below `1`. If the code says `fee > 1`, `0` still fails and `1` fails too. Running only `0` does not prove the low sign. `1` is its own case. `101` fails because it is one above `100`. Only `101` does not prove that `100` is inside. `100` is its own case. Do not put the four values in one case. A fail would not say which number broke. Each value has its own expected result: pass or fail.
+`0` fails because it sits one below `1`, but running `0` alone doesn't prove the lower bound is right—if the code mistakenly uses `fee > 1`, `0` still fails while `1` wrongly fails too, so `1` needs its own case. Similarly, `101` fails because it is one above `100`, yet testing only `101` doesn't prove `100` is accepted, so `100` needs its own case as well. Never bundle all four values into a single test case, because a failure wouldn't tell you which boundary broke; each value should have its own case and expected result (pass or fail).
 
-An inside neighbour, such as `2` or `99`, does not decide the sign when the ends are inclusive. `99` passes under `<= 100` and under `< 100`. This chapter leaves those values off the list. Their group is the next chapter. The point here is that the edge is the first question and the middle comes later. The program is deterministic. There is no random number and no today's date. Every run prints the same lines.
+Inside neighbours like `2` or `99` don't distinguish `<` from `<=` when the endpoints are inclusive, since `99` passes under both `<= 100` and `< 100`. Those middle values belong to Equivalence Partitioning in the next chapter. Here, the edge comes first and the middle comes later, and because the rule is deterministic—no random numbers or current dates—every run produces the exact same pass or fail outcome.
 
 ### Off-by-one
 
-The straight boundary bug is an off-by-one. The rule is `fee <= 100` and the code says `fee < 100`. `99` still passes. `100` fails, even though `100` is a legal fee. If you only checked `99`, the bug never appears. The second model uses `fee < 100` and prints fail on `100`. `99` still passes in that model, so you can see the bug does not kill the whole range. It cuts the last legal value. The low end stays `fee >= 1`. Both ends do not have to break together. One sign breaks one edge.
+The classic boundary bug is an off-by-one error: the requirement says `fee <= 100`, but the code writes `fee < 100`. Under that bug, `99` still passes while `100` fails even though `100` is completely valid, so anyone who only tests `99` will never spot it. The bug doesn't break the whole range—`fee >= 1` still works fine—it simply clips off the last legal value on one edge.
 
-An off-by-one can point the other way. `fee <= 101` pulls `101` inside. The first model keeps `101` as fail so that reversed sign can be caught too. The expected result comes from the requirement, not from the code. If the code says fail and the requirement says pass, the bug is in the code. Do not copy the code's output into the expected result just to go green.
+An off-by-one can also swing the other way, such as `fee <= 101` pulling `101` inside when it should be rejected. That is why your expected results must always come from the requirement specification, never from what the code currently outputs. If the code returns fail when the requirement says pass, the bug is in the code—never adjust your expected result to match a buggy output just to make a test suite go green.
 
 | | Inclusive check | Off-by-one |
 | --- | --- | --- |

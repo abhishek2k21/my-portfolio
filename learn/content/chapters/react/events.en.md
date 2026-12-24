@@ -9,17 +9,17 @@ tags: [react, events, onClick, preventDefault]
 
 ## Introduction
 
-Give the picture a name before you touch the tools. The name is An event handler. An event handler is a function React calls when the user does something, such as a click or a submit, after the screen has already been described. A Paytm pay button passes a click event, and the sample prints narrowed:click:pay only when the type is click. Write onClick={pay} to pass the function. onClick={pay()} calls it while rendering, which is too early. This is not an effect. An effect syncs after paint. A handler waits for the user. The file is a concept-model of that wait. When you speak, keep a handler separate from an effect.
+An event handler is a function React calls when the user performs an action—such as a click or a form submit—after the UI has already been described. A Paytm pay button receives a click event, and our sample prints `narrowed:click:pay` only when `event.type` is `"click"`. Pass the function reference as `onClick={pay}` rather than calling it with `onClick={pay()}`, which would execute immediately during render. Unlike an effect that syncs after paint, an event handler simply waits for user input, and this file models that check. Keep event handlers distinct from effects.
 
-Say the trap out loud so you can hear it. The pay function is called in the JSX attribute, so the payment starts during render. Braces run the expression now. Parentheses call the function now. Pass pay, or pass () => pay(amount) when you need to include a value. A Paytm button that charges on every render was written as onClick={pay()} instead of onClick={pay}. I pass a function to onClick. I do not call it in the attribute.
+Never call `pay()` inside the JSX attribute, because curly braces evaluate their expression immediately during render and parentheses invoke the function right away. Instead, pass `pay`, or wrap it in an arrow function like `() => pay(amount)` whenever you need to pass arguments. A Paytm button that charges on every render was written as `onClick={pay()}` instead of `onClick={pay}`.
 
 ## 1. A click
 
 ### 1.1 The handler
 
-onClick is the idea to name first. onClick receives a function. React calls that function with an event when the user clicks. The Paytm sample prints narrowed:click:pay for a click and rejected for a submit. Narrow on event.type before you trust the id. A different type is not this button's action. The model is a plain object. Real React passes a synthetic event with a similar type field. When you speak, keep the function separate from the event.
+`onClick` expects a function, which React invokes with an event object when the user clicks. Our Paytm sample prints `narrowed:click:pay` for a click and `rejected` for a submit. Narrow on `event.type` before trusting `event.id`, because a different event type is not this button's action. While our model passes a plain object, real React passes a synthetic event with a matching `type` field. Keep the handler function distinct from the event object it receives.
 
-Retire this slip before it becomes a habit. The handler ignores the type and always pays. The same function might be reused, and a non-click would still move money. Return early unless event.type is click. A Paytm control that shares a function between click and keyboard should still check the type it claims to handle. I narrow the event type before I act. A click handler handles click.
+Do not let a shared handler ignore `event.type` and proceed unconditionally. If the same function is reused across click and keyboard handlers, a non-click could still trigger a payment. Return early unless `event.type === "click"` so a click handler handles only clicks.
 
 This file is a concept model, not the real React or Next runtime. The click handler lets only a click type continue. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -43,17 +43,17 @@ rejected
 
 ### 1.2 Pass a function
 
-Give the picture a name before you touch the tools. The name is Pass, do not call. The attribute needs a function value. Calling the function in the attribute runs it during render. A Paytm amount button should be onClick={() => pay(50)} when 50 must be included, not onClick={pay(50)}. If the payment fires when the page appears, look for parentheses in the onClick expression. This is the same braces rule as JSX expressions. The expression's result is what you pass, and that result must be a function. When you speak, keep a function value separate from a call.
+Event attributes require a function value, because calling a function inside the attribute runs it during render. A Paytm amount button that needs to pass `50` should be written as `onClick={() => pay(50)}`, never `onClick={pay(50)}`. If a payment fires the moment the page loads, look for stray parentheses inside the `onClick` braces—the expression's result is what gets passed, and that result must be a function.
 
-Say the trap out loud so you can hear it. onClick={pay(id)} is used inside a list, so every row pays during render. Each row evaluates the call while React is building the description. Write onClick={() => pay(id)} so the id is captured and the call waits. A Paytm list of bills should charge the bill you click, not every bill on screen. I pass () => pay(id) when the handler needs an id. I never write onClick={pay(id)}.
+Never write `onClick={pay(id)}` inside a list, or every row will fire `pay(id)` while React is building the description. Write `onClick={() => pay(id)}` so each row captures its own `id` and waits until the user actually clicks that Paytm bill.
 
 ## 2. Submit
 
 ### 2.1 The default action
 
-One case you can retell is enough to show that you understand preventDefault. preventDefault stops the browser's built-in action for that event. On submit, the built-in action is a full page navigation. The Paytm sample prints narrowed:submit:50 and prevented:true, then rejected for a click. If the page flashes white after pay, the default submit still ran. Call preventDefault on the submit event, then run your own payment state update. When you speak, keep the browser default separate from your handler.
+`preventDefault` cancels the browser's built-in action for a specific event—for a form `submit`, that built-in action is a full page reload. Our Paytm sample prints `narrowed:submit:50` and `prevented:true`, then `rejected` for a click. If the page flashes white after submitting payment, the default form submission still ran. Call `preventDefault()` on the submit event first, then run your own payment state update.
 
-Write the wrong move down, then replace it. preventDefault is called on a click and the team thinks that also stops every link on the page. It only cancels the default of the event you received. Use it on the submit event of the form you handle. A Paytm form should prevent its own submit. A nearby help link can still navigate. preventDefault stops this event's default action, such as a form reload.
+Do not assume calling `preventDefault()` on a click or submit stops every link on the page; it only cancels the default behaviour of the specific event you received. Call it on the form's `submit` event so the Paytm form does not reload while a nearby help link can still navigate normally.
 
 This file is a concept model, not the real React or Next runtime. On submit, preventDefault stops the browser from reloading the form. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -86,37 +86,37 @@ rejected
 
 ### 2.2 Take the amount now
 
-Start with the definition, then place it on a real screen. This definition is Read now. Read the fields you need from the event immediately, and keep them in locals before any await. A Paytm handler can copy amount 50 into a local, then await a request, and still know the amount. Older React pooled events and cleared them. Copying first is still a clear habit. The sample reads event.amount only after the type has been narrowed to submit. When you speak, keep a local copy separate from the event later.
+Read the event fields you need immediately at the top of the handler and store them in local variables before any `await`. A Paytm handler can copy `amount` (`50`) into a local variable first, then `await` a network request without losing track of it. While older React versions pooled and cleared events, copying fields upfront remains a clean habit. Notice our sample reads `event.amount` only after narrowing the type to `"submit"`.
 
-In review, hunt for this pattern first. The handler awaits first and then reads event.amount. The event object is a snapshot of the action. Delaying the read makes the flow harder to trust. const amount = event.amount at the top, then await. A Paytm pay call should send the amount the user submitted, not a field read after a slow network hop. I copy event fields before I await. The type is already narrowed.
+Avoid awaiting a network call first and reading `event.amount` afterward. The event object represents a snapshot of the user's action, so extract `const amount = event.amount` at the top before awaiting so a Paytm pay call always sends the exact submitted amount.
 
 ## 3. Connect to state
 
 ### 3.1 Setter in the handler
 
-Handler updates state is the idea to name first. The handler calls the setter. React stores the value and renders again so the description shows it. A Paytm amount that goes from 50 to 60 does it in onClick, not in the component body. If the number changes without a click, look for a setState during render. Use the function form when the next amount depends on the previous amount. When you speak, keep the click separate from the next render.
+To update the UI after an event, the handler calls a state setter; React stores the new value and re-renders so the description reflects it. A Paytm amount moving from `50` to `60` happens inside `onClick`, never in the component body. If a value changes without user interaction, check for an accidental `setState` during render—and use the updater function form whenever the next amount depends on the previous one.
 
-Retire this slip before it becomes a habit. The handler writes the amount into the DOM with a query selector. React will overwrite that node on the next render from state that never changed. setAmount in the handler, and render the amount from state. A Paytm label should read the state value in JSX, not a node the handler edited by hand. Handlers call setters. The next render shows the value. I do not edit the DOM by hand.
+Never use `querySelector` inside an event handler to write the amount directly into the DOM. React will overwrite that manual edit on the next render from unchanged state. Call `setAmount` in the handler and let JSX render the amount from state.
 
 ### 3.2 Bubbling
 
-Give the picture a name before you touch the tools. The name is Bubbling. A click on a child can also be heard by parent handlers, because the event travels up the tree. A Paytm row that opens details and a pay button inside it can both hear the same click unless you stop it. If a pay click also navigates the row, the event bubbled. stopPropagation stops the travel. preventDefault stops the browser action. They are different. When you speak, keep stopPropagation separate from preventDefault.
+A click on a child element also travels up the tree to parent handlers, a behaviour known as bubbling. A clickable Paytm row that opens details and a pay button nested inside it will both receive the same click unless you stop it. Remember that `stopPropagation()` stops the event from bubbling up to parents, whereas `preventDefault()` stops the browser's built-in default action.
 
-Say the trap out loud so you can hear it. Every button calls stopPropagation, so a document-level shortcut never sees the click. Stopping the bubble by habit hides clicks from parents that needed them. Stop propagation only when a parent handler would do the wrong thing. A Paytm pay button inside a clickable row should stop the bubble so the row does not also open. I stop propagation only to keep a parent from handling the same click.
+Do not call `stopPropagation()` blindly on every button, or document-level shortcuts and analytics listeners will miss clicks. Stop propagation only when a parent handler would do the wrong thing—such as a Paytm pay button inside a clickable row that should not also open the row details.
 
 ## 4. How to say it
 
 ### 4.1 Two sentences
 
-One case you can retell is enough to show that you understand Two sentences. One sentence: a handler runs because the user acted, and I pass the function instead of calling it. Another sentence: an effect syncs after paint. Paytm pay is the first sentence. A balance subscription is the second. If your answer only says useEffect, you have not described the button. The samples show the narrowed type and preventDefault. They do not open a socket. When you speak, keep the handler separate from the effect.
+You can explain handlers clearly in two sentences: an event handler runs because the user acted (so you pass the function rather than calling it), whereas an effect syncs with external systems after paint. Paytm's pay button illustrates the first; a live balance subscription illustrates the second. If an explanation jumps straight to `useEffect`, it misses how buttons actually work.
 
-Write the wrong move down, then replace it. The interview answer puts the payment inside useEffect so it runs once. Once on mount is still not a click. The user did not press pay. Say the button's onClick calls pay after preventDefault on a form. A Paytm checkout that pays on mount would scare a user who only opened the page. Pay belongs in the click handler. The effect is for sync, not for the payment.
+Never put a payment call inside `useEffect` just so it "runs once." Running once on mount is not a user click—a Paytm checkout that pays on mount would surprise anyone who merely opened the page. Payment belongs in the `onClick` or `onSubmit` handler (after `preventDefault`), while effects are for syncing.
 
 ### 4.2 The model
 
-Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in is a function that narrows event.type and calls preventDefault. It is not a browser. PayClick.js and PaySubmit.js print the branches a Paytm handler would take. There is no real click in CI. The object is the event. In an app, the JSX attribute wires the same function to the button. When you speak, keep the model separate from the button.
+The Node stand-in narrows `event.type` and calls `preventDefault` without a real browser. `PayClick.js` and `PaySubmit.js` print the branches a Paytm handler takes using plain event objects, whereas in a real app JSX wires that same function to the button.
 
-In review, hunt for this pattern first. The sample object is copied into a real onClick and expected to replace React's event. React will pass its own event. Your handler should read type and preventDefault on whatever it receives. Learn the branches here, and in the app read the event argument React gives you. A Paytm onClick={(event) => ...} uses React's event, not the sample literal. The file models the branches. The app receives React's event.
+Do not copy the sample's literal event object into a real `onClick` expecting it to replace React's event. React supplies its own event argument at runtime—learn the branching logic here, and read the event object React passes to `onClick={(event) => ...}` in your app.
 
 ## Speak it
 

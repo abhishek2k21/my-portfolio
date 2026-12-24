@@ -9,17 +9,17 @@ tags: [react, routing, url, history]
 
 ## Introduction
 
-A route is the idea to name first. A route is a rule that reads the URL and chooses which component to show, so the address bar matches the screen. Google Maps prints home for /, place:delhi for /place/delhi, and not-found for /nope. If you refresh the page, the URL should still open the same place. That is why the id lives in the path. This file is a concept-model of matching. A real router listens to the browser. CI only runs the pure function. When you speak, keep the URL separate from the component.
+A route is a rule that reads the URL and decides which component to display so the address bar always matches the screen. Google Maps prints `home` for `/`, `place:delhi` for `/place/delhi`, and `not-found` for `/nope`. Placing the ID in the URL path ensures that refreshing or sharing the page opens the exact same place. While a real router listens to browser navigation events, our Node model runs the pure matching function so CI can test it. Keep the URL distinct from the component it renders.
 
-Retire this slip before it becomes a habit. The screen changes the place but the URL stays on /, so refresh loses Delhi. The component state was the only memory. The address bar did not know. Put the place id in the path and render from that path. A Google Maps link you can send must contain the place, which place:delhi stands for. The URL is the source for which screen is open. I render from the path.
+Never change the screen's place using only local component state while leaving the URL stuck on `/`. If the address bar does not know about `delhi`, refreshing the page loses the place—treat the URL as the source of truth for which screen is open.
 
 ## 1. The path
 
 ### 1.1 Match
 
-Path match is the idea to name first. Split the path, ignore empty pieces, and return a name for the screen plus any id you found. Google Maps turns /place/delhi into place:delhi and leaves /nope as not-found. An empty id, such as /place or /place/, should not pretend to be a place. The function is pure. The same URL always returns the same screen name. When you speak, keep the path separate from the screen name.
+To match a route, split the URL path, drop empty segments, and return the screen name along with any extracted ID. Google Maps turns `/place/delhi` into `place:delhi` and returns `not-found` for `/nope`. An incomplete path like `/place` or `/place/` has no ID and should not pretend to be a valid place. Because the matcher is pure, the same URL always yields the same screen name.
 
-Retire this slip before it becomes a habit. Every unknown URL is treated as home. The user cannot tell a broken link from the real home screen. Return not-found and render a clear missing page. A Google Maps typo should not silently show the default map as if the link worked. Unknown paths are not-found. Home is only the slash.
+Do not fall back to `home` for every unknown URL, or users cannot tell a broken link apart from the real home screen. Return `not-found` and render a clear missing-page message so a typo in a Google Maps link never silently shows the default map.
 
 This file is a concept model, not the real React or Next runtime. The URL path chooses a component: home, a place id, or not-found. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -47,17 +47,17 @@ not-found
 
 ### 1.2 A param
 
-Give the picture a name before you touch the tools. The name is A path param. A path param is a segment that identifies one resource, such as delhi in /place/delhi. Google Maps can fetch the place screen using delhi, not using a hidden variable. Refresh and share both work when the id is in the path. Decode the segment before you display it, so encoded characters do not show as percent codes. When you speak, keep the segment separate from the resource.
+A path param is a URL segment that identifies a specific resource, such as `delhi` in `/place/delhi`. Google Maps fetches the place screen using `delhi` directly from the URL rather than a hidden variable, which is why both refresh and link-sharing work. Remember to decode URL-encoded segments before displaying them so `%20` does not appear literally on screen.
 
-Say the trap out loud so you can hear it. The id is read from a global that the previous click set, and the URL is ignored. A new tab or a refresh has no global. The URL is the memory that survives. Read the id from the match result every render. A Google Maps place page should open delhi from the link alone. The place id comes from the path on every render, not from a leftover global.
+Never read the place ID from a global variable set by the previous click while ignoring the URL. A fresh tab or page reload has no leftover global—read the ID from the route match on every render.
 
 ## 2. The query
 
 ### 2.1 q
 
-One case you can retell is enough to show that you understand A query. A query string holds optional filters. q is the search text. Trim it, and treat blank as empty. Google Maps prints empty, query:cafe, and empty for a space. Do not fire a search request when the trimmed query is empty. The path can stay /place/delhi while q changes. They answer different questions. When you speak, keep the path separate from the query.
+A query string holds optional filters such as `q` for search text; trim it first and treat a blank result as empty. Google Maps prints `empty`, `query:cafe`, and `empty` for `"%20"` (a single space). Never fire a search request when the trimmed query is empty, and notice that the path can stay `/place/delhi` while `q` changes.
 
-Write the wrong move down, then replace it. The code searches for the raw q including spaces and percent signs. URLSearchParams already decodes. You still need trim so a space is not a query. Trim, then branch to empty. A Google Maps box with only a space should not request suggestions. I trim the query. Blank means empty, not a search.
+Do not search using raw `q` values without trimming. Even though `URLSearchParams` decodes `%20` into a space, you still need `.trim()` so a space-only Google Maps search box does not fire unnecessary suggestion requests.
 
 This file is a concept model, not the real React or Next runtime. A search query is empty or query text after trim. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -85,37 +85,37 @@ empty
 
 ### 2.2 Filter versus id
 
-Start with the definition, then place it on a real screen. This definition is Two jobs. Identity belongs in the path. Optional filters belong in the query so they can be absent. Google Maps can share /place/delhi?q=cafe as one link: which place, and which text. If removing q still opens the place, q was a filter. If removing a segment breaks the place, it was identity. Do not put the only id in a query if a missing query should be an error. Use the path. When you speak, keep identity separate from a filter.
+Resource identity belongs in the path, while optional filters belong in the query string so they can be omitted cleanly. Google Maps shares `/place/delhi?q=cafe` as a single link encoding both which place to open and what to search inside it. If removing a part leaves the place intact, it is a filter; if removing it breaks the page, it is identity.
 
-In review, hunt for this pattern first. The place id is only ?id=delhi, and an empty search page looks like a missing place. Queries are easy to drop. The path is the stable identity. Keep delhi in the path. A Google Maps share link should still name the place when the search text is cleared. The path names the place. The query holds optional search text.
+In code reviews, watch out for placing the primary place ID only in `?id=delhi`. Query parameters are easy to clear or drop, making an empty search look like a missing place—keep `delhi` in the path so clearing the search text still keeps the place open.
 
 ## 3. History
 
 ### 3.1 push and replace
 
-History entries is the idea to name first. pushState adds an entry the back button can return to. replaceState overwrites the current entry. Google Maps should push when you open delhi from home, so back returns home. If back leaves the app, you never pushed and the browser did a full load. On popstate, read the new URL and match again. Do not keep the old place in state alone. When you speak, keep push separate from replace.
+`pushState` adds a new history entry so the browser's Back button can return to the previous screen, whereas `replaceState` overwrites the current entry. Google Maps pushes a new entry when navigating from home to `delhi` so Back returns home. On `popstate`, read the updated URL and re-run your route matcher rather than relying on stale local state.
 
-Retire this slip before it becomes a habit. Every keystroke in search replace-pushes a new entry. Back then walks through cafe, caf, ca, instead of leaving the search. Push when the place changes. Update the query with replace, or debounce a single push. A Google Maps search box should not create ten back steps for one word. I push for a new place. I do not push on every keystroke.
+Do not push a new history entry on every single keystroke in a search box, or hitting Back will step backward through `cafe`, `caf`, and `ca` instead of leaving the search. Push when the place changes, and use `replaceState` (or a debounced update) for search query edits.
 
 ### 3.2 A link
 
-Give the picture a name before you touch the tools. The name is A client link. An in-app link prevents the browser navigation, updates history, and lets the same JavaScript render the next screen. Google Maps can go from home to /place/delhi without throwing away the whole page state that should survive. A normal <a href> without prevention loads a new document. External links should stay normal anchors so the browser leaves the app. When you speak, keep an in-app link separate from an external link.
+An in-app client link intercepts the click, prevents full browser navigation, updates history, and lets your JavaScript render the next screen—letting Google Maps move from `/` to `/place/delhi` without losing app state. External links, on the other hand, should remain normal `<a href>` anchors so the browser navigates away normally.
 
-Say the trap out loud so you can hear it. Every anchor is prevented, including links to other sites. The user cannot leave. The click dies inside the router. Prevent only links that match your own routes. A Google Maps credit link to another site should navigate normally. I intercept in-app links. External links stay with the browser.
+Never intercept every `<a>` click indiscriminately, including links to external websites, or users will be trapped inside your router. Intercept only links that match your own app routes and let external links navigate through the browser as usual.
 
 ## 4. Render
 
 ### 4.1 The screen
 
-One case you can retell is enough to show that you understand Render from match. The render reads the match result and returns one component. It does not guess from a previous click. Google Maps shows the place screen only when the result starts with place: and has an id. not-found is a real screen with a sentence, not a blank div. The place component can then fetch that id, using the loading and error states from the data chapter. When you speak, keep the match separate from the component.
+Your render function reads the route match result and returns the corresponding component directly—never guessing from a previous click. Google Maps renders the place screen only when the match starts with `place:` and carries a valid ID, while `not-found` renders a clear message rather than a blank `div`.
 
-Write the wrong move down, then replace it. The place component renders even when match is not-found, with an undefined id. The fetch then runs with a bad id and shows an error that looks like a network bug. Only render the place component for a place match. Google Maps should not request a place named undefined. I render the place screen only when the match includes an id.
+Do not render the place component when the match is `not-found` with an `undefined` ID. Doing so fires a fetch for `undefined` and displays an error that looks like a network bug—only mount the place screen when the match includes a valid ID.
 
 ### 4.2 The model
 
-Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in is a pure match. It does not listen to popstate. A real router would. PlaceRoute.js and SearchQuery.js print the Google Maps cases without a browser. The lesson labels are not a private maps payload. In the app, call the same match on the real location and on popstate. When you speak, keep the function separate from the browser.
+The Node stand-in is a pure matching function that does not listen to `popstate`, whereas a real router subscribes to browser history events. `PlaceRoute.js` and `SearchQuery.js` demonstrate Google Maps routing cases without a browser, and in a real app you call the exact same `match` logic on the live location and `popstate`.
 
-In review, hunt for this pattern first. The sample is described as the company's routing table. It is a tiny lesson function with three paths. Say a map app could match a place id this way. Google Maps is the picture, not an internal spec. The function shows home, a place id, and not-found. It is a lesson, not a private table.
+Do not describe these tiny teaching functions (`home`, `place:delhi`, `not-found`) as Google Maps' private routing table. They are simply a minimal model showing how URL paths and query parameters map to screens.
 
 ## Speak it
 

@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-Kuch sawal do steps hain. Pehle mehngi dishes rakho. Phir us chhoti list ko padho. Pehla step doosre ke andar nest ho sakta hai. Common table expression inner result ko naam deti hai, taaki outer query parentheses ke dher ki jagah naam padhe. Asli job mein report filtered set ek baar banati hai aur phir use sort ya join karti hai. Interviewer poochta hai ki woh naam asli table hai jo statement ke baad rehti hai.
+Kuch sawal do steps mein solve hote hain: pehle mehngi dishes ko alag karo, aur phir us chhoti list ko padho. Aap pehle step ko doosre ke andar nest kar sakte hain, lekin Common Table Expression (CTE) us inner result ko ek saaf naam de deta hai taaki outer query parentheses ke janjal ki jagah ek readable naam padhe. Real-world job mein reports pehle ek filtered dataset banati hain aur phir use sort ya join karti hain; interviews mein poochha jaata hai ki kya woh CTE naam ek asli table ki tarah statement ke baad bhi saved rehta hai.
 
 ## Definition
 
-Subquery ek query ke andar query hai. Inner query rows banati hai. Outer query un rows ko use karti hai. Common table expression, jo WITH se likhi jaati hai, us inner result ko usi ek statement ke baaki hisse ke liye naam deti hai. Is script mein naam costly hai.
+Subquery ka matlab hai ek query ke andar doosri query, jahan inner query rows banati hai aur outer query unhe use karti hai. Common Table Expression—jise `WITH` se likha jaata hai—us inner result ko sirf us ek statement ke liye ek temporary naam deta hai; is script mein woh naam `costly` hai.
 
-costly stored table nahi hai. CREATE TABLE table store karta. WITH nahi karta. Statement khatam hote hi costly gayab hai. Agli statement costly se SELECT nahi kar sakti jab tak woh naam phir se define na kare. MySQL 8, Postgres, aur SQLite WITH maante hain. MySQL 5.7 nahi maanta. Recursive WITH, jo rows ke tree pe chalti hai, baad ka tool hai. Yeh CTE ek filter hai jiska naam hai.
+`costly` koi stored table nahi hai. `CREATE TABLE` ki tarah `WITH` kuch save nahi karta—jaise hi statement khatam hoti hai, `costly` gayab ho jaata hai, isliye agli statement usse `SELECT` nahi kar sakti jab tak use dubara define na kare. MySQL 8, Postgres, aur SQLite `WITH` support karte hain, jabki purana MySQL 5.7 nahi karta. (Tree structures ke liye recursive `WITH` ek alag topic hai; yahan CTE sirf ek named filter hai.)
 
-Inner query dish padhti hai aur un rows ko rakhti hai jinka price kam se kam 100 hai. dosa 120 pass karta hai. idli 40 fail hota hai aur costly mein kabhi nahi jaata. Outer query costly se name aur price padhti hai aur name se sort karti hai. Ek row wapas aati hai, dosa|120. Wahi rows SELECT name, price FROM dish WHERE price >= 100 se bhi aati. Naam isliye hai taaki reader step dekh sake. Jab inner query do baar use ho, naam dohrane se bhi bachata hai. Yeh script costly ko ek baar use karti hai.
+Is script mein inner query `dish` padhti hai aur `price >= 100` wali rows rakhti hai: `120` par `dosa` pass ho jaata hai, jabki `40` par `idli` fail hokar `costly` mein kabhi nahi jaati. Outer query `costly` se `name` aur `price` padh kar `name` se sort karti hai aur `dosa|120` print karti hai. Wahi result seedhe `SELECT name, price FROM dish WHERE price >= 100` se bhi milta, lekin CTE yahan step ko readable banata hai—aur jab ek inner query ko ek se zyada baar use karna ho, to naam dene se logic repeat nahi karna padta.
 
-Aap WITH ke bina subquery FROM mein rakh sakte ho. Us form ka naam nahi hota, ya naam sirf parentheses ke end pe hota hai. WITH naam pehle rakhta hai, jo padhne mein seedha hai. WHERE mein subquery ek value de sakti hai, jaise price >= (SELECT MAX(price) FROM dish). Yeh script woh nahi karti. Woh filtered set ko naam deti hai aur phir set padhti hai.
+Aap `WITH` ke bina bhi `FROM` mein subquery rakh sakte hain, ya `WHERE` mein ek single value laane wali subquery use kar sakte hain (jaise `price >= (SELECT MAX(price) FROM dish)`). `WITH` bas naam ko shuru mein rakh deta hai, jisse multi-step queries padhna aasan ho jaata hai.
 
 ## Example
 

@@ -10,31 +10,27 @@ template: concept
 
 ## Why it matters
 
-Smoke suite mein sirf do methods chahiye hon aur poori suite chal jaaye, to dheeme tests har push pe time khaate hain. Order number na ho to aap method ke naam se order guess karte ho, aur rename pe order badal jaata hai. Interviewer poochta hai ki TestNG ka `priority` aur `groups` kya hain, aur JUnit ka `@Tag` inse kahan milta hai. Asli job mein smoke group chhota hota hai aur slow group alag chalta hai, aur yeh page in tests ko start nahi karta.
+Agar smoke suite mein sirf do methods chalane hon aur phir bhi poori slow suite chal jaaye, to har push pe faltu time kharch hota hai; aur bina order number ke aap method ke naam se order guess karte ho jo rename karte hi badal jaata hai. Interviews mein TestNG ke `priority` aur `groups` ke saath JUnit ke `@Tag` ka comparison poochha jaata hai, kyunki asli job mein smoke group chhota aur tez rehta hai jabki slow tests alag chalte hain.
 
 ## Definition
 
-TestNG ek test framework hai jo method pe order aur group ka naam likhne deta hai. English mein order ko priority kehte hain aur naam ko group. `@Test(priority = 1, groups = "smoke")` ek method ko smoke group mein rakhta hai aur use priority 1 deta hai. Chhota example: `homeStatus` priority 1 hai aur `cardStatus` priority 2 hai. Dono ka group `"smoke"` hai. JUnit mein yahi selection `@Tag("smoke")` se hota hai, priority ke bina.
+TestNG ek Java testing framework hai jo aapko `@Test` ke saath hi execution order (`priority`) aur selection label (`groups`) likhne deta hai. Chhota example: `homeStatus` pe `@Test(priority = 1, groups = "smoke")` aur `cardStatus` pe `@Test(priority = 2, groups = "smoke")` dono ko `"smoke"` group mein rakhta hai aur `homeStatus` ko pehle chalata hai. JUnit 5 mein yahi group selection `@Tag("smoke")` se hota hai, par bina kisi priority number ke.
 
 ## How it works
 
 ### Priority ek order number hai
 
-`priority` chhota number pehle chalta hai. `priority = 1` `priority = 2` se pehle aata hai. Yeh number method ke naam se nahi banta. Aap `homeStatus` ko `cardStatus` se pehle isliye dekhte ho kyunki 1, 2 se chhota hai, naam `c` se `h` pehle aata hai isliye nahi. Rename karoge to order tab tak same rehta hai jab tak number same ho. Default priority 0 hoti hai. Do methods ka number same ho to TestNG unka aapas ka order promise nahi karta. Isliye 1 aur 2 alag likhe hain.
+Chhota `priority` number pehle chalta hai (`priority = 1` `priority = 2` se pehle), chahe method ka naam kuch bhi ho—isliye method rename karne par bhi order nahi badalta jab tak number wahi hai. Default priority `0` hoti hai, aur agar do methods ko same number mil jaaye to TestNG unka aapas ka order guarantee nahi karta.
 
-Priority tab kaam aati hai jab product ka order sach ho, jaise home pehle khule aur card uske baad. Priority data chhupane ka taala nahi hai. `homeStatus` apna `statusOf("home")` khud call karta hai. Woh `cardStatus` ki field nahi padhta. JUnit wala rule yahin bhi hai: fact order pe na tike. TestNG number deta hai kyunki kuch suites padhne ke order se chalti hain. Number galat fact ko pass nahi karta.
+`priority` ka use flow ka natural order dikhane ke liye karo (jaise home pehle aur card baad mein), kabhi ek test se doosre test mein data bhejne ke liye nahi—`homeStatus` apna `statusOf("home")` khud call karta hai aur `cardStatus` pe depend nahi karta.
 
 ### Group ek naam hai jise chun sakte ho
 
-`groups = "smoke"` method pe ek label lagata hai. Aap suite ko bol sakte ho ki sirf smoke chalao. Slow tests is group mein nahi hain, isliye woh is run mein nahi aate. Label isliye hai kyunki class ke naam se yeh nahi pata chalta ki kaun sa method tez hai. Do groups ek method pe ho sakte hain, jaise `groups = {"smoke", "home"}`. Is chapter mein ek group kaafi hai, taaki selection seedhi dikhe. Group khali string mat rakhna. Khali naam kisi filter se match nahi hota, aur method gayab sa lagta hai.
-
-Surefire TestNG ko tab chalata hai jab dependency `org.testng:testng:7.10.2` test scope pe ho. Version pin hai taaki annotation ka shape same rahe. JUnit aur TestNG ek hi `pom` mein ho to Surefire ko provider batana padta hai. Is chapter ka project TestNG rakhta hai. JUnit ka `@Tag` yahan compare ke liye hai, dusra engine chalane ke liye nahi.
+`groups = "smoke"` method pe ek label lagata hai taaki aap sirf fast smoke tests chala sako aur slow tests ko skip kar sako. Ek method pe ek se zyada groups (`groups = {"smoke", "home"}`) bhi lag sakte hain, bas khali string mat rakho warna woh kisi filter mein nahi aayega. `test` scope mein `org.testng:testng:7.10.2` pin karne se Maven Surefire TestNG suite ko bharose ke saath chalata hai.
 
 ### JUnit tag order nahi lagata
 
-JUnit mein `@Tag("smoke")` bhi ek label hai. Maven surefire `groups` se us tag ko chun sakta hai. Farq yeh hai ki tag priority nahi hai. JUnit method ko order number nahi deta, kyunki pehla chapter tests ko independent rakhta hai. TestNG dono deta hai: group selection ke liye, priority order ke liye. Aap smoke chaho aur order na chaho, to group likho aur priority mat likho. Dono likhne ka matlab hai ki smoke ke andar bhi 1 pehle aur 2 baad mein hai.
-
-`Assert.assertEquals` TestNG mein pehle actual rakhta hai, phir expected. `Assert.assertEquals(statusOf("home"), 200)` mein `statusOf("home")` actual hai aur 200 expected hai. JUnit ulta hai: `assertEquals(200, statusOf("home"))` expected pehle. Yahi mix sab se aam galti hai jab aap dono frameworks padh rahe ho. Message ulta padhta hai agar order galat ho. Is chapter ke TestNG methods actual pehle likhte hain.
+JUnit 5 mein `@Tag("smoke")` bhi ek selection label hai jise Maven Surefire filter kar sakta hai, par woh priority number nahi deta kyunki JUnit tests ko order-independent rakhta hai. Saath hi dono frameworks ke beech switch karte waqt `assertEquals` ke arguments ka order dhyan rakho: TestNG ka `Assert.assertEquals(actual, expected)` pehle **actual** rakhta hai (`Assert.assertEquals(statusOf("home"), 200)`), jabki JUnit ka `assertEquals(expected, actual)` pehle **expected** rakhta hai—galat order se failure message ulta padhta hai.
 
 | | TestNG @Test | JUnit @Tag |
 | --- | --- | --- |

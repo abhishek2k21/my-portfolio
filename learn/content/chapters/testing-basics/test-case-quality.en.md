@@ -10,35 +10,33 @@ template: concept
 
 ## Why it matters
 
-A second person can run a case only when the title names the behaviour and the expected result means one thing. On "works" two people make two decisions. When size and price share one case, a red result does not say which rule broke. An interviewer asks for one behaviour and an expected result that can be judged. Where you'll see this in a real job: a case that says the cart line shows size S means the same pass or fail to everyone. A case that says works does not.
+Another teammate can run your test case reliably only when its title names the behaviour and its expected result has a single, unambiguous meaning. A vague expectation like "works" invites two people to reach two different verdicts, and lumping size and price into one case hides which rule actually broke when the test turns red. Interviewers look for one behaviour per case with a judgeable expected result—on a real team, "Cart line shows size S" means the exact same pass or fail to everyone, whereas "works" never does.
 
 ## Definition
 
-A useful test case has a title that names the behaviour, short steps, and an expected result a second person can judge. The English term is test case, and this quality is those three things. One case holds one behaviour. A second behaviour is a second case.
+A useful test case has three qualities: a title that names the behaviour, short reproducible steps, and an expected result that another person can judge objectively. Each case verifies one behaviour—a second behaviour belongs in a second case.
 
-Tiny example: the title is `Cart line shows size S`. The steps open the dress, choose S, and add it to the cart. The expected result is that same line. If the expected result is `works`, the case is weak, because the second person does not know whether S showed up.
+For example, the title `Cart line shows size S` paired with opening the dress, choosing `S`, adding it to the cart, and expecting `Cart line shows size S` is clear and judgeable. Writing `works` as the expected result makes the case weak because another tester cannot tell whether `S` actually appeared.
 
 ## How it works
 
 ### The title names the behaviour
 
-The title is not a method name. "Click the size chip" is a step. The title still says what broke after the fail: the cart line shows size S. "Test size" or "case 1" is empty after the fail. The reader does not know which size or which screen. The title is also not so long that it becomes a copy of the steps. One behaviour, one short name. A password case takes a different title. The size title does not hide the password inside it.
+A good title describes the expected behaviour, not a UI click or a method name: "Click the size chip" is a step, whereas "Cart line shows size S" still tells you what broke the moment the test fails. Generic titles like "Test size" or "Case 1" leave readers guessing which screen or size failed, while overly long titles turn into duplicates of the steps. Keep each title short and scoped to one behaviour, leaving password rules or other features to their own titles.
 
-The steps are short so a second person can walk them without you. Three steps are enough: open the dress, choose S, add it to the cart. Ten clicks usually mix several behaviours. "Etc" is not a step. Etc means the writer does not know the next click either. Preconditions are a separate line, such as the demo user exists. A password is not pasted into the steps. The demo user's name is.
+Keep the steps concise enough that anyone can follow them without asking you—three steps are plenty: open the dress, choose `S`, and add it to the cart. Ten-step scripts usually bundle multiple behaviours together, and writing "etc." simply signals that the author didn't know the next click either. Put setup assumptions like "demo user exists" in preconditions rather than burying them in the steps.
 
 ### The expected result can be judged
 
-The expected result is something a second person can answer yes or no. `Cart line shows size S` is a yes or a no. `works` is not. One reader calls the home screen works. Another calls only the button works. Both can write pass when the size is M. That is why the model prints `weak` when the expected word is `works`. Filled is not enough. The word has to mean one thing.
+An expected result must let a second person answer with a clear yes or no. `Cart line shows size S` is an objective yes-or-no check, whereas `works` is not—one tester might call the home page loading "working," while another checks only the button, and both could mark the test passed even when the cart showed `M`. Simply filling in the expected-result box isn't enough; the words inside have to mean one exact thing.
 
-The expected result comes from the rule, not from your hope. If the rule says size S, the expected result is S. If the screen shows M, the case fails, and that fail is useful because both people know M is not S. Do not write "the correct size" until correct means S. Write S. A screenshot does not replace the expected result. Write the line first, then a picture if the text is not enough.
+Always derive the expected result from the requirement rather than your hope—if the rule requires size `S`, write `S` instead of "the correct size." When the screen shows `M`, the test fails cleanly because everyone agrees `M` is not `S`. A screenshot can support the text, but it never replaces writing the expected line explicitly first.
 
 ### One case, one behaviour
 
-One fail should have one reason. If size and price share a case, red does not say whether the size was wrong or the price was wrong. Write two cases. A long list is not the problem. A vague list is. The price expected result comes from the sheet. The size expected result comes from S. Join both in one expected line and the judge is two questions again.
+Every failure should point to a single reason. If size and price share one case, a failure won't tell you whether the size broke or the price broke, so split them into two cases—a slightly longer list is never a problem, whereas a vague list always is.
 
-A second person judges without the author in the room, so the expected result lives on the page, not in your head. If you stand beside them, "works" can seem fine, because you point at the size with your hand. You will not be there tomorrow. Then only the written line speaks. If the line is `Cart line shows size S`, they can see yes or no. If the line is `works`, they guess what you meant. An expected result that needs a guess makes the case weak, even when the title looks tidy.
-
-A case does not ride on another case's side effect. Each one brings its own dress. If the first case leaves S in the cart and the second assumes that cart, a new order changes the result. Run the second alone and it sticks. Bring your own row. That is the quality, not a slogan about speed. The model prints `pass` when the title, the steps, and the expected result are all filled and the expected result is not `works`. The second model shows only `works` and says `weak`. Do not treat a filled `works` as a pass.
+Because another person will run the case without you standing beside them to point at the screen, the expected result has to live on the page rather than in your head. Also keep every case independent of side effects from earlier cases: each case should start with its own clean item instead of assuming the previous case left `S` in the cart, otherwise reordering the suite will break it. A strong case has a clear title, short steps, and a concrete, judgeable expected result—never a placeholder like `works`.
 
 | | Useful case | Weak case |
 | --- | --- | --- |

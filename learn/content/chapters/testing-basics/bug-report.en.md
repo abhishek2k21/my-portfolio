@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-"It is broken" does not let the next person run the same cart. They do not know the fee page was open in Chrome 131, the size should have been S, and the screen showed M. A note can be reproduced when the title, the environment, the steps, the expected result, and the actual result are filled. Where you'll see this in a real job, a wrong size stays stuck until someone else walks the same steps and sees M. An interviewer asks why severity high and priority medium can share one note.
+Saying "It is broken" does not give the next person enough information to reproduce the same cart—they have no idea that the fee page was open in Chrome 131, that the saved size should have been `S`, and that the screen actually showed `M`. A bug note becomes reproducible only when the title, environment, steps, expected result, and actual result are all filled in. On a real team, a wrong size stays stuck in triage until another engineer can follow the exact steps and see `M` for themselves, and interviewers often ask why high severity and medium priority can belong on the very same ticket.
 
 ## Definition
 
-A bug report is a note another person can reproduce without you. The English term is bug report. It has a title, an environment, preconditions, steps, an expected result, an actual result, a severity, a priority, and logs with a screenshot.
+A bug report is a structured note that lets another person reproduce a failure without needing you beside them. It includes a title, environment, preconditions, steps to reproduce, expected result, actual result, severity, priority, and logs with a screenshot.
 
-The title names the behaviour. The environment is the browser and the page. The steps are the path. The expected result is the rule. The actual result is what showed. Severity is the impact, which means how large the damage is. Priority is the order of the fix, which means when to pick it up. A small example is the classroom cart. The expected size is S. The actual size is M. The browser is Chrome 131. The page is the fee page.
+Each field has one job: the title names the broken behaviour, the environment records the browser and page, preconditions set the starting state, steps give the exact path, expected states the rule, and actual records what appeared. Severity measures the damage, while priority sets the fix order—for instance, in a classroom cart on the fee page in Chrome 131, expecting size `S` and seeing `M` is high severity yet medium priority.
 
 ## How it works
 
 ### Another person has to run the same cart
 
-A report is written because you will not be there tomorrow. The next person reads the title and knows which behaviour broke. The environment gives them the same browser and the same page, so they do not try Firefox and say it does not happen for them. Preconditions are the state that must be true before the steps, such as the cart exists and the saved size is S. The steps take them to the fee page. The expected result tells them the rule, so they do not invent one. The actual result tells them the letter on the screen.
+You write a bug report for someone who will look at it tomorrow when you are not around. The title immediately tells them which behaviour broke, and the environment gives them the exact browser and page so they don't test in Firefox and close it as "cannot reproduce." Preconditions capture what must already be true before the first click—such as the cart existing with saved size `S`—while the steps guide them to the fee page. Finally, the expected result states the rule so they don't have to guess it, and the actual result records the exact letter shown on screen.
 
-"It is broken" gives none of those fields. No title, no steps, no expected result, no actual result. Two people can picture two bugs. One pictures the size. The other pictures the price. That is why it is not a report. M is true. An empty string is not. "wrong" is weak too, because each reader hears a different wrong.
+A vague message like "It is broken" provides none of those fields—no title, no steps, no expected or actual result—so two readers can easily picture two completely different bugs, one thinking of size and the other of price. Recording `M` is a concrete fact, whereas an empty string or a vague word like "wrong" leaves every reader guessing what actually appeared.
 
 ### Severity is high, and priority is medium
 
-Severity asks how large the damage is. The fee page shows the size, and the fee depends on the size. The screen shows M when the rule is S. The wrong size shows the wrong fee. The impact is high, because the page about money shows the wrong label. Here the fee page itself is wrong, so write high.
+Severity asks how large the damage is. Because the fee page displays the size and the fee calculation depends on that size, showing `M` when the rule requires `S` means a money-facing page is displaying the wrong label, so the severity is high.
 
-Priority asks where the fix sits in the order. The page still opens in Chrome 131. The class does not stop, because the teacher can read the saved size S from the rule and continue. A crash that stops every student comes first. The fix for this cart comes after that crash, so the priority is medium. High severity and medium priority can share one note, because they are different questions. Severity states the damage. Priority states the queue.
+Priority asks where the fix sits in the queue. The page still loads in Chrome 131 and the class doesn't grind to a halt, because the teacher can read the saved size `S` from the rule and continue. A crash that blocks every student comes first, so this cart fix sits right behind it at medium priority. High severity and medium priority can easily share one ticket because they answer different questions: severity states the damage, while priority states the queue.
 
-A workaround does not shrink the severity. Reading S from the rule does not repair the page. It only keeps the class moving, so the order is medium and the damage is high. Write the reason in one line on the report: the fee is tied to the wrong size, and the page still opens.
+Having a workaround does not lower the severity—reading `S` manually from the rule doesn't repair the broken page, it only keeps the class moving. Write that reasoning in one crisp line on the ticket: the fee is tied to the wrong size, and the page still opens.
 
 ### Each heading does its own job
 
-The title names the behaviour, not a method. "Classroom cart on the fee page shows size M" still makes sense after the fail. "Bug 1" does not. Write the browser version in the environment. Write the fee page too, because the cart can be right on the home page and wrong on the fee page.
+The title should name the behaviour rather than an internal method name: "Classroom cart on the fee page shows size M" still makes sense weeks later, whereas "Bug 1" tells nobody anything. Include the browser version in the environment along with the specific page, because the cart might behave fine on the home page and break only on the fee page.
 
-Preconditions are not steps. They are the starting state. The cart exists, the saved size is S, and the fee page opens without a login. Keep the steps short. Three lines are enough: open the fee page, open the cart, read the size. A long story usually means two bugs in one note. A hypothesis, such as "the size map is reversed", does not belong in the steps. A hypothesis is a separate line. The steps are what another person can run without your guess.
+Preconditions are the starting state, not steps—the cart exists, saved size is `S`, and the fee page opens without a login. Keep the steps themselves short and factual, around three lines: open the fee page, open the cart, and read the size. A long, winding story usually means you've mixed two bugs into one ticket, and any guess about the cause (such as "the size map is reversed") belongs in a separate hypothesis note, never inside the reproduction steps.
 
-The expected result comes from the rule, not from the screen. Here the rule is size S. The actual result is what you saw, not what you wanted. Write M, not "wrong". Do not leave Logs and Screenshot empty. The console had no error line, and that is a fact too. The screenshot shows M on the fee page. A screenshot does not replace the expected result. Write S and M first, then attach the picture. The note still works without the picture when the letters are written.
+The expected result comes from the requirement rule (`S`), and the actual result is what you literally observed (`M`, not "wrong"). Never leave Logs and Screenshot blank either—even noting that the browser console had no error lines is a useful fact. Attach a screenshot showing `M` on the fee page, but remember that a screenshot supports the text rather than replacing it; writing `S` and `M` explicitly ensures the report works even before anyone opens the image.
 
 | | Severity | Priority |
 | --- | --- | --- |

@@ -10,35 +10,35 @@ template: concept
 
 ## Why it matters
 
-Product users tak tab pahunchta hai jab banane ka order clear ho. Check tab sach hota hai jab pata ho ki woh shuru ho sakta hai aur ruk sakta hai. Sirf code likh dena SDLC nahi hai. Sirf ek screen khol dena STLC nahi hai. Interviewer phases, entry, aur exit alag-alag poochta hai. Asli job mein release ka faisla us line pe tikta hai jo kehti hai check shuru hua aur ab ruk sakta hai.
+Product users tak bharose ke saath tabhi pahunchta hai jab banane ka order clear ho, aur testing tabhi disciplined hoti hai jab aapko pata ho ki woh kab shuru ho sakti hai aur kab ruk sakti hai. Sirf code likh dena SDLC nahi hai, aur sirf ek screen khol kar dekh lena STLC nahi hai. Interviews mein phases, entry criteria, aur exit criteria alag-alag poochhe jaate hain—kyunki asli job mein release ka faisla is baat pe tikta hai ki testing ready build pe shuru hui aur exit gate poora kiya.
 
 ## Definition
 
-SDLC woh raasta hai jisse product banta hai. STLC woh raasta hai jisse us build ko check kiya jata hai. English mein pehle ko Software Development Life Cycle kehte hain aur dusre ko Software Testing Life Cycle. Dono saath chalte hain. Banane wala raasta requirement se release tak jaata hai. Check wala raasta usi build pe sawal poochta hai.
+**SDLC** (Software Development Life Cycle) woh poora process hai jisse product banta aur ship hota hai, jabki **STLC** (Software Testing Life Cycle) us build ko plan karke check karne ka process hai. Dono cycles aapas mein ladte nahi, balki saath chalte hain—ek software banata hai aur doosra usi build ki quality verify karta hai.
 
-Entry ka matlab hai check shuru ho sakta hai. Exit ka matlab hai check ruk sakta hai. Chhota example: build ready hai, isliye entry `build-ready` hai. Koi open blocker nahi bacha, isliye exit `no-open-blocker` hai. Yeh do lines check ka shuru aur check ka ant hain.
+STLC mein **entry** batati hai ki testing kab shuru ho sakti hai (jaise `entry:build-ready`), aur **exit** batati hai ki testing kab ruk sakti hai (jaise `exit:no-open-blocker`).
 
 ## How it works
 
 ### Banane ka order
 
-Product ek line mein isliye chalta hai kyunki har phase agle phase ko ek clear cheez deta hai. Requirement batati hai user kya maangta hai. Design screen aur data ka shape batati hai. Code us shape ko program banata hai. Test us program ko check karta hai. Release users ko woh build deta hai. Maintain baad ke changes sambhalta hai. Sirf code ko poora SDLC bolne se design aur release gayab ho jaate hain. Phir cases us need pe bante hain jo kisi ne likhi hi nahi. Galat order check ko late shuru karta hai. Galat requirement pehle din pakdi ja sakti thi.
+Product ek seedhe order mein isliye chalta hai kyunki har phase agle phase ko ek clear cheez hand over karta hai: requirement batati hai user ko kya chahiye, design screen aur data ka shape tay karta hai, code use program mein badalta hai, test us program ko verify karta hai, release build ko users tak pahunchata hai, aur maintenance aage ke changes sambhalta hai. Agar aap sirf coding ko poora SDLC maan lo, to design aur release gayab ho jaate hain aur galat requirement pehle din pakadne ke bajaye testing bilkul aakhir mein shuru hoti hai.
 
-Example table poora cycle nahi dikhata. Woh sirf code, phir test, phir release dikhata hai. Code pehle hai kyunki check ko ek build chahiye. Test beech mein hai kyunki bina check ke release andaza reh jaata hai. Release aakhir mein hai. Requirement aur design isse pehle ho chuke hote hain.
+Example mein `code -> test -> release` ka chhota sequence isliye dikhaya gaya hai kyunki beginners aksar yahin order ulta karte hain: code pehle aata hai kyunki testing ke liye build chahiye, test beech mein kyunki bina check ke release sirf andaza hai, aur release sabse aakhir mein.
 
 ### Check ka apna cycle
 
-STLC development ki copy nahi hai. Yeh checks ka cycle hai. Analysis requirement ko aise statements mein todta hai jinpe pass ya fail bola ja sake. Planning is round ka andar aur bahar likhti hai. Design steps, data, aur expected result likhta hai. Environment build aur demo account taiyar karta hai. Execution actual result likhta hai. Closure likhta hai kya pass hua, kya fail hua, aur kahan haath nahi laga. Bina closure ke agla release purani baat bhool jaata hai.
+STLC development ki copy nahi, balki testing ka apna poora cycle hai. Analysis requirement ko aise statements mein todta hai jinpe pass ya fail bola ja sake; planning tay karti hai ki is round mein kya check hoga aur kya nahi; design steps, data, aur expected result likhta hai; aur environment setup build aur demo accounts taiyaar karta hai. Uske baad execution actual results record karta hai, aur closure likhta hai ki kya pass hua, kya fail hua, aur kya chhoot gaya taaki agli release mein purani notes gayab na hon.
 
-Test SDLC ke andar ek phase hai. STLC us ek phase se bada hai, kyunki analysis requirement ke din shuru ho sakta hai. Code complete ka wait zaroori nahi. Dono cycles ko ek naam dene se team yeh samajh baithti hai ki testing sirf code ke baad aati hai. Banane ka sawal yeh hai ki product kaise banega. Check ka sawal yeh hai ki is build pe kaun sa check chalega aur kab rukega.
+Chahe SDLC mein "Test" ek single phase ki tarah dikhe, STLC usse bada hota hai kyunki analysis requirement likhe jaane wale din hi shuru ho sakti hai—woh code complete hone ka intezaar nahi karti. Dono cycles ko ek hi naam dene se team yeh galatfehmi paal leti hai ki testing sirf code ke baad shuru hoti hai.
 
 ### Entry aur exit
 
-Entry woh haan hai jispe check shuru karna allowed hota hai. Model ki line `entry:build-ready` hai. Build ready na ho to product fail nahi hota. Check shuru hi nahi hota. Adhoori build pe red result galat signal hai, kyunki product ne rule nahi toda aur build aap tak pahunchi hi nahi. Entry ek haan-naa line hai, lambi kahani nahi. Haan pe run shuru karo. Naa pe ruk jao aur kami ka naam lo, jaise build id gayab hai ya demo user login nahi karta.
+Entry woh haan ya naa hai jo batati hai ki testing shuru ho sakti hai ya nahi, jaise `entry:build-ready`. Agar build abhi ready nahi hai to product fail nahi hua—bas testing shuru hi nahi hui. Adhoori build pe red result dikhana galat signal hai kyunki product ne koi rule nahi toda, build aap tak pahunchi hi nahi. Entry ko binary rakho: haan pe run shuru karo, aur naa pe ruk kar exact kami likho (jaise missing build ID ya demo user ka login na hona).
 
-Exit woh haan hai jispe round ruk sakta hai. Model `exit:no-open-blocker` print karta hai. Matlab koi open bug is release ko nahi rok raha. Exit yeh promise nahi hai ki bug zero hain. Yeh kehta hai ki jis scope pe team ne haan ki thi, uske checks ho chuke hain, aur blocker ab open nahi hai. Blocker open ho to exit nahi milti. Release ka faisla tab doosre log lete hain. Aap fact likhte ho, apni raay nahi.
+Exit woh haan ya naa hai jo batati hai ki yeh test round ruk sakta hai ya nahi, jaise `exit:no-open-blocker`. Exit ka matlab yeh nahi ki product mein zero bugs hain; iska matlab hai ki tay kiye gaye scope ke saare checks ho chuke hain aur koi blocker bug abhi open nahi hai. Agar blocker open hai to exit poori nahi hui, aur release ka faisla facts ke basis pe liya jaata hai.
 
-Entry aage badhne ki permission hai. Exit rukne ki permission hai. Dono missing hon to green screen release lag sakti hai, chahe ek rule check hua hi na ho. `build-ready` shuru hai. `no-open-blocker` ant hai.
+Entry aage badhne ki permission hai aur exit rukne ki permission—bina `build-ready` aur `no-open-blocker` ke ek green screen bhi release jaisi lag sakti hai chahe zaroori rules check hi na hue hon.
 
 | | SDLC | STLC |
 | --- | --- | --- |

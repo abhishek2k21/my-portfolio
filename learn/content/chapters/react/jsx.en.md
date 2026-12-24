@@ -9,17 +9,17 @@ tags: [react, jsx, create-element, expression]
 
 ## Introduction
 
-Give the picture a name before you touch the tools. The name is JSX. JSX is a syntax that looks like HTML tags inside JavaScript, and a compiler turns those tags into a function call that builds an element. A Myntra title can be written as `function Title(props) { return <h2>{props.name}</h2>; }`, which names an h2 and puts the product name inside it. The sample does not parse JSX. It calls createElement and prints h2 and Kurta, which is the shape of that compiled call. CI cannot run JSX, so the executable model is plain Node. The tag form stays in this paragraph as inline code, not as a fence the emitter would have to invent. When you speak, keep tags in the file separate from a function call.
+JSX is a syntax that lets you write HTML-like tags inside JavaScript, and a compiler turns those tags into a function call that builds an element. A Myntra title can be written as `function Title(props) { return <h2>{props.name}</h2>; }`, which declares an `h2` element and places the product name inside it. The runnable sample below does not parse JSX directly; instead, it calls `createElement` and prints `h2` and `Kurta`, which is the exact shape of that compiled call. Because CI runs plain Node without a JSX compiler, the executable model uses plain JavaScript while the tag syntax stays in prose as inline code. When explaining this, always distinguish the tags you write in source files from the function call they compile into.
 
-Say the trap out loud so you can hear it. JSX is treated as a string of HTML that the browser will parse by itself. The browser receives JavaScript after the compile step, not the angle brackets from the source. Say that a compiler rewrites the tags, and show the createElement shape. A Myntra product page ships a bundle of calls, and the sample's print of h2 and Kurta is the teaching version of one call. JSX is syntax. The compiler turns it into a call. The browser runs the call.
+A common misconception is treating JSX as a string of HTML that the browser parses on its own. In reality, the browser receives compiled JavaScript, never the raw angle brackets from your source file. Always state clearly that a compiler rewrites the tags into `createElement` calls before the code ever ships. A Myntra product page delivers a bundle of these calls, and our sample's output of `h2` and `Kurta` is a simplified model of one such call.
 
 ## 1. Tags and a call
 
 ### 1.1 The syntax
 
-The compiled call is the idea to name first. The compiled form is a call with a type and children, which the sample writes by hand as createElement. A Myntra heading written as an h2 around the word Kurta prints h2 and then Kurta. Match the inline example `function Title(props) { return <h2>{props.name}</h2>; }` with the print: the tag name is h2 and the text is the child. props can be null when the tag has no attributes, which is why the sample passes null. When you speak, keep the tag separate from the call.
+The compiled form of JSX is a function call with a tag type and children, which our sample writes by hand using `createElement`. A Myntra heading written as an `h2` around the word `Kurta` prints `h2` followed by `Kurta`. Match the inline example `function Title(props) { return <h2>{props.name}</h2>; }` with the output: the tag name is `h2` and the text is its child. When a tag has no attributes, `props` can be `null`, which is why the sample passes `null` as the second argument. Keep the source tag syntax distinct from the underlying function call.
 
-Retire this slip before it becomes a habit. The angle brackets are pasted into a Node file and the run fails because Node does not parse JSX. JSX needs a compile step. This course's CI runs plain Node only. Keep the tag form in prose, and run the createElement model. The Myntra sample file is TitleElement.js, and it prints without any JSX syntax inside it. I describe JSX with inline tags, and I run a plain call that has the same shape.
+Avoid pasting JSX angle brackets directly into a plain Node file, because Node cannot parse JSX without a compile step. Since this course's CI runs plain Node only, keep the tag syntax in prose and run the `createElement` model in code. The Myntra sample file `TitleElement.js` runs and prints without any JSX syntax inside it, letting you describe JSX with inline tags while running a plain call of the same shape.
 
 This file is a concept model, not the real React or Next runtime. JSX tags compile into an element call, and this file writes that call directly. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -43,17 +43,17 @@ Kurta
 
 ### 1.2 Children
 
-Give the picture a name before you touch the tools. The name is Children. Children are the values between the opening tag and the closing tag, and they become the children array on the element. A Myntra price line can have the text Rs and then the number, two children of one paragraph. The second sample joins children into Rs 799, which shows two pieces became one line. A single child can be text. Several children are still one element, because the parent tag is the return value. When you speak, keep the parent tag separate from the children.
+Children are the values placed between an opening tag and a closing tag, and they become the `children` array on the compiled element. For example, a Myntra price line can contain the text `"Rs "` followed by the number, giving one paragraph two children. The second sample joins those children into `Rs 799`, showing how multiple pieces combine into one line. A single child can be plain text, and multiple children still belong to one element because the parent tag is the single return value. Keep the parent tag separate from its children when describing the structure.
 
-Say the trap out loud so you can hear it. Two sibling tags are returned with a comma and no parent, which is not one value. A function returns one value. Two elements need a parent element or a fragment. Wrap them in one parent, or in a fragment that groups them without an extra DOM node in real React. A Myntra card can wrap the title and the price in one section, which is the single return. JSX returns one element. Siblings need a parent or a fragment.
+Do not return two sibling tags separated by a comma without a wrapper, because a JavaScript function can only return one value. Two adjacent elements need a single parent element or a fragment, which groups them in real React without adding an extra DOM node. A Myntra card can wrap its title and price inside one `section`, giving the component a single return value.
 
 ## 2. Expressions
 
 ### 2.1 Curly braces
 
-One case you can retell is enough to show that you understand An expression. Curly braces mark a JavaScript expression, such as a variable or a ternary, and the result becomes a child. A Myntra paragraph prints Rs 799, and a second line prints in stock because the price is greater than zero. You would write the price as `{price}` inside a tag. The model passes String(price) as a child instead. An expression is a value. It is not a place for a full if block or a for loop. When you speak, keep plain text separate from an expression.
+Curly braces mark a JavaScript expression—such as a variable or a ternary—whose evaluated result becomes a child. In our model, a Myntra paragraph prints `Rs 799` and a second line prints `in stock` because `price` is greater than zero. In JSX you would write `{price}` inside the tag, whereas the Node model passes `String(price)` as a child. Remember that curly braces hold an expression that produces a value, not a full `if` block or `for` loop, so keep plain text distinct from dynamic expressions.
 
-Write the wrong move down, then replace it. An if statement is pasted inside the braces, and the compile fails. Braces want an expression that produces a value, and a statement does not produce one you can place there. Use a ternary or compute the text before the return. The sample chooses in stock with a ternary, which is an expression, and prints that word. Braces hold an expression. I use a ternary there, not a statement.
+Pasting an `if` statement inside curly braces will fail to compile because statements do not evaluate to a value you can place in an element. Instead, use a ternary expression or compute the text in a variable before the `return` statement. The sample below uses a ternary to pick `"in stock"` and prints that word.
 
 This file is a concept model, not the real React or Next runtime. An expression sits inside curly braces, and here both the price and the ternary print. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -79,37 +79,37 @@ in stock
 
 ### 2.2 className
 
-Start with the definition, then place it on a real screen. This definition is className. className is the JSX name for the HTML class attribute, because class is already a keyword in JavaScript. A Myntra sale badge can carry className sale, which becomes the class attribute on the real element. If you write class in JSX, treat it as a mistake and rename it to className. Other names also change, such as htmlFor on a label, because for is a keyword too. When you speak, keep class separate from className.
+`className` is the JSX equivalent of the HTML `class` attribute, because `class` is already a reserved keyword in JavaScript. A Myntra sale badge uses `className="sale"`, which becomes the `class` attribute on the rendered DOM element. Other HTML attributes that clash with JavaScript keywords also change—for example, `for` on a `<label>` becomes `htmlFor`—so always keep HTML attribute names separate from their JSX prop equivalents.
 
-In review, hunt for this pattern first. A copied HTML snippet keeps class, and the style never attaches. The compiler does not treat class as the CSS hook in JSX. Replace class with className when the snippet enters a component. A Myntra card copied from a static page needs className on the badge before the sale colour appears. In JSX I write className, because class is a JavaScript keyword.
+When reviewing code, watch out for HTML snippets copied into a component with `class` left intact, which prevents styles from attaching properly. The compiler does not treat `class` as the CSS hook in JSX, so rename `class` to `className` whenever HTML enters a component. A Myntra card copied from a static page needs `className` on its badge before the sale colour appears.
 
 ## 3. Text stays text
 
 ### 3.1 Escape
 
-Escaped text is the idea to name first. Text placed in braces is escaped, so characters that look like tags show up as characters, not as elements. A Myntra review that contains a less-than sign stays visible text instead of opening a new tag. The model puts String(price) in the children, which is text, not a snippet of HTML. This is a reason JSX is safer than stitching HTML strings by hand. When you speak, keep escaped text separate from a real tag.
+Text placed inside curly braces is escaped automatically, so characters that look like HTML tags render as literal characters rather than new elements. A Myntra shopper review containing a less-than sign stays visible text instead of opening a tag. Our model puts `String(price)` into `children` as plain text, not raw HTML markup, which is why JSX is much safer than stitching HTML strings together by hand.
 
-Retire this slip before it becomes a habit. A review string is inserted as raw HTML so bold tags from the user work. Raw HTML can also carry a script. The convenience and the risk arrive together. Show user text as an expression. Reach for raw HTML only with a reviewed, sanitised source. A Myntra review body should be a text child, not a blob of markup from the shopper. I put user text in braces so it stays text. I do not inject raw HTML by default.
+Avoid inserting a review string as raw HTML just so user-typed bold tags will render, because raw HTML can also smuggle in executable scripts. Convenience and security risk arrive together, so render user text as a normal expression and reserve raw HTML for reviewed, sanitised sources. A Myntra review body should always be a text child rather than raw markup from a shopper.
 
 ### 3.2 One parent
 
-Give the picture a name before you touch the tools. The name is One parent. JSX must produce one value, so adjacent tags are wrapped in a parent element or a fragment. A Myntra card returns one article that contains the image and the price, instead of returning both as siblings. If the compile error says adjacent elements, add a wrapper. A fragment is the wrapper you use when you do not want an extra box in the layout. When you speak, keep one return separate from two siblings.
+Because a JSX expression must evaluate to a single value, adjacent tags must be wrapped in one parent element or a fragment. A Myntra card returns a single `article` containing both the image and the price rather than returning them as ungrouped siblings. If the compiler complains about adjacent JSX elements, add a wrapper—using a fragment when you do not want an extra box in the layout.
 
-Say the trap out loud so you can hear it. An array of elements is returned without a key plan, and the list later misbehaves. An array can be one value, but list children still need stable identity, which is the keys chapter. Wrap a fixed pair in a parent now, and learn keys before you map a long list. A Myntra card's title and price are a fixed pair. A list of products is a later problem. I return one parent for adjacent tags. A mapped list also needs keys.
+Returning an array of elements without a key strategy can also cause trouble later when the list updates. Even though an array is a single value, list children still need stable identity, which we cover in the keys chapter. Wrap fixed pairs like a Myntra card's title and price in a parent now, and plan for keys before mapping over a list of products.
 
 ## 4. Reading it daily
 
 ### 4.1 Reading a line
 
-One case you can retell is enough to show that you understand Three parts. Read a JSX line as a name, then props, then children. That is the same order as the compiled call. A Myntra button with a label has the component name, maybe a className prop, and the label as a child. Point at each part on `function Title(props) { return <h2>{props.name}</h2>; }` : Title is the name, props.name is the expression, h2 is the tag. If the name is capital, it is your component. If it is lowercase, it is a host tag. When you speak, keep the name separate from the children.
+Read a JSX line in the same order as the compiled call: name, then props, then children. A Myntra button has a component name, perhaps a `className` prop, and its label as a child. On `function Title(props) { return <h2>{props.name}</h2>; }`, `Title` is the component name, `h2` is the host tag, and `props.name` is the expression child. Capitalised names refer to your own components, while lowercase names refer to built-in host tags.
 
-Write the wrong move down, then replace it. A long JSX block is read as HTML only, so a curly expression is missed. The tags are familiar, and the braces are the part that is actually JavaScript. Find the braces first when you debug a wrong number on the screen. A Myntra price that shows blank often has an empty expression, not a broken tag name. I read JSX as name, props, children, and I look at the braces when a value is wrong.
+Do not skim a long JSX block as if it were plain HTML, or you will miss the curly-brace expressions where the JavaScript actually runs. When debugging a wrong number on screen, look at the braces first. A Myntra price showing blank usually points to an empty or undefined expression rather than a broken tag name.
 
 ### 4.2 Limit of the model
 
-Start with the definition, then place it on a real screen. This definition is Two views. You see the tag syntax in the lesson text, and you run the call in Node, because those are the two things this site can teach safely. A Myntra title is described as `function Title(props) { return <h2>{props.name}</h2>; }`, and TitleElement.js prints h2 and Kurta. Do not paste the angle brackets into the js file and expect CI to compile them. The concept-model comment marks the file as a stand-in for the compiled output, not as a JSX parser. When you speak, keep the prose separate from the Node file.
+You see JSX tag syntax in the lesson text and run the compiled `createElement` call in Node, because those are the two layers this environment can teach safely. A Myntra title is shown as `function Title(props) { return <h2>{props.name}</h2>; }` in prose, while `TitleElement.js` prints `h2` and `Kurta`. Do not paste angle brackets into the `.js` file expecting CI to compile them; the `concept-model` comment marks the file as a stand-in for compiled output, not a JSX parser.
 
-In review, hunt for this pattern first. The lesson is skipped because the sample does not contain angle brackets. The brackets are syntax sugar. The call is the idea that runs. Read the inline tags, then run the file, and say both out loud. A Myntra engineer still writes tags in the app, and still understands they become calls. JSX is the syntax I write. createElement is the shape I can run here.
+Do not skip a lesson just because the runnable sample lacks angle brackets. The brackets are syntax sugar, while the function call is the concept that actually executes. Read the inline tags, run the Node file, and understand how every tag you write in an app becomes a call under the hood.
 
 ## Speak it
 

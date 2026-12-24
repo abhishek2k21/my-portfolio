@@ -9,17 +9,17 @@ tags: [react, testing, assert, props]
 
 ## Introduction
 
-A component test woh idea hai jiska naam pehle lena chahiye. Component test woh assert karta hai jo user notice kare: in props pe text yeh hai, aur click pe yeh callback is argument ke saath chalta hai. Zerodha ki 50 rupee price Rs 50 padhni chahiye, aur Pay onPay ko 50 ke saath call kare. Sample pass tabhi print karta hai jab dono sach hon. Agar text Rs 51 kar do, throw chalta hai aur pass kabhi print nahi hota. Yahi fail hota test hai. Yeh file concept-model hai. CI Node chalati hai, browser nahi. Asli library component render karti hai, lekin asserts wahi ideas hain. Bolte waqt text ko click se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Component test woh cheez assert karta hai jo user khud dekhta aur mehsoos karta hai: in props par screen par yeh text aata hai, aur click karne par yeh callback sahi argument ke saath chalta hai. Zerodha par `50` rupaye ka quote `Rs 50` dikhna chahiye, aur Pay dabane par `onPay` `50` ke saath call hona chahiye; hamara sample tabhi `pass` print karta hai jab dono baatein sach hon. Agar aap text badal kar `Rs 51` kar do, to assertion error throw karega aur `pass` print nahi hoga. Asli testing library component ko DOM mein mount karti hai, lekin assertions ka logic bilkul yahi rehta hai. Visible text assertions aur callback assertions ko alag-alag samjho.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Test private variable ka naam ya CSS class assert karta hai, aur look badalne pe toot jaata hai chahe price na badle. Woh implementation details hain. User Rs 50 dekhta hai aur yeh chahta hai ki Pay 50 bheje. Visible text aur callback argument assert karo. Jo Zerodha refactor class ka naam badle use pass line rakhni chahiye agar Rs 50 aur click ab bhi sach hon. Main woh assert karta hoon jo user dekhe aur jo click bheje. Private names assert nahi karta.
+Kabhi bhi private variable naamon ya internal CSS classes ko assert mat karo, kyunki woh implementation details hain jo styling badalne par toot jaati hain bhale hi user ko ab bhi `Rs 50` dikh raha ho aur Pay `50` bhej raha ho. Visible text aur callback arguments assert karo taaki visual refactor ke baad bhi tests pass rahein.
 
 ## 1. Text aur click
 
 ### 1.1 Output text
 
-Arrange, act, assert woh idea hai jiska naam pehle lena chahiye. Props arrange karo, component call karke act karo, aur assert karo ki return hua text wahi hai jo user padhe. Zerodha ka Price({ rupees: 50 }) Rs 50 ke barabar hona chahiye, warna sample pass se pehle throw karta hai. Ek assert, ek fact. Do expectations ko ek dhundhli sentence mein mat chhupao. concept-model string return karta hai. Asli renderer us string ko screen pe query karne dega. Bolte waqt arrange ko assert se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Arrange, Act, Assert follow karo: pehle props arrange karo, component call karke act karo, aur phir assert karo ki returned text wahi hai jo user ko dikhna chahiye. Zerodha ka `Price({ rupees: 50 })` `"Rs 50"` ke barabar hona chahiye, warna script `pass` print karne se pehle hi throw kar degi. Ek assertion mein ek hi baat check karo, na ki do expectations ko ek dhundhli statement mein chhupao.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Test sirf yeh check karta hai ki function kuch truthy return kare. Rs 0 aur Rs 50 dono truthy strings hain. Bug nikal jaata hai. Exact text Rs 50 assert karo. Jo Zerodha quote Rs 0 dikhaye woh truthy check se pass ho jayegi. Main wahi exact text assert karta hoon jo user dekhe, sirf itna nahi ki string maujood hai.
+Sirf itna check mat karo ki function ne koi truthy value return ki hai. `"Rs 0"` aur `"Rs 50"` dono truthy strings hain, isliye loose truthy check se zero-price bug aasani se nikal jayega—hamesha exact text `"Rs 50"` assert karo.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Test yeh assert karta hai ki text Rs 50 hai aur click 50 bhejta hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -55,17 +55,17 @@ pass
 
 ### 1.2 Click assert
 
-Tools se pehle picture ka naam lo. Naam A callback assert hai. Component ko nakli onPay do, click chalao, aur argument assert karo aur yeh bhi ki handler ne sent return kiya. Zerodha sample paid ko 50 karta hai aur sent return karta hai, phir pass print karta hai. Agar paid 0 rahe, click ne onPay call nahi kiya. Test ko throw karna chahiye. Asli broker call mat karo. Mock hi boundary hai. Bolte waqt mock ko argument se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Component ko ek mock `onPay` function do, click trigger karo, aur yeh assert karo ki callback ko sahi argument mila aur usne `"sent"` return kiya. Hamara Zerodha sample `paid` ko `50` set karta hai, `"sent"` return karta hai, aur `pass` print karta hai; agar `paid` `0` reh jaye to test throw kar dega. Mock use karne se test component boundary par isolated rehta hai aur asli broker call nahi hota.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Test click karta hai aur phir onPay ke baare mein kuch assert nahi karta. Jo button kuch na kare woh test ko pass tak pahuncha deta hai. Argument record karo aur use assert karo. Jo Zerodha Pay control onPay call karna bhoole use yeh test fail karna chahiye. Click test yeh assert karta hai ki callback sahi argument ke saath chala.
+Test mein click trigger karke `onPay` ke baare mein assert karna kabhi mat bhoolo. Agar button ka handler kuch na kare to bina assertion ke test phir bhi pass ho jayega—argument record karo aur assert karo ki Zerodha Pay button sahi amount ke saath `onPay` call karta hai.
 
 ## 2. Empty branch
 
 ### 2.1 Do calls
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Both branches kya hai. List component ke kam se kam do interesting outputs hain: empty aur ready. Har ek ko assert chahiye. Zerodha ka label([]) empty hai aur label(["a"]) ready:1 hai. Sample dono ke baad pass print karta hai. Jo test sirf ek item use kare woh empty sentence kabhi nahi dekhta. Loading aur error aur asserts ho sakte hain. Empty unka stand-in nahi hai. Bolte waqt empty ko ready se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Ek list component mein kam se kam do main branches hoti hain—empty aur ready—aur dono ke liye apna alag assertion chahiye. Zerodha ka `label([])` `"empty"` aur `label(["a"])` `"ready:1"` return karta hai, aur hamara sample dono check karne ke baad hi `pass` print karta hai. Loading aur error states ke liye bhi unke apne alag assertions hone chahiye.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Empty assert ready count 0 expect karta hai. Zero items ki product copy empty shabd hai, ready:0 nahi, agar design yahi hai. Wahi branch assert karo jo UI sach mein render kare. Bina symbols ki Zerodha watchlist empty kahe, aur test wahi shabd expect kare. Main empty aur ready ko alag assert karta hoon, un shabdon se jo screen dikhati hai.
+Jab zero items ke liye UI design mein `"empty"` likha ho to `"ready:0"` expect mat karo. Hamesha wahi exact branch aur shabd assert karo jo Zerodha watchlist screen par sach mein dikhati hai.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Test empty aur ready dono branches assert karta hai, phir pass print karta hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -92,37 +92,37 @@ pass
 
 ### 2.2 Throw matlab fail
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Fail loud hai. Fail hua assert throw karta hai. Process non-zero exit karta hai. pass tabhi print hota hai jab har assert ho chuka ho. Agar Zerodha ka label([]) ready:0 return kare, EmptyTest.js throw karega aur pass print nahi karega. Assert error ko catch karke console.log pass tak mat jao. CI throw ko red test maanti hai. Chup rehna aur pass green hai. Bolte waqt throw ko pass se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Fail hone wala assertion error throw karta hai aur non-zero exit deta hai, isliye `pass` sirf aakhri line par tabhi print hota hai jab saare checks sahi hon. Agar `label([])` `"ready:0"` return kare, to `EmptyTest.js` turant throw karega aur `pass` print nahi karega. CI uncaught throw ko failed test aur `pass` ke saath clean exit ko green test maanti hai.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Catch block pass print kar deta hai taaki script hamesha exit 0 kare. Test ab fail nahi ho sakta, isliye woh kuch protect nahi karta. Throw ko nikalne do. pass sirf aakhri line pe print karo. Jo Zerodha suite hamesha pass print kare woh suite nahi hai. pass ka matlab har assert sach hua. Throw ka matlab test fail hua.
+Assertions ko kabhi aise `catch` block mein mat band karo jo phir bhi `pass` print karke `0` exit kare. Jo test suite fail hi na ho sake woh kuch protect nahi karta—throw ko bahar aane do taaki failure saaf aur turant dikhe.
 
 ## 3. Kya assert na karein
 
 ### 3.1 User ka nazar
 
-Behaviour woh idea hai jiska naam pehle lena chahiye. Behaviour assert karo: dikhta hua text aur action ka result. Class names aur private fields ko chhod do jab tak woh product na hon. Zerodha ki pass line Rs 50 aur paid 50 pe depend karti hai, price-lg class pe nahi. Visual refactor ke baad behaviour tests green rehne chahiye. Poore tree ka snapshot spacing pe fail hota hai. Text assert behtar hai. Bolte waqt behaviour ko class name se alag rakho, kyunki yeh dono ek cheez nahi hote.
+User ko dikhne wala behaviour—visible text aur action ka result—assert karo, aur CSS class naamon ya private fields ko chhod do jab tak woh product contract ka hissa na hon. Zerodha ka `pass` `"Rs 50"` aur `paid === 50` par depend karta hai, kisi `price-lg` class par nahi, isliye visual refactor ke baad bhi behaviour tests green rehte hain.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Test div ko generated class se dhoondhta hai aur CSS modules ke hash pe toot jaata hai. Hash build ki implementation detail hai. Rs 50 text se query karo ya us role se jo asli button ko doge. Pay naam ka Zerodha button button ki tarah mil sakta hai, .btn_a1b2 ki tarah nahi. Main text aur actions assert karta hoon. Generated class names assert nahi karta.
+Elements ko `.btn_a1b2` jaise generated CSS module hashes se query mat karo, jo build badalne par toot jaate hain. `"Rs 50"` jaise visible text ya accessible role se query karo—Zerodha Pay button ko ek button ke roop mein dhoondo, hashed class name se nahi.
 
 ### 3.2 Ek cheez
 
-Tools se pehle picture ka naam lo. Naam One behaviour hai. Focused test ek reason se fail hota hai. Price text aur empty list do tests ho sakte hain, jaise do files. PriceTest.js quote aur click ke liye pass print karta hai. EmptyTest.js branches ke liye pass print karta hai. Agar failure ka matlab teen cheezein ho sakti hain, test ko tod do. Samples jaan kar chhote hain taaki assert saaf dikhe. Bolte waqt ek test ko ek reason se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Ek focused test kisi ek hi wajah se fail hota hai. Price aur click checks ko `PriceTest.js` mein aur empty-vs-ready checks ko `EmptyTest.js` mein alag rakhne se har failure seedha batata hai ki kya toota hai.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Ek script price, empty, login, aur colour assert karti hai, aur throw nahi batata ki kya toota. Lambi script fail hue fact ko beech mein chhupa deti hai. Har file ko ek behaviour pe rakho, throw message actual aur expected ka naam le. Jo Zerodha failure sirf yeh kahe ki pass print nahi hua, woh Rs 51!=Rs 50 message se kamzor hai. Ek test, ek behaviour, aur aisa message jo actual aur expected dikhaye.
+Price, empty state, login aur colour sab ko ek hi lambi test script mein mat bharo jahan failure beech mein kahin chhup jaye. Har test ko ek behaviour par focused rakho aur `Rs 51!=Rs 50` jaise saaf actual-vs-expected error messages do.
 
 ## 4. Asli library
 
 ### 4.1 Wahi ideas
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki The same asserts kya hai. Asli testing library render karti hai, Rs 50 dhoondhti hai, Pay click karti hai, aur mock check karti hai. Ideas is chapter se milte hain. Zerodha ka Node sample unhi do facts ke liye pass print karta hai, bina browser start kiye. Jab library pe jao, asserts rakho. Sirf render aur click ka tarika badlo. Yahan CI React mount nahi kar sakti, isliye concept-model khada hai. Bolte waqt asserts ko runner se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Ek asli testing library component ko render karti hai, `"Rs 50"` dhoondhti hai, Pay par click karti hai, aur mock check karti hai—bilkul wahi assertions jo hamara Node model bina browser ke dikhata hai. Jab aap asli test runner par jaate ho, to sirf render aur click karne ka tarika badalta hai jabki assertions bilkul same rehti hain.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Team kisi bhi assert se pehle poora browser lab ka wait karti hai. Behaviour abhi kaha ja sakta hai: props in, text out, click callback kare. Plain asserts model mein likho, phir unhe port karo. Zerodha price ka rule sach hone ke liye phone nahi maangta. Assert props, text, aur click hai. Runner badal sakta hai.
+Component assertions likhne ke liye poore browser lab ka wait mat karo. Aap core contract—props in, text out, click invokes callback—abhi likh sakte ho aur baad mein kisi bhi runner par port kar sakte ho.
 
 ### 4.2 pass ka matlab
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition pass hai. pass ka matlab hai us file ke saare asserts sach hue. Iska matlab yeh nahi ki poori app ko kisi insaan ne click kiya. PriceTest.js Rs 50 aur pay click ke liye pass print karta hai. EmptyTest.js empty aur ready ke liye pass print karta hai. Print ke upar ke asserts padho. Akela pass shabd specification nahi hai. concept-model comment limit batata hai: koi React renderer nahi, koi browser nahi. Bolte waqt asserts ko pass shabd se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`pass` ka matlab sirf itna hai ki us test file ke saare assertions sahi nikle; iska matlab yeh nahi ki kisi insaan ne poori app click karke test ki hai. `PriceTest.js` `"Rs 50"` aur pay click verify karta hai, jabki `EmptyTest.js` `"empty"` aur `"ready:1"` verify karta hai.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Chapter pe bharosa kar liya jaata hai kyunki woh pass kehta hai, bina yeh padhe ki kaun se facts check hue. pass result hai. Asserts hi matlab hain. if statements padho. Wahi test hain. Zerodha ki pass line sirf isliye sach hai kyunki Rs 50, sent, aur paid 50 check hue. pass ka matlab asserts sach hue. Main har assert pe ungli rakh sakta hoon.
+Upar ke assertions padhe bina sirf `pass` log par bharosa mat karo. `pass` to bas aakhri output hai—uske upar likhe `if` statements aur `assertEqual` calls hi asli specification hain.
 
 ## Speak it
 

@@ -10,33 +10,27 @@ template: concept
 
 ## Why it matters
 
-An `INSERT` that stores an empty string on SQLite can be saved as NULL on Oracle. `WHERE holder = ''` then does not bring that row back, because NULL is not equal to any text. An interviewer asks for `VARCHAR2` and the empty string as separate facts. Where you'll see this in a real job, an older Java shop schema writes `VARCHAR2(40)`, and a missing name is found with `IS NULL`. A copied query breaks at that point.
+An `INSERT` that stores an empty string on SQLite gets saved as `NULL` on Oracle. As a result, `WHERE holder = ''` will not return that row because `NULL` is never equal to any text. In a real-world job, legacy enterprise Java schemas often use `VARCHAR2(40)` and query missing names with `IS NULL`—so copying a Postgres or MySQL query straight onto Oracle breaks silently. In interviews, you are expected to explain both `VARCHAR2` and Oracle's empty-string-as-`NULL` rule as distinct behaviors.
 
 ## Definition
 
-On Oracle the text type is `VARCHAR2`. In English it is still called `VARCHAR2`. `VARCHAR2(40)` holds a holder up to a limit of forty. The empty string, written `''`, is stored as NULL on Oracle. PostgreSQL and MySQL keep that same `''` as an empty string, with length zero. NULL there is separate, a missing value, not empty text.
+On Oracle, the standard variable-length text type is `VARCHAR2`: for example, `VARCHAR2(40)` stores a string up to 40 units long. Crucially, Oracle treats the empty string `''` as `NULL`, whereas PostgreSQL and MySQL preserve `''` as a zero-length string and keep `NULL` strictly for missing values.
 
-A small example: pass `''` as `holder` in an `INSERT`. On Oracle, `holder IS NULL` brings that row back.
+For instance, if you pass `''` as `holder` in an `INSERT`, Oracle requires `holder IS NULL` to find that row again.
 
 ## How it works
 
 ### The limit and the name
 
-In `VARCHAR2(n)` the `n` is a limit on the length. A name cannot grow past that limit. The limit is written so a column does not hold a whole book. Oracle also has the name `VARCHAR`, but the type you write on a new column is `VARCHAR2`. The older `VARCHAR` can change later, so shops write `VARCHAR2`. PostgreSQL writes `varchar(40)` or `text`. MySQL writes `VARCHAR(40)`. All three hold text. Do not copy the name. `VARCHAR2` is not that type on PostgreSQL. The script stops on the type and never reaches the data.
+In `VARCHAR2(n)`, `n` sets the maximum length so a column cannot grow unbounded. While Oracle also has a `VARCHAR` keyword, shops always use `VARCHAR2` because Oracle reserves the right to change `VARCHAR`'s behavior in future versions. PostgreSQL uses `varchar(40)` or `text`, and MySQL uses `VARCHAR(40)`—all three store text, but copying `VARCHAR2` into PostgreSQL will fail immediately with a syntax/type error before any data is touched.
 
-The unit of the limit depends on a database setting, bytes or characters. One Hindi letter is not one byte. Treat `40` as characters when the name is a short string such as `Meera`, and raise the limit to fit a long address. The wrong unit can reject even a short name. That detail shows up in an interview when someone asks why a length error arrived. The point to keep here is that the number is a limit, and the type name is `VARCHAR2`.
-
-`NUMBER` is not the text type of this chapter. The sample shows `NUMBER` for the id, because Oracle often calls an integer `NUMBER`. The text question sits on `holder`. Do not turn the id into `VARCHAR2` only because another engine uses `text`. Each column keeps its own type.
+Whether `n` counts bytes or characters depends on a database setting, which matters for multi-byte scripts (a single Hindi character takes more than one byte). Treat `40` as characters for short names like `Meera` and size up accordingly for long addresses, since picking the wrong unit can cause length errors even on short names. Note also that `NUMBER` is Oracle's numeric type (used for `id` in the example), not a text type—keep each column's type matched to its role rather than converting IDs to text.
 
 ### The empty string becomes NULL
 
-Oracle stores a zero-length `VARCHAR2` as NULL. Send `''` in an `INSERT` and NULL goes into the column. `'' IS NULL` is true there. `holder = ''` does not bring those rows back, because NULL is not equal to anything, not even NULL. The equality operator is unknown on NULL, not true. Write the check with `IS NULL`. `IS NOT NULL` brings the rows that really hold text.
+Oracle converts any zero-length `VARCHAR2` value (`''`) into `NULL` on write. Because `NULL` is never equal to anything—not even another `NULL`—`'' IS NULL` evaluates to true, while `holder = ''` evaluates to unknown and returns zero rows. Always check for empty or missing `VARCHAR2` values with `IS NULL` (and non-empty values with `IS NOT NULL`).
 
-PostgreSQL keeps `''` as a string of length 0. `'' IS NULL` is false there. `holder = ''` brings the empty rows. On MySQL `VARCHAR`, an empty string is not NULL either. On both of those engines `NULL` is missing, and `''` is present empty text. Oracle cannot keep those two apart, on `VARCHAR2`. What you send thinking it is empty becomes missing as soon as it is saved.
-
-`WHERE holder <> ''` leaves the NULL rows out on Oracle. The comparison fails on NULL, so "not empty" does not choose the rows you thought were empty. They are already NULL. On PostgreSQL `<> ''` removes the empty string and also drops NULL from the comparison, but the empty string exists there. That difference turns a copied query into the wrong report. One engine shows two empty names. The other shows a count of zero, because those values are NULL and `=` does not catch them.
-
-Two NULLs are not equal to each other. `holder = holder` is not true on a NULL row either. A join will not match two rows on an empty holder. If the business must keep "no name was given" apart from "the name is missing", Oracle cannot write both with `''`. Leave one as NULL. Give the other a space or a marker word, and document that marker. A space does not have length zero, so it does not become NULL. That marker is a stand-in for the empty string, because of Oracle's limit.
+By contrast, PostgreSQL and MySQL both treat `''` as a present string of length `0` (`'' IS NULL` is false, and `holder = ''` matches). That difference turns a copied query into a silent bug: `WHERE holder <> ''` on Oracle drops `NULL` rows too (returning nothing for empty inserts), whereas on PostgreSQL it excludes `''` while `NULL` still falls out of `<>`. Even `holder = holder` is false on `NULL` rows, so joins will not match on empty holders. If your business logic must distinguish "no name given" from "name is missing" on Oracle, leave one as `NULL` and use a documented marker (such as a single space or sentinel word) for the other, since a space has non-zero length and stays non-null.
 
 | | Oracle | PostgreSQL | MySQL |
 | --- | --- | --- | --- |

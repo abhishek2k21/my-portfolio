@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-A separate case for every number in a range spends time and asks no new question. If the rule sends `40` and `41` down one branch, the second run repeats the first fact. The class is that set. An interviewer asks for a representative, not the whole list. Where you'll see this in a real job: you write one valid value and one value for each invalid side, so a new case catches a new behaviour.
+Writing a separate test case for every number in a range wastes time without asking a new question—if a rule sends both `40` and `41` down the exact same branch, the second run just repeats the first check. An equivalence class groups those identical inputs together so you only need one representative, which is what interviewers expect instead of an exhaustive list. On a real team, you pick one valid value and one value for each invalid side so every new test case actually exercises a different behaviour.
 
 ## Definition
 
-An equivalence class is a set of inputs that the rule treats the same. The English term is equivalence class. A partition keeps the inputs in groups that do not overlap. You do not run every member of the class. You pick one representative, because the other members take that same branch.
+An equivalence class is a group of inputs that a rule treats the exact same way, and partitioning divides all possible inputs into non-overlapping classes. Instead of testing every member of a class, you pick one representative because every other member follows the same code path.
 
-Tiny example: fees from `1` to `100` are the valid class. The representative `40` passes. `0` and below are an invalid class. The representative `-5` fails. Above `100` is a second invalid class. Boundary values were the edges. This chapter is the class.
+For example, for an allowed fee from `1` to `100`, that whole range is the valid class (represented by `40`), `0` and below form one invalid class (represented by `-5`), and anything above `100` forms a second invalid class. While Boundary Value Analysis focuses on the edges, Equivalence Partitioning focuses on the class itself.
 
 ## How it works
 
 ### One treatment, one class
 
-A class exists because one comparison chooses one path. Every integer inside `fee >= 1 && fee <= 100` takes the same pass branch. `40`, `41`, and `70` are not different questions. One of them is enough. A second run walks that branch again. Spend cases where the treatment changes. When the treatment changes, the class changes. Pass and fail are different treatments, so valid and invalid are different classes.
+A class exists because a single rule sends all its members down the same execution path. Every integer satisfying `fee >= 1 && fee <= 100` hits the same pass branch, so `40`, `41`, and `70` aren't different questions—running one is enough, and running a second just repeats the same branch. Save your test cases for places where the treatment actually changes: pass and fail are different treatments, so valid and invalid belong in separate classes.
 
-A partition breaks when one number appears in two classes. `100` is valid, not in the above class, because the range is inclusive. `101` is in the above class. `0` is in the below class, because the range starts at `1`. No number is left hanging between groups. Order matters too. Write the outside checks first and the valid check last. The reverse order can drop an edge into two buckets when the sign is wrong.
+A partition breaks if the same number can land in two classes at once. Here `100` belongs strictly in the valid class because the range is inclusive, `101` belongs in the above class, and `0` belongs in the below class because the range starts at `1`, leaving no gaps or overlaps. Order matters in your validation checks too: checking the out-of-range bounds before the valid branch prevents an off-by-one sign from accidentally dropping an edge into the wrong bucket.
 
 ### A representative, not the whole list
 
-A representative is one member of the class. It does not have to be the edge. The previous chapter looked at `0`, `1`, `100`, and `101` as edges. This chapter looks at the set behind those edges. The valid class is `1` to `100`. `40` sits in the middle, not on the edge. It speaks for the whole inside set. You do not run the list from `2` through `99`. `-5` is a member of the below class. `0` is in that same class, because the rule fails both. `0` was the edge. `-5` is the representative of the class. One pick, not the whole list below.
+A representative is any single member of a class, and it doesn't have to sit on the edge. The previous chapter tested `0`, `1`, `100`, and `101` as boundaries; this chapter looks at the sets behind those edges. Within the valid class `1` to `100`, `40` sits comfortably in the middle and speaks for the entire interior so you never have to run `2` through `99`. Similarly, `-5` represents the below-zero invalid class alongside `0`—where `0` was the edge, `-5` is the class representative.
 
-There are two invalid classes because the reason differs. `-5` is too small. `150` is too big. This small model prints `fail` for both, because both are outside the range. They are still not one class. One "bad" bucket makes the fail vague. You cannot say whether the small side broke or the large side. A later message can say "too small" and "too big". Keep the split now and that new message does not ask for a new partition. Same word `fail`, different class.
+Notice there are two separate invalid classes because the failure reasons differ: `-5` is too small, whereas `150` is too large. Even if a simple validator prints `fail` for both, lumping them into one "bad" bucket makes failures vague because you can't tell which side broke. Keeping them split now also prepares your suite for specific error messages like "too small" and "too large" without needing to redesign your partitions later.
 
 ### When one class splits
 
-A second rule hiding inside a class has to split it. Suppose `1` to `100` is valid, but a fee above `80` needs an extra confirm. Then `1` to `79` and `80` to `100` are different classes, because the system does not treat them the same. The representatives differ too. The split comes from the requirement, not from a guess. If the extra confirm is not written, one valid class is enough. Add rows when the behaviour changes. That is the heart of a class.
+Whenever a second rule hides inside an existing class, that class has to split. Suppose fees from `1` to `100` are valid, but any fee above `80` requires an extra confirmation step. Now `1` to `79` and `80` to `100` are treated differently by the system, so they become two separate valid classes with two separate representatives. Always base these splits on actual requirements rather than guesses—if the requirement never mentions an extra confirmation, one valid class is enough.
 
-A boundary and a class are not two names for one thing. A boundary is the number where the sign decides, such as `1` and `100`. A class is the set the rule treats the same, such as the inside of `1` to `100`, with `40` as one member. Both checks can stay. The edge catches the sign. The representative catches the rest of the set in one run. Leave only the edge and a second rule in the middle can go unseen. Leave only `40` and an off-by-one can hide. This chapter's model shows the class, not the edge.
+Boundary values and equivalence classes are not two names for the same thing, and both belong in a solid test suite. A boundary value proves the comparison sign at the edge (`1` and `100`), while a class representative (`40`) covers the middle of the set in a single run. Testing only edges can miss a rule hidden in the middle, and testing only `40` can miss an off-by-one bug at the edge.
 
 | | Boundary value | Equivalence class |
 | --- | --- | --- |

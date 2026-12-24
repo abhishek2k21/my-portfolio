@@ -10,29 +10,31 @@ template: concept
 
 ## Why it matters
 
-Do facts ek method mein hon to pehli failure doosre fact ko chhupa deti hai, aur report ek hi naam dikhati hai. Doosra test pehle wale ke result pe tike to order badalte hi woh toot jaata hai. Interviewer poochta hai ki `@Test` kya mark karta hai aur tests ek doosre pe kyun nahi tikte. Asli job mein refund ka check aur fee ka check do methods rehte hain, taaki red line toote hue fact ka naam bole, aur yeh page in tests ko start nahi karta.
+Ek hi test method mein do checks rakhne par pehla failure doosre ko chhupa deta hai, aur report mein sirf ek hi naam dikhta hai. Isse bhi bura, agar doosra test pehle test ke result pe tika ho to execution order badalte hi woh toot jaata hai. Interviews mein `@Test` ka kaam aur tests ki independence poochhi jaati hai, kyunki asli job mein refund aur fee checks ko alag methods mein rakhne se red line turant batati hai ki kaun sa rule toota.
 
 ## Definition
 
-JUnit 5 mein ek test ek method hai jise `@Test` mark karta hai. English mein ise test method kehte hain. Runner un methods ko dhoondh kar call karta hai. Har method ek fact check karta hai aur apne numbers khud rakhta hai. Doosra method pehle wale ka result nahi padhta. Chhota example: `addsToFour` kehta hai ki `assertEquals(4, 2 + 2)` sahi hai, aur `addsZero` kehta hai ki `assertEquals(2, 2 + 0)` sahi hai. Dono alag `@Test` hain. Library `junit-jupiter` `5.11.4` hai.
+JUnit 5 mein test ek aisa method hai jise `@Test` annotation se mark kiya jaata hai taaki test runner use dhoondh kar chala sake. Har `@Test` method apna ek independent fact check karta hai aur doosre test ke chhode hue result pe kabhi depend nahi karta.
+
+Chhota example: `addsToFour` `assertEquals(4, 2 + 2)` check karta hai aur `addsZero` `assertEquals(2, 2 + 0)` check karta hai—yeh dono alag `@Test` methods hain jo `junit-jupiter` `5.11.4` library pe chalte hain.
 
 ## How it works
 
 ### @Test runner ko method dikhata hai
 
-Bina annotation ke ek `void` method sirf ek method hai. JUnit use test nahi maanta, kyunki runner har method ko test nahi bana sakta. Constructor, helper, aur test ek hi class mein rehte hain. `@Test` woh mark hai jo kehta hai ki yeh method ek fact hai. Import `org.junit.jupiter.api.Test` se aata hai. `assertEquals` `org.junit.jupiter.api.Assertions` se aata hai. Dono isliye alag hain kyunki mark aur compare do kaam hain. `assertEquals` pehle expected rakhta hai, phir actual. `assertEquals(4, 2 + 2)` ka matlab expected 4 hai aur actual `2 + 2` hai. Barabar hon to method pass hota hai. Alag hon to method fail hota hai aur report method ka naam dikhati hai.
+Bina `@Test` annotation ke ek `void` method sirf ek normal Java method hai—JUnit use test nahi maanta kyunki ek class mein constructors aur helper methods bhi ho sakte hain. `org.junit.jupiter.api.Test` se `@Test` import karke hum runner ko batate hain ki yeh method ek test case hai, aur `org.junit.jupiter.api.Assertions.assertEquals` mein pehle expected (`4`) aur phir actual (`2 + 2`) pass karte hain. Match hone par method pass hota hai, aur mismatch hone par report us method ka naam dikha kar fail karti hai.
 
-Class ka naam subject bolta hai. `AddCheck` jodne ke checks rakhta hai. Login ke checks isi class mein mat daalo. Reader class ke naam se folder dhoondhta hai. Method ka naam fact bolta hai. `addsToFour` padhte hi pata chalta hai ki jod 4 honi chahiye. `test1` aisa naam hai jo body kholne pe majboor karta hai. Report mein wahi naam aata hai jo aap method pe rakhte ho.
+Class aur method ke naam saaf hone chahiye: `AddCheck` mein sirf addition checks rakho (login checks nahi), aur `addsToFour` jaisa naam rakho taaki bina body khole samajh aa jaaye ki kya check ho raha hai—`test1` jaisa naam nahi.
 
 ### Doosra test pehle wale pe nahi tikta
 
-`addsZero` apne literals khud rakhta hai. Woh `addsToFour` ki field nahi padhta, kyunki koi shared field hai hi nahi. JUnit 5 har test se pehle class ka naya object banata hai, taaki ek test ki field doosre test mein na bache. Is class mein fields hain hi nahi, isliye naya object bhi khaali hai. Fayda yeh hai ki aap baad mein field jodoge to bhi default rule share nahi karta. Order fixed nahi hai jab tak aap order maango nahi. `addsZero` pehle chale ya `addsToFour` pehle chale, dono ka assert apna hai. Jo test sirf tab pass ho jab doosra pehle chale, woh test toota hua hai. Aap order isliye maangoge taaki log padh sakein, yeh alag baat hai. Fact ko us order ki zaroorat nahi honi chahiye.
+`addsZero` apne values khud rakhta hai aur `addsToFour` ki kisi shared field ko nahi padhta. JUnit 5 har test se pehle class ka naya object banata hai taaki ek test ka state doosre test mein leak na ho, aur execution order bhi fixed nahi hota jab tak aap khud na maango. Chahe `addsZero` pehle chale ya `addsToFour`, dono apne aap pass hone chahiye; jo test kisi aur test ke pehle chalne pe depend kare woh design se hi toota hua hai.
 
-Ek method mein do `assertEquals` likhoge to pehla fail poori method ko fail kar deta hai aur doosra assert chalta hi nahi. Report ek hi naam dikhati hai. Do methods do naam dete hain. Isliye naya fact naya `@Test` hai, purane method mein ek aur line nahi.
+Ek hi method mein do `assertEquals` rakhne se pehla failure poore method ko rok deta hai aur doosra assert kabhi chalta hi nahi, jabki do alag `@Test` methods report mein do saaf results dete hain.
 
 ### pom par library aati hai
 
-`org.junit.jupiter:junit-jupiter:5.11.4` aggregator hai. Woh API, engine, aur params ek saath laata hai. Scope `test` hai, kyunki yeh code production jar mein nahi jaana chahiye. Surefire  is dependency ko test classpath pe dekh kar `@Test` methods chalata hai. Version `5.11.4` isliye likha hai taaki aaj aur kal same API rahe. Version khali chhodoge to build kisi aur release pe chal sakti hai aur import toot sakta hai. Engine runner hai. API annotations hain. Aap engine ko test mein import nahi karte. Aap `@Test` import karte ho.
+`org.junit.jupiter:junit-jupiter:5.11.4` ek aggregator dependency hai jo API, test engine, aur parameterized support sab ek saath laati hai. `<scope>test</scope>` rakhne se yeh test code production JAR mein nahi jaata, aur `5.11.4` version pin karne se har build mein API same rehti hai. Surefire is dependency ko test classpath pe dekh kar engine ke zariye saare `@Test` methods chala deta hai.
 
 ```xml
 <dependency>

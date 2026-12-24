@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Ek galat fee kai jagah dikh sakti hai, aur har jagah ka check alag hota hai. Method ka rule, do parts ka contract, poori screen, aur user ka promised kaam ek hi sawal nahi hain. Width galat ho to fail ka ghar chhup jaata hai. Interviewer char levels ka naam aur unka size poochta hai. Asli job mein aap pehle woh level chalate ho jo rule ko dekh sake, poori screen baad mein.
+Ek galat fee kai jagah dikh sakti hai, aur har layer pe check karne ka tareeka alag hota hai. Ek method ka formula, do modules ka contract, poori checkout screen, aur user se kiya gaya wada—yeh chaar alag sawal hain, aur galat scope chunne se asli bug ki jagah chhup jaati hai. Interviews mein chaaron levels aur unka scope poochha jaata hai, kyunki asli job mein aap pehle sabse chhota level chalate ho jo rule pakad sake, aur poori screen baad mein.
 
 ## Definition
 
-Test level yeh batata hai ki check kitna chauda hai. English mein ise test level kehte hain. Unit ek method hai. Integration do parts ko saath dekhta hai. System poora product hai. Acceptance user ka kaam hai, woh job jispe user ne haan maangi thi.
+Test level batata hai ki aapka check kitna bada scope cover kar raha hai: **Unit** ek akela method check karta hai, **Integration** do ya zyada parts ka milkar kaam karna dekhta hai, **System** poore product ko end-to-end check karta hai, aur **Acceptance** user ke promised kaam ko verify karta hai.
 
-Chhota example: fee method ka rule unit hai. Wahi method jab tax method ko call kare, to width integration ho jaati hai. Checkout screen system hai. User jo fee pay karke promised total dekhe, woh acceptance hai. Char naam char chaudai hain, char tools nahi.
+Chhota example: `fee()` method ke andar ka formula unit level hai, `fee()` ka `tax()` ko call karna integration hai, checkout screen system hai, aur user ko promised total dikhna acceptance hai. Yeh chaar naam chaar scopes hain, chaar alag tools nahi.
 
 ## How it works
 
 ### Chaudai ka matlab
 
-Width isliye matter karti hai kyunki fail ka ghar usi se pata chalta hai. Unit pe fail ka matlab ek method ne galat number diya. Integration pe fail ka matlab do parts ka contract toota, chahe har method akela theek dikhe. System pe fail ka matlab user ko screen pe galat cheez dikhi. Acceptance pe fail ka matlab woh kaam nahi dikha jispe baat hui thi. Ek hi case mein char sawal thons doge to expected result dhundla ho jayega. Fail yeh nahi batayega ki method toota, contract toota, screen tooti, ya promise toota.
+Scope isliye zaroori hai kyunki fail hote hi yeh batata hai ki bug kahan baitha hai. Unit fail ka matlab ek method ne galat number diya; integration fail ka matlab do parts ka contract toota chahe dono akele sahi lag rahe hon; system fail ka matlab judi hui screen pe galat output aaya; aur acceptance fail ka matlab user ka promised kaam poora nahi hua. Agar aap chaaron sawal ek hi test case mein daal doge, to fail hone par pata hi nahi chalega ki method toota, contract toota, screen tooti, ya promise toota.
 
-Sasti baat yeh nahi hai ki hamesha sabse chhota level jeetega. Baat yeh hai ki rule jahan rehta hai, check wahan shuru hota hai. Fee ka multiply ek method mein hai to unit usse dekh sakta hai. Aap pehle checkout screen chalaoge to dheeme run ke baad pata chalega ki multiply hi galat tha. Ulta order time khaata hai aur bug report mein galat layer likh deta hai. Evidence jahan khatam ho, claim wahi khatam hota hai. Screen dekhi hai to method ko galat mat kaho jab tak method chala na ho.
+Hamesha us chhote level se shuru karo jahan rule rehta hai. Agar fee ka calculation ek method mein galat hai to unit test use turant pakad lega, jabki seedhe checkout screen chalane mein zyada time lagega aur aakhir mein wahi math bug niklega. Bas dhyan rakho ki jahan tak aapka check gaya wahi tak claim karo—agar sirf screen pe fail dekha hai to bina method run kiye method ko galat mat bolo.
 
 ### Unit aur integration
 
-Unit ek method ko akela rakhta hai taaki bahar ki duniya result na hilaye. Fee method ko amount do, total lo. Use network, aaj ki date, ya checkout screen nahi chahiye. Isliye yeh check tez hota hai. Class ka size level nahi hai. Ek class jo database padhe, woh unit nahi rahi. Sawal yeh hai ki fail mein kitne parts shamil hain. Ek calculation hai to unit. Do methods ek doosre ko call karte hain to integration.
+Unit testing ek method ko bilkul alag rakh kar check karti hai taaki bahar ki koi cheez result na hilaye. `fee()` method ko amount do aur total lo—ise network, aaj ki date, ya checkout screen nahi chahiye, isliye yeh bahut tez chalti hai. Level class ke size se nahi, balki is baat se tay hota hai ki failure mein kitne parts shamil ho sakte hain—jo class database padhe woh unit nahi rahi.
 
-Integration ka hero contract hai. Lesson mein fee method tax method ko call karti hai. Amount `100` pe tax `10` hai, total `110`. Unit fee ko akela check kar sakta hai aur tax ki jagah ek fixed `10` rakh sakta hai. Woh unit pass reh sakta hai jab asli tax method `10` ki jagah kuch aur de. Integration woh miss pakadta hai, kyunki call sach mein hoti hai. Isliye doosra model tab `integration` print karta hai jab `fee(100)` ka total `110` ho. Browser yahan nahi aata. Teesra part, jaise payment screen, is check mein nahi aata. Teesra part jodoge to fail ka ghar phir chhup jayega.
+Integration ka focus do parts ke beech ke contract pe hota hai. Yahan `fee()` `tax()` ko call karti hai: `100` amount pe tax `10` aur total `110` aata hai. Unit test `tax()` ko fixed `10` maan kar pass ho sakta hai chahe asli `tax()` method toot chuka ho, par integration asli call chala kar contract ki galti pakad leta hai—aur isme browser ya payment screen jaisa teesra part nahi laate taaki fail ki jagah saaf rahe.
 
 ### System aur acceptance
 
-System poora product hai, user ki aankh se. Lesson mein woh checkout screen hai. Aap yeh nahi prove kar rahe ki tax method ne `10` diya. Aap yeh dekh rahe ho ki judi hui screen wahi total dikhati hai. Isliye system dheema hota hai. Har naya rule yahan likhoge to suite lambi ho jayegi aur ek fail kai parts pe shaq daalega. Ek screen pe ek goal rakho. Fee ka total aur login ka door alag checks hain.
+System testing poore product ko waise dekhti hai jaise ek user dekhta hai—jaise poori checkout screen. Yahan aap yeh nahi prove kar rahe ki `tax()` ne `10` diya, balki yeh dekh rahe ho ki poori judi hui screen sahi total dikha rahi hai. Kyunki system tests poore stack pe chalte hain, yeh dheeme hote hain, isliye har screen check ko ek goal tak rakho (fee total aur login alag-alag).
 
-Acceptance user ka kaam hai. Rule yeh hai ki user woh total dekhe jispe usse baat hui thi. Screen pe `110` dikhna system ka sawal ho sakta hai. Acceptance ka sawal yeh hai ki `110` wahi number hai jo promise hua tha. System pass hone ke baad bhi acceptance alag reh sakti hai, kyunki screen apne aap se match kar sakti hai aur promise se nahi. Acceptance ka output haan ya naa hai, method ka code nahi. Naa ko layer ka guess mat banao jab tak neeche ka level chala na ho.
+Acceptance testing poochti hai ki kya product ne user ka promised kaam poora kiya. Screen pe `110` dikhna system check pass kar sakta hai, par agar user ko `100` ka promise tha to acceptance fail hogi. Isliye system pass hone ke baad bhi acceptance alag se check hoti hai, aur bina neeche ka level chalaye sirf acceptance fail se code layer ka andaza nahi lagana chahiye.
 
 | | Unit | Integration | System | Acceptance |
 | --- | --- | --- | --- | --- |

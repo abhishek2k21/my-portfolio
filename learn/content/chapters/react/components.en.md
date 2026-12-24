@@ -9,17 +9,17 @@ tags: [react, component, tree, render]
 
 ## Introduction
 
-A component is the idea to name first. A component is a function that takes input and returns a description of one piece of the screen, not a painted pixel. A Netflix row can be a function that receives a title and returns a description of that title card. The sample prints p and Hello Asha, which is the description, not a browser window. React, the library, later turns descriptions into the screen. This lesson uses a Node stand-in because CI does not run React. When you speak, keep a function separate from a description.
+A component is a function that takes input and returns a description of one piece of the screen, rather than painting pixels directly. For example, a Netflix row can be a function that receives a title and returns a description of that title card. The sample below prints `p` and `Hello Asha`—that returned object is the description, not a browser window. React later turns those descriptions into the actual screen, while this lesson uses a plain Node stand-in because CI does not run React. Keep the component function distinct from the description it returns.
 
-Retire this slip before it becomes a habit. People say a component is an HTML file, or a class that always touches the DOM. The function's job is to describe. Painting is a later step that this model does not do. Say the definition with function and description, then show the returned object. A Netflix title card function returns text and a type. It does not call a browser API in this lesson. A component is a function that returns a description of a piece of the screen.
+Avoid thinking of a component as an HTML file or a class that directly mutates the DOM. The function's job is purely to describe the UI; painting is a separate, later step that this model does not perform. A Netflix title card function simply returns text and a type without calling any browser API.
 
 ## 1. One function
 
 ### 1.1 The definition
 
-Greeting is the idea to name first. Greeting takes props and returns an object whose text is Hello plus the name, which stands in for a paragraph on screen. A Netflix greeting for Asha prints p and then Hello Asha, so you can see the description without a browser. Change the name in your head to Ravi. The text should become Hello Ravi and the type should stay p. The comment in the file says concept-model, which means this is not the real React renderer. When you speak, keep props separate from the returned object.
+`Greeting` takes `props` and returns an object whose text is `"Hello "` plus the name, standing in for a paragraph on screen. A Netflix greeting for Asha prints `p` and `Hello Asha`, letting you inspect the description without a browser. If you swap the name to Ravi, the text becomes `Hello Ravi` while the type stays `p`. The `concept-model` comment marks this file as a teaching stand-in rather than the real React renderer. Keep `props` (the input) separate from the returned description object.
 
-Retire this slip before it becomes a habit. The function writes straight to a global string instead of returning a description. A hidden write is hard to test, and a second call can overwrite the first view. Return the object. Let the caller print it or let React render it. The sample prints the returned fields, so a test can read them without a global. A component returns a description. It does not hide the view in a global.
+Do not let a component write straight to a global variable instead of returning a description. Hidden side-effect writes are hard to test, and a second call can overwrite the first view. Always return the description object so the caller can print it or React can render it. Our sample prints the returned fields so a test can verify them without relying on any global state.
 
 This file is a concept model, not the real React or Next runtime. A component is a function that returns a description of the screen. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -43,17 +43,17 @@ Hello Asha
 
 ### 1.2 A capital name
 
-Give the picture a name before you touch the tools. The name is Capital versus lower. React treats a capital name as your component and a lowercase name as a host tag such as p or div. A Netflix card component might be named TitleCard, while the paragraph inside it is still the lowercase tag p. If you rename Greeting to greeting, a real JSX file would look for a tag, not your function. Our model uses a string type for the tag and a function for the component, which is the same split. When you speak, keep a capital name separate from a lowercase tag.
+React treats a capitalised name as your own component and a lowercase name as a built-in host tag such as `p` or `div`. A Netflix card component might be named `TitleCard`, while the paragraph inside it remains the lowercase tag `p`. If you rename `Greeting` to `greeting`, a real JSX compiler would look for a host tag instead of calling your function. Our model mirrors that split by using a string `type` for host tags and a function for components.
 
-Say the trap out loud so you can hear it. A new component is named card, and the team wonders why React does not call it. Lowercase means tag. The function sits unused because the name never looked like a component. Rename it to Card, and call Card from the parent. A Netflix row of cards should be named Card or TitleCard, not card. I start component names with a capital letter so they are not read as tags.
+A common mistake is naming a new component `card` and wondering why React never calls it. Because lowercase means a host tag, the function sits unused. Rename it to `Card` and call `Card` from the parent—a Netflix row of cards should use `Card` or `TitleCard`, never `card`.
 
 ## 2. A tree
 
 ### 2.1 Parent and child
 
-One case you can retell is enough to show that you understand A tree. A parent component calls child components, and the return values nest into a tree of descriptions. A Netflix list of two titles prints ul and then Idli,Dosa, which is the parent holding two children. Count the children array. It should match the number of labels you passed in. Data goes down through arguments. The child does not reach into the parent's local variables. When you speak, keep the parent separate from the child.
+A parent component calls child components, and their return values nest into a tree of descriptions. A Netflix list of two titles prints `ul` followed by `Idli,Dosa`, representing a parent holding two child items. The `children` array length matches the number of labels passed in. Data flows downward through arguments, so the child never reaches into the parent's local variables.
 
-Write the wrong move down, then replace it. The child imports a secret list from the parent file instead of receiving labels. The child then only works next to that one parent, and a test must build the secret. Pass labels as props, and keep the child usable on its own. Line can render a Netflix title or a help label, as long as it receives the text. Parents pass data down. Children do not import the parent's secrets.
+Avoid having a child component import a private list directly from the parent file instead of receiving `labels` as props. Doing so couples the child to that single parent and forces tests to set up hidden module state. Pass `labels` as props so the child stays reusable—`Line` can render either a Netflix title or a help label as long as it receives the text.
 
 This file is a concept model, not the real React or Next runtime. A larger component builds a tree by calling smaller components. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -80,37 +80,37 @@ Idli,Dosa
 
 ### 2.2 One job
 
-Start with the definition, then place it on a real screen. This definition is One job. A component that does one job can be reused, and a component that does five jobs becomes a page you cannot move. A Netflix play button can be its own component, used on the hero and on a row, instead of copied twice. If you cannot name the job in three words, the function is probably doing too much. Splitting without a second use is also noise. Wait for a repeated piece or a test that wants a small function. When you speak, keep one job separate from a whole page.
+A component that does one job can be reused cleanly, whereas one that does five jobs becomes rigid and hard to maintain. A Netflix play button works well as its own component, shared across both the hero banner and a row instead of being duplicated. If you cannot summarise a component's job in a few words, it is probably doing too much. At the same time, splitting prematurely without a second use case creates unnecessary noise—wait for a repeated piece or a clear testing boundary.
 
-In review, hunt for this pattern first. Every div becomes a component on the first draft. The tree gets deep, and a reader jumps through files to see one title. Extract a component when the piece repeats, has a name, or needs its own test. A Netflix title and its play button may be two components. The spacing div between them can stay inline. I extract a component for a repeated job, not for every tag.
+In code reviews, watch out for turning every `div` into its own component on the first draft. Over-splitting makes the tree deep and forces readers to jump across files just to trace one title. Extract a component when a piece repeats, has a clear name, or needs its own test: a Netflix title and its play button may be two components, while the spacing `div` between them can stay inline.
 
 ## 3. Same input
 
 ### 3.1 A pure render
 
-Pure render is the idea to name first. A pure render means the same props produce the same description, with no hidden read of the clock or the network. A Netflix card for the title Wednesday should return that title every time those props are passed. Call the function twice with Asha. Both texts should be Hello Asha. React can skip work when it trusts this rule. A surprise write during render breaks that trust. When you speak, keep props separate from the description.
+A pure render means the same props always produce the same description, without hidden reads of the clock, storage, or network. A Netflix card for *Wednesday* should return the exact same title every time those props are passed; calling `Greeting` twice with `"Asha"` always yields `Hello Asha`. React can safely skip redundant work when it trusts this rule, whereas an unexpected side effect during render breaks that trust.
 
-Retire this slip before it becomes a habit. The component reads the current time during render so the greeting feels fresh. Two calls with the same name now differ, and a test cannot know the text. Pass the time in as a prop if you truly need it, or update it outside render. A Netflix continue-watching label can receive a progress number as a prop instead of reading storage during render. Same props, same description. I pass extra facts in instead of reading them during render.
+Do not read the current time or local storage inside the render body just to make a greeting feel dynamic. Two calls with the same props would then return different results, making tests unpredictable. Pass time or progress in as a prop instead—for example, a Netflix continue-watching label should receive its progress number via props rather than reading storage during render.
 
 ### 3.2 Description, not paint
 
-Give the picture a name before you touch the tools. The name is Render versus paint. Render here means running the function to get a description. Paint is the later step that puts pixels on the screen. A Netflix page render can produce a tree of title cards, and the browser paints that tree afterwards. Our prints are the description. There is no window in CI, and the comment marks the file as a concept model. Keeping those words apart stops you from putting DOM calls inside the component function. When you speak, keep render separate from paint.
+Render here means running the component function to get a UI description, while paint is the later browser step that puts pixels on the screen. A Netflix page render produces a tree of title cards, and the browser paints that tree afterward. Our sample output represents the description; there is no browser window in CI, and the `concept-model` comment marks the file accordingly. Keeping these two phases separate prevents you from placing DOM calls inside a component function.
 
-Say the trap out loud so you can hear it. The component calls a DOM method to set text during the function body. The description and the paint get mixed, and a test needs a fake document. Return the text in the description, and let the renderer apply it. The Greeting sample returns Hello Asha. It never looks up a document. The component returns a description. React paints. My Node file only models the return.
+Never call a DOM method to set text inside the component body. Mixing description and painting forces tests to mock a fake document. Instead, return the text in the description and let the renderer apply it—`Greeting` returns `Hello Asha` and never touches a document.
 
 ## 4. How to say it
 
 ### 4.1 One sentence
 
-One case you can retell is enough to show that you understand The sentence. The sentence is: a component is a function that takes input and returns a description of a piece of the screen. You can add that a Netflix title card is one such function, and a row is a parent of many cards. Say it once without the word HTML. If HTML is the whole answer, the definition is missing. Then mention the capital name and the tree if they ask how pieces fit. When you speak, keep function separate from description.
+You can summarise a component in one clear sentence: it is a function that takes input and returns a description of a piece of the screen. Adding a concrete example—like a Netflix title card function inside a row of cards—makes it immediately clear. Avoid defining a component as "HTML", and only bring in capitalised names and the component tree when asked how pieces fit together.
 
-Write the wrong move down, then replace it. The answer starts with virtual DOM and never says function. A beginner listener needed the definition, and the jargon skipped it. Give the function sentence first. Add virtual DOM only if they ask what React does next. A Netflix interview can still be answered with the Greeting model: input name, output Hello Asha. A component is a function that returns a description. I say that before any jargon.
+Do not start an explanation with "virtual DOM" before stating that a component is a function. A listener needs the core definition first, and jargon without context skips over it. Lead with the `Greeting` model—input `name`, output `Hello Asha`—and mention the virtual DOM only when asked what React does next.
 
 ### 4.2 The limit of the model
 
-Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in is a plain Node function that returns an object, so you can see the idea without installing React. A Netflix lesson in CI prints Hello Asha from Greeting and Idli,Dosa from ShowList. Open the file and find the concept-model comment before you treat the object as a real React element. The shape is teaching shape: function in, description out. The library's exact object is not required to learn that. When you speak, keep the model separate from the library.
+The stand-in is a plain Node function returning an object so you can see how components work without installing React. In CI, `Greeting` prints `Hello Asha` and `ShowList` prints `Idli,Dosa`. Check the `concept-model` comment before treating that returned object as a real React element; the shape teaches the core flow—function in, description out—without needing the library's internal object format.
 
-In review, hunt for this pattern first. A reader copies the returned object into a real app and expects React to accept it. The model is a picture. Real elements come from React's own functions. Learn the definition here, and in a real app return JSX from a capitalised function. A Netflix app would use JSX for a title, which the next chapter shows as text, while this chapter's program stays plain Node. This file models a component. A real app uses React, and the idea is still function in, description out.
+Do not copy the returned plain object into a real React app expecting React to render it directly. This model is a teaching picture, while real elements come from JSX or React's own functions. Learn the flow here, and in a real Netflix app return JSX from a capitalised function—the core idea remains function in, description out.
 
 ## Speak it
 

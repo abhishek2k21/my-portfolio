@@ -9,17 +9,17 @@ tags: [react, props, parent, default]
 
 ## Introduction
 
-One case you can retell is enough to show that you understand Props. Props are the input object a parent passes into a component, and the component reads those fields to build its description. A Swiggy dish card receives a name, a price, and a veg flag, and the sample prints Idli:40:veg. In JSX, name="Idli" becomes props.name. A number needs braces, such as price={40}, or it would stay text. The child treats props as read-only. Changing them would surprise the parent that still holds the same object. When you speak, keep the parent separate from the child.
+Props are the input object a parent passes into a component, and the component reads those fields to build its UI description. A Swiggy dish card receives a name, a price, and a `veg` flag, and our sample prints `Idli:40:veg`. In JSX, `name="Idli"` becomes `props.name`, while a number needs curly braces like `price={40}` so it stays a number rather than text. The child must treat `props` as read-only, because mutating them would surprise the parent that still holds the same object. Always keep the parent's ownership separate from the child's read-only view.
 
-Write the wrong move down, then replace it. The child writes props.price = 0 when the price is missing, mutating the parent's object. The same object is shared, so the write is visible outside the child. Read into a local variable, and use a default there without writing back onto props. The fallback sample prints Idli:0:no-note without assigning onto the object that was passed in. Props come from the parent. I read them. I do not assign back onto them.
+Never let a child write `props.price = 0` when a price is missing, because that mutates the parent's shared object and leaks the change outside the child. Instead, read into a local variable and apply a default there without writing back onto `props`. The fallback sample prints `Idli:0:no-note` without mutating the object that was passed in.
 
 ## 1. The input object
 
 ### 1.1 Reading props
 
-Reading props is the idea to name first. The child function receives one object, conventionally named props, and uses its fields in the returned description. A Swiggy card for Idli prints veg, and a card for Omlette prints not-veg, because the flag was different. Change veg to false in your head for Idli. The third piece of the line should become not-veg. This is the same input idea as a plain function. React will call your component again when the parent passes new props. When you speak, keep the object separate from the fields.
+The child function receives a single object, conventionally named `props`, and uses its fields in the returned description. A Swiggy card for `Idli` prints `veg` and a card for `Omlette` prints `not-veg` because the flag differs; if you flip `veg` to `false` for `Idli`, the third part becomes `not-veg`. This works just like a plain function input, and React calls your component again whenever the parent passes new props. Keep the `props` object itself distinct from the individual fields you read from it.
 
-Retire this slip before it becomes a habit. The component expects separate arguments, name then price, but React always passes one props object. The call shape is fixed: one object in. A second positional argument is not how JSX attributes arrive. Read props.name and props.price, or destructure that one object at the top of the function. The Swiggy sample would print undefined prices if it read a second argument that nobody passed. A component takes one props object. I read fields on that object.
+Do not write a component expecting separate positional arguments like `(name, price)`, because React always passes one `props` object. Read `props.name` and `props.price`—or destructure that single object in the parameter list. The Swiggy sample would print `undefined` prices if it tried to read a second argument that nobody passed.
 
 This file is a concept model, not the real React or Next runtime. Props are the input object from the parent, and the child reads them. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -42,23 +42,23 @@ Omlette:60:not-veg
 
 ### 1.2 From attribute to field
 
-Give the picture a name before you touch the tools. The name is Attributes. A quoted attribute is a string prop. An attribute in braces is a JavaScript expression, which is how a number stays a number. A Swiggy menu would write name="Idli" and price={40}, matching the object the sample passes by hand. If the price prints with a trailing zero glued on like text, the attribute was probably a string. The model skips JSX and passes the object directly, which is why the comment says concept-model. When you speak, keep a quoted string separate from an expression.
+A quoted JSX attribute becomes a string prop, whereas an attribute in curly braces is a JavaScript expression that keeps numbers, booleans, and objects intact. A Swiggy menu writes `name="Idli"` and `price={40}`, matching the object our sample passes by hand. If a price ever prints with a trailing zero glued on like text, the attribute was probably passed as a string. Our Node model skips JSX and passes the object directly, which is why the comment marks it as a `concept-model`.
 
-Say the trap out loud so you can hear it. price="40" is written with quotes, and later arithmetic concatenates instead of adding. Quotes make a string, even when the characters are digits. Write price={40} when the child expects a number. A Swiggy total that adds a string price can show 4010 instead of 50, the same bug as the TypeScript chapter. Quotes mean string. Braces mean an expression, which is how I pass a number.
+Avoid writing `price="40"` with quotes when the child expects a number, because later arithmetic will concatenate strings instead of adding numbers. A Swiggy total that adds a string price can show `4010` instead of `50`. Always use curly braces like `price={40}` to pass a numeric value.
 
 ## 2. Read only
 
 ### 2.1 Do not write back
 
-One case you can retell is enough to show that you understand Read-only props. Props are read-only from the child's point of view, because the parent owns the object and may use it elsewhere. A Swiggy cart row and a dish card can both see the same price object, so a write in the card would change the cart. The fallback sample computes price in a local const and never assigns props.price. If the screen must change, that is state, which the next chapter covers. Props are the values for this render. When you speak, keep props separate from state.
+Props are read-only from the child's point of view because the parent owns the object and may share it elsewhere. A Swiggy cart row and a dish card can both reference the same price object, so mutating it in the card would corrupt the cart. The fallback sample computes `price` in a local `const` and never assigns to `props.price`. If a component needs values that change over time, that belongs in state (covered in the next chapter)—props are purely the values for this render.
 
-Write the wrong move down, then replace it. The child pushes a topping into props.toppings, thinking the array is private. Arrays are objects. A push mutates the parent's array. Build a new array if you need a derived list, and leave props.toppings untouched. A Swiggy customisation preview should copy toppings for display instead of pushing into the cart's array. I do not mutate props, including arrays and objects inside them.
+Never push a topping directly into `props.toppings` assuming the array is private. Because arrays are objects, `.push()` mutates the parent's array. Copy or build a new array if you need a derived list, and leave `props.toppings` untouched—a Swiggy customisation preview should copy toppings for display rather than mutating the cart's array.
 
 ### 2.2 A default
 
-Start with the definition, then place it on a real screen. This definition is A default. A default is a local value you use when a prop is missing, without writing that value back onto the props object. The Swiggy sample prints Dosa:80:crisp when both fields exist, and Idli:0:no-note when they do not. Pass a price of 0 on purpose. A check that uses typeof number keeps 0, while a truthy check would treat 0 as missing. That is why the sample tests typeof, not a loose if (props.price). When you speak, keep missing separate from a real zero.
+A default is a local fallback value used when a prop is missing, without writing that value back onto the `props` object. The Swiggy sample prints `Dosa:80:crisp` when both fields exist, and `Idli:0:no-note` when they are omitted. Notice that checking `typeof props.price === "number"` preserves a real price of `0`, whereas a loose truthy check like `if (props.price)` would mistakenly treat `0` as missing. Keep a missing prop distinct from a legitimate zero.
 
-In review, hunt for this pattern first. if (props.note) treats an empty string as missing and also treats the number 0 as missing when used on a price. A truthy test mixes empty, zero, and absent into one branch. Test the condition you mean: undefined for absence, and a length or typeof for the value. A free Swiggy item with price 0 should still show 0, not the default meant for a missing field. I default only the missing case. Zero is a real price and stays zero.
+In code reviews, watch out for `if (props.note)` or `if (props.price)` patterns that lump empty strings, `0`, and `undefined` into the same branch. Test the exact condition you mean: `undefined` for absence, and `typeof` or `length` for the value. A free Swiggy item with price `0` should still display `0`, not the fallback meant for a missing field.
 
 This file is a concept model, not the real React or Next runtime. A missing price becomes zero and a missing note becomes no-note. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -85,29 +85,29 @@ Idli:0:no-note
 
 ### 3.1 Content inside
 
-props.children is the idea to name first. props.children is the content between the opening and closing tags, passed like any other prop. A Swiggy button written with the word Pay between its tags receives Pay as props.children. A wrapper that forgets to place children renders an empty button even though the parent wrote a label. children can be text or elements. Do not assume it is always one string. When you speak, keep attributes separate from children.
+`props.children` is whatever content sits between a component's opening and closing tags, passed automatically like any other prop. A Swiggy button written with `Pay` between its tags receives `"Pay"` as `props.children`. Because `children` can be text, a single element, or an array of elements, never assume it is always one string—and keep attributes separate from `children`.
 
-Retire this slip before it becomes a habit. The wrapper renders a fixed label and ignores props.children. The parent believes the text between the tags will show, and the screen shows something else. Put props.children in the description where the label should appear. A Swiggy button component used as Pay and as Track must show the word the parent wrote. If I write a wrapper, I render props.children. That is the content between the tags.
+Do not write a wrapper component that renders a hardcoded label and ignores `props.children`, or the parent's content between the tags will silently disappear. Always place `props.children` where the inner content should appear so a Swiggy button component works equally well for `Pay` and `Track`.
 
 ### 3.2 Only known fields
 
-Give the picture a name before you touch the tools. The name is Known fields. A child should read the fields it understands. An extra field can sit on the object without being shown. A Swiggy card can ignore a tracking token on the dish object and still print the name and the price. If the card starts printing secrets, it is spreading props onto a DOM tag. Pass only the fields the next component needs, by name. When you speak, keep known fields separate from a spread of everything.
+A child component should read only the fields it understands, leaving any extra fields on the object ignored. A Swiggy card can ignore a tracking token on the dish object and still print just the name and price. If a card ever starts leaking internal fields onto the DOM, it is usually spreading `{...props}` onto a host tag. Pass only the named fields the next component actually needs.
 
-Say the trap out loud so you can hear it. The card does {...props} onto a DOM node, and a non-standard field becomes an attribute. Spreading is convenient and also copies fields that were never meant for the DOM. Pick name and price explicitly when you build the description. A Swiggy dish node should receive a title and a price, not the whole server payload. I pass named fields. I do not spread an unknown object onto the DOM.
+Avoid spreading `{...props}` blindly onto a DOM node, because non-standard fields become stray HTML attributes. Pick `name` and `price` explicitly when building the description so a Swiggy dish node receives a title and price rather than the entire server payload.
 
 ## 4. A new render
 
 ### 4.1 Called again
 
-One case you can retell is enough to show that you understand A new call. When the parent has new data, React calls the child again with new props. The function does not keep the old props by itself. A Swiggy card called with Idli and later with Dosa is two calls, and each description matches that call's object. There is no hidden box inside DishCard in the sample. The text comes only from the argument. Remembering a value across calls is state, not props. Do not stash props in a variable outside the function to fake memory. When you speak, keep this call's props separate from the next call.
+When the parent has new data, React calls the child again with a fresh `props` object—the function does not retain old props on its own. Calling `DishCard` with `Idli` and later with `Dosa` are two independent calls whose output depends solely on that call's argument. Remembering values across renders is the job of state, not props, so never stash props in an outer variable to fake memory.
 
-Write the wrong move down, then replace it. A module-level variable saves the last props so the component can remember the previous price. That variable is shared by every card, so one dish overwrites another. Let each call use only its props. Use state later if one component must remember. Two Swiggy cards on one page would fight over a shared lastPrice variable. Each render gets its own props. I do not store them in a shared outer variable.
+Do not save the last props in a module-level variable to compare against the previous price. That variable is shared across every card on the page, so two Swiggy cards would overwrite each other's `lastPrice`. Let each render read only its own `props`.
 
 ### 4.2 Read by name
 
-Start with the definition, then place it on a real screen. This definition is Named reads. Reading props.name and props.price by name makes the contract obvious to the next reader. A Swiggy reviewer can see that the card needs a name and a price without reading a spread. If a line uses props[key] with a key from the network, stop and ask whether that field is part of the card. Names are also how you talk in an interview: the parent passes a price, the child reads props.price. When you speak, keep a named field separate from a mystery key.
+Reading `props.name` and `props.price` explicitly by name makes the component's contract immediately obvious to any reader. A Swiggy reviewer can see at a glance what the card needs without tracing a spread. If you see `props[key]` with a dynamic key from the network, pause and verify whether that field actually belongs on the card.
 
-In review, hunt for this pattern first. The whole props object is printed on the card for debugging and left there. A payload can contain a phone number or a token that should not be on a dish card. Print the named fields you mean to show, and remove debug dumps. A Swiggy dish card shows Idli and 40, not the raw object from the menu API. I read props by name. I do not render the whole object.
+In reviews, watch out for debug dumps that print the entire `props` object onto the card and get left behind. A payload can carry a phone number or auth token that should never appear on a dish card—always print only the named fields you intend to show.
 
 ## Speak it
 

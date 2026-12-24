@@ -9,17 +9,17 @@ tags: [react, routing, url, history]
 
 ## Introduction
 
-A route woh idea hai jiska naam pehle lena chahiye. Route woh rule hai jo URL padhta hai aur decide karta hai kaun sa component dikhe, taaki address bar screen se mile. Google Maps / ke liye home, /place/delhi ke liye place:delhi, aur /nope ke liye not-found print karta hai. Agar page refresh ho, URL ko wahi place kholna chahiye. Isliye id path mein rehti hai. Yeh file matching ka concept-model hai. Asli router browser sunta hai. CI sirf pure function chalati hai. Bolte waqt URL ko component se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Route woh rule hai jo URL padhta hai aur tay karta hai ki kaun sa component dikhana hai, taaki address bar hamesha screen se match kare. Google Maps `/` ke liye `home`, `/place/delhi` ke liye `place:delhi`, aur `/nope` ke liye `not-found` print karta hai. ID ko URL path mein rakhne se page refresh karne ya link share karne par bhi bilkul wahi jagah khulti hai. Asli router browser navigation events sunta hai, jabki hamara Node model sirf pure matching function chalata hai taaki CI use test kar sake. URL aur usse render hone wale component ko alag-alag samjho.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Screen place badalti hai lekin URL / pe rehta hai, isliye refresh Delhi kho deta hai. Sirf component state memory thi. Address bar ko pata nahi tha. Place id path mein rakho aur usi path se render karo. Jo Google Maps link aap bhej sako usme place hona chahiye, jiske liye place:delhi khada hai. URL hi source hai ki kaun si screen khuli hai. Main path se render karta hoon.
+Kabhi bhi URL ko `/` par chhod kar sirf local component state se screen ki jagah mat badlo. Agar address bar ko `delhi` ke baare mein pata nahi hoga, to page refresh karne par jagah gayab ho jayegi—hamesha URL ko hi open screen ka source of truth maano.
 
 ## 1. Path
 
 ### 1.1 Match
 
-Path match woh idea hai jiska naam pehle lena chahiye. Path ko todo, khaali tukde chhodo, aur screen ka naam aur mili hui id return karo. Google Maps /place/delhi ko place:delhi banata hai aur /nope ko not-found chhodta hai. Khaali id, jaise /place ya /place/, ko place banne ka natak nahi karna chahiye. Function pure hai. Wahi URL hamesha wahi screen naam deta hai. Bolte waqt path ko screen ka naam se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Route match karne ke liye URL path ko split karo, khaali tukde hatao, aur screen ke naam ke saath nikli hui ID return karo. Google Maps `/place/delhi` ko `place:delhi` banata hai aur `/nope` ko `not-found`. `/place` ya `/place/` jaisa adhoora path bina ID ke koi valid place nahi ban sakta. Kyunki matcher pure hai, wahi URL hamesha bilkul wahi screen naam deta hai.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Har anjaan URL ko home maan liya jaata hai. User toote link ko asli home screen se alag nahi kar sakta. not-found return karo aur saaf missing page render karo. Google Maps ki typo ko chupchap default map nahi dikhana chahiye jaise link chala ho. Anjaan paths not-found hain. Home sirf slash hai.
+Har anjaan URL par fallback karke `home` mat dikhao, warna user toote hue link aur asli home screen mein farq nahi kar payega. `not-found` return karo aur ek saaf missing-page message dikhao taaki Google Maps link mein typo hone par bhi chupchap default map na khul jaye.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. URL path component chunta hai: home, place id, ya not-found. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -47,17 +47,17 @@ not-found
 
 ### 1.2 Param
 
-Tools se pehle picture ka naam lo. Naam A path param hai. Path param woh segment hai jo ek resource ko identify kare, jaise /place/delhi mein delhi. Google Maps place screen delhi se fetch kar sakta hai, kisi chhupe variable se nahi. Refresh aur share dono tab chalte hain jab id path mein ho. Segment ko dikhane se pehle decode karo, taaki encoded characters percent codes bankar na dikhein. Bolte waqt segment ko resource se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Path param woh URL segment hai jo kisi ek resource ko identify karta hai, jaise `/place/delhi` mein `delhi`. Google Maps place screen ko kisi chhupe hue variable ki bajaye seedha URL ke `delhi` se fetch karta hai, isliye refresh aur link sharing dono sahi kaam karte hain. Dhyan rakho ki screen par dikhane se pehle URL-encoded segments ko decode karo taaki `%20` jaisa text seedha na dikhe.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Id us global se padi jaati hai jo pichhle click ne set ki, aur URL ignore hota hai. Naye tab ya refresh ke paas global nahi hota. URL wahi memory hai jo bachi rehti hai. Har render pe id match result se padho. Google Maps place page ko sirf link se delhi kholna chahiye. Place id har render pe path se aati hai, bachi hui global se nahi.
+URL ko ignore karke pichhle click se set hue kisi global variable se place ID mat padho. Naye tab ya page reload mein koi purana global nahi hota—har render par ID ko seedha route match se padho.
 
 ## 2. Query
 
 ### 2.1 q
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki A query kya hai. Query string optional filters rakhti hai. q search text hai. Use trim karo, aur blank ko empty maano. Google Maps empty, query:cafe, aur space ke liye empty print karta hai. Jab trimmed query khaali ho, search request mat chalao. Path /place/delhi reh sakta hai jab q badle. Woh alag sawal hain. Bolte waqt path ko query se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Query string optional filters rakhti hai jaise search text ke liye `q`; pehle use trim karo aur sirf spaces hone par empty maano. Google Maps `""` ke liye `empty`, `?q=cafe` ke liye `query:cafe`, aur `"?q=%20"` ke liye `empty` print karta hai. Trimmed query khaali hone par kabhi search request mat bhejo, aur dhyan do ki `q` badalne par bhi path `/place/delhi` hi reh sakta hai.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Code raw q ko search karta hai, spaces aur percent signs samet. URLSearchParams pehle hi decode kar chuka hota hai. Phir bhi trim chahiye taaki space query na bane. Trim karo, phir empty pe branch karo. Sirf space wala Google Maps box suggestions na maange. Main query trim karta hoon. Blank ka matlab empty hai, search nahi.
+Bina trim kiye raw `q` value par search mat chalao. Bhale hi `URLSearchParams` `%20` ko space mein decode kar deta hai, phir bhi `.trim()` zaroori hai taaki sirf space wale Google Maps search box se faltu suggestion requests na jayein.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Search query trim ke baad empty ya query text hoti hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -85,37 +85,37 @@ empty
 
 ### 2.2 Filter vs id
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Two jobs hai. Identity path mein hoti hai. Optional filters query mein hote hain taaki woh gayab ho saken. Google Maps /place/delhi?q=cafe ek link ki tarah share kar sakta hai: kaun si jagah, aur kaun sa text. Agar q hataane pe bhi place khule, q filter tha. Agar segment hatane se place toote, woh identity thi. Akeli id ko query mein mat rakho agar missing query error honi chahiye. Path use karo. Bolte waqt identity ko filter se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Resource ki identity path mein hoti hai, jabki optional filters query string mein hote hain taaki zaroorat na hone par unhe hataya ja sake. Google Maps `/place/delhi?q=cafe` ko ek link mein share karta hai jo batata hai ki kaun si jagah kholni hai aur uske andar kya search karna hai. Agar kisi hisse ko hatane par bhi jagah khul jaye to woh filter hai, aur agar page toot jaye to woh identity hai.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Place id sirf ?id=delhi hai, aur khaali search page missing place jaisa dikhta hai. Queries girna aasan hai. Path stable identity hai. delhi ko path mein rakho. Google Maps share link ko place ka naam rakhna chahiye jab search text clear ho. Path place ka naam leta hai. Query optional search text rakhti hai.
+Code review mein dhyan rakho ki primary place ID sirf `?id=delhi` mein na rakhi ho. Query parameters aasani se mit ya chhoot sakte hain, jisse khaali search missing place jaisa dikhega—`delhi` ko path mein rakho taaki search text clear karne par bhi jagah khuli rahe.
 
 ## 3. History
 
 ### 3.1 push aur replace
 
-History entries woh idea hai jiska naam pehle lena chahiye. pushState ek entry jodta hai jahan back button laut sake. replaceState current entry ko overwrite karta hai. Google Maps ko push karna chahiye jab aap home se delhi kholo, taaki back home laute. Agar back app se bahar nikal jaye, to aapne push nahi kiya aur browser ne poora load kiya. popstate pe naya URL padho aur phir match karo. Purani jagah sirf state mein mat rakho. Bolte waqt push ko replace se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`pushState` ek nayi history entry jodta hai taaki browser ka Back button pichhli screen par laut sake, jabki `replaceState` current entry ko overwrite karta hai. Google Maps home se `delhi` kholne par push karta hai taaki Back dabane par home wapas aaye. `popstate` par purani local state par bharosa karne ki bajaye naya URL padho aur route matcher dubara chalao.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Search ka har keystroke naya history entry bana deta hai. Back phir cafe, caf, ca pe chalta hai, search se bahar nikalne ki jagah. Jab place badle tab push karo. Query ko replace se update karo, ya ek hi push debounce karo. Google Maps search box ko ek shabd ke liye das back steps nahi banane chahiye. Main nayi jagah ke liye push karta hoon. Har keystroke pe push nahi karta.
+Search box ke har keystroke par nayi history entry push mat karo, warna Back dabane par search se bahar aane ki bajaye `cafe`, `caf`, `ca` par peeche jana padega. Jagah badalne par push karo, aur search query edits ke liye `replaceState` (ya debounced update) use karo.
 
 ### 3.2 Link
 
-Tools se pehle picture ka naam lo. Naam A client link hai. App ke andar ka link browser navigation rokta hai, history update karta hai, aur wahi JavaScript agla screen render karti hai. Google Maps home se /place/delhi ja sakta hai bina us poori page state ko phenke jo bachni chahiye. Bina prevention ke normal link naya document load karta hai. Bahar ke links normal anchors rehne chahiye taaki browser app se bahar jaye. Bolte waqt andar ka link ko bahar ka link se alag rakho, kyunki yeh dono ek cheez nahi hote.
+In-app client link click ko intercept karke full browser navigation rokta hai, history update karta hai, aur JavaScript se agli screen render karti hai—jisse Google Maps `/` se `/place/delhi` par bina app state khoye ja sakta hai. External links ko normal `<a href>` anchors hi rehne do taaki browser unhe bahar le ja sake.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Har anchor prevent ho jaata hai, doosri sites ke links bhi. User bahar nahi ja sakta. Click router ke andar mar jaata hai. Sirf un links ko prevent karo jo aapke apne routes se milen. Doosri site ka Google Maps credit link normal navigate kare. Main andar ke links intercept karta hoon. Bahar ke links browser ke paas rehte hain.
+Doosri websites ke links samet har `<a>` click ko bina soche intercept mat karo, warna user aapke router ke andar hi phans jayega. Sirf unhi links ko intercept karo jo aapke app routes se match karein, aur external links ko browser ke hawale chhod do.
 
 ## 4. Render
 
 ### 4.1 Screen
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Render from match kya hai. Render match result padhta hai aur ek component return karta hai. Woh pichhle click se guess nahi karta. Google Maps place screen tabhi dikhata hai jab result place: se shuru ho aur id ho. not-found asli screen hai jisme sentence ho, khaali div nahi. Place component phir us id ko fetch kar sakta hai, data chapter ki loading aur error states se. Bolte waqt match ko component se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Aapka render function route match ka result padhta hai aur seedha sahi component return karta hai—pichhle click se andaza nahi lagata. Google Maps place screen tabhi dikhata hai jab match `place:` se shuru ho aur usmein valid ID ho, jabki `not-found` par blank `div` ki bajaye ek saaf message dikhta hai.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Place component tab bhi render hota hai jab match not-found ho, undefined id ke saath. Fetch phir kharab id ke saath chalti hai aur aisi error dikhati hai jo network bug lage. Place component sirf place match pe render karo. Google Maps ko undefined naam ki place request nahi karni chahiye. Main place screen tabhi render karta hoon jab match mein id ho.
+Match `not-found` hone par `undefined` ID ke saath place component render mat karo. Isse `undefined` ke liye fetch chal jayega aur aisa error dikhega jo network bug lage—place screen tabhi mount karo jab match mein valid ID ho.
 
 ### 4.2 Model
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in pure match hai. Woh popstate nahi sunta. Asli router sunega. PlaceRoute.js aur SearchQuery.js Google Maps cases bina browser ke print karte hain. Lesson labels private maps payload nahi hain. App mein wahi match asli location pe aur popstate pe call karo. Bolte waqt function ko browser se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Yeh Node stand-in ek pure matching function hai jo `popstate` nahi sunta, jabki asli router browser history events sunta hai. `PlaceRoute.js` aur `SearchQuery.js` bina browser ke Google Maps routing cases dikhate hain, aur asli app mein aap bilkul yahi `match` logic live location aur `popstate` par chalate ho.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Sample ko company ki routing table bata diya jaata hai. Yeh teen paths wali chhoti lesson function hai. Kaho ek map app place id aise match kar sakti hai. Google Maps picture hai, internal spec nahi. Function home, place id, aur not-found dikhati hai. Yeh lesson hai, private table nahi.
+In chhote teaching functions (`home`, `place:delhi`, `not-found`) ko Google Maps ki private routing table mat batao. Yeh bas ek minimal model hai jo dikhata hai ki URL paths aur query parameters screens se kaise map hote hain.
 
 ## Speak it
 

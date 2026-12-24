@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-Dishes live in one table. Sales live in another. A question about plates sold needs both. A join brings matching rows from the two tables together. Where you'll see this in a real job: each sale names a dish id, and the screen shows the dish name beside the quantity. An interviewer asks why dosa appears twice, and why idli's quantity is NULL instead of zero.
+Dishes live in one table and sales live in another, so answering any question about plates sold requires combining both. A join pairs up matching rows across two tables into a single result set. In a real-world job, each sale row only stores a `dish_id`, and the UI needs the dish name next to the quantity; in interviews, you will be asked why `dosa` appears twice in the output and why `idli`'s quantity is `NULL` instead of `0`.
 
 ## Definition
 
-A join builds a result row from a row in the left table and a row in the right table when the match is true. Here the match is sale.dish_id = dish.id. The dish id is the primary key, the value that identifies one dish. The sale stores that same number in dish_id.
+A join builds each output row by pairing a row from the left table with a row from the right table whenever a match condition holds—here, `sale.dish_id = dish.id`. `dish.id` is the primary key that identifies one dish, and `sale.dish_id` stores that same ID to point back to it.
 
-INNER JOIN keeps a dish only when at least one sale points at it. A dish with two sales appears twice, once per sale. A dish with no sale disappears. LEFT JOIN keeps every row of the left table. When no sale matches, the sale columns are NULL. NULL means the right-hand row was missing. It is not zero, and it is not an empty name.
+`INNER JOIN` keeps a dish only when at least one sale points to it: a dish with two sales appears twice (once per sale), while a dish with no sales disappears completely. `LEFT JOIN` keeps every row from the left table; when no sale matches, the right-hand `sale` columns are filled with `NULL`, meaning the sale row was missing—not `0` and not an empty string.
 
-RIGHT JOIN keeps every row of the right table and fills the left side with NULL when nothing matches. You can swap the table order and write LEFT JOIN instead. These scripts use INNER JOIN and LEFT JOIN. Postgres and MySQL both have those two. Postgres also has FULL OUTER JOIN, which keeps unmatched rows from both sides. MySQL does not have FULL OUTER JOIN. The build runs SQLite, and the scripts stay with INNER and LEFT, which SQLite runs.
+`RIGHT JOIN` is the mirror image that keeps every row from the right table and fills unmatched left columns with `NULL` (you can always swap the table order and write `LEFT JOIN` instead). These scripts stick to `INNER JOIN` and `LEFT JOIN`, which Postgres, MySQL, and SQLite all support; Postgres also supports `FULL OUTER JOIN` to keep unmatched rows from both sides, whereas MySQL does not.
 
-ON is the match. It is required on these joins. A missing ON is a syntax error, not a style choice. WHERE is a filter after the join. A WHERE test on the right table can throw away the NULL rows a LEFT JOIN just kept, and the result then looks like an inner join. This script does not do that.
+The `ON` clause defines the join condition and is required here—omitting `ON` is a syntax error, not an optional style choice. Note that `WHERE` runs *after* the join, so putting a filter on the right table inside `WHERE` can accidentally discard the `NULL` rows that a `LEFT JOIN` just preserved, turning it into an `INNER JOIN` in disguise. This script avoids that trap.
 
 ## Example
 

@@ -10,39 +10,33 @@ template: concept
 
 ## Why it matters
 
-Without an order, "the first two rows" has no meaning, because the storage order can change. Older Oracle applied `ROWNUM` before the order, so the wrong two rows were kept. An interviewer asks for `FETCH FIRST`, `ROWNUM`, and `LIMIT` as separate syntax. Where you'll see this in a real job, Oracle 12c writes `ORDER BY id FETCH FIRST 2 ROWS ONLY`, and Postgres or MySQL write that same page with `LIMIT 2`.
+Without an `ORDER BY`, asking for "the first two rows" is meaningless because physical storage order can shift at any time. Older Oracle versions also applied `ROWNUM` *before* sorting, which caused queries to grab two arbitrary rows first and sort them afterward—returning the wrong page. In a real-world job, Oracle 12c+ uses `ORDER BY id FETCH FIRST 2 ROWS ONLY`, while Postgres and MySQL use `LIMIT 2`; in interviews, you will be asked to compare `FETCH FIRST`, `ROWNUM`, and `LIMIT`.
 
 ## Definition
 
-Pagination cuts one page from the result. In English it is called pagination. On Oracle 12c the first page is `FETCH FIRST 2 ROWS ONLY`, after `ORDER BY`. Older code used `ROWNUM`, because `FETCH FIRST` did not exist yet. PostgreSQL and MySQL write `LIMIT`. `DUAL` is a separate small table, so Oracle can give a `SELECT` a `FROM`.
+**Pagination** slices a single page of rows out of an ordered result. On Oracle 12c+, the first page is written as `FETCH FIRST 2 ROWS ONLY` right after `ORDER BY`, whereas legacy Oracle code used the `ROWNUM` pseudocolumn because `FETCH FIRST` did not exist yet. PostgreSQL and MySQL use `LIMIT` for the same job, and Oracle also provides a one-row dummy table called `DUAL` so a `SELECT` without a real table still has a valid `FROM` clause.
 
-A small example: `ORDER BY id FETCH FIRST 2 ROWS ONLY` keeps the first two rows by id.
+For example, `ORDER BY id FETCH FIRST 2 ROWS ONLY` reliably keeps the first two rows ordered by `id`.
 
 ## How it works
 
 ### First means something only when there is an order
 
-`ORDER BY id` lays the rows out by id. Without it, the first two rows can be whatever storage returned at that moment. The same query can return a different two the next time. The promise of a page is that the smaller ids come first. That is why `FETCH` is written after `ORDER BY`. `FETCH FIRST 2 ROWS ONLY` keeps the first two rows of that ordered set and leaves the rest. `2` is the page size. `ONLY` says just that many.
+`ORDER BY id` puts the rows in deterministic `id` order; without it, the database can return whichever two rows storage happens to hand back first. Writing `FETCH FIRST 2 ROWS ONLY` *after* `ORDER BY` guarantees that the slice of `2` rows is taken from that sorted list (`ONLY` means return at most that many).
 
-This is 12c syntax. Before that, `FETCH FIRST` did not exist at the end of the statement. Shops wrote the older `ROWNUM`. A new query on 12c or later writes `FETCH FIRST`, because the order and the page stay on one level. The reader does not have to read an inner query.
-
-The next page starts with `OFFSET`. `OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY` skips the first two and takes the next two. The sample in this chapter is the first page, so `OFFSET` does not show a number here. The idea is that the cut lands on the ordered set, not on random rows.
+This syntax arrived in Oracle 12c—before that, developers had to wrap the sorted query in a subquery with `ROWNUM`. For subsequent pages, you pair it with `OFFSET` (such as `OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY` to skip the first two rows and take the next two).
 
 ### ROWNUM was applied before the order
 
-`ROWNUM` is a pseudocolumn. The number is assigned at that query level when the row enters the result, before the `ORDER BY` of that same level. `WHERE ROWNUM <= 2 ORDER BY id` first grabs any two rows, then sorts those two. The smallest id of the whole table does not have to be among those two. The page goes wrong, even though `ORDER BY` is visible.
+`ROWNUM` is a pseudocolumn assigned to each row *as it enters the result set* at that query level—which happens *before* `ORDER BY` runs on that same level. Writing `WHERE ROWNUM <= 2 ORDER BY id` grabs any two rows first and then sorts just those two, silently returning the wrong page even though `ORDER BY` is right there.
 
-The older correct code kept the order inside and `ROWNUM` outside.
-
-The inner `SELECT id, holder FROM cards ORDER BY id` builds the whole ordered list. The outer `WHERE ROWNUM <= 2` keeps the first two rows of that list. The nest existed because `ROWNUM` and `ORDER BY` sat backwards on one level. `FETCH FIRST` removes that reversal. On 12c new code does not ask for the nest. When you read old code, look for the nest. If a plain `ROWNUM` and `ORDER BY` share one level, doubt the page.
-
-`ROWNUM` starts at `1`, on the first result row of that level. A lone condition `ROWNUM = 2` often brings nothing, because `2` is not assigned until `1` has been seen. `<= 2` keeps the first two together. That is another trap of the old code. `FETCH FIRST` does not keep that trap around `1`.
+To make `ROWNUM` work correctly in pre-12c code, you had to sort in an inner subquery (`SELECT id, holder FROM cards ORDER BY id`) and apply `WHERE ROWNUM <= 2` in an outer query. `ROWNUM` also starts at `1` and increments only as rows pass the `WHERE` filter, so a bare `WHERE ROWNUM = 2` returns nothing because row `1` is never accepted to advance the counter. `FETCH FIRST` eliminates both traps.
 
 ### DUAL and LIMIT
 
-An Oracle `SELECT` needs a `FROM`. `DUAL` is a one-row table Oracle provides, so `SELECT 1 AS n FROM DUAL` has a row. Without `FROM` the statement does not run on Oracle. PostgreSQL can run `SELECT 1` with no `FROM`. MySQL can too. `FROM DUAL` on them looks for a table named dual, which an ordinary schema does not have. `DUAL` is only Oracle's small helper. The page query comes from `cards`. `DUAL` appears when there is no table and you want one number.
+Oracle requires every `SELECT` to have a `FROM` clause, so Oracle provides `DUAL`—a built-in one-row table used for expressions like `SELECT 1 AS n FROM DUAL`. PostgreSQL and MySQL allow `SELECT 1` with no `FROM` at all (and `FROM DUAL` on them looks for a table literally named `dual`, though MySQL permits it for compatibility).
 
-PostgreSQL and MySQL write the first two rows as `ORDER BY id LIMIT 2`. `LIMIT` also means something after `ORDER BY`. Without an order, `LIMIT 2` can also return any two rows. The syntax differs, and the promise is the same: the first n rows of an ordered set. Oracle 12c writes that promise with `FETCH FIRST`. Older Oracle wrote it with `ROWNUM` and a nest.
+For pagination, PostgreSQL and MySQL use `ORDER BY id LIMIT 2`. Just like `FETCH FIRST`, `LIMIT 2` only guarantees a stable page when paired with `ORDER BY`.
 
 | | FETCH FIRST | ROWNUM | LIMIT |
 | --- | --- | --- | --- |

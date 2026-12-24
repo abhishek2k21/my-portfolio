@@ -9,17 +9,17 @@ tags: [react, context, provider, theme]
 
 ## Introduction
 
-Tools se pehle picture ka naam lo. Naam Context hai. Context ek tarika hai value ko provider ke neeche ke components tak pahunchane ka, bina us prop ko har beech ke component se guzare. LinkedIn theme provider ke bahar light aur andar dark padhta hai, jo sample theme:light, theme:dark, theme:light print karta hai. Agar sirf parent aur uske do children ko value chahiye, state lift karke props do. Context kai door ke readers ke liye hai. useContext ek hook hai, isliye use top level pe call karo. Yeh file provide aur read ka concept-model hai, React ka renderer nahi. Bolte waqt props ko context se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Context aapko kisi provider ke neeche ke components tak value pahunchane deta hai, bina us prop ko beech ke har component se guzare. LinkedIn theme provider ke bahar `light` aur andar `dark` padhta hai, jise hamara sample `theme:light`, `theme:dark`, aur `theme:light` print karta hai. Jab sirf ek parent aur do paas ke children ko value chahiye ho, to state lift karke props pass karo; Context un values ke liye hai jinhe kai door ke components padhte hain. Kyunki `useContext` ek hook hai, use hamesha top level par call karo. Props aur Context ko alag-alag samjho.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. App ki har value ek context object mein rakh di jaati hai, isliye koi bhi change har reader ko re-render kar deta hai. Consumers tab jagte hain jab unki padhi hui value badle. Ek bada object aksar badalta hai. Theme aur user ko alag contexts mein todo. LinkedIn theme toggle ko profile badge re-render nahi karna chahiye jo sirf naam padhe, agar woh alag hon. Main context us shared value ke liye use karta hoon jise kai door ke components padhein, aur alag badalne wali values ko alag rakhta hoon.
+Apni poori app ki har value ko ek hi bade context object mein mat daalo, warna ek field badalne par har consumer re-render ho jayega. Jab bhi context ki padhi hui value badalti hai, consumers jaag jaate hain—theme aur user jaisi alag-alag badalne wali cheezon ko alag contexts mein baanto taaki LinkedIn theme toggle karne par sirf naam padhne wala profile badge re-render na ho.
 
 ## 1. Provider
 
 ### 1.1 Andar aur bahar
 
-Provide woh idea hai jiska naam pehle lena chahiye. provide child function ke liye current value set karta hai, phir pichhli value wapas laata hai taaki bahar na badle. LinkedIn theme:light print karta hai, phir provide ke andar theme:dark, phir phir se theme:light. Teesri line saboot hai ki provide leak nahi karta. Asli React provider component aur useContext use karti hai. Model function use karta hai taaki CI chala sake. Bolte waqt andar ko bahar se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`provide` child subtree ke liye current value set karta hai aur baad mein pichhli value wapas restore kar deta hai taaki bahar kuch na badle. LinkedIn pehle `theme:light`, phir `provide` ke andar `theme:dark`, aur bahar phir se `theme:light` print karta hai—jo dikhata hai ki provider leak nahi karta. Asli React `<Provider>` component aur `useContext` use karta hai, jabki hamara Node model function use karta hai taaki CI chala sake.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Provider ki value har render naya object hoti hai, isliye har consumer render hota hai chahe theme ka naam na badla ho. Context value compare karta hai. Naya object hamesha change hai. Stable value pass karo, jaise string dark, ya object ko memoize karo jab uski fields na badli hon. LinkedIn theme string ko har render naya wrapper object nahi chahiye. Main stable context value pass karta hoon. Har render naya object har consumer ko jaga deta hai.
+Provider ki value ke roop mein har render par naya object literal pass mat karo, warna theme na badalne par bhi har consumer re-render hoga. Context values ko reference se compare karta hai, isliye naya object hamesha change lagta hai—`"dark"` jaisi stable primitive value pass karo, ya fields na badalne par object ko memoise karo.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Provider andar dark dikhata hai, bahar fallback light rehti hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -60,11 +60,11 @@ theme:light
 
 ### 1.2 Fallback
 
-Tools se pehle picture ka naam lo. Naam Fallback hai. createContext ka argument fallback hai jo tab use hota hai jab reader ke upar koi provider na ho. LinkedIn signed-out, phir user:Asha, phir khaali object ke liye signed-out print karta hai. Missing name signed-in user nahi hai. Badge value.name check karta hai. Fallback mein asal default user rakh kar provider mat bhoolo. Tests aur bhooli hui trees signed in dikhengi. Bolte waqt fallback ko provider value se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`createContext` ko diya gaya argument fallback value hoti hai jo sirf tab use hoti hai jab reader ke upar koi provider na ho. Hamara LinkedIn sample `signed-out`, phir `user:Asha`, aur khaali object ke liye phir se `signed-out` print karta hai kyunki missing `name` signed-in user nahi hai. Fallback aur live provider value ko alag-alag samjho.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. createContext({ name: "Guest" }) ko har jagah signed-in user maan liya jaata hai. Woh object sirf fallback hai. Provider ko asli session deni chahiye. Fallback null rakho aur name missing ho to signed-out render karo. LinkedIn header ko visitor ko Guest nahi kehna chahiye sirf isliye ki provider bhool gaya. createContext ka argument fallback hai. Asli user provider se aata hai.
+`createContext({ name: "Guest" })` ko fallback banakar use har jagah asli signed-in user ki tarah treat mat karo. Aisa fallback tests aur bhooli hui subtrees mein missing providers ko chhupa deta hai—fallback `null` rakho aur `name` missing hone par `"signed-out"` dikhao taaki LinkedIn header galti se kisi visitor ko `"Guest"` na keh de.
 
-Yeh file ek concept model hai, asli React ya Next runtime nahi. Bina name ke user signed-out hai, name hone pe user:Asha hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
+Yeh file ek concept model hai, asli React ya Next runtime nahi. Bina name ke user signed-out hai, name hone par user:Asha hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
 ```js UserContext.js run
 "use strict";
@@ -105,43 +105,43 @@ signed-out
 
 ### 2.1 Door ke readers
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Distant readers kya hai. Context tab fit hai jab kai door ke components same value padhein, aur beech walon ko farak na pade. LinkedIn theme buttons, cards, aur composer padhte hain, jabki layouts sirf unhe rakhte hain. Agar aap sirf do children ka naam le sako, unke parent se props behtar hain. Lifting chapter nazdeek parent wala case pehle hi cover kar chuka hai. Bolte waqt kai readers ko do children se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Context tab sabse sahi baithta hai jab tree mein door-door faile kai components ek hi value padhte hon aur beech ke layout components ko usse koi matlab na ho. LinkedIn theme ko buttons, cards aur composer sab padhte hain, jabki layout wrappers sirf unhe position karte hain. Agar sirf do paas ke children ko value chahiye, to unke common parent se props pass karo.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Map aur form ka shared pickup context mein rakh diya jaata hai. Unka parent dono ko dekh sakta hai. Props data flow dikhate hain. Pickup ko us parent tak lift karo. LinkedIn ko ek comment box aur uske submit button ke liye context nahi chahiye. Context kai door ke readers ke liye hai. Nazdeek parent ko props dena chahiye.
+Sirf ek map aur form ke beech share hone wale `pickup` ko Context mein mat daalo jab unka paas wala parent dono ko dekh sakta ho. Props chhote range ka data flow saaf dikhate hain—Context ko kai door ke readers ke liye bacha kar rakho.
 
 ### 2.2 Alag values
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Split contexts hai. Jo values alag waqt badlen woh alag contexts honi chahiye, taaki theme toggle user-only UI ko dubara na kare. LinkedIn theme aur signed-in naam ko do providers mein rakh sakta hai. Agar naam ka badge har theme click pe re-render ho, to woh combined object padh raha hai. Aap providers ko compose kar sakte ho: ek doosre ko wrap kare. Bolte waqt theme ko user se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Jo values alag-alag waqt par badalti hain unhe alag contexts mein rakho, taaki theme toggle karne par user-only UI ko dubara render na hona pade. LinkedIn `theme` aur signed-in user ko do alag providers mein rakh kar ek ke andar ek wrap kar sakta hai.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Ek context value { theme, user } hai, jo har render dubara banti hai. Har consumer ki nazar mein dono fields saath badalti hain, aur naya object hamesha naya dikhta hai. Unhe alag karo, aur har value ko stable rakho. LinkedIn avatar ko theme string badalne ki wajah se repaint nahi hona chahiye, agar use sirf naam chahiye. Main un context values ko alag karta hoon jo alag reasons se badalti hain.
+Code review mein har render par dubara banaye jane wale `{ theme, user }` object par nazar rakho. Dono mein se koi bhi field badalne par har consumer re-render hoga—contexts ko update hone ki wajah ke hisaab se alag rakho aur har value ko stable banao.
 
 ## 3. Hook
 
 ### 3.1 Top level
 
-useContext woh idea hai jiska naam pehle lena chahiye. useContext ek hook hai. Use top pe bina shart ke call karo, phir jo value mili uspe branch karo. LinkedIn badge hamesha user hook call karta hai, phir name missing ho to signed-out return karta hai. Hook call ko if (signedIn) mein mat lapeto. Effects chapter ke rules of hooks yahan bhi lagte hain. Bolte waqt call ko value se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`useContext` ek hook hai, isliye use component ke top level par bina kisi shart ke call karo aur phir uski returned value par branch karo. LinkedIn badge pehle user hook call karta hai aur `name` missing hone par `"signed-out"` return karta hai. `useContext` ko kabhi `if (signedIn)` ke andar mat rakho—effects chapter ke Rules of Hooks yahan bhi lagte hain.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. useContext loading check ke return ke baad call hota hai. loading render pe hook skip hota hai aur order toot jaata hai. Pehle hook call karo, phir loading return karo. LinkedIn page spinner dikha sakti hai aur phir bhi useContext call kar chuki ho. Main useContext top pe call karta hoon, phir uski value pe branch karta hoon.
+Early `if (loading) return` check ke baad `useContext` call mat karo. Loading render par hook skip hone se call order toot jaata hai—pehle `useContext` call karo, phir loading spinner return karo.
 
 ### 3.2 Update
 
-Tools se pehle picture ka naam lo. Naam Updates hai. Context state ki jagah nahi leta. Provider state rakhta hai aur current value neeche deta hai. Consumers tab render hote hain jab woh value badle. LinkedIn theme button provider mein setTheme call karta hai, aur readers agli render pe dark dekhte hain. Consumer context set nahi kar sakta jab tak aapne value mein setter bhi na diya ho. theme aur setTheme dono pass karna theek hai. Us pair ko stable rakho ya setter alag karo agar updates shor hon. Bolte waqt provider state ko consumer se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Context state ki jagah nahi leta: provider khud `useState` rakhta hai aur current value neeche bhejta hai, aur state badalne par consumers re-render hote hain. LinkedIn theme button provider mein `setTheme` call karta hai, aur readers agle render par `"dark"` dekhte hain. `theme` aur `setTheme` dono pass karne (ya chhota custom hook dene) se consumers aasani se update trigger kar sakte hain.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Gehra button provider setter ki jagah module global likhta hai. Global render ko chhod deta hai, isliye kuch readers kabhi update nahi hote. setTheme ko provider value mein rakho ya chhote custom hook mein jo context use kare. Jo LinkedIn toggle global badle lekin badge na badle usne provider miss kiya. Main context ko provider ki state set karke update karta hoon, global likh kar nahi.
+Gehre nested button se provider ke setter ko call karne ki bajaye module-level global variable mat likho. Global variable React ke render cycle ko bypass kar deta hai jisse readers update nahi hote—Context ko hamesha provider ke andar state set karke hi update karo.
 
 ## 4. Kaise bolein
 
 ### 4.1 Ek sentence
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki The sentence kya hai. Context beech ko chhod kar value un kai door ke components tak pahunchata hai jo use padhein. Props tab saaf hain jab parent nazdeek ho. LinkedIn theme context ka example hai. Do Uber widgets ka pickup props ka example tha. Fallback ka zikr karo taaki use provider value se confuse na karo. Yeh bhi kaho ki useContext hook rules follow karta hai. Bolte waqt context ko props se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Aap Context ko saaf shabdon mein samjha sakte ho: yeh kai door ke consumers ke liye beech ke components ko skip karta hai, jabki parent paas hone par props zyada saaf rehte hain. LinkedIn ki theme (Context) aur Uber ke do widgets ke pickup (props) ka farq batao, aur yeh bhi jodo ki `createContext` ka argument sirf fallback hota hai aur `useContext` Rules of Hooks maanta hai.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai context har prop pass karne ka modern tarika hai. Yeh data flow chhupata hai aur extra renders jaga deta hai. Door ke reader wala test do. LinkedIn button label ko context nahi chahiye agar uske parent ke paas pehle se text ho. Main context door ki shared values ke liye use karta hoon. Props tab use karta hoon jab parent wahin ho.
+Yeh mat kaho ki "har prop pass karne ka modern tarika Context hai." Har jagah Context lagane se data flow chhup jaata hai aur faltu re-renders badhte hain—pehle distant-reader test lagao.
 
 ### 4.2 Model
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in child function ke aas paas current value save aur restore karta hai. React uski jagah consumers ko dubara render karti hai. ThemeContext.js aur UserContext.js LinkedIn cases print karte hain. Is let ko asli module mein copy karke context mat kaho. Woh global ban jayega. Prints andar, bahar, fallback, aur missing name dikhate hain. Bolte waqt model ko React context se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Yeh Node stand-in child function call ke aas-paas ek `current` value save aur restore karta hai, jabki asli React provider state badalne par consumers ko dubara render karta hai. `ThemeContext.js` aur `UserContext.js` bina browser ke inside, outside, fallback aur missing-name cases dikhate hain.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Sample ko LinkedIn ka private theme implementation bata diya jaata hai. Yeh light, dark, aur naam wali lesson hai. Kaho ek product theme aise pass kar sakta hai. LinkedIn signed-in naam aur theme ki picture hai, internal design nahi. File provide aur fallback ko model karti hai. Yeh private product design nahi hai.
+Is `let current` pattern ko asli module mein copy karke use Context mat kaho—woh ek shared global ban jayega. Saath hi in teaching examples (`light`, `dark`, `Asha`) ko LinkedIn ka private theme implementation mat batao.
 
 ## Speak it
 

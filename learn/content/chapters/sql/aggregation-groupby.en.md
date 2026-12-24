@@ -9,19 +9,19 @@ code: none
 
 ## Why it matters
 
-A list of sales is not yet an answer. You want one number per city. GROUP BY collapses the rows of one city into one group. SUM adds the quantities inside that group. HAVING keeps or drops the group after the add. Where you'll see this in a real job: a daily total per city, not every plate on its own line. An interviewer asks why Bengaluru disappeared, and whether WHERE would have done that job.
+A raw list of individual sales is rarely the final answer—usually you want one summary number per city. `GROUP BY` collapses all rows for each city into a single group, `SUM` adds up the quantities inside each group, and `HAVING` decides which groups to keep after the addition. In a real-world job, you report a daily total per city instead of printing every plate on its own line; in interviews, you are asked why Bengaluru disappeared from the output and whether `WHERE` could have done the same job.
 
 ## Definition
 
-An aggregate is a calculation over many rows that returns one value. SUM(qty) adds the qty column. COUNT(*) would count rows. AVG(qty) would divide the sum by the count. This query uses SUM. The three input rows are Chennai 2, Chennai 3, and Bengaluru 1.
+An aggregate function computes a single value across multiple rows: `SUM(qty)` totals the `qty` column, `COUNT(*)` counts rows, and `AVG(qty)` divides the sum by the count. This query uses `SUM` over three input rows: Chennai (`2`), Chennai (`3`), and Bengaluru (`1`).
 
-GROUP BY city makes one group per distinct city. Chennai's group holds 2 and 3. Bengaluru's group holds 1. After the grouping, the query has two groups, not three rows. SUM(qty) is 5 for Chennai and 1 for Bengaluru.
+`GROUP BY city` creates one bucket per distinct city—Chennai's group holds `2` and `3`, while Bengaluru's holds `1`. Once grouped, you have two groups rather than three rows, with `SUM(qty)` equal to `5` for Chennai and `1` for Bengaluru.
 
-HAVING filters groups. It runs after the aggregate. HAVING SUM(qty) >= 3 keeps Chennai, because 5 is at least 3. It drops Bengaluru, because 1 is not. WHERE would filter rows before the grouping. This script has no WHERE. If it had WHERE qty >= 3, the Chennai row of 2 would drop before the sum, and the Chennai total would be 3, which still passes HAVING. Bengaluru's 1 would drop too. That is a different result from the script, which sums first and then drops the small group.
+`HAVING` filters groups *after* aggregation: `HAVING SUM(qty) >= 3` keeps Chennai because `5` is at least `3`, and drops Bengaluru because `1` is not. By contrast, `WHERE` filters individual rows *before* grouping. This script has no `WHERE` clause; if it had `WHERE qty >= 3`, Chennai's row of `2` would be dropped before summing (leaving Chennai with `3`, which still passes `HAVING`) and Bengaluru's `1` would drop too—producing a different calculation from summing first and filtering small groups afterward.
 
-The alias plates is the name of the output column. The header is city|plates, not the text of the SUM expression. ORDER BY city sorts the groups that HAVING kept. Only Chennai remains, so the sort has one row.
+The alias `plates` names the output column, so the header prints `city|plates` instead of the raw `SUM(qty)` expression. `ORDER BY city` sorts whichever groups survive `HAVING`, though here only Chennai remains.
 
-Postgres refuses a selected column that is neither in the GROUP BY nor inside an aggregate. MySQL in ONLY_FULL_GROUP_BY mode does the same. Older MySQL, with that mode off, may pick an arbitrary qty for a bare column. SQLite has often allowed the bare column and picked one value. This SELECT lists city, and city is the group key, so the query is legal on MySQL, on Postgres, and on SQLite. SUM skips NULL. None of these quantities is NULL.
+Postgres rejects any selected column that is neither listed in `GROUP BY` nor wrapped in an aggregate function, and MySQL enforces the same rule when `ONLY_FULL_GROUP_BY` is enabled (older MySQL with that mode off, as well as SQLite, may pick an arbitrary value from the group). Here, `SELECT` only picks `city`—which is the `GROUP BY` key—so the query is valid across MySQL, Postgres, and SQLite. Note also that `SUM` ignores `NULL` values, though none of these quantities is `NULL`.
 
 ## Example
 

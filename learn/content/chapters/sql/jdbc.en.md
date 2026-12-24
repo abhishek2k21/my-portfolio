@@ -9,27 +9,19 @@ code: java
 
 ## Why it matters
 
-A Java program does not read the table by itself. It writes SQL and takes the answer from the database. Without JDBC you glue strings and hand them to the driver, and one quote changes the meaning of the whole query. Where you'll see this in a real job: login, search, and a fee update all go through this call. An interviewer asks why `?` keeps the quote out of the SQL text, and why rollback brings back 100 and 40.
+A Java program cannot read database tables directly—it sends SQL over a driver and reads back the results. If you concatenate user input straight into a SQL string instead of using JDBC properly, a single quote can rewrite the meaning of the entire query. In a real-world job, every login, search, and fee update passes through this layer; in interviews, you will be asked why `?` keeps quotes out of the SQL syntax and why a rollback restores `100` and `40`.
 
 ## Definition
 
-JDBC is the Java library that sends SQL to a database. You stay in Java. The database stays in SQL. JDBC is the bridge between them. Remember four objects. Connection opens the talk with the database. Statement sends one SQL string. PreparedStatement sends a query with `?`, and it binds the value separately. ResultSet brings the rows back.
+**JDBC** is the standard Java library for sending SQL to a database and reading back the response—you write Java, the database runs SQL, and JDBC bridges the two. Four core types do the work: `Connection` opens the session, `Statement` sends a plain SQL string, `PreparedStatement` sends a parameterized query with `?` placeholders and binds values separately, and `ResultSet` iterates over returned rows.
 
-A connection is built from a URL. The URL in this chapter is an H2 memory database, `jdbc:h2:mem:...`. The database goes away when the process stops. A MySQL URL looks like `jdbc:mysql://host/db`. The driver class is `com.mysql.cj.jdbc.Driver`. A Postgres URL looks like `jdbc:postgresql://host/db`. The driver class is `org.postgresql.Driver`. The PreparedStatement calls keep the same shape. The jar and the URL change. `setString` and `executeQuery` look the same on both engines.
+A `Connection` is opened from a JDBC URL. This chapter uses an in-memory H2 database (`jdbc:h2:mem:...`) that vanishes when the process exits, whereas MySQL uses `jdbc:mysql://host/db` (`com.mysql.cj.jdbc.Driver`) and Postgres uses `jdbc:postgresql://host/db` (`org.postgresql.Driver`). Only the JAR and URL change; `PreparedStatement` calls like `setString` and `executeQuery` stay identical across all three engines.
 
-`?` is a placeholder. The number starts at 1. It does not start at 0. `setString(1, name)` puts the value in the first slot. The driver does not glue the value into the SQL text with quotes. It sends the value in a separate packet. The database treats it as data.
+Placeholders (`?`) are 1-indexed (not 0-indexed), so `setString(1, name)` binds `name` to the first `?`. Instead of splicing the string into SQL with quotes, the driver sends the bound value separately so the database treats it strictly as data. In the unsafe version, concatenating `x' OR '1'='1` produces `WHERE name = 'x' OR '1'='1'`, closing the quote early and making `OR '1'='1'` true for every row—returning both Asha and Rahul. With `PreparedStatement`, that entire string is treated as a literal name, matching zero students and returning a count of `0`.
 
-The bad query glues strings. The name is `x' OR '1'='1`. The SQL becomes `WHERE name = 'x' OR '1'='1'`. The first quote closes early. `OR '1'='1'` is true for every row. That is why Asha and Rahul both come back. The prepared statement sends that same name as a value. No student has that whole name. The count is 0.
+Auto-commit is enabled by default in Java, making each statement its own transaction. Calling `setAutoCommit(false)` groups multiple statements—such as two `UPDATE`s—into one transaction so `rollback()` undoes both (restoring `100` and `40`), whereas `commit()` would save them. Because H2 can also roll back DDL inside a transaction, `CREATE` and `INSERT` run first while auto-commit is still on, before `setAutoCommit(false)` starts the update transaction.
 
-Auto-commit is on by default in Java. Each statement is its own small group. `setAutoCommit(false)` opens one longer group. The two UPDATE statements sit in that group. `rollback()` removes both. The print is 100, then 40. `commit()` would keep the group. This program rolls back.
-
-H2 can roll DDL back when it sits in the same transaction. That is why CREATE and INSERT run first, while auto-commit is still on. Then auto-commit turns off, and only the UPDATE statements enter the group. The comment in the program says this.
-
-`next()` on a ResultSet moves to the next row. `getString` and `getInt` read a column. The column number starts at 1. try-with-resources closes the connection and the statement at the end of the method. A connection left open shrinks the pool later. This lesson has no pool. One connection is enough.
-
-SQLException is a checked exception. This code says `throws Exception`, so main does not catch it. A real app catches it and does not show the SQL text to the user. A bad URL, a bad password, and a database that is down can all throw SQLException. Read the message. Do not run the query again blindly.
-
-MySQL and Postgres agree on this Java shape. They still differ on identifier case, on LIKE, and on the default isolation, as earlier chapters said. JDBC does not hide those differences. It carries the SQL. Bad SQL comes back as a driver error. Good SQL comes back as rows.
+On a `ResultSet`, `next()` advances to the next row, and `getString`/`getInt` read 1-indexed columns. Wrapping resources in `try-with-resources` ensures the `Connection` and statements close automatically when the block ends (preventing connection leaks in pooled apps). `SQLException` is a checked exception—while these demos declare `throws Exception` for brevity, production code catches it, logs details safely, and never leaks raw SQL to the user. Finally, remember that JDBC simply transports your SQL: MySQL and Postgres differences (identifier case, `LIKE`, default isolation) still apply.
 
 ## Example
 

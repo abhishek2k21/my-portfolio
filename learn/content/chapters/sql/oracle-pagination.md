@@ -10,39 +10,33 @@ template: concept
 
 ## Why it matters
 
-Bina order ke "pehli do rows" ka koi matlab nahi hota, kyunki storage ka order badal sakta hai. Purana Oracle `ROWNUM` order se pehle laga deta tha, isliye galat do rows chhoot jaati thi. Page ka wada ordered rows par hi tikta hai. Interviewer `FETCH FIRST`, `ROWNUM`, aur `LIMIT` alag poochta hai. Asli job mein Oracle 12c `ORDER BY id FETCH FIRST 2 ROWS ONLY` likhta hai, aur Postgres ya MySQL wahi page `LIMIT 2` se likhte hain.
+Bina `ORDER BY` ke "pehli do rows" maangne ka koi matlab nahi hota kyunki storage order kabhi bhi badal sakta hai. Purane Oracle versions mein `ROWNUM` sorting se *pehle* lag jaata tha, jisse query pehle koi bhi do rows pakad kar baad mein unhe sort karti thi aur galat page dikhati thi. Real-world job mein Oracle 12c+ `ORDER BY id FETCH FIRST 2 ROWS ONLY` use karta hai, jabki Postgres aur MySQL wahi kaam `LIMIT 2` se karte hain; interviews mein aapse `FETCH FIRST`, `ROWNUM`, aur `LIMIT` ke beech farak poochha jaata hai.
 
 ## Definition
 
-Pagination result ki ek page kaatti hai. English mein ise pagination kehte hain. Oracle 12c par pehli page `FETCH FIRST 2 ROWS ONLY` hai, `ORDER BY` ke baad. Purana code `ROWNUM` use karta tha, kyunki `FETCH FIRST` tab tha hi nahi. PostgreSQL aur MySQL `LIMIT` likhte hain. `DUAL` ek alag chhoti table hai, jisse Oracle `SELECT` ko `FROM` de sake.
+**Pagination** ka matlab hai kisi ordered result mein se rows ka ek page slice karna. Oracle 12c+ mein pehla page `ORDER BY` ke baad `FETCH FIRST 2 ROWS ONLY` likh kar nikaala jaata hai, jabki purana Oracle code `ROWNUM` pseudocolumn use karta tha kyunki tab `FETCH FIRST` nahi tha. PostgreSQL aur MySQL isi kaam ke liye `LIMIT` use karte hain, aur Oracle `DUAL` naam ki ek built-in single-row table deta hai taaki bina real table wali `SELECT` query ko bhi `FROM` mil sake.
 
-Chhota example: `ORDER BY id FETCH FIRST 2 ROWS ONLY` id ke hisaab se pehli do rows rakhta hai.
+Misal ke liye, `ORDER BY id FETCH FIRST 2 ROWS ONLY` `id` ke order mein pehli do rows lautaata hai.
 
 ## How it works
 
 ### Pehli tab matlab rakhti hai jab order ho
 
-`ORDER BY id` rows ko id ke hisaab se sajata hai. Uske bina pehli do rows woh ho sakti hain jo storage ne us waqt nikaali. Doosri baar wahi query doosri do rows de sakti hai. Page ka wada yeh hai ki chhote id pehle aayein. Isliye `FETCH` `ORDER BY` ke baad likha jaata hai. `FETCH FIRST 2 ROWS ONLY` us ordered set ki pehli do rows rakhta hai aur baaki chhod deta hai. `2` page ka size hai. `ONLY` kehta hai bas itni.
+`ORDER BY id` rows ko fix `id` order mein lagata hai; iske bina database koi bhi do rows lauta sakta hai jo storage se pehle mil jaayein. `ORDER BY` ke *baad* `FETCH FIRST 2 ROWS ONLY` likhne se pakka hota hai ki `2` rows ka slice us sorted list se hi liya jaayega (`ONLY` ka matlab hai sirf utni hi rows).
 
-Yeh 12c ka syntax hai. Usse pehle statement ke end par `FETCH FIRST` tha hi nahi. Shops purana `ROWNUM` likhti thi. Nayi query 12c ya uske baad `FETCH FIRST` likhti hai, kyunki order aur page ek hi level par rehte hain. Reader ko andar wali query nahi padhni padti.
-
-Doosri page `OFFSET` se shuru hoti hai. `OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY` pehli do chhod kar agli do leta hai. Is chapter ka sample pehli page hai, isliye `OFFSET` yahan number nahi dikhata. Idea yahi hai ki cut ordered set par lagta hai, random rows par nahi.
+Yeh syntax Oracle 12c mein aaya—isse pehle developers ko sorted query ko ek subquery mein daal kar bahar `ROWNUM` lagana padta tha. Agle pages ke liye iske saath `OFFSET` lagaya jaata hai (jaise `OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY`, jo pehli do rows chhod kar agli do leta hai).
 
 ### ROWNUM order se pehle lagta tha
 
-`ROWNUM` ek pseudocolumn hai. Woh number us query level par tab milta hai jab row result mein aati hai, usi level ke `ORDER BY` se pehle. `WHERE ROWNUM <= 2 ORDER BY id` pehle koi bhi do rows pakad leta hai, phir un do ko sort karta hai. Poori table ka chhota id us do mein ho yeh zaroori nahi. Page galat ho jaati hai, chahe `ORDER BY` likha dikhe.
+`ROWNUM` ek pseudocolumn hai jo har row ko tab milta hai jab woh us query level ke result mein aati hai—yani usi level ke `ORDER BY` se *pehle*. `WHERE ROWNUM <= 2 ORDER BY id` pehle koi bhi do rows pakad leta hai aur phir sirf unhi do ko sort karta hai, jisse galat page aata hai bhale hi `ORDER BY` likha ho.
 
-Purana sahi code order ko andar rakhta tha aur `ROWNUM` ko bahar.
-
-Andar `SELECT id, holder FROM cards ORDER BY id` poori ordered list banata hai. Bahar `WHERE ROWNUM <= 2` us list ki pehli do rows rakhta hai. Nest isliye tha kyunki `ROWNUM` aur `ORDER BY` ek hi level par ulte padte the. `FETCH FIRST` wahi ulatne ko hata deta hai. 12c par naya code nest nahi maangta. Purana code padhte waqt nest dhoondho. Seedha `ROWNUM` aur `ORDER BY` ek level par ho to page par shak karo.
-
-`ROWNUM` `1` se shuru hota hai, us level ki pehli result row par. `ROWNUM = 2` akeli condition aksar kuch nahi laati, kyunki `1` mile bina `2` assign nahi hota. `<= 2` pehli do ko ek saath rakhta hai. Yeh bhi purane code ka jaal hai. `FETCH FIRST` yeh `1` wala jaal nahi rakhta.
+12c se pehle ke code mein iska sahi tarika tha ki inner subquery mein sort kiya jaaye (`SELECT id, holder FROM cards ORDER BY id`) aur outer query mein `WHERE ROWNUM <= 2` lagaya jaaye. Saath hi, `ROWNUM` `1` se shuru hota hai aur tabhi badhta hai jab row `WHERE` pass kare, isliye akela `WHERE ROWNUM = 2` kuch nahi lautaata kyunki row `1` kabhi pass hi nahi hoti. `FETCH FIRST` in dono traps ko khatam kar deta hai.
 
 ### DUAL aur LIMIT
 
-Oracle ka `SELECT` ko `FROM` chahiye. `DUAL` ek row wali table hai jo Oracle deta hai, taaki `SELECT 1 AS n FROM DUAL` ke paas ek row ho. Bina `FROM` ke statement Oracle par nahi chalti. PostgreSQL `SELECT 1` bina `FROM` ke chala sakta hai. MySQL bhi. `FROM DUAL` un par `dual` naam ki table dhoondhta hai, jo aam schema mein hoti nahi. `DUAL` sirf Oracle ka chhota helper hai. Page ki query `cards` se aati hai. `DUAL` tab aata hai jab koi table na ho aur ek number chahiye ho.
+Oracle mein har `SELECT` ke saath `FROM` hona zaroori hai, isliye Oracle `DUAL` naam ki ek-row table deta hai taaki `SELECT 1 AS n FROM DUAL` chal sake. PostgreSQL aur MySQL mein aap bina `FROM` ke seedhe `SELECT 1` chala sakte hain.
 
-PostgreSQL aur MySQL pehli do rows `ORDER BY id LIMIT 2` se likhte hain. `LIMIT` bhi `ORDER BY` ke baad matlab rakhta hai. Bina order ke `LIMIT 2` bhi koi bhi do rows de sakta hai. Syntax alag hai, wada wahi hai: ordered set ki pehli n rows. Oracle 12c woh wada `FETCH FIRST` se likhta hai. Purana Oracle `ROWNUM` aur nest se likhta tha.
+Pagination ke liye PostgreSQL aur MySQL `ORDER BY id LIMIT 2` likhte hain. `FETCH FIRST` ki tarah `LIMIT 2` bhi tabhi reliable page deta hai jab usse pehle `ORDER BY` laga ho.
 
 | | FETCH FIRST | ROWNUM | LIMIT |
 | --- | --- | --- | --- |

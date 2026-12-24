@@ -9,25 +9,17 @@ code: none
 
 ## Why it matters
 
-Join, GROUP BY, HAVING, and the window were separate chapters. The college office asks for them on one database. The course desk asks which course has collected a fee of 40 or more. The city desk asks for that city's running total, and it keeps every student line. Where you'll see this in a real job: two reports come off one enroll table. In this lesson Java has 2 seats and a total of 80. The SQL course fee is 30, so HAVING removes it. Chennai's running total is 10, then 50, then 90.
+Earlier chapters covered joins, `GROUP BY`, `HAVING`, and window functions separately—this college office capstone brings them all together on one schema. The course desk wants to know which courses have collected at least 40 in fees, while the city desk wants a running fee total per city without collapsing individual student rows. In a real-world job, multiple reports often pull from the same `enroll` table: here, `Java` finishes with 2 seats and a total of `80`, `SQL` is filtered out by `HAVING` because its total is `30`, and Chennai's running total climbs `10`, `50`, `90`.
 
 ## Definition
 
-This capstone joins three tables: student, course, and enroll. student holds the name and the city. course holds the title. enroll says which student is in which course, and what the fee is.
+This capstone joins three tables: `student` (name and city), `course` (title), and `enroll` (which student enrolled in which course and for what fee). Across the dataset there are three students, two courses, and four enrollments: Meera from Chennai is in Java (`40`) and SQL (`10`), Arun from Chennai is in Java (`40`), and Leela from Pune is in SQL (`20`).
 
-Meera is from Chennai. She is in Java at fee 40, and in SQL at fee 10. Arun is from Chennai, only Java, fee 40. Leela is from Pune, only SQL, fee 20. There are four enroll rows. There are three students. There are two courses.
+The first report aggregates by course. Joining `enroll` to `course` attaches each course title, `GROUP BY c.title` collapses each course into one row, `COUNT(*)` counts seats, and `SUM(e.fee)` totals the fees—giving `Java` 2 seats and `80`, and `SQL` a total of `30`. `HAVING SUM(e.fee) >= 40` runs *after* grouping and keeps `Java` (`80`) while dropping `SQL` (`30`). (Using `WHERE` instead would filter individual rows *before* summing, whereas `HAVING` lets `10` and `20` sum to `30` first and then drops the group.)
 
-The first report is by course. The join matches enroll to course so the title can appear. GROUP BY title turns each course into one row. COUNT is the seats. SUM is the fee total. Java has two people, 40 and 40, so the seats are 2 and the total is 80. SQL has Meera at 10 and Leela at 20, so the total is 30.
+The second report aggregates by city using a window function so every student row stays visible. `SUM(e.fee) OVER (PARTITION BY s.city ORDER BY e.fee, s.name)` keeps a separate running total per city in `(fee, name)` order: in Chennai, Meera's `10` gives `10`, Arun's `40` gives `50`, and Meera's `40` gives `90`; in Pune, Leela's `20` stands alone at `20`. Notice that the `ORDER BY` inside `OVER` controls the running total calculation, whereas the outer `ORDER BY s.city, e.fee, s.name` controls the display order.
 
-HAVING runs after the group. The test is SUM(fee) >= 40. Java's 80 passes. SQL's 30 fails. SQL leaves the output. WHERE would do a different job. WHERE removes a row before the group. HAVING removes the group after the sum. This script uses HAVING, so 10 and 20 enter the sum first, and then the whole group leaves.
-
-The second report is by city. A window keeps the row. PARTITION BY city keeps a separate total for each city. ORDER BY fee, then name, is the order inside that city. SUM(fee) OVER writes the sum so far, in that order. In Chennai, Meera's 10 comes first, running 10. Then Arun's 40, running 50. Then Meera's other 40, running 90. In Pune, Leela's 20 is alone, running 20. 90 is the sum of three fees. The seat count is 2, and it lives in the first report.
-
-The window's ORDER BY and the query's ORDER BY do different jobs. The window order builds the running sum. The query order builds the print order. In this script both use city, fee, and name, so the print and the running total show up in one order. Drop the query ORDER BY, and the numbers stay stuck to the same rows, while the print order can change.
-
-Each script gets a new SQLite database. The second script does not create a course table, because the window does not need the title. The Java row from the first script is absent from the second script. The second script inserts student and enroll itself.
-
-MySQL and Postgres agree on this shape when OVER is available. Postgres knows OVER. MySQL 8 knows OVER. MySQL 5.7 errors on OVER. SQLite runs this script, and the CI pipe table is that result. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. The names here are simple, so all three accept them.
+Each script runs on a fresh SQLite database, so the second script creates and populates `student` and `enroll` on its own without needing `course`. Both Postgres and MySQL 8+ support `OVER` (older MySQL 5.7 does not), and the simple lowercase identifiers work identically across SQLite, Postgres, and MySQL.
 
 ## Example
 

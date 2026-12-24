@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Asli mail server test mein chalaoge to har run email bhej degi, aur fee network pe depend karegi. Bina mock ke aap `Mailer` ko `null` chhod dete ho aur `fee()` pe test gir jaata hai. Interviewer poochta hai ki `when` aur `verify` alag kya karte hain. Asli job mein mail ka test stub se fee 40 leta hai aur `send("Meera")` verify karta hai, aur yeh page in tests ko start nahi karta.
+Agar aap tests mein asli mail server chalaoge, to har run pe asli emails jayengi aur fee network pe depend karegi; aur agar `Mailer` ko bina mock ke `null` chhod doge, to `fee()` call karte hi test crash ho jayega. Interviews mein `when` aur `verify` ka farq isliye poochha jaata hai kyunki asli job mein mail test `when` se fee `40` stub karta hai aur `verify` se `send("Meera")` call pakadta hai.
 
 ## Definition
 
-Mockito ek library hai jo interface ka mock banati hai aur uski calls record karti hai. English mein ise mock kehte hain. `@ExtendWith(MockitoExtension.class)` test se pehle mock taiyaar karta hai. `@Mock Mailer mailer` field ko mock se bharta hai. `when(mailer.fee()).thenReturn(40)` fee ka jawab 40 rakhta hai. `verify(mailer).send("Meera")` dekhta hai ki `send` Meera ke saath hui. Library `mockito-junit-jupiter` `5.14.2` hai. `@Test` alag se `junit-jupiter` `5.11.4` se aata hai, kyunki Mockito annotation khud runner nahi hai.
+Mockito ek mocking library hai jo kisi interface ka fake (mock) object banati hai aur uspe hone wali saari calls record karti hai. `@ExtendWith(MockitoExtension.class)` test se pehle `@Mock` fields ko taiyaar karta hai, `when(mailer.fee()).thenReturn(40)` return value stub karta hai, aur `verify(mailer).send("Meera")` check karta hai ki `send` sach mein `"Meera"` ke saath call hui ya nahi.
+
+Iske liye `mockito-junit-jupiter` `5.14.2` ke saath `junit-jupiter` `5.11.4` chahiye hota hai, kyunki `@Test` annotation JUnit se hi aati hai.
 
 ## How it works
 
 ### Extension mock ko null nahi rehne deti
 
-`@Mock` akela field ko bhar nahi deta. Koi cheez test se pehle Mockito ko bolti hai ki annotations padho. Woh cheez `MockitoExtension` hai. `@ExtendWith(MockitoExtension.class)` class pe lagta hai, method pe nahi, kyunki saare tests ko wahi setup chahiye. Extension har test se pehle naya mock banati hai. `mailer` `null` nahi rehta. Bina extension ke `mailer.fee()` `NullPointerException` pe girta hai, aur woh fail galat sawal hai. Aap stub nahi, null pakad rahe hote ho.
+Sirf `@Mock` likh dene se field apne aap nahi bharti—kisi ko Mockito ko bolna padta hai ki test se pehle annotations scan kare. Class ke upar `@ExtendWith(MockitoExtension.class)` lagane se har test ke pehle `mailer` ka naya mock ban jaata hai aur woh `null` nahi rehta; bina extension ke `mailer.fee()` turant `NullPointerException` dekar gir jayega.
 
-`Mailer` ek interface hai. `fee` int lautati hai. `send` naam leti hai aur kuch nahi lautati. Mock asli class nahi hai. Woh Mockito ki banayi hui class hai jo calls yaad rakhti hai. Asli SMTP server start nahi hota. Test sirf yeh poochta hai ki aapne fee padi aur Meera ko send kaha.
+Yahan `Mailer` ek interface hai jisme `fee()` `int` lautata hai aur `send(String)` kuch return nahi karta. Mockito bina kisi asli SMTP server ko start kiye memory mein ek mock object bana deta hai jo calls yaad rakhta hai.
 
 ### when jawab rakhta hai, verify call padhta hai
 
-`when(mailer.fee()).thenReturn(40)` stub hai. Jab test `mailer.fee()` call kare, mock 40 lautata hai. 40 lesson number hai, kisi company ki rate card nahi. Bina `when` ke `fee()` default 0 lautati hai, kyunki int ka default 0 hai. 0 bhi ek number hai. Aap use 40 se alag tabhi pakadte ho jab stub likha ho. `thenReturn` usi call pe lagta hai jo `when` ke andar hai. Doosri method pe yeh stub nahi lagta. `send` ka stub alag hota, aur yahan `send` ka stub hai hi nahi, kyunki `send` kuch lautati nahi. Use `verify` dekhta hai.
+`when(mailer.fee()).thenReturn(40)` ek **stub** hai: jab bhi test `mailer.fee()` call karega, mock `40` lautayega. Bina stub ke `fee()` Java ka default `0` lautata hai, jo galat setup ko chhupa sakta hai. `thenReturn(40)` sirf `fee()` pe lagta hai; `send` kuch return nahi karta isliye use stub karne ke bajaye `verify` se check karte hain.
 
-`verify(mailer).send("Meera")` kehta hai ki `send` ek baar Meera ke saath hui. Call hui hi nahi, to verify fail hota hai. Call `"Meera"` ki jagah `"Asha"` se hui, to verify fail hota hai, kyunki argument match nahi karta. `verify` count bhi dekh sakta hai. Default ek call hai. Do baar `send` karoge to default verify fail ho sakta hai. Is test mein `send` ek baar hai.
-
-Order yeh hai: pehle stub, phir call, phir verify. Stub ke bina call galat number laati hai. Call ke bina verify ke paas dekhne ko kuch nahi. `assertEquals(40, mailer.fee())` stub ka jawab check karta hai. `verify` side effect check karta hai. Dono alag sawal hain. Fee sahi ho aur send na ho, to pehla assert pass ho sakta hai aur verify fail. Report dono ko alag dikhati hai jab woh alag lines hon.
+`verify(mailer).send("Meera")` check karta hai ki `send` ek baar exact `"Meera"` argument ke saath call hui. Agar `send` call hi na ho, `"Asha"` ke saath ho, ya do baar ho jaaye, to `verify` fail ho jaata hai. Hamesha **stub -> call -> verify** ka order rakho: `assertEquals(40, mailer.fee())` return value check karta hai aur `verify` side effect, isliye dono alag sawal hain.
 
 ### pom do libraries jodta hai
 
-`org.mockito:mockito-junit-jupiter:5.14.2` extension aur Mockito core laata hai. `@Test` usme nahi hai. `@Test` `junit-jupiter` `5.11.4` se aata hai, jo pichhli classes mein tha. Dono test scope pe rehti hain. Sirf Mockito lagaoge to `@Test` compile nahi hoga. Sirf JUnit lagaoge to `MockitoExtension` nahi milegi. Version `5.14.2` pin hai taaki `when` aur `verify` ka package same rahe. `org.mockito.Mockito` se static import `when` aur `verify` laata hai. Poora naam har line pe likhoge to stub aur check chhup jaate hain.
+`org.mockito:mockito-junit-jupiter:5.14.2` Mockito core aur `MockitoExtension` laata hai, jabki `@Test` aur assertions `junit-jupiter` `5.11.4` se aate hain—dono `test` scope mein rehte hain. `org.mockito.Mockito` se `when` aur `verify` ko static import karne se test code saaf aur padhne layak rehta hai.
 
 | | when / thenReturn | verify |
 | --- | --- | --- |

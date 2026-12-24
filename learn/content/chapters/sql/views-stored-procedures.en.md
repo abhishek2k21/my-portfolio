@@ -9,29 +9,21 @@ code: none
 
 ## Why it matters
 
-You write the same filter again and again: price at least 100. Repeat that WHERE in every query, and one day someone writes 80. A view gives that SELECT a name. Where you'll see this in a real job: a report, a screen, and another team all read that name, without every column of the base table. An interviewer asks whether a view is a copy of the rows, and why a procedure header is different on MySQL and Postgres.
+Repeating the same `price >= 100` filter across dozens of queries is error-prone—sooner or later someone types `80` instead of `100`. A **view** gives that `SELECT` query a reusable name. In a real-world job, multiple reports, UI screens, and teams query that named view without needing access to every column of the underlying table; in interviews, you will be asked whether a view stores a copy of the rows and why stored procedure headers differ between MySQL and Postgres.
 
 ## Definition
 
-A view is a saved SELECT. You write the view's name. The engine runs the inner SELECT and returns the current rows. Change the base table, and the next read shows the new number. The view did not freeze the old 120.
+A **view** is a saved `SELECT` query, not a separate copy of the rows. Whenever you query the view's name, the database runs the underlying `SELECT` and returns the live rows—so if you update the base table, the next read through the view immediately reflects the new value instead of freezing the old `120`.
 
-The view in this lesson is `costly`. It takes name and price from dish where the price is at least 100. Dosa at 120 comes in. Idli at 40 stays out, because 40 is smaller. The output is one line: dosa and 120.
+In this lesson, the view `costly` selects `name` and `price` from `dish` where `price >= 100`. That keeps `dosa` at `120` and excludes `idli` at `40`, returning `dosa|120`. `CREATE VIEW` works the same way across SQLite, Postgres, and MySQL (`CREATE VIEW name AS SELECT ...`), and you query it in a `FROM` clause just like a regular table.
 
-CREATE VIEW runs on SQLite, Postgres, and MySQL. The shape matches on all three: CREATE VIEW name AS SELECT .... Reading matches too: SELECT columns FROM view_name. A view sits in the FROM clause the way a table sits there.
+A **stored procedure** is a named block of SQL statements stored inside the database engine so an application can run multiple steps in a single call. Because SQLite has no `CREATE PROCEDURE` support, this CI build only executes the view script.
 
-A stored procedure is a named block that runs inside the engine. You keep several statements together, and the app makes one call. This CI run does not execute a procedure. SQLite has no CREATE PROCEDURE. The build runs only the view script.
+In MySQL, you create a procedure with `CREATE PROCEDURE`, wrap its body in `BEGIN ... END`, invoke it with `CALL`, and mark parameters as `IN`, `OUT`, or `INOUT` (where `OUT` returns a value to the caller). In Postgres, the traditional approach is `CREATE FUNCTION` using `plpgsql`, invoked inside a `SELECT` like `SELECT cheap_count()`—though since Postgres 11, `CREATE PROCEDURE` with `CALL` is also supported. Because delimiters, `BEGIN/END` blocks, and parameter modes differ, you cannot copy a MySQL procedure header straight into Postgres.
 
-A MySQL procedure is created with CREATE PROCEDURE. The body sits between BEGIN and END. The call word is CALL. An argument can be IN, OUT, or INOUT. An OUT argument returns a value to the app after the call.
+The core distinction is simple: a view is a read-only question (a saved `SELECT`), whereas a procedure is an action that can perform writes. While a simple single-table view without `GROUP BY` is sometimes updatable in Postgres and MySQL, inserting through a filtered view like `costly` can insert rows that the view itself immediately hides (unless guarded by `WITH CHECK OPTION`). As a rule, read from views and write directly to the base table.
 
-On Postgres the usual form is CREATE FUNCTION. The language is plpgsql. You call the function inside SELECT, as in SELECT cheap_count(). From Postgres 11, CREATE PROCEDURE exists too, and its call word is CALL. Do not paste a MySQL header and expect the first line to match. BEGIN/END, the delimiter, and the argument mode are different. A MySQL procedure dropped into Postgres will not keep that header.
-
-The split is direct. A view is a question. A procedure is a piece of work, and that work can include writes. Reading a view leaves the table as it is, unless you run UPDATE through the view. A procedure can change the table.
-
-A simple view of one table, with no GROUP BY, is sometimes updatable on Postgres and on MySQL. `costly` has a WHERE. An INSERT through that kind of view can land a row the view itself will hide. In this course, read the view. Write the dish table. WITH CHECK OPTION, on some engines, stops an update from pushing a row out of the view. This script does not need that clause, because the write goes to the base table.
-
-On the job a view hides columns. The team needs name and price. A cost column lives on the base table. You grant SELECT on the view, and you withhold it on the table. A procedure earns its place when several statements must share one transaction, and every app must use the same order. A small filter is a view. A long piece of work is a procedure or a function. Keep those two tools apart.
-
-MySQL and Postgres agree on the view. They disagree on the procedure header. SQLite runs the view and has no procedure. The checked piece in this build is the view.
+In production, views are also used for column-level access control—for instance, granting `SELECT` on a view with `name` and `price` while hiding a sensitive `cost` column on the base table. Stored procedures shine when multiple writes must share one transaction in a fixed order across different apps. MySQL and Postgres agree on views, disagree on procedure headers, and SQLite runs only the view checked by this build.
 
 ## Example
 

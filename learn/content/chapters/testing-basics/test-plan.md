@@ -10,35 +10,35 @@ template: concept
 
 ## Why it matters
 
-Cases ki lambi list yeh nahi kehti ki payments is round mein hain ya nahi. Log maan lete hain jo list mein nahi woh bhi check ho gaya. Ek page andar, bahar, risk, environment, aur rukne ki line likhta hai. Interviewer scope aur exit ek saans mein maangta hai. Asli job mein login is round mein hai aur payments bahar hain, yeh tabhi sach hai jab dono lines likhi hon.
+Test cases ki lambi list yeh nahi batati ki payments is round mein shamil hain ya nahi—log aksar maan lete hain ki jo list mein nahi hai woh bhi kisi tarah check ho gaya hoga. Ek page ka test plan saaf likhta hai ki kya andar hai, kya bahar hai, risk kya hai, environment kaun sa hai, aur testing kab rukegi. Interviews mein scope aur exit ek saath poochhe jaate hain, kyunki asli job mein "login andar hai aur payments bahar" tabhi pakka hota hai jab dono lines likhi hon.
 
 ## Definition
 
-Test plan ek page hai jo kehta hai is round mein kya check hoga, kya nahi hoga, risk kya hai, environment kaun sa hai, aur aap kab rukoge. English mein ise test plan kehte hain. Yeh cases ka dher nahi hai. Cases alag list hain. Plan unka faisla hai.
+Test plan ek chhota ek-page ka decision document hai jo batata hai ki is round mein kya test hoga, kya nahi hoga, main risks kya hain, environment kaun sa hai, aur testing kab rukegi. Yeh test cases ka dher nahi hai—detailed cases alag list mein rehte hain, jabki plan is round ke faisle record karta hai.
 
-Chhota example: `scope:login` andar hai. `out:payments` bahar hai. Risk yeh hai ki password rule galat ho. Environment lesson build aur demo user hai. Exit `no-open-blocker` hai. Paanch lines, paanch faisle.
+Chhota example: `scope:login` andar hai, `out:payments` bahar hai, risk yeh hai ki galat password rule kisi ko login na kar de, environment staging build aur demo user hai, aur exit `no-open-blocker` hai. Paanch saaf lines, paanch pakke faisle.
 
 ## How it works
 
 ### Andar aur bahar
 
-Scope verbs se likho, vague naam se nahi. Is round mein login check hoga: page khule, demo user andar aaye, galat password bahar rahe. Itna ek line mein bola ja sake. Payments is round mein nahi. Bahar likhna sharm ki baat nahi hai. Bahar wali line plan ka sabse useful hissa ho sakti hai. Sirf andar likhoge to log payments ko bhi cover maan lenge. Closure mein wahi bahar wali line wapas aati hai. Plan mein payments bahar hon aur report mein payments cover dikhen to plan jhootha ho gaya.
+Scope ko vague naam dene ki jagah clear actions se likho—jaise "is round mein login check hoga: page khule, demo user login kare, aur galat password block rahe." Yeh batana ki payments scope se bahar hain utna hi zaroori hai jitna andar wale items likhna; agar aap sirf andar ki cheezein likhoge to baaki log payments ko bhi covered maan lenge aur closure report mein contradiction aa jayega.
 
-Bahar ka reason bhi ek line hai. Is lesson mein payments isliye bahar hain kyunki unka result har run pe naya ho sakta hai aur is page ka time login pe hai. Reason likhe bina "baad mein" khali shabd hai. Owner ka naam ho to likho kaun agle round mein payments uthayega. Naam na ho to likho owner missing hai. Chhupana baad mein mushkil banata hai, kyunki team sochti hai aapne haath laga liya.
+Har out-of-scope item ke saath ek line ka reason zaroor likho—jaise "payments bahar hain kyunki is build mein payment gateway connected nahi hai aur is round ka time login pe hai." Bina wajah "baad mein" likhna khali shabd hai; agar agle round ka owner tay hai to naam likho, aur nahi hai to likho ki owner missing hai.
 
 ### Risk aur environment
 
-Risk ek concrete line hai, "login risky" nahi. Lesson risk: galat password sahi user ko andar kar de. Yeh line case ban sakti hai. "Risky" case nahi banta, kyunki expected result nahi niklta. Risk scope ke andar hona chahiye. Payments ka risk is page pe nahi, kyunki payments bahar hain. Bahar ke risk ko andar ka kaam mat banao.
+Risk ko "login risky hai" jaisi vague line ki jagah ek concrete scenario ki tarah likho, jaise "galat password sahi user ko login na kar de"—kyunki isi se seedha test case nikalta hai. Risks ko hamesha apne scope ke andar rakho; kyunki payments bahar hain, payments ka risk is page pe nahi aayega.
 
-Environment woh jagah hai jahan run hoga. Lesson build, demo user, aur wahi password note jo shared secret mein hai, chat mein nahi. Live payment is environment mein nahi hai, kyunki payments scope se bahar hain. Environment likhe bina do log do builds pe chala sakte hain aur alag result ko product ka bug maan sakte hain. Build id plan pe ho to baad ki report usi se milti hai. Id na ho to aap yaad pe depend karte ho, aur yaad release ka record nahi hai. Demo user ka naam likho, password mat likho. Password shared secret mein rehta hai. Plan pe sirf itna ho ki access hai ya missing hai.
+Environment mein exact details likho: build ID (jaise staging `v1.4`), demo user ka naam, aur password kahan rakha hai (shared secret mein, kabhi chat ya plan mein paste nahi). Build ID likhe bina do log alag builds chala kar environment ke farq ko product bug samajh baithenge.
 
-Plan ko cases se isliye alag rakho kyunki case yeh batata hai ek behaviour kaise dikhega, aur plan yeh batata hai is round mein kaun sa behaviour aayega hi nahi. Payments ka ek bhi case is page pe mat likho. Use bahar ki line mein rakho. Andar ke login cases plan ke neeche alag list mein reh sakte hain. List lambi ho to bhi plan ek page ka rehta hai. Page ka faisla badle to scope badla, list apne aap nahi. Is farq se pehla jawab paanch lines hota hai, das pages nahi. Login ke cases us list mein tab aate hain jab yeh paanch lines likh chuki hon.
+Plan ko test cases ke dher se alag rakho: test case batata hai ek behaviour kaise chalega, jabki plan tay karta hai ki is round mein kaun se behaviours aayenge hi nahi. Neeche login cases ki list lambi ho sakti hai, par plan ek hi saaf page ka rehta hai.
 
 ### Kab rukna hai
 
-Exit woh line hai jispe round rukta hai. Model `exit:no-open-blocker` print karta hai. Yeh wahi stop hai jo pehle chapter mein check ke ant pe thi. Plan use isliye dobara likhta hai taaki execution ke din koi naya rule na ghadhe. Blocker open ho to rukna allowed nahi. Cases khatam ho gaye hon aur blocker open ho to bhi exit nahi milti. Plan yeh promise nahi karta ki bug zero hain. Woh kehta hai is scope ka blocker open nahi bacha.
+Exit line tay karti hai ki yeh round kab ruk sakta hai—yahan `exit:no-open-blocker`. Plan mein ise pehle se likh dene se release wale din koi naya rule nahi ghadh sakta. Agar saare test cases chal chuke hon par koi blocker bug abhi bhi open ho, to exit poori nahi hui aur rukna allowed nahi hai. Exit yeh promise nahi karta ki zero bugs hain; yeh sirf itna kehta hai ki is scope mein koi blocker open nahi bacha.
 
-Plan ek page pe isliye rehta hai kyunki paanch faisle ek nazar mein dikhne chahiye. Das pages mein scope ek line mein nahi milta. Cases ki file alag reh sakti hai. Plan un cases ka dher nahi hai. Dher yeh nahi batata kya bahar hai, kaun sa risk pehle hai, kaun si build hai, aur kab rukna hai. Interview mein pehla jawab wahi paanch lines hain. Lambi kahani uske baad aati hai, unki jagah nahi.
+Plan ko ek page ka rakhne se paanchon faisle ek nazar mein dikh jaate hain, jabki das page ka document ya cases ka dher kabhi nahi batata ki kya bahar hai, kaun sa risk pehle hai, kaun si build hai, aur kab rukna hai.
 
 | | Test plan | Pile of cases |
 | --- | --- | --- |

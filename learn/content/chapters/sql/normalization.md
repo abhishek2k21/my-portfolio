@@ -9,27 +9,25 @@ code: none
 
 ## Why it matters
 
-Dosa ki price 120 hai. Menu us 120 ko do rows mein rakhta hai, Bengaluru pe ek baar aur Chennai pe ek baar. Aap ek row badalte ho aur doosri bhool jaate ho. Ab menu jhoot bolta hai. Normalization is dohraav ko hatata hai. Asli job mein price, fee, aur address isi tarah do jagah likhe jaate hain, phir reports alag number dikhati hain. Interviewer poochta hai ki fact kis column pe depend karta hai.
+Maan lijiye `dosa` ki price 120 rupaye hai, aur aapka menu table is `120` ko do alag rows mein store karta hai—ek baar Bengaluru ke liye aur ek baar Chennai ke liye. Agar aap ek row update karein aur doosri bhool jaayein, to aapka menu khud ko contradict karne lagta hai. Normalization isi tarah ki duplication ko khatam karta hai. Real-world job mein price, fee, ya address aksar do jagah likh diye jaate hain, jisse do reports alag-alag numbers dikhati hain; interviews mein aapse poochha jaata hai ki koi fact asal mein kis column par depend karta hai.
 
 ## Definition
 
-Normalization ka matlab hai ek fact ek hi jagah rehta hai. Yahan fact yeh hai: dosa ki price 120 hai. City alag fact hai: yeh dish is city mein banti hai. Dono facts ek hi row mein chipak jaayein, to price har city ke saath dohrati hai.
+Normalization ka matlab hai ki har fact sirf ek hi jagah store hona chahiye. Yahan `dosa` ki price `120` hai yeh ek fact hai, aur `dosa` kis city mein milta hai yeh ek alag fact hai. Jab dono facts ek hi row mein chipak jaate hain, to price har city ke saath repeat hone lagti hai.
 
-Pehli table teen rows hai. Dosa Bengaluru 120. Dosa Chennai 120. Idli Chennai 40. Cells ek-ek value rakhte hain. Yahi pehli normal form ki seedhi shart hai. Problem cells ki nahi hai. Problem yeh hai ki 120 do jagah likha hai.
+Pehli table mein teen rows hain: Bengaluru mein `dosa` `120` par, Chennai mein `dosa` `120` par, aur Chennai mein `idli` `40` par. Har cell mein ek hi value hai, jo First Normal Form (1NF) ki basic shart poori karta hai. Cells mein koi dikkat nahi hai—asli problem yeh hai ki `120` do jagah likha hua hai.
 
-Key (dish, city) ho to price dish pe depend karti hai. City badalne se price nahi badalti. Key ka sirf ek hissa price ko decide karta hai. Isi ko partial dependency kehte hain. Doosri normal form kehti hai: jo fact poori key pe depend na kare, use alag table mein le jao.
+Agar hum `(dish, city)` ko key maanein, to price sirf `dish` par depend karti hai; city badalne se price nahi badalti. Kyunki price key ke sirf ek hisse par depend karti hai, ise **partial dependency** kehte hain. Second Normal Form (2NF) kehti hai ki jo fact poori key par depend na kare, use apni alag table mein le jaana chahiye.
 
-Teesri normal form ka practical point yahi hai. Jo fact dish pe depend kare, city pe nahi, woh dish ke saath rehta hai. Price dish table mein ek baar rehti hai. City doosri table mein rehti hai, aur dish id ki taraf point karti hai.
+Third Normal Form (3NF) isi idea ko ek kadam aage le jaati hai: jo fact dish par depend karta hai aur city par nahi, woh dish ke saath hi rehna chahiye. Isliye price `dish` table mein ek baar rehti hai, jabki har city doosri table mein rehti hai aur `dish.id` ki taraf point karti hai.
 
-Doosri shape yeh hai. dish mein dosa ka id 1 hai aur price 120 hai. idli ka id 2 hai aur price 40 hai. served mein teen lines hain: 1 Bengaluru, 1 Chennai, 2 Chennai. Join inhe pehli table ki teen lines mein jodta hai. Output wahi hai. Badlav ki jagah ek hai.
+Normalized design mein `dish` table mein `dosa` (`id` 1, price `120`) aur `idli` (`id` 2, price `40`) hote hain, aur `served` table mein teen rows hoti hain: `(1, 'Bengaluru')`, `(1, 'Chennai')`, aur `(2, 'Chennai')`. Dono ko join karne par bilkul wahi teen lines wapas mil jaati hain, bas ab price edit karne ki jagah sirf ek hai.
 
-Ek aur picture, bina nayi grid ke. Student, department, aur department ka head. Head department pe depend karta hai, student pe nahi. Head ko har student row pe likhoge, to ek head badalne pe kai rows chhooni padengi. Head ko department row pe rakho. Student sirf department id rakhe. Yahi transitive dependency hai. Teesri normal form use todti hai.
+Bina extra table ke 3NF ko samajhne ke liye ek student, uska department, aur us department ke head ka example lein. Head department par depend karta hai, student par nahi. Agar aap head ka naam har student row par likh denge, to ek head badalne par kai student rows update karni padengi. Head ko department row par rakhein aur student mein sirf `department_id` rakhein—yahi **transitive dependency** ko todna hai, aur yahi 3NF karta hai.
 
-MySQL aur Postgres aapke liye normalize nahi karte. Tables aap chunte ho. Engine join chala deta hai. Woh yeh nahi kehta ki 120 do baar galat hai.
+MySQL aur Postgres aapke liye tables normalize nahi karte—schema aap khud design karte hain aur engine bas join chala deta hai, bina yeh bataye ki `120` ko do baar likhna galat hai. Foreign key `served.dish_id` ko `dish.id` se jodti hai, jise Postgres aur MySQL InnoDB by default enforce karte hain, jabki SQLite `REFERENCES` syntax accept kar leta hai aur use sirf tab enforce karta hai jab `PRAGMA foreign_keys = ON` ho. Kyunki is script mein saari IDs valid hain, teeno engines wahi teen lines print karte hain; agar aap galat ID daalein to Postgres aur MySQL InnoDB error denge, jabki SQLite bina pragma on kiye us row ko accept kar lega.
 
-Foreign key served.dish_id ko dish.id se baandhti hai. Postgres is reference ko enforce karta hai. MySQL InnoDB bhi enforce karta hai. SQLite REFERENCES likh leta hai, aur enforce tab karta hai jab foreign_keys pragma on ho. Is script ki ids sahi hain, isliye teeno pe output wahi teen lines hain. Galat id daaloge, to Postgres aur MySQL InnoDB error denge. SQLite pragma off ho to woh row chali jaayegi.
-
-Kab price do jagah rakhte ho? Jab aapne join ki cost naapi ho, aur report us copy ke bina time pe na aati ho. Usse pehle ek fact ek jagah. Copy purani ho jaati hai. Join purana nahi hota, kyunki woh abhi ki row padhta hai.
+Aap ek price ko do jagah kab rakhte hain? Sirf tab jab aapne production mein join ki cost measure ki ho aur prove kiya ho ki denormalized copy ke bina report time par nahi aa rahi. Tab tak ek fact ko ek hi jagah rakhein—copy purani ho sakti hai, lekin join hamesha live row padhta hai.
 
 ## Example
 

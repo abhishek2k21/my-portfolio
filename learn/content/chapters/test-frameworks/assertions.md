@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Aankh se `40` padh loge to ek galat `20` bhi theek lag sakta hai, kyunki koi line expected aur actual ko saath nahi rakhti. Exception ka type galat ho aur aap phir bhi pass bol do, to galat error production tak chala jaata hai. Interviewer poochta hai ki `assertEquals` ke arguments kis order mein hain aur `assertThrows` kya pakadta hai. Asli job mein fee ka check expected 40 maangta hai aur blank input ka check exception ka type maangta hai, aur yeh page in tests ko start nahi karta.
+Agar aap sirf aankh se output padhoge to galat `20` bhi `40` jaisa lag sakta hai, kyunki koi line expected aur actual ko saath rakh kar compare nahi karti. Isi tarah agar exception ka type galat ho aur test phir bhi pass dikh jaaye, to galat error handling seedha production mein pahunch jaati hai. Interviews mein `assertEquals` ke arguments ka order aur `assertThrows` ka kaam aksar poochha jaata hai, kyunki asli job mein fee check ko exact expected `40` aur invalid input ko exact exception type chahiye hota hai.
 
 ## Definition
 
-Assertion woh call hai jo expected aur actual ko compare karti hai aur barabar na hon to test fail kar deti hai. English mein ise assertion kehte hain. `assertEquals` do numbers maangta hai. `assertThrows` ek exception class aur ek lambda maangta hai. Chhota example: `assertEquals(40, price(2))` fee check karta hai, aur `assertThrows(IllegalArgumentException.class, () -> price(0))` zero cards ko reject karta hai. Dono alag `@Test` methods hain. Fail ka message expected aur actual dono dikhata hai, sirf ek word `fail` nahi.
+Assertion ek aisi call hai jo expected aur actual values ko compare karti hai aur match na hone par test ko turant fail kar deti hai. `assertEquals` do values compare karta hai, jabki `assertThrows` ek exception class aur ek lambda lekar verify karta hai ki code sahi exception phenk raha hai ya nahi.
+
+Chhota example: `assertEquals(40, price(2))` fee check karta hai, aur `assertThrows(IllegalArgumentException.class, () -> price(0))` zero cards ko reject karta hai. Dono alag `@Test` methods hote hain, aur fail hone par console sirf `fail` nahi, balki expected aur actual dono dikhata hai.
 
 ## How it works
 
 ### assertEquals expected pehle rakhta hai
 
-`assertEquals(40, price(2))` mein 40 expected hai aur `price(2)` actual hai. Order isliye fixed hai kyunki failure ka message in dono ko naam dekar dikhata hai. Expected pehli jagah ho to message kehta hai ki aapne 40 manga aur code ne kuch aur diya. Actual pehle likh doge to message ulta padhta hai aur aap sahi number ko galat samajh baithte ho. `price` do cards pe 20 guna karta hai, isliye `price(2)` 40 hota hai. Barabar hon to method pass hota hai. `price(2)` agar 20 lautaaye, to assertion fail hoti hai aur method rukta hai. Agla assertion usi method mein ho to woh chalta hi nahi. Isliye fee ka check aur reject ka check do methods hain.
+`assertEquals(40, price(2))` mein `40` expected value hai aur `price(2)` actual value. Yeh order fixed hai kyunki JUnit failure message isi hisaab se banata hai—agar aap actual value pehle likh doge to message ulta padhega aur aap sahi number ko galat samajh sakte ho. Kyunki `price` cards ko `20` se multiply karta hai, `price(2)` `40` dekar pass hota hai; agar woh `20` de, to assertion turant fail ho jaata hai aur usi method ki aage ki lines nahi chaltin—isliye fee aur reject check do alag methods mein rakhte hain.
 
-Message mein expected aur actual dono aate hain. Aap console pe sirf `fail` nahi dekhte. Aap dekhte ho kaun sa number manga tha aur kaun sa aaya. Yahi wajah hai ki assertion `if` se print karne se alag hai. `if` aapko khud word likhwaata hai. Assertion library word aur numbers khud banati hai. Aap unhe har test mein dubara nahi likhte.
+`if` statement se khud `fail` print karne ke bajaye assertion library khud expected aur actual dono values saaf message mein dikha deti hai, taaki har test mein boilerplate code na likhna pade.
 
 ### assertThrows type pakadta hai
 
-`assertThrows(IllegalArgumentException.class, () -> price(0))` do cheezein maangta hai. Pehli exception ka class object hai. Doosri woh lambda hai jo code chalati hai. Lambda isliye hai kyunki assertion ko call khud chalani hai. Aap pehle `price(0)` chala doge to exception test ke bahar nikal jaayegi aur `assertThrows` use pakad hi nahi paayega. Lambda ke andar call tab chalti hai jab assertion taiyaar ho.
+`assertThrows(IllegalArgumentException.class, () -> price(0))` do cheezein leta hai: pehli expected exception ki class, aur doosri ek lambda jo code ko chalati hai. Lambda isliye zaroori hai kyunki assertion ko call khud apne try/catch ke andar chalani hoti hai—agar aap pehle hi `price(0)` call kar doge to exception test method se bahar nikal jayegi aur `assertThrows` use pakad hi nahi payega.
 
-`price` zero se kam ya zero cards pe `IllegalArgumentException` throw karti hai, kyunki zero cards ki fee 0 hoti hai aur 0 ek asli order nahi hai. Message `"cards"` batata hai ki kaun sa argument kharab hai. `assertThrows` type match kare to test pass hota hai. Type `RuntimeException` ki jagah `IllegalArgumentException` isliye likha hai kyunki bahut si galatiyan `RuntimeException` hain. Bahut chauda type galat bug ko bhi pass kar deta hai. Lambda kuch throw hi na kare to assertion fail hoti hai. Chup chaap 0 lautaana pass nahi hai. Exception ka message alag se check ho sakta hai. Is chapter ka fact type hai. Message ki poori line baad ka tight check hai.
+Yahan `price` zero ya kam cards pe `IllegalArgumentException` phenkta hai kyunki zero cards ka order valid nahi hai, aur `"cards"` batata hai kaun sa argument galat hai. `RuntimeException.class` jaise bade type ke bajaye `IllegalArgumentException.class` likhne se koi aur galat bug galti se pass nahi hota; aur agar lambda bina kuch phenke `0` lauta de, to `assertThrows` test ko fail kar deta hai.
 
 ### Dono checks alag methods hain
 
-`twoCardsCostForty` sirf fee ka number dekhta hai. `zeroCardsIsRejected` sirf exception ka type dekhta hai. Ek method mein dono hon to pehla fail doosre ko chhupa deta hai. `price` ek hi jagah rule rakhti hai, taaki test copy karke alag hisaab na lagaaye. Test production code ko call karta hai. Test khud `if` se `pass` print nahi karta. `@Test` runner ko method dikhata hai, jaise pichhle chapter mein tha. Yahan naya hissa assertion ka shape hai.
-
-`price` ka `if` production rule hai. Woh test ka result print nahi karta. Woh galat input pe exception phenkta hai aur sahi input pe number lautata hai. Test un dono raaston ko alag methods se pakadta hai.
+`twoCardsCostForty` sirf fee ka number check karta hai aur `zeroCardsIsRejected` sirf exception ka type—dono ko ek method mein rakhne se pehla failure doosre ko chhupa dega. `price` ke andar ka `if` production validation hai, test result print karne ke liye nahi; `@Test` runner ko dono methods dikhata hai, aur `Assertions.assertEquals` / `assertThrows` ke static imports har line pe poora class naam likhne se bachate hain.
 
 | | assertEquals | assertThrows |
 | --- | --- | --- |

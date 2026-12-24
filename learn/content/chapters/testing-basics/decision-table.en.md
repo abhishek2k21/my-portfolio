@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Two yes-or-no facts hide inside a paragraph. "Allow a known user with the right password, otherwise deny" does not show whether an unknown user was considered. A table turns each combination into a row. An interviewer asks for the row that would have stayed hidden. Where you'll see this in a real job: a login rule or a refund rule stays unfinished until every yes-or-no has an action written down.
+Two yes-or-no conditions easily hide inside a single sentence—saying "allow a known user with the right password, otherwise deny" doesn't show whether anyone actually thought through an unknown user. A decision table turns every combination into its own visible row, which is why interviewers ask for the hidden row that prose would have glossed over. On a real team, a login or refund rule isn't finished until every yes-or-no combination has an explicit action written down.
 
 ## Definition
 
-A decision table is a list of conditions and the action for each combination. The English term is decision table. Two yes-or-no facts can make four combinations. The table does not let them hide. When a combination has the same action, you may keep it as one row, but that row has to stay visible.
+A decision table is a structured grid that lists all input conditions alongside the expected action for each combination. With two yes-or-no conditions, there are four possible combinations, and the table keeps every one of them visible so nothing gets overlooked. When two combinations produce the exact same action, you can collapse them into one row, provided you explicitly document why.
 
-Tiny example: a known user and the right password allow. A known user and the wrong password deny. An unknown user denies. Three rows, three actions. The password does not change the action for an unknown user, so that case does not stay hidden.
+For example, in a login rule: a known user with the right password is allowed, a known user with the wrong password is denied, and an unknown user is denied regardless of password—giving three visible rows where the unknown-user case never stays hidden.
 
 ## How it works
 
 ### A paragraph hides a case
 
-In one sentence, "and" and "otherwise" are read too fast. The reader remembers the allow path and treats the rest as otherwise. Otherwise can hold two facts: the password is wrong, or the user is not known. Both can deny, and the reason still differs. A table puts the condition above and the action below. Each row is a case. An empty row is visible. An empty spot in a paragraph is not. Bring a rule with two yes-or-no facts into a table, not into one long line.
+In a single sentence, words like "and" and "otherwise" are easy to skim past. Readers remember the happy "allow" path and mentally lump everything else into "otherwise," even though "otherwise" actually hides two distinct reasons: a wrong password versus an unknown user. Both end in `deny`, yet the underlying condition differs. A decision table puts conditions in columns and each combination on its own row, making any missing case immediately obvious in a way a paragraph never does.
 
-Login has two facts: the user is known or not, and the password is right or not. Four combinations exist when both facts always matter. In this lesson the password does not change the action for an unknown user. Right or wrong, the action is deny. You may join those two password rows into one row. A join is allowed when the action is the same. Write the join down: "unknown user, password does not matter, deny." Delete the row in silence and the reader thinks you forgot. The model prints three lines: allow, deny, deny. The third line is the unknown user. The password there is false, and the prose says true would still deny.
+Login depends on two facts: whether the user is known, and whether the password is right. Together they form four combinations, though here the password doesn't change the outcome for an unknown user—right or wrong, the action is `deny`. Because the action is identical, you can collapse those two unknown-user rows into one, as long as you write down the rule: "unknown user, password does not matter, deny." Dropping a row silently makes reviewers think you forgot it, whereas documenting the collapse keeps all cases accounted for.
 
 ### A different action keeps its own row
 
-The refund rule has two facts: paid or not, and shipped or not. Paid and not shipped is a refund. Paid and shipped is deny, because the goods have left. The model prints those two rows. An unpaid order is also deny, because nothing was paid. That third row stays on the paper so it does not hide. The model does not print it, because the lesson's two paid rows are the ones whose actions differ. Drop the third row from the paper and you can treat an unpaid order as a refund. That is the hidden case.
+A refund rule also depends on two facts: whether the order is paid, and whether it has shipped. Paid and not shipped results in `refund`, while paid and shipped results in `deny` because the goods have already left. An unpaid order is also `deny` because nothing was collected, and keeping that third row on the table ensures nobody accidentally treats an unpaid order as eligible for a refund.
 
-Name the row by the action, not by C1. `allow`, `deny`, and `refund` read straight. Each row can become a case. The conditions are the preconditions. The action is the expected result. Do not mix two actions in one row. Allow and deny together leave a fail that cannot say which fact broke. Rows with the same action join only when you write down which fact does not matter.
+Name each row by its action (`allow`, `deny`, `refund`) rather than an abstract code like `C1` so the table reads clearly at a glance. Each row maps directly to a test case—the conditions become preconditions and the action becomes the expected result. Never mix two actions like `allow` and `deny` into one row, because a failure wouldn't tell you which condition broke, and only collapse rows when you explicitly note which condition doesn't affect the outcome.
 
 ### Impossible and the same action
 
-Sometimes the system cannot produce a combination. Mark it impossible and write the reason in one line. Do not erase it in silence. Impossible and "not in this round" are different. The first cannot happen. The second belongs to a later round. Do not use one word for both. An unknown user is not impossible in login. It is an everyday case, so the deny row is required. The collapse exists only because the password does not change that row's action. If an unknown user with the right password had a different action, such as creating an account, the collapse would break. A different action means a different row.
+Sometimes a combination is genuinely impossible in the system—when that happens, mark it `impossible` with a one-line reason instead of silently deleting it. Keep "impossible" distinct from "out of scope for this round": impossible means the system cannot produce that state, while out of scope means it belongs to a later phase. An unknown user in login is not impossible; it is an everyday case that needs its `deny` row. Collapsing only works when the extra condition truly doesn't change the action; if an unknown user with a valid password triggered account creation instead, the actions would differ and the row would have to split.
 
-Do not grow the table until nobody will read it. Two facts are enough for this chapter. A third fact multiplies the combinations, which is why you join same-action rows in writing. Join without writing and the combinations look fewer than they are, and a case hides. Write the action next to each row, so you can count whether a row is missing.
+Keep your tables focused so people actually read them. Two conditions are plenty here; adding a third condition doubles the combinations to eight, which is why documented collapses are so helpful. Always write the action next to every row so you can count at a glance whether any combination is missing.
 
 | | Paragraph of facts | Decision table |
 | --- | --- | --- |

@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-Jo sale aisi dish ka naam le jo maujood hi nahi, woh tooti hui row hai. Jo doosri dish id 1 phir se use kare, woh bhi tooti hai, kyunki aap nahi bata sakte 1 kaun si row hai. Constraints woh rules hain jo engine write pe check karta hai. Asli job mein sale ek dish id rakhti hai, aur database sale ko mana kar deta hai jab woh dish gayab ho. Interviewer poochta hai kaun si key row ko pehchanti hai, aur kaun si key sirf doosri row ki taraf point karti hai.
+Agar koi sale aisi dish ka naam le jo database mein maujood hi nahi hai, to woh ek broken row hai. Isi tarah agar doosri dish `id` 1 ko dubara use kar le, to woh bhi galat hai kyunki phir aap pata nahi laga sakte ki `1` kis row ki baat kar raha hai. Constraints woh rules hain jinhe engine har write par check karta hai. Real-world job mein `sale` table ek `dish_id` store karti hai aur agar woh dish missing ho to database us sale ko reject kar deta hai; interviews mein bhi aksar poochha jaata hai ki kaun si key row ko identify karti hai aur kaun si sirf doosri table ki row ki taraf point karti hai.
 
 ## Definition
 
-Primary key ek row ko pehchanti hai. dish mein id primary key hai. id 1 dosa hai. Doosri row 1 use nahi kar sakti. Primary key unique hoti hai, aur null nahi hoti. NOT NULL woh rule hai ki cell mein value honi chahiye. name TEXT NOT NULL ka matlab hai har dish ka naam hai. qty INTEGER NOT NULL ka matlab hai har sale ki quantity hai.
+Primary key ek table mein har row ko uniquely pehchanti hai. `dish` table mein `id` primary key hai: `id` 1 `dosa` ka hai, isliye koi doosri row `1` use nahi kar sakti. Primary key hamesha unique hoti hai aur null nahi ho sakti, jahan `NOT NULL` ka matlab hai ki cell mein koi value hona zaroori hai—jaise `name TEXT NOT NULL` ensure karta hai ki har dish ka naam ho aur `qty INTEGER NOT NULL` ensure karta hai ki har sale ki quantity ho.
 
-Foreign key doosri table ki primary key ki taraf point karti hai. sale.dish_id REFERENCES dish(id) kehta hai ki dish_id ka number woh id hona chahiye jo dish mein maujood ho. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti. UNIQUE primary key ka cousin hai: values dohra nahi sakti, aur table ke paas ek se zyada UNIQUE rules ho sakte hain. Primary key phir bhi ek hoti hai.
+Foreign key doosri table ki primary key ki taraf point karti hai. `sale.dish_id REFERENCES dish(id)` ka matlab hai ki `dish_id` mein wahi number aa sakta hai jo `dish` ke `id` column mein pehle se maujood ho—yahan sale dish ki taraf point karti hai, dish khud ki taraf nahi. `UNIQUE` primary key ka cousin hai jisme values repeat nahi ho saktin, aur ek table mein ek se zyada `UNIQUE` rules ho sakte hain, jabki primary key sirf ek hi hoti hai.
 
-Build SQLite ko foreign keys on karke chalata hai. dish_id 9 ka insert fail hota, kyunki kisi dish ki id 9 nahi hai. Yeh script woh failing insert nahi karti. Failed statement build rok deta hai, isliye script woh row dikhati hai jo pass kare. Postgres foreign key enforce karta hai. MySQL InnoDB enforce karta hai. Purana MyISAM storage nahi karta tha. SQLite foreign keys off chhodta hai jab tak connection na maange, aur yeh runner PRAGMA foreign_keys = ON se maangta hai.
+Build system SQLite ko foreign keys on karke chalata hai. Agar hum `dish_id` 9 insert karte to woh fail ho jaata kyunki kisi dish ki `id` 9 nahi hai, aur ek failed statement poora build rok deta hai, isliye script sirf valid row dikhati hai. Postgres aur MySQL InnoDB foreign keys ko by default enforce karte hain (purana MyISAM storage nahi karta tha), jabki SQLite inhe off rakhta hai jab tak connection `PRAGMA foreign_keys = ON` na chalaye—aur yeh runner wahi karta hai.
 
-Jab foreign key enforce ho, dosa ko delete karna mana hai agar sale uski taraf point karti ho. Yeh script delete nahi karti. Woh dosa insert karti hai, dish 1 ke liye ek sale qty 2 ke saath insert karti hai, aur unhe join karti hai taaki aap pair dekh sako.
+Jab foreign keys enforced hon, to `dosa` ko delete karna bhi mana hota hai agar koi sale uski taraf point kar rahi ho. Yeh script delete nahi karti; yeh `dosa` insert karti hai, dish `1` ke liye `qty` 2 ki ek sale record karti hai, aur dono ko join karke aapko unka linked pair dikhati hai.
 
 ## Example
 

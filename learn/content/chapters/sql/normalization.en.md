@@ -9,27 +9,25 @@ code: none
 
 ## Why it matters
 
-The dosa price is 120. The menu stores that 120 on two rows, once for Bengaluru and once for Chennai. You change one row and forget the other. The menu then lies. Normalization removes that repeat. Where you'll see this in a real job: a price, a fee, or an address gets written in two places, and two reports show two numbers. An interviewer asks which column a fact depends on.
+Suppose `dosa` costs 120 rupees, and your menu table stores that `120` on two separate rows—once for Bengaluru and once for Chennai. If you update one row and forget the other, your menu now contradicts itself. Normalization eliminates that kind of duplication. In a real-world job, a price, fee, or address gets duplicated across tables, causing two different reports to show two different numbers; in interviews, you will be asked which column a given fact actually depends on.
 
 ## Definition
 
-Normalization means one fact lives in one place. The fact here is that dosa costs 120. The city is a different fact: this dish is served in this city. When both facts sit on one row, the price repeats with every city.
+Normalization means storing each fact in exactly one place. Here, the fact that `dosa` costs `120` is separate from the fact that `dosa` is served in a particular city. When both facts live on the same row, the price gets repeated for every city where the dish is sold.
 
-The first table has three rows. Dosa in Bengaluru at 120. Dosa in Chennai at 120. Idli in Chennai at 40. Each cell holds one value. That is the plain rule of first normal form. The cells are fine. The 120 is written in two places.
+In the first table, there are three rows: `dosa` in Bengaluru at `120`, `dosa` in Chennai at `120`, and `idli` in Chennai at `40`. Every cell holds a single value, which satisfies the basic rule of First Normal Form (1NF). The cells themselves are fine—the problem is that `120` is written in two places.
 
-Take the key as (dish, city). The price depends on the dish. A different city does not change the price. Only part of the key decides the price. That is a partial dependency. Second normal form says: a fact that does not depend on the whole key moves to its own table.
+If we treat `(dish, city)` as the composite key, notice that the price depends only on `dish`; changing the city does not change the price. Because the price depends on only part of the key, that is a **partial dependency**. Second Normal Form (2NF) says that any fact not depending on the entire key should move to its own table.
 
-The practical point of third normal form is the same idea one step further. A fact that depends on the dish, and does not depend on the city, lives with the dish. The price lives once on the dish table. The city lives in a second table and points at the dish id.
+Third Normal Form (3NF) carries that same idea one step further: any fact that depends on the dish rather than the city belongs with the dish. So the price lives once in the `dish` table, while each city lives in a second table and points back to `dish.id`.
 
-The second shape is this. In dish, dosa is id 1 at 120, and idli is id 2 at 40. served has three lines: 1 Bengaluru, 1 Chennai, 2 Chennai. The join rebuilds the three lines of the first table. The output matches. There is one place to edit.
+In the normalized design, `dish` holds `dosa` (`id` 1, price `120`) and `idli` (`id` 2, price `40`), while `served` holds three rows: `(1, 'Bengaluru')`, `(1, 'Chennai')`, and `(2, 'Chennai')`. Joining them rebuilds the exact same three-row output, except now there is only one place to edit a price.
 
-One more picture, with no extra grid. A student, a department, and the head of that department. The head depends on the department. The head does not depend on the student. Write the head on every student row, and one new head means many rows to touch. Keep the head on the department row. The student keeps only the department id. That is a transitive dependency. Third normal form breaks it.
+To picture 3NF without another table, think of a student, a department, and the department head. The head depends on the department, not on the student. If you write the head's name on every student row, changing one department head forces you to update dozens of student rows. Keeping the head on the department row while the student stores only `department_id` eliminates that **transitive dependency**, which is exactly what 3NF breaks.
 
-MySQL and Postgres do not normalize for you. You choose the tables. The engine runs the join. It does not tell you that a repeated 120 is wrong.
+MySQL and Postgres do not normalize tables for you—you choose the schema, and the engine simply runs the join without warning you that repeating `120` is a design flaw. A foreign key links `served.dish_id` to `dish.id`, which Postgres and MySQL InnoDB enforce automatically, while SQLite accepts the `REFERENCES` syntax and enforces it only when `PRAGMA foreign_keys = ON` is enabled. Since all IDs in this script are valid, all three engines return the same three lines; if you insert an invalid ID, Postgres and MySQL InnoDB raise an error, whereas SQLite accepts it unless the pragma is on.
 
-A foreign key ties served.dish_id to dish.id. Postgres enforces that reference. MySQL InnoDB enforces it too. SQLite accepts the REFERENCES clause and enforces it when the foreign_keys pragma is on. The ids in this script are valid, so all three print the same three lines. Insert a bad id, and Postgres and MySQL InnoDB raise an error. With the SQLite pragma off, that row is accepted.
-
-When do you store a price in two places? After you have measured a join, and the report misses its time without the copy. Until then, one fact lives in one place. A copy goes stale. A join reads the current row.
+When should you intentionally store a price in two places? Only after you have measured a join in production and proven that a report misses its latency target without a denormalized copy. Until then, keep one fact in one place—copies go stale, while a join always reads the live row.
 
 ## Example
 

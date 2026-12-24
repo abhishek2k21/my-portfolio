@@ -9,19 +9,17 @@ code: none
 
 ## Why it matters
 
-If every request reads the users table, the database gets tired. The same row is asked for again and again. Keep it in memory under a key, and the next request skips the table. Where you'll see this in a real job: a profile, a menu, and a session all come from this copy. An interviewer asks what happens on a cache miss, and why an old value sticks after the table changes.
+If every incoming request hits the `users` table directly, the database quickly becomes a bottleneck because the same rows are fetched over and over. Keeping frequently read items in memory under a fast lookup key lets subsequent requests skip the database entirely. In a real-world job, user profiles, menus, and sessions are served from this cache layer; in interviews, you will be asked what happens on a cache miss and why a stale value lingers after the underlying table changes.
 
 ## Definition
 
-Redis is an in-memory store. The data lives in RAM. A key is a name. A value is the data under that name. The key in this lesson is `menu:1` and the value is `dosa`. GET `menu:1` returns `dosa` on a server. SET writes a new value on that same key.
+**Redis** is an in-memory key-value store where data lives in RAM—a key is a lookup name (such as `menu:1`), and a value is the data stored under it (such as `dosa`). On a live Redis server, `GET menu:1` returns `dosa`, and `SET` overwrites that key with a new value.
 
-This build has no Redis server. The query that gets checked is the SQL lookup of that same pair. The `cache` table holds key and value. A primary key means one row for one key. A second SET does not add a second row. It replaces the value. INSERT adds a row. SET replaces. Keep that difference.
+Because this build has no Redis server, the checked query uses a SQL `cache` table with `key` as the primary key and `value` as the stored string. Just like Redis `SET` replaces an existing key's value rather than adding a duplicate row (unlike `INSERT`), each key maps to at most one entry.
 
-A cache can be empty. That is a miss. The app asks the cache for `user:7` first. The key is absent, so the app reads the users table, stores the row in the cache, and returns that row. The cache does not take the table's place. The table is the source. In this course MySQL and Postgres are the source. Redis is the fast copy.
+When the app checks the cache for `user:7` and the key is absent, that is a **cache miss**. The app falls back to the `users` table, writes the fetched row into the cache, and returns it. The cache never replaces the database table—MySQL or Postgres remains the source of truth, and Redis is simply the fast copy.
 
-A cache can be old. The name changed in the table, and the key still holds the old name. That is stale. After the update, DEL the key, or SET the new value. Forget that, and the next GET lies. TTL ends a key after a time. After EXPIRE, GET returns nothing. The app reads the table again.
-
-Redis can lose a memory value on a crash, unless you have saved it to disk. RDB and AOF write to disk. In this course they are not the source. The source is the table.
+A cached value becomes **stale** when the table changes while the cache still holds the old string. After updating the table, you must either `DEL` the key or `SET` the updated value, or future `GET` calls will serve outdated data. You can also set a **TTL** (time-to-live) with `EXPIRE` so the key automatically vanishes after a number of seconds, forcing the next request to refresh from the table. While Redis supports disk persistence via RDB and AOF, the relational table remains the authoritative source here.
 
 :::diagram
 title: Cache first, table on a miss
@@ -30,7 +28,7 @@ lane: app | cache user:7 | miss
 lane: app | users table | fill cache | return row
 :::
 
-The commands are short. SET key value. GET key. DEL key. EXPIRE key seconds. The checked piece of this chapter is a lookup like GET, written in SQL. One string is enough here.
+The core commands are concise—`SET key value`, `GET key`, `DEL key`, and `EXPIRE key seconds`—and the checked query in this chapter mirrors `GET` as a simple SQL lookup.
 
 ## Example
 

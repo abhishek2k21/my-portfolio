@@ -9,17 +9,17 @@ tags: [react, effect, useEffect, rules-of-hooks]
 
 ## Introduction
 
-An effect woh idea hai jiska naam pehle lena chahiye. Effect woh code hai jo screen paint hone ke baad chalta hai, taaki React ke bahar ki cheez se sync rahe, jaise timer, subscription, ya network call. Woh cleanup function return kar sakta hai. WhatsApp chat screen pe aane ke baad subscribe kar sakta hai, aur sample jab woh kaam shuru aur band hota hai to subscribe,cleanup print karta hai. Agar kaam click ki wajah se ho, woh event hai. Agar woh paint ke baad screen ko bahar ki duniya se sync kare, woh effect hai. Hook woh function hai jiska naam use se shuru hota hai. useEffect woh hook hai jo yeh paint-ke-baad ka kaam register karta hai. React hooks ko call order se yaad rakhti hai. Bolte waqt effect ko event se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Effect woh code hai jo screen paint hone ke baad chalta hai, taaki aapka component timers, subscriptions ya network calls jaise external systems ke saath sync mein rahe—aur yeh ek cleanup function bhi return kar sakta hai. WhatsApp chat message thread screen par aane ke baad subscribe karta hai, aur hamara sample kaam shuru aur band hone par `subscribe,cleanup` print karta hai. Agar koi kaam user ke click se trigger hota hai, to woh event handler mein jaata hai; agar woh paint ke baad screen ko bahar ki duniya se sync karta hai, to woh `useEffect` mein jaata hai. Effects aur event handlers ko alag-alag samjho.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Subscription render ke dauran shuru ho jaati hai, isliye har render naya socket kholti hai. Render ko pure description rehna chahiye. Render ke dauran side effects aapki soch se zyada baar chalte hain. Subscribe ko effect mein rakho, aur aisi cleanup return karo jo socket band kare. WhatsApp sample subscribe karke cleanup karta hai, description banate waqt socket kholne ki jagah. Effect paint ke baad chalta hai aur cleanup return kar sakta hai. Main render ke dauran subscribe nahi karta.
+Render ke dauran kabhi subscription shuru mat karo, warna har re-render par ek aur naya socket khul jayega. Render ko ek pure UI description rehna chahiye—render ke dauran side effects aapki ummeed se kahin zyada baar chalte hain. `subscribe` call ko `useEffect` ke andar rakho aur ek cleanup function return karo jo socket band kare.
 
 ## 1. Paint ke baad
 
 ### 1.1 Effect ki definition
 
-After paint woh idea hai jiska naam pehle lena chahiye. useEffect ek function register karta hai jise React browser ke paint ke baad chalati hai, us waqt nahi jab component description return kar raha ho. WhatsApp thread messages paint karta hai, phir effect subscribe karta hai, jo sample subscribe shabd se dikhata hai. Model effect ko turant chalata hai taaki print dikhe. Asli React paint ke baad tak rukti hai. Comment concept-model kehta hai. Network, timers, aur subscriptions yahan hain. Message ka text render mein banta hai. Bolte waqt render ko effect se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`useEffect` ek aisa function register karta hai jise React browser ke paint karne ke baad chalata hai, us waqt nahi jab component apni UI description return kar raha ho. WhatsApp thread pehle messages paint karta hai, phir effect subscribe karta hai (`subscribe` hamare sample mein). Hamara Node model effect ko turant chalata hai taaki output dikhe, jabki asli React paint ke baad tak rukta hai. Network requests, timers aur subscriptions effects mein aate hain; display text calculate karna render mein aata hai.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Effect bina dependency plan ke har run pe state set karta hai, aur screen hamesha update hoti rehti hai. State update phir render karti hai, jo effect phir chalata hai, jo phir update karta hai. State tabhi set karo jab bahar ka data sach mein badla ho, aur asli dependencies likho. Jo WhatsApp unread counter bina shart state set kare woh ghoomega. Use tab set karna chahiye jab socket ka count badle. Effects bahar se sync karte hain. Woh doosra render nahi hain, aur unhe loop nahi banana chahiye.
+Bina dependency plan ke effect ke andar bina condition `setState` call mat karo, warna infinite loop ban jayega: state update se re-render hoga, jo effect ko phir chalayega, jo state ko phir update karega. State sirf tab update karo jab bahar ka data sach mein badla ho, aur apni asli dependencies sahi se list karo.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Effect subscribe karta hai aur cleanup function return karta hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -49,17 +49,17 @@ subscribe,cleanup
 
 ### 1.2 Cleanup
 
-Tools se pehle picture ka naam lo. Naam Cleanup hai. Cleanup woh function hai jo aap effect se return karte ho. React use effect ke dobara chalne se pehle aur component ke jaate waqt call karti hai. WhatsApp sample subscribe,cleanup print karta hai, jo start phir stop hai. Agar aap returned function hata do, log sirf subscribe kahega aur purana kaam rukega nahi. Model stop ko haath se call karta hai. React cleanup ko dependency change aur unmount pe khud call karti hai. Bolte waqt subscribe ko cleanup se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Cleanup woh function hai jo aap effect se return karte ho. React use effect ke dubara chalne se theek pehle aur component ke unmount hone par call karta hai. Hamara WhatsApp sample `subscribe,cleanup` (pehle start, phir stop) print karta hai; agar aap returned cleanup function hata doge, to purani subscription khuli reh jayegi. Asli React mein aap `stop()` haath se call nahi karte—React dependency badalne aur unmount par cleanup apne aap chalata hai.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Chat id badalne pe nayi subscription shuru hoti hai, aur purana socket khula chhod diya jaata hai. Bina cleanup ke har id listener jodti hai. Purani chat ke messages ab bhi aate hain. Aisi function return karo jo us id ko unsubscribe kare jise aapne capture kiya. Jo WhatsApp effect chatId pe depend kare use chat B sunne se pehle chat A band karna chahiye. Effect ki har subscribe ke saath aisi cleanup honi chahiye jo usi subscribe ko undo kare.
+`chatId` badalne par pichhle socket ko band kiye bina nayi subscription shuru mat karo. Bina cleanup ke har thread switch par ek aur listener khula reh jaata hai aur purani chats ke messages aate rehte hain. Aisa cleanup function return karo jo usi `chatId` ko unsubscribe kare jo us effect run mein capture hua tha, taaki WhatsApp chat B sunne se pehle chat A ko band kar de.
 
 ## 2. Rules of hooks
 
 ### 2.1 Top level
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Rules of hooks kya hai. Hooks ko sirf React function component ya custom hook ke top level pe call karo, aur har render pe same order mein call karo. WhatsApp sample useState,useMemo aur phir useState,useEffect,useMemo print karta hai, jo khisakti hui list hai. Hook ko if, loop, ya nested function mein mat rakho. Condition ko hook ke andar rakho. React ki memory position se judi list hai. useState aur useEffect naam slots ko aapke liye label nahi karte. Bolte waqt top level ko if ke andar se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Hooks ko sirf React function component ya custom hook ke top level par call karo, aur har render par bilkul same order mein call karo. Hamara WhatsApp sample `useState,useMemo` aur phir `useState,useEffect,useMemo` print karta hai, jo khisakti hui hook list dikhata hai. Hook ko kabhi `if`, loop ya nested function ke andar mat rakho—kyunki React hook memory ko naam se nahi balki call position se track karta hai.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Hook sirf tab call hota hai jab chat khuli ho, isliye band render pe slot list chhoti hoti hai. Agla hook phir subscription wala slot padhta hai, ya React warn karti hai ki order badal gaya. Hook hamesha call karo. Uske value, ya null chat id, se effect ke andar ka kaam decide karo. WhatsApp screen useEffect har baar call kar sakti hai aur subscribe tabhi kare jab chatId string ho. Main hooks ko top pe bina shart ke call karta hoon. Conditions effect ke andar rehti hain.
+`useEffect` ko sirf tabhi call mat karo jab chat khuli ho, warna band render par slot list chhoti ho jayegi aur aage ke hooks galat slots padh lenge. Hooks ko hamesha top level par bina condition call karo, aur condition (jaise `chatId` string hai ya nahi) ko effect ke andar rakho.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. if ke andar hook order badal deta hai, isliye rules of hooks top level maangte hain. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -85,37 +85,37 @@ useState,useEffect,useMemo
 
 ### 2.2 Custom hook
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition A custom hook hai. Custom hook aapka function hai jiska naam use se shuru hota hai aur jo doosre hooks call kar sakta hai, taaki do components ek subscription pattern share karein. WhatsApp ka useChat effect aur cleanup chhupa sakta hai, aur har screen useChat ko top pe call karti hai. connectChat naam ka helper jo useEffect call kare illegal hai. Use useChat naam do aur top level se call karo. Rules custom hook ke andar bhi lagte hain. Uske apne hook calls bina shart ke hone chahiye. Bolte waqt custom hook ko plain helper se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Custom hook aapka likha hua ek function hai jiska naam `use` se shuru hota hai aur jo doosre hooks call kar sakta hai, taaki kai components ek subscription pattern share kar sakein. Jaise WhatsApp ka `useChat` `useEffect` aur uske cleanup dono ko apne andar rakh sakta hai, aur har screen `useChat` ko top level par call karti hai. `connectChat` naam ka plain helper jo `useEffect` call kare rules todta hai—use `useChat` naam do aur uske andar ke hook calls ko unconditional rakho.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. useChat click handler se call ho jaata hai kyunki subscribe ka waqt wahi laga. Hooks nested event functions se call nahi ho sakte. Order clicks pe depend karne lagega. useChat ko component ke top pe call karo. Click handler message bheje, jo event hai. WhatsApp send button event hai. Socket setup useChat mein top pe rehta hai. Custom hooks use se shuru hote hain aur top level se call hote hain, click se kabhi nahi.
+Sirf isliye `useChat` ko click handler ke andar call mat karo kyunki aapko woh subscribe karne ka sahi waqt lagta hai. Hooks ka order user clicks par depend nahi kar sakta—`useChat` ko component ke top par call karo, aur click handler ko sirf message bhejne do.
 
 ## 3. Dependencies
 
 ### 3.1 Array
 
-Dependencies woh idea hai jiska naam pehle lena chahiye. Dependency array un values ki list hai jo effect padhta hai. Jab ek badle, React cleanup chalati hai aur phir effect. Jo WhatsApp effect chatId list kare woh alag thread khulne pe dubara subscribe karta hai. Khaali array ka matlab hai pehle paint ke baad chalo aur component jaate waqt cleanup karo, baad ke props ko ignore karke. Agar aap effect ke andar chatId padho, chatId ko array mein rakho. Gayab entry stale value hai. Bolte waqt khaali array ko chatId wali array se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Dependency array un saari reactive values ko list karta hai jinhe effect padhta hai; jab bhi unmein se koi badalti hai, React cleanup chalakar effect ko dubara run karta hai. Jo WhatsApp effect `[chatId]` list karta hai woh thread badalne par dubara subscribe karta hai, jabki khaali array `[]` pehle paint ke baad sirf ek baar chalta hai aur unmount par cleanup karta hai, baad ke props ko ignore karte hue.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Effect chatId ko close over karta hai lekin array khaali hai, isliye naya thread phir bhi pehli id use karta hai. React effect ko chhod deti hai kyunki dependency list nahi badli, chahe closure ki id purani ho. chatId ko array mein jodo aur cleanup mein pichhli id unsubscribe karo. Jo WhatsApp window pehli chat ke typing events dikhati rahe, usne dependencies mein chatId chhoda. Agar effect koi value padhe, woh value dependency hai. Khaali ka matlab hai main sach mein ek baar chahta hoon.
+Jab effect `chatId` ko close over kar raha ho to dependency array ko khaali mat chhodo. `chatId` badalne par React effect ko skip kar dega aur WhatsApp window hamesha pehli chat ke typing events se judi rahegi. Agar effect koi value padhta hai, to use dependency array mein zaroor daalo.
 
 ### 3.2 Loop se bacho
 
-Tools se pehle picture ka naam lo. Naam Stable dependencies hai. Dependency tabhi badle jab bahar ka fact badle. Har render ka naya object har baar naya dikhta hai. Jo WhatsApp effect chatId string pe depend kare woh tab rerun hota hai jab id string badle, har paint pe nahi. Agar effect har render pe log kare, dependency list mein object ya array literal dhoondo. Jab id hi asli input ho, poore chat object ki jagah chat.id pe depend kar sakte ho. Bolte waqt string id ko naya object se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Dependencies sirf tabhi badalni chahiye jab asli external fact badle. Har render par banaya gaya naya object ya array literal React ko har baar "naya" dikhta hai. Dependency array mein naye banaye gaye object ki bajaye `chatId` (ek string) ya `chat.id` jaisi primitive values par depend karo.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Dependency inline options={{}} hai, isliye effect hamesha cleanup aur subscribe karta rehta hai. Har render naya object banati hai, aur React badli hui dependency dekhti hai. Object ko bahar le jao, ya uske andar ke primitive fields pe depend karo. Jo WhatsApp socket har second reconnect kare woh aksar unstable dependency hota hai, kharab network nahi. Main stable values pe depend karta hoon. Inline object effect ko har render pe dobara chalata hai.
+Dependency array mein kabhi `options={{}}` jaisa inline object mat likho, warna effect har render par cleanup aur dubara subscribe karta rahega. Agar WhatsApp socket har second reconnect ho raha hai, to network ko dosh dene se pehle unstable object ya array dependency check karo.
 
 ## 4. Event nahi
 
 ### 4.1 Click alag hai
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Event versus effect kya hai. Event handler isliye chalta hai kyunki user ne kuch kiya. Effect isliye chalta hai kyunki screen paint hui aur sync chahiye. WhatsApp send click hai. Online subscription effect hai. Unhe milane se message tab chala jaata hai jab thread sirf khule. Pocho kaam kisne karwaya. Ungli ka matlab event hai. Paint hui screen ka matlab effect hai. Agla chapter events hai. Yeh chapter paint-ke-baad sync pe rehta hai. Bolte waqt click ko subscription se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Event handler tab chalta hai jab user kuch karta hai, jabki effect tab chalta hai jab screen paint ho chuki ho aur sync karna ho. WhatsApp par message bhejna ek click (event) hai, jabki online status subscription banaye rakhna ek effect hai. Dono ko milane se sirf thread kholne par hi message chala jayega.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Effect draft message tab bhej deta hai jab bhi text state badle. Typing send nahi hai. Effect ne state change ko user ka faisla maan liya. Button ke event handler se send karo. Effect sirf socket ko connected rakhne ke liye use karo. WhatsApp composer har keystroke post nahi kare. Button ek baar post kare. Clicks events hain. Subscriptions effects hain. Main useEffect se message nahi bhejta.
+Draft text state badalne par message bhejne wala call kabhi `useEffect` ke andar mat rakho. Typing ka matlab send karna nahi hota—message button ke `onClick` handler se bhejo, aur `useEffect` ko sirf socket connected rakhne ke liye use karo.
 
 ### 4.2 Teen rules yaad
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Three rules hai. Ek: sirf top level. Do: sirf components aur custom hooks se. Teen: har render ka same order, kyunki React ki list position use karti hai. WhatsApp screen useState aur useEffect usi order mein call karti hai, chahe draft khaali ho ya na ho. HookOrder sample rule teen ke tootne ki picture hai jab call kabhi kabhi dikhe. Dependency arrays se pehle teen rules bolo. Order hi neenv hai. Bolte waqt teen rules ko dependency list se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Dependency arrays par jaane se pehle Hooks ke teen rules yaad rakho: (1) hooks ko sirf top level par call karo, (2) sirf React components ya custom hooks se call karo, aur (3) har render par bilkul same order mein call karo. WhatsApp screen `useState` aur `useEffect` ko usi order mein call karti hai chahe draft khaali ho ya na ho, jaisa `HookOrder.js` dikhata hai.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Hooks ki linter warning band kar di jaati hai taaki conditional call reh sake. Warning rules ka automated roop hai. Use chup karane se React ko slots ke naam nahi milte. Hook ko top pe le jao aur condition ko andar rakho. WhatsApp feature flag button chhupa sakti hai, aur draft ka useState phir bhi chalta hai. Main teen hook rules follow karta hoon. Conditional call rakhne ke liye warning band nahi karta.
+Conditional hook call ko bachane ke liye hooks linter warning ko kabhi disable mat karo. Linter rule React ke positional slot contract ko bachata hai—hook ko top level par le jao aur condition ko uske andar rakho.
 
 ## Speak it
 

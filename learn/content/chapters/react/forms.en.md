@@ -9,17 +9,17 @@ tags: [react, forms, controlled, submit]
 
 ## Introduction
 
-Give the picture a name before you touch the tools. The name is A controlled input. A controlled input shows the value from state, and onChange writes the next value back into state, so React is the source of truth. An IRCTC name field prints narrowed:Asha and keeps Asha, and a submit event does not replace it. If the input ignores keystrokes, value is set and onChange is missing. Both are required. This file is a concept-model of that pair. A real input uses value={name} and onChange={(event) => setName(event.target.value)}. When you speak, keep state separate from the input.
+A controlled input displays its value from React state and writes every keystroke back into state via `onChange`, making React the single source of truth. Our IRCTC name field prints `narrowed:Asha` and keeps `Asha`, while a stray `submit` event does not overwrite it. If an input ignores keystrokes, `value` is set without an `onChange` handler—both are required together. In real JSX, you write `value={name}` and `onChange={(event) => setName(event.target.value)}`, which our Node model represents cleanly.
 
-Say the trap out loud so you can hear it. The input is controlled for value and also edited only in the DOM, so the two copies drift. React will reset the DOM to state on the next render if they disagree. Pick controlled: state plus onChange. Or pick uncontrolled and read the DOM on submit. Do not mix. An IRCTC name that jumps back to empty after a render was updated in the DOM while state stayed empty. A controlled input's value lives in state. onChange is the only writer.
+Never mix controlled and uncontrolled modes by setting `value` while also editing the input only in the DOM. Whenever the DOM and React state disagree, React resets the DOM back to state on the next render—choose controlled (`state` + `onChange`) or uncontrolled (read the DOM on submit), and stick with it.
 
 ## 1. Value and change
 
 ### 1.1 Controlled
 
-The pair is the idea to name first. value shows state. onChange receives the event, narrows the type to change, and stores event.value. IRCTC prints narrowed:Asha, then Asha, then rejected, then Asha still. The fourth line proves the rejected event did not clear the name. In JSX the handler is (event) => setName(event.target.value). The model stores event.value the same way. When you speak, keep value separate from onChange.
+In a controlled pair, `value` reads from state while `onChange` receives the event, narrows `event.type` to `"change"`, and stores `event.value`. Our IRCTC sample prints `narrowed:Asha`, `Asha`, `rejected`, and `Asha` again—proving the rejected submit event did not clear the stored name. In JSX, the handler is `(event) => setName(event.target.value)`. Keep `value` (the display) distinct from `onChange` (the state writer).
 
-Retire this slip before it becomes a habit. onChange logs the event and never calls the setter. State stays empty, so the next render puts the empty value back into the input. Set state to the next string from the event. An IRCTC field that cannot be typed is usually a value with no setter. value and onChange are a pair. Logging the event is not an update.
+Do not write an `onChange` handler that only logs the event without calling the setter. State remains empty, so the next render immediately wipes the input back to empty—an IRCTC field that refuses typing almost always has a `value` prop with no setter wired up.
 
 This file is a concept model, not the real React or Next runtime. A controlled input stores the value on change, and a submit type is rejected. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -49,17 +49,17 @@ Asha
 
 ### 1.2 Uncontrolled
 
-Give the picture a name before you touch the tools. The name is Uncontrolled. An uncontrolled input does not take value from state. You read the DOM when you submit. An IRCTC form that only needs the name at the end can be uncontrolled, and the sample's controlled path is the one that updates every change. If you need an error while typing, controlled is the simpler choice. Do not set value without onChange and also expect the DOM to keep letters. That is the frozen input. When you speak, keep controlled separate from uncontrolled.
+An uncontrolled input does not bind `value` to React state; instead, you read the DOM element directly when the form is submitted. An IRCTC form that only needs the passenger's name at the very end can be uncontrolled, whereas if you need live validation while typing, controlled is the simpler choice. Never set `value` without `onChange`, or you create a frozen input.
 
-Say the trap out loud so you can hear it. The input is switched from uncontrolled to controlled when the first change arrives. React warns because the source of truth changed mid-life. Choose one mode for the life of the field. An IRCTC name that starts empty in state should stay controlled, including the empty string. I pick controlled or uncontrolled and stay there. I do not switch after the first key.
+Do not switch an input from uncontrolled to controlled when the first keystroke arrives. React warns whenever an input's source of truth changes mid-lifecycle—start `name` as an empty string `""` in state so the field stays controlled from its very first render.
 
 ## 2. Submit
 
 ### 2.1 Trim
 
-One case you can retell is enough to show that you understand Trim then test. Trim the string, then treat an empty result as empty. A name with side spaces is still that name. IRCTC prints empty for spaces and ok:Asha for a padded Asha. Do not send the untrimmed string to the booking call. empty here is a field error, not a network error. When you speak, keep empty separate from ok.
+Trim whitespace from the submitted string first, and treat an empty result as a validation error. Our IRCTC sample prints `empty` for `"  "` and `ok:Asha` for `" Asha "`. Never send an untrimmed string to a booking API, and keep a client-side `empty` validation error distinct from a network error.
 
-Write the wrong move down, then replace it. The check is if (value) before trim, so spaces pass as a real name. A string of spaces is truthy enough to pass a loose check and still blank after display trim. Trim first, then test length. An IRCTC passenger named three spaces should not get a ticket. I trim, then I reject empty. Spaces are not a name.
+Do not write `if (value)` before trimming, because a string of spaces is truthy and slips past a loose check. Trim first and then test length so an IRCTC passenger named three spaces cannot submit a blank ticket.
 
 This file is a concept model, not the real React or Next runtime. A blank name is empty, and Asha after trim is ok. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -84,37 +84,37 @@ ok:Asha
 
 ### 2.2 Stop the reload
 
-Start with the definition, then place it on a real screen. This definition is onSubmit. Handle submit on the form, call preventDefault, then run the trim check. Enter and the button both hit that handler. An IRCTC booking form should not reload the page and lose the name the user typed. If a full navigation happens, preventDefault was missing or not on the form event. The events chapter showed the same call. Here it protects the controlled state. When you speak, keep the form event separate from your check.
+Attach `onSubmit` to the `<form>` element, call `preventDefault()`, and then run your trim check. Both pressing Enter and clicking the submit button hit that single handler, preventing an IRCTC booking form from reloading the page and wiping the typed name.
 
-In review, hunt for this pattern first. preventDefault is only on the button click, and Enter still reloads. Enter submits the form. It does not click the button in every browser the way you hope. Put the handler on the form's onSubmit. An IRCTC user who presses Enter should see empty or ok, not a refreshed blank page. I preventDefault on the form submit so Enter and the button share one path.
+Never put `preventDefault()` only on the button's `onClick` handler. Pressing Enter submits the `<form>` directly without necessarily firing the button's click handler—always handle `onSubmit` on the form itself so Enter and the button share one safe path.
 
 ## 3. Errors
 
 ### 3.1 Next to the field
 
-Field error is the idea to name first. A field error is about that input. Show text next to it. Do not rely on a red border alone. IRCTC can say Enter a passenger name under the box when submit returns empty. A screen reader needs the text, not only a colour. Tie the message to the input with a label and an error id when you build the real markup. When you speak, keep text separate from colour alone.
+A field error belongs right next to its input as visible text—never rely on a red border alone. An IRCTC box can display "Enter a passenger name" underneath when submit returns `empty`, and in real markup you link it with a `<label>` and an error ID for screen readers.
 
-Retire this slip before it becomes a habit. The only signal is a red outline, and the message is a tooltip. Keyboard and screen-reader users may never see the tooltip. Put the sentence in the page, next to the field. An IRCTC name error should be readable without hovering. Field errors are visible text next to the input, not only a colour.
+Avoid signalling an error solely with a red outline and a hover tooltip. Keyboard and screen-reader users may never see a tooltip—keep error messages visible as plain text next to the field.
 
 ### 3.2 Double submit
 
-Give the picture a name before you touch the tools. The name is One booking. Disable submit while the request runs so a second click does not create a second ticket. An IRCTC pay click should send one booking, not two because the button stayed active. Enable the button again on ok and on error, or the user is stuck. busy is a status, like the data-fetching chapter. It is not a reason to clear the name. When you speak, keep busy separate from a second ticket.
+Disable submit while the booking request is in flight so a second click cannot create a duplicate ticket. An IRCTC pay click should submit one booking, then re-enable the button on both success and error—keeping `busy` status distinct from clearing the user's input.
 
-Say the trap out loud so you can hear it. The button stays disabled after an error, so the user cannot retry. busy was set true and never cleared on the error branch. Clear busy in both the ok path and the error path. An IRCTC error should leave the name in the box and the button clickable. I disable submit only while the request runs, then I enable it again.
+Never leave the submit button permanently disabled after an error because `busy` was set to `true` and never cleared on the error branch. Always reset `busy` in both the `ok` and `error` paths so the user can fix and retry without retyping their name.
 
 ## 4. How to say it
 
 ### 4.1 Three parts
 
-One case you can retell is enough to show that you understand Three parts. State holds the name, onChange updates it, and submit trims and rejects empty after preventDefault. IRCTC's two samples are the change path and the submit path. Say controlled if React state is the source of truth. Mention the label and the text error if they ask about accessibility. When you speak, keep state separate from submit.
+A controlled form has three clear parts: state holds the value, `onChange` updates it, and the form's `onSubmit` calls `preventDefault()`, trims the input, and rejects empty strings. Mention labels and visible text errors when asked about accessibility.
 
-Write the wrong move down, then replace it. The answer only says we use a form tag. A form tag without controlled state and without preventDefault still reloads. Name the three parts. An IRCTC form tag alone does not keep Asha in React state. Controlled means state, onChange, and a submit that trims and prevents the reload.
+Do not say "we just use a `<form>` tag." A `<form>` tag without controlled state and `preventDefault()` still reloads the page on submit—name all three parts together.
 
 ### 4.2 The model
 
-Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in stores a string and trims a submit. It does not mount an input element. NameInput.js and NameSubmit.js are the IRCTC lesson, marked concept-model. The inline JSX value={name} is the real attribute pair. The file models the result. CI runs the prints, not a browser form. When you speak, keep the model separate from the input element.
+The Node stand-in stores a string and trims a submission without mounting a real DOM input. `NameInput.js` and `NameSubmit.js` model the state and validation logic in plain JavaScript, whereas real JSX pairs `value={name}` with `onChange`.
 
-In review, hunt for this pattern first. The sample strings are described as a private IRCTC validation rule. They are lesson labels: narrowed, empty, and ok. Say a form could work like this. Do not invent a company rule. IRCTC is the picture of a passenger name, not a quoted spec. The prints are lesson results for a controlled name field.
+Do not present the sample strings (`narrowed`, `empty`, `ok`) as an official IRCTC validation spec. They are simply teaching labels illustrating how a controlled passenger-name field behaves.
 
 ## Speak it
 

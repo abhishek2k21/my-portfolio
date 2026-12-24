@@ -9,19 +9,19 @@ code: none
 
 ## Why it matters
 
-Table un do rows se aage badhti hai jinhe aap ek nazar mein dekh lo. Aapko woh rows chahiye jo test pass karein, aur unka order stable hona chahiye. WHERE rows rakhta hai. ORDER BY bachi hui rows ko sort karta hai. Asli job mein ek city ki dishes chahiye, sabse sasti pehle, poora menu nahi. Interviewer poochta hai kaun si row test pe fail hui, aur Dosa aur dosa har engine pe same kyun nahi hain.
+Jab table kuch rows se badi ho jaati hai, to aapko sirf woh rows nikaalni hoti hain jo kisi condition ko pass karein, aur unhe ek fix order mein dikhana hota hai. `WHERE` rows ko filter karta hai aur `ORDER BY` bachi hui rows ko sort karta hai. Real-world job mein aapko ek city ki dishes chahiye hoti hain—sabse sasti pehle—na ki poora menu. Interviews mein aksar poochha jaata hai ki kaun si row test mein fail hui aur `'Dosa'` aur `'dosa'` har database engine par ek jaise kyun nahi behave karte.
 
 ## Definition
 
-Filter row ko tabhi rakhta hai jab test true ho. WHERE wahi test hai. AND ka matlab hai dono taraf pass honi chahiye. OR ka matlab hai ek taraf kaafi hai. Is chapter ki pehli query AND use karti hai. Woh dish tabhi rakhti hai jab city Chennai ho aur price 50 se kam ho.
+Filter kisi row ko tabhi rakhta hai jab condition true ho, aur `WHERE` wahi condition check karta hai. `AND` ka matlab hai ki dono conditions pass honi chahiye, jabki `OR` mein ek bhi pass ho to kaafi hai. Is chapter ki pehli query `AND` use karti hai aur sirf un dishes ko rakhti hai jahan `city` `'Chennai'` ho aur `price` `50` se kam ho.
 
-ORDER BY filter ke baad print order set karta hai. ORDER BY price, name pehle price se sort karta hai. Jab do prices barabar hon, tab un rows ko name se sort karta hai. LIMIT us sort ke baad list kaat sakta hai. Yeh script LIMIT use nahi karti. Woh har passed row print karti hai.
+Filter ke baad `ORDER BY` output ka order set karta hai. `ORDER BY price, name` pehle `price` ke hisaab se sort karta hai, aur agar do rows ka price barabar ho to unhe `name` ke hisaab se sort karta hai. Aap chahein to sort ke baad `LIMIT` laga kar list ko chhota kar sakte hain, lekin yeh script `LIMIT` nahi lagati aur saari matching rows print karti hai.
 
-Doosri query LIKE use karti hai. LIKE 'd%' ka matlab hai name d se shuru hota hai. % ka matlab hai naam ka baaki hissa kuch bhi ho sakta hai. Is SQLite run mein ASCII letters ke liye LIKE case-insensitive hai, isliye Dosa aur dosa dono match hote hain. idli match nahi hota, kyunki woh d se shuru nahi hota.
+Doosri query pattern matching ke liye `LIKE` use karti hai: `LIKE 'd%'` un names ko match karta hai jo `'d'` se shuru hote hain, jahan `%` ka matlab hai uske baad koi bhi characters aa sakte hain. Is SQLite run mein ASCII letters ke liye `LIKE` case-insensitive hota hai, isliye `'Dosa'` aur `'dosa'` dono match ho jaate hain, jabki `'idli'` match nahi hota kyunki woh `'d'` se shuru nahi hota.
 
-Postgres LIKE case-sensitive hai. LIKE 'd%' dosa lautaata hai aur Dosa nahi lautaata. ILIKE Postgres ka woh form hai jo case ignore karta hai. MySQL column collation follow karta hai. Aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' dono spellings se milta hai. Binary collation nahi milta. Doosri script ke neeche wali pipe table SQLite ka result hai, Postgres ka nahi.
+Postgres mein `LIKE` case-sensitive hota hai, isliye `LIKE 'd%'` sirf `'dosa'` lautaata hai aur `'Dosa'` ko chhod deta hai—Postgres mein case ignore karne ke liye `ILIKE` use hota hai. MySQL column ki collation follow karta hai: iski default `utf8mb4` collation case-insensitive hoti hai (isliye dono spellings match hoti hain), jabki binary collation case-sensitive hoti hai. Dhyan rahe ki doosri script ke neeche diya gaya pipe table SQLite ka result hai, Postgres ka nahi.
 
-Text pe plain = alag test hai. SQLite = ko binary collation se compare karta hai, isliye 'Chennai' 'chennai' ke barabar nahi hai. Postgres = bhi case-sensitive hai. MySQL = collation follow karta hai, aur aam collation un do spellings ko match karti hai. MySQL wale = result ko Postgres pe copy mat karo.
+Text par seedha `=` use karna alag tarah kaam karta hai. SQLite `=` ko binary comparison se check karta hai, isliye `'Chennai'` aur `'chennai'` barabar nahi maane jaate, aur Postgres mein bhi `=` case-sensitive hota hai. MySQL mein `=` collation follow karta hai, jahan default collation in dono spellings ko equal maanti hai—isliye MySQL ke `=` result ko Postgres par same maan kar mat chaliye.
 
 ## Example
 

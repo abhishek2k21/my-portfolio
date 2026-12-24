@@ -9,17 +9,17 @@ tags: [react, lifting-state, props, shared]
 
 ## Introduction
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Lifting state hai. Lifting state ka matlab useState ko us sabse nazdeek parent mein le jana hai jise value ek se zyada child ke saath share karni ho. Uber pickup parent mein Home se Airport hota hai, aur child label wahi padhta hai jo parent pakde. Agar ek edit ke baad do components alag pickup dikhayein, to har ek ne apni state rakhi thi. Child memory ka maalik nahi hai. Woh value aur setter props se leta hai. Yeh file us ownership ka concept-model hai. Bolte waqt parent ko child se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Lifting state ka matlab hai `useState` call ko upar us sabse nazdeek parent component mein le jana jise woh value ek se zyada children ke saath share karni ho. Uber trip flow mein `pickup` parent mein `"Home"` se `"Airport"` par update hota hai, aur child label wahi value padhta hai jo parent ke paas hoti hai. Agar ek edit ke baad do sibling components alag-alag pickup dikhayein, to dono apni alag state rakh rahe hain. Child memory ka maalik nahi hota—woh value aur setter dono props ke roop mein parent se leta hai.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Har widget pickup ko apne useState mein copy kar leta hai, isliye map aur form alag ho jaate hain. Do state do memories hain. Ek mein edit doosri ko nahi likhta. Ek pickup parent mein rakho aur neeche pass karo. Uber ka sample galat hota agar Home aur Airport alag functions mein rehte bina shared variable ke. Main state us parent mein lift karta hoon jo use share kare. Children value aur setter lete hain.
+Har widget mein `pickup` ko alag se `useState` mein copy mat karo, warna map aur booking form alag-alag value dikhane lagenge. Do alag `useState` calls do alag memories banate hain; shared parent mein ek hi `pickup` rakho aur value tatha setter neeche pass karo.
 
 ## 1. Parent yaad rakhe
 
 ### 1.1 Ek variable
 
-Single source woh idea hai jiska naam pehle lena chahiye. Parent ka ek variable source of truth hai. Children use padhte hain. Woh doosri copy nahi rakhte. Uber pickup:Home aur phir pickup:Airport usi function ke variable se print karta hai. Agar child mein pickup ka useState mile, to woh lifted nahi hai. Asli React setState ke baad parent ko dubara render karti hai taaki har child naya prop dekhe. Bolte waqt ek variable ko do copies se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Parent mein ek single variable hi source of truth hota hai: children doosri copy rakhne ki bajaye usi ko padhte hain. Hamara Uber sample ek hi outer variable se `pickup:Home` aur phir `pickup:Airport` print karta hai. Agar child ke andar `pickup` ka apna `useState` dikhe, to samjho state lift nahi hui hai. Asli React mein `setState` call karne par parent dubara render hota hai taaki har child ko naya prop mile.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Child mount pe props.pickup ko state mein rakh leta hai aur baad ke props ignore karta hai. Woh copy sirf initial value hai. Parent ka baad ka Airport kabhi nahi pahunchta. props.pickup seedha render karo. Jo Uber pin form ke Airport chunne ke baad bhi Home pe rahe usne prop ek baar copy kiya. Main lifted value props se render karta hoon. Use child state mein copy nahi karta.
+Mount par `props.pickup` ko child state mein copy karke baad ke prop updates ignore mat karo. Woh initial copy sirf ek baar chalti hai, isliye parent ka baad ka `"Airport"` update child tak kabhi nahi pahunchta—seedha `props.pickup` render karo.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. State parent mein hai, child sirf current pickup padhta hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -49,17 +49,17 @@ pickup:Airport
 
 ### 1.2 Setter prop
 
-Tools se pehle picture ka naam lo. Naam Pass the setter hai. Parent setPickup neeche bhejta hai. Child use agli jagah ke saath call karta hai. Parent variable rakhta hai. Uber text field rider ke type karne pe prop call kar sakta hai, aur map wahi pickup padhe. Child ko doosra setter nahi banana chahiye jo alag variable likhe. Yeh phir bhi props hain. Lifting props ki jagah nahi leta. Yeh chunta hai ki state ka maalik kaun hai. Bolte waqt ownership ko prop se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Parent `setPickup` ko prop ke roop mein neeche bhejta hai, aur child agli jagah ke saath use call karta hai jabki state variable parent ke paas rehta hai. Rider ke type karne par Uber text field us setter prop ko call karta hai, aur map bilkul wahi `pickup` padhta hai. State lift karna props ki jagah nahi leta—yeh bas tay karta hai ki state ka maalik kaun hai.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Child setter leta hai aur local setState bhi call karta hai, isliye sirf child update hota hai. Local update sibling tak nahi pahunchta. Shared field ke liye sirf props wala setter call karo. Jo Uber form khud update ho aur map na ho usne local setter use kiya. Shared field ke liye main parent ka setter call karta hoon, local nahi.
+Child mein parent ke setter prop ke saath ya uski jagah local `setState` call karne se bacho. Local update sibling components tak kabhi nahi pahunchta—kisi bhi shared field ke liye hamesha parent ka setter prop call karo taaki Uber form aur map dono sync mein rahein.
 
 ## 2. Do readers
 
 ### 2.1 Same text
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Two readers kya hai. Jo do fields milni chahiye woh ek variable padhein. Setter us variable ko ek baar badalta hai. Uber from:Asha, note:Asha print karta hai, phir ek setText ke baad from:Ravi. Agar note Asha rehta aur from Ravi ban jata, to woh share nahi kar rahe the. Sirf tab share karo jab product kahe ki woh ek hi fact hain. Bolte waqt ek fact ko do labels se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Jin do fields ko hamesha ek jaisa dikhna ho unhe ek hi variable padhna chahiye, jise ek single setter update kare. Hamara Uber sample `from:Asha` aur `note:Asha` print karta hai, aur phir ek `setText` call ke baad `from:Ravi`. State sirf tab share karo jab product ke hisaab se dono jagah bilkul ek hi fact dikhana ho.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Rider name aur promo code ek state share karte hain kyunki dono strings hain. Same type same fact nahi hai. Naam edit karna code mita dega. Value tabhi lift karo jab do jagah wahi fact dikhana ho. Uber ko promo pickup variable mein nahi rakhna chahiye. Main state tab share karta hoon jab ek fact do jagah ho, jab do strings ittefaq se hon tab nahi.
+Rider ka naam aur promo code jaise alag-alag fields ko sirf isliye ek shared state mein mat daalo kyunki dono strings hain. Same data type hone ka matlab same fact hona nahi hai—naam edit karne par promo code mit jayega. State tabhi lift aur share karo jab do jagah bilkul wahi ek fact dikhana ho.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Ek state do fields ko same text deti hai, setter dono ko badalta hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -86,37 +86,37 @@ from:Ravi
 
 ### 2.2 Derived text
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Derive it hai. Agar label sirf Pickup: plus jagah hai, use render karte waqt nikalo. Store mat karo. Uber ka label function pickup: plus variable return karta hai. Doosra useState nahi hai. Jo stored label setPickup Airport ke baad bhi Home kahe woh stale copy hai. Render ke dauran derive karo jab tak calculation itni mehngi na ho ki memoize karni pade, jo baad ki baat hai. Bolte waqt source ko derived label se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Agar koi label sirf `"pickup:"` plus current jagah hai, to use doosre `useState` mein store karne ki bajaye seedha render ke dauran compute karo. Hamara Uber `label()` function bina kisi extra state variable ke turant `"pickup:" + pickup` return karta hai. Store kiya hua derived state aasani se stale ho jaata hai—use render ke dauran compute karo jab tak calculation itni heavy na ho ki baad mein memoize karni pade.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Effect har change ke baad pickup ko label state mein copy karta hai. Woh effect ek sync bug hai jo ek update miss karne ka wait kar raha hai. Effect aur extra state hata do. Label compute karo. Jo Uber subtitle pin se ek jagah peeche ho woh stored state thi. Main derived text render ke dauran compute karta hoon. Use effect se sync nahi karta.
+Code review mein aise `useEffect` hata do jo har change ke baad `pickup` ko ek alag `label` state mein copy karte hain. Yeh pattern ek sync bug hai jo kabhi bhi ek update miss kar sakta hai—Uber subtitle ko effect se sync karne ki bajaye seedha render ke dauran compute karo.
 
 ## 3. Kitna upar
 
 ### 3.1 Nazdeek parent
 
-Closest parent woh idea hai jiska naam pehle lena chahiye. Sirf un children ke sabse nazdeek parent tak lift karo jinhe value chahiye. Usse upar har update ko chauda kar deta hai. Uber pickup ko trip screen mein rakh sakta hai, poori app mein nahi, agar sirf map aur form ko chahiye. Agar settings page pickup badalne pe re-render ho, to state bahut upar chali gayi. Ek ya do level ke props normal hain. Context us value ke liye hai jise kai door ki branches padhein. Bolte waqt nazdeek parent ko app root se alag rakho, kyunki yeh dono ek cheez nahi hote.
+State ko sirf un children ke sabse nazdeek common parent tak lift karo jinhe uski zaroorat ho; usse upar le jane se faltu re-renders badh jaate hain. Agar sirf map aur form ko `pickup` chahiye, to woh app root ki bajaye Uber trip screen mein rehna chahiye. Ek ya do level neeche props bhejna bilkul normal hai, jabki Context un values ke liye hai jinhe kai door ki branches padhti hain.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Pehle din har state root component mein rakh di jaati hai. Root phir ek form ke keystroke pe poora tree render karta hai. Local shuru karo. Jab doosra component value chahe tab lift karo. Uber promo field apne form ke andar reh sakta hai jab tak receipt ko use dikhana na pade. Main sabse nazdeek parent tak lift karta hoon, aur tabhi jab doosra child value chahe.
+Pehle hi din har state ko root `App` component mein mat daal do, warna ek form mein ek keystroke par poora component tree re-render hoga. Local shuru karo, aur sabse nazdeek parent tak tabhi lift karo jab doosre child ko sach mein us value ki zaroorat ho.
 
 ### 3.2 Drilling
 
-Tools se pehle picture ka naam lo. Naam Prop drilling hai. Prop drilling prop ko un components se guzarna hai jo use use nahi karte, sirf taaki gehra child kar sake. Uber setPickup ko layout se guzar sakta hai jo sirf form rakhe. Woh ek extra hop phir bhi theek hai. Hops gino. Thode props us context se saaf hain jise koi trace na kar sake. Context chapter agla tool hai jab kai branches same user ya theme padhein. Bolte waqt thode props ko context se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Prop drilling ka matlab hai kisi prop ko beech ke aise components se guzarna jo khud use use nahi karte, sirf kisi gehre child tak pahunchane ke liye. Uber `setPickup` ko ek layout wrapper se guzar sakta hai jo sirf form ko position karta hai, aur ek-do extra hops bilkul theek hain—thode se explicit props aksar Context se zyada saaf hote hain (Context agle chapter mein hai).
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Do siblings ke ek pickup ke liye context laga diya jaata hai. Context data flow chhupa deta hai. Parent dono children ko pehle se dekh sakta hai. Us parent tak lift karo aur props pass karo. Uber trip screen ko app-wide pickup context nahi chahiye. Chhote hop ke liye main props pass karta hoon. Context tab leta hoon jab kai door ke readers ko same value chahiye.
+Sirf ek `pickup` ko do siblings ke beech share karne ke liye Context mat lagao jab unka paas wala parent dono ko dekh sakta ho. Context explicit data flow chhupa deta hai—chhote hops ke liye props pass karo, aur Context tab use karo jab kai door ke readers ko wahi value chahiye ho.
 
 ## 4. Kaise bolein
 
 ### 4.1 Home se Airport
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki The example kya hai. Kaho: pickup parent mein rehta hai, form setPickup call karta hai, aur map pickup padhta hai. Ek variable, do views. Uber ke prints Home phir Airport wahi kahani hain. Jod do ki derived label compute hota hai, store nahi. Agar woh poochein kitna upar, kaho sabse nazdeek parent. Bolte waqt ek variable ko do views se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Aap lifting state ko Uber example se saaf samjha sakte ho: `pickup` parent mein rehta hai, form `setPickup` call karta hai, aur map `pickup` padhta hai—ek variable, do views. Jod do ki derived labels store karne ki bajaye render ke dauran compute hote hain, aur state sirf sabse nazdeek common parent tak lift hoti hai.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai hum kisi bhi do components ke liye Redux use karte hain. Do children ke liye parent kaafi hai. Library optional hai. Pehle lift dikhao. Uber interview ka jawab Home aur Airport se ho sakta hai, bina library ke naam ke. Do children ek parent variable share karte hain. Main value aur setter neeche bhejta hoon.
+Seedha yeh mat kaho ki "hum kisi bhi do components ke liye Redux use karte hain." Do sibling children ko sirf ek shared parent chahiye jo value aur setter props neeche bheje—external libraries zaroori nahi hain.
 
 ### 4.2 Model
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in outer function mein variable use karta hai. React parent component mein useState use karti hai. Ownership ki kahani milti hai. LiftPickup.js aur ShareText.js Uber models hain. Asli app mein let ko module scope mein copy mat karo. Woh har trip pe ek hi pickup share kar dega. Har parent instance ki apni state honi chahiye, jo asli useState karta hai. Bolte waqt model ko useState se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Yeh Node stand-in `pickup` ko outer function variable mein rakhta hai, jabki asli React parent component ke andar `useState` use karta hai—ownership bilkul wahi hai. `LiftPickup.js` aur `ShareText.js` bina browser ke parent-owned state ko model karte hain.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Sample variable ko company ka global store bata diya jaata hai. Yeh ek function ke andar ki lesson variable hai. Use parent ki state kaho. Yahan Uber do views ke beech shared pickup ki picture hai. Variable parent state ki jagah hai. Woh global store nahi hai.
+Asli React app mein module-level `let` copy karke yeh expect mat karo ki woh component state ki tarah kaam karega, warna page ki har trip screen ek hi global `pickup` share karegi. Asli `useState` har parent component instance ki state alag rakhta hai.
 
 ## Speak it
 

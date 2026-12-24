@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Do haan-naa facts ek paragraph mein chhup jaate hain. "Known user aur right password pe allow, warna deny" padhne wala yeh nahi dekhta ki unknown user alag se socha gaya ya nahi. Table har combination ko ek dikhti hui row banati hai. Interviewer chhupe hue case ki row maangta hai. Asli job mein login aur refund jaise rules tab tak adhoore rehte hain jab tak har haan-naa ka action likha na ho.
+Do yes/no conditions ek paragraph ke andar aasani se chhup jaate hain—"known user aur right password pe allow, warna deny" padh kar yeh pata nahi chalta ki unknown user ke baare mein kisi ne socha bhi ya nahi. Decision table har combination ko ek saaf row bana kar saamne laati hai, aur interviews mein aksar wahi chhupi hui row poochhi jaati hai. Asli job mein login ya refund jaise rules tab tak adhoore rehte hain jab tak har yes/no combination ka action likha na ho.
 
 ## Definition
 
-Decision table woh list hai jo conditions aur har combination ka action saath rakhti hai. English mein ise decision table kehte hain. Do haan-naa facts char combinations bana sakte hain. Table unhe chhupne nahi deti. Jis combination ka action same ho, use ek row mein likh sakte ho, par woh row dikhti rehni chahiye.
+Decision table ek structured grid hai jo saari conditions aur har combination ka expected action saath dikhati hai. Do yes/no facts milkar chaar combinations bana sakte hain, aur table unme se kisi ko chhupne nahi deti. Agar kisi combination ka action bilkul same ho, to aap unhe ek row mein collapse kar sakte ho, bas wajah likhni zaroori hai.
 
-Chhota example: known user aur right password allow hai. Known user aur wrong password deny hai. Unknown user deny hai. Teen rows, teen actions. Password unknown user pe action nahi badalta, isliye woh alag chhupa hua case nahi rehta.
+Chhota example: known user aur sahi password pe `allow`, known user aur galat password pe `deny`, aur unknown user pe bhi `deny`. Teen rows, teen actions—password unknown user pe action nahi badalta, isliye woh case chhupta nahi hai.
 
 ## How it works
 
 ### Paragraph case chhupata hai
 
-Ek sentence mein "and" aur "otherwise" tez padhe jaate hain. Reader allow wala happy path yaad rakhta hai aur baaki ko otherwise maan leta hai. Otherwise ke andar do facts ho sakte hain: password galat hai, ya user known hi nahi. Dono deny ho sakte hain, par reason alag hai. Table condition ko upar rakhti hai aur action ko neeche. Har row ek case hai. Khali row dikhti hai. Paragraph mein khali jagah dikhti nahi. Isliye do haan-naa facts ke rule ko table mein lao, ek lambi line mein nahi.
+Ek sentence mein "and" aur "otherwise" itni jaldi padh liye jaate hain ki reader sirf `allow` wala happy path yaad rakhta hai aur baaki sab ko "otherwise" maan leta hai. Jabki "otherwise" ke andar do alag baatein chhupi ho sakti hain: password galat hai, ya user known hi nahi hai. Dono mein action `deny` ho sakta hai, par condition alag hai. Decision table conditions ko columns mein aur har combination ko alag row mein rakhti hai, taaki koi bhi missing case turant dikh jaaye.
 
-Login ke do facts hain: user known hai ya nahi, password right hai ya nahi. Char combinations bante hain jab dono facts hamesha matter karen. Is lesson mein unknown user pe password action nahi badalta. Right password ho ya wrong, action deny hai. Aap un do password rows ko ek row mein jod sakte ho. Jod tab allowed hai jab action same ho. Jod ko likh ke rakho: "unknown user, password matters not, deny." Chup chap row hataoge to reader sochega aap bhool gaye. Model teen lines print karta hai: allow, deny, deny. Teesri line unknown user hai. Password wahan false hai, aur prose yeh kehti hai ki true hone pe bhi deny rehta.
+Login ke do facts hain: user known hai ya nahi, aur password sahi hai ya nahi. Waise to inse chaar combinations bante hain, par yahan unknown user ke liye password se action nahi badalta—sahi ho ya galat, action `deny` hi rehta hai. Isliye aap unknown user ki dono rows ko ek mein jod sakte ho, bas note likh do: "unknown user, password does not matter, deny." Bina likhe row hata doge to padhne wale ko lagega aap woh case bhool gaye.
 
 ### Action alag ho to row alag
 
-Refund ka rule do facts pe hai: paid hai ya nahi, shipped hai ya nahi. Paid aur not shipped refund hai. Paid aur shipped deny hai, kyunki samaan nikal chuka hai. Yeh do rows model print karta hai. Unpaid order bhi deny hai, kyunki pay hua hi nahi. Woh teesri row paper pe likhi rehti hai taaki chhupe nahi. Model use print nahi karta, kyunki lesson ki do paid rows woh hain jinka action ek doosre se alag hai. Paper pe teesri row gayab ho to aap unpaid ko refund samajh sakte ho. Wahi chhupa hua case hai.
+Refund ka rule bhi do facts pe chalta hai: order paid hai ya nahi, aur ship hua hai ya nahi. Paid aur not shipped pe `refund` milta hai, jabki paid aur shipped pe `deny` hota hai kyunki samaan nikal chuka hai. Unpaid order bhi `deny` hota hai kyunki payment hui hi nahi, aur us teesri row ko table pe rakhna zaroori hai taaki galti se unpaid order ko refund na maan liya jaaye.
 
-Row ka naam action se rakho, C1 se nahi. `allow`, `deny`, `refund` padhte hi samajh aate hain. Har row ek case ban sakti hai. Conditions preconditions hain. Action expected result hai. Do actions ek row mein mat gholo. Allow aur deny ek saath hon to fail yeh nahi batayega kaun sa fact toota. Same action wali rows tab judti hain jab aap likh do ki kaun sa fact matter nahi karta.
+Har row ka naam `C1` jaise code ki jagah seedha action (`allow`, `deny`, `refund`) se rakho taaki table padhte hi samajh aaye. Har row ek test case ban sakti hai—conditions preconditions banti hain aur action expected result. Ek row mein do actions (`allow` aur `deny`) mat milao, warna fail hone pe pata nahi chalega kaun sa fact toota, aur rows ko tabhi collapse karo jab aap saaf likh do ki kaun sa fact result nahi badalta.
 
 ### Impossible aur same action
 
-Kabhi combination system de hi nahi sakta. Use impossible likho aur ek line mein reason. Use chup chap mat mitao. Impossible aur "is round mein nahi" alag hain. Pehla ho hi nahi sakta. Doosra baad ke round ka hai. Dono ko ek shabd mat do. Login mein unknown user impossible nahi hai. Woh roz ka case hai, isliye deny ki row zaroori hai. Collapse sirf isliye hai kyunki password us row pe action nahi badalta. Agar unknown user aur right password pe alag action hota, jaise naya account banana, to collapse toot jaata. Alag action, alag row.
+Kabhi-kabhi koi combination system mein ban hi nahi sakta. Aise case ko chupchaap delete karne ki jagah `impossible` likh kar ek line mein wajah daal do. "Impossible" aur "is round mein nahi" ko ek mat samjho: pehla kabhi ho hi nahi sakta, jabki doosra agle phase ke liye chhoda gaya hai. Login mein unknown user impossible nahi hai—woh roz ka case hai, isliye uski `deny` row zaroori hai. Collapse tabhi valid hai jab doosra fact action na badle; agar unknown user aur sahi password pe naya account banta hota, to action alag ho jaata aur row ko split karna padta.
 
-Table ko itna bada mat banao ki koi use padhe nahi. Do facts kaafi hain is chapter ke liye. Teesra fact aaye to combinations badhte hain, aur wahi wajah hai ki aap same-action rows ko likh kar jodte ho. Jod bina likhe combinations kam dikhte hain aur case chhup jaata hai. Har row ke saamne uska action likho, taaki aap gin sako ki koi row gayab to nahi.
+Table ko itna bada mat banao ki koi padhe hi na. Is chapter ke liye do facts kaafi hain; teesra fact aate hi combinations aath ho jaate hain, isliye same-action rows ko likh kar collapse karna kaam aata hai. Har row ke saamne uska action zaroor likho taaki aap gin sako ki koi combination chhoot to nahi raha.
 
 | | Paragraph of facts | Decision table |
 | --- | --- | --- |

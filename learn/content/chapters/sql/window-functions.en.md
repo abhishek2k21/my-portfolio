@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-GROUP BY turns Chennai's two sales into one row. Sometimes you still need each sale, and you need a total beside it. A window function calculates over a set of rows and does not erase the row. Where you'll see this in a real job: a list of payments where each line stays, and a running total sits in the next column. An interviewer asks why the first Chennai line shows 2 and the second shows 5, and why those numbers are not row numbers.
+`GROUP BY` collapses Chennai's two sales into a single summary row, which is great until you still need each individual sale along with a running total beside it. A window function computes a value across a set of related rows without collapsing them away. In a real-world job, you see this on payment or order ledgers where every line item remains visible and a running balance sits in the next column; in interviews, you will be asked why the first Chennai row shows `2` and the second shows `5`, and why those numbers are not row numbers.
 
 ## Definition
 
-A window is the set of rows a function can see while the current row stays in the result. OVER starts that window. PARTITION BY city splits the window into one part per city. The split does not delete rows. ORDER BY inside OVER sorts the rows inside the part. That inner order is not the print order. The print order is the ORDER BY at the end of the SELECT.
+A **window** is the set of rows a function can see relative to the current row, while keeping every row in the final result. `OVER` defines that window: `PARTITION BY city` splits the rows into one partition per city without deleting any rows, and `ORDER BY` inside `OVER` sorts the rows within each partition. Keep in mind that this inner `ORDER BY` only controls how the window calculates—the final output order is still controlled by the `ORDER BY` at the end of the `SELECT`.
 
-SUM(qty) OVER (PARTITION BY city ORDER BY qty) is a running sum because the order is inside OVER. The default frame then runs from the first row of the part through the current row. The total grows. Without ORDER BY inside OVER, the same SUM would put the full city total on every row of that city. This script includes the inner ORDER BY, so Chennai shows 2 and then 5, not 5 and 5.
+`SUM(qty) OVER (PARTITION BY city ORDER BY qty)` computes a running total because `ORDER BY qty` is present inside `OVER`, which sets the default frame from the first row of the partition through the current row. Without that inner `ORDER BY`, the same `SUM` would return the full city total (`5`) on every Chennai row; with it, Chennai prints `2` and then `5`.
 
-ROW_NUMBER() writes a position, starting at 1 inside each partition. It does not add quantities. If two quantities were equal, ROW_NUMBER would still give two different numbers. RANK would share a number on a tie. This lesson has no tie. The number 5 in the first result is a sum. The number 2 in the second result is a position. They are not the same column.
+`ROW_NUMBER()` assigns a sequential position starting at `1` inside each partition rather than summing quantities. Even if two quantities were tied, `ROW_NUMBER()` would still assign distinct numbers (`RANK()` is what shares a number on a tie, though this dataset has no ties). Notice that `5` in the first query is a running sum, while `2` in the second query is a row position—they answer completely different questions.
 
-MySQL 8, Postgres, and SQLite understand OVER. MySQL 5.7 does not. The build runs SQLite. Each script gets a new database, so the second script inserts the three sales again. The 5 from the first query is not sitting in the second database.
+MySQL 8, Postgres, and SQLite all support `OVER` (older MySQL 5.7 does not). Since the build runner executes each script on a fresh SQLite database, the second script re-inserts the three sales from scratch and does not carry over anything from the first query.
 
 ## Example
 

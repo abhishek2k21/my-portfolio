@@ -10,29 +10,31 @@ template: concept
 
 ## Why it matters
 
-Two facts in one method let the first failure hide the second, and the report shows a single name. A second test that stands on the first result breaks as soon as the order changes. An interviewer asks what `@Test` marks and why tests do not depend on each other. Where you'll see this in a real job: a refund check and a fee check stay in two methods, so the red line names the fact that broke, and this page does not start these tests.
+Putting two checks inside one test method means the first failure hides the second, and the test report only gives you a single method name. Even worse, a second test that relies on a value left behind by the first test breaks the moment execution order changes. Interviewers ask what `@Test` marks and why tests must stay independent, because on a real team keeping a refund check and a fee check in separate methods ensures a red failure immediately names the exact rule that broke.
 
 ## Definition
 
-In JUnit 5 a test is a method that `@Test` marks. The English name is test method. The runner finds those methods and calls them. Each method checks one fact and keeps its own numbers. The second method does not read the result of the first. Tiny example: `addsToFour` says `assertEquals(4, 2 + 2)` holds, and `addsZero` says `assertEquals(2, 2 + 0)` holds. They are two separate `@Test` methods. The library is `junit-jupiter` `5.11.4`.
+In JUnit 5, a test is a method marked with `@Test` so the runner discovers and executes it automatically. Each `@Test` method verifies one independent fact with its own inputs, never reading state left behind by another test.
+
+For example, `addsToFour` checks `assertEquals(4, 2 + 2)` and `addsZero` checks `assertEquals(2, 2 + 0)` as two separate `@Test` methods using `junit-jupiter` `5.11.4`.
 
 ## How it works
 
 ### @Test shows the method to the runner
 
-Without the annotation, a `void` method is only a method. JUnit does not treat it as a test, because the runner cannot turn every method into a test. The constructor, a helper, and a test can live in the same class. `@Test` is the mark that says this method is one fact. The import comes from `org.junit.jupiter.api.Test`. `assertEquals` comes from `org.junit.jupiter.api.Assertions`. They are separate because the mark and the compare are two jobs. `assertEquals` takes the expected value first, then the actual value. `assertEquals(4, 2 + 2)` means the expected value is 4 and the actual value is `2 + 2`. When they match, the method passes. When they differ, the method fails and the report shows the method name.
+Without `@Test`, a `void` method is just an ordinary Java method—JUnit won't treat it as a test because a class can also contain constructors and helper methods. Importing `@Test` from `org.junit.jupiter.api.Test` marks the method as an executable test case, while `assertEquals` from `org.junit.jupiter.api.Assertions` performs the comparison with the expected value first (`4`) and the actual expression second (`2 + 2`). When they match, the test passes; when they differ, it fails and the report prints that method's name.
 
-The class name says the subject. `AddCheck` holds the addition checks. Do not put login checks in this class. A reader looks for the folder by the class name. The method name says the fact. `addsToFour` tells you the sum should be 4 before you open the body. `test1` is a name that forces you to open the body. The report shows the name you put on the method.
+Good naming makes failures readable before you even open the file: `AddCheck` groups addition tests together (never mix login tests into it), and `addsToFour` tells you what broke at a glance—unlike a vague name like `test1` that forces you to read the body.
 
 ### The second test does not stand on the first
 
-`addsZero` keeps its own literals. It does not read a field from `addsToFour`, because there is no shared field. JUnit 5 builds a new instance of the class before each test, so a field set in one test does not remain for the next. This class has no fields, so the new instance is empty too. The benefit shows up later: if you add a field, the default rule still does not share it. The order is not fixed unless you ask for an order. `addsZero` can run first or `addsToFour` can run first, and each assert is its own. A test that passes only when another test ran first is a broken test. You might ask for an order so a person can read the list. That is a different request. The fact should not need that order.
+`addsZero` uses its own literals and never reads a shared field from `addsToFour`. By default, JUnit 5 creates a fresh instance of the test class before each `@Test` method, so instance fields never leak from one test to another—and execution order isn't fixed unless you explicitly request it. Either `addsZero` or `addsToFour` can run first and still pass, whereas any test that depends on another test running beforehand is broken by design.
 
-Put two `assertEquals` calls in one method and the first failure fails the whole method, and the second assert never runs. The report shows one name. Two methods give two names. That is why a new fact is a new `@Test`, not another line in the old method.
+Stacking two `assertEquals` calls inside one method also creates a blind spot: the first failure aborts the method before the second assert ever runs, leaving the report with only one method name. Two separate `@Test` methods give you two independent results.
 
 ### The library arrives through the pom
 
-`org.junit.jupiter:junit-jupiter:5.11.4` is the aggregator. It brings the API, the engine, and params together. The scope is `test`, because this code should not go into the production jar. Surefire sees this dependency on the test classpath and runs the `@Test` methods. The version `5.11.4` is written so today and tomorrow keep the same API. Leave the version empty and the build can move to another release and an import can break. The engine is the runner. The API is the annotations. You do not import the engine in the test. You import `@Test`.
+`org.junit.jupiter:junit-jupiter:5.11.4` is an aggregator dependency that brings in the JUnit Jupiter API, the test engine, and parameterized test support together. Keeping `<scope>test</scope>` ensures test libraries never ship inside your production JAR, while pinning `5.11.4` prevents surprise API shifts across builds. Maven Surefire discovers this dependency on the test classpath and runs every `@Test` method via the engine—while your test code only imports annotations like `@Test` from the API.
 
 ```xml
 <dependency>

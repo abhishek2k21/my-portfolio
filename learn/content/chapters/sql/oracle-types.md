@@ -10,33 +10,27 @@ template: concept
 
 ## Why it matters
 
-Jo `INSERT` SQLite par khali string rakhe, woh Oracle par NULL ban kar save ho sakti hai. `WHERE holder = ''` phir woh row nahi laata, kyunki NULL kisi text ke barabar nahi hota. Interviewer VARCHAR2 aur khali string alag poochta hai. Asli job mein Java shop ka purana schema `VARCHAR2(40)` likhta hai, aur missing naam `IS NULL` se dhoondha jaata hai. Copy ki hui query yahin par tut jaati hai.
+Jo `INSERT` SQLite par ek empty string (`''`) save karta hai, wahi Oracle par `NULL` ban kar save hota hai. Iska natija yeh hota hai ki `WHERE holder = ''` us row ko wapas nahi laata kyunki `NULL` kisi bhi text ke barabar nahi hota. Real-world job mein purane Java enterprise schemas `VARCHAR2(40)` use karte hain aur missing naam `IS NULL` se dhoondhte hain—isliye Postgres ya MySQL ki query seedhe Oracle par copy karne par silently toot jaati hai. Interviews mein `VARCHAR2` aur empty-string-as-`NULL` rule dono ke baare mein alag-alag poochha jaata hai.
 
 ## Definition
 
-Oracle par text ka type `VARCHAR2` hai. English mein ise `VARCHAR2` hi kehte hain. `VARCHAR2(40)` holder ko forty ki limit tak rakhta hai. Khali string, yani `''`, Oracle par NULL ban kar save hoti hai. PostgreSQL aur MySQL usi `''` ko khali string rakhte hain, length zero ke saath. NULL wahan alag hai, missing value, khali text nahi.
+Oracle mein variable-length text ka standard type `VARCHAR2` hai—jaise `VARCHAR2(40)` 40 units tak ki string store karta hai. Sabse zaroori baat yeh hai ki Oracle empty string `''` ko `NULL` maan kar save karta hai, jabki PostgreSQL aur MySQL `''` ko length `0` ki ek valid string rakhte hain aur `NULL` ko sirf missing value ke liye reserve karte hain.
 
-Chhota example: `INSERT` mein `holder` ko `''` do. Oracle par `holder IS NULL` us row ko laata hai.
+Misal ke liye, agar aap `INSERT` mein `holder` ko `''` dein, to Oracle par us row ko wapas paane ke liye `holder IS NULL` likhna padega.
 
 ## How it works
 
 ### Limit aur naam
 
-`VARCHAR2(n)` mein `n` length ki limit hai. Naam itna lamba nahi ho sakta jitni limit hai. Limit isliye likhi jaati hai taaki ek column mein poori kitaab na aa jaaye. Oracle ke paas `VARCHAR` naam bhi hai, par jo type aap naye column par likhte ho woh `VARCHAR2` hai. Purana `VARCHAR` future mein badal sakta hai, isliye shops `VARCHAR2` likhti hain. PostgreSQL `varchar(40)` ya `text` likhta hai. MySQL `VARCHAR(40)` likhta hai. Teeno text rakhte hain. Naam copy mat karo. `VARCHAR2` PostgreSQL par wahi type nahi hai. Script type par hi ruk jaati hai, data tak pahunchti hi nahi.
+`VARCHAR2(n)` mein `n` maximum length ki limit set karta hai taaki column mein had se zyada bada text na jaaye. Halanki Oracle mein `VARCHAR` bhi hota hai, lekin teams hamesha `VARCHAR2` use karti hain kyunki Oracle future mein `VARCHAR` ka behavior badal sakta hai. PostgreSQL mein `varchar(40)` ya `text` aur MySQL mein `VARCHAR(40)` likhte hain—teeno text rakhte hain, lekin `VARCHAR2` ko PostgreSQL mein copy karne par script type error dekar ruk jaayegi.
 
-Limit ka unit database ki setting par depend karta hai, bytes ya characters. Ek Hindi akshar ek byte nahi hota. `40` ko characters maan kar column banao jab naam mein `Meera` jaisi chhoti string ho, aur lamba pata ho to limit ko us pata ke hisaab se badhao. Galat unit se chhota naam bhi reject ho sakta hai. Yeh detail interview mein tab aati hai jab koi pooche `ORA` error length par kyun aaya. Yahan yaad yeh hai ki number ek limit hai, aur type ka naam `VARCHAR2` hai.
-
-`NUMBER` is chapter ka text type nahi hai. Id ke liye sample `NUMBER` dikhata hai, kyunki Oracle integer ko aksar `NUMBER` kehta hai. Text ka sawal `holder` par hai. Id ko `VARCHAR2` mat banao sirf isliye ki doosra engine `text` use karta hai. Har column apna type rakhta hai.
+Limit `n` bytes ginta hai ya characters, yeh database ki setting par depend karta hai, jo multi-byte scripts mein bahut maayne rakhta hai (ek Hindi akshar ek byte se zyada leta hai). `Meera` jaise chhote naam ke liye `40` characters kaafi hain, lekin lambe address ke liye limit badhani padegi—galat unit hone par chhota naam bhi length error de sakta hai. Saath hi dhyan rahe ki `NUMBER` Oracle ka numeric type hai (jo example mein `id` ke liye use hua hai), text type nahi—isliye har column ka type uske data ke hisaab se hi rakhein.
 
 ### Khali string NULL ban jaati hai
 
-Oracle `VARCHAR2` ki zero length ko NULL maan kar rakhta hai. `INSERT` mein `''` bhejo to column mein NULL jaata hai. `'' IS NULL` wahan true hai. `holder = ''` woh rows nahi laata, kyunki NULL kisi cheez ke barabar nahi, NULL ke bhi nahi. Barabar ka operator NULL par unknown hota hai, true nahi. Isliye check `IS NULL` se likho. `IS NOT NULL` woh rows laata hai jinme sach mein text hai.
+Oracle `VARCHAR2` mein zero-length string (`''`) ko save karte hi `NULL` mein badal deta hai. Kyunki `NULL` kisi bhi cheez ke barabar nahi hota—ek doosre `NULL` ke bhi nahi—isliye `'' IS NULL` true hota hai, jabki `holder = ''` unknown hokar zero rows lautaata hai. Empty ya missing `VARCHAR2` check karne ke liye hamesha `IS NULL` (aur non-empty ke liye `IS NOT NULL`) likhein.
 
-PostgreSQL `''` ko length 0 ki string rakhta hai. `'' IS NULL` wahan false hai. `holder = ''` khali rows laata hai. MySQL `VARCHAR` par bhi khali string NULL nahi hoti. `NULL` un dono engines par missing hai, aur `''` maujood khali text hai. Oracle yeh do cheezein alag nahi rakh pata, `VARCHAR2` par. Jo aap khali samajh kar bhejte ho, woh save hote hi missing ban jaata hai.
-
-`WHERE holder <> ''` Oracle par NULL wali rows chhod deta hai. Comparison NULL par fail hota hai, isliye "khali nahi" un rows ko nahi chunta jinhe aap khali samajh rahe the. Woh pehle se NULL hain. PostgreSQL par `<> ''` khali string ko hata deta hai aur NULL ko bhi comparison se chhod deta hai, par khali string wahan maujood hoti hai. Yahi farak copy ki hui query ko galat report bana deta hai. Ek engine par do khali naam dikhte hain. Doosre par count zero hai, kyunki woh NULL hain aur `=` unhe nahi pakadta.
-
-Do NULL ek dusre ke barabar nahi hote. `holder = holder` bhi NULL row par true nahi hota. Join mein khali holder se do rows nahi milengi. Agar business ko "naam nahi diya" alag rakhna ho aur "naam gayab" alag, to Oracle par dono `''` se nahi likhe ja sakte. Ek ko NULL chhod do. Doosre ko ek space ya ek marker shabd do, aur us marker ko document karo. Space length zero nahi hai, isliye woh NULL nahi banta. Yeh marker khali string ka substitute hai, Oracle ki limit ki wajah se.
+Iske ulta, PostgreSQL aur MySQL dono `''` ko length `0` ki maujood string maante hain (`'' IS NULL` false hota hai aur `holder = ''` match karta hai). Yahi farak copy ki gayi query ko galat report mein badal deta hai: Oracle par `WHERE holder <> ''` `NULL` rows ko bhi chhod deta hai, jabki PostgreSQL par woh `''` ko hataata hai (`NULL` tab bhi `<>` se bahar rehta hai). `holder = holder` bhi `NULL` rows par true nahi hota, isliye joins bhi empty holders par match nahi karte. Agar business ko Oracle par "naam nahi diya" aur "naam missing hai" mein farak rakhna ho, to ek ko `NULL` chhodein aur doosre ke liye ek space ya documented marker word use karein, kyunki space ki length zero nahi hoti isliye woh `NULL` nahi banta.
 
 | | Oracle | PostgreSQL | MySQL |
 | --- | --- | --- | --- |

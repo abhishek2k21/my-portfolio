@@ -9,17 +9,17 @@ tags: [react, props, parent, default]
 
 ## Introduction
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Props kya hai. Props woh input object hai jo parent component ko deta hai, aur component un fields ko padh kar apna description banata hai. Swiggy dish card naam, price, aur veg flag leta hai, aur sample Idli:40:veg print karta hai. JSX mein name="Idli" props.name ban jaata hai. Number ko braces chahiye, jaise price={40}, warna woh text reh jaata hai. Child props ko read-only maanta hai. Unhe badalna us parent ko surprise dega jo wahi object ab bhi pakde hai. Bolte waqt parent ko child se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Props woh input object hai jo parent component ko deta hai, aur component un fields ko padh kar apna UI description banata hai. Swiggy dish card naam, price aur `veg` flag leta hai, aur hamara sample `Idli:40:veg` print karta hai. JSX mein `name="Idli"` `props.name` ban jaata hai, jabki number ke liye curly braces chahiye hote hain—jaise `price={40}`—taaki woh text na reh jaye. Child ko `props` ko read-only maanna chahiye, kyunki unhe badalna us parent ke liye problem khadi kar sakta hai jiske paas abhi bhi wahi object hai. Hamesha parent ki ownership aur child ke read-only view ko alag rakho.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Child props.price = 0 likh deta hai jab price missing ho, aur parent ka object mutate ho jaata hai. Wahi object share hai, isliye write child ke bahar bhi dikhti hai. Local variable mein padho, aur default wahin lagao, props pe wapas mat likho. Fallback sample Idli:0:no-note print karta hai, bina us object pe assign kiye jo pass hua tha. Props parent se aate hain. Main unhe padhta hoon. Unpe wapas assign nahi karta.
+Agar price missing ho to child mein `props.price = 0` mat likho, kyunki isse parent ka shared object mutate ho jaata hai aur badlav child ke bahar bhi dikhne lagta hai. Uski jagah ek local variable mein value padho aur default wahin lagao, bina `props` par wapas likhe. Fallback sample pass kiye gaye object ko mutate kiye bina `Idli:0:no-note` print karta hai.
 
 ## 1. Input object
 
 ### 1.1 Props padhna
 
-Reading props woh idea hai jiska naam pehle lena chahiye. Child function ek object leti hai, jise aam taur pe props kehte hain, aur uski fields returned description mein use karti hai. Idli ka Swiggy card veg print karta hai, aur Omlette ka not-veg, kyunki flag alag tha. Idli ke liye dimagh mein veg ko false kar do. Line ka teesra tukda not-veg banna chahiye. Yahi input idea plain function ka hai. React aapke component ko phir call karegi jab parent naye props de. Bolte waqt object ko fields se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Child function ek single object leti hai, jise aam taur par `props` kehte hain, aur returned description mein uski fields use karti hai. `Idli` ka Swiggy card `veg` print karta hai aur `Omlette` ka `not-veg` kyunki flag alag hai; agar aap `Idli` ke liye `veg` ko `false` kar do to teesra hissa `not-veg` ban jayega. Yeh bilkul ek plain function ke input jaisa hai, aur jab bhi parent naye props bhejta hai React aapke component ko phir se call karta hai. `props` object ko uske andar ki individual fields se alag samjho.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Component alag arguments expect karta hai, pehle name phir price, lekin React hamesha ek props object pass karti hai. Call ki shape fixed hai: ek object andar. JSX attributes doosre positional argument se nahi aate. props.name aur props.price padho, ya function ke top pe usi ek object ko destructure karo. Swiggy sample undefined prices print karta agar woh doosra argument padhta jise kisi ne pass nahi kiya. Component ek props object leta hai. Main usi object ki fields padhta hoon.
+Component ko kabhi aise mat likho ki woh alag-alag positional arguments `(name, price)` expect kare, kyunki React hamesha ek hi `props` object pass karta hai. `props.name` aur `props.price` padho, ya function ke parameter list mein hi us ek object ko destructure kar lo. Agar Swiggy sample koi doosra argument padhta jise kisi ne pass hi nahi kiya, to price `undefined` print hota.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Props parent se aane wala input object hai, child use padhta hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -42,23 +42,23 @@ Omlette:60:not-veg
 
 ### 1.2 Attribute se field
 
-Tools se pehle picture ka naam lo. Naam Attributes hai. Quotes wala attribute string prop hai. Braces wala attribute JavaScript expression hai, jisse number number rehta hai. Swiggy menu name="Idli" aur price={40} likhega, jo us object se milta hai jo sample haath se pass karta hai. Agar price text ki tarah chipka hua zero dikhaye, to attribute shayad string thi. Model JSX ko chhod kar object seedha pass karta hai, isliye comment concept-model kehta hai. Bolte waqt quoted string ko expression se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Quotes mein likha JSX attribute ek string prop banta hai, jabki curly braces mein likha attribute ek JavaScript expression hota hai jo numbers, booleans aur objects ko unke asli type mein rakhta hai. Swiggy menu `name="Idli"` aur `price={40}` likhega, jo hamare sample mein haath se pass kiye gaye object se match karta hai. Agar price ke aage zero text ki tarah chipak kar aaye, to shayad attribute string ke roop mein pass hua tha. Hamara Node model JSX skip karke seedha object pass karta hai, isliye comment mein `concept-model` likha hai.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. price="40" quotes ke saath likh diya jaata hai, aur baad ki arithmetic jodne ki jagah concatenate karti hai. Quotes string banati hain, chahe characters digits hon. price={40} likho jab child number expect kare. Jo Swiggy total string price jode woh 50 ki jagah 4010 dikha sakta hai, wahi bug jo TypeScript chapter mein tha. Quotes ka matlab string hai. Braces ka matlab expression hai, main number aise hi pass karta hoon.
+Jab child number expect kare to `price="40"` quotes mein mat likho, kyunki baad mein arithmetic jodne ki bajaye strings ko concatenate kar degi. String price jodne wala Swiggy total `50` ki jagah `4010` dikha sakta hai. Number pass karne ke liye hamesha `price={40}` jaise curly braces use karo.
 
 ## 2. Read only
 
 ### 2.1 Wapas mat likho
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Read-only props kya hai. Child ke nazariye se props read-only hain, kyunki parent object ka maalik hai aur use kahin aur bhi use kar sakta hai. Swiggy cart row aur dish card dono wahi price object dekh sakte hain, isliye card ki write cart ko badal degi. Fallback sample price ko local const mein nikalta hai aur props.price pe kabhi assign nahi karta. Agar screen ko badalna hai, woh state hai, agla chapter. Props is render ki values hain. Bolte waqt props ko state se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Child ke nazariye se `props` read-only hote hain, kyunki object ka maalik parent hai aur woh use kahin aur bhi use kar sakta hai. Swiggy cart row aur dish card dono ek hi price object ko dekh sakte hain, isliye card mein kiya gaya badlav cart ko kharab kar dega. Fallback sample `price` ko ek local `const` mein nikalta hai aur kabhi `props.price` ko assign nahi karta. Agar screen par koi value badalni ho, to woh state ka kaam hai (jo agle chapter mein hai)—props sirf is render ki values hain.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Child props.toppings mein topping push kar deta hai, yeh soch kar ki array private hai. Arrays objects hain. push parent ki array ko mutate karta hai. Agar derived list chahiye to nayi array banao, aur props.toppings ko mat chhedo. Swiggy customisation preview ko toppings display ke liye copy karni chahiye, cart ki array mein push karne ki jagah. Main props mutate nahi karta, unke andar ki arrays aur objects ko bhi nahi.
+Yeh soch kar `props.toppings` mein topping push mat karo ki array private hai. Kyunki arrays bhi objects hote hain, `.push()` parent ke array ko mutate kar deta hai. Agar derived list chahiye to nayi array banao ya copy karo, aur `props.toppings` ko bilkul mat chhedo—Swiggy customisation preview ko display ke liye toppings copy karni chahiye, cart ke array mein push karne ki jagah.
 
 ### 2.2 Default
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition A default hai. Default woh local value hai jo aap tab use karte ho jab prop missing ho, bina us value ko props object pe likhe. Swiggy sample Dosa:80:crisp print karta hai jab dono fields hon, aur Idli:0:no-note jab na hon. Jaan kar price 0 bhejo. typeof number wala check 0 rakhta hai, jabki truthy check 0 ko missing maan lega. Isliye sample typeof test karta hai, dhila if (props.price) nahi. Bolte waqt missing ko asli zero se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Default woh local fallback value hai jo tab use hoti hai jab koi prop missing ho, bina us value ko `props` object par wapas likhe. Swiggy sample dono fields hone par `Dosa:80:crisp` print karta hai, aur missing hone par `Idli:0:no-note`. Dhyan do ki `typeof props.price === "number"` check karne se asli `0` price bacha rehta hai, jabki `if (props.price)` jaisa truthy check `0` ko bhi missing maan lega. Missing prop aur asli zero ko hamesha alag rakho.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. if (props.note) khaali string ko missing maanta hai aur price pe use hone par number 0 ko bhi missing maan leta hai. Truthy test empty, zero, aur absent ko ek hi branch mein mila deta hai. Wahi condition test karo jo aap chahte ho: absence ke liye undefined, aur value ke liye length ya typeof. Price 0 wali free Swiggy item ko 0 dikhana chahiye, missing field wala default nahi. Main sirf missing case ko default deta hoon. Zero asli price hai aur zero rehti hai.
+Code review mein `if (props.note)` ya `if (props.price)` jaise patterns par nazar rakho jo empty string, `0` aur `undefined` ko ek hi branch mein daal dete hain. Wahi exact condition test karo jo aap chahte ho: absence ke liye `undefined`, aur value ke liye `typeof` ya `length`. Price `0` wali free Swiggy item par `0` hi dikhna chahiye, missing field wala default nahi.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Missing price zero ban jaati hai aur missing note no-note ban jaata hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -85,29 +85,29 @@ Idli:0:no-note
 
 ### 3.1 Andar ka content
 
-props.children woh idea hai jiska naam pehle lena chahiye. props.children opening aur closing tags ke beech ka content hai, jo kisi aur prop ki tarah pass hota hai. Swiggy button jiske tags ke beech Pay shabd ho, Pay ko props.children ki tarah leta hai. Jo wrapper children ko place karna bhoole woh khaali button render karta hai chahe parent ne label likha ho. children text ya elements ho sakte hain. Yeh mat maano ki woh hamesha ek string hai. Bolte waqt attributes ko children se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`props.children` woh content hai jo component ke opening aur closing tags ke beech likha jaata hai, aur yeh kisi bhi doosre prop ki tarah pass hota hai. Jis Swiggy button ke tags ke beech `Pay` likha ho, use `props.children` mein `"Pay"` milta hai. Kyunki `children` text, ek element, ya elements ka array kuch bhi ho sakta hai, kabhi yeh mat maano ki woh hamesha ek string hi hoga—aur attributes ko `children` se alag rakho.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Wrapper fixed label render karta hai aur props.children ko ignore kar deta hai. Parent maanta hai tags ke beech ka text dikhega, aur screen kuch aur dikhati hai. props.children ko description mein wahan rakho jahan label dikhna chahiye. Swiggy button component jo Pay aur Track dono ke roop mein use ho, use wahi shabd dikhana chahiye jo parent ne likha. Agar main wrapper likhun, to main props.children render karta hoon. Wahi tags ke beech ka content hai.
+Aisa wrapper component mat banao jo hardcoded label dikhaye aur `props.children` ko ignore kar de, warna parent ka tags ke beech likha content chupchap gayab ho jayega. Hamesha `props.children` ko wahan rakho jahan inner content dikhna chahiye, taaki Swiggy button `Pay` aur `Track` dono ke liye sahi kaam kare.
 
 ### 3.2 Sirf jaani hui fields
 
-Tools se pehle picture ka naam lo. Naam Known fields hai. Child ko woh fields padhni chahiye jinhe woh samajhta hai. Extra field object pe baithe bina dikhe reh sakti hai. Swiggy card dish object ka tracking token ignore kar sakta hai aur phir bhi naam aur price print kar sakta hai. Agar card secrets print karne lage, to woh props ko DOM tag pe spread kar raha hai. Agle component ko sirf woh fields naam se do jo use chahiye. Bolte waqt known fields ko sab ka spread se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Child component ko sirf wahi fields padhni chahiye jinhe woh samajhta hai, aur object ki extra fields ko ignore kar dena chahiye. Swiggy card dish object ke tracking token ko ignore karke sirf naam aur price print kar sakta hai. Agar card DOM par internal fields leak karne lage, to aam taur par woh host tag par `{...props}` spread kar raha hota hai. Agle component ko sirf wahi named fields pass karo jinhe uski zaroorat hai.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Card {...props} DOM node pe laga deta hai, aur non-standard field attribute ban jaati hai. Spread aasan hai aur woh fields bhi copy kar deta hai jo DOM ke liye kabhi nahi thi. Description banate waqt name aur price ko explicitly chuno. Swiggy dish node ko title aur price milni chahiye, poora server payload nahi. Main named fields pass karta hoon. Anjaan object ko DOM pe spread nahi karta.
+DOM node par bina soche `{...props}` spread mat karo, kyunki non-standard fields faltu HTML attributes ban jaati hain. Description banate waqt `name` aur `price` ko explicitly chuno, taaki Swiggy dish node ko poora server payload nahi balki sirf title aur price mile.
 
 ## 4. Naya render
 
 ### 4.1 Phir se call
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki A new call kya hai. Jab parent ke paas naya data ho, React child ko naye props ke saath phir call karti hai. Function purane props apne aap nahi rakhti. Swiggy card pehle Idli aur baad mein Dosa ke saath do calls hain, aur har description usi call ke object se milti hai. Sample ke DishCard ke andar koi chhupa hua box nahi hai. Text sirf argument se aata hai. Calls ke beech value yaad rakhna state hai, props nahi. Memory ka natak karne ke liye props ko function ke bahar variable mein mat chhupao. Bolte waqt is call ke props ko agli call se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Jab parent ke paas naya data aata hai, React child ko naye `props` object ke saath phir se call karta hai—function purane props khud yaad nahi rakhta. `DishCard` ko pehle `Idli` aur baad mein `Dosa` ke saath call karna do alag calls hain jinka output sirf us call ke argument par depend karta hai. Renders ke beech values yaad rakhna state ka kaam hai, props ka nahi, isliye memory dikhane ke liye props ko kabhi bahar ke variable mein store mat karo.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Module-level variable last props save kar leta hai taaki component pichhli price yaad rakhe. Woh variable har card se share hota hai, isliye ek dish doosri ko overwrite kar deti hai. Har call sirf apne props use kare. Baad mein state use karo agar ek component ko yaad rakhna ho. Ek page pe do Swiggy cards shared lastPrice variable pe ladenge. Har render ko apne props milte hain. Main unhe shared outer variable mein store nahi karta.
+Pichhle price se compare karne ke liye last props ko module-level variable mein save mat karo. Woh variable page ke har card ke beech share hota hai, isliye ek page par do Swiggy cards ek-doosre ke `lastPrice` ko overwrite kar denge. Har render ko sirf apne `props` padhne do.
 
 ### 4.2 Naam se padho
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Named reads hai. props.name aur props.price ko naam se padhna agle reader ke liye contract saaf karta hai. Swiggy reviewer bina spread padhe dekh sakta hai ki card ko naam aur price chahiye. Agar koi line network ki key se props[key] use kare, ruko aur poocho ki woh field card ka hissa hai ya nahi. Naam interview mein bolne ka tarika bhi hain: parent price pass karta hai, child props.price padhta hai. Bolte waqt named field ko mystery key se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`props.name` aur `props.price` ko explicitly naam se padhne se agle reader ke liye component ka contract turant saaf ho jaata hai. Swiggy reviewer bina koi spread trace kiye dekh sakta hai ki card ko naam aur price chahiye. Agar aapko network ki key ke saath `props[key]` dikhe, to ruk kar check karo ki woh field sach mein card ka hissa hai ya nahi.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Poora props object debug ke liye card pe print kar diya jaata hai aur wahi chhod diya jaata hai. Payload mein phone number ya token ho sakta hai jo dish card pe nahi hona chahiye. Woh named fields print karo jinhe aap dikhana chahte ho, aur debug dumps hata do. Swiggy dish card Idli aur 40 dikhata hai, menu API ka raw object nahi. Main props ko naam se padhta hoon. Poora object render nahi karta.
+Code review mein un debug dumps par nazar rakho jo poora `props` object card par print karke chhod dete hain. Payload mein phone number ya auth token ho sakta hai jo dish card par kabhi nahi dikhna chahiye—hamesha sirf wahi named fields print karo jo dikhani hain.
 
 ## Speak it
 

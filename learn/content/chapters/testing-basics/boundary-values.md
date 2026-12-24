@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Beech ka number pass ho sakta hai jab comparison ka sign galat ho. Fee `40` tab bhi andar hai jab code `100` ko bahar phenk de. Edge wahi jagah hai jahan sign andar aur bahar ka faisla har baar karta hai. Interviewer `0`, `1`, `100`, aur `101` ki list maangta hai. Asli job mein allowed range ka aakhri legal value aur pehla illegal value alag cases hain, ek happy path nahi.
+Beech ka koi number tab bhi pass ho sakta hai jab code mein comparison ka sign galat ho—jaise `40` ki fee tab bhi accept ho jaati hai jab code galti se `100` ko reject kar raha ho. Range ke edge pe hi asli faisla hota hai ki sign sahi hai ya nahi, isliye interviews mein aksar `0`, `1`, `100`, aur `101` ki list poochhi jaati hai. Asli job mein allowed range ki aakhri valid value aur uske turant baad wali pehli invalid value ko alag test cases ki tarah likha jaata hai, ek hi happy path mein nahi milaya jaata.
 
 ## Definition
 
-Boundary value range ka woh edge hai jahan rule andar aur bahar ka faisla karta hai. English mein ise boundary value kehte hain. Bug yahin baithta hai, kyunki comparison ka sign isi number pe galat ho sakta hai. Beech ka number dono signs pe pass ho sakta hai. Edge nahi.
+Boundary value kisi range ka woh edge hai jahan rule decide karta hai ki value andar hai ya bahar. Bug aksar yahin baithta hai, kyunki comparison sign (`<` ya `<=`) ki galti isi number pe pakdi jaati hai—beech ka number dono signs pe pass ho sakta hai, par edge nahi.
 
-Chhota example: fee `1` se `100` tak allowed hai, dono ends shamil. `1` aur `100` pass hain. `0` aur `101` fail hain. `100` ko bahar karne wala sign off-by-one hai. Wahi chaar numbers is chapter ka check hain.
+Chhota example dekho: agar fee `1` se `100` tak allowed hai aur dono ends shamil hain, to `1` aur `100` pass hone chahiye, jabki `0` aur `101` fail honge. Jo sign `100` ko bahar kar de woh off-by-one bug hai, aur yahi chaar numbers is chapter ka main check hain.
 
 ## How it works
 
 ### Sign edge pe faisla karta hai
 
-Range ka rule ek comparison hai. Inclusive ka matlab hai dono ends count hote hain. Fee `1` se `100` tak hai, isliye `fee >= 1` aur `fee <= 100` dono chahiye. `1` pehla legal value hai. `100` aakhri legal value hai. `0` pehla illegal value hai neeche ki taraf. `101` pehla illegal value hai upar ki taraf. In char ko isliye chalte hain kyunki sign yahin dikhta hai. `40` in char mein nahi hai. `40` tab bhi pass hota hai jab upar wala sign `<` ho, kyunki `40` `100` se chhota hai. Galat sign tab tak chhupa rehta hai jab tak aap `100` na bhejo.
+Range ka rule ek comparison hota hai, aur inclusive ka matlab hai ki dono ends count honge. Agar fee `1` se `100` tak hai, to code mein `fee >= 1` aur `fee <= 100` dono conditions chahiye. Isse chaar key values milti hain: `1` pehli legal value hai, `100` aakhri legal value hai, `0` neeche ki taraf pehli illegal value hai, aur `101` upar ki taraf pehli illegal value hai. Hum in chaaron ko isliye test karte hain kyunki galat sign yahin pakda jaata hai—`40` jaisi beech ki value `<` wale galat sign pe bhi pass ho jaati hai, aur bug tab tak chhupa rehta hai jab tak aap `100` na bhejo.
 
-Speech mein "1 se 100" yeh nahi batata ki `100` andar hai. Requirement ke shabd padho: up to, less than, at least, inclusive. Is lesson mein inclusive likha hai, isliye `100` pass hai. Open range hota to `100` fail hota aur `99` aakhri legal hota. Aap requirement ka shabd badlo to char numbers badalte hain. Formula yaad rakho, purani list ratta mat maro. Integer fee hai. `abc` boundary nahi hai, kyunki woh number hi nahi. Woh alag sawal hai.
+Bolchal mein "1 se 100" kehne se yeh clear nahi hota ki `100` shamil hai ya nahi, isliye requirement ke shabd dhyan se padho—jaise *up to*, *less than*, *at least*, ya *inclusive*. Yahan rule inclusive hai isliye `100` pass hai; agar open range hota to `100` fail hota aur `99` aakhri legal value banti. Requirement ka shabd badalte hi yeh chaar numbers badal jaate hain, isliye list ratne ki jagah pattern samjho. Yeh bhi dhyan rakho ki fee ek integer hai—`abc` bhejna boundary test nahi hai, kyunki woh number hi nahi hai aur woh ek alag validation ka sawal hai.
 
-### Char values, char cases
+### Chaar values, chaar cases
 
-`0` fail isliye hai kyunki woh `1` se ek kam hai. Agar code `fee > 1` likhe, `0` phir bhi fail rahega aur `1` bhi fail ho jayega. Sirf `0` chalane se neeche wala sign prove nahi hota. `1` alag case hai. `101` fail isliye hai kyunki woh `100` se ek zyada hai. Sirf `101` yeh prove nahi karta ki `100` andar hai. `100` alag case hai. Char values ko ek case mein mat daalo. Fail tab yeh nahi batayega kaun sa number toota. Har value ka apna expected result hai: pass ya fail.
+`0` isliye fail hota hai kyunki woh `1` se ek kam hai, par sirf `0` chalane se neeche wala sign prove nahi hota—agar code mein galti se `fee > 1` likha ho, to `0` to fail hoga hi aur saath mein `1` bhi fail ho jayega, isliye `1` ka alag case zaroori hai. Isi tarah `101` upar ki taraf fail hota hai, par sirf `101` yeh prove nahi karta ki `100` accepted hai, to `100` ka bhi alag case chahiye. Kabhi bhi in chaaron values ko ek hi test case mein mat daalo, warna fail hone pe pata nahi chalega ki kaun sa edge toota; har value ka apna alag case aur expected result (pass ya fail) hona chahiye.
 
-Andar ka padosi, jaise `2` ya `99`, sign ka faisla nahi karta jab ends inclusive hon. `99` `<= 100` pe bhi pass hai aur `< 100` pe bhi. Isliye yeh chapter unhe list mein nahi rakhta. Unka group agle chapter ka topic hai. Yahan itna hai ki edge pehla sawal hai, beech baad ka. Program deterministic hai. Koi random number nahi, koi aaj ki date nahi. Har run pe wahi char lines.
+Andar ke padosi numbers, jaise `2` ya `99`, inclusive rule mein `<` aur `<=` ka farq nahi dikhate kyunki `99` dono pe pass hota hai. Unki grouping hum agle chapter (Equivalence Partitioning) mein dekhenge. Yahan focus pehle edge pe hai aur program deterministic hai—koi random number ya aaj ki date nahi hai, isliye har run mein result bilkul same rehta hai.
 
 ### Off-by-one
 
-Sabse seedha boundary bug off-by-one hai. Rule `fee <= 100` hai aur code `fee < 100` likh deta hai. `99` pass rehta hai. `100` fail ho jaata hai, jabki `100` legal fee hai. Aapne sirf `99` check kiya ho to bug nikalta hi nahi. Isliye doosra model `fee < 100` lagata hai aur `100` pe fail print karta hai. `99` usi model mein pass rehta hai, taaki aap dekho bug poori range ko nahi, sirf aakhri legal value ko kaat-ta hai. Neeche wala end `fee >= 1` waisa hi rehta hai. Dono ends ek saath tootna zaroori nahi. Ek sign ek edge bigaadta hai.
+Sabse common boundary bug off-by-one hota hai, jahan rule `fee <= 100` ka hai par code mein `fee < 100` likha hota hai. Aise mein `99` to pass ho jaata hai par legal value `100` fail ho jaati hai, aur agar aapne sirf `99` check kiya to bug kabhi nahi dikhega. Dhyan do ki yeh bug poori range nahi todta—`fee >= 1` waise hi kaam karta rehta hai—yeh sirf ek edge ki aakhri valid value ko kaat deta hai.
 
-Off-by-one ulta bhi hota hai. `fee <= 101` `101` ko andar le aata hai. Pehla model `101` ko fail isliye rakhta hai taaki yeh ulta sign bhi pakda ja sake. Expected result requirement se aata hai, code se nahi. Code `fail` de aur requirement `pass` kahe to bug code mein hai. Aap expected ko code ke output se match karke green mat banao.
+Off-by-one ulta bhi ho sakta hai, jaise `fee <= 101` likhne se illegal value `101` bhi andar aa jaati hai. Isliye expected result hamesha requirement se aana chahiye, code ke output se nahi. Agar code `fail` de aur requirement `pass` kahe, to bug code mein hai—test ko green karne ke liye expected result ko code ke hisaab se mat badlo.
 
 | | Inclusive check | Off-by-one |
 | --- | --- | --- |

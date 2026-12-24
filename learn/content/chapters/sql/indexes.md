@@ -9,15 +9,15 @@ code: none
 
 ## Why it matters
 
-id 2 ko har row padh kar dhoondhna theek hai jab table mein do dishes hon. Jab rows laakhon mein hon to woh galat plan hai. Index extra structure hai jo lookup tez karti hai aur space leti hai. Asli job mein request ek order ko id se maangti hai, aur engine us row pe jump karta hai, poori table padhe bina. Interviewer kehta hai plan padho, aur likho ki write pe index ka kya cost hai.
+Table mein sirf do dishes hon to `id` 2 dhoondhne ke liye har row padhna chal jaata hai, lekin jab table mein laakhon rows hon to woh plan fail ho jaata hai. Index ek extra data structure hai jo lookup ko tez karta hai, badle mein thoda extra space aur write overhead leta hai. Real-world job mein jab koi request `id` se ek order maangti hai, to database poori table scan karne ke bajay seedha us row par jump karta hai; interviews mein aapko query plan padh kar batana hota hai ki writes par index ki kya cost aati hai.
 
 ## Definition
 
-Index keys ko order mein rakhta hai aur matching rows ki taraf point karta hai. Yeh table ki doosri copy nahi hai jise aap naam se query karo. Lookup use karti hai, phir us row ko padhti hai jiski taraf woh point kare. Primary key ek row ko pehchanti hai, aur engine us key ko pehle se index karta hai. Is plan ke liye id pe doosra index mat jodo.
+Index keys ko sorted order mein rakhta hai aur matching table rows ki taraf point karta hai—yeh koi alag table nahi hai jise aap naam se query karein, balki ek internal lookup structure hai jise engine row padhne se pehle use karta hai. Kyunki primary key har row ko uniquely pehchanti hai, database engine use pehle se index karke rakhta hai, isliye fast lookup ke liye aapko `id` par doosra index jodne ki zaroorat nahi hoti.
 
-Aam shape B-tree hai. Keys sorted rehti hain, isliye engine pehli row se chale bina key ki taraf jump kar sakta hai. Aap tree ko haath se nahi chalte. Aap plan padhte ho. Write pe engine ko row ke saath index bhi update karna hota hai, isliye insert aur update zyada kaam karte hain. Index space bhi leta hai. Do rows pe time ka farak dikhta nahi. Plan saboot hai, yeh ehsaas nahi ki query tez lagi.
+Zyadatar indexes **B-tree** structure use karte hain jisme keys sorted rehti hain, taaki engine pehli row se chalne ke bajay seedhe target key par jump kar sake. Index kaam kar raha hai ya nahi, iska andaaza lagane ke bajay aap query plan padh kar verify karte hain. Is speed ki ek cost hoti hai: har `INSERT` ya `UPDATE` par engine ko row ke saath index bhi update karna padta hai, aur index disk space bhi leta hai. Do rows ki table par time ka farak dikhai nahi deta, isliye aapka asli saboot query plan hai, koi andaza nahi.
 
-Har column pe index mat lagao. Us column pe lagao jise query dhoondhti hai. Jis column pe aap kabhi filter nahi karte, aur chhoti table jise aap hamesha scan karte ho, extra index ke bina reh sakti hai. Is chapter ki lookup WHERE id = 2 hai, aur primary key id ko pehle se cover karti hai.
+Har column par blind tareeke se index mat lagaiye; sirf unhi columns par index lagaiye jinhe aapki queries filter ya look up karti hain, kyunki jin columns par aap kabhi search nahi karte aur jo chhoti tables hamesha scan hoti hain unhe extra index se koi fayda nahi hota. Is chapter ki query `WHERE id = 2` par lookup karti hai, jise primary key pehle se cover karti hai.
 
 :::diagram
 title: The index points at the row

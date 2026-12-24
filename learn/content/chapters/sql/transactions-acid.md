@@ -9,25 +9,22 @@ code: java
 
 ## Why it matters
 
-Aap do accounts ke beech paise move karte ho. Ek write 30 ghataata hai. Doosra write 30 jodta hai. Dono ek saath hone chahiye. Beech mein process ruka, to adhura balance table mein nahi rehna chahiye. Isliye database transaction deta hai. Asli job mein transfer, seat book karna, aur stock kam karna isi group pe tikta hai. Interviewer poochta hai ki dirty read kya hota hai, aur READ COMMITTED use kyun rokta hai.
+Jab aap do accounts ke beech paise transfer karte hain, to ek write 30 ghataata hai aur doosra write 30 jodta hai—dono ek hi unit ka hissa hone chahiye. Agar process beech mein ruk jaaye, to adhura balance table mein nahi rehna chahiye, aur isi liye database aapko transactions deta hai. Real-world job mein money transfers, seat bookings, aur inventory updates sab isi par tikte hain; interviews mein aksar poochha jaata hai ki dirty read kya hota hai aur `READ COMMITTED` use kaise rokta hai.
 
 ## Definition
 
-Transaction ek group of writes hai. Group ke saare writes safal hote hain, ya saare roll back ho jaate hain. Adhura result commit nahi hota. ACID un chaar promises ka naam hai.
+**Transaction** writes ka ek group hai jo ya to poora saath mein commit hota hai ya poora roll back hota hai, taaki adhura state kabhi save na ho. **ACID** un chaar guarantees ka naam hai jo har transaction deta hai:
 
-A atomicity hai. Group poora rehta hai, ya poora hat jaata hai. Is script mein id 1 se 30 nikalta hai aur id 2 mein 30 judta hai. ROLLBACK dono updates hata deta hai.
+- **Atomicity (A):** Poora group ya to chalega ya bilkul nahi. Is script mein `id` 1 se 30 nikalta hai aur `id` 2 mein 30 judta hai, aur `ROLLBACK` dono updates ko hata deta hai.
+- **Consistency (C):** Commit ke baad bhi table ke saare rules aur constraints valid rehte hain; agar koi check fail ho, to commit nahi hota.
+- **Isolation (I):** Ek saath chalne wale transactions `READ COMMITTED` par ek-doosre ka adhura kaam nahi dekhte. Kisi doosre transaction ka uncommitted write padh lena jo baad mein roll back ho jaaye, **dirty read** kehlata hai.
+- **Durability (D):** `COMMIT` ke baad change permanently record ho jaata hai aur process restart hone par bhi bana rehta hai.
 
-C consistency hai. Table ke rules commit ke baad bhi true rehte hain. Check fail ho, to commit nahi hota.
+Isolation levels decide karte hain ki concurrent transactions kya dekh sakte hain: `READ UNCOMMITTED` dirty reads allow kar sakta hai, `READ COMMITTED` sirf committed rows dikhata hai (dirty read rokta hai), `REPEATABLE READ` transaction ko ek consistent snapshot deta hai taaki ek hi row ko dubara padhne par purani value mile, aur `SERIALIZABLE` transactions ko aise chalata hai jaise woh ek ke baad ek chal rahe hon.
 
-I isolation hai. Do transactions ek saath chal sakti hain. READ COMMITTED pe aapko doosri ka adhura kaam nahi dikhta. Dirty read ka matlab hai aap doosri transaction ka write dekh lete ho, aur woh write baad mein roll back ho jaata hai. Woh number kabhi commit nahi hua.
+Postgres aur MySQL ke defaults yahan alag hain. Postgres ka default `READ COMMITTED` hai aur yeh `READ UNCOMMITTED` ko bhi `READ COMMITTED` ki tarah treat karta hai, isliye woh uncommitted `40` nahi balki last committed `100` dikhata hai. MySQL InnoDB ka default `REPEATABLE READ` hai, isliye MySQL par dirty read sirf tab ho sakta hai jab aap explicitly `READ UNCOMMITTED` set karein. Neeche diye Java example mein H2 do connections kholta hai aur `READ UNCOMMITTED` par dirty `40` dikha sakta hai—use H2 ka `READ UNCOMMITTED` behavior samjhein, Postgres ka nahi.
 
-D durability hai. COMMIT ke baad engine ne change record kar liya hai. Process dubara shuru ho, to committed row ab bhi maujood hoti hai.
-
-READ UNCOMMITTED dirty read allow kar sakta hai. READ COMMITTED committed rows dikhata hai, aur dirty read rokta hai. REPEATABLE READ usi transaction ki doosri read ko purana snapshot de sakta hai. SERIALIZABLE transactions ko ek ke baad ek ki tarah chalata hai.
-
-Postgres aur MySQL yahan alag hain. Postgres ka default READ COMMITTED hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah chalata hai, isliye woh uncommitted 40 print nahi karta. Woh last commit dikhata hai, 100. MySQL InnoDB ka default REPEATABLE READ hai. MySQL pe dirty read sirf READ UNCOMMITTED pe ho sakta hai. H2 do connections kholta hai, isliye woh dirty 40 dikha sakta hai. Us 40 ko Postgres ka result mat samjho.
-
-Is SQLite script mein ek connection hai. SELECT ROLLBACK ke baad chalta hai. Dirty read ke liye doosri connection beech mein chahiye. Woh picture H2 program mein hai.
+Is SQLite script mein sirf ek connection hai jahan `SELECT` `ROLLBACK` ke baad chalta hai; dirty read dikhane ke liye transaction ke beech ek doosre connection ki zaroorat hoti hai, jo H2 Java program mein dikhaya gaya hai.
 
 :::diagram
 title: READ COMMITTED blocks a dirty read
@@ -37,7 +34,7 @@ lane: READ UNCOMMITTED | can see 40 | dirty read
 lane: READ COMMITTED | sees 100 | dirty read blocked
 :::
 
-BEGIN group kholta hai. COMMIT group ko rakhta hai. ROLLBACK group ko hata deta hai. Auto-commit on ho, to har statement apna chhota group hota hai. Java mein auto-commit default on hota hai. `setAutoCommit(false)` ek lamba group kholta hai. JDBC chapter mein yahi rollback Java se dubara dikhega.
+`BEGIN` transaction shuru karta hai, `COMMIT` saare changes save karta hai, aur `ROLLBACK` unhe hata deta hai. Jab auto-commit on ho, to har statement apna ek chhota transaction hota hai. Java mein auto-commit by default on rehta hai, isliye `setAutoCommit(false)` call karke aap ek multi-statement transaction shuru karte hain—yeh aap JDBC chapter mein dubara dekhenge.
 
 ## Example
 

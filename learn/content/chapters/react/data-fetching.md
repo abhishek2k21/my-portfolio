@@ -9,17 +9,17 @@ tags: [react, fetch, loading, empty]
 
 ## Introduction
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Four states hai. Data screen loading hoti hai jab request bahar ho, error jab fail ho, empty jab safal ho aur zero items hon, aur ready jab items maujood hon. PhonePe balance sample loading, error:network, empty, aur ready:1 chaar alag lines print karta hai. Khaali array ko error mat maano. Request chali. Dikhaane ke liye kuch nahi tha. Fetch ek effect hai, kyunki woh paint ke baad network se baat karta hai. Event refresh shuru kar sakta hai, aur effect ya handler phir yeh states set karta hai. Bolte waqt loading ko empty se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Data-fetching screen ki chaar alag states hoti hain: request chalte waqt `loading`, fail hone par `error`, zero items ke saath safal hone par `empty`, aur items maujood hone par `ready`. Hamara PhonePe balance sample `loading`, `error:network`, `empty`, aur `ready:1` chaar alag outputs print karta hai. Khaali array ko kabhi error mat maano—request safal rahi, bas dikhane ke liye kuch nahi hai. Kyunki fetch paint ke baad network se baat karta hai, yeh `useEffect` mein (ya manual refresh ke liye event handler mein) jaata hai. `loading` aur `empty` ko alag-alag samjho.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Ek boolean isLoading loading, empty, aur error ko dhak leti hai, isliye screen unhe alag nahi kar pati. False ka matlab data ke saath success, kuch na hone ka success, ya woh failure ho sakta hai jise aap store karna bhool gaye. status string rakho: loading, error, empty, ya ready. Jo PhonePe screen ke paas sirf isLoading ho woh retry ko khaali wallet se alag nahi dikha sakti. Main loading, error, empty, aur ready ko alag states maanta hoon.
+Loading, empty aur error teeno ko ek hi `isLoading` boolean se mat chalaao. Jab `isLoading` `false` hota hai, to UI yeh nahi samajh paati ki request data ke saath safal hui, khaali wallet ke saath safal hui, ya fail hui—ek explicit `status` string (`loading`, `error`, `empty`, ya `ready`) rakho taaki PhonePe screen error par retry button dikha sake aur khaali wallet par nahi.
 
 ## 1. Chaar states
 
 ### 1.1 Status
 
-Status first woh idea hai jiska naam pehle lena chahiye. Length se pehle status padho. Loading array ko ignore karti hai. Error message dikhati hai. Ready aur length zero empty hai. PhonePe loading, phir error:network, phir empty, phir ready:1 print karta hai. Agar aap length pehle check karo, to khaali initial array wali loading jaldi empty dikhegi. Sample branch ka concept-model hai, asli fetch nahi. CI network call nahi karti. Bolte waqt status ko length se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`items.length` dekhne se pehle hamesha `status` check karo. Jab `status` `"loading"` ho to array ko ignore karo; `"error"` par error message dikhao; aur `"empty"` sirf tab maano jab `status` `"ready"` ho aur `length === 0` ho. PhonePe `loading`, `error:network`, `empty`, aur `ready:1` print karta hai. Pehle `length` check karne par shuruati khaali array request chalte waqt hi `"empty"` dikhne lagega.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. UI no transactions dikhati hai jab status abhi loading ho. Initial items array khaali hai, aur empty check status check se pehle chala. Agar status loading ho, loading return karo. Uske baad error, empty, aur ready socho. PhonePe history page pehle spinner dikhaye, phir rows, empty line, ya retry. Main pehle status pe branch karta hoon. Empty sirf khatam hui success hai jisme zero items hon.
+Jab `status` abhi `"loading"` ho to sirf isliye "no transactions" mat dikhao kyunki shuruati `items` array khaali hai. Pehle `status === "loading"` check karo, aur uske baad `error`, `empty`, aur `ready` handle karo taaki PhonePe history page rows, empty message ya retry dikhane se pehle spinner dikhaye.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Screen loading, error, empty, aur ready chaar alag lines hain. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -49,17 +49,17 @@ ready:1
 
 ### 1.2 Error aur empty
 
-Tools se pehle picture ka naam lo. Naam Different copy hai. Error copy retry deti hai. Empty copy kehti hai abhi kuch nahi. Ready copy list hai. Bina transactions wala PhonePe wallet empty hai. Fail hui request error:network hai, jo wahi sentence nahi. Do strings zor se padho. Agar woh mil jaayein, to aapne do states mila di. Khaali wallet pe retry button user ko sikhata hai ki kuch na hona failure hai. Bolte waqt retry ko shant empty line se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Error text aur empty text ke do alag kaam hote hain: error retry ka option deta hai, jabki empty state shanti se batata hai ki abhi kuch nahi hai. Bina transactions wala PhonePe wallet `"empty"` hai, jabki fail hui request `"error:network"` hai. Khaali wallet par retry button dikhane se user ko lagta hai ki kuch na hona bhi koi failure hai.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Dono branches Something went wrong text render karti hain. User nahi jaan sakta ki retry kare ya account sirf unused hai. Khaas error message aur khaas empty message likho. PhonePe Could not load balance, retry ke saath, ya No transactions yet, bina retry ke keh sakta hai. Error ko retry milta hai. Empty ko shant explanation. Woh ek string nahi hain.
+Dono branches ke liye ek hi "Something went wrong" text mat dikhao, warna user samajh nahi payega ki retry kare ya uske account mein koi activity hi nahi hai. Saaf alag copy likho—error ke liye Retry button ke saath "Could not load balance", aur empty state ke liye bina retry ke "No transactions yet".
 
 ## 2. Stale request
 
 ### 2.1 Latest id
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki A request id kya hai. Har fetch ek id leti hai. Jab response aaye, use ignore karo agar nayi fetch shuru ho chuki ho. PhonePe pehli id ke liye stale print karta hai aur doosri ke liye empty, jisne zero items maange. Slow response zyada sach nahi hota. Latest request wahi hai jiska user wait kar raha hai. Yahi stale idea autocomplete ka hai. Balance refresh bhi race kar sakti hai. Bolte waqt purani id ko latest id se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Har fetch ko ek badhti hui ID do, aur jab response aaye to agar nayi fetch shuru ho chuki ho to purane response ko ignore kar do. Hamara PhonePe sample pehli request ID ke liye `stale` aur doosri ke liye `empty` (jisne zero items maange) print karta hai. Network responses hamesha us order mein nahi aate jis order mein bheje gaye the, aur user sirf latest request ka wait kar raha hota hai.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Har response setState call karta hai, isliye purana payload naye ko overwrite kar deta hai. Network results us order mein nahi lauta ta jis order mein aapne bheje. State set karne se pehle response id ko latest id se compare karo. Jo PhonePe filter naye empty result ke baad kal ki rows dikha de, woh race haar gaya. Main us response ko ignore karta hoon jiski id latest nahi. Woh jawab stale hai.
+Har aane wale response par bina check kiye `setState` mat chalao, warna ek slow purana response naye result ko overwrite kar dega. State update karne se pehle response ki `id` ko `latest` se compare karo taaki PhonePe filter kabhi naye empty result ke upar kal ki rows na dikha de.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Purani request ka jawab stale hai, nayi request empty dikha sakti hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -92,37 +92,37 @@ empty
 
 ### 2.2 Effect mein fetch
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Fetch as an effect hai. Render ke dauran request shuru karna har render pe fire kar sakta hai. Effect use paint ke baad shuru karta hai aur cleanup kar sakta hai. PhonePe balance effect account id pe depend karta hai aur loading set karta hai, phir ready ya error. Click bhi refresh shuru kar sakta hai. Woh handler loading set karta hai aur wahi apply path call karta hai. Cleanup purani id ko ignore kar sakti hai, jo effect ke roop mein stale check hai. Bolte waqt render ko effect se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Render ke dauran network request shuru karne se woh har render par fire ho sakti hai; uski jagah use paint ke baad `useEffect` mein shuru karo (stale responses ignore karne ke cleanup ke saath) ya manual refresh ke liye click handler mein. PhonePe balance effect account ID par depend karta hai, `loading` set karta hai, aur response aane par `ready` ya `error` par jaata hai.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. fetch component body mein call ho jaata hai taaki description mein balance aa sake. Render pure rehna chahiye. Request side effect hai aur dohraayegi. Jo status pehle se hai use render karo. Fetch effect mein shuru karo. Jo PhonePe page unrelated field ke har keystroke pe request kare usne render ke dauran fetch kiya. Main jo state hai use render karta hoon. Request effect ya click mein shuru karta hoon.
+Returned description mein balance dikhane ke chakkar mein component body ke andar seedha `fetch` call mat karo. Render ko pure rehna chahiye—state mein jo status hai use render karo, aur `fetch` ko `useEffect` ya event handler ke andar chalao.
 
 ## 3. Purana data
 
 ### 3.1 Pehli load
 
-Keep previous data woh idea hai jiska naam pehle lena chahiye. Pehli load pe dikhane ko kuch nahi hota, isliye loading screen sahi hai. Refresh purani rows rakh sakti hai aur busy mark kar sakti hai. Jo PhonePe balance pehle se rows dikha raha ho use blank page flash nahi karna chahiye jab user refresh kare. Agar items.length zero se badi ho, list ko full-screen spinner se mat badlo. Refresh ke dauran error rows rakh kar chhota message dikha sakti hai, ya unhe hata sakti hai agar data ab bharose layak na rahe. Bolte waqt pehli load ko refresh se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Pehli load par dikhane ke liye kuch nahi hota isliye full loading screen sahi hai; lekin baad ke refresh par purani rows ko screen par rakho aur saath mein ek chhota busy indicator dikhao. Jo PhonePe balance pehle se transactions dikha raha ho, user ke pull-to-refresh karne par use blank screen flash nahi karni chahiye.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Har loading true items clear kar deti hai, isliye har refresh pe list blink karti hai. Loading ko akeli state maan liya gaya, aur rows use match karne ke liye phenk di gayin. Items tab tak rakho jab tak yeh pehli load na ho. Alag refreshing flag rakho. PhonePe last balance chhote spinner ke saath dikha sakta hai, khaali page ki jagah. Pehli load pe main list clear karta hoon. Refresh pe rows rakhta hoon aur chhota busy flag dikhata hoon.
+Har baar `loading` `true` hone par `items` ko `[]` par clear mat karo, warna har refresh par list blink karegi. Jab tak yeh pehli load na ho tab tak purane `items` banaye rakho aur ek alag `refreshing` flag rakho, taaki PhonePe pichhle balance ke saath ek chhota spinner dikha sake.
 
 ### 3.2 Retry
 
-Tools se pehle picture ka naam lo. Naam Retry hai. Retry nayi request aur nayi id shuru karta hai, loading ya refreshing set karta hai, aur purane response ko ignore karta hai. error:network ke baad PhonePe retry ko failed response naye ke baad land nahi karne dena chahiye. Button event hai. Request phir bhi stale-id check use karti hai. Button ko disable karo jab nayi request latest ho aur abhi loading ho, taaki do retries andhe ban kar na juthein. Bolte waqt button ko request id se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Retry nayi ID ke saath ek nayi request shuru karta hai, `loading` ya `refreshing` set karta hai, aur kisi bhi purani in-flight response ko ignore karta hai. Jab tak woh latest request loading mein ho tab tak retry button disable rakho taaki baar-baar taps ek ke upar ek jama na hon.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Retry purani request id reuse karti hai, isliye uska response stale maan kar ignore ho jaata hai. Id aage nahi badhi, aur pichhli nayi id ab bhi latest hai. start dubara call karo taaki latest badhe, phir sirf us id ko apply karo. Jo PhonePe retry kuch na kare woh aisa response apply kar raha tha jise stale check ne sahi roop se gira diya. Retry nayi id shuru karti hai. Main response tabhi apply karta hoon jab woh id ab bhi latest ho.
+Retry par kabhi purani request ID reuse mat karo, warna stale check retry ke response ko bhi purana maan kar gira dega. Hamesha `start()` call karke `latest` badhao, aur response tabhi apply karo jab uski ID abhi bhi `latest` se match kare.
 
 ## 4. Kaise bolein
 
 ### 4.1 Chaar naam
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki The four names kya hai. Libraries se pehle loading, error, empty, aur ready bolo. States hi design hain. PhonePe balance ka jawab chaar printed lines ko example bana sakta hai. Agar aap sirf useEffect aur fetch kaho, to aapne woh chhod diya jo user dekhta hai. Phir ek sentence stale response ki jod do agar woh tez filters poochein. Bolte waqt chaar states ko library se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Kisi bhi fetching library ka naam lene se pehle chaar UI states—`loading`, `error`, `empty`, aur `ready`—batao. PhonePe ke chaar output lines iska saaf example hain, aur agar fast filters par sawal aaye to stale responses ignore karne wali baat jod do.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab data library pe kood jaata hai aur empty ka naam nahi leta. Library chaar states render karne ki zaroorat nahi mitaati. States ka naam lo, phir kaho library unhe store kar sakti hai. PhonePe ko khaali wallet ki sentence phir bhi chahiye, chahe aap koi bhi fetch helper chuno. Main loading, error, empty, aur ready ka naam leta hoon. Helper unhe store kar sakta hai, screen phir bhi branch karti hai.
+Bina `empty` ka zikr kiye seedha kisi data-fetching library par mat koodo. Bhale hi koi helper library requests cache kar rahi ho, aapki UI ko phir bhi chaaron states par saaf branch karna padta hai—jisme ek shant empty-wallet message bhi shamil hai.
 
 ### 4.2 Model
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in branch names print karta hai. Woh HTTP nahi karta. Comment use concept-model kehta hai. BalanceView.js aur StaleFetch.js PhonePe ki chaar states aur race ki pictures hain. Sample mein asli URL mat jodo. Lesson branch hai, live balance nahi. App mein wahi status strings effect se set karo jab response aaye. Bolte waqt print ko live request se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Yeh Node stand-in bina asli HTTP calls kiye branch labels (`loading`, `error:network`, `empty`, `ready:1`, `stale`) print karta hai. `BalanceView.js` aur `StaleFetch.js` chaar states aur race-condition guard ko model karte hain; asli app mein response aane par `useEffect` yahi status values set karta hai.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Sample ko is baat ka saboot maan liya jaata hai ki company endpoint ne yeh strings return ki. Strings lesson labels hain. Woh private API nahi hain. Kaho screen aisi dikh sakti hai. Private metric ya payload ka claim mat karo. PhonePe sirf balance screen ki roz ki picture hai, koi quoted internal design nahi. Prints loading, error, empty, ready, aur stale ke lesson labels hain.
+In teaching labels ko kisi asli PhonePe API response ka format mat batao. Yeh sirf ek balance screen par state transitions samjhane ke liye teaching labels hain.
 
 ## Speak it
 

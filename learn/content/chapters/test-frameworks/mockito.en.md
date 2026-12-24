@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Run a real mail server in the test and every run can send mail, and the fee depends on the network. Without a mock you leave `Mailer` as `null` and the test falls over on `fee()`. An interviewer asks what `when` and `verify` do apart from each other. Where you'll see this in a real job: a mail test takes the fee 40 from a stub and verifies `send("Meera")`, and this page does not start these tests.
+If your tests hit a real mail server, every run can send actual emails and depend on network flakiness; leave `Mailer` uninitialized instead, and the test crashes immediately with a `NullPointerException` on `fee()`. Interviewers ask how `when` and `verify` differ because on a real team, a mail test stubs the fee (`40`) with `when` and asserts the outgoing call (`send("Meera")`) with `verify`.
 
 ## Definition
 
-Mockito is a library that builds a mock of an interface and records its calls. The English name is mock. `@ExtendWith(MockitoExtension.class)` prepares the mock before the test. `@Mock Mailer mailer` fills the field with that mock. `when(mailer.fee()).thenReturn(40)` stores 40 as the answer from fee. `verify(mailer).send("Meera")` checks that `send` happened with Meera. The library is `mockito-junit-jupiter` `5.14.2`. `@Test` still comes from `junit-jupiter` `5.11.4`, because the Mockito annotation is not itself the runner.
+Mockito is a mocking library that creates fake implementations of interfaces and records every call made to them. `@ExtendWith(MockitoExtension.class)` initializes `@Mock` fields before each test, `when(mailer.fee()).thenReturn(40)` stubs a return value, and `verify(mailer).send("Meera")` asserts that `send` was actually invoked with `"Meera"`.
+
+This setup pairs `mockito-junit-jupiter` `5.14.2` with `junit-jupiter` `5.11.4` (which still provides `@Test`, since Mockito's extension isn't a test runner by itself).
 
 ## How it works
 
 ### The extension does not leave the mock null
 
-`@Mock` alone does not fill the field. Something has to tell Mockito to read the annotations before the test. That something is `MockitoExtension`. `@ExtendWith(MockitoExtension.class)` sits on the class, not on the method, because every test needs the same setup. The extension builds a new mock before each test. `mailer` does not stay `null`. Without the extension, `mailer.fee()` falls on a `NullPointerException`, and that failure is the wrong question. You caught null, not a stub.
+Writing `@Mock` by itself does nothing—something has to tell Mockito to scan those annotations before each test runs. Placing `@ExtendWith(MockitoExtension.class)` at the class level creates a fresh mock for `mailer` before every test so it never stays `null`. Without that extension, `mailer.fee()` throws a `NullPointerException` before you even reach your assertions.
 
-`Mailer` is an interface. `fee` returns an int. `send` takes a name and returns nothing. The mock is not a real class you wrote. It is a class Mockito built that remembers calls. A real SMTP server does not start. The test only asks whether you read the fee and whether you told it to send to Meera.
+Here `Mailer` is an interface with `fee()` returning an `int` and `send(String)` returning `void`. Mockito generates a lightweight in-memory mock that remembers calls without ever starting an SMTP server.
 
 ### when stores an answer, verify reads a call
 
-`when(mailer.fee()).thenReturn(40)` is a stub. When the test calls `mailer.fee()`, the mock returns 40. 40 is a lesson number, not a company's rate card. Without `when`, `fee()` returns the default 0, because the default for int is 0. 0 is still a number. You tell it apart from 40 only when the stub is written. `thenReturn` applies to the call inside `when`. It does not apply to another method. A stub for `send` would be separate, and this test has no stub for `send`, because `send` returns nothing. `verify` watches it.
+`when(mailer.fee()).thenReturn(40)` defines a **stub**: whenever the code calls `mailer.fee()`, the mock returns `40`. Without a stub, `fee()` returns Java's default `0` for `int`, which is still a valid integer and can silently hide missing setup. `thenReturn(40)` applies only to `fee()`—`send` returns `void`, so instead of stubbing it, we check it with `verify`.
 
-`verify(mailer).send("Meera")` says that `send` happened once with Meera. If the call never happened, verify fails. If the call used `"Asha"` instead of `"Meera"`, verify fails, because the argument does not match. `verify` can also watch the count. The default is one call. Call `send` twice and the default verify can fail. In this test, `send` happens once.
-
-The order is this: stub first, then the call, then verify. Without a stub the call returns the wrong number. Without a call, verify has nothing to see. `assertEquals(40, mailer.fee())` checks the stub's answer. `verify` checks the side effect. They are different questions. The fee can be right while send never happens, so the first assert can pass and verify can fail. The report shows them apart when they are separate lines.
+`verify(mailer).send("Meera")` asserts that `send` was called once with the exact argument `"Meera"`. If `send` was never called, was called with `"Asha"`, or was called twice when once was expected, `verify` fails. Always follow the order **stub -> call -> verify**: `assertEquals(40, mailer.fee())` checks the returned value, while `verify` checks the side effect, and keeping them separate ensures a passing return value never hides a missing `send` call.
 
 ### The pom joins two libraries
 
-`org.mockito:mockito-junit-jupiter:5.14.2` brings the extension and Mockito core. `@Test` is not in that jar. `@Test` comes from `junit-jupiter` `5.11.4`, which the earlier classes used. Both stay on the test scope. Depend only on Mockito and `@Test` will not compile. Depend only on JUnit and `MockitoExtension` will be missing. The version `5.14.2` is pinned so the package of `when` and `verify` stays the same. A static import from `org.mockito.Mockito` brings `when` and `verify`. Write the full name on every line and the stub and the check get buried.
+`org.mockito:mockito-junit-jupiter:5.14.2` brings in Mockito core and `MockitoExtension`, while `junit-jupiter` `5.11.4` provides `@Test` and assertions—both belong in `test` scope. Static imports from `org.mockito.Mockito` (`when` and `verify`) keep the test body clean and readable, and `@InjectMocks` can wire those mocks straight into the class under test when you have one.
 
 | | when / thenReturn | verify |
 | --- | --- | --- |

@@ -9,31 +9,21 @@ code: none
 
 ## Why it matters
 
-Query sahi rows laati hai, phir bhi slow ho sakti hai. Do rows pe farak chhupa rehta hai. Lakh rows pe wahi plan screen ko atka deta hai. Plan pehle padho, phir query badlo. Asli job mein slow report ka pehla kaam EXPLAIN hai, naya index andha jodna nahi. Interviewer poochta hai ki primary key lookup scan kyun nahi hai, aur SELECT * mehnga kyun padta hai.
+Ek query bilkul sahi rows lauta sakti hai aur phir bhi kaafi slow ho sakti hai. Do rows par yeh kami chhupi rehti hai, lekin laakhon rows wali table par wahi execution plan poori screen ko freeze kar deta hai. Isliye query ya index badalne se pehle hamesha query plan padhein. Real-world job mein kisi slow report par pehla kadam andhe tareeke se index jodna nahi balki `EXPLAIN` chalana hota hai; interviews mein poochha jaata hai ki primary-key lookup scan kyun nahi hai aur `SELECT *` extra cost kyun badhata hai.
 
 ## Definition
 
-Query optimization ka matlab hai engine kam kaam mein sahi rows tak pahunche. Sahi result alag sawal hai. Tez result is chapter ka sawal hai. Plan woh line hai jo batati hai engine kis raaste jayega.
+Query optimization ka matlab hai ki database engine kam se kam mehnat mein sahi rows tak pahunche. Result sahi hona ek alag baat hai—is chapter ka focus speed par hai, aur **query plan** batata hai ki engine kis raaste se data nikaalega.
 
-Is script ka plan integer primary key se search karta hai. Table mein dosa id 1 hai aur idli id 2 hai. Query id 1 ka name maangti hai. SQLite ki line hai: SEARCH dish USING INTEGER PRIMARY KEY (rowid=?). SEARCH ka matlab seedha id 1 ki row hai. Engine pehle idli nahi padhta.
+Is script mein table mein `dosa` `id` 1 par aur `idli` `id` 2 par hai, aur query `id` 1 ka `name` maangti hai. SQLite ka plan `SEARCH dish USING INTEGER PRIMARY KEY (rowid=?)` dikhata hai, jiska matlab hai ki engine `idli` ko padhe bina seedha `id` 1 par jump karta hai. SQLite mein `INTEGER PRIMARY KEY` hi row ka internal address (`rowid`) hota hai, isliye lookup poori table ghoomne ke bajay seedha us address par pahunch jaata hai.
 
-SQLite mein INTEGER PRIMARY KEY rowid hota hai. Rowid table ke andar row ka pata hai. Lookup us pate pe jaata hai. Poori table ki sair nahi hoti.
+Iske ulta, bina index ke `name` par filter lagana full table scan (`SCAN dish`) ban jaata hai, jahan engine `'dosa'` milne tak har row ka `name` check karta hai—yeh do rows par sasta hai lekin laakhon rows par bahut mehnga. Isi tarah `SELECT *` tab bhi saare columns disk aur network se kheench laata hai jab caller ko sirf `name` chahiye ho; isse result galat nahi hota lekin faltu I/O aur network cost badhti hai, jise aap sirf zaroori columns likh kar bacha sakte hain.
 
-name pe filter, bina index ke, scan hota hai. Plan mein SCAN dish likha aata. Engine har row ka name dekhta hai, jab tak dosa na mil jaaye. Do rows pe yeh sasta hai. Lakh rows pe yeh har request pe poori table padhta hai. Is file mein woh scan wali query nahi hai. Jo query hai, woh id pe hai, isliye plan SEARCH hai.
+Index ek sorted side structure hai jo rows ki taraf point karta hai, aur primary key pehle se indexed hoti hai—isi liye `id = 1` ek `SEARCH` hai. Naya index tabhi jodein jab aapko exact `WHERE` clause aur column pata ho, kyunki har extra index `INSERT` aur `UPDATE` ko slow karta hai. Saath hi, indexed column par function lagane se bachna chahiye: `lower(name) = 'dosa'` plain `name` index ko bypass kar sakta hai kyunki `name` aur `lower(name)` alag expressions hain (jab tak aap `lower(name)` par hi expression index na banayein).
 
-SELECT * har column kheenchta hai, chahe caller ko sirf name chahiye. Result sahi reh sakta hai. Cost badh jaati hai, kyunki extra columns disk se aate hain aur network pe jaate hain. Yeh correctness ki bug nahi hai. Yeh mehnga plan hai. Jo column chahiye, wahi SELECT mein likho.
+Chhoti tables par planner kabhi-kabhi scan chun sakta hai kyunki do rows padhna index se sasta padta hai, halanki yahan SQLite integer primary key ke liye phir bhi `SEARCH` hi dikhata hai—hamesha andaze ke bajay printed plan par bharosa karein. Planners row counts ke liye statistics par depend karte hain: `ANALYZE` statistics ko refresh karta hai, jabki `EXPLAIN ANALYZE` query ko sachmuch chala kar real runtime record karta hai. (Is chapter ki CI line sirf plan dikhati hai, timing nahi.)
 
-Index ek ordered side structure hai jo rows ki taraf point karta hai. Primary key pehle se index hai. Isliye id = 1 search hai. Naya index tab jodo jab aap query ka naam le sako: kaun sa WHERE, kaun sa column. Bina query ke index INSERT aur UPDATE ko bhaari karta hai, kyunki har write index ko bhi badalta hai.
-
-Column ke upar function index ko rok sakta hai. lower(name) = 'dosa' plain name index ko chhod sakta hai, kyunki stored name aur lower(name) alag expression hain. Planner expression pe index tab use karta hai jab index usi expression pe bana ho.
-
-Chhoti table pe planner scan chun sakta hai, kyunki do rows padhna index se sasta ho sakta hai. Is table mein do rows hain, phir bhi SQLite integer primary key pe SEARCH dikhata hai. Output yahi kehta hai. Feeling se plan mat badlo. Plan ki line padho.
-
-Statistics planner ko row count batati hain. Purani statistics galat raasta chunwa sakti hain. SQL ka ANALYZE command statistics taaza karta hai. EXPLAIN ANALYZE alag cheez hai: woh query chalata hai aur asli time likhta hai. Dono shabd milte-julte hain. Kaam alag hai. Is chapter ki CI line time nahi likhti. Woh sirf raasta likhti hai.
-
-Postgres EXPLAIN aur MySQL EXPLAIN is ek SQLite line se zyada columns print karte hain. Postgres Index Scan aur Seq Scan kehta hai. MySQL type ke andar const ya ref likhta hai, aur full scan ko ALL kehta hai. Shabd alag hain. Faisla wahi hai: primary-key lookup search hai, har row ki sair nahi. Postgres EXPLAIN ANALYZE query chala kar time jodta hai. MySQL 8 mein bhi EXPLAIN ANALYZE hai. CI wala plan SQLite ka hai, bina time ke.
-
-MySQL aur Postgres dono planner rakhte hain. Dono ko index ka faida tab milta hai jab WHERE us column pe ho. Dono pe SELECT * extra columns kheenchta hai. Farak report ke columns ka hai, idea ka nahi.
+Postgres `EXPLAIN` aur MySQL `EXPLAIN` SQLite ki ek line se zyada columns print karte hain: Postgres `Index Scan` ya `Seq Scan` dikhata hai, MySQL `type` column mein `const`/`ref` aur full scan ke liye `ALL` likhta hai, aur Postgres tatha MySQL 8 dono `EXPLAIN ANALYZE` support karte hain. Shabd alag zaroor hain, lekin teeno engines mein basic faisla wahi hai: fast key search banaam poori table ka scan.
 
 ## Example
 

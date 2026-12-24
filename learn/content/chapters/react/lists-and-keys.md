@@ -9,17 +9,17 @@ tags: [react, list, key, map]
 
 ## Introduction
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki A list kya hai. React mein list elements ki array hai, aam taur pe map se bani, aur har element ko key chahiye taaki React same item ko renders ke beech pehchane. Idli aur Dosa ki Flipkart cart a:Idli,b:Dosa print karti hai, aur ulta karne ke baad bhi ids unhi names pe rehti hain. key screen pe nahi dikhti. Woh React ko hint hai. Agar id dikhani ho to use normal prop bhi bhejo. map ke andar hook call mat karo. Hooks top level pe rehte hain. Row component ke apne hooks ho sakte hain kyunki har row ek component hai. Bolte waqt array ko key se alag rakho, kyunki yeh dono ek cheez nahi hote.
+React mein list elements ka ek array hoti hai—aam taur par `.map()` se bani hui—jahan har element ko ek `key` chahiye taaki React renders ke beech same item ko pehchan sake. `Idli` aur `Dosa` wali Flipkart cart `a:Idli,b:Dosa` print karti hai, aur list ko reverse karne ke baad bhi woh IDs unhi product naamon ke saath rehti hain. `key` screen par nahi dikhti; yeh React ke liye ek internal hint hai, isliye agar ID screen par dikhani ho to use normal prop ki tarah alag se pass karo. `.map()` ke andar kabhi hook call mat karo kyunki hooks top level par rehte hain—agar har row ko apni state chahiye to uska apna component banao.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. key array index hai, aur sort quantity ko doosre product pe kuda deta hai. React us index wale component ko reuse karti hai. Index product nahi hai. Data ki stable id use karo. Index sirf us list ke liye rakho jo reorder, beech mein insert, ya delete na kare. Index sample 0:Idli print karta hai aur ulta hone pe 0:Dosa, isliye position 0 ki identity badal gayi. Main list items ki key stable id rakhta hoon. Index key tab toot ti hai jab order badle.
+Aisi list mein kabhi array index ko `key` mat banao jo sort, filter ya reorder ho sakti ho, warna quantity input kisi doosre product par chala jayega. React component state ko key ke hisaab se reuse karta hai, aur index product ko nahi balki position ko track karta hai. Jaisa hamara index sample reverse karne par `0:Idli` ke baad `0:Dosa` print karke dikhata hai, position `0` ki identity badal gayi—hamesha data ki stable ID use karo, aur index sirf tab rakho jab list kabhi reorder, beech mein insert ya delete na ho.
 
 ## 1. map
 
 ### 1.1 Ek array
 
-map woh idea hai jiska naam pehle lena chahiye. map array pe chalta hai aur descriptions ki nayi array return karta hai, ek per item, jise React children maanti hai. Flipkart a:Idli,b:Dosa aur phir b:Dosa,a:Idli print karta hai, identity product ke saath gayi. Parent ek element hai. Children mapped array hain. List ke gird phir bhi ek parent chahiye. Yeh file concept-model hai. Asli JSX aisi dikhti hai: items.map((item) => <Row key={item.id} name={item.name} />). Bolte waqt data array ko element array se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`.map()` array par chalta hai aur UI descriptions ki ek nayi array return karta hai—har item ke liye ek—jise React children ki tarah render karta hai. Flipkart `a:Idli,b:Dosa` aur phir `b:Dosa,a:Idli` print karta hai, yani identity product ke saath chalti hai. Mapped list ke bahar phir bhi ek single parent element chahiye. Asli JSX mein yeh `items.map((item) => <Row key={item.id} name={item.name} />)` jaisa dikhta hai, jahan raw data array aur mapped element array alag-alag rehte hain.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. map side effect ke liye use hota hai, jaise doosri array mein push, aur return ignore ho jaata hai. map nayi array banane ke liye hai. forEach side effects ke liye hai, aur koi bhi chhupe roop mein nahi hona chahiye. map se element return karo. map ko sirf loop ke liye mat use karo. Flipkart render rows return kare, map ke dauran DOM nodes push na kare. map elements ki list banata hai. Main callback se har row return karta hoon.
+`.map()` ko side effects ke liye—jaise kisi bahar ke array mein push karna aur return value ignore karna—kabhi use mat karo. `.map()` nayi array banane ke liye hai (render ke bahar side effects ke liye `forEach` hota hai), isliye `.map()` callback se hamesha har row ka element return karo.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Stable id naam ke saath rehti hai jab list ulti ho. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -43,25 +43,25 @@ b:Dosa,a:Idli
 
 ### 1.2 Hook map mein nahi
 
-Tools se pehle picture ka naam lo. Naam Hooks and lists hai. map ke andar hook list ki length badalne pe hooks ki ginti badal deta hai, jo rules of hooks todta hai. Flipkart page filter ke liye useState top pe call kare, phir products map kare bina callback mein useState ke. Agar har row ko quantity state chahiye, Row component banao aur har Row useState ek baar call kare. Yeh isliye chalta hai kyunki har component instance ki apni hook list hoti hai. map callback component nahi hai. Bolte waqt parent hooks ko row component se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`.map()` ke andar hook call karne se list ki length badalne par chalne wale hooks ki ginti badal jaati hai, jo rules of hooks todta hai. Flipkart page ko filter ke liye `useState` upar top level par call karna chahiye, aur phir bina callback mein `useState` call kiye products map karne chahiye. Agar har row ko apni quantity state chahiye, to ek `Row` component banao aur har `Row` mein ek baar `useState` call karo—har component instance ki apni hook list hoti hai, jabki `.map()` callback koi component nahi hota.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. useState map ke andar call hota hai taaki har product parent function mein quantity yaad rakhe. Product jodne se hook calls ki ginti badalti hai, aur React purane slots match nahi kar pati. State ko child component mein le jao jo har item pe ek baar render ho. Flipkart cart row component apni quantity rakh sakta hai. Parent sirf rows map karta hai. Main map ke andar hooks call nahi karta. Child component kar sakta hai.
+Parent function ke andar har product ki quantity yaad rakhne ke liye `.map()` ke andar `useState` call mat karo. Koi product add ya remove hone par hook calls ki ginti badal jayegi aur React purane slots match nahi kar payega—per-item state ko ek child `Row` component mein le jao.
 
 ## 2. Stable key
 
 ### 2.1 Id key
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki A stable key kya hai. Stable key woh id hai jo item ke hilne pe nahi badalti, taaki React us row ki state rakh sake. Flipkart ka stable print b:Dosa ko aage le jaata hai aur id phir bhi b hai. key data se aani chahiye, jaise item.id, loop counter se nahi. Keys siblings mein unique honi chahiye, poori app mein nahi. Do lists apni apni ids use kar sakti hain. Bolte waqt item.id ko index se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Stable key woh ID hai jo item ki position badalne par bhi wahi rehti hai, taaki React us row ki state bacha sake. Flipkart ka stable sample `b:Dosa` ko aage laata hai aur uski key `b` hi rehti hai. Keys loop counter se nahi balki data se aani chahiye (jaise `item.id`), aur unhe sirf siblings ke beech unique hona hota hai—do alag lists apni-apni IDs use kar sakti hain.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. key item.name hai, aur do Dosa takra jaati hain. Names dohraate hain. React warn karti hai aur galat row reuse kar sakti hai. Aisi id use karo jo siblings mein unique ho. Case naam ki do Flipkart rows ko alag sku keys chahiye. key siblings mein stable unique id hai, aam taur pe data ki id.
+`item.name` ko key mat banao, kyunki duplicate naamon se takrav hota hai—do `Dosa` items ya `Case` naam ki do Flipkart rows par React warning dega aur galat row reuse kar sakta hai. Hamesha siblings mein unique aur stable ID chuno, jaise SKU ya database ID.
 
 ### 2.2 Index key
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Index as key hai. Index ko key banana React ko kehta hai ki position 0 wala item data hilne ke baad bhi wahi item hai. Flipkart index sample 0:Idli,1:Dosa aur phir 0:Dosa,1:Idli print karta hai. Position 0 ka product badal gaya. Agar pehli row pe likhi quantity sort ke baad pehli row pe rahe, to key index thi. Index tabhi theek hai jab list static ya sirf append ho aur rows ke paas state na ho. Bolte waqt position ko identity se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Array index ko key banane ka matlab hai ki React ko lagta hai position `0` par jo bhi item hai woh data reorder hone ke baad bhi wahi item hai. Hamara Flipkart index sample `0:Idli,1:Dosa` aur phir `0:Dosa,1:Idli` print karta hai: position `0` ka product badal gaya. Agar sort karne ke baad bhi pehli row par likhi quantity pehli row par hi atki rahe, to key index par lagi thi. Index keys sirf un static ya append-only lists ke liye rakho jinmein rows ki koi local state na ho.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. key={index} tutorial se copy ho kar sortable cart pe reh jaata hai. Tutorial ki list kabhi reorder nahi hui, isliye bug chhupa raha. List ke sort, filter, ya delete se pehle index ko item.id se badal do. Jo Flipkart cart price se sort kare use typed quantity galat sku pe nahi rakhni chahiye. Index key state ko position se jodti hai. Main use tabhi karta hoon jab order kabhi na badle.
+Code review mein kisi tutorial se copy kiye gaye `key={index}` par dhyan rakho jo sortable cart par chhoot gaya ho. Kyunki tutorial ki list kabhi reorder nahi hui, bug chhupa raha—list mein sorting, filtering ya deleting aane se pehle `index` ko `item.id` se badal do.
 
-Yeh file ek concept model hai, asli React ya Next runtime nahi. Index key position se judi hai, naam badalne pe wahi index reh jaata hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
+Yeh file ek concept model hai, asli React ya Next runtime nahi. Index key position se judi hai, naam badalne par wahi index reh jaata hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
 ```js IndexKeys.js run
 "use strict";
@@ -85,29 +85,29 @@ console.log(line([items[1], items[0]]));
 
 ### 3.1 Random
 
-Unstable key woh idea hai jiska naam pehle lena chahiye. Unstable key tab bhi badalti hai jab item na badla ho, isliye React row ko hata kar doosri bana deti hai. Row ke andar Flipkart search box apna typed text kho dega agar key Math.random() ho. key agle render pe same item ke liye wahi string honi chahiye. Math.random aur Date.now unstable hain. API ki id stable hai. Bolte waqt stable id ko random key se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Unstable key har render par badal jaati hai bhale hi item na badla ho, jisse React purani row tod kar har baar nayi row banata hai. Agar row ke andar Flipkart search box ki key `Math.random()` ho, to har keystroke par likha hua text gayab ho jayega. Same item ke liye key har render par bilkul same rehni chahiye—`Math.random()` aur `Date.now()` unstable hain, jabki API se aayi ID stable hoti hai.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. key={Math.random()} missing-key warning chup karane ke liye laga diya jaata hai. Warning chali jaati hai aur state bugs shuru ho jaate hain, jo bekar saudai hai. Data ko id do, aur wahi id use karo. Har render nayi key mat banao. Jo Flipkart filter row har keystroke pe checkbox khoye uski key random thi. Main Math.random ko key kabhi nahi banata. Main stable id use karta hoon.
+Sirf missing-key console warning chup karane ke liye `key={Math.random()}` kabhi mat lagao. Warning to chali jayegi lekin usse kahin zyada kharab state-loss bugs shuru ho jayenge—data ko ek asli ID do aur wahi use karo.
 
 ### 3.2 key prop nahi hai
 
-Tools se pehle picture ka naam lo. Naam key versus prop hai. React key ko matching ke liye use karti hai aur use component mein props.key ki tarah pass nahi karti. Jo Flipkart row sku dikhaye use sku={item.id} aur key={item.id} milna chahiye. Row ke andar props.key padhna undefined deta hai. props.sku ya props.id padho. key phir bhi map ke element pe honi chahiye, callback se return hue outermost element pe. Bolte waqt key ko visible prop se alag rakho, kyunki yeh dono ek cheez nahi hote.
+React `key` ko andar reconciliation ke liye use karta hai aur use aapke component mein `props.key` ke roop mein pass nahi karta. Jis Flipkart row ko apna SKU dikhana ho, use `key={item.id}` ke saath-saath ek alag prop jaise `sku={item.id}` bhi pass karo; row ke andar `props.key` padhne par `undefined` milega. `key` ko hamesha `.map()` callback se return hone wale sabse bahari element par lagao.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. key Row ke andar div pe lagi hai, jabki map mein Row ke paas key nahi. React array wale element ki key dekhti hai, andar chhupe tag ki nahi. key map mein <Row key={item.id} /> pe lagao. Flipkart list ki warning tab tak rehti hai jab tak key mapped component pe na ho, inner div pe nahi. Main key map wale element pe lagata hoon. Agar child id dikhaye to alag prop bhejta hoon.
+`key` ko `Row` ke andar kisi `div` par mat lagao jabki `.map()` mein `<Row />` ke paas koi key na ho. React mapped array ke sabse bahari element ki key dekhta hai, isliye missing-key warning tab tak rahegi jab tak aap `<Row key={item.id} />` nahi likhte.
 
 ## 4. Khaali list
 
 ### 4.1 Empty alag hai
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Empty kya hai. Khaali list successful response hai jisme zero items hon. Yeh loading state nahi aur error nahi. Jo Flipkart filter kuch match na kare use no products kehna chahiye, spinner nahi, aur network failed bhi nahi. Pehle status dekho. Agar status loading ho, length mat dekho. Agar status ready ho aur length 0 ho, empty dikhao. Khaali array ka map kuch render nahi karta. Message condition se jodte ho. Bolte waqt loading ko empty se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Khaali list zero items ke saath ek successful response hai—yeh na to loading state hai aur na hi error. Jo Flipkart filter kuch match na kare use "no products" dikhana chahiye, na ki spinner chalate rehna ya network failure batana. `length` dekhne se pehle `status` check karo: khaali array par `.map()` apne aap kuch render nahi karta, isliye jab `status` ready ho aur `length === 0` ho to condition lagakar empty message dikhao.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Code items === null aur items.length === 0 ko ek hi branch maanta hai. null ka matlab abhi load nahi hua ho sakta hai. Khaali array ka matlab load ho gaya aur kuch nahi. status field use karo, ya null ko loading aur [] ko empty maano. Jo Flipkart page request chalte hue no products kahe woh loading aur empty mila raha hai. Empty ka matlab khatam hui request aur zero items hai. Loading aur error alag hain.
+`items === null` aur `items.length === 0` ko ek hi branch mein mat milao. `null` ka matlab abhi load nahi hua ho sakta hai, jabki `[]` ka matlab load ho chuka hai aur koi item nahi mila—dono ko milane se Flipkart page request chalte waqt hi "no products" dikha dega.
 
 ### 4.2 Bolo kaise
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The sentence hai. Main items ko elements mein map karta hoon aur unhe stable id se key karta hoon taaki list reorder pe state item pe rahe. Flipkart ke do prints, stable aur index, woh picture hain jo aap whiteboard pe bana sakte ho. Yeh bolo ki key props.key nahi hai, aur hooks map ke andar nahi hain. Agar woh empty poochein, loading, empty, aur error ko ek extra sentence mein alag karo. Bolte waqt map ko key se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Aap lists aur keys ko ek saaf sentence mein samjha sakte ho: items ko elements mein map karo aur unhe stable ID se key karo taaki list reorder hone par component state item ke saath bani rahe. Flipkart ke stable vs. index outputs is baat ko saaf dikhate hain, aur saath mein jod sakte ho ki `key` `props.key` nahi hota aur hooks `.map()` ke andar nahi aate.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Jawab kehta hai keys list ko tez karti hain aur wahin ruk jaata hai. Speed side story hai. Asli story state ki identity hai. Pehle reorder ki baat karo. Reuse ka zikr tab karo jab identity saaf ho. Jo Flipkart quantity rows ke beech kude woh identity bug hai, slow render nahi. Keys React ko batati hain kaun sa item kaun sa hai. Main stable id use karta hoon taaki reorder pe state bachi rahe.
+Sirf "keys list ko fast banati hain" keh kar mat ruko. Speed ek side detail hai—keys ka asli kaam reorder ke baad bhi state identity ko banaye rakhna hai. Flipkart quantity ka doosri row par koodna identity bug hai, slow render nahi.
 
 ## Speak it
 

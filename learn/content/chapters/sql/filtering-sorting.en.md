@@ -9,19 +9,19 @@ code: none
 
 ## Why it matters
 
-A table grows past the two rows you can see at once. You need the rows that pass a test, and you need them in a stable order. WHERE keeps rows. ORDER BY sorts the rows that remain. Where you'll see this in a real job: a list of dishes in one city, cheapest first, not the whole menu. An interviewer asks which row failed the test, and why Dosa and dosa are not the same on every engine.
+Once a table grows beyond a handful of rows, you need a way to pull out only the rows that match a condition and present them in a predictable order. `WHERE` filters the rows, and `ORDER BY` sorts whatever survives. In a real-world job, you want the list of dishes in one city, cheapest first—not the entire menu. In interviews, you will be asked which rows fail a condition and why `'Dosa'` and `'dosa'` behave differently across database engines.
 
 ## Definition
 
-A filter keeps a row only when the test is true. WHERE is that test. AND means both sides must pass. OR means one side is enough. This chapter's first query uses AND. It keeps a dish only when the city is Chennai and the price is under 50.
+A filter keeps a row only when its condition evaluates to true, and `WHERE` is where you write that condition. `AND` requires both sides to be true, whereas `OR` passes if either side is true. The first query in this chapter uses `AND` to keep a dish only when `city` is `'Chennai'` and `price` is under `50`.
 
-ORDER BY sets the print order after the filter. ORDER BY price, name sorts by price first. When two prices match, it sorts those rows by name. LIMIT would cut the list after that sort. This script does not use LIMIT. It prints every row that passed.
+`ORDER BY` sets the display order after filtering. `ORDER BY price, name` sorts by `price` first, and whenever two rows share the same price, it breaks the tie by `name`. You could add `LIMIT` after the sort to trim the result, though this script omits `LIMIT` and prints every matching row.
 
-The second query uses LIKE. LIKE 'd%' means the name starts with d. The % means the rest of the name can be anything. In this SQLite run, LIKE is case-insensitive for ASCII letters, so Dosa and dosa both match. idli does not match, because it does not start with d.
+The second query uses `LIKE` for pattern matching: `LIKE 'd%'` matches any `name` starting with `'d'`, where `%` stands for zero or more characters of any kind. In this SQLite run, `LIKE` is case-insensitive for ASCII letters, so both `'Dosa'` and `'dosa'` match, while `'idli'` does not because it does not start with `'d'`.
 
-Postgres LIKE is case-sensitive. LIKE 'd%' returns dosa and does not return Dosa. ILIKE is the Postgres form that ignores case. MySQL follows the column collation. The usual utf8mb4 collation is case-insensitive, so LIKE 'd%' matches both spellings. A binary collation does not. The pipe table under the second script is the SQLite result, not the Postgres result.
+Postgres `LIKE` is case-sensitive, so `LIKE 'd%'` returns `'dosa'` and skips `'Dosa'`—you use `ILIKE` in Postgres when you want case-insensitive matching. MySQL follows the column's collation: its default `utf8mb4` collation is case-insensitive (matching both spellings), whereas a binary collation is case-sensitive. Keep in mind that the pipe table under the second script shows the SQLite result, not Postgres.
 
-Plain = on text is a different test. SQLite compares = with a binary collation, so 'Chennai' does not equal 'chennai'. Postgres = is case-sensitive too. MySQL = follows the collation, and the usual collation matches those two spellings. Do not copy a MySQL = result onto Postgres.
+Plain `=` on text behaves differently again. SQLite compares `=` using a binary comparison by default, so `'Chennai'` does not equal `'chennai'`, and Postgres `=` is also case-sensitive. MySQL `=` follows the column collation, so its default collation treats both spellings as equal—meaning you should never assume a MySQL `=` match will behave the same way in Postgres.
 
 ## Example
 

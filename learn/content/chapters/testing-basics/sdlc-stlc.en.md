@@ -10,35 +10,35 @@ template: concept
 
 ## Why it matters
 
-A product reaches users when the build order is clear. A check is real when you know it may start and it may stop. Writing code alone is not the SDLC. Opening one screen alone is not the STLC. An interviewer asks for the phases, the entry, and the exit as separate facts. Where you'll see this in a real job: a release decision that rests on a line saying the check has started and may now stop.
+A product reaches users reliably only when the build order is clear, and testing is disciplined only when you know exactly when it may start and when it may stop. Writing code alone is not the SDLC, and opening one screen is not the STLC. Interviewers ask for the phases, entry criteria, and exit criteria as distinct concepts—because on a real team, every release decision rests on clear evidence that testing started on a ready build and met its exit gate.
 
 ## Definition
 
-The SDLC is the path that builds the product. The STLC is the path that checks that build. The English names are Software Development Life Cycle and Software Testing Life Cycle. The two paths do not fight each other. The build path runs from the requirement to the release. The check path asks questions about that same build.
+The **SDLC** (Software Development Life Cycle) is the end-to-end process that builds and ships the product, from gathering requirements to release and maintenance. The **STLC** (Software Testing Life Cycle) is the parallel process that plans, designs, and executes checks on that build. The two cycles work together rather than competing: one builds the software, while the other verifies it.
 
-Entry means the check may start. Exit means the check may stop. Tiny example: the build is ready, so the entry is `build-ready`. No blocker is still open, so the exit is `no-open-blocker`. Those two lines are the start of the check and the end of the check.
+Within the STLC, **entry criteria** define when testing may start (for example, `entry:build-ready`), and **exit criteria** define when testing may stop (for example, `exit:no-open-blocker`).
 
 ## How it works
 
 ### The order of the build
 
-The product moves in a line because each phase hands the next phase one clear thing. The requirement says what the user asked for. The design says the shape of the screen and the data. The code turns that shape into a program. The test checks that program. The release gives users that build. Maintenance handles later changes. If you call the code the whole SDLC, the design and the release disappear. Cases then grow from a need nobody wrote down. A wrong order starts the check late. A wrong requirement could have been caught on the first day.
+A product moves through a sequence of phases because each phase hands the next one a clear artifact: requirements define what the user needs, design defines the screens and data shape, code turns that design into software, testing checks that software, release ships it to users, and maintenance handles ongoing changes. Treating "just coding" as the whole SDLC erases design and release, causing test cases to be invented from unwritten assumptions and pushing checks too late—when a flawed requirement could have been caught on day one.
 
-The example table does not show the whole cycle. It shows code, then test, then release. Code is first because a check needs a build. Test sits in the middle because a release without a check is only a guess. Release is last. The requirement and the design already happened before this step.
+The short sequence `code -> test -> release` highlights the handoff where beginners most often get the order backward: code comes first because testing needs a build, test sits in the middle because shipping without verification is just guessing, and release comes last after requirements and design are already settled.
 
 ### The check has its own cycle
 
-The STLC is not a copy of development. It is the cycle of checks. Analysis breaks the requirement into statements that can pass or fail. Planning writes what is in this round and what is out. Design writes the steps, the data, and the expected result. The environment prepares the build and the demo account. Execution writes the actual result. Closure writes what passed, what failed, and where this round never looked. Without closure, the next release forgets the old notes.
+The STLC is not a miniature copy of development; it is the full lifecycle of verification. Analysis breaks requirements into testable statements that can clearly pass or fail, planning defines what is in and out of scope for the round, design writes the steps, data, and expected results, and environment setup prepares the build and demo accounts. Execution then records actual results, and closure summarizes what passed, what failed, and what was left uncovered so the next release doesn't lose those notes.
 
-Test is one phase inside the SDLC. The STLC is larger than that one phase, because analysis can start on the day the requirement is written. It does not wait for the code to be complete. One name for both cycles teaches the team that testing starts only after the code. The build question is how the product will be made. The check question is which check will run on this build, and when it may stop.
+Even though "Test" appears as a single phase in an SDLC diagram, the STLC actually spans much wider because test analysis begins the day requirements are written—it never waits for coding to finish. Lumping both cycles under one name misleads teams into starting testing only after code is done, whereas keeping them distinct clarifies both how the product is built and how each build is verified.
 
 ### Entry and exit
 
-Entry is the yes that allows the check to start. The model prints `entry:build-ready`. If the build is not ready, the product has not failed. The check has not started. A red result on a half-built drop is the wrong signal, because the product broke no rule and the build never reached you. Entry is one yes-or-no line, not a long story. Yes means start the run. No means stop and name the gap, such as a missing build id or a demo user who cannot log in.
+Entry criteria give the clear yes or no that allows testing to begin—represented here as `entry:build-ready`. If the build isn't ready yet, the product hasn't failed; testing simply hasn't started. Logging a red failure on a half-delivered drop sends the wrong signal because no rule was broken—the build just never reached you. Keep entry binary: "yes" means start the run, and "no" means stop and name the exact gap, such as a missing build ID or a broken demo login.
 
-Exit is the yes that allows the round to stop. The model prints `exit:no-open-blocker`. No open bug is blocking this release. Exit is not a promise of zero bugs. It says the checks the team agreed to, inside this scope, are done, and the blocker is not open now. If a blocker is still open, exit is not met. Other people then make the release decision. You write the fact, not your opinion.
+Exit criteria give the clear yes or no that allows a test round to stop—represented here as `exit:no-open-blocker`. Meeting exit criteria is not a promise of zero bugs; it means all agreed checks within scope have run and no blocker bug remains open right now. If a blocker is still open, exit is not met, and stakeholders must decide whether to hold the release based on facts rather than guesswork.
 
-Entry is permission to go forward. Exit is permission to stop. If both are missing, a green screen can look like a release even when one rule was never checked. `build-ready` is the start. `no-open-blocker` is the end.
+Together, entry is permission to start and exit is permission to stop. Without both gates (`build-ready` at the start and `no-open-blocker` at the end), a green dashboard can look ready to ship even when critical rules were never checked.
 
 | | SDLC | STLC |
 | --- | --- | --- |

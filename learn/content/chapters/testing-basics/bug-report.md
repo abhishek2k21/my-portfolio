@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-"It is broken" sun kar doosra insaan wahi cart nahi chala sakta. Use pata nahi ki fee page Chrome 131 pe khuli thi, size S honi chahiye thi, aur screen pe M dikhi. Note tabhi reproduce hota hai jab title, environment, steps, expected, aur actual bhare hon. Asli job mein galat size tab tak atka rehta hai jab tak koi doosra wahi steps chala kar M na dekh le. Interviewer poochta hai ki severity high aur priority medium ek note pe saath kyun reh sakte hain.
+"It is broken" sun kar doosra insaan wahi cart nahi chala sakta, kyunki use pata hi nahi hota ki fee page Chrome 131 pe khula tha, size `S` honi chahiye thi, aur screen pe `M` dikh rahi thi. Ek bug report tabhi reproduce ho paati hai jab title, environment, steps, expected result, aur actual result sab clear bhare hon. Asli job mein galat size tab tak atka rehta hai jab tak koi aur wahi steps chala kar khud `M` na dekh le, aur interviews mein bhi poochha jaata hai ki ek hi ticket pe high severity aur medium priority saath kaise aa sakti hain.
 
 ## Definition
 
-Bug report woh note hai jise doosra insaan aapke bina reproduce kar sake. English mein ise bug report kehte hain. Usme title, environment, preconditions, steps, expected, actual, severity, priority, aur logs ke saath screenshot hote hain.
+Bug report ek structured note hai jise doosra insaan aapke bina bhi reproduce kar sake. Ismein title, environment, preconditions, steps to reproduce, expected result, actual result, severity, priority, aur logs ke saath screenshot shaamil hote hain.
 
-Title behaviour ka naam hai. Environment browser aur page hai. Steps wahi raasta hain. Expected rule hai. Actual woh hai jo dikha. Severity impact hai, yaani nuksaan kitna bada hai. Priority fix ka order hai, yaani ise kab pakadna hai. Chhota example classroom cart hai. Expected size S hai. Actual size M hai. Browser Chrome 131 hai. Page fee page hai.
+Har field ka apna kaam hai: title behaviour batata hai, environment browser aur page record karta hai, steps wahi raasta dikhate hain, expected rule batata hai, aur actual woh likhta hai jo screen pe dikha. Severity nuksaan ka size batati hai aur priority fix ka order—jaise Chrome 131 mein fee page ke classroom cart pe expected `S` ki jagah `M` dikhna high severity aur medium priority ka example hai.
 
 ## How it works
 
 ### Doosra insaan wahi cart chala sake
 
-Report isliye likhi jaati hai kyunki aap kal wahan nahi honge. Doosra insaan title padh kar jaanta hai kaun sa behaviour toota. Environment use wahi browser aur wahi page deta hai, taaki woh Firefox pe try karke ise "mere yahan nahi hota" na keh de. Preconditions woh state hai jo steps se pehle tay honi chahiye, jaise cart maujood hai aur saved size S hai. Steps usse fee page tak le jaate hain. Expected use rule batata hai, taaki woh apna andaza expected na bana le. Actual use screen ka letter batata hai.
+Report isliye likhi jaati hai kyunki kal jab koi aur use dekhega tab aap wahan nahi honge. Title padh kar use turant samajh aata hai ki kaun sa behaviour toota, aur environment use wahi browser aur page deta hai taaki woh Firefox pe try karke "mere yahan nahi ho raha" na bol de. Preconditions woh starting state batati hain jo steps se pehle tay honi chahiye—jaise cart bana hua hai aur saved size `S` hai—aur steps use seedha fee page tak le jaate hain. Expected result use rule batata hai taaki woh andaza na lagaye, aur actual result screen pe dikhne wala exact letter record karta hai.
 
-"It is broken" inme se kuch nahi deta. Ismein title nahi hota, steps nahi hote, expected nahi hota, aur actual nahi hota. Do log do alag bugs soch sakte hain. Ek size sochta hai, aur doosra price sochta hai. Isliye woh report nahi hai. Bhara hua note tab kaam ka hai jab har field sach ho. Actual ko expected ke barabar likh doge to note jhootha ho jaayega, chahe koi field khali na ho. M sach hai. Khali string sach nahi hoti. "wrong" bhi kamzor hai, kyunki har reader wrong ko alag samajhta hai.
+"It is broken" likhne se inme se kuch nahi milta—na title, na steps, na expected, na actual—isliye do log do alag bugs soch sakte hain, ek size ka aur doosra price ka. Bhara hua note tabhi kaam ka hai jab har field sach ho; actual ko expected ke barabar likh doge ya sirf "wrong" likhoge to har reader alag matlab nikalega, jabki `M` ek pakka fact hai.
 
 ### Severity high hai, priority medium hai
 
-Severity poochti hai ki nuksaan kitna bada hai. Fee page size dikhati hai, aur fee size pe tikti hai. Screen M dikha rahi hai jab rule S hai. Galat size galat fee dikhati hai. Student wahi number padh kar aage badhta hai. Yeh impact high hai, kyunki paise wala page galat label dikha raha hai. Severity low tab hoti jab size kisi chhupe hue label pe ho aur fee na badle. Yahan fee page khud galat hai, isliye high likho.
+Severity poochti hai ki nuksaan kitna bada hai. Fee page size dikhata hai aur fee usi size pe depend karti hai, isliye rule `S` hone ke bawajood screen pe `M` dikhna paise wale page pe galat label dikhana hai—isliye severity high hogi. (Severity low tab hoti jab koi chhupa hua label galat hota aur fee pe koi asar na padta.)
 
-Priority poochti hai ki fix kis order mein aayega. Page Chrome 131 mein khulti hai. Class rukti nahi, kyunki teacher saved size S rule se padh kar aage badh sakta hai. Jo crash har student ko rok de, woh pehle aata hai. Is cart ka fix us crash ke baad aata hai, isliye priority medium hai. High severity aur medium priority ek note pe saath reh sakte hain, kyunki dono alag sawal hain. Severity nuksaan batati hai. Priority queue batati hai. Ek number dono ko jod de to reader impact aur order ko ek box samajh lega.
+Priority poochti hai ki fix kis order mein aayega. Page Chrome 131 mein abhi bhi khul raha hai aur class nahi rukti kyunki teacher rule se saved size `S` padh kar aage badh sakte hain. Jo crash har student ko rok de woh pehle fix hoga, isliye is cart ka fix uske baad aata hai aur priority medium rehti hai. High severity aur medium priority ek ticket pe saath reh sakti hain kyunki dono alag sawal hain: severity nuksaan batati hai aur priority queue batati hai.
 
-Workaround hone se severity chhoti nahi hoti. Rule se S padh lena page ko theek nahi karta. Woh sirf class ko chalata rehta hai, isliye order medium hai aur nuksaan high hai. Dono ko ulta likhoge to team pehle ek chhote label ko pakdegi aur fee wale bug ko baad mein chhod degi, ya high priority dekar crash ko peeche kar degi. Report mein wajah ek line mein likho: fee galat size se judi hai, aur page ab bhi khulti hai.
+Workaround hone se severity kam nahi hoti—rule se `S` padh lena page ko theek nahi karta, bas class ko chalata rehta hai, isliye order medium aur nuksaan high rehta hai. Dono ko ulta likhoge to team crash ko peeche chhod kar chhote label pe lag jayegi, isliye report mein ek line mein wajah likh do: fee galat size se judi hai, par page abhi bhi khul raha hai.
 
 ### Har heading apna kaam karti hai
 
-Title behaviour bole, method ka naam nahi bole. "Classroom cart on the fee page shows size M" fail hone ke baad bhi samajh aata hai. "Bug 1" nahi aata. Environment mein browser ka version likho. Chrome 131 aur Chrome 120 alag render kar sakte hain. Sirf "Chrome" likhoge to doosra insaan apna naya build try karega aur bug gayab maan lega. Fee page ka naam bhi likho, kyunki cart home page pe sahi ho sakta hai aur fee page pe galat.
+Title mein behaviour likho, code ke method ka naam nahi—"Classroom cart on the fee page shows size M" fail hone ke baad bhi clear rehta hai, jabki "Bug 1" se kuch pata nahi chalta. Environment mein browser ka exact version (jaise Chrome 131, kyunki Chrome 120 alag render kar sakta hai) aur page ka naam dono likho, kyunki cart home page pe sahi aur fee page pe galat ho sakta hai.
 
-Preconditions steps nahi hain. Woh shuru ki state hain. Cart bana hua hai, saved size S hai, aur fee page login ke bina khulti hai. Inhe steps mein mat gholo, warna reader pehla click dhundhta rahega jo usne pehle hi kar liya tha. Steps chhote hon. Teen lines kaafi hain: fee page kholo, cart kholo, size padho. Lambi kahani ka matlab aksar do bugs ek note mein hain. Hypothesis, jaise "size map ulta hai", steps mein mat milao. Hypothesis alag line hai. Steps woh hain jo doosra insaan bina aapke guess ke chala sake.
+Preconditions steps nahi hain, woh shuru ki state hain—jaise cart maujood hai, saved size `S` hai, aur fee page bina login ke khulta hai—isliye inhe steps mein mat milao. Steps chhote aur seedhe rakho, teen lines kaafi hain: fee page kholo, cart kholo, size padho. Lambi kahani ka matlab aksar ek ticket mein do bugs milana hota hai, aur aapka andaza (jaise "size map ulta hai") steps mein nahi, ek alag hypothesis line mein aana chahiye.
 
-Expected rule se aata hai, screen se nahi aata. Yahan rule size S hai. Actual wahi hai jo aapne dekha, jo aap chahte the woh nahi hota. M likho, "wrong" nahi likho. Logs and Screenshot heading khali mat chhodo. Console mein error line nahi thi, yeh bhi ek fact hai. Screenshot fee page pe M dikhata hai. Screenshot expected ki jagah nahi leta. Pehle S aur M likho, phir tasveer lagao. Tasveer ke bina bhi note chalta hai jab letters likhe hon. Letters ke bina tasveer adhoori rehti hai, kyunki doosra insaan pixel se size guess karta hai.
+Expected result rule (`S`) se aata hai, screen se nahi, aur actual woh hai jo aapne dekha (`M`, "wrong" nahi). Logs and Screenshot heading bhi khali mat chhodo—console mein koi error line nahi thi, yeh bhi ek zaroori fact hai. Fee page pe `M` dikhane wala screenshot lagao, par dhyan rakho ki screenshot shabdon ki jagah nahi leta: pehle `S` aur `M` likho aur phir tasveer lagao taaki note tasveer khole bina bhi poora samajh aaye.
 
 | | Severity | Priority |
 | --- | --- | --- |

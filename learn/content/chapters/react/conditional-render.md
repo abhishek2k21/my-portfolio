@@ -9,17 +9,17 @@ tags: [react, conditional, ternary, empty]
 
 ## Introduction
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Conditional render kya hai. Conditional render ka matlab hai yeh function state ke hisaab se alag description return kare, if ya ternary se. Amazon cart request ke dauran loading print karta hai, ready aur bina item ke empty, aur item hone pe ready:Kindle. Item se pehle status padho. Loading ke dauran null item empty cart nahi hai. && tabhi safe hai jab left side asli boolean ho. Count 0 falsy hai aur 0 bankar render ho sakta hai. Bolte waqt if ko && se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Conditional rendering ka matlab hai ki component current state ke hisaab se alag UI description return kare, `if` statements ya ternary expression use karke. Amazon cart request chalte waqt `loading` print karta hai, ready hone par agar item na ho to `empty`, aur item hone par `ready:Kindle`. Hamesha `item` padhne se pehle `status` check karo, kyunki loading ke dauran `null` item ka matlab khaali cart nahi hota. Isi tarah `&&` tabhi safe hai jab uski left side ek asli boolean ho, kyunki `0` falsy hota hai aur screen par literal `0` bankar dikh sakta hai. `if` branches aur `&&` shortcuts ko alag-alag samjho.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Screen count && badge use karti hai aur khali cart pe log akela 0 dekhte hain. && falsy hone pe left value return karta hai, aur React number 0 render kar dega. count > 0 && badge likho, ya if jo empty return kare. Amazon sample raw(0) ke liye 0 aur fixed(0) ke liye empty print karta hai. Main && sirf boolean pe use karta hoon. Zero count ko comparison chahiye.
+Kabhi `count && <Badge />` mat likho, warna cart khaali hone par shoppers ko icon ke bagal mein ek akela `0` dikhega. Kyunki left side falsy hone par `&&` wahi left value return kar deta hai, React number `0` render kar deta hai. Uski jagah `count > 0 && <Badge />` likho, ya `if` use karke `empty` return karo—jaisa hamara Amazon sample `raw(0)` ke liye `0` aur `fixed(0)` ke liye `empty` print karke dikhata hai.
 
 ## 1. Teen branches
 
 ### 1.1 Status pehle
 
-Status then item woh idea hai jiska naam pehle lena chahiye. Pehle status pe branch karo. Sirf ready state bina item ke empty hai. Maujood item ready plus naam hai. Amazon teen objects ke liye loading, empty, aur ready:Kindle usi order mein print karta hai. Agar pehli line empty hoti, to loading check chhoot gaya hota. Yeh data-fetching chapter se milta hai. Conditional render wahi states ko UI banata hai. Bolte waqt status ko item se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Hamesha pehle `status` par branch karo: sirf `ready` state mein bina item ke hona hi asli `empty` hai, jabki item hone par `ready` aur item ka naam dikhta hai. Hamara Amazon sample teen objects ke liye `loading`, `empty` aur `ready:Kindle` usi order mein print karta hai; agar pehli line `empty` aati, to samjho loading check chhoot gaya. Yeh seedha data-fetching chapter se judta hai, jahan yahi states UI banti hain.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Code jab bhi item null ho empty return karta hai, loading ke dauran bhi. null initial value bhi hai aur empty value bhi. Status unhe alag karti hai. Item dekhne se pehle loading return karo. Amazon cart spinner ko request ke dauran your cart is empty nahi kehna chahiye. Main empty se pehle loading check karta hoon. Null item kaafi nahi hai.
+Jab bhi `item` `null` ho to bina `status` dekhe `empty` return mat karo, khaaskar loading ke dauran. Kyunki `null` initial value bhi hai aur empty value bhi, isliye `status` hi dono mein farq batata hai—`item` dekhne se pehle `loading` check karo taaki Amazon cart spinner request ke beech mein "your cart is empty" na dikha de.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Loading, empty, aur ready teeno alag branches hain. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -46,17 +46,17 @@ ready:Kindle
 
 ### 1.2 if ya ternary
 
-Tools se pehle picture ka naam lo. Naam Pick a shape hai. Ternary do outcomes ke liye padhne layak hai. Teen ya zyada outcomes if statements aur early returns mein hone chahiye. Amazon Sign in ya account name ternary se dikha sakta hai, aur loading, empty, aur cart ke liye if use kare. Agar ternary padhne ke liye comment chahiye, to woh bahut nested hai. Har return phir bhi ek description hai, wahi rule jo JSX ke ek parent ka hai. Bolte waqt ternary ko if returns se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Do outcomes ke liye ternary expression saaf aur padhne layak rehta hai, jabki teen ya zyada outcomes ke liye `if` statements aur early returns behtar hain. Amazon header "Sign in" aur account name ke beech ternary se toggle kar sakta hai, jabki `loading`, `empty` aur cart view `if` blocks mein hone chahiye. Agar ternary samajhne ke liye comment likhna pade, to woh zyada nested ho gaya hai—har return ko ek saaf UI description rakho.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Nested ternary loading, error, empty, aur item ko ek line mein handle karta hai. Question marks jut jaate hain aur ek missing colon galat branch badal deta hai. Early returns use karo, har block mein ek state. Jo Amazon cart function pehle loading, phir empty, phir item return kare use test karna aasan hai. Do branches ternary ho sakti hain. Teen branches if returns hain.
+`loading`, `error`, `empty` aur item sab ko ek hi line mein nested ternary se handle karne se bacho. Question marks badhte jaate hain aur ek missing colon galat branch tod deta hai; har state ke liye ek block mein early `if` return use karo taaki Amazon cart logic padhne aur test karne mein aasan rahe.
 
 ## 2. Zero aur &&
 
 ### 2.1 Falsy left
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki && returns a value kya hai. && hamesha true ya false return nahi karta. Agar left falsy ho, woh wahi left value return karta hai. Amazon ka raw(0) 0 hai, jise React paint kar sakta hai. fixed(0) empty shabd hai. 0, khaali string, aur NaN aam surprises hain. null aur undefined kuch render nahi karte, jo bug chhupa deta hai. Sample raw value print karta hai taaki aap 0 ko screen se pehle dekh sako. Bolte waqt left value ko boolean se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`&&` operator hamesha `true` ya `false` return nahi karta: jab bhi left side falsy hoti hai, woh wahi left value seedha return kar deta hai. Hamare Amazon sample mein `raw(0)` `0` return karta hai—jise React screen par paint kar deta hai—jabki `fixed(0)` `"empty"` return karta hai. `0`, empty string aur `NaN` aam taur par aisi gadbad karte hain, jabki `null` aur `undefined` kuch render nahi karte aur bug chhupa dete hain.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Badge count && span use karta hai aur khaali cart 0 dikhata hai. 0 valid count bhi hai aur falsy bhi, isliye && use tree mein leak kar deta hai. Pehle compare karo: count > 0 && span. Amazon cart badge 0 pe gayab ho, icon ke bagal mein 0 na likhe. Main number ko && ke left pe nahi rakhta. Pehle compare karta hoon.
+Badge par `count && <span>{count}</span>` mat likho, kyunki `0` ek valid count bhi hai aur falsy bhi, isliye `&&` use UI mein leak kar deta hai. Pehle explicitly compare karo: `count > 0 && <span>{count}</span>`, taaki Amazon cart badge zero par gayab ho jaye aur icon ke bagal mein `0` na dikhe.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. count && label zero ko 0 dikha deta hai, if count > 0 empty rakhta hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -88,37 +88,37 @@ items:2
 
 ### 2.2 Boolean banao
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition A boolean left side hai. Jab left side true ya false ho, && right side ko skip karta hai ya use return karta hai. Woh 0 leak nahi karta. Amazon ka fixed path empty ya items:2 print karta hai, akela digit nahi. Boolean(count) is badge ke liye phir bhi galat ho sakta hai, kyunki Boolean(0) false hai aur aap alag sentence chahte ho. count > 0 asli sawal kehta hai. Condition ko shabdon mein kaho: badge tab dikhao jab count zero se bada ho. Bolte waqt comparison ko raw number se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Jab `&&` ki left side ek asli boolean (`true` ya `false`) hoti hai, to `&&` ya to right side ko skip karta hai ya use return karta hai, bina `0` leak kiye. Hamara Amazon `fixed` path `empty` ya `items:2` print karta hai, kabhi akela digit nahi. Yahan `Boolean(count)` bhi confuse kar sakta hai—`count > 0` likho taaki code seedhe us baat se match kare jo aap bolte ho: badge tab dikhao jab count zero se bada ho.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Code count !== 0 && badge use karta hai, aur negative bug phir bhi badge dikhata hai. Not zero mein negatives aate hain. Product ka sawal zero se bada tha. Wahi comparison likho jo us sentence se mile jo aap bolte. Cart ke items ke liye Amazon badge count > 0 use kare. && ki left side woh boolean hai jo sentence se mile, jaise count > 0.
+Code review mein `count !== 0 && badge` par dhyan rakho, jo kisi bug se negative count aane par bhi badge dikha dega. Hamesha wahi exact comparison likho jo product ki requirement se match kare: Amazon cart ke items ke liye `count > 0`.
 
 ## 3. Hooks se pehle
 
 ### 3.1 Order
 
-Return after hooks woh idea hai jiska naam pehle lena chahiye. Aap loading ke liye early return kar sakte ho, lekin tab jab har hook call ho chuka ho, taaki order stable rahe. Amazon cart coupon ke liye useState call kar sakta hai, phir loading return kare, aur baad mein items. loading return ke neeche ka hook loading render pe gayab ho jaata hai aur slots khiska deta hai. Yeh rules-of-hooks chapter hai jo conditional UI pe lagta hai. Bolte waqt hooks ko early return se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Aap `loading` state ke liye early return kar sakte ho, lekin sirf component ke saare hooks call ho jaane ke baad, taaki har render par hooks ka order same rahe. Amazon cart upar coupon ke liye `useState` call kar sakta hai, `loading` par early return kare, aur baad ke render par items return kare. Early `return` ke neeche rakha koi bhi hook loading render par skip ho jayega, jisse hook slots khisak jayenge aur React ki state tracking toot jayegi.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. useEffect if (loading) return ke baad rakha jaata hai taaki fetch tabhi ho jab data ready ho. loading render pe woh hook skip ho jaata hai. Order badal jaata hai. Effect har baar call karo, aur request uske andar tab shuru karo jab zaroorat ho. Amazon page ko useEffect ko loading return ke neeche nahi rakhna chahiye. Hooks kisi bhi conditional return ke upar rehte hain. Condition effect ke andar reh sakti hai.
+Yeh soch kar `useEffect` ko `if (loading) return` ke baad mat rakho ki fetch tabhi chalna chahiye jab data ready ho. Loading render par hook skip hone se call order badal jaata hai—`useEffect` ko hamesha early returns ke upar bina condition call karo, aur condition effect ke andar rakho.
 
 ### 3.2 Ek return
 
-Tools se pehle picture ka naam lo. Naam What you return hai. Kuch na paint karne ke liye null return karo. Jab user ko empty samajhna ho to sentence return karo. Nanga 0 return mat karo. Amazon chhupe badge ke liye null return kar sakta hai aur khaali cart page ke liye empty shabd. Jo cart page null return kare woh toota dikhta hai. Jo badge null return kare woh gayab dikhta hai, jo sahi ho sakta hai. Wahi return chuno jo screen ke us hisse ke kaam se mile. Bolte waqt null ko sentence se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Jab screen ke kisi hisse ko kuch bhi render nahi karna ho to `null` return karo, jab user ko empty state dikhana ho to ek saaf message return karo, aur kabhi akela `0` return mat karo. Amazon ek chhupe hue badge ke liye `null` return kar sakta hai jabki khaali cart page ke liye "empty" message—hamesha wahi return chuno jo screen ke us hisse ke kaam se match kare.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Khaali cart null return karta hai, isliye page bina explanation ke blank hai. null ka matlab kuch render mat karo hai. User ko sentence chahiye thi. Page ke liye empty message return karo, aur null sirf decorative badge ke liye. Amazon cart page ko your cart is empty kehna chahiye, white page nahi. null ek hissa chhupata hai. Jo page empty ho use phir bhi words chahiye.
+Poore khaali cart page ke liye `null` return mat karo, warna user bina kisi wajah ke ek blank white screen dekhta rahega. `null` kisi hisse ko chhupane ke liye hai (jaise optional decorative badge), jabki khaali Amazon cart page par shopper ko batane ke liye words hone chahiye ki cart khaali hai.
 
 ## 4. Kaise bolein
 
 ### 4.1 Do misaal
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Two examples kya hai. Ek example loading, empty, aur Kindle hai. Doosra raw 0 aur empty hai. Amazon ki do files interview ke jawab ke liye kaafi hain. Pehle status kaho, phir kaho && ko boolean chahiye. Agar woh hooks poochein, jod do ki returns hook calls ke baad aate hain. Bolte waqt cart ko zero se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Hamari Amazon files ke do examples poori baat saaf kar dete hain: `loading` vs `empty` vs `Kindle`, aur `raw(0)` vs `empty`. Pehle `status` check karne ki baat karo, phir samjhao ki `&&` ko boolean left side kyun chahiye, aur hooks par sawal aaye to jod do ki early returns saare hook calls ke baad aate hain.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai hum && har jagah use karte hain kyunki woh chhota hai. Chhota hona goal nahi hai jab 0 dikhne lage. 0 wala print dikhao, phir comparison. Amazon badge ki kahani adhuri hai agar aap zero ka naam na lo. Main status pe branch karta hoon, aur && se pehle count compare karta hoon.
+Yeh mat kaho ki "hum har jagah `&&` use karte hain kyunki woh chhota padta hai." Chhota code tab kaam ka nahi jab screen par `0` dikhne lage—pehle `0` wala case dikhao aur phir `count > 0` comparison se uska fix batao.
 
 ### 4.2 Model
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in branch print karta hai. Woh tags render nahi karta. Idea yeh hai ki aap kaun sa description chunte ho. CartBranch.js aur ZeroAnd.js Amazon lesson files hain. Yeh claim mat karo ki yeh strings private cart API hain. App mein usi if structure se JSX return karo. Bolte waqt print ko JSX se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Yeh Node stand-in JSX tags render karne ki bajaye chuni hui branch print karta hai, taaki dhyan is par rahe ki aapka logic kaun sa description chunta hai. `CartBranch.js` aur `ZeroAnd.js` Amazon-themed teaching files hain, koi private cart API nahi; asli app mein aap bilkul isi `if` structure se JSX return karoge.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Output ka 0 company metric bata diya jaata hai. Yeh woh JavaScript value hai jo && return karta hai, ek lesson, sales number nahi. Use falsy left side kaho. Amazon sirf cart badge ki picture hai. Sample ka 0 wahi hai jo && return karta hai, koi metric nahi.
+`ZeroAnd.js` ke output mein aaye `0` ko koi business metric mat samjho—woh bas JavaScript ki falsy value hai jo `count` zero hone par `&&` return karta hai.
 
 ## Speak it
 

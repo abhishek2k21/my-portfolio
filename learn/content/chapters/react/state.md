@@ -9,23 +9,23 @@ tags: [react, state, useState, hook]
 
 ## Introduction
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition A hook hai. Hook ek function hai jiska naam use se shuru hota hai. Woh component ko value yaad rakhne ya render ke bahar se judne deta hai, aur React in calls ke order pe bharosa karti hai. Zomato quantity control useState hook use karti hai taaki count ek render se agle tak zinda rahe. Sample 1, phir 2, phir 3 print karta hai. Getter aur setter ka yahi pair useState ka teaching model hai. Hooks ko component ke top level pe call karo, if ke andar nahi. Effects wala chapter poore rules chalata hai, kyunki order hi memory hai. Bolte waqt hook ko ordinary helper se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Hook ek aisa function hai jiska naam `use` se shuru hota hai. Yeh component ko renders ke beech koi value yaad rakhne ya render ke bahar kisi cheez se judne deta hai, aur React in hooks ke call order par bharosa karta hai. Zomato quantity control `useState` hook use karta hai taaki count ek render se agle render tak bana rahe; hamara sample `1`, phir `2`, phir `3` print karta hai, jo us getter-aur-setter pair ko model karta hai. Hooks ko hamesha component ke top level par call karo, kisi `if` ke andar nahi, kyunki call order hi React ki memory hai. Hooks ko aam helper functions se alag samjho.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. useState ko aise variable ki tarah bataya jaata hai jise aap qty = 2 assign karo, aur screen ke update ki ummeed ho. Local assignment function return hote hi gayab ho jaati hai. Setter hi React se yaad rakhne aur dubara render karne ko kehta hai. Setter call karo. State variable ko assign mat karo. Zomato plus button ko setQty call karna chahiye. Sirf qty = qty + 1 agli render pe kuch nahi badalta. Hook ka naam use se shuru hota hai. useState value yaad rakhta hai, aur main use setter se badalta hoon.
+Kabhi `useState` ko ek aam variable ki tarah mat samjho jise aap `qty = 2` assign kar doge aur screen update ho jayegi. Local variable assignment function return hote hi gayab ho jaati hai; sirf setter (`setQty`) call karne se hi React nayi value yaad rakhta hai aur dubara render karta hai.
 
 ## 1. Hook
 
 ### 1.1 Naam use se
 
-Hook order woh idea hai jiska naam pehle lena chahiye. React hook data ko ek list mein rakhti hai jo hook calls ke order pe chalti hai, isliye pehla useState hamesha wahi slot hota hai. Jo Zomato card quantity ke liye useState hamesha pehle call kare, woh us slot pe count ka bharosa kar sakta hai. Agar hook if ke andar chala jaye, list khisak jaati hai aur agla hook galat slot padhta hai. Isliye rule seedha hai: hooks ko top level pe call karo, har render, same order mein. Details effects chapter mein aage hain. Bolte waqt call order ko memory slot se alag rakho, kyunki yeh dono ek cheez nahi hote.
+React hook data ko ek internal list mein hook calls ke order mein rakhta hai, isliye pehla `useState` hamesha pehle slot par hi rehta hai. Jo Zomato card quantity ke liye hamesha pehle `useState` call karta hai, woh us slot par count ka bharosa kar sakta hai. Agar hook ko `if` ke andar daal diya jaye, to list khisak jaati hai aur baad wale hooks galat slots padh lete hain. Isliye hooks ko hamesha top level par, har render mein bilkul same order mein call karo.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. useState skip ho jaata hai jab quantity chhupi ho, isliye baad wala hook quantity ke slot mein ghus jaata hai. React hooks ke is model mein slots ka naam nahi rakhti. Woh position use karti hai. Hook ko har baar call karo, aur dikhane ka faisla value se karo. Zomato card quantity text chhupa sakta hai aur phir bhi useState call kar sakta hai taaki count bhool na jaye. Main hooks ko har render pe top level pe same order mein call karta hoon.
+Quantity text chhupa hone par `useState` ko skip mat karo, warna baad wala hook quantity ke slot mein aa jayega. Kyunki React hooks ko naam se nahi balki position se pehchanta hai, hook ko har render par call karo aur uski value se tay karo ki kya dikhana hai.
 
 ### 1.2 Value aur setter
 
-Tools se pehle picture ka naam lo. Naam useState hai. useState current value aur setter return karta hai. Setter call karna React se agla value yaad rakhne aur dubara render karne ko kehta hai. Zomato sample 1 print karta hai, phir setQty(2) ke baad 2, phir function updater ke baad 3. Model ek box rakhta hai taaki pair dikhe. Asli React component ko dubara chalati hai, jo yeh file nahi karti. concept-model comment isliye hai taaki aap box ko React ke renderer se confuse na karo. Bolte waqt value ko setter se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`useState` ek pair return karta hai: current value aur ek setter function. Setter call karne se React agli value store karta hai aur naya render schedule karta hai. Hamara Zomato sample `1`, phir `setQty(2)` ke baad `2`, aur updater function ke baad `3` print karta hai. Yeh Node model pair dikhane ke liye ek box object use karta hai, jabki asli React component function ko dubara chalata hai—isliye `concept-model` comment box aur React ke renderer ka farq batata hai.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Code qty ko assignment se badalta hai aur setQty kabhi call nahi karta. Local naam is render ki value hai. Use assign karna agla render schedule nahi karta. Setter ko agla number do, ya pichhle number ka function do. Jo Zomato plus control sirf local assign kare woh screen pe purani quantity pe ruk jaata hai. Main state setter call karke badalta hoon. Assignment render nahi karti.
+`setQty` call karne ki bajaye `qty` ko seedha assign mat karo. Local variable ko assign karne se sirf is render ki binding badalti hai aur koi re-render schedule nahi hota, jisse Zomato plus button screen par purani quantity par hi atka rehta hai. Hamesha setter ko agli value ya pichhli value par chalne wala function pass karo.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. useState value aur setter ka pair deta hai. Asli React render dobara chalata hai, yeh model sirf pair dikhata hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -61,9 +61,9 @@ console.log(getQty());
 
 ### 2.1 Alag slots
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Two hooks kya hai. Do useState calls do slots hain. Ek ko update karna doosre ko rewrite nahi karta. Zomato sample 2:mild aur phir 2:hot print karta hai, quantity 2 rahi aur spice badli. Agar dono numbers saath badlen, to aapne unhe ek object mein rakha aur poora object replace kiya. Ek object theek hai jab fields hamesha saath badlen. Alag hooks tab saaf hain jab woh saath na badlen. Bolte waqt quantity ko spice se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Do `useState` calls do alag slots banate hain, isliye ek ko update karne se doosra overwrite nahi hota. Zomato sample `2:mild` aur phir `2:hot` print karta hai, yani `qty` `2` hi raha aur `spice` badal gaya. Jab fields hamesha saath badlen to unhe ek object mein rakhna theek hai, lekin jab woh alag-alag badlen to alag hooks rakhna zyada saaf rehta hai.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Ek state object setOrder({ qty: 2 }) se update hota hai aur spice field gayab ho jaati hai. Setter state value ko replace karta hai. Woh fields merge nahi karta jab tak aap merge na karo. Function setter ke andar pichhla object spread karo, ya do hooks use karo. Jo Zomato order quantity badalne pe spice kho de, woh doosri field copy karna bhool gaya. Object state replace karne se woh fields gir jaati hain jinhe main copy na karun. Alag hooks yeh bachate hain.
+Single state object ko `setOrder({ qty: 2 })` se update karne se bacho, kyunki React ka `useState` setter state value ko merge karne ke bajaye poora replace kar deta hai. Jo bhi field aap chhod doge—jaise `spice`—woh gayab ho jayegi, jab tak aap function setter ke andar pichhle object ko spread na karo ya do alag hooks na use karo.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Do state values alag hain, ek ko badalne se doosra nahi badalta. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -94,37 +94,37 @@ console.log(qtyState.get() + ":" + spice.get());
 
 ### 2.2 Function setter
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Updater function hai. Agar aap setter ko function dete ho, React use latest state ke saath call karti hai aur return value ko agla state banati hai. Quantity sample setQty((n) => n + 1) se 2 se 3 jaata hai, jo purane n ko close over nahi karta. Yeh form tab use karo jab agla value pichhle pe depend kare, jaise plus ya minus. setQty(qty + 1) simple click mein theek ho sakta hai agar qty is render ki ho. Function form tez updates ke liye safe aadat hai. Bolte waqt latest value ko stale copy se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Jab aap setter ko ek updater function dete ho, to React use latest queued state ke saath call karta hai aur uski return value ko agli state banata hai. Hamara quantity sample `setQty((n) => n + 1)` se `2` se `3` par jaata hai, jisse purane `n` ka stale closure nahi banta. Ek simple click mein `setQty(qty + 1)` chal sakta hai, lekin jab bhi agli value pichhli value par depend kare to updater function use karna hi safe aadat hai.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Do plus clicks dono usi qty se compute karte hain jo unhone render pe dekhi, isliye do clicks sirf ek jodte hain. Har handler ne wahi number close over kiya, aur kisi ne doosre ka update nahi dekha. n => n + 1 pass karo taaki har update latest value padhe. Jo Zomato stepper double tap ke baad ek se peeche rahe, woh stale quantity jod raha tha. Jab agla state pichhle state pe depend kare, main setter ko function deta hoon.
+Tez double-clicks par dhyan rakho jahan dono handlers render ke waqt dekhi gayi ek hi `qty` se calculate karte hain, jisse do clicks ke baad bhi sirf `1` judta hai. `n => n + 1` pass karne se har update latest value padhta hai aur Zomato stepper double tap par peeche nahi rehta.
 
 ## 3. Props aur state
 
 ### 3.1 Kaun yaad rakhta hai
 
-Ownership woh idea hai jiska naam pehle lena chahiye. Props is render ke liye parent ke hain. State is component ka hai, renders ke paar. Zomato dish ka naam menu se prop ho sakta hai, jabki guest jo quantity chune woh state hai. Agar value har naye dish pe reset honi chahiye, to woh prop ya key better ho sakti hai, bhooli hui state nahi. Lifting state, baad ka chapter, tab hota hai jab parent ko bhi quantity rakhni ho. Bolte waqt props ko state se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Is render ke liye `props` parent ke hote hain, jabki `state` renders ke paar is component ki apni hoti hai. Zomato dish ka naam menu se prop ke roop mein aata hai, jabki guest jo quantity chunta hai woh local state hai. Agar parent ke naya dish bhejne par value reset honi chahiye, to use `props` ya naye `key` se handle karo, stale state se nahi. Jab parent ko bhi quantity own karni ho, to state ko upar lift kiya jaata hai (jo aage ke chapter mein hai).
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Dish ka naam pehli render pe state mein copy ho jaata hai aur parent dish badle tab bhi update nahi hota. State ek baar initialise hoti hai. Woh baad ke props ke peeche nahi chalti jab tak aap jaan kar sync na likho. Naam props se render karo. State us quantity ke liye rakho jo user badalta hai. Jo Zomato page parent ke Dosa pe switch ke baad bhi Idli dikhaye, usne naam state mein copy kar liya tha. Aane wale facts main props se render karta hoon. State us cheez ke liye hai jo yeh component badalta hai.
+Pehle render par `dishName` jaise prop ko state mein copy karke yeh expect mat karo ki parent ke dish badalne par woh apne aap update hoga. State sirf ek baar initialise hoti hai; bahar se aane wale facts ko seedha `props` se render karo aur state sirf un cheezon ke liye rakho jinhe yeh component badalta hai.
 
 ### 3.2 Pehli value
 
-Tools se pehle picture ka naam lo. Naam Initial state hai. useState ka argument initial state hai. React use tab use karti hai jab slot banta hai, har render pe reset ki tarah nahi. Jo Zomato quantity 1 se shuru ho woh plus clicks ke baad 3 pe rehti hai, chahe source mein useState(1) ab bhi likha ho. Agar dish id badle pe reset chahiye, component pe key lagao ya id badalne pe setter call karo. Initial argument se memory ke dobara chalne ki ummeed mat rakho. Function pass karna, useState(() => expensive()), ka matlab React use sirf initial value ke liye call kare. Bolte waqt initial argument ko yaad rakhi value se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`useState` ko diya gaya argument initial state hota hai: React use sirf pehle render par slot banate waqt use karta hai, har render par reset ki tarah nahi. `1` se shuru hui Zomato quantity plus clicks ke baad `3` par rehti hai, bhale hi code mein ab bhi `useState(1)` likha ho. Agar initial value nikalne mein mehenga kaam ho, to `useState(() => expensive())` ki tarah function pass karo taaki React use sirf ek baar call kare.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. useState(props.qty) ko live binding ki tarah use kiya jaata hai, aur parent update kabhi dikhta nahi. Prop sirf initial value ke liye padi jaati hai. Agar parent quantity ka maalik hai, use copy mat karo. Use prop aur change callback ki tarah lo. Jo Zomato cart quantity ka maalik ho use number neeche bhejna chahiye, jo lifting state hai, ek baar ka useState nahi. useState(initial) initial ko ek baar use karta hai. Baad ki values setter se aati hain.
+`useState(props.qty)` likh kar yeh mat maano ki woh parent updates se live juda rahega. Agar parent quantity ka maalik hai, to use state mein copy mat karo—use prop aur change callback ke roop mein lo.
 
 ## 4. Screen update
 
 ### 4.1 Naya render
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Re-render kya hai. setState ke baad React component ko dubara render karti hai taaki description nayi value use kare. Zomato quantity label is render ka number dikhati hai. Agli render woh number dikhati hai jo setter ne rakha. Node model box update karta hai bina component body dubara chalaye. Ise zor se bolo taaki limit saaf rahe. Aap number ko khud DOM mein nahi dhakelte. Aap use agli render ki description mein return karte ho. Bolte waqt setter ko agli description se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Setter call karne ke baad React component ko dubara render karta hai taaki returned UI description nayi value dikhaye. Aap number ko khud DOM mein nahi daalte; aap bas agli render ki description mein use return karte ho. Hamara Node model bina component body dubara chalaye ek box update karta hai, isliye is seema ko dhyan mein rakho.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Setter render ke dauran call ho jaata hai taaki value theek rahe, aur loop ban jaata hai. Render ke dauran set agla render schedule karta hai, aur bina condition ke yeh rukta nahi. Setter ko event se call karo, agla chapter, ya effect se jab aap bahar ke data ko sync kar rahe ho. Zomato plus button ka onClick setQty ki sahi jagah hai, component ki body nahi. Setter render schedule karta hai. Main use event se call karta hoon, render body se nahi.
+Component ke render body ke andar bina condition ke kabhi state setter call mat karo. Render ke dauran `setState` call karne se turant agla render schedule ho jaata hai aur infinite loop ban jaata hai. Setters ko hamesha event handlers (agla chapter) ya external data sync karte waqt effects se call karo—Zomato plus button ka `onClick` `setQty` ke liye sahi jagah hai.
 
 ### 4.2 Model ki seema
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in pair aur updates dikhata hai. Woh React ki list, batching, ya re-render implement nahi karta. Zomato lesson bina browser ke QtyState.js se 1 phir 2 phir 3 seekh sakti hai. Box ko app mein copy karne se pehle concept-model comment padho. Asli component mein aap React se useState call karte ho aur JSX return karte ho jo value padhe. Bolte waqt model ko React se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Yeh Node stand-in `[value, setter]` pair aur updates dikhata hai, bina React ki hook list, batching ya re-rendering implement kiye. Aap bina browser ke bhi `QtyState.js` se `1`, `2`, `3` ka flow samajh sakte ho, bas real app code likhne se pehle `concept-model` comment zaroor padho.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Box ko global store maan liya jaata hai jo har dish card share kare. Har component instance ke apne hook slots hote hain. Shared box har card ko jod dega. Yaad rakho asli useState ki memory us component instance ki hai jisne use call kiya. Do Zomato cards ko do quantities chahiye, ek module-level number nahi. File ek pair ko model karti hai. Asli state har component instance ki hoti hai.
+Sample ke `box` ko har dish card ke beech share hone wala global store mat samjho. Asli React mein har component instance ke apne alag hook slots hote hain, isliye do Zomato cards ek module-level number share karne ki bajaye apni-apni alag quantities rakhte hain.
 
 ## Speak it
 

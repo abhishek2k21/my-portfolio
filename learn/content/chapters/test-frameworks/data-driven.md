@@ -10,35 +10,31 @@ template: concept
 
 ## Why it matters
 
-Wahi jod teen methods mein copy karoge to ek row ka expected badlega aur doosri row purana number pakde rahegi. Report teen jagah same fact dikhati hai, aur aap bhool jaate ho kaun si copy update hui. Interviewer poochta hai ki `@ParameterizedTest` aur `@CsvSource` alag kya karte hain. Asli job mein fee ki table ek method se chalti hai, aur har row apna pass ya fail laati hai, aur yeh page in tests ko start nahi karta.
+Agar aap wahi jod teen alag methods mein copy karoge, to ek jagah expected value update hogi aur doosri jagah purana number chhoot sakta hai—aur aapko teen copies sambhalni padengi. Interviews mein `@ParameterizedTest` aur `@CsvSource` ka farq poochha jaata hai, kyunki asli job mein fee ya discount table ek hi shared method se chalti hai jahan har row apna alag pass ya fail dikhati hai.
 
 ## Definition
 
-Data-driven test ek method hai jo kai rows se chalta hai. English mein ise parameterized test kehte hain. `@ParameterizedTest` runner ko kehta hai ki yeh method ek baar nahi, har row pe chale. `@CsvSource` woh rows deta hai. Chhota example: `"2,2,4"`, `"0,5,5"`, aur `"3,3,6"` teen rows hain. Method `adds` left, right, aur sum leta hai aur `assertEquals(sum, left + right)` check karta hai. Har row apni invocation hai, isliye ek galat sum doosri row ko nahi rokta.
+Data-driven (parameterized) test ek aisa test method hai jo alag-alag data rows ke liye baar-baar chalta hai. `@ParameterizedTest` runner ko batata hai ki method ek baar nahi balki har row ke liye chalega, aur `@CsvSource` comma-separated rows supply karta hai.
+
+Chhota example: `"2,2,4"`, `"0,5,5"`, aur `"3,3,6"` teen rows hain jo `adds(int left, int right, int sum)` mein jaati hain aur `assertEquals(sum, left + right)` check karti hain. Har row alag invocation hai, isliye ek galat row baaki rows ko nahi rokti.
 
 ## How it works
 
 ### Ek method, teen invocations
 
-`@Test` ek method ko ek baar chalata hai. `@ParameterizedTest` use har row ke liye alag invocation banata hai. Teen rows ka matlab teen dafe method chalta hai, teen alag arguments ke saath. Har invocation ka result alag hota hai. Ek row fail ho to doosri row phir bhi chalti hai, kyunki woh alag invocation hai. Ek hi method ke andar doosra `assertEquals` pehli failure pe ruk jaata hai. Row alag hone se yeh rukna sirf usi row tak rehta hai. Report row ke arguments dikhati hai, isliye aap dekhte ho ki `0,5,5` toota ya `3,3,6`.
+Jahan `@Test` ek method ko sirf ek baar chalata hai, wahin `@ParameterizedTest` har data row ke liye ek alag invocation banata hai—teen rows ka matlab hai method teen baar alag arguments ke saath chalega. Kyunki har row apni alag invocation hai, `"0,5,5"` fail hone par bhi `"3,3,6"` chalta rahega (jabki ek hi method mein teen `assertEquals` likhne par pehle fail pe ruk jaata hai), aur report har row ke arguments dikha kar batati hai ki kaun sa case toota.
 
-Method ka body ek hi rehta hai. Aap rule ek jagah likhte ho: sum `left + right` hona chahiye. Teesri row ka expected badalna ho to aap string badalte ho, body nahi. Copy kiye hue teen methods mein aap teen jagah `+` rakhte ho. Ek jagah koi `-` likh de to do rows naye rule pe hon aur teesri purane pe. Parameterized test yeh phatne se bachata hai.
+Test ka logic ek hi jagah rehta hai: aap `assertEquals(sum, left + right)` ek baar likhte ho, aur agar kabhi kisi row ka expected badalna ho to sirf uski string badalte ho—teen copied methods mein alag-alag edit karne ka jhanjhat khatam ho jaata hai.
 
 ### CsvSource comma se values banata hai
 
-`@CsvSource({"2,2,4", "0,5,5", "3,3,6"})` ek array of strings hai. Har string ek row hai. JUnit comma pe kaat kar teen values banata hai aur unhe method ke parameters mein daalta hai. `int left`, `int right`, `int sum` usi order mein hain. Pehli value left hai, doosri right, teesri sum. Order method ke signature se aata hai, naam se nahi. Aap columns ki heading nahi likhte, isliye order yaad rakhna padta hai. `"2,2,4"` ka matlab left 2, right 2, sum 4 hai. `"0,5,5"` zero plus five hai. `"3,3,6"` teen plus teen hai.
+`@CsvSource({"2,2,4", "0,5,5", "3,3,6"})` strings ka ek array hai jahan har string ek row hai. JUnit har string ko comma pe tod kar values ko seedha method parameters `int left`, `int right`, aur `int sum` ke position ke hisaab se pass karta hai, isliye parameter order sahi rakhna zaroori hai. Har row ko quotes mein rakhna zaroori hai taaki woh ek Java string bane, aur khali row mat daalo kyunki khali string teen ints mein parse nahi ho sakti.
 
-Quotes isliye hain kyunki poori row ek Java string hai. Comma string ke andar hai, array ke separator ki tarah nahi. Bina quotes ke annotation compile nahi hota. Khali row mat daalna. Khali string teen ints nahi banati aur invocation fail hoti hai, fact galat hone se pehle hi.
-
-`junit-jupiter` `5.11.4` aggregator `junit-jupiter-params` bhi laata hai. `@ParameterizedTest` aur `@CsvSource` us params jar mein rehte hain. Sirf `junit-jupiter-api` lagao ge to yeh do imports nahi milenge. Aggregator isliye kaafi hai kyunki woh api, engine, aur params ek saath laata hai. Scope test rehta hai.
+Dhyan rakho ki `@ParameterizedTest` aur `@CsvSource` `junit-jupiter-params` jar mein aate hain—`junit-jupiter` (`5.11.4`) aggregator dependency mein yeh apne aap mil jaata hai, par agar aap sirf `junit-jupiter-api` lagao ge to yeh imports nahi milenge.
 
 ### Fail row ka naam kehta hai
 
-Assertion wahi `assertEquals` hai jo pichhle chapter mein tha. Expected `sum` hai, actual `left + right` hai. Row `"2,2,4"` pe 4 aur 4 barabar hain. Row galat ho, jaise `"2,2,5"`, to us invocation ka message expected 5 aur actual 4 dikhata hai. Doosri rows isse nahi rukti. Yahi fayda hai teen alag methods se. Teen methods mein bhi aap teen results dekh sakte ho, par rule teen jagah hota hai. Yahan rule ek hai aur results teen hain.
-
-Runner har invocation ko alag test ki tarah report karta hai. Ek row ka fail poori class ko red karta hai, par doosri rows ki line pass rehti hai. Aap sirf fail wali row ka string badalte ho. Body tab chhedte ho jab rule badle, jaise plus ki jagah koi aur hisaab. Teen rows is chapter ke liye kaafi hain. Das rows bhi isi method mein aa sakti hain, jab tak har string teen ints banaye.
-
-Display name default mein arguments dikhata hai. Aap alag naam tab likhte ho jab columns ka matlab arguments se saaf na ho. Is chapter mein 2, 2, aur 4 khud saaf hain. Extra naam zaroori nahi.
+Method ke andar wahi `assertEquals(sum, left + right)` chalta hai: agar koi row `"2,2,5"` galat ho, to sirf us invocation ka message `expected: <5> but was: <4>` dikhata hai jabki baaki rows pass rehti hain. Default mein JUnit test ke naam mein row ke arguments dikha deta hai—jo `2, 2, 4` ke liye pehle se clear hai, isliye alag display name likhne ki zaroorat nahi padti.
 
 | | ParameterizedTest | Teen copy methods |
 | --- | --- | --- |

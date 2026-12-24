@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Read `40` by eye and a wrong `20` can still look fine, because no line keeps expected and actual together. Mark a pass when the exception type is wrong and the wrong error can travel into production. An interviewer asks for the order of the `assertEquals` arguments and for what `assertThrows` catches. Where you'll see this in a real job: a fee check requires the expected value 40 and a blank-input check requires an exception type, and this page does not start these tests.
+If you only eyeball `40` in a print statement, a wrong `20` can still slip past because nothing pairs the expected and actual values side by side. Worse, if a test passes even when the wrong exception type is thrown, the wrong error handling travels straight into production. Interviewers routinely ask for the argument order of `assertEquals` and how `assertThrows` works, because on a real team a fee check requires an exact expected value (`40`) and an invalid-input check requires a specific exception type.
 
 ## Definition
 
-An assertion is a call that compares expected and actual and fails the test when they do not match. The English name is assertion. `assertEquals` takes two numbers. `assertThrows` takes an exception class and a lambda. Tiny example: `assertEquals(40, price(2))` checks the fee, and `assertThrows(IllegalArgumentException.class, () -> price(0))` rejects zero cards. They are two separate `@Test` methods. The failure message shows both expected and actual, not only the word `fail`.
+An assertion is a check that compares an expected outcome against an actual outcome and fails the test immediately if they don't match. `assertEquals` compares two values, while `assertThrows` takes an exception class and a lambda to verify that a call throws the expected exception.
+
+For example, `assertEquals(40, price(2))` verifies the fee calculation, and `assertThrows(IllegalArgumentException.class, () -> price(0))` verifies that zero cards are rejected. They live in separate `@Test` methods, and when one fails, the runner prints both expected and actual values rather than just the word `fail`.
 
 ## How it works
 
 ### assertEquals keeps expected first
 
-In `assertEquals(40, price(2))`, 40 is expected and `price(2)` is actual. The order is fixed because the failure message names both. With expected in the first place, the message says you required 40 and the code returned something else. Write the actual value first and the message reads backward, and you treat the right number as the wrong one. `price` multiplies cards by 20, so `price(2)` is 40. When they match, the method passes. If `price(2)` returns 20, the assertion fails and the method stops. A later assertion in that same method never runs. That is why the fee check and the reject check are two methods.
+In `assertEquals(40, price(2))`, `40` is the expected value and `price(2)` is the actual value. Keeping expected first matters because JUnit builds its failure message around that order—if you put the actual value first, the error message reads backward and can trick you into thinking the right number was wrong. Since `price` multiplies `cards` by `20`, `price(2)` returns `40` and passes; if it ever returns `20`, the assertion fails immediately and stops executing the rest of that test method, which is why the fee check and the rejection check belong in separate methods.
 
-The message contains both expected and actual. You do not see only the word `fail` on the console. You see which number was required and which number arrived. That is why an assertion is different from printing a word out of an `if`. An `if` makes you write the word yourself. The assertion library builds the word and the numbers. You do not write them again in every test.
+Unlike printing `fail` from an `if` statement, an assertion automatically formats both the expected value and the actual value in the console output without you writing boilerplate error messages in every test.
 
 ### assertThrows catches the type
 
-`assertThrows(IllegalArgumentException.class, () -> price(0))` takes two things. The first is the class object of the exception. The second is the lambda that runs the code. The lambda exists because the assertion has to run the call itself. Call `price(0)` first and the exception leaves the test before `assertThrows` can catch it. The call inside the lambda runs when the assertion is ready.
+`assertThrows(IllegalArgumentException.class, () -> price(0))` takes two arguments: the expected exception class, and a lambda wrapping the call under test. The lambda is essential because `assertThrows` needs to invoke the call itself inside a try/catch block—if you called `price(0)` beforehand, the exception would escape the test method before `assertThrows` ever ran.
 
-`price` throws `IllegalArgumentException` when cards are zero or less, because a fee for zero cards is 0 and 0 is not a real order. The message `"cards"` says which argument is bad. When the type matches, `assertThrows` passes the test. The type is `IllegalArgumentException` rather than `RuntimeException` because many mistakes are a `RuntimeException`. A very wide type can pass a bug you did not mean to allow. If the lambda throws nothing, the assertion fails. Returning 0 in silence is not a pass. The exception message can be checked on its own. The fact in this chapter is the type. A tighter check of the whole message comes later.
+Here, `price` throws `IllegalArgumentException` when `cards < 1` because ordering zero cards isn't valid, and `"cards"` identifies the bad argument. Using `IllegalArgumentException.class` instead of a broad `RuntimeException.class` ensures a different accidental runtime bug won't pass the test by mistake. If the lambda returns normally (say `0`) without throwing, `assertThrows` fails the test immediately.
 
 ### The two checks are separate methods
 
-`twoCardsCostForty` looks only at the fee number. `zeroCardsIsRejected` looks only at the exception type. Put both in one method and the first failure hides the second. `price` keeps the rule in one place, so the test does not copy a second formula. The test calls the production code. The test does not print `pass` from an `if`. `@Test` shows the method to the runner, as in the previous chapter. The new part here is the shape of the assertion.
-
-The `if` inside `price` is the production rule. It does not print the test result. It throws on a bad input and returns a number on a good input. The tests catch those two paths with separate methods.
+`twoCardsCostForty` checks only the valid fee calculation, while `zeroCardsIsRejected` checks only the exception type—putting both in one method means the first failure hides the second. The `if` inside `price` is production validation, not test logic; `@Test` marks the two test methods for JUnit, and static imports (`assertEquals` and `assertThrows` from `org.junit.jupiter.api.Assertions`) keep the test lines clean and readable without repeating the class name everywhere.
 
 | | assertEquals | assertThrows |
 | --- | --- | --- |

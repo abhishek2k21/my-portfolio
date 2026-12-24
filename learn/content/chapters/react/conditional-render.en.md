@@ -9,17 +9,17 @@ tags: [react, conditional, ternary, empty]
 
 ## Introduction
 
-One case you can retell is enough to show that you understand Conditional render. Conditional render means this function returns a different description depending on state, using if or a ternary. An Amazon cart prints loading while the request is out, empty when ready with no item, and ready:Kindle when the item exists. Read status before you read the item. A null item during loading is not an empty cart. && is only safe when the left side is a real boolean. A count of 0 is falsy and can render as 0. When you speak, keep if separate from &&.
+Conditional rendering means a component returns a different UI description depending on current state, using `if` statements or a ternary expression. An Amazon cart prints `loading` while the request is in flight, `empty` when ready with no item, and `ready:Kindle` when an item exists. Always check `status` before reading `item`, because a `null` item during loading is not an empty cart. Similarly, `&&` is only safe when its left-hand side is a true boolean, because a count of `0` is falsy and renders as a literal `0`. Keep `if` branches distinct from `&&` shortcuts.
 
-Write the wrong move down, then replace it. The screen uses count && <Badge /> and shoppers see a lone 0 when the cart is empty. && returns the left value when it is falsy, and React will render the number 0. Write count > 0 && badge, or an if that returns empty. The Amazon sample prints 0 for raw(0) and empty for fixed(0). I use && only on a boolean. A count of zero needs a comparison.
+Never write `count && <Badge />`, or shoppers will see a stray `0` beside the icon when the cart is empty. Because `&&` returns the left-hand value whenever it is falsy, React renders the number `0`. Write `count > 0 && <Badge />`, or use an `if` that returns `empty`—as our Amazon sample shows by printing `0` for `raw(0)` and `empty` for `fixed(0)`.
 
 ## 1. Three branches
 
 ### 1.1 Status first
 
-Status then item is the idea to name first. Branch on status first. Only a ready state with no item is empty. A present item is ready plus the name. Amazon prints loading, empty, and ready:Kindle in that order for the three objects. If the first line were empty, the loading check was skipped. This matches the data-fetching chapter. Conditional render is how those states become UI. When you speak, keep status separate from the item.
+Always branch on `status` first: only a ready state with no item is truly empty, whereas a present item produces `ready` plus the item name. Our Amazon sample prints `loading`, `empty`, and `ready:Kindle` in order for the three input objects; if the first line had printed `empty`, the loading check was skipped. This pairs directly with the data-fetching chapter, turning those request states into UI.
 
-Retire this slip before it becomes a habit. The code returns empty whenever item is null, including while loading. null is the initial value and also the empty value. Status tells them apart. Return loading before you look at the item. An Amazon cart spinner should not say your cart is empty during the request. I check loading before empty. A null item is not enough.
+Do not return `empty` whenever `item` is `null`, including while still loading. Because `null` is both the initial value and the empty value, `status` is what tells them apart—check for `loading` before looking at `item` so an Amazon cart spinner never tells shoppers their cart is empty mid-request.
 
 This file is a concept model, not the real React or Next runtime. Loading, empty, and ready are three separate branches. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -46,17 +46,17 @@ ready:Kindle
 
 ### 1.2 if or ternary
 
-Give the picture a name before you touch the tools. The name is Pick a shape. A ternary is readable for two outcomes. Three or more outcomes belong in if statements with early returns. Amazon can show Sign in or the account name with a ternary, and use if for loading, empty, and the cart. If you need a comment to parse the ternary, it is too nested. Each return is still one description, the same rule as one parent in JSX. When you speak, keep a ternary separate from if returns.
+A ternary expression is clean and readable for two outcomes, whereas three or more outcomes belong in `if` statements with early returns. An Amazon header can toggle between "Sign in" and the account name with a ternary, while `loading`, `empty`, and the cart view belong in `if` blocks. If you need a comment to untangle a ternary, it is nested too deeply—keep every return a single clear UI description.
 
-Say the trap out loud so you can hear it. A nested ternary handles loading, error, empty, and the item in one line. The question marks pile up and a missing colon changes the wrong branch. Use early returns, one state per block. An Amazon cart function that returns loading, then empty, then the item is easier to test. Two branches can be a ternary. Three branches are if returns.
+Avoid chaining nested ternaries to handle `loading`, `error`, `empty`, and the item all on one line. Question marks pile up quickly and a misplaced colon silently breaks the wrong branch; use early `if` returns with one state per block so the Amazon cart logic stays easy to read and test.
 
 ## 2. Zero and &&
 
 ### 2.1 A falsy left side
 
-One case you can retell is enough to show that you understand && returns a value. && does not always return true or false. If the left side is falsy, it returns that left value. Amazon's raw(0) is 0, which React can paint. fixed(0) is the word empty. 0, an empty string, and NaN are the usual surprises. null and undefined render nothing, which hides the bug. The sample prints the raw value so you can see the 0 before it reaches a screen. When you speak, keep the left value separate from a boolean.
+The `&&` operator does not always return `true` or `false`: whenever the left side is falsy, it returns that left-hand value directly. In our Amazon sample, `raw(0)` returns `0`—which React renders on screen—whereas `fixed(0)` returns `"empty"`. Numbers like `0`, empty strings, and `NaN` are the usual culprits, while `null` and `undefined` render nothing and hide the bug.
 
-Write the wrong move down, then replace it. The badge uses count && <span>{count}</span> and an empty cart shows 0. 0 is a valid count and also falsy, so && leaks it into the tree. Compare first: count > 0 && <span>{count}</span>. An Amazon cart badge should disappear at 0, not print 0 beside the icon. I do not put a number on the left of &&. I compare it first.
+Never write `count && <span>{count}</span>` on a badge, because `0` is both a valid count and a falsy value, so `&&` leaks `0` into the UI. Compare explicitly with `count > 0 && <span>{count}</span>` so an Amazon cart badge disappears at zero instead of showing `0` beside the icon.
 
 This file is a concept model, not the real React or Next runtime. count && label shows 0 for zero, and if count > 0 keeps empty. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -88,37 +88,37 @@ items:2
 
 ### 2.2 Make a boolean
 
-Start with the definition, then place it on a real screen. This definition is A boolean left side. When the left side is true or false, && either skips the right side or returns it. It does not leak 0. Amazon's fixed path prints empty or items:2, never the digit alone. Boolean(count) is still wrong for this badge, because Boolean(0) is false and you may have wanted a different sentence. count > 0 says the real question. Say the condition in words: show the badge when the count is greater than zero. When you speak, keep a comparison separate from a raw number.
+When the left side of `&&` is a true boolean (`true` or `false`), `&&` either skips the right side or returns it without leaking `0`. Our Amazon `fixed` path prints `empty` or `items:2`, never a stray digit. Even `Boolean(count)` can be misleading if you actually want a positive check—write `count > 0` so the code matches the plain-English rule: show the badge when the count is greater than zero.
 
-In review, hunt for this pattern first. The code uses count !== 0 && badge, and a negative bug still shows a badge. Not zero includes negatives. The product question was greater than zero. Write the comparison that matches the sentence you would say. An Amazon badge for items in the cart should use count > 0. The left side of && is a boolean that matches the sentence, such as count > 0.
+In code reviews, watch out for `count !== 0 && badge`, which accidentally shows a badge if a bug produces a negative count. Always write the exact comparison that matches the product requirement: `count > 0` for items in an Amazon cart.
 
 ## 3. Before the hooks
 
 ### 3.1 Order
 
-Return after hooks is the idea to name first. You may return early for loading, but only after every hook has been called, so the order stays stable. An Amazon cart can call useState for a coupon, then return loading, then later return the items. A hook below the loading return disappears on the loading render and shifts the slots. This is the rules-of-hooks chapter applied to conditional UI. When you speak, keep hooks separate from the early return.
+You may return early for a `loading` state, but only after every hook in the component has been called so hook order remains identical across renders. An Amazon cart can call `useState` for a coupon at the top, return early while `loading`, and return the items on a later render. Any hook placed below an early `return` is skipped during loading, shifting the hook slots and breaking React's state tracking.
 
-Retire this slip before it becomes a habit. useEffect is placed after if (loading) return so the fetch only exists when data is ready. On the loading render that hook is skipped. The order changes. Call the effect every time, and start the request inside it when you need to. An Amazon page should not move useEffect below a loading return. Hooks stay above any conditional return. The condition can live inside the effect.
+Never place `useEffect` after `if (loading) return` thinking the fetch should only run when data is ready. Skipping the hook on the loading render changes the hook order—always call `useEffect` unconditionally above any early returns, and put the condition inside the effect itself.
 
 ### 3.2 One return
 
-Give the picture a name before you touch the tools. The name is What you return. Return null to paint nothing. Return a sentence when the user needs to understand empty. Do not return a bare 0. Amazon can return null for a hidden badge and the word empty for an empty cart page. A cart page that returns null looks broken. A badge that returns null looks absent, which may be right. Pick the return that matches the job of that region of the screen. When you speak, keep null separate from a sentence.
+Return `null` when a region should render nothing at all, return a clear message when the user needs to see an empty state, and never return a bare `0`. An Amazon component can return `null` for a hidden badge while returning a clear "empty" message for an empty cart page—pick the return value that matches that region's job.
 
-Say the trap out loud so you can hear it. The empty cart returns null, so the page is blank with no explanation. null means render nothing. The user needed a sentence. Return the empty message for the page, and null only for a decorative badge. An Amazon cart page should say your cart is empty, not show a white page. null hides a region. A page that is empty still needs words.
+Do not return `null` for an entire empty cart page, leaving the user staring at a blank white screen with no explanation. `null` hides a region, which works for an optional decorative badge, whereas an empty Amazon cart page needs words telling the shopper their cart is empty.
 
 ## 4. How to say it
 
 ### 4.1 Two examples
 
-One case you can retell is enough to show that you understand Two examples. One example is loading versus empty versus Kindle. The other is raw 0 versus empty. Amazon's two files are enough for the interview answer. Say status first, then say && needs a boolean. If they ask about hooks, add that returns come after the hook calls. When you speak, keep the cart separate from the zero.
+Two concrete examples from our Amazon files cover the whole topic cleanly: `loading` vs `empty` vs `Kindle`, and `raw(0)` vs `empty`. Lead with checking `status` first, then explain why `&&` requires a boolean left-hand side, and add that early returns must come after all hook calls if asked about hooks.
 
-Write the wrong move down, then replace it. The answer says we use && everywhere because it is shorter. Short is not the goal when 0 becomes visible. Show the 0 print, then the comparison. An Amazon badge story is incomplete if you never mention zero. I branch on status, and I compare a count before I use &&.
+Avoid saying "we use `&&` everywhere because it is shorter." Brevity is not helpful when `0` leaks onto the screen—show the `0` case first, then show the `count > 0` comparison that fixes it.
 
 ### 4.2 The model
 
-Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in prints the branch. It does not render tags. The idea is which description you choose. CartBranch.js and ZeroAnd.js are the Amazon lesson files. Do not claim these strings are a private cart API. In the app, return JSX from the same if structure. When you speak, keep the print separate from the JSX.
+The Node stand-in prints the chosen branch rather than rendering JSX tags, focusing on which description your logic selects. `CartBranch.js` and `ZeroAnd.js` are Amazon-themed teaching files, not a private cart API; in a real app, you return JSX from the exact same `if` structure.
 
-In review, hunt for this pattern first. The 0 in the output is described as a company metric. It is the JavaScript value && returns, a lesson, not a sales number. Call it the falsy left side. Amazon is only the picture of a cart badge. The 0 in the sample is what && returns, not a metric.
+Do not mistake the `0` in `ZeroAnd.js`'s output for a business metric—it is simply the falsy JavaScript value that `&&` returns when `count` is zero.
 
 ## Speak it
 

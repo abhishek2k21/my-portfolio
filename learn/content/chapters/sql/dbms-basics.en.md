@@ -9,21 +9,21 @@ code: none
 
 ## Why it matters
 
-More than one program needs the same dishes. A file of commas can store dosa and idli. It cannot promise that id 1 stays unique when two programs write. A database management system is the program that stores the table, checks the key, and answers those programs. Where you'll see this in a real job: the menu and the prices live in one table, and each service reads that table. An interviewer asks you to name a row and a column before any later question.
+Multiple programs often need access to the same menu data at the same time. While a comma-separated file can store `dosa` and `idli`, it cannot guarantee that `id` 1 stays unique when two programs write to it concurrently. A database management system (DBMS) solves this by storing the table, enforcing key constraints, and serving consistent answers to every client. In a real-world job, the menu and prices live in one shared table that every backend service reads from, and interviewers almost always ask you to distinguish a row from a column before moving on to harder topics.
 
 ## Definition
 
-A table is rows and columns. Each row is one record. Each column is one fact about that record. The program that keeps the table is a database management system, a DBMS. The language you use to talk to it is SQL.
+A table is organized into rows and columns, where each row represents a single record and each column holds one specific fact about that record. The software that manages the table is called a database management system (DBMS), and the language you use to interact with it is SQL.
 
-This table is named dish. One row is dosa at 120 rupees. The other row is idli at 40 rupees. The columns are id, name, and price. id and price are integers. name is text. A primary key identifies one row. Here the primary key is id, so the number 1 belongs to dosa and cannot belong to a second row.
+In this example, the table is named `dish` with three columns: `id` and `price` as integers, and `name` as text. One row stores `dosa` at 120 rupees, while the second row stores `idli` at 40 rupees. A primary key uniquely identifies each row; here `id` is the primary key, so the value `1` belongs exclusively to `dosa` and cannot be reused by another row.
 
-The shape of the table is the schema. The rows are the data. CREATE writes the schema. INSERT writes the data. SELECT reads the data. A query is that read. This script has no filter, so both rows come back.
+The structure of the table is called the **schema**, and the rows inside it are the **data**. You use `CREATE` to define the schema, `INSERT` to add rows, and `SELECT` to read them back—a read operation like `SELECT` is called a **query**. Because this script has no filter, it returns both rows.
 
-The build runs the script on a new SQLite database. A statement that only creates or inserts rows prints nothing. The SELECT prints the column names, then one line per row, with a pipe between cells. The word NULL is how a missing cell is printed. This script has no missing cell.
+The build runner executes the script against a fresh SQLite database. Statements that only create tables or insert rows produce no output, whereas `SELECT` prints the column headers followed by one line per row, with pipes (`|`) separating the cells. Any missing cell is printed as `NULL`, though this script has none.
 
-MySQL and Postgres agree that a table is rows and columns. They do not agree on every rule. Postgres folds an unquoted name to lowercase, so Dish and dish are the same name unless you add quotes. MySQL table-name case depends on the operating system and on lower_case_table_names. Joining text with || works in Postgres and in SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on. Postgres LIKE is case-sensitive. The usual MySQL utf8mb4 collation is not. You meet those differences when a later chapter filters text.
+MySQL and Postgres agree on the core table model, but they differ on several important rules. Postgres folds unquoted identifiers to lowercase, meaning `Dish` and `dish` refer to the same table unless you quote them, whereas MySQL table-name case sensitivity depends on the operating system and the `lower_case_table_names` setting. String concatenation uses `||` in Postgres and SQLite, while MySQL requires `CONCAT` unless `PIPES_AS_CONCAT` is enabled. Similarly, Postgres `LIKE` is case-sensitive, whereas MySQL's default `utf8mb4` collation is case-insensitive—a difference you will run into when filtering text in later chapters.
 
-Isolation belongs to the transactions chapter. One fact is enough here. Postgres uses READ COMMITTED by default, and it treats READ UNCOMMITTED as READ COMMITTED, so a statement does not see a row that is not committed yet. MySQL InnoDB uses REPEATABLE READ by default. Do not copy an uncommitted value from another engine and call it a Postgres result.
+Transaction isolation is covered in its own chapter, so one key rule is enough for now: Postgres uses `READ COMMITTED` by default and treats `READ UNCOMMITTED` the same way, meaning a query never sees uncommitted rows from another transaction. MySQL InnoDB defaults to `REPEATABLE READ`, so you should never take an uncommitted read behavior from another engine and assume Postgres works the same way.
 
 ## Example
 

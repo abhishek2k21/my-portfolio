@@ -9,17 +9,17 @@ tags: [react, component, tree, render]
 
 ## Introduction
 
-A component woh idea hai jiska naam pehle lena chahiye. Component ek function hai jo input leta hai aur screen ke ek tukde ka description return karta hai, koi painted pixel nahi. Netflix ki row ek function ho sakti hai jo title leti hai aur us title card ka description return karti hai. Sample p aur Hello Asha print karta hai, jo description hai, browser window nahi. React library baad mein descriptions ko screen banati hai. Yeh lesson Node stand-in use karta hai kyunki CI React nahi chalata. Bolte waqt function ko description se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Component ek aisa function hai jo input leta hai aur screen ke ek hisse ka description return karta hai, seedha pixels paint nahi karta. Jaise Netflix ki ek row aisa function ho sakti hai jo title leti hai aur us title card ka description return karti hai. Neeche diya gaya sample `p` aur `Hello Asha` print karta hai—woh returned object description hai, koi browser window nahi. React baad mein in descriptions ko asli screen banata hai, jabki yeh lesson Node stand-in use karta hai kyunki CI mein React nahi chalta. Samjhate waqt component function aur uske returned description ko alag-alag rakho.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Log kehte hain component ek HTML file hai, ya aisi class jo hamesha DOM ko chhuti hai. Function ka kaam describe karna hai. Paint baad ka step hai jo yeh model nahi karta. Definition function aur description ke saath bolo, phir return hua object dikhao. Netflix title card ki function text aur type return karti hai. Is lesson mein woh browser API call nahi karti. Component ek function hai jo screen ke tukde ka description return karti hai.
+Yeh mat samjho ki component koi HTML file hai ya aisi class jo seedha DOM ko badalti hai. Function ka kaam sirf UI ko describe karna hai; screen par paint karna baad ka step hai jo yeh model nahi karta. Netflix title card ka function sirf text aur type return karta hai, bina kisi browser API ko call kiye.
 
 ## 1. Ek function
 
 ### 1.1 Definition
 
-Greeting woh idea hai jiska naam pehle lena chahiye. Greeting props leti hai aur aisa object return karti hai jiska text Hello plus naam hai, jo screen ke paragraph ki jagah hai. Asha ke liye Netflix greeting p print karti hai aur phir Hello Asha, taaki bina browser ke description dikhe. Dimagh mein naam Ravi kar do. Text Hello Ravi banna chahiye aur type p hi rehna chahiye. File ka comment concept-model kehta hai, iska matlab yeh asli React renderer nahi hai. Bolte waqt props ko return hua object se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`Greeting` `props` leta hai aur ek object return karta hai jiska text `"Hello "` plus naam hota hai, jo screen par ek paragraph ka stand-in hai. Asha ke liye Netflix greeting `p` aur `Hello Asha` print karti hai, taaki bina browser ke description dikh sake. Agar aap naam badal kar Ravi kar do, to text `Hello Ravi` ho jayega aur type `p` hi rahega. File mein `concept-model` comment batata hai ki yeh asli React renderer nahi hai. Bolte waqt input `props` ko returned description object se alag samjho.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Function description return karne ki jagah seedha global string mein likh deti hai. Chhupi hui write test karna mushkil hai, aur doosri call pehli view ko overwrite kar sakti hai. Object return karo. Caller ko print karne do ya React ko render karne do. Sample return hue fields print karta hai, isliye test bina global ke unhe padh sakta hai. Component description return karta hai. Woh view ko global mein nahi chhupata.
+Component ko kabhi aise mat likho ki woh description return karne ki jagah seedha kisi global variable mein likh de. Chhupe hue side-effect writes test karna mushkil hota hai, aur doosri call pehle view ko overwrite kar sakti hai. Hamesha description object return karo taaki caller use print kar sake ya React use render kar sake. Hamara sample returned fields print karta hai taaki test bina kisi global state ke unhe verify kar sake.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Component ek function hai jo screen ka description return karta hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -43,17 +43,17 @@ Hello Asha
 
 ### 1.2 Capital naam
 
-Tools se pehle picture ka naam lo. Naam Capital versus lower hai. React capital naam ko aapka component maanti hai aur chhote naam ko host tag, jaise p ya div. Netflix card ka component TitleCard naam se ho sakta hai, jabki uske andar ka paragraph chhota tag p hi rahe. Agar aap Greeting ko greeting kar do, to asli JSX file tag dhoondhegi, aapki function nahi. Hamara model tag ke liye string type use karta hai aur component ke liye function, yahi split hai. Bolte waqt capital naam ko chhota tag se alag rakho, kyunki yeh dono ek cheez nahi hote.
+React capital naam ko aapka apna component maanta hai aur lowercase naam ko `p` ya `div` jaisa built-in host tag maanta hai. Netflix card component ka naam `TitleCard` ho sakta hai, jabki uske andar ka paragraph lowercase tag `p` hi rehta hai. Agar aap `Greeting` ka naam `greeting` rakh doge, to asli JSX compiler aapke function ko call karne ke bajaye ek host tag dhoondhega. Hamara model bhi yahi split rakhta hai: host tags ke liye string `type` aur components ke liye function.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Naye component ka naam card rakh diya jaata hai, aur team sochti hai React use call kyun nahi karti. Chhota naam tag ka matlab hai. Function unused padhi rehti hai kyunki naam component jaisa dikha hi nahi. Use Card naam do, aur parent se Card call karo. Netflix ki cards ki row ka naam Card ya TitleCard hona chahiye, card nahi. Main component ke naam capital letter se shuru karta hoon taaki woh tags ki tarah na padein.
+Ek common galti yeh hai ki naye component ka naam `card` rakh diya jaata hai aur phir team sochti hai ki React use call kyun nahi kar raha. Lowercase naam ka matlab host tag hota hai, isliye function unused reh jaata hai. Use `Card` naam do aur parent se `Card` call karo—Netflix ke cards ki row mein `Card` ya `TitleCard` use hona chahiye, `card` nahi.
 
 ## 2. Tree
 
 ### 2.1 Parent aur child
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki A tree kya hai. Parent component child components ko call karta hai, aur return values descriptions ke tree mein ghus jaati hain. Do titles ki Netflix list ul print karti hai aur phir Idli,Dosa, jo do children ko pakda hua parent hai. Children array gino. Woh utni honi chahiye jitni labels aapne bheji. Data arguments se neeche jaata hai. Child parent ke local variables mein haath nahi dalta. Bolte waqt parent ko child se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Parent component child components ko call karta hai, aur unke return values milkar descriptions ka ek tree banate hain. Do titles ki Netflix list `ul` aur `Idli,Dosa` print karti hai, jo do children ko hold karne wala parent hai. `children` array ki length utni hi hoti hai jitne labels aapne pass kiye. Data arguments ke zariye neeche aata hai, isliye child parent ke local variables mein haath nahi dalta.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Child parent file se secret list import kar leta hai, labels lene ki jagah. Child phir sirf usi ek parent ke paas kaam karta hai, aur test ko secret banana padta hai. Labels props se bhejo, aur child ko akele usable rakho. Line Netflix title ya help label dono render kar sakti hai, jab tak use text mile. Parents data neeche bhejte hain. Children parent ke secrets import nahi karte.
+Aisa mat karo ki child component `labels` ko props se lene ki jagah parent file se koi private list import kar le. Isse child usi ek parent se bandh jaata hai aur tests ko hidden module state set up karni padti hai. `labels` ko props se bhejo taaki child akele bhi reusable rahe—`Line` Netflix title ya help label dono render kar sakta hai jab tak use text mile.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Bada component chhote components ko call karke tree banata hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -80,37 +80,37 @@ Idli,Dosa
 
 ### 2.2 Ek kaam
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition One job hai. Jo component ek kaam kare use reuse kar sakte ho, aur jo paanch kaam kare woh aisa page ban jaata hai jise hila na sako. Netflix ka play button apna component ho sakta hai, hero pe aur row pe, do baar copy karne ki jagah. Agar aap kaam ko teen shabdon mein naam na de sako, to function shayad zyada kar rahi hai. Bina doosre use ke todna bhi shor hai. Tab tak ruko jab tukda dohraaye ya test chhoti function chahe. Bolte waqt ek kaam ko poora page se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Jo component ek kaam kare use aasani se reuse kiya ja sakta hai, jabki jo paanch kaam kare woh aisa page ban jaata hai jise maintain karna mushkil ho. Netflix ka play button apna ek alag component ho sakta hai, jise hero banner aur row dono par reuse kiya jaye. Agar aap kisi component ka kaam kuch shabdon mein na bata sako, to woh shayad zyada kaam kar raha hai. Saath hi, bina doosre use case ke pehle hi todna bhi bekaar shor hai—tabhi alag karo jab koi hissa repeat ho ya apna test maange.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Pehle draft mein har div component ban jaati hai. Tree gehra ho jaata hai, aur reader ek title dekhne ke liye files mein koodta hai. Component tab nikalo jab tukda dohraaye, uska naam ho, ya use apna test chahiye. Netflix title aur uska play button do components ho sakte hain. Beech ki spacing div inline reh sakti hai. Main component ek dohraaye hue kaam ke liye nikalta hoon, har tag ke liye nahi.
+Code review mein pehle draft mein hi har `div` ko component bana dene se bacho. Zyada todne se tree gehra ho jaata hai aur reader ko ek title dekhne ke liye kai files kholni padti hain. Component tabhi nikalo jab koi hissa repeat ho, uska saaf naam ho, ya use apna test chahiye ho: Netflix title aur uska play button do components ho sakte hain, jabki beech ka spacing `div` inline reh sakta hai.
 
 ## 3. Same input
 
 ### 3.1 Pure render
 
-Pure render woh idea hai jiska naam pehle lena chahiye. Pure render ka matlab hai same props same description den, bina clock ya network ke chhupe hue read ke. Wednesday title ka Netflix card un props pe har baar wahi title return kare. Function ko Asha ke saath do baar call karo. Dono texts Hello Asha hone chahiye. React kaam chhod sakti hai jab woh is rule pe bharosa kare. Render ke dauran surprise write us bharose ko todti hai. Bolte waqt props ko description se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Pure render ka matlab hai ki same props hamesha same description dein, bina clock, storage ya network ko chhupkar padhe. *Wednesday* title ka Netflix card unhi props par har baar wahi title return karna chahiye; `Greeting` ko `"Asha"` ke saath do baar call karne par dono baar `Hello Asha` hi milega. Jab React is rule par bharosa kar sakta hai, to woh extra kaam skip kar deta hai, jabki render ke dauran koi unexpected side effect is bharose ko tod deta hai.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Component render ke dauran current time padh leta hai taaki greeting fresh lage. Same naam ki do calls ab alag hain, aur test text nahi jaan sakta. Agar time sach mein chahiye to use prop se bhejo, ya render ke bahar update karo. Netflix continue-watching label progress number prop se le sakta hai, render ke dauran storage padhne ki jagah. Same props, same description. Extra facts main render ke dauran padhne ki jagah andar bhejta hoon.
+Greeting ko fresh dikhane ke liye render ke dauran current time ya local storage mat padho. Isse same props par do calls alag result dengi aur test unpredictable ho jayega. Agar time ya progress chahiye, to use prop ki tarah bhejo—jaise Netflix ka continue-watching label apna progress number props se le sakta hai, render ke dauran storage padhne ki jagah.
 
 ### 3.2 Description, paint nahi
 
-Tools se pehle picture ka naam lo. Naam Render versus paint hai. Yahan render ka matlab function chala kar description lena hai. Paint baad ka step hai jo pixels screen pe rakhta hai. Netflix page ka render title cards ka tree bana sakta hai, aur browser us tree ko baad mein paint karta hai. Hamare prints description hain. CI mein koi window nahi hai, aur comment file ko concept model kehta hai. In shabdon ko alag rakhne se aap DOM calls ko component function ke andar nahi rakhte. Bolte waqt render ko paint se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Yahan render ka matlab component function chala kar UI description lena hai, jabki paint baad ka browser step hai jo screen par pixels rakhta hai. Netflix page ka render title cards ka tree banata hai, aur browser us tree ko baad mein paint karta hai. Hamare prints description hain; CI mein koi browser window nahi hai, aur `concept-model` comment file ko isi tarah mark karta hai. In dono phases ko alag rakhne se aap component function ke andar DOM calls nahi daalte.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Component function body ke dauran text set karne ke liye DOM method call kar deta hai. Description aur paint mil jaate hain, aur test ko nakli document chahiye. Text description mein return karo, aur renderer ko use lagane do. Greeting sample Hello Asha return karta hai. Woh document dhoondta nahi. Component description return karta hai. React paint karti hai. Meri Node file sirf return ko model karti hai.
+Component body ke andar text set karne ke liye kabhi DOM method call mat karo. Description aur paint ko milane se tests ko nakli document mock karna padta hai. Text ko description mein return karo aur renderer ko use apply karne do—`Greeting` sirf `Hello Asha` return karta hai aur kabhi document ko haath nahi lagata.
 
 ## 4. Kaise bolen
 
 ### 4.1 Ek sentence
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki The sentence kya hai. Sentence yeh hai: component ek function hai jo input leta hai aur screen ke tukde ka description return karta hai. Aap jod sakte ho ki Netflix title card aisi hi ek function hai, aur row kai cards ka parent hai. Ise ek baar HTML shabd ke bina bolo. Agar HTML hi poora jawab ho, to definition gayab hai. Phir capital naam aur tree ka zikr karo agar woh poochein ki tukde kaise judte hain. Bolte waqt function ko description se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Aap component ko ek saaf sentence mein bata sakte ho: yeh ek function hai jo input leta hai aur screen ke ek hisse ka description return karta hai. Saath mein ek example jodo—jaise cards ki row ke andar Netflix title card function—to baat turant clear ho jaati hai. Definition ko sirf "HTML" mat bolo, aur capital naam ya component tree ka zikr tabhi karo jab poocha jaye ki hisse kaise judte hain.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab virtual DOM se shuru hota hai aur function kabhi nahi kehta. Beginner sunne wale ko definition chahiye thi, aur jargon ne use chhod diya. Pehle function wali sentence do. Virtual DOM tab jodo jab woh poochein React aage kya karti hai. Netflix interview ka jawab Greeting model se bhi ho sakta hai: input naam, output Hello Asha. Component ek function hai jo description return karti hai. Main yeh kisi jargon se pehle kehta hoon.
+Jawab ko seedha "virtual DOM" se shuru mat karo bina yeh bataye ki component ek function hai. Sunne wale ko pehle basic definition chahiye hoti hai, aur bina context ke jargon baat ko uljha deta hai. `Greeting` model se shuru karo—input `name`, output `Hello Asha`—aur virtual DOM tabhi jodo jab poocha jaye ki React aage kya karta hai.
 
 ### 4.2 Model ki seema
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in ek plain Node function hai jo object return karti hai, taaki bina React install kiye idea dikhe. CI ki Netflix lesson Greeting se Hello Asha print karti hai aur ShowList se Idli,Dosa. File kholo aur concept-model comment dhoondo, usse pehle ki object ko asli React element maan lo. Shape seekhne ki shape hai: function in, description out. Library ka exact object yeh seekhne ke liye zaroori nahi. Bolte waqt model ko library se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Yeh stand-in ek plain Node function hai jo object return karta hai, taaki bina React install kiye concept samajh aa sake. CI mein `Greeting` `Hello Asha` print karta hai aur `ShowList` `Idli,Dosa`. Returned object ko asli React element samajhne se pehle `concept-model` comment dekho; yeh shape sirf core flow sikhati hai—function in, description out—bina library ke internal object format ki zaroorat ke.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Reader return hue object ko asli app mein copy karta hai aur expect karta hai ki React use accept kare. Model ek picture hai. Asli elements React ke apne functions se aate hain. Definition yahan seekho, aur asli app mein capital function se JSX return karo. Netflix app title ke liye JSX use karegi, jo agla chapter text mein dikhata hai, jabki is chapter ka program plain Node rehta hai. Yeh file component ko model karti hai. Asli app React use karti hai, aur idea phir bhi function in, description out hai.
+Is returned plain object ko asli React app mein copy karke yeh expect mat karo ki React use seedha render kar dega. Yeh model ek teaching picture hai, jabki asli elements JSX ya React ke apne functions se bante hain. Flow yahan seekho, aur asli Netflix app mein capitalised function se JSX return karo—core idea phir bhi function in, description out hi rehta hai.
 
 ## Speak it
 

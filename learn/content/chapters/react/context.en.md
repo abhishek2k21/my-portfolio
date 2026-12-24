@@ -9,17 +9,17 @@ tags: [react, context, provider, theme]
 
 ## Introduction
 
-Give the picture a name before you touch the tools. The name is Context. Context is a way to pass a value to components below a provider without threading that prop through every middle component. A LinkedIn theme reads light outside the provider and dark inside it, which the sample prints as theme:light, theme:dark, theme:light. If only a parent and its two children need the value, lift state and pass props. Context is for many distant readers. useContext is a hook, so call it at the top level. This file is a concept-model of provide and read, not React's renderer. When you speak, keep props separate from context.
+Context lets you pass a value to components below a provider without threading that prop through every intermediate component. A LinkedIn theme reads `light` outside the provider and `dark` inside it, which our sample prints as `theme:light`, `theme:dark`, and `theme:light`. When only a parent and two nearby children need a value, lift state and pass props instead; reserve Context for values read by many distant components. Because `useContext` is a hook, always call it at the top level. Keep props distinct from Context.
 
-Say the trap out loud so you can hear it. Every value in the app is placed in one context object, so any change re-renders every reader. Consumers wake up when the value they read changes. A giant object changes often. Split theme and user into separate contexts. A LinkedIn theme toggle should not have to re-render a profile badge that only reads the name, if those are separate. I use context for a shared value many distant components read, and I split values that change separately.
+Never dump every value in your app into a single giant context object, or any change to one field will re-render every consumer. Context wakes up readers whenever the value they read changes—split independent values like theme and user into separate contexts so toggling a LinkedIn theme does not re-render a profile badge that only reads the user's name.
 
 ## 1. The provider
 
 ### 1.1 Inside and outside
 
-Provide is the idea to name first. provide sets the current value for the child function, then restores the previous value so the outside is unchanged. LinkedIn prints theme:light, then theme:dark inside provide, then theme:light again. The third line is the proof that provide does not leak. Real React uses a provider component and useContext. The model uses a function so CI can run it. When you speak, keep inside separate from outside.
+`provide` sets the current value for the child subtree and restores the previous value afterward so anything outside remains unchanged. LinkedIn prints `theme:light`, then `theme:dark` inside `provide`, and `theme:light` again outside—proving the provider does not leak. Real React uses a `<Provider>` component and `useContext`, whereas our Node model uses a function so CI can run it.
 
-Retire this slip before it becomes a habit. The provider value is a new object every render, so every consumer renders even when the theme name did not change. Context compares the value. A new object is always a change. Pass a stable value, such as the string dark, or memoize the object when its fields are unchanged. A LinkedIn theme string does not need a fresh wrapper object on each render. I pass a stable context value. A new object every render wakes every consumer.
+Do not pass a freshly created object literal as the provider value on every render, or every consumer will re-render even when the underlying theme did not change. Context compares values by reference, so a new object always looks like a change—pass a stable primitive like `"dark"` or memoise the object when its fields are unchanged.
 
 This file is a concept model, not the real React or Next runtime. Inside the provider the value is dark, and outside the fallback stays light. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -60,9 +60,9 @@ theme:light
 
 ### 1.2 The fallback
 
-Give the picture a name before you touch the tools. The name is Fallback. The argument to createContext is the fallback used only when no provider is above the reader. LinkedIn prints signed-out, then user:Asha, then signed-out for an empty object. A missing name is not a signed-in user. The badge checks value.name. Do not put a real default user in the fallback and forget the provider. Tests and forgotten trees will look signed in. When you speak, keep the fallback separate from the provider value.
+The argument passed to `createContext` is the fallback value used only when no provider exists above the reader. Our LinkedIn sample prints `signed-out`, then `user:Asha`, and then `signed-out` for an empty object because a missing `name` is not a signed-in user. Keep the fallback distinct from the live provider value.
 
-Say the trap out loud so you can hear it. createContext({ name: "Guest" }) is treated as the signed-in user everywhere. That object is only the fallback. A provider should supply the real session. Use null as the fallback and render signed-out when name is missing. A LinkedIn header should not call a visitor Guest just because the provider was forgotten. The createContext argument is the fallback. The real user comes from the provider.
+Never pass `createContext({ name: "Guest" })` as a fallback and treat it as a real signed-in user everywhere. That fallback hides missing providers in tests and forgotten subtrees—use `null` as the fallback and render `"signed-out"` when `name` is missing so a LinkedIn header never greets a visitor as `"Guest"` by mistake.
 
 This file is a concept model, not the real React or Next runtime. Without a name the user is signed-out, and with a name it is user:Asha. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -105,43 +105,43 @@ signed-out
 
 ### 2.1 Distant readers
 
-One case you can retell is enough to show that you understand Distant readers. Context fits when many components far apart read the same value, and the middles do not care. A LinkedIn theme is read by buttons, cards, and the composer, while layouts only place them. If you can name only two children, prefer props from their parent. The lifting chapter already covered the close-parent case. When you speak, keep many readers separate from two children.
+Context shines when many components scattered across the tree read the same value while intermediate layout components do not care about it. A LinkedIn theme is read by buttons, cards, and the composer, while layout wrappers simply position them. If only two nearby children need a value, pass props from their shared parent instead.
 
-Write the wrong move down, then replace it. A pickup shared by a map and a form is put in context. Their parent can see both. Props show the data flow. Lift pickup to that parent. LinkedIn does not need context for a single comment box and its submit button. Context is for many distant readers. A close parent should pass props.
+Do not put a `pickup` shared by just a map and a form into Context when their common parent can already see both. Props make short-range data flow explicit—save Context for many distant readers.
 
 ### 2.2 Separate values
 
-Start with the definition, then place it on a real screen. This definition is Split contexts. Values that change at different times should be different contexts, so a theme toggle does not redo user-only UI. LinkedIn can keep theme and the signed-in name in two providers. If a name badge re-renders on every theme click, it is reading a combined object. You can still compose providers: one wraps the other. When you speak, keep theme separate from the user.
+Values that change at different times belong in separate contexts so a theme toggle never forces user-only UI to re-render. LinkedIn can keep `theme` and the signed-in user in two providers composed one inside the other.
 
-In review, hunt for this pattern first. One context value is { theme, user }, rebuilt every render. Both fields change together in the eyes of every consumer, and the new object always looks new. Split them, and keep each value stable. A LinkedIn avatar should not repaint because the theme string changed, if it only needs the name. I split context values that change for different reasons.
+In code reviews, watch out for `{ theme, user }` rebuilt as a fresh object on every render. Whenever either field changes, every consumer wakes up—split contexts by update reason and keep each value stable.
 
 ## 3. The hook
 
 ### 3.1 Top level
 
-useContext is the idea to name first. useContext is a hook. Call it unconditionally at the top, then branch on the value it returned. A LinkedIn badge always calls the user hook, then returns signed-out when name is missing. Do not wrap the hook call in if (signedIn). The rules of hooks from the effects chapter apply here too. When you speak, keep the call separate from the value.
+`useContext` is a hook, so call it unconditionally at the top level of your component and then branch on the value it returns. A LinkedIn badge calls the user hook first and returns `"signed-out"` if `name` is missing. Never wrap `useContext` inside `if (signedIn)`—the Rules of Hooks from the effects chapter apply here too.
 
-Retire this slip before it becomes a habit. useContext is called only after a loading check return. On the loading render the hook is skipped and the order breaks. Call the hook first, then return loading. A LinkedIn page can show a spinner and still have called useContext. I call useContext at the top, then I branch on its value.
+Do not call `useContext` after an early `if (loading) return` check. Skipping the hook on the loading render breaks hook call order—call `useContext` first, then return the loading spinner.
 
 ### 3.2 An update
 
-Give the picture a name before you touch the tools. The name is Updates. Context does not replace state. The provider holds state and passes the current value down. Consumers render when that value changes. A LinkedIn theme button calls setTheme in the provider, and readers see dark on the next render. A consumer cannot set the context unless you also passed a setter in the value. Passing both theme and setTheme is fine. Keep that pair stable or split the setter if updates are noisy. When you speak, keep provider state separate from the consumer.
+Context does not replace state: the provider holds `useState` and passes the current value down, and consumers re-render when that state changes. A LinkedIn theme button calls `setTheme` in the provider, and readers see `"dark"` on the next render. Passing both `theme` and `setTheme` (or exposing a small custom hook) lets consumers trigger updates cleanly.
 
-Say the trap out loud so you can hear it. A deep button writes a module global instead of calling the provider setter. The global skips render, so some readers never update. Put setTheme in the provider value or in a small custom hook that uses the context. A LinkedIn toggle that changes a global but not the badge missed the provider. I update context by setting state in the provider, not by writing a global.
+Never let a deeply nested button write to a module-level global instead of calling the provider's setter. A global variable bypasses React's render cycle so readers never update—always update Context by setting state inside the provider.
 
 ## 4. How to say it
 
 ### 4.1 One sentence
 
-One case you can retell is enough to show that you understand The sentence. Context skips the middle for a value many distant components read. Props are clearer when the parent is close. LinkedIn theme is the context example. A pickup shared by two Uber widgets was the props example. Mention the fallback so you do not confuse it with the provider value. Mention that useContext follows the hook rules. When you speak, keep context separate from props.
+You can summarise Context clearly: it skips intermediate components for a value read by many distant consumers, whereas props are clearer when the parent is nearby. Contrast LinkedIn's theme (Context) with Uber's pickup shared by two widgets (props), and note that `createContext`'s argument is only a fallback and `useContext` obeys the Rules of Hooks.
 
-Write the wrong move down, then replace it. The answer says context is the modern way to pass every prop. That hides data flow and wakes extra renders. Give the distant-reader test. A LinkedIn button label does not need context if its parent already has the text. I use context for distant shared values. I use props when the parent is right there.
+Avoid claiming "Context is the modern way to pass every prop." Using Context everywhere hides data flow and triggers unnecessary re-renders—apply the distant-reader test first.
 
 ### 4.2 The model
 
-Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in saves and restores a current value around a child function. React re-renders consumers instead. ThemeContext.js and UserContext.js print the LinkedIn cases. Do not copy this let into a real module and call it context. It would be a global. The prints show inside, outside, fallback, and a missing name. When you speak, keep the model separate from React context.
+The Node stand-in saves and restores a `current` value around a child function call, whereas real React re-renders consumers when provider state updates. `ThemeContext.js` and `UserContext.js` demonstrate inside, outside, fallback, and missing-name cases without a browser.
 
-In review, hunt for this pattern first. The sample is described as LinkedIn's private theme implementation. It is a lesson with light, dark, and a name. Say a product could pass a theme this way. LinkedIn is the picture of a signed-in name and a theme, not an internal design. The file models provide and fallback. It is not a private product design.
+Never copy this `let current` pattern into a real module and call it Context—that would be a shared global. Also do not describe these teaching examples (`light`, `dark`, `Asha`) as LinkedIn's private theme implementation.
 
 ## Speak it
 

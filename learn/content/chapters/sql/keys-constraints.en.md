@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-A sale that names a dish which does not exist is a broken row. A second dish that reuses id 1 is also broken, because you can no longer tell which row 1 is. Constraints are the rules the engine checks on the write. Where you'll see this in a real job: a sale stores a dish id, and the database refuses the sale when that dish is missing. An interviewer asks which key identifies the row, and which key only points at another row.
+A sale referencing a dish that does not exist is a broken record, and a second dish reusing `id` 1 is just as broken because you can no longer tell which row `1` actually refers to. Constraints are the rules the database engine enforces on every write to prevent this kind of corruption. In a real-world job, a `sale` row stores a `dish_id` and the database rejects the write if that dish is missing; in interviews, you are routinely asked which key identifies a row versus which key merely points to a row in another table.
 
 ## Definition
 
-A primary key identifies one row. In dish, id is the primary key. id 1 is dosa. A second row cannot use 1. The primary key is unique, and it is not null. NOT NULL is the rule that a cell must have a value. name TEXT NOT NULL means every dish has a name. qty INTEGER NOT NULL means every sale has a quantity.
+A primary key uniquely identifies each row in a table. In `dish`, `id` is the primary key: `id` 1 belongs to `dosa`, and no other row can reuse `1`. A primary key is always unique and never null, where `NOT NULL` is the rule requiring a cell to hold a value—for example, `name TEXT NOT NULL` ensures every dish has a name, and `qty INTEGER NOT NULL` ensures every sale has a quantity.
 
-A foreign key points at a primary key in another table. sale.dish_id REFERENCES dish(id) says the number in dish_id must be an id that exists in dish. The sale points at the dish. The dish does not point at itself. UNIQUE is the cousin of a primary key: the values cannot repeat, and a table can have more than one UNIQUE rule. It still has one primary key.
+A foreign key points to a primary key in another table. Declaring `sale.dish_id REFERENCES dish(id)` means the number in `dish_id` must already exist as an `id` in `dish`—the sale points at the dish, not the other way around. `UNIQUE` is a close cousin of the primary key that also forbids duplicate values, and while a table can have multiple `UNIQUE` constraints, it can still have only one primary key.
 
-The build runs SQLite with foreign keys turned on. An insert of dish_id 9 would fail, because no dish has id 9. This script does not include that failing insert. A failed statement stops the build, so the script shows the row that passes. Postgres enforces the foreign key. MySQL InnoDB enforces it. Old MyISAM storage did not. SQLite leaves foreign keys off unless the connection asks, and this runner asks with PRAGMA foreign_keys = ON.
+The build runner executes SQLite with foreign keys enabled. An insert with `dish_id` 9 would fail because no dish has `id` 9, and since a failed statement stops the build, this script omits the failing insert and only runs the valid row. Postgres and MySQL InnoDB both enforce foreign keys by default (unlike legacy MyISAM storage), while SQLite leaves them off unless the connection explicitly enables them with `PRAGMA foreign_keys = ON`, which this runner does.
 
-Deleting dosa while a sale points at it is refused when the foreign key is enforced. This script does not delete. It inserts dosa, inserts one sale for dish 1 with qty 2, and joins them so you can see the pair.
+Deleting `dosa` while a sale still points to it is also rejected when foreign keys are enforced. Rather than deleting, this script inserts `dosa`, records one sale for dish `1` with quantity `2`, and joins both tables so you can see the linked pair.
 
 ## Example
 

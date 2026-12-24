@@ -9,19 +9,19 @@ tags: [react, forms, controlled, submit]
 
 ## Introduction
 
-Tools se pehle picture ka naam lo. Naam A controlled input hai. Controlled input state ki value dikhata hai, aur onChange agla value state mein likhta hai, isliye React source of truth hai. IRCTC naam field narrowed:Asha print karti hai aur Asha rakhti hai, aur submit event use replace nahi karta. Agar input keystrokes ignore kare, value set hai aur onChange gayab hai. Dono chahiye. Yeh file us pair ka concept-model hai. Asli input value={name} aur onChange={(event) => setName(event.target.value)} use karta hai. Bolte waqt state ko input se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Controlled input apni value React state se dikhata hai aur `onChange` ke zariye har keystroke wapas state mein likhta hai, jisse React hi single source of truth rehta hai. Hamara IRCTC naam field `narrowed:Asha` print karta hai aur `Asha` ko save rakhta hai, jabki koi `submit` event use overwrite nahi karta. Agar input typing ignore kar raha ho, to `value` set hai lekin `onChange` missing hai—dono ka saath hona zaroori hai. Asli JSX mein aap `value={name}` aur `onChange={(event) => setName(event.target.value)}` likhte ho, jise hamara Node model dikhata hai.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Input value ke liye controlled hai aur DOM mein bhi sirf edit hota hai, isliye do copies alag ho jaati hain. Agar woh agree na karein to React agli render pe DOM ko state pe reset kar degi. Controlled chuno: state plus onChange. Ya uncontrolled chuno aur submit pe DOM padho. Mix mat karo. Jo IRCTC naam render ke baad khaali pe wapas kude, woh DOM mein update hua jab state khaali rahi. Controlled input ki value state mein rehti hai. onChange hi akela writer hai.
+Controlled aur uncontrolled modes ko kabhi mix mat karo—jaise `value` set karke input ko sirf DOM mein edit karna. Jab bhi DOM aur React state alag honge, React agli render par DOM ko wapas state par reset kar dega. Ek mode chuno: ya to controlled (`state` + `onChange`), ya uncontrolled (submit par DOM padho).
 
 ## 1. Value aur change
 
 ### 1.1 Controlled
 
-The pair woh idea hai jiska naam pehle lena chahiye. value state dikhati hai. onChange event leta hai, type ko change pe narrow karta hai, aur event.value store karta hai. IRCTC narrowed:Asha, phir Asha, phir rejected, phir Asha print karta hai. Chauthi line saboot hai ki rejected event ne naam clear nahi kiya. JSX mein handler (event) => setName(event.target.value) hota hai. Model event.value wahi tarah store karta hai. Bolte waqt value ko onChange se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Controlled pair mein `value` state dikhata hai, aur `onChange` event lekar `event.type` ko `"change"` par check karta hai aur `event.value` store karta hai. Hamara IRCTC sample `narrowed:Asha`, `Asha`, `rejected`, aur phir `Asha` print karta hai—jo dikhata hai ki rejected submit event ne saved naam clear nahi kiya. JSX mein handler `(event) => setName(event.target.value)` hota hai. `value` (display) aur `onChange` (state writer) ko alag-alag samjho.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. onChange event log karta hai aur setter kabhi call nahi karta. State khaali rehti hai, isliye agli render khaali value input mein wapas rakh deti hai. State ko event ki agali string pe set karo. Jo IRCTC field type na ho sake woh aksar value hai bina setter ke. value aur onChange ek pair hain. Event log karna update nahi hai.
+Aisa `onChange` handler mat likho jo sirf event log kare aur setter call na kare. State khaali rahegi aur agli render input ko phir se khaali kar degi—agar koi IRCTC field type nahi hone de rahi, to aksar `value` ke saath setter missing hota hai.
 
-Yeh file ek concept model hai, asli React ya Next runtime nahi. Controlled input change pe value state mein rakhta hai, submit type reject hota hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
+Yeh file ek concept model hai, asli React ya Next runtime nahi. Controlled input change par value state mein rakhta hai, submit type reject hota hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
 ```js NameInput.js run
 "use strict";
@@ -49,17 +49,17 @@ Asha
 
 ### 1.2 Uncontrolled
 
-Tools se pehle picture ka naam lo. Naam Uncontrolled hai. Uncontrolled input state se value nahi leta. Submit pe aap DOM padhte ho. Jo IRCTC form ko naam sirf end pe chahiye woh uncontrolled ho sakta hai, aur sample ka controlled path har change pe update karta hai. Agar typing ke dauran error chahiye, controlled sada choice hai. value bina onChange set karke yeh expect mat karo ki DOM letters rakhega. Wahi frozen input hai. Bolte waqt controlled ko uncontrolled se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Uncontrolled input `value` ko React state se nahi jodta; uski jagah form submit hone par aap seedha DOM element padhte ho. Jis IRCTC form ko passenger ka naam sirf end mein chahiye woh uncontrolled ho sakta hai, jabki typing ke dauran live validation ke liye controlled zyada aasan rehta hai. Bina `onChange` ke kabhi `value` set mat karo, warna input freeze ho jayega.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Input pehle change pe uncontrolled se controlled ho jaata hai. React warn karti hai kyunki source of truth beech zindagi mein badal gaya. Field ki zindagi ke liye ek mode chuno. Jo IRCTC naam state mein khaali shuru ho use controlled rehna chahiye, khaali string samet. Main controlled ya uncontrolled chunta hoon aur wahin rehta hoon. Pehli key ke baad switch nahi karta.
+Pehla keystroke aane par kisi input ko uncontrolled se controlled par switch mat karo. Beech mein source of truth badalne par React warning deta hai—state mein `name` ko shuru se hi empty string `""` rakho taaki field pehli render se controlled rahe.
 
 ## 2. Submit
 
 ### 2.1 Trim
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Trim then test kya hai. String trim karo, phir khaali result ko empty maano. Side spaces wala naam phir bhi wahi naam hai. IRCTC spaces ke liye empty aur padded Asha ke liye ok:Asha print karta hai. Untrimmed string ko booking call mein mat bhejo. Yahan empty field error hai, network error nahi. Bolte waqt empty ko ok se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Submit par pehle string ke aage-peeche ki spaces trim karo, aur agar result khaali bache to use validation error maano. Hamara IRCTC sample `"  "` ke liye `empty` aur `" Asha "` ke liye `ok:Asha` print karta hai. Booking API ko kabhi untrimmed string mat bhejo, aur client-side `empty` validation error ko network error se alag rakho.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Check trim se pehle if (value) hai, isliye spaces asli naam bankar paas ho jaate hain. Spaces ki string loose check ke liye kaafi truthy hai aur display trim ke baad phir bhi blank hai. Pehle trim karo, phir length test karo. Teen spaces naam wale IRCTC passenger ko ticket nahi milni chahiye. Main trim karta hoon, phir empty reject karta hoon. Spaces naam nahi hain.
+Trim karne se pehle `if (value)` check mat lagao, kyunki sirf spaces wali string truthy hoti hai aur loose check se nikal jaati hai. Pehle trim karo aur phir length check karo taaki teen spaces naam wale IRCTC passenger ki ticket na ban jaye.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Khaali naam empty hai, trim ke baad Asha ok hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -84,37 +84,37 @@ ok:Asha
 
 ### 2.2 Reload rokna
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition onSubmit hai. Submit ko form pe handle karo, preventDefault call karo, phir trim check chalao. Enter aur button dono usi handler pe aate hain. IRCTC booking form ko page reload karke user ka naam nahi khona chahiye. Agar poora navigation ho, preventDefault gayab tha ya form event pe nahi tha. Events chapter ne wahi call dikhayi. Yahan woh controlled state ki hifazat karti hai. Bolte waqt form event ko aapka check se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`<form>` element par `onSubmit` lagao, `preventDefault()` call karo, aur phir apna trim check chalao. Enter dabana aur submit button click karna dono isi ek handler par aate hain, jisse IRCTC booking form page reload karke user ka likha naam nahi khota.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. preventDefault sirf button click pe hai, aur Enter phir bhi reload karta hai. Enter form submit karta hai. Woh har browser mein button click nahi karta jaise aap ummeed karte ho. Handler ko form ke onSubmit pe rakho. Jo IRCTC user Enter dabaye use empty ya ok dikhe, refreshed blank page nahi. Main form submit pe preventDefault karta hoon taaki Enter aur button ek path share karein.
+`preventDefault()` sirf button ke `onClick` handler par mat lagao. Enter dabane par `<form>` seedha submit hota hai aur zaroori nahi ki button ka click handler chale—hamesha form ke `onSubmit` par handle karo taaki Enter aur button ek hi safe path use karein.
 
 ## 3. Errors
 
 ### 3.1 Field ke paas
 
-Field error woh idea hai jiska naam pehle lena chahiye. Field error us input ke baare mein hai. Text uske paas dikhao. Sirf laal border pe bharosa mat karo. IRCTC box ke neeche Enter a passenger name keh sakta hai jab submit empty return kare. Screen reader ko text chahiye, sirf colour nahi. Asli markup mein message ko input se label aur error id se jodo. Bolte waqt text ko sirf colour se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Field error ko input ke paas visible text ki tarah dikhao—sirf laal border par bharosa mat karo. Submit par `empty` aane par IRCTC box ke neeche "Enter a passenger name" dikha sakta hai, aur asli markup mein screen readers ke liye use `<label>` aur error ID se jodo.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Akela signal laal outline hai, aur message tooltip hai. Keyboard aur screen-reader users tooltip kabhi na dekhein. Sentence ko page mein, field ke paas rakho. IRCTC naam ki error bina hover ke padhi jaani chahiye. Field errors input ke paas dikhta hua text hain, sirf colour nahi.
+Sirf laal outline aur hover tooltip ke bharose error mat dikhao. Keyboard aur screen-reader users ko tooltip kabhi nahi dikhta—error message ko field ke paas page par saaf text mein rakho.
 
 ### 3.2 Double submit
 
-Tools se pehle picture ka naam lo. Naam One booking hai. Jab request chale submit disable karo taaki doosra click doosri ticket na banaye. IRCTC pay click ek booking bheje, do nahi isliye ki button active raha. ok aur error pe button phir se enable karo, warna user atak jaata hai. busy ek status hai, jaise data-fetching chapter. Yeh naam clear karne ki wajah nahi. Bolte waqt busy ko doosri ticket se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Booking request chalte waqt submit ko disable rakho taaki doosra click doosri ticket na bana de. IRCTC pay click par ek hi booking jaani chahiye, aur success ya error dono par button wapas enable ho jaana chahiye—`busy` status ke chakkar mein user ka likha naam clear mat karo.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Error ke baad button disabled reh jaata hai, isliye user retry nahi kar sakta. busy true hua aur error branch pe kabhi clear nahi hua. busy ko ok path aur error path dono mein clear karo. IRCTC error naam ko box mein chhode aur button clickable rahe. Main submit sirf tab disable karta hoon jab request chale, phir use phir se enable karta hoon.
+Error aane par submit button ko hamesha ke liye disabled mat chhod do kyunki `busy` `true` hua aur error branch mein reset nahi hua. `ok` aur `error` dono paths mein `busy` ko wapas `false` karo taaki user galti sudhar kar dubara try kar sake.
 
 ## 4. Kaise bolein
 
 ### 4.1 Teen hisse
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three parts kya hai. State naam rakhti hai, onChange use update karta hai, aur submit preventDefault ke baad trim karke empty reject karta hai. IRCTC ke do samples change path aur submit path hain. Controlled tab kaho jab React state source of truth ho. Agar woh accessibility poochein to label aur text error ka zikr karo. Bolte waqt state ko submit se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Controlled form ke teen saaf hisse hote hain: state value rakhti hai, `onChange` use update karta hai, aur form ka `onSubmit` `preventDefault()` call karke input ko trim karta hai aur khaali hone par reject karta hai. Accessibility ke baare mein poochne par labels aur visible text errors ka zikr zaroor karo.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab sirf yeh kehta hai ki hum form tag use karte hain. Bina controlled state aur bina preventDefault ke form tag phir bhi reload karta hai. Teen hisse ka naam lo. Akela IRCTC form tag Asha ko React state mein nahi rakhta. Controlled ka matlab state, onChange, aur aisa submit hai jo trim kare aur reload roke.
+Sirf yeh mat kaho ki "hum `<form>` tag use karte hain." Bina controlled state aur `preventDefault()` ke `<form>` tag submit par phir bhi page reload kar dega—teeno hisson ko saath mein batao.
 
 ### 4.2 Model
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in string store karta hai aur submit trim karta hai. Woh input element mount nahi karta. NameInput.js aur NameSubmit.js IRCTC lesson hain, concept-model mark ke saath. Inline JSX value={name} asli attribute pair hai. File result ko model karti hai. CI prints chalati hai, browser form nahi. Bolte waqt model ko input element se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Yeh Node stand-in bina asli DOM input mount kiye ek string store karta hai aur submit par trim karta hai. `NameInput.js` aur `NameSubmit.js` plain JavaScript mein state aur validation logic model karte hain, jabki asli JSX mein `value={name}` aur `onChange` saath lagte hain.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Sample strings ko private IRCTC validation rule bata diya jaata hai. Woh lesson labels hain: narrowed, empty, aur ok. Kaho form aise kaam kar sakta hai. Company rule invent mat karo. IRCTC passenger naam ki picture hai, koi quoted spec nahi. Prints controlled naam field ke lesson results hain.
+Sample strings (`narrowed`, `empty`, `ok`) ko IRCTC ka koi official validation rule mat batao. Yeh sirf teaching labels hain jo dikhate hain ki controlled passenger-name field kaise behave karta hai.
 
 ## Speak it
 

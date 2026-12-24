@@ -10,11 +10,13 @@ template: concept
 
 ## Why it matters
 
-Suite lambi ho to ek ke baad ek test bahut der leta hai, aur log parallel mode chala dete hain. Shared counter us mode mein do tests ka increment ek hi number pe rakh sakta hai, aur result kabhi 2 hota hai kabhi 1. Interviewer poochta hai ki parallel property kahan likhte ho aur shared state kyun todti hai. Asli job mein har test apna result variable rakhta hai, taaki doosra test use na badle, aur yeh page in tests ko start nahi karta.
+Agar test suite lambi ho to ek ke baad ek tests chalane mein bahut time lagta hai, isliye teams parallel mode on kar deti hain. Par agar us mode mein do tests ek hi shared counter badhayein, to dono ek hi purani value padh kar ek doosre ko overwrite kar sakte hain—kabhi result `2` aayega aur kabhi `1`. Interviews mein poochha jaata hai ki parallel property kahan likhte hain aur shared state kyun toot-ti hai, kyunki asli job mein har test apna local result rakhta hai taaki koi aur test use badal na sake.
 
 ## Definition
 
-Parallel execution ka matlab hai ki JUnit kai tests ko ek saath chala sakta hai. English mein ise parallel execution kehte hain. File `junit-platform.properties` mein `junit.jupiter.execution.parallel.enabled=true` yeh mode kholta hai. Har test apna result store karta hai. Shared counter do tests ke beech ek number badalta hai, isliye woh race karta hai. Chhota example: `cardA` string `"a"` rakhta hai aur `cardB` string `"b"` rakhta hai. Dono ek doosre ko nahi chhoote.
+Parallel execution ka matlab hai ki JUnit kai test methods ko ek ke baad ek ke bajaye ek saath chala sakta hai. `junit-platform.properties` mein `junit.jupiter.execution.parallel.enabled=true` is mode ko on karta hai, aur har test apna result alag rakhta hai taaki shared counter jaisi race condition na bane.
+
+Chhota example: `cardA` apni local variable mein `"a"` rakhta hai aur `cardB` `"b"`—dono ek saath chalne par bhi ek doosre ko nahi chhoote.
 
 ## How it works
 
@@ -26,21 +28,17 @@ JUnit default mein tests ko ek ke baad ek chalata hai. Parallel tab chalta hai j
 junit.jupiter.execution.parallel.enabled=true
 ```
 
-`true` ka matlab runner tests ko concurrent mode mein de sakta hai. Doosri line `junit.jupiter.execution.parallel.mode.default=concurrent` methods ko sach mein saath chalne deti hai. Bina is doosri line ke enabled `true` ho sakta hai aur methods phir bhi ek ke baad ek chal sakte hain, kyunki default mode `same_thread` hota hai. Dono lines isliye saath padhi jaati hain. Class level ka mode alag property hai. Is chapter ka sawal method level hai: do `@Test` methods ek doosre ka data na padhen.
-
-Yeh file test resources mein isliye rehti hai taaki production jar use na le jaaye. Galat folder mein rakhoge to runner use dekhta hi nahi aur suite purane order mein chalti rehti hai. Aap sochte ho ki parallel on hai, par property load hi nahi hui.
+`true` parallel support on karta hai, aur uske saath `junit.jupiter.execution.parallel.mode.default=concurrent` likhne se methods sach mein ek saath chalte hain—bina is doosri line ke `enabled=true` hone par bhi methods ek ke baad ek hi chalenge kyunki default mode `same_thread` hota hai. Is file ko `src/test/resources/` mein rakho taaki production JAR mein na jaaye aur JUnit ise load kar sake; galat folder mein rakhne par parallel mode chupchaap off hi rehta hai.
 
 ### Shared counter race karta hai
 
-Ek `static int counter` dono tests badalte hain. `cardA` `counter++` karta hai aur `cardB` bhi `counter++` karta hai. Ek thread mein pehle wala 1 karta hai aur doosra 2. Do threads mein dono purana 0 padh sakte hain aur dono 1 likh sakte hain. Aakhri number 2 bhi ho sakta hai aur 1 bhi. Test kabhi pass hota hai aur kabhi fail, bina code badle. Isi ko race kehte hain. Print ka order bhi race karta hai. Isliye example `new Thread` nahi banata aur `System.out` nahi likhta. Order ka print saboot nahi banta, kyunki agali run pe lines ulat sakti hain.
+Maan lo dono tests ek shared `static int counter` pe `counter++` karte hain: ek thread mein pehle `1` aur phir `2` banta hai, par do threads ek saath chalne par dono purana `0` padh kar `1` likh sakte hain. Isse bina code badle test kabhi pass aur kabhi fail hota hai—isi ko race condition kehte hain.
 
-Counter isliye bura hai kyunki woh do tests ki joint memory hai. Parallel mode us memory ko ek saath chhuta hai. JUnit har test ka naya object banata hai, par `static` object se bahar hota hai. Naya object static counter ko nahi bachata. Instance field bhi tab safe hai jab doosra test use padhe hi nahi. Sab se seedha rule yeh hai: result usi method ke local variable mein rakho.
+Shared counter isliye fail hota hai kyunki parallel threads ek hi shared memory ko ek saath chhooti hain. JUnit har test ke liye naya class object banata hai, par `static` field object se bahar hoti hai isliye naya object use nahi bacha sakta. Seedha rule yahi hai: har test ka result usi method ke local variable mein rakho.
 
 ### Har test apna result rakhta hai
 
-`cardA` ke andar `String result = "a"` hai. Yeh local variable hai. `cardB` use dekh nahi sakta. `assertEquals("a", result)` usi method ke string se compare karta hai. `cardB` apna `"b"` rakhta hai. Dono saath chalen to bhi `"a"` `"b"` nahi banta, kyunki koi shared jagah hai hi nahi. Assert expected pehle rakhta hai, jaise pichhle chapter mein tha. Yahan expected wahi hai jo method ne store kiya, isliye test yeh sabit karta hai ki result apna hai.
-
-Aap result ko return karke doosre test ko mat do. Doosra test us return pe tike to parallel mode mein woh return abhi aaya hi na ho. Pichhle chapter ka rule yahin bhi hai: ek test doosre ka result nahi padhta. Parallel us rule ko aur sakht banata hai, kyunki order ab aur kam bharose waala hai.
+`cardA` ke andar `String result = "a"` ek local variable hai jise `cardB` na dekh sakta hai aur na badal sakta hai, aur `assertEquals("a", result)` seedha usi local value ko check karta hai. Ek test ka result doosre test ko kabhi mat do—parallel mode mein ho sakta hai doosra test pehle wale ke khatam hone se pehle hi chal pade. Pehle results ko independent rakho, tabhi parallel execution tez aur bharosemand hoti hai.
 
 | | Local result | Shared counter |
 | --- | --- | --- |

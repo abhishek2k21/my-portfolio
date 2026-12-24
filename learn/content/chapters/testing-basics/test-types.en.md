@@ -10,29 +10,29 @@ template: concept
 
 ## Why it matters
 
-Width says how much of the product the check covers. A type says which question you are asking. An open login page, one fix that holds, and an old fee rule that still holds are three questions. Mix the three into one case and a fail will not say whether the build is dead or an old rule broke. An interviewer asks you to define smoke, sanity, and regression apart. Where you'll see this in a real job: the suite name tells people whether you are checking that the build is alive, one fix, or the old rules.
+Where test levels describe how much of the product a check covers, test types describe the exact question you are asking. Checking whether the login page opens, whether one bug fix holds, and whether an old fee rule still works are three completely different questions—mixing them into one case means a failure won't tell you whether the build is dead or an existing rule broke. Interviewers ask you to separate smoke, sanity, and regression, because on a real team the suite name tells everyone whether you're checking build health, a single fix, or existing behaviour.
 
 ## Definition
 
-A test type is the question you ask, not how wide the check is. The English term is test type. Functional asks whether the rule holds. Smoke asks whether the build is alive. Sanity asks whether one fix holds. Regression asks whether the old rules still hold.
+A test type defines the specific question a check asks, independent of its scope. **Functional** testing asks whether a written rule holds, **smoke** testing asks whether the build is alive enough to test, **sanity** testing asks whether one targeted fix works, and **regression** testing asks whether existing rules still hold after a change.
 
-Tiny example: a login page that opens is smoke. An old fee rule that still returns `110` is regression. The same broken case after one bug fix is sanity. Width was the previous chapter. Here the question changes.
+For example, confirming the login page loads is smoke, verifying an unchanged fee rule still returns `110` is regression, and re-running a broken fee case right after its bug fix is sanity.
 
 ## How it works
 
 ### The question, not the width
 
-Type is a separate word because two checks at the same width can ask different questions. Both can be system width. One asks whether the login page opened. The other asks whether the old fee rule is still the same. The first is smoke. The second is regression. Give them one suite name and people will not know the time. Smoke is small and stops early. Regression is the list of old rules and can run long. The name tells you which question today is.
+Test type is separate from test level because two checks at the exact same scope can ask completely different questions. Both might run at system scope, yet one asks whether the login page loads (`smoke`) while the other asks whether the old fee rule still matches (`regression`). Giving them one shared suite name hides how long they take and what they prove: smoke is tiny and stops immediately on failure, whereas regression runs the full list of existing rules.
 
-Functional is the base question under those three. It asks whether a written rule holds. A fee that must sit from `1` to `100` is a functional question. Do not mix speed, colour, or load into that case. One case keeps one question so a red result has a straight meaning. Functional can sit at any width. The fee method's rule can be functional at unit width. The same rule on checkout can be functional at system width. The width changed. The kind of question did not. This chapter's table does not make functional a third column. The table is the three types a fresher stirs together.
+**Functional** testing sits underneath all three as the baseline question: does the documented rule hold? Checking that a fee must sit between `1` and `100` is functional, and it can happen at unit scope inside a method or at system scope on checkout—keep speed, colour, or load checks out of it so every failure has a clear meaning.
 
 ### Smoke, sanity, regression
 
-Smoke asks whether the build is fit to test. In this lesson the login page opens. That is enough. You do not run every fee rule here. If login does not open, going further is wasted, because the deeper cases sit behind that door. A smoke fail does not mean every rule in the product broke. It means the main door is shut. Stop the later cases and name the step that did not open. `smoke:login-opens` is that small question.
+**Smoke** testing asks whether a new build is healthy enough to test at all—here, simply confirming the login page loads (`smoke:login-opens`). You don't test every fee rule during smoke; if the login door won't open, deeper tests behind it can't run anyway. A smoke failure doesn't mean every rule is broken, just that the main entry point is blocked and deeper testing should stop until it's fixed.
 
-Sanity runs when one fix has arrived and waiting for the whole old list is too long. You rerun the case that broke. One fix, one question. A green sanity does not claim the whole product is safe. The claim is only that this fix holds on this build. Do not bring in a new random value. A new value can touch a second rule and skip the case that was fixed. Put sanity after smoke. If login is shut, you cannot judge the fix.
+**Sanity** testing runs when a targeted bug fix arrives and waiting for the full regression suite would take too long (`sanity:one-fix`). You re-run the exact broken case with the same data—never swap in random new inputs that might exercise a different rule—and remember that a green sanity check only proves that one fix holds on this build, never that the whole product is safe. Always run sanity after smoke, because if login is down you can't verify the fix.
 
-Regression asks whether what used to hold still holds after the change. The old fee rule is that question in this lesson. You are not proving a new feature. You are guarding the old result. The expected result changes when a change note writes a new result. It does not change only because the case went red and you want green. If there is no note, leave the fail as a fail. Put both build names in the report, so it is clear this used to pass.
+**Regression** testing guards existing behaviour after a code change (`regression:old-fee-rule`). You aren't verifying a brand-new feature; you're making sure old rules like the fee calculation still produce their expected totals. Never change a regression test's expected result just to turn a red failure green—only update it if an approved requirement change explicitly asks for a new result.
 
 | | Smoke | Sanity | Regression |
 | --- | --- | --- | --- |

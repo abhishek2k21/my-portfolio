@@ -9,17 +9,17 @@ tags: [react, fetch, loading, empty]
 
 ## Introduction
 
-Start with the definition, then place it on a real screen. This definition is Four states. A data screen is loading while the request is out, error when it fails, empty when it succeeds with zero items, and ready when items are present. A PhonePe balance sample prints loading, error:network, empty, and ready:1 as four different lines. Do not treat an empty array as an error. The request worked. There was nothing to show. Fetch is an effect, because it talks to the network after paint. An event can start a refresh, and the effect or the handler then sets these states. When you speak, keep loading separate from empty.
+A data-fetching screen has four distinct states: `loading` while the request is in flight, `error` when it fails, `empty` when it succeeds with zero items, and `ready` when items are present. Our PhonePe balance sample prints `loading`, `error:network`, `empty`, and `ready:1` as four separate outputs. Never treat an empty array as an error—the request succeeded, there is just nothing to show. Because fetching talks to the network after paint, it belongs in `useEffect` (or an event handler for manual refreshes). Keep `loading` distinct from `empty`.
 
-In review, hunt for this pattern first. One boolean isLoading covers loading, empty, and error, so the screen cannot tell them apart. False can mean success with data, success with nothing, or a failure you forgot to store. Store a status string: loading, error, empty, or ready. A PhonePe screen that only has isLoading cannot show a retry that is different from an empty wallet. I model loading, error, empty, and ready as different states.
+Do not use a single `isLoading` boolean to cover loading, empty, and error states. When `isLoading` is `false`, the UI cannot tell whether the request succeeded with data, succeeded with an empty wallet, or failed—store an explicit `status` string (`loading`, `error`, `empty`, or `ready`) so a PhonePe screen can show a retry button for errors without showing it for an empty wallet.
 
 ## 1. Four states
 
 ### 1.1 Status
 
-Status first is the idea to name first. Read status before length. Loading ignores the array. Error shows the message. Ready with length zero is empty. PhonePe prints loading, then error:network, then empty, then ready:1. If you check length first, a loading state with an empty initial array looks empty too soon. The sample is a concept-model of the branch, not a real fetch. CI does not call the network. When you speak, keep status separate from the length.
+Always inspect `status` before checking `items.length`. When `status` is `"loading"`, ignore the array; when `"error"`, show the error message; only when `"ready"` with `length === 0` is the screen `"empty"`. PhonePe prints `loading`, `error:network`, `empty`, and `ready:1`. Checking `length` first makes an initial empty array look `"empty"` while the request is still loading.
 
-Retire this slip before it becomes a habit. The UI shows no transactions while status is still loading. The initial items array is empty, and the empty check ran before the status check. If status is loading, return loading. Only then consider error, empty, and ready. A PhonePe history page should spinner first, then either rows, an empty line, or a retry. I branch on status first. Empty is only a finished success with zero items.
+Do not render "no transactions" while `status` is still `"loading"` just because the initial `items` array starts empty. Check `status === "loading"` first, then handle `error`, `empty`, and `ready` in order so a PhonePe history page shows a spinner before deciding between rows, an empty message, or a retry prompt.
 
 This file is a concept model, not the real React or Next runtime. The screen is four different lines: loading, error, empty, and ready. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -49,17 +49,17 @@ ready:1
 
 ### 1.2 Error and empty
 
-Give the picture a name before you touch the tools. The name is Different copy. Error copy offers a retry. Empty copy says there is nothing yet. Ready copy is the list. A PhonePe wallet with no transactions is empty. A failed request is error:network, which is not the same sentence. Read the two strings aloud. If they match, you collapsed two states. A retry button on an empty wallet teaches the user that nothing is a failure. When you speak, keep retry separate from a calm empty line.
+Error copy and empty copy serve two different jobs: errors offer a retry action, whereas empty states calmly explain there is nothing yet. A PhonePe wallet with no transactions is `"empty"`, while a failed request is `"error:network"`. Showing a retry button on an empty wallet misleads the user into thinking nothingness is a failure.
 
-Say the trap out loud so you can hear it. Both branches render the text Something went wrong. The user cannot tell whether to retry or whether the account is simply unused. Write a specific error message and a specific empty message. PhonePe can say Could not load balance, with retry, or No transactions yet, without retry. Error gets a retry. Empty gets a calm explanation. They are not one string.
+Avoid rendering a generic "Something went wrong" for both branches, leaving the user unsure whether to retry or whether their account simply has no activity. Use specific copy—such as "Could not load balance" with a Retry button for errors, and "No transactions yet" without a retry button for empty states.
 
 ## 2. A stale request
 
 ### 2.1 The latest id
 
-One case you can retell is enough to show that you understand A request id. Each fetch takes an id. When the response arrives, ignore it if a newer fetch has started. PhonePe prints stale for the first id and empty for the second, which asked for zero items. The slow response is not more true. The latest request is the one the user is waiting for. This is the same stale idea as an autocomplete. A balance refresh can race too. When you speak, keep an old id separate from the latest id.
+Assign each fetch a monotonically increasing ID, and when a response arrives, ignore it if a newer fetch has already started. Our PhonePe sample prints `stale` for the first request ID and `empty` for the second (which asked for zero items). Network responses do not always arrive in the order they were sent, and the user is only waiting for the latest request.
 
-Write the wrong move down, then replace it. Every response calls setState, so an older payload overwrites a newer one. The network does not return results in the order you sent them. Compare the response id with the latest id before you set state. A PhonePe filter that briefly shows yesterday's rows after a newer empty result lost the race. I ignore a response whose id is not the latest. That answer is stale.
+Never let every incoming response call `setState` unconditionally, or a slow older response will overwrite a newer result. Compare the response's `id` against `latest` before updating state so a PhonePe filter never flashes yesterday's rows on top of a newer empty result.
 
 This file is a concept model, not the real React or Next runtime. An older request's answer is stale, and the newer request can show empty. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -92,37 +92,37 @@ empty
 
 ### 2.2 Fetch in an effect
 
-Start with the definition, then place it on a real screen. This definition is Fetch as an effect. Starting a request during render can fire on every render. An effect starts it after paint and can clean up. A PhonePe balance effect depends on the account id and sets loading, then ready or error. A click can also start a refresh. That handler sets loading and calls the same apply path. Cleanup can ignore the old id, which is the stale check in effect form. When you speak, keep render separate from the effect.
+Starting a network request during render can fire on every render; instead, start it inside `useEffect` after paint (with cleanup to ignore stale responses) or from a click handler for manual refreshes. A PhonePe balance effect depends on the account ID, sets `loading`, and transitions to `ready` or `error` when the response arrives.
 
-In review, hunt for this pattern first. fetch is called in the component body so the description can include the balance. Render must stay pure. The request is a side effect and will repeat. Render the status you already have. Start fetch in an effect. A PhonePe page that requests on every keystroke in an unrelated field fetched during render. I render the state I have. I start the request in an effect or a click.
+Never call `fetch` directly inside the component body just to include the balance in the returned description. Render must stay pure—render the status you already have in state, and trigger `fetch` inside `useEffect` or an event handler.
 
 ## 3. Old data
 
 ### 3.1 The first load
 
-Keep previous data is the idea to name first. The first load has nothing to show, so a loading screen is right. A refresh can keep the previous rows and mark busy. A PhonePe balance that already shows rows should not flash a blank page when the user pulls to refresh. If items.length is greater than zero, do not replace the list with a full-screen spinner. An error during refresh can keep the rows and show a small message, or replace them if the data is now untrustworthy. When you speak, keep the first load separate from a refresh.
+On the very first load there is nothing to display yet, so a full loading screen is appropriate; on a subsequent refresh, keep the previous rows visible and show a small busy indicator instead. A PhonePe balance that already displays transactions should not flash a blank screen when the user pulls to refresh.
 
-Retire this slip before it becomes a habit. Every loading true clears items, so the list blinks on each refresh. Loading was stored as the only state, and the rows were thrown away to match it. Keep items unless this is the first load. Store a separate refreshing flag. PhonePe can show the last balance with a small spinner instead of an empty page. I clear the list on the first load. On refresh I keep the rows and show a small busy flag.
+Do not clear `items` to `[]` every time `loading` becomes `true`, or the list will flicker on every refresh. Keep existing `items` unless this is the initial load, and track a separate `refreshing` flag so PhonePe can display the last balance alongside a subtle spinner.
 
 ### 3.2 Retry
 
-Give the picture a name before you touch the tools. The name is Retry. Retry starts a new request and a new id, sets loading or refreshing, and ignores any older response. A PhonePe retry after error:network should not let the failed response land after the new one. The button is an event. The request still uses the stale-id check. Disable the button while the new request is the latest and still loading, so two retries do not pile up blindly. When you speak, keep the button separate from the request id.
+A retry starts a new request with a fresh ID, sets `loading` or `refreshing`, and ignores any older in-flight responses. Disable the retry button while that latest request is still loading so repeated taps do not stack up blindly.
 
-Say the trap out loud so you can hear it. Retry reuses the old request id, so its response is treated as stale and ignored. The id did not move, and a previous newer id is still latest. Call start again so latest increases, then apply only that id. A PhonePe retry that does nothing was applying a response the stale check correctly dropped. Retry starts a new id. I apply the response only when that id is still latest.
+Never reuse the old request ID on a retry, or the stale check will treat the retry's response as outdated and discard it. Always call `start()` to increment `latest`, then apply the response only when its ID still matches `latest`.
 
 ## 4. How to say it
 
 ### 4.1 Four names
 
-One case you can retell is enough to show that you understand The four names. Say loading, error, empty, and ready before you mention libraries. The states are the design. A PhonePe balance answer can use the four printed lines as the example. If you only say useEffect and fetch, you skipped what the user sees. Then add one sentence about a stale response if they ask about fast filters. When you speak, keep the four states separate from the library.
+Lead with the four UI states—`loading`, `error`, `empty`, and `ready`—before naming any fetching library. PhonePe's four output lines make a crisp example, and you can add a sentence on ignoring stale responses if asked about rapid filter changes.
 
-Write the wrong move down, then replace it. The answer jumps to a data library and never names empty. The library does not remove the need to render four states. Name the states, then say a library can store them. PhonePe still needs an empty wallet sentence no matter which fetch helper you pick. I name loading, error, empty, and ready. A helper can store them, but the screen still branches.
+Avoid jumping straight to a data-fetching library without mentioning `empty`. Even with a helper library caching your requests, your UI still needs to branch cleanly across all four states—including a calm empty-wallet message.
 
 ### 4.2 The model
 
-Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in prints branch names. It does not perform HTTP. The comment marks it as a concept-model. BalanceView.js and StaleFetch.js are the PhonePe pictures of the four states and the race. Do not add a real URL to the sample. The lesson is the branch, not a live balance. In the app, set the same status strings from the effect when the response arrives. When you speak, keep the print separate from a live request.
+The Node stand-in prints branch labels (`loading`, `error:network`, `empty`, `ready:1`, `stale`) without performing real HTTP calls. `BalanceView.js` and `StaleFetch.js` model the four states and race-condition guard; in a real app, `useEffect` sets those same status values when responses arrive.
 
-In review, hunt for this pattern first. The sample is treated as proof that a company endpoint returned these strings. The strings are lesson labels. They are not a private API. Say the screen could look like this. Do not claim a private metric or payload. PhonePe is only the everyday picture of a balance screen, not a quoted internal design. The prints are lesson labels for loading, error, empty, ready, and stale.
+Do not present these lesson labels as a real PhonePe API response format. They are simply teaching labels used to illustrate state transitions on a balance screen.
 
 ## Speak it
 

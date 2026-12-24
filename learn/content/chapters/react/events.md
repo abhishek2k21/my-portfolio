@@ -9,17 +9,17 @@ tags: [react, events, onClick, preventDefault]
 
 ## Introduction
 
-Tools se pehle picture ka naam lo. Naam An event handler hai. Event handler woh function hai jise React tab call karti hai jab user kuch kare, jaise click ya submit, jab screen pehle se describe ho chuki ho. Paytm pay button click event pass karta hai, aur sample narrowed:click:pay tabhi print karta hai jab type click ho. onClick={pay} function pass karta hai. onClick={pay()} render ke dauran call kar deta hai, jo bahut jaldi hai. Yeh effect nahi hai. Effect paint ke baad sync karta hai. Handler user ka wait karta hai. File us wait ka concept-model hai. Bolte waqt handler ko effect se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Event handler ek aisa function hai jise React tab call karta hai jab user koi action kare—jaise click ya form submit—jab UI pehle hi describe ho chuki ho. Paytm pay button ek click event pass karta hai, aur hamara sample `narrowed:click:pay` tabhi print karta hai jab `event.type` `"click"` ho. Function reference pass karne ke liye `onClick={pay}` likho, `onClick={pay()}` nahi—warna woh render ke dauran hi turant chal jayega. Effect paint ke baad sync karta hai, jabki handler user ke action ka wait karta hai, aur yeh file usi check ko model karti hai. Event handlers aur effects ko alag-alag samjho.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. pay function JSX attribute mein call ho jaati hai, isliye payment render ke dauran shuru ho jaati hai. Braces expression abhi chalate hain. Parentheses function ko abhi call karte hain. pay pass karo, ya () => pay(amount) pass karo jab value include karni ho. Jo Paytm button har render pe charge kare woh onClick={pay()} likha gaya tha, onClick={pay} nahi. Main onClick ko function pass karta hoon. Attribute mein use call nahi karta.
+JSX attribute ke andar `pay()` mat call karo, kyunki curly braces expression ko render ke dauran hi evaluate kar dete hain aur parentheses turant function chala dete hain. Uski jagah `pay` pass karo, ya agar argument bhejna ho to `() => pay(amount)` jaisa arrow function pass karo. Jo Paytm button har render par charge kar de, woh `onClick={pay}` ki jagah `onClick={pay()}` likha gaya tha.
 
 ## 1. Click
 
 ### 1.1 Handler
 
-onClick woh idea hai jiska naam pehle lena chahiye. onClick ek function leta hai. React us function ko event ke saath tab call karti hai jab user click kare. Paytm sample click ke liye narrowed:click:pay print karta hai aur submit ke liye rejected. id pe bharosa karne se pehle event.type pe narrow karo. Alag type is button ka action nahi hai. Model plain object hai. Asli React synthetic event pass karti hai jisme aisa hi type field hota hai. Bolte waqt function ko event se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`onClick` ek function leta hai, jise React user ke click karne par event object ke saath call karta hai. Hamara Paytm sample click ke liye `narrowed:click:pay` aur submit ke liye `rejected` print karta hai. `event.id` par bharosa karne se pehle `event.type` check karo, kyunki kisi aur type ka event is button ka action nahi hai. Hamara model plain object pass karta hai, jabki asli React aisi hi `type` field ke saath synthetic event deta hai.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Handler type ko ignore karke hamesha pay kar deta hai. Wahi function reuse ho sakti hai, aur non-click bhi paisa hila dega. Jab tak event.type click na ho, jaldi return karo. Jo Paytm control click aur keyboard ke beech function share kare use phir bhi us type ko check karna chahiye jise woh handle karta hai. Main action se pehle event type narrow karta hoon. Click handler click handle karta hai.
+Kisi shared handler mein `event.type` ko ignore karke bina check ke kaam mat karo. Agar wahi function click aur keyboard dono par use ho raha ho, to non-click bhi payment chala sakta hai. Jab tak `event.type === "click"` na ho tab tak jaldi return karo, taaki click handler sirf click hi handle kare.
 
 Yeh file ek concept model hai, asli React ya Next runtime nahi. Click handler sirf click type ko aage badhne deta hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
@@ -43,19 +43,19 @@ rejected
 
 ### 1.2 Function pass karo
 
-Tools se pehle picture ka naam lo. Naam Pass, do not call hai. Attribute ko function value chahiye. Attribute mein function call karna use render ke dauran chala deta hai. Paytm amount button onClick={() => pay(50)} hona chahiye jab 50 include karni ho, onClick={pay(50)} nahi. Agar payment page dikhte hi chale, onClick expression mein parentheses dhoondo. Yahi braces ka rule JSX expressions wala hai. Expression ka result pass hota hai, aur woh result function hona chahiye. Bolte waqt function value ko call se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Event attributes ko ek function value chahiye hoti hai, kyunki attribute ke andar function call karne se woh render ke dauran hi chal jaata hai. Paytm amount button mein agar `50` pass karna ho to `onClick={() => pay(50)}` likho, `onClick={pay(50)}` nahi. Agar page khulte hi payment chal jaye, to `onClick` braces ke andar faltu parentheses dhoondo—expression ka result pass hota hai, aur woh result ek function hona chahiye.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. List ke andar onClick={pay(id)} likh diya jaata hai, isliye har row render pe pay kar deti hai. Har row call ko tab evaluate karti hai jab React description bana rahi hoti hai. onClick={() => pay(id)} likho taaki id capture ho aur call wait kare. Paytm ki bills ki list us bill ko charge kare jispe aap click karo, screen ke har bill ko nahi. Jab handler ko id chahiye main () => pay(id) pass karta hoon. Main onClick={pay(id)} kabhi nahi likhta.
+List ke andar `onClick={pay(id)}` kabhi mat likho, warna React ke UI describe karte waqt hi har row pay kar degi. `onClick={() => pay(id)}` likho taaki har row apna `id` capture kare aur tabhi chale jab user us Paytm bill par click kare.
 
 ## 2. Submit
 
 ### 2.1 Default action
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki preventDefault kya hai. preventDefault us event ki browser wali built-in action rokta hai. Submit pe built-in action poora page navigation hai. Paytm sample narrowed:submit:50 aur prevented:true print karta hai, phir click ke liye rejected. Agar pay ke baad page white flash kare, to default submit ab bhi chala. Submit event pe preventDefault call karo, phir apna payment state update chalao. Bolte waqt browser default ko aapka handler se alag rakho, kyunki yeh dono ek cheez nahi hote.
+`preventDefault` kisi event ki browser wali built-in action ko rokta hai—form `submit` par woh built-in action poora page reload karna hoti hai. Hamara Paytm sample `narrowed:submit:50` aur `prevented:true` print karta hai, aur click ke liye `rejected`. Agar pay karne ke baad page white flash kare, to samjho default form submit abhi bhi chal gaya. Submit event par pehle `preventDefault()` call karo, aur phir apna payment state update chalao.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. preventDefault click pe call ho jaata hai aur team samajhti hai ki page ka har link ruk gaya. Yeh sirf us event ka default cancel karta hai jo aapko mila. Use us form ke submit event pe use karo jise aap handle karte ho. Paytm form apna submit prevent kare. Paas ka help link phir bhi navigate kar sakta hai. preventDefault is event ki default action rokta hai, jaise form reload.
+Yeh mat samjho ki ek click ya submit par `preventDefault()` call karne se page ke saare links ruk jaate hain; yeh sirf usi event ki default action cancel karta hai jo aapko mila hai. Ise apne form ke `submit` event par lagao taaki Paytm form reload na ho, jabki paas wala help link phir bhi navigate kar sake.
 
-Yeh file ek concept model hai, asli React ya Next runtime nahi. Submit pe preventDefault form ko browser reload se rokta hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
+Yeh file ek concept model hai, asli React ya Next runtime nahi. Submit par preventDefault form ko browser reload se rokta hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.
 
 ```js PaySubmit.js run
 "use strict";
@@ -86,37 +86,37 @@ rejected
 
 ### 2.2 Amount turant lo
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Read now hai. Jo fields chahiye unhe event se turant padho, aur kisi bhi await se pehle locals mein rakho. Paytm handler amount 50 ko local mein copy kar sakta hai, phir request ka await kare, aur amount phir bhi jaane. Purane React events pool karke clear kar deta tha. Pehle copy karna ab bhi saaf aadat hai. Sample event.amount tab padhta hai jab type submit pe narrow ho chuka ho. Bolte waqt local copy ko baad ka event se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Handler ke shuru mein hi event se zaroori fields padh kar kisi bhi `await` se pehle local variables mein rakh lo. Paytm handler pehle `amount` (`50`) ko local variable mein copy kar sakta hai aur phir network request `await` karne par bhi amount yaad rehta hai. Purane React versions events ko pool karke clear kar dete the, aur aaj bhi pehle copy karna ek saaf aadat hai. Dhyan do ki hamara sample `event.amount` tabhi padhta hai jab type `"submit"` par narrow ho chuka ho.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Handler pehle await karta hai aur phir event.amount padhta hai. Event object action ka snapshot hai. Read ko late karna flow ko trust karna mushkil banata hai. Top pe const amount = event.amount, phir await. Paytm pay call wahi amount bheje jo user ne submit kiya, slow network hop ke baad padi field nahi. Main await se pehle event fields copy karta hoon. Type pehle hi narrow ho chuka hota hai.
+Pehle network call `await` karke baad mein `event.amount` padhne se bacho. Event object user ke action ka ek snapshot hai, isliye top par `const amount = event.amount` nikaal lo taaki Paytm pay call hamesha wahi exact amount bheje jo user ne submit kiya tha.
 
 ## 3. State se jod
 
 ### 3.1 Setter handler mein
 
-Handler updates state woh idea hai jiska naam pehle lena chahiye. Handler setter call karta hai. React value rakhti hai aur dubara render karti hai taaki description use dikhaye. Paytm amount jo 50 se 60 jaye woh onClick mein karta hai, component body mein nahi. Agar number bina click ke badle, render ke dauran setState dhoondo. Jab agla amount pichhle amount pe depend kare, function form use karo. Bolte waqt click ko agli render se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Event ke baad UI update karne ke liye handler state setter call karta hai; React nayi value store karta hai aur dubara render karta hai taaki description mein naya data dikhe. Paytm amount `50` se `60` `onClick` ke andar badalta hai, component body ke andar nahi. Agar bina click ke value badal rahi hai, to check karo ki kahin render ke dauran `setState` to call nahi ho raha—aur jab agli value pichhli value par depend kare, to updater function form use karo.
 
-Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Handler amount ko query selector se DOM mein likh deta hai. React agli render pe us node ko overwrite kar degi us state se jo kabhi badli nahi. Handler mein setAmount karo, aur amount state se render karo. Paytm label JSX mein state value padhe, woh node nahi jise handler ne haath se edit kiya. Handlers setters call karte hain. Agli render value dikhati hai. Main DOM haath se edit nahi karta.
+Event handler ke andar `querySelector` se seedha DOM mein amount mat likho. Agli render par React us manual edit ko purani state se overwrite kar dega. Handler mein `setAmount` call karo aur JSX ko state se amount render karne do.
 
 ### 3.2 Bubble
 
-Tools se pehle picture ka naam lo. Naam Bubbling hai. Child pe click parent handlers bhi sun sakte hain, kyunki event tree ke upar jaata hai. Paytm row jo details khole aur uske andar pay button, dono wahi click sun sakte hain jab tak aap use na roko. Agar pay click row ko bhi navigate kar de, to event bubble hua. stopPropagation travel rokta hai. preventDefault browser action rokta hai. Yeh alag hain. Bolte waqt stopPropagation ko preventDefault se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Child element par click tree mein upar parent handlers tak bhi jaata hai, jise bubbling kehte hain. Ek clickable Paytm row jo details kholti hai aur uske andar rakha pay button—dono ko ek hi click mil sakta hai jab tak aap use na roko. Yaad rakho ki `stopPropagation()` event ko parent tak upar jaane se rokta hai, jabki `preventDefault()` browser ka built-in default action rokta hai.
 
-Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Har button stopPropagation call karta hai, isliye document-level shortcut click kabhi nahi dekhta. Aadat se bubble rokna un parents se clicks chhupa deta hai jinhe unki zaroorat thi. Propagation tabhi roko jab parent handler galat kaam karega. Clickable row ke andar Paytm pay button ko bubble rokna chahiye taaki row bhi na khule. Main propagation tabhi rokta hoon jab parent ko wahi click handle nahi karna chahiye.
+Har button par bina soche `stopPropagation()` mat lagao, warna document-level shortcuts aur analytics listeners clicks miss kar denge. Propagation sirf tab roko jab parent handler galat kaam kar de—jaise clickable row ke andar Paytm pay button par click karne se row ki details nahi khulni chahiye.
 
 ## 4. Kaise bolen
 
 ### 4.1 Do sentences
 
-Agar aap ek case dobara suna sako to samajh aa gaya hai ki Two sentences kya hai. Ek sentence: handler isliye chalta hai kyunki user ne action kiya, aur main function pass karta hoon use call karne ki jagah. Doosri sentence: effect paint ke baad sync karta hai. Paytm pay pehli sentence hai. Balance subscription doosri hai. Agar aapka jawab sirf useEffect kahe, to aapne button describe nahi kiya. Samples narrowed type aur preventDefault dikhate hain. Woh socket nahi kholte. Bolte waqt handler ko effect se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Aap handlers ko do saaf sentences mein samjha sakte ho: event handler user ke action par chalta hai (isliye aap function call karne ki bajaye use pass karte ho), jabki effect paint ke baad external systems se sync karta hai. Paytm ka pay button pehla example hai, aur live balance subscription doosra. Agar jawab seedha `useEffect` par chala jaye, to button kaise kaam karta hai yeh baat chhoot jaati hai.
 
-Galat move likh lo, phir use badal do. Yeh isliye karo. Interview answer payment ko useEffect mein rakh deta hai taaki woh ek baar chale. Mount pe ek baar chalna phir bhi click nahi hai. User ne pay nahi dabaya. Kaho button ka onClick pay call karta hai, form pe preventDefault ke baad. Jo Paytm checkout mount pe pay kare woh user ko dara dega jisne sirf page khola. Pay click handler mein hai. Effect sync ke liye hai, payment ke liye nahi.
+Payment call ko sirf isliye `useEffect` mein mat daalo ki woh "ek baar chale." Mount par ek baar chalna user click nahi hota—agar Paytm checkout page khulte hi pay kar de to user ghabra jayega. Payment `onClick` ya `onSubmit` handler mein (`preventDefault` ke baad) hona chahiye, jabki effects sirf syncing ke liye hain.
 
 ### 4.2 Model
 
-Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in ek function hai jo event.type narrow karti hai aur preventDefault call karti hai. Yeh browser nahi hai. PayClick.js aur PaySubmit.js woh branches print karte hain jo Paytm handler lega. CI mein koi asli click nahi hai. Object hi event hai. App mein JSX attribute usi function ko button se jodta hai. Bolte waqt model ko button se alag rakho, kyunki yeh dono ek cheez nahi hote.
+Yeh Node stand-in bina browser ke `event.type` check karta hai aur `preventDefault` call karta hai. `PayClick.js` aur `PaySubmit.js` plain event objects ke saath Paytm handler ki branches print karte hain, jabki asli app mein JSX usi function ko button se jodta hai.
 
-Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Sample object asli onClick mein copy kar diya jaata hai aur React ke event ki jagah expect kiya jaata hai. React apna event pass karegi. Aapka handler jo bhi mile uspe type aur preventDefault padhe. Branches yahan seekho, aur app mein us event argument ko padho jo React de. Paytm onClick={(event) => ...} React ka event use karta hai, sample literal nahi. File branches ko model karti hai. App React ka event leti hai.
+Sample ke literal event object ko asli `onClick` mein copy karke React ke event ki jagah use karne ki koshish mat karo. Runtime par React apna khud ka event argument deta hai—yahan branching logic samjho, aur app mein `onClick={(event) => ...}` ko React ke diye event par chalao.
 
 ## Speak it
 

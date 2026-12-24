@@ -9,19 +9,19 @@ code: none
 
 ## Why it matters
 
-Sales ki list abhi jawab nahi hai. Aapko har city ka ek number chahiye. GROUP BY ek city ki rows ko ek group mein jod deta hai. SUM us group ke andar quantities jodta hai. HAVING add ke baad group ko rakhta hai ya hataata hai. Asli job mein har city ka daily total chahiye, har plate ki alag line nahi. Interviewer poochta hai Bengaluru kyun gayab hua, aur WHERE woh kaam karti ya nahi.
+Sales ki raw list aksar final jawab nahi hoti—aapko har city ka ek summary number chahiye hota hai. `GROUP BY` ek city ki saari rows ko ek group mein samet deta hai, `SUM` us group ke andar ki quantities ko jodta hai, aur `HAVING` decide karta hai ki jod ke baad kis group ko rakhna hai. Real-world job mein aapko har plate ki alag line nahi balki har city ka daily total chahiye hota hai; interviews mein poochha jaata hai ki output se Bengaluru kyun gayab hua aur kya `WHERE` bhi yahi kaam kar sakta tha.
 
 ## Definition
 
-Aggregate kai rows pe calculation hai jo ek value lautaati hai. SUM(qty) qty column jodta hai. COUNT(*) rows ginta. AVG(qty) average nikalta hai. Yeh query SUM use karti hai. Teen input rows hain: Chennai 2, Chennai 3, aur Bengaluru 1.
+Aggregate function kai rows par calculation karke ek single value lautaata hai: `SUM(qty)` `qty` column ko jodta hai, `COUNT(*)` rows ginta hai, aur `AVG(qty)` average nikaalta hai. Yeh query teen input rows par `SUM` chalati hai: Chennai (`2`), Chennai (`3`), aur Bengaluru (`1`).
 
-GROUP BY city har alag city ka ek group banata hai. Chennai ke group mein 2 aur 3 hain. Bengaluru ke group mein 1 hai. Grouping ke baad query ke paas do groups hain, teen rows nahi. SUM(qty) Chennai ke liye 5 hai aur Bengaluru ke liye 1 hai.
+`GROUP BY city` har alag city ka ek group banata hai—Chennai ke group mein `2` aur `3` aate hain, jabki Bengaluru ke group mein `1` aata hai. Grouping ke baad aapke paas teen rows ki jagah do groups hote hain, jahan Chennai ka `SUM(qty)` `5` hai aur Bengaluru ka `1` hai.
 
-HAVING groups ko filter karta hai. Woh aggregate ke baad chalta hai. HAVING SUM(qty) >= 3 Chennai ko rakhta hai, kyunki 5 kam se kam 3 hai. Woh Bengaluru ko hataata hai, kyunki 1 nahi hai. WHERE grouping se pehle rows filter karti. Is script mein WHERE nahi hai. Agar WHERE qty >= 3 hota, to Chennai ki 2 wali row sum se pehle hatt jaati, aur Chennai ka total 3 hota, jo HAVING phir bhi pass karta. Bengaluru ka 1 bhi hatt jaata. Woh result script se alag hai. Script pehle jodti hai, phir chhote group ko hataati hai.
+`HAVING` groups ko aggregation ke *baad* filter karta hai: `HAVING SUM(qty) >= 3` Chennai ko rakhta hai kyunki `5` kam se kam `3` hai, aur Bengaluru ko hata deta hai kyunki `1` chhota hai. Iske ulta, `WHERE` individual rows ko grouping se *pehle* filter karta hai. Is script mein `WHERE` nahi hai; agar `WHERE qty >= 3` hota, to Chennai ki `2` wali row sum hone se pehle hi hatt jaati (jisse Chennai ka total `3` banta, jo `HAVING` phir bhi pass karta) aur Bengaluru ka `1` bhi hatt jaata—jo pehle sum karne aur phir chhote group ko hataane se alag calculation hai.
 
-Alias plates output column ka naam hai. Header city|plates hai, SUM expression ka text nahi. ORDER BY city un groups ko sort karta hai jinhe HAVING ne rakha. Sirf Chennai bacha hai, isliye sort mein ek row hai.
+`plates` alias output column ka naam set karta hai, isliye header mein `SUM(qty)` expression ki jagah `city|plates` print hota hai. `ORDER BY city` un groups ko sort karta hai jo `HAVING` ke baad bachte hain, halanki yahan sirf Chennai bacha hai.
 
-Postgres us column ko mana karta hai jo na GROUP BY mein ho aur na aggregate ke andar. MySQL ONLY_FULL_GROUP_BY mode mein wahi karta hai. Purana MySQL, mode off ke saath, nange column ke liye koi bhi qty chun sakta hai. SQLite aksar nanga column allow karta hai aur ek value chun leta hai. Yeh SELECT city likhta hai, aur city group key hai, isliye query MySQL pe, Postgres pe, aur SQLite pe legal hai. SUM NULL ko chhod deta hai. In quantities mein NULL nahi hai.
+Postgres kisi bhi aise column ko select karne se mana kar deta hai jo na `GROUP BY` mein ho aur na kisi aggregate function ke andar, aur MySQL bhi `ONLY_FULL_GROUP_BY` mode on hone par yahi rule lagata hai (purana MySQL is mode ke off hone par, aur SQLite, group se koi bhi random value utha sakte hain). Yahan `SELECT` sirf `city` maangta hai—jo khud `GROUP BY` key hai—isliye yeh query MySQL, Postgres, aur SQLite teeno par valid hai. Yaad rakhein ki `SUM` `NULL` values ko skip kar deta hai, halanki yahan koi quantity `NULL` nahi hai.
 
 ## Example
 

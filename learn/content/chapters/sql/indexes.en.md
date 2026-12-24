@@ -9,15 +9,15 @@ code: none
 
 ## Why it matters
 
-Finding id 2 by reading every row is fine when the table has two dishes. It is the wrong plan when the table has millions. An index is an extra structure that makes a lookup faster and costs space. Where you'll see this in a real job: a request asks for one order by id, and the engine jumps to that row instead of reading the whole table. An interviewer asks you to read the plan, and to say what the index costs on the write.
+Scanning every row in a table to find `id` 2 is fine when you only have two dishes, but it grinds to a halt when the table grows to millions of rows. An index is an extra data structure that makes lookups fast at the cost of extra disk space and write overhead. In a real-world job, an API request fetches one order by `id`, and the database jumps straight to that row instead of scanning the entire table; in interviews, you will be asked to read a query plan and explain what an index costs on writes.
 
 ## Definition
 
-An index keeps keys in order and points at the matching rows. It is not a second copy of the table that you query by name. The lookup uses it, then reads the row it points at. A primary key identifies one row, and the engine indexes that key already. You do not add another index on id to get this plan.
+An index stores keys in sorted order and points directly to the matching table rows—it is not a separate table you query by name, but an internal lookup structure the engine uses before reading the row itself. Because a primary key uniquely identifies each row, the database engine indexes it automatically, so you do not need to add a second index on `id` to get fast primary-key lookups.
 
-The usual shape is a B-tree. The keys stay sorted, so the engine can jump toward the key instead of walking from the first row. You do not walk the tree by hand. You read the plan. On a write, the engine must update the index as well as the row, so inserts and updates do more work. The index also takes space. On two rows the time difference is invisible. The plan is the evidence, not a feeling that the query felt fast.
+Most indexes use a **B-tree**, keeping keys sorted so the engine can jump straight to a target key instead of scanning from the first row. Rather than guessing whether an index helps, you verify it by reading the query plan. That speed comes with a trade-off: every `INSERT` or `UPDATE` has to update the index alongside the row, and the index consumes extra storage. On a two-row table, the timing difference is invisible, which is why the query plan—not a hunch—is your real evidence.
 
-Do not index every column. Index the column the query looks up. A column you never filter, and a tiny table you always scan, can live without an extra index. This chapter's lookup is WHERE id = 2, and the primary key already covers id.
+Never index every column blindly; only index the columns your queries actually filter or look up, since columns you never search on and tiny tables that are always scanned gain nothing from extra indexes. In this chapter, the query filters with `WHERE id = 2`, which the primary key already covers.
 
 :::diagram
 title: The index points at the row

@@ -9,29 +9,21 @@ code: none
 
 ## Why it matters
 
-Wahi filter baar baar likhte ho: price kam se kam 100. Har query mein WHERE dohraane se ek din koi 100 ko 80 likh deta hai. View us SELECT ko ek naam de deta hai. Asli job mein report, screen, aur doosri team isi naam se padhti hai, base table ke saare columns ke bina. Interviewer poochta hai ki view rows ki copy hai ya nahi, aur procedure MySQL aur Postgres pe same header kyun nahi hai.
+Har query mein wahi `price >= 100` filter baar-baar likhna galti ko dawat deta hai—kabhi na kabhi koi `100` ki jagah `80` likh hi dega. **View** us `SELECT` query ko ek reusable naam de deta hai. Real-world job mein reports, UI screens, aur doosri teams usi view ke naam se data padhti hain, bina base table ke saare columns dekhe; interviews mein poochha jaata hai ki kya view rows ki copy store karta hai aur MySQL aur Postgres mein stored procedure ka header alag kyun hota hai.
 
 ## Definition
 
-View ek saved SELECT hai. Woh rows ki doosri copy nahi hai. Aap view ka naam likhte ho, engine andar wala SELECT chala deta hai, aur abhi ki rows lautaata hai. Base table badlo, agla read naya number dikhata hai. View ne purani 120 ko freeze nahi kiya.
+**View** ek saved `SELECT` query hai, rows ki alag copy nahi. Jab bhi aap view ka naam query karte hain, engine uske andar ki `SELECT` chalata hai aur live rows wapas deta hai—isliye agar aap base table update karein, to agla read turant nayi value dikhayega na ki purani `120`.
 
-Is lesson ka view `costly` hai. Woh dish se name aur price leta hai, jahan price 100 ya usse zyada ho. Dosa 120 andar aata hai. Idli 40 bahar rehti hai, kyunki 40 chhota hai. Output ek line hai: dosa aur 120.
+Is lesson ka view `costly` `dish` table se `name` aur `price` leta hai jahan `price >= 100` ho. Isse `120` par `dosa` andar aata hai aur `40` par `idli` bahar rehti hai, aur output `dosa|120` aata hai. `CREATE VIEW` SQLite, Postgres, aur MySQL teeno mein ek hi tarah kaam karta hai (`CREATE VIEW name AS SELECT ...`), aur aap ise `FROM` clause mein bilkul ek table ki tarah use kar sakte hain.
 
-CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Syntax ka shape teenon pe milta-julta hai: CREATE VIEW name AS SELECT .... Padhna bhi milta hai: SELECT columns FROM view_name. View FROM clause mein table ki tarah baithta hai.
+**Stored procedure** database engine ke andar store kiya gaya SQL statements ka ek named block hai, jisse app ek hi call mein kai steps chala sakti hai. Kyunki SQLite mein `CREATE PROCEDURE` nahi hota, isliye CI build sirf view wali script chalata hai.
 
-Stored procedure ek naam wala block hai jo engine ke andar chalta hai. Aap kai statements ek saath rakhte ho, aur app ek call karti hai. Is CI mein procedure nahi chalta. SQLite mein CREATE PROCEDURE nahi hai. Build sirf view wali script chalati hai.
+MySQL mein procedure `CREATE PROCEDURE` se banta hai, jiski body `BEGIN` aur `END` ke beech hoti hai, ise `CALL` se chalaya jaata hai, aur parameters `IN`, `OUT`, ya `INOUT` ho sakte hain (`OUT` caller ko value wapas bhejta hai). Postgres mein aam tarika `plpgsql` language ke saath `CREATE FUNCTION` likhna hai, jise `SELECT` ke andar `SELECT cheap_count()` ki tarah call karte hain—halanki Postgres 11 ke baad `CALL` ke saath `CREATE PROCEDURE` bhi available hai. Kyunki delimiters, `BEGIN/END`, aur parameter modes alag hote hain, aap MySQL ka procedure header seedha Postgres mein paste nahi kar sakte.
 
-MySQL procedure CREATE PROCEDURE se banta hai. Body BEGIN aur END ke beech hoti hai. Call ka shabd CALL hai. Argument IN, OUT, ya INOUT ho sakta hai. OUT argument call ke baad app ko value lautaata hai.
+Dono ka farak seedha hai: view ek read-only sawal (saved `SELECT`) hai, jabki procedure ek kaam hai jo writes bhi kar sakta hai. Halanki bina `GROUP BY` wala simple single-table view kabhi-kabhi Postgres aur MySQL mein updatable hota hai, lekin `costly` jaise filtered view par `INSERT` karne se aisi row aa sakti hai jise view khud hi chhupa de (jab tak `WITH CHECK OPTION` na laga ho). Isliye hamesha view se sirf padhein aur writes seedhe base table par karein.
 
-Postgres mein aam tarika CREATE FUNCTION hai. Language plpgsql hoti hai. Function ko SELECT ke andar call karte ho, jaise SELECT cheap_count(). Postgres 11 ke baad CREATE PROCEDURE bhi hai, aur uska call CALL hai. Header MySQL jaisa paste mat karo. BEGIN/END, delimiter, aur argument mode teeno jagah same nahi hain. MySQL procedure ko Postgres mein daal kar wahi pehli line expect mat karo.
-
-View aur procedure ka farak seedha hai. View ek sawal hai. Procedure ek kaam hai, jisme kai writes ho sakte hain. View padhne se table nahi badalti, jab tak aap view pe UPDATE na chalao. Procedure table badal sakta hai.
-
-Simple view, ek table se, bina GROUP BY ke, Postgres aur MySQL pe kabhi-kabhi updatable hota hai. `costly` pe WHERE hai. Aisi view mein INSERT karna galat row ko view se gayab kar sakta hai. Is course mein view se padho. Likho dish table pe. WITH CHECK OPTION kuch engines pe yeh rokta hai ki update row ko view se bahar na phenke. Yahan us clause ki zaroorat nahi, kyunki hum base table likhte hain.
-
-Kaam pe view columns chhupata hai. Team ko name aur price chahiye. Cost wala column base table mein hai. Aap view pe SELECT dete ho, table pe nahi. Procedure tab kaam aata hai jab kai statements ek transaction mein hone chahiye, aur har app ko wahi order chahiye. Chhota filter view hai. Lamba kaam procedure ya function hai. Dono ko ek mat banao.
-
-MySQL aur Postgres view pe agree karte hain. Procedure ke header pe nahi. SQLite view chalata hai aur procedure nahi. Is build ka checked hissa view hai.
+Production mein views ka use sensitive columns chhupane ke liye bhi hota hai—jaise aap `name` aur `price` wale view par `SELECT` permission de dein aur base table ke `cost` column ko chhupa dein. Stored procedures tab kaam aate hain jab kai writes ko ek hi transaction mein fix order se chalana ho. MySQL aur Postgres views par agree karte hain, procedure headers par nahi, aur SQLite sirf view chalata hai jise yeh build check karta hai.
 
 ## Example
 

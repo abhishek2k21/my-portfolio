@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-A wrong fee can show up in more than one place, and each place needs its own check. A method rule, a contract between two parts, a whole screen, and the job the user was promised are not one question. The wrong width hides the home of the fail. An interviewer asks for the four levels and their size. Where you'll see this in a real job: you run the level that can see the rule first, and the whole screen later.
+A wrong fee can surface in more than one place, and each layer requires a different kind of check. A single method's formula, the contract between two modules, the full checkout screen, and whether the user got what they were promised are four distinct questions—using the wrong scope hides where the failure actually lives. Interviewers ask for all four levels and their scope, because on a real team you run the narrowest level that can catch the rule first and save whole-screen checks for later.
 
 ## Definition
 
-A test level says how wide the check is. The English term is test level. Unit is one method. Integration looks at two parts together. System is the whole product. Acceptance is the user job, the job the user was promised.
+A test level defines how wide the check is: **Unit** tests one method in isolation, **Integration** tests two or more parts working together, **System** tests the whole integrated product, and **Acceptance** verifies the business job promised to the user.
 
-Tiny example: the rule inside the fee method is unit width. When that method calls the tax method, the width becomes integration. The checkout screen is system width. The user paying the fee and seeing the promised total is acceptance. Four names are four widths, not four tools.
+For example, checking the fee formula inside `fee()` is unit scope; checking `fee()` calling `tax()` is integration scope; checking the checkout screen is system scope; and confirming the user sees the exact total they were promised is acceptance. These four names describe four scopes, not four different tools.
 
 ## How it works
 
 ### What width means
 
-Width matters because it tells you where a fail lives. A unit fail means one method returned the wrong number. An integration fail means the contract between two parts broke, even if each method looks fine alone. A system fail means the user saw the wrong thing on the screen. An acceptance fail means the promised job did not show up. If you pack four questions into one case, the expected result goes soft. The fail will not say whether the method broke, the contract broke, the screen broke, or the promise broke.
+Scope matters because it tells you immediately where a failure lives. A unit failure means one method returned the wrong number; an integration failure means the contract between two parts broke even when each method looks fine alone; a system failure means the assembled screen showed the wrong output; and an acceptance failure means the promised user goal wasn't met. Packing all four questions into one test case makes failures ambiguous, because a red result won't tell you whether the method, the contract, the screen, or the promise broke.
 
-The small level does not win every time. The check starts where the rule lives. If the fee multiply lives in one method, unit width can see it. If you start on the checkout screen, a slow run ends with the news that the multiply was wrong. The reverse order spends time and writes the wrong layer on the bug. The claim stops where the evidence stops. If you only saw the screen, do not call the method wrong until the method has run.
+Start at the narrowest level where the rule actually lives rather than always jumping straight to the UI. If a fee multiplier is wrong inside one method, a unit test catches it in milliseconds, whereas starting on the checkout screen takes much longer only to discover the same math bug. Just remember that your claim stops where your evidence stops: if you only observed the screen failing, don't blame a specific method until you've checked that method directly.
 
 ### Unit and integration
 
-Unit keeps one method alone so the outside world cannot move the result. Give the fee method an amount and take the total. It does not need a network, today's date, or the checkout screen. That is why this check is fast. The size of a class is not the level. A class that reads a database is no longer unit width. The question is how many parts can share the fail. One calculation is unit. Two methods that call each other are integration.
+A unit test isolates one method so external dependencies can't skew the result. You pass an amount into `fee()` and check the returned total without needing a network, a clock, or a checkout screen, which is why unit checks run so fast. Scope isn't measured by class size—a class that queries a real database is no longer unit scope; what matters is how many moving parts can cause a failure.
 
-The hero of integration is the contract. In this lesson the fee method calls the tax method. On amount `100` the tax is `10` and the total is `110`. A unit check can test fee alone and hold a fixed `10` in place of tax. That unit check can still pass when the real tax method returns something else. Integration catches that miss, because the call really happens. The second model prints `integration` only when `fee(100)` totals `110`. The browser does not belong here. A third part, such as the payment screen, does not belong in this check. Add that third part and the home of the fail hides again.
+Integration focuses on the contract between parts. Here `fee()` calls `tax()`, so on `100` the tax is `10` and the total is `110`. A unit test for `fee()` might stub `tax()` to return `10` and pass even when the real `tax()` method is broken. An integration check runs the real call between `fee(100)` and `tax()`, catching contract mismatches without bringing in a browser or a third layer like payments that would obscure where the bug sits.
 
 ### System and acceptance
 
-System is the whole product, seen as the user sees it. In this lesson that is the checkout screen. You are not proving that the tax method returned `10`. You are seeing that the joined screen shows that total. That is why system width is slow. If every new rule lands here, the suite grows and one fail casts doubt on many parts. Keep one goal on one screen. The fee total and the login door are separate checks.
+System testing looks at the whole product as a user experiences it—here, the checkout screen. At this level you aren't proving `tax()` returned `10`; you're verifying that the wired-up UI and backend display the right total end to end. Because system tests exercise the whole stack, they are slower, so keep each test focused on one goal (separate checkout totals from login checks) rather than cramming every rule into slow UI tests.
 
-Acceptance is the user job. The rule is that the user sees the total they were promised. A screen that shows `110` can be a system question. The acceptance question is whether `110` is the number that was promised. Acceptance can still be open after the system check passes, because the screen can match itself and miss the promise. The output of acceptance is a yes or a no, not the method's code. Do not guess the layer from that no until a narrower level has run.
+Acceptance testing asks whether the product delivers the promised user outcome. Seeing `110` on the checkout screen might pass a system check, yet fail acceptance if the user was promised `100`. That is why acceptance can still fail even after system tests go green, and why an acceptance "no" shouldn't be guessed down to a code layer until narrower checks run.
 
 | | Unit | Integration | System | Acceptance |
 | --- | --- | --- | --- | --- |

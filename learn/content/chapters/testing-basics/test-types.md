@@ -10,29 +10,29 @@ template: concept
 
 ## Why it matters
 
-Chaudai yeh batati hai kitna hissa check ho raha hai. Type yeh batati hai aap kaun sa sawal pooch rahe ho. Login page khulna, ek fix tikna, aur purana fee rule tikna teen alag sawal hain. Ek hi case mein teen sawal ghol doge to fail yeh nahi batayega ki build mari hai ya purana rule toota hai. Interviewer smoke, sanity, aur regression ko alag define karwata hai. Asli job mein suite ka naam isi se banta hai ki aap jaan check kar rahe ho, ek fix, ya purane rules.
+Jahan test level yeh batata hai ki check kitna bada hissa cover kar raha hai, wahin test type yeh batata hai ki aap kaun sa sawal pooch rahe ho. Login page khul raha hai ya nahi, ek bug fix tika ya nahi, aur purana fee rule abhi bhi sahi hai ya nahi—yeh teen bilkul alag sawal hain, aur inhe ek case mein milane par fail hone pe pata nahi chalta ki build tooti hai ya purana rule. Interviews mein smoke, sanity, aur regression ka farq poochha jaata hai, kyunki asli job mein suite ka naam hi batata hai ki aap build ki jaan check kar rahe ho, ek fix, ya purane rules.
 
 ## Definition
 
-Test type woh sawal hai jo aap poochte ho, yeh nahi ki check kitna chauda hai. English mein ise test type kehte hain. Functional poochta hai ki rule tikta hai ya nahi. Smoke poochta hai ki build zinda hai ya nahi. Sanity poochta hai ki ek fix tikta hai ya nahi. Regression poochta hai ki purane rules ab bhi tikte hain ya nahi.
+Test type woh sawal hai jo aapka test poochta hai, chahe uska scope kuch bhi ho. **Functional** testing poochti hai ki likha hua rule sahi kaam kar raha hai ya nahi, **smoke** testing poochti hai ki build zinda aur test karne layak hai ya nahi, **sanity** testing poochti hai ki ek specific fix kaam kar raha hai ya nahi, aur **regression** testing poochti hai ki change ke baad purane rules ab bhi tikte hain ya nahi.
 
-Chhota example: login page khulta hai, yeh smoke hai. Purana fee rule ab bhi `110` deta hai, yeh regression hai. Ek bug fix ke baad wahi tootne wala case, yeh sanity hai. Width pichhle chapter ki baat thi. Yahan sawal badalta hai.
+Chhota example: login page load hona smoke hai, purana fee rule ab bhi `110` dena regression hai, aur ek bug fix ke baad usi toote hue case ko dubara chalana sanity hai.
 
 ## How it works
 
 ### Sawal, chaudai nahi
 
-Type isliye alag shabd hai kyunki do checks ek hi width pe alag sawal pooch sakte hain. Dono system ho sakte hain. Ek poochta hai login page khula ya nahi. Doosra poochta hai purana fee rule ab bhi wahi hai ya nahi. Pehla smoke hai. Doosra regression hai. Dono ko ek suite ka naam doge to log time nahi samajhenge. Smoke chhota hota hai aur jaldi rukta hai. Regression purane rules ki list hai aur lambi chal sakti hai. Naam se pata chalta hai aaj kaun sa sawal hai.
+Test type isliye alag concept hai kyunki ek hi scope ke do checks bilkul alag sawal pooch sakte hain. Dono system level pe ho sakte hain, par ek poochta hai ki login page khula ya nahi (`smoke`) aur doosra poochta hai ki purana fee rule ab bhi sahi hai ya nahi (`regression`). Dono ko ek hi suite naam doge to kisi ko yeh nahi pata chalega ki run chhota hai ya lamba.
 
-Functional in teeno se alag base sawal hai. Woh poochta hai ki likha hua rule hold karta hai ya nahi. Fee `1` se `100` ke beech honi chahiye, yeh functional sawal hai. Speed, rang, ya load us case mein mat milao. Ek case ek sawal rakhta hai taaki red color ka matlab seedha ho. Functional kisi bhi width pe baith sakta hai. Unit pe fee method ka rule functional ho sakta hai. System pe checkout ka wahi rule bhi functional ho sakta hai. Width badli, sawal ki tarah nahi badli. Is chapter ka table functional ko teesra column nahi banata. Table un teen types ka hai jinhe fresher ek doosre mein ghol deta hai.
+**Functional** in sab ke neeche base sawal hai: kya likha hua rule hold karta hai? Fee `1` se `100` ke beech honi chahiye, yeh ek functional sawal hai aur yeh unit se lekar system tak kisi bhi level pe ho sakta hai—bas usme speed, colour, ya load jaise sawal mat milao taaki fail hone pe wajah seedhi rahe.
 
 ### Smoke, sanity, regression
 
-Smoke poochta hai ki build test karne layak hai ya nahi. Lesson mein login page khulta hai. Itna kaafi hai. Aap yahan har fee rule nahi chalate. Login na khule to aage badhna bekaar hai, kyunki gehre cases usi darwaze ke peeche hain. Smoke fail ka matlab poora product har rule pe toota hai, yeh nahi. Matlab main path ka darwaza band hai. Aage ke cases rok do aur bolo kaun sa step nahi khula. `smoke:login-opens` wahi chhota sawal hai.
+**Smoke** testing check karti hai ki nayi build aage testing ke layak hai ya nahi—jaise login page khulna (`smoke:login-opens`). Yahan aap har fee rule nahi chalate; agar login ka darwaza hi nahi khul raha to aage ke cases chalane ka koi fayda nahi. Smoke fail hone ka matlab yeh nahi ki poora product har rule pe toota hai, balki yeh ki main entry band hai isliye aage ka run roko.
 
-Sanity tab chalti hai jab ek fix aaya ho aur poori purani list ka wait lamba ho. Aap wahi case dubara chalate ho jo toota tha. Ek fix, ek sawal. Green sanity yeh claim nahi karti ki poora product safe hai. Claim itna hai ki yeh fix is build pe tikta hai. Random naya data mat le aao. Naya data doosra rule chhu sakta hai aur fix wala case chhoot sakta hai. Smoke ke baad sanity rakho. Login band ho to aap fix ko judge nahi kar sakte.
+**Sanity** testing tab chalti hai jab ek chhota fix aaya ho aur poori regression list ka wait karna lamba ho (`sanity:one-fix`). Aap wahi purana toota hua case usi data ke saath dubara chalate ho—naye random inputs mat laao warna doosra rule chhu jayega—aur dhyan rakho ki green sanity sirf us ek fix ki tasalli deti hai, poore product ki nahi. Sanity hamesha smoke ke baad rakho, kyunki login band ho to fix verify hi nahi ho sakta.
 
-Regression poochta hai ki jo pehle theek tha woh is change ke baad bhi theek hai. Lesson ka purana fee rule wahi sawal hai. Aap naya feature prove nahi kar rahe. Aap purane result ki hifazat kar rahe ho. Expected result tab badalta hai jab change note naya result likhe. Sirf isliye nahi badalta kyunki case red ho gaya aur aap green chahte ho. Note na ho to fail ko fail rehne do. Dono builds ka naam report mein rakho, taaki pata chale yeh pehle pass hota tha.
+**Regression** testing change ke baad purane behaviour ki hifazat karti hai (`regression:old-fee-rule`). Aap naya feature nahi, balki yeh check kar rahe ho ki purane fee totals ab bhi sahi aa rahe hain. Agar regression test red ho jaaye to sirf green karne ke liye expected result mat badlo—expected tabhi badalta hai jab requirement change note mein naya result likha ho.
 
 | | Smoke | Sanity | Regression |
 | --- | --- | --- | --- |

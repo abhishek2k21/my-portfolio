@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Bug ka note likh dena usse khatam nahi karta. Koi change aaya, yeh bhi khatam nahi. Koi us change ko wahi steps pe check kare, tab closed sach hota hai. Severity aur priority ek shabd nahi hain. Interviewer state ka order aur in dono ka farq poochta hai. Asli job mein galat total high severity ho sakta hai aur phir bhi aaj ki pehli fix nahi, kyunki checkout ab bhi chal raha hai.
+Sirf bug ka note likh dene se bug khatam nahi hota, aur developer ke code change bhej dene se bhi woh band nahi hota. Bug tabhi sach mein `closed` hota hai jab koi nayi build pe wahi steps chala kar fix ko verify kar le. Saath hi, severity aur priority ek hi cheez nahi hain—interviews mein aksar dono ka farq aur bug states ka sahi order poochha jaata hai. Asli job mein galat fee total ki severity high ho sakti hai, par agar checkout abhi bhi chal raha hai to shayad woh aaj ki pehli fix na ho.
 
 ## Definition
 
-Bug life cycle woh named states hain jinme se ek bug guzarta hai. English mein ise bug life cycle kehte hain. Path yeh hai: new, open, fixed, retest, closed. New ka matlab note likha gaya hai. Open ka matlab koi uspe kaam kar raha hai. Fixed ka matlab change aa gaya hai. Retest ka matlab koi us change ko check kar raha hai. Closed ka matlab woh check expected se mila.
+Bug life cycle un named states ka safar hai jinse ek bug guzarta hai: **new**, **open**, **fixed**, **retest**, aur **closed**. *New* ka matlab hai note likh diya gaya hai, *open* ka matlab koi uspe kaam kar raha hai, *fixed* ka matlab code change aa gaya hai, *retest* ka matlab tester us change ko verify kar raha hai, aur *closed* ka matlab retest expected result se match kar gaya.
 
-Severity yeh hai ki bug kitna bura hai. Priority yeh hai ki aap use kab theek karoge. Dono alag hain. Chhota example: galat total high severity hai, aur aaj checkout nahi rukta, isliye priority medium hai.
+Severity batati hai ki bug ka impact kitna bada hai, jabki priority tay karti hai ki use kab theek karna hai. Chhota example: galat total high severity hai, par agar aaj checkout nahi ruk raha to priority medium ho sakti hai.
 
 ## How it works
 
 ### Naam emotion nahi hain
 
-States isliye named hain kyunki "ho gaya" har insaan ke liye alag hota hai. New pe sirf note hai. Kaam shuru nahi hua. Open pe koi owner usse dekh raha hai. Fixed pe code ka change aa chuka hai. Fixed ka matlab bug mar gaya, yeh nahi. Change rule ko miss kar sakta hai. Isliye agla state retest hai. Retest wahi steps, wahi data, nayi build pe chalta hai. Closed tab hota hai jab woh retest expected result dekhe. Beech mein retest chhod doge to closed andaza hai. Andaza release ka record nahi hai.
+States ko alag naam isliye diye jaate hain kyunki "kaam ho gaya" har insaan ke liye alag matlab rakhta hai. `new` pe sirf note likha hota hai aur kaam shuru nahi hua hota; `open` pe koi developer owner usse dekh raha hota hai. `fixed` pe code change aa chuka hota hai, par iska matlab yeh nahi ki bug khatam ho gaya—ho sakta hai change ne rule ka koi edge case miss kar diya ho. Isliye agla state `retest` hota hai, jahan tester nayi build pe wahi steps aur wahi data dobara chalata hai. `closed` tabhi hota hai jab retest expected result de; beech mein `retest` chhod doge to `closed` sirf ek andaza hoga, release ka pakka record nahi.
 
-Retest fail ho to closed mat likho. Bug wapas kaam pe jaata hai. Naya bug tab kholo jab symptom alag ho. Wahi galat total phir dikhe to wahi bug zinda hai. Kuch teams in paanch naam ke beech aur naam rakhte hain. Is lesson ke paanch kaafi hain, kyunki farq yahi hai: change aana aur change ka check alag states hain. Model poora path ek line mein print karta hai, taaki koi fixed ke baad seedha closed na bol de.
+Agar retest fail ho jaaye to bug ko `closed` mat likho, balki wapas `open` pe bhej do. Naya bug tabhi kholo jab symptom bilkul alag ho—agar wahi galat total phir dikh raha hai to purana bug hi abhi zinda hai. Kuch teams in paanch states ke beech aur bhi naam rakhti hain, par is lesson ke liye yeh paanch kaafi hain kyunki asli farq yahi hai: change aana aur us change ko verify karna do alag states hain.
 
 ### Fixed closed nahi hai
 
-Fixed aur closed ko ek shabd dene se trust toot-ta hai. Developer ne change de diya, tester ne abhi chalaaya nahi, aur report closed dikhti hai. Agla release sochta hai woh total theek hai. Phir wahi galat total wapas aata hai aur koi nahi jaanta kis build pe retest hua tha. Retest ka expected wahi hai jo bug note mein tha. Naya number andaze se mat laao. Data bhi wahi rakho. Data badal gaya to aap doosra rule check kar baithoge aur purana bug chhoot jayega.
+`fixed` aur `closed` ko ek hi maan lene se team ka trust toot-ta hai. Socho developer ne change de diya, tester ne abhi chalaaya bhi nahi, aur report `closed` dikha rahi hai. Agli release yeh maan leti hai ki total theek ho gaya, aur phir wahi galat total wapas aata hai—tab kisi ko pata nahi hota kis build pe retest hua tha. Retest ka expected result wahi hona chahiye jo bug note mein likha tha, andaze se naya number mat banao, aur input data bhi bilkul wahi rakho warna aap kisi aur rule ko check kar baithoge aur purana bug chhoot jayega.
 
-Path seedha tab hai jab har state ka matlab alag ho. New se open ka matlab hai koi kaam dekh raha hai. Open se fixed ka matlab hai change aaya. Fixed se retest ka matlab hai check shuru hua. Retest se closed ka matlab hai check expected se mila. Koi state skip ho to report mein likho kaun si skip hui. Chup chap closed likhna path ko jhootha bana deta hai.
+Flow tabhi seedha rehta hai jab har state ka matlab clear ho: `new` se `open` ka matlab koi kaam dekh raha hai, `open` se `fixed` ka matlab change aaya, `fixed` se `retest` ka matlab verification shuru hua, aur `retest` se `closed` ka matlab check expected se match hua. Agar kabhi koi state skip ho to report mein likho kaun si skip hui; chupchaap `closed` likh dena audit trail ko jhootha bana deta hai.
 
 ### Severity aur priority
 
-Severity impact hai. Galat total high severity hai kyunki user ko jhootha fee dikhta hai. Woh bura hai, chahe checkout ka button kaam kare. Priority order hai. Aaj checkout nahi rukta, isliye yeh pehli fix nahi. Medium priority ka matlab hai ise theek karna hai, par jo bug checkout ko aaj rok de woh pehle aayega. Severity calendar se nahi badalti. Priority badal sakti hai. Kal wahi galat total launch ka blocker ban sakta hai, aur priority high ho sakti hai. Severity high hi rahegi, kyunki fee phir bhi jhooth hai.
+Severity impact batati hai. Galat total high severity hai kyunki user ko jhootha fee dikh raha hai, aur yeh tab bhi serious hai jab checkout ka button kaam kar raha ho. Priority fix karne ka order batati hai: kyunki aaj checkout nahi ruk raha, isliye yeh aaj ki pehli fix nahi hai. Medium priority ka matlab hai ise theek karna zaroori hai, par jo bug aaj checkout rok de woh isse pehle aayega. Severity calendar ke saath nahi badalti, jabki priority badal sakti hai—kal yahi galat total launch ka blocker ban jaaye to priority high ho jayegi, aur severity tab bhi high hi rahegi.
 
-Ulta bhi hota hai. Ek chhota typo low severity hai, kyunki kaam nahi rukta. Launch ke din wahi typo banner pe ho to priority high ho sakti hai, kyunki aaj wahi dikhega. Dono numbers ek form pe alag lines hain. Ek number se dono ka kaam nahi chalta. Model `high-severity medium-priority` tab print karta hai jab galat total checkout ko aaj nahi rokta. `blocksCheckout` true hota to priority high hoti. Severity high us if se nahi badalti.
+Iska ulta bhi hota hai. Ek chhota typo low severity hai kyunki usse koi kaam nahi rukta, par launch ke din wahi typo main banner pe ho to priority high ho jaati hai kyunki aaj sabse pehle wahi dikhega. Dono ek form pe do alag fields hain kyunki ek label dono kaam nahi kar sakta. Jab galat total checkout ko nahi rokta to woh `high-severity medium-priority` hai; agar `blocksCheckout` true hota to priority high ho jaati, par severity dono haal mein high rehti.
 
 | | Severity | Priority |
 | --- | --- | --- |

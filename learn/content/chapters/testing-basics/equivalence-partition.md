@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Range ke har number ko alag case banana time khaata hai aur naya sawal nahi poochta. Rule agar `40` aur `41` ko ek hi branch pe le jaaye, to doosra run pehli baat dohrata hai. Class wahi set hai jise rule ek jaisa treat karta hai. Interviewer representative maangta hai, poori list nahi. Asli job mein aap ek valid value aur har invalid side ki ek value likhte ho, taaki naya case naya behaviour pakde.
+Range ke har ek number ke liye alag test case likhna time waste karta hai aur koi naya sawal nahi poochta—agar rule `40` aur `41` dono ko ek hi branch pe bhejta hai, to doosra run sirf pehli baat dohrata hai. Equivalence class unhi ek jaise inputs ka group hai, isliye interviews mein poori list ke bajaye ek representative maanga jaata hai. Asli job mein aap ek valid value aur har invalid side ki ek value likhte ho, taaki har naya case ek alag behaviour check kare.
 
 ## Definition
 
-Equivalence class un inputs ka set hai jinhe rule ek jaisa treat karta hai. English mein ise equivalence class kehte hain. Partition ka matlab hai inputs ko aise groups mein rakhna ki groups overlap na karen. Aap class ka har member nahi chalate. Aap ek representative chunte ho, kyunki usi branch pe baaki members bhi jaate hain.
+Equivalence class un inputs ka set hai jinhe system ka rule bilkul ek jaisa treat karta hai, aur partitioning ka matlab hai inputs ko aise groups mein baantna jo aapas mein overlap na karen. Aap class ke har member ko nahi chalate, balki ek representative chunte ho kyunki baaki saare members bhi usi code path pe jaate hain.
 
-Chhota example: fee `1` se `100` valid class hai. Representative `40` pass hai. `0` aur usse neeche invalid class hai. Representative `-5` fail hai. `100` se upar doosri invalid class hai. Boundary values edges the. Yeh chapter class hai.
+Chhota example: `1` se `100` tak ki fee valid class hai jiska representative `40` pass hota hai, `0` aur usse neeche ek invalid class hai jiska representative `-5` fail hota hai, aur `100` se upar doosri invalid class hai. Boundary values edges the, jabki yeh chapter poori class ke baare mein hai.
 
 ## How it works
 
 ### Ek treatment, ek class
 
-Class isliye banti hai kyunki rule ek comparison se ek hi raasta chunta hai. `fee >= 1 && fee <= 100` ke andar har integer ek hi pass branch pe jaata hai. `40`, `41`, aur `70` alag sawal nahi hain. Unme se ek kaafi hai. Doosra run wahi branch dubara chalata hai. Cases un jagah kharch karo jahan treatment badle. Treatment badle to class badalti hai. Pass aur fail alag treatment hain, isliye valid aur invalid alag classes hain.
+Class isliye banti hai kyunki rule ek comparison ke baad ek hi raasta chunta hai. `fee >= 1 && fee <= 100` ke andar aane wala har integer ek hi pass branch pe jaata hai, isliye `40`, `41`, aur `70` alag sawal nahi hain—unme se ek chalana kaafi hai. Apne test cases wahan kharch karo jahan treatment badalta hai: pass aur fail alag treatments hain, isliye valid aur invalid alag classes banti hain.
 
-Partition tab toot-ta hai jab ek number do classes mein dikhe. `100` valid hai, upar wali class mein nahi, kyunki range inclusive hai. `101` upar wali class mein hai. `0` neeche wali class mein hai, kyunki range `1` se shuru hoti hai. Koi number beech mein latka nahi rehta. Order bhi matter karta hai. Pehle bahar wale checks likho, aakhir mein valid. Ulta order edges ko do buckets mein gira sakta hai jab sign galat ho.
+Partition tab toot-ta hai jab ek hi number do classes mein aa jaaye. Yahan range inclusive hai isliye `100` valid class mein hai, `101` upar wali invalid class mein hai, aur `0` neeche wali invalid class mein hai—koi bhi number beech mein latka nahi rehta. Validation checks ka order bhi matter karta hai: pehle range se bahar wale checks likho aur aakhir mein valid check, warna galat sign hone par edge do buckets mein gir sakta hai.
 
 ### Representative, poori list nahi
 
-Representative class ka koi ek member hai, edge hona zaroori nahi. Pichhle chapter ne `0`, `1`, `100`, aur `101` ko edges ki tarah dekha. Yeh chapter un edges ke peeche ka set dekhta hai. Valid class `1` se `100` hai. `40` beech mein hai, edge pe nahi. Woh poore andar ke set ki taraf se bolta hai. Aap `2` se `99` tak ki list nahi chalate. `-5` neeche wali class ka member hai. `0` bhi usi class mein hai, kyunki rule dono ko fail karta hai. `0` edge tha. `-5` class ka representative hai. Ek pick, poori neeche wali list nahi.
+Representative class ka koi bhi ek member hota hai, uska edge pe hona zaroori nahi. Pichhle chapter ne `0`, `1`, `100`, aur `101` ko edges ki tarah dekha tha; yeh chapter un edges ke peeche ke poore set ko dekhta hai. `1` se `100` ki valid class mein `40` beech mein baitha hai aur poore andar wale set ki taraf se bolta hai, isliye aapko `2` se `99` tak saare numbers nahi chalane padte. Isi tarah `-5` neeche wali invalid class ka representative hai—`0` edge tha, aur `-5` us poore neeche wale set ka representative hai.
 
-Do invalid classes isliye hain kyunki reason alag hai. `-5` bahut chhota hai. `150` bahut bada hai. Dono pe yeh chhota model `fail` print karta hai, kyunki dono range se bahar hain. Phir bhi woh ek class nahi hain. Ek "bad" bucket fail ko dhundla kar deta hai. Aap yeh nahi bata paoge ki chhota toota ya bada. Baad mein message "too small" aur "too big" alag ho sakta hai. Split pehle se rakho to naya message naya partition nahi maangta. Same word `fail`, alag class.
+Yahan do alag invalid classes isliye hain kyunki fail hone ki wajah alag hai: `-5` bahut chhota hai aur `150` bahut bada. Chahe simple model dono pe `fail` hi print kare, unhe ek hi "bad" bucket mein daalne se failure vague ho jaata hai aur pata nahi chalta ki chhota toota ya bada. Split pehle se alag rakhne par jab baad mein "too small" aur "too large" jaise alag error messages aayenge, tab aapko naya partition nahi banana padega.
 
 ### Class kab toote
 
-Ek class ke andar doosra rule chhupa ho to use todna padta hai. Maan lo `1` se `100` valid hai, par `80` se upar extra confirm chahiye. Tab `1` se `79` aur `80` se `100` alag classes hain, kyunki system unhe ek jaisa treat nahi karta. Representative bhi alag honge. Yeh split requirement se aata hai, andaze se nahi. Extra confirm likha na ho to ek valid class kaafi hai. Extra rows tab likho jab behaviour badle. Yahi class ka dil hai.
+Agar ek class ke andar koi doosra rule chhupa ho to us class ko todna padta hai. Maan lo `1` se `100` valid hai, par `80` se upar extra confirmation maanga jaata hai—ab `1` se `79` aur `80` se `100` ke saath system alag behave karta hai, isliye do alag valid classes aur do alag representatives banenge. Yeh split hamesha requirement ke hisaab se karo, andaze se nahi; agar extra confirmation requirement mein nahi hai, to ek hi valid class kaafi hai.
 
-Boundary aur class ek doosre ki jagah nahi bolte. Boundary woh number hai jahan sign faisla karta hai, jaise `1` aur `100`. Class woh set hai jise rule ek jaisa treat kare, jaise `1` se `100` ka andar, jiska ek member `40` hai. Dono checks reh sakte hain. Edge sign pakadta hai. Representative baaki set ko ek run mein pakadta hai. Sirf edge chhod doge to beech ka behaviour andekha reh sakta hai jab koi doosra rule beech mein ho. Sirf `40` chhod doge to off-by-one chhup sakta hai. Is chapter ka model class dikhata hai, edge nahi.
+Boundary aur class ek hi cheez ke do naam nahi hain, aur ek achhi test suite mein dono rehte hain. Boundary (`1`, `100`) comparison sign ko edge pe prove karti hai, jabki class representative (`40`) ek run mein poore beech ke set ko cover karta hai. Sirf edge check karoge to beech ka koi rule chhoot sakta hai, aur sirf `40` check karoge to edge pe off-by-one bug chhup sakta hai.
 
 | | Boundary value | Equivalence class |
 | --- | --- | --- |

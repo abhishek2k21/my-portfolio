@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Expected result pehli baar aankh se dikhta hai, tool se pehle. Login ke steps likhe hon to doosra insaan wahi raasta chalta hai. Charter ho to aap ek jagah dhoondte ho aur note likhte ho, kyunki bina note ke session hua hi nahi. Interviewer scripted aur exploratory ko alag define karwata hai. Asli job mein wahi check baad mein repeat hota hai jo ek baar sach mein dekhne layak tha.
+Kisi bhi tool ke chalne se pehle, pehli baar expected result ek insaan khud apni aankhon se dekhta hai. Agar login ke steps pehle se likhe hon, to agla insaan bhi bilkul wahi raasta chal sakta hai; aur agar aap charter ke saath explore kar rahe ho, to aap ek jagah dhyan dekar note likhte ho—kyunki bina note ke session ka koi saboot nahi bachta. Interviews mein aksar scripted aur exploratory ka farq poochha jaata hai, aur asli job mein wahi check baad mein repeat hota hai jise ek baar haath se dekhna zaroori tha.
 
 ## Definition
 
-Manual testing woh check hai jo ek insaan khud chalata hai. English mein ise manual testing kehte hain. Scripted ka matlab hai steps pehle se likhe hain. Aap unhe padh kar chalte ho. Exploratory ka matlab hai aap ek charter follow karte ho aur notes likhte ho. Charter woh chhoti line hai jo batati hai kahan dekhna hai.
+Manual testing woh testing hai jisme ek insaan khud check chalata hai. **Scripted** testing mein steps aur expected results pehle se likhe hote hain aur aap unhe step-by-step follow karte ho, jabki **exploratory** testing mein aap ek chhota **charter** (kis area ko dekhna hai uska goal) follow karte ho aur saath mein notes likhte jaate ho.
 
-Chhota example: likha hua login case scripted hai. Classroom cart pe "size S landed as M" exploratory ki note hai. Jo check har build pe dubara chalega, use baad mein repeat karo. Ek baar ki nazar insaan ke paas rehti hai.
+Chhota example: likha hua login test case scripted hai, aur classroom cart pe "size `S` landed as `M`" likhna exploratory note hai. Jo check har build pe chalega use baad mein repeat karte hain, aur ek baar ki investigation insaan ke notes mein rehti hai.
 
 ## How it works
 
 ### Insaan pehle dekhta hai
 
-Manual isliye pehle aata hai kyunki expected result tab tak pakka nahi hota jab tak kisi ne use dekha na ho. Aap galat expected ko roz repeat kar sakte ho agar pehli baar aankh ne use judge na kiya ho. Scripted case woh likha hua login hai: page kholo, demo user likho, submit karo, home dikhe. Aap beech mein naya step jod kar usi case ko pass nahi karte. Naya step zaroori lage to case update karo aur dubara chalao. Actual result screen ka text hai, sirf ek green dot nahi. "Login works" judge nahi hota. Home screen dikhi, yeh judge hota hai.
+Manual testing isliye pehle aati hai kyunki expected result tab tak pakka nahi hota jab tak kisi insaan ne use sahi chalte hue dekha na ho—warna aap roz ek galat expected ko hi pass maante rahoge. Scripted login case mein har step tay hota hai: page kholo, demo user type karo, submit dabao, aur home screen dekho. Beech mein apni marzi se naya step jod kar purane case ko pass mat bolo; agar naya step zaroori hai to pehle case update karo aur phir dubara chalao. Actual result mein sirf "Login works" likhne ke bajaye screen ka exact text likho, kyunki "home screen dikhi" judge kiya ja sakta hai, "works" nahi.
 
-Scripted isliye seedha hai kyunki doosra insaan wahi steps chala sakta hai. Weak tab hota hai jab steps mein "etc" ho ya expected khali ho. Etc ka matlab writer ko bhi nahi pata. Khali expected ka matlab pass har reader ke liye alag hai. Login ka case chhota rakho. Password rule aur home screen do cases hain. Ek mein dono ghol doge to fail yeh nahi batayega kaun sa toota.
+Scripted testing isliye bharosemand hoti hai kyunki koi bhi doosra insaan wahi steps chala sakta hai, par agar steps mein "etc." likha ho ya expected khali ho to woh kamzor pad jaati hai. "Etc." ka matlab likhne wale ko bhi poora nahi pata, aur khali expected ka matlab hai har reader pass ko alag samjhega. Login case ko chhota aur saaf rakho—password rule aur home screen ko do alag cases mein rakho, warna ek mein milane par fail hone pe pata nahi chalega ki kya toota.
 
 ### Charter aur note
 
-Exploratory random clicking nahi hai. Charter pehle likho: is session mein classroom cart ka size dekho, payments mat kholo. Time box rakho taaki aap poora product ghoomte na raho. Time khatam ho to ruk jao. Bachi hui curiosity agla charter hai, isi session ka extra time nahi. Session ke dauran "clicked around" mat likho. Likho kya try kiya aur kya dikha. Lesson ki note ek line hai: `size S landed as M`. Yeh note bug report ka beej ban sakti hai. Bina note ke aapne mouse chalaya, session nahi hua.
+Exploratory testing random clicking nahi hai. Pehle ek clear charter likho—jaise "is session mein classroom cart ka size dekho aur payments mat kholo"—aur ek time box set karo taaki aap poore product mein bhatak na jaao. Time khatam hote hi ruk jaao; jo extra sawal bache unhe agle charter mein rakho, isi session ka time mat badhao. Session ke dauran "clicked around" mat likho, balki likho ki aapne kya try kiya aur kya dikha—jaise ek line ki note `size S landed as M`, jo aage chal kar seedha bug report ban sakti hai.
 
-Charter aur scripted case ek doosre ke dushman nahi hain. Scripted wahan hai jahan steps pehle se pakke hain, jaise login. Exploratory wahan hai jahan aap abhi seekh rahe ho ki size kahan bigadta hai. Exploratory se naya sawal nikalta hai. Woh sawal agla scripted case ban sakta hai jab aap use dobara chalana chahte ho. Dono manual hain. Dono mein insaan actual result likhta hai.
+Charter aur scripted case ek doosre ke dushman nahi hain. Scripted wahan kaam aata hai jahan steps pehle se pakke hain (jaise login), aur exploratory wahan jahan aap abhi samajh rahe ho ki feature kahan toot sakta hai (jaise cart sizing). Exploratory se jo naye sawal nikalte hain, wahi aage chal kar agle scripted cases ban sakte hain, aur dono mein insaan hi actual result likhta hai.
 
 ### Repeat tab, jab layak ho
 
-Har manual check ko turant repeat machine ko mat do. Ek baar ki nazar ka expected abhi hil sakta hai. Jo check har build pe chalega, jaise likha hua login, woh repeat ke layak hai. Jo charter ek baar size ka note laaya, woh tab tak insaan ke paas rehta hai jab tak wahi note dobara maanga na jaye. Repeat se pehle steps chhote aur expected judge hone layak hone chahiye. "Works" wala expected repeat karoge to galat check roz chalega. Agle chapter mein case ki quality hai. Yahan itna hai ki pehle insaan dekhe, phir wahi check repeat ho jo dobara chalane layak hai.
+Har manual check ko pehle hi din repeat karne ke liye mat daalo, kyunki pehli nazar mein expected result abhi settle ho raha hota hai. Jo check har build pe chalna hai—jaise likha hua login flow—woh repeat ke layak hai, jabki ek baar ka exploratory charter note tester ke paas rehta hai jab tak us area ko dubara dekhne ki zaroorat na pade. Repeat karne se pehle pakka karo ki steps chhote hon aur expected result itna saaf ho ki doosra insaan use judge kar sake; "works" jaisa vague check repeat karoge to roz galat signal milega.
 
-Scripted aur exploratory ka time alag hai. Scripted ka time steps jitna hai. Exploratory ka time box pehle se likha hai. Dono ko ek ghante ka "testing" mat kaho. Naam se pata chalta hai aap likhe hue login chala rahe ho ya note bana rahe ho. Model pehle `scripted:login` print karta hai jab steps likhe hon. Doosra `exploratory` aur wohi ek note print karta hai. Koi browser yahan nahi khulta.
+Scripted aur exploratory ka time bhi alag tareeke se gina jaata hai: scripted ka time steps ki length pe depend karta hai, jabki exploratory aapke pehle se tay time box mein chalti hai. Dono ko ek saath "ek ghante ki testing" mat kaho—mode ka naam batata hai ki aap likhe hue login steps (`scripted:login`) chala rahe ho ya charter ke saath note (`exploratory`) bana rahe ho.
 
 | | Scripted | Exploratory |
 | --- | --- | --- |

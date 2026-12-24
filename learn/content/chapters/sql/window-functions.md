@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-GROUP BY Chennai ki do sales ko ek row bana deta hai. Kabhi aapko har sale chahiye, aur uske saath total bhi. Window function rows ke set pe calculate karta hai aur row ko nahi mitata. Asli job mein payments ki list hoti hai jisme har line rehti hai, aur agle column mein running total hota hai. Interviewer poochta hai pehli Chennai line 2 kyun dikhati hai aur doosri 5, aur woh numbers row numbers kyun nahi hain.
+`GROUP BY` Chennai ki dono sales ko ek summary row mein samet deta hai, lekin kai baar aapko har individual sale bhi chahiye hoti hai aur uske bagal mein ek running total bhi. Window function related rows ke ek set par calculation karta hai, bina un rows ko mitaye. Real-world job mein yeh payments ya orders ki list mein dikhta hai jahan har line dikhti rehti hai aur agle column mein running total chalta hai; interviews mein poochha jaata hai ki pehli Chennai line `2` aur doosri `5` kyun dikhati hai, aur yeh numbers row numbers kyun nahi hain.
 
 ## Definition
 
-Window woh rows ka set hai jinhe function dekh sakta hai jab current row result mein rehti hai. OVER us window ko shuru karta hai. PARTITION BY city window ko har city ka ek hissa bana deta hai. Yeh hissa rows ko nahi mitata. OVER ke andar ORDER BY part ke andar rows ko sort karta hai. Woh inner order print order nahi hai. Print order SELECT ke end wala ORDER BY hai.
+**Window** un rows ka set hai jinhe function current row ke hisaab se dekh sakta hai, jabki har row final result mein bani rehti hai. `OVER` us window ko define karta hai: `PARTITION BY city` rows ko har city ke hisaab se alag partitions mein baant deta hai bina kisi row ko delete kiye, aur `OVER` ke andar ka `ORDER BY` har partition ke andar rows ko sort karta hai. Dhyan rahe ki yeh inner `ORDER BY` sirf window calculation ka order set karta hai—final output ka print order ab bhi `SELECT` ke end wale `ORDER BY` se decide hota hai.
 
-SUM(qty) OVER (PARTITION BY city ORDER BY qty) running sum hai kyunki order OVER ke andar hai. Default frame phir part ki pehli row se current row tak chalta hai. Total badhta hai. OVER ke andar ORDER BY na ho to wahi SUM har row pe poora city total rakh dega. Is script mein inner ORDER BY hai, isliye Chennai 2 dikhata hai phir 5, 5 aur 5 nahi.
+`SUM(qty) OVER (PARTITION BY city ORDER BY qty)` ek running total nikaalta hai kyunki `OVER` ke andar `ORDER BY qty` diya gaya hai, jisse default frame partition ki pehli row se current row tak chalta hai. Agar andar `ORDER BY` na hota, to wahi `SUM` Chennai ki har row par poora city total (`5`) dikha deta; is script mein inner `ORDER BY` hai, isliye Chennai pehle `2` aur phir `5` dikhata hai.
 
-ROW_NUMBER() position likhta hai, har partition ke andar 1 se. Woh quantities nahi jodta. Agar do quantities barabar hoti, to ROW_NUMBER phir bhi do alag numbers deta. RANK tie pe same number deta. Is lesson mein tie nahi hai. Pehle result ka 5 sum hai. Doosre result ka 2 position hai. Woh same column nahi hain.
+`ROW_NUMBER()` quantities ko jodne ke bajay har partition ke andar `1` se shuru hone wali ek sequential position likhta hai. Agar do quantities barabar bhi hotin, tab bhi `ROW_NUMBER()` alag numbers hi deta (`RANK()` tie hone par same number share karta hai, halanki is data mein koi tie nahi hai). Yaad rakhein ki pehle result ka `5` ek running sum hai, jabki doosre result ka `2` ek row position hai—dono bilkul alag cheezein hain.
 
-MySQL 8, Postgres, aur SQLite OVER samajhte hain. MySQL 5.7 nahi samajhta. Build SQLite chalata hai. Har script ko naya database milta hai, isliye doosri script teen sales phir se insert karti hai. Pehli query ka 5 doosre database mein pada nahi hai.
+MySQL 8, Postgres, aur SQLite teeno `OVER` support karte hain (purana MySQL 5.7 nahi karta). Kyunki build runner har script ko ek naye SQLite database par chalata hai, doosri script teenon sales ko dubara shuru se insert karti hai aur pehli query ka kuch bhi carry over nahi hota.
 
 ## Example
 

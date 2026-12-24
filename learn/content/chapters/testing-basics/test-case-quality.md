@@ -10,35 +10,33 @@ template: concept
 
 ## Why it matters
 
-Doosra insaan case tabhi chala sakta hai jab title behaviour bole aur expected result ek ho. "Works" pe do log do faisle karte hain. Size aur price ek case mein hon to red color yeh nahi kehta kaun sa rule toota. Interviewer ek behaviour aur judge hone layak expected maangta hai. Asli job mein cart line shows size S wala case pass ya fail ek hi matlab rakhta hai. Works wala case nahi rakhta.
+Doosra insaan aapka test case tabhi bharose ke saath chala sakta hai jab title behaviour bataye aur expected result ka sirf ek hi matlab nikle. "Works" jaise shabd pe do log do alag faisle kar lete hain, aur agar size aur price ek hi case mein mila diye jaayein to fail hone par pata nahi chalta ki kaun sa rule toota. Interviews mein ek case mein ek behaviour aur judge hone layak expected result poochha jaata hai—asli job mein `Cart line shows size S` har kisi ke liye same pass ya fail batata hai, jabki `works` kabhi nahi.
 
 ## Definition
 
-Useful test case woh hai jiska title behaviour ka naam ho, steps chhote hon, aur expected result aisa ho jise doosra insaan judge kar sake. English mein ise test case kehte hain, aur quality ka matlab yahi teen cheezein hain. Ek case ek behaviour pakadta hai. Doosra behaviour doosra case hai.
+Ek useful test case mein teen cheezein hoti hain: title jo behaviour ka naam bataye, chhote aur saaf steps, aur aisa expected result jise doosra insaan bina kisi confusion ke judge kar sake. Ek test case ek hi behaviour check karta hai—doosre behaviour ke liye doosra case banta hai.
 
-Chhota example: title `Cart line shows size S` hai. Steps dress kholo, S chuno, cart mein daalo. Expected wahi line hai. Expected `works` ho to case weak hai, kyunki doosra insaan yeh nahi jaanta S dikhi ya nahi.
+Chhota example: title `Cart line shows size S` ho, steps mein dress kholo, `S` chuno, cart mein daalo, aur expected bhi wahi line ho. Agar expected sirf `works` likha hai to case weak hai, kyunki doosre insaan ko pata hi nahi chalega ki `S` dikha ya nahi.
 
 ## How it works
 
 ### Title behaviour bole
 
-Title method ka naam nahi hai. "Click size chip" ek step hai. Title yeh bolta hai fail ke baad bhi kya toota: cart line shows size S. "Test size" ya "case 1" fail ke baad khali hai. Reader yeh nahi jaanta kaun si size aur kaun si screen. Title itna lamba bhi nahi ki woh steps ki copy ban jaye. Ek behaviour, ek chhota naam. Password ka case alag title lega. Size ka title password ko apne andar nahi chhupata.
+Title UI click ya method ka naam nahi hota—"Click the size chip" ek step hai, jabki `Cart line shows size S` fail hone ke baad bhi saaf batata hai ki kya toota. "Test size" ya "Case 1" jaise titles fail hone par kuch nahi batate, aur bahut lambe titles steps ki copy ban jaate hain. Har title ko chhota aur ek behaviour tak seedha rakho; password ya kisi aur rule ke liye alag title aur alag case banao.
 
-Steps chhote isliye hain kyunki doosra insaan unhe bina aapke chala sake. Teen steps kaafi hain: dress kholo, S chuno, cart mein daalo. Das clicks mein aap kai behaviours ghol dete ho. "Etc" step nahi hai. Etc ka matlab writer ko bhi agla click nahi pata. Preconditions alag line hain, jaise demo user maujood hai. Password steps mein paste nahi hota. Demo user ka naam hota hai.
+Steps itne chhote aur saaf rakho ki doosra insaan bina aapke poochhe chala sake—teen steps kaafi hain: dress kholo, `S` chuno, cart mein daalo. Das clicks wale steps mein aksar kai behaviours ghul jaate hain, aur "etc." likhne ka matlab hai ki likhne wale ko khud agla click nahi pata. Demo user maujood hone jaisi setup baatein preconditions mein rakho, steps mein nahi.
 
 ### Expected judge ho sake
 
-Expected result woh hai jise doosra insaan haan ya naa mein dekh sake. `Cart line shows size S` haan ya naa hai. `works` haan ya naa nahi hai. Ek reader home screen ko works kehta hai. Doosra sirf button ko. Dono pass likh sakte hain jab size M ho. Isliye model `weak` print karta hai jab expected ka word `works` ho. Bhara hona kaafi nahi. Word aisa ho jo ek hi matlab rakhe.
+Expected result aisa hona chahiye jispe doosra insaan saaf haan ya naa bol sake. `Cart line shows size S` pe haan ya naa bolna aasan hai, par `works` pe nahi—koi home screen khulne ko "works" maan lega aur koi sirf button chalne ko, aur dono `M` dikhne par bhi pass likh sakte hain. Expected field sirf bhara hona kaafi nahi hai; usmein likhe shabdon ka sirf ek hi pakka matlab hona chahiye.
 
-Expected rule se aata hai, aapki ummeed se nahi. Rule size S kehta hai to expected S hai. Screen M dikhaye to case fail hai, aur woh fail useful hai kyunki dono log M ko S se alag jaante hain. Expected ko "correct size" mat likho jab tak correct ka matlab S na ho. S likho. Screenshot expected ki jagah nahi leta. Pehle line, phir tasveer agar text kam pade.
+Expected hamesha requirement rule se likho, apni ummeed se nahi—agar rule `S` kehta hai to "correct size" ki jagah seedha `S` likho, taaki screen pe `M` dikhne par fail saaf pakda jaaye. Screenshot text ki madad kar sakta hai, par pehle expected line likhna zaroori hai; tasveer shabdon ki jagah nahi leti.
 
 ### Ek case, ek behaviour
 
-Ek fail ka ek reason hona chahiye. Size aur price ek case mein hon to red yeh nahi batata size galat thi ya price. Do cases likho. Lambi list buri nahi. Dhundli list buri hai. Price ka expected sheet se aata hai. Size ka expected S se. Dono ko ek expected line mein jodoge to judge phir do sawal ho jayega.
+Har failure ke peeche ek hi wajah honi chahiye. Agar size aur price ek hi case mein hon, to fail hone par yeh nahi pata chalega ki size galat thi ya price, isliye unhe do alag cases mein todo—thodi lambi list kabhi problem nahi hoti, dhundli list hoti hai.
 
-Doosra insaan author ke bina judge karta hai, isliye expected uske dimaag mein nahi, page pe hota hai. Aap saath khade ho to "works" bhi chal jaata hai, kyunki aap haath se size dikha dete ho. Aap kal wahan nahi hoge. Tab sirf likhi hui line bolegi. Line `Cart line shows size S` ho to woh haan ya naa dekh lega. Line `works` ho to woh aapka matlab guess karega. Guess wala expected case ko weak banata hai, chahe title sundar ho.
-
-Case doosre case ke side effect pe nahi chalta. Dono apna dress le kar aate hain. Pehla case cart mein S chhod de aur doosra usi cart ko maan le, to order badalne se result badlega. Akela chalao to doosra case atak jayega. Apni row lao. Yahi quality hai, speed ka nara nahi. Model tab `pass` print karta hai jab title, steps, aur expected teeno bhare hon aur expected `works` na ho. Doosra model sirf `works` dikhata hai aur `weak` kehta hai. Bhare hue `works` ko pass mat samajhna.
+Kal jab doosra insaan aapke bina case chalayega, tab sirf page pe likhi line bolegi, aapke dimaag ki baat nahi. Saath hi har case ko pichhle case ke side effect se azaad rakho: har case apna naya dress le kar chale, yeh na maane ki pichhla case cart mein `S` chhod gaya hoga, warna order badalte hi suite toot jayegi. Strong case wahi hai jisme title, steps, aur ek saaf judgeable expected result ho—`works` jaisa placeholder nahi.
 
 | | Useful case | Weak case |
 | --- | --- | --- |

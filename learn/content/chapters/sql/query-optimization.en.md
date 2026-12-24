@@ -9,31 +9,21 @@ code: none
 
 ## Why it matters
 
-A query can return the right rows and still be slow. On two rows the gap hides. On a large table the same plan freezes a screen. Read the plan, then change the query. Where you'll see this in a real job: the first step on a slow report is EXPLAIN, before anyone adds an index they cannot name. An interviewer asks why a primary-key lookup is a search, and why SELECT * costs extra.
+A query can return the exact right rows and still be painfully slow. On a two-row table, that inefficiency stays hidden; on a large production table, the same execution plan can freeze an entire screen. Always read the query plan before rewriting the query or adding indexes. In a real-world job, the very first step on a slow report is running `EXPLAIN` rather than guessing an index; in interviews, you will be asked why a primary-key lookup is a search instead of a scan and why `SELECT *` adds unnecessary cost.
 
 ## Definition
 
-Query optimization means the engine reaches the right rows with less work. A correct result is a separate question. A fast result is this chapter's question. The plan is the line that says which road the engine will take.
+Query optimization means helping the database engine reach the right rows with as little work as possible. Correctness is one question; speed is the focus of this chapter, and the **query plan** tells you which path the engine chooses.
 
-This script's plan searches by the integer primary key. The table holds dosa at id 1 and idli at id 2. The query asks for the name of id 1. The SQLite line is SEARCH dish USING INTEGER PRIMARY KEY (rowid=?). SEARCH means the row for id 1, directly. The engine does not read idli first.
+In this script, the table holds `dosa` at `id` 1 and `idli` at `id` 2, and the query asks for the `name` of `id` 1. SQLite prints `SEARCH dish USING INTEGER PRIMARY KEY (rowid=?)`, meaning the engine jumps straight to `id` 1 without reading `idli` first. In SQLite, an `INTEGER PRIMARY KEY` *is* the `rowid`—the internal address of the row—so the lookup goes directly to that address instead of walking the table.
 
-In SQLite an INTEGER PRIMARY KEY is the rowid. The rowid is the address of the row inside the table. The lookup goes to that address. It does not walk the whole table.
+By contrast, filtering on `name` without an index produces a full table scan (`SCAN dish`), where the engine inspects every row's `name` until it finds `'dosa'`. That is cheap on two rows and expensive on millions. Meanwhile, `SELECT *` pulls every column off disk and over the network even when the caller only needs `name`—the rows are still correct, but you pay an avoidable I/O and network cost that you can eliminate by listing only the columns you need.
 
-A filter on name, with no index, is a scan. The plan says SCAN dish. The engine looks at every row's name until it finds dosa. On two rows that work is cheap. On a large table every request reads the whole table. That scan query is not in this file. The query that is here filters on id, so the plan is SEARCH.
+An index is a sorted side structure pointing to rows, and the primary key is already indexed—which is why `id = 1` is a `SEARCH`. Only add new indexes when you know the exact `WHERE` clause and column they serve, because every extra index makes `INSERT` and `UPDATE` do more work. Also watch out for wrapping an indexed column in a function: `lower(name) = 'dosa'` skips a plain index on `name` because `name` and `lower(name)` are different expressions (unless you build an expression index on `lower(name)`).
 
-SELECT * pulls every column even when the caller needs name. The rows can still be right. The cost grows, because extra columns come off disk and go over the network. That is a cost. The fix is to list the column you need.
+On tiny tables, a planner may choose a scan anyway because reading two rows can be cheaper than traversing an index, though here SQLite still chooses `SEARCH` for the integer primary key—always trust the printed plan over a guess. Planners also rely on table statistics to estimate row counts; `ANALYZE` refreshes those statistics, whereas `EXPLAIN ANALYZE` actually executes the query and measures real runtime. (The CI line in this chapter only prints the plan, with no timings.)
 
-An index is an ordered side structure that points at rows. The primary key is already an index. That is why id = 1 is a search. Add a new index when you can name the query: which WHERE, which column. An index with no query makes INSERT and UPDATE heavier, because every write must update the index too.
-
-A function on the column can stop an index. lower(name) = 'dosa' can skip a plain index on name, because the stored name and lower(name) are different expressions. The planner uses an index on an expression when the index was built on that expression.
-
-On a tiny table the planner may pick a scan, because reading two rows can be cheaper than the index. This table has two rows, and SQLite still shows SEARCH for the integer primary key. The output says so. Read the line. Leave the feeling aside.
-
-Statistics tell the planner the row count. Stale statistics can pick a bad road. The SQL command ANALYZE refreshes statistics. EXPLAIN ANALYZE is a different tool: it runs the query and records real time. The words look alike. The jobs differ. This chapter's CI line records no time. It records the road.
-
-Postgres EXPLAIN and MySQL EXPLAIN print more columns than this one SQLite line. Postgres says Index Scan or Seq Scan. MySQL writes const or ref in the type column, and it calls a full scan ALL. The words differ. The decision is the same. A primary-key lookup is a search. A walk of every row is the scan. Postgres EXPLAIN ANALYZE runs the query and adds time. MySQL 8 has EXPLAIN ANALYZE too. The CI plan is SQLite, with no timings.
-
-MySQL and Postgres both keep a planner. Both gain from an index when the WHERE uses that column. Both pay for SELECT * in extra columns. The report layout differs. The idea does not.
+Postgres `EXPLAIN` and MySQL `EXPLAIN` print more columns than SQLite's single-line output: Postgres reports `Index Scan` or `Seq Scan`, while MySQL shows `const` or `ref` in its `type` column (and `ALL` for a full scan), and both Postgres and MySQL 8 support `EXPLAIN ANALYZE`. The exact terminology differs, but the core decision is identical across all three engines: a fast key search versus a full-table scan.
 
 ## Example
 

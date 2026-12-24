@@ -10,11 +10,13 @@ template: concept
 
 ## Why it matters
 
-A long suite takes a long time one test after another, and people turn parallel mode on. A shared counter in that mode can keep two increments on one number, and the result is sometimes 2 and sometimes 1. An interviewer asks where you write the parallel property and why shared state breaks. Where you'll see this in a real job: each test keeps its own result variable, so another test does not change it, and this page does not start these tests.
+A large test suite takes too long when tests run one after another, so teams turn on parallel execution. But if two parallel tests increment a shared counter, both can read the same value and overwrite each other—producing `2` on one run and `1` on the next. Interviewers ask where you configure parallel mode and why shared state breaks it, because on a real team each test keeps its own local result so another test can never corrupt it.
 
 ## Definition
 
-Parallel execution means JUnit can run several tests at the same time. The English name is parallel execution. In `junit-platform.properties`, `junit.jupiter.execution.parallel.enabled=true` opens this mode. Each test stores its own result. A shared counter changes one number between two tests, so it races. Tiny example: `cardA` keeps the string `"a"` and `cardB` keeps the string `"b"`. Neither one touches the other. A local string stays with the method that stored it, even when the runner calls both methods together.
+Parallel execution allows JUnit to run multiple test methods concurrently instead of sequentially. Setting `junit.jupiter.execution.parallel.enabled=true` in `junit-platform.properties` enables this mode, while each test stores its own isolated result so a shared counter never introduces a race condition.
+
+For example, `cardA` keeps `"a"` and `cardB` keeps `"b"` in local variables—neither touches the other even when both execute at the exact same time.
 
 ## How it works
 
@@ -26,21 +28,17 @@ By default JUnit runs tests one after another. Parallel runs only when you ask f
 junit.jupiter.execution.parallel.enabled=true
 ```
 
-`true` means the runner may offer tests in concurrent mode. A second line, `junit.jupiter.execution.parallel.mode.default=concurrent`, lets the methods actually run together. Without that second line, `enabled` can be `true` and the methods can still run one after another, because the default mode is `same_thread`. You read both lines together. A class-level mode is a different property. The question in this chapter is at method level: two `@Test` methods should not read each other's data.
-
-This file lives in test resources so the production jar does not carry it. Put it in the wrong folder and the runner never sees it, and the suite keeps the old order. You think parallel is on, but the property never loaded.
+`true` enables parallel support, and pairing it with `junit.jupiter.execution.parallel.mode.default=concurrent` lets test methods actually execute concurrently—without that second line, `enabled=true` still runs methods sequentially because the default mode is `same_thread`. Place this file under `src/test/resources/` so it stays out of your production JAR and JUnit actually loads it; putting it in the wrong directory silently leaves tests sequential.
 
 ### A shared counter races
 
-One `static int counter` is changed by both tests. `cardA` does `counter++` and `cardB` does `counter++` too. On one thread the first write makes 1 and the second makes 2. On two threads both can read the old 0 and both can write 1. The final number can be 2 or 1. The test sometimes passes and sometimes fails, with no change to the code. That is a race. The order of prints races too. That is why the example does not call `new Thread` and does not write `System.out`. A print order is not proof, because the next run can swap the lines.
+Imagine both tests increment a shared `static int counter`: on a single thread, the first write produces `1` and the second produces `2`. On two threads running together, both can read `0` at the same time and both write `1`—making the test pass or fail unpredictably with zero code changes, which is a classic race condition.
 
-The counter is a poor store because it is joint memory for two tests. Parallel mode touches that memory at the same time. JUnit builds a new instance for each test, but `static` sits outside the instance. A new instance does not save the static counter. An instance field is safe only when the other test never reads it. The plain rule is this: keep the result in a local variable of that method.
+A shared counter fails because it sits in shared memory touched simultaneously by parallel threads. Even though JUnit creates a fresh class instance per test, `static` fields live outside the instance, so a new instance doesn't protect them. The simplest rule is to keep each test's result in a local variable inside that method, and reserve `@Execution(ExecutionMode.SAME_THREAD)` only for tests that genuinely must serialize around a shared resource.
 
 ### Each test keeps its own result
 
-Inside `cardA`, `String result = "a"`. That is a local variable. `cardB` cannot see it. `assertEquals("a", result)` compares the string from that same method. `cardB` keeps its own `"b"`. If both run together, `"a"` still does not become `"b"`, because there is no shared place. The assert keeps expected first, as in the previous chapter. Here the expected value is the same value the method stored, so the test shows that the result is its own.
-
-Do not return the result and hand it to the other test. If the other test stands on that return, parallel mode may not have produced the return yet. The rule from the earlier chapter still holds: one test does not read another test's result. Parallel makes that rule stricter, because the order is even less something you can trust.
+Inside `cardA`, `String result = "a"` is a local variable that `cardB` can never see or overwrite, and `assertEquals("a", result)` verifies that local value directly. Never pass a result from one test to another—in parallel mode, the second test may run before the first has even finished. Keeping results independent first is what makes parallel execution both fast and trustworthy.
 
 | | Local result | Shared counter |
 | --- | --- | --- |

@@ -10,33 +10,31 @@ template: concept
 
 ## Why it matters
 
-Copy the same sum into three methods and one row's expected value can change while another row keeps the old number. The report shows the same fact in three places, and you forget which copy was updated. An interviewer asks what `@ParameterizedTest` and `@CsvSource` do apart from each other. Where you'll see this in a real job: a fee table runs from one method, and each row brings its own pass or fail, and this page does not start these tests.
+If you copy the same addition check into three separate test methods, one copy can get updated while another silently keeps an old expected value—and you end up maintaining the same logic in three places. Interviewers ask how `@ParameterizedTest` and `@CsvSource` work together, because on a real team a fee or discount table runs through one shared test method where every row reports its own pass or fail.
 
 ## Definition
 
-A data-driven test is one method that runs from many rows. The English name is parameterized test. `@ParameterizedTest` tells the runner to call this method once per row, not once in total. `@CsvSource` supplies those rows. Tiny example: `"2,2,4"`, `"0,5,5"`, and `"3,3,6"` are three rows. The method `adds` takes left, right, and sum, and checks `assertEquals(sum, left + right)`. Each row is its own invocation, so one wrong sum does not stop the next row.
+A data-driven (parameterized) test runs a single test method multiple times, once for each row of input data. `@ParameterizedTest` tells JUnit to invoke the method once per row instead of once overall, while `@CsvSource` supplies those comma-separated rows.
+
+For example, passing `"2,2,4"`, `"0,5,5"`, and `"3,3,6"` into `adds(int left, int right, int sum)` checks `assertEquals(sum, left + right)` in three separate invocations, so one failing row never prevents the others from running.
 
 ## How it works
 
 ### One method, three invocations
 
-`@Test` runs one method once. `@ParameterizedTest` builds a separate invocation for each row. Three rows mean the method runs three times, with three different arguments. Each invocation has its own result. If one row fails, the other rows still run, because each one is a separate invocation. A second `assertEquals` inside one method stops at the first failure. A separate row keeps that stop inside that row only. The report shows the arguments of the row, so you can see whether `0,5,5` broke or `3,3,6` broke.
+While `@Test` runs a method once, `@ParameterizedTest` creates an independent invocation for every data row—so three rows mean the method runs three times with three different sets of arguments. Because each row is its own invocation, a failure in `"0,5,5"` won't stop `"3,3,6"` from running, unlike multiple `assertEquals` calls stacked inside one `@Test` method. The report also prints the arguments for each row so you see immediately which case broke.
 
-The body of the method stays in one place. You write the rule once: the sum should be `left + right`. When the expected value of the third row must change, you change the string, not the body. Three copied methods keep `+` in three places. Write `-` in one of them and two rows follow the new rule while the third follows the old one. A parameterized test avoids that split.
+Keeping the test body in one place prevents drift: you write `assertEquals(sum, left + right)` once, and updating an expected value only touches one string rather than hunting through three copied methods.
 
 ### CsvSource builds values from commas
 
-`@CsvSource({"2,2,4", "0,5,5", "3,3,6"})` is an array of strings. Each string is one row. JUnit splits on the comma, builds three values, and passes them into the method parameters. `int left`, `int right`, and `int sum` are in that order. The first value is left, the second is right, and the third is sum. The order comes from the method signature, not from a name. You do not write a heading for the columns, so you have to remember the order. `"2,2,4"` means left 2, right 2, sum 4. `"0,5,5"` is zero plus five. `"3,3,6"` is three plus three.
+`@CsvSource({"2,2,4", "0,5,5", "3,3,6"})` passes an array of strings where each string is one row. JUnit splits each string on commas and binds the values to `int left`, `int right`, and `int sum` strictly by parameter position—since there are no column headers, keeping the parameter order aligned is essential. Each row must stay wrapped in quotes as a single Java string, and avoid empty rows because an empty string can't be parsed into three integers.
 
-The quotes exist because the whole row is one Java string. The comma is inside the string, not a separator of the array. Without the quotes the annotation does not compile. Do not add an empty row. An empty string does not become three ints, and the invocation fails before the fact can be wrong.
-
-`junit-jupiter` `5.11.4` as an aggregator also brings `junit-jupiter-params`. `@ParameterizedTest` and `@CsvSource` live in that params jar. Depend only on `junit-jupiter-api` and these two imports will be missing. The aggregator is enough because it brings the api, the engine, and params together. The scope stays test.
+Note that `@ParameterizedTest` and `@CsvSource` live in `junit-jupiter-params`, which is automatically included when you depend on the `junit-jupiter` aggregator (`5.11.4`); if you only import `junit-jupiter-api`, those imports won't resolve.
 
 ### A failure names the row
 
-The assertion is the same `assertEquals` from the previous chapter. Expected is `sum`, and actual is `left + right`. On the row `"2,2,4"`, 4 and 4 match. If a row is wrong, such as `"2,2,5"`, that invocation's message shows expected 5 and actual 4. The other rows do not stop because of it. That is the gain over three separate methods. Three methods can also show three results, but the rule lives in three places. Here the rule is one and the results are three.
-
-The default display name shows the arguments. You write a different name when the meaning of the columns is not clear from the arguments. In this chapter, 2, 2, and 4 are already clear. An extra name is not required.
+Inside the method, `assertEquals(sum, left + right)` works just like any standard assertion: if a row is `"2,2,5"`, only that invocation fails with `expected: <5> but was: <4>`, while the other rows still pass. By default, JUnit displays the row's arguments in the test name—which is already clear for `2, 2, 4` without needing a custom display-name pattern.
 
 | | ParameterizedTest | Three copied methods |
 | --- | --- | --- |

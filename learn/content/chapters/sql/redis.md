@@ -9,19 +9,17 @@ code: none
 
 ## Why it matters
 
-Har request users table padhe, to database thak jaata hai. Wahi row baar baar maangi jaati hai. Memory mein ek key ke neeche rakhoge, to doosri request table tak nahi jaati. Asli job mein profile, menu, aur session isi copy se aate hain. Interviewer poochta hai ki cache miss pe kya hota hai, aur table badalne pe purani value kyun atki rehti hai.
+Agar har request seedhe `users` table ko padhe, to database jaldi bottleneck ban jaata hai kyunki wahi rows baar-baar maangi jaati hain. Frequently read data ko memory mein ek key ke neeche rakhne se agali requests database tak jaaye bina hi jawab paa leti hain. Real-world job mein user profiles, menus, aur sessions isi cache layer se serve hote hain; interviews mein poochha jaata hai ki cache miss par kya hota hai aur table update hone ke baad bhi purani value cache mein kyun atki rehti hai.
 
 ## Definition
 
-Redis ek in-memory store hai. Data RAM mein rehta hai. Key ek naam hai. Value us naam ke neeche ka data hai. Is lesson ki key `menu:1` hai aur value `dosa` hai. GET `menu:1` server pe `dosa` lautaata. SET usi key pe naya value likhta hai.
+**Redis** ek in-memory key-value store hai jahan data RAM mein rehta hai—key ek lookup naam hai (jaise `menu:1`) aur value uske neeche store kiya gaya data hai (jaise `dosa`). Live Redis server par `GET menu:1` `dosa` lautaata hai, aur `SET` usi key par nayi value overwrite kar deta hai.
 
-Is build mein Redis server nahi hai. Jo query check hoti hai woh usi pair ki SQL lookup hai. Table `cache` key aur value rakhti hai. Primary key ka matlab ek key ki ek hi row hai. Doosri SET doosri row nahi jodti. Woh value badal deti hai. INSERT nayi row jodta hai. SET replace karti hai. Yahi farak yaad rakho.
+Kyunki is build mein Redis server nahi hai, isliye checked query ek SQL `cache` table use karti hai jahan `key` primary key hai aur `value` stored string. Bilkul jaise Redis mein `SET` nayi duplicate row jodne ke bajay existing key ki value replace karta hai (unlike `INSERT`), yahan bhi har key ke liye sirf ek hi row hoti hai.
 
-Cache khaali ho sakta hai. Usse miss kehte hain. App pehle cache se `user:7` maangti hai. Key nahi mili, to app users table padhti hai, row cache mein rakhti hai, aur wahi row lautaati hai. Cache table ki jagah nahi leti. Table source hai. Is course mein MySQL aur Postgres source hain. Redis tez copy hai.
+Jab app cache se `user:7` maangti hai aur woh key nahi milti, to use **cache miss** kehte hain. Tab app `users` table se row padhti hai, use cache mein store karti hai, aur wapas lautaati hai. Cache kabhi bhi database table ki jagah nahi leta—MySQL ya Postgres hi source of truth rehte hain, aur Redis sirf unki tez copy hai.
 
-Cache purana ho sakta hai. Table mein naam badal gaya, aur key ab bhi purana naam rakhti hai. Isse stale kehte hain. Update ke baad key DEL karo, ya nayi value SET karo. Bhool gaye, to agla GET jhoot bolega. TTL key ko samay dekar khatam karta hai. EXPIRE seconds ke baad GET kuch nahi lautaata. App phir table padhti hai.
-
-Redis crash pe memory ki value kho sakta hai, jab tak aapne disk pe save na kiya ho. RDB aur AOF disk pe likhte hain. Is course mein woh source nahi hain. Source table hai.
+Jab table mein data badal jaaye lekin cache mein purani value padi ho, to use **stale** cache kehte hain. Table update ke baad key ko `DEL` ya nayi value `SET` karni hoti hai, warna `GET` purana data dikhata rahega. `EXPIRE` se key par **TTL** (time-to-live) lagane par kuch seconds baad key khud mit jaati hai aur agla request fresh data laata hai. Is course mein asli source relational table hi hai.
 
 :::diagram
 title: Cache first, table on a miss
@@ -30,7 +28,7 @@ lane: app | cache user:7 | miss
 lane: app | users table | fill cache | return row
 :::
 
-Commands chhote hain. SET key value. GET key. DEL key. EXPIRE key seconds. Is chapter ka checked hissa GET jaisa lookup hai, SQL mein. Yahan ek string kaafi hai.
+Redis ke core commands seedhe hain—`SET`, `GET`, `DEL`, aur `EXPIRE`—aur checked query `GET` ko SQL lookup ki tarah dikhati hai.
 
 ## Example
 

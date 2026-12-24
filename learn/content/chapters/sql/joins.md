@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-Dishes ek table mein rehti hain. Sales doosri table mein rehti hain. Plates sold ka sawal dono maangta hai. Join do tables ki matching rows ko saath lata hai. Asli job mein har sale ek dish id ka naam leti hai, aur screen quantity ke saath dish ka naam dikhati hai. Interviewer poochta hai dosa do baar kyun aata hai, aur idli ki quantity zero ki jagah NULL kyun hai.
+Dishes ek table mein rehti hain aur sales doosri table mein, isliye kitni plates biki hain yeh jaanne ke liye dono tables ko milana padta hai. Join do tables ki matching rows ko ek saath laata hai. Real-world job mein har sale sirf ek `dish_id` store karti hai aur screen par quantity ke saath dish ka naam dikhana hota hai; interviews mein poochha jaata hai ki output mein `dosa` do baar kyun aaya aur `idli` ki quantity `0` ki jagah `NULL` kyun hai.
 
 ## Definition
 
-Join result row banata hai left table ki row aur right table ki row se, jab match true ho. Yahan match hai sale.dish_id = dish.id. Dish id primary key hai, woh value jo ek dish ko pehchanti hai. Sale wahi number dish_id mein rakhti hai.
+Join left table ki ek row aur right table ki ek row ko milakar result row banata hai jab match condition true ho—yahan condition `sale.dish_id = dish.id` hai. `dish.id` primary key hai jo ek dish ko pehchanti hai, aur `sale.dish_id` wahi number store karta hai.
 
-INNER JOIN dish ko tabhi rakhta hai jab kam se kam ek sale uski taraf point kare. Do sales wali dish do baar aati hai, har sale pe ek baar. Jis dish ki koi sale nahi, woh gayab ho jaati hai. LEFT JOIN left table ki har row rakhta hai. Jab koi sale match na kare, sale columns NULL hote hain. NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai, aur khaali naam nahi hai.
+`INNER JOIN` kisi dish ko tabhi rakhta hai jab kam se kam ek sale uski taraf point kare: do sales wali dish do baar aati hai (har sale ke liye ek baar), aur jis dish ki koi sale nahi hai woh output se gayab ho jaati hai. `LEFT JOIN` left table ki har row rakhta hai; jab koi sale match nahi hoti to right side ke `sale` columns `NULL` se bhar jaate hain, jiska matlab hai ki right side ki row missing thi—yeh `0` ya khaali text nahi hai.
 
-RIGHT JOIN right table ki har row rakhta hai aur left side NULL se bharta hai jab kuch match na kare. Aap table order badal kar LEFT JOIN likh sakte ho. Yeh scripts INNER JOIN aur LEFT JOIN use karti hain. Postgres aur MySQL dono ke paas yeh do hain. Postgres ke paas FULL OUTER JOIN bhi hai, jo dono taraf ki unmatched rows rakhta hai. MySQL ke paas FULL OUTER JOIN nahi hai. Build SQLite chalata hai, aur scripts INNER aur LEFT pe rehti hain, jinhe SQLite chalata hai.
+`RIGHT JOIN` right table ki har row rakhta hai aur match na hone par left side `NULL` se bharta hai (aap tables ka order badal kar iski jagah `LEFT JOIN` bhi likh sakte hain). Yeh scripts `INNER JOIN` aur `LEFT JOIN` use karti hain, jo Postgres, MySQL, aur SQLite teeno mein chalte hain; Postgres mein `FULL OUTER JOIN` bhi hota hai jo dono taraf ki unmatched rows rakhta hai, jabki MySQL mein yeh nahi hota.
 
-ON match hai. In joins pe woh zaroori hai. Missing ON syntax error hai, style ka choice nahi. WHERE join ke baad ka filter hai. Right table pe WHERE test un NULL rows ko phenk sakta hai jinhe LEFT JOIN ne abhi rakha, aur result phir inner join jaisa dikhta hai. Yeh script woh nahi karti.
+`ON` clause match condition batati hai aur in joins mein zaroori hoti hai—`ON` chhodna syntax error hai, koi optional choice nahi. Dhyan rahe ki `WHERE` join ke *baad* chalta hai, isliye agar aap `LEFT JOIN` ke baad right table par `WHERE` filter lagayein, to woh un `NULL` rows ko hata sakta hai jinhe `LEFT JOIN` ne abhi bachaya tha, aur result `INNER JOIN` jaisa ban jaayega. Yeh script aisa nahi karti.
 
 ## Example
 

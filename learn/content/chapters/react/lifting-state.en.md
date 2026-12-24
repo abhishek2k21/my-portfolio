@@ -9,17 +9,17 @@ tags: [react, lifting-state, props, shared]
 
 ## Introduction
 
-Start with the definition, then place it on a real screen. This definition is Lifting state. Lifting state means moving the useState call to the closest parent that must share the value with more than one child. An Uber pickup starts at Home and becomes Airport in the parent, and the child label reads whichever the parent holds. If two components show different pickups after one edit, each one kept its own state. The child does not own the memory. It receives the value and the setter as props. This file is a concept-model of that ownership. When you speak, keep the parent separate from the child.
+Lifting state means moving a `useState` call up to the closest parent component that needs to share that value with multiple children. In an Uber trip flow, `pickup` starts at `"Home"` and updates to `"Airport"` in the parent, while the child label simply reads whatever the parent currently holds. If two sibling components ever display different pickups after a single edit, each one is holding its own separate state. The child does not own the memory—it receives the value and the setter as props from the parent.
 
-In review, hunt for this pattern first. Each widget copies the pickup into its own useState, so the map and the form disagree. Two pieces of state are two memories. An edit in one does not write the other. Keep one pickup in the parent and pass it down. Uber's sample would be wrong if Home and Airport lived in different functions with no shared variable. I lift state to the parent that shares it. Children receive value and setter.
+Never let each widget copy `pickup` into its own `useState`, or the map and the booking form will drift out of sync. Two separate `useState` calls create two independent memories; keep one `pickup` in the shared parent and pass both the value and its setter down.
 
 ## 1. The parent remembers
 
 ### 1.1 One variable
 
-Single source is the idea to name first. One variable in the parent is the source of truth. Children read it. They do not keep a second copy. Uber prints pickup:Home and then pickup:Airport from the same function's variable. If you search the child and find useState for pickup, it is not lifted. Real React re-renders the parent after setState so every child sees the new prop. When you speak, keep one variable separate from two copies.
+A single variable in the parent acts as the single source of truth: children read it rather than keeping a second copy. Our Uber sample prints `pickup:Home` and then `pickup:Airport` from the same outer variable. If you look inside a child and see its own `useState` for `pickup`, that state has not been lifted. In real React, calling `setState` re-renders the parent so every child receives the updated prop.
 
-Retire this slip before it becomes a habit. The child stores props.pickup in state on mount and ignores later props. That copy is the initial value only. The parent's later Airport never arrives. Render props.pickup directly. An Uber pin that stays on Home after the form chose Airport copied the prop once. I render the lifted value from props. I do not copy it into child state.
+Do not copy `props.pickup` into child state on mount and ignore later prop updates. That initial copy only runs once, so the parent's later `"Airport"` update never reaches the child—render `props.pickup` directly instead.
 
 This file is a concept model, not the real React or Next runtime. State lives in the parent, and the child only reads the current pickup. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -49,17 +49,17 @@ pickup:Airport
 
 ### 1.2 A setter prop
 
-Give the picture a name before you touch the tools. The name is Pass the setter. The parent passes setPickup down. The child calls it with the next place. The parent keeps the variable. An Uber text field can call the prop when the rider types, and the map reads the same pickup. The child should not invent a second setter that writes a different variable. This is still props. Lifting does not replace props. It chooses who owns the state. When you speak, keep ownership separate from the prop.
+The parent passes `setPickup` down as a prop, and the child calls it with the next location while the parent holds the state. An Uber text field calls that setter prop as the rider types, and the map reads the exact same `pickup`. Lifting state does not replace props—it simply decides which component owns the state.
 
-Say the trap out loud so you can hear it. The child receives the setter and also calls a local setState, so only the child updates. The local update never reaches the sibling. Call only the setter from props for the shared field. An Uber form that updates itself but not the map used a local setter. For a shared field I call the parent's setter, not a local one.
+Avoid calling a local `setState` inside the child alongside or instead of the parent's setter prop. A local update never reaches sibling components—for any shared field, always call the parent's setter prop so both the Uber form and the map stay in sync.
 
 ## 2. Two readers
 
 ### 2.1 The same text
 
-One case you can retell is enough to show that you understand Two readers. Two fields that must match should read one variable. A setter changes that variable once. Uber prints from:Asha, note:Asha, then from:Ravi after one setText. If the note stayed Asha while from became Ravi, they were not sharing. Share only when the product says they are the same fact. When you speak, keep one fact separate from two labels.
+Two fields that must stay identical should read from the same variable, updated once by a single setter. Our Uber sample prints `from:Asha` and `note:Asha`, then `from:Ravi` after one `setText` call. Only share state when the product genuinely treats both fields as the same underlying fact.
 
-Write the wrong move down, then replace it. The rider name and the promo code share one state because both are strings. The same type is not the same fact. Editing the name would wipe the code. Lift a value only if two places must show that same fact. Uber should not store a promo in the pickup variable. I share state when it is one fact in two places, not when two strings happen to exist.
+Do not merge unrelated fields like a rider's name and a promo code into one shared state just because both happen to be strings. Same data type does not mean same fact—editing the rider name would wipe the promo code. Lift and share state only when two places must display the exact same fact.
 
 This file is a concept model, not the real React or Next runtime. One piece of state gives two fields the same text, and the setter changes both. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -86,37 +86,37 @@ from:Ravi
 
 ### 2.2 Derived text
 
-Start with the definition, then place it on a real screen. This definition is Derive it. If the label is only Pickup: plus the place, compute it while rendering. Do not store it. Uber's label function returns pickup: plus the variable. There is no second useState. A stored label that still says Home after setPickup to Airport is a stale copy. Derive during render unless the calculation is expensive enough to memoize, which is a later concern. When you speak, keep the source separate from a derived label.
+If a label is simply `"pickup:"` plus the current place, compute it directly during render instead of storing it in a second `useState`. Our Uber `label()` function returns `"pickup:" + pickup` on the fly with no extra state variable. Stored derived state easily goes stale—compute it during render unless the calculation is expensive enough to need memoisation later.
 
-In review, hunt for this pattern first. An effect copies pickup into label state after every change. That effect is a sync bug waiting to miss one update. Delete the effect and the extra state. Compute the label. An Uber subtitle that lags one place behind the pin was stored state. I compute derived text during render. I do not sync it with an effect.
+In code reviews, delete any `useEffect` that copies `pickup` into a separate `label` state after every change. That pattern is a sync bug waiting to lag behind an update—an Uber subtitle should be computed directly during render rather than synced via an effect.
 
 ## 3. How far up
 
 ### 3.1 The closest parent
 
-Closest parent is the idea to name first. Lift only to the closest parent of the children that need the value. Higher than that widens every update. Uber can keep pickup in the trip screen, not in the whole app, if only the map and the form need it. If a settings page re-renders when the pickup changes, the state was lifted too far. Props through one or two levels are normal. Context is for a value many distant branches read. When you speak, keep the closest parent separate from the app root.
+Lift state only to the closest common parent of the children that need it; lifting any higher widens unnecessary re-renders. An Uber `pickup` belongs in the trip screen rather than the app root if only the map and form use it. Passing props down one or two levels is completely normal, while Context is reserved for values read by many distant branches.
 
-Retire this slip before it becomes a habit. Every piece of state is placed in the root component on day one. The root then renders the whole tree for a keystroke in one form. Start local. Lift when a second component needs the value. An Uber promo field can stay inside its form until the receipt must show it. I lift to the closest parent, and only when a second child needs the value.
+Do not put every piece of state in the root `App` component on day one, or a single keystroke in one form will re-render the entire component tree. Start local, and lift to the closest parent only when a second child actually needs the value.
 
 ### 3.2 Drilling
 
-Give the picture a name before you touch the tools. The name is Prop drilling. Prop drilling is passing a prop through components that do not use it, only so a deeper child can. Uber might pass setPickup through a layout that only places the form. That one extra hop is still fine. Count the hops. A handful of props is clearer than a context nobody can trace. The context chapter is the next tool when many branches read the same user or theme. When you speak, keep a few props separate from context.
+Prop drilling means passing a prop through intermediate components that do not use it themselves just to reach a deeper child. Uber might pass `setPickup` through a layout wrapper that only positions the form, and one or two extra hops are completely fine—a handful of explicit props is often clearer than Context, which is covered in the next chapter.
 
-Say the trap out loud so you can hear it. A context is added for one pickup shared by two siblings. Context hides the data flow. The parent already can see both children. Lift to that parent and pass props. An Uber trip screen does not need an app-wide pickup context. I pass props for a short hop. I reach for context when many distant readers need the same value.
+Avoid reaching for Context just for one `pickup` shared by two siblings under a nearby parent. Context hides the explicit data flow when a parent can already see both children—pass props for short hops, and save Context for many distant readers.
 
 ## 4. How to say it
 
 ### 4.1 Home to Airport
 
-One case you can retell is enough to show that you understand The example. Say: the pickup lives in the parent, the form calls setPickup, and the map reads pickup. One variable, two views. Uber's prints Home then Airport are that story. Add that a derived label is computed, not stored. If they ask how far, say the closest parent. When you speak, keep one variable separate from two views.
+You can explain lifting state cleanly with the Uber example: `pickup` lives in the parent, the form calls `setPickup`, and the map reads `pickup`—one variable, two views. Add that derived labels are computed during render rather than stored, and that state is lifted only to the closest common parent.
 
-Write the wrong move down, then replace it. The answer says we use Redux for any two components. A parent is enough for two children. A library is optional. Show the lift first. An Uber interview can be answered with Home and Airport and no library name. Two children share a parent variable. I pass the value and the setter down.
+Do not jump straight to "we use Redux for any two components." Two sibling children only need a shared parent passing value and setter props—external libraries are optional.
 
 ### 4.2 The model
 
-Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in uses a variable in an outer function. React uses useState in the parent component. The ownership story matches. LiftPickup.js and ShareText.js are the Uber models. Do not copy the let into a module scope for a real app. That would share one pickup across every trip. Each parent instance should own its state, which real useState does. When you speak, keep the model separate from useState.
+The Node stand-in keeps `pickup` in an outer function variable, whereas real React uses `useState` inside the parent component—the ownership model is identical. `LiftPickup.js` and `ShareText.js` model parent-owned state without a browser.
 
-In review, hunt for this pattern first. The sample variable is described as a global store for the company. It is a lesson variable inside one function. Call it the parent's state. Uber here is a picture of a pickup shared by two views. The variable stands in for parent state. It is not a global store.
+Never copy a module-level `let` into a real React app expecting it to act like component state, or every trip screen on the page will share one global `pickup`. Real `useState` isolates state per parent component instance.
 
 ## Speak it
 

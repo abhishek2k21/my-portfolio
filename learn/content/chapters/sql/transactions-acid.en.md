@@ -9,25 +9,22 @@ code: java
 
 ## Why it matters
 
-You move money between two accounts. One write takes 30 away. The other write adds 30. Both writes belong in one group. If the process stops in the middle, a half-finished balance should not stay in the table. That is why the database gives you a transaction. Where you'll see this in a real job: a transfer, a seat booking, and a stock decrease all stand on this group. An interviewer asks what a dirty read is, and why READ COMMITTED blocks it.
+When you transfer money between two accounts, one write subtracts 30 and the other adds 30—both belong in a single atomic unit. If the process crashes halfway through, a half-finished balance must never remain in the table, which is why databases provide transactions. In a real-world job, money transfers, seat bookings, and inventory deductions all rely on transactions; in interviews, you will be asked what a dirty read is and why `READ COMMITTED` blocks it.
 
 ## Definition
 
-A transaction is a group of writes that all succeed or all roll back. A half-finished result does not commit. ACID names the four promises.
+A **transaction** is a group of writes that either all succeed together or all roll back together, ensuring a half-finished state is never committed. **ACID** summarizes the four guarantees a transaction provides:
 
-A is atomicity. The group stays whole, or the group goes away. In this script, 30 leaves id 1 and 30 arrives in id 2. ROLLBACK removes both updates.
+- **Atomicity (A):** The group is all-or-nothing. In this script, 30 is subtracted from `id` 1 and added to `id` 2, and `ROLLBACK` undoes both updates.
+- **Consistency (C):** Table constraints and rules still hold after commit; if a check fails, the commit is aborted.
+- **Isolation (I):** Concurrent transactions do not expose unfinished work to each other at `READ COMMITTED`. Reading another transaction's uncommitted write that later rolls back is called a **dirty read**.
+- **Durability (D):** Once `COMMIT` succeeds, the change is permanently recorded and survives process restarts.
 
-C is consistency. The rules on the table still hold after commit. If a check fails, the commit does not happen.
+Isolation levels control what concurrent transactions can see: `READ UNCOMMITTED` can allow dirty reads, `READ COMMITTED` only shows committed rows (blocking dirty reads), `REPEATABLE READ` gives a transaction a consistent snapshot so re-reading a row returns the same value, and `SERIALIZABLE` behaves as if transactions ran one after another.
 
-I is isolation. Two transactions can run at the same time. At READ COMMITTED you do not see the other one's unfinished work. A dirty read is seeing another transaction's write that later rolls back. That number never committed.
+Postgres and MySQL differ in their defaults here. Postgres defaults to `READ COMMITTED` and treats `READ UNCOMMITTED` the same way, so it never prints the uncommitted `40` and instead returns the last committed `100`. MySQL InnoDB defaults to `REPEATABLE READ`, so a dirty read can only occur on MySQL if you explicitly drop to `READ UNCOMMITTED`. In the Java example below, H2 opens two connections and can show the dirty `40` at `READ UNCOMMITTED`—treat that `40` as H2's `READ UNCOMMITTED` behavior, not Postgres.
 
-D is durability. After COMMIT the engine has recorded the change. Restart the process, and the committed row is still there.
-
-READ UNCOMMITTED can allow a dirty read. READ COMMITTED shows committed rows, and it blocks a dirty read. REPEATABLE READ can give the same transaction a snapshot, so a second read of the same row stays on the old value. SERIALIZABLE runs transactions as if they went one after another.
-
-Postgres and MySQL differ here. The Postgres default is READ COMMITTED. Postgres runs READ UNCOMMITTED as READ COMMITTED, so it does not print the uncommitted 40. It shows the last commit, 100. The MySQL InnoDB default is REPEATABLE READ. On MySQL a dirty read can happen only at READ UNCOMMITTED. H2 opens two connections, so it can show the dirty 40. Treat that 40 as an H2 result at READ UNCOMMITTED.
-
-This SQLite script has one connection. The SELECT runs after ROLLBACK. A dirty read needs a second connection in the middle. That picture is in the H2 program.
+This SQLite script uses a single connection where `SELECT` runs after `ROLLBACK`; demonstrating a dirty read requires a second concurrent connection mid-transaction, which the H2 Java program illustrates.
 
 :::diagram
 title: READ COMMITTED blocks a dirty read
@@ -37,7 +34,7 @@ lane: READ UNCOMMITTED | can see 40 | dirty read
 lane: READ COMMITTED | sees 100 | dirty read blocked
 :::
 
-BEGIN opens the group. COMMIT keeps the group. ROLLBACK removes the group. With auto-commit on, each statement is its own small group. In Java, auto-commit is on by default. `setAutoCommit(false)` opens one longer group. The JDBC chapter shows this rollback from Java again.
+`BEGIN` starts a transaction, `COMMIT` saves all its writes, and `ROLLBACK` undoes them. When auto-commit is enabled, every single statement is its own tiny transaction. In Java, auto-commit is on by default, so calling `setAutoCommit(false)` opens a multi-statement transaction—something you will see again in the JDBC chapter.
 
 ## Example
 

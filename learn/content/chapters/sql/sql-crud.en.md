@@ -9,19 +9,19 @@ code: none
 
 ## Why it matters
 
-A table that never changes is only a list you read once. You add a dish, you change a price, and you remove a dish that is gone. Those three writes are INSERT, UPDATE, and DELETE. SELECT is the read that shows what the write did. Where you'll see this in a real job: a counter changes idli from 40 rupees to 50, and the next read must show 50, not the old 40. An interviewer asks what a missing WHERE does before they ask about a join.
+A table that never changes is just a static list you read once. In practice, you constantly add new dishes, update prices, and remove dishes that are no longer served—using `INSERT`, `UPDATE`, and `DELETE`, with `SELECT` to verify what changed. In a real-world job, when a counter updates `idli` from 40 rupees to 50, the very next read must return 50 instead of the stale 40; in interviews, you are often asked what happens when you forget a `WHERE` clause before you are even asked about joins.
 
 ## Definition
 
-CRUD is the four jobs on a row. Create adds a row. Read returns rows. Update changes columns in the rows that match. Delete removes the rows that match. In SQL those words are INSERT, SELECT, UPDATE, and DELETE.
+CRUD stands for the four basic operations on a table's rows: **Create** adds a row (`INSERT`), **Read** returns rows (`SELECT`), **Update** modifies columns in matching rows (`UPDATE`), and **Delete** removes matching rows (`DELETE`).
 
-The input in both scripts is the same menu. id 1 is dosa at 120. id 2 is idli at 40. The first script changes only idli. The second script removes only idli. Each script gets a new SQLite database, so the delete does not start from the updated price. It starts again from 40.
+Both scripts in this chapter start from the same menu: `id` 1 is `dosa` at `120`, and `id` 2 is `idli` at `40`. The first script updates only `idli`, while the second deletes only `idli`. Because the build runs each script against a fresh SQLite database, the delete script starts from `40` again rather than from the updated `50`.
 
-WHERE names the rows. WHERE id = 2 means the row whose primary key is 2. A missing WHERE on UPDATE changes every row. A missing WHERE on DELETE removes every row. The = in WHERE is a comparison. The change itself is SET. SET price = 50 writes 50 into the price column of the matched row.
+The `WHERE` clause picks which rows to touch—for example, `WHERE id = 2` targets only the row whose primary key is `2`. Leaving out `WHERE` on an `UPDATE` modifies every row in the table, and leaving it out on a `DELETE` wipes out every row. Inside `WHERE`, `=` is a comparison operator, whereas the assignment itself uses `SET`: `SET price = 50` writes `50` into the `price` column of each matched row.
 
-Postgres can add RETURNING to an INSERT, an UPDATE, or a DELETE and send the touched row back in that same statement. SQLite can do that too. MySQL cannot. These scripts do not use RETURNING. They run a SELECT after the change. That SELECT is the output you can trust on MySQL, on Postgres, and on SQLite.
+Postgres and SQLite both support adding `RETURNING` to `INSERT`, `UPDATE`, or `DELETE` so the modified row comes back in the same statement, whereas MySQL does not. To keep the examples portable across MySQL, Postgres, and SQLite, these scripts avoid `RETURNING` and run a `SELECT` right after the write instead.
 
-A primary key still identifies one row. INSERT of id 1 a second time fails, because dosa already owns 1. UPDATE does not add a row. DELETE does not leave the row with an empty price. The row is gone.
+As always, the primary key still uniquely identifies each row: inserting `id` 1 a second time fails because `dosa` already owns `1`. `UPDATE` modifies existing rows without adding new ones, and `DELETE` removes the row completely rather than leaving it behind with an empty price.
 
 ## Example
 

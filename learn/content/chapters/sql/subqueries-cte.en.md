@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-Some questions are two steps. First keep the expensive dishes. Then read that short list. You can nest the first step inside the second. A common table expression gives the inner result a name, so the outer query reads the name instead of a pile of parentheses. Where you'll see this in a real job: a report builds a filtered set once and then sorts or joins it. An interviewer asks whether that name is a real table that stays after the statement.
+Some queries are naturally two-step problems: first isolate the expensive dishes, then read from that shortlist. While you can nest the first query inside the second, a Common Table Expression (CTE) gives the inner result a clean name so the outer query reads like plain English instead of a tangle of parentheses. In a real-world job, reports often build a filtered dataset once and then sort or join it; in interviews, you will be asked whether that CTE name behaves like a real table that persists after the query finishes.
 
 ## Definition
 
-A subquery is a query inside a query. The inner query produces rows. The outer query uses those rows. A common table expression, written with WITH, names the inner result for the rest of that one statement. The name in this script is costly.
+A subquery is simply a query nested inside another query, where the inner query produces rows for the outer query to consume. A Common Table Expression—written with `WITH`—assigns a temporary name to that inner result for the remainder of that single statement; in this script, that name is `costly`.
 
-costly is not a stored table. CREATE TABLE would store a table. WITH does not. When the statement ends, costly is gone. The next statement cannot SELECT from it unless it defines the name again. MySQL 8, Postgres, and SQLite accept WITH. MySQL 5.7 does not. Recursive WITH, which walks a tree of rows, is a later tool. This CTE is one filter with a name.
+`costly` is not a stored table. Unlike `CREATE TABLE`, `WITH` does not persist anything—as soon as the statement finishes, `costly` disappears, so the next statement cannot `SELECT` from it unless it defines it again. MySQL 8, Postgres, and SQLite all support `WITH`, whereas older MySQL 5.7 does not. (Recursive `WITH` for walking tree structures is covered later; here the CTE is just a named filter.)
 
-The inner query reads dish and keeps rows whose price is at least 100. dosa at 120 passes. idli at 40 fails and never enters costly. The outer query reads name and price from costly and sorts by name. One row comes back, dosa|120. The same rows would come from SELECT name, price FROM dish WHERE price >= 100. The name is there so a reader can see the step. When an inner query is used twice, the name also saves repeating it. This script uses costly once.
+In this script, the inner query scans `dish` and keeps rows where `price >= 100`: `dosa` at `120` passes, while `idli` at `40` fails and never enters `costly`. The outer query then reads `name` and `price` from `costly` and sorts by `name`, returning `dosa|120`. You would get the exact same output from `SELECT name, price FROM dish WHERE price >= 100`, so the CTE's value here is readability—and when an inner query is referenced multiple times, naming it also avoids repeating the logic.
 
-You can put a subquery in FROM without WITH. That form has no name, or it has a name only at the end of the parentheses. WITH puts the name first, which is easier to read. A subquery in WHERE can return one value, as in price >= (SELECT MAX(price) FROM dish). This script does not do that. It filters into a named set and then reads the set.
+You can also place an unnamed subquery directly inside `FROM`, or put a scalar subquery inside `WHERE` (such as `price >= (SELECT MAX(price) FROM dish)`). `WITH` simply puts the name up front, which makes multi-step queries much easier to read.
 
 ## Example
 

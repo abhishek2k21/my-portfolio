@@ -9,27 +9,19 @@ code: java
 
 ## Why it matters
 
-Java program table ko khud nahi padhti. Woh SQL likhti hai aur database se jawab leti hai. Bina JDBC ke aap string jod kar driver ko bhejte ho, aur ek quote poori query ka matlab badal deta hai. Asli job mein login, search, aur fee update isi call se jaate hain. Interviewer poochta hai ki `?` quote ko SQL text se alag kyun rakhta hai, aur rollback 100 aur 40 kyun wapas laata hai.
+Java program database table ko khud nahi padh sakta—woh driver ke zariye SQL bhejta hai aur jawab wapas leta hai. Agar aap JDBC ko sahi se use karne ke bajay user input ko seedhe SQL string mein jod dein, to ek single quote poori query ka matlab badal sakta hai. Real-world job mein login, search, aur fee updates sab isi layer se hokar guzarte hain; interviews mein poochha jaata hai ki `?` quote ko SQL syntax se alag kaise rakhta hai aur rollback `100` aur `40` ko wapas kaise laata hai.
 
 ## Definition
 
-JDBC woh Java library hai jo SQL database ko bhejti hai. Aap Java mein rehte ho. Database SQL mein rehta hai. JDBC beech ka pul hai. Char objects yaad rakho. Connection database se baat kholta hai. Statement ek SQL string bhejta hai. PreparedStatement `?` wali query bhejta hai, aur value alag se baandhta hai. ResultSet rows wapas laata hai.
+**JDBC** woh standard Java library hai jo database ko SQL bhejti hai aur result wapas laati hai—aap Java mein rehte hain, database SQL mein rehta hai, aur JDBC dono ke beech pul ka kaam karta hai. Isme chaar main objects hote hain: `Connection` database se session kholta hai, `Statement` ek plain SQL string bhejta hai, `PreparedStatement` `?` placeholders wali query bhejta hai aur values alag se bind karta hai, aur `ResultSet` aayi hui rows ko padhta hai.
 
-Connection URL se banta hai. Is chapter ka URL H2 memory database hai, `jdbc:h2:mem:...`. Process band hote hi woh database jaata hai. MySQL ka URL `jdbc:mysql://host/db` jaisa hota hai. Driver class `com.mysql.cj.jdbc.Driver` hai. Postgres ka URL `jdbc:postgresql://host/db` jaisa hota hai. Driver class `org.postgresql.Driver` hai. PreparedStatement ke calls ki shape wahi rehti hai. Badalta hai jar aur URL. `setString` aur `executeQuery` dono engines pe same dikhte hain.
+`Connection` ek JDBC URL se banta hai. Is chapter mein in-memory H2 database (`jdbc:h2:mem:...`) use hua hai jo process band hote hi mit jaata hai, jabki MySQL ka URL `jdbc:mysql://host/db` (`com.mysql.cj.jdbc.Driver`) aur Postgres ka `jdbc:postgresql://host/db` (`org.postgresql.Driver`) hota hai. Sirf JAR aur URL badalte hain; `PreparedStatement` ke calls jaise `setString` aur `executeQuery` teeno engines par bilkul same rehte hain.
 
-`?` placeholder hai. Number 1 se shuru hota hai, 0 se nahi. `setString(1, name)` pehli jagah pe value rakhta hai. Driver value ko SQL text mein quote karke nahi jodta. Woh value ko alag packet mein bhejta hai. Database use data maanta hai, command nahi.
+Placeholders (`?`) 1 se shuru hote hain (0 se nahi), isliye `setString(1, name)` pehle `?` mein value daalta hai. Driver value ko SQL string mein quotes laga kar nahi jodta, balki alag se bhejta hai taaki database use sirf data maane, command nahi. Unsafe version mein `x' OR '1'='1` jodne par SQL `WHERE name = 'x' OR '1'='1'` ban jaati hai, jahan pehla quote jaldi band ho jaata hai aur `OR '1'='1'` har row ke liye true hokar Asha aur Rahul dono ko lauta deta hai. `PreparedStatement` mein wahi string ek literal naam ki tarah jaati hai, jisse koi student match nahi hota aur count `0` aata hai.
 
-Buri query string jodti hai. Naam hai `x' OR '1'='1`. SQL ban jaata hai `WHERE name = 'x' OR '1'='1'`. Pehla quote band ho jaata hai. `OR '1'='1'` hamesha sach hai. Isliye Asha aur Rahul dono wapas aate hain. Prepared statement wahi naam value ki tarah bhejti hai. Koi student us poore naam se nahi hai. COUNT 0 hai.
+Java mein auto-commit by default on hota hai, jisse har statement apna alag transaction hota hai. `setAutoCommit(false)` call karke aap kai statements—jaise do `UPDATE`s—ko ek hi transaction mein daal sakte hain, jahan `rollback()` dono ko hata kar `100` aur `40` wapas laata hai (jabki `commit()` unhe save kar deta). Kyunki H2 ek hi transaction mein DDL ko bhi roll back kar sakta hai, isliye `CREATE` aur `INSERT` pehle auto-commit on rehte hue chalte hain, aur uske baad `setAutoCommit(false)` update transaction shuru karta hai.
 
-Auto-commit Java mein default on hota hai. Har statement apna chhota group hota hai. `setAutoCommit(false)` ek lamba group kholta hai. Do UPDATE us group mein hain. `rollback()` dono hata deta hai. Print 100 phir 40 hai. `commit()` group ko rakhta. Is program mein commit nahi hai, rollback hai.
-
-H2 DDL ko usi transaction mein roll back kar sakta hai. Isliye CREATE aur INSERT pehle chalte hain, jab auto-commit abhi on hai. Phir auto-commit band hota hai, aur sirf UPDATE group mein aate hain. Comment program mein yahi kehta hai.
-
-ResultSet pe `next()` agali row pe le jaata hai. `getString` aur `getInt` column padhte hain. Column number 1 se shuru hota hai. try-with-resources connection aur statement band karta hai, method ke end pe. Khula connection pool baad mein chhota pad jaata hai. Is lesson mein pool nahi hai. Ek connection kaafi hai.
-
-SQLException checked exception hai. Is code mein `throws Exception` hai, isliye main use pakadta nahi. Asli app use pakadti hai aur user ko SQL text nahi dikhati. Galat URL, galat password, aur band database teeno SQLException de sakte hain. Message padho. Query ko andha dobara mat chalao.
-
-MySQL aur Postgres is Java shape pe agree karte hain. Woh identifier case, LIKE, aur default isolation pe alag hain, jaise pehle chapters mein tha. JDBC un farak ko chhupata nahi. Woh sirf SQL ko safar karata hai. SQL galat ho to driver error laata hai. SQL sahi ho to rows aati hain.
+`ResultSet` par `next()` agli row par jaata hai aur `getString`/`getInt` 1-indexed columns padhte hain. Resources ko `try-with-resources` mein rakhne se block khatam hote hi `Connection` aur statements apne aap close ho jaate hain (jisse pooled apps mein connection leak nahi hota). `SQLException` ek checked exception hai—demo mein `throws Exception` likha hai, lekin production code ise catch karke safely handle karta hai aur user ko raw SQL nahi dikhata. Yaad rakhein ki JDBC sirf aapki SQL ko database tak pahunchata hai, isliye MySQL aur Postgres ke differences (identifier case, `LIKE`, default isolation) ab bhi laagu rehte hain.
 
 ## Example
 

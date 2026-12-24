@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Writing the note does not finish a bug. A change arriving does not finish it either. Closed is real when someone checks that change on the same steps. Severity and priority are not one word. An interviewer asks for the order of the states and the difference between those two. Where you'll see this in a real job: a wrong total can be high severity and still not be today's first fix, because checkout still completes.
+Simply writing a bug note does not finish the bug, and a developer pushing a fix does not close it either. A bug is only truly closed when someone verifies that fix by running the exact same steps on the new build. Just as important, severity and priority are not the same thing—interviewers routinely ask for both the exact order of bug states and the difference between those two terms. On a real team, a wrong fee total can carry high severity and still not be today's top fix if checkout continues to complete.
 
 ## Definition
 
-The bug life cycle is the named states a bug moves through. The English term is bug life cycle. The path is new, open, fixed, retest, closed. New means the note is written. Open means someone is working on it. Fixed means a change has arrived. Retest means someone is checking that change. Closed means the check matched the expected result.
+The bug life cycle is the set of named states a bug moves through from discovery to verification: **new**, **open**, **fixed**, **retest**, and **closed**. *New* means the note has been logged, *open* means someone is actively working on it, *fixed* means a code change has arrived, *retest* means a tester is verifying that change, and *closed* means the retest matched the expected result.
 
-Severity is how bad the bug is. Priority is when you fix it. They are different. Tiny example: a wrong total is high severity, and checkout does not stop today, so the priority is medium.
+Severity measures how bad the bug's impact is, while priority determines when the team should fix it. For example, a wrong fee total has high severity because it affects money, yet if checkout still runs today without blocking users, its priority can remain medium.
 
 ## How it works
 
 ### The names are not feelings
 
-States are named because "done" means something different to each person. At new there is only the note. Work has not started. At open someone owns it. At fixed a code change has arrived. Fixed does not mean the bug is gone. The change can miss the rule. That is why the next state is retest. Retest walks the same steps and the same data on the new build. Closed happens when that retest sees the expected result. Skip the retest and closed is a guess. A guess is not a release record.
+States have explicit names because "done" means something completely different to a developer than it does to a tester. At `new`, only the bug note exists and work hasn't started yet; at `open`, someone owns the investigation. At `fixed`, a code change has arrived, which does not automatically mean the bug is gone—the change can still miss an edge case or misunderstand the rule. That is why the next state is `retest`, where a tester runs the same steps with the same data on the new build. `closed` only happens when that retest confirms the expected result; skipping `retest` turns `closed` into a guess rather than a release record.
 
-If retest fails, do not write closed. The bug goes back to the work. Open a new bug when the symptom is different. If the same wrong total shows up again, the same bug is still alive. Some teams put more names between these five. These five are enough for this lesson, because the difference is this: a change arriving and a check of that change are different states. The model prints the whole path on one line, so nobody says closed immediately after fixed.
+If the retest fails, never mark the bug `closed`—send it right back to `open` so work continues. Only file a new bug if the symptom itself is completely different; if the same wrong total still appears, the original bug is still alive. Some teams add extra states between these five, but these five capture the essential boundary: a code change arriving and verifying that change are two separate states, so nobody marks a bug `closed` the moment it is `fixed`.
 
 ### Fixed is not closed
 
-One word for fixed and closed breaks trust. The developer handed over a change, the tester has not run it, and the report says closed. The next release thinks the total is fine. Then the same wrong total returns and nobody knows which build was retested. The expected result of the retest is the one in the bug note. Do not bring a new number from a guess. Keep the data the same too. If the data changed, you may be checking a second rule and skipping the old bug.
+Treating `fixed` and `closed` as the same thing quickly breaks team trust. Imagine a developer hands over a change, the tester hasn't run it yet, and the ticket already says `closed`. The next release assumes the fee total is accurate, only for the same wrong total to reappear in production with nobody knowing which build was actually checked. During a retest, always use the expected result from the original bug note rather than guessing a new number, and keep the input data identical—changing the data might accidentally test a different rule and let the original bug slip past.
 
-The path is straight when each state means something different. New to open means someone is looking at the work. Open to fixed means a change arrived. Fixed to retest means the check started. Retest to closed means the check matched the expected result. If a state is skipped, write which one. Writing closed in silence makes the path a lie.
+The workflow stays honest when every state carries a clear meaning: `new` to `open` means someone picked up the work, `open` to `fixed` means a change arrived, `fixed` to `retest` means verification started, and `retest` to `closed` means the check matched the expected result. If a state ever gets skipped, document why—marking a bug `closed` silently makes the audit trail a lie.
 
 ### Severity and priority
 
-Severity is the impact. A wrong total is high severity because the user sees a false fee. That is bad even when the checkout button still works. Priority is the order. Checkout does not stop today, so this is not the first fix. Medium priority means it should be fixed, and a bug that stops checkout today comes first. Severity does not move when the calendar moves. Priority can. Tomorrow the same wrong total can block a launch, and the priority can become high. Severity stays high, because the fee is still a lie.
+Severity describes the impact of the bug. A wrong fee total is high severity because the user sees an incorrect price, and that remains serious even when the checkout button still works. Priority describes the scheduling order: since checkout is not blocked today, this is not the first fix in the queue. Medium priority means the team should fix it soon, while a bug that stops checkout today jumps ahead of it. Severity doesn't shift with the calendar, whereas priority can—if that same wrong total blocks a launch tomorrow, its priority rises to high while its severity stays high.
 
-The reverse happens too. A small typo is low severity, because the work does not stop. On launch day that typo on a banner can be high priority, because it is what people will see today. The two numbers are separate lines on one form. One number cannot do both jobs. The model prints `high-severity medium-priority` when the wrong total does not stop checkout today. If `blocksCheckout` were true, the priority would be high. Severity stays high either way.
+The reverse happens just as often: a small typo is low severity because nothing breaks, yet on launch day that typo on a main banner becomes high priority because every visitor will see it immediately. They are two separate fields on the ticket because one label cannot do both jobs. A wrong total that doesn't block checkout is `high-severity medium-priority`; if `blocksCheckout` were true, priority would become high while severity stays high either way.
 
 | | Severity | Priority |
 | --- | --- | --- |

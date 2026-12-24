@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-The expected result is seen with a person's eyes the first time, before any tool. When the login steps are written, the next person walks the same path. When there is a charter, you look in one place and write a note. Without the note the session did not happen. An interviewer asks you to define scripted and exploratory apart. Where you'll see this in a real job: the check you repeat later is the one that was worth seeing once for real.
+Before any automation tool can verify a feature, a human needs to see the expected result with their own eyes at least once. When login steps are written down clearly, anyone on the team can walk that exact path; when you explore under a charter, you focus on one area and capture concrete notes—without a written note, the session might as well not have happened. Interviewers often ask you to contrast scripted and exploratory testing, because on a real team, the checks you eventually automate are the ones worth seeing clearly by hand first.
 
 ## Definition
 
-Manual testing is a check a person runs. The English term is manual testing. Scripted means the steps are already written. You read them and walk them. Exploratory means you follow a charter and write notes. A charter is the short line that says where to look.
+Manual testing is testing performed directly by a person rather than a script runner. In **scripted** testing, the steps and expected results are written ahead of time so you follow them step by step; in **exploratory** testing, you follow a short **charter**—a focused goal stating where to look—and write down notes as you investigate.
 
-Tiny example: a written login case is scripted. On the classroom cart, "size S landed as M" is an exploratory note. Repeat a check later when it will run on every build. A one-time look stays with the person.
+For example, a documented login test case is scripted, whereas writing "size `S` landed as `M`" while inspecting the classroom cart is an exploratory note. Checks that need to run on every build get repeated later, while one-off investigations stay as human notes.
 
 ## How it works
 
 ### A person looks first
 
-Manual comes first because the expected result is not solid until someone has seen it. You can repeat a wrong expected result every day if no eye judged it the first time. A scripted case is the written login: open the page, type the demo user, submit, and see home. You do not add a new step in the middle and call the same case a pass. If the new step is required, update the case and run it again. The actual result is the text on the screen, not only a green dot. "Login works" cannot be judged. Home showed up, and that can be judged.
+Manual testing comes first because an expected result isn't truly solid until a person has seen it behave correctly—otherwise, you can end up repeating a flawed expectation every day. A scripted case like login spells out every action: open the page, enter the demo user, submit, and confirm the home screen appears. You never improvise an extra step mid-run and still mark the original case as passed; if a new step is needed, update the test case first and rerun it. Record what actually appeared on screen rather than a vague "login works," because "home screen text appeared" is verifiable while "works" is not.
 
-Scripted is straight because the next person can walk the same steps. It is weak when the steps say "etc" or the expected result is empty. Etc means the writer does not know either. An empty expected result means pass is different for each reader. Keep the login case small. The password rule and the home screen are two cases. Mix both and a fail will not say which one broke.
+Scripted testing is reliable because anyone can follow the exact same path, though it quickly breaks down if steps say "etc." or leave the expected result blank. "Etc." tells the reader you weren't sure either, and an empty expected result lets every tester invent their own definition of pass. Keep each scripted case small and focused—don't mix password validation rules and home-screen rendering into one case, or a failure won't tell you which part broke.
 
 ### Charter and note
 
-Exploratory is not random clicking. Write the charter first: in this session look at the classroom cart size, and do not open payments. Keep a time box so you do not wander the whole product. When the time ends, stop. Leftover curiosity is the next charter, not extra time on this session. During the session do not write "clicked around". Write what you tried and what showed. The lesson note is one line: `size S landed as M`. That note can become the seed of a bug report. Without a note you moved the mouse, and the session did not happen.
+Exploratory testing is structured investigation, not random clicking. Start by writing a focused charter—such as "inspect the classroom cart size and avoid payments"—and set a time box so you don't wander across the whole product. When the timer ends, stop; any leftover curiosity becomes the next charter rather than extending the current session. During the session, never log "clicked around"—record what you tried and what happened, such as the single-line note `size S landed as M`, which can immediately seed a bug report.
 
-A charter and a scripted case are not enemies. Scripted is where the steps are already solid, such as login. Exploratory is where you are still learning where the size breaks. A new question comes out of exploratory. That question can become the next scripted case when you want to run it again. Both are manual. In both, a person writes the actual result.
+Scripted and exploratory testing complement each other rather than competing. Scripted testing shines where behaviour is already well understood (like login), while exploratory testing shines where you are still discovering how a feature might break (like cart sizing). New questions uncovered during exploration naturally turn into tomorrow's scripted cases whenever they are worth re-running, and in both modes a human records the actual observed result.
 
 ### Repeat it when it is worth repeating
 
-Do not hand every manual check to a repeat run immediately. A one-time look can still have a soft expected result. The check that will run on every build, such as the written login, is worth repeating. The charter that brought one size note stays with the person until that same note is asked for again. Before a repeat, the steps should be short and the expected result should be something a second person can judge. Repeat an expected result of "works" and the wrong check runs every day. The next chapter is the quality of a case. The point here is that a person looks first, and then the check that is worth running again is the one you repeat.
+Don't rush to automate or repeat every manual check on day one, because a first look often has a still-settling expected result. Checks that must hold on every build—like the scripted login flow—are worth repeating regularly, whereas a one-off charter note stays with the tester until that area needs another look. Before repeating any check, make sure its steps are short and its expected result is objective enough for a second person to judge; repeating a vague check like "works" only runs a bad test every day.
 
-Scripted and exploratory take different time. Scripted time is as long as the steps. Exploratory time is the time box you wrote first. Do not call both a one-hour block of "testing". The name tells you whether you are walking a written login or writing a note. The first model prints `scripted:login` when the steps are written. The second prints `exploratory` and that one note. No browser opens here.
+Scripted and exploratory work also measure time differently: scripted time depends on the length of the steps, while exploratory time is governed by your upfront time box. Never lump both under a generic one-hour block of "testing"—naming the mode makes it clear whether you are executing a known checklist (`scripted:login`) or investigating under a charter (`exploratory` with a written note).
 
 | | Scripted | Exploratory |
 | --- | --- | --- |

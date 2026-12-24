@@ -9,17 +9,17 @@ tags: [react, testing, assert, props]
 
 ## Introduction
 
-A component test is the idea to name first. A component test asserts what the user would notice: given these props, the text is this, and given a click, this callback runs with this argument. A Zerodha price of 50 rupees must read Rs 50, and Pay must call onPay with 50. The sample prints pass only when both hold. If you change the text to Rs 51, the throw fires and pass never prints. That is a failing test. This file is a concept-model. CI runs Node, not a browser. A real library renders the component, but the asserts are the same ideas. When you speak, keep the text separate from the click.
+A component test asserts what the user actually observes: given these props, the component renders this text, and given a click, the callback runs with the expected argument. A Zerodha quote of `50` rupees must read `Rs 50`, and clicking Pay must call `onPay` with `50`; our sample prints `pass` only when both assertions hold. If you change the text to `Rs 51`, the assertion throws and `pass` never prints. While a real testing library mounts components in a DOM environment, the assertions themselves follow the exact same ideas. Keep visible text assertions distinct from callback assertions.
 
-Retire this slip before it becomes a habit. The test asserts a private variable name or a CSS class, and breaks when the look changes but the price does not. Those are implementation details. The user sees Rs 50 and cares that Pay sends 50. Assert the visible text and the callback argument. A Zerodha refactor that renames a class should keep the pass line if Rs 50 and the click still hold. I assert what the user sees and what the click sends. I do not assert private names.
+Never assert against private variable names or internal CSS classes, because those are implementation details that break whenever styling changes even though the user still sees `Rs 50` and Pay still sends `50`. Assert visible text and callback arguments so a visual refactor leaves passing tests green.
 
 ## 1. Text and a click
 
 ### 1.1 The output text
 
-Arrange, act, assert is the idea to name first. Arrange the props, act by calling the component, and assert that the returned text is what the user should read. Zerodha's Price({ rupees: 50 }) must equal Rs 50, or the sample throws before pass. One assert, one fact. Do not hide two expectations in a single vague sentence. The concept-model returns a string. A real renderer would let you query that string on the screen. When you speak, keep arrange separate from assert.
+Follow Arrange, Act, Assert: arrange the props, act by calling the component, and assert that the returned text matches what the user should see. Zerodha's `Price({ rupees: 50 })` must equal `"Rs 50"`, or the script throws before printing `pass`. Keep one expectation per assertion rather than hiding two checks inside one vague statement.
 
-Retire this slip before it becomes a habit. The test only checks that the function returns something truthy. Rs 0 and Rs 50 are both truthy strings. The bug slips through. Assert the exact text Rs 50. A Zerodha quote that shows Rs 0 would still pass a truthy check. I assert the exact text the user should see, not merely that a string exists.
+Do not merely check that the returned value is truthy. Both `"Rs 0"` and `"Rs 50"` are truthy strings, so a loose truthy check lets a zero-price bug slip straight through—always assert the exact text `"Rs 50"`.
 
 This file is a concept model, not the real React or Next runtime. The test asserts that the text is Rs 50 and the click sends 50. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -55,17 +55,17 @@ pass
 
 ### 1.2 The click assert
 
-Give the picture a name before you touch the tools. The name is A callback assert. Give the component a fake onPay, run the click, and assert the argument and that the handler returned sent. The Zerodha sample sets paid to 50 and returns sent, then prints pass. If paid stays 0, the click never called onPay. The test should throw. Do not call a real broker. The mock is the boundary. When you speak, keep the mock separate from the argument.
+Pass a mock `onPay` function to the component, trigger the click, and assert both the argument it received and the return value. Our Zerodha sample records `paid = 50`, returns `"sent"`, and prints `pass`; if `paid` stayed `0`, the test throws. Using a mock keeps the test isolated at the component boundary without calling a real broker.
 
-Say the trap out loud so you can hear it. The test clicks and then asserts nothing about onPay. A button that does nothing still lets the test reach pass. Record the argument and assert it. A Zerodha Pay control that forgets to call onPay must fail this test. A click test asserts that the callback ran with the right argument.
+Never trigger a click in a test without asserting what `onPay` received. A broken button whose handler does nothing would still pass—record the argument and assert that a Zerodha Pay button actually invokes `onPay` with the right amount.
 
 ## 2. The empty branch
 
 ### 2.1 Two calls
 
-One case you can retell is enough to show that you understand Both branches. A list component has at least two interesting outputs: empty and ready. Each needs an assert. Zerodha's label([]) is empty and label(["a"]) is ready:1. The sample prints pass after both. A test that only uses one item never sees the empty sentence. Loading and error can be further asserts. Empty is not a stand-in for them. When you speak, keep empty separate from ready.
+A list component has at least two core branches—empty and ready—and each needs its own assertion. Zerodha's `label([])` returns `"empty"` and `label(["a"])` returns `"ready:1"`, and our sample prints `pass` only after verifying both. Loading and error states should also have their own separate assertions rather than being collapsed into empty.
 
-Write the wrong move down, then replace it. The empty assert expects the ready count 0. The product copy for zero items is the word empty, not ready:0, if that is the design. Assert the branch the UI actually renders. A Zerodha watchlist with no symbols should say empty, and the test should expect that word. I assert empty and ready separately, using the words the screen shows.
+Do not assert `"ready:0"` when the UI design specifies `"empty"` for zero items. Always assert the exact branch and wording the UI actually renders on a Zerodha watchlist.
 
 This file is a concept model, not the real React or Next runtime. The test asserts both the empty and ready branches, then prints pass. Read the print as a stand-in for the screen, because CI does not start the framework.
 
@@ -92,37 +92,37 @@ pass
 
 ### 2.2 A throw means fail
 
-Start with the definition, then place it on a real screen. This definition is Fail loud. A failed assert throws. The process exits non-zero. pass is printed only after every assert. If Zerodha's label([]) returned ready:0, EmptyTest.js would throw and would not print pass. Do not catch the assert error and continue to console.log pass. CI treats a throw as a red test. Silence plus pass is green. When you speak, keep a throw separate from pass.
+A failing assertion throws an error and exits non-zero, so `pass` is printed only on the final line after every check succeeds. If `label([])` returned `"ready:0"`, `EmptyTest.js` would throw immediately and never print `pass`. CI treats an uncaught throw as a red test and a clean exit with `pass` as green.
 
-In review, hunt for this pattern first. The catch block prints pass so the script always exits 0. The test can no longer fail, so it protects nothing. Let the throw escape. Print pass only on the last line. A Zerodha suite that always prints pass is not a suite. pass means every assert held. A throw means the test failed.
+Never wrap assertions in a `catch` block that still prints `pass` and exits `0`. A test suite that cannot fail protects nothing—let the throw escape so failures are loud and immediate.
 
 ## 3. What not to assert
 
 ### 3.1 What the user sees
 
-Behaviour is the idea to name first. Assert behaviour: visible text and the result of an action. Leave class names and private fields alone unless they are the product. Zerodha's pass line depends on Rs 50 and paid 50, not on a class called price-lg. After a visual refactor, behaviour tests should stay green. A snapshot of the whole tree fails on spacing. Prefer a text assert. When you speak, keep behaviour separate from a class name.
+Assert user-facing behaviour—visible text and action outcomes—and leave CSS class names and private fields alone unless they are part of the product contract. Zerodha's `pass` depends on `"Rs 50"` and `paid === 50`, not on a `price-lg` class, so behaviour tests remain green after visual refactors.
 
-Retire this slip before it becomes a habit. The test queries a div by a generated class and breaks when CSS modules hash it. The hash is an implementation detail of the build. Query by the text Rs 50 or by a role you would give a real button. A Zerodha button named Pay can be found as a button, not as .btn_a1b2. I assert text and actions. I do not assert generated class names.
+Do not query elements by generated CSS module hashes like `.btn_a1b2`, which break whenever the build changes. Query by visible text like `"Rs 50"` or by accessible role—find a Zerodha Pay button as a button, not by a hashed class name.
 
 ### 3.2 One thing
 
-Give the picture a name before you touch the tools. The name is One behaviour. A focused test fails for one reason. The price text and the empty list can be two tests, as in the two files. PriceTest.js prints pass for the quote and the click. EmptyTest.js prints pass for the branches. If a failure could mean three things, split the test. The samples are small on purpose so the assert is obvious. When you speak, keep one test separate from one reason.
+A focused test fails for one clear reason. Keeping price-and-click checks in `PriceTest.js` and empty-vs-ready checks in `EmptyTest.js` ensures each failure pinpoints the exact broken behaviour.
 
-Say the trap out loud so you can hear it. One script asserts price, empty, login, and colour, and the throw does not say which broke. A long script hides the failed fact in the middle. Keep each file to one behaviour, with the throw message naming actual and expected. A Zerodha failure that only says pass did not print is weaker than a message Rs 51!=Rs 50. One test, one behaviour, and a message that shows actual and expected.
+Avoid stuffing price, empty state, login, and colour checks into one giant test script where a failure hides in the middle. Keep each test focused on one behaviour, with clear actual-vs-expected error messages like `Rs 51!=Rs 50`.
 
 ## 4. A real library
 
 ### 4.1 The same ideas
 
-One case you can retell is enough to show that you understand The same asserts. A real testing library renders, finds Rs 50, clicks Pay, and checks the mock. The ideas match this chapter. Zerodha's Node sample prints pass for those same two facts without starting a browser. When you move to a library, keep the asserts. Change only the way you render and click. CI here cannot mount React, so the concept-model stands in. When you speak, keep the asserts separate from the runner.
+A real testing library renders the component, queries `"Rs 50"`, clicks Pay, and inspects the mock—the exact same assertions our Node model expresses without a browser. When you move to a real test runner, only the rendering and click helpers change while the assertions stay identical.
 
-Write the wrong move down, then replace it. The team waits for a full browser lab before writing any assert. The behaviour can be stated now: props in, text out, click calls back. Write the plain asserts in the model, then port them. A Zerodha price rule does not need a phone to be true. The assert is props, text, and click. The runner can change.
+Do not wait for a full browser lab before writing component assertions. You can define the core contract—props in, text out, click invokes callback—right away and port it to any runner.
 
 ### 4.2 What pass means
 
-Start with the definition, then place it on a real screen. This definition is pass. pass means the asserts in that file all held. It does not mean the whole app was clicked by a person. PriceTest.js prints pass for Rs 50 and the pay click. EmptyTest.js prints pass for empty and ready. Read the asserts above the print. The word pass alone is not the specification. The concept-model comment tells you the limit: no React renderer, no browser. When you speak, keep the asserts separate from the word pass.
+`pass` simply means every assertion in that test file held; it does not mean a human clicked through the entire app. `PriceTest.js` verifies `"Rs 50"` and the pay click, while `EmptyTest.js` verifies `"empty"` and `"ready:1"`.
 
-In review, hunt for this pattern first. A chapter is trusted because it says pass, without reading which facts were checked. pass is the result. The asserts are the meaning. Read the if statements. They are the test. Zerodha's pass line is only true because Rs 50, sent, and paid 50 were checked. pass means the asserts held. I can point at each assert.
+Never trust a `pass` log without reading the assertions above it. `pass` is just the final output—the `if` statements and `assertEqual` calls above it are the actual specification.
 
 ## Speak it
 
