@@ -85,7 +85,7 @@ Saying *"Java is just interpreted"* ignores `javac` and bytecode; saying *"Java 
 
 ## Example
 
-Guess the output. The program prints two lines about the pipeline. It does not print the source code.
+Guess the output before looking: this program prints two lines describing the pipeline, not the source code itself.
 
 ```java RunNote.java run
 public class RunNote {
@@ -104,9 +104,9 @@ Source compiled
 JVM is running this class
 ```
 
-Those lines appear only after `javac` has written `RunNote.class` and `java RunNote` has started the JVM. If you delete the class file and run `java` again, the JVM has nothing to load. The source can still sit in the folder, unused.
+Those lines appear only after `javac` has written `RunNote.class` and `java RunNote` has started the JVM. If you delete the `.class` file and run `java` again, the JVM has nothing to load even though the `.java` source is still sitting in the folder.
 
-A second program names the three stages in order. Guess which word is last.
+A second program names the three stages in order—guess which word prints last.
 
 ```java ClassSteps.java run
 public class ClassSteps {
@@ -127,45 +127,45 @@ public class ClassSteps {
 3 run
 ```
 
-The numbers are just text. The order matches the real pipeline. You write source. `javac` makes bytecode. The JVM runs it. The print happens at stage 3, which is why you see all three lines together.
+Here the numbers are just text, but the order matches the real pipeline: you write source, `javac` produces bytecode, and the JVM runs it. All three lines print together at stage 3 once the JVM executes `main`.
 
 ### Try it yourself
 
-After a successful `javac RunNote.java`, rename `RunNote.java` to `notes.txt` and run `java RunNote` without compiling again. What still works?
+After a successful `javac RunNote.java`, rename `RunNote.java` to `notes.txt` and run `java RunNote` without recompiling. What still works?
 
 :::answer
-`java RunNote` still runs if `RunNote.class` is in the folder. The JVM reads the class file, not the source name. Compiling again will fail until the source file is named `RunNote.java` once more, because `javac` needs the source.
+`java RunNote` still runs as long as `RunNote.class` is in the folder, because the JVM reads the `.class` bytecode file rather than the `.java` source file. However, recompiling will fail until the source file is named `RunNote.java` again, because `javac` needs the `.java` source.
 :::
 
 ## Common mistakes
 
-- Calling `javac` the JVM. `javac` compiles. The JVM runs the class file. The `java` command starts that JVM.
-- Copying only the `.java` file to a machine that has a runtime and no compiler, then expecting `java HelloCampus` to compile it for you. It will not.
-- Adding `.class` on the run command. `java RunNote.class` looks for a class with a broken name.
-- Telling an interviewer the CPU understands Java source. The CPU runs native code. The JVM builds that code from bytecode, or interprets the bytecode.
+- Calling `javac` the JVM: `javac` is the compiler that creates `.class` files, while `java` launches the JVM to execute them.
+- Copying only the `.java` file to a server that has a runtime but no compiler, then expecting `java HelloCampus` to compile it—it will fail because the JVM only runs `.class` files.
+- Adding `.class` to the run command: `java RunNote.class` fails because `java` expects a class name (`RunNote`), not a file extension.
+- Telling an interviewer that the CPU understands Java source directly: the CPU runs native machine code, which the JVM produces or executes from bytecode.
 
 ## Summary
 
-- **Flow.** `javac` turns source into a class file of bytecode. The JVM runs that file.
-- **JVM.** The JVM is the program that executes bytecode on one operating system. It is not the language.
-- **JRE.** The JRE names the runtime bundle: a JVM and the libraries, without the compiler as its purpose.
-- **JDK.** The JDK is what you install to learn. It can compile and run. Both version commands should say 21.
-- **Portability.** The same class file can run on another OS when a compatible JVM is there.
+- **Flow:** `javac` compiles `.java` source into a `.class` bytecode file, and the JVM executes that bytecode.
+- **JVM:** The engine that executes bytecode on an operating system—it is not the Java language itself.
+- **JRE:** The runtime bundle containing the JVM and standard libraries needed to run built programs, without a compiler.
+- **JDK:** The full developer toolkit you install to write, compile (`javac`), and run (`java`) Java programs.
+- **Portability:** The same `.class` bytecode file can run on any OS that has a compatible JVM installed.
 
-Next you open the file and name each piece of the program: the class, `main`, and `System.out.println`. The pipeline stays. The shape of the text is the new idea.
+Next, you will open a `.java` file and name each piece of its structure—the class, `main`, and `System.out.println`—building on this pipeline.
 
 ## Practice
 
-1. A lab PC runs `java RunNote` and prints the two lines. `javac` is not installed. Which file must be in the folder?
+1. A lab PC runs `java RunNote` and prints the two lines, even though `javac` is not installed. Which file must be in the folder?
 
 :::answer
-`RunNote.class` must be there. The JVM loads bytecode. The source file is optional on a machine that only runs. You cannot change the text and rebuild until a JDK, and therefore `javac`, is available.
+`RunNote.class` must be present in the folder because the JVM loads compiled bytecode. The `.java` source file is optional on a runtime-only machine, though you cannot edit and rebuild the program until a JDK with `javac` is installed.
 :::
 
-2. You compile on your laptop and copy `HelloCampus.class` to a Linux lab machine that has a JVM. Do you need to rewrite the source for Linux?
+2. You compile on your laptop and copy `HelloCampus.class` to a Linux machine that has a JVM installed. Do you need to rewrite the source for Linux?
 
 :::answer
-No. The class file is the portable form. The Linux machine needs a compatible JVM, then `java HelloCampus`. You rewrite source when the program itself must change, not when the operating system changes and a JVM is already installed.
+No. The `.class` bytecode file is portable across operating systems—as long as the Linux machine has a compatible JVM, `java HelloCampus` will run it. You only rewrite source code when the program's logic needs to change, not when the OS changes.
 :::
 
 ## Interview Q&A
@@ -173,29 +173,29 @@ No. The class file is the portable form. The Linux machine needs a compatible JV
 :::qa
 What is the difference between the JDK, the JRE, and the JVM?
 ---
-The JVM executes bytecode. The JRE is the runtime bundle around a JVM and the standard libraries, so a compiled program can run. The JDK adds the compiler, `javac`, so you can create those class files. A learning laptop wants a JDK. A machine that only runs a build needs a runtime.
+The **JVM** is the engine that executes bytecode. The **JRE** is the runtime bundle containing the JVM plus standard libraries so compiled programs can run. The **JDK** includes the runtime plus developer tools like `javac` so you can also compile source files—use a JDK on your dev machine and a runtime on production servers.
 :::
 
 :::qa
 Why does Java compile to bytecode instead of straight to a Windows executable?
 ---
-Bytecode is a stable middle form. Each operating system supplies its own JVM, and that JVM runs the same class file. You avoid a separate source rewrite for each OS. The cost is that a JVM must be present. There is no magic file that runs on a machine with nothing installed.
+Bytecode is a portable intermediate format: each operating system has its own JVM implementation that can run the exact same `.class` file, avoiding separate source rewrites per OS. The trade-off is that a compatible JVM must be installed on the target machine.
 :::
 
 :::qa
 What does the java command actually start?
 ---
-It starts the JVM and tells it which class to load. `java RunNote` loads `RunNote.class` and calls `main`. It does not open `RunNote.java`. If the class file is missing or stale, the JVM cannot show your latest edit.
+It starts the JVM and tells it which class to load—for example, `java RunNote` loads `RunNote.class` and invokes `main`. It never reads `RunNote.java`, so if the `.class` file is missing or outdated, the JVM cannot reflect your latest source edits.
 :::
 
 :::qa
 Can the same class file run on Windows and on Linux?
 ---
-Yes, when both machines have a compatible JVM. The class file does not contain Windows-only machine code. The JVM on each OS is the part that differs. Copy the `.class` file. Do not expect the source to compile itself on the other side.
+Yes, as long as both machines have a compatible JVM installed. The `.class` file contains portable bytecode rather than OS-specific machine code, while the JVM on each OS handles the platform differences.
 :::
 
 :::qa
 If javac fails, did the JVM crash?
 ---
-No. `javac` failed while checking or translating source, so it did not write a new class file. The JVM has not started that program. Read the compiler message, fix the source, and compile again. Only a successful class file is something the JVM can run.
+No. `javac` failed during compilation because of a syntax or type error, so it never produced a `.class` file and the JVM never started the program. Read the compiler error, fix the source file, and compile again.
 :::

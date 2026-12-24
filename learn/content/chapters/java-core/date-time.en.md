@@ -49,7 +49,7 @@ All of these `java.time` classes are immutable, meaning `plusDays` returns a bra
 
 ## Example
 
-One date, its weekday, one time, and a two-month gap. Guess four lines.
+A fixed date, its day of the week, a time, and a two-month gap. Predict the four lines printed.
 
 ```java TermDay.java run
 import java.time.LocalDate;
@@ -78,9 +78,9 @@ WEDNESDAY
 2
 ```
 
-`of` takes the year, then the month, then the day. December is 12. The printed date is ISO text. 9 December 2026 is a Wednesday. The enum's `toString` is the uppercase name. `LocalTime.of(9, 30)` pads the hour. January to March is two months. Both days are the first. So the day part of the period is zero. `getMonths()` is 2.
+`LocalDate.of(2026, 12, 9)` takes year, month (`12` for December), and day, and prints in ISO-8601 format (`2026-12-09`). `getDayOfWeek()` returns `DayOfWeek.WEDNESDAY`, whose `toString()` prints `WEDNESDAY`. `LocalTime.of(9, 30)` pads the hour to `09:30`, and `Period.between` from January 1 to March 1 yields `2` months and `0` days, so `gap.getMonths()` returns `2`.
 
-`plusDays` returns a new date. The old value stays.
+In the next example, `plusDays(1)` returns a brand-new `LocalDate` while leaving `term` unchanged.
 
 ```java NextDay.java run
 import java.time.LocalDate;
@@ -102,75 +102,75 @@ public class NextDay {
 2026-12-09
 ```
 
-Adding one day produces 10 December, on a new object. `term` is still 9 December. `LocalDate` is immutable. `now()` is not in this program either.
+Adding one day produces `2026-12-10` as a new `LocalDate` object, while `term` stays `2026-12-09` because `java.time` types are immutable.
 
-Try it yourself. `LocalDate.of(2026, 1, 1)` to `LocalDate.of(2026, 3, 1)`. What does `getMonths()` return?
+Try it yourself. For `Period.between(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 1))`, what does `getMonths()` return?
 
 :::answer
-2. The start is included as the beginning and the end is the first of March, two months later. The day fields match, so the period is two months and zero days. getMonths() returns that month field, which is 2. It is not a count of days.
+It returns `2`. From January 1 to March 1 is exactly two months and zero days, so `getMonths()` returns the `months` component (`2`)—it is a calendar month count, not a number of days.
 :::
 
 ## Common mistakes
 
-- Calling `LocalDate.now()` in a sample and expecting yesterday's output tomorrow.
-- Treating month 1 as February, which was the old `Calendar` rule.
-- Using `getMonths()` across a year boundary and forgetting the year field.
-- Storing a time zone inside `LocalDate`. It has none.
-- Using `java.util.Date` for a new attendance field.
-- Printing a `Duration` where the question asked for calendar months.
+- Calling `LocalDate.now()` in a test or sample and expecting the output to stay identical every day.
+- Treating month `1` as February (the old `Calendar` zero-based convention) instead of January.
+- Using `getMonths()` across a multi-year span and forgetting that years are stored separately (use `toTotalMonths()` when years matter).
+- Expecting `LocalDate` to carry a time zone—use `ZonedDateTime` when a zone is required.
+- Using legacy `java.util.Date` for new calendar fields instead of `java.time`.
+- Confusing `Period` (calendar years, months, days) with `Duration` (seconds and nanoseconds).
 
 ## Summary
 
-- **LocalDate.** `of(2026, 12, 9)` is 9 December. The print is `2026-12-09`.
-- **Weekday.** `getDayOfWeek()` prints `WEDNESDAY` for that date.
-- **LocalTime.** `of(9, 30)` prints `09:30`. No date is attached.
-- **Period.** January to March is 2 months. `getMonths()` reads that field.
-- **Clock.** A test builds the value. It does not call `now()`.
+- **`LocalDate`:** `LocalDate.of(2026, 12, 9)` represents 9 December 2026 and prints as `2026-12-09`.
+- **Day of week:** `getDayOfWeek()` returns a `DayOfWeek` enum such as `WEDNESDAY`.
+- **`LocalTime`:** `LocalTime.of(9, 30)` represents 09:30 AM with no date or time zone.
+- **`Period`:** `Period.between(start, end)` measures calendar years, months, and days (`2` months from January 1 to March 1).
+- **Deterministic tests:** Construct fixed values with `of(...)` or inject a `Clock` instead of calling `now()` directly.
 
-Next, those dates can sit in a file. `Path` and `Files` read and write the text.
+Next, you will learn Generics (`<T>`), which lets classes and collections enforce element types at compile time.
 
 ## Practice
 
-1. What does `LocalDate.of(2026, 12, 9)` print, and what does `getDayOfWeek()` print?
+1. What do `LocalDate.of(2026, 12, 9)` and `getDayOfWeek()` print?
 
 :::answer
-2026-12-09, then WEDNESDAY. of takes year, month, day, and month 12 is December. toString is the ISO form with dashes. The weekday enum prints its uppercase name. The month is not zero-based. Month 1 would be January, not February.
+They print `2026-12-09` and `WEDNESDAY`. `LocalDate.of` takes `(year, month, day)` with 1-based months (`12` is December), formats as ISO-8601 `YYYY-MM-DD`, and `getDayOfWeek()` returns the `DayOfWeek` enum constant `WEDNESDAY`.
 :::
 
-2. `Period.between` from 1 January 2026 to 1 March 2026. What is `getMonths()`, and why is a test forbidden from calling `now()`?
+2. For `Period.between(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 1))`, what is `getMonths()`, and why shouldn't tests call `now()` directly?
 
 :::answer
-getMonths() is 2. The dates are two months apart and the day of month matches, so the period's month field is 2. now() reads the machine clock, so the printed date would change every day and the expected output would not match. Build the date with of.
+`getMonths()` returns `2` because both dates are on the first of the month, two months apart. Tests shouldn't call `now()` directly because `now()` depends on the system clock and time zone, so the output changes every day; use `of(...)` or a fixed `Clock` instead.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why not java.util.Date for a new field?
+Why avoid `java.util.Date` in new code?
 ---
-Date is an instant in milliseconds, and its calendar methods are deprecated and confusing. A term date does not need a time zone or a time of day. LocalDate stores year, month, and day. LocalTime stores the clock time. Period stores a calendar gap. The types stop you from adding a time zone by accident. New attendance code uses java.time.
+`java.util.Date` represents an instant in milliseconds rather than a clean calendar date, and most of its calendar methods are deprecated and error-prone. `java.time` separates concerns cleanly into `LocalDate`, `LocalTime`, `Period`, and `Duration`, making types explicit and immutable.
 :::
 
 :::qa
-Why is month 12 December here, when Calendar used 11?
+Why is December `12` in `LocalDate` when `Calendar` used `11`?
 ---
-java.time months are 1 through 12, the same numbers people write on a form. Calendar.DECEMBER was 11 because that API counted from zero. LocalDate.of(2026, 12, 9) is 9 December 2026, and the printed form is 2026-12-09. Passing 0 throws a DateTimeException. The off-by-one is the bug you leave behind when you stop using Calendar.
+`java.time` numbers months `1` through `12`, matching standard human calendars, whereas the legacy `Calendar` API used `0` through `11` (`Calendar.DECEMBER == 11`). Passing `0` to `LocalDate.of` throws `DateTimeException`, eliminating classic off-by-one bugs.
 :::
 
 :::qa
-What does getMonths miss?
+What can `Period.getMonths()` miss across year boundaries?
 ---
-A Period stores years, months, and days separately. getMonths() is only the months field. From 1 January 2025 to 1 March 2026 the years field is 1 and the months field is 2, so getMonths() is still 2. toTotalMonths() folds the years in. This sample stays inside 2026, from January to March, so the months field is the whole answer and it is 2.
+`Period` stores years, months, and days in separate fields. From 1 January 2025 to 1 March 2026, the period is 1 year and 2 months, so `getMonths()` still returns `2`—not `14`. Call `toTotalMonths()` whenever you need the total months including years.
 :::
 
 :::qa
-Why is now() banned in the sample?
+Why avoid `now()` in tests and deterministic examples?
 ---
-The build compares exact output. LocalDate.now() depends on the day the program runs, and on the zone of the machine. Tomorrow the line would differ and the chapter would fail. of(2026, 12, 9) is the same value in every run. Production code that needs the real day should take a Clock so a test can pass a fixed clock. This chapter only shows the fixed value.
+`LocalDate.now()` reads the machine's current clock and time zone, so any test asserting exact output will break the next day or in another region. Construct fixed values with `of(...)` in examples, and inject a `Clock` via `LocalDate.now(clock)` in production code so tests can supply a fixed clock.
 :::
 
 :::qa
-What is the difference between Period and Duration?
+What is the difference between `Period` and `Duration`?
 ---
-Period is calendar fields: years, months, and days. Duration is a length of seconds and nanoseconds. Two months of term is a Period, and getMonths() is 2 for January to March. Two hours of lab is a Duration. You cannot add them as if they were the same unit, because a month does not have a fixed number of seconds. Pick the type that matches the question.
+`Period` represents calendar-based amounts (years, months, days), while `Duration` represents exact time-based amounts (seconds and nanoseconds). Two months of a term is a `Period`, whereas two hours in a lab is a `Duration`; Java keeps them separate because months do not have a fixed number of seconds.
 :::

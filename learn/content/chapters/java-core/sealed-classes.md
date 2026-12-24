@@ -51,7 +51,7 @@ Records immutable rehte hain. `label` pass nahi badalta. Do calls do alag object
 
 ## Example
 
-Naam aur desk, phir fee. Lines guess karo.
+Yahan `sealed` `Pass` interface par do exhaustive switches hain—pehla label nikalta hai aur doosra fee calculate karta hai. Output lines guess karein.
 
 ```java SealedPass.java run
 public class SealedPass {
@@ -108,75 +108,75 @@ record Staff(String desk) implements Pass {}
 0
 ```
 
-`Student` permitted hai. Pehli arm `student` bind karti hai aur naam return karti hai. `Staff` doosri arm pe jaata hai aur desk return karta hai. Fee switch naam use nahi karta. Student 40 deta hai. Staff 0 deta hai. Kisi switch mein `default` nahi hai. `permits` dono types pehle se likh chuka hai. Teesra implementation is interface ke against compile nahi hota.
+Kyunki `Pass` sirf `Student` aur `Staff` ko permit karta hai, `label` `student` bind karke `"Meera"` aur `staff` bind karke `"gate"` return karta hai, jabki `fee` bina kisi `default` branch ke `40` aur `0` deta hai. Agar koi teesra type `Pass` implement karne ki koshish kare toh woh compile nahi hoga jab tak use `permits` mein jodkar har switch mein handle na kiya jaaye.
 
-Khud try karo. `label(new Student("Meera"))` aur `label(new Staff("gate"))`. Do lines kya hain?
+Khud try karo: `label(new Student("Meera"))` aur `label(new Staff("gate"))` kya print karenge?
 
 :::answer
-Meera, phir gate. Pehli arm student pe name() call karti hai. Doosri staff record pe desk() call karti hai. Cast nahi hai. default nahi hai. Ek arm hatana switch ko compile fail kara deta hai, kyunki sealed set cover nahi rehta.
+`Meera`, phir `gate`. Pehli pattern arm `student` ko bind karke `student.name()` call karti hai, aur doosri `staff` ko bind karke `staff.desk()` call karti hai. Na cast ki zaroorat hai aur na `default` branch ki, aur ek bhi arm hatane par compile error aayega kyunki sealed set poora cover nahi rahega.
 :::
 
 ## Common mistakes
 
-- Implementation jo `permits` mein na ho.
-- Permitted class jo na `final` kahe, na `sealed`, na `non-sealed`.
-- `default` jo missing pattern arm chhupa de.
-- Pattern variable ko uski arm ke bahar use karna.
-- `Student` pe cast karna jab switch use pehle se bind kar chuka ho.
-- `Pass` ko khula chhodna aur yeh ummeed rakhna ki compiler har implementation dhoondh lega.
+- `permits` list mein shamil kiye bina kisi class ya record se `Pass` implement karwana.
+- Permitted class par `final`, `sealed`, ya `non-sealed` na likhna (sirf `record` apne aap `final` hota hai).
+- Aisa `default` branch likhna jo chhupe hue missing subtype arm ko chhupa de.
+- Pattern variable ko uske apne `case` arm ke bahar use karne ki koshish karna.
+- Jab `case Student student` ne variable pehle hi bind kar diya ho tab manual cast likhna.
+- `Pass` ko unsealed chhodkar yeh ummeed karna ki compiler sabhi implementations par `switch` check karega.
 
 ## Summary
 
-- **permits.** `Pass` `Student` aur `Staff` allow karta hai. Koi aur type nahi.
-- **Records.** Har record `Pass` implement karta hai. `name()` aur `desk()` accessors hain.
-- **Label.** Switch Meera print karta hai, phir gate. `default` nahi hai.
-- **Fee.** Student 40 hai. Staff 0 hai. Wahi band set hai.
-- **Arm.** `case Student student` value bind karta hai. Woh fall through nahi karta.
+- **Closed hierarchy:** `sealed interface Pass permits Student, Staff` implementations ko sirf inhi do types tak seemit rakhta hai.
+- **Permitted records:** `Student` aur `Staff` `Pass` implement karte hain aur `name()` tatha `desk()` accessors ke saath implicitly `final` hote hain.
+- **Exhaustive label switch:** `Student` aur `Staff` match karke bina `default` ke `"Meera"` aur `"gate"` print karta hai.
+- **Exhaustive fee switch:** Usi closed set par `Student` ko `40` aur `Staff` ko `0` deta hai.
+- **Pattern arms:** `case Student student -> ...` type test karke variable bind karta hai aur fall through nahi karta.
 
-Aage aakhri project ek chhoti service mein record, file, aur locked counter rakhta hai.
+Aage aakhri project ek chhoti service mein record, file storage, aur thread-safe counter ko ek saath rakhta hai.
 
 ## Practice
 
-1. `label` `Student("Meera")` aur `Staff("gate")` pe switch karta hai. Kya print hota hai? default kyun nahi?
+1. `label` `new Student("Meera")` aur `new Staff("gate")` par switch karta hai. Kya print hoga, aur `default` branch ki zaroorat kyun nahi hai?
 
 :::answer
-Meera, phir gate. case Student student name() return karta hai. case Staff staff desk() return karta hai. Sealed interface sirf woh do types permit karta hai, isliye switch default ke bina complete hai. Naye type ko permits mein jodna padta hai. Har switch ko phir arm chahiye. Pattern variable sirf apni arm mein hai.
+`Meera`, phir `gate`. `case Student student` `student.name()` aur `case Staff staff` `staff.desk()` return karta hai. Kyunki `Pass` `sealed` hai aur sirf `Student` tatha `Staff` ko permit karta hai, compiler jaanta hai ki `default` ke bina bhi switch complete hai.
 :::
 
-2. `fee` student ke liye 40 return karti hai aur staff ke liye 0. Do lines kya hain?
+2. `fee` `Student` ke liye `40` aur `Staff` ke liye `0` return karta hai. Dono output lines kya hongi?
 
 :::answer
-40, phir 0. Switch runtime type se milta hai. Naam ya desk nahi padhta. Dono arms zaroori hain kyunki dono types permitted hain. Records immutable hain, isliye fee method pass ko nahi badal sakti jo use mila. Calls main pe chalti hain, likhe gaye order mein.
+`40`, phir `0`. Switch runtime type par match karta hai aur `name` ya `desk` ko nahi padhta. Compiler ko dono arms chahiye hote hain, aur kyunki records immutable hain, `fee` mile hue pass ko badal nahi sakta.
 :::
 
 ## Interview Q&A
 
 :::qa
-sealed interface mein kya badalta hai?
+Ordinary interface ke mukable sealed interface mein kya badalta hai?
 ---
-Ordinary interface ko kisi bhi file ka koi bhi type implement kar sakta hai. Sealed interface permitted types ka naam leta hai. Pass Student aur Staff permit karta hai. Teesra record jo Pass implement kare compile nahi hota. Har permitted type final, sealed, ya non-sealed hai. Record pehle se final hai, isliye yeh programs final doosri baar nahi likhte. Set jaan boojh kar band hai taaki switch check ho sake.
+Ordinary interface ko kisi bhi file ka koi bhi type implement kar sakta hai, jabki `sealed` interface `permits` ke zariye apne allowed subtypes ka naam tay karta hai (jaise `Pass permits Student, Staff`). Har permitted subtype ko `final`, `sealed`, ya `non-sealed` hona padta hai (`record` apne aap `final` hota hai), aur list se bahar ka koi bhi implementation compile nahi hota.
 :::
 
 :::qa
-Switch mein default kyun nahi?
+Switch mein default branch kyun nahi hai?
 ---
-Compiler har permitted type jaanta hai. Do arms Student aur Staff cover karti hain. Gayab arm compile error hai. Yahi idea har constant likhne wale enum switch ka hai. default compile hota hai aur yeh bhi chhupa deta hai ki arm bhool gaye. Band set ke liye default chhodo. Missing arm ko build fail karne do. Open interface yeh nahi kar sakta, kyunki naya implementation baad mein aa sakta hai.
+Kyunki `Pass` sealed hai, compiler jaanta hai ki `Student` aur `Staff` hi ekmatra possible implementations hain—bilkul `enum` switch ki tarah. `default` lagane se baad mein naya subtype jodne par missing arm chhup sakta hai, jabki `default` na hone par bhoola hua case turant compile error ban jata hai.
 :::
 
 :::qa
-case Student student ka kya matlab hai?
+case Student student -> ... kya karta hai?
 ---
-Yeh pattern arm hai. Value tab milti hai jab woh Student ho. Variable student us arm ke andar woh Student hai. student.name() record ka accessor hai, isliye print Meera hai. Doosri arm mein staff Staff value hai, aur desk() gate hai. Variable doosri arm mein scope mein nahi hota. Aap cast nahi karte. Arrow form fall through nahi karta. Yeh pattern switch chapter mein nahi tha. Woh chapter ints aur enum constants pe switch karta tha.
+Yeh ek pattern-matching switch arm hai: agar runtime value `Student` hai, toh yeh match hokar usi arm ke andar typed variable `student` bind karta hai taaki aap bina cast kiye seedha `student.name()` call kar sakein. Variable ka scope sirf apni arm tak rehta hai, aur arrow syntax (`->`) fall-through rokta hai.
 :::
 
 :::qa
-Permitted types records kyun hain?
+Yahan permitted subtypes records kyun hain?
 ---
-Yahan pass data hai. Naam hai, ya desk hai. Record woh data uthata hai. equals aur toString likhta hai. Record final hai, jo sealed rule poora karta hai. Setters wali class fee decide karne ke baad pass badal sakti thi. Record nahi badal sakta. Staff aur Student alag types hain. Fee 40 ya 0 ho sakti hai bina flag field ke jo har caller yaad rakhe. Interface woh hai jo aap aage dete ho. Records woh hain jo aap construct karte ho.
+Kyunki `Pass` simple immutable data (`name` ya `desk`) hai. Records apne aap `equals`, `toString`, aur `final` immutability dete hain—jisse sealed rule bhi poora hota hai aur fee tay hone ke baad pass badal nahi sakta. Alag types (`Student` vs. `Staff`) rakhne se boolean flags ki zaroorat bhi nahi padti.
 :::
 
 :::qa
-Type ko unsealed kab chhodoge?
+Type ko unsealed kab chhodna chahiye?
 ---
-Jab anjaan code ko implementation jodne ki ijazat ho, jaise plugin. Tab switch ko default chahiye, kyunki set band nahi hai. Ek permitted type pe non-sealed sirf us branch ko kholta hai. Yeh programs kuch nahi kholte. Student aur staff hi permitted hain. Naya type permits mein change hai, aur har switch mein bhi. Fee rules badalne se pehle yahi review chahiye.
+Jab bahari code ya plugins ko naye implementations jodne ki azaadi chahiye ho; aise mein `switch` ko `default` arm chahiye hoti hai. Kisi permitted subtype par `non-sealed` lagane se sirf woh branch khulti hai, jabki `Pass` ko band rakhne se naya pass type aate hi har switch mein compile-time review pakka hota hai.
 :::

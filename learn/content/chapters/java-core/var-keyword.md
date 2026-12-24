@@ -49,7 +49,7 @@ Stack chapter ab bhi lagta hai. `var marks = 86` frame mein local `int` hai. `va
 
 ## Example
 
-Naam aur marks, phir ek element ki list. Lines guess karo.
+Pehle `String` aur `int` ke liye type infer karte hain, aur phir `ArrayList<String>` ke liye. Output lines guess karein.
 
 ```java VarLocal.java run
 public class VarLocal {
@@ -89,75 +89,75 @@ public class VarList {
 Meera
 ```
 
-`name` `String` hai kyunki literal string hai. `marks` `int` hai kyunki 86 int literal hai. List ka type argument `String` hai. Isliye `add` naam leta hai. `get` naam return karta hai. `var` ne use "koi bhi object" nahi banaya. Field `var` se compile nahi hoti. Isliye kisi program ne aisa field nahi likha.
+`"Meera"` se `name` `String` infer hota hai, `86` se `marks` `int` infer hota hai, aur right side par `<String>` hone ki wajah se `names` `ArrayList<String>` infer hota hai—isliye `add` `String` leta hai aur `get(0)` bina cast ke `"Meera"` return karta hai. Class field ko `var` se declare karne par compile error aata, isliye dono examples mein `var` sirf `main` ke andar rakha gaya hai.
 
-Khud try karo. `var marks = 86`. Kya print hota hai? Agli line `marks = "Meera"` ho sakti hai?
+Khud try karo: `var marks = 86`. Kya print hoga, aur kya agli line `marks = "Meera"` ho sakti hai?
 
 :::answer
-86. marks int hai, isliye String assign karna compile nahi hota. var ne type ek baar pehli value se padha. Iska matlab yeh nahi ki variable baad mein alag type rakh sake. Doosri line jo doosra int assign kare, jaise 90, compile hoti hai. Yeh sample dubara assign nahi karta.
+`86` print hoga, aur `marks = "Meera"` compile nahi hoga. Compiler ne pehli value `86` se `marks` ka type `int` tay karke lock kar diya hai, isliye usmein `String` assign nahi kiya ja sakta (halanki `90` jaisa doosra `int` assign karne par code compile ho jayega).
 :::
 
 ## Common mistakes
 
-- Field ko `var` se declare karna.
-- Bina initializer `var name;` likhna.
-- Yeh maan lena ki `var` pehle string rakh sakta hai aur phir int.
-- `var` ke saath `new ArrayList<>()` likhna, jisse element type saaf na rahe.
-- `var` tab use karna jab right-hand side aisi method ho jiska type dikhe nahi.
-- `var` ko `equals` ya `toString` ka change maan lena.
+- Class field, method parameter, ya return type ko `var` se declare karne ki koshish karna.
+- Bina usi line par initializer diye `var name;` likhna.
+- Yeh samajhna ki `var` dynamic hai aur pehle `String` aur baad mein `int` rakh sakta hai.
+- `var` ke saath khali diamond (`var names = new ArrayList<>()`) likhna, jo `ArrayList<String>` ke bajaye `ArrayList<Object>` infer kar leta hai.
+- Tab `var` use karna jab right-hand side par kisi aisi method ki call ho jiska return type padhne wale ko saaf na dikhe.
+- Yeh maan lena ki `var` se `equals` ya `toString` ka behaviour badal jata hai.
 
 ## Summary
 
-- **Naam.** `var name = "Meera"` `String` hai. Print Meera hai.
-- **Marks.** `var marks = 86` `int` hai. Print 86 hai.
-- **List.** `var names = new ArrayList<String>()` phir bhi strings rakhti hai. `get(0)` Meera hai.
-- **Fixed.** Baad mein alag type ki assignment compile nahi hoti.
-- **Local.** Fields, parameters, aur return types explicit rehte hain.
+- **String inference:** `var name = "Meera"` ka static type `String` hai aur yeh `Meera` print karta hai.
+- **Primitive inference:** `var marks = 86` ka static type `int` hai aur yeh `86` print karta hai.
+- **Generic list inference:** `var names = new ArrayList<String>()` `ArrayList<String>` hi rehta hai, isliye `get(0)` `Meera` return karta hai.
+- **Fixed type:** Baad mein alag type assign karne par compile time error aata hai.
+- **Local only:** Fields, parameters, aur return types hamesha explicit hi likhe jaate hain.
 
-Aage record chhota carrier hai. Fields construction ke baad fixed rehte hain. `equals`, `hashCode`, aur `toString` aapke liye likhe hote hain.
+Aage `record` ek chhota immutable data carrier hai jiske fields construction ke baad fixed rehte hain aur `equals`, `hashCode`, tatha `toString` apne aap generate hote hain.
 
 ## Practice
 
-1. `var name = "Meera"` aur `var marks = 86`. Kya print hota hai? Compiler ne kaun se types chune?
+1. Aap `var name = "Meera";` aur `var marks = 86;` likhte hain. Kya print hoga, aur compiler ne kaun se types infer kiye?
 
 :::answer
-Meera, phir 86. name String hai kyunki literal string hai. marks int hai kyunki 86 int literal hai, Integer object nahi. var ne nayi tarah ki value nahi banayi. Baad mein marks = "Meera" compile nahi hota.
+`Meera`, phir `86`. Compiler ne `name` ke liye `String` aur `marks` ke liye primitive `int` (`Integer` nahi) infer kiya, isliye baad mein `marks = "Meera"` likhna compile nahi hoga.
 :::
 
-2. `var names = new ArrayList<String>()` phir `add("Meera")` aur `get(0)`. Kya print hota hai? Field pe var illegal kyun hai?
+2. Aap `var names = new ArrayList<String>();` likhkar `add("Meera")` call karte hain aur `names.get(0)` print karte hain. Kya print hoga, aur class field par `var` illegal kyun hai?
 
 :::answer
-Meera. Type argument String ab bhi hai, isliye get String return karta hai. var ne sirf left pe ArrayList likhna chhoda. Field var use nahi kar sakti, kyunki class ko field ka type batana hai. Parameters aur return types bhi isi wajah se explicit hain.
+`Meera`. Right-hand side par `<String>` hone ki wajah se `names` ka type `ArrayList<String>` hai aur `get(0)` `String` return karta hai. Class field par `var` isliye illegal hai kyunki uska type class ke signature ka hissa hota hai aur bina constructors ya initializers dekhe explicit hona zaroori hai (yahi rule parameters aur return types par bhi lagta hai).
 :::
 
 ## Interview Q&A
 
 :::qa
-Kya var run time pe type badalta hai?
+Kya var runtime par variable ka type badalta hai?
 ---
-Nahi. Compiler type pehli value se padhta hai. Uske baad variable wahi type hota hai. var name = "Meera" String hai. var marks = 86 int hai. marks ko String assign karna compile nahi hota. Types ka runtime switch nahi hai. equals, hashCode, aur toString inferred type jaisa hi behave karte hain. var dynamic language feature nahi hai.
+Nahi. `var` sirf compile-time type inference hai: compiler initializer se type padhta hai (`"Meera"` ke liye `String`, `86` ke liye `int`) aur bytecode mein wahi type lock kar deta hai. Baad mein `marks` ko `String` assign karne par compile error aata hai, aur `equals`, `hashCode`, tatha `toString` bilkul explicit type ki tarah hi behave karte hain.
 :::
 
 :::qa
-Field var kyun nahi ho sakti?
+Class field mein var kyun nahi use kar sakte?
 ---
-Field ka type class ka hissa hai. Doosra code use bina ek constructor ke assignment dekhe padhta hai. var ko usi line pe pehli value chahiye taaki compiler type dekh sake. Fields baad mein constructor mein assign ho sakti hain. Yeh inference ke liye der hai, aur bikhra hua hai. Parameters explicit hain taaki callers unke against compile kar saken. Return types bhi explicit hain. var method ke andar rehta hai.
+Field ka type class ke contract ka hissa hota hai jise doosre classes bina constructor body dekhe padhte hain, aur fields aksar declaration line ke bajaye constructor ke andar initialize hoti hain. Isi wajah se method parameters aur return types bhi explicit rehte hain, aur `var` sirf local variables tak seemit hai.
 :::
 
 :::qa
-var aur diamond ke saath kya bigadta hai?
+var aur diamond operator ko milane par kya galti hoti hai?
 ---
-var names = new ArrayList<>() compiler ko kam deta hai. List Object ki list ban sakti hai. Add string leta hai. get Object return karta hai. Baad ka use jo String expect kare use cast chahiye, warna woh fail hota hai. Right pe new ArrayList<String>() likho. var phir ArrayList of String infer karta hai. add("Meera") ke baad get(0) Meera print karta hai. Generics gayab nahi hue.
+`var names = new ArrayList<>()` likhne par compiler ko element type ka koi hint nahi milta, isliye woh `ArrayList<Object>` maan leta hai—`add("Meera")` toh chal jayega, lekin `get(0)` `String` ke bajaye `Object` return karega. `var` ke saath right side par hamesha `<String>` jaise type argument likhein (`new ArrayList<String>()`).
 :::
 
 :::qa
-Explicit type kab saaf hota hai?
+Explicit type var se zyada saaf kab hota hai?
 ---
-Jab right-hand side aisi method call ho jiska naam type na bataye. var x = lookup() padhne wale ko lookup kholne pe majboor karta hai. String name = lookup() unhe type bata deta hai. var constructor call ke liye achha hai. Literal ke liye bhi achha hai, kyunki type line pe hai. Field ke liye yeh kharab hai. Field use kar hi nahi sakti. Dhundhli method ki akeli line ke liye bhi explicit type behtar hai.
+Jab right-hand side par kisi aisi method ki call ho jiske naam se return type pata na chale—`var x = lookup()` padhne wale ko `lookup` kholne par majboor karta hai, jabki `String name = lookup()` type turant dikha deta hai. `var` tab use karein jab right side par type saaf ho, jaise literal ya `new ArrayList<String>()`.
 :::
 
 :::qa
-var local kahan rehta hai?
+var local variable memory mein kahan rehta hai?
 ---
-Stack frame mein, jaise koi bhi local. var marks = 86 frame mein int hai. var names = new ArrayList<String>() frame mein reference hai. List object heap pe hai. var khaas slot allocate nahi karta. Garbage collection bhi nahi badalta. Memory chapter ka split ab bhi theek hai. Sirf local ke type ki spelling badli.
+Bilkul wahi stack frame slot mein jahan ek explicit local variable rehta hai: `var marks = 86` stack par primitive `int` hai, aur `var names = new ArrayList<String>()` heap par bane `ArrayList` ka stack reference hai. `var` sirf source syntax badalta hai, memory layout ya garbage collection nahi.
 :::

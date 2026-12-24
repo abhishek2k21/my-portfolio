@@ -51,7 +51,7 @@ By default, these `Files` methods use UTF-8 encoding, which matches plain Englis
 
 ## Example
 
-A one-word file, then two lines. Guess the prints.
+First, writing and reading a whole text file in one call; second, reading two lines one at a time with `BufferedReader`. Predict the output of both programs.
 
 ```java NoteFile.java run
 import java.nio.file.Files;
@@ -98,75 +98,75 @@ Meera
 Rahul
 ```
 
-`note.txt` and `lines.txt` are different names. Each program has its own temp directory. `writeString` replaces the file. `readString` returns `hello` with no added newline. In the second program the two `\n` characters split the text into lines. `readLine` strips them. The try block closes the reader even though nothing throws. `main` throws `Exception` so the checked `IOException` has a place to go.
+`NoteFile` creates or overwrites `note.txt` with `"hello"`, and `Files.readString(note)` reads that exact text back without adding an extra newline. In `LineRead`, the `\n` characters split `"Meera\nRahul\n"` into two lines, and each `reader.readLine()` returns one line with its trailing newline stripped. The try-with-resources block closes `reader` automatically when it exits, and `main` declares `throws Exception` to satisfy the checked `IOException`.
 
-Try it yourself. After the two `readLine` calls, what would a third call return, and does the sample print it?
+Try it yourself. After those two `readLine()` calls in `LineRead`, what would a third `readLine()` call return, and why doesn't the sample print it?
 
 :::answer
-null. readLine returns null when there is no next line. The sample does not call it a third time, so null is not printed. Printing that null would add a line the expected output does not have. Stop when you have read the lines you wrote.
+It would return `null`, which is how `BufferedReader.readLine()` signals the end of the file. The sample stops after two calls because there are only two lines in the file; calling it a third time and printing the result would print an extra `null` line.
 :::
 
 ## Common mistakes
 
-- Using `java.io.File` for new code when `Path` is the type this chapter teaches.
-- Assuming `Path.of` reads the file. It only builds the name.
-- Calling `readLine` past the end and printing null.
-- Opening a `BufferedReader` and never closing it.
-- `readString` on a multi-gigabyte log. Use the reader.
-- An absolute path that exists on one laptop and not in the temp directory.
+- Using the legacy `java.io.File` class in new code instead of `java.nio.file.Path` and `Files`.
+- Assuming `Path.of(...)` opens or reads the file—it only constructs a path reference.
+- Calling `readLine()` past the end of the file without checking for `null`, and accidentally printing `null`.
+- Opening a `BufferedReader` without try-with-resources or a `finally` close, leaking file handles.
+- Calling `Files.readString` on huge log files instead of streaming line by line with `BufferedReader`.
+- Hardcoding machine-specific absolute paths instead of relative paths or configured directories.
 
 ## Summary
 
-- **Path.** `Path.of("note.txt")` names a file in the working directory.
-- **Whole text.** `writeString` stores `hello`. `readString` prints it.
-- **Lines.** `Meera\nRahul\n` comes back as two `readLine` calls.
-- **Close.** try-with-resources closes the `BufferedReader`.
-- **Checked.** `IOException` is checked. This `main` declares `throws Exception`.
+- **`Path` names the location:** `Path.of("note.txt")` refers to a file in the working directory without opening it.
+- **Whole-file helpers:** `Files.writeString` and `Files.readString` write and read small text files in a single call.
+- **Line-by-line reading:** `BufferedReader.readLine()` returns one line at a time without the newline character, and `null` at EOF.
+- **Automatic closing:** Always wrap `BufferedReader` in try-with-resources so `close()` runs automatically.
+- **Checked `IOException`:** `Files` methods throw `IOException`, so callers must catch it or declare `throws`.
 
-Next, a small project keeps a reading log: titles on disk, one line each, read back in order.
+Next, you will work with Date & Time (`LocalDate`, `LocalTime`, and `LocalDateTime`) to represent calendar dates and timestamps cleanly.
 
 ## Practice
 
-1. `Files.writeString(Path.of("note.txt"), "hello")` then `Files.readString` on the same path. What is printed?
+1. You run `Files.writeString(Path.of("note.txt"), "hello")` and then `Files.readString` on the same `Path`. What gets printed?
 
 :::answer
-hello. writeString creates or replaces the file with that exact text. readString returns the same characters. There is no extra newline in the argument, so the printed line is the single word. The path is relative to the working directory, which for this run is a temp directory.
+It prints `hello`. `Files.writeString` creates or overwrites `note.txt` in the working directory with that exact text, and `Files.readString` returns the exact characters written without adding a newline.
 :::
 
-2. The file contains `Meera\nRahul\n`. Two `readLine` calls inside try-with-resources. What is printed, and when does the reader close?
+2. A file contains `"Meera\nRahul\n"`, and you make two `readLine()` calls inside a try-with-resources block. What is printed, and when does the reader close?
 
 :::answer
-Meera, then Rahul. readLine drops the newline. The reader closes when the try block ends, because try-with-resources calls close. You do not need a finally that only closes. A third readLine would return null and is not part of this print.
+It prints `Meera` on the first line and `Rahul` on the second, with `\n` stripped by `readLine()`. The `BufferedReader` closes automatically as soon as the `try` block exits, without needing a manual `finally` block.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between Path and the file contents?
+What is the difference between a `Path` and the file's contents?
 ---
-Path.of builds a name. It does not open the file and it does not hold the bytes. Files.writeString and Files.readString are the calls that touch the disk. A path can point at a file that does not exist yet. writeString creates it. readString on a missing file throws IOException, specifically NoSuchFileException, which is an IOException. The sample writes first, so the read finds the text.
+`Path.of(...)` only creates a reference to a file or directory path—it does not open the file or hold its bytes, and the file does not even have to exist yet. `Files.writeString` and `Files.readString` are the operations that actually touch the disk (and `readString` throws `NoSuchFileException`, a subclass of `IOException`, if the file is missing).
 :::
 
 :::qa
-When do you use readString, and when a BufferedReader?
+When should you use `Files.readString` versus `BufferedReader`?
 ---
-readString is for a short note you want as one string. The hello file is that case. A BufferedReader is for line-oriented text, or a file you should not load all at once. readLine returns one line without the line break, and null at the end. Files.lines is a stream of lines and belongs with the stream chapter. This chapter shows the reader so the close is on the page.
+Use `Files.readString` for small text files (like a short note or config) that fit comfortably in a single `String`. Use `BufferedReader` for large files or line-by-line processing where you don't want to load the entire file into memory at once—`readLine()` reads one line at a time and returns `null` at the end of the file.
 :::
 
 :::qa
-Why is the reader in try-with-resources?
+Why should `BufferedReader` be opened inside try-with-resources?
 ---
-The exceptions chapter taught that form for any AutoCloseable. BufferedReader is one. The close runs when the block ends, on the normal path and on a throw. A finally that only calls close is the older spelling of the same idea. An unclosed reader holds a file handle. A service that opens one per request and forgets close eventually fails. The sample's block is small and still uses the form, so the habit is visible.
+`BufferedReader` implements `AutoCloseable`, so placing it in `try (BufferedReader reader = ...)` guarantees `close()` runs when the block exits—whether normally or via an exception. Leaving readers unclosed leaks OS file handles, which eventually causes a long-running service to fail.
 :::
 
 :::qa
-Why does main throw Exception?
+Why does `main` declare `throws Exception` in these examples?
 ---
-writeString, readString, and newBufferedReader throw the checked IOException. Something must catch it or declare it. The sample declares throws Exception on main so the chapter can focus on the path and the lines. A service would catch, log, and decide whether to retry. Swallowing the exception with an empty catch would hide a missing file. The exceptions chapter already covered that mistake.
+`Files.writeString`, `Files.readString`, and `Files.newBufferedReader` all throw the checked `IOException`, which Java requires you to either catch or declare with `throws`. The examples declare `throws Exception` on `main` to keep the code concise, whereas a production service should catch `IOException` and log or recover from it.
 :::
 
 :::qa
-Why is the path relative?
+Why do these examples use relative paths like `Path.of("note.txt")`?
 ---
-Path.of("note.txt") is resolved against the working directory. Each program on this site runs in its own temp directory, so the file appears there and disappears with it. An absolute path such as a home folder would fail on the build machine, where that folder does not exist. Relative names also keep the sample direct. The path is a name you chose, not a machine you happen to be logged into.
+A relative `Path` resolves against the current working directory, making the code portable across machines and isolated temporary directories. Hardcoded absolute paths (such as a personal home folder) break as soon as the code runs on another machine or build server.
 :::

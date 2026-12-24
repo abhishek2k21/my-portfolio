@@ -68,7 +68,7 @@ Which one should you pick? Pick `equals` for text. Pick `==` only when the quest
 
 ## Example
 
-Two `"UPI"` literals, one `new String`, and one join through a variable. Guess each line before you read the output. The fourth line is `intern`. The fifth is the join.
+Here we compare two `"UPI"` literals, one `new String`, and one runtime concatenation using `+`. Guess each boolean line before reading the output.
 
 ```java PoolCheck.java run
 public class PoolCheck {
@@ -100,9 +100,9 @@ false
 true
 ```
 
-`a` and `b` are the same pooled object, so the first line is true. `c` is a different object with the same letters, so `==` is false and `equals` is true. `intern` returns the pooled object, so the fourth line is true. `built` is made at runtime, which means while the program is running, so it is a new object. The letters still match, which is the last line. The fix for a login is `equals`. This program prints both answers so you can see which question you asked.
+`a` and `b` point to the same pooled object, so `a == b` is `true`. `c` is a separate `new String` object with the same characters (`==` is `false`, `equals` is `true`), and `c.intern()` returns the pooled reference so `==` becomes `true`. `built` is concatenated at runtime from a variable, creating a new object (`==` is `false`), while `equals` is `true` because the characters match—which is why login checks must always use `equals`.
 
-The form field has spaces. Guess the raw line, including the spaces, then the stored results.
+Next, a form field arrives with leading and trailing spaces. Guess the raw output and the cleaned results.
 
 ```java NameClean.java run
 public class NameClean {
@@ -146,9 +146,9 @@ true
 -5
 ```
 
-`raw` is nine characters: two spaces, five letters, two spaces. `trim` returns `meera` and `raw` is unchanged, which is why the first line still shows the spaces. `loud` is a third object. `replace` returns `mira` and does not edit `clean`. `isEmpty` is false for both `meera` and two spaces. `isBlank` is true for the two spaces. `compareTo` is `-5`, not a pass or fail flag. If you had written `raw.trim();` and then printed `raw`, the spaces would still be there. The fix is the assignment to `clean`.
+`raw` has 9 characters (two spaces, five letters, two spaces). `trim()` returns a new `"meera"` string without mutating `raw`, `toUpperCase()` returns `"MEERA"`, and `replace()` returns `"mira"` without mutating `clean`. Notice that `"  ".isEmpty()` is `false` (length is 2) while `"  ".isBlank()` is `true` (all whitespace), and `compareTo("rahul")` returns `-5` (not a boolean).
 
-A roll number is one `String` with hyphens. Guess the year slice and the last piece.
+In this roll-number example, `substring(3, 7)` extracts the year and `split("-")` splits the parts around hyphens.
 
 ```java RollSlice.java run
 public class RollSlice {
@@ -179,75 +179,77 @@ CS
 18
 ```
 
-Ten characters, index 0 is `C`, and `substring(3, 7)` is `2024` because index 7, the next hyphen, is not included. `indexOf` finds `2024` at index 3. `split` returns a three-slot array. Slot 0 is the course. Slot 2 is `18`. `parts[3]` would be out of range. That call is not run.
+`roll` has 10 characters with `C` at index `0`. `substring(3, 7)` returns `"2024"` because index `7` (the second hyphen) is exclusive, `indexOf("2024")` returns `3`, and `split("-")` produces a 3-element array (`"CS"`, `"2024"`, `"18"`).
 
-Try it yourself. `"  UPI  ".trim().toLowerCase()` is stored in `id`. What is `id`, and what does `"upi".equals(id)` print?
+### Try it yourself
+
+Suppose `"  UPI  ".trim().toLowerCase()` is stored in `id`. What is `id`, and what does `"upi".equals(id)` print?
 
 :::answer
-`trim` returns `UPI` and `toLowerCase` returns `upi`, so `id` is `upi`. `"upi".equals(id)` prints `true`. The original spaced text is unchanged if another variable still points at it. Calling `equals` on the literal is safe even when the other side is null.
+`trim()` returns `"UPI"` and `toLowerCase()` returns `"upi"`, so `id` is `"upi"` and `"upi".equals(id)` prints `true`. Calling `equals` on the literal `"upi"` is also null-safe if `id` were ever `null`.
 :::
 
 ## Common mistakes
 
-- Ignoring the return of `trim` or `toUpperCase` and printing the old variable.
-- Using `==` because it worked for two literals in a tiny test.
-- Calling `length` with no parentheses, which does not compile. The array field is the one without parentheses.
-- Using `substring` with the end index included. The end is exclusive.
-- Calling `typed.equals("meera")` when `typed` may be null. Call `equals` on the literal you wrote.
-- Reading `compareTo`'s `-5` as a boolean. Only `0` means the same letters.
+- Calling `raw.trim()` or `raw.toUpperCase()` without assigning the return value back to a variable.
+- Comparing strings with `==` because it happened to pass for two literals in a quick test.
+- Writing `.length` without parentheses on a `String` (`length` is a field on arrays, `length()` is a method on `String`).
+- Assuming `substring(start, end)` includes `end`: the end index is always exclusive.
+- Calling `typed.equals("meera")` when `typed` might be `null` instead of `"meera".equals(typed)`.
+- Treating `compareTo`'s non-zero return (like `-5`) as a boolean—only `0` means equal.
 
 ## Summary
 
-- **Fixed text.** A `String` does not change. Methods return a new object, and you must store that reference.
-- **Pool.** Literals share one object. `new String` and a runtime `+` do not, until `intern`.
-- **equals.** Use `equals` for letters. Use `==` only for the same object.
-- **Indexes.** `length()` counts characters, `charAt` and `substring` use indexes, and the end index is exclusive.
-- **Empty versus blank.** `isEmpty` is length 0. `isBlank` is also true when every character is whitespace.
+- **Immutable text:** A `String` never changes after creation; methods return a new `String` that you must store.
+- **String pool:** Literals share one pooled object, whereas `new String(...)` and runtime `+` create distinct objects unless `intern()` is called.
+- **`equals` vs `==`:** Use `equals()` to compare characters; use `==` only to check if two references point to the exact same object.
+- **Indexes:** `length()` counts characters, `charAt` and `substring` use 0-based indexes, and `substring`'s end index is exclusive.
+- **Empty vs blank:** `isEmpty()` is `true` only for length `0`, while `isBlank()` is also `true` for whitespace-only strings.
 
-The next chapter is `StringBuilder`. There you will join names in a loop without copying the whole text on every pass.
+Next, you will learn **`StringBuilder`**, which lets you assemble text inside a loop without allocating a new `String` on every pass.
 
 ## Practice
 
-1. The gate stores `id` as `new String("upi")` and the typed value is the literal `"upi"`. What do `==` and `equals` print?
+1. A login check stores `id` as `new String("upi")` while the user input is the literal `"upi"`. What do `==` and `equals` print?
 
 :::answer
-`==` prints `false` because `new String` is a different object from the pooled literal. `equals` prints `true` because the letters match. A login must use `equals`. `intern` on the stored id would make `==` true as well, and that is a pool trick, not the check you want in a form.
+`==` prints `false` because `new String("upi")` creates a separate object outside the pool, while `equals` prints `true` because the characters match. Always use `equals` for text checks.
 :::
 
-2. `String city = "  Pune";` and the next line is `city.trim();` then `System.out.println(city)`. What is printed, and what is the fix?
+2. You write `String city = "  Pune";`, then `city.trim();`, and then `System.out.println(city);`. What prints, and how do you fix it?
 
 :::answer
-The print is `  Pune` with two leading spaces. `trim` returned a new `String` and the program dropped it, so `city` still points at the old object. The fix is `city = city.trim();` or a new variable that keeps the return value. After that assignment the print is `Pune`.
+It prints `  Pune` with the two leading spaces intact, because `trim()` returned a new `String` that was never saved. Assign it back with `city = city.trim();` so `city` points to `"Pune"`.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is a String immutable?
+Why is a String immutable in Java?
 ---
-The characters are fixed so many variables, including the pool, can share one object safely. If a method could edit those letters, every other reference would see the edit. A String can also cache its hash because the letters cannot change underneath it. A text that could change would have to throw that cache away on every edit. trim and toUpperCase return a new object, and the caller stores that reference when the new text is the one that should be kept.
+Immutability lets multiple variables and the String pool safely share the same `"UPI"` object without one caller mutating it for others. It also allows `String` to cache its hash code (critical for `HashMap` performance) and protects sensitive strings like file paths, URLs, and credentials from being altered after validation.
 :::
 
 :::qa
-When does == return true for two strings that look the same?
+When does == return true for two strings with the same text?
 ---
-== is true when both variables point at one object. Two literals of the same letters share the pool, so == is true. new String and a join that uses a variable create a different object, so == is false while equals is true. intern returns the pooled object. A login should call equals, because the question is the letters, not the identity.
+`==` returns `true` only when both variables point to the exact same object in memory—such as two identical string literals from the String pool, or after calling `intern()`. For `new String(...)` or runtime concatenation, `==` is `false` while `equals()` is `true`.
 :::
 
 :::qa
-What does substring(3, 7) include, and does it keep the parent text alive?
+What does substring(3, 7) include, and does it retain the parent array?
 ---
-It includes indexes 3, 4, 5, and 6. The end index is exclusive. On JDK 21 the slice copies those characters. It does not share the parent's array. That sharing was removed in Java 7 update 6. An end past length throws StringIndexOutOfBoundsException, and this chapter does not run that call.
+It includes indexes `3`, `4`, `5`, and `6` (the end index `7` is exclusive). Since Java 7u6 (including JDK 21), `substring` copies just those characters into a new array rather than keeping the entire parent array alive in memory.
 :::
 
 :::qa
 How do isEmpty, isBlank, and trim differ?
 ---
-isEmpty is true only when length is 0. isBlank is true for an empty string and for a string whose characters are all whitespace, so two spaces are blank and not empty. trim removes ends whose code points are at or below the ordinary space. strip also removes other Unicode spaces. For a normal form space, trim is the method to call, and you must store what it returns.
+`isEmpty()` is `true` only when `length() == 0`, whereas `isBlank()` is `true` for `""` and any string containing only whitespace (so `"  ".isEmpty()` is `false`, while `"  ".isBlank()` is `true`). `trim()` removes leading and trailing characters at or below U+0020 (while `strip()` handles all Unicode whitespace) and returns a new `String`.
 :::
 
 :::qa
-Why is a loop of plus a bad place to build a long line, if plus is legal?
+Why is concatenating with + inside a loop a bad idea?
 ---
-Each plus returns a new String. In a loop the assignment plus = plus + name copies the text so far into that new object and drops the previous one. One greeting expression is cheap. A roll call of hundreds of names is not. The tool that keeps one buffer is StringBuilder, and that is the next chapter, so this chapter does not construct it.
+Because `String` is immutable, `plus = plus + name` inside a loop allocates a brand-new `String` and copies all characters accumulated so far on every iteration. For a single expression `+` is fine, but for loops use `StringBuilder` to append into one mutable buffer.
 :::

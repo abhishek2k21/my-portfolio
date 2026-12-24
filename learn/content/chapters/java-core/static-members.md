@@ -45,7 +45,7 @@ Kaun sa chunna chahiye? Agar do objects ki values alag-alag ho sakti hain, toh u
 
 ## Example
 
-Teen enter, do visitors. Ginti aur naam guess karo.
+Do visitors ke beech teen `enter()` calls hui hain. Guess karo ginti aur naam kya print honge.
 
 ```java GateCount.java run
 public class GateCount {
@@ -84,9 +84,9 @@ class Visitor {
 Rahul
 ```
 
-`inside` `0` se shuru hua. Teen `enter` calls ek ek jodti hain, usi slot pe. `Visitor.inside` aur `a.inside` dono `3` print karte hain. `b.name` Rahul hai kyunki `name` `static` nahi. Constructor mein `this.name = name` pichhle chapter ka `this` hai. Woh sirf us object ka field set karta hai. Ginti woh cheez hai jo share hoti hai. Naam woh cheez hai jo nahi.
+`inside` `0` se shuru hota hai aur teeno `enter()` calls usi ek shared slot ko 1 badhate hain, isliye `Visitor.inside` aur `a.inside` dono `3` print karte hain. Iske ulta `b.name` `"Rahul"` print karta hai kyunki `name` ek instance field hai jise constructor mein `this.name = name` har object ke liye alag set karta hai. Ginti poore class mein shared hai, jabki naam har visitor ka apna hai.
 
-Desk ek current naam rakhti hai. Akeli line guess karo.
+Agle example mein desk current visitor ka naam ek `static` field mein rakhta hai. Akeli output line guess karo.
 
 ```java SharedName.java run
 public class SharedName {
@@ -109,9 +109,9 @@ class Desk {
 Rahul
 ```
 
-`current` ek hai. Doosri assignment Meera ki jagah le leti hai. Exception nahi aati. Output hi bug hai. Fix har object pe `name` field hai, jaise `GateCount` karta hai. Rahul banne ke baad bhi Meera ka object Meera kahe.
+Kyunki `current` ek akela `static` slot hai, doosri assignment bina kisi error ke `"Meera"` ko `"Rahul"` se overwrite kar deti hai. Yahi silent overwrite is code ka bug hai. Dono visitors ka data bacha kar rakhne ke liye `GateCount` ki tarah har object par apna `name` instance field hona chahiye.
 
-`static` method ko object pass karna padta hai. Line guess karo.
+Teesre example mein ek `static` method ko instance field padhna hai, isliye use object argument ke roop mein lena padta hai. Output guess karo.
 
 ```java StaticRead.java run
 public class StaticRead {
@@ -141,75 +141,75 @@ class Visitor {
 Meera
 ```
 
-`shout` `name` ya `this.name` nahi keh sakti. Woh `card.name` padhti hai, woh object jo caller ne diya. `Visitor.shout(card)` call hai. `card.shout()` is signature pe compile nahi hogi. `shout` zero arguments nahi leti. Jo tooti `static` method nanga `name` padhe, woh run nahi hoti.
+`shout` seedhe `name` ya `this.name` nahi likh sakta kyunki woh `static` hai aur uska koi `this` nahi hota. Isliye woh `Visitor.shout(card)` mein pass kiye gaye `card` reference se `card.name` padhta hai. Is signature par bina argument `card.shout()` call karna ya `shout` ke andar seedhe `name` likhna compile nahi hoga.
 
-Khud try karo. Do `Visitor` objects har ek `enter` ek baar call karein. `inside` `0` se shuru hua. `Visitor.inside` kya print karta hai? Har `name` kya rakhta hai agar woh Meera aur Rahul se bane?
+Khud try karo. Do `Visitor` objects (`Meera` aur `Rahul`) ek-ek baar `enter()` call karte hain, aur `inside` `0` se shuru hota hai. `Visitor.inside` kya print karega, aur dono objects ke `name` fields mein kya rahega?
 
 :::answer
-Visitor.inside 2 print karta hai. Har enter usi ek static slot mein ek jodta hai. Meera ka naam Meera rehta hai aur Rahul ka Rahul, kyunki name instance field hai jo constructor ne set kiya. a.inside bhi 2 print karta hai. Wahi slot hai.
+`Visitor.inside` `2` print karega (aur `a.inside` bhi `2` print karega) kyunki dono `enter()` calls usi ek shared `static` slot ko badhate hain. Meera ka `name` `"Meera"` aur Rahul ka `name` `"Rahul"` hi rahega, kyunki `name` ek instance field hai jo har object ke liye alag set hota hai.
 :::
 
 ## Common mistakes
 
-- Current user ko `static` field mein rakhna taaki agli request use badal de.
-- `a.inside` padh kar use A ki apni ginti kehna.
-- `static` method ke andar `name` likhna aur ummeed rakhna ki compiler object chun lega.
-- Har field `static` kar dena kyunki `main` `static` hai. Phir har object ek naam share karta hai.
-- Bhoolna ki `static int` `0` se shuru hota hai chahe aapne `new` kabhi na kiya ho.
-- `main` se bina object instance method call karna, jo ab bhi compile nahi hota. `static` ne woh rule nahi badla.
+- Current user ya student ko `static` field mein rakhna, jisse agli write pichhle naam ko overwrite kar de.
+- `a.inside` dekh kar yeh maan lena ki `a` ke paas apni alag `inside` ginti hai.
+- `static` method ke andar bina object pass kiye seedhe instance field access karne ki koshish karna.
+- `main` `static` hai is wajah se saare fields ko `static` bana dena, jisse sabhi objects ek hi value share karne lagte hain.
+- Yeh bhool jana ki `static int` class load hote hi `0` (aur `static String` `null`) se shuru hota hai, chahe `new` kabhi call na hua ho.
+- `main` se bina kisi object ke instance method call karna, jo ab bhi compile nahi hota.
 
 ## Summary
 
-- **Ek slot.** `static` field class pe ek baar hota hai. Har object wahi value dekhta hai.
-- **Har object.** Naam ya score instance field rehta hai taaki do objects alag ho saken.
-- **this nahi.** `static` method object ko argument mein leti hai agar use field chahiye.
-- **Phanda.** `a.inside` legal hai aur phir bhi `Visitor.inside` hai.
-- **User.** Current student ko `static` slot mein mat rakho. Doosri likhai jeetti hai.
+- **Class-level storage:** `static` field ki poori class par sirf ek copy hoti hai, isliye har object wahi value dekhta hai.
+- **Har object ka data:** Naam, marks, aur per-object details instance fields mein rehne chahiye taaki har object ki apni state ho.
+- **`static` mein `this` nahi:** `static` method ka koi current object nahi hota, isliye instance field padhne ke liye use object parameter mein lena padta hai.
+- **Syntax trap:** `a.inside` compile ho jata hai, par woh phir bhi `Visitor.inside` hi hai; clarity ke liye hamesha class ka naam likho.
+- **Overwrite se bacho:** Per-user ya per-request data kabhi `static` slot mein mat rakho, warna baad wali write pehli ko mita degi.
 
-Agla chapter Encapsulation hai. Wahan aap fields chhupayoge taaki `main` negative balance assign na kar sake. `private` tool hai.
+Agla chapter Encapsulation par hai, jahan aap `private` ki madad se fields ko chhupana seekhoge taaki `main` jaise bahar ka code galat ya negative balance seedhe assign na kar sake.
 
 ## Practice
 
-1. `Desk.current` `static` hai. Program use `Meera` karta hai aur phir `Rahul`. Kya print hota hai? Dono naam kahan rehne chahiye?
+1. `Desk.current` `static` hai. Program use pehle `"Meera"` aur phir `"Rahul"` set karta hai. Kya print hota hai, aur dono naam kahan store hone chahiye?
 
 :::answer
-Print Rahul hai. Ek static slot ek string rakhta hai, isliye doosri assignment pehli ki jagah le leti hai. Naam do objects ke instance fields hone chahiye, har ek us object ke constructor mein set. Static field us ginti ke liye sahi hai ki kitne log andar aaye. Is baat ke liye nahi ki woh kaun hain.
+`"Rahul"` print hota hai kyunki ek akela `static` slot ek hi string rakh sakta hai, isliye doosri assignment `"Meera"` ko overwrite kar deti hai. Dono naam alag-alag `Visitor` objects ke instance fields mein rehne chahiye, jinhe unka constructor set kare. `static` field total visitors ki ginti ke liye sahi hai, na ki yeh rakhne ke liye ki visitor kaun hai.
 :::
 
-2. `static String shout()` `return name;` koshish karti hai aur `name` instance field hai. Compiler kya karta hai? Fix kya hai jo `shout` ko `static` rehne de?
+2. `static String shout()` `return name;` chalane ki koshish karta hai, jahan `name` ek instance field hai. Compiler kya karega, aur `shout` ko `static` rakhte hue ise kaise fix kiya ja sakta hai?
 
 :::answer
-Yeh compile nahi hota. Static method ka this nahi hota, isliye nanga name object nahi chunta. Fix static String shout(Visitor card) hai jo card.name return kare, call Visitor.shout(card). Doosri seedhi shakal instance method hai jab object hamesha dot ke aage ho.
+Yeh compile nahi hoga kyunki `static` method ke paas `this` nahi hota aur woh bina object ke `name` ko pehchan nahi sakta. Ise `static` rakhte hue fix karne ke liye object ko parameter mein pass karo: `static String shout(Visitor card) { return card.name; }`, aur `Visitor.shout(card)` call karo (ya phir ise instance method bana do agar yeh hamesha kisi object par call hona hai).
 :::
 
 ## Interview Q&A
 
 :::qa
-Field pe static ka matlab kya hai?
+Field par `static` ka kya matlab hota hai?
 ---
-Class pe ek slot hai, jo class load hote hi banta hai, har object ka share. Class load ka matlab Java class ko pehli baar yaad karti hai. static int inside 0 se shuru hota hai. Teen enter calls, kisi bhi visitor pe, usi ek slot ko 3 kar deti hain. a.inside aur Visitor.inside wahi number print karte hain. Instance field name har new pe banta hai, isliye do visitors ke do naam ho sakte hain. Current user ke liye static field galat jagah hai.
+Iska matlab hai ki woh field kisi ek object ka nahi balki poori class ka hai—class load hote hi ek baar banta hai aur sabhi instances mein share hota hai. Jaise `static int inside` `0` se shuru hota hai aur kisi bhi visitor ke teen `enter()` calls usi ek slot ko `3` kar dete hain, isliye `a.inside` aur `Visitor.inside` dono ek hi number dete hain. Instance field `name` har `new` par alag banta hai taaki har object ka apna naam ho sake.
 :::
 
 :::qa
-static method instance field kyun nahi padh sakti?
+`static` method instance field ko seedhe kyun nahi padh sakta?
 ---
-Method bina object chalti hai, isliye this nahi aur koi chuna hua name field nahi. return name compile nahi hota. Object pass karo: shout(Visitor card) card.name return karti hai. Instance method static fields padh sakti hai, enter inside ko aise hi badalti hai. Methods wale chapter ne static sirf isliye use kiya taaki main helper call kar sake. Yeh chapter us shabd ki wajah hai.
+`static` method bina kisi object ke chalta hai, isliye uske paas `this` nahi hota aur Java ko nahi pata hota ki kis object ka field padhna hai. `return name;` likhne par compile error aata hai. Fix yeh hai ki object ko argument mein pass karo (`shout(Visitor card)` jo `card.name` return kare) ya method ko non-static banao. Iske ulta, instance methods `static` fields ko aaram se padh sakte hain.
 :::
 
 :::qa
-static field sahi design kab hai?
+`static` field kab sahi design hota hai?
 ---
-Jab poori class ke liye sach mein ek value ho: gate ki ginti, limit, shared constant. Yeh galat design hai jab har object ka apna data ho. SharedName failure dikhata hai. Meera store hoti hai, phir Rahul use badal deta hai, aur print Rahul hai, exception ke bina. Fix object pe field hai, constructor mein this.name se set.
+Jab poori class ke liye sach mein ek hi shared value ho—jaise total count, koi limit, ya constant (`static final`). Per-object data ke liye yeh galat design hai: `SharedName` mein `"Meera"` ke baad `"Rahul"` store karne par bina kisi exception ke `"Meera"` gayab ho jata hai.
 :::
 
 :::qa
-Kya a.inside ka matlab hai ki object ka apna inside hai?
+Kya `a.inside` ka matlab hai ki object `a` ka apna alag `inside` hai?
 ---
-Nahi. Compiler a.inside ko Visitor.inside likhne ka doosra tareeka maanta hai. Teen enter ke baad dono 3 print karte hain. Class ke naam wali shakal sach bolti hai. Log a.inside ko A ki ginti padhte hain aur phir ummeed karte hain ki b.inside alag hogi. Woh alag nahi. name woh field hai jo alag hai.
+Nahi. Compiler `a.inside` ko `Visitor.inside` likhne ke ek tareeke ke roop mein maan leta hai, lekin dono ek hi class-level slot ko point karte hain. Teen `enter()` calls ke baad dono `3` print karte hain. Confusion se bachne ke liye hamesha `Visitor.inside` likhna chahiye.
 :::
 
 :::qa
-main static kyun hai?
+`main` `static` kyun hota hai?
 ---
-JVM program ko main se shuru karti hai jab koi object pehle se bana na ho. JVM woh program hai jo class file chalata hai. Static method us haal mein chal sakti hai. main se aap objects new karte ho aur phir unpe instance methods call karte ho. Students ke fields static isliye mat banao ki main bina variable unhe dekh sake. Usse har student ek slot mein gir jata hai.
+JVM program shuru karne ke liye `main` ko tab call karta hai jab abhi koi object bana hi nahi hota. `main` ke `static` hone ki wajah se JVM bina class ka instance banaye use chala sakta hai. `main` ke andar se aap `new` karke objects banate ho aur unke instance methods call karte ho—sirf `main` se access karne ke liye kabhi bhi fields ko `static` mat banao.
 :::

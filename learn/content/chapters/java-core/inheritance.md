@@ -51,7 +51,7 @@ Dhyaan rakho ki do child objects parent ke instance fields share nahi karte. `na
 
 ## Example
 
-Staff card ke paas desk hai. Woh ab bhi `label` deta hai. Teen lines guess karo.
+Staff card ke paas apna `desk` hai, phir bhi woh `MessCard` ka `label()` method use karta hai. Teeno output lines guess karo.
 
 ```java StaffDesk.java run
 public class StaffDesk {
@@ -98,9 +98,9 @@ gate
 Meera gate
 ```
 
-`super(name)` `MessCard` ka constructor chalata hai. Woh Meera ko private field mein rakhta hai. Uske baad `desk` child pe set hota hai. `label()` private field ko `MessCard` ke andar se padhta hai. Isliye child naam dikha sakta hai bina field chhue. `full()` us method ko call karta hai aur desk jodta hai. `main` mein `card.name` compile nahi hota. `StaffCard` ke andar bhi nahi hota. Fix `label()` hai. Program use pehle se karta hai.
+`super(name)` `MessCard` ka constructor chalata hai jo `"Meera"` ko `private` `name` field mein store karta hai, aur uske baad child constructor `desk` ko `"gate"` set karta hai. Kyunki `name` `private` hai, na `main` aur na hi `StaffCard` `card.name` ko seedhe padh sakte hain—isliye `full()` inherit kiye gaye `label()` method ko call karke usmein `desk` jodta hai.
 
-Do staff cards hain. Naam aur doosra desk guess karo.
+Agle example mein do alag-alag staff cards hain. Pehle card ka naam aur doosre card ka desk guess karo.
 
 ```java TwoStaff.java run
 public class TwoStaff {
@@ -142,9 +142,9 @@ Meera
 south
 ```
 
-Har `new` apne naam se `super` chalata hai. Phir apna desk rakhta hai. A ka label Meera hai. B ka desk south hai. Ek card likhne se doosra nahi likhta. Inheritance ne `label` reuse kiya. Dono objects ko milaaya nahi.
+Har `new StaffCard(...)` call apni string ke saath `super` chalata hai aur apna `desk` store karta hai, isliye `a.label()` `"Meera"` deta hai aur `b.desk` `"south"` print hota hai. Inheritance dono objects mein `label()` ka code share karta hai, unke instance data ko mix nahi karta.
 
-Junior card koi naya field nahi jodta. Use phir bhi `super` call karna hai.
+Teesre example mein `Junior` koi naya field nahi jodta, phir bhi use `super(name)` call karne ke liye apna constructor likhna padta hai.
 
 ```java JuniorDesk.java run
 public class JuniorDesk {
@@ -180,75 +180,75 @@ class Junior extends MessCard {
 Rahul
 ```
 
-`Junior` ke apne fields nahi hain. Constructor isliye hai kyunki parent ka khali constructor nahi hai. Compiler use daal nahi sakta. `super(name)` hi poori body hai. `new Junior()` compile nahi hota. Fix woh naam hai jo aap dekh rahe ho. `label()` inherit hua hai. Child ne woh method copy nahi kiya.
+Kyunki `MessCard` mein parameter wala constructor hai aur koi khali constructor nahi hai, `Junior` default constructor par bharosa nahi kar sakta aur use `Junior(String name)` mein `super(name)` likhna hi padta hai. Bina argument ke `new Junior()` compile nahi hoga, jabki `card.label()` bina copy kiye inheritance ke zariye chal jata hai.
 
-Khud try karo. `StaffCard` ke paas sirf `StaffCard(String name, String desk)` hai. `new StaffCard("Meera")` pe kya hota hai? Sabse chhota constructor change kya hai jo ek naam le aur desk `"gate"` rakhe?
+Khud try karo. Maan lo `StaffCard` mein sirf `StaffCard(String name, String desk)` hai. `new StaffCard("Meera")` call karne par kya hoga, aur `desk` ko default `"gate"` rakhne ke liye sabse chhota constructor change kya hoga?
 
 :::answer
-new StaffCard("Meera") compile nahi hota. Parent constructor inherit nahi hota. Child ne ek-argument wala constructor nahi likha. Sabse chhota change doosra constructor hai: StaffCard(String name) { super(name); desk = "gate"; }. Aap call mein dono arguments bhi de sakte ho. super(name) pehli line rehti hai.
+`new StaffCard("Meera")` compile nahi hoga kyunki parent ke constructors inherit nahi hote aur `StaffCard` mein ek-argument wala constructor nahi hai. Sabse chhota fix yeh hai ki ek aur constructor joda jaye: `StaffCard(String name) { super(name); this.desk = "gate"; }` (ya call par `"gate"` pass kiya jaye), jismein `super(name)` pehli line rahe.
 :::
 
 ## Common mistakes
 
-- `new StaffCard("Meera")` ki ummeed rakhna, kyunki `MessCard` ka ek-argument constructor hai. Constructors inherit nahi hote.
-- `super(name)` bhoolna. Compiler `super()` daal deta hai. Yeh parent pe hai nahi.
-- `super(...)` se pehle print karna. Woh pehli line honi chahiye.
-- Parent ka `private` name child se padhna. `label()` call karo.
-- Class ko sirf ek method reuse karne ke liye extend karna, jab child woh type na ho. Field use karo, ya method call karo.
-- Sochna ki do children ek `name` share karte hain, kyunki method share hai. Method share hai. Field har object ka hai, jab tak woh `static` na ho.
+- Yeh maan lena ki `MessCard` mein ek-argument constructor hone ki wajah se `new StaffCard("Meera")` apne aap chal jayega—constructors inherit nahi hote.
+- Jab parent ke paas khali constructor na ho, tab `super(name)` likhna bhool jana, jisse compiler ka implicit `super()` fail ho jata hai.
+- `super(...)` se pehle koi print statement ya field assignment likhna; `super(...)` pehli line honi chahiye.
+- Child class se parent ke `private` field ko seedhe padhne ki koshish karna, jabki use `label()` jaise method ko call karna chahiye.
+- Sirf ek helper method udhaar lene ke liye `extends` lagana jab child sach mein parent type na ho; uski jagah field ya helper call use karo.
+- Yeh samajhna ki do child objects `label()` share karne ki wajah se ek hi `name` bhi share karte hain—method code share hota hai, instance field nahi.
 
 ## Summary
 
-- **is-a.** `extends` child ko parent type banata hai aur parent ke methods deta hai.
-- **Constructors nahi.** Child apna likhta hai aur pehli line pe `super(...)` call karta hai.
-- **private chhupa rehta hai.** Child method use karta hai. Parent ka field nahi padhta.
-- **Field has-a hai.** Desk field hai. Staff card mess card hai, isliye wahan `extends` hai.
-- **Har object.** Do children har ek `super` apne naam se chalate hain. Inheritance shared slot nahi hai.
+- **Is-a rishta:** `extends` child class ko parent ka ek khaas type banata hai aur use parent ke non-private methods deta hai.
+- **Constructors inherit nahi hote:** Child class apna constructor khud likhti hai aur pehli line par `super(...)` call karti hai.
+- **`private` chhupa rehta hai:** Child class bhi parent ke `private` fields ko seedhe access nahi kar sakti, use methods ke zariye jana padta hai.
+- **Has-a ke liye field:** `desk` jaisi cheezein field mein rakho; `extends` sirf sachhe parent-child types (`StaffCard extends MessCard`) ke liye rakho.
+- **Har object ka apna data:** Har child object `super(...)` ke zariye apne inherited instance fields alag se initialize karta hai.
 
-Aage parent variable child object pe point karega. Child ki method chalegi. Woh polymorphism hai. Is chapter ne `label` ko replace nahi kiya.
+Agla chapter mein aap dekhoge ki kaise ek parent-type variable child object ko point karke child ka overridden method chala sakta hai—yahi Polymorphism hai.
 
 ## Practice
 
-1. `MessCard` ke paas sirf `MessCard(String name)` hai. `Junior` `super(name)` call karti hai. `new Junior("Rahul")` `label()` se kya print karta hai? `new Junior()` kyun fail hota hai?
+1. `MessCard` mein sirf `MessCard(String name)` hai aur `Junior` `super(name)` call karta hai. `new Junior("Rahul").label()` kya print karega, aur `new Junior()` compile kyun nahi hota?
 
 :::answer
-label() Rahul print karta hai. super(name) Rahul ko private field mein rakhta hai. Inherited method use padhta hai. new Junior() compile nahi hota. Compiler bina arguments ke super() daalta. MessCard ka khali constructor nahi hai. Fix naam dena hai.
+`label()` `Rahul` print karega kyunki `super(name)` `"Rahul"` ko `MessCard` ke `private` field mein store karta hai aur inherited `label()` use return karta hai. `new Junior()` compile nahi hoga kyunki `Junior` mein bina argument wala constructor nahi hai (aur hota bhi toh implicit `super()` fail ho jata kyunki `MessCard` mein khali constructor nahi hai).
 :::
 
-2. `StaffCard` `MessCard` extend kare, ya mess card sirf `String desk` rakhe? Staff card ko har mess card ki tarah `label()` dena hai. Uske paas desk bhi hai.
+2. Kya `StaffCard` ko `MessCard` extend karna chahiye, ya `MessCard` ko bas ek `String desk` rakhna chahiye? Staff card ko baaki mess cards ki tarah `label()` dena hai aur uske paas ek desk bhi hai.
 
 :::answer
-MessCard extend karo. desk ko child ka field rakho. Staff card mess card hai, isliye extends is-a hai. Desk woh hai jo card ke paas hai, isliye woh parent type nahi. super(name) naam set karta hai. desk uske baad assign hota hai. String extend karna galat hai. label ko aisi class mein copy karna bhi galat hai jo mess card nahi.
+`StaffCard extends MessCard` likho aur `String desk` ko `StaffCard` par ek field ke roop mein rakho. Staff card ek tarah ka mess card hai (*is-a*), isliye `extends` sahi hai aur `label()` inherit ho jata hai; jabki desk card ke paas ek attribute hai (*has-a*), isliye woh field mein rehna chahiye.
 :::
 
 ## Interview Q&A
 
 :::qa
-extends child ko kya deta hai, aur kya nahi?
+`extends` child class ko kya deta hai, aur kya nahi deta?
 ---
-Child ko parent ke methods milte hain. StaffCard label copy kiye bina call kar sakta hai. Parent ke constructors nahi milte. new StaffCard("Meera") tab fail hota hai jab child aisa constructor na likhe jo us call ko le sake. Child constructor ki pehli line super(name) hai. Woh parent constructor chalati hai. Jo fields private hain woh dikhte nahi. Child method use karta hai.
+`extends` child class ko parent ke methods aur non-private members deta hai—isliye `StaffCard` bina likhe `label()` call kar sakta hai. Yeh constructors inherit nahi karta, isliye child ko apna constructor likh kar pehli line par `super(name)` call karna padta hai. `private` fields bhi seedhe accessible nahi hote; unhe padhne ke liye child ko parent ke methods use karne padte hain.
 :::
 
 :::qa
-super pehli line kyun honi chahiye?
+`super(...)` child constructor ki pehli line kyun honi chahiye?
 ---
-Parent constructor ko child ke apne fields set hone se pehle khatam hona hai. super(name) ke upar statement compile nahi hoti. Yahi niyam pichhle chapter mein this() ka tha. Constructor super(...) ya this(...) use karta hai, dono nahi. Aap call chhod do to compiler bina arguments ke super() daal deta hai. Woh tab compile hota hai jab parent ke paas khali constructor ho. MessCard ke paas nahi hai.
+Child constructor apne fields set kare ya koi aur kaam kare, usse pehle parent class ka initialize hona zaroori hai. Isliye `super(...)` se pehle koi bhi statement likhne par compile error aata hai. Agar aap `super(...)` nahi likhte toh Java khud `super()` daal deta hai, jo tabhi compile hota hai jab parent mein no-argument constructor ho.
 :::
 
 :::qa
-Field behtar tool kab hai?
+Inheritance ki jagah field kab behtar hota hai?
 ---
-Jab rishta has-a ho. Desk ka naam String desk mein hai. MessCard extend karna is-a ke liye hai. Staff card mess card ki tarah use ho sake, aur label de. Sirf ek method lene ke liye extend karna child ko parent ke har aane wale badlav se jod deta hai. Agar aap yeh nahi kahoge ki child parent hai, extends mat likho.
+*Has-a* rishte ke liye field use karo (staff card ke paas ek `desk` hai), aur *is-a* rishte ke liye `extends` rakho (staff card ek `MessCard` hai). Sirf ek method reuse karne ke liye kisi unrelated class ko extend karne se aapki class parent ke har aane wale badlav se jud jati hai.
 :::
 
 :::qa
-Kya do subclasses parent ke fields share karte hain?
+Kya do child objects parent ke instance fields share karte hain?
 ---
-Nahi. name MessCard pe instance field hai, aur private hai. Har new StaffCard super apni string se chalata hai. Meera aur Aman ke do naam hain. Woh label ka method code share karte hain. Value tab share hoti hai jab field static ho. Woh pichhle chapter ki warning thi. Inheritance har card ke liye ek slot banane ka tareeka nahi hai.
+Nahi. Har `new StaffCard(...)` apne alag instance fields banata hai aur apni string ke saath `super(name)` chalata hai, isliye Meera aur Aman ka data bilkul alag rehta hai. Woh `label()` ka method code share karte hain, uski stored value nahi (jab tak field `static` na ho).
 :::
 
 :::qa
-Child name kyun nahi padh sakta agar woh class extend karta hai?
+Agar child `MessCard` ko extend karta hai, toh woh `name` ko seedhe kyun nahi padh sakta?
 ---
-private encapsulation wale chapter ki class boundary hai. StaffCard alag class hai. name wahan dikhta nahi, chahe StaffCard object mein woh field ho. label MessCard ke andar chalta hai. Wahan field dikhta hai, aur method text return karti hai. main mein card.name bhi compile nahi hota. Method hi bahar ka rasta hai. Us method ko override karna agla chapter hai. Yeh chapter use replace nahi karta.
+`private` visibility sirf declaring class (`MessCard`) tak seemit hoti hai, subclasses ke liye bhi nahi. Bhale hi `StaffCard` object ke andar memory mein `name` field maujood ho, `StaffCard` ka code use seedhe access nahi kar sakta aur use `label()` call karna padta hai jo `MessCard` ke andar chalta hai.
 :::

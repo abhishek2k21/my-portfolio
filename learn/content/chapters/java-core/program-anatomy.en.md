@@ -67,7 +67,7 @@ Which one should I pick? Use `println` for normal lines, `print` when stitching 
 
 ## Example
 
-The canteen wants a slip with the dish and the counter. Guess the output. Two lines, dish first.
+Suppose the canteen needs a printed slip showing the dish and the counter. Guess the output before reading on: two lines, dish first.
 
 ```java OrderSlip.java run
 public class OrderSlip {
@@ -86,9 +86,9 @@ Order: paneer roll
 Counter: 4
 ```
 
-The class name matches the file. `main` is the start. The first call writes the dish and ends the line. The second writes the counter and ends the line. There is no variable yet. The text in quotes is exactly the text on screen.
+The class name matches the file (`OrderSlip.java`), and `main` is the entry point. The first `println` outputs the dish and ends the line, and the second outputs the counter on the next line—with no variables yet, the text inside quotes prints verbatim.
 
-Now the gate display must show `Gate A` on one line and `Walk in` on the next. Guess where the line break falls.
+Now suppose the gate display must show `Gate A` on one line and `Walk in` on the next. Guess where the line break happens.
 
 ```java PrintVersusPrintln.java run
 public class PrintVersusPrintln {
@@ -109,17 +109,17 @@ Gate A
 Walk in
 ```
 
-The two `print` calls share a line, including the space after `Gate`. The empty `println` ends that line. The last `println` writes `Walk in` on its own line. Swap in `println` too early and `A` drops to the next line.
+The two `print` calls share the same line, including the trailing space after `Gate`. The empty `println()` ends that line, and the final `println` writes `Walk in` on its own line. Switching to `println` too early would drop `A` onto a separate line.
 
 ### Try it yourself
 
-You want `Counter: 4` and `Order: paneer roll` on one line with a space between them. Which calls do you use?
+You want `Counter: 4` and `Order: paneer roll` on one line separated by a space. Which calls do you use?
 
 :::answer
-Use `print` for the counter, `print` for a space and the order, then `println` to finish the line. Two `println` calls would stack the facts. `print` alone never ends the line, so the next output would stick to this one.
+Use `print` for the counter, `print` for the space and order, and then `println` to finish the line. Two `println` calls would stack them on separate lines, while using only `print` leaves the cursor hanging at the end of the line so the next output sticks to it.
 :::
 
-Guess the two lines. `%d` is the int. `%.2f` keeps two digits after the point. `%n` ends the line.
+Next, guess these two lines: `%d` formats an `int`, `%.2f` keeps two digits after the decimal point, and `%n` ends the line.
 
 ```java PrintfDemo.java run
 public class PrintfDemo {
@@ -138,9 +138,9 @@ Marks: 86
 Fee: 18.50
 ```
 
-`86` is not printed as `86.00`, because `%d` is a whole number. `18.5` becomes `18.50` because `%.2f` asks for two places. Swap the specifiers and the program fails at run time. The format and the value have to agree.
+`86` prints without decimals because `%d` is for whole numbers, while `18.5` becomes `18.50` because `%.2f` forces two decimal places. If you swap the specifiers, the program throws an exception at run time—the format specifier and the argument type must match.
 
-The words after the class name arrive in `args`. This command is `java SlipArgs Rahul 3`. `args.length` is how many words arrived. `args[0]` is the first word.
+Any extra words passed after the class name arrive in `args`. Here the command is `java SlipArgs Rahul 3`, so `args.length` tells you how many words arrived and `args[0]` holds the first one.
 
 ```java SlipArgs.java run args:Rahul|3
 public class SlipArgs {
@@ -161,37 +161,37 @@ Rahul
 3
 ```
 
-`Rahul` is not a variable you declared. It is text the launcher put in the array. If you run `java SlipArgs` with no extra words, `args.length` is 0 and `args[0]` does not exist. That is the same bounds idea an array chapter will name. Here, pass the two words.
+`Rahul` is not a hardcoded variable—it is command-line text the launcher placed into `args`. If you run `java SlipArgs` without those two extra words, `args.length` is `0` and reading `args[0]` crashes (we will cover array bounds in the Arrays chapter).
 
 ## Common mistakes
 
-- Writing `static void public main`. The order of the header is part of the signature the JVM looks up. Follow `public static void main(String[] args)`.
-- Naming the method `Main`. The JVM wants the lowercase name. A capital M is a method the JVM does not start.
-- Using `print` and then wondering why the next log sits on the same line. `print` does not add a newline.
-- Putting the print statements outside `main` and expecting them to run. The JVM calls `main`. Code left outside a method is not a script.
+- Writing `static void public main`: the modifier order is part of the signature the JVM looks for, so stick to `public static void main(String[] args)`.
+- Naming the method `Main`: Java is case-sensitive, and the JVM only treats lowercase `main` as the entry point.
+- Using `print` and wondering why the next log appears on the same line: `print` never adds a newline.
+- Placing print statements directly inside the class outside `main`: executable statements must live inside a method, and the JVM starts in `main`.
 
 ## Summary
 
-- **Start.** A program you run begins in `main`, inside a class whose file name matches.
-- **public.** The JVM can see and call a public method.
-- **static and void.** `static` runs without an object. `void` means `main` does not return a value.
-- **args.** `String[] args` must stay in the header even when you ignore the words.
-- **Lines.** `println` ends the line. `print` does not.
+- **Entry point:** A runnable Java program starts in `main`, inside a class whose name matches its `.java` file.
+- **`public`:** Allows the JVM to see and call `main` from outside the class.
+- **`static` and `void`:** `static` lets the JVM call `main` without creating an object first, and `void` means `main` returns nothing.
+- **`args`:** `String[] args` must stay in the `main` signature even when your program does not read command-line arguments.
+- **Lines:** `println` ends the current line, whereas `print` keeps the cursor on the same line.
 
-Next you store the dish and the counter in named slots instead of typing them only inside quotes. Those slots are variables.
+Next, you will store values like the dish name and counter number in named memory slots—called **variables**—instead of hardcoding them inside quotes.
 
 ## Practice
 
-1. The file compiles, and `java OrderSlip` says it cannot find `main`. The method is written `public static void Main(String[] args)`. What is wrong?
+1. The file compiles cleanly, but `java OrderSlip` says it cannot find `main`. The method is written `public static void Main(String[] args)`. What is wrong?
 
 :::answer
-The name is `Main` with a capital M. The JVM looks for `main` in lowercase, with the parameter `String[] args`. Rename the method. The class can still be `OrderSlip`. Only the method name was wrong.
+The method is named `Main` with a capital `M`. The JVM specifically looks for lowercase `main` with a `String[] args` parameter, so renaming `Main` to `main` fixes it while keeping the class name `OrderSlip`.
 :::
 
-2. A log should read `OK` and then `saved` on the same line. The code uses two `println` calls. What do you change?
+2. A log line should read `OK saved` on a single line, but the code uses two `println` calls. What do you change?
 
 :::answer
-Change the first call to `print` so it does not end the line, and keep `println` on the second call if you want the line to finish after `saved`. Two `println` calls always produce two lines.
+Change the first call to `print("OK ")` so it stays on the same line, and keep `println("saved")` on the second call to finish the line afterward. Two `println` calls always produce two separate lines.
 :::
 
 ## Interview Q&A
@@ -199,29 +199,29 @@ Change the first call to `print` so it does not end the line, and keep `println`
 :::qa
 Why is main static?
 ---
-The JVM must call a starting method before your program has created an object. `static` means the method is tied to the class, so the call does not need `new`. You will learn objects later. `main` stays static because it is the entry, not because every method should be static.
+The JVM needs to call an entry-point method before your program has created any objects. Marking `main` as `static` ties it to the class itself so the JVM can invoke it without `new`. (Other methods you write later don't all need to be `static`—only `main` needs it as the entry point.)
 :::
 
 :::qa
 What does each word in public static void main(String[] args) do?
 ---
-`public` lets the JVM call it. `static` lets the call happen without an object. `void` means no value is returned. `main` is the required name. `String[] args` holds extra command-line words. Drop or reorder those pieces and the JVM will not treat the method as the start.
+`public` lets the JVM call it from outside the class, `static` lets it run without an object instance, `void` means it returns no value, `main` is the exact entry-point name the JVM searches for, and `String[] args` holds any command-line arguments passed at startup. Dropping or changing `String[] args` prevents the JVM from recognizing it as the entry point.
 :::
 
 :::qa
 What is the difference between print and println?
 ---
-`print` writes text and leaves the cursor on that line. `println` writes text and then a newline. An empty `println()` writes only the newline. Logs and slips are easier to read with `println` until you deliberately build one line from several calls.
+`print` writes text and leaves the cursor on the same line, while `println` writes text followed by a newline (and an empty `println()` prints just a blank newline). Use `println` by default for logs and slips unless you are intentionally building one line from multiple calls.
 :::
 
 :::qa
-Why is the program wrapped in a class if we only wanted to print?
+Why is the program wrapped in a class if we only wanted to print one line?
 ---
-Java puts executable code in methods, and methods live in classes. There is no loose script at the top of the file that runs by itself. The class is the container. `main` is the method the JVM calls. The print is a statement inside that method.
+In Java, executable statements live inside methods, and methods live inside classes—there are no loose top-level scripts. The class acts as the required container, `main` is the entry-point method the JVM calls, and `System.out.println` is the statement inside it.
 :::
 
 :::qa
 What happens if the class is public and the file name differs?
 ---
-`javac` rejects the file. A public class must sit in a file of the same name, capitals included. Either rename the file or rename the class so they match, then compile again. The JVM never sees a class file that the compiler refused to write.
+`javac` rejects the file with a compile error. A `public class` must be saved in a `.java` file with the exact same name, including capitalization, so you must rename either the file or the class before compiling again.
 :::

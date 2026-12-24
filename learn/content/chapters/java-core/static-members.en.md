@@ -45,7 +45,7 @@ Which one should you pick? Whenever two objects need to hold different values, u
 
 ## Example
 
-Three enters, two visitors. Guess the count and the name.
+Three `enter` calls across two visitors. Predict what the count and the name will print.
 
 ```java GateCount.java run
 public class GateCount {
@@ -84,9 +84,9 @@ class Visitor {
 Rahul
 ```
 
-`inside` started at `0`. Three `enter` calls each add one, on the same slot, so `Visitor.inside` and `a.inside` both print `3`. `b.name` is Rahul because `name` is not `static`. `this.name = name` in the constructor is `this` from the last chapter. It sets only that object's field. The count is the thing that is shared. The name is the thing that is not.
+`inside` starts at `0`, and all three `enter()` calls increment that same shared slot, so both `Visitor.inside` and `a.inside` print `3`. By contrast, `b.name` prints `"Rahul"` because `name` is an instance field set separately on each object by `this.name = name` in the constructor. The count is shared across the class; the name belongs to each visitor.
 
-The desk keeps one current name. Guess the single line.
+In the next example, the desk stores the current visitor's name in a `static` field. Guess the single output line.
 
 ```java SharedName.java run
 public class SharedName {
@@ -109,9 +109,9 @@ class Desk {
 Rahul
 ```
 
-`current` is one slot. The second assignment replaces Meera. There is no exception. The output is the bug. The fix is a `name` field on each object, as `GateCount` does, so Meera's object still says Meera after Rahul exists.
+Because `current` is a single `static` slot, the second assignment overwrites `"Meera"` with `"Rahul"` without throwing any error. That silent overwrite is the bug. To keep both visitors intact, each object needs its own instance field like `name` in `GateCount`.
 
-A `static` method has to receive the object. Guess the line.
+In the third example, a `static` method needs to read an instance field, so it must receive the object as an argument. Predict the output.
 
 ```java StaticRead.java run
 public class StaticRead {
@@ -141,75 +141,75 @@ class Visitor {
 Meera
 ```
 
-`shout` cannot say `name` or `this.name`. It reads `card.name`, the object the caller passed. `Visitor.shout(card)` is the call. `card.shout()` would not compile for this signature, because `shout` does not take zero arguments. A broken `static` method that reads a bare `name` is not run.
+`shout` cannot refer to `name` or `this.name` directly because it is `static` and has no `this`. Instead, it reads `card.name` from the `Visitor` reference passed to `Visitor.shout(card)`. Calling `card.shout()` with no arguments would not compile for this signature, nor would trying to access a bare `name` inside `shout`.
 
-Try it yourself. Two `Visitor` objects each call `enter` once, and `inside` started at `0`. What does `Visitor.inside` print, and what does each `name` hold if they were built as Meera and Rahul?
+Try it yourself. Two `Visitor` objects (`Meera` and `Rahul`) each call `enter()` once, starting with `inside` at `0`. What does `Visitor.inside` print, and what does each object's `name` hold?
 
 :::answer
-Visitor.inside prints 2. Each enter adds one to the same static slot. Meera's name stays Meera and Rahul's stays Rahul, because name is an instance field the constructor set. a.inside also prints 2. It is the same slot.
+`Visitor.inside` prints `2` (and `a.inside` also prints `2`) because both `enter()` calls increment the same shared `static` slot. Meera's `name` stays `"Meera"` and Rahul's `name` stays `"Rahul"`, because `name` is an instance field initialized separately on each object.
 :::
 
 ## Common mistakes
 
-- Storing the current user in a `static` field so the next request replaces it.
-- Reading `a.inside` and calling it A's own count.
-- Writing `name` inside a `static` method and expecting the compiler to pick an object.
-- Making every field `static` because `main` is `static`. Then every object shares one name.
-- Forgetting that a `static int` starts at `0` even if you never call `new`.
-- Calling an instance method from `main` with no object, which still does not compile. `static` did not change that rule.
+- Storing the current user or student in a `static` field, causing the next write to overwrite the previous one.
+- Reading `a.inside` and assuming `a` owns its own separate copy of `inside`.
+- Accessing an instance field directly inside a `static` method without passing an object reference.
+- Marking every field `static` just so `main` can reach it without creating an object, which forces all instances to share one value.
+- Forgetting that a `static int` starts at `0` (and `static String` at `null`) when the class loads, even before `new` is called.
+- Calling an instance method from `main` without an object reference, which still fails to compile.
 
 ## Summary
 
-- **One slot.** A `static` field exists once on the class. Every object sees the same value.
-- **Each object.** A name or a score stays an instance field so two objects can differ.
-- **No this.** A `static` method takes the object as an argument if it needs a field.
-- **The trap.** `a.inside` is legal and is still `Visitor.inside`.
-- **The user.** Do not keep the current student in a `static` slot. The second write wins.
+- **Class-level storage:** A `static` field has one shared copy on the class, so every object sees the same value.
+- **Instance-level data:** Names, scores, and per-object attributes belong in instance fields so each object holds its own state.
+- **No `this` in `static`:** A `static` method has no current object, so it must take an object as a parameter to read instance fields.
+- **Syntax trap:** `a.inside` compiles, but it still accesses `Visitor.inside`; prefer writing the class name for clarity.
+- **Avoid overwriting state:** Never store per-request or per-user data in a `static` field, because later writes overwrite earlier ones.
 
-The next chapter is Encapsulation. There you will hide the fields so `main` cannot assign a negative balance. `private` is the tool.
+The next chapter covers Encapsulation, where you will hide fields with `private` so external code like `main` cannot assign invalid values directly.
 
 ## Practice
 
-1. `Desk.current` is `static`. The program sets it to `Meera` and then to `Rahul`. What is printed, and where should both names live?
+1. `Desk.current` is `static`. The program sets it to `"Meera"` and then to `"Rahul"`. What gets printed, and where should both names live instead?
 
 :::answer
-The print is Rahul. One static slot holds one string, so the second assignment replaces the first. The names should be instance fields on two objects, each set in that object's constructor. A static field is right for a count of how many people came in, not for who they are.
+`"Rahul"` is printed because a single `static` slot holds only one reference, so the second assignment overwrites `"Meera"`. Both names should be stored in instance fields on separate `Visitor` objects, each set by its constructor. Use `static` for a shared counter like total visitors, not for who each visitor is.
 :::
 
-2. `static String shout()` tries `return name;` and `name` is an instance field. What does the compiler do, and what is the fix that lets `shout` stay `static`?
+2. `static String shout()` tries to execute `return name;`, where `name` is an instance field. What does the compiler do, and how can you fix it while keeping `shout` `static`?
 
 :::answer
-It does not compile. A static method has no this, so a bare name does not pick an object. The fix is static String shout(Visitor card) that returns card.name, called as Visitor.shout(card). The other plain shape is an instance method when the object is always before the dot.
+It fails to compile because a `static` method has no `this` reference and cannot resolve a bare instance field. To keep `shout` `static`, pass the object explicitly as `static String shout(Visitor card) { return card.name; }` and call `Visitor.shout(card)` (or make `shout()` an instance method if it will always be called on an object).
 :::
 
 ## Interview Q&A
 
 :::qa
-What does static mean on a field?
+What does `static` mean on a field?
 ---
-One slot on the class, created when the class loads, shared by every object. Class load means Java remembers the class for the first time. static int inside starts at 0. Three enter calls, on any visitor, make that one slot 3. a.inside and Visitor.inside print the same number. The instance field name is created on each new, so two visitors can have two names. A static field is the wrong place for the current user.
+It means the field belongs to the class rather than any individual object—created once when the class loads and shared across all instances. For example, `static int inside` starts at `0`, and three `enter()` calls from any visitors increment that single slot to `3`, so `a.inside` and `Visitor.inside` return the same value. Instance fields like `name` are allocated per `new`, allowing each object to hold its own value.
 :::
 
 :::qa
-Why can a static method not read an instance field?
+Why can't a `static` method read an instance field directly?
 ---
-The method runs without an object, so there is no this and no chosen name field. return name does not compile. Pass the object: shout(Visitor card) returns card.name. An instance method can read static fields, which is how enter changes inside. The methods chapter used static only so main could call a helper. This chapter is the reason for that word.
+A `static` method runs on the class without an object, so there is no `this` reference to tell Java which instance's field to read. Writing `return name;` fails to compile. Either pass the object as an argument (`shout(Visitor card)` returning `card.name`) or make the method non-static. Instance methods, by contrast, can freely access `static` fields.
 :::
 
 :::qa
-When is a static field the right design?
+When is a `static` field the right design?
 ---
-When there really is one value for the whole class: the gate count, a limit, a shared constant. It is the wrong design when each object has its own data. SharedName shows the failure. Meera is stored, then Rahul replaces her, and the print is Rahul, with no exception. The fix is a field on the object, set with this.name in the constructor.
+Use a `static` field when a single value truly applies to the entire class, such as a shared counter, a limit, or a constant (`static final`). It is the wrong choice for per-object data: as `SharedName` demonstrates, storing `"Meera"` and then `"Rahul"` in a `static` field silently erases `"Meera"` with no exception.
 :::
 
 :::qa
-Does a.inside mean the object has its own inside?
+Does `a.inside` mean the object `a` has its own `inside`?
 ---
-No. The compiler accepts a.inside as another way to write Visitor.inside. After three enters both print 3. The form with the class name tells the truth. People read a.inside as A's count and then expect b.inside to differ. It does not. name is the field that differs.
+No. Java allows `a.inside` as a shorthand for `Visitor.inside`, but both refer to the exact same class-level slot. After three `enter()` calls, both print `3`. Always write `Visitor.inside` so readers do not mistakenly assume `a` and `b` have separate counts.
 :::
 
 :::qa
-Why is main static?
+Why is `main` declared `static`?
 ---
-The JVM starts the program by calling main when no object has been made yet. The JVM is the program that runs the class file. A static method can run in that situation. From main you new the objects and then call instance methods on them. Do not make the students' fields static so main can see them without a variable. That drops every student into one slot.
+The JVM invokes `main` to start the program before any objects have been created. Making `main` `static` lets the JVM run it without instantiating the class first. From inside `main`, you create objects with `new` and call their instance methods—you should never make fields `static` just to avoid creating an object.
 :::

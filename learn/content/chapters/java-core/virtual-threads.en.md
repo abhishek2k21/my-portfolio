@@ -48,7 +48,7 @@ Which one should you pick? When many tasks wait, pick a virtual thread, because 
 
 ## Example
 
-The worker starts. Before you look at the output, guess whether `done` arrives before or after `join`, and whether the worker prints anything.
+First we start a virtual thread and wait for it with `join()`. Predict whether `done` prints before or after `join()`, and whether the worker prints anything.
 
 ```java VirtualDone.java run
 public class VirtualDone {
@@ -69,9 +69,9 @@ public class VirtualDone {
 done
 ```
 
-`startVirtualThread` starts the worker. The lambda does not print. `join` waits until the worker has finished. After that, `main` prints `done`. There is no line from the worker, so the order does not race.
+`startVirtualThread` creates and starts the worker, which performs `1 + 1` without printing. `worker.join()` pauses `main` until the worker finishes, and only then does `main` print `done`, so the output order never races.
 
-The second program does two adds. Before you look at the output, guess whether `main` prints `1` or `2`.
+The second program performs two concurrent increments. Predict whether `main` prints `1` or `2`.
 
 ```java TwoAdds.java run
 import java.util.concurrent.atomic.AtomicInteger;
@@ -99,44 +99,44 @@ public class TwoAdds {
 2
 ```
 
-Each thread adds `1`. `addAndGet` does that add in one step, so one update does not wipe the other. Both joins finish before `get`. The print is `2`. Neither thread prints on its own.
+Each virtual thread calls `addAndGet(1)`, which performs the read and increment atomically so neither update overwrites the other. Waiting on both `join()` calls before calling `count.get()` guarantees `main` prints `2`.
 
-Try it yourself. If `done` prints inside the worker and `main` also prints, without `join`, why does the order not stay fixed?
+Try it yourself: if both the worker and `main` printed without `join()`, why would the output order not stay fixed?
 
 :::answer
-The scheduler can run the worker's print first or `main`'s print first. Without `join`, `main` does not see that the worker has finished. That is why the worker on this page does not print. In `VirtualDone`, `join` comes first and `done` comes after it. In `TwoAdds`, the print is also after both joins.
+Without `join()`, the scheduler can run the worker's print either before or after `main`'s print, because `main` does not wait for the worker to finish. Keeping printing inside `main` after `join()` in `VirtualDone` and `TwoAdds` guarantees deterministic output.
 :::
 
 ## Common mistakes
 
-- Printing inside the virtual thread. The order of two lines can race.
-- Forgetting `join` and letting `main` print first.
-- Treating a tight CPU loop as faster on a virtual thread. That loop does not get faster.
-- Letting two threads do `+ 1` on a plain `int`. One add can be lost. `addAndGet` stops that.
-- Printing the thread id. The id changes every run.
+- Printing directly from inside virtual threads and expecting a fixed line order across runs.
+- Forgetting `join()` and allowing `main` to print or exit before the virtual thread finishes.
+- Assuming a tight CPU-bound loop runs faster on a virtual thread than on a platform thread.
+- Incrementing a plain `int` from two virtual threads instead of using `AtomicInteger.addAndGet(1)` or synchronization, which can lose an update.
+- Printing the virtual thread's ID, which changes on every run.
 
 ## Summary
 
-- **Start and join.** `startVirtualThread` starts the worker, `join` waits for it, and `main` prints `done`.
-- **No worker print.** The worker writes no line, so the order of `done` does not race.
-- **Two adds.** Two virtual threads add `1` on an `AtomicInteger`, both join, and `main` prints `2`.
-- **Wait.** A waiting virtual thread can leave the carrier. A CPU loop does not get faster.
-- **Platform.** A platform thread is an OS thread and takes a large stack. That is expensive for thousands of waiting tasks.
+- **Start and join.** `Thread.startVirtualThread` starts the worker, `join()` waits for it to complete, and `main` prints `done`.
+- **Deterministic output.** Keeping output in `main` after `join()` prevents the worker from racing with `main`.
+- **Atomic updates.** Two virtual threads safely increment an `AtomicInteger` via `addAndGet(1)`, and `main` prints `2` after both joins.
+- **Blocking vs. CPU.** A waiting virtual thread yields its carrier thread to other tasks, whereas a CPU-bound loop holds the carrier and runs at the same speed.
+- **Lower memory footprint.** Unlike platform threads backed by large OS stacks, virtual threads do not reserve a fixed OS stack, making thousands of waiting tasks practical.
 
 The next chapter is Sequenced collections, where `getFirst`, `getLast`, and `reversed` run on a list of Meera then Asha.
 
 ## Practice
 
-1. What does `VirtualDone` print, and why is `done` not inside the worker?
+1. What does `VirtualDone` print, and why is `done` printed on `main` rather than inside the worker?
 
 :::answer
-The print is `done`. `join` waits until the worker finishes, then `main` prints. A print inside the worker would let the scheduler run that line before or after `main`. On this page the worker only does `1 + 1` and writes nothing.
+It prints `done`. `join()` waits until the worker finishes before `main` prints. If the worker printed instead, the scheduler could interleave its output before or after other lines on `main`; here the worker only computes `1 + 1` and prints nothing.
 :::
 
-2. Why does `TwoAdds` print `2`, and why is that promise missing on a plain `int`?
+2. Why does `TwoAdds` print `2`, and why doesn't a plain `int` give that same guarantee?
 
 :::answer
-Two threads call `addAndGet(1)` and both joins finish before `get`, so the print is `2`. `addAndGet` does the add in one step. On a plain `int`, two threads can both read `0` and one write can wipe the other. A `1` can remain. This program does not measure speed.
+Both virtual threads call `addAndGet(1)` and both `join()` calls finish before `count.get()`, so the output is `2`. `addAndGet(1)` performs the read and add as a single atomic step. On a plain `int`, both threads could read `0` simultaneously and overwrite each other, leaving `1` instead of `2`.
 :::
 
 ## Interview Q&A
@@ -144,23 +144,23 @@ Two threads call `addAndGet(1)` and both joins finish before `get`, so the print
 :::qa
 What do startVirtualThread and join do together?
 ---
-startVirtualThread creates a virtual thread and starts it. join holds main until that thread has finished. In VirtualDone the worker does not print. main prints done after join. A print inside the worker can race the order, so that line is not here. The thread id is not printed either, because it changes every run.
+`Thread.startVirtualThread` creates and immediately starts a virtual thread, while `join()` pauses `main` until that virtual thread finishes. In `VirtualDone`, the worker performs its work silently and `main` prints `done` after `join()`, avoiding any output race or changing thread IDs.
 :::
 
 :::qa
-How do two virtual threads make 2 on an AtomicInteger?
+How do two virtual threads reliably produce 2 on an AtomicInteger?
 ---
-Each thread calls addAndGet(1). That call does the read and the add as one step, so one update does not wipe the other. Both joins return before get, so both adds are visible and the print is 2. On a plain int field both threads can read 0 and one add can be lost. The threads themselves do not print.
+Each virtual thread calls `addAndGet(1)`, which executes the read and increment as one atomic operation so neither update is lost. Calling `join()` on both threads before `count.get()` ensures both increments are complete and visible when `main` prints `2`. A plain `int` could lose an update if both threads read `0` at the same time.
 :::
 
 :::qa
-Why does a virtual thread not make a CPU loop faster?
+Why doesn't a virtual thread make a CPU-bound loop faster?
 ---
-A CPU calculation holds the carrier thread for that whole time. A virtual thread does not make the calculation smaller. The gain is when the task blocks in a JDK call, such as sleep or a socket read. A waiting virtual thread can leave the carrier. The tasks on this page do not block. They show start, join, and a safe add.
+A CPU-bound calculation keeps the underlying carrier thread busy the entire time and does not become shorter on a virtual thread. Virtual threads improve scalability when tasks block on JDK operations like `Thread.sleep` or socket I/O, because the waiting virtual thread steps off its carrier so other virtual threads can run.
 :::
 
 :::qa
-What is the memory difference from a platform thread?
+What is the memory difference between a virtual thread and a platform thread?
 ---
-A platform thread is a wrapper around an OS thread and takes a large OS stack. Thousands of waiting tasks ask for thousands of stacks. A virtual thread does not reserve an OS stack of that size, and waiting work can run on a few carrier threads. That is not a faster CPU loop. One small calculation stays the same calculation on both.
+A platform thread wraps an OS thread and reserves a large native stack, which becomes expensive when thousands of tasks are waiting simultaneously. A virtual thread does not reserve a large fixed OS stack and lets many waiting tasks share a small pool of carrier threads—though for a single CPU-bound calculation, both behave the same.
 :::

@@ -57,7 +57,7 @@ Which one should I pick? Use `nextLine()` for names or sentences and `nextInt()`
 
 ## Example
 
-The program asks for a name. Guess the output if the person types Meera and presses Enter.
+This program asks for a name and greets the user. Guess the output if the user types `Meera` and presses Enter.
 
 ```java GreetStudent.java run stdin:Meera
 import java.util.Scanner;
@@ -78,9 +78,9 @@ public class GreetStudent {
 Hello, Meera
 ```
 
-`import` makes `Scanner` visible. `new Scanner(System.in)` attaches it to the keyboard. `nextLine` returns `Meera`. The `+` joins the fixed greeting and the name into one `String`, which `println` writes. If the person types `Arjun`, the line is `Hello, Arjun`. The class file did not change.
+`import` makes `Scanner` visible, `new Scanner(System.in)` connects it to the keyboard, and `nextLine()` returns `"Meera"`. The `+` operator joins `"Hello, "` and `name` into a single `String` for `println`. If someone else types `Arjun`, the same compiled class prints `Hello, Arjun`.
 
-Now the program asks for marks. Guess the output if the person types 84.
+Now the program reads marks as an integer. Guess the output when the user types `84`.
 
 ```java ReadMarks.java run stdin:84
 import java.util.Scanner;
@@ -101,17 +101,17 @@ public class ReadMarks {
 84
 ```
 
-`nextInt` parses the digits into an `int` and stores them in `marks`. The print shows the number, not the word "marks." If the person types `eighty`, `nextInt` cannot parse it and the program fails with an input mismatch. The type of the slot and the shape of the typing have to agree.
+`nextInt()` parses the digits into an `int` and stores `84` in `marks`. If the user types `"eighty"` instead of digits, `nextInt()` throws an `InputMismatchException` because the input doesn't match the `int` type.
 
 ### Try it yourself
 
-You need the age first and then the name, and you call `nextInt` for the age, then `nextLine` for the name. The name comes back empty. Why?
+You need to read an age first with `nextInt()`, then a name with `nextLine()`, and the name comes back empty. Why?
 
 :::answer
-`nextInt` leaves the newline sitting in the stream. The following `nextLine` reads that leftover empty piece and returns an empty string. Read the name with `nextLine` first, or after `nextInt` call `nextLine` once to discard the leftover line and then call `nextLine` again for the real name.
+`nextInt()` reads the digits and leaves the newline character in the input stream. The very next `nextLine()` consumes that leftover newline and returns an empty string `""`. Fix it by calling an extra `scanner.nextLine()` to discard the leftover newline before reading the real name.
 :::
 
-Type the age, press Enter, then the name. `nextInt` reads 17 and leaves the newline. The extra `nextLine` eats that newline. The next `nextLine` reads Rahul. `+` joins the greeting, which you met with operators.
+Type the age, press Enter, and then type the name. `nextInt()` reads `17` and leaves the newline, the extra `scanner.nextLine()` consumes that newline, and the second `nextLine()` reads `Rahul`.
 
 ```java NameAfterAge.java run stdin:17|Rahul
 import java.util.Scanner;
@@ -136,37 +136,37 @@ Hello, Rahul
 17
 ```
 
-Skip the extra `nextLine` and the name comes back empty, because that call consumes only the leftover newline. The fix is the extra call, shown above, not a second scanner.
+Without that extra `scanner.nextLine()`, `name` would be `""` because it would only read the leftover newline.
 
 ## Common mistakes
 
-- Forgetting `import java.util.Scanner;`. The name `Scanner` is not in the default names.
-- Calling `nextInt` when the person typed a word. The parse fails. The slot is an `int`, so the text must be digits.
-- Opening two scanners on `System.in` and handing half the line to the other one.
-- Closing the scanner and then reading `System.in` again in the same process. Closing this scanner closes standard input.
+- Forgetting `import java.util.Scanner;`: `Scanner` is in `java.util`, not imported automatically like `String` or `System`.
+- Calling `nextInt()` when the user types words: `nextInt()` expects whole-number digits and crashes with `InputMismatchException` on text.
+- Opening two `Scanner` instances on `System.in`: they buffer independently and steal input from each other.
+- Closing a `Scanner(System.in)` and then trying to read from `System.in` again in the same program: closing it shuts down `System.in` for the rest of the process.
 
 ## Summary
 
-- **Pause.** A `Scanner` on `System.in` waits until the person types and presses Enter.
-- **Line.** `nextLine` returns the whole line as a `String`, without the newline character.
-- **Number.** `nextInt` returns a whole number and leaves the rest of the line, including the newline.
-- **Store.** Put the result in a variable of the matching type, then print or calculate.
-- **One scanner.** Keep one scanner on `System.in`, and do not close it in a short program just to be tidy.
+- **Wait for input:** A `Scanner` on `System.in` pauses the program until the user types and presses Enter.
+- **Line:** `nextLine()` reads the entire line as a `String` and consumes the newline.
+- **Number:** `nextInt()` reads a whole number and leaves the trailing newline in the buffer.
+- **Store:** Save the returned value in a matching variable type before printing or computing with it.
+- **One scanner:** Keep one `Scanner` on `System.in` and don't close it in small programs.
 
-Next, a typed age can decide a path: vote, or not yet. Input fills the slot. A conditional chooses the line.
+Next, you will use the values you read—like an age—to choose which code path runs using **conditionals**.
 
 ## Practice
 
-1. The program should greet whatever name is typed. Why is `System.out.println("Hello, Meera");` the wrong fix?
+1. A program should greet whatever name is typed. Why is `System.out.println("Hello, Meera");` the wrong approach?
 
 :::answer
-That line always greets Meera, even when Arjun is at the desk. Read with `nextLine` into a `String`, then join that variable to the greeting. Recompiling a new literal for each student is not input.
+Hardcoding `"Meera"` greets only Meera even when someone else uses the program. Instead, read the name into a `String` with `scanner.nextLine()` and concatenate it with `"Hello, "` so the same compiled class works for any user.
 :::
 
-2. `nextInt` runs and the person types `84 marks`. What does `marks` hold if the variable is the `nextInt` result?
+2. `nextInt()` runs and the user types `84 marks`. What does `marks` hold?
 
 :::answer
-It holds 84. `nextInt` stops at the space and parses the digits. The word `marks` is still waiting in the stream. A later `nextLine` or `next` would see it. The `int` variable never contains the word.
+`marks` holds `84`. `nextInt()` stops at the space after `84`, leaving `marks` in the stream for a later `next()` or `nextLine()` call—the `int` variable never receives the word.
 :::
 
 ## Interview Q&A
@@ -174,29 +174,29 @@ It holds 84. `nextInt` stops at the space and parses the digits. The word `marks
 :::qa
 What does Scanner read from in a terminal program?
 ---
-From the source you pass to the constructor. `new Scanner(System.in)` reads the keyboard, standard input. The program blocks on `nextLine` or `nextInt` until input arrives. A file or a network request is a different source and usually a different set of calls. You will meet those calls later.
+It reads from whatever input source you pass to its constructor—`new Scanner(System.in)` reads standard input (the keyboard) and blocks on `nextLine()` or `nextInt()` until input arrives. Files or network requests use different sources and APIs.
 :::
 
 :::qa
 Why does nextLine sometimes return an empty string after nextInt?
 ---
-`nextInt` reads the number and stops before the newline. The newline remains. The next `nextLine` consumes that empty remainder and returns "". Discard that leftover with an extra `nextLine`, or read lines only and parse the number from the line.
+`nextInt()` reads only the integer digits and leaves the trailing newline in the buffer. The next `nextLine()` immediately sees that newline and returns `""`. Clear it with an extra `scanner.nextLine()`, or read everything with `nextLine()` and parse numbers separately.
 :::
 
 :::qa
 Should you close a Scanner on System.in?
 ---
-Not in a short teaching program, and not if anything else in the process still needs standard input. `close` on that scanner closes `System.in`. Ending `main` is enough. Close scanners you opened on files in a later chapter, because those are not the process-wide keyboard.
+Not in short programs or when anything else in the process still needs standard input, because calling `close()` on a `Scanner(System.in)` closes `System.in` for the entire JVM. (You *do* close scanners opened on files, which we cover later.)
 :::
 
 :::qa
-What exception do you see if nextInt receives letters?
+What exception occurs if nextInt receives letters?
 ---
-An input mismatch. The token is not a whole number, so it cannot be stored in an `int`. The program stops unless you catch that failure, which you have not learned yet. Validate by reading a line and checking the text, or tell the person to type digits.
+`InputMismatchException`—the input token isn't a valid whole number for `int`, so the program stops unless you handle it. You can validate input by reading a line with `nextLine()` first or checking `hasNextInt()`.
 :::
 
 :::qa
-Is Scanner how a Spring service reads a JSON body?
+Is Scanner how a Spring service reads a JSON request body?
 ---
-No. `Scanner` is a convenient reader for a stream, usually the terminal in this course. A web service reads the HTTP request through the framework. HTTP is the way the request arrives. JSON is one text shape for the data. The framework is the library that reads the request for you. Spring is a later toolkit. The shared idea is only that bytes come in and become a value. The class you call is not `Scanner`.
+No. `Scanner` is for simple stream/terminal input, whereas a web framework like Spring Boot reads HTTP requests over the network and deserializes JSON into Java objects automatically.
 :::

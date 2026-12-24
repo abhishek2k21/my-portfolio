@@ -44,7 +44,7 @@ Which one should you pick? On Java 21, pick the sequenced names, because first a
 
 ## Example
 
-The list is `Meera` then `Asha`. Before you look at the output, guess the three lines.
+The list holds `Meera` followed by `Asha`. Before checking the output, predict the three printed lines.
 
 ```java NameEnds.java run
 import java.util.ArrayList;
@@ -71,9 +71,9 @@ Asha
 Asha
 ```
 
-`getFirst` returns `Meera`, because that is the first element of the list. `getLast` returns `Asha`, because that is the last. The first of the `reversed()` view is the last of the original, so the third line is `Asha` too. The original order stays `Meera` then `Asha`.
+`getFirst()` returns `Meera` as the first element, and `getLast()` returns `Asha` as the last. Because the first element of `reversed()` is the last element of the original list, the third line is `Asha` as well, while the original list stays in the order `Meera` then `Asha`.
 
-The second program reads the last of the view. Before you look at the output, guess whether the line is `Meera` or `Asha`.
+The second program reads the last element of the reversed view. Before checking the output, predict whether it prints `Meera` or `Asha`.
 
 ```java ReversedLast.java run
 import java.util.ArrayList;
@@ -96,68 +96,68 @@ public class ReversedLast {
 Meera
 ```
 
-The view shows `Asha` then `Meera`. Its last element is `Meera`, which is the original first. `getLast` on that view returns it. No new list was built. The original still starts with `Meera`.
+The reversed view presents `Asha` followed by `Meera`, so `getLast()` on that view returns `Meera`—the original first element—without building a new list.
 
-Try it yourself. Which exception does `getFirst` throw on an empty `ArrayList`, and which does `get(0)` throw?
+Try it yourself: which exception does `getFirst()` throw on an empty `ArrayList`, and which does `get(0)` throw?
 
 :::answer
-`getFirst` throws `NoSuchElementException`, because the element is not there. `get(0)` throws `IndexOutOfBoundsException`. Both fail on an empty list. The sequenced name does not build an index of `-1`. `NameEnds` is not empty, so its lines are `Meera`, `Asha`, and `Asha`.
+`getFirst()` throws `NoSuchElementException` because no element exists, whereas `get(0)` throws `IndexOutOfBoundsException`. Both fail on an empty list, but the sequenced method reports a missing element rather than an invalid index. Because `NameEnds` is not empty, it prints `Meera`, `Asha`, and `Asha`.
 :::
 
 ## Common mistakes
 
-- Treating `reversed` as a copied list. It is a view, and a write through it changes the original.
-- Treating `getFirst` on an empty list as `null`. It throws `NoSuchElementException`.
-- Treating `get(size() - 1)` as a cheap last element every time. On a LinkedList it walks.
-- Reading the three lines as proof that the original order changed. The original stays `Meera` then `Asha`.
-- Calling `getFirst` a Java 11 method. It is Java 21.
+- Treating `reversed()` as a copied list; it is a live view, so writing through it mutates the original list.
+- Expecting `getFirst()` on an empty list to return `null`; it throws `NoSuchElementException`.
+- Assuming `get(size() - 1)` is always fast; on a `LinkedList`, it traverses the list, whereas `getLast()` uses the tail directly.
+- Thinking the three output lines prove the original list was reordered; `names` remains `Meera` followed by `Asha`.
+- Thinking `getFirst()` was introduced in Java 11; it is a Java 21 sequenced collection method.
 
 ## Summary
 
-- **Shared names.** A Java 21 sequenced collection gives the first, the last, and the reversed order in one way.
-- **Three lines.** On `Meera` then `Asha`, `getFirst` is `Meera`, `getLast` is `Asha`, and the first of the reversed view is `Asha` too.
-- **View.** `reversed` does not copy. The last of the view is the first of the original, so `Meera` comes back.
-- **Empty list.** `getFirst` throws `NoSuchElementException`. `get(0)` throws `IndexOutOfBoundsException`.
-- **ArrayList.** On this list both ends are direct. The view does not take the memory of a second list.
+- **Consistent endpoints.** Java 21's `SequencedCollection` gives lists and other sequenced collections unified `getFirst()`, `getLast()`, and `reversed()` methods.
+- **Three lines.** On `Meera` then `Asha`, `getFirst()` returns `Meera`, `getLast()` returns `Asha`, and `reversed().getFirst()` also returns `Asha`.
+- **Live view.** `reversed()` does not copy elements; calling `getLast()` on the reversed view returns the original first element (`Meera`).
+- **Empty list behavior.** `getFirst()` throws `NoSuchElementException`, whereas `get(0)` throws `IndexOutOfBoundsException`.
+- **Implementation efficiency.** On `ArrayList`, both ends are direct index lookups and `reversed()` avoids allocating a second list.
 
 The next chapter is Maven and Gradle, where `pom.xml` and `build.gradle` bring in libraries and run tests.
 
 ## Practice
 
-1. What are the three lines of `NameEnds`, and why is the third line the original last element?
+1. What are the three lines printed by `NameEnds`, and why is the third line the original last element?
 
 :::answer
-The lines are `Meera`, `Asha`, and `Asha`. `getFirst` returns the first name. `getLast` returns the last name. `reversed().getFirst()` reads the first of the view, and the first of the view is the last of the original. The original list's order did not change.
+The program prints `Meera`, `Asha`, and `Asha`. `getFirst()` returns the first name, `getLast()` returns the last name, and `reversed().getFirst()` reads the first element of the reversed view, which corresponds to the last element of the original list without changing the list's order.
 :::
 
-2. Why does `ReversedLast` print `Meera`, and what does an `add` through the view do to the original?
+2. Why does `ReversedLast` print `Meera`, and what happens if you call `add` through the reversed view?
 
 :::answer
-The view shows `Asha` then `Meera`, so `getLast` returns `Meera`. This is not a new list. An add written through the view changes the original list, because the elements are the same ones. The program on this page does not write through the view. It only reads.
+The reversed view presents `Asha` then `Meera`, so `getLast()` returns `Meera`. Because `reversed()` returns a view backed by the original list rather than a copy, calling `add` through the view modifies the original list. The programs on this page only read from the view.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does getFirst say that get(0) does not?
+What does getFirst() communicate that get(0) does not?
 ---
-get(0) returns the first element when the list is not empty, but 0 does not say that you wanted the first. getFirst asks for that end by name. On an empty list getFirst throws NoSuchElementException. get(0) throws IndexOutOfBoundsException. On Meera then Asha, getFirst is Meera and getLast is Asha.
+`get(0)` returns the first element when a list is non-empty, but the number `0` forces the reader to infer that you meant "first." `getFirst()` states the intent directly by name. On an empty list, `getFirst()` throws `NoSuchElementException` while `get(0)` throws `IndexOutOfBoundsException`. On `Meera` then `Asha`, `getFirst()` returns `Meera` and `getLast()` returns `Asha`.
 :::
 
 :::qa
-Is reversed a copy or a view?
+Is reversed() a copy or a view?
 ---
-reversed is a view. It does not copy the elements into a new list. On Meera then Asha, the first of the view is Asha, so the third line of NameEnds is Asha. The last of the view is Meera, so ReversedLast prints Meera. A write through the view changes the original. The programs on this page only read.
+`reversed()` returns a view backed by the original list, not a copy. On `Meera` then `Asha`, the first element of the view is `Asha` (matching the third line of `NameEnds`) and the last element is `Meera` (matching `ReversedLast`). Writing through the view modifies the original list, though the examples here only read from it.
 :::
 
 :::qa
-Why are getLast and get(size() - 1) not the same on a LinkedList?
+Why are getLast() and get(size() - 1) different on a LinkedList?
 ---
-getLast on a LinkedList uses the tail, so the last element is direct. get(size() - 1) walks the list. The sequenced name lets the list use the end it already has. On an ArrayList both ends are direct indexes. The program on this page is an ArrayList. A reverse that copies spends the memory of a second list. The view does not.
+On a `LinkedList`, `getLast()` accesses the tail node directly, whereas `get(size() - 1)` has to walk the nodes. Naming the operation lets each list implementation use its fastest access path. On an `ArrayList` (used in this chapter), both ends are direct index lookups, and `reversed()` avoids the memory cost of copying into a second list.
 :::
 
 :::qa
-Which release do these methods belong to?
+Which Java release introduced these methods?
 ---
-getFirst, getLast, and reversed are the Java 21 sequenced collections. List gets them from SequencedCollection. Those names are not in Java 11. An empty list throws, it does not return null. The list in this chapter is not empty. It holds Meera and then Asha.
+`getFirst()`, `getLast()`, and `reversed()` were introduced in Java 21 as part of sequenced collections, which `List` inherits from `SequencedCollection`. They do not exist in Java 11, and on an empty list `getFirst()` and `getLast()` throw `NoSuchElementException` instead of returning `null`.
 :::

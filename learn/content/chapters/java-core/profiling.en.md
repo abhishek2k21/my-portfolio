@@ -50,7 +50,7 @@ Which one should you pick? When you want a method name, pick the flame graph, be
 
 ## Example
 
-Take the id first. Then stacks, the heap summary, JFR, and the flame graph attach to that same `<pid>`.
+First find the Java process ID with `jps`, then attach `jcmd` or `asprof` to that `<pid>` for thread stacks, heap summary, JFR recording, and a flame graph.
 
 ```sh
 jps
@@ -72,13 +72,13 @@ jcmd <pid> JFR.start duration=30s filename=lesson.jfr
 asprof -d 30 -f flame.html <pid>
 ```
 
-The dump file comes from a separate command. `GC.heap_info` is not a stand-in for that file.
+To inspect retained objects in memory, take a heap dump with a separate command—`GC.heap_info` is only a region summary, not a replacement for a dump.
 
 ```sh
 jcmd <pid> GC.heap_dump filename=lesson.hprof
 ```
 
-The two frames below are a sample.
+A thread stack sample from `Thread.print` looks like:
 
 ```output
 "main" #1
@@ -86,68 +86,68 @@ The two frames below are a sample.
         at Card.load(Card.java:4)
 ```
 
-`Fee.add` is on top and `Card.load` is below it. The top frame was running at the moment of the sample. The frame below called it. This is not a measurement of a `<pid>`. These two lines only show the shape. A real `Thread.print` has more threads as well. A flame graph merges stacks like these into width. A wide `Fee.add` means that frame was in more samples, not that one call was long by itself.
+Here `Fee.add` is on top because it was executing when the sample was taken, and `Card.load` below it is its caller. A real `Thread.print` includes other threads as well, and a flame graph aggregates many such stack samples into horizontal width—so a wide `Fee.add` bar means it appeared in many samples, not necessarily that a single call was slow.
 
-Try it yourself. Why does `GC.heap_info` not name a retained object, and why is the width of a flame graph not a left-to-right clock?
+Try it yourself: why does `GC.heap_info` not list retained objects by name, and why is flame-graph width not a left-to-right timeline?
 
 :::answer
-`GC.heap_info` is a summary of regions. The object's name and the chain that holds it live in the `GC.heap_dump` file. Width on a flame graph is the count of samples. Left to right is not time. A wide frame was on the stack in more samples. A narrow frame was in fewer samples. Color is not a verdict of a mistake.
+`GC.heap_info` only prints a summary of heap regions, whereas object names and the reference chains keeping them alive are written to the `GC.heap_dump` file. On a flame graph, horizontal width represents sample count rather than a clock—a wide frame was on the stack in many samples, a narrow frame in fewer, and colors indicate frame type rather than errors.
 :::
 
 ## Common mistakes
 
-- Writing a made-up number in place of `<pid>`, as if this page had measured it.
-- Reading the width of a flame graph as one long call. Width is samples.
-- Reading color as a speed mistake. Read the width.
-- Treating `GC.heap_info` as the full object list. Retained objects are in the dump file.
-- Reading a short method that finished between samples as "it never ran". A sample can miss it.
+- Inventing a fake process ID instead of `<pid>` rather than reading the live ID from `jps`.
+- Assuming a wide bar on a flame graph always means one slow call; width reflects total sample count (which could be one slow call or many fast ones).
+- Treating flame-graph colors as errors or bottlenecks; async-profiler colors frames by kind (Java, native, kernel), so read width instead.
+- Treating `GC.heap_info` as a list of retained objects; retained objects and their reference chains require `GC.heap_dump`.
+- Assuming a short method missing from a sampling report never executed; it may simply have started and finished between samples.
 
 ## Summary
 
-- **pid.** `jps` lists Java processes. The later commands use `<pid>`, not a made-up number.
-- **Stacks.** `jcmd <pid> Thread.print` writes frames. In the sample, `Fee.add` is above `Card.load`.
-- **Flame.** `asprof -d 30 -f flame.html <pid>` writes HTML. A wide frame is more samples.
-- **JFR.** `JFR.start duration=30s filename=lesson.jfr` writes a thirty-second recording.
-- **Heap.** `GC.heap_info` is a summary. `GC.heap_dump` writes retained objects, the ones reachable from roots.
+- **Process ID.** `jps` lists running Java processes so you can pass a real `<pid>` to `jcmd` and `asprof`.
+- **Thread stacks.** `jcmd <pid> Thread.print` prints thread call stacks, with the active method on top (e.g., `Fee.add` above `Card.load`).
+- **Flame graphs.** `asprof -d 30 -f flame.html <pid>` writes an HTML flame graph where frame width represents sample count.
+- **JFR recordings.** `JFR.start duration=30s filename=lesson.jfr` captures 30 seconds of events and stack traces.
+- **Heap inspection.** `GC.heap_info` summarizes heap regions, while `GC.heap_dump` snapshots objects retained by GC roots.
 
 The next chapter is in the Spring Boot course, and it starts under the name Spring kya hai.
 
 ## Practice
 
-1. Where does `<pid>` go after `jps`, and why is no number written on this page?
+1. Where do you get `<pid>` after running `jps`, and why is no numeric PID hardcoded here?
 
 :::answer
-You copy the id that `jps` shows into `jcmd` and `asprof`. `<pid>` stands in for that copy. This page has no number, because no process was attached here. A made-up id can send the command to the wrong process. Read the list first, then use that id.
+You copy the process ID printed by `jps` into the `jcmd` and `asprof` commands in place of `<pid>`. No numeric ID is hardcoded here because no live process is attached, and guessing an ID can target the wrong process.
 :::
 
-2. What do the two sample frames say, and why is a wide `Fee.add` not one long call?
+2. What do the two sample stack frames show, and why doesn't a wide `Fee.add` bar automatically mean one long call?
 
 :::answer
-`Fee.add` is on top, so it was running at the moment of the sample. `Card.load` is below, so it called `Fee.add`. This is the shape of one sample, not a percentage. A wide frame means the method was on the stack in more samples. It is not the length of one call. Many short calls also make a frame wide.
+`Fee.add` is on top, meaning it was actively running at the sample moment, and `Card.load` below it is its caller. A wide `Fee.add` bar on a flame graph means it appeared on the stack across many samples—which could come from many short calls just as easily as one long call.
 :::
 
 ## Interview Q&A
 
 :::qa
-What do jps, Thread.print, and GC.heap_info each give you?
+What do jps, Thread.print, and GC.heap_info each provide?
 ---
-jps writes the Java processes and their ids. You copy that number into the place of pid. jcmd pid Thread.print writes stacks, in the style of jstack. jcmd pid GC.heap_info gives a short summary of the heap regions. It does not name every retained object. The object chain is in the heap dump. This page has no made-up pid.
+`jps` lists running Java processes and their IDs so you can supply `<pid>` to diagnostic commands. `jcmd <pid> Thread.print` dumps each thread's call stack (similar to `jstack`), while `jcmd <pid> GC.heap_info` prints a brief summary of heap regions. To see actual retained objects and their reference chains, you need `GC.heap_dump`.
 :::
 
 :::qa
-What does the width of a flame graph measure?
+What does the width of a flame graph frame measure?
 ---
-Width is the count of samples for that frame. A wide frame was on the stack in more samples. A narrow frame was in fewer samples. Left to right is not a clock. A method can be wide from many short calls. Do not read color as a mistake. async-profiler uses color to show a kind such as Java, native, or kernel. Read the width.
+Width measures how many stack samples included that frame—a wide frame appeared in more samples, and a narrow frame in fewer. The horizontal axis is not a timeline, and a frame can be wide due to many fast calls as well as one slow call. Colors in `async-profiler` indicate frame types (Java, native, kernel), not errors.
 :::
 
 :::qa
 What is a retained object in a heap dump?
 ---
-A retained object is one that is still reachable from a GC root. A root is a hold such as a thread or a static field. The dump shows the chain that keeps the collector from freeing the object. jcmd pid GC.heap_dump filename=lesson.hprof writes that file. GC.heap_info is only a summary of regions. Do not read one as the other.
+A retained object is an object still reachable from a GC root (such as a live thread or a `static` field), preventing the garbage collector from freeing it. `jcmd <pid> GC.heap_dump filename=lesson.hprof` writes those objects and their reference chains to disk, unlike `GC.heap_info`, which only summarizes heap regions.
 :::
 
 :::qa
-How can JFR and asprof miss a sample?
+Why can JFR and asprof miss a method that actually ran?
 ---
-jcmd pid JFR.start duration=30s filename=lesson.jfr records for thirty seconds. asprof -d 30 -f flame.html pid samples for the same number of seconds and writes HTML. Both look at the stack from time to time. A method that starts and finishes between two samples does not appear in the report. A miss does not mean the method never ran. It means the sample was not on the stack at that moment.
+Both `jcmd <pid> JFR.start duration=30s filename=lesson.jfr` and `asprof -d 30 -f flame.html <pid>` sample the call stack periodically over the 30-second window. A very short method that starts and finishes between two samples may not be on the stack when a sample is taken, so its absence does not prove it never ran.
 :::

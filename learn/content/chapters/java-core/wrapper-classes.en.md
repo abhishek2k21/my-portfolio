@@ -57,7 +57,7 @@ Other wrapper classes such as `Long`, `Double`, and `Boolean` follow the same pa
 
 ## Example
 
-127 is cached. 128 is not. Guess four lines.
+`127` is cached by `Integer.valueOf`, while `128` is not. Predict the four boolean lines printed.
 
 ```java CacheCheck.java run
 public class CacheCheck {
@@ -84,9 +84,9 @@ true
 true
 ```
 
-`a` and `b` are both `valueOf(127)`, one cached object, so `==` is true. `c` and `d` are two objects that each hold 128, so `==` is false. `equals` is true both times because the numbers match. The fix for a mark check is `equals`. Changing the test from 127 to 128 without changing `==` to `equals` is how a green test becomes a red one.
+`a` and `b` both compile to `Integer.valueOf(127)`, which returns the same cached object, so `a == b` is `true`. By contrast, `128` is outside the `-128` to `127` cache, so `c` and `d` are two separate objects and `c == d` is `false`. Because `equals` compares the underlying `int` values, both `a.equals(b)` and `c.equals(d)` print `true`. Always use `equals` for comparing `Integer` values so a test doesn't pass on `127` and silently break on `128`.
 
-Adding unboxes. Guess the line.
+In the next example, addition automatically unboxes `Integer` to `int`. Predict the output.
 
 ```java UnboxSum.java run
 public class UnboxSum {
@@ -105,9 +105,9 @@ public class UnboxSum {
 42
 ```
 
-`marks + 2` takes the number out of the object, adds 2, and stores an `int`. The printed value is 42, a primitive, so there is no cache question on `total`. If `marks` were null, this line would throw. The fix is the null test before the plus. This program's `marks` is 40, so it does not throw.
+`marks + 2` unboxes `40` from the `Integer` object, adds `2`, and stores `42` in the primitive `int total`. If `marks` were `null`, unboxing would throw a `NullPointerException`, so always check `marks == null` before performing arithmetic on a nullable wrapper.
 
-Text to a number, two ways. Guess both lines.
+In the third example, `"86"` is parsed into both a primitive `int` and an `Integer` object. Predict both lines.
 
 ```java ParseCheck.java run
 public class ParseCheck {
@@ -128,75 +128,75 @@ public class ParseCheck {
 86
 ```
 
-Both lines look the same because printing an `Integer` prints the number. The types differ. `plain` is an `int`. `box` is an object, and 86 is inside the cache. `"8a"` would throw `NumberFormatException` from either call. That text is not run. Catch it when a person typed the string.
+Both print `86`, though their types differ: `plain` is a primitive `int`, while `box` is an `Integer` (from the cache, since `86` is within `-128` to `127`). Passing invalid text such as `"8a"` to either method throws `NumberFormatException`, which should be caught when parsing user input.
 
-Try it yourself. `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;` What do `a == b`, `c == d`, and `c.equals(d)` print?
+Try it yourself. Given `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`, what do `a == b`, `c == d`, and `c.equals(d)` print?
 
 :::answer
-a == b is true because 100 is inside -128 to 127 and both variables share the cached object. c == d is false because 200 is outside the cache and each valueOf allocates. c.equals(d) is true because the numbers match. Use equals when the question is the number.
+`a == b` prints `true` because `100` is within `-128` to `127` and both variables point to the same cached `Integer` object. `c == d` prints `false` because `200` is outside the cache, so each assignment allocates a distinct object. `c.equals(d)` prints `true` because both objects hold the same numeric value (`200`).
 :::
 
 ## Common mistakes
 
-- Using `==` on two `Integer` variables because it worked for 127.
-- Unboxing a null `Integer` in `marks + 1` and not expecting `NullPointerException`.
-- Treating `parseInt` and `valueOf` as the same type. One is `int`, one is `Integer`.
-- Using a wrapper for every local that is never null. An `int` is simpler and cannot surprise you with the cache.
-- Catching the format error and continuing with 0, which hides a bad string the way an empty catch hides a fee.
-- Assuming `Double` has the same cache trick. Compare wrappers with `equals`.
+- Comparing two `Integer` objects with `==` because it happened to work for small numbers like `127`.
+- Unboxing a `null` `Integer` in expressions like `marks + 1` without checking for `null` first, causing `NullPointerException`.
+- Confusing the return types of `parseInt` (`int`) and `valueOf` (`Integer`).
+- Using `Integer` for every local variable even when `null` is impossible; primitive `int` is simpler and avoids cache or null traps.
+- Catching `NumberFormatException` and silently substituting `0`, which hides invalid user input.
+- Assuming `Double` has the same small-value cache as `Integer`; always compare wrapper objects with `equals`.
 
 ## Summary
 
-- **The object.** `Integer` holds an `int` and can be null. An `int` cannot.
-- **The cache.** `valueOf` reuses one object from -128 through 127. 128 is a new object every time.
-- **equals.** It compares the number. `==` compares the object, which the cache makes look like a number check until it does not.
-- **Unbox.** Arithmetic takes the number out. A null object throws.
-- **Text.** `parseInt` returns an `int`. `valueOf` returns an `Integer`.
+- **Object wrapper:** `Integer` wraps an `int` in an object that can also be `null`, whereas `int` cannot.
+- **Integer cache:** `Integer.valueOf` caches values from `-128` through `127`; values outside that range allocate new objects.
+- **Use `equals` for values:** `equals` compares numeric values reliably, whereas `==` compares object references.
+- **Unboxing:** Arithmetic automatically extracts the primitive `int`, throwing `NullPointerException` if the wrapper is `null`.
+- **Parsing strings:** `Integer.parseInt` returns a primitive `int`, while `Integer.valueOf` returns an `Integer`.
 
-Next, a list that grows. The shelf on the library card was a fixed array. `ArrayList` is the type that adds a slot when you need one. The element type will be written in angle brackets.
+Next, you will learn how Exceptions handle runtime failures like invalid numbers (`NumberFormatException`) or `null` references cleanly instead of crashing the program.
 
 ## Practice
 
-1. `Integer a = 127; Integer b = 127; Integer c = 128; Integer d = 128;` What do `a == b` and `c == d` print? What does `c.equals(d)` print?
+1. Given `Integer a = 127; Integer b = 127; Integer c = 128; Integer d = 128;`, what do `a == b`, `c == d`, and `c.equals(d)` print?
 
 :::answer
-a == b prints true. Both are the cached object for 127. c == d prints false. 128 is outside the cache, so each assignment creates a new Integer. c.equals(d) prints true because both objects hold 128. A check that used == for marks would pass the 127 case and fail the 128 case with no exception.
+`a == b` prints `true` because both share the cached `127` object. `c == d` prints `false` because `128` is outside the `-128` to `127` cache, so `c` and `d` are separate objects. `c.equals(d)` prints `true` because `equals` compares their numeric values (`128`).
 :::
 
-2. `Integer marks = null;` and the next line is `int total = marks + 2;` What happens? What is the fix if a missing mark should not crash?
+2. Suppose `Integer marks = null;` and the next line is `int total = marks + 2;`. What happens at runtime, and how do you prevent a crash when a mark is missing?
 
 :::answer
-The line throws NullPointerException. The plus unboxes marks, and there is no int inside null. The fix is to test marks == null before the arithmetic and skip the add, or to keep an int when a mark is always present. Printing marks == null is safe and does not throw. The unbox is the crash.
+It throws `NullPointerException` because `+` attempts to unbox `marks` into an `int`, and there is no value inside `null`. To prevent the crash, check `if (marks == null)` before doing arithmetic (or use a primitive `int` if a mark is always present).
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is == true for two Integer values of 127 and false for 128?
+Why is `==` `true` for two `Integer` values of `127` and `false` for `128`?
 ---
-Integer a = 127 is compiled as Integer.valueOf(127). valueOf returns one cached object for every value from -128 through 127, so both variables point at that object and == is true. valueOf(128) allocates a new object on each call, so == is false even though both hold 128. equals is true in both cases because it compares the number. The cache is a memory choice. It is not a numeric comparison.
+`Integer a = 127;` compiles to `Integer.valueOf(127)`. Java caches `Integer` instances for values from `-128` through `127`, so `a` and `b` point to the exact same object and `a == b` is `true`. For `128`, `valueOf(128)` allocates a new `Integer` object each time, so `c == d` is `false`. Calling `equals` returns `true` in both cases because it compares the numeric values.
 :::
 
 :::qa
-What is autoboxing?
+What are autoboxing and unboxing?
 ---
-The compiler inserts valueOf when you assign an int to an Integer, and it inserts the unbox when you use an Integer as an int. Integer marks = 40 and int total = marks + 2 are the two directions. You do not write the conversion. You are still responsible for null. Unboxing null throws NullPointerException. A primitive int cannot be null, which is why the crash appears only on the wrapper.
+Autoboxing is the compiler automatically converting a primitive to its wrapper (`Integer marks = 40;` via `Integer.valueOf(40)`), and unboxing is converting a wrapper back to a primitive (`int total = marks + 2;`). Even though the syntax is automatic, you are still responsible for guarding against `null` before unboxing.
 :::
 
 :::qa
-When do you choose parseInt instead of valueOf?
+When should you use `Integer.parseInt` instead of `Integer.valueOf`?
 ---
-parseInt returns an int. Use it when you will do arithmetic and the text is required. valueOf returns an Integer, using the cache when the number is inside -128 to 127. Use it when the next variable is an object, including a value you might later set to null. Both throw NumberFormatException on text that is not a number. That exception is unchecked. Catch it when a person typed the text. Do not catch it and pretend the number was 0 unless 0 is an honest fallback you show the user.
+Use `parseInt` when you need a primitive `int` for arithmetic and no `null` is involved. Use `valueOf` when you need an `Integer` object (for example, to store in a collection or represent a nullable value). Both throw `NumberFormatException` on non-numeric strings.
 :::
 
 :::qa
-Why can an Integer be null and an int cannot?
+Why can an `Integer` be `null` while an `int` cannot?
 ---
-int is the bits of the number. There is no extra state for "missing". Integer is a reference. The reference can point at no object, which is null. That is why a missing mark is an Integer and a mark that is always present can stay an int. The cost of the object is the null you must test before you unbox. Adding a null Integer is the crash. Comparing it with == against another Integer is the cache trap. equals is the number check, after you know it is not null.
+An `int` stores raw numeric bits directly and has no extra state to represent "missing." An `Integer` is an object reference, which can point to `null` to indicate an absent value—at the cost of needing a `null` check before unboxing and `equals` for comparisons.
 :::
 
 :::qa
-Should every number be an Integer so null is available?
+Should every numeric variable be an `Integer` just in case it is `null`?
 ---
-No. A loop index, a count, and a total that always exists should be int. You cannot forget to unbox them, and == means numeric equality. Use Integer at the boundary where absence is real: a form field the student left blank, a column that allows null. Inside the calculation, unbox once after the null check and keep an int. The cache surprise lives only on the wrapper.
+No. Loop counters, array indices, and totals that always exist should stay primitive `int`s—they are lighter, cannot throw `NullPointerException` on unboxing, and compare directly with `==`. Reserve `Integer` for boundaries where absence is meaningful (like optional form fields or generics), and unbox once after a `null` check.
 :::

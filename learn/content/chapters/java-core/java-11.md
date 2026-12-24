@@ -46,7 +46,7 @@ Kaun sa use karein? Spaces ko khaali maanna ho to `isBlank` chuno, kyunki length
 
 ## Example
 
-Do spaces hain. Output se pehle guess karo: `isBlank` true hoga ya `isEmpty`?
+Pehle do spaces wali string ko `isBlank` aur `isEmpty` dono se check karte hain. Guess karein ki kaun `true` aur kaun `false` print karega.
 
 ```java BlankCheck.java run
 public class BlankCheck {
@@ -65,9 +65,9 @@ true
 false
 ```
 
-Pehli line true hai, kyunki dono characters whitespace hain. Doosri line false hai, kyunki length `2` hai, `0` nahi. `isBlank` Java 11 ka hai. `isEmpty` usse purana hai. Dono lines ek saath isliye hain taaki farak ek hi string pe dikhe.
+`"  ".isBlank()` `true` return karta hai kyunki dono characters whitespace hain, jabki `"  ".isEmpty()` `false` return karta hai kyunki string ki length `2` hai, `0` nahi.
 
-Doosra program `strip` aur `lines` dikhata hai. Output se pehle guess karo: pehli line `meera` hogi, aur count `2` hoga ya `1`?
+Agle example mein dekhein ki `strip` aage-peeche ki spaces kaise hatata hai aur `lines` multi-line string ko stream mein kaise todta hai. Output guess karein.
 
 ```java StripLines.java run
 public class StripLines {
@@ -86,68 +86,68 @@ meera
 2
 ```
 
-`strip` aage ke do spaces aur peeche ke do spaces hatata hai. Beech mein `meera` rehta hai, isliye pehli line `meera` hai. `"a\nb"` mein `a`, phir newline, phir `b` hai. `lines` do lines deti hai aur `count` `2` hai. Terminator print mein nahi aata.
+`strip()` `meera` ke aage aur peeche ki dono spaces hata deta hai, jisse `"meera"` milta hai. `"a\nb"` mein do lines (`"a"` aur `"b"`) hain, isliye `lines().count()` bina line terminator rakhe `2` return karta hai.
 
-Khud try karo. `"hi".isBlank()` kya dega, aur `"a\n".lines().count()` `2` kyun nahi hai?
+Khud try karo: `"hi".isBlank()` kya return karega, aur `"a\n".lines().count()` `2` kyun nahi hota?
 
 :::answer
-`"hi".isBlank()` false hai, kyunki letters whitespace nahi hain. `"a\n".lines().count()` `1` hai. Aakhri newline khaali extra line nahi banati. `lines` terminator ko line ka hissa nahi maanti. Do spaces pe `isEmpty` false rehta hai, kyunki length `2` hai.
+`"hi".isBlank()` `false` return karega kyunki letters whitespace nahi hote. `"a\n".lines().count()` `1` return karega kyunki aakhri newline ek extra khaali line nahi banati, aur `lines()` terminators ko line ka hissa nahi rakhta. (`"  "` par `isEmpty()` `false` hi rehta hai kyunki length `2` hai.)
 :::
 
 ## Common mistakes
 
-- `isBlank` aur `isEmpty` ko ek hi method samajhna. Do spaces blank hain aur empty nahi.
-- `strip` aur `trim` ko har whitespace pe ek samaan maan lena. Em space `trim` ke baad reh jaata hai.
-- `"a\n"` ki count `2` maan lena. Aakhri newline extra line nahi banati.
-- Java 11 ke string tools ke beech var, records, ya sealed class dobara padhna. Unke chapters pehle hain.
-- `isBlank` ko isliye chunna kyunki woh tez lage. Sawal whitespace ka hai, speed ka nahi.
+- `isBlank` aur `isEmpty` ko ek hi samajhna—do spaces blank (`true`) hain lekin empty (`false`) nahi.
+- Yeh maan lena ki `strip` aur `trim` har tarah ke whitespace par ek jaisa kaam karte hain—em space (`U+2003`) `trim` ke baad bach jaata hai par `strip` use hata deta hai.
+- `"a\n".lines().count()` se `2` ki ummeed karna—aakhri newline extra line nahi banati.
+- Is page par `var`, records, ya sealed classes dhoondhna, jabki unke alag chapters pehle se hain.
+- Semantics ke bajaye speed ke liye `isBlank` chunna—ise tab chunein jab spaces ko missing text maanna ho.
 
 ## Summary
 
-- **Do sawal.** Blank ka matlab sirf whitespace bhi hai. Empty ka matlab length `0` hai.
-- **Do spaces.** `"  ".isBlank()` true hai aur `"  ".isEmpty()` false hai.
-- **strip.** `"  meera  ".strip()` `meera` deta hai. Em space `trim` chhod deta hai aur `strip` hata deta hai.
-- **lines.** `"a\nb".lines().count()` `2` hai. Aakhri newline extra line nahi banati.
-- **Java 11.** Yeh methods September 2018 ke LTS mein aaye. `isEmpty` usse purana hai.
+- **Different questions:** `isBlank` sirf whitespace wali strings ko khaali maanta hai, jabki `isEmpty` sirf length `0` check karta hai.
+- **Two spaces:** `"  ".isBlank()` `true` hai, jabki `"  ".isEmpty()` `false` hai.
+- **strip:** `"  meera  ".strip()` `"meera"` return karta hai, aur `trim` ke ulta yeh em space jaise sabhi Unicode whitespace hata deta hai.
+- **lines:** `"a\nb".lines().count()` `2` hai, aur `"a\n"` mein aakhri newline doosri line nahi jodti.
+- **Java 11 LTS:** `isBlank`, `strip`, aur `lines` Java 11 (September 2018) mein aaye, jabki `isEmpty` pehle se maujood tha.
 
-Agla chapter Pattern instanceof hai, jahan `instanceof String name` naam bind karta hai aur Meera print hota hai.
+Aage pattern-matching `instanceof` (`instanceof String name`) aapko ek hi step mein type test aur variable bind karne deta hai.
 
 ## Practice
 
-1. `BlankCheck` ki do lines kya hain, aur pehli doosri se alag kyun hai?
+1. `BlankCheck` ki dono printed lines kya hain, aur woh alag kyun hain?
 
 :::answer
-Lines `true` aur `false` hain. Do spaces pe `isBlank` true hai, kyunki har character whitespace hai. `isEmpty` false hai, kyunki length `2` hai. `isBlank` Java 11 mein aaya. `isEmpty` usse pehle se length dekhta hai. Dono ek sawal nahi hain.
+`true` aur `false`. `"  "` par `isBlank()` `true` deta hai kyunki saare characters whitespace hain, jabki `isEmpty()` `false` deta hai kyunki length `2` hai. `isBlank` Java 11 mein whitespace check karne ke liye aaya tha jo `isEmpty` nahi karta.
 :::
 
-2. `StripLines` kya print karta hai, aur `"a\n"` ki count `1` kyun rehti hai?
+2. `StripLines` kya print karta hai, aur `"a\n"` ka line count `1` kyun rehta hai?
 
 :::answer
-Lines `meera` aur `2` hain. `strip` `meera` ke aas paas ki spaces hatata hai. `"a\nb"` ki do lines hain, isliye count `2` hai. `"a\n"` mein aakhri newline extra khaali line nahi banati, isliye count `1` hai. `trim` ordinary space pe yahi `meera` deta, par em space pe `strip` alag hai.
+`meera` aur `2`. `strip()` `meera` ke aas-paas ki spaces hatata hai, aur `"a\nb"` mein do lines hain. `"a\n"` mein aakhri newline `"a"` ko khatam karti hai bina nayi khaali line banaye, isliye `lines().count()` `1` rehta hai. (`trim` ordinary spaces par `"meera"` deta hai, par Unicode whitespace jaise em space ko nahi hata paata.)
 :::
 
 ## Interview Q&A
 
 :::qa
-isBlank aur isEmpty mein farak kya hai?
+isBlank aur isEmpty mein kya farak hai?
 ---
-isEmpty sirf tab true hai jab length 0 ho. isBlank empty string pe bhi true hai aur us string pe bhi jiske saare characters whitespace hon. Do spaces blank hain aur empty nahi. isBlank Java 11, September 2018, ka hai, aur woh LTS hai. isEmpty usse purana hai aur characters nahi padhta. Form ka naam spaces ho to isBlank chahiye.
+`isEmpty()` sirf tab `true` deta hai jab string ki length `0` ho, jabki `isBlank()` (Java 11, September 2018 LTS mein aaya) empty string aur sirf whitespace wali string dono par `true` deta hai. `"  "` par `isBlank()` `true` aur `isEmpty()` `false` hota hai, isliye form name validation ke liye `isBlank()` sahi choice hai.
 :::
 
 :::qa
-strip trim se alag kab hai, aur meera pe kya hota hai?
+strip trim se kab alag hota hai?
 ---
-strip aage aur peeche ka whitespace hatata hai, Character.isWhitespace se. trim sirf un characters ko space maanta hai jinka code point U+0020 ya usse chhota ho. Ordinary spaces pe  meera  ka result meera hai, dono mein. Em space, U+2003, trim ke baad reh jaata hai aur strip use hata deta hai. Naya code strip likhta hai jab saari whitespace hatani ho.
+`strip()` `Character.isWhitespace` ke hisaab se aage-peeche ka whitespace hatata hai, jabki `trim()` sirf `U+0020` ya usse chhote code points ko hatata hai. Dono `"  meera  "` ko `"meera"` bana dete hain, lekin `strip()` em space (`U+2003`) jaise Unicode whitespace ko bhi hata deta hai jo `trim()` chhod deta hai.
 :::
 
 :::qa
-lines count 2 kyun hai, aur aakhri newline extra line kyun nahi banati?
+"a\nb".lines().count() 2 aur "a\n".lines().count() 1 kyun deta hai?
 ---
-a, newline, aur b do lines hain. lines unhe \n, \r, ya \r\n pe todti hai aur terminator ko result mein nahi rakhti. count 2 hai. a ke baad sirf ek newline ho to count 1 rehti hai, kyunki aakhri terminator khaali extra line nahi banata. Yeh split se alag hai, jo aakhri khaali tukda chhod sakta hai.
+`lines()` `\n`, `\r`, aur `\r\n` par split karta hai bina line terminators ko rakhe. `"a\nb"` mein do lines (`"a"` aur `"b"`) hain isliye `2` milta hai, jabki `"a\n"` mein aakhri terminator pehli line ko band karta hai aur `split` ki tarah extra khaali line nahi banata, isliye `1` milta hai.
 :::
 
 :::qa
-Java 11 ke is page pe var aur records kyun nahi hain?
+Java 11 ke is page par var aur records kyun nahi hain?
 ---
-var, records, text blocks, sealed classes, aur switch expressions pehle ke chapters mein hain. Yeh page unhe dobara nahi sikhata. Is page ka ek sawal hai: blank empty nahi hota. Programs isBlank, isEmpty, strip, aur lines dikhate hain. Java 11 September 2018 ka LTS hai, aur yeh string tools usi release ke hain.
+`var`, records, text blocks, sealed classes, aur switch expressions ke is section mein apne alag chapters hain. Yeh page khaas taur par Java 11 (September 2018 LTS) ke string utilities—`isBlank`, `strip`, aur `lines`—aur `isEmpty` tatha `trim` ke saath unke farak par focus karta hai.
 :::

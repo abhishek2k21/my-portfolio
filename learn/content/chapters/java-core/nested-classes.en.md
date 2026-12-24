@@ -47,7 +47,7 @@ If the helper needs the desk, choose an inner class. If it only borrows the desk
 
 ## Example
 
-The counter sees the cups. Guess the line.
+The inner `Counter` reads `Desk`'s private `cups` field directly. Predict the output.
 
 ```java OuterRead.java run
 public class OuterRead {
@@ -83,9 +83,9 @@ class Desk {
 3
 ```
 
-`new Desk(3)` sets `cups` to 3. `counter()` runs on that desk. The `Counter` it returns is tied to that desk. `value` reads `cups`. The field is private, and it is still visible. That is because `Counter` is inside `Desk`. A second desk with 1 cup does not change this counter. The hidden reference is the link.
+`new Desk(3)` sets `cups` to `3`, and `desk.counter()` returns a `Counter` linked to that specific `Desk` instance. Even though `cups` is `private` on `Desk`, `Counter.value()` can read it directly because `Counter` is an inner class of `Desk`. Creating a second `Desk` with a different count will not affect this `Counter`, because each inner instance holds a hidden reference to the outer object that created it.
 
-A slip needs no desk. Guess the line.
+In the next example, a `static` nested class (`Slip`) needs no `Desk` instance at all. Predict the output.
 
 ```java StaticNest.java run
 public class StaticNest {
@@ -117,9 +117,9 @@ class Desk {
 Meera
 ```
 
-`Desk.Slip` is the full name. `new Desk.Slip` does not construct a `Desk`. `name()` returns `"Meera"`. `Slip` cannot mention `cups`. There is no outer object. That is the difference from `Counter`. `Counter` needs a desk. `Slip` does not.
+`new Desk.Slip("Meera")` creates a `Slip` without constructing a `Desk`, and `slip.name()` prints `Meera`. Unlike `Counter`, `Slip` cannot read `Desk`'s instance fields such as `cups` because it has no hidden outer reference.
 
-One greeting, and no class name. Guess the line.
+In the third example, an anonymous class implements `Greeting` inline with no class name. Predict the output.
 
 ```java AnonGreet.java run
 public class AnonGreet {
@@ -145,75 +145,75 @@ interface Greeting {
 Hello, Meera
 ```
 
-The braces after `new Greeting()` are the class body. `hello` is the only method. The variable is a `Greeting`. You cannot write `new` of that same anonymous class again by name. It has no name. `hello("Meera")` returns the string `"Hello, Meera"`. A lambda will replace this block when the interface has one method. That is the next chapter.
+The block `{ ... }` after `new Greeting()` defines an unnamed class body that implements `hello`, and creates a single instance assigned to `greet`. Because the class has no name, you cannot instantiate it again elsewhere by name. When an interface has only one method like `Greeting`, a lambda expression can replace this entire anonymous class block.
 
-Try it yourself. A `Desk` is constructed with 3, and `counter().value()` is printed. What is the line, and whose field is `cups`?
+Try it yourself. A `Desk` is created with `3` cups, and `desk.counter().value()` is printed. What does it output, and whose field is `cups`?
 
 :::answer
-3. cups is private on Desk. Counter is an inner class, so value may read it. The counter was created from that desk, so it is not a free-floating counter. A static nested class could not read cups this way.
+It prints `3`. `cups` is a `private` instance field on that `Desk` object, and `Counter.value()` can read it because `Counter` is a non-static inner class tied to that `Desk` instance. A `static` nested class would not be able to read `cups` without receiving a `Desk` reference.
 :::
 
 ## Common mistakes
 
-- Constructing a non-static inner class as if it were a top-level type, with no outer object.
-- A static nested class that tries to read the outer instance field.
-- An anonymous class so long that a named class would be clearer.
-- Expecting the anonymous class to have a name you can reuse.
-- Capturing a local and then assigning it again. The next chapter's rule already applies here.
-- Making every helper inner. A slip that stands alone should be static nested.
+- Trying to instantiate a non-static inner class directly (`new Desk.Counter()`) without an outer `Desk` instance.
+- Expecting a `static` nested class to access the outer class's instance fields without passing an outer object.
+- Writing a long, multi-method anonymous class when a named class would be much clearer and easier to test.
+- Assuming you can reuse an anonymous class by name in another part of the code.
+- Reassigning a local variable that is captured by an anonymous class (captured locals must be effectively final).
+- Making every helper an inner class by habit; if it does not need an outer object's state, make it `static` nested instead.
 
 ## Summary
 
-- **Inner.** Non-static. One outer object. It may read the outer private fields.
-- **The link.** The compiler keeps a hidden reference. No desk, no counter.
-- **Static nested.** A longer name, and no outer instance. `new Desk.Slip` is enough.
-- **Anonymous.** `new Greeting() { ... }` is one object and one unnamed class.
-- **Next shape.** One method on that object is what a lambda will write in less space.
+- **Inner class (non-static):** Tied to one outer object via a hidden reference and can access its `private` fields.
+- **Outer instance required:** You cannot create a `Counter` without a `Desk` instance.
+- **Static nested class:** Grouped under the outer class's name (`new Desk.Slip(...)`) with no outer reference and no access to outer instance fields.
+- **Anonymous class:** `new Greeting() { ... }` defines an unnamed class and creates one object inline.
+- **Bridge to lambdas:** When an anonymous class implements a single-method interface, a lambda can express the same logic more concisely.
 
-Next, the greeting becomes `name -> "Hello, " + name`. The interface stays. The class body goes.
+Next, you will see how that single-method `Greeting` interface can be written as a lambda (`name -> "Hello, " + name`) without the anonymous class boilerplate.
 
 ## Practice
 
-1. `new Desk(3).counter().value()` uses the inner `Counter`. What is printed, and why can `value` see `cups`?
+1. `new Desk(3).counter().value()` uses the non-static inner class `Counter`. What does it print, and why can `value()` access `cups`?
 
 :::answer
-3. cups is a private field of that desk. The inner class is tied to the desk that created it, so value reads that field. A Counter with no Desk does not compile in this shape. The number is the constructor argument, not a static default.
+It prints `3`. `cups` is a `private` instance field on `Desk`, and because `Counter` is an inner class created from that `Desk`, it holds a hidden reference to it and is allowed to read its `private` members.
 :::
 
-2. `new Desk.Slip("Meera")` uses a static nested class. What does `name()` return, and can `Slip` read an instance field of `Desk`?
+2. `new Desk.Slip("Meera")` uses a `static` nested class. What does `slip.name()` return, and can `Slip` read an instance field of `Desk`?
 
 :::answer
-Meera. The static nested class does not hold an outer Desk, so new Desk.Slip does not need a desk first. It cannot read cups unless you pass a desk in. That is why Slip is static and Counter is not.
+`slip.name()` returns `Meera`. Because `Slip` is `static`, it does not hold a reference to any `Desk` instance—so you can construct it with `new Desk.Slip("Meera")` directly, and it cannot read `Desk`'s instance fields unless a `Desk` object is passed in.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between an inner class and a static nested class?
+What is the difference between an inner class and a `static` nested class?
 ---
-An inner class is not static. Each instance has a hidden reference to one outer object. It may read that object's fields, including private ones. Counter.value returns cups from the Desk that created it. A static nested class has no such reference. Desk.Slip is constructed with new Desk.Slip. It cannot see cups. Use inner when the helper belongs to one outer object. Use static nested when you only want the name grouped under the outer type.
+A non-static inner class holds a hidden reference to an outer object, so it can access the outer object's instance fields (including `private` ones like `cups`) and requires an outer instance to be created. A `static` nested class has no outer reference—you instantiate it as `new Desk.Slip(...)` without a `Desk`, and it cannot access `Desk`'s instance fields directly.
 :::
 
 :::qa
-Why can the inner class read a private field?
+Why can an inner class read a `private` field of the outer class?
 ---
-The nested class is part of the outer class's implementation. private stops other top-level types. It does not stop the outer class's own nested types. cups stays private to the rest of the program. Counter is allowed to read it because it is inside Desk. That does not make cups public. A class in another file still cannot touch cups.
+Nested classes are considered part of the outer class's own implementation. `private` blocks access from external classes, not from nested classes declared inside the same outer class.
 :::
 
 :::qa
 What does an anonymous class compile to?
 ---
-The compiler still generates a class. The source gives it no name. new Greeting() { ... } is one instance of that class. You cannot construct a second copy by naming the class. The variable's type is the interface or parent you wrote after new. A long anonymous body is harder to test than a named class. Keep it short. A lambda replaces the anonymous class when there is a single method.
+The compiler still generates a real `.class` file for it (with a compiler-assigned name), even though there is no name in your source code. Because it has no source-level name, you cannot instantiate that exact class again elsewhere without duplicating the block.
 :::
 
 :::qa
-When is the hidden outer reference a problem?
+When can an inner class's hidden outer reference cause a problem?
 ---
-The inner object keeps the outer object alive. A Counter stored in a long-lived list keeps its Desk as well. If that is not what you want, use a static nested class and pass the values in. The reference is also why you cannot construct the inner class without an outer instance. The compiler error is the reminder. Do not make every helper inner by habit.
+Because every inner class instance keeps a reference to its outer object, storing inner objects in a long-lived collection prevents their outer `Desk` objects from being garbage collected. If the helper doesn't need ongoing access to the outer instance, use a `static` nested class instead.
 :::
 
 :::qa
-How is this related to a lambda?
+How do anonymous classes relate to lambda expressions?
 ---
-AnonGreet's Greeting has one method, hello. The anonymous class exists only to provide that method. A lambda is that method written without the long class boilerplate. The interface stays. The effectively-final rule for captured locals is the same idea. The next chapter writes the greeting as name -> "Hello, " + name. Use a named class or an anonymous class when you need fields, or when you need more than one method.
+When an anonymous class implements an interface with a single abstract method (like `Greeting.hello`), a lambda expression (`name -> "Hello, " + name`) provides the same behavior without the class boilerplate, and shares the same rule that any captured local variable must be effectively final. Use a named or anonymous class when you need fields or multiple methods.
 :::

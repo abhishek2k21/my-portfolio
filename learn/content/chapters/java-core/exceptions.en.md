@@ -47,7 +47,7 @@ Remember that the library card returned `false` when a shelf was full, which is 
 
 ## Example
 
-A negative fee. Guess both lines, including `finally`.
+`pay(-5)` throws a checked `BadFee` exception, and `finally` runs afterward. Predict both output lines.
 
 ```java FeeCheck.java run
 public class FeeCheck {
@@ -84,9 +84,9 @@ negative
 done
 ```
 
-`pay(-5)` throws before it can return. `println(pay(-5))` does not run, so `-5` is not printed and is not added to anything. The catch matches `BadFee` because that is the type that was thrown. `getMessage()` is the string passed to `super`. `finally` prints `done` after the catch. If you deleted the catch, this file would not compile, because `BadFee` is checked. The fix is this catch, not a return of `-1`.
+`pay(-5)` throws before it can return, so `println(pay(-5))` is skipped and `-5` is never printed or added to a total. The `catch (BadFee e)` block handles the failure and prints `e.getMessage()` (`"negative"`), and then `finally` prints `"done"`. Because `BadFee` extends `Exception`, it is checked—removing the `catch` block (without adding `throws BadFee` to `main`) would fail to compile.
 
-An index past the end is unchecked. Guess the line.
+In the next example, an out-of-bounds index throws an unchecked `RuntimeException`. Predict the output.
 
 ```java SlotCheck.java run
 public class SlotCheck {
@@ -120,9 +120,9 @@ class BadSlot extends RuntimeException {
 past end
 ```
 
-`at` does not declare `throws`. The compiler allows `main` to call it with no try. This `main` still catches, so the program prints the message instead of stopping. That catch is a choice. The shelf of two slots (indexes 0 and 1) makes index 2 a bug in the caller. Fixing the caller is better than catching forever. The message is how you see the bug while you learn.
+Because `BadSlot` extends `RuntimeException`, `at` does not need a `throws` clause and the compiler does not force `main` to catch it. Here, `main` catches `BadSlot` to print `"past end"` cleanly, though in practice you should fix the caller so it never passes an invalid index like `2` to a two-slot shelf.
 
-The gate closes by itself. Guess both lines.
+In the third example, try-with-resources closes `Gate` automatically when the `try` block exits. Predict both lines.
 
 ```java CloseGate.java run
 public class CloseGate {
@@ -152,75 +152,75 @@ in
 closed
 ```
 
-`pass` prints first. Leaving the block calls `close`, so `closed` is second. You did not write `finally`. The parentheses after `try` are the resource. If `pass` threw, `close` would still run, and then the exception would continue. This `pass` does not throw. An empty catch around this try would be the swallow. There is no catch here because success needs no handler.
+`gate.pass()` prints `"in"`, and as soon as the `try` block finishes, Java automatically calls `gate.close()`, printing `"closed"` without needing a `finally` block. Even if `pass()` threw an exception, `close()` would still run before the exception propagated. Because `Gate.close()` declares no checked exceptions, no `catch` block is needed here.
 
-Try it yourself. `pay(40)` is called inside the same try and catch as `FeeCheck`. What prints? Does `finally` still run?
+Try it yourself. Suppose `pay(40)` is called inside the same `try / catch / finally` block as `FeeCheck`. What gets printed, and does `finally` still run?
 
 :::answer
-pay returns 40, so the try prints 40. BadFee is not thrown, so the catch does not run. finally still prints done. The two lines are 40 and done. finally is not only for the failure path.
+It prints `40` followed by `done`. `pay(40)` returns `40` normally without throwing `BadFee`, so the `catch` block is skipped, and `finally` still runs afterward because `finally` executes on both success and failure paths.
 :::
 
 ## Common mistakes
 
-- Returning `-1` for a bad fee and letting the next line add it.
-- Catching and doing nothing, so the failure disappears.
-- Declaring `throws Exception` on every method so the compiler stays quiet. Name the type you actually throw.
-- Using a checked exception for an index bug. That is unchecked.
-- Putting `return` inside `finally`, which hides the try's result.
-- Calling `close` only on the success path and skipping it when the try throws. Try-with-resources closes either way.
+- Returning `-1` for an invalid amount instead of throwing an exception, letting callers accidentally add `-1` into totals.
+- Writing an empty `catch` block that swallows the exception and hides why the operation failed.
+- Declaring `throws Exception` on every method just to silence the compiler instead of naming the specific exception type.
+- Using a checked exception for a programming bug like an out-of-bounds index instead of an unchecked `RuntimeException`.
+- Putting a `return` statement inside `finally`, which silently overwrites the return value (or exception) from `try` or `catch`.
+- Calling `close()` only at the end of the `try` block instead of using try-with-resources, which skips closing if an exception is thrown.
 
 ## Summary
 
-- **throw.** It leaves the method with a failure object. The caller does not receive a normal return.
-- **checked.** `extends Exception` forces `throws` and a catch or another `throws`.
-- **unchecked.** `extends RuntimeException` does not force that. Use it for a broken call.
-- **finally.** It runs after try and after catch. Do not return from it.
-- **close.** Try-with-resources calls `close` on an `AutoCloseable` when the block ends.
+- **`throw` exits immediately:** Throwing an exception aborts the method without returning a value.
+- **Checked (`extends Exception`):** Must be declared with `throws` and handled or propagated by the caller.
+- **Unchecked (`extends RuntimeException`):** Does not require `throws` or `catch`; suited for programming bugs like invalid indices.
+- **`finally` always runs:** Executes after `try` (and after `catch` if an exception was caught); never `return` from `finally`.
+- **Try-with-resources:** Automatically calls `close()` on any `AutoCloseable` resource when the `try` block ends.
 
-Next, `int` gets an object form. `Integer` can be null. `==` on two boxed values is not the same question as `==` on two ints. That cache is the wrapper chapter.
+Next, you will apply try-with-resources to real files in File I/O, where checked `IOException`s must be handled cleanly.
 
 ## Practice
 
-1. `pay(-5)` throws `BadFee` with message `negative`. The caller has the try, catch, and finally from the first program. What are the lines?
+1. `pay(-5)` throws `BadFee("negative")` inside the `try / catch / finally` block from `FeeCheck`. What are the two lines printed?
 
 :::answer
-negative, then done. pay does not return, so -5 is not printed. The catch prints getMessage. finally runs after the catch. Deleting the catch would not compile, because BadFee is checked. An empty catch would compile and would hide the word negative. That is the swallow.
+It prints `negative` followed by `done`. `pay(-5)` throws before returning, so `-5` is never printed; the `catch (BadFee e)` block prints `e.getMessage()`, and `finally` runs afterward to print `done`. Removing `catch` would fail to compile because `BadFee` is checked.
 :::
 
-2. `at(2)` throws `BadSlot`, which extends `RuntimeException`. Why can `at` omit `throws`? What does the catch in `SlotCheck` print?
+2. `at(2)` throws `BadSlot`, which extends `RuntimeException`. Why can `at` omit `throws`, and what does the `catch` block in `SlotCheck` print?
 
 :::answer
-RuntimeException is unchecked, so the compiler does not force throws or a catch. The catch is optional and this program uses it. It prints past end. The better long-term fix is not to call at(2) on a shelf whose last index is 1. The message is how you notice that call.
+Because `RuntimeException` is unchecked, the compiler does not require `at` to declare `throws` or callers to catch it. `SlotCheck` chooses to catch `BadSlot` and prints `past end`, though the long-term fix is ensuring callers don't pass index `2` to a two-slot shelf.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between checked and unchecked?
+What is the difference between checked and unchecked exceptions?
 ---
-A checked exception extends Exception and not RuntimeException. The method that throws it must declare throws, and the caller must catch it or declare throws too. The compiler enforces that. An unchecked exception extends RuntimeException. The compiler does not force a catch. Use checked when the caller must face bad input, such as a negative fee. Use unchecked when the call itself is a bug, such as an index past the end.
+A checked exception extends `Exception` (but not `RuntimeException`): methods that throw it must declare `throws`, and callers must either catch it or declare `throws` themselves. An unchecked exception extends `RuntimeException` and requires no `throws` or `catch`. Use checked exceptions for recoverable caller/input failures (like a negative fee) and unchecked exceptions for programming bugs (like an out-of-bounds index).
 :::
 
 :::qa
-Why not return -1 for a bad fee?
+Why throw an exception instead of returning `-1` for a bad fee?
 ---
--1 is a normal int. The next line can add it into a total and the bug looks like a small number, not a failure. throw new BadFee leaves the method with no return, so println never adds the bad amount. The catch prints the message. A caller that forgets the catch does not compile when the type is checked. A magic return value compiles and then lies.
+`-1` is a valid `int`, so a caller that forgets to check for it can accidentally add `-1` into a total. Throwing `BadFee` exits the method immediately without returning a value, and because it is checked, the compiler forces callers to handle it rather than silently ignoring the failure.
 :::
 
 :::qa
-When does finally run?
+When does `finally` run?
 ---
-After the try, and after the catch if a catch ran. FeeCheck prints negative from the catch and done from finally. If pay(40) succeeds, the try prints 40 and finally still prints done. Do not return from finally. That return replaces the value the try or catch meant to give back. A step that must happen either way, such as a note in a log, belongs in finally. Closing a resource belongs in try-with-resources.
+`finally` runs after the `try` block finishes—and after `catch` if an exception was caught—whether `try` succeeded or threw. Never put a `return` inside `finally`, because it overrides any return value or exception from `try` or `catch`. Use `finally` for cleanup or logging, and prefer try-with-resources for closing `AutoCloseable` resources.
 :::
 
 :::qa
-What does try-with-resources add?
+What does try-with-resources do?
 ---
-try (Gate gate = new Gate()) calls close when the block ends, on success and on failure. Gate implements AutoCloseable, the interface whose close method is the hook. You do not write a finally that only closes. CloseGate prints in and then closed. If close itself throws a checked exception you must handle that. This close does not throw, so the try has no catch. Real files use the same shape in a later chapter.
+`try (Gate gate = new Gate())` automatically calls `gate.close()` when the `try` block exits, whether normally or due to an exception, as long as `Gate` implements `AutoCloseable`. This eliminates boilerplate `finally` blocks for closing resources like files and streams.
 :::
 
 :::qa
-What is wrong with an empty catch?
+What is wrong with an empty `catch` block?
 ---
-The exception is created, thrown, and then discarded. The program continues as if pay had worked. The reason in the message is gone, so the next bug is harder. Print the message, or let the exception leave, or fix the call. Do not catch Exception at the top of main just to keep the program quiet. FeeCheck catches BadFee, the type it understands, and prints negative.
+An empty `catch` block catches the exception and discards it, letting the program continue as if the operation succeeded while hiding the failure message. Always log/report the error, handle it meaningfully, or let the exception propagate rather than swallowing it.
 :::

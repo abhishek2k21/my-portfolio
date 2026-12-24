@@ -59,7 +59,7 @@ Note on passing a `StringBuilder` into a method: Java passes a copy of the refer
 
 ## Example
 
-Three names, once with `+` and once with a builder. Guess both lines, then whether they are equal.
+Here we join three names—first with `+` and then with `StringBuilder`. Guess both output lines and whether `equals` returns `true`.
 
 ```java JoinNames.java run
 public class JoinNames {
@@ -95,9 +95,9 @@ Meera, Rahul, Aman
 true
 ```
 
-The letters match. `equals` is true. The cost does not show in the output, so a small test hides the problem. Each `plus = plus + ...` left a `String` behind. Each `append` wrote into `box`. The fix for the loop is the builder. Keep `+` for one greeting.
+Both produce the exact same text (`equals` is `true`), so a tiny 3-item test hides the hidden cost: `+` allocated a new `String` on every pass, whereas `append` wrote directly into `box`. Keep `+` for simple one-line expressions and use `StringBuilder` inside loops.
 
-The slip changes on one buffer: a prefix, a cut, a suffix, then a flip. Guess the three lines.
+Next, `insert`, `delete`, `append`, and `reverse` all edit a single `StringBuilder` in place. Guess the three output lines.
 
 ```java EditSlip.java run
 public class EditSlip {
@@ -123,9 +123,9 @@ paneer roll
 llor reenap
 ```
 
-`insert(0, "extra ")` shifts `paneer` to the right. `"extra "` is six characters, so `delete(0, 6)` removes that prefix and leaves `paneer`. The end index is exclusive. `append` joins the suffix on the same object. `reverse` flips those characters in place, so the last line is not a second board. A `String` would need a new object for each of these steps.
+`insert(0, "extra ")` shifts `"paneer"` right, and `delete(0, 6)` removes those 6 characters (`0` through `5`, end exclusive) to leave `"paneer"`. `append(" roll")` adds to the end, and `reverse()` flips the buffer in place—all on the same object.
 
-Capacity is the room. Length is the text. The last line is a `StringBuffer` with the same appends.
+In this capacity example, `capacity()` is the allocated room while `length()` is the stored text, and `StringBuffer` shows the same API with synchronization.
 
 ```java CapacityNote.java run
 public class CapacityNote {
@@ -161,75 +161,77 @@ public class CapacityNote {
 gate A
 ```
 
-An empty builder has room for 16 and a length of 0, so the first print is 16. `"samosa"` takes 6 of those slots and the room stays 16. `"0123456789!"` is 11 more characters. The length becomes 17, which does not fit, so the capacity becomes `(16 * 2) + 2`, which is 34. `"idli"` is built from a `String`, so its room is `4 + 16`, which is 20. The `StringBuffer` prints `gate A`. The letters are the same ones a builder would print. The lock is the only difference, and this program has one thread, so the lock buys nothing here.
+An empty `StringBuilder` starts with capacity `16` and length `0`. Appending `"samosa"` uses `6` slots while capacity stays `16`; appending 11 more characters pushes length to `17`, which triggers a resize to `(16 * 2) + 2 = 34`. `new StringBuilder("idli")` starts at `4 + 16 = 20`, and `StringBuffer` produces `"gate A"` identically (with unnecessary lock overhead on a single thread).
 
-Try it yourself. The builder holds `"idli"`. You `append(" vada")` and print `toString` twice, with no other edit between them. What are both lines?
+### Try it yourself
+
+A `StringBuilder` holds `"idli"`. You call `append(" vada")` and then print `toString()` twice with no edits in between. What are both lines?
 
 :::answer
-Both lines are `idli vada`. `toString` copies the current buffer and does not empty it. The second print reads the same builder, which nobody edited. A later `append`, after that call, shows up in the next `toString`.
+Both lines print `idli vada`. Calling `toString()` copies the current buffer into a `String` without clearing the builder, so the second `toString()` still sees `"idli vada"`.
 :::
 
 ## Common mistakes
 
-- Building a long line with `plus = plus + name` and deciding from a test of three names.
-- Printing a builder's `capacity` and calling it the length of the text.
-- Forgetting `toString` and handing the builder to a method that wants a `String`. `equals` on a builder is not `String.equals`.
-- Using `delete` as if the end index were included. It is exclusive, like `substring`.
-- Picking `StringBuffer` on one thread because the name sounds safe. The lock is for a buffer that two threads share.
-- Thinking `append` returns a new builder you must store. It edits this one. The return is the same buffer, which is why chaining works, and a lone `append` has already changed it.
+- Concatenating in a loop with `plus = plus + name` because a 3-item test looked fast enough.
+- Confusing `capacity()` (buffer room) with `length()` (characters stored).
+- Passing a `StringBuilder` directly where a `String` is expected without calling `.toString()`.
+- Treating `delete(start, end)` as inclusive on `end`: just like `substring`, `end` is exclusive.
+- Using `StringBuffer` on a single thread out of habit instead of `StringBuilder`.
+- Thinking `append()` returns a brand-new `StringBuilder` that must be reassigned: it mutates the existing buffer in place and returns `this` only for method chaining.
 
 ## Summary
 
-- **One buffer.** `append`, `insert`, `delete`, and `reverse` edit the same `StringBuilder`.
-- **Copy.** `plus = plus + name` in a loop builds a new `String` on every pass. One join does not pay that bill.
-- **Room and text.** `capacity` is the size of the buffer. `length` is the characters in use. Growth is `(old * 2) + 2`.
-- **toString.** This copies a fixed `String` and leaves the builder in place.
-- **Lock.** `StringBuffer` is the same API plus a lock. One thread should use `StringBuilder`.
+- **Mutable buffer:** `append`, `insert`, `delete`, and `reverse` all edit the same `StringBuilder` in place.
+- **Avoid loop copies:** `plus = plus + name` inside a loop allocates a new `String` on every iteration, whereas `StringBuilder` reuses one buffer.
+- **Length vs capacity:** `length()` is the character count in use; `capacity()` is the buffer size, growing via `(old * 2) + 2`.
+- **`toString()`:** Returns an immutable `String` snapshot without clearing the builder.
+- **Thread safety:** `StringBuffer` has the same API with `synchronized` locks; use `StringBuilder` on a single thread.
 
-The next chapter is Methods. There you will name a block of work, pass values in, and take a value back.
+Next, you will learn **Methods**, which let you name a reusable block of code, pass inputs in, and return a result.
 
 ## Practice
 
-1. `String line = "";` and the array is `chai`, then `idli`. The loop is `line = line + item;` with no comma. What is in `line` after the loop, and how many `String` objects did the assignments make besides the two item literals?
+1. `String line = "";` is concatenated in a loop over `{"chai", "idli"}` using `line = line + item;`. What is in `line` after the loop, and how many new `String` objects did the assignments create (excluding the two literals)?
 
 :::answer
-The line holds chaiidli. The first assignment makes a String of chai. The second makes a String of chaiidli and drops the old line. The assignments make two new String objects, and the second one copied chai again. A StringBuilder appends both words in one buffer and calls toString once. The letters can match on both sides. The copy is the part the output hides.
+`line` holds `"chaiidli"`. The first assignment creates `"chai"` and the second copies it into `"chaiidli"`—two new `String` objects total—whereas `StringBuilder` appends both into one buffer and calls `toString()` once.
 :::
 
-2. A builder has `length` 6 and `capacity` 16. You append one character. What are `length` and `capacity` after that?
+2. A `StringBuilder` has `length()` 6 and `capacity()` 16, and you append one character. What are `length()` and `capacity()` afterward?
 
 :::answer
-The length is 7. The capacity stays 16, because 7 fits in the room that started at 16. Capacity grows when the new length passes that room. The size after 16 is 34, and that jump waits until the length is 17. toString still copies 7 characters, not 16.
+`length()` becomes `7` and `capacity()` stays `16`, because `7` still fits in the initial 16-slot buffer. Capacity only jumps to `34` once length exceeds `16` (at 17).
 :::
 
 ## Interview Q&A
 
 :::qa
-Why does plus copy inside a loop, when one plus expression is fine?
+Why does + copy inside a loop when a single + expression is fine?
 ---
-A String cannot change, so plus = plus + name builds a new String and points plus at it. Each pass copies the text so far. One expression of three pieces finishes once. The loop repeats that finish. StringBuilder writes into the spare capacity of one buffer, and toString copies once at the end. The printed letters can match on both sides.
+Because `String` is immutable, `plus = plus + name` inside a loop allocates a new `String` and copies all accumulated characters on every pass. A single expression like `"Hello, " + name` only allocates once, whereas a loop repeats that copy `N` times—`StringBuilder` avoids this by appending into one mutable buffer.
 :::
 
 :::qa
-What is the difference between length and capacity?
+What is the difference between length() and capacity() in StringBuilder?
 ---
-length is the count of characters in use. capacity is how many the buffer can hold before it grows. An empty StringBuilder starts at capacity 16 and length 0. After appending samosa, the length is 6 and the capacity stays 16. After 16 the JDK grows by (oldCapacity * 2) + 2, so the next capacity is 34. toString copies length characters, not the spare slots.
+`length()` is the number of characters currently stored, while `capacity()` is the total buffer size before resizing. An empty `StringBuilder` starts at `length() == 0` and `capacity() == 16`; when `length()` exceeds `16`, capacity grows via `(oldCapacity * 2) + 2` (to `34`), and `toString()` copies only `length()` characters.
 :::
 
 :::qa
 When would you pick StringBuffer instead of StringBuilder?
 ---
-Pick StringBuffer when two threads share one buffer, because its edits are synchronized. The methods match StringBuilder: append, insert, delete, reverse, and toString. On one thread the lock is only a cost, so a receipt loop should use StringBuilder. Threads are the Multithreading chapter. Until you share the buffer, you do not need the lock.
+Pick `StringBuffer` only when multiple threads share and mutate the same buffer, because its methods are `synchronized`. On a single thread, that synchronization is unnecessary overhead, so `StringBuilder` is the right choice.
 :::
 
 :::qa
-Does toString empty the builder?
+Does toString() clear the StringBuilder?
 ---
-No. toString copies the current characters into a new String and leaves the buffer as it was. A second toString prints the same line when nothing edited it in between. The String you already took does not change. Later appends show up only in a later toString. If you want an empty buffer, use setLength(0) or a new builder, and the programs in this chapter do not need that.
+No. `toString()` copies the current characters into a new immutable `String` and leaves the buffer intact, so subsequent `append()` calls build on what is already there. (To clear a buffer, call `setLength(0)` or create a new `StringBuilder`.)
 :::
 
 :::qa
-Why is delete(0, 6) not six characters starting at index 1?
+Why does delete(0, 6) remove indexes 0 through 5 instead of starting at 1?
 ---
-Indexes start at 0, and the end is exclusive, the same rule as substring. delete(0, 6) removes indexes 0 through 5. A builder that started as paneer, after insert(0, "extra "), holds six characters at the front, and delete(0, 6) removes that prefix. After the delete the variable still points at the same builder.
+Indexes are 0-based and the end index is exclusive, matching `substring(start, end)`. So `delete(0, 6)` removes the first six characters (indexes `0` through `5`) in place.
 :::

@@ -68,7 +68,7 @@ Kaun sa chunoon? Text ke liye `equals`. `==` tab jab sawal yeh ho ki do variable
 
 ## Example
 
-Do `"UPI"` literals, ek `new String`, aur ek join jo variable se guzarta hai. Output se pehle har line guess karo. Chauthi line `intern` hai. Paanchvi join hai.
+Yahan hum do `"UPI"` literals, ek `new String`, aur `+` se runtime pe bane join ko compare karte hain. Output dekhne se pehle har boolean line guess karo.
 
 ```java PoolCheck.java run
 public class PoolCheck {
@@ -100,9 +100,9 @@ false
 true
 ```
 
-`a` aur `b` wahi pooled object hain. Pehli line true hai. `c` alag object hai. Letters wahi hain. Isliye `==` false hai aur `equals` true hai. `intern` pooled object deta hai. Chauthi line true hai. `built` runtime pe banta hai. Matlab program chalte waqt. Woh naya object hai. Letters phir bhi milte hain. Aakhri line wahi hai. Login ka fix `equals` hai. Yeh program dono jawab print karta hai. Aap dekh sakte ho kaun sa sawal poocha.
+`a` aur `b` ek hi pooled object pe point karte hain, isliye `a == b` `true` hai. `c` ek alag `new String` object hai jismein wahi letters hain (`==` `false` aur `equals` `true`), aur `c.intern()` pooled reference wapas deta hai jisse `==` phir `true` ho jaata hai. `built` runtime pe variable ke saath `+` karke bana hai isliye woh naya object hai (`==` `false`), jabki `equals` `true` hai—isi liye login checks mein hamesha `equals` use karna chahiye.
 
-Form field mein spaces hain. Raw line guess karo, spaces samet. Phir stored results dekho.
+Agle example mein ek form field aage aur peeche spaces ke saath aati hai. Raw line aur cleaned results guess karo.
 
 ```java NameClean.java run
 public class NameClean {
@@ -146,9 +146,9 @@ true
 -5
 ```
 
-`raw` nau characters hai. Do spaces, paanch letters, do spaces. `trim` `meera` deta hai. `raw` nahi badalta. Pehli line mein spaces ab bhi hain. `loud` teesra object hai. `replace` `mira` deta hai. `clean` ko edit nahi karta. `isEmpty` `meera` pe bhi false hai. Do spaces pe bhi false hai. `isBlank` do spaces pe true hai. `compareTo` `-5` hai. Yeh pass ya fail ka flag nahi hai. Agar aap `raw.trim();` likh kar `raw` print karte, spaces ab bhi rehti. Fix `clean` mein assignment hai.
+`raw` mein 9 characters hain (do spaces, paanch letters, do spaces). `trim()` `raw` ko badle bina ek naya `"meera"` return karta hai, `toUpperCase()` `"MEERA"` deta hai, aur `replace()` `clean` ko badle bina `"mira"` deta hai. Dhyaan do: `"  ".isEmpty()` `false` hai (length 2 hai) jabki `"  ".isBlank()` `true` hai (sirf whitespace), aur `compareTo("rahul")` `-5` deta hai (boolean nahi).
 
-Roll number ek `String` hai, hyphens ke saath. Year slice aur aakhri piece guess karo.
+Is roll-number example mein `substring(3, 7)` year nikalta hai aur `split("-")` hyphen ke hisaab se parts alag karta hai.
 
 ```java RollSlice.java run
 public class RollSlice {
@@ -179,75 +179,77 @@ CS
 18
 ```
 
-Das characters hain. Index 0 `C` hai. `substring(3, 7)` `2024` hai. Index 7 agla hyphen hai. Woh shamil nahi. `indexOf` `2024` ko index 3 pe milta hai. `split` teen slots ka array deta hai. Slot 0 course hai. Slot 2 `18` hai. `parts[3]` range se bahar hota. Woh call run nahi ki.
+`roll` mein 10 characters hain aur index `0` pe `C` hai. `substring(3, 7)` `"2024"` deta hai kyunki index `7` (doosra hyphen) exclusive hai, `indexOf("2024")` `3` deta hai, aur `split("-")` 3 elements ki array (`"CS"`, `"2024"`, `"18"`) banata hai.
 
-Khud try karo. `"  UPI  ".trim().toLowerCase()` `id` mein store hai. `id` kya hai, aur `"upi".equals(id)` kya print karega?
+### Khud try karo
+
+Maan lo `"  UPI  ".trim().toLowerCase()` ko `id` mein store kiya gaya hai. `id` kya hoga, aur `"upi".equals(id)` kya print karega?
 
 :::answer
-`trim` `UPI` deta hai. `toLowerCase` `upi` deta hai. Isliye `id` `upi` hai. `"upi".equals(id)` `true` print karta hai. Original spaced text nahi badalta agar doosra variable ab bhi uspe point kare. Literal pe `equals` call karna safe hai, chahe doosri side null ho.
+`trim()` `"UPI"` deta hai aur `toLowerCase()` `"upi"` deta hai, isliye `id` `"upi"` hoga aur `"upi".equals(id)` `true` print karega. Literal `"upi"` pe `equals` call karna tab bhi safe rehta hai jab `id` kabhi `null` ho.
 :::
 
 ## Common mistakes
 
-- `trim` ya `toUpperCase` ka return chhod dena aur purana variable print karna.
-- `==` isliye lagana kyunki do literals wale chhote test mein chal gaya.
-- `length` bina parentheses ke likhna. Woh compile nahi hota. Bina parentheses wala array ka field hai.
-- `substring` mein end index shamil samajhna. End exclusive hai.
-- `typed.equals("meera")` jab `typed` null ho sakta hai. `equals` literal pe call karo.
-- `compareTo` ka `-5` boolean padhna. Sirf `0` ka matlab wahi letters hai.
+- `raw.trim()` ya `raw.toUpperCase()` call karke uski return value ko kisi variable mein store na karna.
+- Chhote test mein do literals pe kaam kar jaane ki wajah se strings compare karne ke liye `==` use kar lena.
+- `String` pe bina parentheses ke `.length` likhna (`length` array ka field hai, jabki `String` pe `length()` method hota hai).
+- `substring(start, end)` mein `end` index ko included samajh lena—end index hamesha exclusive hota hai.
+- Jab `typed` `null` ho sakta ho tab `"meera".equals(typed)` ke bajaye `typed.equals("meera")` call karna.
+- `compareTo` ke non-zero return (jaise `-5`) ko boolean samajh lena—sirf `0` ka matlab barabar hota hai.
 
 ## Summary
 
-- **Fixed text.** `String` nahi badalta. Methods naya object dete hain, aur woh reference store karna padta hai.
-- **Pool.** Literals ek object share karte hain. `new String` aur runtime `+` nahi, jab tak `intern` na ho.
-- **equals.** Letters ke liye `equals` use karo. `==` sirf usi object ke liye.
-- **Indexes.** `length()` characters ginta hai, `charAt` aur `substring` indexes use karte hain, aur end index exclusive hai.
-- **Empty aur blank.** `isEmpty` length 0 hai. `isBlank` tab bhi true hai jab har character whitespace ho.
+- **Immutable text:** `String` banne ke baad nahi badalta; har method naya `String` return karta hai jise store karna padta hai.
+- **String pool:** Literals ek pooled object share karte hain, jabki `new String(...)` aur runtime `+` alag objects banate hain (jab tak `intern()` na ho).
+- **`equals` vs `==`:** Characters compare karne ke liye `equals()` use karo; `==` sirf tab jab check karna ho ki dono references ek hi object pe point kar rahe hain ya nahi.
+- **Indexes:** `length()` characters ginta hai, `charAt` aur `substring` 0-based index lete hain, aur `substring` ka end index exclusive hota hai.
+- **Empty vs blank:** `isEmpty()` sirf length `0` pe `true` hota hai, jabki `isBlank()` sirf whitespace wali strings pe bhi `true` deta hai.
 
-Agla chapter `StringBuilder` hai. Wahan aap loop mein naam jodoge bina har pass pe poora text copy kiye.
+Agle chapter mein aap **`StringBuilder`** seekhoge, jo loop mein har pass pe naya `String` banaye bina text jodta hai.
 
 ## Practice
 
-1. Gate `id` ko `new String("upi")` rakhta hai aur typed value literal `"upi"` hai. `==` aur `equals` kya print karte hain?
+1. Login check `id` ko `new String("upi")` mein rakhta hai aur user input literal `"upi"` hai. `==` aur `equals` kya print karenge?
 
 :::answer
-`==` `false` print karta hai. `new String` pooled literal se alag object hai. `equals` `true` print karta hai kyunki letters milte hain. Login ko `equals` chahiye. Stored id pe `intern` `==` ko bhi true bana dega. Woh pool ki trick hai, form ka check nahi.
+`==` `false` print karega kyunki `new String("upi")` pool se alag ek naya object banata hai, jabki `equals` `true` print karega kyunki characters bilkul match karte hain. Text comparison ke liye hamesha `equals` use karo.
 :::
 
-2. `String city = "  Pune";` aur agla line `city.trim();` hai, phir `System.out.println(city)`. Kya print hota hai, aur fix kya hai?
+2. Aap `String city = "  Pune";`, phir `city.trim();`, aur phir `System.out.println(city);` likhte ho. Kya print hoga, aur fix kya hai?
 
 :::answer
-Print `  Pune` hai, do leading spaces ke saath. `trim` ne naya `String` diya. Program ne use chhod diya. Isliye `city` purane object pe hi hai. Fix `city = city.trim();` hai. Ya naya variable jo return value rakhe. Us assignment ke baad print `Pune` hai.
+Screen pe aage ke do spaces ke saath `  Pune` hi print hoga, kyunki `trim()` ne jo naya `String` diya use store nahi kiya gaya. `city = city.trim();` likh kar naya `String` wapas assign karo taaki `Pune` print ho.
 :::
 
 ## Interview Q&A
 
 :::qa
-String immutable kyun hai?
+Java mein String immutable kyun hota hai?
 ---
-Characters fixed hain taaki kai variables, pool samet, ek object safe share kar saken. Agar method un letters ko edit kar sake, baaki har reference ko woh edit dikhe. String apna hash cache kar sakta hai kyunki letters neeche se nahi badalte. Agar text badal sake, har edit pe woh cache fenkna padega. trim aur toUpperCase naya object dete hain. Caller us reference ko tab store karta hai jab naya text hi rakhna ho.
+Immutability ki wajah se kai variables aur String pool bina kisi dar ke ek hi `"UPI"` object share kar sakte hain. Iske alawa `String` apna hash code cache kar sakta hai (jo `HashMap` ki speed ke liye zaroori hai) aur file paths, URLs, ya credentials validation ke baad change hone se surakshit rehte hain.
 :::
 
 :::qa
-== kab true hota hai jab do strings same dikhte hain?
+Same text wali do strings ke liye == kab true deta hai?
 ---
-== tab true hai jab dono variables ek object pe point karein. Same letters ke do literals pool share karte hain, isliye == true hai. new String aur variable wala join alag object banate hain. Isliye == false hai aur equals true hai. intern pooled object deta hai. Login equals call kare, kyunki sawal letters ka hai, identity ka nahi.
+`==` tabhi `true` deta hai jab dono variables memory mein ek hi object pe point karein—jaise String pool ke do identical literals, ya `intern()` call karne ke baad. `new String(...)` ya runtime `+` se bani strings pe `==` `false` aur `equals()` `true` deta hai.
 :::
 
 :::qa
-substring(3, 7) kya leta hai, aur parent text zinda rehta hai?
+substring(3, 7) mein kaun se indexes aate hain, aur kya yeh parent array ko memory mein rokta hai?
 ---
-Yeh index 3, 4, 5, aur 6 leta hai. End index exclusive hai. JDK 21 pe slice un characters ko copy karta hai. Parent ka array share nahi hota. Woh sharing Java 7 update 6 mein hati thi. length se aage ka end StringIndexOutOfBoundsException throw karta hai. Yeh chapter woh call nahi chalata.
+Ismein index `3`, `4`, `5`, aur `6` aate hain (end index `7` exclusive hai). Java 7u6 ke baad (JDK 21 samet) `substring` sirf un characters ko naye array mein copy karta hai, poore parent array ko memory mein zinda nahi rakhta.
 :::
 
 :::qa
-isEmpty, isBlank, aur trim mein farak kya hai?
+isEmpty, isBlank, aur trim mein kya farak hai?
 ---
-isEmpty sirf tab true hai jab length 0 ho. isBlank empty string pe true hai aur us string pe bhi jiske saare characters whitespace hon. Do spaces blank hain aur empty nahi. trim un ends ko hatata hai jinka code point ordinary space ya usse chhota ho. strip doosre Unicode spaces bhi hatata hai. Form ke normal space ke liye trim call karo. Jo woh return kare use store karo.
+`isEmpty()` sirf tab `true` hai jab `length() == 0` ho, jabki `isBlank()` `""` aur sirf whitespace wali strings dono pe `true` deta hai (`"  ".isEmpty()` `false` hai, par `"  ".isBlank()` `true` hai). `trim()` U+0020 ya usse chhote leading/trailing spaces hatata hai (`strip()` sabhi Unicode spaces hatata hai) aur naya `String` return karta hai.
 :::
 
 :::qa
-Plus legal hai, phir loop mein plus se lambi line kyun nahi banani chahiye?
+Loop ke andar + se string jodna bura kyun maana jaata hai?
 ---
-Har plus naya String deta hai. Loop mein plus = plus + name ab tak ka text naye object mein copy karta hai aur purana chhod deta hai. Ek greeting sasti hai. Sau naam ki roll call sasti nahi. Ek buffer rakhne wala tool StringBuilder hai. Woh agla chapter hai. Yeh chapter use banata nahi.
+Kyunki `String` immutable hai, loop mein `plus = plus + name` har iteration pe ek naya `String` banata hai aur ab tak ka saara text usmein copy karta hai. Ek single greeting ke liye `+` theek hai, par loops mein ek mutable buffer ke liye `StringBuilder` use karo.
 :::

@@ -50,7 +50,7 @@ Kaun sa use karein? Method ka naam jaanna ho to flame graph chuno, kyunki wide f
 
 ## Example
 
-Pehle id lo. Phir stacks, heap summary, JFR, aur flame graph usi `<pid>` pe lagte hain.
+Pehle `jps` se Java process ka ID nikaalein, aur phir thread stacks, heap summary, JFR recording, aur flame graph ke liye wahi `<pid>` `jcmd` aur `asprof` mein pass karein.
 
 ```sh
 jps
@@ -72,13 +72,13 @@ jcmd <pid> JFR.start duration=30s filename=lesson.jfr
 asprof -d 30 -f flame.html <pid>
 ```
 
-Dump ki file alag command se banti hai. `GC.heap_info` us file ki jagah nahi hai.
+Memory mein retained objects dekhne ke liye alag command se heap dump lena padta hai—`GC.heap_info` sirf heap regions ki summary deta hai, dump ka badal nahi hai.
 
 ```sh
 jcmd <pid> GC.heap_dump filename=lesson.hprof
 ```
 
-Neeche ke do frames ek sample hain.
+`Thread.print` se milne wala ek stack sample kuch aisa dikhta hai:
 
 ```output
 "main" #1
@@ -86,68 +86,68 @@ Neeche ke do frames ek sample hain.
         at Card.load(Card.java:4)
 ```
 
-`Fee.add` upar hai aur `Card.load` neeche hai. Upar wala frame sample ke pal chal raha tha. Neeche wale ne use call kiya. Yeh `<pid>` ka measurement nahi hai. Yeh shape dikhane ki do lines hain. Asli `Thread.print` mein aur threads bhi hote hain. Flame graph inhi stacks ko chaudi mein jodta hai. Wide `Fee.add` ka matlab hai woh frame zyada samples mein tha, yeh nahi ki ek call apne aap lambi thi.
+Yahan `Fee.add` sabse upar hai kyunki sample ke waqt wahi chal rahi thi, aur neeche `Card.load` uski caller hai. Asli `Thread.print` mein baaki threads bhi hote hain, aur flame graph aise kai stack samples ko horizontal width mein jodta hai—isliye wide `Fee.add` ka matlab hai ki woh frame zyada samples mein tha, zaroori nahi ki ek hi call lambi thi.
 
-Khud try karo. `GC.heap_info` retained object ka naam kyun nahi deta, aur flame graph ki chaudi clock ka left-to-right kyun nahi hai?
+Khud try karo: `GC.heap_info` retained objects ke naam kyun nahi dikhata, aur flame graph ki width left-to-right time ki ghadi kyun nahi hai?
 
 :::answer
-`GC.heap_info` regions ki summary hai. Object ka naam aur use pakadne wali chain `GC.heap_dump` ki file mein hoti hai. Flame graph ki chaudi samples ki ginti hai. Left se right waqt nahi hai. Wide frame zyada samples mein stack pe tha. Patla frame kam samples mein tha. Color galti ka verdict nahi hai.
+`GC.heap_info` sirf heap regions ki summary dikhata hai, jabki retained objects ke naam aur unhe pakde rakhne wali reference chain `GC.heap_dump` file mein likhi jaati hai. Flame graph par horizontal width waqt nahi balki sample count dikhati hai—wide frame zyada samples mein stack par tha, patla frame kam samples mein, aur color galti ke bajay frame ka type batata hai.
 :::
 
 ## Common mistakes
 
-- `<pid>` ki jagah koi bana hua number likhna, jaise koi measurement jo is page ne li hi nahi.
-- Flame graph ki chaudi ko ek lambi call padhna. Chaudi samples hain.
-- Color ko tezi ki galti padhna. Chaudi padho.
-- `GC.heap_info` ko poori object list samajhna. Retained objects dump file mein hain.
-- Beech mein khatam hui chhoti method ko "chali hi nahi" padhna. Sample use miss kar sakta hai.
+- `jps` se asli ID dekhne ke bajay `<pid>` ki jagah koi banaaya hua number likh dena.
+- Flame graph par wide bar dekh kar maan lena ki ek hi call bahut slow thi; width total sample count dikhati hai (jo ek lambi call ya kai chhoti calls se aa sakti hai).
+- Flame graph ke colors ko error ya bottleneck samajhna; `async-profiler` colors se frame ka type (Java, native, kernel) dikhata hai, isliye hamesha width dekhein.
+- `GC.heap_info` ko retained objects ki poori list samajh lena; retained objects aur unki reference chain `GC.heap_dump` se milti hai.
+- Sampling report mein koi chhoti method na dikhne par maan lena ki woh kabhi chali hi nahi; ho sakta hai woh do samples ke beech shuru ho kar khatam ho gayi ho.
 
 ## Summary
 
-- **pid.** `jps` Java processes likhta hai. Baaki commands `<pid>` use karti hain, koi bana hua number nahi.
-- **Stacks.** `jcmd <pid> Thread.print` frames likhta hai. Sample mein `Fee.add` `Card.load` ke upar hai.
-- **Flame.** `asprof -d 30 -f flame.html <pid>` HTML likhta hai. Wide frame zyada samples hai.
-- **JFR.** `JFR.start duration=30s filename=lesson.jfr` tees second ki recording likhta hai.
-- **Heap.** `GC.heap_info` summary hai. `GC.heap_dump` retained objects likhta hai, jo roots se reachable hain.
+- **Process ID.** `jps` chal rahe Java processes dikhata hai taaki aap `jcmd` aur `asprof` ko sahi `<pid>` de sakein.
+- **Thread stacks.** `jcmd <pid> Thread.print` har thread ke call stacks likhta hai, jahan chal rahi method sabse upar hoti hai (jaise `Card.load` ke upar `Fee.add`).
+- **Flame graphs.** `asprof -d 30 -f flame.html <pid>` ek HTML flame graph banata hai jahan frame ki width sample count dikhati hai.
+- **JFR recordings.** `JFR.start duration=30s filename=lesson.jfr` 30 second ke events aur stack traces record karta hai.
+- **Heap inspection.** `GC.heap_info` heap regions ki summary deta hai, jabki `GC.heap_dump` GC roots se reachable retained objects ka snapshot likhta hai.
 
 Agla chapter Spring Boot course mein hai, aur woh Spring kya hai ke naam se shuru hota hai.
 
 ## Practice
 
-1. `jps` ke baad `<pid>` kahan jaata hai, aur is page pe number kyun nahi likha?
+1. `jps` chalane ke baad `<pid>` kahan se aata hai, aur yahan koi fixed number kyun nahi likha gaya?
 
 :::answer
-`jps` jo id dikhata hai use aap `jcmd` aur `asprof` mein copy karte ho. `<pid>` us copy ki jagah hai. Is page pe koi number nahi hai, kyunki yahan koi process attach nahi hua. Bana hua id galat process pe command laga sakta hai. Pehle list padho, phir wahi id use karo.
+`jps` jo process ID dikhata hai, use copy karke `jcmd` aur `asprof` commands mein `<pid>` ki jagah rakhte hain. Yahan koi numeric ID hardcode nahi ki gayi kyunki yahan koi live process attach nahi hai, aur andaze se koi ID likhne par galat process target ho sakta hai.
 :::
 
-2. Sample ke do frames kya kehte hain, aur wide `Fee.add` ka matlab ek lambi call kyun nahi hai?
+2. Sample ke do stack frames kya batate hain, aur wide `Fee.add` bar ka matlab hamesha ek lambi call kyun nahi hota?
 
 :::answer
-`Fee.add` upar hai, isliye sample ke pal woh chal rahi thi. `Card.load` neeche hai, isliye usne use call kiya. Yeh ek sample ka shape hai, percentage nahi. Wide frame ka matlab hai woh method zyada samples mein stack pe tha. Woh ek hi call ki lambai nahi hai. Kai chhoti calls bhi frame ko wide bana deti hain.
+`Fee.add` sabse upar hai, yani sample ke waqt wahi chal rahi thi, aur neeche `Card.load` uski caller hai. Flame graph par wide `Fee.add` bar ka matlab hai ki woh method kai samples mein stack par thi—jo ek lambi call ke bajay kai chhoti calls se bhi ho sakta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-jps, Thread.print, aur GC.heap_info alag kya dete hain?
+jps, Thread.print, aur GC.heap_info alag-alag kya jaankari dete hain?
 ---
-jps Java processes aur unke ids likhta hai. Aap woh number copy karke pid ki jagah rakhte ho. jcmd pid Thread.print stacks likhta hai, jstack ki tarah. jcmd pid GC.heap_info heap regions ki chhoti summary deta hai. Woh har retained object ka naam nahi likhta. Object ki chain heap dump mein hoti hai. Is page pe koi bana hua pid nahi hai.
+`jps` chal rahe Java processes aur unke IDs dikhata hai taaki aap diagnostic commands ko `<pid>` de sakein. `jcmd <pid> Thread.print` har thread ka call stack (`jstack` ki tarah) print karta hai, jabki `jcmd <pid> GC.heap_info` heap regions ki chhoti summary deta hai. Asli retained objects aur unki reference chain dekhne ke liye `GC.heap_dump` lena padta hai.
 :::
 
 :::qa
-Flame graph ki chaudi kya napti hai?
+Flame graph ke frame ki width kya maapti hai?
 ---
-Chaudi us frame ke samples ki ginti hai. Wide frame zyada samples mein stack pe tha. Patla frame kam samples mein tha. Left se right waqt ki ghadi nahi hai. Ek method kai chhoti calls se bhi wide ho sakta hai. Color ko galti mat padho. async-profiler color se Java, native, ya kernel jaisi tarah dikhata hai. Padho chaudi.
+Width yeh maapti hai ki kitne stack samples mein woh frame shaamil tha—wide frame zyada samples mein aaya aur patla frame kam samples mein. Horizontal axis timeline nahi hai, aur ek frame kai tez calls ya ek slow call dono ki wajah se wide ho sakta hai. `async-profiler` mein colors frame ka type (Java, native, kernel) dikhate hain, errors nahi.
 :::
 
 :::qa
-Heap dump retained object kya hai?
+Heap dump mein retained object kya hota hai?
 ---
-Retained object woh hai jo GC root se ab bhi reachable hai. Root thread ya static field jaisi pakad hai. Dump woh chain dikhata hai jis ki wajah se collector object ko free nahi kar pata. jcmd pid GC.heap_dump filename=lesson.hprof woh file likhta hai. GC.heap_info sirf regions ki summary hai. Dono ko ek doosre ki jagah mat padho.
+Retained object woh hota hai jo ab bhi kisi GC root (jaise koi live thread ya `static` field) se reachable hai, jiski wajah se garbage collector use free nahi kar sakta. `jcmd <pid> GC.heap_dump filename=lesson.hprof` in objects aur unki reference chains ko file mein likhta hai, jabki `GC.heap_info` sirf heap regions ki summary deta hai.
 :::
 
 :::qa
-JFR aur asprof sample ko miss kaise karte hain?
+JFR aur asprof kisi chali hui method ko miss kaise kar sakte hain?
 ---
-jcmd pid JFR.start duration=30s filename=lesson.jfr tees second record karta hai. asprof -d 30 -f flame.html pid utne hi second sample karke HTML likhta hai. Dono beech beech mein stack dekhte hain. Jo method do samples ke beech shuru ho kar khatam ho jaaye, woh report mein nahi aati. Miss ka matlab yeh nahi ki method chali hi nahi. Matlab sample us pal stack pe nahi thi.
+`jcmd <pid> JFR.start duration=30s filename=lesson.jfr` aur `asprof -d 30 -f flame.html <pid>` dono 30 second ke dauran thode-thode interval par call stack ko sample karte hain. Agar koi bahut chhoti method do samples ke beech shuru ho kar khatam ho jaaye, to sample ke waqt woh stack par nahi hogi—isliye report mein na dikhne ka matlab yeh nahi ki woh kabhi chali hi nahi.
 :::

@@ -47,7 +47,7 @@ Which one should you pick? Use `HashSet` when you only ask `contains`, `LinkedHa
 
 ## Example
 
-The same id twice. Guess both lines. Do not guess an order.
+First, see how `HashSet` handles a duplicate ID. Guess both output lines, but do not guess a print order for the set itself.
 
 ```java IdSet.java run
 import java.util.HashSet;
@@ -72,9 +72,9 @@ public class IdSet {
 true
 ```
 
-The first `L18` is new. The second equals the first. So `add` does not grow `size`. `L19` is new. `size` is 2. `contains` is true. The set can print the two ids in any order. This program does not print the set.
+The first `"L18"` is added, while the second equals the first and leaves `size` unchanged. `"L19"` is new, so `size()` is `2` and `contains("L18")` is `true`. Because `HashSet` does not guarantee iteration order, this program prints the count and membership check rather than the set itself.
 
-Arrival order is the fixed rule of `LinkedHashSet`. Guess the line.
+Next, `LinkedHashSet` preserves first-arrival order. Guess the output line.
 
 ```java Arrival.java run
 import java.util.LinkedHashSet;
@@ -97,9 +97,9 @@ public class Arrival {
 [Meera, Rahul]
 ```
 
-Meera stays first. Rahul is second. The second Meera is ignored. She does not move to the end. This is the unique roll, in the order people arrived.
+`"Meera"` stays first, `"Rahul"` is second, and the duplicate `"Meera"` is ignored without moving her to the end. That gives you a unique list in the exact order people arrived.
 
-Sort is the fixed rule of `TreeSet`. Guess the line.
+By contrast, `TreeSet` keeps elements sorted. Guess the output line.
 
 ```java SortedNames.java run
 import java.util.TreeSet;
@@ -122,9 +122,9 @@ public class SortedNames {
 [Aman, Meera, Rahul]
 ```
 
-The add order was Rahul, Aman, Meera. The print is A, then M, then R. `String` already compares. You did not write a sort. A card type with no comparison throws when you put it in this set. That call is not run. Keep strings here, or wait for the comparable chapter.
+Even though the names were added as Rahul, Aman, Meera, they print alphabetically as `[Aman, Meera, Rahul]` because `String` already defines a natural ordering. Putting a custom type with no comparison rule into a `TreeSet` would throw an exception at runtime; we stick to strings here and cover custom sorting in the `Comparable` chapter.
 
-`equals` without `hashCode` keeps two cards. Both methods keep one card. Guess both sizes.
+Finally, see what happens when `equals` is overridden without `hashCode` (`Card`) versus when both are overridden together (`Good`). Guess both sizes.
 
 ```java CardSet.java run
 import java.util.HashSet;
@@ -179,45 +179,45 @@ class Good {
 1
 ```
 
-`instanceof` asks whether the other object is of that class. So `equals` does not cast a stranger. `Card` says the ids match. It leaves `hashCode` on the object's identity. The two cards fall into different buckets. `size` is 2. `Good` uses the id in both methods. The second add finds the first card. `size` is 1. The fix is the pair. The same fields go in `equals`, and the same fields go in `hashCode`.
+In `equals`, `instanceof` verifies the other object's type before casting so an unrelated object never causes a `ClassCastException`. `Card` compares `id` in `equals` but leaves `hashCode` at `Object`'s default, so the two `"L18"` cards land in different buckets and `broken.size()` is `2`. `Good` derives both `equals` and `hashCode` from `id`, so the second add lands in the same bucket, matches the first card, and `fixed.size()` stays `1`. Always include the exact same fields in both methods.
 
-Try it yourself. A `LinkedHashSet` adds Aman, then Meera, then Aman. What does it print?
+Try it yourself: a `LinkedHashSet` adds `"Aman"`, then `"Meera"`, then `"Aman"`. What does it print?
 
 :::answer
-[Aman, Meera]. Aman stays in the first place. The second Aman equals the first, so the add does not happen and he does not move to the end. LinkedHashSet keeps the first-insertion order of the values it kept.
+`[Aman, Meera]`. `"Aman"` stays in the first position; the second `"Aman"` equals the first, so `add` ignores it and does not move it to the end. `LinkedHashSet` preserves first-insertion order for every unique element.
 :::
 
 ## Common mistakes
 
-- Printing a `HashSet` and asserting an order. It does not fix an order.
-- Writing `equals` on the id and leaving `hashCode` out. The set can keep duplicates.
-- Changing the id after the card is in the set. The bucket is then wrong.
-- Using a set when you need index 2. A set has no `get(index)`.
-- Putting a card with no comparison into a `TreeSet`. Use strings here, or the later comparison.
-- Expecting `add` of a duplicate to throw. It returns false. The set stays.
+- Printing a `HashSet` and expecting a fixed order—`HashSet` makes no order guarantee.
+- Overriding `equals` on an ID without overriding `hashCode`, which lets duplicates slip into different buckets.
+- Mutating a field used in `hashCode` after inserting the object into a set, which strands the object in the wrong bucket.
+- Using a `Set` when you need positional lookup like `get(2)`—sets have no index-based `get`.
+- Adding a custom class without a comparison rule to a `TreeSet` (use `String` or implement `Comparable` first).
+- Expecting `add` on a duplicate to throw an exception—it simply returns `false` and leaves the set unchanged.
 
 ## Summary
 
-- **Once.** `add` of an equal value does not grow `size`. `contains` uses `equals`.
-- **HashSet.** It is fast, and the print order is not fixed.
-- **LinkedHashSet.** Unique values, in the order of first arrival.
-- **TreeSet.** Unique values, in sort order. Strings already sort.
-- **The pair.** If `equals` is true, `hashCode` must match. `CardSet` shows size 2, then size 1.
+- **Uniqueness:** Adding an equal value returns `false` and leaves `size` unchanged; `contains` checks equality with `equals`.
+- **HashSet:** Fast lookups with no guaranteed iteration order.
+- **LinkedHashSet:** Unique elements preserved in first-arrival order.
+- **TreeSet:** Unique elements kept in sorted order (`String` sorts alphabetically out of the box).
+- **The hash contract:** Equal objects must share the same `hashCode`, as shown by `CardSet` printing `2` for `Card` and `1` for `Good`.
 
-Next, a map goes from a name to marks. The key's `equals` and `hashCode` follow the same rule. The value may change. The key should not.
+Next, a `Map` maps keys to values, where keys follow the same `equals` and `hashCode` contract while values can be updated freely.
 
 ## Practice
 
-1. A `HashSet` adds `L18`, then `L18`, then `L19`. What are `size` and `contains("L18")`?
+1. A `HashSet` adds `"L18"`, then `"L18"`, then `"L19"`. What are `size()` and `contains("L18")`?
 
 :::answer
-size is 2. contains is true. The second L18 equals the first, so the set does not grow. L19 is a new value. The program does not print the set, because HashSet does not say which id appears first.
+`size()` is `2` and `contains("L18")` is `true`. The second `"L18"` equals the first and is ignored, while `"L19"` is new. You shouldn't assert a print order on a `HashSet` because it does not guarantee which ID appears first.
 :::
 
-2. Two `Good` cards with id `L18` are added to a `HashSet`, and `hashCode` returns `id.hashCode()`. What is `size`? What is `size` for `Card`, which writes `equals` and does not write `hashCode`?
+2. Two `Good` cards with ID `"L18"` are added to a `HashSet`, where `Good.hashCode` returns `id.hashCode()`. What is `size()`? What is `size()` for `Card`, which overrides `equals` without `hashCode`?
 
 :::answer
-The Good set has size 1. The hashes match and equals is true, so the second add is a duplicate. The Card set has size 2. The default hashCode differs for each object, so the set may never compare them with equals. The fix is to hash the same id that equals uses.
+The `Good` set has `size()` `1` because both cards produce the same hash code and `equals` returns `true`, so the second is treated as a duplicate. The `Card` set has `size()` `2` because `Object`'s default `hashCode` differs per instance, placing them in separate buckets so `equals` may never even be called between them.
 :::
 
 ## Interview Q&A
@@ -225,29 +225,29 @@ The Good set has size 1. The hashes match and equals is true, so the second add 
 :::qa
 Why must hashCode match equals?
 ---
-HashSet picks the bucket from hashCode. It then calls equals inside that bucket. If two objects are equals and their hash codes differ, they can stay in different buckets. Both stay in the set. Card shows size 2. Good returns id.hashCode() and uses equals on that same id, so size is 1. The rule is this: equals true means the same hashCode. The other direction is not required. A matching hash with equals false is a collision. The set then checks equals.
+`HashSet` uses `hashCode()` to pick a bucket and then calls `equals()` only on elements in that bucket. If two objects are `equals` but return different hash codes, they can land in separate buckets and both stay in the set—which is why `Card` gives `size` `2` while `Good` (hashing `id` in both) gives `1`. The contract requires that if `equals` is `true`, `hashCode` must match; the reverse is not required, because two unequal objects can collide in the same bucket and `equals` separates them.
 :::
 
 :::qa
 How do HashSet, LinkedHashSet, and TreeSet differ?
 ---
-All three keep one copy of an equal value. HashSet does not fix a print order, so print size and contains, not the set, when the order would lie. LinkedHashSet walks in the order of first insertion. A duplicate does not move to the end. TreeSet walks in sort order. Strings sort by their letters, with no extra code. A custom type needs a comparison before it can go in a TreeSet. That is a later chapter. HashSet for contains, LinkedHashSet for an arrival roll, TreeSet for A to Z.
+All three store each unique value once, but they differ in ordering. `HashSet` offers fast expected constant-time operations with no fixed order (so assert `size` and `contains` rather than print order). `LinkedHashSet` iterates in first-insertion order without moving duplicates on re-add. `TreeSet` iterates in sorted order (alphabetical for `String`, or via a comparison rule for custom types) at `O(log n)` cost.
 :::
 
 :::qa
-What does add return when the value is already there?
+What does add return when the value is already in the set?
 ---
-false, and size stays the same. Nothing is thrown. IdSet adds L18 twice. size is 2 only because L19 was added too. Code that needs to know whether the swipe was new can use that false. A list stores the second L18. A set refuses it. contains is the later question. The boolean from add is the question at that moment.
+It returns `false` and leaves `size` unchanged without throwing an exception. In `IdSet`, adding `"L18"` a second time is a no-op, and `size` reaches `2` only when `"L19"` is added. Code that needs to react to a first-time swipe can check that boolean return value directly instead of calling `contains` beforehand.
 :::
 
 :::qa
 Why is a set not a list?
 ---
-A list has indexes, and two equal elements are allowed. A set has no get(index). Each equals value has one copy. A roll that shows row 3 is a list. A gate that tells you L18 already arrived is a set. contains on a list works, it is slow in the direct way, and a missed check can add the id twice. A set makes the second add a no-op. A no-op means the call ran, and the set stayed the same.
+A list is positional—it allows duplicates and supports `get(index)`—whereas a set has no `get(index)` and keeps at most one copy of any equal value. Use a list when you need row 3, and use a set when you need to track whether an ID has already been seen without manually checking `contains` before every `add`.
 :::
 
 :::qa
-Can you change the id after the card is in the set?
+Can you change the ID after a card is already in a HashSet?
 ---
-Do not. The set placed the card in the bucket from the old hashCode. If the id changes, the hash changes. contains looks in the new bucket and can miss the card. The id fields on Card and Good are final so the value does not change after construction. A field that is part of equals or hashCode stays fixed while the object sits in the set.
+No. The set placed the card in a bucket based on its `hashCode` at insertion time. If the ID changes afterward, the card's `hashCode` changes too, so `contains` looks in the new bucket and can fail to find the card. Marking `id` as `final` in `Card` and `Good` prevents that bug by keeping hash-participating fields immutable.
 :::

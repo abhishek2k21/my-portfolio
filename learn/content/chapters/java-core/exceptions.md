@@ -47,7 +47,7 @@ Yaad rahe ki library card bhari shelf par `false` return karta tha, jo tab bilku
 
 ## Example
 
-Negative fee. Dono lines guess karo, `finally` samet.
+`pay(-5)` ek checked `BadFee` exception throw karta hai, aur uske baad `finally` chalta hai. Dono output lines guess karo.
 
 ```java FeeCheck.java run
 public class FeeCheck {
@@ -84,9 +84,9 @@ negative
 done
 ```
 
-`pay(-5)` return se pehle throw karti hai. `println(pay(-5))` nahi chalta, isliye `-5` print nahi hota aur kisi cheez mein judta nahi. Catch `BadFee` se milta hai kyunki wahi type throw hui. `getMessage()` woh string hai jo `super` ko mili. `finally` catch ke baad `done` print karta hai. Catch hata do to yeh file compile nahi hogi, kyunki `BadFee` checked hai. Fix yeh catch hai, `-1` ka return nahi.
+`pay(-5)` return karne se pehle hi throw kar deta hai, isliye `println(pay(-5))` skip ho jata hai aur `-5` na toh print hota hai aur na hi kisi total mein judta hai. `catch (BadFee e)` block failure ko pakad kar `e.getMessage()` (`"negative"`) print karta hai, aur phir `finally` `"done"` print karta hai. Kyunki `BadFee` `Exception` ko extend karta hai, yeh checked hai—`catch` block hatane par (bina `main` par `throws BadFee` lagaye) code compile nahi hoga.
 
-End ke baad ka index unchecked hai. Line guess karo.
+Agle example mein out-of-bounds index ek unchecked `RuntimeException` throw karta hai. Output guess karo.
 
 ```java SlotCheck.java run
 public class SlotCheck {
@@ -120,9 +120,9 @@ class BadSlot extends RuntimeException {
 past end
 ```
 
-`at` `throws` declare nahi karti. Compiler `main` ko bina try call karne deta hai. Yeh `main` phir bhi catch karti hai, isliye program rukne ki jagah message print karta hai. Woh catch chunav hai. Do slots ki shelf (index 0 aur 1) pe index 2 caller ka bug hai. Caller ko theek karna hamesha catch karne se behtar hai. Message se aap seekhte hue bug dekhte ho.
+Kyunki `BadSlot` `RuntimeException` ko extend karta hai, `at` ko `throws` likhne ki zaroorat nahi hai aur compiler `main` ko catch karne par majboor nahi karta. Yahan `main` `BadSlot` ko catch karke `"past end"` print karta hai, halanki asli code mein caller ko theek karna chahiye taaki woh do-slot shelf par index `2` pass hi na kare.
 
-Gate khud band hoti hai. Dono lines guess karo.
+Teesre example mein try-with-resources `try` block khatam hote hi `Gate` ko apne aap band kar deta hai. Dono lines guess karo.
 
 ```java CloseGate.java run
 public class CloseGate {
@@ -152,75 +152,75 @@ in
 closed
 ```
 
-`pass` pehle print hota hai. Block chhodte hi `close` chalti hai, isliye `closed` doosra hai. Aapne `finally` nahi likha. `try` ke baad parentheses resource hain. Agar `pass` throw karti, `close` phir bhi chalti, aur exception aage badhti. Yeh `pass` throw nahi karti. Is try ke around khali catch nigalna hota. Yahan catch nahi, kyunki safalta ko handler nahi chahiye.
+`gate.pass()` `"in"` print karta hai, aur jaise hi `try` block khatam hota hai, Java apne aap `gate.close()` call karke `"closed"` print kar deta hai—bina kisi `finally` block ke. Agar `pass()` exception throw bhi karta, tab bhi exception aage badhne se pehle `close()` zaroor chalta. Kyunki `Gate.close()` koi checked exception declare nahi karta, yahan `catch` ki zaroorat nahi hai.
 
-Khud try karo. `pay(40)` usi try aur catch mein hai jo `FeeCheck` ka hai. Kya print hota hai? Kya `finally` phir bhi chalta hai?
+Khud try karo. Maan lo `FeeCheck` ke usi `try / catch / finally` block mein `pay(40)` call kiya jata hai. Kya print hoga, aur kya `finally` ab bhi chalega?
 
 :::answer
-pay 40 return karti hai, isliye try 40 print karta hai. BadFee throw nahi hoti, isliye catch nahi chalta. finally phir bhi done print karta hai. Dono lines 40 aur done hain. finally sirf failure ke raaste ke liye nahi hai.
+Yeh `40` aur uske baad `done` print karega. `pay(40)` bina `BadFee` throw kiye `40` return karta hai, isliye `catch` block skip ho jata hai, aur `finally` phir bhi chalta hai kyunki `finally` success aur failure dono paths par chalta hai.
 :::
 
 ## Common mistakes
 
-- Buri fee pe `-1` return karna aur agli line ko use jodne dena.
-- Catch karke kuch na karna, taaki failure gayab ho.
-- Har method pe `throws Exception` taaki compiler chup rahe. Woh type likho jo aap sach mein throw karte ho.
-- Index ke bug pe checked exception. Woh unchecked hai.
-- `finally` ke andar `return`, jo try ka result chhupa deta hai.
-- `close` sirf safalta pe call karna aur try ke throw pe chhod dena. Try-with-resources dono taraf band karta hai.
+- Galat amount par exception throw karne ke bajay `-1` return karna, jisse callers galti se `-1` ko total mein jod dein.
+- Khaali `catch` block likhna jo exception ko nigal le aur failure ki wajah chhupa de.
+- Compiler ko chup karane ke liye har method par `throws Exception` likh dena, jabki aapko exact exception type batana chahiye.
+- Out-of-bounds index jaisi programming galti ke liye unchecked `RuntimeException` ke bajay checked exception banana.
+- `finally` ke andar `return` likhna, jo `try` ya `catch` ki asli return value (ya exception) ko chupke se overwrite kar deta hai.
+- Try-with-resources ke bajay sirf `try` block ke end par `close()` likhna, jisse exception aane par resource band hona reh jaye.
 
 ## Summary
 
-- **throw.** Yeh method ko failure object ke saath chhodta hai. Caller ko normal return nahi milta.
-- **checked.** `extends Exception` `throws` aur catch ya doosra `throws` majboor karta hai.
-- **unchecked.** `extends RuntimeException` woh majboori nahi lagata. Tooti call ke liye use karo.
-- **finally.** Yeh try aur catch ke baad chalta hai. Isse return mat karo.
-- **close.** Try-with-resources block khatam hone pe `AutoCloseable` ka `close` call karta hai.
+- **`throw` turant bahar nikalta hai:** Exception throw karne se method bina koi value return kiye wahin ruk jata hai.
+- **Checked (`extends Exception`):** `throws` declare karna aur caller mein catch ya propagate karna zaroori hota hai.
+- **Unchecked (`extends RuntimeException`):** `throws` ya `catch` zaroori nahi hota; galat index jaisi code bugs ke liye sahi hai.
+- **`finally` hamesha chalta hai:** `try` (aur agar `catch` chala ho toh uske) baad chalta hai; `finally` se kabhi `return` mat karein.
+- **Try-with-resources:** `try` block khatam hone par kisi bhi `AutoCloseable` resource par apne aap `close()` call karta hai.
 
-Aage `int` ko object ka roop milta hai. `Integer` null ho sakta hai. Do boxed values pe `==` do ints pe `==` jaisa sawal nahi. Woh cache wrapper chapter hai.
+Agle chapter mein aap File I/O mein try-with-resources ko asli files par use karenge, jahan checked `IOException` ko handle karna padta hai.
 
 ## Practice
 
-1. `pay(-5)` message `negative` ke saath `BadFee` throw karti hai. Caller ke paas pehle program wala try, catch, aur finally hai. Lines kya hain?
+1. `FeeCheck` ke `try / catch / finally` block ke andar `pay(-5)` `BadFee("negative")` throw karta hai. Print hone wali dono lines kya hongi?
 
 :::answer
-negative, phir done. pay return nahi karti, isliye -5 print nahi hota. Catch getMessage print karta hai. finally catch ke baad chalta hai. Catch hataane se compile nahi hota, kyunki BadFee checked hai. Khali catch compile ho jata aur negative shabd chhupa deta. Yahi nigalna hai.
+Yeh `negative` aur uske baad `done` print karega. `pay(-5)` return karne se pehle hi throw karta hai isliye `-5` print nahi hota; `catch (BadFee e)` `e.getMessage()` print karta hai, aur uske baad `finally` `done` print karta hai. `catch` hatane par code compile nahi hoga kyunki `BadFee` checked hai.
 :::
 
-2. `at(2)` `BadSlot` throw karti hai, jo `RuntimeException` extend karti hai. `at` `throws` kyun chhod sakti hai? `SlotCheck` ka catch kya print karta hai?
+2. `at(2)` `BadSlot` throw karta hai, jo `RuntimeException` ko extend karta hai. `at` `throws` kyun chhod sakta hai, aur `SlotCheck` ka `catch` block kya print karta hai?
 
 :::answer
-RuntimeException unchecked hai, isliye compiler throws ya catch pe majboor nahi karta. Catch optional hai aur yeh program use karta hai. Yeh past end print karta hai. Lambi marammat yeh hai ki at(2) us shelf pe na call karo jiska aakhri index 1 hai. Message se woh call dikhti hai.
+Kyunki `RuntimeException` unchecked hai, compiler `at` ko `throws` declare karne ya callers ko catch karne par majboor nahi karta. `SlotCheck` apni marzi se `BadSlot` catch karta hai aur `past end` print karta hai, halanki sahi fix yeh hai ki caller do-slot shelf par index `2` pass hi na kare.
 :::
 
 ## Interview Q&A
 
 :::qa
-Checked aur unchecked mein farak kya hai?
+Checked aur unchecked exceptions mein kya farak hai?
 ---
-Checked exception Exception extend karti hai, RuntimeException nahi. Jo method use throw kare use throws declare karna padta hai, aur caller ko catch karna padta hai ya throws declare karna padta hai. Compiler yeh zabardasti karta hai. Unchecked exception RuntimeException extend karti hai. Compiler catch pe majboor nahi karta. Checked tab jab caller ko galat input ka saamna ho, jaise negative fee. Unchecked tab jab call khud bug ho, jaise end ke baad ka index.
+Checked exception `Exception` ko extend karti hai (`RuntimeException` ko nahi): jo method ise throw kare use `throws` declare karna padta hai, aur caller ko ise catch karna ya aage `throws` karna padta hai. Unchecked exception `RuntimeException` ko extend karti hai aur iske liye `throws` ya `catch` zaroori nahi hota. Checked exceptions recoverable input errors (jaise negative fee) ke liye aur unchecked exceptions programming bugs (jaise galat index) ke liye use karein.
 :::
 
 :::qa
-Buri fee pe -1 return kyun nahi?
+Galat fee par `-1` return karne ke bajay exception throw kyun karein?
 ---
--1 normal int hai. Agli line use total mein jod sakti hai aur bug chhote number jaisa dikhta hai, failure nahi. throw new BadFee method ko bina return chhodta hai, isliye println bura amount jodta hi nahi. Catch message print karta hai. Jo caller catch bhool jaaye, checked type pe compile nahi hota. Magic return value compile hoti hai aur phir jhoot bolti hai.
+`-1` ek normal `int` hai, isliye agar caller check karna bhool jaye toh woh galti se `-1` ko total mein jod sakta hai. `BadFee` throw karne par method bina value return kiye bahar aa jata hai, aur kyunki yeh checked hai, compiler caller ko failure handle karne par majboor karta hai.
 :::
 
 :::qa
-finally kab chalta hai?
+`finally` kab chalta hai?
 ---
-Try ke baad, aur catch ke baad agar catch chala ho. FeeCheck catch se negative print karta hai aur finally se done. Agar pay(40) safal ho, try 40 print karta hai aur finally phir bhi done print karta hai. finally se return mat karo. Woh return try ya catch ki value ki jagah le leta hai. Jo step dono taraf hona ho, jaise log ki line, finally mein hai. Resource band karna try-with-resources mein hai.
+`finally` `try` block ke baad chalta hai—aur agar `catch` chala ho toh uske baad—chahe `try` safal hua ho ya exception aaya ho. `finally` ke andar kabhi `return` mat likhein, kyunki woh `try` ya `catch` ke result ya exception ko overwrite kar deta hai. Cleanup ke liye `finally`, aur `AutoCloseable` resources band karne ke liye try-with-resources use karein.
 :::
 
 :::qa
-try-with-resources kya jodta hai?
+Try-with-resources kya karta hai?
 ---
-try (Gate gate = new Gate()) block khatam hone pe close call karta hai, safalta pe bhi aur failure pe bhi. Gate AutoCloseable implement karti hai, woh interface jiski close method hook hai. Aap sirf band karne wala finally nahi likhte. CloseGate in print karta hai phir closed. Agar close khud checked exception throw kare to use sambhalna padta hai. Yeh close throw nahi karta, isliye try mein catch nahi. Asli files baad ke chapter mein yahi shape use karti hain.
+`try (Gate gate = new Gate())` `try` block khatam hote hi apne aap `gate.close()` call kar deta hai, chahe block normal khatam ho ya exception aaye, basharte `Gate` `AutoCloseable` implement karta ho. Isse files aur streams band karne ke liye alag `finally` likhne ki zaroorat nahi rehti.
 :::
 
 :::qa
-Khali catch mein kya galat hai?
+Khaali `catch` block mein kya dikkat hai?
 ---
-Exception banta hai, throw hota hai, aur phir fenk diya jata hai. Program aise chalta hai jaise pay chala ho. Message ki wajah gayab hai, isliye agla bug mushkil hai. Message print karo, ya exception ko jaane do, ya call theek karo. main ke upar Exception sirf isliye mat pakdo ki program chup rahe. FeeCheck BadFee pakadta hai, woh type jise woh samajhta hai, aur negative print karta hai.
+Khaali `catch` block exception ko pakad kar fenk deta hai, jisse program aise chalta rehta hai jaise sab theek hua ho aur failure ki wajah gayab ho jati hai. Hamesha error ko log/report karein, sahi se handle karein, ya aage propagate hone dein—use kabhi chupke se niglein nahi.
 :::

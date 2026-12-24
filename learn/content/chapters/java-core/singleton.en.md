@@ -48,7 +48,7 @@ Which one should you pick? When tests need separate state, give each caller a ne
 
 ## Example
 
-The first call writes the label. Before you look at the output, guess whether the second call reads `desk` or an empty string.
+The first program writes a label through `Desk.get()` and reads it back on the next call. Predict whether the second call reads `desk` or an empty string.
 
 ```java SharedDesk.java run
 public class SharedDesk {
@@ -86,9 +86,9 @@ class Desk {
 desk
 ```
 
-`setLabel("desk")` writes on the object the `static` field created when the class initialized. The second `get` returns that same reference, so `label` is `desk`. An empty string would appear only if there were a second object. There is no second object here. The constructor is `private` and `get` does not call `new`.
+`setLabel("desk")` updates the single `Desk` instance created by the `static` field when the class loaded. Because `Desk.get()` always returns that same `ONE` reference—never calling `new` again, and with a `private` constructor—the second call reads `desk` rather than an empty string.
 
-The second program asks for the id twice. Before you look at the output, guess which word both lines are.
+The second program calls `id()` twice on `Desk.get()`. Predict which word both lines print.
 
 ```java DeskId.java run
 public class DeskId {
@@ -122,68 +122,68 @@ desk
 desk
 ```
 
-The first line is `desk`. The second line is `desk` too. `id` returns a fixed word, and both calls land on one object because `get` returns `ONE`. This is not a hash. A hash changes every run, so the word `desk` is what prints.
+Both lines print `desk` because `id()` returns the fixed string `"desk"` and both calls hit the same `ONE` instance. Using a fixed word instead of an identity hash keeps the output deterministic across runs.
 
-Try it yourself. If there were two separate `new Desk()` calls and the first wrote the label `desk`, what would the second `label` read? Why does that `new` not compile on this page?
+Try it yourself: if there were two separate `new Desk()` calls and the first set the label to `desk`, what would the second instance's `label()` return, and why won't `new Desk()` compile outside `Desk` here?
 
 :::answer
-A separate object's field stays empty, so the second `label` would be an empty string. On this page `new Desk()` does not compile from another class, because the constructor is `private`. `get` returns the same `ONE` the field initializer created. That is why the first program reads `desk`.
+A separate `Desk` instance would have its own empty `label` field and return `""`. Calling `new Desk()` from another class fails to compile here because the constructor is `private`, forcing all callers through `Desk.get()`, which always returns `ONE`. That is why `SharedDesk` prints `desk`.
 :::
 
 ## Common mistakes
 
-- Adding an eager singleton because the name sounds large, and then tests share one state.
-- Calling it faster. One object can use less memory, and that is not the reason.
-- Leaving the constructor public, so someone else calls `new`.
-- Writing `new` again inside `get`, so every call returns a different object.
-- Printing an identity hash. It changes every run. The word `desk` on this page is fixed.
+- Introducing an eager singleton just for the pattern name, causing tests to leak shared state into one another.
+- Assuming a singleton is faster because the object already exists; lower memory from a single copy is not a reason to share mutable global state.
+- Leaving the constructor `public` so external code can still instantiate a second object with `new`.
+- Calling `new` inside `get()` instead of returning the `static` field, creating a new object on every call.
+- Printing an identity hash in examples or tests, which changes on every run unlike the fixed `"desk"` word here.
 
 ## Summary
 
-- **Class load.** The `static` field calls `new` when the class initializes, and `get` returns that object.
-- **One object.** Two `id` calls both return `desk`, because the reference is the same.
-- **Shared state.** The first call writes the label `desk` and the second call reads it. The tests are not separate.
-- **Private.** The constructor is `private`, so a second `new Desk()` does not compile.
-- **Not speed.** Less memory is not the reason. The question is that tests share state.
+- **Eager creation.** The `static` field calls `new` when the class loads, and `get()` always returns that single `ONE` instance.
+- **Same instance.** Calling `id()` twice prints `desk` both times from the same shared object.
+- **Shared test state.** Setting `label` to `desk` on one call is visible on subsequent calls, breaking test isolation unless reset.
+- **Private constructor.** Marking `Desk()` `private` prevents external code from compiling `new Desk()`.
+- **Trade-off, not speed.** A single instance saves a bit of memory, but the real design concern is shared mutable state across tests.
 
 The next chapter is Observer, where one drop tells two subscribers `mail` and `sms`.
 
 ## Practice
 
-1. What does `SharedDesk` print, and why does the second call not read an empty string?
+1. What does `SharedDesk` print, and why doesn't the second `Desk.get().label()` call return an empty string?
 
 :::answer
-The print is `desk`. The first `get` writes the label. The second `get` returns the same object, because the `static` field created one `Desk`. An empty string appears when a new object arrives with its own field. Here `get` does not call `new`.
+It prints `desk`. The first `Desk.get()` call sets `label` on `ONE`, and the second `Desk.get()` returns that exact same `ONE` instance rather than creating a new object with an empty `label` field.
 :::
 
-2. What are both lines of `DeskId`, and why is that not proof of being faster?
+2. What are the two lines printed by `DeskId`, and why doesn't sharing one instance make `get()` faster?
 
 :::answer
-Both lines are `desk`. `id` returns a fixed word and both calls land on `ONE`. One object can use less memory, but this program does not measure speed. The question is that the same reference comes back. Tests share state for that reason.
+Both lines are `desk`, because `id()` returns `"desk"` on the same `ONE` instance each time. While keeping one instance uses less memory than allocating many copies, returning a `static` reference does not speed up execution—the real consequence is that tests share mutable state.
 :::
 
 ## Interview Q&A
 
 :::qa
-When is an eager singleton created, and what does get do?
+When is an eager singleton created, and what does get() do?
 ---
-The JVM initializes the class on first use. new on the static field runs then, before get returns. get only returns that object. It does not call new inside. On this page the field is private static final and the constructor is private, so a second object is not created from outside.
+The JVM initializes the `static` field (`ONE = new Desk()`) the first time the class is used, before `get()` returns. `get()` simply returns `ONE` without calling `new`, and the `private` constructor prevents external classes from creating additional instances.
 :::
 
 :::qa
-What harm do two tests take from this object?
+How can an eager singleton hurt unit tests?
 ---
-Test A writes desk through setLabel. Test B reads label and sees that same desk, even if it never wrote it. The two tests share a hidden global, because any method can touch the object without a parameter. When you need separate state, give each test its own object. Write a reset only when one instance is really required.
+If Test A calls `setLabel("desk")`, Test B reads `"desk"` even if Test B never set it, because both tests share the same hidden global instance. Whenever tests need independent state, pass a fresh object as a parameter instead of using a singleton, or reset the singleton explicitly between tests.
 :::
 
 :::qa
-Why do two id calls return desk, and why not a hash?
+Why does DeskId print desk twice instead of an identity hash?
 ---
-id always returns the word desk, and get returns ONE both times. That is why both lines of DeskId are desk. An identity hash changes every run, so it is not printed. A fixed word keeps the output fence stable. The other proof of sharing is SharedDesk, where the written label is visible on the next call.
+`id()` returns the fixed string `"desk"` on the single `ONE` instance, keeping the output deterministic across every run (whereas an identity hash changes every run). `SharedDesk` provides the behavioral proof of sharing, because writing `"desk"` in one call is visible on the next call.
 :::
 
 :::qa
-Why is less memory not a reason to pick it?
+Why is saving memory not a good reason to choose a singleton?
 ---
-One object uses less memory than many copies. That is a fact, not a reason. get does not become faster because the object is already sitting there. Tests share state, and that is the harm. In new code, pass the object as a parameter when each test needs its own label. Pick an eager singleton when there really is one instance and the tests know how to reset it.
+While one object uses less memory than multiple copies, that saving is minor and `get()` does not become faster just because the object already exists. The real trade-off is global mutable state leaking across callers and tests, so prefer passing objects as parameters unless the domain genuinely requires a single instance.
 :::

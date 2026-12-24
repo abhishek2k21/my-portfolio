@@ -49,7 +49,7 @@ The stack chapter still applies. `var marks = 86` is a local `int` in the frame.
 
 ## Example
 
-A name and a mark, then a one-element list. Guess the lines.
+First, infer a `String` and an `int`, and then infer an `ArrayList<String>`. Guess the output lines.
 
 ```java VarLocal.java run
 public class VarLocal {
@@ -89,75 +89,75 @@ public class VarList {
 Meera
 ```
 
-`name` is a `String` because the literal is a string. `marks` is an `int` because 86 is an int literal. The list's type argument is `String`. `add` takes a name. `get` returns a name. `var` did not widen that to "any object." A field written as `var` would not compile. Neither program declares a field that way.
+`name` is inferred as `String` from `"Meera"`, `marks` is inferred as `int` from `86`, and `names` is inferred as `ArrayList<String>` because `<String>` is written on the right—so `add` expects a `String` and `get(0)` returns `"Meera"` without any cast. Declaring a class field with `var` would fail to compile, so both examples keep `var` strictly inside `main`.
 
-Try it yourself. `var marks = 86`. What is printed? Can the next line be `marks = "Meera"`?
+Try it yourself: `var marks = 86`. What is printed, and could the next line be `marks = "Meera"`?
 
 :::answer
-86. marks is an int, so assigning a String does not compile. var read the type once, from the first value. The variable cannot hold a different type later. A second line that assigns another int, such as 90, would compile. This sample does not reassign.
+`86` is printed, and `marks = "Meera"` will not compile. The compiler inferred `marks` as `int` from its initial value `86` and locked that type, so assigning a `String` is rejected (though reassigning another `int` like `90` would compile).
 :::
 
 ## Common mistakes
 
-- A field declared with `var`.
-- `var name;` with no initializer.
-- Believing `var` can hold a string and then an int.
-- `new ArrayList<>()` next to `var`, so the element type becomes unclear.
-- Using `var` when the right-hand side is a method whose type you cannot see.
-- Treating `var` as a change to `equals` or `toString`.
+- Trying to declare a class field, method parameter, or return type with `var`.
+- Writing `var name;` without an initializer on the same line.
+- Assuming `var` is dynamic and can hold a `String` first and an `int` later.
+- Combining `var` with an empty diamond (`var names = new ArrayList<>()`), which infers `ArrayList<Object>` instead of `ArrayList<String>`.
+- Using `var` when the right-hand side is a vague method call whose return type is not obvious to readers.
+- Assuming `var` changes how `equals` or `toString` behaves.
 
 ## Summary
 
-- **Name.** `var name = "Meera"` is a `String`. The print is Meera.
-- **Mark.** `var marks = 86` is an `int`. The print is 86.
-- **List.** `var names = new ArrayList<String>()` still holds strings. `get(0)` is Meera.
-- **Fixed.** A later assignment of a different type does not compile.
-- **Local.** Fields, parameters, and return types stay explicit.
+- **String inference:** `var name = "Meera"` has static type `String` and prints `Meera`.
+- **Primitive inference:** `var marks = 86` has static type `int` and prints `86`.
+- **Generic list inference:** `var names = new ArrayList<String>()` stays `ArrayList<String>`, so `get(0)` returns `Meera`.
+- **Fixed type:** Reassigning a different type later fails at compile time.
+- **Local only:** Fields, parameters, and return types must still be written explicitly.
 
-Next, a record is a small carrier. The fields are fixed after construction. `equals`, `hashCode`, and `toString` are written for you.
+Next, a `record` is a compact immutable data carrier whose fields stay fixed after construction and whose `equals`, `hashCode`, and `toString` are generated automatically.
 
 ## Practice
 
-1. `var name = "Meera"` and `var marks = 86`. What is printed? What types did the compiler pick?
+1. You write `var name = "Meera";` and `var marks = 86;`. What is printed, and what types did the compiler infer?
 
 :::answer
-Meera, then 86. name is a String because the literal is a string. marks is an int because 86 is an int literal, not an Integer object. var did not create a new kind of value. A later marks = "Meera" does not compile.
+`Meera`, then `86`. The compiler inferred `String` for `name` and primitive `int` (not `Integer`) for `marks`, so a later `marks = "Meera"` would fail to compile.
 :::
 
-2. `var names = new ArrayList<String>()` then `add("Meera")` and `get(0)`. What is printed, and why is var on a field illegal?
+2. You write `var names = new ArrayList<String>();`, call `add("Meera")`, and print `names.get(0)`. What is printed, and why is `var` illegal on a class field?
 
 :::answer
-Meera. The type argument String is still there, so get returns a String. var only skipped writing ArrayList on the left. A field cannot use var, because the class must state the field's type. Parameters and return types are explicit for the same reason.
+`Meera`. Because `<String>` is kept on the right-hand side, `names` has type `ArrayList<String>` and `get(0)` returns a `String`. A class field cannot use `var` because its type is part of the class signature and must be explicit without inspecting constructors or initializers (the same applies to parameters and return types).
 :::
 
 ## Interview Q&A
 
 :::qa
-Does var change the type at run time?
+Does var change a variable's type at runtime?
 ---
-No. The compiler reads the type from the first value. After that line the variable is that type. var name = "Meera" is a String. var marks = 86 is an int. Assigning a String to marks does not compile. There is no runtime switch of types. equals, hashCode, and toString behave as they do for the inferred type. var is not a dynamic language feature.
+No. `var` is pure compile-time type inference: the compiler reads the type from the initializer (`String` for `"Meera"`, `int` for `86`) and locks it into the bytecode. Assigning a `String` to `marks` later fails to compile, and `equals`, `hashCode`, and `toString` behave identically to an explicitly typed variable.
 :::
 
 :::qa
-Why can't a field be var?
+Why can't a class field use var?
 ---
-A field's type is part of the class. Other code reads it without looking at one constructor's assignment. var needs a first value on the same line so the compiler can see the type. Fields can be assigned later, in a constructor. That is too late for inference in this language, and the assignments are scattered. Parameters are explicit so callers can compile against them. Return types are explicit too. var stays inside a method.
+A field's type is part of the class contract read by other classes without inspecting constructor bodies, and fields are often initialized later inside constructors rather than on the declaration line. For the same reason, method parameters and return types must be explicit, keeping `var` strictly for local variables.
 :::
 
 :::qa
-What goes wrong with var and the diamond?
+What goes wrong when you mix var with the diamond operator?
 ---
-var names = new ArrayList<>() gives the compiler little to go on. The list can end up as a list of Object. Add still accepts a string. get returns Object. A later use that expects a String needs a cast, or it fails. Write new ArrayList<String>() on the right. var then infers ArrayList of String. get(0) after add("Meera") prints Meera. Generics did not go away.
+Writing `var names = new ArrayList<>()` gives the compiler no element type to infer, so it defaults to `ArrayList<Object>`—`add("Meera")` still compiles, but `get(0)` returns `Object` instead of `String`. Always keep the type argument on the right (`new ArrayList<String>()`) when using `var`.
 :::
 
 :::qa
-When is an explicit type clearer?
+When is an explicit type clearer than var?
 ---
-When the right-hand side is a method call whose name does not say the type. var x = lookup() forces the reader to open lookup. String name = lookup() tells them the type. var is a good fit for a constructor call. It is a good fit for a literal, because the type is on the line. It is a bad fit for a field, which cannot use it. It is a bad fit for a line that is the only clue to a vague method.
+When the right-hand side is a method call whose name does not reveal the return type—`var x = lookup()` forces readers to jump to `lookup`, whereas `String name = lookup()` makes the type immediate. Use `var` when the type is obvious on the right, such as a literal or `new ArrayList<String>()`.
 :::
 
 :::qa
-Where does a var local live?
+Where does a var local variable live in memory?
 ---
-In the stack frame, like any local. var marks = 86 is an int in the frame. var names = new ArrayList<String>() is a reference in the frame. The list object is on the heap. var does not allocate a special slot. It does not change garbage collection. The memory chapter's split still holds. Only the spelling of the local's type changed.
+In the exact same stack frame slot as an explicitly typed local: `var marks = 86` is a primitive `int` on the stack, and `var names = new ArrayList<String>()` is a stack reference pointing to an `ArrayList` on the heap. `var` changes only source syntax, not memory layout or garbage collection.
 :::

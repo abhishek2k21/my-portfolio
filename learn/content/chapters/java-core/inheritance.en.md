@@ -51,7 +51,7 @@ Replacing `label()` with a child-specific version is called overriding, which yo
 
 ## Example
 
-A staff card has a desk. It still answers `label`. Guess the three lines.
+A staff card has its own `desk`, yet it still answers `label()` from `MessCard`. Predict the three output lines.
 
 ```java StaffDesk.java run
 public class StaffDesk {
@@ -98,9 +98,9 @@ gate
 Meera gate
 ```
 
-`super(name)` runs the `MessCard` constructor. That constructor stores Meera in the private field. After that, `desk` is set on the child. `label()` reads the private field from inside `MessCard`. That is why the child can show the name without touching the field. `full()` calls that method and adds the desk. `card.name` in `main` does not compile. It does not compile inside `StaffCard` either. The fix is `label()`. The program already uses it.
+`super(name)` runs the `MessCard` constructor, which stores `"Meera"` in the `private` `name` field, and then the child constructor sets `desk` to `"gate"`. Because `name` is `private`, neither `main` nor `StaffCard` can read `card.name` directly—instead, `full()` calls the inherited `label()` method inside `MessCard` and appends `desk`.
 
-There are two staff cards. Guess the name and the other desk.
+In the next example, there are two separate staff cards. Predict the first card's name and the second card's desk.
 
 ```java TwoStaff.java run
 public class TwoStaff {
@@ -142,9 +142,9 @@ Meera
 south
 ```
 
-Each `new` runs `super` with its own name. Then it stores its own desk. A's label is Meera. B's desk is south. Writing one card does not write the other. Inheritance reused `label`. It did not merge the two objects.
+Each `new StaffCard(...)` call runs `super` with its own string and stores its own `desk`, so `a.label()` returns `"Meera"` and `b.desk` is `"south"`. Inheritance lets both objects share the `label()` method definition without merging their instance data.
 
-A junior card adds no new field. It still must call `super`.
+In the third example, `Junior` adds no new fields of its own, yet it still must define a constructor that calls `super(name)`.
 
 ```java JuniorDesk.java run
 public class JuniorDesk {
@@ -180,75 +180,75 @@ class Junior extends MessCard {
 Rahul
 ```
 
-`Junior` has no fields of its own. The constructor exists because the parent has no empty constructor. The compiler cannot insert one. `super(name)` is the whole body. `new Junior()` does not compile. The fix is the name you can see. `label()` is inherited. The child did not copy that method.
+Because `MessCard` defines a parameterized constructor and no empty one, `Junior` cannot rely on a default constructor and must explicitly declare `Junior(String name)` with `super(name)`. Calling `new Junior()` with no arguments fails to compile, while `card.label()` works through inheritance without copying `label()` into `Junior`.
 
-Try it yourself. `StaffCard` has only `StaffCard(String name, String desk)`. What happens on `new StaffCard("Meera")`? What is the smallest constructor change that takes one name and stores desk `"gate"`?
+Try it yourself. Suppose `StaffCard` only has `StaffCard(String name, String desk)`. What happens when you call `new StaffCard("Meera")`, and what is the smallest constructor you can add to default `desk` to `"gate"`?
 
 :::answer
-new StaffCard("Meera") does not compile. The parent constructor is not inherited. The child did not write a one-argument constructor. The smallest change is a second constructor: StaffCard(String name) { super(name); desk = "gate"; }. You can also pass both arguments at the call. super(name) stays the first line.
+`new StaffCard("Meera")` fails to compile because parent constructors are not inherited and `StaffCard` has no one-argument constructor. The smallest fix is adding `StaffCard(String name) { super(name); this.desk = "gate"; }` (or passing `"gate"` at the call site), keeping `super(name)` as the first line.
 :::
 
 ## Common mistakes
 
-- Expecting `new StaffCard("Meera")` to work because `MessCard` has a one-argument constructor. Constructors are not inherited.
-- Forgetting `super(name)`. The compiler inserts `super()`. That constructor does not exist on this parent.
-- Printing before `super(...)`. That call must be the first line.
-- Reading the parent's `private` name from the child. Call `label()`.
-- Extending a class only to reuse one method when the child is not that type. Use a field, or call a method.
-- Thinking two children share one `name` because they share the method. The method is shared. The field belongs to each object, unless it is `static`.
+- Expecting `new StaffCard("Meera")` to compile simply because `MessCard` has a one-argument constructor—constructors are not inherited.
+- Omitting `super(name)` when the parent has no empty constructor, causing the compiler's implicit `super()` call to fail.
+- Placing a print statement or field assignment before `super(...)`; `super(...)` must be the first statement in the constructor.
+- Trying to read a parent's `private` field directly from the child class instead of calling an inherited method like `label()`.
+- Using `extends` just to borrow a single helper method when the child is not actually a subtype of the parent; prefer a field or a helper call instead.
+- Assuming two child objects share the same `name` value because they inherit `label()`—the method code is shared, not the instance field.
 
 ## Summary
 
-- **is-a.** `extends` makes the child the parent type and gives it the parent's methods.
-- **Not the constructors.** The child writes its own and calls `super(...)` on the first line.
-- **private stays hidden.** The child uses a method. It does not read the parent's field.
-- **A field is has-a.** A desk is a field. A staff card is a mess card, so that one is `extends`.
-- **Per object.** Two children each run `super` with their own name. Inheritance is not a shared slot.
+- **Is-a relationship:** `extends` makes a child class a specialized version of the parent and gives it the parent's non-private methods.
+- **Constructors are not inherited:** Every child class defines its own constructors and calls `super(...)` on the first line.
+- **`private` stays hidden:** Even a child class cannot access a parent's `private` fields directly and must go through methods.
+- **Has-a uses a field:** Store attributes like `desk` as a field; reserve `extends` for true parent-child types like `StaffCard extends MessCard`.
+- **Per-object state:** Each child object initializes its own inherited instance fields via `super(...)`.
 
-Next, a parent variable will point at a child object. The child's method will run. That is polymorphism. This chapter did not replace `label`.
+Next, you will see how a parent-typed variable can hold a child object and run the child's overridden method—that is Polymorphism.
 
 ## Practice
 
-1. `MessCard` has only `MessCard(String name)`. `Junior` calls `super(name)`. What does `new Junior("Rahul")` print from `label()`? Why does `new Junior()` fail?
+1. `MessCard` defines only `MessCard(String name)`, and `Junior` calls `super(name)`. What does `new Junior("Rahul").label()` print, and why does `new Junior()` fail to compile?
 
 :::answer
-label() prints Rahul. super(name) stores Rahul in the private field. The inherited method reads it. new Junior() does not compile. The compiler would insert super() with no arguments. MessCard has no empty constructor. The fix is to pass the name.
+`label()` prints `Rahul` because `super(name)` stores `"Rahul"` in `MessCard`'s `private` field and the inherited `label()` method returns it. `new Junior()` fails to compile because `Junior` has no zero-argument constructor (and even if it did, an implicit `super()` would fail since `MessCard` has no empty constructor).
 :::
 
-2. Should a `StaffCard` extend `MessCard`, or should a mess card hold only a `String desk`? The staff card must answer `label()` like every other mess card. It also has a desk.
+2. Should `StaffCard` extend `MessCard`, or should a `MessCard` simply hold a `String desk`? The staff card must answer `label()` like any other mess card and also store a desk.
 
 :::answer
-Extend MessCard. Keep desk as a field on the child. The staff card is a mess card, so extends is the is-a. The desk is something the card has, so it is not a parent type. super(name) sets the name. desk is assigned after that. Extending String is the wrong choice. Copying label into a class that is not a mess card is also wrong.
+Have `StaffCard extends MessCard` and keep `String desk` as a field on `StaffCard`. A staff card *is a* mess card (so `extends` fits and inherits `label()`), while a desk is something the card *has* (so `desk` belongs in a field, not a superclass).
 :::
 
 ## Interview Q&A
 
 :::qa
-What does extends give the child, and what does it not give?
+What does `extends` give the child class, and what does it not give?
 ---
-The child receives the parent's methods. StaffCard can call label without copying it. The child does not receive the parent's constructors. new StaffCard("Meera") fails unless the child writes a constructor that can accept that call. The first line of the child constructor is super(name). That call runs the parent constructor. Fields that are private stay invisible. The child uses the method.
+`extends` gives the child class the parent's methods and non-private members—so `StaffCard` can call `label()` without rewriting it. It does not inherit constructors, so `StaffCard` must define its own constructor and call `super(name)` on the first line. `private` fields also remain inaccessible directly, so the child uses parent methods to read or update them.
 :::
 
 :::qa
-Why must super be the first line?
+Why must `super(...)` be the first line in a child constructor?
 ---
-The parent constructor has to finish before the child sets its own fields. A statement above super(name) does not compile. This is the same rule as this() in the previous chapter. A constructor uses super(...) or this(...), not both. If you omit the call, the compiler inserts super() with no arguments. That compiles only when the parent still has an empty constructor. MessCard does not.
+The parent class must finish initializing its own fields before the child constructor runs any logic or sets child fields. Placing any statement before `super(...)` fails to compile. If you omit `super(...)`, Java inserts an implicit `super()`, which only compiles when the parent has a no-argument constructor.
 :::
 
 :::qa
-When is a field the better tool?
+When is a field a better choice than inheritance?
 ---
-When the relationship is has-a. A desk name belongs in String desk. Extending MessCard is for is-a. A staff card must be usable as a mess card and must answer label. Extending a class only to take one method joins the child to every future change in the parent. If you would not say the child is the parent, do not write extends.
+Use a field for a *has-a* relationship (a staff card has a `desk`), and reserve `extends` for an *is-a* relationship (a staff card is a `MessCard`). Extending an unrelated class just to reuse one method couples your class to every future change in that parent.
 :::
 
 :::qa
-Do two subclasses share the parent's fields?
+Do two child objects share the parent's instance fields?
 ---
-No. name is an instance field, and it is private on MessCard. Each new StaffCard runs super with its own string. Meera and Aman have two names. They share the method code of label. They share a value only when that field is static. That was the warning in the previous chapter. Inheritance is not a way to make one slot for every card.
+No. Each `new StaffCard(...)` allocates its own instance fields and runs `super(name)` with its own value, so Meera and Aman stay completely separate. They share the method implementation of `label()`, not the stored field values (unless a field is explicitly `static`).
 :::
 
 :::qa
-Why can the child not read name if it extends the class?
+Why can't the child class read `name` directly if it extends `MessCard`?
 ---
-private is the class boundary from the encapsulation chapter. StaffCard is a different class. name is invisible there, even though a StaffCard object contains that field. label runs inside MessCard. The field is visible there, and the method returns the text. card.name in main does not compile either. The method is the way out. Overriding that method is the next chapter. This chapter does not replace it.
+`private` restricts visibility to the declaring class (`MessCard`), even for subclasses. Although a `StaffCard` object contains the `name` field in memory, `StaffCard`'s own code cannot reference `name` directly and must call `label()`, which executes inside `MessCard`.
 :::

@@ -51,7 +51,7 @@ Which one should you pick? Always write the type argument—a raw box is an outd
 
 ## Example
 
-One string in a box. Guess the line.
+A generic `Box<T>` holds a single `String` safely without casting. Predict the output.
 
 ```java NameBox.java run
 public class NameBox {
@@ -81,9 +81,9 @@ class Box<T> {
 Meera
 ```
 
-On this variable `T` is `String`. `get` needs no cast. A constructor with 86 does not compile. That line is not here. Two different values need two boxes, or one type that really is one thing.
+For this variable, `T` is `String`, so `box.get()` returns a `String` with no cast required. Passing `86` to `new Box<String>(86)` fails to compile because the compiler checks the type argument before the program ever runs.
 
-One method, marks and names. Guess both lines.
+In the next example, a single generic method compares both `Integer` marks and `String` names using a type bound. Predict both output lines.
 
 ```java SmallerMark.java run
 public class SmallerMark {
@@ -109,45 +109,45 @@ public class SmallerMark {
 Aman
 ```
 
-`80` and `55` are integers, and 55 is smaller. `"Meera"` and `"Aman"` are strings, and `Aman` comes first. The method is written once. The bound is there so a type with no `compareTo` cannot be passed. When `compareTo` is `<= 0`, it chooses `a`. Otherwise it chooses `b`.
+Both `Integer` (`80`, `55`) and `String` (`"Meera"`, `"Aman"`) implement `Comparable`, so they satisfy `<T extends Comparable<T>>`. When `a.compareTo(b) <= 0`, `smaller` returns `a`; otherwise it returns `b`—yielding `55` and `"Aman"` from one shared method body, while rejecting any type without `compareTo` at compile time.
 
-Try it yourself. `smaller(10, 10)` uses the same method. What is the result?
+Try it yourself. What does `smaller(10, 10)` return using the same method?
 
 :::answer
-10. compareTo returns 0, and the test is <= 0, so the method returns a, which is also 10. On a tie the first argument is the one you get. The types are still Integer. There is no cast at the call.
+It returns `10`. Because `10.compareTo(10)` returns `0` and the condition checks `<= 0`, `smaller` returns the first argument `a` (`10`) as an `Integer` without needing any cast.
 :::
 
 ## Common mistakes
 
-- A raw `Box` or `ArrayList` so the compiler does not look at the element.
-- Casting the result of `get` because a raw list forced you.
-- `new T()` inside `Box`. Erasure has no class.
-- `instanceof Box<String>`. The argument is not there at run time.
-- Two methods that differ only by `T` and `String`. After erasure they clash.
-- A bound you do not need. `T extends Comparable<T>` is on `smaller`, not on every box.
+- Using a raw `Box` or `ArrayList` without angle brackets, which turns off compile-time type checking.
+- Relying on manual casts on `get()` because a raw type forced it, risking `ClassCastException` at runtime.
+- Writing `new T()` inside `Box<T>`, which fails to compile because type erasure removes `T` at runtime.
+- Writing `instanceof Box<String>`, which fails to compile because `<String>` is not preserved at runtime.
+- Declaring two methods that differ only by a generic type parameter (e.g., `Box<String>` vs `Box<Integer>`), which collide into the same signature after erasure.
+- Adding unnecessary bounds like `T extends Comparable<T>` to a class like `Box<T>` that doesn't need to compare elements.
 
 ## Summary
 
-- **The argument.** `Box<String>` holds a string. The compiler rejects a mismatch.
-- **Not raw.** A bare `Box` turns the check off. Do not write it.
-- **Erasure.** The argument is gone at run time. The check already happened.
-- **No new T.** Build the value outside and pass it in.
-- **The bound.** `<T extends Comparable<T>>` lets one method handle marks and names.
+- **Type-safe parameters:** `Box<String>` enforces at compile time that the box holds only `String` values.
+- **Avoid raw types:** A bare `Box` disables the compiler's type check and falls back to `Object`.
+- **Type erasure:** Generic type arguments are checked at compile time and removed from the runtime bytecode.
+- **No `new T()`:** Because `T` is erased at runtime, construct values outside and pass them in.
+- **Bounded type parameters:** `<T extends Comparable<T>>` lets one generic method work on any comparable type such as `Integer` or `String`.
 
-Next is an order book. A list of orders, a sort by id, and a total. It uses the generic list and `Comparable` you already have.
+Next, you can combine generic collections and `Comparable` to build and sort an order book cleanly.
 
 ## Practice
 
-1. A `Box<String>` is built from `"Meera"`. What does `get` print, and why is `new Box<String>(86)` illegal?
+1. A `Box<String>` is constructed with `"Meera"`. What does `box.get()` print, and why is `new Box<String>(86)` illegal?
 
 :::answer
-get prints Meera. T is String, so get returns a String with no cast. 86 is an int, not a String, so the constructor does not compile. The failure is at compile time, which is the point of the type argument. A raw Box would accept the int and fail later.
+`box.get()` prints `Meera` as a `String` with no cast needed. `new Box<String>(86)` fails to compile because `T` is fixed to `String`, and `86` is an `int` (autoboxed to `Integer`), not a `String`—catching the mismatch at compile time rather than failing later at runtime.
 :::
 
-2. `smaller(80, 55)` and `smaller("Meera", "Aman")`. What are the two results?
+2. What do `smaller(80, 55)` and `smaller("Meera", "Aman")` return?
 
 :::answer
-55 and Aman. Integer and String both implement Comparable, so the bound is met. 55 is smaller than 80. Aman comes before Meera in string order. One method body serves both calls. A class with no compareTo will not be an argument.
+They return `55` and `Aman`. Both `Integer` and `String` implement `Comparable`, satisfying `<T extends Comparable<T>>`, so the single generic method compares them via `compareTo` (`55 < 80`, and `"Aman"` comes alphabetically before `"Meera"`).
 :::
 
 ## Interview Q&A
@@ -155,29 +155,29 @@ get prints Meera. T is String, so get returns a String with no cast. 86 is an in
 :::qa
 What problem do generics solve?
 ---
-They move a type mistake from run time to compile time. ArrayList<String> rejects an int. Box<String> rejects 86. With no argument, get returns Object and a cast can throw ClassCastException in front of the user. The lists you have already written were generic. This chapter names that check, and it is your own class and method.
+Generics catch type mismatches at compile time instead of letting them crash at runtime. Without generics, a raw `Box` or `ArrayList` accepts any `Object` and forces manual casts that can throw `ClassCastException` at runtime. With `Box<String>` or `ArrayList<String>`, the compiler rejects invalid types like `86` before the code even runs.
 :::
 
 :::qa
-What is erasure?
+What is type erasure?
 ---
-The type argument is checked while the file compiles and then removed. Box<String> and Box<Integer> are both Box while the program runs. That is why instanceof Box<String> is illegal and new T() is illegal. At run time T is not a class. Pass the real value into the constructor. The safety is the compiler error you get before the program starts, not a second object inside the box.
+Type erasure means Java checks generic type arguments at compile time and then removes them from the compiled bytecode, so `Box<String>` and `Box<Integer>` both become plain `Box` at runtime. Because `T` does not exist as a runtime class, operations like `new T()` and `instanceof Box<String>` are illegal.
 :::
 
 :::qa
-Why are raw types refused?
+Why should you avoid raw types?
 ---
-A raw Box or ArrayList accepts any element and returns Object. The next cast is a guess. When the guess is wrong, the program throws. Generics exist so the guess is not needed. Do not silence the warning by deleting the brackets. Write Box<String> or List<Order>. The fix is the argument, not a cast.
+Using a raw type like `Box` or `ArrayList` disables compile-time type checking and causes `get()` to return `Object`, forcing unsafe casts that can fail at runtime. Always specify the type argument (such as `Box<String>` or `List<Order>`) instead of dropping the angle brackets.
 :::
 
 :::qa
-What does a bound do?
+What does a type bound like `<T extends Comparable<T>>` do?
 ---
-T extends Comparable<T> means the method can call compareTo. smaller uses it so the first argument is chosen when compareTo is <= 0, and the second otherwise. Integer and String both qualify, so one method handles 80 versus 55 and Meera versus Aman. A type that is not Comparable does not compile at the call. The bound belongs to the method. The box has no bound, because the box does not sort.
+A bound restricts `T` to types that implement `Comparable<T>`, guaranteeing that `compareTo` is available inside the method. That lets `smaller(T a, T b)` compare both `Integer` and `String` values in one method while rejecting non-comparable types at compile time.
 :::
 
 :::qa
-How is Comparable<Card> generic?
+How does `Comparable<Card>` use generics?
 ---
-Comparable is an interface with a type parameter. Comparable<Card> means compareTo takes a Card. You do not cast the argument. That is the same mechanism as Box<String>. The previous chapter used it so a sort could order cards by id. This chapter says why the brackets were there. A raw Comparable takes Object again and the cast comes back.
+`Comparable<T>` is a generic interface, so implementing `Comparable<Card>` specifies that `compareTo(Card other)` accepts a `Card` directly instead of `Object`—eliminating the need to cast inside `compareTo`, just like `Box<String>` eliminates casting on `get()`.
 :::

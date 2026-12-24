@@ -45,7 +45,7 @@ If you can name the method and stop, use `::`. If you would write more than the 
 
 ## Example
 
-Length, then each name. Guess three lines.
+First, get a string's length and print each name in a list using method references. Guess the three output lines.
 
 ```java RefUse.java run
 import java.util.ArrayList;
@@ -72,9 +72,9 @@ Aman
 Meera
 ```
 
-`apply("Meera")` is `"Meera".length()`. The result is 5. `forEach` calls `println` once per element. The order is the order of `add`. Aman first, then Meera. The consumer is bound to `System.out`. A lambda `text -> System.out.println(text)` prints the same lines. The reference is that lambda with the parameter removed.
+`len.apply("Meera")` runs `"Meera".length()` and returns `5`. Then `names.forEach(System.out::println)` calls `println` on `System.out` for each element in insertion order (`"Aman"` then `"Meera"`). Both `String::length` and `System.out::println` behave identically to the lambdas `text -> text.length()` and `text -> System.out.println(text)`, just without naming the forwarded parameter.
 
-The static form passes both numbers in as arguments. `Integer::sum` is not a longer body.
+Next, a static method reference passes both arguments straight into `Integer.sum`.
 
 ```java SumRef.java run
 public class SumRef {
@@ -96,45 +96,45 @@ interface Add {
 50
 ```
 
-`Add` has one method that takes two ints and returns an int. `Integer.sum` has that shape. That is why the reference compiles. 40 + 10 is 50. There is no list here. There is no stream. It is only the method's name. The lambda `(left, right) -> Integer.sum(left, right)` returns the same number. It takes more typing.
+`Add.apply` takes two `int` values and returns an `int`, which matches `Integer.sum(int, int)` directly, so `add.apply(40, 10)` returns `50`. It is equivalent to `(left, right) -> Integer.sum(left, right)` with less boilerplate.
 
-Try it yourself. `String::length` is applied to `"Aman"`. What is the integer?
+Try it yourself: `String::length` is applied to `"Aman"`. What integer does `apply("Aman")` return?
 
 :::answer
-4. Aman has four characters. The reference does not include the argument. apply passes Aman in, and length runs on that string. Meera was 5 in the program because Meera has five characters.
+`4`. `"Aman"` has four characters; `apply("Aman")` passes `"Aman"` as the receiver to `String.length()`, just as `"Meera"` returned `5`.
 :::
 
 ## Common mistakes
 
-- `String::length` where you also need a null check. Write the lambda.
-- `System.out::println` on a `HashSet` and expecting a fixed order.
-- A constructor reference whose parameters do not match `new`.
-- Writing `length` as a string and hoping the compiler finds it.
-- Using a reference for a two-step body. The second step belongs in a lambda.
-- Forgetting `forEach` wants a consumer. `String::length` does not fit it.
+- Trying to use `String::length` when you also need a null check—write a lambda instead.
+- Calling `forEach(System.out::println)` on a `HashSet` and expecting a fixed print order.
+- Writing a constructor reference like `Card::new` when no constructor matches the functional interface's parameter list.
+- Treating `length` as a string name looked up at runtime rather than a compile-time checked method.
+- Using a method reference when the body needs two steps—extra steps belong in a lambda.
+- Passing `String::length` to `forEach`, which expects a `Consumer` (`void` return) rather than a `Function`.
 
 ## Summary
 
-- **One call.** A method reference is a lambda that only calls an existing method.
-- **Unbound.** `String::length` uses the argument as the receiver.
-- **Bound.** `System.out::println` already knows the object.
-- **Static and new.** `Integer::sum` and `Card::new` are the other two forms.
-- **Order.** `ArrayList.forEach` follows add order. A hash set would not.
+- **Single call:** A method reference is shorthand for a lambda that only invokes one existing method.
+- **Unbound instance:** `String::length` uses the incoming argument as the receiver object.
+- **Bound instance:** `System.out::println` already fixes the target object (`System.out`).
+- **Static and constructor:** `Integer::sum` and `Card::new` complete the four forms.
+- **Order depends on the collection:** `ArrayList.forEach` preserves insertion order, whereas `HashSet` does not.
 
-Next, a stream filters, maps, and reduces without a hand-written loop. Method references are how that pipeline names `length` and `sum`.
+Next, streams let you filter, map, and reduce collections without manual loops, using method references like `String::length` and `Integer::sum` inside the pipeline.
 
 ## Practice
 
-1. `Function<String, Integer> len = String::length` and `apply("Meera")`. What is printed?
+1. With `Function<String, Integer> len = String::length;`, what does `len.apply("Meera")` print?
 
 :::answer
-5. The reference is String.length. apply passes Meera as the receiver. The result is the character count. A lambda text -> text.length() is the same function with a named parameter.
+`5`. `apply` passes `"Meera"` as the receiver to `String.length()` and returns its character count, equivalent to `text -> text.length()`.
 :::
 
-2. An `ArrayList` adds Aman then Meera, and `forEach(System.out::println)` runs. What are the two lines?
+2. An `ArrayList` adds `"Aman"` then `"Meera"`, and calls `forEach(System.out::println)`. What are the two output lines?
 
 :::answer
-Aman then Meera. forEach walks the list in add order. println is bound to System.out. A HashSet would not promise this order. The list does.
+`Aman` followed by `Meera`. `forEach` visits the `ArrayList` in insertion order and calls `println` on `System.out` (a `HashSet` would not guarantee that order).
 :::
 
 ## Interview Q&A
@@ -142,29 +142,33 @@ Aman then Meera. forEach walks the list in add order. println is bound to System
 :::qa
 What is a method reference?
 ---
-It is a lambda whose body is one existing method. String::length means take the argument and call length on it. System.out::println means call println on System.out with the argument. The compiler checks the method and the functional interface. A typo does not compile. Use it when a lambda would only forward the call. If you add a check or a second call, write the lambda.
+A method reference is shorthand for a lambda whose body only calls one existing method—such as `String::length` for `text -> text.length()` or `System.out::println` for `text -> System.out.println(text)`. The compiler verifies at compile time that the method exists and matches the target functional interface. Use a lambda instead whenever you need a null check or extra logic.
 :::
 
 :::qa
-What are the four forms?
+What are the four forms of method references?
 ---
-Static, as in Integer::sum. Bound instance, as in System.out::println, where the object is fixed. Unbound instance, as in String::length, where the argument becomes the receiver. Constructor, as in Card::new, where the method is new. This chapter's program uses the unbound form for length and the bound form for println. The target type decides which form fits.
+1. Static method (`Integer::sum`), where all parameters become method arguments.
+2. Bound instance (`System.out::println`), where the receiver object (`System.out`) is already fixed.
+3. Unbound instance (`String::length`), where the first argument becomes the receiver object.
+4. Constructor (`Card::new`), which matches a constructor with the functional interface's parameters.
+The target functional interface determines which form fits.
 :::
 
 :::qa
-Why is forEach order stable here?
+Why is the forEach output order stable in RefUse?
 ---
-The names sit in an ArrayList. forEach walks index 0, then 1. Aman was added first, so Aman prints first. A HashSet forEach does not promise order, which the sets chapter already said. Do not switch the list for a set and keep the same expected lines. The reference does not sort. The collection's walk does.
+Because `names` is an `ArrayList`, so `forEach` visits index `0` (`"Aman"`) and then index `1` (`"Meera"`). Method references do not sort or reorder elements; if you swapped the `ArrayList` for a `HashSet`, `forEach` would no longer guarantee insertion order.
 :::
 
 :::qa
-When is a lambda clearer?
+When is a lambda clearer than a method reference?
 ---
-When the body is not a pure call. name -> name == null ? 0 : name.length() is a lambda. String::length does not express the null check. extra -> fee + extra captures a local and adds. There is no single method that is that whole expression. The reference is for the boring forward. The lambda is for the extra word.
+Whenever the body does more than forward a single call—for example, `name -> name == null ? 0 : name.length()` adds a null check, and `extra -> fee + extra` captures a local variable and adds it. Neither can be expressed as a single method reference.
 :::
 
 :::qa
-Does a method reference allocate a new kind of object?
+Does a method reference work via runtime reflection?
 ---
-It is compiled like a lambda. The compiler still produces a class that implements the functional interface. You do not see that class. There is no string lookup at run time. String::length is checked against String when the file compiles. That is why a missing method is a compile error, not a surprise when the line runs.
+No. It compiles into a functional interface implementation just like a lambda, with no string-based runtime lookup. `String::length` is type-checked against `String` at compile time, so a typo like `String::lenght` fails immediately during compilation.
 :::

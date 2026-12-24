@@ -46,7 +46,7 @@ Which one should you pick? Pick the pattern in new code, because the name exists
 
 ## Example
 
-The value is `"Meera"`. Before you look at the output, guess whether the print is `Meera` or the `else` runs.
+Here `value` holds `"Meera"`. Before checking the output, predict whether it prints `Meera` or takes the `else` branch.
 
 ```java NameBind.java run
 public class NameBind {
@@ -66,9 +66,9 @@ public class NameBind {
 Meera
 ```
 
-`value` is a `String`, so the pattern succeeds. `name` is bound to that string. The print is `Meera`. There is no separate cast. `name` exists only in the `if` body.
+Because `value` is a `String`, the pattern matches, binds `name` to that string, and prints `Meera`. No separate cast is needed, and `name` is scoped strictly to the `if` body.
 
-The second program holds an `Integer`. Before you look at the output, guess whether the line is `Meera` or `other`.
+The second program stores an `Integer` instead. Before looking at the output, predict whether it prints `Meera` or `other`.
 
 ```java OtherBind.java run
 public class OtherBind {
@@ -90,68 +90,68 @@ public class OtherBind {
 other
 ```
 
-`Integer.valueOf(4)` is an `Integer` object. It is not a `String`, so the pattern fails. `else` prints `other`. `name` does not exist in the `else`. The compiler does not let that name run there. The number `4` does not print, because this program shows the type difference, not a calculation on the value.
+Since `Integer.valueOf(4)` is not a `String`, the pattern fails and the `else` branch prints `other`. `name` is not in scope inside `else`, so the compiler rejects any reference to it there. Notice that `4` is not printed because the program only demonstrates type branching rather than using the integer value.
 
-Try it yourself. If `value` is null, is the pattern true or false, and why can you not write `name` in the `else`?
+Try it yourself: if `value` is `null`, does the pattern evaluate to `true` or `false`, and why can you not use `name` inside the `else` branch?
 
 :::answer
-`null instanceof String name` is false. The test does not throw `NullPointerException`, and the binding never happens. In the `else`, `name` is out of scope, because the test did not prove a `String`. `OtherBind` is not null. It is an `Integer` and it prints `other`.
+`null instanceof String name` evaluates to `false` without throwing `NullPointerException`, and no variable binding occurs. Inside the `else` branch, `name` is out of scope because the check did not prove that `value` is a `String`. In `OtherBind`, `value` is an `Integer` rather than `null`, so it prints `other`.
 :::
 
 ## Common mistakes
 
-- Calling this feature a Java 17 birth. It became final in Java 16, and Java 17 includes it.
-- Using `name` in the `else`. The test has already failed there.
-- Writing a separate cast after the test, which can disagree with the pattern.
-- Expecting `NullPointerException` on `null`. The pattern is false for null.
-- Calling this test faster than the old `instanceof`. The reason is removing the second cast.
+- Assuming this feature was introduced in Java 17; it became final in Java 16 and is included in Java 17.
+- Referencing `name` inside the `else` block, where the pattern match has already failed and the variable is out of scope.
+- Writing a manual cast after a pattern check, which reintroduces the risk of a type mismatch.
+- Expecting `null` to throw a `NullPointerException`; `null instanceof String name` simply evaluates to `false`.
+- Claiming pattern `instanceof` is faster than the older `instanceof`—the real benefit is safety from removing the duplicate cast, not speed.
 
 ## Summary
 
-- **One step.** `instanceof String name` tests the type and binds `name` when it succeeds.
-- **Meera.** When the value is `"Meera"`, the print is `Meera`, with no separate cast.
-- **other.** When the value is an `Integer`, the pattern fails and the print is `other`.
-- **Scope.** `name` exists only where the compiler knows there is a `String`. The `else` has no name.
-- **Java 16.** The feature became final in March 2021. A Java 17 job expects it because that LTS comes after.
+- **Single-step check and bind.** `instanceof String name` tests the type and binds `name` in one operation when it matches.
+- **Matching branch.** When `value` is `"Meera"`, the pattern succeeds and prints `Meera` without a separate cast.
+- **Non-matching branch.** When `value` is an `Integer`, the pattern fails and the `else` branch prints `other`.
+- **Tight scoping.** `name` is only in scope where the compiler knows `value` is a `String`, so it is unavailable in `else`.
+- **Java 16 origin.** Finalized in Java 16 (March 2021) and included in the Java 17 LTS release, which is why Java 17 teams expect it.
 
 The next chapter is Virtual threads, where `join` follows `startVirtualThread` and `main` prints `done`.
 
 ## Practice
 
-1. What does `NameBind` print, and where did the separate cast go?
+1. What does `NameBind` print, and why is there no separate cast?
 
 :::answer
-The print is `Meera`. The value is a `String`, so the pattern binds `name` and the body prints it. There is no separate `(String)` cast. The test and the binding are one step, so a cast cannot disagree with the test and throw `ClassCastException`.
+It prints `Meera`. Because `value` is a `String`, the pattern binds `name` directly and the `if` body prints it. There is no separate `(String)` cast because the type check and variable binding happen in a single step, preventing any mismatch that could throw `ClassCastException`.
 :::
 
-2. Why does `OtherBind` print `other`, and why will `name` not run in the `else`?
+2. Why does `OtherBind` print `other`, and why won't `name` compile inside the `else` branch?
 
 :::answer
-`Integer.valueOf(4)` is not a `String`, so the pattern fails and `else` prints `other`. `name` is out of scope in that branch. The compiler rejects it, because the test did not prove a `String`. The number `4` is not this program's output.
+`Integer.valueOf(4)` is not a `String`, so the pattern fails and execution enters the `else` branch, printing `other`. `name` is out of scope there—the compiler rejects it because the check did not prove `value` is a `String`. The number `4` is never printed by this program.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does a pattern instanceof do that the old cast does not?
+What does pattern instanceof do that the old cast approach does not?
 ---
-Old code writes a separate cast after instanceof. If the test and the cast disagree, ClassCastException can arrive at run time. instanceof String name does the test and the binding in one step. On Meera, name is bound and the print is Meera. On an Integer, else prints other. There is no second cast.
+With the older approach, you test the type with `instanceof` and write a separate cast afterward, which can throw `ClassCastException` at runtime if the two types ever disagree. `instanceof String name` combines the type check and variable binding into a single step. On `"Meera"`, `name` is bound and printed; on an `Integer`, the `else` branch prints `other` with no second cast needed.
 :::
 
 :::qa
-Why is name not available in the else?
+Why is name not available in the else branch?
 ---
-name is in scope only where the compiler knows the test succeeded. else means the test failed, so a String was not proved. The compiler rejects name in that branch. That scope is what keeps the binding safe. You cannot read a name the test never gave you.
+`name` is only in scope where the compiler can guarantee the pattern succeeded. Entering the `else` branch means the check failed and `value` was not proved to be a `String`, so the compiler rejects `name` there to keep the binding type-safe.
 :::
 
 :::qa
-Is this a Java 16 feature or a Java 17 feature?
+Is pattern matching for instanceof a Java 16 or Java 17 feature?
 ---
-Pattern matching for instanceof became final in Java 16, March 2021. Java 17, September 2021, is an LTS and includes the feature, because 17 comes after that release. The feature was not born in 17. A Java 17 job expects this syntax. In an interview, say the final date is Java 16.
+It was finalized in Java 16 (March 2021) and carried forward into Java 17 (September 2021 LTS). While Java 17 interviews commonly expect you to know it, the feature originated in Java 16 rather than 17.
 :::
 
 :::qa
-What is accurate to say about null and about speed?
+How does pattern instanceof handle null, and is it faster than the old instanceof?
 ---
-null instanceof String name is false. The test does not throw NullPointerException, and the binding never happens. This is the same type test the old instanceof did. The pattern does not make it faster or cheaper. It removes the second cast. The reason is that the test and the name stay together, not speed.
+`null instanceof String name` evaluates to `false` without throwing `NullPointerException`, and `name` is never bound. Under the hood it performs the exact same type check as the older `instanceof`, so it is neither faster nor cheaper—its advantage is eliminating the redundant cast.
 :::

@@ -46,7 +46,7 @@ Which one should you pick? Pick `isBlank` when spaces should count as no text, b
 
 ## Example
 
-There are two spaces. Before you look at the output, guess whether `isBlank` is true or `isEmpty` is true.
+First, check a two-space string with both `isBlank` and `isEmpty`. Guess which one prints `true` and which prints `false`.
 
 ```java BlankCheck.java run
 public class BlankCheck {
@@ -65,9 +65,9 @@ true
 false
 ```
 
-The first line is true, because both characters are whitespace. The second line is false, because the length is `2`, not `0`. `isBlank` is from Java 11. `isEmpty` is older. The two lines sit together so the difference shows on one string.
+`"  ".isBlank()` returns `true` because every character is whitespace, whereas `"  ".isEmpty()` returns `false` because the string's length is `2`, not `0`.
 
-The second program shows `strip` and `lines`. Before you look at the output, guess whether the first line is `meera`, and whether the count is `2` or `1`.
+Next, see how `strip` removes surrounding whitespace and `lines` splits a multi-line string into a stream. Guess the output.
 
 ```java StripLines.java run
 public class StripLines {
@@ -86,44 +86,44 @@ meera
 2
 ```
 
-`strip` removes the two spaces in front and the two spaces at the back. `meera` stays in the middle, so the first line is `meera`. `"a\nb"` is `a`, then a newline, then `b`. `lines` returns two lines and `count` is `2`. The terminator is not in the print.
+`strip()` removes both the leading and trailing spaces around `meera`, leaving `"meera"`. `"a\nb"` contains two lines (`"a"` and `"b"`), so `lines().count()` returns `2` without including the line terminator.
 
-Try it yourself. What does `"hi".isBlank()` return, and why is `"a\n".lines().count()` not `2`?
+Try it yourself: what does `"hi".isBlank()` return, and why is `"a\n".lines().count()` not `2`?
 
 :::answer
-`"hi".isBlank()` is false, because letters are not whitespace. `"a\n".lines().count()` is `1`. A trailing newline does not create an extra empty line. `lines` does not keep the terminator as part of a line. On two spaces, `isEmpty` stays false, because the length is `2`.
+`"hi".isBlank()` returns `false` because letters are not whitespace. `"a\n".lines().count()` returns `1` because a trailing newline does not create an extra empty line, and `lines()` does not keep terminators as part of the lines. (On `"  "`, `isEmpty()` stays `false` because the length is `2`.)
 :::
 
 ## Common mistakes
 
-- Treating `isBlank` and `isEmpty` as one method. Two spaces are blank and they are not empty.
-- Treating `strip` and `trim` as the same on every kind of whitespace. An em space stays after `trim`.
-- Expecting the count of `"a\n"` to be `2`. A trailing newline does not add a line.
-- Reading `var`, records, or sealed classes again between the Java 11 string tools. Those chapters already exist.
-- Picking `isBlank` because it seems faster. The question is whitespace, not speed.
+- Treating `isBlank` and `isEmpty` as interchangeable—two spaces are blank (`true`) but not empty (`false`).
+- Assuming `strip` and `trim` behave identically on all whitespace—an em space (`U+2003`) survives `trim` but is removed by `strip`.
+- Expecting `"a\n".lines().count()` to return `2`—a trailing newline does not add an extra line.
+- Looking for `var`, records, or sealed classes on this page instead of their dedicated chapters.
+- Choosing `isBlank` for performance rather than semantics—pick it when whitespace should count as missing text.
 
 ## Summary
 
-- **Two questions.** Blank includes whitespace only. Empty means the length is `0`.
-- **Two spaces.** `"  ".isBlank()` is true and `"  ".isEmpty()` is false.
-- **strip.** `"  meera  ".strip()` returns `meera`. An em space survives `trim` and `strip` removes it.
-- **lines.** `"a\nb".lines().count()` is `2`. A trailing newline does not add a line.
-- **Java 11.** These methods arrived in the September 2018 LTS. `isEmpty` is older.
+- **Different questions:** `isBlank` treats whitespace-only strings as empty of text, whereas `isEmpty` checks only whether length is `0`.
+- **Two spaces:** `"  ".isBlank()` is `true`, while `"  ".isEmpty()` is `false`.
+- **strip:** `"  meera  ".strip()` returns `"meera"`, and unlike `trim`, `strip` removes all Unicode whitespace such as an em space.
+- **lines:** `"a\nb".lines().count()` is `2`, and a trailing newline in `"a\n"` does not add a second line.
+- **Java 11 LTS:** `isBlank`, `strip`, and `lines` arrived in Java 11 (September 2018), while `isEmpty` existed earlier.
 
-The next chapter is Pattern instanceof, where `instanceof String name` binds the name and Meera prints.
+Next, pattern-matching `instanceof` (`instanceof String name`) lets you test a type and bind the variable in one step.
 
 ## Practice
 
-1. What are the two lines of `BlankCheck`, and why is the first different from the second?
+1. What are the two lines printed by `BlankCheck`, and why do they differ?
 
 :::answer
-The lines are `true` and `false`. On two spaces, `isBlank` is true because every character is whitespace. `isEmpty` is false because the length is `2`. `isBlank` arrived in Java 11. `isEmpty` already looked at the length before that. They are not one question.
+`true` and `false`. On `"  "`, `isBlank()` returns `true` because all characters are whitespace, whereas `isEmpty()` returns `false` because the length is `2`. `isBlank` was added in Java 11 to answer the whitespace question that `isEmpty` does not check.
 :::
 
-2. What does `StripLines` print, and why does the count of `"a\n"` stay `1`?
+2. What does `StripLines` print, and why is the line count of `"a\n"` equal to `1`?
 
 :::answer
-The lines are `meera` and `2`. `strip` removes the spaces around `meera`. `"a\nb"` has two lines, so the count is `2`. In `"a\n"` the trailing newline does not create an extra empty line, so the count is `1`. `trim` returns the same `meera` on ordinary spaces, but `strip` differs on an em space.
+`meera` and `2`. `strip()` removes the spaces around `meera`, and `"a\nb"` has two lines. In `"a\n"`, the trailing newline terminates `"a"` without creating an extra empty line, so `lines().count()` is `1`. (`trim` also returns `meera` on ordinary spaces, but fails to remove Unicode whitespace like an em space.)
 :::
 
 ## Interview Q&A
@@ -131,23 +131,23 @@ The lines are `meera` and `2`. `strip` removes the spaces around `meera`. `"a\nb
 :::qa
 What is the difference between isBlank and isEmpty?
 ---
-isEmpty is true only when the length is 0. isBlank is true for an empty string and also for a string whose every character is whitespace. Two spaces are blank and they are not empty. isBlank is from Java 11, September 2018, and that release is an LTS. isEmpty is older and does not read the characters. A form name made of spaces needs isBlank.
+`isEmpty()` returns `true` only when the string length is `0`, whereas `isBlank()` (added in Java 11, September 2018 LTS) returns `true` for an empty string or any string containing only whitespace. On `"  "`, `isBlank()` is `true` and `isEmpty()` is `false`, making `isBlank()` the right check for form name validation.
 :::
 
 :::qa
-When is strip different from trim, and what happens to meera?
+When does strip differ from trim?
 ---
-strip removes whitespace from the front and the back, using Character.isWhitespace. trim treats a character as space only when its code point is U+0020 or smaller. On ordinary spaces, the spaces around meera leave meera, in both methods. An em space, U+2003, stays after trim and strip removes it. New code writes strip when all whitespace should go.
+`strip()` removes leading and trailing whitespace using `Character.isWhitespace`, whereas `trim()` only strips characters with code points `U+0020` or smaller. Both turn `"  meera  "` into `"meera"`, but `strip()` also removes Unicode whitespace such as an em space (`U+2003`) that `trim()` leaves behind.
 :::
 
 :::qa
-Why is the lines count 2, and why does a trailing newline not add a line?
+Why does "a\nb".lines().count() return 2 while "a\n".lines().count() returns 1?
 ---
-a, a newline, and b are two lines. lines splits on \n, \r, or \r\n and does not keep the terminator in the result. The count is 2. A single newline after a leaves the count at 1, because a trailing terminator does not create an extra empty line. This differs from split, which can leave a trailing empty piece.
+`lines()` splits on `\n`, `\r`, and `\r\n` without keeping the line terminators. `"a\nb"` has two lines (`"a"` and `"b"`), giving `2`, whereas a trailing terminator like `"a\n"` ends the first line without creating a trailing empty line (unlike `split`), giving `1`.
 :::
 
 :::qa
-Why are var and records not on this Java 11 page?
+Why are var and records not covered on this Java 11 page?
 ---
-var, records, text blocks, sealed classes, and switch expressions already have earlier chapters. This page does not teach them again. This page has one question: blank is not empty. The programs show isBlank, isEmpty, strip, and lines. Java 11 is the September 2018 LTS, and these string tools belong to that release.
+`var`, records, text blocks, sealed classes, and switch expressions each have their own dedicated chapters in this section. This page focuses specifically on the Java 11 (September 2018 LTS) string utilities—`isBlank`, `strip`, and `lines`—and how they compare with `isEmpty` and `trim`.
 :::

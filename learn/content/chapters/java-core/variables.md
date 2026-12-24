@@ -100,7 +100,7 @@ lane: roll | int | 17
 
 ## Example
 
-Volunteer Meera ka card stored facts se chapna chahta hai, ek jami hui sentence se nahi. Output guess karo. Naam, phir roll, phir marks.
+Maan lo humein Meera ka student card hardcoded sentence ke bajaye stored variables se print karna hai. Output guess karo: pehle naam, phir roll number, aur phir marks.
 
 ```java StudentCard.java run
 public class StudentCard {
@@ -124,9 +124,9 @@ Meera
 86.5
 ```
 
-Har variable banta hai, bharta hai, aur print hota hai. `marks` fraction rakhta hai kyunki type `double` hai. Print se pehle `roll = 18` karo to screen 18 dikhati hai. Purana 17 gaya. Slot ab bhi ek hai.
+Har variable declare hota hai, value leta hai, aur print hota hai. `marks` apna decimal `.5` isliye rakhta hai kyunki uska type `double` hai. Agar print se pehle aap `roll = 18;` kar do, to usi slot mein `17` ki jagah `18` aa jaata hai.
 
-Doosra program population, paid flag, aur section letter rakhta hai. Teen lines guess karo.
+Doosra program population, fee paid flag, aur section letter store karta hai. Teeno lines ka output guess karo.
 
 ```java TypeDemo.java run
 public class TypeDemo {
@@ -150,17 +150,17 @@ true
 B
 ```
 
-`L` population ko `long` mein rakhta hai. `true` word true bankar print hota hai. `'B'` B bankar print hota hai. `"B"` ek character ki `String` hoti, alag type, chahe dikhne mein milti ho.
+`L` suffix Java ko batata hai ki `1400000000L` ek `long` hai, `paid` `true` print hota hai, aur `'B'` `B` print hota hai (yaad rahe ki double quotes mein `"B"` ek character ki `String` hogi, jo bilkul alag type hai).
 
 ### Khud try karo
 
-Aapne `int marks = 86.5;` likha. Compiler kya karta hai, aur kaun sa type theek karta hai?
+Agar aap `int marks = 86.5;` likho, to compiler kya karega aur kaun sa type ise theek karega?
 
 :::answer
-Compiler line reject karta hai. `86.5` mein fraction hai, aur `int` sirf poore numbers rakhta hai. Fraction chahiye to `double marks = 86.5;` likho. Sach mein poora number chahiye to khud `int marks = 86;` likho. Java se ummeed mat rakho ki woh `.5` chupchap gira de.
+Compiler is line ko reject kar dega kyunki `86.5` ek fractional `double` literal hai aur `int` sirf poore numbers rakhta hai. Agar decimal chahiye to `double marks = 86.5;` likho, ya poora number chahiye to `int marks = 86;` likho—Java `.5` ko chupchaap nahi girata.
 :::
 
-Wrap guess karo. Top `int` plus one, phir 128 ka `byte` cast.
+Ab guess karo ki `Integer.MAX_VALUE` mein `1` jodne par aur `128` ko `byte` mein cast karne par kya hota hai.
 
 ```java OverflowDemo.java run
 public class OverflowDemo {
@@ -183,9 +183,9 @@ public class OverflowDemo {
 -128
 ```
 
-`2147483647 + 1` error nahi hai. Bits minimum `int` pe lapet jaate hain. `(byte) 128` +128 nahi rakh sakta, isliye wahi wrap -128 deta hai.
+`2147483647 + 1` koi error nahi deta—two's complement mein `1` jodne par bits ghoom kar sabse chhote `int` (`-2147483648`) pe aa jaate hain. Isi tarah `byte` `+128` nahi rakh sakta, isliye `(byte) 128` wrap ho kar `-128` ban jaata hai.
 
-Widening ko cast nahi chahiye. Narrowing fraction girati hai aur cast maangti hai.
+Widening bina cast ke apne aap ho jaati hai, jabki narrowing decimal hissa gira deti hai aur explicit cast maangti hai.
 
 ```java CastDemo.java run
 public class CastDemo {
@@ -207,9 +207,9 @@ public class CastDemo {
 86
 ```
 
-`100` `100.0` banta hai kyunki is range ka har `int` `double` mein fit hota hai. `86.9` `86` banta hai kyunki cast fraction zero ki taraf fenk deta hai. Yeh 87 pe round nahi karta.
+`100` aaraam se `100.0` ban jaata hai, jabki `(int) 86.9` `86` banta hai kyunki cast decimal ko zero ki taraf truncate karta hai, `87` pe round nahi karta.
 
-Cast chhote slot mein copy karta hai aur jo fit na ho use gira deta hai. `(int) 86.5` 86 hai, 87 nahi. Yeh truncate karta hai. Round nahi karta. `'A'` as `int` 65 hai, code unit. `(byte) 200` 200 nahi rakh sakta, isliye bits -56 pe lapet jaate hain.
+Chhote type mein cast karne par sirf utna hi bachta hai jo fit ho sake: `(int) 86.5` `86` ban jaata hai, `(int) 'A'` `65` (UTF-16 code unit) deta hai, aur `(byte) 200` `-56` pe wrap hota hai kyunki `200`, `127` se bada hai.
 
 ```java CastMore.java run
 public class CastMore {
@@ -230,7 +230,7 @@ public class CastMore {
 -56
 ```
 
-`final` slot ek baar set hota hai. Constant ka naam `UPPER_SNAKE_CASE` hota hai, taaki padhne wala dekhe yeh counter nahi hai.
+`final` variable sirf ek baar set hota hai. Constants ka naam `UPPER_SNAKE_CASE` mein rakha jaata hai taaki code padhne wale ko turant pata chale ki yeh value change nahi hogi.
 
 ```java PassMark.java run
 public class PassMark {
@@ -248,67 +248,67 @@ public class PassMark {
 40
 ```
 
-`PASS_MARK = 41` compile nahi hota. Compiler doosri assignment rokta hai, JVM nahi. Yahi `final` ka matlab hai.
+Agar aap `PASS_MARK = 41;` likho to code compile hi nahi hoga—compiler program chalne se pehle hi `final` ki shart enforce kar deta hai.
 
 ## Common mistakes
 
-- `=` ko dimaag mein "barabar hai" samajhna. Woh value rakhta hai. Comparison baad ka operator hai.
-- `int` se bade `long` literal pe `L` bhoolna. Line program chalne se pehle fail hoti hai.
-- Naam ke liye `'Meera'` likhna. Single quotes ek `char` hain. Naam ko `"Meera"` aur type `String` chahiye.
-- Local variable ko value se pehle padhna. Declare karo, value rakho, phir print karo.
+- `=` ko "barabar hai" samajh lena: `=` slot mein value store karta hai, jabki comparison ke liye `==` operator use hota hai.
+- `int` ki range se bade `long` literal ke peeche `L` bhoolna: code run hone se pehle hi compile error de deta hai.
+- Naam ke liye single quotes mein `'Meera'` likhna: single quotes sirf ek `char` ke liye hain, jabki text ke liye double quotes (`"Meera"`) aur `String` type chahiye.
+- Kisi local variable ko value assign kiye bina padhna ya print karna: use karne se pehle hamesha initialise karo.
 
 ## Summary
 
-- **Slot.** Variable ek naam jagah hai ek value ke liye, aur type batata hai wahan kya baith sakta hai.
-- **Assign.** `=` slot mein value rakhta hai aur jo pehle tha use hata deta hai.
-- **Poore numbers.** `int` aam poora number hai. `L` wala `long` bade numbers rakhta hai.
-- **Doosre facts.** `double` fraction rakhta hai, `boolean` true ya false hai, aur `char` single quotes mein ek character hai.
-- **Text.** Double quotes wali `String` text ka object type hai, primitive nahi.
+- **Slot:** Variable ek named memory slot hai jiska declared type decide karta hai ki usmein kya store ho sakta hai.
+- **Assign:** `=` slot mein nayi value rakhta hai aur purani value hata deta hai.
+- **Poore numbers:** Aam poore numbers ke liye `int`, aur do arab se bade numbers ke liye `long` (`L` suffix ke saath) use karo.
+- **Doosre primitives:** `double` decimals ke liye, `boolean` `true`/`false` ke liye, aur `char` single quotes mein ek character ke liye hota hai.
+- **Text:** Double quotes mein likhi `String` text ke liye ek object reference type hai, primitive nahi.
 
-Aage operators in slots ki values se naya value banayenge, jaise cart ka total. Slots rehte hain. Hisaab naya hai.
+Agle chapter mein aap **operators** ki madad se variables ki values se nayi values nikaloge—jaise cart ka total calculate karna.
 
 ## Practice
 
-1. Sheher ki population `1400000000` hai aur aapne use `int` mein rakha. Kya tootta hai, aur kya likhoge?
+1. Agar koi `long population = 3000000000;` bina `L` ke likhe, to kya error aayega aur aap kaise fix karoge?
 
 :::answer
-Woh number 32-bit `int` mein nahi aata. `long population = 1400000000L;` likho. `L` literal ko `long` banata hai. Bina uske compiler digits ko `int` maanta hai aur overflow reject karta hai.
+Bina `L` ke compiler `3000000000` ko `int` literal maanta hai, jo `Integer.MAX_VALUE` se bada hone ki wajah se compile error deta hai. Peeche `L` lagane (`long population = 3000000000L;`) se Java ko pata chalta hai ki yeh `long` literal hai.
 :::
 
-2. Naam ke saath fee-paid fact aur section letter chahiye. Kaun se types chunoge?
+2. Aapko fee paid status, ek single-letter section, aur student ka naam store karna hai. Kaun se types chunoge?
 
 :::answer
-Fee ke liye `boolean paid`, ek letter jaise `'B'` ke liye `char section`, aur naam ke liye `String name`. `int` true ya false nahi rakhta. `char` poora naam nahi rakhta. Har fact ko apna box milta hai.
+Fee status ke liye `boolean paid`, ek letter jaise `'B'` ke liye `char section`, aur naam ke liye `String name`. `int` true/false nahi rakh sakta aur `char` poora naam nahi rakh sakta.
 :::
 
 ## Interview Q&A
 
 :::qa
-Variable kya hai?
+Variable kya hota hai?
 ---
-Variable ek naam wala slot hai jiska type declare hai aur jo ek value rakhta hai. Naam se aap use pakadte ho. Type batata hai kya store ho sakta hai. `=` wali assignment value badalti hai. Iska matlab mathematical barabar nahi hai.
+Variable ek named memory slot hai jiska declared type hota hai aur jo ek value store karta hai. Naam se aap use access karte ho, type decide karta hai kya store ho sakta hai, aur `=` us slot ki value update karta hai—equality test nahi karta.
 :::
 
 :::qa
 int marks = 86.5 compile kyun nahi hota?
 ---
-`86.5` fraction ki wajah se `double` literal hai. `int` sirf poore numbers rakhta hai. Java assignment mana karti hai, `.5` nahi girati. Use `double` mein rakho, ya 86 likho agar sach mein poora number chahiye.
+`86.5` ek `double` literal hai aur Java `.5` ko chupchaap gira kar use `int` mein fit nahi karti. Fraction rakhne ke liye `double marks = 86.5;` use karo, ya poora number chahiye to `86` likho.
 :::
 
 :::qa
-long kab chuno, int kab?
+long kab chuno aur int kab?
 ---
-`long` tab jab value `int` ki had, lagbhag do arab, se aage ja sake, jaise badi ginti ya population. Literal pe `L` lagao. Aam counts, rolls, aur loop indexes ke liye `int` rakho taaki code aam width pe rahe.
+`long` tab chuno jab value `int` ki ~2.14 arab limit se upar ja sake—jaise badi database IDs, timestamps, ya population—aur bade literals pe `L` lagao. Aam counts, marks, aur loop indexes ke liye `int` rakho.
 :::
 
 :::qa
 String primitive se kaise alag hai?
 ---
-`int`, `double`, `boolean`, aur `char` jaise primitives value seedha rakhte hain aur `null` nahi ho sakte. `String` text ka object type hai, double quotes mein. Variable us object ko refer karta hai. Single quotes mein ek character `char` hai, `String` nahi.
+`int`, `double`, `boolean`, aur `char` jaise primitives value ko seedha slot mein rakhte hain aur `null` nahi ho sakte. `String` double quotes mein likha text ke liye ek object type hai, jiska variable object ka reference rakhta hai (aur `null` ho sakta hai), jabki single quotes mein ek character `char` hota hai.
 :::
 
 :::qa
 Legal variable name ke rules kya hain?
 ---
-Letter, `_`, ya `$` se shuru karo. Phir letters, digits, `_`, ya `$`. Digit se shuru mat karo. `class` ya `int` jaisa keyword mat use karo. `roll` aur `Roll` alag hain. `rollNumber` jaisa padhne layak naam rakho.
+Naam letter, `_`, ya `$` se shuru hona chahiye, aur uske baad letters, digits, `_`, ya `$` aa sakte hain. Digit se shuru nahi kar sakte, `class` ya `int` jaise Java keywords use nahi kar sakte, aur naam case-sensitive hote hain (`roll` aur `Roll` alag hain).
 :::

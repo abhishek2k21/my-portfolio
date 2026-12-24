@@ -51,7 +51,7 @@ A data race is not a compile error. The program can look right and still drop a 
 
 ## Example
 
-A thread's name, then a locked count. Guess the lines.
+First we check which thread executes `run()` versus `start()`, and then we synchronize a shared counter across two threads. Predict the output before reading below.
 
 ```java WhoRuns.java run
 public class WhoRuns {
@@ -104,9 +104,9 @@ class Gate {
 2
 ```
 
-`run()` prints `main` because the caller is main. `start()` then `join()` prints `Thread-0`. That is this program's first extra thread. `SafeCount` shares one gate. Each `enter` adds one under the gate's lock. Both joins finish before the print. The line is 2. It is not a race between 1 and 2.
+In `WhoRuns`, `worker.run()` prints `main` because it executes on the calling thread, whereas `worker.start()` followed by `join()` runs on the program's first extra thread and prints `Thread-0`. In `SafeCount`, both threads share a single `Gate` instance, and each `enter()` call increments `inside` under that gate's lock. Waiting on both `join()` calls before printing guarantees the output is `2` rather than a race between `1` and `2`.
 
-`call` returns a value and stays on main until there is a pool.
+Next, `Callable.call()` returns a value while still running on `main` until we introduce a thread pool.
 
 ```java CallNow.java run
 import java.util.concurrent.Callable;
@@ -132,73 +132,73 @@ public class CallNow {
 main
 ```
 
-Try it yourself. `worker.run()` and `worker.start()` followed by `join()`. Which line is `main`? Which line is `Thread-0`?
+Try it yourself: if you call `worker.run()` and then `worker.start()` followed by `join()`, which line prints `main` and which prints `Thread-0`?
 
 :::answer
-run() prints main, because it uses the current thread. start() then join() prints Thread-0, the new thread. join waits so the second line is not lost. start twice on the same Thread throws. A second run needs a new Thread.
+`worker.run()` prints `main` because it executes directly on the calling thread, while `worker.start()` followed by `join()` prints `Thread-0` from the newly created thread. Calling `join()` ensures `main` waits so the second line is not missed. Remember never to call `start()` twice on the same `Thread`—create a new `Thread` if you want to run it again.
 :::
 
 ## Common mistakes
 
-- Calling `run` and believing a new thread started.
-- Calling `start` twice on one `Thread`.
-- Printing from two threads and treating the order as a contract.
-- Updating a shared `int` without `synchronized`.
-- Expecting `Callable.call` to start a worker by itself.
-- A second gate, and surprise that its lock does not cover the first.
+- Calling `run()` directly and assuming a new thread was started.
+- Calling `start()` twice on the same `Thread` instance, which throws `IllegalThreadStateException`.
+- Printing from two concurrent threads without `join()` or synchronization and expecting a fixed output order.
+- Updating a shared `int` field across threads without `synchronized` or an atomic type.
+- Expecting `Callable.call()` to spawn a background worker on its own without an `ExecutorService`.
+- Creating a second `Gate` instance and expecting its lock to protect the first instance's counter.
 
 ## Summary
 
-- **run.** `worker.run()` prints `main`. You stayed on the caller.
-- **start.** `start` then `join` prints `Thread-0`. The work ran on a new thread.
-- **join.** The wait gives the print an order. Without it the line can vanish.
-- **synchronized.** Two enters on one gate finish at 2. The lock is the gate.
-- **call.** `Callable.call` returns 21 on `main`. The pool is the next chapter.
+- **Direct `run()`.** `worker.run()` stays on the caller thread and prints `main`.
+- **New thread with `start()`.** `worker.start()` followed by `join()` runs on a new thread and prints `Thread-0`.
+- **Ordering with `join()`.** `join()` makes `main` wait for the worker thread to finish before continuing.
+- **Mutual exclusion with `synchronized`.** Two `enter()` calls on the same `Gate` safely reach `2` because only one thread holds the gate's lock at a time.
+- **Returning values with `Callable`.** `Callable.call()` returns `21` on `main` here; running it asynchronously with a thread pool comes in the next chapter.
 
-Next, a pool runs a task. A concurrent map holds two fees. Two locks are always taken in the same order.
+Next, a pool runs a task, a concurrent map holds two fees, and two locks are always taken in the same order.
 
 ## Practice
 
-1. `worker.run()` then `worker.start()` and `worker.join()`, and the runnable prints the current thread's name. What are the two lines?
+1. You call `worker.run()`, then `worker.start()` and `worker.join()`, where the `Runnable` prints `Thread.currentThread().getName()`. What are the two printed lines?
 
 :::answer
-main, then Thread-0. run uses the thread that called it, which is main. start creates this program's first extra thread, named Thread-0. join waits for that thread so the second print happens before main moves on. The names are stable because each program runs in its own process.
+`main`, followed by `Thread-0`. `run()` executes on the calling thread (`main`), while `start()` creates the program's first extra thread (`Thread-0`). Calling `join()` ensures `main` waits for `Thread-0` to finish printing before moving on.
 :::
 
-2. Two threads call `synchronized enter` on one gate, then both join, then `inside()` is printed. What is the number?
+2. Two threads call `synchronized enter()` on the same `Gate` instance, both join, and then `inside()` is printed. What is the output?
 
 :::answer
-2. Each enter adds one, and the lock stops the two adds from collapsing into one write. The print is on main after both joins, so it does not land between the updates. A gate without the synchronized method can lose the count. This one does not.
+`2`. Each `enter()` adds `1`, and the `synchronized` lock prevents both threads from reading `0` and overwriting each other's update. Because `main` prints after both `join()` calls complete, it always observes the final total of `2`.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between start and run?
+What is the difference between start() and run()?
 ---
-start tells the runtime to run run on a new thread. run is an ordinary method call on the current thread. In WhoRuns, run prints main and start prints Thread-0. join waits for the new thread so the second line is part of the output. start twice on the same Thread throws IllegalThreadStateException. Build a new Thread when the work must run again.
+`start()` asks the JVM to create a new thread and execute `run()` on it, whereas calling `run()` directly is just an ordinary method call on the current thread. In `WhoRuns`, `worker.run()` prints `main` and `worker.start()` prints `Thread-0` (with `join()` waiting for it to finish). Calling `start()` twice on the same `Thread` throws `IllegalThreadStateException`; create a new `Thread` to run the task again.
 :::
 
 :::qa
-Why is enter synchronized?
+Why is enter() marked synchronized?
 ---
-inside = inside + 1 reads the field and writes it back. Two threads can both read the old value and both write the same new value, so one entry disappears. synchronized on enter holds the gate object's lock for the whole method. The second thread waits. After both joins the count is 2. A second gate object has a second lock, and this field is not safe from that other lock.
+`inside = inside + 1` is a read-modify-write sequence, not a single atomic operation. Without locking, two threads can both read `0` and both write `1`, losing an increment. Marking `enter()` as `synchronized` acquires the `Gate` object's lock for the entire method so the second thread waits, guaranteeing a final count of `2` after both joins. Note that a separate `Gate` object has its own independent lock.
 :::
 
 :::qa
 How is Callable different from Runnable?
 ---
-Runnable.run returns void and does not throw a checked exception. Callable.call returns a value and can throw Exception. CallNow calls call on the main thread and prints 21, then main. The call does not start a worker. ExecutorService, which submits a Callable and returns a Future, is the next chapter. This chapter shows only the interface and the direct call.
+`Runnable.run()` returns `void` and cannot throw checked exceptions, whereas `Callable.call()` returns a typed result and can throw `Exception`. In `CallNow`, calling `task.call()` directly still runs on `main` and prints `21` followed by `main`. To run a `Callable` on a background thread and retrieve a `Future`, you submit it to an `ExecutorService` (covered in the next chapter).
 :::
 
 :::qa
-Why join before printing the count?
+Why call join() before printing the count?
 ---
-start returns when the thread is scheduled, not when enter has finished. A print on main without join can run before both adds, or between them. join waits until that thread's run returns. Two joins, then one println, make the line 2 a fact instead of a race. The who-runs program also joins so Thread-0 prints before main finishes.
+`start()` returns as soon as the thread is scheduled, not when `enter()` has finished. Printing on `main` without `join()` could run before either thread finishes or right between their updates. Waiting on both `join()` calls guarantees that both increments are complete before `inside()` is printed.
 :::
 
 :::qa
-What does the method reference on the thread do?
+What does the method reference gate::enter do here?
 ---
-gate::enter is a bound reference. The gate is chosen, and the thread calls enter on it. That matches Runnable, because enter returns void and takes no argument. It is the same idea as System.out::println in the method-references chapter. The lock is still the synchronized method. The reference only chooses which method runs.
+`gate::enter` is a bound method reference tied to the specific `gate` instance, so both threads invoke `enter()` on that exact same object. Because `enter()` takes no arguments and returns `void`, it matches `Runnable`'s `run()` signature. The thread safety still comes from `synchronized` on `enter()`, while the method reference simply supplies the target method.
 :::

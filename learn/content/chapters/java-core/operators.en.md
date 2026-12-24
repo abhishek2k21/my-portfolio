@@ -99,7 +99,7 @@ Which one should I pick? Prefer `i = i + 1` or `i++` on its own line until the o
 
 ## Example
 
-The cart is two samosas at 20 and one chai at 15. Guess the total before you read the output.
+Suppose a cart has two samosas at 20 rupees each and one chai at 15 rupees. Guess the total before looking at the output.
 
 ```java CartTotal.java run
 public class CartTotal {
@@ -120,9 +120,9 @@ public class CartTotal {
 55
 ```
 
-`samosa * count` is 40. Adding `chai` makes 55. `samosa`, `chai`, and `count` are still 20, 15, and 2. `total` is a new slot. If the chai should be multiplied by the count too, you need parentheses or a second multiply. The operator will not guess what you meant.
+`samosa * count` evaluates to `40`, and adding `chai` gives `55`, while `samosa`, `chai`, and `count` stay unchanged at `20`, `15`, and `2`. If you wanted `count` to multiply both items, you would need parentheses—operators follow fixed precedence rules rather than guessing your intent.
 
-One hundred rupees across three friends. Guess both lines: the share, then the leftover.
+Next, split one hundred rupees evenly across three friends. Guess both lines: each friend's share, and the leftover rupee.
 
 ```java SplitBill.java run
 public class SplitBill {
@@ -143,17 +143,17 @@ public class SplitBill {
 1
 ```
 
-Each friend gets 33 because `int` division drops the fraction. One rupee is left. `33 * 3 + 1` is 100. If you wanted `33.333`, the type is wrong for that wish. A `double` divide would keep a fraction, and that is a bad way to split rupees. Stay with `int` and the remainder.
+Each friend gets `33` because `int` division drops the fractional part, and `1` rupee is left over (`33 * 3 + 1 = 100`). Using `double` division would give `33.333...`, which isn't a clean way to split physical rupees—keep money in whole integers and use `/` with `%`.
 
 ### Try it yourself
 
-What is `2 + 3 * 4`, and what changes with `(2 + 3) * 4`?
+What is `2 + 3 * 4`, and how does `(2 + 3) * 4` change the result?
 
 :::answer
-`2 + 3 * 4` is 14, because `3 * 4` happens first. `(2 + 3) * 4` is 20, because the parentheses add first. The numbers did not change. The order of the operators changed.
+`2 + 3 * 4` evaluates to `14` because `3 * 4` runs before `+`. Adding parentheses in `(2 + 3) * 4` forces the addition to run first, giving `20`.
 :::
 
-Guess four lines. `a++` hands back 5, then `a` is 6. `++c` hands back 6.
+Now guess these four lines: `a++` returns `5` and then increments `a` to `6`, while `++c` increments `c` first and returns `6`.
 
 ```java IncrementDemo.java run
 public class IncrementDemo {
@@ -180,7 +180,7 @@ public class IncrementDemo {
 6
 ```
 
-When the left side of `&&` is false, `hits` is not touched. `&` does touch it.
+When the left side of `&&` is `false`, Java skips the right side completely so `hits` stays `0`; with `&`, both sides always run and `hits` becomes `1`.
 
 ```java AndDemo.java run
 public class AndDemo {
@@ -206,9 +206,9 @@ false
 1
 ```
 
-Both results are false. The difference is whether `hits` changed. That is why a check for "is there an object" sits on the left of `&&`. If the left side is false, the right side never runs.
+Both boolean results are `false`, and the only difference is whether `hits` was incremented. That short-circuiting behaviour is why null checks always sit on the left of `&&`—if the left side is `false`, the right side never executes.
 
-`+` on two strings joins them. It does not add character codes. You will use this when you greet a name.
+When `+` is used on `String` values, it joins them into one `String` (concatenation), which is handy for building greetings.
 
 ```java JoinName.java run
 public class JoinName {
@@ -226,7 +226,7 @@ public class JoinName {
 Hello, Meera
 ```
 
-`+=` stores the result, and for a `byte` it casts that result back to `byte`. `byte cups = cups + 1` does not compile, because `cups + 1` is an `int`. `cups += 1` does compile. `%=` keeps the remainder in the same slot.
+Compound assignment operators like `+=` and `%=` compute and store back in one step. Notice that `byte cups = cups + 1;` fails to compile (because `cups + 1` widens to `int`), whereas `cups += 1;` compiles cleanly because `+=` includes an implicit cast back to `byte`.
 
 ```java CompoundDemo.java run
 public class CompoundDemo {
@@ -249,7 +249,7 @@ public class CompoundDemo {
 1
 ```
 
-The ternary `? :` picks one of two values. It is an expression, not a branch of many lines. The conditionals chapter will use it beside `if`.
+Finally, the ternary operator `? :` picks one of two values in a single expression (we will compare it with `if/else` in the Conditionals chapter).
 
 ```java TernaryDemo.java run
 public class TernaryDemo {
@@ -268,67 +268,67 @@ public class TernaryDemo {
 fail
 ```
 
-`>=` is the comparison from this chapter. `pass` and `fail` are text that go into a `String` slot. 30 is less than 40, so the value after the colon is chosen.
+Because `30 >= 40` is `false`, the expression evaluates to `"fail"` (the value after the colon) and stores it in `result`.
 
 ## Common mistakes
 
-- Expecting a fraction from `100 / 3`. On `int` the result is 33.
-- Writing `cups + 1` and thinking `cups` grew. Assign the result if you want the slot to change.
-- Using `=` where you meant to compare. `=` stores. `==` compares.
-- Comparing money with `double` and `==`. Keep currency in a whole small unit as an integer until you have a reason not to.
+- Expecting a decimal from `100 / 3`: dividing two `int` values always drops the remainder and produces `33`.
+- Writing `cups + 1` and expecting `cups` to update: you must assign the result back (`cups = cups + 1` or `cups += 1`) to change the variable.
+- Using `=` where you meant `==`: `=` assigns a value, while `==` compares two values.
+- Comparing money with `double` and `==`: keep currency in whole paise as an `int` or `long` to avoid floating-point rounding surprises.
 
 ## Summary
 
-- **New value.** An operator builds a result from old values. It does not rename the old slots.
-- **Arithmetic.** `+ - * /` do the ordinary work, and `*` `/` `%` happen before `+` `-`.
-- **int divide.** `int` division drops the fraction. `%` is the remainder.
-- **Booleans.** Comparisons and `&&` `||` `!` make true or false. They do not branch yet.
-- **Assign back.** `cups = cups + 1` stores the new number. `cups + 1` alone does not.
+- **New value:** An operator computes a new value from existing values without modifying the original variables unless you assign back.
+- **Arithmetic:** `+`, `-`, `*`, and `/` handle standard math, with `*`, `/`, and `%` running before `+` and `-`.
+- **Integer division:** Dividing two `int` values drops the fractional part, while `%` gives the remainder.
+- **Booleans:** Comparisons (`==`, `<`, `>=`) and logical operators (`&&`, `||`, `!`) evaluate to `true` or `false`.
+- **Assign back:** `cups = cups + 1` updates `cups`, whereas `cups + 1` alone does not.
 
-Next you will read a name or a number from the keyboard into these same slots. The operators stay. The value will come from a person, not from the file.
+Next, you will read names and numbers directly from the keyboard into variables using `Scanner`.
 
 ## Practice
 
-1. Three friends split 200 rupees with `int` math. What does each person get, and what is left?
+1. Three friends split 200 rupees using `int` math. What does each person get, and how much is left?
 
 :::answer
-`200 / 3` is 66. `200 % 3` is 2. Each person gets 66 rupees, and 2 rupees are left. The fraction does not round up to 67. Print the remainder if you need to show what is left. Do not switch to `double` to hide it.
+`200 / 3` is `66` and `200 % 3` is `2`, so each person gets 66 rupees with 2 rupees left over. Integer division never rounds up to 67, and printing `%` shows the leftover instead of hiding it in a `double`.
 :::
 
-2. You wrote `int bill = price * count + tax` and the tax was supposed to apply to each item. Why is the bill short?
+2. You wrote `int bill = price * count + tax;` when the tax was meant to apply to each item. Why is the bill short?
 
 :::answer
-`*` happens before `+`, so the tax is added once, not once per item. Write `price * count + tax * count`, or `(price + tax) * count` if both amounts belong to each item. Parentheses or a second multiply make the arithmetic match what you meant.
+Because `*` has higher precedence than `+`, `tax` is added only once instead of once per item. Write `price * count + tax * count` or `(price + tax) * count` so the tax applies to every item.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does integer division do with the fraction?
+What does integer division do with the fractional part?
 ---
-It drops the fraction. In `int` math, `100 / 3` is 33, not 33.333 and not 34. The remainder comes from `%`, so `100 % 3` is 1. If you need the fraction, do not expect an `int` to keep it. Choose a type that can keep it, and be careful with money.
+It truncates the fractional part toward zero—so `100 / 3` evaluates to `33`, not `33.333` or `34`. To get the leftover, use `%` (`100 % 3` is `1`), or cast to `double` if you genuinely need a decimal result.
 :::
 
 :::qa
-Why is 20 * 2 + 15 equal to 55, not 340?
+Why is 20 * 2 + 15 equal to 55 instead of 340?
 ---
-`*` binds before `+`. The multiply runs first: 20 times 2 is 40, then 15 is added. Parentheses would change it. This is precedence. It is not a special rule for one example. The same order applies in every Java method.
+Because `*` has higher precedence than `+`, Java evaluates `20 * 2` (`40`) first and then adds `15`. Use parentheses `(2 + 15)` if you want addition to happen first.
 :::
 
 :::qa
 What is the difference between = and ==?
 ---
-`=` stores a value in a variable. `==` compares two values and makes a boolean. `=` inside a test is not the program you think you wrote. A comparison does not store. An assignment does not ask a question.
+`=` is the assignment operator that stores a value into a variable, while `==` is the equality operator that compares two primitive values and returns a `boolean`. Writing `=` inside an `if` condition fails to compile for `int` values.
 :::
 
 :::qa
 Does cups + 1 change cups?
 ---
-No. The expression makes a new `int` and leaves `cups` as it was. `cups = cups + 1` makes that number and stores it back. If the log still shows the old count, you printed the expression, or you forgot the assignment.
+No. `cups + 1` computes a new `int` value and leaves `cups` unchanged; you need `cups = cups + 1` (or `cups += 1` / `cups++`) to store the updated value back into `cups`.
 :::
 
 :::qa
 When is % the right operator?
 ---
-`%` is right when you want what is left after a whole division: a spare rupee, or whether a number is even (`n % 2 == 0`). It is not the percent sign. `15 % 100` is 15, not fifteen percent.
+Use `%` (modulo) whenever you need the remainder after whole-number division—such as leftover rupees when splitting a bill, wrap-around indexing, or checking if a number is even (`n % 2 == 0`). It is not a percentage operator (`15 % 100` is `15`).
 :::

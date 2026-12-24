@@ -57,7 +57,7 @@ Kaun sa chunoon? Naam ya sentence ke liye `nextLine()` aur akele whole number ke
 
 ## Example
 
-Program naam maangta hai. Output guess karo agar insaan Meera type karke Enter dabaye.
+Yeh program user se naam maang kar use greet karta hai. Output guess karo agar user `Meera` type karke Enter dabaye.
 
 ```java GreetStudent.java run stdin:Meera
 import java.util.Scanner;
@@ -78,9 +78,9 @@ public class GreetStudent {
 Hello, Meera
 ```
 
-`import` `Scanner` ko dikhata hai. `new Scanner(System.in)` use keyboard se jodta hai. `nextLine` `Meera` deta hai. `+` fixed greeting aur naam ko ek `String` mein jodta hai, jise `println` likhta hai. Insaan `Arjun` type kare to line `Hello, Arjun` hoti hai. Class file nahi badli.
+`import` `Scanner` ko visible banata hai, `new Scanner(System.in)` use keyboard se jodta hai, aur `nextLine()` `"Meera"` return karta hai. `+` operator `"Hello, "` aur `name` ko jodkar ek `String` banata hai jise `println` print karta hai. Agar koi `Arjun` type kare, to wahi compiled class `Hello, Arjun` print karegi.
 
-Ab program marks maangta hai. Output guess karo agar insaan 84 type kare.
+Ab program marks ko integer ke roop mein padhta hai. Output guess karo agar user `84` type kare.
 
 ```java ReadMarks.java run stdin:84
 import java.util.Scanner;
@@ -101,17 +101,17 @@ public class ReadMarks {
 84
 ```
 
-`nextInt` digits ko `int` mein parse karta hai aur `marks` mein rakhta hai. Print number dikhata hai, "marks" shabd nahi. Insaan `eighty` type kare to `nextInt` use parse nahi kar pata. Program input mismatch se fail hota hai. Slot ka type aur typing ki shape milni chahiye.
+`nextInt()` digits ko `int` mein parse karke `marks` mein `84` store karta hai. Agar user digits ke bajaye `"eighty"` type kare, to `nextInt()` `InputMismatchException` throw karta hai kyunki input `int` type se match nahi karta.
 
 ### Khud try karo
 
-Aapko pehle age chahiye phir naam, aur aap age ke liye `nextInt` phir naam ke liye `nextLine` bulate ho. Naam khali aata hai. Kyun?
+Aapko pehle `nextInt()` se age aur phir `nextLine()` se naam padhna hai, lekin naam khali aa raha hai. Kyun?
 
 :::answer
-`nextInt` newline ko stream mein chhod deta hai. Agla `nextLine` us bache khali tukde ko padh kar khali string de deta hai. Naam pehle `nextLine` se padho, ya `nextInt` ke baad ek `nextLine` se bachi line phenko aur phir asli naam ke liye `nextLine` dubara bulao.
+`nextInt()` digits padh kar newline character ko input stream mein hi chhod deta hai. Agla `nextLine()` turant us bachi hui newline ko padh kar empty string `""` return kar deta hai. Ise fix karne ke liye `nextInt()` ke baad ek extra `scanner.nextLine()` call karke newline hatao aur phir asli naam padho.
 :::
 
-Pehle age type karo, Enter, phir naam. `nextInt` 17 padhta hai aur newline chhodta hai. Extra `nextLine` us newline ko khaata hai. Agla `nextLine` Rahul padhta hai. `+` greeting jodta hai, jo operators mein aaya tha.
+Pehle age type karke Enter dabao aur phir naam type karo: `nextInt()` `17` padh kar newline chhodta hai, extra `scanner.nextLine()` us newline ko consume karta hai, aur doosra `nextLine()` `Rahul` padhta hai.
 
 ```java NameAfterAge.java run stdin:17|Rahul
 import java.util.Scanner;
@@ -136,37 +136,37 @@ Hello, Rahul
 17
 ```
 
-Extra `nextLine` chhod do to naam khali aata hai, kyunki woh call sirf bachi newline khaati hai. Fix upar wali extra call hai, doosra scanner nahi.
+Agar aap woh extra `scanner.nextLine()` hata do, to `name` `""` aayega kyunki woh sirf bachi hui newline padhega.
 
 ## Common mistakes
 
-- `import java.util.Scanner;` bhoolna. Naam `Scanner` default naam mein nahi hai.
-- Insaan ne shabd type kiya ho aur `nextInt` bulana. Parse fail hota hai. Slot `int` hai, isliye text digits hona chahiye.
-- `System.in` pe do scanners kholna aur aadhi line doosre ko de dena.
-- Scanner close karke usi process mein `System.in` phir padhna. Is scanner ko close karna standard input band karta hai.
+- `import java.util.Scanner;` bhoolna: `Scanner` `java.util` package mein hai, yeh `String` ya `System` ki tarah automatic available nahi hota.
+- Jab user text type kare tab `nextInt()` call karna: `nextInt()` ko poore numbers ke digits chahiye, text pe yeh `InputMismatchException` dekar crash hota hai.
+- `System.in` pe do `Scanner` objects banana: dono alag buffer rakhte hain aur ek doosre ka input chura lete hain.
+- `Scanner(System.in)` close karke usi program mein dubara input padhne ki koshish karna: close karne se poore JVM process ke liye `System.in` band ho jaata hai.
 
 ## Summary
 
-- **Ruko.** `System.in` pe `Scanner` tab tak rukta hai jab tak insaan type karke Enter na dabaye.
-- **Line.** `nextLine` poori line `String` mein deta hai, newline character ke bina.
-- **Number.** `nextInt` poora number deta hai aur line ka baaki hissa, newline samet, chhod deta hai.
-- **Store.** Result ko milte type ke variable mein rakho, phir print ya hisaab karo.
-- **Ek scanner.** `System.in` pe ek scanner rakho, aur chhote program mein use sirf safai ke liye close mat karo.
+- **Wait for input:** `System.in` pe laga `Scanner` program ko tab tak rokta hai jab tak user type karke Enter na dabaye.
+- **Line:** `nextLine()` poori line `String` mein deta hai aur newline ko consume kar leta hai.
+- **Number:** `nextInt()` ek poora number padhta hai aur uske baad ki newline ko buffer mein chhod deta hai.
+- **Store:** Mili hui value ko matching type ke variable mein store karo, phir print ya calculate karo.
+- **One scanner:** `System.in` pe ek hi `Scanner` rakho aur chhote programs mein use close mat karo.
 
-Aage typed age ek raasta chunegi: vote, ya abhi nahi. Input slot bharta hai. Conditional line chunta hai.
+Agle chapter mein aap padhi hui values—jaise age—ka use karke **conditionals** se decide karoge ki kaun sa code block chalega.
 
 ## Practice
 
-1. Program jo bhi naam type ho use greet kare. `System.out.println("Hello, Meera");` galat fix kyun hai?
+1. Program ko jo bhi naam type ho use greet karna chahiye. `System.out.println("Hello, Meera");` galat approach kyun hai?
 
 :::answer
-Woh line hamesha Meera ko greet karti hai, chahe desk pe Arjun ho. `nextLine` se `String` mein padho, phir us variable ko greeting se jodo. Har student ke liye naya literal compile karna input nahi hai.
+`"Meera"` hardcode karne se program har user ko Meera hi bolega. Iski jagah `scanner.nextLine()` se naam ko `String` mein padh kar `"Hello, "` ke saath jodo, taaki wahi compiled class har user ke liye kaam kare.
 :::
 
-2. `nextInt` chalta hai aur insaan `84 marks` type karta hai. Agar variable `nextInt` ka result hai to `marks` mein kya hai?
+2. `nextInt()` chalta hai aur user `84 marks` type karta hai. `marks` variable mein kya store hoga?
 
 :::answer
-Usme 84 hai. `nextInt` space pe rukta hai aur digits parse karta hai. Shabd `marks` stream mein intezaar karta rehta hai. Baad ka `nextLine` ya `next` use dekhega. `int` variable mein woh shabd kabhi nahi aata.
+`marks` mein `84` store hoga. `nextInt()` `84` ke baad wale space pe ruk jaata hai aur `marks` word stream mein aage ke `next()` ya `nextLine()` ke liye pada rehta hai—`int` variable mein woh word kabhi nahi aata.
 :::
 
 ## Interview Q&A
@@ -174,29 +174,29 @@ Usme 84 hai. `nextInt` space pe rukta hai aur digits parse karta hai. Shabd `mar
 :::qa
 Terminal program mein Scanner kahan se padhta hai?
 ---
-Us source se jo aap constructor ko dete ho. `new Scanner(System.in)` keyboard padhta hai, standard input. Program `nextLine` ya `nextInt` pe tab tak rukta hai jab tak input na aaye. File ya network request alag source hai aur aksar alag calls maangti hai. Woh calls baad mein aayengi.
+Yeh us input source se padhta hai jo aap constructor mein pass karte ho—`new Scanner(System.in)` keyboard (standard input) se padhta hai aur `nextLine()` ya `nextInt()` pe tab tak block rehta hai jab tak input na aaye. Files ya network requests ke liye alag APIs use hoti hain.
 :::
 
 :::qa
-nextInt ke baad nextLine kabhi khali string kyun deta hai?
+nextInt ke baad nextLine kabhi empty string kyun return karta hai?
 ---
-`nextInt` number padhta hai aur newline se pehle rukta hai. Newline reh jaati hai. Agla `nextLine` us khali bache hue hisse ko kha kar "" de deta hai. Extra `nextLine` se use phenko, ya sirf lines padho aur number line se parse karo.
+`nextInt()` sirf integer digits padhta hai aur uske baad wali newline ko buffer mein chhod deta hai. Agla `nextLine()` usi newline ko padh kar `""` return kar deta hai. Ise `nextInt()` ke baad ek extra `scanner.nextLine()` call karke saaf karo, ya sab kuch `nextLine()` se padh kar parse karo.
 :::
 
 :::qa
-System.in wale Scanner ko close karna chahiye?
+Kya System.in wale Scanner ko close karna chahiye?
 ---
-Chhote seekhne wale program mein nahi, aur tab nahi jab process ko standard input ab bhi chahiye. Us scanner pe `close` `System.in` band karta hai. `main` ka khatam hona kaafi hai. Files pe khole scanners baad ke chapter mein close karte hain, kyunki woh process-wide keyboard nahi hain.
+Chhote programs mein ya jab process mein kahin aur bhi standard input chahiye ho tab nahi—kyunki `Scanner(System.in)` ko close karne se poore JVM process ke liye `System.in` band ho jaata hai. (Files pe khole gaye scanners ko close karna zaroori hota hai, jo aage aayega.)
 :::
 
 :::qa
-nextInt ko letters milen to kaun sa exception dikhta hai?
+Agar nextInt ko letters mil jaayein to kaun sa exception aata hai?
 ---
-Input mismatch. Token poora number nahi hai, isliye `int` mein nahi aa sakta. Program ruk jaata hai jab tak aap us failure ko catch na karo, jo abhi aaya nahi. Line padh kar text check karo, ya insaan se digits type karwao.
+`InputMismatchException`—kyunki input token valid whole number nahi hai, isliye program crash ho jaata hai jab tak aap use handle na karo. Safe tarike ke liye pehle `nextLine()` se padh kar validate karo ya `hasNextInt()` check karo.
 :::
 
 :::qa
-Kya Scanner se Spring service JSON body padhti hai?
+Kya Spring service JSON request body padhne ke liye Scanner use karti hai?
 ---
-Nahi. `Scanner` stream ka aasaan reader hai, is course mein aksar terminal. Web service HTTP request framework se padhti hai. HTTP woh tarika hai jis se request aati hai. JSON text ki ek shape hai. Framework woh library hai jo request padh leti hai. Spring baad ka toolkit hai. Idea sirf itna milta hai ki bytes aate hain aur value ban jaate hain. Jo class aap bulati ho woh `Scanner` nahi hai.
+Nahi. `Scanner` simple stream/terminal input ke liye hai, jabki Spring Boot jaisa web framework network se HTTP requests padhta hai aur JSON ko automatically Java objects mein convert kar deta hai.
 :::

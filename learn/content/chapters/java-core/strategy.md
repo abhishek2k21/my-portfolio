@@ -50,7 +50,7 @@ Kaun sa use karein? Jab rules badalne wale hon to Strategy chuno, kyunki isme re
 
 ## Example
 
-Price `100` hai. Output se pehle guess karo: pehli line `FlatDiscount` kya degi, aur doosri line `NoDiscount` kya degi?
+`100` price par guess karein ki pehli line par `FlatDiscount` kya return karega aur doosri line par `NoDiscount` kya return karega.
 
 ```java PriceRule.java run
 public class PriceRule {
@@ -87,9 +87,9 @@ class NoDiscount implements Discount {
 100
 ```
 
-`flat` `FlatDiscount` hai. `apply(100)` `100 - 15` karta hai, isliye pehli line `85` hai. `none` doosra object hai. `NoDiscount` price wapas karta hai, isliye doosri line `100` hai. `main` ke andar minus nahi hai. Minus `FlatDiscount` ke andar hai. Dono calls ek hi price pe hain, taaki farak sirf object ka dikhe.
+`flat.apply(100)` `100 - 15` karke `85` print karta hai, jabki `none.apply(100)` bina badle `100` return karta hai. Dono calls mein wahi price pass hoti hai, aur ghatane ka logic `main` ke bajay `FlatDiscount` ke andar rehta hai.
 
-Doosra program ek hi variable ko badalta hai. Output se pehle guess karo: `apply` ki line wahi rehne pe doosri line `100` hogi ya `85`?
+Doosre program mein ek hi `Discount` variable ko reassign kiya gaya hai. Guess karein ki `apply(100)` call wahi rehne par doosri line `100` print hogi ya `85`.
 
 ```java SwapRule.java run
 public class SwapRule {
@@ -126,68 +126,68 @@ class NoDiscount implements Discount {
 100
 ```
 
-Pehli line `85` hai, kyunki pehla object flat rule hai. Assignment ke baad wahi variable `NoDiscount` pakadta hai. Doosri `apply` wahi method hai aur `100` deti hai. Caller ki method edit nahi hui. Reference badal gaya. Interface ke bina yeh assignment compile nahi hoti, kyunki `FlatDiscount` wale variable mein `NoDiscount` nahi baithta.
+Pehle `rule` mein `FlatDiscount` hota hai aur `85` print hota hai; `rule` ko `NoDiscount` par reassign karne ke baad wahi `rule.apply(100)` call `100` print karti hai. Kyunki `rule` ka type `Discount` interface hai, implementation swap karne par caller code ko edit nahi karna padta—jabki `FlatDiscount` type rakhne par `NoDiscount` assign karne se code compile nahi hota.
 
-Khud try karo. Pehle reference `NoDiscount` ho aur baad mein `FlatDiscount`. Dono lines kya hongi?
+Khud try karo: agar aap pehle `NoDiscount` assign karein aur baad mein `FlatDiscount`, to dono printed lines kya hongi?
 
 :::answer
-Pehli line `100` hogi, kyunki `NoDiscount` price wapas karta hai. Doosri line `85` hogi, kyunki `FlatDiscount` `15` ghataata hai. `apply` ki line wahi rehti hai. Sirf reference badalta hai. Minus ab bhi `main` mein nahi aata. Woh `FlatDiscount` ke andar rehta hai.
+Pehli line `100` hogi (`NoDiscount` se) aur doosri line `85` hogi (`FlatDiscount` se). `rule.apply(100)` call bilkul wahi rehti hai, sirf reference badalta hai, aur ghatane ka kaam `FlatDiscount` ke andar hi rehta hai.
 :::
 
 ## Common mistakes
 
-- Pattern ko library samajhna aur koi jar dhoondhna. Shape ordinary classes se banta hai.
-- Rule badalta ho aur phir bhi price method mein `if` ki chain badhate jaana.
-- Caller ko `FlatDiscount` ke type pe atka dena, isliye `NoDiscount` pass karte hi compile ruk jaaye.
-- Is method call ko `if` chain se tez ya sasta kehna. Wajah swap hai, speed nahi.
-- Minus ko wapas `main` mein likh dena, taaki rule object ke paas kaam hi na bache.
+- Strategy pattern ko koi external library ya jar samajh lena; yeh sirf normal classes, interfaces, aur method dispatch se banta hai.
+- Jab rules baar-baar badalte hon tab bhi pricing method ke andar `if-else` ki chain badhate jaana.
+- Caller ke variable ka type `Discount` ke bajay `FlatDiscount` rakhna, jisse `NoDiscount` assign karna compile error de.
+- Strategy ko `if` chain se zyada tez ya sasta batana; ise speed ke liye nahi, flexibility ke liye chunte hain.
+- Ghatane ka logic wapas `main` mein likh dena, jisse strategy object ke paas koi asli kaam na bache.
 
 ## Summary
 
-- **Alag rule.** Strategy rule ko apni class mein rakhta hai, aur caller sirf `apply` call karta hai.
-- **Swap.** Reference badal do. Method ko mat badlo. Price `100` pe flat `85` deta hai aur none `100`.
-- **Slot.** Variable ka type `Discount` hai, isliye doosra rule bina caller ki line badle usi variable mein baithta hai.
-- **Speed nahi.** Yeh ordinary method call hai, aur `if` chain se tez ya sasta hone ka wada nahi karta.
-- **Ek rule.** Class ke andar nayi `if` chain wahi purana problem wapas le aati hai, isliye naya rule nayi class maangta hai.
+- **Alag rule classes.** Strategy har discount rule ko apni alag class mein rakhti hai, jabki caller `Discount` interface par `apply` call karta hai.
+- **Reference swap.** `Discount` reference badalne se caller method edit kiye bina behaviour badal jaata hai (`100` price par `85` phir `100`).
+- **Interface typing.** Variable ko concrete class ke bajay `Discount` type dene se koi bhi implementation usi slot mein aa sakti hai.
+- **Speed nahi, flexibility.** Method dispatch normal rehta hai aur har rule ke liye ek chhota object banta hai, jisse code saaf aur extensible rehta hai.
+- **Ek class, ek rule.** Ek hi rule class mein `if` chain daalne se purani problem wapas aa jaati hai; har naya rule apni nayi class mein hona chahiye.
 
 Agla chapter Builder hai, jahan size aur cheese alag methods mein bharte hain aur `build` unhe jodta hai.
 
 ## Practice
 
-1. Price `100` hai. Pehle `FlatDiscount` chalta hai, phir `NoDiscount`. Dono lines kya print hoti hain, aur minus kahan likha hai?
+1. `100` price par pehle `FlatDiscount` aur phir `NoDiscount` chalta hai. Dono printed lines kya hongi, aur ghatane ka logic kahan likha hai?
 
 :::answer
-Pehli line `85` hai, kyunki `FlatDiscount` `15` ghataata hai. Doosri line `100` hai, kyunki `NoDiscount` price wapas karta hai. Minus `main` mein nahi hai. Woh `FlatDiscount.apply` ke andar hai. `main` sirf interface pe `apply` call karta hai, isliye doosra object swap ho sakta hai.
+Pehli line `85` (`FlatDiscount` `15` ghataata hai) aur doosri line `100` (`NoDiscount` `price` bina badle wapas karta hai) print hoti hai. Ghatane ka logic `main` mein nahi balki `FlatDiscount.apply` ke andar likha hai, kyunki `main` sirf `Discount` interface par `apply` call karta hai.
 :::
 
-2. `main` ka variable `FlatDiscount` type ka ho aur aap `NoDiscount` pass karo. Compile kya karega, aur `Discount` usse kaise bachata hai?
+2. Agar `main` mein variable ka type `FlatDiscount` ho aur aap `new NoDiscount()` assign karne ki koshish karein, to compile time par kya hoga aur `Discount` ise kaise theek karta hai?
 
 :::answer
-Compile ruk jaata hai, kyunki `FlatDiscount` wala variable `NoDiscount` nahi pakad sakta. `Discount` woh slot hai jisme dono classes baithti hain, kyunki dono `apply` deti hain. Variable ka type `Discount` ho to assignment chal jaati hai aur call `apply` rehti hai. Concrete type pe atakna swap ko band kar deta hai.
+Code compile nahi hoga kyunki `FlatDiscount` type ka variable `NoDiscount` object ko hold nahi kar sakta. Variable ko `Discount` interface type dene se dono classes ek hi slot mein fit ho jaati hain aur call `apply` hi rehti hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Strategy library hai ya ordinary classes ka shape?
+Strategy koi library hai ya normal classes ko organize karne ka tarika?
 ---
-Strategy ordinary classes ke shape ka naam hai. Yeh jar nahi hai aur koi naya keyword nahi hai. Class, interface, aur method pehle se hain. Naam isliye hai taaki do log interview mein ek hi shape pe point kar saken. Rule object hai, aur caller apply call karta hai.
+Strategy ek design pattern hai—yeh kisi jar ya keyword ke bajay normal classes, interfaces, aur methods ko organize karne ka ek naam hai. Is pattern ko naam dene se team ke log ek shared vocabulary mein baat kar paate hain jab caller alag-alag rule objects par `apply` call karta hai.
 :::
 
 :::qa
-Strategy mein kya swap hota hai, aur price wala method kyun nahi badalta?
+Strategy mein kya badalta hai, aur pricing call wahi kyun rehti hai?
 ---
-Swap Discount ka reference hota hai. FlatDiscount apply pe 15 ghataata hai, aur NoDiscount price wapas karta hai. main dono ko Discount samajhta hai, isliye apply ki line wahi rehti hai. Agar main concrete class pe atka ho, to doosra rule pass karte hi compile ruk jaaye. Interface woh slot hai jisme naya rule baithta hai.
+`Discount` reference badalta hai (`FlatDiscount` `15` ghataata hai, `NoDiscount` price wapas karta hai), jabki `main` hamesha `rule.apply(100)` hi call karta rehta hai. Variable ka type `Discount` interface rakhne se caller ko edit kiye bina implementations swap ho jaati hain, jabki `FlatDiscount` type rakhne par `NoDiscount` assign nahi ho paata.
 :::
 
 :::qa
-Yeh method call if chain se tez ya sasti kyun nahi hai?
+Yeh method call if-else chain se zyada tez ya sasti kyun nahi hai?
 ---
-Yeh ordinary method call hai. Object ka class body chunta hai, aur compiler sirf itna dekhta hai ki variable pe apply maujood hai. If chain bhi chhoti ho sakti hai. Extra object har rule ki keemat hai, inaam nahi. Aap Strategy isliye chunte ho kyunki naya rule caller ki line nahi kholta. Speed is faisle ki wajah nahi hai.
+`rule.apply(100)` ek normal dynamic dispatch call hai aur har rule ke liye ek chhota object banta hai, isliye yeh chhoti `if` chain se tez nahi hoti. Strategy ko performance ke liye nahi, balki isliye chunte hain taaki naya rule jodne par caller method ko khol kar edit na karna pade.
 :::
 
 :::qa
-Agar FlatDiscount ke andar hi kai if ho jayein to shape bacha rehta hai?
+Agar FlatDiscount ke andar hi kai if branches aa jayein, to kya Strategy pattern bacha rehta hai?
 ---
-Naam Strategy reh sakta hai, par kaam wapas ek chain ban jaata hai. Rule ki class mein ek hi rule hona chahiye, taaki naya rule nayi class ho. Caller concrete naam sirf new pe likhta hai. Baaki code interface pe rehta hai. Minus main mein wapas aa gaya to object ke paas kaam nahi bachta.
+Bhale hi class ka naam wahi rahe, par ek hi class mein `if` chain bhar dene se is pattern ka maqsad khatam ho jaata hai. Har rule class mein ek hi rule hona chahiye taaki naya rule nayi class ke roop mein jodein aur caller mein creation ke alawa concrete class ka naam na aaye.
 :::

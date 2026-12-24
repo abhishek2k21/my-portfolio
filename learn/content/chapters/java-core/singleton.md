@@ -48,7 +48,7 @@ Kaun sa use karein? Jab tests ko alag state chahiye ho, to har caller ko naya ob
 
 ## Example
 
-Pehli call label likhti hai. Output se pehle guess karo: doosri call `desk` padhegi ya khali string?
+Pehla program `Desk.get()` ke zariye label likhta hai aur agli call par use padhta hai. Output dekhne se pehle guess karein ki doosri call `desk` padhegi ya khaali string.
 
 ```java SharedDesk.java run
 public class SharedDesk {
@@ -86,9 +86,9 @@ class Desk {
 desk
 ```
 
-`setLabel("desk")` usi object pe likhta hai jo `static` field ne class initialize pe banaya. Doosri `get` wahi reference deti hai, isliye `label` `desk` hai. Khali string tab milti jab doosra object hota. Yahan doosra object hai hi nahi. Constructor `private` hai aur `get` `new` nahi karta.
+`setLabel("desk")` usi ek `Desk` instance ko update karta hai jo class load hone par `static` field ne banaya tha. Kyunki `Desk.get()` hamesha wahi `ONE` reference return karta hai—dobara `new` nahi karta, aur constructor `private` hai—isliye doosri call par khaali string ke bajay `desk` milta hai.
 
-Doosra program id do baar maangta hai. Output se pehle guess karo: dono lines kaun sa word hongi?
+Doosra program `Desk.get().id()` ko do baar call karta hai. Guess karein ki dono lines kya print hongi.
 
 ```java DeskId.java run
 public class DeskId {
@@ -122,68 +122,68 @@ desk
 desk
 ```
 
-Pehli line `desk` hai. Doosri line bhi `desk` hai. `id` fixed word deti hai, aur dono calls ek hi object pe jaati hain kyunki `get` `ONE` return karta hai. Yeh hash nahi hai. Hash har run badalta, isliye word `desk` print hota hai.
+Dono lines `desk` print karti hain kyunki `id()` fixed string `"desk"` return karta hai aur dono calls ek hi `ONE` instance par jaati hain. Identity hash ke bajay fixed word use karne se output har run mein ek jaisa rehta hai.
 
-Khud try karo. Do alag `new Desk()` hote, aur pehla label `desk` likhta, to doosra `label` kya padhta? Is page pe woh `new` kyun compile nahi hota?
+Khud try karo: agar do alag `new Desk()` objects hote aur pehla label `desk` set karta, to doosre object ka `label()` kya return karta, aur yahan `Desk` ke bahar `new Desk()` compile kyun nahi hoga?
 
 :::answer
-Alag object ki field khali rehti, isliye doosra `label` khali string hota. Is page pe `new Desk()` doosri class se compile nahi hota, kyunki constructor `private` hai. `get` wahi `ONE` deta hai jo field initializer ne banaya. Isliye pehla program `desk` padhta hai.
+Alag `Desk` instance ka apna khaali `label` field hota, isliye woh `""` return karta. Yahan kisi doosri class se `new Desk()` likhne par code compile nahi hota kyunki constructor `private` hai, jisse sabhi callers ko `Desk.get()` use karna padta hai jo hamesha `ONE` deta hai. Isi wajah se `SharedDesk` `desk` print karta hai.
 :::
 
 ## Common mistakes
 
-- Eager Singleton isliye lagana kyunki naam bada hai, phir tests ek state share karte hain.
-- Ise tez kehna. Ek object kam memory le sakta hai, aur woh wajah nahi hai.
-- Constructor ko public chhod dena, taaki koi doosra `new` kar le.
-- `get` ke andar dobara `new` likh dena, phir har call alag object de.
-- Identity hash print karna. Woh har run badalta hai. Is page ka word `desk` fixed hai.
+- Sirf pattern ka naam dekh kar Eager Singleton laga dena, jisse tests ek doosre mein shared state leak karne lagte hain.
+- Yeh maanna ki singleton tez hota hai kyunki object pehle se bana hai; ek copy se thodi memory bachna mutable global state share karne ki wajah nahi hai.
+- Constructor ko `public` chhod dena, jisse bahar ka code `new` karke doosra object bana sake.
+- `static` field return karne ke bajay `get()` ke andar dubara `new` likh dena, jisse har call par naya object ban jaaye.
+- Examples ya tests mein identity hash print karna, jo har run mein badal jaata hai—jabki yahan fixed `"desk"` word use hua hai.
 
 ## Summary
 
-- **Class load.** `static` field class initialize pe `new` karti hai, aur `get` wahi object return karta hai.
-- **Ek object.** Do `id` calls dono `desk` deti hain, kyunki reference ek hai.
-- **Shared state.** Pehli call label `desk` likhti hai aur doosri call wahi padhti hai. Tests alag nahi rehte.
-- **Private.** Constructor `private` hai, isliye doosra `new Desk()` compile nahi hota.
-- **Speed nahi.** Kam memory wajah nahi hai. Sawal yeh hai ki tests state share karte hain.
+- **Eager creation.** Class load hote hi `static` field `new` chalati hai, aur `get()` hamesha wahi ek `ONE` instance return karta hai.
+- **Ek hi instance.** `id()` ko do baar call karne par dono baar usi shared object se `desk` print hota hai.
+- **Shared test state.** Ek call par `label` ko `desk` set karne par agli calls ko bhi wahi dikhta hai, isliye reset ke bina tests isolated nahi rehte.
+- **Private constructor.** `Desk()` ko `private` rakhne se bahar se `new Desk()` compile nahi hota.
+- **Speed nahi, trade-off.** Ek instance se thodi memory bachti hai, par asli mudda tests ke beech shared mutable state ka hai.
 
 Agla chapter Observer hai, jahan ek drop do subscribers ko `mail` aur `sms` batata hai.
 
 ## Practice
 
-1. `SharedDesk` kya print karta hai, aur doosri call khali string kyun nahi padhti?
+1. `SharedDesk` kya print karta hai, aur doosri `Desk.get().label()` call khaali string kyun return nahi karti?
 
 :::answer
-Print `desk` hai. Pehli `get` label likhti hai. Doosri `get` wahi object deti hai, kyunki `static` field ne ek hi `Desk` banaya tha. Khali string tab milti jab naya object apni field lekar aata. Yahan `get` `new` nahi karta.
+Yeh `desk` print karta hai. Pehli `Desk.get()` call `ONE` par `label` set karti hai, aur doosri `Desk.get()` call naya object banane ke bajay bilkul wahi `ONE` instance return karti hai.
 :::
 
-2. `DeskId` ki dono lines kya hain, aur yeh tez hone ka saboot kyun nahi hai?
+2. `DeskId` ki dono lines kya hain, aur ek instance share karna `get()` ko tez kyun nahi banata?
 
 :::answer
-Dono lines `desk` hain. `id` fixed word deti hai aur dono calls `ONE` pe jaati hain. Ek object kam memory le sakta hai, par yeh program speed nahi napta. Sawal yeh hai ki wahi reference wapas aata hai. Tests isi wajah se state share karte hain.
+Dono lines `desk` hain, kyunki `id()` har baar usi `ONE` instance par `"desk"` return karta hai. Ek instance rakhne se kai copies ke muqable kam memory lagti hai, par `static` reference return karne se execution tez nahi hota—iska asli asar yeh hota hai ki tests mutable state share karte hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Eager Singleton kab banta hai, aur get kya karta hai?
+Eager Singleton kab banta hai, aur get() kya karta hai?
 ---
-JVM class ko pehli use pe initialize karta hai. static field ka new usi waqt chalta hai, get return karne se pehle. get sirf wahi object return karta hai. Woh andar new nahi karta. Is page pe field private static final hai aur constructor private hai, isliye doosra object bahar se nahi banta.
+JVM class ke pehle use par `static` field (`ONE = new Desk()`) ko initialize karta hai, `get()` ke return karne se pehle. `get()` bina `new` call kiye sirf `ONE` return karta hai, aur `private` constructor bahar ki classes ko naye instances banane se rokta hai.
 :::
 
 :::qa
-Do tests is object se kya nuksaan lete hain?
+Eager Singleton unit tests ko kaise nuksaan pahuncha sakta hai?
 ---
-Test A setLabel se desk likhta hai. Test B label padhta hai aur wahi desk dekhta hai, chahe usne likha na ho. Dono ek hidden global share karte hain, kyunki koi bhi method object ko bina parameter ke chhoo sakta hai. Alag state chahiye to har test ko apna object do. Reset tab likho jab ek instance sach mein maanga ho.
+Agar Test A `setLabel("desk")` call kare, to Test B ko bhi `"desk"` milega chahe Test B ne kuch set na kiya ho, kyunki dono ek hi hidden global instance share karte hain. Jab tests ko independent state chahiye ho, to singleton ke bajay naya object parameter se pass karein ya tests ke beech state ko explicitly reset karein.
 :::
 
 :::qa
-Do id calls desk kyun deti hain, aur hash kyun nahi?
+DeskId identity hash ke bajay do baar desk kyun print karta hai?
 ---
-id hamesha word desk return karti hai, aur get dono baar ONE return karta hai. Isliye DeskId ki dono lines desk hain. Identity hash har run badalta hai, isliye use print nahi karte. Fixed word output fence ko stable rakhta hai. Shared hone ka doosra saboot SharedDesk hai, jahan likhi hui label agli call ko dikhti hai.
+`id()` ek hi `ONE` instance par fixed string `"desk"` return karta hai, jisse output har run mein deterministic rehta hai (jabki identity hash har run mein badalta hai). Sharing ka asli proof `SharedDesk` mein milta hai, jahan ek call par likha `"desk"` agli call par dikhta hai.
 :::
 
 :::qa
-Kam memory ise chunne ki wajah kyun nahi hai?
+Memory bachana singleton chunne ki acchi wajah kyun nahi hai?
 ---
-Ek object kai copies se kam memory leta hai. Woh fact hai, wajah nahi. get isliye tez nahi ho jaata ki object pehle se pada hai. Tests state share karte hain, aur wahi nuksaan hai. Naye code mein object parameter se pass karo jab har test ko alag label chahiye. Eager Singleton tab lo jab ek instance sach mein ho aur tests reset jaante hon.
+Ek object kai copies se kam memory leta hai, par yeh saving chhoti hoti hai aur object pehle se hone se `get()` tez nahi ho jaata. Asli trade-off callers aur tests ke beech global mutable state leak hone ka hai, isliye jab tak domain ko sach mein ek hi instance na chahiye ho, objects ko parameter se pass karna behtar hai.
 :::

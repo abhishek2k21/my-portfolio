@@ -50,7 +50,7 @@ Which one should you pick? When the result is a number or an exception must happ
 
 ## Example
 
-`FeeMathTest` checks both the sum and the exception. The expected `4` comes first. `fee(0)` throws `IllegalArgumentException`.
+`FeeMathTest` verifies both a calculation with `assertEquals` and an exception with `assertThrows`. Note that the expected `4` comes first, and `fee(0)` throws `IllegalArgumentException`.
 
 ```java
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -80,7 +80,7 @@ class FeeMathTest {
 }
 ```
 
-`MailTest` stubs `40` and verifies `send("Meera")`. The extension keeps `@Mock` from staying null.
+`MailTest` stubs `fee()` to return `40` and verifies that `send("Meera")` was called, using `MockitoExtension` so `@Mock` is initialized before the test runs.
 
 ```java
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -113,7 +113,7 @@ interface Mailer {
 }
 ```
 
-Both dependencies are on the test scope. `mockito-junit-jupiter` brings the extension, `when`, and `verify`.
+Both dependencies belong in `<scope>test</scope>` in `pom.xml`, with `mockito-junit-jupiter` providing `MockitoExtension`, `when`, and `verify`.
 
 ```xml
 <dependency>
@@ -130,74 +130,74 @@ Both dependencies are on the test scope. `mockito-junit-jupiter` brings the exte
 </dependency>
 ```
 
-The line below is a sample.
+A passing Surefire run looks like:
 
 ```output
 Tests run: 2, Failures: 0
 ```
 
-This is a passing Surefire summary. The two methods of `FeeMathTest` sit in that count when both assertions pass. `MailTest` is a separate class and keeps its own count. A failure arrives when the sum is not `4`, when `fee(0)` does not throw, or when `send` did not happen with `"Meera"`.
+That summary reflects `FeeMathTest`'s two `@Test` methods passing (`MailTest` is a separate class with its own run count). The run fails if `2 + 2` is not `4`, `fee(0)` fails to throw, or `send` is not called with `"Meera"`.
 
-Try it yourself. What does `assertEquals(2 + 2, 4)` reverse in the failure message, and why is `when(mailer.send("Meera"))` the wrong tool?
+Try it yourself: what does `assertEquals(2 + 2, 4)` flip in the failure message, and why is `when(mailer.send("Meera"))` the wrong tool?
 
 :::answer
-The expected value belongs first. `assertEquals(2 + 2, 4)` puts the actual value where the expected value belongs, so the failure message flips. `send` is void. `when` does not set its return. `verify(mailer).send("Meera")` checks that call. The stub belongs on `fee`, because `fee` returns an `int`.
+Because `assertEquals` expects the expected value first, writing `assertEquals(2 + 2, 4)` puts the actual expression in the expected slot and reverses the failure message. Meanwhile, `send` returns `void`, so `when` cannot stub a return value on it; use `verify(mailer).send("Meera")` to check the call, and reserve `when` for methods like `fee()` that return a value.
 :::
 
 ## Common mistakes
 
-- Writing expected and actual in reverse, then reading a backwards failure message.
-- Forgetting `@Test`, so the method never enters the test run.
-- Calling `fee(0)` before `assertThrows`, so the exception never reaches the test.
-- Leaving `@Mock` without `MockitoExtension`, so the field stays null.
-- Putting `when` on void `send`, or reading the default `0` as the fee rule because the stub was missing.
+- Swapping expected and actual arguments in `assertEquals`, producing backwards failure messages.
+- Forgetting `@Test` on a test method so JUnit skips it completely.
+- Calling `fee(0)` outside the `assertThrows` lambda, causing the exception to abort the test before the assertion runs.
+- Using `@Mock` without `@ExtendWith(MockitoExtension.class)`, leaving the mock field `null`.
+- Trying to stub `void` methods like `send` with `when`, or mistaking an unstubbed `int` method's default `0` return value for a real business-rule failure.
 
 ## Summary
 
-- **One result.** A `@Test` method is one check, and `assertEquals(4, 2 + 2)` passes when both are `4`.
-- **Exception.** `assertThrows` passes when `fee(0)` throws `IllegalArgumentException`, and fails when it does not.
-- **Mock.** `@Mock` and `MockitoExtension` build a fake `Mailer`. `when(mailer.fee()).thenReturn(40)` sets the return.
-- **verify.** `verify(mailer).send("Meera")` checks that call. The mock does not send real mail.
-- **pom.** `junit-jupiter` `5.11.4` and `mockito-junit-jupiter` `5.14.2` are on the test scope, not in the application jar.
+- **Assertions.** `@Test` marks a test method, and `assertEquals(4, 2 + 2)` passes when the expected and actual values match.
+- **Exceptions.** `assertThrows` passes only when the lambda throws the expected `IllegalArgumentException`.
+- **Mocks.** `@Mock` with `MockitoExtension` creates a fake `Mailer`, and `when(mailer.fee()).thenReturn(40)` stubs its return value.
+- **Verification.** `verify(mailer).send("Meera")` confirms `send` was invoked with `"Meera"` without sending real mail.
+- **Test scope.** `junit-jupiter` `5.11.4` and `mockito-junit-jupiter` `5.14.2` stay on `<scope>test</scope>`, out of the application jar.
 
 The next chapter is Profiling, where `jcmd` and `asprof` show the stack and a flame graph of a running process.
 
 ## Practice
 
-1. Why does `assertEquals(4, 2 + 2)` pass, and why is the expected value written first?
+1. Why does `assertEquals(4, 2 + 2)` pass, and why is the expected value passed first?
 
 :::answer
-`2 + 2` is `4`, so the expected value and the actual value match and the test passes. The expected value comes first because the failure message says what you wanted and what you got. The reversed order flips that message. `@Test` marks the method, otherwise JUnit never runs it.
+`2 + 2` evaluates to `4`, matching the expected `4`. Passing the expected value first ensures failure messages read naturally ("expected 4 but was ..."); reversing the arguments flips that message. Remember to annotate the method with `@Test` so JUnit discovers and runs it.
 :::
 
-2. Why does `MailTest` not send real mail, and what does `fee` return without a stub?
+2. Why does `MailTest` not send real email, and what does `fee()` return if you forget to stub it?
 
 :::answer
-`mailer` is a mock. `send` records the invocation and does not send a message. `verify` checks that the call happened with `"Meera"`. `when` makes `fee` return `40`, so `assertEquals` passes. Forget the stub and an unstubbed `int` is `0`. That `0` is not the fee rule. Without the extension, `@Mock` stays null.
+`mailer` is a Mockito mock, so `send("Meera")` only records the call instead of sending a real email, and `verify` checks that invocation. `when(mailer.fee()).thenReturn(40)` stubs `fee()` to return `40`; without that stub, Mockito returns the default `0` for `int`, which should not be mistaken for a broken fee rule. Without `MockitoExtension`, `mailer` remains `null`.
 :::
 
 ## Interview Q&A
 
 :::qa
-What do assertEquals and assertThrows check differently?
+How do assertEquals and assertThrows differ in what they verify?
 ---
-assertEquals matches an expected value and an actual value. assertEquals(4, 2 + 2) passes when the sum is 4. The expected value comes first, so the failure message stays straight. assertThrows passes when the lambda throws that class of exception. fee(0) throws IllegalArgumentException, so zeroIsRejected passes. If no exception arrives, or a different type arrives, the test fails. The lambda runs the code inside the assertion.
+`assertEquals` checks that an actual value matches an expected value (`assertEquals(4, 2 + 2)`), with the expected value first so failure messages stay clear. `assertThrows` checks that executing a lambda throws a specific exception type—such as `fee(0)` throwing `IllegalArgumentException`—and fails if no exception or a different exception type is thrown.
 :::
 
 :::qa
-Why does @Mock stay null without the extension?
+Why is a @Mock field null without MockitoExtension?
 ---
-@Mock marks the field. It does not fill it. MockitoExtension does the work of openMocks before the test and builds the fake Mailer. Without @ExtendWith the first call falls on NullPointerException. mockito-junit-jupiter 5.14.2 brings that extension. The scope is test, so this jar is not packed into the application jar.
+`@Mock` only marks the field; it does not instantiate it. `@ExtendWith(MockitoExtension.class)` initializes `@Mock` fields before each test runs (much like calling `MockitoAnnotations.openMocks` manually). Without the extension, calling a method on the mock throws `NullPointerException`.
 :::
 
 :::qa
-Which call belongs on when, and which belongs on verify?
+When do you use when() versus verify() in Mockito?
 ---
-when(mailer.fee()).thenReturn(40) belongs on the method that returns a value. fee returns an int, so a return of 40 is legal. send is void, so when does not belong on it. verify(mailer).send("Meera") checks that the call happened with that argument. A different argument fails the verify. The mock does not send mail. It keeps a record.
+Use `when(...).thenReturn(...)` on methods that return a value, such as `when(mailer.fee()).thenReturn(40)` where `fee()` returns `int`. Because `send()` returns `void`, `when` does not apply; instead, use `verify(mailer).send("Meera")` to assert that the side-effect method was called with the expected argument without sending real mail.
 :::
 
 :::qa
-Why does fee show 0 when you forget the stub?
+Why does an unstubbed int method return 0, and how should you avoid misreading it?
 ---
-An unstubbed int method returns 0. The test fails on assertEquals(40, mailer.fee()), and that failure is not the fee rule. The stub was missing. Write when on fee, and then 40 comes back. Do not put verify on every getter. Put it on send, because that is the behavior you want from the mailer. A real send should not happen in the test.
+By default, Mockito returns type defaults for unstubbed methods (`0` for `int`, `false` for `boolean`, `null` for objects). If `assertEquals(40, mailer.fee())` fails with `0`, it usually means the `when(mailer.fee()).thenReturn(40)` stub is missing rather than a bug in the fee logic. Reserve `verify` for important side effects like `send("Meera")` rather than every getter.
 :::

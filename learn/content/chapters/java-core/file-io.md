@@ -51,7 +51,7 @@ In `Files` methods ka default charset UTF-8 hota hai, isliye plain English text 
 
 ## Example
 
-Ek shabd ki file, phir do lines. Prints guess karo.
+Pehle example mein ek hi call se poori text file likhna aur padhna, aur doosre mein `BufferedReader` se ek-ek line padhna. Dono programs ka output guess karo.
 
 ```java NoteFile.java run
 import java.nio.file.Files;
@@ -98,75 +98,75 @@ Meera
 Rahul
 ```
 
-`note.txt` aur `lines.txt` alag naam hain. Har program ki apni temp directory hoti hai. `writeString` file ko replace karta hai. `readString` `hello` return karta hai, extra newline ke bina. Doosre program mein do `\n` text ko lines mein kaat te hain. `readLine` unhe hata deta hai. Try block reader band karta hai bhale kuch throw na ho. `main` `throws Exception` likhta hai taaki checked `IOException` ko jagah mile.
+`NoteFile` `note.txt` ko `"hello"` ke saath banata ya overwrite karta hai, aur `Files.readString(note)` bina koi extra newline jode wahi text wapas padhta hai. `LineRead` mein `\n` characters `"Meera\nRahul\n"` ko do lines mein baant dete hain, aur har `reader.readLine()` call bina trailing newline ke ek line deta hai. Try-with-resources block khatam hote hi `reader` apne aap band ho jata hai, aur checked `IOException` ko handle karne ke liye `main` par `throws Exception` likha hai.
 
-Khud try karo. Do `readLine` calls ke baad teesri call kya deti, aur kya sample use print karta hai?
+Khud try karo. `LineRead` mein un do `readLine()` calls ke baad teesri `readLine()` call kya return karegi, aur sample use print kyun nahi karta?
 
 :::answer
-null. Jab agli line na ho to readLine null return karta hai. Sample teesri baar call nahi karta, isliye null print nahi hota. Us null ko print karna ek aisi line jodta jo expected output mein nahi hai. Jo lines likhi hain, unhe padh kar ruko.
+Teesri call `null` return karegi, jisse `BufferedReader.readLine()` file ke end hone ka signal deta hai. Sample do calls ke baad ruk jata hai kyunki file mein sirf do hi lines hain; teesri baar call karke print karne par ek extra `null` line print ho jayegi.
 :::
 
 ## Common mistakes
 
-- Naye code mein `java.io.File` use karna jab yeh chapter `Path` sikhata hai.
-- Sochna ki `Path.of` file padh leta hai. Woh sirf naam banata hai.
-- Aakhir ke baad `readLine` call karke null print karna.
-- `BufferedReader` kholna aur kabhi band na karna.
-- Multi-gigabyte log pe `readString`. Reader use karo.
-- Absolute path jo ek laptop pe hai aur temp directory mein nahi.
+- Naye code mein `java.nio.file.Path` aur `Files` ke bajay purana `java.io.File` use karna.
+- Yeh maan lena ki `Path.of(...)` file ko open ya read karta hai—yeh sirf path ka reference banata hai.
+- File ke end ke baad bhi `null` check kiye bina `readLine()` call karna aur galti se `null` print kar dena.
+- `BufferedReader` ko try-with-resources ya `finally` close ke bina kholna, jisse file handles leak hote hain.
+- Badi log files par `BufferedReader` se line-by-line padhne ke bajay `Files.readString` call kar dena.
+- Relative paths ya configured directories ke bajay machine-specific absolute paths hardcode karna.
 
 ## Summary
 
-- **Path.** `Path.of("note.txt")` working directory mein file ka naam hai.
-- **Poora text.** `writeString` `hello` rakhta hai. `readString` use print karta hai.
-- **Lines.** `Meera\nRahul\n` do `readLine` calls se wapas aata hai.
-- **Close.** try-with-resources `BufferedReader` band karta hai.
-- **Checked.** `IOException` checked hai. Yeh `main` `throws Exception` likhta hai.
+- **`Path` location batata hai:** `Path.of("note.txt")` bina file khole working directory mein ek file ko refer karta hai.
+- **Whole-file helpers:** `Files.writeString` aur `Files.readString` chhoti text files ko ek hi call mein likh aur padh lete hain.
+- **Line-by-line reading:** `BufferedReader.readLine()` bina newline ke ek-ek line deta hai, aur file khatam hone par `null` return karta hai.
+- **Automatic closing:** `BufferedReader` ko hamesha try-with-resources mein rakhein taaki `close()` apne aap chale.
+- **Checked `IOException`:** `Files` methods `IOException` throw karte hain, isliye callers ko use catch karna ya `throws` declare karna padta hai.
 
-Aage ek chhota project reading log rakhta hai: titles disk pe, ek line ek, order mein wapas padhna.
+Agle chapter mein aap Date & Time (`LocalDate`, `LocalTime`, aur `LocalDateTime`) seekhenge taaki calendar dates aur timestamps ko sahi se represent kar sakein.
 
 ## Practice
 
-1. `Files.writeString(Path.of("note.txt"), "hello")` phir usi path pe `Files.readString`. Kya print hota hai?
+1. Aap `Files.writeString(Path.of("note.txt"), "hello")` chalate ho aur phir usi `Path` par `Files.readString` call karte ho. Kya print hoga?
 
 :::answer
-hello. writeString file ko us exact text se banata ya replace karta hai. readString wahi characters return karta hai. Argument mein extra newline nahi, isliye printed line ek shabd hai. Path working directory ke hisaab se relative hai, jo is run ke liye temp directory hai.
+`hello` print hoga. `Files.writeString` working directory mein `note.txt` ko usi exact text ke saath banata ya overwrite karta hai, aur `Files.readString` bina koi newline jode wahi characters return karta hai.
 :::
 
-2. File mein `Meera\nRahul\n` hai. try-with-resources ke andar do `readLine` calls. Kya print hota hai, aur reader kab band hota hai?
+2. Ek file mein `"Meera\nRahul\n"` likha hai, aur aap try-with-resources block ke andar do `readLine()` calls karte ho. Kya print hoga, aur reader kab band hoga?
 
 :::answer
-Meera, phir Rahul. readLine newline hata deta hai. Reader tab band hota hai jab try block khatam hota hai, kyunki try-with-resources close call karta hai. Sirf close karne wala finally nahi chahiye. Teesri readLine null deti aur is print ka hissa nahi hai.
+Pehli line par `Meera` aur doosri par `Rahul` print hoga, kyunki `readLine()` `\n` hata deta hai. `try` block khatam hote hi `BufferedReader` apne aap band ho jata hai, bina kisi alag `finally` block ke.
 :::
 
 ## Interview Q&A
 
 :::qa
-Path aur file ke contents mein farak kya hai?
+`Path` aur file ke contents mein kya farak hai?
 ---
-Path.of naam banata hai. Woh file nahi kholta aur bytes nahi rakhta. Files.writeString aur Files.readString woh calls hain jo disk ko chhu te hain. Path aisi file ki taraf ishara kar sakta hai jo abhi hai hi nahi. writeString use banata hai. Missing file pe readString IOException throw karta hai, khaas taur pe NoSuchFileException, jo IOException hai. Sample pehle likhta hai, isliye read ko text milta hai.
+`Path.of(...)` sirf ek file ya directory path ka reference banata hai—yeh file ko open nahi karta aur na hi uske bytes rakhta hai, aur file ka pehle se maujood hona bhi zaroori nahi hai. `Files.writeString` aur `Files.readString` disk ko chhoote hain (aur file na milne par `readString` `NoSuchFileException` throw karta hai, jo `IOException` ki subclass hai).
 :::
 
 :::qa
-readString kab, aur BufferedReader kab?
+`Files.readString` aur `BufferedReader` mein se kab kaun sa use karein?
 ---
-readString chhoti note ke liye hai jise aap ek string chahte ho. hello file wahi case hai. BufferedReader line-wise text ke liye hai, ya aisi file ke liye jise ek saath load nahi karna chahiye. readLine line break ke bina ek line deta hai, aur aakhir mein null. Files.lines lines ki stream hai aur stream chapter ke saath hai. Yeh chapter reader dikhata hai taaki close page pe ho.
+Chhoti text files (jaise chhota note ya config) ke liye `Files.readString` use karein jo ek `String` mein aaram se aa jaye. Badi files ya line-by-line processing ke liye `BufferedReader` use karein jahan aap poori file ek saath memory mein load nahi karna chahte—`readLine()` ek-ek line padhta hai aur end par `null` deta hai.
 :::
 
 :::qa
-Reader try-with-resources mein kyun hai?
+`BufferedReader` ko try-with-resources ke andar kyun kholna chahiye?
 ---
-Exceptions chapter ne yeh form har AutoCloseable ke liye sikhaya. BufferedReader ek hai. Close tab chalta hai jab block khatam hota hai, normal path pe bhi aur throw pe bhi. Sirf close call karne wala finally usi idea ki purani spelling hai. Band na hua reader file handle pakde rehta hai. Jo service har request pe ek khole aur close bhool jaaye, aakhir mein fail hoti hai. Sample ka block chhota hai aur phir bhi yeh form use karta hai, taaki aadat dikhe.
+`BufferedReader` `AutoCloseable` implement karta hai, isliye `try (BufferedReader reader = ...)` likhne se block khatam hote hi `close()` zaroor chalta hai—chahe normal exit ho ya exception aaye. Readers ko khula chhodne se OS file handles leak hote hain aur lambi chalne wali service fail ho sakti hai.
 :::
 
 :::qa
-main Exception throw kyun karta hai?
+In examples mein `main` `throws Exception` kyun declare karta hai?
 ---
-writeString, readString, aur newBufferedReader checked IOException throw karte hain. Kisi ko use catch karna hai ya declare karna hai. Sample main pe throws Exception likhta hai taaki chapter path aur lines pe focus kare. Service catch karti, log karti, aur decide karti ki retry karna hai ya nahi. Khali catch se exception nigal lena missing file chhupa deta. Exceptions chapter woh galti pehle se cover kar chuka hai.
+`Files.writeString`, `Files.readString`, aur `Files.newBufferedReader` sab checked `IOException` throw karte hain, jise Java mein ya toh catch karna padta hai ya `throws` declare karna padta hai. Examples ko chhota rakhne ke liye `main` par `throws Exception` likha hai, jabki production service ko `IOException` catch karke log ya handle karna chahiye.
 :::
 
 :::qa
-Path relative kyun hai?
+In examples mein `Path.of("note.txt")` jaise relative paths kyun use kiye gaye hain?
 ---
-Path.of("note.txt") working directory ke against resolve hota hai. Is site pe har program apni temp directory mein chalta hai, isliye file wahan banti hai aur uske saath mit jaati hai. Home folder jaisa absolute path build machine pe fail hoga, jahan woh folder hai hi nahi. Relative naam sample ko seedha rakhte hain. Path woh naam hai jo aapne chuna, woh machine nahi jisme aap login ho.
+Relative `Path` current working directory ke hisaab se resolve hota hai, jisse code alag-alag machines aur temporary directories mein bina badlav ke chal jata hai. Machine-specific absolute paths (jaise personal home folder) doosri machine ya build server par chalate hi fail ho jate hain.
 :::

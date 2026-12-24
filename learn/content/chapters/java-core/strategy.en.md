@@ -50,7 +50,7 @@ Which one should you pick? When the rule changes, pick Strategy, because the ref
 
 ## Example
 
-The price is `100`. Before you look at the output, guess what `FlatDiscount` returns on the first line and what `NoDiscount` returns on the second.
+Given a price of `100`, predict what `FlatDiscount` returns on the first line and what `NoDiscount` returns on the second.
 
 ```java PriceRule.java run
 public class PriceRule {
@@ -87,9 +87,9 @@ class NoDiscount implements Discount {
 100
 ```
 
-`flat` is a `FlatDiscount`. `apply(100)` does `100 - 15`, so the first line is `85`. `none` is a second object. `NoDiscount` returns the price, so the second line is `100`. There is no minus inside `main`. The minus is inside `FlatDiscount`. Both calls use the same price, so the difference is only the object.
+`flat.apply(100)` runs `100 - 15` to print `85`, while `none.apply(100)` returns `100` unchanged. Both calls pass the same price, and the subtraction lives inside `FlatDiscount` rather than `main`.
 
-The second program changes one variable. Before you look at the output, guess whether the second line is `100` or `85` when the `apply` line stays the same.
+The second program reassigns a single `Discount` variable. Predict whether the second line prints `100` or `85` while the `apply(100)` call stays identical.
 
 ```java SwapRule.java run
 public class SwapRule {
@@ -126,68 +126,68 @@ class NoDiscount implements Discount {
 100
 ```
 
-The first line is `85`, because the first object is the flat rule. After the assignment, the same variable holds a `NoDiscount`. The second `apply` is the same method and returns `100`. The caller's method was not edited. The reference changed. Without the interface that assignment does not compile, because a `NoDiscount` does not fit in a `FlatDiscount` variable.
+First `rule` holds `FlatDiscount` and prints `85`; after reassigning `rule` to `NoDiscount`, the identical `rule.apply(100)` call prints `100`. Because `rule` is typed as the `Discount` interface, swapping implementations requires no changes to the calling code—whereas typing `rule` as `FlatDiscount` would fail to compile when assigning `NoDiscount`.
 
-Try it yourself. Put a `NoDiscount` in the reference first and a `FlatDiscount` second. What are the two lines?
+Try it yourself: if you assign `NoDiscount` first and `FlatDiscount` second, what are the two printed lines?
 
 :::answer
-The first line is `100`, because `NoDiscount` returns the price. The second line is `85`, because `FlatDiscount` subtracts `15`. The `apply` line stays the same. Only the reference changes. The minus still does not move into `main`. It stays inside `FlatDiscount`.
+The first line is `100` (from `NoDiscount`) and the second line is `85` (from `FlatDiscount`). The `rule.apply(100)` call stays identical, only the reference changes, and the subtraction remains encapsulated inside `FlatDiscount`.
 :::
 
 ## Common mistakes
 
-- Treating the pattern as a library and hunting for a jar. The shape is ordinary classes.
-- Growing an `if` chain in the price method even when the rule changes.
-- Sticking the caller to the type `FlatDiscount`, so passing a `NoDiscount` stops the compile.
-- Calling this method call faster or cheaper than an `if` chain. The reason is the swap, not speed.
-- Writing the minus back in `main`, so the rule object has no work left.
+- Mistaking the Strategy pattern for an external library or jar; it is just ordinary classes, interfaces, and method dispatch.
+- Growing an `if-else` chain inside the pricing method even when rules change frequently.
+- Typing the caller's variable as `FlatDiscount` instead of `Discount`, which blocks assigning `NoDiscount`.
+- Claiming Strategy is faster or cheaper than an `if` chain; it is chosen for extensibility, not speed.
+- Moving the subtraction back into `main`, leaving the strategy object with no real work.
 
 ## Summary
 
-- **Separate rule.** Strategy keeps the rule in its own class, and the caller only calls `apply`.
-- **Swap.** Change the reference. Do not change the method. On price `100`, flat returns `85` and none returns `100`.
-- **Slot.** The variable's type is `Discount`, so the second rule sits in that variable without an edit to the caller's line.
-- **Not speed.** This is an ordinary method call, and it does not promise to be faster or cheaper than an `if` chain.
-- **One rule.** A new `if` chain inside the class brings the old problem back, so a new rule needs a new class.
+- **Encapsulated rules.** Strategy places each discount rule in its own class while the caller invokes `apply` through the `Discount` interface.
+- **Swapping references.** Reassigning the `Discount` reference swaps the behavior without editing the calling method (`85` then `100` on price `100`).
+- **Interface typing.** Typing the variable as `Discount` rather than a concrete class allows any implementation to fit in the same slot.
+- **Flexibility over speed.** Method dispatch is ordinary and allocates a small rule object, trading that minor cost for clean separation.
+- **One rule per class.** Putting an `if` chain inside one rule class brings back the original problem; each new rule belongs in its own class.
 
 The next chapter is Builder, where size and cheese fill in their own methods and `build` joins them.
 
 ## Practice
 
-1. The price is `100`. `FlatDiscount` runs first, then `NoDiscount`. What do the two lines print, and where is the minus written?
+1. With price `100`, `FlatDiscount` runs first and `NoDiscount` runs second. What are the two printed lines, and where does the subtraction live?
 
 :::answer
-The first line is `85`, because `FlatDiscount` subtracts `15`. The second line is `100`, because `NoDiscount` returns the price. The minus is not in `main`. It is inside `FlatDiscount.apply`. `main` only calls `apply` on the interface, so the second object can be swapped in.
+The first line is `85` (`FlatDiscount` subtracts `15`) and the second is `100` (`NoDiscount` returns `price` unchanged). The subtraction lives inside `FlatDiscount.apply`, not `main`, because `main` only calls `apply` on the `Discount` interface.
 :::
 
-2. The variable in `main` has type `FlatDiscount` and you pass a `NoDiscount`. What does the compile do, and how does `Discount` avoid that?
+2. If `main` declares its variable as `FlatDiscount` and you try to assign `new NoDiscount()`, what happens at compile time, and how does `Discount` fix it?
 
 :::answer
-The compile stops, because a `FlatDiscount` variable cannot hold a `NoDiscount`. `Discount` is the slot both classes sit in, because both provide `apply`. When the variable's type is `Discount`, the assignment works and the call stays `apply`. Sticking to the concrete type blocks the swap.
+The code fails to compile because a `FlatDiscount` variable cannot hold a `NoDiscount` instance. Typing the variable as the `Discount` interface allows both classes to fit in the same slot while keeping the call as `apply`.
 :::
 
 ## Interview Q&A
 
 :::qa
-Is Strategy a library, or a shape of ordinary classes?
+Is Strategy a library, or a way of structuring ordinary classes?
 ---
-Strategy is the name of a shape made from ordinary classes. It is not a jar and it is not a new keyword. Class, interface, and method already exist. The name exists so two people can point at the same shape in an interview. The rule is an object, and the caller calls apply.
+Strategy is a design pattern—a named structure built from ordinary classes, interfaces, and methods rather than a jar or keyword. Naming the pattern gives teammates a shared vocabulary when a caller invokes `apply` on interchangeable rule objects.
 :::
 
 :::qa
-What swaps in Strategy, and why does the price method stay the same?
+What changes in Strategy, and why does the pricing call stay the same?
 ---
-The Discount reference swaps. FlatDiscount subtracts 15 in apply, and NoDiscount returns the price. main treats both as Discount, so the apply line stays the same. If main is stuck on the concrete class, the compile stops as soon as you pass the second rule. The interface is the slot the new rule sits in.
+The `Discount` reference changes (`FlatDiscount` subtracts `15`, `NoDiscount` returns the price unchanged), while `main` keeps calling `rule.apply(100)`. Typing the variable as the `Discount` interface lets you swap implementations without editing the caller, whereas typing it as `FlatDiscount` would block assigning `NoDiscount`.
 :::
 
 :::qa
-Why is this method call not faster or cheaper than an if chain?
+Why is Strategy not faster or cheaper than an if-else chain?
 ---
-This is an ordinary method call. The object's class picks the body, and the compiler only checks that apply exists on the variable. An if chain can be short too. The extra object is the cost of each rule, not a prize. You pick Strategy because a new rule does not open the caller's line. Speed is not the reason for this choice.
+Calling `rule.apply(100)` is ordinary dynamic dispatch, and each rule requires a small object, so it is no faster than a short `if` chain. You choose Strategy so adding new rules does not require opening and editing the caller, not for performance.
 :::
 
 :::qa
-If FlatDiscount grows several if branches inside it, does the shape survive?
+If FlatDiscount accumulates multiple if branches inside it, does Strategy still hold?
 ---
-The name can stay Strategy, but the work turns back into a chain. A rule class should hold one rule, so a new rule is a new class. The caller writes a concrete name only at new. The rest of the code stays on the interface. If the minus moves back into main, the object has no work left.
+While the class might still carry the name, cramming multiple rules into an `if` chain inside one class defeats the pattern's purpose. Each rule class should represent one rule so new rules are added as new classes, keeping concrete names out of the caller except at creation.
 :::

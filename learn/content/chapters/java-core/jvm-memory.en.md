@@ -59,7 +59,7 @@ The collector's roots are the stack frames and static fields that still point at
 
 ## Example
 
-A local and a field, then `final` and `finally`. Guess the lines.
+First we compare a local primitive with a heap-allocated object, and then we check how `final` and `finally` behave. Predict the output before reading below.
 
 ```java WhereLives.java run
 public class WhereLives {
@@ -105,75 +105,75 @@ try
 finally
 ```
 
-`local` is in the frame. `box` is a reference. `box.n` is a field on the heap. Both values are 3. `pass` is final. The print is 40. A second assignment does not compile. Try prints try. Finally prints finally. There is no exception and no catch. `finalize` is in none of the programs.
+In `WhereLives`, `local` lives directly in `main`'s stack frame, whereas `box` holds a reference to the `Box` object on the heap whose field `n` is `3`—so both print `3` from separate storage. In `FinalThree`, `pass` is marked `final`, so it prints `40` and any second assignment would fail to compile. The `try` block prints `try`, and `finally` always runs afterward to print `finally` even with no `catch` or exception. Neither program uses `finalize`.
 
-Try it yourself. `final int pass = 40`. What is printed? What happens if the next line is `pass = 0`?
+Try it yourself: with `final int pass = 40`, what is printed, and what happens if the next line tries to assign `pass = 0`?
 
 :::answer
-40 is printed. pass = 0 does not compile. final allows one assignment. finally is a different word. The block after try still runs and prints finally. finalize is the third word. You do not call it to free the Box.
+`40` is printed, and `pass = 0` fails to compile because `final` allows only one assignment. `finally` is a completely different keyword—the block after `try` always runs and prints `finally`. `finalize` is the third keyword, a deprecated collector hook that you should never call to free objects like `Box`.
 :::
 
 ## Common mistakes
 
-- Saying the `Box` lives inside the local variable. The local holds a reference.
-- Calling `System.gc` and expecting a line of output from the collector.
-- Running unbounded recursion to "show" a stack overflow.
-- Treating `finalize` as the way to close a file.
-- Returning from `finally` and hiding the value from try.
-- Assigning a `final` local a second time.
+- Saying the `Box` object itself lives inside the local variable; the stack frame holds only a reference to the heap object.
+- Calling `System.gc()` and expecting deterministic output or immediate collection.
+- Writing unbounded recursion to "demonstrate" `StackOverflowError`, which simply crashes the thread.
+- Relying on `finalize` to close files or release resources instead of `try-with-resources`.
+- Returning a value from a `finally` block, which silently overwrites the return value or exception from `try`.
+- Attempting to reassign a `final` local variable after its initial assignment.
 
 ## Summary
 
-- **Local.** `int local = 3` lives in the frame. The print is 3.
-- **Heap.** `new Box(3)` is an object. `box.n` is also 3.
-- **final.** `pass` is 40. A second assignment does not compile.
-- **finally.** The block prints finally after try, even with no catch.
-- **finalize.** It is deprecated. It is not a close method. This chapter does not call it.
+- **Stack local.** `int local = 3` lives inside `main`'s stack frame and prints `3`.
+- **Heap object.** `new Box(3)` allocates an object on the heap, and `box.n` also prints `3`.
+- **`final`.** `pass` stays `40` because `final` rejects any second assignment at compile time.
+- **`finally`.** The `finally` block runs after `try` and prints `finally`, even without a `catch` block.
+- **`finalize`.** A deprecated `Object` method that is not a close mechanism and is never called here.
 
-Next, `var` asks the compiler to read a local's type from the first value. The type stays fixed after that.
+Next, `var` asks the compiler to infer a local variable's type from its initializer, keeping that type fixed afterward.
 
 ## Practice
 
-1. `int local = 3` and `new Box(3)` with field `n`. What are the two printed lines? Where does the object live?
+1. Given `int local = 3` and `new Box(3)` with field `n`, what are the two printed lines and where does each live?
 
 :::answer
-3, then 3. The local int is in main's frame. The Box is on the heap, and box holds the reference. The two 3s are different values. When main returns, the frame goes. The Box can be taken back once nothing reachable points at it. The sample does not call the collector.
+`3`, followed by `3`. The local `int` lives inside `main`'s stack frame, whereas the `Box` object lives on the heap and `box` holds a reference to it. When `main` returns, the stack frame is popped and `Box` becomes eligible for garbage collection once no reachable reference points to it.
 :::
 
-2. `final int pass = 40`, then a try that prints try and a finally that prints finally. What are the three lines? Why is finalize not one of them?
+2. Given `final int pass = 40`, followed by a `try` block printing `try` and a `finally` block printing `finally`, what are the three printed lines and why is `finalize` not involved?
 
 :::answer
-40, try, finally. final blocks a second assignment. finally runs on the way out of try. finalize is a deprecated method the collector might call. This program does not override it and does not call it. A file is closed with try-with-resources. The file chapter already used that form.
+`40`, `try`, and `finally`. `final` prevents a second assignment to `pass`, and `finally` executes unconditionally when leaving `try`. `finalize` is a deprecated collector hook that this program neither overrides nor calls; files and readers are closed with `try-with-resources` instead.
 :::
 
 ## Interview Q&A
 
 :::qa
-Where does a local int live, and where does the Box live?
+Where does a local int live, and where does a Box object live?
 ---
-The int lives in main's stack frame. new Box allocates the object on the heap, and the local variable box holds the reference. Printing local and box.n gives 3 and 3. They are not the same storage. When main returns, the frame is removed. The object stays until no reachable reference points at it. The collector takes back what it cannot reach, on its own schedule.
+The primitive `int` lives directly in `main`'s stack frame, while `new Box(3)` allocates the `Box` object on the heap and `box` holds the reference to it in the stack frame. Printing `local` and `box.n` outputs `3` and `3` from separate memory areas. When `main` returns, the stack frame disappears, and the heap object remains until no reachable reference points to it and the garbage collector reclaims it.
 :::
 
 :::qa
 What is the difference between final, finally, and finalize?
 ---
-final on a local allows one assignment. final int pass = 40 prints 40, and pass = 0 does not compile. finally is the block that runs when try finishes, so the sample prints try and then finally. finalize is a deprecated method on Object that the collector may call before taking the object back. It is not a close method. It may never run. This chapter does not call it. Close a reader with try-with-resources.
+`final` restricts a local variable to a single assignment (`final int pass = 40` prints `40`, and `pass = 0` fails to compile). `finally` is a block that always executes when exiting `try` (printing `try` then `finally`). `finalize` is a deprecated `Object` method that the garbage collector might call before reclaiming an object, though it is not guaranteed to run promptly—never use it to close resources; use `try-with-resources` instead.
 :::
 
 :::qa
 What is a GC root?
 ---
-A root is a place the collector treats as live: references in a stack frame, and static fields. From those it follows fields to other objects. An object with no path from a root is unreachable and may be taken back. Dropping the last variable that pointed at the Box makes the Box unreachable. That does not mean the memory was freed on that line. System.gc is a hint, not a print statement, and this sample does not call it.
+A GC root is a starting point the garbage collector considers live, such as references in active stack frames and static fields. The collector traces references outward from those roots, and any heap object unreachable from all roots is eligible for reclamation. Dropping the last reference to `Box` makes it unreachable, though collection happens on the JVM's schedule rather than immediately on that line.
 :::
 
 :::qa
-Why not demo StackOverflowError with recursion?
+How do StackOverflowError and OutOfMemoryError differ?
 ---
-A method that calls itself with no base case fills stack frames until the thread dies with StackOverflowError. That is a crash, not an example with stable output. OutOfMemoryError is the heap filling with objects that are still reachable. The two errors are different, and neither appears in a program this site runs. Show the local and the heap object. Explain the crash in words.
+`StackOverflowError` occurs when a thread's call stack fills up—for example, from infinite recursion without a base case—whereas `OutOfMemoryError` occurs when the heap fills up with live, reachable objects that the collector cannot reclaim. Both crash the thread or application rather than producing stable demo output, so we explain them conceptually rather than running an infinite recursion.
 :::
 
 :::qa
 Why is finalize the wrong place to close a file?
 ---
-The collector calls it if it calls it, and not at the moment you have finished reading. The process can exit with the file still open. That is why finalize is deprecated. try-with-resources runs close when the block ends, on success and on a throw. The file chapter used that form for a BufferedReader. final and finally are the words you use. finalize is the word you recognize and leave alone.
+Garbage collection runs on its own schedule—or may not run at all before the JVM exits—so relying on `finalize` can leave files open indefinitely. That unpredictability is why `finalize` is deprecated. `try-with-resources` deterministically calls `close()` as soon as the block exits, whether normally or via an exception.
 :::

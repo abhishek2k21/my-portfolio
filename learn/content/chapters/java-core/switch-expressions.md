@@ -49,7 +49,7 @@ Integer division maayne rakhti hai. 86 / 10 = 8 hai. 8.6 nahi. Case digit hai. R
 
 ## Example
 
-Marks se grade, phir din se khana. Lines guess karo.
+Yahan do switch expressions hain: pehla `marks` ko letter grade mein badalta hai, aur doosra `Day` enum ko meal mein. Output lines guess karein.
 
 ```java GradeSwitch.java run
 public class GradeSwitch {
@@ -96,75 +96,75 @@ enum Day { MON, TUE }
 dal
 ```
 
-86 ko 10 se bhaag 8 hai. Isliye arm B hai. A arm nahi chalti. Default bhi nahi chalta. Tuesday dal chunta hai. Monday rice chunta. Enum switch mein default nahi hai kyunki `MON` aur `TUE` dono likhe hain. Bina `break` wala colon switch alag program hai. Yeh files use nahi chalate.
+`GradeSwitch` mein integer division se `86 / 10` `8` deta hai, isliye `case 8 -> "B"` chalta hai aur na `"A"` arm chalti hai aur na `default`. `DaySwitch` mein `Day.TUE` `case TUE -> "dal"` se match hota hai, aur `default` ki zaroorat isliye nahi hai kyunki dono constants (`MON` aur `TUE`) likhe gaye hain.
 
-Khud try karo. `marks` 86 hai. `marks / 10` kya chunta hai? Kya print hota hai?
+Khud try karo: `marks` `86` hai. `marks / 10` kya chunta hai, aur kya print hota hai?
 
 :::answer
-8, aur print B hai. Integer division remainder gira deti hai. case 8 -> "B" akeli arm hai jo chalti hai. default mein girta nahi. 90 case 9 hota aur A print karta. Sample 90 use nahi karta.
+Yeh `8` chunta hai (kyunki integer division remainder hata deti hai) aur `B` print karta hai. Sirf `case 8 -> "B"` chalta hai aur `default` mein fall through nahi hota (`90` hone par `case 9` chalta aur `A` print hota).
 :::
 
 ## Common mistakes
 
-- Colon switch mein gayab `break`, aur doosri arm ka chalna.
-- Ek switch mein `:` aur `->` milana.
-- Arm ke andar `return` jab `yield` chahiye tha.
-- `int` switch bina `default` ke.
-- Yeh maan lena ki 86 / 10 = 9 hai kyunki 86 90 ke kareeb lagta hai.
-- Is chapter mein pattern `case Student student`. Woh sealed types ka intezaar karta hai.
+- Classic colon switch mein `break` bhool jaana, jisse execution agli case mein gir jaati hai.
+- Ek hi `switch` ke andar `:` aur `->` syntax ko mix karna.
+- Switch expression ke block arm mein `yield` ke bajaye `return` likhna (`return` poore method se bahar nikal deta hai).
+- Bina `default` branch ke `int` switch expression likhna.
+- Yeh maan lena ki `86 / 10` round hokar `9` ban jayega, jabki integer division use `8` par truncate karti hai.
+- Unsealed type par `case Student student` jaisa pattern likhne ki koshish karna (sealed types par pattern switches agle chapter mein aate hain).
 
 ## Summary
 
-- **Arrow.** `case 8 -> "B"` 86 ke liye akeli arm hai. Print B hai.
-- **Stop.** Arrow form ek case ke baad rukta hai. A arm aur default nahi chalte.
-- **yield.** Block arm apni value `yield` se deti hai. Gayab break se nahi.
-- **Enum.** Monday rice hai aur Tuesday dal. Dono constants ke naam hain.
-- **Colon.** Classic form ab bhi `break` maangta hai. Yeh programs use nahi karte.
+- **Arrow syntax:** `case 8 -> "B"` `86 / 10` se match hota hai aur bina `break` ke `B` print karta hai.
+- **No fall-through:** Har arrow arm ek result dekar turant `switch` se bahar aa jaati hai.
+- **Block arms:** Multi-statement `{ ... }` arm se value return karne ke liye `yield` use karein.
+- **Exhaustive enums:** Sabhi enum constants (`MON` aur `TUE`) likhne par `default` ki zaroorat nahi rehti.
+- **Classic colon form:** Purane colon form mein fall-through rokne ke liye ab bhi `break` zaroori hai.
 
-Aage text block ek se zyada line pe query rakhta hai. Har line ki shared indent hatt jaati hai. Runtime value bahar se jodi jaati hai.
+Aage text blocks aapko source code mein multi-line strings saaf likhne dete hain aur common incidental indentation apne aap hata dete hain.
 
 ## Practice
 
-1. `marks` 86 hai. Switch `marks / 10` pe hai, `case 8 -> "B"` ke saath. Kya print hota hai? Kya default chalta hai?
+1. `marks` `86` hai aur switch `marks / 10` par `case 8 -> "B"` ke saath chalta hai. Kya print hoga, aur kya `default` chalega?
 
 :::answer
-B. Integer division mein 86 / 10 = 8 hai, isliye case 8 chalti hai. Arrow form agli case mein nahi girta, isliye default nahi chalta aur C print nahi hota. case 10, 9 90s aur 100 ke liye alag arm hai. Bina break wala colon form aage gir sakta tha. Yeh nahi girta.
+`B`. Integer division se `86 / 10 = 8` milta hai, isliye `case 8 -> "B"` chalkar turant ruk jata hai—`default` nahi chalta aur `C` print nahi hota (bina `break` wale colon switch ke ulta, arrow switch kabhi fall through nahi karta).
 :::
 
-2. `Day.TUE` `MON` pe rice aur `TUE` pe dal switch karta hai, bina default. Kya print hota hai? Default optional kyun hai?
+2. `Day.TUE` bina `default` ke `MON` par `"rice"` aur `TUE` par `"dal"` deta hai. Kya print hoga, aur `default` optional kyun hai?
 
 :::answer
-dal. Enum ke constants ka fixed set hota hai. MON aur TUE is Day ki har value cover karte hain, isliye compiler switch bina default ke maanta hai. Baad mein naya constant jodna is switch ko compile fail kara deta hai jab tak nayi arm na likho. Yeh us default se safe hai jo naya din chhupa de.
+`dal`. Kyunki `Day` ek `enum` hai jiske constants ka fixed set hai aur `MON` tatha `TUE` dono likhe hain, compiler maan leta hai ki switch `default` ke bina bhi poora hai. Baad mein naya constant jodne par compile error aayega jab tak aap uski arm na jodein.
 :::
 
 ## Interview Q&A
 
 :::qa
-Arrow form ko break kyun nahi chahiye?
+Arrow form ko break ki zaroorat kyun nahi hoti?
 ---
-Har -> arm ek result hai. Phir switch khatam hai. case 8 -> "B" B assign karta hai aur default mein nahi jata. Classic colon form agli case mein gir sakta hai jab tak break na aaye. Gayab break extra lines print karta hai, ya do baar assign karta hai. Dono forms ab bhi hain. Is chapter ka naya code arrows use karta hai. Colon rakho to break rakho. Ek switch mein dono styles mat milao.
+Har `->` arm ek result dekar turant `switch` ko khatam kar deti hai, isliye `case 8 -> "B"` `"B"` assign karke `default` mein nahi jaati. Classic colon form (`case 8:`) `break` milne tak agli cases mein girti rehti hai, jisse `break` bhoolne par bug aa jata hai. Naye code mein hamesha `->` use karein aur ek hi `switch` mein `:` aur `->` mix na karein.
 :::
 
 :::qa
-yield kis liye hai?
+yield kis liye use hota hai?
 ---
-Ek expression wali arm khud value hai. "B" ko yield nahi chahiye. Block arm ke statements hain. Use kehna padta hai kaun si value bahar aati hai. yield "C" woh value hai. return method chhod deta hai. Woh switch ko value dekar khatam nahi karta. Sample ka default yield use karta hai. 86 ke liye woh select nahi hota. Chuni hui arm ek line wali B hai. Print B hai.
+Jab switch expression ki arm ek single expression ho jaise `"B"`, toh kisi keyword ki zaroorat nahi hoti. Jab arm mein `{ ... }` block ke andar kai statements hon, toh `yield` batata hai ki us arm se kaun si value bahar aayegi (jaise `default -> { yield "C"; }`). Wahan `return` kabhi mat likhein, kyunki `return` switch ko value dene ke bajaye poore method se bahar nikal deta hai.
 :::
 
 :::qa
-default kab chhod sakte ho?
+Switch expression mein default kab chhod sakte hain?
 ---
-Jab selector ke type ki values aapne poori likh di hon. MON aur TUE wala enum Day un do arms se cover hai. Isliye DaySwitch mein default nahi hai. Tuesday dal print karta hai. int band set nahi hai. Isliye GradeSwitch ko default chahiye. Enum mein constant jodoge to jo switch pehle complete tha woh compile rukega jab tak arm na jodo. Woh failure hi feature hai.
+Jab switch selector type ki har possible value ko cover kar le. `DaySwitch` mein `Day` ke paas sirf `MON` aur `TUE` hain, isliye dono ko likhne se `default` ki zaroorat nahi rehti—aur baad mein `WED` jodne par compiler aapko error dekar yaad dila dega. `int` ki saari values nahi likhi ja saktin, isliye `GradeSwitch` mein `default` zaroori hai.
 :::
 
 :::qa
-86 B kyun hai, A nahi?
+86 ke liye grade A ke bajaye B kyun aata hai?
 ---
-Switch marks / 10 pe hai. 86 ko 10 se integer division 8 deti hai. case 8 B se milta hai. case 9 aur case 10 A se milte hain. Woh 90 se upar ke marks hain. Remainder switch se pehle gir jata hai. case 86 -> "B" bhi B print karta, par woh poore band ko group nahi karta. Sample das ke hisaab se group karta hai. 86 ke liye B print hota hai.
+Kyunki switch `marks / 10` par chal raha hai. Integer division `86 / 10` ko `8` par truncate karti hai, jo `case 8 -> "B"` se match hota hai. Sirf `90` aur usse upar ke marks (`9` ya `10`) hi `case 10, 9 -> "A"` se match hote hain.
 :::
 
 :::qa
-Yeh chapter baad ke liye kya chhodta hai?
+Sealed-classes chapter ke liye kis tarah ka switch chhoda gaya hai?
 ---
-Jo switch type se mile, jaise case Student student -> student.name(), use sealed type chahiye. Compiler ko permitted set jaanna hai. Woh sealed chapter hai. Yeh chapter int pe switch karta hai. Enum constant pe bhi. Result String hai jise aap print karte ho. In programs mein pattern variables nahi hain. Arrow aur yield woh tools hain jo aap aage le jaate ho.
+Types par pattern-matching switches—jaise `case Student student -> student.name()`—jinhein `sealed` interfaces chahiye hote hain taaki compiler har permitted subtype ko jaan sake. Yeh chapter `->` aur `yield` ke saath constant `int` aur `enum` switch expressions par focus karta hai.
 :::

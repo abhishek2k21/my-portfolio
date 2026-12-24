@@ -47,7 +47,7 @@ Constructor chahe toh doosre methods call kar sakta hai, lekin woh methods tab c
 
 ## Example
 
-Ek constructor dono fields set karta hai. `main` ke aage badhne se pehle print karta hai. Dono lines ka order guess karo.
+Yahan constructor dono fields set karta hai aur `main` ke aage badhne se pehle `"ready"` print karta hai. Dono output lines ka order guess karo.
 
 ```java NewStudent.java run
 public class NewStudent {
@@ -81,9 +81,9 @@ ready
 Meera 86
 ```
 
-`new` pehle constructor mein jata hai. Assignments arguments ko fields mein rakhte hain. Print constructor ki aakhri line hai. `ready` `new` ke return se pehle aata hai. Phir `line` woh fields padhti hai. `new Student()` ab compile nahi hoga. Khali default chala gaya. Fix woh do arguments hain jo yeh constructor maangta hai.
+`new` pehle constructor chalata hai, `"Meera"` aur `86` store karta hai, aur `meera` ko reference return karne se pehle `"ready"` print karta hai. Uske baad `meera.line()` un stored fields ko padhta hai. Yaad rahe: ab `new Student()` compile nahi hoga kyunki apna constructor likhne se compiler ka khali default constructor hatt chuka hai.
 
-Do constructors, `this` nahi. Years guess karo.
+Agle example mein do overloaded constructors hain—ek argument `year` ko `1` rakhta hai, aur do arguments diya gaya `year` rakhte hain. Output lines guess karo.
 
 ```java TwoGates.java run
 public class TwoGates {
@@ -123,75 +123,77 @@ Meera 1
 Rahul 3
 ```
 
-Ek-argument wala constructor year `1` likh deta hai. Do-argument wala woh year rakhta hai jo aapne diya. Dono `name` assign karte hain. Dohrava woh cheez hai jo agla chapter `this(...)` se hatayega. Aaj overload kaafi hai. Argument count constructor chunta hai, jaise `fee` ne method chuni thi.
+Compiler `new` ke arguments ki ginti dekh kar choose karta hai ki kaun sa constructor chalega (agle chapter mein `this(...)` se repeated `name = ...` assignment bhi hatt jaayegi).
 
-Khud try karo. Aap `Student(String studentName, int studentMarks)` jodte ho aur phir `new Student()` likhte ho. Kya hota hai? Sabse chhota fix kya hai jo phir bhi naam set kare?
+### Khud try karo
+
+Aap `Student(String studentName, int studentMarks)` likhte ho aur phir `new Student()` call karte ho. Kya hoga, aur sabse chhota fix kya hai jo naam bhi set kare?
 
 :::answer
-new Student() compile nahi hota. Constructor likhne se woh khali wala hat gaya jo compiler deta tha. Sabse chhota fix jo naam set kare new Student("Meera", 0) hai. Ya doosra constructor jo sirf naam le aur marks ka default assign kare. Purana khali new tab wapas aata hai jab aapne jo constructor likhe woh sab hata do.
+`new Student()` compile nahi hoga kyunki apna constructor likhne se compiler ka automatic khali constructor hatt gaya hai. Sabse chhota fix hai dono arguments pass karna (`new Student("Meera", 0)`), ya ek doosra one-argument constructor add karna jo sirf naam le aur marks ka default set kare.
 :::
 
 ## Common mistakes
 
-- Constructor ke aage `void` ya `int` lagana, jo use method bana deta hai aur `new` use nahi chalati.
-- Apna arguments wala constructor likhne ke baad bhi `new Student()` chalne ki ummeed.
-- `new` ke baad `main` mein fields set karke use constructor kehna. Constructor woh block hai jiska naam class se milta hai.
-- Assignments do constructors mein copy karke unhe alag hone dena. Agle chapter ka `this(...)` fix hai, aur abhi use nahi hota.
-- Parameters ko `name` aur `marks` kehna aur `name = name` likhna. Yeh chapter `studentName` use karta hai taaki left side field ho.
-- Constructor ke beech mein bhari kaam, ya aisi methods call karna jo har field set hone ki ummeed rakhein.
+- Constructor ke aage `void` ya `int` laga dena: isse woh ek normal method ban jaata hai jise `new` kabhi call nahi karta.
+- Parameters wala constructor likhne ke baad bhi `new Student()` ke chalne ki ummeed rakhna.
+- `new` ke baad `main` mein fields assign karke use constructor samajhna: constructor ka naam class se match karta hai aur woh `new` pe apne aap chalta hai.
+- Overloaded constructors mein assignments baar-baar copy karna, bajaye `this(...)` se chain karne ke (jo agle chapter mein aayega).
+- Parameters ka naam `name` aur `marks` rakh kar `name = name;` likhna, jisse fields apni default values pe hi reh jaate hain.
+- Constructor ke andar heavy kaam karna ya aise methods call karna jo maan lein ki saare fields pehle se set ho chuke hain.
 
 ## Summary
 
-- **new pe chalta hai.** Constructor shuruaati fields set karta hai aur caller ko object milne se pehle khatam hota hai.
-- **Return type nahi.** Naam ke aage type use method bana deti hai. `new` us method ko nahi bulati.
-- **Default chala gaya.** Compiler ka khali constructor tab hai jab aap koi na likho.
-- **Overload.** Do constructors alag parameter lists ke saath. Arguments chunte hain kaun chale.
-- **Naam.** Is chapter mein parameter ke naam fields se nahi milte, isliye assignment saaf hai.
+- **Runs on `new`:** Constructor shuruaati fields set karta hai aur `new` ke object reference return karne se pehle poora hota hai.
+- **No return type:** Naam ke aage return type (yahan tak ki `void` bhi) lagane se woh method ban jaata hai jise `new` ignore karta hai.
+- **Default disappears:** Compiler khali constructor tabhi banata hai jab aapne khud koi constructor na likha ho.
+- **Overloading:** Alag parameter lists wale multiple constructors callers ko alag tarikon se object initialise karne dete hain.
+- **Parameter names:** `studentName` jaise alag naam rakhne se field shadowing nahi hoti (jab tak aap `this` na seekh lo).
 
-Agla chapter `this` hai. `this` us object ko kahega jo ban raha hai. `this(...)` ek constructor ko doosre se call karega. Woh call pehli line honi chahiye.
+Agle chapter mein aap **`this`** seekhoge, jo current object ko refer karta hai aur `this(...)` se ek constructor ko doosre constructor se call karne deta hai.
 
 ## Practice
 
-1. Class mein sirf `Student(String studentName, int studentMarks)` hai. `new Student("Meera", 86)` kya print karta hai agar constructor `ready` print kare aur phir `main` `line()` print kare? `ready` pehle kyun hai?
+1. Class mein sirf `Student(String studentName, int studentMarks)` hai. Agar constructor `ready` print kare aur `main` uske baad `line()` print kare, to `new Student("Meera", 86)` kya print karega aur `ready` pehle kyun aata hai?
 
 :::answer
-Output ready hai, phir Meera 86. new constructor ko aakhir tak chalata hai usse pehle ke reference return kare, isliye constructor ke andar ki print pehle hoti hai. line woh fields padhti hai jo constructor ne rakhe. new Student() is class pe compile nahi hota, kyunki khali constructor ab nahi hai.
+Output mein pehle `ready` aur phir `Meera 86` print hoga. `new` `main` ko object reference return karne se pehle poora constructor chalata hai, isliye constructor ka print `main` ke `line()` call karne se pehle hota hai.
 :::
 
-2. `Student(String studentName)` `year` ko `1` karta hai, aur `Student(String studentName, int studentYear)` year store karta hai. `new Student("Meera")` aur `new Student("Rahul", 3)` `year` mein kya rakhte hain?
+2. `Student(String studentName)` `year` ko `1` set karta hai, aur `Student(String studentName, int studentYear)` diya gaya `year` store karta hai. `new Student("Meera")` aur `new Student("Rahul", 3)` `year` mein kya rakhenge?
 
 :::answer
-Meera ka year 1 hai, ek-argument wale constructor se. Rahul ka year 3 hai, do-argument wale se. Naam dono bodies mein assign hota hai, wahi dohrav jo agle chapter mein this(...) hatayega. Compiler argument count se chunta hai. Boolean flag zaroori nahi.
+Meera ka `year` `1` hoga (one-argument constructor se) aur Rahul ka `year` `3` hoga (two-argument constructor se)—jise compiler bina kisi boolean flag ke argument count dekh kar choose karta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Constructor method se alag kaise hai?
+Constructor method se kaise alag hota hai?
 ---
-Constructor ka naam class jaisa hota hai aur return type nahi hota. new use shuruaati fields set karne ke liye chalata hai. Method ka return type hota hai, void samet, aur aap use baad mein naam se call karte ho. void Student(...) method hai, isliye new use nahi chalati. Constructor new ke reference return karne se pehle khatam hota hai. Uske andar ki print caller ke use se pehle dikhti hai.
+Constructor ka naam bilkul class ke naam jaisa hota hai, iska koi return type (`void` bhi nahi) nahi hota, aur yeh `new` pe fields initialise karne ke liye apne aap chalta hai. Method ka ek return type (`void` samet) hota hai aur use baad mein explicit call kiya jaata hai—`Student(...)` ke aage `void` lagane se woh method ban jaata hai jise `new` ignore karta hai.
 :::
 
 :::qa
-Default constructor kab gayab hota hai?
+Default constructor kab gayab ho jaata hai?
 ---
-Compiler public khali constructor tab likhta hai jab aap koi na likho. Jo pehla constructor aap likhte ho, chahe ek argument wala ho, default hata deta hai. new Student() phir compile nahi hota. Fix woh arguments dena hai jo aapne declare kiye. Ya zero-argument constructor khud likhna agar khali shuruaat ab bhi imaan daar ho. Jab tak aapka koi constructor maujood hai, compiler wala version wapas nahi aata.
+Compiler ek public zero-argument constructor tabhi deta hai jab aapne **koi bhi** constructor na likha ho. Jaise hi aap apna koi constructor define karte ho, default constructor gayab ho jaata hai aur `new Student()` compile nahi hota jab tak aap khud zero-argument constructor na likho.
 :::
 
 :::qa
-Kya constructors overload ho sakte hain, aur kaun chunta hai?
+Kya constructors overload ho sakte hain, aur Java kaise chunta hai?
 ---
-Haan. Alag parameter lists wale do constructors overload hain, wahi rule jo fee(int) aur fee(int, int) ka hai. new Student("Meera") ek-argument wali body chalata hai aur year 1 rakh sakta hai. new Student("Rahul", 3) doosri chalata hai. Compiler new ke arguments se chunta hai. Sirf return type se alag hona yahan mumkin nahi, kyunki constructor ka return type hota hi nahi.
+Haan—methods ki tarah ek class mein alag parameter lists wale multiple constructors ho sakte hain (jaise `Student(String)` aur `Student(String, int)`), aur compiler `new` mein pass kiye gaye arguments dekh kar compile time pe sahi constructor chunta hai.
 :::
 
 :::qa
-Yeh chapter parameter ka naam name kyun nahi rakhta?
+Bina this ke name = name kyun nahi likhna chahiye?
 ---
-Agar parameter aur field ka naam ek ho, name = name parameter ko khud assign karta hai aur field default pe rehta hai. Yeh chapter parameter ko studentName kehta hai taaki left side saaf field ho. Keyword this.name tab fix hai jab naam milen. Woh agla chapter hai. Yahan ke programs bina uske compile hote hain aur fields set karte hain.
+Jab parameter aur field dono ka naam `name` ho, to `name = name;` parameter ko khud hi assign kar deta hai aur object ka field default (`null`) hi reh jaata hai. Jab tak aap `this.name = name;` use na karo, `studentName` jaisa alag parameter naam rakhna assignment ko clear rakhta hai.
 :::
 
 :::qa
-Khali new ke baad fields main mein kyun na set karein?
+Khali new ke baad main mein fields kyun nahi set karne chahiye?
 ---
-Khali new object ko defaults ke saath bahar nikalne deta hai: marks 0 aur name null. main ki baad ki line marks bhool sakti hai, aur 0 asli score jaisa dikhta hai. Constructor har baar chalta hai jab new chale, isliye shuruaati values optional nahi. Baad ke badlav, jaise rename, methods hain. Janm ki values constructor hain.
+Khali `new` se adhura object (`marks == 0`, `name == null`) program mein bahar aa sakta hai, aur agar kahin assignment chhoot jaaye to `0` asli score jaisa lagne lagta hai. Constructor object bante hi shuruaati values ensure karta hai.
 :::

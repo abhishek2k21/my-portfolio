@@ -43,7 +43,7 @@ Dhyaan rakho ki parent variable aisa koi method call nahi kar sakta jo sirf chil
 
 ## Example
 
-Passes ki ek list, do objects. Do shabd guess karo.
+`Pass` type ke variables mein do alag objects rakhe hain. Print hone wale dono shabd guess karo.
 
 ```java GatePass.java run
 public class GatePass {
@@ -76,9 +76,9 @@ student
 staff
 ```
 
-Dono variables `Pass` hain. `plain` `Pass` object hai, isliye `gate` `student` return karti hai. `staff` `StaffPass` object hai jo `Pass` variable mein hai. Child ki `gate` chalti hai aur `staff` return karti hai. Compiler ne call isliye maani kyunki `Pass` ke paas `gate()` hai. Body object se aayi. Yahi fix hai us `if` ka jo har pass se uski class poochta hai.
+`plain` aur `staff` dono ka variable type `Pass` hai. `plain` ek `Pass` object ko point karta hai isliye `plain.gate()` `"student"` deta hai, jabki `staff` ek `StaffPass` object ko point karta hai isliye `staff.gate()` child ka overridden method chalakar `"staff"` return karta hai. Compiler call ko isliye allow karta hai kyunki `Pass` mein `gate()` hai, aur JVM runtime par asli object dekh kar sahi body chunta hai—isse har class ke naam par `if` check lagane ki zaroorat khatam ho jati hai.
 
-Field aur method alag jawab dete hain. Teen lines guess karo.
+Agle example mein ek hi object par hidden field aur overridden method alag-alag behave karte hain. Teeno lines guess karo.
 
 ```java FieldHide.java run
 public class FieldHide {
@@ -117,9 +117,9 @@ staff
 staff
 ```
 
-`card` aur `staff` ek object pe point karte hain. `card.kind` `Pass` ka field use karta hai, kyunki variable `Pass` hai. Line `student` hai. `staff.kind` `StaffPass` ka field use karta hai. Line `staff` hai. `card.gate()` method hai, isliye object jeetta hai. Line `staff` hai. Jab shabd ko object ke peeche chalna ho, method fix hai. `kind` chhupana woh kaam nahi karta.
+Bhale hi `card` aur `staff` ek hi `StaffPass` object ko point karte hain, `card.kind` `Pass.kind` (`"student"`) padhta hai kyunki `card` ka variable type `Pass` hai, jabki `staff.kind` `StaffPass.kind` (`"staff"`) padhta hai. Iske ulta, `card.gate()` object ka overridden method chalakar `"staff"` print karta hai. Jab kisi value ko runtime object ke hisaab se badalna ho, toh use field hide karne ke bajay method mein rakho.
 
-`gate(int)` extra method hai. Yeh replacement nahi. Dono lines guess karo.
+Teesre example mein `gate(int)` ek overload hai—`gate()` ka replacement nahi. Dono output lines guess karo.
 
 ```java ExtraGate.java run
 public class ExtraGate {
@@ -152,75 +152,75 @@ student
 desk 2
 ```
 
-`StaffPass` ne `gate()` dubara nahi likhi. Isliye `card.gate()` parent chalati hai aur `student` print karti hai. `staff.gate(2)` alag signature hai. Woh child variable pe dikhti hai. Woh `desk 2` print karti hai. `card.gate(2)` compile nahi hota. Jab parent variable ko `staff` print karna ho, child pe wahi khali list wali `gate()` likho. `GatePass` yeh pehle se dikhata hai.
+Kyunki `StaffPass` ne zero-argument `gate()` ko override nahi kiya, `card.gate()` ab bhi `Pass.gate()` chalata hai aur `"student"` print karta hai. Wahin `staff.gate(2)` sirf `StaffPass` par maujood overloaded method ko call karke `"desk 2"` print karta hai. `Pass` variable par `card.gate(2)` compile nahi hoga; agar `Pass` variable se `"staff"` print karwana hai, toh `StaffPass` mein bilkul wahi khali parameter list ke saath `gate()` override karna hoga, jaisa `GatePass` mein kiya hai.
 
-Khud try karo. `Pass card = new StaffPass()` hai. `StaffPass` `gate()` ko override karke `staff` return karti hai. Child pe `String kind = "staff"` bhi hai. Parent pe `String kind = "student"` hai. `card.gate()` aur `card.kind` kya print karte hain?
+Khud try karo. Maan lo `Pass card = new StaffPass();` hai, jahan `StaffPass` `gate()` ko override karke `"staff"` return karta hai aur `String kind = "staff"` rakhta hai (jabki `Pass` mein `String kind = "student"` hai). `card.gate()` aur `card.kind` kya print karenge?
 
 :::answer
-card.gate() staff print karta hai, kyunki method object ke peeche chalti hai. card.kind student print karta hai, kyunki field variable ke type ke peeche chalta hai, jo Pass hai. Ek object, do rules. Agar Pass variable se child ka shabd chahiye, method use karo.
+`card.gate()` `staff` print karega kyunki methods runtime object ko follow karte hain, jabki `card.kind` `student` print karega kyunki fields compile-time variable type (`Pass`) ko follow karte hain. Agar aapko `Pass` variable ke zariye child ki value chahiye, toh hidden field ke bajay overridden method use karo.
 :::
 
 ## Common mistakes
 
-- `gate(int)` likh kar samajhna ki aapne `gate()` replace kar di. Parent call ab bhi parent ki body chalati hai.
-- Field chhupa kar ummeed rakhna ki `Pass card` child ki value print karega.
-- Har child class ke liye naya `if` jodna, ek overridden method ki jagah.
-- Parent variable pe child-only method call karna. Woh compile nahi hoti. Programs cast nahi karte.
-- `gate` ka sirf return type badalna. Woh override nahi. Doosri method ki tarah bhi compile nahi hota.
-- `super(name)` bhoolna jab parent ke fields set karne hon. Yeh programs jaan boojh kar khali parent constructor use karte hain, kyunki `Pass` koi declare nahi karta.
+- `gate(int)` likh kar yeh maan lena ki `gate()` override ho gaya—alag parameter list overload banati hai, isliye `Pass` variable ab bhi `Pass.gate()` chalata hai.
+- Child class mein field hide karke yeh ummeed rakhna ki `Pass` variable child ki value padhega.
+- Har subtype ke liye class ke naam par `if` check likhna, jabki ek overridden method kaam aasaan kar deta hai.
+- Parent-type variable par aisa method call karna jo sirf child mein hai; bina cast ke yeh compile nahi hota.
+- Sirf return type badal kar method likhna—na woh override hota hai aur na hi overload ke roop mein compile hota hai.
+- Bina zero-argument constructor wale parent ko extend karte waqt `super(name)` bhool jana (in examples mein `Pass` ka koi constructor nahi hai, isliye default constructor kaam karta hai).
 
 ## Summary
 
-- **Object.** Parent variable child pe point kar sakta hai. Overridden method child ki body chalati hai.
-- **Variable.** Yeh chunta hai kaun si calls compile hoti hain. Body nahi chunta.
-- **Overload override nahi.** Alag parameter list doosri method hai. Parent call use nahi dekhti.
-- **Fields chhupte hain.** `card.kind` parent ka field use karta hai. `card.gate()` child ki method.
-- **Ek loop.** Woh method call karo jo parent ke paas ho. Har object se uski class ka naam mat poochho.
+- **Methods object ko follow karte hain:** Parent variable child object ko point kar sakta hai, aur overridden method call karne par child ki body chalti hai.
+- **Variable tay karta hai kya compile hoga:** Variable ka type batata hai kaun se methods call ho sakte hain; object ka type tay karta hai kaun si body chalegi.
+- **Overloading override nahi hai:** Parameter list badalne se ek alag method banta hai jise parent variable nahi dekh sakta.
+- **Fields hide hote hain, override nahi:** `card.kind` variable ke type (`Pass`) ko dekhta hai, jabki `card.gate()` object ke type (`StaffPass`) ko dekhta hai.
+- **Saaf loops:** Har object se uski class poochhne ke bajay parent ka method seedhe call karo.
 
-Aage abstraction hai. Caller ko action dikhe, steps nahi. Abstract class, jise aap construct nahi karte, us idea ke baad aur ek chhote project ke baad aati hai. Is chapter ka `Pass` ab bhi asli object tha. Aap use `new` kar sakte the.
+Agla topic Abstraction hai, jahan caller is par dhyan deta hai ki object kya kar sakta hai na ki woh andar se kaise karta hai—jo humein abstract classes aur interfaces tak le jayega.
 
 ## Practice
 
-1. `Pass staff = new StaffPass()` hai. `StaffPass` `gate()` ko override karke `staff` return karti hai. `Pass plain = new Pass()` hai. Dono `gate()` calls kya print karti hain?
+1. Maan lo `Pass plain = new Pass();` aur `Pass staff = new StaffPass();` hai, jahan `StaffPass` `gate()` ko override karke `"staff"` return karta hai. `plain.gate()` aur `staff.gate()` kya print karenge?
 
 :::answer
-plain.gate() student print karti hai. staff.gate() staff print karti hai. Dono variables Pass hain. Body us object se aati hai jo new ne banaya. Compiler ne sirf yeh dekha ki Pass ke paas gate() hai. Overloading ko alag parameter list chahiye hoti. Yeh override woh nahi hai.
+`plain.gate()` `student` print karega aur `staff.gate()` `staff` print karega. Bhale hi dono variables ka type `Pass` hai, JVM runtime par `new` se bane asli object ko dekh kar `plain` ke liye `Pass.gate()` aur `staff` ke liye `StaffPass.gate()` chalata hai.
 :::
 
-2. `StaffPass` `gate(int desk)` jodti hai. Woh `gate()` dubara nahi likhti. `Pass card` us object pe point karta hai. `card.gate()` kya print karta hai? `staff.gate(2)` kya print karta hai?
+2. `StaffPass` `gate()` ko override kiye bina `String gate(int desk)` jodta hai. Agar `StaffPass staff = new StaffPass();` aur `Pass card = staff;` ho, toh `card.gate()` aur `staff.gate(2)` kya print karenge?
 
 :::answer
-card.gate() student print karta hai, parent ki body, kyunki no-argument method override nahi hui. staff.gate(2) desk 2 print karta hai. Woh method overload hai jo StaffPass variable pe dikhti hai. card.gate(2) compile nahi hota. Pass variable se staff print karane ke liye child pe wahi signature wali String gate() likho.
+`card.gate()` `student` print karega kyunki `StaffPass` ne `Pass` ka `gate()` bina badle inherit kiya hai. `staff.gate(2)` `desk 2` print karega kyunki yeh overloaded method `StaffPass` variable par dikhta hai (jabki `card.gate(2)` `Pass` par compile nahi hoga).
 :::
 
 ## Interview Q&A
 
 :::qa
-Parent variable overridden method call kare to kya chalta hai?
+Jab parent variable overridden method call karta hai toh kya chalta hai?
 ---
-Child ki body chalti hai. Pass staff = new StaffPass() allowed hai, kyunki child parent type hai. staff.gate() object dekhti hai. StaffPass.gate milta hai, aur staff print hota hai. Sadha Pass object student print karta hai. Variable ka type sirf yeh faisla karta hai ki call legal hai. Object body faisla karta hai, run time pe. Yeh overloading ki compile-time choice ka ulta hai.
+Child ki method body chalti hai. `Pass staff = new StaffPass();` valid hai kyunki `StaffPass` ek `Pass` hai. Compile time par compiler check karta hai ki `Pass` mein `gate()` hai; runtime par JVM asli `StaffPass` object ko dekh kar `StaffPass.gate()` chalata hai aur `"staff"` print hota hai.
 :::
 
 :::qa
-Alag parameter list override kyun nahi?
+Alag parameter list wala method override kyun nahi hota?
 ---
-Overriding ko wahi naam aur wahi parameter list chahiye. gate() ke saath gate(int) overload hai. Yahi idea methods wale chapter ka fee(int) aur fee(int, int) tha. Pass variable ke paas gate(int) nahi, isliye parent type pe woh call compile nahi hoti. card.gate() phir bhi Pass.gate chalati hai aur student print karti hai, agar child ne khali signature replace na ki ho. Fix child pe woh khali signature likhna hai.
+Overriding ke liye parent method jaisa bilkul wahi naam aur parameter list chahiye hoti hai. `gate()` ke saath `gate(int desk)` jaise parameter jodne se overload banta hai. `Pass` variable `gate(int)` ko call nahi kar sakta, aur `card.gate()` ab bhi `Pass.gate()` hi chalata hai.
 :::
 
 :::qa
-Chhupa hua field object ke peeche kyun nahi chalta?
+Hidden field runtime par object ko follow kyun nahi karta?
 ---
-Field hiding code compile hote waqt variable ke type se faisla hoti hai. Pass card = staff ke baad card.kind Pass.kind padhta hai aur student print karta hai, chahe object StaffPass ho. staff.kind staff print karta hai. card.gate() phir bhi staff print karta hai, kyunki methods object ke peeche chalti hain. Agar shabd parent variable se dikhna ho, use method mein rakho. Same naam ka doosra field yeh kaam kare, yeh ummeed mat rakho.
+Java field access ko runtime object ke bajay compile time par variable ke declared type se resolve karta hai. `Pass card = staff;` ke baad `card.kind` `Pass.kind` (`"student"`) padhta hai, bhale hi `staff.kind` `StaffPass.kind` (`"staff"`) padhe aur `card.gate()` `StaffPass.gate()` chalaye.
 :::
 
 :::qa
-Yeh class ke naam wale if se alag kaise hai?
+Polymorphism class ke naam par `if` checks se behtar kaise hai?
 ---
-If jo pooche ki object StaffPass hai ya nahi, har naye pass pe badhta hai. Har loop us if ko copy karti hai. Overridden gate naya behaviour nayi class pe rakhta hai. Loop phir bhi Pass pe gate() call karti hai. Programs do objects se student aur staff print karte hain, ek pair of calls mein. Woh class ka naam nahi poochte.
+Class ke naam check karne wala `if` ladder har naya subtype aane par har loop mein update karna padta hai. Polymorphism mein har naya subtype bas `gate()` ko override karta hai, aur `card.gate()` call karne wale purane loops bina kisi badlav ke naye type ke saath kaam karte hain.
 :::
 
 :::qa
-Kya parent variable woh method call kar sakta hai jo sirf child ke paas ho?
+Kya parent variable aisa method call kar sakta hai jo sirf child par ho?
 ---
-Nahi. Compiler variable ka type dekhta hai. ExtraGate StaffPass variable pe staff.gate(2) dikhata hai aur Pass variable pe card.gate(). card.gate(2) program mein nahi hai, kyunki woh compile nahi hota. Cast child type pe zabardasti kar sakti hai. Galat cast run time pe fail hoti hai. Woh failure aage ka chapter hai. Method parent pe rakho jab har pass ko jawab dena ho.
+Nahi. Compiler sirf variable ke type (`Pass`) par declared methods ko hi allow karta hai, isliye jab `gate(int)` sirf `StaffPass` par ho toh `card.gate(2)` compile nahi hota. Cast karke child type nikala ja sakta hai, par galat cast runtime par fail hota hai—isliye jo method polymorphically call hona hai use parent par declare karna chahiye.
 :::

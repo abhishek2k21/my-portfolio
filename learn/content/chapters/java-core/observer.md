@@ -46,7 +46,7 @@ Kaun sa use karein? Jab subscribers badalte rehte hon to list wala Observer chun
 
 ## Example
 
-Do boxes join karte hain. Output se pehle guess karo: pehli line `mail` hogi ya `sms`?
+Do subscribers `Desk` se judte hain. Output dekhne se pehle guess karein ki pehli line `mail` print hogi ya `sms`.
 
 ```java DropNews.java run
 import java.util.ArrayList;
@@ -100,9 +100,9 @@ mail
 sms
 ```
 
-`MailBox` pehle join hota hai, isliye pehli line `mail` hai. `SmsBox` baad mein join hota hai, isliye doosri line `sms` hai. `drop` un words ko nahi jaanta. Har box `onDrop` mein apna word print karta hai. Loop list ke order mein chalta hai.
+Kyunki `MailBox` pehle aur `SmsBox` baad mein join hua, `drop()` usi order mein `onDrop()` call karta hai—jisse `mail` aur phir `sms` print hota hai, aur `Desk` ko in words ki jaankari bhi nahi hoti.
 
-Doosra program sms pehle jodta hai. Output se pehle guess karo: pehli line ab kya hogi?
+Doosra program registration ka order ulta kar deta hai. Guess karein ki ab pehle kya print hoga.
 
 ```java SmsFirst.java run
 import java.util.ArrayList;
@@ -156,68 +156,68 @@ sms
 mail
 ```
 
-`SmsBox` pehle list mein hai, isliye pehli line `sms` hai. `MailBox` doosra hai, isliye doosri line `mail` hai. `drop` ki body pehle program jaisi hai. Order `join` ne badla. Source ne words andar se fix nahi kiye.
+`boxes` list mein `SmsBox` pehle aur `MailBox` doosre number par hone se wahi `Desk` implementation `sms` aur phir `mail` print karti hai—output ka order registration order par depend karta hai.
 
-Khud try karo. Sirf `MailBox` join ho to `drop` kya print karta hai, aur khali list pe kya hota hai?
+Khud try karo: agar sirf `MailBox` join kare to `drop()` kya print karega, aur agar list khaali ho to kya hoga?
 
 :::answer
-Sirf `MailBox` ho to print `mail` hai. `SmsBox` list mein nahi hai, isliye `sms` nahi aata. Khali list pe loop zero baar chalta hai aur kuch print nahi hota. Source andaza nahi lagata. `join` hi box ko drop tak pahunchata hai.
+Sirf `MailBox` join hone par `drop()` `mail` print karega aur `sms` nahi dikhega kyunki `SmsBox` list mein nahi hai. Agar koi bhi subscriber join na kare, to loop zero baar chalta hai aur kuch print nahi hota—sirf `join()` hi subscriber ko `drop()` se jodta hai.
 :::
 
 ## Common mistakes
 
-- `drop` ke andar `mail` aur `sms` ko naam se call karna, phir teesra box usi method ko kholta hai.
-- `join` bhoolna aur sochna ki source ko box ka naam pehle se pata hai.
-- Is call ko `if` chain se tez ya sasta kehna. Wajah naya box hai, speed nahi.
-- Ek box ki exception ko chhod dena, taaki baad ka box us drop ko sun hi na paye.
-- Print ka order source ke andar dhoondhna. Order `join` ka hai.
+- `drop()` ke andar `mail()` aur `sms()` ko seedha naam se call karna, jisse teesra channel jodne par `drop()` ko edit karna pade.
+- `join()` call karna bhoolna aur ummeed karna ki source apne aap subscriber ko notify kar dega.
+- Observer ko `if` chain se zyada tez ya sasta batana; yeh speed ke liye nahi, decoupling ke liye ek chhoti list rakhta hai.
+- Pehle subscriber ke `onDrop()` se exception ko loop se bahar jaane dena, jisse baad ke subscribers ko notification hi na mile.
+- Output ka order `Desk.drop()` ke andar dhoondhna, jabki order `join()` calls se tay hota hai.
 
 ## Summary
 
-- **List.** Source subscribers ki list rakhta hai, aur `drop` un pe `onDrop` call karta hai.
-- **Do words.** Pehla program `mail` phir `sms` print karta hai, kyunki mail box pehle join hua.
-- **Order.** Doosra program `sms` phir `mail` print karta hai, aur `drop` ki body nahi badli.
-- **Naam nahi.** `mail` aur `sms` `drop` ke andar likhe nahi hain. Box apna word print karta hai.
-- **Speed nahi.** Do ordinary calls aur ek chhoti list hain. Wajah yeh hai ki naya box `drop` nahi kholta.
+- **Subscriber list.** `Desk` ek `List<Subscriber>` rakhta hai aur `drop()` chalne par har registered subscriber par `onDrop()` call karta hai.
+- **Registration order.** `DropNews` `mail` phir `sms` print karta hai kyunki `MailBox` pehle join hua, jabki `SmsFirst` bina `Desk` badle `sms` phir `mail` print karta hai.
+- **Decoupled source.** `drop()` mein kahin `"mail"` ya `"sms"` nahi likha hota; har subscriber apna message khud print karta hai.
+- **Speed ke bajay extensibility.** Normal method calls aur chhoti list thoda overhead leti hain, par isse `drop()` naye channels ke liye edit-free rehta hai.
+- **Exception isolation.** Ek subscriber mein uncaught exception aane par loop ruk jaata hai, jab tak har `onDrop()` call ko `try-catch` mein na rakha jaaye.
 
 Agla chapter Java 11 hai, jahan blank string aur empty string ek sawal nahi hain.
 
 ## Practice
 
-1. `DropNews` ki do lines kya hain, aur `drop` un words ko kahan se nahi jaanta?
+1. `DropNews` ki do printed lines kya hain, aur `drop()` mein `"mail"` ya `"sms"` kyun nahi likha hai?
 
 :::answer
-Lines `mail` aur `sms` hain. `MailBox` pehle join hota hai aur `SmsBox` baad mein. `drop` sirf list pe `onDrop` call karta hai. Words boxes ke andar hain. Naya box nayi class aur ek `join` maangta hai, `drop` ki nayi line nahi.
+Yeh `mail` aur phir `sms` print karta hai, bilkul usi order mein jis mein `MailBox` aur `SmsBox` ne `join()` call kiya tha. `drop()` list ke har `Subscriber` par sirf `onDrop()` call karta hai, jisse channel-specific messages apni-apni subscriber class mein rehte hain aur naya channel jodne ke liye sirf nayi class aur `join()` ki zaroorat padti hai.
 :::
 
-2. `SmsFirst` pehli line `sms` kyun hai, aur ek exception baad ke box ko kaise rok sakti hai?
+2. `SmsFirst` pehle `sms` kyun print karta hai, aur ek subscriber ki exception baad ke subscribers ko kaise rok sakti hai?
 
 :::answer
-`SmsBox` pehle `join` hota hai, isliye loop pehle uska `onDrop` chalata hai. `drop` order khud nahi likhta. Agar pehla box exception phenke, to ordinary loop wahin ruk jaata hai aur doosra box us drop ko nahi sunta. Is page ke boxes exception nahi phenkte, isliye dono lines aati hain.
+`SmsBox` pehle `join()` call karta hai, isliye `drop()` `MailBox` se pehle us par iterate karke `sms` print karta hai. Agar pehle subscriber ka `onDrop()` uncaught exception throw kare, to `for` loop turant ruk jaata hai aur doosre subscriber ko notification nahi milti; yahan ke subscribers exception throw nahi karte, isliye dono lines hamesha print hoti hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Observer mein source box ka word kyun nahi jaanta?
+Observer mein event source ko concrete subscriber ka behaviour kyun nahi pata hota?
 ---
-Source ke paas Subscriber hai, aur Subscriber onDrop deta hai. MailBox mail print karta hai aur SmsBox sms print karta hai. Woh words drop ke andar nahi hain. Naya box nayi class hai aur ek join hai. drop ki body nahi badalti. Agar drop naam se call kare, to har naya box us method ko kholta hai.
+Event source (`Desk`) sirf `Subscriber` interface aur uske `onDrop()` method par depend karta hai. `MailBox` `"mail"` print karta hai aur `SmsBox` `"sms"` print karta hai, isliye `drop()` kabhi in channels ka naam nahi leta. Naya subscriber jodne ke liye bas ek nayi `Subscriber` class banakar `join()` call karna hota hai, bina `drop()` ko chhede.
 :::
 
 :::qa
-Print ka order kaun chunta hai?
+Is Observer implementation mein notification ka order kaun decide karta hai?
 ---
-join ka order print ka order hai. DropNews pehle mail box jodta hai, isliye pehli line mail hai aur doosri sms. SmsFirst ulta jodta hai, isliye pehli line sms hai. drop list pe loop chalata hai. Woh words ko andar se fix nahi karta. Khali list pe loop zero baar chalta hai aur kuch print nahi hota.
+`join()` ka registration order notification ka order decide karta hai. `DropNews` `MailBox` ko pehle join karta hai isliye `mail` phir `sms` print hota hai, jabki `SmsFirst` `SmsBox` ko pehle join karta hai isliye bilkul wahi `drop()` loop `sms` phir `mail` print karta hai. Khaali list par loop zero baar chalta hai aur kuch print nahi hota.
 :::
 
 :::qa
-Yeh call if chain se tez ya sasti kyun nahi hai?
+Observer direct method calls se zyada tez ya sasta kyun nahi hai?
 ---
-onDrop ordinary method call hai. Do boxes ka matlab do calls aur ek chhoti list hai. drop ke andar seedhi calls bhi chhoti ho sakti hain. Aap list isliye rakhte ho kyunki naya box drop ko nahi kholta. Speed is faisle ki wajah nahi hai. Extra list keemat hai, inaam nahi.
+Har `onDrop()` call normal method dispatch hai, aur `List<Subscriber>` rakhne se `drop()` ke andar do seedhi calls ke muqable thodi memory aur loop overhead lagta hai. Observer ko performance ke liye nahi, balki isliye chunte hain taaki naye subscribers jodne par `drop()` ko edit na karna pade.
 :::
 
 :::qa
-Ek box ki exception baaki boxes ko kya karti hai?
+Agar ek subscriber onDrop() mein exception throw kare to kya hota hai?
 ---
-Loop ordinary Java hai. Pehla onDrop exception phenke to loop usi jagah se bahar aa jaata hai, jab tak aap catch na likho. Baad ka box us drop ko nahi sunta. Is page ke MailBox aur SmsBox exception nahi phenkte, isliye dono lines print hoti hain. Production mein ek box ke fail ko agle box se alag rakhna padta hai.
+Kyunki `drop()` ek normal `for` loop chalata hai, pehle `onDrop()` mein aayi uncaught exception loop ko wahin rok deti hai aur baad ke subscribers ko notification nahi milti. Production code mein har `onDrop()` call ko `try-catch` mein wrap karein (ya failures ko isolate karein) taaki ek kharab subscriber baaki sab ko na roke.
 :::

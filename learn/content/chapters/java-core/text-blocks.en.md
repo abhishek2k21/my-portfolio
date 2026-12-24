@@ -51,7 +51,7 @@ The block is still immutable, like every `String`. In these samples `print` does
 
 ## Example
 
-A two-line query, then a one-line JSON object. Guess the text.
+Here is a two-line SQL query followed by a one-line JSON object, both written as text blocks. Guess the output.
 
 ```java SqlBlock.java run
 public class SqlBlock {
@@ -91,75 +91,75 @@ public class JsonBlock {
 {"name":"Meera"}
 ```
 
-Both content lines of the query share the closing delimiter's indent. The margin is removed. `print` keeps the block's newline. It does not add its own. The JSON line is one content line. The quotes inside are ordinary characters. They are not the closing delimiter. The closing `"""` is on the next line. No string contains a value the student typed.
+In `SqlBlock`, both lines share the exact same indentation as the closing `"""`, so that incidental margin is stripped cleanly and `System.out.print(sql)` outputs the text with the block's own trailing newline (without adding an extra blank line). In `JsonBlock`, the inner double quotes stay literal without escaping because only `"""` closes the block.
 
-Try it yourself. Two content lines, `select name` and `from card`, line up with the closing `"""`. What are the printed lines? Do they start with spaces?
+Try it yourself: two content lines, `select name` and `from card`, align with the closing `"""`. What is printed, and do the lines start with spaces?
 
 :::answer
-select name, then from card. The shared indent is removed, so there are no leading spaces. print does not add a second newline after the block's ending newline. A line indented past the closer keeps the extra spaces. This query is not indented past it.
+`select name` followed by `from card`, with no leading spaces because the shared incidental indent is removed. Using `print` rather than `println` avoids adding a second trailing newline after the block's own ending newline. (Any line indented further right than the closing `"""` would keep its extra spaces.)
 :::
 
 ## Common mistakes
 
-- Expecting `$name` inside the block to become a value.
-- Putting the closing `"""` in column 0, so the body indent stays in the output.
-- Mixing tabs and spaces in the incidental margin.
-- Using `println` and then being surprised by a blank line.
-- Joining user input into an SQL block.
-- Treating the block as a file the next run can read.
+- Expecting `$name` or `{name}` inside a text block to interpolate a variable.
+- Placing the closing `"""` at column `0`, which leaves the method body's indentation inside the string.
+- Mixing tabs and spaces in the shared leading margin.
+- Calling `System.out.println` on a text block that ends with a newline before `"""`, producing an unexpected blank line.
+- Concatenating raw user input directly into an SQL text block.
+- Treating a text block as if it were a saved file on disk rather than a compiled `String` literal.
 
 ## Summary
 
-- **Quotes.** `"""` opens on its own line and closes on its own line.
-- **Query.** The print is `select name` then `from card`, with no leading spaces.
-- **Margin.** The indent shared by every line is removed.
-- **JSON.** `{"name":"Meera"}` is one content line. The quotes inside stay.
-- **Outside.** A typed name is not interpolated. A runtime value is joined from outside the block.
+- **Triple quotes:** A text block opens with `"""` plus a newline and closes with `"""`.
+- **Clean queries:** `SqlBlock` prints `select name` then `from card` with no leading spaces.
+- **Incidental indent:** Leading spaces shared by every content line and the closing `"""` are stripped automatically.
+- **Unescaped quotes:** `{"name":"Meera"}` needs no `\"` escapes inside a text block.
+- **No interpolation:** Text blocks are literal strings, so runtime values must be supplied from outside.
 
-Next, a sealed type names the types allowed to implement it. A switch can list every permitted type.
+Next, `sealed` types declare the exact subtypes allowed to implement or extend them so a `switch` can be checked for completeness.
 
 ## Practice
 
-1. A text block whose content is `select name` and `from card`, lined up with the closing delimiter, printed with `print`. What are the lines? Why are there no leading spaces?
+1. A text block contains `select name` and `from card` aligned with the closing `"""`, and is printed with `System.out.print`. What is output, and why are there no leading spaces?
 
 :::answer
-select name, then from card. The indent shared by the content and the closing """ is incidental and is removed. print writes the string as it is, with the newline the block already holds, and does not add a second one. println would add a blank line. The newline after the opening """ means the content starts on the next source line.
+`select name` then `from card`. The indentation shared by the content lines and the closing `"""` is incidental and removed at compile time. `print` outputs the string with its built-in trailing newline without adding an extra blank line like `println` would.
 :::
 
-2. A block whose only content line is `{"name":"Meera"}`. What is printed? Does `{name}` change?
+2. A text block's single content line is `{"name":"Meera"}`. What is printed, and does `{name}` get replaced?
 
 :::answer
-{"name":"Meera"}. The braces and the quotes are characters. A text block does not interpolate. Nothing in the program replaces name from a variable. If the name came from a student, it would be concatenated outside the block, or bound as a query parameter. It would not be pasted into the SQL or the JSON.
+`{"name":"Meera"}`. The braces and quotes are literal characters because Java text blocks do not perform variable interpolation; any dynamic value would have to be concatenated or bound as a query parameter outside the literal.
 :::
 
 ## Interview Q&A
 
 :::qa
-Which indent does a text block remove?
+Which indentation does a text block remove?
 ---
-The incidental indent: the spaces shared by every content line and the closing delimiter. In SqlBlock the two lines and the closer sit on one column, so the printed query has no leading spaces. A line further to the right keeps the extra spaces. The opening delimiter does not set that margin. Putting the closer in column 0 keeps the method body's indentation in the string, which is usually not what you wanted. Tabs and spaces should not be mixed in that margin.
+It removes incidental indentation—the leading whitespace shared by every content line and the closing `"""`. In `SqlBlock`, both lines and the closing `"""` sit in the same column, so no leading spaces remain, while any line indented further right keeps its extra spaces. Placing the closing `"""` at column `0` keeps the method body's indentation in the string, and you should never mix tabs and spaces in that margin.
 :::
 
 :::qa
-Why print and not println?
+Why use print instead of println here?
 ---
-The block ends with a newline after the last content line. print writes that string and stops. println would write one more newline, and the output would show a blank line that is not in the query. The expected text is select name, then from card. The same idea holds for the JSON line. The newline between the two SQL lines is a character in the string. print did not invent it.
+Because the closing `"""` sits on its own line, the text block already ends with a trailing newline character. Calling `print` writes the block's exact lines, whereas `println` would append a second newline and print an extra blank line.
 :::
 
 :::qa
-Does a text block insert variables?
+Does a text block interpolate variables?
 ---
-No. $name and {name} are characters. The JSON sample prints {"name":"Meera"} because those characters are in the source, not because a variable was substituted. Concatenate a value from outside, or pass it beside the string. Do not paste a name the student typed into an SQL block. A quote in that name changes the query. The samples are fixed literals. They have no input.
+No. Characters like `$name` or `{name}` are treated literally—`JsonBlock` prints `{"name":"Meera"}` because that text is written in source, not because a variable was substituted. Join or bind runtime values outside the text block, and never paste raw user input into an SQL block where quotes could alter the query.
 :::
 
 :::qa
-How is this different from a file?
+How is a text block different from reading a file?
 ---
-A text block is source that becomes a String when the class loads. Changing it means a recompile. A file from the file chapter is bytes in the working directory, written with Files.writeString and read with readString or a BufferedReader. A note the user saves belongs in the file. A query the program always runs can stay in the block. The block is immutable, like any String.
+A text block is source code compiled into an immutable `String` literal—changing it requires editing source and recompiling. A file stores bytes on disk via `Files.writeString` and `Files.readString`, which is where user-saved notes or runtime data belong.
 :::
 
 :::qa
-Why three quotes and a newline?
+Why does a text block require """ followed by a newline?
 ---
-""" opens the block, and the line break after it starts the content. The closing """ ends it. One quote is an ordinary string and cannot spread across lines without \n. The block exists so the query looks like the query. Escapes still work when you need a quote or a continued line, and the JSON sample does not need an escape because the quotes inside are not the delimiter. The delimiter is three quotes on their own line.
+The opening `"""` plus line break signals that the content starts on the next line so multi-line SQL or JSON can be formatted naturally without `\n` escapes. Standard escapes still work if needed, and single `"` quotes inside the block (like in `JsonBlock`) do not need escaping because only three quotes close the block.
 :::

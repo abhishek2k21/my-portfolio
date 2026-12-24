@@ -45,7 +45,7 @@ Which one should you pick? When a parameter and field share a name, put `this.na
 
 ## Example
 
-The parameter and the field share a name. The fix is `this`. Guess the line.
+Here, the parameter and the field share the same name, and `this` resolves the conflict. Predict what `meera.line()` will print.
 
 ```java ShadowFix.java run
 public class ShadowFix {
@@ -77,9 +77,9 @@ class Student {
 Meera 86
 ```
 
-`this.name = name` writes the field and reads the parameter. Without `this` on the left, the field stays `null` and `line` prints `null 0`. That broken assignment is not run. `line` also uses `this`, which is optional there because nothing hides the fields, and it shows which object the read belongs to.
+Writing `this.name = name` reads from the `name` parameter and writes to the `name` field on the current object. Without `this` on the left side, the field would remain `null` and `line()` would return `null 0`. Inside `line()`, `this` is optional because no parameter shadows the fields, though writing `this.name` makes it explicit that the value comes from the current object.
 
-One constructor hands off to the other. Guess the years.
+Next, one constructor delegates to another. Predict the years printed for both students.
 
 ```java ChainStart.java run
 public class ChainStart {
@@ -118,9 +118,9 @@ Meera 1
 Rahul 3
 ```
 
-`new Student("Meera")` enters the one-argument constructor. Its first and only statement is `this(name, 1)`. That runs the two-argument constructor, which stores the name and year `1`. `new Student("Rahul", 3)` goes straight into the two-argument constructor. The assignments live in one place. A `System.out.println` before `this(name, 1)` does not compile. The fix is to keep `this(...)` on line one.
+`new Student("Meera")` enters the one-argument constructor, whose only statement is `this(name, 1)`. That delegates to the two-argument constructor, which stores `"Meera"` and `1`, while `new Student("Rahul", 3)` calls the two-argument constructor directly. Keeping the field assignments in a single constructor avoids duplication. Placing a `System.out.println` before `this(name, 1)` fails to compile, so `this(...)` must always stay on the first line.
 
-`print` passes the current object to a method. Guess the line.
+In the third example, `print()` passes the current object to another method. Guess the output.
 
 ```java HandCard.java run
 public class HandCard {
@@ -154,75 +154,75 @@ class Student {
 Meera
 ```
 
-`meera.print()` makes `this` equal to `meera`. `label(this)` passes that reference. `label` is `static`, so it has no `this` of its own and must receive the card. It reads `card.name`, which is Meera's field. Passing `this` is how an instance method talks about the whole object, not only one field.
+Calling `meera.print()` binds `this` to `meera`, and `label(this)` passes that object reference as an argument. Because `label` is `static`, it has no `this` of its own and must accept a `Student` parameter to read `card.name`. Passing `this` lets an instance method share the entire current object rather than individual fields.
 
-Try it yourself. The constructor is `Student(String name) { name = name; }` and you print the field after `new Student("Meera")`. What is the name, and what is the one-token fix?
+Try it yourself. Suppose a constructor is written as `Student(String name) { name = name; }` and you print the field after calling `new Student("Meera")`. What value does `name` hold, and what is the one-token fix?
 
 :::answer
-The field stays null. The bare name on both sides is the parameter, so the assignment does nothing to the field. The one-token fix is this.name = name. The right side stays the parameter. The object then holds Meera.
+The field stays `null` because the bare `name` on both sides refers to the parameter, so the assignment leaves the field untouched. The one-token fix is `this.name = name;`, which writes the parameter's value into the object's field so it holds `"Meera"`.
 :::
 
 ## Common mistakes
 
-- Writing `name = name` and believing the field changed.
-- Any statement before `this(...)`. It has to be the first line.
-- `this` inside a `static` method. There is no object there, so it does not compile.
-- Calling `this(...)` and then assigning the same fields again in the constructor that forwards. The forward is the whole body.
-- Believing `this` is the class, so every object shares one name. `this` is the one object the method was called on.
-- Chaining `super` in this chapter. Parent constructors belong to the Inheritance chapter.
+- Writing `name = name` inside a constructor and assuming it updates the field.
+- Placing any statement before `this(...)`; it must be the very first statement in the constructor.
+- Using `this` inside a `static` method, which fails to compile because there is no current object.
+- Calling `this(...)` and then reassigning the same fields again in the forwarding constructor instead of letting the target constructor handle all assignments.
+- Assuming `this` refers to the class itself rather than the specific instance the method was called on.
+- Confusing `this(...)` with `super(...)`; calling a parent constructor belongs to the Inheritance chapter.
 
 ## Summary
 
-- **The object.** `this` is the object the method or constructor is running on.
-- **The field.** `this.name = name` stores the parameter in the field when the names match.
-- **The bare name.** When a parameter has the same name, the bare word is the parameter, not the field.
-- **The first line.** `this(...)` calls another constructor and must be the first statement.
-- **A reference.** You can pass `this` to a method. A `static` method receives it as an argument because it has no `this`.
+- **Current object:** `this` refers to the specific instance on which a method or constructor is running.
+- **Shadowed fields:** `this.name = name` assigns the parameter to the field when both share the same name.
+- **Bare names:** When a parameter or local variable shares a field's name, the bare name refers to the parameter, not the field.
+- **Constructor chaining:** `this(...)` invokes another constructor in the same class and must be the first statement.
+- **Passing `this`:** You can pass `this` as an argument to another method, including a `static` method that has no `this` of its own.
 
-The next chapter is `static`. `static` means one slot on the class, shared by every object, which is the opposite of `this`.
+The next chapter covers `static` members—fields and methods that belong to the class itself and are shared across all instances, which is the opposite of `this`.
 
 ## Practice
 
-1. `Student(String name, int marks)` does `this.name = name` and `this.marks = marks`. What does `line()` print for `new Student("Meera", 86)`?
+1. `Student(String name, int marks)` executes `this.name = name;` and `this.marks = marks;`. What does `line()` print for `new Student("Meera", 86)`?
 
 :::answer
-It prints Meera 86. this.name is the field and name is the parameter, so the field receives Meera. The same split gives marks the value 86. line can read this.name or the bare name, because no parameter hides it there. name = name, without this, leaves the field null.
+It prints `Meera 86`. Because `this.name` and `this.marks` target the object's fields while `name` and `marks` read the parameters, both fields receive the passed values. Inside `line()`, no parameter hides those names, so reading `this.name` or `name` produces the same result. Without `this`, `name = name` would leave the field `null`.
 :::
 
-2. The first line of `Student(String name)` is `this(name, 1)`, and the other constructor stores both fields. What is Meera's year from `new Student("Meera")`, and what breaks if a print is written above `this(name, 1)`?
+2. The first line of `Student(String name)` is `this(name, 1)`, and the two-argument constructor assigns both fields. What is Meera's year for `new Student("Meera")`, and what happens if you add a print statement above `this(name, 1)`?
 
 :::answer
-Meera's year is 1, because the one-argument constructor forwards to the two-argument constructor with 1. The assignments run once, in the second constructor. A print above this(name, 1) does not compile. this(...) must be the first statement so the other constructor sets the fields before any other work. Move the print below, or delete it.
+Meera's year is `1`, because the one-argument constructor forwards `"Meera"` and `1` to the two-argument constructor, which performs the assignments once. Adding a print statement above `this(name, 1)` causes a compile-time error because `this(...)` must be the first statement so the delegated constructor initializes the fields before anything else runs.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does this point at?
+What does `this` point to?
 ---
-this is the object the constructor or instance method is running on right now. meera.print() runs with this equal to Meera's object. A second object gets a different this inside the same method body. this is not the class, and it is not shared storage. A static method has no this, so label takes a Student argument and print passes this.
+`this` refers to the current object on which a constructor or instance method is executing. Calling `meera.print()` runs with `this` pointing to `meera`, while calling it on another `Student` object binds `this` to that object instead. `this` is not the class and does not represent shared storage; a `static` method has no `this`, which is why `label(Student card)` takes the object as a parameter and `print()` passes `this`.
 :::
 
 :::qa
-Why does name = name leave the field null?
+Why does `name = name` leave the field `null`?
 ---
-The parameter hides the field, so both sides of the assignment are the parameter. The field stays at its default, which is null for a String. this.name = name writes the field and reads the parameter. The constructors chapter avoided this clash by naming the parameter studentName. this is the fix when you deliberately keep one word.
+When a parameter has the same name as a field, it shadows the field, so `name` on both sides refers to the parameter. The assignment copies the parameter onto itself, leaving the field at its default value (`null` for a `String`). Writing `this.name = name;` explicitly targets the field on the left while reading the parameter on the right.
 :::
 
 :::qa
-Why must this() be the first line?
+Why must `this(...)` be the first line in a constructor?
 ---
-this(...) runs another constructor of the same class, and that constructor should set the fields before this constructor does anything else. A statement above it does not compile. ChainStart's one-argument constructor is only this(name, 1). The two-argument constructor does the assignments. You do not assign first and chain later.
+`this(...)` delegates initialization to another constructor in the same class, and Java requires that delegated constructor to initialize the object's fields before the current constructor executes any other statements. Placing any code above `this(...)` fails to compile.
 :::
 
 :::qa
-When is this optional?
+When is `this` optional?
 ---
-When no parameter or local hides the field, the bare name already means the field, which is this.field. line can print name or this.name and the output matches. this is required on the left of an assignment when the parameter uses the same word. The same keyword is how you pass the whole object to another method.
+When no parameter or local variable shadows the field, writing the bare field name automatically means `this.field`, so `name` and `this.name` inside `line()` behave identically. `this` is required when a parameter hides the field, or when you need to pass the current object reference itself as an argument to another method.
 :::
 
 :::qa
-How does this(...) remove the duplicated assignments?
+How does `this(...)` remove duplicated assignments?
 ---
-The constructors chapter wrote name = studentName in two bodies. Here the one-argument constructor calls this(name, 1) and does not assign. The two-argument constructor assigns this.name and this.year once. new Student("Meera") and new Student("Rahul", 3) both finish in that one body. Year 1 is the default the forwarding constructor chooses.
+Instead of repeating field assignments across multiple constructors, a simpler constructor can call `this(name, 1)` to supply default values and forward to a fuller constructor. All actual field assignments stay in that single target constructor, keeping initialization logic in one place.
 :::

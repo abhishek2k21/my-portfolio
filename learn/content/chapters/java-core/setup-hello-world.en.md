@@ -90,9 +90,9 @@ Which one should I pick? You don't pick one over the other—you always **compil
 
 ## Example
 
-You are in the lab. The screen is empty. You want one sentence that shows the kit heard your file.
+Imagine you are in the lab with an empty screen and just want to see one sentence proving that the JDK can compile and run your file.
 
-Guess the output before you look. The program prints one greeting and nothing else.
+Guess the output before looking: the program prints one greeting and nothing else.
 
 ```java HelloCampus.java run
 public class HelloCampus {
@@ -109,11 +109,11 @@ public class HelloCampus {
 Hello, campus
 ```
 
-Read it line by line. `public class HelloCampus` names the program. That name must match the file. `main` is the method the program that runs your class looks for. The text inside the quotes is the text that appears. Nothing else is calculated.
+Read it line by line. `public class HelloCampus` names the program, and that name must match the file (`HelloCampus.java`). `main` is the entry-point method the launcher looks for, and the text inside the quotes is printed verbatim without any extra calculation.
 
-If you change the quotes and forget to compile again, the old class file still prints the old sentence. Compile after every edit. Then run.
+If you edit the text inside the quotes and forget to recompile, the old `.class` file will keep printing the old sentence—always compile after every edit before running.
 
-A second file checks that two lines both appear. Guess again. Which sentence is on top?
+This second file checks that two `println` statements both appear in order. Guess which sentence prints on top.
 
 ```java ReadyCheck.java run
 public class ReadyCheck {
@@ -132,45 +132,45 @@ JDK is on this machine
 First program ran
 ```
 
-The first `println` finishes its line. Then the second starts. The order on the screen is the order in the file. That is the whole lesson of this second program.
+The first `println` finishes its line, and then the second starts—the order on screen matches the order of statements in the file.
 
 ### Try it yourself
 
-Change `Hello, campus` to your own city, compile again, and run. What must you do if the old greeting is still there?
+Change `Hello, campus` to your own city, recompile, and run it. What must you do if the old greeting still prints?
 
 :::answer
-Save the file. Run `javac HelloCampus.java` again. Then run `java HelloCampus`. The class file is the thing that runs. Editing the source without compiling leaves the previous class file in place, so the old greeting stays.
+Save the file, run `javac HelloCampus.java` again, and then run `java HelloCampus`. Because `java` executes the compiled `.class` file, editing the source without recompiling leaves the previous `.class` file in place and keeps printing the old greeting.
 :::
 
 ## Common mistakes
 
-- Treating `java HelloCampus.java` as an error. Since Java 11 that single-file launch is legal. It is a shortcut for one file. The main path is still `javac`, then `java HelloCampus`, because a real program has more than one file.
-- Saving a public class `Hello` as `hello.java`. Capitals are part of the name, and the file must match.
-- Trusting an IDE arrow while `javac` is missing from the terminal. If the terminal cannot compile, the arrow is hiding a setup bug.
-- Editing the source and running without compiling. The old `.class` file still has the old text.
+- Assuming `java HelloCampus.java` is an error: since Java 11, launching a single source file directly is legal as a quick shortcut, though `javac` followed by `java` remains the standard workflow because real programs span multiple files.
+- Saving `public class Hello` in `hello.java`: Java is case-sensitive, so capitalization is part of the name and the file name must match exactly.
+- Trusting an IDE's Run button when `javac` is missing from the terminal: if the terminal cannot compile, the IDE is just masking a broken `PATH` or JDK setup.
+- Editing the source file and running `java` without recompiling: the old `.class` file still holds the previous version of your code.
 
 ## Summary
 
-- **Proof.** Hello World is one printed line. It shows that JDK 21 can compile and run a file on your machine.
-- **Kit.** Install one JDK 21. Then check `java -version` and `javac -version` in a new terminal. Both should say 21.
-- **Editor.** An IDE calls the same tools. The terminal is the check when a button fails.
-- **Names.** The public class name and the file name match, capitals included.
-- **Commands.** `javac HelloCampus.java` writes the class file. `java HelloCampus` runs it.
+- **Proof:** Hello World prints one line to prove that JDK 21 can compile and run a file end-to-end on your machine.
+- **Kit:** Install one JDK 21 distribution, then verify in a new terminal that both `java -version` and `javac -version` report 21.
+- **Editor:** An IDE simply calls `javac` and `java` for you, so the terminal is your ground-truth check whenever the Run button fails.
+- **Names:** The `public class` name and the `.java` file name must match character for character, including capital letters.
+- **Commands:** `javac HelloCampus.java` creates the `.class` file, and `java HelloCampus` runs it.
 
-Next you will see what those two commands hand to each other. The source is your file. Bytecode is the middle file the compiler writes. The JVM is the program that runs it. The greeting can stay. The next chapter is that flow.
+Next, you will see what those two commands hand off to each other: your `.java` source becomes intermediate **bytecode**, and the **JVM** is the program that executes it.
 
 ## Practice
 
-1. `java -version` prints 21, and `javac` is not found. What is broken, and what will not help?
+1. `java -version` prints 21, but `javac` is not found. What is broken, and what will not help?
 
 :::answer
-The compiler is missing from the path, or the install did not include it. Hello World cannot be compiled. Reinstalling an editor does not add `javac`. Install a JDK 21, open a new terminal, and confirm both commands mention 21 before you write a class.
+Either the JDK's `bin` folder is missing from your `PATH`, or you only have a runtime (not a full JDK) installed—so Hello World cannot be compiled. Reinstalling your code editor will not add `javac`; instead, install JDK 21, add its `bin` folder to `PATH`, open a new terminal, and confirm both commands report 21.
 :::
 
-2. The file is `HelloCampus.java`, the class inside is `public class Hellocampus`, and `javac` complains. What do you rename?
+2. Your file is `HelloCampus.java`, the class inside is `public class Hellocampus`, and `javac` reports an error. What do you rename?
 
 :::answer
-Make the class and the file the same, capitals included. Either rename the class to `HelloCampus` or rename the file to match `Hellocampus`. Java treats those spellings as different names. After the names agree, compile again.
+Make the class name and file name match exactly, including capitalization—either rename the class to `HelloCampus` or rename the file to `Hellocampus.java`. Java treats different capitalizations as completely different names, so once they match, recompile.
 :::
 
 ## Interview Q&A
@@ -178,29 +178,29 @@ Make the class and the file the same, capitals included. Either rename the class
 :::qa
 What is the smallest proof that a JDK is installed correctly?
 ---
-A program that prints one line. `javac FileName.java` must succeed, then `java FileName` must print the line you wrote. Version numbers that mention 21 support the story. The printed line is the proof that compile and run both happened.
+A program that compiles and prints one line: `javac FileName.java` must succeed and `java FileName` must print your text. Checking `-version` shows version 21 is installed, while the printed line proves both compilation and execution actually work.
 :::
 
 :::qa
-Why must the file name match the public class?
+Why must the file name match the public class name?
 ---
-The compiler uses the public class name to decide the file it expects. `public class HelloCampus` belongs in `HelloCampus.java`. A different capital is a different name. One public class per file keeps that match obvious while you are learning.
+The compiler uses the `public class` name to locate and validate the source file it expects—so `public class HelloCampus` must live in `HelloCampus.java` with exact capitalization. Keeping one public class per file makes that mapping clear and predictable.
 :::
 
 :::qa
 What is the difference between javac and java at the command line?
 ---
-`javac` reads your source and writes a `.class` file when the text follows the rules. `java` runs that class. You pass the file name to `javac` and the class name, without `.class`, to `java`. Pressing Run in an IDE calls this pair for you.
+`javac` reads your `.java` source file and writes a `.class` file if there are no errors, while `java` launches the JVM to run that compiled class. You pass the file name (with `.java`) to `javac` and only the class name (without `.class`) to `java`—the same pair an IDE's Run button calls under the hood.
 :::
 
 :::qa
-The IDE shows an error and the terminal compiles. What do you trust?
+The IDE shows an error while the terminal compiles cleanly. Which one do you trust?
 ---
-Trust the terminal for the first week. The IDE may be pointed at an older JDK, or it may not have saved the file. `javac` on the saved file is the ground truth. After that works, point the IDE at the same JDK 21. The arrow is a shortcut, not a second language.
+Trust the terminal. The IDE might be pointing to an older JDK, holding onto an unsaved buffer, or using a stale cache, whereas `javac` on the saved file is the ground truth. Once the terminal compiles cleanly, point the IDE to that same JDK 21.
 :::
 
 :::qa
-You changed the string and the old text still prints. Why?
+You changed the string inside println, but the old text still prints. Why?
 ---
-The source changed and the class file did not. `java` runs the class file from the last successful compile. Save, run `javac` again, then run `java`. If you skip the compile, you are looking at yesterday's program.
+Your `.java` source changed, but the `.class` file did not—`java` runs the `.class` file from the last successful compile. Save the file, run `javac` again to regenerate the `.class` file, and then run `java`.
 :::

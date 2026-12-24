@@ -43,7 +43,7 @@ Also note that a parent variable cannot call a method that exists only on the ch
 
 ## Example
 
-One list of passes, two objects. Guess the two words.
+Two different objects held in `Pass` variables. Predict the two words printed.
 
 ```java GatePass.java run
 public class GatePass {
@@ -76,9 +76,9 @@ student
 staff
 ```
 
-Both variables are `Pass`. `plain` is a `Pass` object, so `gate` returns `student`. `staff` is a `StaffPass` object stored in a `Pass` variable. The child's `gate` runs and returns `staff`. The compiler allowed the call because `Pass` has `gate()`. The body came from the object. That is the fix for an `if` that asks every pass what class it is.
+Both `plain` and `staff` are typed as `Pass`. `plain` points to a `Pass` object, so `plain.gate()` returns `"student"`, whereas `staff` points to a `StaffPass` object, so `staff.gate()` runs the overridden child method and returns `"staff"`. The compiler allows the call because `Pass` declares `gate()`, and the JVM picks the method body from the actual object at runtime—eliminating the need for `if` checks on the class name.
 
-The field and the method give different answers. Guess the three lines.
+In the next example, a hidden field and an overridden method behave differently on the same object. Predict the three lines.
 
 ```java FieldHide.java run
 public class FieldHide {
@@ -117,9 +117,9 @@ staff
 staff
 ```
 
-`card` and `staff` point at one object. `card.kind` uses the `Pass` field because the variable is `Pass`. The line is `student`. `staff.kind` uses the `StaffPass` field. The line is `staff`. `card.gate()` is a method, so the object wins. The line is `staff`. When the word must follow the object, the method is the fix. Hiding `kind` does not do that job.
+Although `card` and `staff` point to the exact same `StaffPass` object, `card.kind` reads `Pass.kind` (`"student"`) because `card` is typed as `Pass`, while `staff.kind` reads `StaffPass.kind` (`"staff"`). By contrast, `card.gate()` calls the overridden method on the object and returns `"staff"`. Whenever a value needs to follow the object's runtime type, put it in a method rather than hiding a field.
 
-`gate(int)` is an extra method. It is not a replacement. Guess both lines.
+In the third example, `gate(int)` is an overload—not a replacement for `gate()`. Predict both output lines.
 
 ```java ExtraGate.java run
 public class ExtraGate {
@@ -152,45 +152,45 @@ student
 desk 2
 ```
 
-`StaffPass` did not write `gate()` again. So `card.gate()` runs the parent and prints `student`. `staff.gate(2)` is a different signature. It is visible on the child variable. It prints `desk 2`. `card.gate(2)` does not compile. When the parent variable must print `staff`, write `gate()` on the child with the same empty list. `GatePass` already shows that.
+Because `StaffPass` did not override the zero-argument `gate()`, `card.gate()` still runs `Pass.gate()` and prints `"student"`. Meanwhile, `staff.gate(2)` calls the overloaded method that only `StaffPass` declares, printing `"desk 2"`. Calling `card.gate(2)` on the `Pass` variable would not compile; to make a `Pass` variable print `"staff"`, `StaffPass` must override `gate()` with the exact same empty parameter list, as in `GatePass`.
 
-Try it yourself. `Pass card = new StaffPass()`. `StaffPass` overrides `gate()` so it returns `staff`. The child also has `String kind = "staff"`. The parent has `String kind = "student"`. What do `card.gate()` and `card.kind` print?
+Try it yourself. Suppose `Pass card = new StaffPass();`, where `StaffPass` overrides `gate()` to return `"staff"` and declares `String kind = "staff"` (while `Pass` has `String kind = "student"`). What do `card.gate()` and `card.kind` print?
 
 :::answer
-card.gate() prints staff, because the method follows the object. card.kind prints student, because the field follows the variable type, which is Pass. Same object, two rules. If you need the child's word through a Pass variable, use the method.
+`card.gate()` prints `staff` because methods follow the runtime object, while `card.kind` prints `student` because fields follow the compile-time variable type (`Pass`). If you need the child's value through a `Pass` variable, expose it through an overridden method rather than a hidden field.
 :::
 
 ## Common mistakes
 
-- Writing `gate(int)` and believing you replaced `gate()`. The parent call still runs the parent body.
-- Hiding a field and expecting `Pass card` to print the child's value.
-- Adding a new `if` for every child class instead of one overridden method.
-- Calling a child-only method on a parent variable. It does not compile. The programs do not cast.
-- Changing only the return type of `gate`. That does not override. It also does not compile as a second method.
-- Forgetting `super(name)` when the parent has fields to set. These programs use the empty parent constructor on purpose, because `Pass` declares none.
+- Writing `gate(int)` and assuming it overrides `gate()`—a different parameter list creates an overload, so a `Pass` variable still calls `Pass.gate()`.
+- Hiding a field in the child class and expecting a `Pass` variable to read the child's value.
+- Writing `if` branches on the class name for every subtype instead of using a single overridden method.
+- Calling a child-only method through a parent-typed variable, which fails to compile without a cast.
+- Changing only the return type of a method with the same name and parameters, which neither overrides nor compiles as an overload.
+- Forgetting `super(name)` when extending a parent that has no zero-argument constructor (in these examples `Pass` has no constructors, so the default constructor works).
 
 ## Summary
 
-- **The object.** A parent variable may point at a child. An overridden method runs the child's body.
-- **The variable.** It decides which calls compile. It does not decide the body.
-- **Overload is not override.** A different parameter list is a second method. The parent call does not see it.
-- **Fields hide.** `card.kind` uses the parent's field. `card.gate()` uses the child's method.
-- **One loop.** Call the method the parent has. Do not ask each object for its class name.
+- **Methods follow the object:** A parent variable can hold a child object, and calling an overridden method runs the child's implementation.
+- **Variables control what compiles:** The variable's type decides which methods you can call; the object's type decides which body runs.
+- **Overloading is not overriding:** Changing the parameter list creates a separate method that a parent variable cannot see.
+- **Fields hide rather than override:** `card.kind` uses the variable's type (`Pass`), whereas `card.gate()` uses the object's type (`StaffPass`).
+- **Cleaner loops:** Call the parent's method uniformly instead of checking each object's class with `if` statements.
 
-Next is abstraction. The caller sees the action and not the steps. An abstract class, the parent you do not construct, comes after that idea and after a short project. This chapter's `Pass` was still a real object. You could call `new` on it.
+Next is Abstraction, where callers depend on what an object can do rather than how it does it—leading into abstract classes and interfaces.
 
 ## Practice
 
-1. `Pass staff = new StaffPass()`. `StaffPass` overrides `gate()` so it returns `staff`. `Pass plain = new Pass()`. What do the two `gate()` calls print?
+1. Given `Pass plain = new Pass();` and `Pass staff = new StaffPass();`, where `StaffPass` overrides `gate()` to return `"staff"`, what do `plain.gate()` and `staff.gate()` print?
 
 :::answer
-plain.gate() prints student. staff.gate() prints staff. Both variables are Pass. The body comes from the object that new created. The compiler only checked that Pass has gate(). Overloading would have needed a different parameter list. This override is not that.
+`plain.gate()` prints `student` and `staff.gate()` prints `staff`. Even though both variables have type `Pass`, the JVM dispatches `gate()` based on the actual object created by `new`, running `Pass.gate()` for `plain` and `StaffPass.gate()` for `staff`.
 :::
 
-2. `StaffPass` adds `gate(int desk)`. It does not write `gate()` again. `Pass card` points at that object. What does `card.gate()` print? What does `staff.gate(2)` print?
+2. `StaffPass` adds `String gate(int desk)` without overriding `gate()`. If `StaffPass staff = new StaffPass();` and `Pass card = staff;`, what do `card.gate()` and `staff.gate(2)` print?
 
 :::answer
-card.gate() prints student, the parent body, because the no-argument method was not overridden. staff.gate(2) prints desk 2. That method is an overload visible on the StaffPass variable. card.gate(2) does not compile. To make the Pass variable print staff, write String gate() on the child with the same signature.
+`card.gate()` prints `student` because `StaffPass` inherited `gate()` unchanged from `Pass`. `staff.gate(2)` prints `desk 2` because the overloaded method is visible on a `StaffPass` variable (whereas `card.gate(2)` would not compile on `Pass`).
 :::
 
 ## Interview Q&A
@@ -198,29 +198,29 @@ card.gate() prints student, the parent body, because the no-argument method was 
 :::qa
 What runs when a parent variable calls an overridden method?
 ---
-The child's body runs. Pass staff = new StaffPass() is allowed, because the child is the parent type. staff.gate() looks at the object. It finds StaffPass.gate, and it prints staff. A plain Pass object prints student. The variable type only decides that the call is legal. The object decides the body, at run time. That is the opposite of overloading's compile-time choice.
+The child's method body runs. `Pass staff = new StaffPass();` is valid because `StaffPass` is a `Pass`. At compile time, the compiler checks that `Pass` declares `gate()`; at runtime, the JVM looks at the actual `StaffPass` object and executes `StaffPass.gate()`, printing `"staff"`.
 :::
 
 :::qa
-Why is a different parameter list not an override?
+Why isn't a method with a different parameter list an override?
 ---
-Overriding needs the same name and the same parameter list. gate(int) beside gate() is an overload. That is the same idea as fee(int) and fee(int, int) from the methods chapter. A Pass variable does not have gate(int), so that call does not compile on the parent type. card.gate() still runs Pass.gate and prints student, if the child never replaced the empty signature. The fix is to write that empty signature on the child.
+Overriding requires the exact same method name and parameter list as the parent method. Adding a parameter—such as `gate(int desk)` alongside `gate()`—creates an overload instead. A `Pass` variable cannot call `gate(int)`, and calling `card.gate()` still invokes `Pass.gate()`.
 :::
 
 :::qa
-Why does a hidden field not follow the object?
+Why doesn't a hidden field follow the object at runtime?
 ---
-Field hiding is resolved from the variable's type when the code compiles. After Pass card = staff, card.kind reads Pass.kind and prints student, even though the object is a StaffPass. staff.kind prints staff. card.gate() still prints staff, because methods do follow the object. If the word must show up through a parent variable, put it in a method. Do not expect a second field of the same name to do that.
+Java resolves field accesses at compile time using the variable's declared type rather than the object's runtime type. After `Pass card = staff;`, `card.kind` reads `Pass.kind` (`"student"`), even though `staff.kind` reads `StaffPass.kind` (`"staff"`) and `card.gate()` runs `StaffPass.gate()`.
 :::
 
 :::qa
-How is this different from an if on the class name?
+How does polymorphism improve on `if` checks over class names?
 ---
-An if that asks whether the object is a StaffPass has to grow every time a new pass appears. Every loop copies that if. An overridden gate keeps the new behaviour on the new class. The loop still calls gate() on a Pass. The programs print student and staff from two objects in one pair of calls. They do not ask for the class name.
+An `if` chain checking each object's class must be updated in every loop whenever a new subtype is added. With polymorphism, each new subtype simply overrides `gate()`, and existing loops calling `card.gate()` automatically work for the new type without modification.
 :::
 
 :::qa
-Can the parent variable call a method that only the child has?
+Can a parent variable call a method that only exists on the child?
 ---
-No. The compiler looks at the variable type. ExtraGate shows staff.gate(2) on a StaffPass variable and card.gate() on a Pass variable. card.gate(2) is not in the program, because it does not compile. A cast could force the child type. A wrong cast fails at run time. That failure is a later chapter. Put the method on the parent when every pass must answer it.
+No. The compiler only allows methods declared on the variable's type (`Pass`), so `card.gate(2)` does not compile when `gate(int)` is only on `StaffPass`. While casting could expose the child type, an incorrect cast fails at runtime—so any method needed polymorphically should be declared on the parent.
 :::

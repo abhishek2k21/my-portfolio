@@ -45,7 +45,7 @@ Kaun sa chunna chahiye? Jab parameter aur field ke naam ek hon, toh left side `t
 
 ## Example
 
-Parameter aur field ka naam ek hai. Fix `this` hai. Line guess karo.
+Yahan parameter aur field dono ka naam ek hi hai, aur `this` is takrav ko door karta hai. Guess karo `meera.line()` kya print karega.
 
 ```java ShadowFix.java run
 public class ShadowFix {
@@ -77,9 +77,9 @@ class Student {
 Meera 86
 ```
 
-`this.name = name` field likhta hai aur parameter padhta hai. Left pe `this` na ho to field `null` rehta hai. `line` `null 0` print karti. Woh tooti assignment run nahi hoti. `line` bhi `this` use karti hai. Wahan optional hai kyunki fields ko kuch nahi chhupa raha. Yeh dikhata hai read kis object ki hai.
+`this.name = name` right side ke parameter se value padh kar left side ke field mein likhta hai. Agar left par `this` na ho, toh field `null` hi reh jayega aur `line()` `null 0` print karega. `line()` mein `this` lagana optional hai kyunki wahan koi parameter fields ko shadow nahi kar raha, lekin `this.name` likhne se saaf dikhta hai ki value current object se aa rahi hai.
 
-Ek constructor doosre ko aage deta hai. Years guess karo.
+Agle example mein ek constructor doosre constructor ko kaam aage deta hai. Dono students ke years guess karo.
 
 ```java ChainStart.java run
 public class ChainStart {
@@ -118,9 +118,9 @@ Meera 1
 Rahul 3
 ```
 
-`new Student("Meera")` ek-argument wale constructor mein jata hai. Uska pehla aur akela statement `this(name, 1)` hai. Woh do-argument wala constructor chalata hai. Woh naam aur year `1` rakhta hai. `new Student("Rahul", 3)` seedha do-argument wale mein jata hai. Assignments ek jagah hain. `this(name, 1)` se pehle `System.out.println` compile nahi hota. Fix `this(...)` ko line ek pe rakhna hai.
+`new Student("Meera")` ek-argument wale constructor mein jata hai, jiska akela statement `this(name, 1)` hai. Yeh do-argument wale constructor ko call karta hai jo `"Meera"` aur year `1` store karta hai, jabki `new Student("Rahul", 3)` seedha do-argument wale constructor mein jata hai. Field assignments ek hi jagah rakhne se code repeat nahi hota. Agar `this(name, 1)` se pehle `System.out.println` likh doge toh code compile nahi hoga, isliye `this(...)` ko hamesha pehli line par rakhna zaroori hai.
 
-`print` current object method ko deti hai. Line guess karo.
+Teesre example mein `print()` current object ko ek doosre method mein pass karta hai. Output guess karo.
 
 ```java HandCard.java run
 public class HandCard {
@@ -154,75 +154,75 @@ class Student {
 Meera
 ```
 
-`meera.print()` `this` ko `meera` banata hai. `label(this)` woh reference bhejta hai. `label` `static` hai. Uska apna `this` nahi. Use card lena padta hai. Woh `card.name` padhti hai, jo Meera ka field hai. `this` pass karna instance method ka tareeka hai poore object ki baat karne ka. Sirf ek field ki nahi.
+`meera.print()` chalne par `this` `meera` ko point karta hai, aur `label(this)` wahi reference argument ke roop mein bhejta hai. Kyunki `label` ek `static` method hai, uska apna koi `this` nahi hota, isliye use `Student` object receive karke `card.name` padhna padta hai. `this` pass karke ek instance method sirf ek field nahi, balki poora current object aage de sakta hai.
 
-Khud try karo. Constructor `Student(String name) { name = name; }` hai. Aap `new Student("Meera")` karke field print karte ho. Naam kya hai? Ek-token fix kya hai?
+Khud try karo. Maan lo constructor `Student(String name) { name = name; }` likha hai aur aap `new Student("Meera")` ke baad field print karte ho. Field mein kya value hogi, aur ek-token fix kya hai?
 
 :::answer
-Field null rehta hai. Dono taraf ka nanga naam parameter hai, isliye assignment field ko kuch nahi karti. Ek-token fix this.name = name hai. Right side parameter rehti hai. Object phir Meera rakhta hai.
+Field `null` hi rahega kyunki dono taraf bina `this` ke likha `name` parameter ko hi point karta hai, isliye assignment field ko kuch nahi karti. Ek-token fix `this.name = name;` hai, jo parameter ki value object ke field mein daal deta hai taaki usmein `"Meera"` store ho jaye.
 :::
 
 ## Common mistakes
 
-- `name = name` likh kar samajhna ki field badal gaya.
-- `this(...)` se pehle koi statement. Woh pehli line honi chahiye.
-- `static` method mein `this`. Wahan object nahi, isliye compile nahi hota.
-- `this(...)` call karke usi constructor mein wahi fields phir assign karna jo aage bhej raha ho. Forward hi poori body hai.
-- Samajhna ki `this` class hai, isliye har object ek naam share karta hai. `this` woh ek object hai jispe method call hui.
-- Is chapter mein `super` chain karna. Parent constructors Inheritance chapter ke hain.
+- `name = name` likh kar yeh maan lena ki field update ho gaya.
+- `this(...)` se pehle koi aur statement likhna; yeh constructor ki sabse pehli line honi chahiye.
+- `static` method ke andar `this` use karna, jo compile nahi hota kyunki wahan koi object nahi hota.
+- `this(...)` call karne ke baad forwarding constructor mein wahi fields dobara assign karna.
+- Yeh samajhna ki `this` poori class ko refer karta hai, jabki yeh sirf us ek object ko point karta hai jis par method call hua hai.
+- `this(...)` aur `super(...)` ko mix karna; parent constructor call karna Inheritance chapter ka hissa hai.
 
 ## Summary
 
-- **Object.** `this` woh object hai jispe method ya constructor chal rahi hai.
-- **Field.** `this.name = name` parameter ko field mein rakhta hai jab naam milen.
-- **Nanga naam.** Same naam ka parameter ho to nanga shabd parameter hai, field nahi.
-- **Pehli line.** `this(...)` doosra constructor call karta hai aur pehla statement hona chahiye.
-- **Reference.** `this` method ko de sakte ho. `static` method use argument se leti hai kyunki uska `this` nahi hota.
+- **Current object:** `this` us specific object ko refer karta hai jis par abhi method ya constructor chal raha hai.
+- **Shadowed fields:** Jab parameter aur field ka naam ek ho, toh `this.name = name` parameter ki value field mein store karta hai.
+- **Bina `this` ka naam:** Jab koi parameter field ko shadow kar raha ho, toh seedha `name` likhne par woh parameter hi maana jata hai, field nahi.
+- **Pehli line:** `this(...)` usi class ke doosre constructor ko call karta hai aur hamesha pehla statement hona chahiye.
+- **`this` pass karna:** Aap `this` ko kisi doosre method (yahan tak ki `static` method) mein argument ki tarah bhej sakte ho.
 
-Agla chapter `static` hai. `static` ka matlab class pe ek slot hai, har object ka share. Woh `this` ka ulta hai.
+Agla chapter `static` members par hai—aise fields aur methods jo kisi ek object ke bajay poori class ke hote hain aur sabhi objects mein share hote hain, jo `this` ka bilkul ulta hai.
 
 ## Practice
 
-1. `Student(String name, int marks)` `this.name = name` aur `this.marks = marks` karta hai. `new Student("Meera", 86)` ke liye `line()` kya print karti hai?
+1. `Student(String name, int marks)` ke andar `this.name = name;` aur `this.marks = marks;` likha hai. `new Student("Meera", 86)` ke liye `line()` kya print karega?
 
 :::answer
-Yeh Meera 86 print karti hai. this.name field hai aur name parameter, isliye field ko Meera milta hai. Wahi farq marks ko 86 deta hai. line this.name ya nanga naam padh sakti hai, kyunki wahan koi parameter chhupa nahi raha. name = name, bina this, field ko null chhodta.
+Yeh `Meera 86` print karega. `this.name` aur `this.marks` object ke fields ko target karte hain aur right side ke `name` aur `marks` parameters se value padhte hain. `line()` ke andar koi parameter un naamon ko hide nahi kar raha, isliye `this.name` aur `name` dono ek hi value denge. Bina `this` ke `name = name` field ko `null` hi chhod deta.
 :::
 
-2. `Student(String name)` ki pehli line `this(name, 1)` hai, aur doosra constructor dono fields rakhta hai. `new Student("Meera")` se Meera ka year kya hai? Kya bigadta hai agar `this(name, 1)` ke upar print likhi ho?
+2. `Student(String name)` ki pehli line `this(name, 1)` hai, aur do-argument wala constructor dono fields set karta hai. `new Student("Meera")` ke liye Meera ka year kya hoga, aur agar `this(name, 1)` ke upar ek print statement likh dein toh kya hoga?
 
 :::answer
-Meera ka year 1 hai, kyunki ek-argument wala constructor do-argument wale ko 1 ke saath aage deta hai. Assignments ek baar chalte hain, doosre constructor mein. this(name, 1) ke upar print compile nahi hoti. this(...) pehla statement hona chahiye taaki doosra constructor fields set kare kisi aur kaam se pehle. Print ko neeche lao, ya hata do.
+Meera ka year `1` hoga, kyunki ek-argument wala constructor `"Meera"` aur `1` ko do-argument wale constructor mein bhej deta hai, jahan assignments ek baar chalte hain. Agar `this(name, 1)` ke upar print statement likh doge toh code compile nahi hoga, kyunki `this(...)` pehli line par hona zaroori hai taaki delegated constructor pehle fields initialize kar sake.
 :::
 
 ## Interview Q&A
 
 :::qa
-this kis taraf point karta hai?
+`this` kis taraf point karta hai?
 ---
-this woh object hai jispe abhi constructor ya instance method chal rahi hai. meera.print() tab chalti hai jab this Meera wale object ke barabar ho. Doosre object ko usi method body mein alag this milta hai. this class nahi hai, aur shared storage nahi. static method ka this nahi hota, isliye label Student argument leti hai aur print this bhejti hai.
+`this` us current object ko point karta hai jis par abhi constructor ya instance method chal raha hai. `meera.print()` chalte waqt `this` `meera` hota hai, aur kisi doosre `Student` object par call karne par `this` us doosre object ko point karta hai. `this` class nahi hai aur na hi shared storage hai. `static` method ka koi `this` nahi hota, isliye `label(Student card)` object ko argument mein leta hai aur `print()` usmein `this` pass karta hai.
 :::
 
 :::qa
-name = name field ko null kyun chhodta hai?
+`name = name` likhne par field `null` kyun reh jata hai?
 ---
-Parameter field ko chhupa leta hai, isliye assignment ki dono taraf parameter hai. Field apne default pe rehta hai, String ke liye null. this.name = name field likhta hai aur parameter padhta hai. Constructors wale chapter ne naam studentName se yeh takrav bachi thi. this tab fix hai jab aap jaan boojh kar ek shabd rakho.
+Jab parameter aur field ka naam ek hota hai, toh parameter field ko shadow kar deta hai, isliye assignment ki dono taraf parameter hi hota hai. Parameter ki value khud mein copy hoti rehti hai aur field apni default value (`String` ke liye `null`) par reh jata hai. `this.name = name;` likhne se left side field ko aur right side parameter ko point karti hai.
 :::
 
 :::qa
-this() pehli line kyun honi chahiye?
+`this(...)` constructor ki pehli line kyun honi chahiye?
 ---
-this(...) usi class ka doosra constructor chalata hai, aur us constructor ko fields set karne chahiye usse pehle ke yeh constructor kuch aur kare. Uske upar statement compile nahi hoti. ChainStart ka ek-argument wala constructor sirf this(name, 1) hai. Do-argument wala assignments karta hai. Pehle assign karke baad mein chain nahi karte.
+`this(...)` usi class ke doosre constructor ko call karke object ko initialize karwata hai, aur Java chahta hai ki current constructor koi bhi aur kaam karne se pehle delegated constructor apne fields set kar le. Isliye `this(...)` se upar koi bhi statement likhne par compile error aata hai.
 :::
 
 :::qa
-this kab optional hai?
+`this` kab optional hota hai?
 ---
-Jab koi parameter ya local field ko na chhupaye, nanga naam pehle se field hai, yani this.field. line name ya this.name print kar sakti hai aur output milta hai. this assignment ke left pe tab zaroori hai jab parameter wahi shabd use kare. Yahi tareeka hai poora object doosri method ko dene ka.
+Jab koi parameter ya local variable field ko shadow na kar raha ho, toh seedha field ka naam likhna apne aap `this.field` maana jata hai—jaise `line()` mein `name` aur `this.name` dono barabar hain. `this` tab zaroori hota hai jab parameter field ko chhupa raha ho, ya jab aapko poora current object kisi method mein pass karna ho.
 :::
 
 :::qa
-this(...) dohri assignments kaise hatata hai?
+`this(...)` duplicate assignments ko kaise hatata hai?
 ---
-Constructors wale chapter ne name = studentName do bodies mein likha tha. Yahan ek-argument wala constructor this(name, 1) call karta hai aur assign nahi karta. Do-argument wala this.name aur this.year ek baar assign karta hai. new Student("Meera") aur new Student("Rahul", 3) dono usi ek body mein khatam hote hain. Year 1 woh default hai jo aage bhejne wala constructor chunta hai.
+Alag-alag constructors mein wahi field assignments baar-baar likhne ke bajay, ek chhota constructor default values ke saath `this(name, 1)` call karke kaam main constructor ko bhej deta hai. Isse saare field assignments ek hi jagah rehte hain aur code saaf rehta hai.
 :::

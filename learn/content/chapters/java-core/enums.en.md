@@ -45,7 +45,7 @@ Pick an enum whenever you have a closed list of options. Keep a person's name as
 
 ## Example
 
-The name and the position. Guess three lines.
+Printing the constant name, its position, and looking up a constant by exact name. Predict the three lines.
 
 ```java DayNote.java run
 public class DayNote {
@@ -71,9 +71,9 @@ TUE
 MON
 ```
 
-`today` is `Day.TUE`. The first line prints `TUE`. The print is the name, not a number. `toString` is the name. `TUE` is the second constant. `MON` sits at 0. That is why `ordinal` is 1. `valueOf("MON")` wants the exact spelling. The result is `MON`. If you add `SUN` at the front later, `TUE`'s ordinal changes. That is why you do not store the ordinal. Store the name.
+`today` holds `Day.TUE`, so printing it calls `toString()` and prints `TUE` (its name, not a number). Because `MON` is at position `0` and `TUE` is second, `today.ordinal()` returns `1`. `Day.valueOf("MON")` looks up the constant by its exact uppercase spelling and returns `MON`. If you later insert `SUN` at the start of `Day`, `TUE`'s ordinal shifts from `1` to `2`—which is why you should store the name rather than the ordinal.
 
-Each meal has a price. Guess both lines.
+In the next example, each `Meal` constant carries its own `price` field. Predict both output lines.
 
 ```java MessFee.java run
 public class MessFee {
@@ -107,75 +107,75 @@ enum Meal {
 50
 ```
 
-The constructor runs once for each constant. It runs when the enum class loads. It does not run again when `main` mentions `LUNCH`. `LUNCH` keeps 40. `DINNER` keeps 50. There is no third meal. A method that takes `Meal` cannot be given a string by accident. The compiler stops that. The price sits on the constant. It does not sit in a second list that can fall out of date.
+When Java loads `Meal`, the private constructor runs once for each constant—storing `40` on `LUNCH` and `50` on `DINNER`. Any method taking a `Meal` parameter rejects raw strings at compile time, and keeping `price` directly on each constant prevents it from drifting out of sync with a separate lookup array.
 
-Try it yourself. `Day.valueOf("TUE").ordinal()` is called. What is the number?
+Try it yourself. What does `Day.valueOf("TUE").ordinal()` return?
 
 :::answer
-1. valueOf returns the TUE constant. TUE is the second name, so ordinal is 1. MON is 0. The number is the position, not a price. Do not save it as the day's identity.
+It returns `1`. `Day.valueOf("TUE")` resolves to the `TUE` constant, and since `MON` is at index `0`, `TUE` has ordinal `1`. Remember that `ordinal()` is only its declaration position, not a stable ID.
 :::
 
 ## Common mistakes
 
-- Passing the string `"TUE"` where the parameter should be `Day`.
-- Storing `ordinal` in a file. Reordering the constants changes the number.
-- Calling `valueOf` with the wrong case. The name must match letter for letter.
-- Calling the constructor with `new Meal(10)`. Enum constructors are not for `main`.
-- Comparing enum names with a hand-built string. Compare the constants with `==`.
-- Forgetting the semicolon when the enum has a field. The constants end, then the field.
+- Passing a string like `"TUE"` where a `Day` enum parameter is expected.
+- Persisting `ordinal()` to a file or database—reordering or inserting constants silently changes those numbers.
+- Calling `valueOf()` with the wrong letter case (such as `"mon"` instead of `"MON"`), which throws `IllegalArgumentException`.
+- Trying to call `new Meal(10)` from `main`; enum constructors are private and only run when the enum loads.
+- Comparing an enum constant with a string instead of comparing constants directly with `==`.
+- Forgetting the semicolon (`;`) after the constant list when the enum also declares fields or methods.
 
 ## Summary
 
-- **Fixed objects.** You list the names. Java makes one object for each name.
-- **Print.** `toString` is the name. `TUE` prints `TUE`.
-- **ordinal.** The position from 0. Do not use it as a saved id.
-- **valueOf.** The exact name comes back as the constant. Wrong text throws.
-- **Fields.** `LUNCH(40)` stores a price on that constant.
+- **Fixed set of objects:** You list the constant names, and Java creates exactly one instance for each.
+- **Readable printing:** `toString()` returns the constant's name, so `Day.TUE` prints `TUE`.
+- **`ordinal()` is zero-based position:** Avoid saving `ordinal()` as an ID because reordering constants shifts it.
+- **`valueOf()` matches exact names:** It converts an exact string back to its enum constant, throwing if the spelling or case differs.
+- **Attach data with fields:** Constants like `LUNCH(40)` can pass values to a private constructor and store them in `final` fields.
 
-Next, a class can sit inside another class. The inner class sees the outer fields. An anonymous class is the step just before a lambda.
+Next, you will look at Wrapper Classes—how Java turns primitive types like `int` into objects such as `Integer` when collections or generics require a reference type.
 
 ## Practice
 
-1. `Day` is `MON`, then `TUE`. What do `Day.TUE` and `Day.TUE.ordinal()` print?
+1. `Day` declares `MON, TUE`. What do `Day.TUE` and `Day.TUE.ordinal()` print?
 
 :::answer
-TUE and 1. The print is the constant's name. ordinal is the position, and MON occupies 0. valueOf("TUE") is the same constant. valueOf("tue") throws and is not run.
+They print `TUE` and `1`. Printing `Day.TUE` outputs its constant name, and `ordinal()` returns `1` because `MON` is at position `0`. Calling `Day.valueOf("TUE")` returns the same `TUE` constant, whereas `Day.valueOf("tue")` throws `IllegalArgumentException`.
 :::
 
-2. `Meal.LUNCH` was declared `LUNCH(40)`. What does `price()` return, and can `main` call `new Meal(10)`?
+2. `Meal.LUNCH` is declared as `LUNCH(40)`. What does `Meal.LUNCH.price()` return, and can `main` call `new Meal(10)`?
 
 :::answer
-price returns 40. The constructor stored 40 on that constant when the enum loaded. main cannot invent a meal with new. The set of meals is the list you wrote. Dinner stays 50.
+`Meal.LUNCH.price()` returns `40`, which was stored in its `final` field when the `Meal` enum loaded. `main` cannot call `new Meal(10)` because enum constructors are private and the set of constants is fixed at compile time.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why use an enum instead of a string?
+Why use an `enum` instead of a `String` or `int` code?
 ---
-A string accepts any spelling. "Lunch" and "lunch" are different, and both compile. An enum parameter accepts only the constants you listed. A typo is a compile error. println shows the name, so the log is readable. An int code is compact and has no name. Use an enum for a closed list inside the program. Convert a wire code at the boundary when you must.
+A `String` accepts any typo like `"Lunch"` or `"lnch"` and compiles without warning, while an `int` code leaves unreadable numbers in logs. An `enum` restricts values at compile time to the exact constants you declared, prints readable names, and pairs naturally with fields and methods. If an external system sends an `int` code, convert it to an `enum` at the boundary.
 :::
 
 :::qa
-Is == safe on enum constants?
+Is `==` safe when comparing `enum` constants?
 ---
-Yes. Each name is one object. Java created it. Day.TUE == Day.TUE is true. Two cards with the same id were not ==, because you called new twice. You do not call new for an enum. equals also works. Prefer == for enums. Prefer equals for strings and for your own value types.
+Yes. Java creates only one instance per enum constant, so `today == Day.TUE` checks reference identity reliably and is null-safe (even if `today` is `null`). Prefer `==` for enums, and reserve `equals()` for strings and custom value objects.
 :::
 
 :::qa
-Why not store ordinal?
+Why shouldn't you store `ordinal()` in a database or file?
 ---
-ordinal is the position in the source. Counting starts at 0. Add a new constant in front of MON and every later ordinal changes. A file that stored 1 meaning TUE can now mean a different day. Store the name. Or store a field you assigned, such as the meal price. valueOf reads the name back. It does not read the ordinal.
+`ordinal()` is just the zero-based position in the enum declaration. Inserting a new constant at the beginning or reordering constants shifts every subsequent ordinal, silently corrupting the meaning of previously saved numbers. Store `name()` or an explicit ID field instead.
 :::
 
 :::qa
-How does a field on an enum work?
+How do fields and constructors work on an `enum`?
 ---
-The constants can pass arguments to a constructor. LUNCH(40) and DINNER(50) are that form. The constructor assigns a final field. price() returns that field. The constructor runs once per constant when the class loads. It does not run when you mention LUNCH in main. You cannot call new Meal from main to add breakfast. The semicolon after the constant list is required once fields and methods follow.
+Each constant can pass arguments to a private constructor—such as `LUNCH(40)` and `DINNER(50)`—which assigns a `final` field on that constant when the enum class loads. When fields or methods follow the constants, a semicolon (`;`) is required after the constant list.
 :::
 
 :::qa
-What does an enum extend?
+Can an `enum` extend another class or implement interfaces?
 ---
-It extends Enum. That is why name and ordinal exist. You do not write that extends yourself. An enum cannot extend another class. It can implement interfaces. A later switch chapter will return a value from an enum without fall-through. This chapter prints the constant and the price. The classic switch, if you use it, still needs break.
+An `enum` implicitly extends `java.lang.Enum` (which provides `name()` and `ordinal()`), so it cannot extend any other class. However, an `enum` can implement one or more interfaces.
 :::

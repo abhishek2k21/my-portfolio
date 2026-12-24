@@ -51,7 +51,7 @@ Kaun sa chunoon? Shared state aur constructor rakhne wale single parent ke liye 
 
 ## Example
 
-Ek class, do interfaces, aur default slip. Teen lines guess karo.
+Ek class do interfaces implement karti hai aur ek `default` method inherit karti hai. Print hone wali teeno lines guess karo.
 
 ```java PaySlip.java run
 public class PaySlip {
@@ -95,9 +95,9 @@ bus
 fare 25
 ```
 
-`fare` aur `label` do contract hain, isliye class pe dono methods `public` hain. `slip` `BusTicket` pe likhi nahi. Default usi object pe `fare()` call karti hai aur `fare 25` banati hai. Jo class `fare` pe `public` bhool jaaye, woh compile nahi hogi. Fix method pe shabd `public` hai. Program mein woh pehle se hai. Class ne doosra parent extend nahi kiya.
+`BusTicket` bina kisi doosre parent class ke `Payable` aur `Named` dono ko implement karta hai, aur interface contract ke hisaab se `fare()` aur `label()` dono ko `public` rakhta hai. `slip()` ko `BusTicket` mein nahi likha gaya hai—yeh `Payable` ka `default` method inherit karta hai, jo current object par `fare()` call karke `"fare 25"` banata hai. Agar `fare()` ya `label()` par `public` chhoot jaye toh code compile nahi hoga.
 
-Variable interface hai. Dono lines guess karo. Yahan `label` call nahi hoti.
+Agle example mein variable ka type `Payable` interface hai. Dono output lines guess karo.
 
 ```java PayRef.java run
 public class PayRef {
@@ -131,9 +131,9 @@ class BusTicket implements Payable {
 fare 25
 ```
 
-`card` `Payable` hai. Dono calls us contract pe hain, isliye compile hoti hain. Object `fare` deta hai. `slip` phir default hai. Call `card.label()` is file mein nahi, kyunki is `Payable` pe `label` nahi. Compiler use mana kar deta. `Named` variable ke type mein jodo jab label chahiye. Cast mat karo.
+Kyunki `card` ka type `Payable` hai, `card.fare()` aur `card.slip()` dono compile hote hain aur `BusTicket` object par chalte hain. Lekin yahan `card.label()` compile nahi hoga kyunki `label()` `Payable` ka hissa nahi hai—agar aapko `label()` chahiye toh cast karne ke bajay aisa variable type rakho jismein `Named` shamil ho.
 
-`BUS` ek constant hai. Dono numbers guess karo.
+Teesre example mein `BUS` interface par ek constant hai. Print hone wale dono numbers guess karo.
 
 ```java FareBoard.java run
 public class FareBoard {
@@ -165,75 +165,75 @@ class BusTicket implements Fare {
 25
 ```
 
-`Fare.BUS` constant hai. `fare()` wahi number return karti hai, isliye dono lines `25` hain. Doosri ticket class jo `40` return kare, `BUS` nahi badlegi. Constant ticket ka field nahi. `Fare.BUS = 30` compile nahi hota, kyunki field final hai. Har ticket ke number ka fix class ka field hai ya alag return. `BUS` pe assignment nahi.
+`Fare.BUS` apne aap `public static final` hota hai, isliye `Fare.BUS` aur `bus.fare()` dono `25` print karte hain. `Fare.BUS = 30;` likhne par compile error aayega kyunki constant ko badla nahi ja sakta—aur agar koi doosri ticket class `fare()` se `40` return kare tab bhi `Fare.BUS` `25` hi rahega. Har object ki apni value class ke instance fields ya method return values mein honi chahiye.
 
-Khud try karo. `Payable card = new BusTicket()` jaise `PayRef` mein. `Named` doosra interface hai jise class implement nahi karti. Kya `card.slip()` compile hota hai? Kya `card.label()` compile hota hai?
+Khud try karo. `PayRef` ki tarah `Payable card = new BusTicket();` diya hai, aur maan lo `Named` ek doosra interface hai jise `BusTicket` implement nahi karta. Kya `card.slip()` compile hoga, aur kya `card.label()` compile hoga?
 
 :::answer
-card.slip() compile hota hai aur fare 25 print karta hai, kyunki slip Payable pe default hai aur fare 25 return karti hai. card.label() compile nahi hota. label Payable pe nahi, aur yeh class Named implement nahi karti. Variable sirf woh contract dekhta hai jis se woh declare hua hai. Named implement karo aur object ko Named variable mein, ya class type mein, rakho jab label chahiye.
+`card.slip()` compile hoga aur `fare 25` print karega, kyunki `slip()` `Payable` par ek `default` method hai aur `fare()` `25` return karta hai. `card.label()` compile nahi hoga kyunki `label()` `Payable` par declare nahi hai (aur yahan `BusTicket` `Named` ko implement bhi nahi karta). Variable sirf apne declared type ke methods ko dekh sakta hai.
 :::
 
 ## Common mistakes
 
-- Class ki method bina `public` likhna. Contract public hai, isliye body public honi chahiye.
-- Do classes extend karna kyunki do contract chahiye the. Do interfaces implement karo.
-- `new Payable()` call karna. Interface construct nahi hota. Class ko `new` karo.
-- `int BUS = 25` ko har object ka fare samajhna. Yeh ek final constant hai.
-- `Payable` variable pe `label` call karna. Variable sirf `Payable` dekhta hai.
-- User ka naam default method ke chhupe static slot mein rakhna. Default method `fare()` call kar sakti hai. Use yeh store nahi karna chahiye ki user kaun hai.
+- Interface method ko implement karte waqt `public` likhna bhool jana—interface methods apne aap `public` hote hain, isliye package-private implementation compile nahi hoti.
+- Do capabilities paane ke liye do classes `extends` karne ki koshish karna; uski jagah do interfaces `implements` karo.
+- Interface par `new Payable()` call karna—hamesha kisi concrete implementing class par `new` chalao.
+- Interface mein likhe `int BUS = 25;` ko har object ka alag instance field samajh lena; woh ek akela `public static final` constant hai.
+- `Payable` variable par `label()` call karna jabki `label()` `Named` ka hissa hai.
+- `default` method ke andar kisi shared `static` field mein user state store karna; har object ka data implementing class ke instance fields mein rakho.
 
 ## Summary
 
-- **Contract.** Interface methods ke naam rakhta hai. Class bodies likhti hai aur `public` use karti hai.
-- **Kai contracts.** Class ek class extend karti hai aur kai interfaces implement kar sakti hai.
-- **Variable.** `Payable` variable `fare` aur `slip` call kar sakta hai. `label` tabhi jab woh method `Payable` pe ho.
-- **default.** Chhoti body interface pe reh sakti hai. Class use leti hai jab tak apni na likhe.
-- **Constant.** Interface ka field `public static final` hai. Yeh har object ka fare nahi.
+- **Pure contracts:** Interface method signatures declare karta hai, aur implementing classes `implements` ke zariye unki `public` bodies likhti hain.
+- **Ek se zyada interfaces:** Ek class sirf ek class ko `extends` kar sakti hai, lekin jitne chahe utne interfaces `implements` kar sakti hai.
+- **Variable ka type access tay karta hai:** `Payable` reference `fare()` aur `slip()` call kar sakta hai, lekin `Named` jaise doosre interfaces ke methods nahi.
+- **`default` methods:** Interfaces chhoti default bodies de sakte hain jinhe classes bina dubara likhe inherit kar leti hain (ya zaroorat par override kar sakti hain).
+- **Constants, instance fields nahi:** Interface ke andar likha har field apne aap `public static final` hota hai.
 
-Library card wala project pehle likha ja chuka hai. Usme strings, classes, aur `equals` versus `==` use ho chuke hain. Agla chapter packages aur access hai. Woh chapter bhi ready hai.
+Agle chapter mein aap Packages aur Access modifiers (`public`, `protected`, package-private, aur `private`) seekhoge jo files aur folders ke beech visibility control karte hain.
 
 ## Practice
 
-1. `BusTicket` `Payable` aur `Named` implement karti hai. `fare` `25` return karti hai aur `label` `bus`. `slip` default hai. Teen calls kya print karti hain?
+1. `BusTicket` `Payable` aur `Named` ko implement karta hai, jahan `fare()` `25`, `label()` `"bus"`, aur `slip()` `Payable` ka `default` method hai. `bus.fare()`, `bus.label()`, aur `bus.slip()` kya print karenge?
 
 :::answer
-25, phir bus, phir fare 25. fare aur label class ki methods hain, dono public. slip class pe likhi nahi. Default fare() call karti hai aur aage shabd fare jodti hai. new Payable() compile nahi hota. new BusTicket() hota hai.
+Yeh `25`, `bus`, aur `fare 25` print karenge. `fare()` aur `label()` `BusTicket` ke `public` methods chalate hain, jabki `slip()` `Payable` ki `default` body chalata hai jo `bus` par `fare()` call karke uske aage `"fare "` jod deta hai.
 :::
 
-2. Interface kehti hai `int BUS = 25`. `Fare.BUS` kya print karta hai? Kya hota hai agar line `Fare.BUS = 30` assign kare?
+2. Interface `Fare` mein `int BUS = 25;` likha hai. `Fare.BUS` kya print karega, aur agar koi line `Fare.BUS = 30;` chalane ki koshish kare toh kya hoga?
 
 :::answer
-Fare.BUS 25 print karta hai. Assignment compile nahi hoti. Interface ka field public, static, aur final hai, isliye ek BUS hai aur woh badal nahi sakta. Ticket jo 40 charge kare, fare() se 40 return kare. Woh BUS mein nahi likhta. Woh constant share hai, static final ki tarah, har object ke field ki tarah nahi.
+`Fare.BUS` `25` print karega, aur `Fare.BUS = 30;` compile nahi hoga. Interface ke fields apne aap `public static final` hote hain, isliye `BUS` ek shared constant hai jise badla nahi ja sakta—agar kisi ticket ko `40` charge karna ho toh uska `fare()` method `40` return karega, `BUS` ko nahi badlega.
 :::
 
 ## Interview Q&A
 
 :::qa
-Interface kab chunoge, abstract class kyun nahi?
+Abstract class ki jagah interface kab chunna chahiye?
 ---
-Interface us capability ke liye chuno jo ek se zyada tarah ki class ke paas ho sake, khaas kar jab un classes ka parent pehle se ho. Class ek class extend karti hai aur kai interfaces implement kar sakti hai. Payable fare maangta hai aur bus ticket pe reh sakta hai ya us cheez pe jo Ticket nahi. Abstract class woh parent hai jo fields aur constructor ka malik ho, jo Ticket ne name aur super ke saath kiya. label uthane ke liye doosri class extend mat karo.
+Jab ek aisi capability define karni ho jise alag-alag classes share kar sakein—khaas kar jab woh classes pehle se kisi aur parent ko extend kar rahi hon (kyunki Java mein ek hi class extend ho sakti hai, par kai interfaces implement ho sakte hain). `abstract class` tab chuno jab subclasses mein common instance fields aur constructor (`super(...)`) share karne hon.
 :::
 
 :::qa
-Implement karne wali method public kyun honi chahiye?
+Implementing methods ko `public` likhna zaroori kyun hota hai?
 ---
-Interface ki method public hoti hai chahe interface shabd na likhe. Class ki method bina public apne package ke bahar chhupi rehti hai, jo contract se kamzor hai, isliye compile nahi hoti. PaySlip public int fare() aur public String label() likhta hai. Compile error ka fix woh shabd hai, interface ko badalna nahi. Call bus.fare() phir main se legal hai.
+Interface ke andar har method apne aap `public` hota hai. Implementing class mein `public` na likhne par us method ki visibility package-private ho jati hai, jo interface contract se kam hai, isliye compiler error de deta hai.
 :::
 
 :::qa
-default method kya jodti hai?
+Interface par `default` method kya suvidha deta hai?
 ---
-Woh interface pe body jodti hai taaki class chhota vakya inherit kar sake. slip fare aur fare() ka number return karti hai, aur BusTicket slip nahi likhti. Use tab override karo jab ek class ko alag vakya chahiye. Default method instance fields ki jagah nahi. Interface ke paas ab bhi nahi. User state object pe rehti hai, jo static wale chapter ka niyam bhi tha.
+`default` method interface ko ek chhoti concrete body dene deta hai (jaise `slip()` jo `fare()` call karta hai) taaki implementing classes use bina dubara likhe inherit kar sakein, aur chahein toh override bhi kar sakein. Interface mein ab bhi instance fields nahi ho sakte, isliye har object ka data implementing class mein hi rehta hai.
 :::
 
 :::qa
-Interface pe declare hua field kya hai?
+Interface ke andar declare kiya gaya field kya hota hai?
 ---
-Woh public, static, aur final hai. int BUS = 25 ek constant hai, Fare.BUS se padha jata hai, aur uspe assignment compile nahi hoti. Yeh har BusTicket pe store hua fare nahi. Do classes jo Fare implement karein wahi ek BUS share karti hain. Jo number har object pe alag ho, woh return value hai ya class ka field. FareBoard 25 do baar print karta hai kyunki fare BUS return karti hai, isliye nahi ki har object ki copy ho.
+Interface ka har field apne aap `public`, `static`, aur `final` hota hai—yani sabke liye ek shared constant jise `Fare.BUS` se padhte hain aur jise reassign nahi kiya ja sakta. Woh kabhi har object ka alag instance field nahi hota.
 :::
 
 :::qa
-Payable variable label kyun nahi call kar sakta?
+`Payable` variable `label()` kyun nahi call kar sakta?
 ---
-Compiler variable ka type dekhta hai. Payable ke paas fare aur slip hain. Named ke paas label hai. PayRef object ko Payable ki tarah rakhta hai, isliye fare aur slip compile hote hain aur label nahi hota. Object dono implement kar sakta hai, jaise PaySlip ka BusTicket, aur phir BusTicket variable ya Named variable label call kar sakta hai. Cast use nahi hoti. Variable ka type us contract tak kholo jise aap sach mein call karte ho.
+Compiler method calls ko variable ke declared type (`Payable`) par check karta hai, jismein sirf `fare()` aur `slip()` hain. Bhale hi andar ka `BusTicket` object `Named` ko bhi implement karta ho, `Payable` reference `label()` ko nahi dekh sakta—use call karne ke liye variable ka type `Named` ya `BusTicket` rakhna hoga.
 :::

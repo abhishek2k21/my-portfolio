@@ -50,7 +50,7 @@ Kaun sa use karein? Jab call site par har field ka naam dikhna zaroori ho aur ul
 
 ## Example
 
-Size `medium` hai aur cheese `cheese` hai. Output se pehle guess karo: `build` kaun se do words jodega?
+Yahan `size` `medium` hai aur `cheese` `cheese` hai. Output dekhne se pehle guess karein ki `build()` kya jod kar print karega.
 
 ```java DeskLabel.java run
 public class DeskLabel {
@@ -87,9 +87,9 @@ class LabelBuilder {
 medium cheese
 ```
 
-`size` word `medium` store karta hai aur builder wapas deta hai. `cheese` word `cheese` store karta hai. `build` unhe ek space se jodta hai. Print `medium cheese` hai. Builder khud print nahi hua. `line` woh `String` hai jo `build` ne diya.
+`size("medium")` `"medium"` store karke builder return karta hai, `cheese("cheese")` `"cheese"` store karta hai, aur `build()` dono ko ek space se jod kar `medium cheese` return karta hai. Dhyaan rahe ki `line` mein `build()` se aaya final `String` hai, builder object nahi.
 
-Doosra program cheese pehle bharta hai. Output se pehle guess karo: print `cheese medium` hoga ya `medium cheese`?
+Doosra program `size` se pehle `cheese` set karta hai. Guess karein ki `cheese medium` print hoga ya `medium cheese`.
 
 ```java CheeseFirst.java run
 public class CheeseFirst {
@@ -126,68 +126,68 @@ class LabelBuilder {
 medium cheese
 ```
 
-`cheese` pehle call hota hai aur `size` baad mein. Dono fields store ho jaati hain. `build` hamesha pehle size likhta hai, phir space, phir cheese. Call ka order join ka order nahi hai. Print phir `medium cheese` hai.
+Bhale hi `cheese` pehle call hua aur `size` baad mein, har setter apni field alag store karta hai aur `build()` hamesha pehle `size`, phir space, aur phir `cheese` jodta hai. Call ka order output ka order decide nahi karta, isliye ab bhi `medium cheese` hi print hota hai.
 
-Khud try karo. `build` bhool jao to haath mein kya rehta hai, aur `size` set na ho to `build` kya jodta hai?
+Khud try karo: agar aap `build()` call karna bhool jayein, to aapke paas kis type ka object hoga, aur agar `size` kabhi set hi na kiya ho to `build()` kya jodega?
 
 :::answer
-`build` ke bina haath mein `LabelBuilder` rehta hai, finished `String` nahi. Jo method `String` maange, woh compile nahi hota. `size` set na ho to field `null` rehti hai aur `build` `null cheese` jodta hai. Is page ke dono programs setter bhoolte nahi, isliye dono `medium cheese` dete hain.
+`build()` ke bina expression ka type `String` ke bajay `LabelBuilder` rehta hai, isliye jahan `String` chahiye wahan code compile nahi hoga. Agar `size` kabhi set na ho, to `size` field `null` rehti hai aur `build()` `"null cheese"` jod deta hai. Is page ke dono programs mein dono fields set ki gayi hain, isliye dono `medium cheese` print karte hain.
 :::
 
 ## Common mistakes
 
-- `build` bhoolna aur builder ko hi finished label samajh lena.
-- Call ke order ko join ka order samajhna. `cheese` pehle ho to bhi `build` pehle size likhta hai.
-- Do `String` wale constructor mein position ulti likhna, kyunki compiler woh galti nahi pakadta.
-- Ek hi field pe builder likhna, jahan seedha argument kaafi tha.
-- Setter chhod dena aur `null` ko asli word samajh lena.
+- `build()` call karna bhoolna aur `LabelBuilder` ko hi final `String` ki tarah use karne ki koshish karna.
+- Yeh maan lena ki setter calls ka order final output ka order तय karta hai; `build()` hamesha `size` ko `cheese` se pehle rakhta hai.
+- Positional constructor mein do `String` arguments ka order ulta kar dena, jo bina compile error ke galat output bana deta hai.
+- Ek hi field ke liye builder likhna, jahan seedha constructor argument zyada aasaan hota.
+- `build()` mein validation ke bina kisi setter ko chhod dena, jisse output mein `null` jud jaaye.
 
 ## Summary
 
-- **Naam call pe.** Builder har field ka method rakhta hai, isliye `size("medium")` padhte hi field pata chalti hai.
-- **build.** `build` size, space, aur cheese jodta hai, aur jab tak woh na ho haath mein builder rehta hai.
-- **Order.** Chain ka order join ka order nahi hai. Cheese pehle ho to bhi print `medium cheese` hai.
-- **Constructor.** Lamba constructor position dikhata hai, aur do `String` ulti jagah pe bhi compile ho jaate hain.
-- **Extra object.** Builder ek chhota object hai jo `build` ke baad chhoot sakta hai. Wajah naam hai, tez join nahi.
+- **Call site par naam.** Builder har field ke liye ek named method deta hai, taaki `size("medium")` se saaf dikhe ki kaun si field set ho rahi hai.
+- **`build()` se finalize.** `build()` `size`, ek space, aur `cheese` ko jodta hai; jab tak `build()` nahi chalta, aapke paas builder hota hai, final `String` nahi.
+- **Order se aazaad.** `size("medium")` se pehle `cheese("cheese")` call karne par bhi `medium cheese` print hota hai kyunki formatting order `build()` decide karta hai.
+- **Positional galti se bachav.** Do `String` parameters wale constructor ke muqable, named builder methods mein arguments ki adla-badli call site par hi pakad mein aa jaati hai.
+- **Chhota helper object.** Builder ek chhota temporary object hai jo `build()` ke baad chhoot jaata hai—ise clarity ke liye chunte hain, tez string joining ke liye nahi.
 
 Agla chapter Factory hai, jahan caller `new VegThali` nahi likhta aur factory veg ya egg deta hai.
 
 ## Practice
 
-1. `size("medium")` ke baad `cheese("cheese")` hai. `build` kya print karta hai, aur builder khud print kyun nahi hota?
+1. `size("medium")` aur `cheese("cheese")` call karne ke baad `build()` kya print karta hai, aur builder khud print kyun nahi hota?
 
 :::answer
-Print `medium cheese` hai. `size` aur `cheese` fields store karte hain. `build` unhe ek space se jodta hai aur `String` deta hai. Builder ka type `LabelBuilder` hai, isliye woh finished label nahi hai. Print us `String` ka hai jo `build` ne diya.
+Yeh `medium cheese` print karta hai. `size` aur `cheese` `LabelBuilder` mein dono fields store karte hain, aur `build()` unhe ek space se jod kar final `String` return karta hai—jise `line` hold karke print karta hai.
 :::
 
-2. `new Label("cheese", "medium")` compile kyun ho jaata hai jab dono arguments `String` hon, aur Builder us galti ko kaise rokta hai?
+2. `new Label("cheese", "medium")` compile kyun ho jaata hai jab dono parameters `String` hon, aur Builder is galti ko kaise rokta hai?
 
 :::answer
-Dono parameters `String` hain, isliye ulti position type se jaayaz hai aur compiler nahi rukta. Print `cheese medium` ban sakta hai. Builder `size` aur `cheese` alag methods rakhta hai, isliye call pe naam likha hota hai. Aap method ka naam ulta nahi kar sakte bina yeh dekhe ki kaun sa word kahan ja raha hai.
+Kyunki dono constructor parameters ka type `String` hai, unki position badalne par bhi type match karta hai aur code `"cheese medium"` bana kar compile ho jaata hai. Builder positional arguments ki jagah named methods (`size` aur `cheese`) deta hai, jisse saaf dikhta hai ki kaun si value kis field mein ja rahi hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Builder constructor se alag kya karta hai?
+Builder aisa kya solve karta hai jo constructor nahi karta?
 ---
-Constructor saare arguments ek saath leta hai, aur call site pe sirf position dikhti hai. Builder har field ka method rakhta hai, this return karta hai, aur build finished value deta hai. Is page pe build size, space, aur cheese jodta hai. Do String arguments ulti position pe bhi compile ho jaate hain. Naam wala method woh swap call pe dikha deta hai.
+Constructor saare arguments ek saath position ke hisaab se leta hai, isliye do `String` arguments galti se swap hone par bhi compile ho jaate hain. Builder har field ke liye ek named method deta hai jo `this` return karta hai, aur aakhir mein `build()` final value (`size + " " + cheese`) banata hai—jisse call site par har field ka naam saaf dikhta hai.
 :::
 
 :::qa
-cheese pehle aur size baad mein ho to build kya deta hai?
+Agar cheese pehle aur size baad mein set ho, to build() kya return karega?
 ---
-Print medium cheese hi rehta hai. cheese pehle store hota hai aur size baad mein, par build hamesha pehle size likhta hai, phir space, phir cheese. Call ka order join ka order nahi hai. Fields store ho chuki hoti hain. build bhoolne pe haath mein builder rehta hai, string nahi.
+Yeh tab bhi `"medium cheese"` hi return karega. Har setter apni field alag store karta hai, aur `build()` hamesha `size`, ek space, aur `cheese` ke order mein hi jodta hai, chahe setters kisi bhi order mein chain kiye gaye hon.
 :::
 
 :::qa
-build bhoolne pe kya hota hai, aur null kahan se aata hai?
+build() bhoolne par kya hota hai, aur null kahan se aata hai?
 ---
-build ke bina expression ka type LabelBuilder rehta hai. Jo method String maange, woh compile nahi hota, kyunki adhoora result bahar nahi nikalna chahiye. Agar size kabhi set na ho to field null rehti hai aur build null cheese jod deta hai. Is page ka build woh check nahi karta. Setter bhoolna alag bug hai.
+`build()` ke bina chained expression ka type `String` ke bajay `LabelBuilder` rehta hai, isliye jahan `String` chahiye wahan yeh compile nahi hota. Agar `size` jaisa koi setter skip ho jaaye aur `build()` mein check na ho, to woh field `null` rehti hai aur `build()` `"null cheese"` jod deta hai.
 :::
 
 :::qa
-Do fields ke liye constructor kab kaafi hai?
+Builder ke bajay normal constructor kab kaafi hota hai?
 ---
-Constructor tab kaafi hai jab arguments kam hon aur unke types alag hon, jaise ek String aur ek int. Compiler ulti position pakad leta hai. Do String pe woh pakad nahi hai, isliye Builder ka naam call pe kaam aata hai. Extra object chhota hai. Wajah tez string nahi hai. Wajah yeh hai ki field ka naam dikhe.
+Jab arguments kam hon aur unke types alag hon—jaise ek `String` aur ek `int`—tab normal constructor kaafi hota hai, kyunki compiler galat order ko khud pakad leta hai aur extra builder object likhne ki zaroorat nahi padti.
 :::

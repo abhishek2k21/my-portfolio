@@ -50,7 +50,7 @@ Which one should you pick? Pick the builder when the call needs names, because a
 
 ## Example
 
-The size is `medium` and the cheese is `cheese`. Before you look at the output, guess which two words `build` joins.
+Here `size` is `medium` and `cheese` is `cheese`. Predict what `build()` joins and prints before checking the output.
 
 ```java DeskLabel.java run
 public class DeskLabel {
@@ -87,9 +87,9 @@ class LabelBuilder {
 medium cheese
 ```
 
-`size` stores the word `medium` and returns the builder. `cheese` stores the word `cheese`. `build` joins them with one space. The print is `medium cheese`. The builder itself did not print. `line` is the `String` that `build` returned.
+`size("medium")` stores `"medium"` and returns the builder, `cheese("cheese")` stores `"cheese"`, and `build()` joins them with a space to return `medium cheese`. Notice that `line` holds the finished `String` from `build()`, not the builder itself.
 
-The second program fills cheese first. Before you look at the output, guess whether the print is `cheese medium` or `medium cheese`.
+The second program sets `cheese` before `size`. Predict whether it prints `cheese medium` or `medium cheese`.
 
 ```java CheeseFirst.java run
 public class CheeseFirst {
@@ -126,68 +126,68 @@ class LabelBuilder {
 medium cheese
 ```
 
-`cheese` is called first and `size` is called later. Both fields are stored. `build` always writes size first, then a space, then cheese. Call order is not join order. The print is `medium cheese` again.
+Even though `cheese` is called first and `size` second, each setter stores its field independently, and `build()` always formats `size` followed by a space and `cheese`. Call order does not dictate output order, so it still prints `medium cheese`.
 
-Try it yourself. If you forget `build`, what do you hold, and what does `build` join when `size` was never set?
+Try it yourself: if you forget to call `build()`, what type do you hold, and what does `build()` join if `size` was never set?
 
 :::answer
-Without `build` you hold a `LabelBuilder`, not a finished `String`. A method that wants a `String` does not compile. If `size` was never set, the field stays `null` and `build` joins `null cheese`. Both programs on this page set both fields, so both print `medium cheese`.
+Without `build()`, the expression evaluates to `LabelBuilder` rather than `String`, so any code expecting a `String` fails to compile. If `size` was never set, the `size` field remains `null` and `build()` joins `"null cheese"`. Both programs on this page set both fields, so both print `medium cheese`.
 :::
 
 ## Common mistakes
 
-- Forgetting `build` and treating the builder as the finished label.
-- Treating call order as join order. Cheese can come first and `build` still writes size first.
-- Swapping positions in a constructor of two `String` arguments, because the compiler does not catch it.
-- Writing a builder for a single field, where a direct argument was enough.
-- Skipping a setter and reading `null` as a real word.
+- Forgetting to call `build()` and trying to use the `LabelBuilder` as the finished `String`.
+- Assuming setter call order controls the final output order; `build()` always formats `size` before `cheese`.
+- Swapping two `String` arguments in a positional constructor, which compiles silently and produces backwards output.
+- Writing a builder for a single field where a direct constructor argument is simpler.
+- Skipping a setter without validation in `build()`, causing `null` to appear in the joined result.
 
 ## Summary
 
-- **Name at the call.** A builder gives each field a method, so `size("medium")` says which field is being set.
-- **build.** `build` joins size, a space, and cheese, and until it runs you hold the builder.
-- **Order.** Chain order is not join order. Cheese can come first and the print is still `medium cheese`.
-- **Constructor.** A long constructor shows position, and two `String` arguments compile even when they are swapped.
-- **Extra object.** The builder is a small object that can be dropped after `build`. The reason is the name, not a faster join.
+- **Named call site.** A builder provides a named method per field so `size("medium")` clearly documents which field is set.
+- **Finalizing with `build()`.** `build()` joins `size`, a space, and `cheese`; until `build()` runs, you hold the builder rather than the finished `String`.
+- **Order independence.** Calling `cheese("cheese")` before `size("medium")` still prints `medium cheese` because `build()` controls formatting order.
+- **Preventing positional swaps.** Unlike a constructor taking two `String` parameters, named builder methods make swapped arguments obvious at the call site.
+- **Small wrapper trade-off.** The builder is a short-lived helper object discarded after `build()`, chosen for clarity rather than string-joining speed.
 
 The next chapter is Factory, where the caller does not write `new VegThali` and the factory returns veg or egg.
 
 ## Practice
 
-1. After `size("medium")` comes `cheese("cheese")`. What does `build` print, and why does the builder itself not print?
+1. After calling `size("medium")` and `cheese("cheese")`, what does `build()` print, and why isn't the builder itself printed?
 
 :::answer
-The print is `medium cheese`. `size` and `cheese` store the fields. `build` joins them with one space and returns a `String`. The builder's type is `LabelBuilder`, so it is not the finished label. The print is the `String` that `build` returned.
+It prints `medium cheese`. `size` and `cheese` store the two fields on the `LabelBuilder`, and `build()` returns a finished `String` joining them with a space—which is what `line` holds and prints.
 :::
 
-2. Why does `new Label("cheese", "medium")` compile when both arguments are `String`, and how does the builder stop that mistake?
+2. Why does `new Label("cheese", "medium")` compile when both parameters are `String`, and how does a builder prevent that mistake?
 
 :::answer
-Both parameters are `String`, so the swapped position is legal for the type and the compiler does not stop. The print can become `cheese medium`. The builder keeps `size` and `cheese` as separate methods, so the name is written at the call. You cannot swap the method name without seeing which word is going where.
+Because both constructor parameters have type `String`, swapping their positions is still type-valid and compiles into `"cheese medium"`. A builder replaces positional arguments with named methods (`size` and `cheese`), making it immediately obvious which value goes into each field.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does a builder do that a constructor does not?
+What does a builder solve that a constructor does not?
 ---
-A constructor takes every argument at once, and the call site shows only position. A builder keeps a method per field, returns this, and build returns the finished value. On this page build joins size, a space, and cheese. Two String arguments compile even when the positions are swapped. The named method makes that swap visible at the call.
+A constructor takes all arguments at once by position, so two `String` arguments can be swapped accidentally and still compile. A builder exposes one named method per field returning `this`, followed by `build()` to produce the final value (`size + " " + cheese`), making each field's name explicit at the call site.
 :::
 
 :::qa
-If cheese is set first and size is set later, what does build return?
+If cheese is set before size, what does build() return?
 ---
-The print stays medium cheese. cheese is stored first and size is stored later, but build always writes size, then a space, then cheese. Call order is not join order. The fields are already stored. If you forget build, you hold the builder, not the string.
+It still returns `"medium cheese"`. Each setter stores its own field independently, and `build()` always formats `size`, a space, and `cheese` regardless of the order in which the setters were chained.
 :::
 
 :::qa
-What happens when you forget build, and where does null come from?
+What happens if you forget build(), and where does null come from?
 ---
-Without build the expression's type stays LabelBuilder. A method that wants a String does not compile, because an unfinished result should not leave. If size is never set, the field stays null and build joins null cheese. The build on this page does not check for that. A skipped setter is a separate bug.
+Without `build()`, the chained expression has type `LabelBuilder` instead of `String`, so passing it where a `String` is expected fails to compile. If a setter like `size` is skipped and `build()` has no validation, that field stays `null` and `build()` joins `"null cheese"`.
 :::
 
 :::qa
-When is a constructor enough for two fields?
+When is a plain constructor sufficient instead of a builder?
 ---
-A constructor is enough when the arguments are few and their types differ, such as one String and one int. The compiler catches a swapped position. Two String parameters do not have that catch, so the builder's name earns its place at the call. The extra object is small. The reason is not a faster string. The reason is that the field's name is visible.
+A plain constructor is sufficient when there are only a few arguments and their types differ—such as one `String` and one `int`—because the compiler catches swapped arguments automatically and an extra builder object adds unnecessary boilerplate.
 :::

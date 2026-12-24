@@ -46,7 +46,7 @@ Kaun sa use karein? Naye code mein pattern `instanceof` chuno, kyunki isme varia
 
 ## Example
 
-Value `"Meera"` hai. Output se pehle guess karo: print `Meera` hoga ya `else` chalega?
+Yahan `value` mein `"Meera"` hai. Output dekhne se pehle guess karein: `Meera` print hoga ya `else` chalega?
 
 ```java NameBind.java run
 public class NameBind {
@@ -66,9 +66,9 @@ public class NameBind {
 Meera
 ```
 
-`value` `String` hai, isliye pattern safal hota hai. `name` usi string se bind hota hai. Print `Meera` hai. Alag cast nahi hai. `name` sirf `if` ki body mein hai.
+Kyunki `value` ek `String` hai, pattern match ho jaata hai, `name` bind hota hai, aur `Meera` print hota hai. Alag se cast likhne ki zaroorat nahi padti, aur `name` sirf `if` block ke andar hi accessible rehta hai.
 
-Doosra program `Integer` rakhta hai. Output se pehle guess karo: line `Meera` hogi ya `other`?
+Doosre program mein `Integer` rakha gaya hai. Output se pehle guess karein: `Meera` print hoga ya `other`?
 
 ```java OtherBind.java run
 public class OtherBind {
@@ -90,44 +90,44 @@ public class OtherBind {
 other
 ```
 
-`Integer.valueOf(4)` ek `Integer` object hai. Woh `String` nahi hai, isliye pattern fail hota hai. `else` print `other` karta hai. `name` `else` mein maujood nahi hai. Compiler us naam ko wahan nahi chalne deta. Number `4` print nahi hota, kyunki yeh program type ka farak dikhata hai, value ka hisaab nahi.
+`Integer.valueOf(4)` ek `Integer` object hai, `String` nahi, isliye pattern fail ho jaata hai aur `else` block `other` print karta hai. `else` mein `name` scope ke bahar hota hai, isliye compiler use wahan use karne par error deta hai. Number `4` print nahi hota kyunki yeh program value ka hisaab nahi, balki type check ki branching dikha raha hai.
 
-Khud try karo. `value` null ho to pattern true hoga ya false, aur `else` mein `name` kyun nahi likh sakte?
+Khud try karo: agar `value` `null` ho to pattern `true` hoga ya `false`, aur `else` block mein `name` kyun nahi likh sakte?
 
 :::answer
-`null instanceof String name` false hai. Test `NullPointerException` nahi phenkta, aur binding hoti hi nahi. `else` mein `name` scope ke bahar hai, kyunki test ne `String` prove nahi kiya. `OtherBind` null nahi hai. Woh `Integer` hai aur `other` print karta hai.
+`null instanceof String name` bina `NullPointerException` diye `false` return karta hai aur koi variable bind nahi hota. `else` block mein `name` scope ke bahar rehta hai kyunki check ne `value` ka `String` hona prove nahi kiya. `OtherBind` mein `value` `null` nahi balki ek `Integer` hai, isliye woh `other` print karta hai.
 :::
 
 ## Common mistakes
 
-- Is feature ko Java 17 ka janm kehna. Yeh Java 16 mein final hua, aur Java 17 use include karta hai.
-- `else` mein `name` use karna. Wahan test fail ho chuka hota hai.
-- Test ke baad alag cast likhna, jo pattern se disagree kar sake.
-- `null` pe `NullPointerException` ki ummeed rakhna. Pattern null pe false hai.
-- Is test ko purane `instanceof` se tez kehna. Wajah doosri cast hatana hai.
+- Yeh maanna ki yeh feature Java 17 mein bana tha; asal mein yeh Java 16 mein final hua aur Java 17 mein include kiya gaya.
+- `else` block mein `name` use karne ki koshish karna, jahan check fail ho chuka hota hai aur variable scope mein nahi hota.
+- Pattern check ke baad bhi alag se manual cast likhna, jisse dobara type mismatch ka risk aa sakta hai.
+- `null` par `NullPointerException` ki ummeed rakhna; `null instanceof String name` seedha `false` deta hai.
+- Pattern `instanceof` ko purane `instanceof` se zyada tez samajhna; iska fayda speed nahi balki extra cast hatane se milne wali safety hai.
 
 ## Summary
 
-- **Ek step.** `instanceof String name` test karta hai aur safal hone pe `name` bind karta hai.
-- **Meera.** Value `"Meera"` ho to print `Meera` hai, bina alag cast ke.
-- **other.** Value `Integer` ho to pattern fail hota hai aur print `other` hai.
-- **Scope.** `name` sirf us jagah hai jahan compiler ko `String` pata hai. `else` mein naam nahi hai.
-- **Java 16.** Feature March 2021 mein final hua. Java 17 ki job ise isliye maangti hai kyunki 17 LTS uske baad hai.
+- **Ek hi step.** `instanceof String name` ek saath type test karta hai aur match hone par `name` bind kar deta hai.
+- **Meera.** Jab `value` `"Meera"` ho, to bina alag cast ke `Meera` print hota hai.
+- **other.** Jab `value` ek `Integer` ho, to pattern fail hota hai aur `else` block `other` print karta hai.
+- **Tight scope.** `name` sirf wahan scope mein rehta hai jahan compiler ko pakka pata ho ki `value` ek `String` hai, isliye `else` mein yeh nahi milta.
+- **Java 16 ka feature.** Yeh March 2021 mein Java 16 ke saath final hua aur Java 17 LTS mein shaamil hai, isliye Java 17 interviews mein poocha jaata hai.
 
 Agla chapter Virtual threads hai, jahan `startVirtualThread` ke baad `join` aata hai aur `main` `done` print karta hai.
 
 ## Practice
 
-1. `NameBind` kya print karta hai, aur alag cast kahan gayi?
+1. `NameBind` kya print karta hai, aur isme alag cast kahan gayi?
 
 :::answer
-Print `Meera` hai. Value `String` hai, isliye pattern `name` bind karta hai aur body wahi print karti hai. Alag `(String)` cast nahi hai. Test aur binding ek step hain, isliye cast test se alag ho kar `ClassCastException` nahi phenk sakti.
+Yeh `Meera` print karta hai. Kyunki `value` ek `String` hai, pattern seedha `name` bind karta hai aur `if` block use print kar deta hai. Alag `(String)` cast ki zaroorat nahi padti kyunki test aur binding ek hi step mein ho jaate hain, jisse `ClassCastException` ka risk khatam ho jaata hai.
 :::
 
-2. `OtherBind` `other` kyun print karta hai, aur `else` mein `name` kyun nahi chalega?
+2. `OtherBind` `other` kyun print karta hai, aur `else` block mein `name` compile kyun nahi hoga?
 
 :::answer
-`Integer.valueOf(4)` `String` nahi hai, isliye pattern fail hota hai aur `else` `other` print karta hai. `name` us branch mein scope ke bahar hai. Compiler use reject karta hai, kyunki test ne `String` prove nahi kiya. Number `4` is program ka output nahi hai.
+`Integer.valueOf(4)` ek `String` nahi hai, isliye pattern fail ho jaata hai aur `else` block `other` print karta hai. `name` wahan scope ke bahar hai—compiler use reject kar deta hai kyunki test ne `String` hona prove nahi kiya. Is program mein `4` print nahi hota.
 :::
 
 ## Interview Q&A
@@ -135,23 +135,23 @@ Print `Meera` hai. Value `String` hai, isliye pattern `name` bind karta hai aur 
 :::qa
 Pattern instanceof purani cast se kya alag karta hai?
 ---
-Purana code instanceof ke baad alag cast likhta hai. Test aur cast alag ho jayein to run pe ClassCastException aa sakti hai. instanceof String name test aur binding ek step mein karta hai. Meera pe name bind hota hai aur print Meera hai. Integer pe else other print karta hai. Doosri cast hai hi nahi.
+Purane tarike mein `instanceof` check ke baad alag se cast likhni padti thi, aur agar test aur cast ke type alag ho jayein to runtime par `ClassCastException` aa sakti thi. `instanceof String name` type check aur variable binding dono ek hi step mein karta hai. `"Meera"` par `name` bind ho kar print hota hai, aur `Integer` par `else` `other` print karta hai—bina kisi doosri cast ke.
 :::
 
 :::qa
-name else mein kyun nahi milta?
+name else block mein kyun nahi milta?
 ---
-name sirf wahan scope mein hai jahan compiler ko pata hai ki test safal hua. else ka matlab test fail hua, isliye String prove nahi hui. Compiler name ko us branch mein reject karta hai. Yahi scope binding ko safe rakhta hai. Aap aisa naam nahi padh sakte jo test ne diya hi na ho.
+`name` sirf wahin scope mein rehta hai jahan compiler guarantee kar sake ki pattern match hua hai. `else` mein aane ka matlab hai ki test fail hua aur `value` `String` nahi hai, isliye compiler type-safety ke liye wahan `name` ko allow nahi karta.
 :::
 
 :::qa
 Yeh Java 16 ka feature hai ya Java 17 ka?
 ---
-Pattern matching for instanceof Java 16, March 2021, mein final hua. Java 17, September 2021, LTS hai aur is feature ko include karta hai, kyunki 17 us release ke baad hai. Feature 17 mein paida nahi hua. Java 17 ki job yeh syntax maangti hai. Interview mein final date Java 16 bolo.
+Pattern matching for `instanceof` Java 16 (March 2021) mein final hua tha aur Java 17 (September 2021 LTS) mein carry forward hua. Java 17 wali jobs mein yeh expected hota hai kyunki woh agla LTS release hai, par interview mein saaf batayein ki yeh Java 16 mein final hua tha.
 :::
 
 :::qa
-null aur speed ke bare mein kya kehna sahi hai?
+null aur speed ke baare mein kya kehna sahi hai?
 ---
-null instanceof String name false hai. Test NullPointerException nahi phenkta, aur binding hoti hi nahi. Yeh wahi type test hai jo purana instanceof karta tha. Pattern use tez ya sasta nahi karta. Woh doosri cast hata deta hai. Wajah yeh hai ki test aur naam ek jagah hon, speed nahi.
+`null instanceof String name` bina `NullPointerException` diye `false` deta hai aur koi binding nahi hoti. Andar se yeh wahi type check karta hai jo purana `instanceof` karta tha, isliye yeh tez ya sasta nahi hai; iska asli fayda redundant cast hatana hai.
 :::

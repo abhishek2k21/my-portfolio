@@ -49,7 +49,7 @@ Yeh saari `java.time` classes immutable hoti hain, yani `plusDays` ek naya `Loca
 
 ## Example
 
-Ek tareekh, uska weekday, ek waqt, aur do mahine ka gap. Chaar lines guess karo.
+Ek fixed tareekh, uska weekday, ek waqt, aur do mahine ka gap. Print hone wali chaaron lines guess karo.
 
 ```java TermDay.java run
 import java.time.LocalDate;
@@ -78,9 +78,9 @@ WEDNESDAY
 2
 ```
 
-`of` pehle saal, phir mahina, phir din leta hai. December 12 hai. Printed date ISO text hai. 9 December 2026 Wednesday hai. Enum ka `toString` uppercase naam hai. `LocalTime.of(9, 30)` ghante ko pad karta hai. January se March do mahine hain. Dono din pehle hain. Isliye period ka day part zero hai. `getMonths()` 2 hai.
+`LocalDate.of(2026, 12, 9)` saal, mahina (`12` yani December), aur din leta hai, aur ISO-8601 format (`2026-12-09`) mein print hota hai. `getDayOfWeek()` `DayOfWeek.WEDNESDAY` return karta hai, jiska `toString()` `WEDNESDAY` print karta hai. `LocalTime.of(9, 30)` hour ko pad karke `09:30` print karta hai, aur 1 January se 1 March tak ka `Period.between` `2` mahine aur `0` din deta hai, isliye `gap.getMonths()` `2` return karta hai.
 
-`plusDays` nayi tareekh deta hai. Purani value wahi rehti hai.
+Agle example mein `plusDays(1)` ek naya `LocalDate` object return karta hai aur `term` ko bina badle chhod deta hai.
 
 ```java NextDay.java run
 import java.time.LocalDate;
@@ -102,75 +102,75 @@ public class NextDay {
 2026-12-09
 ```
 
-Ek din jodne se 10 December banta hai, naye object pe. `term` ab bhi 9 December hai. `LocalDate` immutable hai. `now()` is program mein bhi nahi hai.
+Ek din jodne se `2026-12-10` ek naye `LocalDate` object ke roop mein milta hai, jabki `term` `2026-12-09` hi rehta hai kyunki `java.time` classes immutable hoti hain.
 
-Khud try karo. `LocalDate.of(2026, 1, 1)` se `LocalDate.of(2026, 3, 1)`. `getMonths()` kya return karta hai?
+Khud try karo. `Period.between(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 1))` ke liye `getMonths()` kya return karega?
 
 :::answer
-2. Start shuruat hai aur end March ki pehli hai, do mahine baad. Day fields milte hain, isliye period do mahine aur zero din hai. getMonths() woh month field return karta hai, jo 2 hai. Yeh dino ki ginti nahi hai.
+Yeh `2` return karega. 1 January se 1 March tak poora 2 mahine aur 0 din ka antar hai, isliye `getMonths()` months field (`2`) return karta hai—yeh calendar mahino ki ginti hai, dino ki nahi.
 :::
 
 ## Common mistakes
 
-- Sample mein `LocalDate.now()` call karke kal ka output aaj expect karna.
-- Month 1 ko February maan lena, jo purana `Calendar` rule tha.
-- Saal ki boundary ke paar `getMonths()` use karke year field bhool jaana.
-- `LocalDate` ke andar time zone store karna. Uske paas zone nahi hai.
-- Naye attendance field ke liye `java.util.Date` use karna.
-- Jahan sawal calendar months ka ho wahan `Duration` print karna.
+- Test ya example mein `LocalDate.now()` call karna aur yeh ummeed rakhna ki output har din ek jaisa rahega.
+- Month `1` ko February samajh lena (purane `Calendar` ki zero-based aadat) jabki `java.time` mein `1` January hai.
+- Kai saalon ke gap par `getMonths()` use karna aur saal field bhool jana (jab saal shamil karne hon toh `toTotalMonths()` use karein).
+- Yeh ummeed rakhna ki `LocalDate` mein time zone hota hai—jab time zone chahiye ho toh `ZonedDateTime` use karein.
+- Naye calendar fields ke liye `java.time` ke bajay purana `java.util.Date` use karna.
+- `Period` (calendar saal, mahine, din) aur `Duration` (seconds aur nanoseconds) ko aapas mein mix karna.
 
 ## Summary
 
-- **LocalDate.** `of(2026, 12, 9)` 9 December hai. Print `2026-12-09` hai.
-- **Weekday.** Us tareekh pe `getDayOfWeek()` `WEDNESDAY` print karta hai.
-- **LocalTime.** `of(9, 30)` `09:30` print karta hai. Koi tareekh judi nahi.
-- **Period.** January se March 2 mahine hain. `getMonths()` woh field padhta hai.
-- **Ghadi.** Test value banata hai. Woh `now()` call nahi karta.
+- **`LocalDate`:** `LocalDate.of(2026, 12, 9)` 9 December 2026 ko dikhata hai aur `2026-12-09` print hota hai.
+- **Weekday:** `getDayOfWeek()` `WEDNESDAY` jaisa `DayOfWeek` enum constant return karta hai.
+- **`LocalTime`:** `LocalTime.of(9, 30)` bina tareekh ya time zone ke `09:30` print karta hai.
+- **`Period`:** `Period.between(start, end)` calendar saal, mahine, aur din ginta hai (January 1 se March 1 tak `2` mahine).
+- **Deterministic tests:** `now()` ke bajay `of(...)` se fixed values banayein ya production mein `Clock` inject karein.
 
-Aage woh tareekhein file mein baith sakti hain. `Path` aur `Files` text padhte aur likhte hain.
+Agle chapter mein aap Generics (`<T>`) seekhenge, jisse classes aur collections compile time par hi element types ki suraksha tay kar sakti hain.
 
 ## Practice
 
-1. `LocalDate.of(2026, 12, 9)` kya print karta hai, aur `getDayOfWeek()` kya print karta hai?
+1. `LocalDate.of(2026, 12, 9)` aur `getDayOfWeek()` kya print karenge?
 
 :::answer
-2026-12-09, phir WEDNESDAY. of saal, mahina, din leta hai, aur month 12 December hai. toString dashes wala ISO form hai. Weekday enum apna uppercase naam print karta hai. Mahina zero-based nahi hai. Month 1 January hota, February nahi.
+Yeh `2026-12-09` aur `WEDNESDAY` print karenge. `LocalDate.of` `(year, month, day)` leta hai jahan mahine 1-based hote hain (`12` yani December), ISO-8601 `YYYY-MM-DD` format mein print hota hai, aur `getDayOfWeek()` `DayOfWeek` enum constant `WEDNESDAY` deta hai.
 :::
 
-2. `Period.between` 1 January 2026 se 1 March 2026. `getMonths()` kya hai, aur test `now()` call kyun nahi kar sakta?
+2. `Period.between(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 1))` ke liye `getMonths()` kya hoga, aur tests ko seedhe `now()` call kyun nahi karna chahiye?
 
 :::answer
-getMonths() 2 hai. Tareekhein do mahine door hain aur mahine ka din milta hai, isliye period ka month field 2 hai. now() machine ki ghadi padhta hai, isliye printed date har din badlegi aur expected output nahi milega. Tareekh of se banao.
+`getMonths()` `2` hoga kyunki dono tareekhein mahine ki pehli tareekh par hain aur 2 mahine door hain. Tests ko seedhe `now()` call nahi karna chahiye kyunki `now()` system clock aur time zone par depend karta hai, jisse output har din badal jayega; uski jagah `of(...)` ya fixed `Clock` use karein.
 :::
 
 ## Interview Q&A
 
 :::qa
-Naye field ke liye java.util.Date kyun nahi?
+Naye code mein `java.util.Date` se kyun bachna chahiye?
 ---
-Date milliseconds ka instant hai, aur uske calendar methods deprecated aur confusing hain. Term ki tareekh ko time zone ya time of day nahi chahiye. LocalDate saal, mahina, aur din store karta hai. LocalTime ghadi ka waqt store karta hai. Period calendar gap store karta hai. Types aapko galti se time zone jodne se rokte hain. Naya attendance code java.time use karta hai.
+`java.util.Date` ek saaf calendar tareekh ke bajay milliseconds mein instant rakhta hai, aur uske zyada tar calendar methods deprecated aur confusing hain. `java.time` inhe saaf tareeke se `LocalDate`, `LocalTime`, `Period`, aur `Duration` mein baant-ta hai, aur saari classes immutable hoti hain.
 :::
 
 :::qa
-Yahan month 12 December kyun hai, jab Calendar 11 use karta tha?
+`LocalDate` mein December `12` kyun hai jabki `Calendar` mein `11` hota tha?
 ---
-java.time ke mahine 1 se 12 hain, wahi numbers jo log form pe likhte hain. Calendar.DECEMBER 11 tha kyunki woh API zero se ginta tha. LocalDate.of(2026, 12, 9) 9 December 2026 hai, aur printed form 2026-12-09 hai. 0 pass karna DateTimeException throw karta hai. Off-by-one woh bug hai jo aap Calendar chhodte waqt peeche chhodte ho.
+`java.time` mein mahine `1` se `12` tak hote hain jo aam calendar se match karte hain, jabki purani `Calendar` API `0` se `11` ginti thi (`Calendar.DECEMBER == 11`). `LocalDate.of` mein `0` pass karne par `DateTimeException` aata hai, jisse classic off-by-one bugs khatam ho jate hain.
 :::
 
 :::qa
-getMonths kya chhod deta hai?
+`Period.getMonths()` saal badalne par kya chhod sakta hai?
 ---
-Period saal, mahine, aur din alag store karta hai. getMonths() sirf months field hai. 1 January 2025 se 1 March 2026 tak years field 1 hai aur months field 2 hai, isliye getMonths() phir bhi 2 hai. toTotalMonths() saal ko andar jodta hai. Yeh sample 2026 ke andar rehta hai, January se March, isliye months field poora jawab hai aur woh 2 hai.
+`Period` saal, mahine, aur din ko alag-alag fields mein rakhta hai. 1 January 2025 se 1 March 2026 tak ka period 1 saal aur 2 mahine hota hai, isliye `getMonths()` ab bhi `2` hi return karega—`14` nahi. Jab saalon ko mila kar total mahine chahiye hon, tab `toTotalMonths()` call karein.
 :::
 
 :::qa
-Sample mein now() kyun mana hai?
+Tests aur fixed examples mein `now()` se kyun bachna chahiye?
 ---
-Build exact output compare karti hai. LocalDate.now() us din pe depend karta hai jis din program chalta hai, aur machine ke zone pe. Kal line alag hogi aur chapter fail hoga. of(2026, 12, 9) har run mein wahi value hai. Production code jise asli din chahiye, Clock lena chahiye taaki test fixed clock de sake. Yeh chapter sirf fixed value dikhata hai.
+`LocalDate.now()` machine ki current ghadi aur time zone padhta hai, isliye exact output check karne wala koi bhi test agle din ya doosre region mein fail ho jayega. Examples mein `of(...)` se fixed values banayein, aur production code mein `LocalDate.now(clock)` ke zariye `Clock` inject karein taaki tests fixed clock de sakein.
 :::
 
 :::qa
-Period aur Duration mein farak kya hai?
+`Period` aur `Duration` mein kya farak hai?
 ---
-Period calendar fields hain: saal, mahine, aur din. Duration seconds aur nanoseconds ki lambai hai. Term ke do mahine Period hain, aur January se March ke liye getMonths() 2 hai. Lab ke do ghante Duration hain. Aap unhe ek hi unit ki tarah nahi jod sakte, kyunki mahine ke seconds fixed nahi hote. Jo type sawal se mile, woh lo.
+`Period` calendar-based lambai (saal, mahine, din) ko dikhata hai, jabki `Duration` exact time-based lambai (seconds aur nanoseconds) ko dikhata hai. Term ke do mahine `Period` hain aur lab ke do ghante `Duration`—Java inhe alag rakhta hai kyunki har mahine mein seconds ki ginti ek jaisi nahi hoti.
 :::

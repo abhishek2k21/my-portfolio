@@ -49,7 +49,7 @@ Which one should you pick? Put shared fields, constructors, and common logic on 
 
 ## Example
 
-Two tickets, one `line`. Guess both lines. There is no `new Ticket`.
+Two ticket types share one `line()` method while each supplies its own `fare()`. Notice that `new Ticket(...)` is never called. Predict both output lines.
 
 ```java BusFare.java run
 public class BusFare {
@@ -104,9 +104,9 @@ Meera 25
 Rahul 40
 ```
 
-Both variables are `Ticket`. `line()` is the parent's method. It reads `name`, then calls `fare()`. On the bus object that call returns `25`. On the metro object it returns `40`. `super(name)` stored the name before `new` returned. That is the constructor rule. A child that omitted `fare()` would not compile unless it was abstract too. The fix is the method you see on each child. `new Ticket("Meera")` is not in the file, because it does not compile.
+Both `bus` and `metro` have type `Ticket`. When `line()` runs on `Ticket`, it reads `name` (initialized by `super(name)`) and calls `fare()`, which dispatches to `BusTicket.fare()` (`25`) or `MetroTicket.fare()` (`40`). Any concrete subclass that omits `fare()` fails to compile, while calling `new Ticket("Meera")` directly is also rejected by the compiler.
 
-A gate with no abstract method can still be abstract. Guess the line.
+An `abstract` class can also have no abstract methods at all. Predict the output of `NorthOnly`.
 
 ```java NorthOnly.java run
 public class NorthOnly {
@@ -142,75 +142,75 @@ class NorthGate extends Gate {
 north
 ```
 
-`Gate` has a full `label` and is still abstract, so `new Gate("north")` does not compile. `NorthGate` is the thing you construct. `super(name)` runs the parent constructor. `label()` is inherited, not abstract. Abstract here means "do not make a bare gate". It does not mean "a method is missing". Use a missing method when the child must decide, as `fare` does. Use abstract alone when the category should not be an object.
+Even though `Gate` implements `label()` completely, marking the class `abstract` prevents `new Gate("north")` from compiling, so you must instantiate a concrete subclass like `NorthGate`. Use an `abstract` method when every child must supply a missing step (like `fare()`), and use `abstract` on a class with only concrete methods when the parent represents a general category that should never exist on its own.
 
-Try it yourself. You add `class WalkTicket extends Ticket` and do not write `fare`. What does the compiler say? What is the smallest body that makes `new WalkTicket("Aman")` legal if the fare is `0` on purpose?
+Try it yourself. Suppose you add `class WalkTicket extends Ticket` without implementing `fare()`. What does the compiler say, and what is the smallest change that makes `new WalkTicket("Aman")` legal if a walk ticket's fare is intentionally `0`?
 
 :::answer
-WalkTicket does not compile while it is a concrete class, because fare has no body. The smallest fix is int fare() { return 0; } and a constructor that calls super(name). Returning 0 is honest only when a walk ticket really is free. If you do not know the fare yet, mark WalkTicket abstract too and do not call new on it.
+The compiler rejects `WalkTicket` because a concrete subclass must implement every inherited `abstract` method. The smallest fix is adding a constructor that calls `super(name)` and implementing `int fare() { return 0; }` (which is appropriate when a walk ticket is genuinely free; otherwise, mark `WalkTicket` `abstract` as well and do not instantiate it).
 :::
 
 ## Common mistakes
 
-- Calling `new` on the abstract class. The variable may be that type. The object may not.
-- Giving `fare` a body that returns `0` so the class compiles, then charging every rider nothing.
-- Forgetting `fare` on a concrete child. The child must be abstract or must write the method.
-- Forgetting `super(name)` in the child. The parent constructor still has to run.
-- Marking a class abstract and also expecting `new Gate(...)` in tests. The test constructs `NorthGate`.
-- Putting the fare in a field on `Ticket` and letting every child inherit `0`. The method is what the child replaces.
+- Trying to call `new` on an `abstract` class—variables can have the abstract type, but objects must be concrete subclasses.
+- Giving `fare()` a dummy `return 0;` body on the parent just to make it compile, which silently charges `0` if a subclass forgets to override it.
+- Forgetting to implement an inherited `abstract` method in a concrete subclass.
+- Omitting `super(name)` in the subclass constructor when the abstract parent has no zero-argument constructor.
+- Marking a class `abstract` and still expecting `new Gate(...)` to work in tests instead of instantiating a concrete subclass like `NorthGate`.
+- Putting `fare` in a field on `Ticket` that defaults to `0` instead of requiring each subclass to provide its own `fare()` method.
 
 ## Summary
 
-- **No direct new.** An abstract class is a parent type. The object is a concrete child.
-- **The hole.** An abstract method has no body. A concrete child must write one.
-- **Shared code.** `line()` lives on the parent and calls `fare()`, so the child's number shows up in the parent's sentence.
-- **Still a constructor.** Children call `super`. You do not call `new` on the abstract class to reach that constructor.
-- **Category.** A class can be abstract with no abstract methods, when a bare instance would be a lie.
+- **No direct instantiation:** You cannot call `new` on an `abstract` class; instantiate a concrete subclass instead.
+- **Abstract methods enforce a contract:** Declaring `abstract int fare();` forces every concrete child to provide an implementation.
+- **Shared behavior on the parent:** Concrete methods like `line()` can call `abstract` methods like `fare()`, letting the child's value appear in shared logic.
+- **Constructors still run:** Subclasses call `super(...)` to initialize fields declared on the abstract parent.
+- **Abstract without abstract methods:** A class can be `abstract` solely to prevent creating a bare instance of a general category.
 
-Next you will split the fare promise off the fields entirely. That is an interface. A class will be able to implement more than one.
+Next, you will separate the method contract from fields and inheritance altogether using an `interface`, which a class can implement alongside other interfaces.
 
 ## Practice
 
-1. `Ticket bus = new BusTicket("Meera")` and `Ticket metro = new MetroTicket("Rahul")`. What does each `line()` print? Why is the number not written inside `line`?
+1. Given `Ticket bus = new BusTicket("Meera");` and `Ticket metro = new MetroTicket("Rahul");`, what does each `line()` print, and why isn't the fare hardcoded inside `line()`?
 
 :::answer
-Meera 25 and Rahul 40. line is on Ticket and calls fare(). BusTicket.fare returns 25 and MetroTicket.fare returns 40, the same dispatch as an overridden method. The number is not in line because the two tickets do not share one fare. new Ticket("Meera") does not compile, so there is no object whose fare was left blank.
+They print `Meera 25` and `Rahul 40`. `line()` is defined once on `Ticket` and calls `fare()`, which dispatches to `BusTicket.fare()` (`25`) or `MetroTicket.fare()` (`40`). The fare is not hardcoded in `line()` because each ticket type has its own pricing rule, and marking `fare()` `abstract` guarantees every concrete ticket supplies one.
 :::
 
-2. `Gate` is abstract. It has a constructor and `label()`. It has no abstract method. What does `new NorthGate("north")` print from `label()`? What is wrong with `new Gate("north")`?
+2. `Gate` is `abstract` with a constructor and a concrete `label()` method, and no abstract methods. What does `new NorthGate("north").label()` print, and why is `new Gate("north")` invalid?
 
 :::answer
-label() prints north. super(name) stored the name and the child inherited label. new Gate("north") does not compile because the class is abstract, even though every method has a body. Abstract here means the category is not an object. The object is NorthGate.
+`label()` prints `north` because `NorthGate` calls `super("north")` and inherits `label()`. `new Gate("north")` fails to compile because `Gate` is `abstract`—even when all methods have bodies, an `abstract` class cannot be instantiated directly.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why mark a class abstract instead of writing fare to return 0?
+Why mark `fare()` `abstract` instead of returning `0` in a concrete parent method?
 ---
-A concrete fare that returns 0 compiles and then charges nothing. It looks like a real ticket. abstract int fare() has no body, so a concrete child that forgets it does not compile. line() on the parent can still build the sentence, because it calls fare() and the object supplies the number. BusTicket returns 25. MetroTicket returns 40. The parent does not pretend those are the same.
+A concrete `fare()` returning `0` compiles and silently charges nothing if a subclass forgets to override it. Marking `fare()` `abstract` turns that omission into a compile-time error while still allowing `line()` on `Ticket` to call `fare()` polymorphically on `BusTicket` and `MetroTicket`.
 :::
 
 :::qa
-Can you call new on an abstract class?
+Can you call `new` on an `abstract` class?
 ---
-No. new Ticket("Meera") does not compile. Ticket bus = new BusTicket("Meera") does, because the variable is the parent type and the object is the child. The polymorphism rule is unchanged. What changed is that a half parent is no longer a legal object. An abstract class may still have a constructor. The child calls it with super. Nothing calls new on the abstract type.
+No—`new Ticket("Meera")` fails to compile. However, you can declare a variable of type `Ticket` and assign a concrete subclass instance to it (`Ticket bus = new BusTicket("Meera");`). An `abstract` class can still have a constructor, which subclasses invoke with `super(...)`.
 :::
 
 :::qa
-Can a class be abstract with no abstract methods?
+Can a class be `abstract` without any `abstract` methods?
 ---
-Yes. Gate has only label and a constructor, and new Gate("north") still does not compile. NorthGate extends it, calls super(name), and label prints north. You do this when the type is a category you would never hold by itself. You add an abstract method when every child must fill a hole, which is fare. Not when you only want to block new.
+Yes. `Gate` has only a constructor and concrete `label()` method, yet `new Gate("north")` still fails to compile. You do this when a parent represents an incomplete category that should only be instantiated via concrete subclasses like `NorthGate`.
 :::
 
 :::qa
-What must a concrete child do?
+What must a concrete subclass of an `abstract` class do?
 ---
-It must write a body for every abstract method it inherits. It must call the parent constructor the parent actually has. BusTicket writes fare and calls super(name). If it skips fare, it does not compile unless you mark BusTicket abstract too. Then you cannot new that either. A concrete class is one you are allowed to construct. Abstract means you are not.
+It must implement every inherited `abstract` method and call an available parent constructor via `super(...)`. If a subclass leaves any `abstract` method unimplemented, that subclass must also be declared `abstract` and cannot be instantiated directly.
 :::
 
 :::qa
-How does line on the parent see the child's fare?
+How does `line()` on `Ticket` know each child's fare?
 ---
-line calls fare(). The variable is Ticket and the object is BusTicket or MetroTicket, so the call uses the child's body. That is the rule from the polymorphism chapter. The parent method does not contain a switch on the class name. Adding a third ticket means a new child with its own fare. The loop that calls line does not change. An interface can hold the same kind of promise without fields. That is the next chapter.
+`line()` calls `fare()`, and Java dispatches that call at runtime to the actual object's class (`BusTicket` or `MetroTicket`). Adding a third ticket type only requires a new subclass implementing `fare()`, with no changes to `Ticket.line()` or caller loops.
 :::

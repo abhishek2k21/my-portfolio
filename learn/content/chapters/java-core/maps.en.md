@@ -47,7 +47,7 @@ Which one should you pick? `HashMap` for a lookup. `LinkedHashMap` when the prin
 
 ## Example
 
-Change Meera's marks. Guess the four lines. The map itself is not printed.
+First, update Meera's marks in a `HashMap`. Guess the four output lines (the map itself is not printed).
 
 ```java MarkBook.java run
 import java.util.HashMap;
@@ -76,9 +76,9 @@ false
 0
 ```
 
-Meera's first value is 86. The third `put` uses the same key. The value becomes 90. `size` does not become 3. Rahul is the second key. Aman was never put. So `containsKey` is false. The default is 0. `get("Aman")` would be null. Adding that null as an int throws. `getOrDefault` is the fix when a missing key should be a number.
+Meera's initial score is `86`, and the third `put` uses the same `"Meera"` key to replace `86` with `90`, keeping `size()` at `2` (for Meera and Rahul). Since `"Aman"` was never inserted, `containsKey("Aman")` returns `false` and `getOrDefault("Aman", 0)` safely returns `0`. Calling `get("Aman")` directly would return `null`, which throws a `NullPointerException` if unboxed into an `int`—so `getOrDefault` is the clean fix when a missing key should default to a number.
 
-Insertion order. Guess the line.
+Next, `LinkedHashMap` preserves insertion order. Guess the output line.
 
 ```java FeeOrder.java run
 import java.util.LinkedHashMap;
@@ -100,9 +100,9 @@ public class FeeOrder {
 {bus=2000, lab=500}
 ```
 
-Bus was put first, so it prints first. A `HashMap` print can flip them. This program uses `LinkedHashMap` because the line is part of the expected output.
+Because `"bus"` was put first, it prints first. A `HashMap` could print those two entries in either order, so this program uses `LinkedHashMap` to guarantee a predictable output line.
 
-Key order. Lab was put first. Guess the line.
+By contrast, `TreeMap` sorts by key even though `"lab"` was put first. Guess the output line.
 
 ```java FeeSort.java run
 import java.util.TreeMap;
@@ -124,9 +124,9 @@ public class FeeSort {
 {bus=2000, lab=500}
 ```
 
-`bus` sorts before `lab`. The put order does not matter. String keys already compare. A key type that cannot compare does not belong here yet.
+`"bus"` sorts alphabetically before `"lab"` regardless of insertion order. `String` keys already know how to compare themselves, whereas a custom key type without a comparison rule cannot go into a `TreeMap` until you define how to compare it.
 
-One `Hashtable` get, so the old type is not only a name. Guess the line.
+Finally, here is a quick look at the legacy `Hashtable`. Guess the output line.
 
 ```java OldTable.java run
 import java.util.Hashtable;
@@ -147,45 +147,45 @@ public class OldTable {
 2000
 ```
 
-`get` returns 2000. The methods look like `HashMap`. The difference is a lock on every call, and a refusal of a null key. This program has one thread, so the lock buys nothing. New code uses `HashMap`. `fee.put(null, 1)` throws. That call is not run.
+`get("bus")` returns `2000`, and its methods look similar to `HashMap`, except `Hashtable` locks every call and rejects `null` keys (calling `fee.put(null, 1)` would throw an exception). On a single thread, that lock adds pure overhead, so new single-threaded code should always use `HashMap`.
 
-Try it yourself. Put Meera 86, then Meera 91, and never put Rahul. What do `get("Meera")`, `size`, and `getOrDefault("Rahul", 0)` return?
+Try it yourself: put `"Meera"` with `86`, then `"Meera"` with `91`, and never put `"Rahul"`. What do `get("Meera")`, `size()`, and `getOrDefault("Rahul", 0)` return?
 
 :::answer
-get returns 91, because the second put replaced 86. size is 1, because there is one key. getOrDefault returns 0, because Rahul is missing and 0 is the value you gave for that case. get("Rahul") would be null.
+`get("Meera")` returns `91` because the second `put` replaced `86`. `size()` is `1` because there is only one key, and `getOrDefault("Rahul", 0)` returns `0` because `"Rahul"` is absent (`get("Rahul")` would return `null`).
 :::
 
 ## Common mistakes
 
-- Printing a `HashMap` and expecting put order.
-- Thinking a second `put` of the same key adds a row. It replaces the value.
-- Unboxing `get` of a missing key. Use `containsKey` or `getOrDefault`.
-- Changing the key object after `put`. The bucket is then wrong.
-- Choosing `Hashtable` because the name sounds safe. A lock on one thread is not the safety you need.
-- A `TreeMap` for a key type that cannot sort yet.
+- Printing a `HashMap` and expecting insertion order.
+- Assuming a second `put` with the same key adds a second entry—it replaces the existing value.
+- Unboxing `get` on a missing key into a primitive `int` instead of using `containsKey` or `getOrDefault`.
+- Mutating a key object after `put`, which strands it in the wrong hash bucket.
+- Choosing `Hashtable` because the name sounds thread-safe—its per-method lock wastes time on a single thread and is superseded by `ConcurrentHashMap` for multi-threaded code.
+- Putting a key type with no comparison rule into a `TreeMap`.
 
 ## Summary
 
-- **Key to value.** `put` stores it. The same key replaces the value. `size` counts keys.
-- **HashMap.** Buckets from `hashCode`, `equals` inside a collision, load factor 0.75, and a long chain can become a tree.
-- **Order.** `LinkedHashMap` is insertion. `TreeMap` is sorted keys. `HashMap` fixes neither.
-- **Missing.** `getOrDefault` avoids unboxing null. `containsKey` separates a missing key from a stored null.
-- **Old maps.** `Hashtable` is locked and rejects null. `ConcurrentHashMap` waits for threads.
+- **Key to value:** `put` stores an entry, a repeat key replaces the old value, and `size()` counts distinct keys.
+- **HashMap:** Uses `hashCode` to pick a bucket, `equals` to resolve collisions, a `0.75` load factor before resizing, and balanced trees for long collision chains.
+- **Order:** `LinkedHashMap` preserves insertion order, `TreeMap` sorts by key, and `HashMap` guarantees neither.
+- **Missing keys:** `getOrDefault` prevents unboxing `null`, while `containsKey` distinguishes a missing key from a stored `null` value.
+- **Legacy vs. concurrent:** `Hashtable` is synchronized on every method and forbids `null`; `ConcurrentHashMap` is the modern choice for shared multi-threaded access.
 
-Next, `Collections` sorts, reverses, and searches the list you already built. It does not take the list's place.
+Next, `Collections` provides static helpers to sort, reverse, and search an existing `List`.
 
 ## Practice
 
-1. Put Meera 86, Rahul 71, then Meera 90. What do `get("Meera")` and `size` return?
+1. You put `"Meera"` `86`, `"Rahul"` `71`, and then `"Meera"` `90`. What do `get("Meera")` and `size()` return?
 
 :::answer
-get returns 90. The third put used the key Meera and replaced 86. size is 2, Meera and Rahul. A list of pairs would keep both Meera rows. A map keeps one value for each key.
+`get("Meera")` returns `90` because the third `put` overwrote `86` for the `"Meera"` key. `size()` is `2` (for `"Meera"` and `"Rahul"`). Unlike a list of pairs, a map stores only one value per key.
 :::
 
-2. A `TreeMap` puts lab, then bus. What is the printed order of the keys, and why is that not the put order?
+2. A `TreeMap` puts `"lab"` first and then `"bus"`. What is the printed order of the keys, and why does it differ from insertion order?
 
 :::answer
-bus then lab, {bus=2000, lab=500} when those are the amounts. TreeMap orders keys by their sort, and bus comes before lab in dictionary order. LinkedHashMap would print lab first, because that was the first put. HashMap fixes neither line.
+`"bus"` prints before `"lab"` (`{bus=2000, lab=500}` for those amounts) because `TreeMap` orders keys by their sorted natural order, and `"bus"` comes before `"lab"` alphabetically. `LinkedHashMap` would print `"lab"` first, while `HashMap` guarantees neither order.
 :::
 
 ## Interview Q&A
@@ -193,29 +193,29 @@ bus then lab, {bus=2000, lab=500} when those are the amounts. TreeMap orders key
 :::qa
 What happens when you put the same key twice?
 ---
-The value is replaced and size stays the same. MarkBook puts Meera 86 and later puts Meera 90. get returns 90. size is 2 only because Rahul is the second key. A list would keep both Meera rows and you would have to search. The job of a map is one value for each key. put returns the old value, which these programs ignore. The new value is the one get sees.
+The new value replaces the old value and `size()` stays the same. In `MarkBook`, putting `"Meera"` `86` and later `"Meera"` `90` updates the entry to `90`, while `size()` is `2` only because `"Rahul"` is a second key. `put` also returns the previous value (or `null` if none existed), and `get` sees only the latest value.
 :::
 
 :::qa
 What are a bucket, a collision, and the load factor?
 ---
-HashMap keeps an array of buckets. hashCode picks the bucket. Two keys in the same bucket are a collision, and equals chooses between them. A long chain in one bucket becomes a tree so the lookup does not walk every colliding key. A load factor of 0.75 means the map grows the bucket array when size is about three quarters of that array, then it rehashes. That copy is rare, so an ordinary put stays cheap. This chapter does not tune 0.75. You should be able to say the number.
+`HashMap` stores entries in an internal array of buckets, picking each key's bucket from its `hashCode`. A collision occurs when two distinct keys land in the same bucket; `equals` separates them, and in modern Java a long collision chain converts into a balanced tree to keep lookups fast. The default `0.75` load factor means `HashMap` allocates a larger bucket array and rehashes keys once `size()` exceeds roughly three-quarters of capacity, keeping resizing rare and average `put` calls fast.
 :::
 
 :::qa
-Why not show the entries by printing a HashMap?
+Why shouldn't you rely on printing a HashMap to check its entries?
 ---
-Print order is not part of the contract. A contract here is the fixed rule. Two runs, or two JDKs, can print bus before lab or the other way. A test that expects one of those lines is wrong even if it passes today. LinkedHashMap prints insertion order. TreeMap prints key order. Use those when the line is the point. Use HashMap when only get and containsKey matter, and print those.
+Iteration order is not part of `HashMap`'s contract, so different runs or JDK versions can print `"bus"` before `"lab"` or vice versa. Any test asserting a fixed `HashMap` print line is brittle even if it happens to pass once. Use `LinkedHashMap` for insertion order, `TreeMap` for sorted key order, or print specific `get` and `containsKey` checks on a `HashMap`.
 :::
 
 :::qa
 How is Hashtable different from HashMap?
 ---
-Hashtable synchronizes every call and rejects null keys and null values. HashMap does not lock, and it allows one null key. A lock on one thread is only a cost, so OldTable is a sample, not a type to copy. ConcurrentHashMap is the later map for threads that really share it. New code with one thread uses HashMap, or LinkedHashMap or TreeMap when order matters.
+`Hashtable` synchronizes every method call and rejects both `null` keys and `null` values, whereas `HashMap` is unsynchronized and permits `null` values and one `null` key. Because locking on a single thread adds unnecessary overhead, `OldTable` is just for comparison—new single-threaded code should use `HashMap`, and multi-threaded code should use `ConcurrentHashMap`.
 :::
 
 :::qa
-Why can get of a missing key be dangerous?
+Why can calling get on a missing key be dangerous?
 ---
-get returns null when the key was never put, and also when the stored value is null. Unboxing that null into an int total throws NullPointerException. containsKey tells you the key is present. getOrDefault("Aman", 0) returns 0 with no null. MarkBook prints false and 0 for Aman. Use the default when missing should become a number. Use containsKey when null is a real stored value that must not be confused with missing.
+`get` returns `null` both when a key is missing and when its stored value is `null`, and unboxing that `null` into a primitive `int` throws `NullPointerException`. Use `getOrDefault("Aman", 0)` when a missing key should fall back to a default number, or `containsKey` when you need to distinguish a missing key from a stored `null`.
 :::

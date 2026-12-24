@@ -49,7 +49,7 @@ The printed form uses the component names from the header. Rename `marks` and `t
 
 ## Example
 
-Two equal cards, then two that differ by marks. Guess the lines.
+First, compare two equal `Card` records, and then two that differ by `marks`. Guess the output lines.
 
 ```java CardRecord.java run
 public class CardRecord {
@@ -95,75 +95,75 @@ false
 86
 ```
 
-`name()` is the accessor. The printed card writes both components in header order. `equals` is true when both components match. It is false when the marks differ. `marks()` on the first card is still 86. There is no setter that could change `a` during the compare.
+Notice that `a.name()` is the generated accessor, `toString()` prints `Card[name=Meera, marks=86]` in header order, and `a.equals(b)` returns `true` when both components match and `false` when `marks` differ. `a.marks()` remains `86` because records have no setters to mutate `a`.
 
-Try it yourself. Two `new Card("Meera", 86)`. What does `equals` return? What does `toString` look like?
+Try it yourself: given two separate `new Card("Meera", 86)` instances, what does `equals` return, and what does `toString` look like?
 
 :::answer
-true. toString is Card[name=Meera, marks=86]. The values match, so equals matches, even though the two objects are separate allocations. == would be false. A card with 70 marks is not equal. The accessor is name(), not getName().
+`equals` returns `true` and `toString` produces `Card[name=Meera, marks=86]`. Even though the two instances are separate allocations (so `==` would be `false`), their component values match (`name()` is used rather than `getName()`). A card with `70` marks would not be equal.
 :::
 
 ## Common mistakes
 
-- Calling `getName()` on a record. The accessor is `name()`.
-- Expecting a setter. Build a new record.
-- Using `==` on two cards with the same values.
-- Forgetting that different marks make `equals` false.
-- Adding a mutable instance field. The header is the state.
-- Treating a record as a bean because a framework asked for `setMarks`.
+- Calling `getName()` on a record instead of the generated `name()` accessor.
+- Looking for a setter on a record—create a new record instance when values change.
+- Using `==` instead of `equals` to compare two records with the same values.
+- Forgetting that differing `marks` (or any component) makes `equals` return `false`.
+- Trying to declare a mutable instance field inside the record body—all instance state belongs in the header.
+- Treating a record like a mutable JavaBean when a framework requires `setMarks`.
 
 ## Summary
 
-- **Header.** `record Card(String name, int marks)` is the whole state.
-- **Accessor.** `name()` prints Meera. There is no `getName`.
-- **Text.** `toString` is `Card[name=Meera, marks=86]`.
-- **Equals.** The same values are true. Marks 86 and 70 are false.
-- **Fixed.** The fields are fixed after construction. New marks are a new card.
+- **Header state:** `record Card(String name, int marks)` declares the record's entire state.
+- **Accessors:** Components are read via `name()` and `marks()`, not `getName()` or `getMarks()`.
+- **Generated text:** `toString()` formats as `Card[name=Meera, marks=86]`.
+- **Value equality:** `equals` returns `true` when all components match (`86` vs. `70` returns `false`).
+- **Immutability:** Fields are `final` after construction; updated marks require a new `Card`.
 
-Next, a switch expression can return one grade. The classic form can fall into the next case. The arrow form stops after one case.
+Next, switch expressions can return a single value cleanly without classic fall-through bugs.
 
 ## Practice
 
-1. Print `new Card("Meera", 86)` with `name()`, then print the card itself, then `equals` against a second card with the same values. What are the three lines?
+1. You create `new Card("Meera", 86)`, print `name()`, print the card itself, and print `equals` against a second `new Card("Meera", 86)`. What are the three output lines?
 
 :::answer
-Meera, then Card[name=Meera, marks=86], then true. name() is the accessor the record writes. toString writes the components. equals compares those components, so a second allocation with the same values matches. == does not match. There is no setter on the card.
+`Meera`, `Card[name=Meera, marks=86]`, and `true`. The record generates `name()`, `toString()`, and value-based `equals` from the header, so two separate allocations with matching values compare equal (whereas `==` would be `false`).
 :::
 
-2. One card is Meera with 86 and the other is Meera with 70. What does `equals` print? What does `marks()` print on the first card?
+2. One card is `"Meera"` with `86` and the other is `"Meera"` with `70`. What does `equals` print, and what does `marks()` print on the first card?
 
 :::answer
-false, then 86. The names match and the marks do not, so equals is false. marks() reads the first card's component, which is still 86. Records do not share mutable fields. Different marks are a different value. They are not an edit of the first card.
+`false`, then `86`. Even though the names match, the marks differ, so `equals` returns `false`. `marks()` on the first card still returns `86` because records are immutable.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does the compiler write for a record?
+What does the compiler generate for a record?
 ---
-From the header it writes the canonical constructor. It writes a private final field for each component. It writes an accessor named after the component. It writes equals, hashCode, and toString. Card[name=Meera, marks=86] is that toString. equals is true for two cards with the same name and the same marks. hashCode agrees with equals, so a HashSet keeps one of them. You do not write those methods unless the behaviour must change. This chapter does not change them.
+From the header, the compiler generates a `private final` field for each component, a canonical constructor, an accessor named after each component (`name()`, `marks()`), and `equals`, `hashCode`, and `toString` (formatting as `Card[name=Meera, marks=86]`). Because `hashCode` agrees with `equals`, a `HashSet` collapses two equal `Card` instances into one.
 :::
 
 :::qa
-Why is there no setName?
+Why does a record have no setName method?
 ---
-The components are final. The card is a value. A new name is a new Card. String does not edit the old value either. LocalDate returns a new value. A setter would break the equals story, because a card sitting in a HashSet could change its own hash. When the data must change in place, write a class. Do not add a setter to a record to fake a bean-shaped API.
+All record components are `final` because a record represents an immutable value—just like `String` or `LocalDate`. Allowing a setter would also break `HashSet` and `HashMap` contracts if a record mutated its own `hashCode` while stored in a bucket. If you need mutable fields, use a regular class instead of forcing setters onto a record.
 :::
 
 :::qa
 How is a record different from a JavaBean?
 ---
-A bean is usually a mutable class with a no-arg constructor and get and set methods. A record has name() and marks(). It does not have getName or setMarks. The form in this chapter has no no-arg constructor. A framework that injects properties through setters wants a bean. A list of cards you sort, print, and compare wants a record. The printed form and equals come from the header. A bean does not give you those for free.
+A JavaBean is typically a mutable class with a no-argument constructor and `get`/`set` methods, whereas a record has immutable components, component-named accessors (`name()`, `marks()`), no setters, and no default no-arg constructor. Frameworks that inject properties via setters expect a bean, while data carriers you sort, compare, and print fit a record.
 :::
 
 :::qa
-What does equals compare?
+What does equals compare on a record?
 ---
-The components, in order, by value. Two new Card("Meera", 86) objects are equal. A card with 70 marks is not equal to a card with 86, even when the name is Meera. The == operator looks at identity. It is false for two different objects. The object chapter's rule still holds. Use equals for values, and hashCode must agree. The record writes both so they do not drift apart.
+It compares every component in header order by value (`Objects.equals` for references, value equality for primitives). Two separate `new Card("Meera", 86)` objects are `equals`, while `70` and `86` are not; meanwhile, `==` still checks object identity and returns `false` for separate allocations.
 :::
 
 :::qa
-Can a record extend a class?
+Can a record extend another class?
 ---
-It cannot extend a class you wrote, because it already extends java.lang.Record. It can implement interfaces. An enum has the same limit with Enum. Extra instance fields are not allowed, so you cannot hide a mutable counter beside the components. Static members are allowed. A compact constructor can validate. The cards in this chapter take the values they are given. The sealed chapter can name a record as a permitted implementation.
+No, because every record implicitly extends `java.lang.Record` (just as every `enum` extends `java.lang.Enum`). However, a record can implement interfaces, declare `static` members, and include a compact constructor for validation—and as you will see next, a record can be a permitted subtype of a `sealed` interface.
 :::

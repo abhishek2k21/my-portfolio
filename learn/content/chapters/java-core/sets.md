@@ -47,7 +47,7 @@ Aapko kaun sa chunna chahiye? Jab sirf `contains` puchhna ho toh `HashSet` lein,
 
 ## Example
 
-Wahi id do baar. Dono lines guess karo. Order guess mat karo.
+Pehle dekhte hain ki `HashSet` duplicate ID ko kaise handle karta hai. Dono output lines guess karein, lekin set ka print order guess mat karein.
 
 ```java IdSet.java run
 import java.util.HashSet;
@@ -72,9 +72,9 @@ public class IdSet {
 true
 ```
 
-Pehla `L18` naya hai. Doosra pehle ke `equals` hai. Isliye `add` `size` nahi badhata. `L19` naya hai. `size` 2 hai. `contains` true hai. Set do ids kisi bhi order mein print kar sakta hai. Yeh program set print nahi karta.
+Pehla `"L18"` add hota hai, jabki doosra pehle ke barabar hone ki wajah se ignore ho jata hai aur `size` nahi badhta. `"L19"` naya hai, isliye `size()` `2` aur `contains("L18")` `true` aata hai. Kyunki `HashSet` kisi fixed order ki guarantee nahi deta, yeh program set print karne ke bajaye sirf `size` aur `contains` print karta hai.
 
-Arrival order `LinkedHashSet` ka pakka rule hai. Line guess karo.
+Agle example mein `LinkedHashSet` pehle aane ka order yaad rakhta hai. Output line guess karein.
 
 ```java Arrival.java run
 import java.util.LinkedHashSet;
@@ -97,9 +97,9 @@ public class Arrival {
 [Meera, Rahul]
 ```
 
-Meera pehli rehti hai. Rahul doosra hai. Doosri Meera ignore hoti hai. Woh end par nahi jaati. Yahi unique roll hai, us order mein jis mein log aaye.
+`"Meera"` pehli jagah par rehti hai aur `"Rahul"` doosre par; doosri baar `"Meera"` dalne par woh ignore ho jaati hai aur end par nahi khisakti. Is tarah aapko logon ke aane ke order mein ek unique list milti hai.
 
-Sort `TreeSet` ka pakka rule hai. Line guess karo.
+Iske ulta, `TreeSet` values ko sorted rakhta hai. Output line guess karein.
 
 ```java SortedNames.java run
 import java.util.TreeSet;
@@ -122,9 +122,9 @@ public class SortedNames {
 [Aman, Meera, Rahul]
 ```
 
-Add ka order Rahul, Aman, Meera tha. Print A, phir M, phir R hai. `String` pehle se compare karti hai. Aapne sort nahi likha. Card type bina comparison ke is set mein daalne par throw hota hai. Woh call yahan nahi chalti. Yahan strings rakho, ya comparable chapter ka intezaar karo.
+Bhale hi naam Rahul, Aman, Meera ke order mein add kiye gaye the, print `[Aman, Meera, Rahul]` hota hai kyunki `String` pehle se alphabetical comparison jaanti hai. Agar aap bina comparison rule wali custom class `TreeSet` mein dalein toh runtime par exception aayegi; yahan hum strings use kar rahe hain aur custom sorting `Comparable` chapter mein dekhenge.
 
-`equals` bina `hashCode` do cards rakhta hai. Dono methods ek card rakhti hain. Dono sizes guess karo.
+Aakhir mein dekhein ki `hashCode` ke bina sirf `equals` likhne (`Card`) aur dono saath likhne (`Good`) mein kya farak padta hai. Dono sizes guess karein.
 
 ```java CardSet.java run
 import java.util.HashSet;
@@ -179,75 +179,75 @@ class Good {
 1
 ```
 
-`instanceof` poochta hai kya doosra object us class ka hai. Isliye `equals` ajnabi object ko cast nahi karta. `Card` kehta hai ids milti hain. `hashCode` ko object ki identity par chhod deta hai. Do cards ek doosre se alag bucket mein chale jaate hain. `size` 2 hai. `Good` id ko dono methods mein use karta hai. Doosra add pehle card ko paata hai. `size` 1 hai. Fix jodi hai. Wahi fields `equals` mein hon, aur wahi `hashCode` mein.
+`equals` ke andar `instanceof` pehle type check karta hai taaki kisi galat type ke object par cast karne se `ClassCastException` na aaye. `Card` `equals` mein `id` check karta hai par `hashCode` `Object` ke default par chhod deta hai, isliye dono `"L18"` cards alag buckets mein chale jaate hain aur `broken.size()` `2` rehta hai. `Good` dono methods mein `id` use karta hai, isliye doosra card usi bucket mein jakar pehle card se match ho jata hai aur `fixed.size()` `1` rehta hai. Hamesha dono methods mein wahi same fields rakhein.
 
-Khud try karo. `LinkedHashSet` Aman, phir Meera, phir Aman add karta hai. Woh kya print karta hai?
+Khud try karo: ek `LinkedHashSet` mein `"Aman"`, phir `"Meera"`, aur phir `"Aman"` add kiya jata hai. Yeh kya print karega?
 
 :::answer
-[Aman, Meera]. Aman pehli jagah rehta hai. Doosra Aman pehle ke barabar hai, isliye add nahi hota aur end par nahi jaata. LinkedHashSet un values ka pehli insertion ka order rakhta hai jinhe usne rakha.
+`[Aman, Meera]`. `"Aman"` pehli jagah par hi rehta hai; doosra `"Aman"` pehle ke barabar hone ke kaaran ignore ho jata hai aur end par nahi jaata. `LinkedHashSet` har unique element ka pehla insertion order banaye rakhta hai.
 :::
 
 ## Common mistakes
 
-- `HashSet` print karke order assert karna. Woh order pakka nahi karta.
-- Id par `equals` likhna aur `hashCode` chhod dena. Set duplicates rakh sakta hai.
-- Card set mein aane ke baad id badalna. Bucket phir galat hai.
-- Index 2 chahiye ho to set use karna. Set ke paas `get(index)` nahi.
-- Bina comparison wala card `TreeSet` mein daalna. Yahan strings use karo, ya baad ki comparison.
-- Duplicate ke `add` se throw ki ummeed. Woh false return karta hai. Set rehta hai.
+- `HashSet` print karke kisi fixed order ki ummeed karna—`HashSet` order ki koi guarantee nahi deta.
+- ID par `equals` likhkar `hashCode` bhool jaana, jisse duplicate objects alag buckets mein reh jaate hain.
+- Object ko set mein daalne ke baad `hashCode` mein use hone wali field ko badalna, jisse object galat bucket mein phans jata hai.
+- `get(2)` jaise index lookup ke liye `Set` use karna—sets mein index-based `get` nahi hota.
+- Bina comparison rule wali custom class ko `TreeSet` mein daalna (pehle `String` use karein ya `Comparable` implement karein).
+- Duplicate `add` karne par exception ki ummeed karna—woh bas `false` return karta hai aur set wahi rehta hai.
 
 ## Summary
 
-- **Ek baar.** Equal value ka `add` `size` nahi badhata. `contains` `equals` use karta hai.
-- **HashSet.** Tez hai, aur print ka order pakka nahi hota.
-- **LinkedHashSet.** Unique values, pehli arrival ke order mein.
-- **TreeSet.** Unique values, sort order mein. Strings pehle se sort hoti hain.
-- **Jodi.** `equals` true ho to `hashCode` milna chahiye. `CardSet` size 2 se 1 dikhata hai.
+- **Uniqueness:** Equal value ko dubara `add` karne par `false` milta hai aur `size` nahi badhta; `contains` `equals` se check karta hai.
+- **HashSet:** Tez lookup, lekin iteration order ki koi guarantee nahi.
+- **LinkedHashSet:** Unique elements pehle aane ke order mein rehte hain.
+- **TreeSet:** Unique elements sorted order mein rehte hain (`String` apne aap alphabetically sort hoti hai).
+- **Hash contract:** `equals` objects ka `hashCode` bhi barabar hona chahiye, jaisa `CardSet` mein `Card` (`2`) aur `Good` (`1`) se dikhta hai.
 
-Aage map naam se marks tak jaata hai. Key ka `equals` aur `hashCode` wahi rule hai. Value badal sakti hai. Key nahi badalni chahiye.
+Aage `Map` key ko value se jodta hai, jahan keys par yahi `equals` aur `hashCode` rule lagta hai jabki values badli ja sakti hain.
 
 ## Practice
 
-1. `HashSet` `L18`, phir `L18`, phir `L19` add karta hai. `size` aur `contains("L18")` kya hain?
+1. Ek `HashSet` mein `"L18"`, phir `"L18"`, phir `"L19"` add kiya jata hai. `size()` aur `contains("L18")` kya honge?
 
 :::answer
-size 2 hai. contains true hai. Doosra L18 pehle ke barabar hai, isliye set nahi badhta. L19 nayi value hai. Program set print nahi karta, kyunki HashSet yeh nahi batata ki kaun si id pehle dikhegi.
+`size()` `2` hoga aur `contains("L18")` `true` hoga. Doosra `"L18"` pehle ke barabar hone ke kaaran ignore ho jata hai, jabki `"L19"` naya hai. `HashSet` par print order assert nahi karna chahiye kyunki yeh guarantee nahi deta ki kaun si ID pehle dikhegi.
 :::
 
-2. Do `Good` cards id `L18` ke saath `HashSet` mein add hote hain, aur `hashCode` `id.hashCode()` return karta hai. `size` kya hai? `Card` ka `size` kya hai, jo `equals` likhe aur `hashCode` na likhe?
+2. `"L18"` ID wale do `Good` cards `HashSet` mein add kiye jaate hain, jahan `Good.hashCode` `id.hashCode()` return karta hai. `size()` kya hoga? Aur `Card` ka `size()` kya hoga jo sirf `equals` likhta hai par `hashCode` nahi?
 
 :::answer
-Good ke set ka size 1 hai. Hashes milte hain aur equals true hai, isliye doosra add duplicate hai. Card ke set ka size 2 hai. Default hashCode har object par alag hai, isliye set unhe equals se compare hi na kare. Fix wahi id hash karna hai jo equals use kare.
+`Good` set ka `size()` `1` hoga kyunki dono cards ka hash code barabar hai aur `equals` `true` deta hai, isliye doosra duplicate maana jata hai. `Card` set ka `size()` `2` hoga kyunki `Object` ka default `hashCode` har instance ke liye alag hota hai, jisse woh alag buckets mein jaate hain aur `equals` call hi nahi hota.
 :::
 
 ## Interview Q&A
 
 :::qa
-hashCode equals se kyun milna chahiye?
+hashCode ko equals se match karna kyun zaroori hai?
 ---
-HashSet bucket hashCode se chunta hai. Phir us bucket ke andar equals call karta hai. Agar do objects equals hon aur unke hash codes alag hon, woh alag buckets mein reh sakte hain. Dono set mein rehte hain. Card size 2 dikhata hai. Good id.hashCode() return karta hai aur usi id par equals, isliye size 1 hai. Rule yeh hai: equals true ka matlab wahi hashCode. Ulta zaroori nahi. Milta hua hash aur equals false collision hai. Set phir equals check karta hai.
+`HashSet` pehle `hashCode()` se bucket chunta hai aur phir sirf usi bucket ke andar `equals()` call karta hai. Agar do objects `equals` hon lekin unke hash codes alag hon, toh woh alag buckets mein ja sakte hain aur dono set mein reh jayenge—yahi wajah hai ki `Card` `size` `2` deta hai jabki `Good` (jo dono mein `id` use karta hai) `1` deta hai. Contract kehta hai ki agar `equals` `true` hai toh `hashCode` barabar hona hi chahiye; ulta zaroori nahi hai, kyunki do alag objects ek hi bucket mein collide ho sakte hain aur `equals` unhe alag kar deta hai.
 :::
 
 :::qa
-HashSet, LinkedHashSet, aur TreeSet kaise alag hain?
+HashSet, LinkedHashSet, aur TreeSet mein kya farak hai?
 ---
-Teenon equal value ki ek copy rakhte hain. HashSet print order ka pakka rule nahi deta, isliye size aur contains print karo, set nahi, jab order jhoot ho. LinkedHashSet pehli insertion ke order mein chalta hai. Duplicate end par nahi jaata. TreeSet sort order mein chalta hai. Strings apne letters se sort hoti hain, extra code ke bina. Custom type ko TreeSet mein comparison chahiye. Woh aage ka chapter hai. contains ke liye HashSet, arrival roll ke liye LinkedHashSet, A se Z ke liye TreeSet.
+Teenon har unique value ki sirf ek copy rakhte hain, lekin order alag rakhte hain. `HashSet` bina kisi fixed order ke tez expected constant-time operations deta hai (isliye print order ke bajaye `size` aur `contains` check karein). `LinkedHashSet` pehli insertion ke order mein chalta hai aur duplicate aane par use end mein nahi bhejta. `TreeSet` `O(log n)` cost par sorted order mein rakhta hai (`String` ke liye alphabetical, ya custom types ke liye comparison rule se).
 :::
 
 :::qa
-add kya return karta hai jab value pehle se ho?
+Jab value pehle se set mein ho toh add kya return karta hai?
 ---
-false, aur size wahi rehta hai. Throw nahi hota. IdSet L18 do baar add karta hai. size 2 sirf isliye hai kyunki L19 bhi add hua. Jise yeh jaanna ho ki swipe nayi thi, woh false use kar sakta hai. List doosra L18 store karti hai. Set use mana karta hai. contains baad ka sawal hai. add ka boolean us pal ka sawal hai.
+Woh `false` return karta hai aur bina koi exception throw kiye `size` ko wahi rakhta hai. `IdSet` mein doosri baar `"L18"` add karna koi badlav nahi karta, aur `size` sirf `"L19"` add hone par `2` hota hai. Agar code ko jaanna ho ki entry pehli baar aayi hai ya nahi, toh woh pehle `contains` chalane ke bajaye seedha `add` ka boolean check kar sakta hai.
 :::
 
 :::qa
-Set list kyun nahi hai?
+Set ek list kyun nahi hai?
 ---
-List ke indexes hote hain aur do equal elements allowed hain. Set ke paas get(index) nahi hai. Har equals value ki ek copy hai. Jo roll row 3 dikhaye, woh list hai. Jo gate yeh jaanne de ki L18 pehle aa chuka, woh set hai. List par contains kaam karta hai, seedhe tareeke se slow hota hai, aur check chhoot jaaye to id do baar add ho sakti hai. Set doosre add ko no-op bana deta hai. No-op ka matlab kaam hua, par set waisa hi raha.
+List index-based hoti hai—usmein duplicates aa sakte hain aur `get(index)` chalta hai—jabki set mein `get(index)` nahi hota aur har equal value ki zyada se zyada ek copy rehti hai. Jab row 3 chahiye ho toh list use karein, aur jab bina har baar `contains` check kiye yeh track karna ho ki koi ID pehle aa chuki hai ya nahi, toh set use karein.
 :::
 
 :::qa
-Kya card set mein aane ke baad id badal sakte ho?
+Kya card ko HashSet mein daalne ke baad uski ID badal sakte hain?
 ---
-Mat badlo. Set ne card ko purane hashCode ke bucket mein rakha. Id badle to hash badalta hai. contains naye bucket mein dhoondhta hai aur card chhoot sakta hai. Card aur Good ke id fields final hain taaki construction ke baad value na badle. Jo field equals ya hashCode ka hissa ho, woh tab tak fixed rahe jab object set mein baitha ho.
+Nahi. Set ne insert karte samay card ko uske purane `hashCode` ke hisaab se bucket mein rakha tha. Agar baad mein ID badal di jaaye toh uska `hashCode` bhi badal jayega, jisse `contains` naye bucket mein dhoondhega aur card ko nahi pa sakega. `Card` aur `Good` mein `id` ko `final` rakhna is galti ko rokta hai.
 :::

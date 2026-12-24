@@ -47,7 +47,7 @@ Static wale chapter ka counter class ka ek shared slot reh sakta hai, lekin kisi
 
 ## Example
 
-Sau, plus chaalees, aur ek negative jo nahi lagna chahiye. Balance guess karo.
+100 se shuru karo, 40 jodo, aur ek negative amount add karne ki koshish karo jo ignore hona chahiye. Final balance guess karo.
 
 ```java MessAccount.java run
 public class MessAccount {
@@ -89,9 +89,9 @@ class Wallet {
 140
 ```
 
-Constructor `100` rakhta hai. `add(40)` check paar karti hai. Field `140` ho jata hai. `add(-10)` likhai se pehle return karti hai. Field `140` rehta hai. `main` `balance` ka naam nahi leti. `card.balance = -10` compile nahi hota. Public field ka fix yeh method hai. Woh comment nahi jo kahe negative mat likhna.
+Constructor `100` store karta hai, `add(40)` check pass karke balance `140` kar deta hai, aur `add(-10)` field badalne se pehle hi return ho jata hai, jisse `balance` `140` hi rehta hai. Kyunki `balance` `private` hai, `main` use seedhe access nahi kar sakta—`card.balance = -10` likhne par code compile hi nahi hoga. Asli suraksha comment likhne se nahi, balki method ke andar rule lagane se aati hai.
 
-Marks `0` aur `100` ke beech rehne chahiye. Boolean results aur line guess karo.
+Agle example mein marks `0` aur `100` ke beech rehne chahiye. Boolean results aur final line guess karo.
 
 ```java MarksCap.java run
 public class MarksCap {
@@ -134,9 +134,9 @@ false
 Meera 86
 ```
 
-`86` range ke andar hai. Method use store karti hai aur `true` return karti hai. `140` bahar hai. Method `false` return karti hai aur assign nahi karti. `line` ab bhi `86` dikhati hai. Parameter `incoming` hai taaki woh same naam ke field ko na chhupaye. Setter jo bina test `marks = incoming` kare, `140` store kar dega. `private` keyword aapko nahi bachayega.
+`86` valid range ke andar hai, isliye `setMarks(86)` use store karke `true` return karta hai, jabki `140` range se bahar hone par `false` return hota hai aur `marks` `86` hi rehte hain. Parameter ka naam `incoming` rakha gaya hai taaki woh `marks` field ko shadow na kare. Agar yeh `if` check na hota, toh `marks = incoming` wala setter `private` field hone ke baad bhi `140` store kar deta.
 
-Negative opening zero ban jati hai. Phir asli top-up chalta hai.
+Teesre example mein ek negative opening balance ko `0` par set kiya jata hai, aur phir ek valid top-up chalta hai.
 
 ```java ClosedWallet.java run
 public class ClosedWallet {
@@ -179,75 +179,75 @@ class Wallet {
 20
 ```
 
-Constructor negative opening ko `0` kar deta hai field set hone se pehle. Object `-50` kabhi nahi rakhta. `add(20)` phir `20` store karti hai. Niyam un dono darwazon mein hai jo field likhte hain: constructor aur `add`. Teesra darwaza, public field, dono ko side se nikal jata. Teesra darwaza nahi hai.
+Constructor `-50` ko `balance` mein rakhne se pehle hi `0` kar deta hai, isliye wallet mein kabhi negative amount nahi aata, aur phir `add(20)` use `20` bana deta hai. `balance` likhne wale dono darwaze—constructor aur `add`—ek hi rule check karte hain, aur `private` ensure karta hai ki bahar se koi seedha rasta na ho.
 
-Khud try karo. `setMarks(86)` pehle hi true de chuka hai. Aap `setMarks(-1)` call karte ho aur phir `line()`. `line` kya print karti hai? Call kya return karti hai?
+Khud try karo. `setMarks(86)` pehle hi `true` return kar chuka hai. Ab aap `setMarks(-1)` call karte ho aur phir `line()`. `setMarks(-1)` kya return karega, aur `line()` kya print karega?
 
 :::answer
-Call false return karti hai. line ab bhi Meera 86 print karti hai. Number 0 se neeche ya 100 se upar ho to method assignment se pehle return karti hai, isliye stored marks 86 rehte hain. private woh hai jo main ko field mein seedha -1 likhne se rokta hai. if woh hai jo method ko likhne se rokta hai.
+`setMarks(-1)` `false` return karega aur `line()` ab bhi `Meera 86` print karega. Kyunki `-1` `0` se kam hai, method assignment se pehle hi return ho jata hai aur `marks` `86` hi rehte hain—`private` `main` ko seedha `-1` likhne se rokta hai, aur `if` setter ke zariye galat value aane se rokta hai.
 :::
 
 ## Common mistakes
 
-- Field public chhod kar callers se sambhalne ko kehna.
-- Field `private` karke aisa setter likhna jo har value assign kare, `140` samet.
-- Range check `main` mein rakhna aur class mein nahi, taaki agla caller check bhool jaaye.
-- Getter se mutable object return karke use safe kehna. `int` ya `String` safe hai. Builder nahi.
-- `main` se `card.balance` likhna aur hairan hona ki compile kyun nahi hota. Woh error taala kaam kar raha hai.
-- Har student ke liye ek `static` balance. Ek object ki encapsulation poori class ka ek slot nahi hai.
+- Fields ko `public` chhod kar callers se ummeed rakhna ki woh dhyan rakhenge.
+- Field ko `private` karke aisa setter likhna jo bina kisi check ke har value (jaise `140`) assign kar de.
+- Validation sirf `main` mein rakhna aur class ke andar nahi, taaki agla caller check skip kar sake.
+- Getter se mutable object (jaise `StringBuilder`) return karna, jisse bahar ka code andar ki state badal sake; `int` aur `String` safe hote hain.
+- `main` se seedhe `card.balance` likhna aur compile error dekh kar hairan hona—woh error `private` ka apna kaam karne ka saboot hai.
+- Har student ke balance ke liye `static` field use karna; encapsulation har object ki apni state ko bachata hai, poore class ke ek slot ko nahi.
 
 ## Summary
 
-- **Field private hai.** Doosri classes, `main` samet, use padh ya likh nahi sakti.
-- **Method darwaza hai.** `add` aur `setMarks` wahi jagah hain jahan likhai allowed hai.
-- **Niyam.** Negative top-up chhoot jata hai. `0` se `100` ke bahar marks mana ho jate hain aur purani value rehti hai.
-- **private kaafi nahi.** Setter jo kuch bhi assign kare, chhed khula rehta hai.
-- **Return.** `getBalance` `int` ki copy deti hai. Caller us copy se field edit nahi kar sakta.
+- **Fields ko `private` rakho:** Doosri classes, `main` samet, unhe seedhe padh ya badal nahi saktin.
+- **Methods ko darwaza banao:** `add` aur `setMarks` jaise methods hi state badalne ka ekmatra rasta hone chahiye.
+- **Har write par rule lagao:** Negative top-up ignore karo aur `0`–`100` ke bahar ke marks reject karo taaki purani sahi value bani rahe.
+- **Sirf `private` kaafi nahi:** Bina validation wala setter wahi purana bug khula chhod deta hai.
+- **Safe getters:** `int` return karne par value ki copy milti hai, aur `String` immutable hone ki wajah se safe rehta hai.
 
-Agla chapter Inheritance hai. Child class parent ke methods `extends` se use karegi. `private` field us child ko bhi nahi dikhega.
+Agla chapter Inheritance par hai, jahan child class `extends` ke zariye parent ke methods use karegi—aur wahan bhi child class parent ke `private` fields ko nahi dekh payegi.
 
 ## Practice
 
-1. Wallet `100` se banta hai, phir `add(40)` aur `add(-10)`. `getBalance` kya print karta hai? Balance `130` kyun nahi?
+1. Ek `Wallet` `100` se shuru hota hai, phir `add(40)` aur `add(-10)` call hota hai. `getBalance()` kya print karega, aur balance `130` kyun nahi hota?
 
 :::answer
-Yeh 140 print karta hai. 100 plus 40 140 hai, aur add(-10) likhai se pehle return karti hai, isliye negative lagta hi nahi. 130 hota 100 plus 40 minus 10, jo woh bug hai jo public field allow karta. Method fix hai. card.balance = -10 compile nahi hota.
+Yeh `140` print karega. `add(40)` balance ko `100` se `140` kar deta hai, aur `add(-10)` kuch bhi jodne se pehle hi return ho jata hai. `130` tab hota jab koi `public` field ya bina check wala method `-10` ko seedhe apply hone deta.
 :::
 
-2. `setMarks(86)` ne true diya aur agla `setMarks(140)` hai. Uske baad `line()` kya print karti hai? Bina range test wala setter kya print karta?
+2. `setMarks(86)` ke `true` return karne ke baad aap `setMarks(140)` call karte ho. Uske baad `line()` kya print karega, aur agar setter mein koi range check na hota toh kya hota?
 
 :::answer
-line Meera 86 print karti hai. 140 test fail karta hai, method false return karti hai, aur marks wahin rehte hain. Setter jo bina test incoming assign kare Meera 140 print karega. Field phir bhi private ho sakta tha. Jo if gayab tha, usi ne galat score andar aane diya.
+`line()` `Meera 86` print karega kyunki `140` range check fail karta hai, `setMarks(140)` `false` return karta hai, aur `marks` `86` hi rehte hain. Agar `if` check na hota, toh setter `140` assign kar deta aur `marks` `private` hone ke baad bhi `line()` `Meera 140` print karta.
 :::
 
 ## Interview Q&A
 
 :::qa
-Kya private field hi poori encapsulation hai?
+Kya field ko `private` karna hi poori encapsulation hai?
 ---
-Nahi. private doosri classes ko field likhne se rokta hai, woh taala hai. Encapsulation woh niyam hai jisse un classes ko guzarna padta hai. Setter jo har int pe marks = incoming kare, 140 samet, taala rakhta hai aur niyam chhod deta hai. setMarks false return karti hai aur 86 chhod deti hai. Caller mana dekhta hai. Comment jo kahe 140 mat bhejna, niyam nahi hai.
+Nahi. `private` sirf ek taala hai jo doosri classes ko seedha access karne se rokta hai; asli encapsulation us data ko padhne ya badalne wale methods ke andar validation rules lagane mein hai. Agar setter bina check ke `marks = incoming` kar de toh `140` bhi save ho jayega, jabki `setMarks` `0`–`100` ki range check karta hai aur galat input par `false` return karta hai.
 :::
 
 :::qa
-add(-10) balance 140 pe kyun chhodti hai?
+`add(-10)` ke baad bhi balance `140` kyun rehta hai?
 ---
-add turant return karti hai jab rupees negative ho, balance = balance + rupees se pehle. Pehle wala add(40) opening 100 pe 140 store kar chuka tha. Exception nahi aati. Constructor negative opening ke liye wahi idea use karta hai aur 0 store karta hai. Dono likhai us code se guzarti hain jo niyam jaanta hai. Public field main ko us code ko chhodne deta.
+`add` mein `if (rupees < 0)` check `balance = balance + rupees;` se pehle hi return kar deta hai. Kyunki `add(40)` pehle hi `100` ko `140` bana chuka tha, balance bina kisi exception ke `140` rehta hai. Constructor bhi negative opening balance ko `0` par set karke yahi rule follow karta hai.
 :::
 
 :::qa
-Kya main card.balance padh sakti hai agar Wallet usi file mein ho?
+Agar `Wallet` usi `.java` file mein ho, toh kya `main` `card.balance` padh sakta hai?
 ---
-Nahi. private class hai, file nahi. MessAccount aur Wallet do classes hain, isliye MessAccount balance ka naam nahi le sakti. Woh getBalance call karti hai. Compile error hi keyword ka point hai. Same file ka matlab same class nahi. protected aur package access Packages aur access chapter ka topic hai. Is chapter ko sirf private chahiye.
+Nahi. `private` ka matlab file nahi, balki declaring class hota hai. Kyunki `MessAccount` aur `Wallet` do alag classes hain, `MessAccount` seedhe `balance` ko access nahi kar sakta aur use `getBalance()` call karna padta hai.
 :::
 
 :::qa
-getBalance se int return karna safe kyun hai?
+`getBalance()` se `int` return karna safe kyun hai?
 ---
-Java int ki copy bhejti hai. Caller apna local badal sakta hai aur field jaisa tha waisa rehta hai. String doosri wajah se safe hai: caller uske characters edit nahi kar sakta. Getter jo StringBuilder de, mutable andar bahar de deta hai, aur append object badal dega. Yeh chapter int aur String return karta hai aur builder nahi deta.
+Java primitive values ko pass-by-value bhejta hai, isliye `getBalance()` `int` ki ek copy return karta hai. Caller us copy ko badal de toh bhi object ke `balance` field par koi asar nahi padta. `String` return karna bhi safe hai kyunki `String` immutable hota hai, jabki `StringBuilder` jaisa mutable object return karne se bahar ka code andar ki state badal sakta hai.
 :::
 
 :::qa
-Range check kahan rehna chahiye?
+Range check kahan likhna chahiye?
 ---
-Us method mein jo field likhe, aur constructor mein agar constructor bhi likhe. Sirf main mein check ek caller ko bachata hai. setMarks ka agla caller 140 bhej sakta hai aur, bina if, object use store kar leta hai. MarksCap if ko Subject pe rakhta hai. ClosedWallet negative check ko Wallet pe rakhta hai. Object apne niyam ka zimmedar hai.
+Class ke andar—har us constructor aur setter/mutator method mein jo field ko update karta hai. Check sirf `main` mein rakhne se ek caller bachta hai, lekin `Subject` aur `Wallet` ke andar rakhne se har caller object ke rules follow karne ke liye majboor hota hai.
 :::

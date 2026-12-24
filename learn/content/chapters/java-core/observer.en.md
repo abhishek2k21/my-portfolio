@@ -46,7 +46,7 @@ Which one should you pick? When the boxes change, pick the list, because `drop` 
 
 ## Example
 
-Two boxes join. Before you look at the output, guess whether the first line is `mail` or `sms`.
+Two subscribers join `Desk`. Before checking the output, predict whether the first line is `mail` or `sms`.
 
 ```java DropNews.java run
 import java.util.ArrayList;
@@ -100,9 +100,9 @@ mail
 sms
 ```
 
-`MailBox` joins first, so the first line is `mail`. `SmsBox` joins later, so the second line is `sms`. `drop` does not know those words. Each box prints its own word in `onDrop`. The loop walks the list in order.
+Because `MailBox` joined first and `SmsBox` second, `drop()` calls `onDrop()` in that order, printing `mail` then `sms` without `Desk` ever knowing those words.
 
-The second program joins sms first. Before you look at the output, guess what the first line is now.
+The second program reverses the registration order. Predict what prints first now.
 
 ```java SmsFirst.java run
 import java.util.ArrayList;
@@ -156,68 +156,68 @@ sms
 mail
 ```
 
-`SmsBox` is first in the list, so the first line is `sms`. `MailBox` is second, so the second line is `mail`. The body of `drop` is the same as in the first program. `join` changed the order. The source did not fix the words from the inside.
+With `SmsBox` first in `boxes` and `MailBox` second, `drop()` prints `sms` then `mail` using the exact same `Desk` implementation—the registration order determines the output order.
 
-Try it yourself. If only a `MailBox` joins, what does `drop` print, and what happens on an empty list?
+Try it yourself: if only `MailBox` joins, what does `drop()` print, and what happens if the list is empty?
 
 :::answer
-With only a `MailBox`, the print is `mail`. `SmsBox` is not in the list, so `sms` does not appear. On an empty list the loop runs zero times and nothing prints. The source does not guess. `join` is what brings a box to the drop.
+With only `MailBox` joined, `drop()` prints `mail` and never mentions `sms` because `SmsBox` is not in the list. If no subscribers have joined, the loop executes zero times and nothing is printed—only `join()` connects a subscriber to `drop()`.
 :::
 
 ## Common mistakes
 
-- Calling `mail` and `sms` by name inside `drop`, so a third box opens that same method.
-- Forgetting `join` and thinking the source already knew the box's name.
-- Calling this call faster or cheaper than an `if` chain. The reason is the new box, not speed.
-- Letting one box's exception escape, so a later box never hears that drop.
-- Looking for the print order inside the source. The order belongs to `join`.
+- Hardcoding `mail()` and `sms()` calls inside `drop()`, forcing edits to `drop()` whenever a third channel is added.
+- Forgetting to call `join()` and expecting the source to notify a subscriber automatically.
+- Claiming Observer is faster or cheaper than an `if` chain; it trades a small list for decoupling, not speed.
+- Letting an exception in the first subscriber's `onDrop()` escape the loop, preventing later subscribers from being notified.
+- Looking inside `Desk.drop()` for the output order when the order is actually determined by `join()` calls.
 
 ## Summary
 
-- **List.** The source keeps a list of subscribers, and `drop` calls `onDrop` on them.
-- **Two words.** The first program prints `mail` then `sms`, because the mail box joined first.
-- **Order.** The second program prints `sms` then `mail`, and the body of `drop` did not change.
-- **No names.** `mail` and `sms` are not written inside `drop`. The box prints its own word.
-- **Not speed.** There are two ordinary calls and a small list. The reason is that a new box does not open `drop`.
+- **Subscriber list.** `Desk` maintains a `List<Subscriber>` and invokes `onDrop()` on each registered subscriber when `drop()` runs.
+- **Registration order.** `DropNews` prints `mail` then `sms` because `MailBox` joined first, while `SmsFirst` prints `sms` then `mail` without changing `Desk`.
+- **Decoupled source.** `drop()` never mentions `"mail"` or `"sms"`; each subscriber prints its own message.
+- **Extensibility over speed.** Iterating a small list with ordinary method calls adds minor overhead in exchange for keeping `drop()` closed to edits.
+- **Exception isolation.** An uncaught exception in one subscriber aborts the loop unless caught around each `onDrop()` call.
 
 The next chapter is Java 11, where a blank string and an empty string are not the same question.
 
 ## Practice
 
-1. What are the two lines of `DropNews`, and where does `drop` not know those words from?
+1. What are the two lines printed by `DropNews`, and why doesn't `drop()` contain the words `"mail"` or `"sms"`?
 
 :::answer
-The lines are `mail` and `sms`. `MailBox` joins first and `SmsBox` joins later. `drop` only calls `onDrop` on the list. The words are inside the boxes. A new box needs a new class and one `join`, not a new line in `drop`.
+It prints `mail` followed by `sms`, matching the order in which `MailBox` and `SmsBox` called `join()`. `drop()` only calls `onDrop()` on each `Subscriber` in the list, keeping the channel-specific messages inside each subscriber class so adding a new channel only requires a new class and a `join()` call.
 :::
 
-2. Why is the first line of `SmsFirst` `sms`, and how can one exception stop a later box?
+2. Why does `SmsFirst` print `sms` first, and how can an exception in one subscriber affect later subscribers?
 
 :::answer
-`SmsBox` joins first, so the loop runs its `onDrop` first. `drop` does not write the order itself. If the first box throws, an ordinary loop stops there and the second box does not hear that drop. The boxes on this page do not throw, so both lines arrive.
+`SmsBox` calls `join()` first, so `drop()` iterates over it before `MailBox` and prints `sms` first. If the first subscriber's `onDrop()` throws an uncaught exception, the `for` loop exits immediately and the second subscriber never receives the notification; the subscribers here do not throw, so both lines always print.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why does the source not know the box's word in Observer?
+Why doesn't the event source know concrete subscriber behavior in Observer?
 ---
-The source has a Subscriber, and a Subscriber provides onDrop. MailBox prints mail and SmsBox prints sms. Those words are not inside drop. A new box is a new class and one join. The body of drop does not change. If drop calls by name, every new box opens that method.
+The source (`Desk`) only depends on the `Subscriber` interface and its `onDrop()` method. `MailBox` prints `"mail"` and `SmsBox` prints `"sms"`, so `drop()` never names those channels. Adding a new subscriber only requires creating a new `Subscriber` class and calling `join()`, leaving `drop()` untouched.
 :::
 
 :::qa
-Who picks the print order?
+What determines the notification order in this Observer implementation?
 ---
-The join order is the print order. DropNews joins the mail box first, so the first line is mail and the second is sms. SmsFirst joins the other way, so the first line is sms. drop loops over the list. It does not fix the words from the inside. On an empty list the loop runs zero times and nothing prints.
+The `join()` registration order determines the notification order. `DropNews` joins `MailBox` first and prints `mail` then `sms`, while `SmsFirst` joins `SmsBox` first and prints `sms` then `mail` with the exact same `drop()` loop. If no subscribers join, the loop runs zero times and prints nothing.
 :::
 
 :::qa
-Why is this call not faster or cheaper than an if chain?
+Why is Observer not faster or cheaper than direct method calls?
 ---
-onDrop is an ordinary method call. Two boxes mean two calls and a small list. Direct calls inside drop can be short too. You keep the list because a new box does not open drop. Speed is not the reason for this choice. The extra list is a cost, not a prize.
+Each `onDrop()` call is ordinary method dispatch, and maintaining the `List<Subscriber>` adds a small memory and iteration cost compared to two direct calls inside `drop()`. You choose Observer so new subscribers do not require editing `drop()`, not for performance.
 :::
 
 :::qa
-What does one box's exception do to the other boxes?
+What happens if one subscriber throws an exception inside onDrop()?
 ---
-The loop is ordinary Java. If the first onDrop throws, the loop leaves at that point unless you write a catch. A later box does not hear that drop. MailBox and SmsBox on this page do not throw, so both lines print. In production, one box's failure has to stay separate from the next box.
+Because `drop()` uses a plain `for` loop, an uncaught exception in the first `onDrop()` aborts the loop immediately and prevents later subscribers from being notified. In production code, wrap each `onDrop()` call in a `try-catch` (or isolate failures) so one broken subscriber does not block the rest.
 :::

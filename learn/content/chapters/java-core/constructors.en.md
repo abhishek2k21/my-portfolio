@@ -47,7 +47,7 @@ While a constructor can call other methods, those methods run before the object 
 
 ## Example
 
-One constructor sets both fields and prints before `main` moves on. Guess the order of the two lines.
+Here a constructor sets both fields and prints `"ready"` before `main` moves on. Guess the order of the two output lines.
 
 ```java NewStudent.java run
 public class NewStudent {
@@ -81,9 +81,9 @@ ready
 Meera 86
 ```
 
-`new` goes into the constructor first. The assignments store the arguments in the fields. The print is the last line of the constructor, so `ready` appears before `new` returns. Then `line` reads those fields. `new Student()` will not compile now, because the empty default is gone. The fix is the two arguments this constructor asks for.
+`new` invokes the constructor first, storing `"Meera"` and `86` and printing `"ready"` before returning the reference to `meera`. Then `meera.line()` reads those stored fields. Notice that `new Student()` no longer compiles here because writing a custom constructor removed the compiler's empty default.
 
-Two constructors, and no `this`. Guess the years.
+Next, two overloaded constructors handle one argument (defaulting `year` to `1`) or two arguments. Guess the output lines.
 
 ```java TwoGates.java run
 public class TwoGates {
@@ -123,45 +123,47 @@ Meera 1
 Rahul 3
 ```
 
-The one-argument constructor writes year `1`. The two-argument constructor keeps the year you passed. Both assign `name`. The repetition is what the next chapter removes with `this(...)`. Today the overload is enough. The argument count picks the constructor, the same way `fee` picked a method.
+The compiler chooses which constructor runs based on the argument count at `new` (in the next chapter, `this(...)` will remove the repeated `name = ...` assignment).
 
-Try it yourself. You add `Student(String studentName, int studentMarks)` and then write `new Student()`. What happens, and what is the smallest fix that still sets a name?
+### Try it yourself
+
+You add `Student(String studentName, int studentMarks)` and then write `new Student()`. What happens, and what is the smallest fix that still sets a name?
 
 :::answer
-new Student() does not compile. Writing a constructor removed the empty one the compiler used to give you. The smallest fix that still sets a name is new Student("Meera", 0), or a second constructor that takes only the name and assigns a default for marks. The old empty new comes back only when you delete every constructor you wrote.
+`new Student()` fails to compile because adding your own constructor removed the compiler's automatic empty constructor. The smallest fix is either passing both arguments (`new Student("Meera", 0)`) or adding a second one-argument constructor that takes the name and sets a default for marks.
 :::
 
 ## Common mistakes
 
-- Putting `void` or `int` in front of a constructor, which makes it a method, and `new` does not run it.
-- Expecting `new Student()` to keep working after you write a constructor that takes arguments.
-- Setting fields in `main` after `new` and calling that a constructor. A constructor is the block whose name matches the class.
-- Copying the assignments into two constructors and letting them drift apart. The next chapter's `this(...)` is the fix, and it is not used yet.
-- Naming the parameters `name` and `marks` and writing `name = name`. This chapter uses `studentName` so the left side is the field.
-- Heavy work in the middle of a constructor, or calling methods that expect every field to be set already.
+- Putting `void` or `int` in front of a constructor: that turns it into a regular method that `new` will never call.
+- Expecting `new Student()` to keep compiling after you write a constructor with parameters.
+- Assigning fields in `main` after `new` and calling that a constructor: a constructor has the exact class name and runs automatically on `new`.
+- Copying assignments across overloaded constructors instead of chaining with `this(...)` (covered next).
+- Naming parameters `name` and `marks` and writing `name = name;`, which leaves the fields at their defaults.
+- Doing heavy work or calling methods in a constructor that assume all fields are already initialized.
 
 ## Summary
 
-- **Runs on new.** The constructor sets the starting fields and finishes before the caller receives the object.
-- **No return type.** A type in front of the name makes it a method. `new` does not call that method.
-- **The default is gone.** The compiler's empty constructor exists only when you write none.
-- **Overload.** Two constructors with different parameter lists. The arguments pick which one runs.
-- **Names.** In this chapter the parameter names do not match the fields, so the assignment is clear.
+- **Runs on `new`:** A constructor sets starting fields and finishes before `new` returns the object reference.
+- **No return type:** Adding a return type (even `void`) turns a constructor into a regular method ignored by `new`.
+- **Default disappears:** The compiler generates an empty constructor only when you write no constructors at all.
+- **Overloading:** Multiple constructors with different parameter lists let callers initialize objects in different ways.
+- **Parameter names:** Using distinct names like `studentName` avoids shadowing the field (until you learn `this`).
 
-Next, `this` will mean the object that is being built, and `this(...)` will call one constructor from the other. That call has to be the first line.
+Next, you will learn **`this`**, which refers to the current object and lets one constructor call another via `this(...)`.
 
 ## Practice
 
-1. The class has only `Student(String studentName, int studentMarks)`. What does `new Student("Meera", 86)` print if the constructor prints `ready` and then `main` prints `line()`, and why is `ready` first?
+1. A class has only `Student(String studentName, int studentMarks)`. What does `new Student("Meera", 86)` print if the constructor prints `ready` and `main` then prints `line()`, and why is `ready` first?
 
 :::answer
-The output is ready, then Meera 86. new runs the constructor to the end before it returns the reference, so the print inside the constructor happens first. line reads the fields the constructor stored. new Student() does not compile on this class, because the empty constructor is gone.
+It prints `ready` first and `Meera 86` second. `new` finishes running the entire constructor before returning the object reference to `main`, so the constructor's print happens before `main` calls `line()`.
 :::
 
-2. `Student(String studentName)` sets `year` to `1`, and `Student(String studentName, int studentYear)` stores the year. What do `new Student("Meera")` and `new Student("Rahul", 3)` keep in `year`?
+2. `Student(String studentName)` sets `year` to `1`, and `Student(String studentName, int studentYear)` stores the passed year. What do `new Student("Meera")` and `new Student("Rahul", 3)` store in `year`?
 
 :::answer
-Meera's year is 1, from the one-argument constructor. Rahul's year is 3, from the two-argument constructor. The name is assigned in both bodies, the same repetition the next chapter removes with this(...). The compiler picks from the argument count. A boolean flag is not required.
+Meera's `year` is `1` (from the one-argument constructor) and Rahul's `year` is `3` (from the two-argument constructor)—chosen by the compiler from the argument count without needing any boolean flag.
 :::
 
 ## Interview Q&A
@@ -169,29 +171,29 @@ Meera's year is 1, from the one-argument constructor. Rahul's year is 3, from th
 :::qa
 How is a constructor different from a method?
 ---
-A constructor has the same name as the class and has no return type, and new runs it to set the starting fields. A method has a return type, including void, and you call it later by name. void Student(...) is a method, so new does not run it. The constructor finishes before new returns the reference, so a print inside it shows up before the caller uses the object.
+A constructor has the exact same name as the class, has no return type (not even `void`), and runs automatically on `new` to initialize fields. A method has a return type (including `void`) and is called explicitly later—putting `void` on `Student(...)` turns it into a method that `new` ignores.
 :::
 
 :::qa
 When does the default constructor disappear?
 ---
-The compiler writes a public empty constructor only when you write none. The first constructor you write, even a one-argument one, removes that default. new Student() then does not compile. The fix is to pass the arguments you declared, or to write a zero-argument constructor yourself if an empty start is still honest. While any constructor of yours exists, the compiler's version does not come back.
+The compiler provides a public zero-argument constructor only when you write **no** constructors at all. The moment you define any constructor of your own, that default disappears and `new Student()` fails to compile unless you also write a zero-argument constructor yourself.
 :::
 
 :::qa
-Can constructors be overloaded, and who picks?
+Can constructors be overloaded, and how does Java choose?
 ---
-Yes. Two constructors with different parameter lists are an overload, the same rule as fee(int) and fee(int, int). new Student("Meera") runs the one-argument body and can store year 1. new Student("Rahul", 3) runs the other. The compiler picks from the arguments of new. Differing only by a return type is not possible here, because a constructor has no return type.
+Yes—just like methods, a class can have multiple constructors with different parameter lists (e.g., `Student(String)` and `Student(String, int)`), and the compiler picks the matching one at compile time from the arguments passed to `new`.
 :::
 
 :::qa
-Why does this chapter not name the parameter name?
+Why shouldn't you write name = name without this?
 ---
-If the parameter and the field share a name, name = name assigns the parameter to itself and the field stays at the default. This chapter calls the parameter studentName so the left side is clearly the field. The keyword this.name is the fix when the names match, and that is the next chapter. The programs here compile without it and still set the fields.
+When a parameter and a field share the same name `name`, writing `name = name;` assigns the parameter to itself and leaves the object's field at its default (`null`). Until you use `this.name = name;`, giving the parameter a distinct name like `studentName` keeps the field assignment unambiguous.
 :::
 
 :::qa
-Why not set the fields in main after an empty new?
+Why not just set fields in main after an empty new?
 ---
-An empty new lets the object out with the defaults: marks 0 and name null. A later line in main can forget the marks, and 0 looks like a real score. The constructor runs every time new runs, so the starting values are not optional. Later changes, such as a rename, are methods. The values at birth are the constructor.
+An empty `new` lets a half-initialized object (`marks == 0`, `name == null`) escape into the program, where a forgotten assignment makes `0` look like a real score. A constructor enforces starting values at the moment the object is created.
 :::

@@ -50,7 +50,7 @@ Kaun sa chunoon? Result number ho ya exception honi ho to JUnit assertion chuno,
 
 ## Example
 
-`FeeMathTest` sum aur exception dono check karta hai. Expected `4` pehle hai. `fee(0)` `IllegalArgumentException` phenkti hai.
+`FeeMathTest` `assertEquals` se sum aur `assertThrows` se exception dono check karta hai. Expected value `4` pehle likhi gayi hai, aur `fee(0)` `IllegalArgumentException` throw karta hai.
 
 ```java
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -80,7 +80,7 @@ class FeeMathTest {
 }
 ```
 
-`MailTest` stub `40` rakhta hai aur `send("Meera")` verify karta hai. Extension `@Mock` ko null nahi rehne deti.
+`MailTest` `fee()` ko `40` return karne ke liye stub karta hai aur verify karta hai ki `send("Meera")` call hua, jabki `MockitoExtension` test se pehle `@Mock` field ko initialize kar deta hai.
 
 ```java
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -113,7 +113,7 @@ interface Mailer {
 }
 ```
 
-Dono dependencies test scope pe hain. `mockito-junit-jupiter` extension aur `when` aur `verify` laata hai.
+Dono dependencies `pom.xml` mein `<scope>test</scope>` par hain, jahan `mockito-junit-jupiter` extension, `when`, aur `verify` deta hai.
 
 ```xml
 <dependency>
@@ -130,74 +130,74 @@ Dono dependencies test scope pe hain. `mockito-junit-jupiter` extension aur `whe
 </dependency>
 ```
 
-Neeche ki line ek sample hai.
+Ek passing Surefire run aisa dikhta hai:
 
 ```output
 Tests run: 2, Failures: 0
 ```
 
-Yeh Surefire ki ek passing summary hai. `FeeMathTest` ke do methods us ginti mein baithte hain jab dono assertions pass hon. `MailTest` alag class hai aur apni ginti rakhti hai. Fail tab aata hai jab sum `4` na ho, jab `fee(0)` exception na phenke, ya jab `send` `"Meera"` se na hui ho.
+Yeh summary `FeeMathTest` ke do passing `@Test` methods dikhati hai (`MailTest` ek alag class hai jiska apna test count hota hai). Agar `2 + 2` `4` na ho, `fee(0)` exception na throw kare, ya `send` `"Meera"` ke saath call na ho, to test fail ho jata hai.
 
-Khud try karo. `assertEquals(2 + 2, 4)` fail message ko kya ulta karta hai, aur `when(mailer.send("Meera"))` kyun galat tool hai?
+Khud try karo: `assertEquals(2 + 2, 4)` likhne se failure message kaise ulta hota hai, aur `when(mailer.send("Meera"))` galat tool kyun hai?
 
 :::answer
-Expected pehle hona chahiye. `assertEquals(2 + 2, 4)` actual ko expected ki jagah rakh deta hai, isliye fail message ulat jaata hai. `send` void hai. `when` uska return set nahi karta. `verify(mailer).send("Meera")` us call ko dekhta hai. Stub `fee` pe lagta hai, kyunki `fee` `int` deti hai.
+Kyunki `assertEquals` pehle expected value maangta hai, `assertEquals(2 + 2, 4)` likhne se actual value expected ki jagah chali jaati hai aur failure message ulta padhna padta hai. Doosri taraf `send` `void` return karta hai, isliye us par `when` nahi lagta—uski call check karne ke liye `verify(mailer).send("Meera")` use karein, aur `when` ko `fee()` jaise value return karne wale methods par lagayein.
 :::
 
 ## Common mistakes
 
-- Expected aur actual ka order ulta likhna, phir fail message ulta padhna.
-- `@Test` bhoolna, taaki method test run mein aaye hi nahi.
-- `assertThrows` se pehle `fee(0)` chala dena, taaki exception test tak pahunche hi nahi.
-- `@Mock` bina `MockitoExtension` ke chhodna, phir field null reh jaaye.
-- Void `send` pe `when` lagana, ya stub bhool kar default `0` ko fee ka rule samajhna.
+- `assertEquals` mein expected aur actual arguments ka order ulta likhna, jisse failure message ulta dikhe.
+- Test method par `@Test` lagana bhoolna, jisse JUnit use test run mein shaamil hi na kare.
+- `assertThrows` lambda ke bahar `fee(0)` call kar dena, jisse exception assertion tak pahunchne se pehle hi test ruk jaaye.
+- `@ExtendWith(MockitoExtension.class)` ke bina `@Mock` use karna, jisse field `null` reh jaaye.
+- `send` jaise `void` method par `when` lagana, ya stub bhoolne par milne wale default `0` ko asli fee rule ki galti samajh lena.
 
 ## Summary
 
-- **Ek result.** `@Test` method ek check hai, aur `assertEquals(4, 2 + 2)` tab pass hai jab dono `4` hon.
-- **Exception.** `assertThrows` tab pass hai jab `fee(0)` `IllegalArgumentException` phenke, aur tab fail hai jab woh na phenke.
-- **Mock.** `@Mock` aur `MockitoExtension` fake `Mailer` banate hain. `when(mailer.fee()).thenReturn(40)` return set karta hai.
-- **verify.** `verify(mailer).send("Meera")` us call ko dekhta hai. Mock asli mail nahi bhejta.
-- **pom.** `junit-jupiter` `5.11.4` aur `mockito-junit-jupiter` `5.14.2` test scope pe hain, application jar mein nahi.
+- **Assertions.** `@Test` ek test method ko mark karta hai, aur `assertEquals(4, 2 + 2)` expected aur actual match hone par pass hota hai.
+- **Exceptions.** `assertThrows` tabhi pass hota hai jab lambda expected `IllegalArgumentException` throw kare.
+- **Mocks.** `MockitoExtension` ke saath `@Mock` ek fake `Mailer` banata hai, aur `when(mailer.fee()).thenReturn(40)` uska return value set karta hai.
+- **Verification.** `verify(mailer).send("Meera")` bina asli email bheje check karta hai ki `send` `"Meera"` ke saath call hua.
+- **Test scope.** `junit-jupiter` `5.11.4` aur `mockito-junit-jupiter` `5.14.2` `<scope>test</scope>` mein rehte hain, application jar mein pack nahi hote.
 
 Agla chapter Profiling hai, jahan `jcmd` aur `asprof` chalte process ka stack aur flame graph dikhate hain.
 
 ## Practice
 
-1. `assertEquals(4, 2 + 2)` pass kyun hai, aur expected pehle kyun likhte hain?
+1. `assertEquals(4, 2 + 2)` pass kyun hota hai, aur expected value pehle kyun likhte hain?
 
 :::answer
-`2 + 2` `4` hai, isliye expected aur actual milte hain aur test pass hota hai. Expected pehle isliye hai kyunki fail message batata hai ki aap kya chahte the aur kya mila. Ulta order us message ko ulta kar deta hai. `@Test` method ko mark karti hai, warna JUnit use chalata hi nahi.
+`2 + 2` `4` deta hai jo expected `4` se match karta hai, isliye test pass hota hai. Expected value pehle rakhne se failure message seedha rehta hai ("expected 4 but was ..."); order ulta karne par message bhi ulta ho jata hai. Method par `@Test` lagana zaroori hai taaki JUnit use chala sake.
 :::
 
-2. `MailTest` asli mail kyun nahi bhejta, aur stub ke bina `fee` kya deti hai?
+2. `MailTest` asli email kyun nahi bhejta, aur agar aap `fee()` ko stub karna bhool jayein to woh kya return karega?
 
 :::answer
-`mailer` mock hai. `send` invocation record karta hai aur message nahi bhejta. `verify` dekhta hai ki call `"Meera"` se hui. `when` `fee` ko `40` deta hai, isliye `assertEquals` pass hota hai. Stub bhool jao to unstubbed `int` `0` hota hai. Woh `0` fee ka rule nahi hai. Extension ke bina `@Mock` null rehta hai.
+`mailer` ek Mockito mock hai, isliye `send("Meera")` asli mail bhejne ke bajay sirf call record karta hai aur `verify` use check karta hai. `when(mailer.fee()).thenReturn(40)` `fee()` ko `40` return karne ke liye stub karta hai; bina stub ke Mockito `int` ke liye default `0` deta hai, jise fee rule ki galti nahi samajhna chahiye. `MockitoExtension` ke bina `mailer` `null` rehta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-assertEquals aur assertThrows alag kya check karte hain?
+assertEquals aur assertThrows kya alag-alag check karte hain?
 ---
-assertEquals expected aur actual ko milata hai. assertEquals(4, 2 + 2) tab pass hai jab sum 4 ho. Order expected pehle hai, taaki fail message seedha rahe. assertThrows tab pass hai jab lambda us class ki exception phenke. fee(0) IllegalArgumentException phenkti hai, isliye zeroIsRejected pass hota hai. Exception na aaye ya doosri type aaye to test fail hota hai. Lambda code ko assertion ke andar chalati hai.
+`assertEquals` check karta hai ki actual value expected value ke barabar hai ya nahi (`assertEquals(4, 2 + 2)`), jisme expected value pehle aati hai taaki failure message saaf rahe. `assertThrows` check karta hai ki lambda chalane par expected class ki exception aati hai ya nahi—jaise `fee(0)` par `IllegalArgumentException`—aur agar koi exception na aaye ya galat type aaye to test fail ho jata hai.
 :::
 
 :::qa
-@Mock bina extension ke kyun null rehta hai?
+MockitoExtension ke bina @Mock field null kyun rehta hai?
 ---
-@Mock field ko mark karta hai. Woh use bharta nahi. MockitoExtension test se pehle openMocks jaisa kaam karti hai aur fake Mailer bana deti hai. Bina @ExtendWith ke pehli call NullPointerException pe girti hai. mockito-junit-jupiter 5.14.2 yeh extension laata hai. Scope test hai, isliye yeh jar application jar mein pack nahi hoti.
+`@Mock` sirf field ko mark karta hai, use instantiate nahi karta. `@ExtendWith(MockitoExtension.class)` har test chalne se pehle `@Mock` fields ko initialize karta hai (jaise manually `MockitoAnnotations.openMocks` karta hai). Extension ke bina mock par method call karne par `NullPointerException` aa jata hai.
 :::
 
 :::qa
-when aur verify mein kaun si call kahan jaati hai?
+Mockito mein when() aur verify() kab use karte hain?
 ---
-when(mailer.fee()).thenReturn(40) us method pe lagta hai jo value deti hai. fee int deti hai, isliye return 40 jaayaz hai. send void hai, isliye when uspe nahi lagta. verify(mailer).send("Meera") dekhta hai ki woh call us argument se hui. Argument alag ho to verify fail hota hai. Mock mail nahi bhejta. Woh record rakhta hai.
+`when(...).thenReturn(...)` un methods par lagta hai jo koi value return karti hain, jaise `when(mailer.fee()).thenReturn(40)` jahan `fee()` `int` return karta hai. Kyunki `send()` `void` hai, us par `when` nahi lag sakta; uski jagah `verify(mailer).send("Meera")` use karke check karte hain ki side-effect method sahi argument ke saath call hua, bina asli email bheje.
 :::
 
 :::qa
-Stub bhoolne pe fee 0 kyun dikhti hai?
+Stub bhoolne par int method 0 kyun return karta hai, aur ise galat kyun nahi samajhna chahiye?
 ---
-Unstubbed int method 0 deti hai. Test assertEquals(40, mailer.fee()) pe fail hota hai, aur woh fail fee ke rule ka nahi hota. Stub gayab tha. when fee pe likho, phir 40 milta hai. verify har getter pe mat lagao. Use send pe lagao, kyunki wahi behaviour hai jo mailer se chahiye. Asli send test mein nahi hona chahiye.
+Default taur par Mockito unstubbed methods ke liye type defaults return karta hai (`int` ke liye `0`, `boolean` ke liye `false`, objects ke liye `null`). Agar `assertEquals(40, mailer.fee())` `0` ki wajah se fail ho, to iska matlab aam taur par yeh hota hai ki `when(mailer.fee()).thenReturn(40)` stub missing hai, na ki fee logic mein koi bug hai. `verify` ko har getter par lagane ke bajay `send("Meera")` jaise zaroori side effects par lagayein.
 :::

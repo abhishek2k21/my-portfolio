@@ -48,7 +48,7 @@ Kaun sa use karein? Jab concrete class ka naam callers se chhupana ho to Factory
 
 ## Example
 
-Do words hain, `veg` aur `egg`. Output se pehle guess karo: pehli line kya hogi, aur `main` `new VegThali` likhta hai ya nahi?
+`"veg"` aur `"egg"` inputs par guess karein ki pehli line kya print hogi, aur dekhein ki `main` mein kahin `new VegThali()` likha hai ya nahi.
 
 ```java ThaliOrder.java run
 public class ThaliOrder {
@@ -94,9 +94,9 @@ veg
 egg
 ```
 
-`make("veg")` `egg` nahi hai, isliye `VegThali` banta hai aur `kind` `veg` deta hai. `make("egg")` `EggThali` banata hai aur `kind` `egg` deta hai. `main` ke andar `new VegThali` nahi hai. `new` `ThaliFactory.make` ke andar hai. Caller sirf word bhejta hai aur `kind` print karta hai.
+`ThaliFactory.make("veg")` ek `VegThali` banata hai jiska `kind()` `veg` return karta hai, aur `make("egg")` ek `EggThali` banata hai jiska `kind()` `egg` return karta hai. Saare `new` calls `ThaliFactory.make` ke andar rehte hain, isliye `main` sirf word bhejta hai aur `kind()` print karta hai.
 
-Doosra program `serve` ke zariye maangta hai. Output se pehle guess karo: pehli line `egg` hogi ya `veg`?
+Doosra program `serve` ke zariye object maangta hai. Guess karein ki pehli line `egg` hogi ya `veg`.
 
 ```java EggPlate.java run
 public class EggPlate {
@@ -144,68 +144,68 @@ egg
 veg
 ```
 
-`serve("egg")` factory se egg plate leta hai, isliye pehli line `egg` hai. `serve("veg")` veg plate leta hai, isliye doosri line `veg` hai. `serve` ke andar `new VegThali` nahi hai. Order un words ka hai jo caller ne bheje. Class ka faisla `make` karta hai.
+`serve("egg")` `egg` print karta hai aur `serve("veg")` `veg` print karta hai, aur `serve` ke andar kahin bhi `VegThali` ya `EggThali` ka naam nahi aata kyunki selection `ThaliFactory.make` karta hai.
 
-Khud try karo. `make("vegg")` kaun si class banata hai, aur `kind` kya deta hai?
+Khud try karo: `ThaliFactory.make("vegg")` kis class ka object banata hai, aur `kind()` kya return karta hai?
 
 :::answer
-`vegg` `egg` ke barabar nahi hai, isliye `make` `VegThali` banata hai aur `kind` `veg` deta hai. Typo chup chaap veg ban jaati hai. Is page ki factory exception nahi phenkti. Galat naam ko alag se pakadna ho to `make` mein check likhna padta hai. Caller phir bhi `new VegThali` nahi likhta.
+Kyunki `"vegg"` `"egg"` ke barabar nahi hai, `make` `new VegThali()` par chala jaata hai aur `kind()` `veg` return karta hai. Yeh simple factory galat naam par exception throw karne ke bajay default `VegThali` de deti hai; agar galat naam rokna ho to `make` ke andar validation lagayein, jabki callers ab bhi `new VegThali()` se aazaad rahenge.
 :::
 
 ## Common mistakes
 
-- Caller mein `new VegThali` chhod dena, phir nayi class pe har call site kholni padti hai.
-- `make` ke bahar cast karke wapas concrete class pakad lena.
-- Har non-egg naam ko veg maan lena, aur typo ko alag plate samajh lena.
-- Factory ko Strategy samajhna. Strategy rule swap karta hai. Factory object banata hai.
-- Is extra call ko `new` se tez ya sasta kehna. Wajah naam chhupana hai.
+- Callers mein seedha `new VegThali()` chhod dena, jisse har nayi thali class aane par har call site edit karni padti hai.
+- `make` se mile `Thali` object ko bahar wapas concrete class mein cast karna, jisse concrete type phir expose ho jaati hai.
+- Default fallback ko validation samajh lena—yahan `"egg"` ke alawa koi bhi typo chupchaap `VegThali` ban jaata hai.
+- Factory ko Strategy se confuse karna: Strategy caller ke paas maujood rule object ko swap karta hai, jabki Factory naya object banakar deta hai.
+- Factory call ko seedhe `new` se tez ya sasta samajhna; yeh utni hi memory mein ek plate banata hai aur decoupling ke liye ek extra method call jodta hai.
 
 ## Summary
 
-- **Chhupa new.** Factory method concrete class ka `new` ek jagah rakhta hai, aur caller ready object leta hai.
-- **Words.** `make("veg")` `veg` deta hai aur `make("egg")` `egg` deta hai. `main` `new VegThali` nahi likhta.
-- **serve.** `serve` sirf `make` aur `kind` call karta hai, isliye class ka naam us method mein nahi hai.
-- **Typo.** Jo naam `egg` nahi hai woh veg ban jaata hai, kyunki yeh factory exception nahi phenkti.
-- **Speed nahi.** Ek plate dono raaston mein banti hai. Extra call tez `new` nahi hai.
+- **Centralized creation.** `ThaliFactory.make` concrete `new` calls ko ek jagah chhupata hai aur `Thali` interface return karta hai.
+- **Saaf callers.** `make("veg")` `veg` aur `make("egg")` `egg` deta hai, jabki `main` kabhi `new VegThali()` nahi likhta.
+- **Decoupled `serve`.** `serve` sirf `make(name).kind()` call karta hai, isliye nayi concrete class jodne par `serve` ko edit nahi karna padta.
+- **Lenient fallback.** `"egg"` ke alawa koi bhi input `VegThali` par jaata hai jab tak `make` unknown names par exception na throw kare.
+- **Speed ke bajay decoupling.** Dono tarikon mein ek hi plate allocate hoti hai; factory callers se concrete class ka naam hatane ke liye ek extra call leti hai.
 
 Agla chapter Singleton hai, jahan ek static field class load pe ek shared object banati hai.
 
 ## Practice
 
-1. `ThaliOrder` ki do lines kya hain, aur `new VegThali` kis method mein likha hai?
+1. `ThaliOrder` ki do printed lines kya hain, aur `new VegThali()` kis method mein likha hai?
 
 :::answer
-Lines `veg` aur `egg` hain. `make("veg")` `VegThali` banata hai aur `make("egg")` `EggThali` banata hai. `new VegThali` `main` mein nahi hai. Woh `ThaliFactory.make` ke andar hai, us branch mein jo `egg` nahi hai. Caller `kind` print karta hai.
+Yeh pehle `veg` aur phir `egg` print karta hai. `make("veg")` `VegThali` aur `make("egg")` `EggThali` banata hai. `new VegThali()` `main` mein nahi balki `ThaliFactory.make` ke andar likha hai, isliye `main` sirf naam pass karke `kind()` print karta hai.
 :::
 
-2. `serve` ke andar `VegThali` kyun nahi likha, aur `make("vegg")` kya deta hai?
+2. `serve` ke andar `VegThali` ka naam kyun nahi likha, aur `make("vegg")` kya return karta hai?
 
 :::answer
-`serve` factory se object maangta hai aur `kind` call karta hai. Class ka naam `make` ke andar rehta hai, isliye nayi class `serve` ko nahi kholti. `vegg` `egg` nahi hai, isliye result `veg` hai. Yeh dhili branch hai. Galat naam ko rokna ho to factory ko exception deni padti hai.
+`serve` object banane ka kaam `ThaliFactory.make(name)` ko deta hai aur `Thali` interface par `kind()` call karta hai, jisse concrete classes `make` ke andar chhupi rehti hain aur nayi thali aane par `serve` nahi badalta. `make("vegg")` `veg` return karta hai kyunki `"vegg"` `"egg"` se match nahi karta aur `new VegThali()` par chala jaata hai—typos rokne ke liye `make` ko exception throw karni hogi.
 :::
 
 ## Interview Q&A
 
 :::qa
-Factory method kya chhupata hai, aur caller kya likhta hai?
+Factory method kya chhupata hai, aur caller ko kya dikhta hai?
 ---
-Factory method concrete class ka new chhupata hai aur ready object deta hai. Caller Thali pakadta hai, make ko veg ya egg bhejta hai, aur kind print karta hai. main new VegThali nahi likhta. Nayi class aaye to make badalta hai aur serve nahi badalta. Yeh library nahi hai.
+Factory method concrete `new` calls (`new VegThali()`, `new EggThali()`) ko chhupata hai aur shared `Thali` interface ke type mein ready object return karta hai. Callers `ThaliFactory.make` ko `"veg"` ya `"egg"` bhej kar `kind()` call karte hain aur `VegThali` ka naam nahi likhte, isliye nayi concrete class jodne par sirf `make` badalta hai.
 :::
 
 :::qa
-make egg aur veg mein faisla kahan karta hai?
+make EggThali aur VegThali mein se kaise chunta hai?
 ---
-Faisla ThaliFactory.make ke andar hai. Naam egg ho to method EggThali banata hai. Baaki har naam pe woh VegThali banata hai. if caller mein nahi hai. Isliye ThaliOrder pehle veg print karta hai aur phir egg. EggPlate pehle egg print karta hai, kyunki serve ko pehle wahi word mila.
+`ThaliFactory.make` ke andar `"egg".equals(name)` par `new EggThali()` return hota hai, aur baaki sabhi inputs `new VegThali()` par jaate hain. Yeh condition callers ke bajay `make` mein hone ki wajah se `ThaliOrder` `veg` phir `egg` aur `EggPlate` `egg` phir `veg` print karta hai, jo sirf bheje gaye argument order par depend karta hai.
 :::
 
 :::qa
-Factory Strategy se alag kaise hai?
+Factory Strategy pattern se kaise alag hai?
 ---
-Strategy pichhle chapter ka shape hai. Wahan caller ke paas rule object pehle se hota hai aur reference swap hota hai. Factory object banata hai. Caller word bhejta hai aur plate leta hai. Dono mein interface hai, par kaam alag hai. Factory ko sirf isliye mat likho kyunki Strategy pehle aa chuka hai.
+Strategy mein caller ke paas ek interface ke peeche behavior object hota hai aur woh rules swap karta hai (jaise `Discount` implementations). Factory mein caller naam ya key bhej kar ek naya banaya hua object maangta hai. Dono interfaces use karte hain, par ek behavior swap karta hai aur doosra object creation ko centralize karta hai.
 :::
 
 :::qa
-Typo veg kyun ban jaati hai, aur call tez kyun nahi hai?
+"vegg" jaisa typo veg kyun return karta hai, aur kya factory seedhe new se tez hai?
 ---
-make sirf egg pe EggThali deta hai. vegg us word ke barabar nahi hai, isliye branch VegThali pe girti hai aur kind veg deta hai. Yeh page exception nahi phenkta. Factory ek extra call hai aur ek hi plate banati hai. Woh seedhe new se tez ya sasti nahi hai. Wajah caller se class ka naam hatana hai.
+Kyunki `make` sirf `"egg".equals(name)` check karta hai aur baaki sab ko `new VegThali()` par bhej deta hai, isliye `"vegg"` bina error ke `veg` return karta hai jab tak aap strict validation na lagayein. Factory seedhe `new` se tez ya sasti nahi hai—yeh wahi ek plate object banati hai aur callers ko concrete class names se alag rakhne ke liye ek extra method call karti hai.
 :::

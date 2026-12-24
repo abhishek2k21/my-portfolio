@@ -51,7 +51,7 @@ Which one should you pick? Use an `abstract class` for a single parent owning sh
 
 ## Example
 
-One class, two interfaces, and a default slip. Guess the three lines.
+One class implements two interfaces and inherits a `default` method. Predict the three lines printed.
 
 ```java PaySlip.java run
 public class PaySlip {
@@ -95,9 +95,9 @@ bus
 fare 25
 ```
 
-`fare` and `label` are the two contracts, so both methods are `public` on the class. `slip` is not written on `BusTicket`. The default calls `fare()` on the same object and builds `fare 25`. A class that forgot `public` on `fare` would not compile. The fix is the word `public` on the method. The program already has it. The class did not extend a second parent.
+`BusTicket` implements both `Payable` and `Named` without needing a second parent class, marking both `fare()` and `label()` as `public` to match the interface contracts. `slip()` is not written on `BusTicket`; it inherits the `default` method from `Payable`, which calls `fare()` on the current object and returns `"fare 25"`. Omitting `public` on `fare()` or `label()` would fail to compile.
 
-The variable is the interface. Guess the two lines. `label` is not called here.
+In the next example, the variable's type is the interface `Payable`. Predict the two output lines.
 
 ```java PayRef.java run
 public class PayRef {
@@ -131,9 +131,9 @@ class BusTicket implements Payable {
 fare 25
 ```
 
-`card` is `Payable`. Both calls are on that contract, so they compile. The object supplies `fare`. `slip` is the default again. A call `card.label()` is not in this file, because this `Payable` has no `label`. The compiler would reject it. Add `Named` to the variable's type when you need the label. Do not cast.
+Because `card` has type `Payable`, both `card.fare()` and `card.slip()` compile and run against the `BusTicket` object. However, `card.label()` would not compile here because `label()` is not part of `Payable`—if you need `label()`, use a variable type that includes `Named` rather than casting.
 
-`BUS` is one constant. Guess both numbers.
+In the third example, `BUS` is a constant on the interface. Predict both numbers printed.
 
 ```java FareBoard.java run
 public class FareBoard {
@@ -165,75 +165,75 @@ class BusTicket implements Fare {
 25
 ```
 
-`Fare.BUS` is the constant. `fare()` returns that same number, so both lines are `25`. A second ticket class that returned `40` would not change `BUS`. The constant is not the ticket's field. `Fare.BUS = 30` does not compile, because the field is final. The fix for a per-ticket number is a field on the class or a different return. It is not an assignment to `BUS`.
+`Fare.BUS` is implicitly `public static final`, so both `Fare.BUS` and `bus.fare()` print `25`. Attempting `Fare.BUS = 30;` fails to compile because the constant cannot be reassigned—and even if another ticket class returns `40` from `fare()`, `Fare.BUS` stays `25`. Per-object values belong in instance fields on the implementing class or as method return values.
 
-Try it yourself. `Payable card = new BusTicket()` as in `PayRef`. `Named` is a second interface the class does not implement. Does `card.slip()` compile? Does `card.label()` compile?
+Try it yourself. Given `Payable card = new BusTicket();` as in `PayRef`, suppose `Named` is a second interface that `BusTicket` does not implement. Does `card.slip()` compile, and does `card.label()` compile?
 
 :::answer
-card.slip() compiles and prints fare 25, because slip is a default on Payable and fare returns 25. card.label() does not compile. label is not on Payable, and this class does not implement Named. The variable only sees the contract it is declared as. Implement Named and hold the object in a Named variable, or in the class type, when you need label.
+`card.slip()` compiles and prints `fare 25`, because `slip()` is a `default` method on `Payable` and `fare()` returns `25`. `card.label()` does not compile because `label()` is not declared on `Payable` (and `BusTicket` doesn't implement `Named` here). A variable only exposes the methods of its declared type.
 :::
 
 ## Common mistakes
 
-- Writing the class method without `public`. The contract is public, so the body must be public.
-- Extending two classes because you wanted two contracts. Implement two interfaces instead.
-- Calling `new Payable()`. An interface is not constructed. `new` the class.
-- Treating `int BUS = 25` as each object's fare. It is one final constant.
-- Calling `label` on a `Payable` variable. The variable sees `Payable` only.
-- Putting a user's name in a hidden static slot of a default method. A default method may call `fare()`. It should not store who the user is.
+- Omitting `public` when implementing an interface method—interface methods are implicitly `public`, so package-private implementations fail to compile.
+- Trying to `extends` two classes when you actually want two capabilities; implement multiple interfaces instead.
+- Calling `new Payable()` on an interface—instantiate a concrete implementing class with `new` instead.
+- Treating an interface field like `int BUS = 25;` as a per-object instance field; it is a single `public static final` constant.
+- Calling `label()` on a `Payable` variable when `label()` belongs to `Named`.
+- Storing per-user or mutable state in a `static` field accessed by a `default` method; keep instance state on the implementing class.
 
 ## Summary
 
-- **A contract.** An interface names methods. The class writes the bodies and uses `public`.
-- **Many contracts.** A class extends one class and can implement several interfaces.
-- **The variable.** A `Payable` variable can call `fare` and `slip`. It cannot call `label` unless that method is on `Payable`.
-- **default.** A small body can live on the interface. The class inherits it unless it writes its own.
-- **The constant.** An interface field is `public static final`. It is not a per-object fare.
+- **Pure contracts:** An interface declares method signatures, and implementing classes provide `public` bodies via `implements`.
+- **Multiple interfaces:** A class can extend at most one class but implement any number of interfaces.
+- **Variable type controls access:** A `Payable` reference can call `fare()` and `slip()`, but not methods from unrelated interfaces like `Named`.
+- **`default` methods:** Interfaces can provide small default bodies that classes inherit automatically unless overridden.
+- **Constants, not instance fields:** Any field in an interface is implicitly `public static final`.
 
-The library-card project is already written. It uses strings, classes, and `equals` against `==`. The next chapter is packages and access. That chapter is ready too.
+Next, you will learn how Packages and Access modifiers (`public`, `protected`, package-private, and `private`) control visibility across files and folders.
 
 ## Practice
 
-1. `BusTicket` implements `Payable` and `Named`. `fare` returns `25` and `label` returns `bus`. `slip` is the default. What do the three calls print?
+1. `BusTicket` implements `Payable` and `Named`, where `fare()` returns `25`, `label()` returns `"bus"`, and `slip()` is `Payable`'s `default` method. What do `bus.fare()`, `bus.label()`, and `bus.slip()` print?
 
 :::answer
-25, then bus, then fare 25. fare and label are the class methods, both public. slip is not written on the class. The default calls fare() and joins the word fare in front. new Payable() does not compile. new BusTicket() does.
+They print `25`, `bus`, and `fare 25`. `fare()` and `label()` run `BusTicket`'s `public` implementations, while `slip()` runs `Payable`'s `default` body, which calls `fare()` on `bus` and prepends `"fare "`.
 :::
 
-2. The interface says `int BUS = 25`. What does `Fare.BUS` print? What happens if a line assigns `Fare.BUS = 30`?
+2. An interface `Fare` declares `int BUS = 25;`. What does `Fare.BUS` print, and what happens if a line tries to execute `Fare.BUS = 30;`?
 
 :::answer
-Fare.BUS prints 25. The assignment does not compile. An interface field is public, static, and final, so there is one BUS and it cannot be changed. A ticket that should charge 40 returns 40 from fare(). It does not write into BUS. That constant is shared, like a static final, not like a field on each object.
+`Fare.BUS` prints `25`, and `Fare.BUS = 30;` fails to compile. Interface fields are implicitly `public static final`, making `BUS` a single unchangeable constant shared across all classes—if a ticket needs a different fare like `40`, its `fare()` method should return `40` rather than modifying `BUS`.
 :::
 
 ## Interview Q&A
 
 :::qa
-When do you choose an interface instead of an abstract class?
+When should you choose an interface over an abstract class?
 ---
-Choose an interface for a capability that more than one kind of class might have, especially when those classes already have a parent. A class extends one class and can implement many interfaces. Payable demands fare and can live on a bus ticket or on something that is not a Ticket. An abstract class is the parent that owns fields and a constructor, which is what Ticket did with name and super. Do not extend a second class just to pick up label.
+Choose an `interface` to define a capability that unrelated classes can share, especially when those classes already extend another parent class (since Java allows only single class inheritance but multiple interfaces). Choose an `abstract class` when subclasses share common instance fields and a constructor (`super(...)`).
 :::
 
 :::qa
-Why must the implementing method be public?
+Why must implementing methods be marked `public`?
 ---
-An interface method is public even if the interface does not write the word. A class method without public is invisible outside its package, which is weaker than the contract, so it does not compile. PaySlip writes public int fare() and public String label(). The fix for the compile error is that word, not a change to the interface. The call bus.fare() is then legal from main.
+Every method declared in an interface is implicitly `public`. Leaving off `public` in the implementing class gives the method package-private visibility, which narrows access compared to the interface contract and causes a compile error.
 :::
 
 :::qa
-What does a default method add?
+What does a `default` method on an interface add?
 ---
-It adds a body on the interface so a class can inherit a small sentence. slip returns fare plus the number from fare(), and BusTicket does not write slip. You override it only when one class needs a different sentence. A default method is not a place for instance fields. The interface still has none. User state stays on the object, which was the static chapter's rule as well.
+A `default` method lets an interface supply a concrete method body (like `slip()` calling `fare()`) so implementing classes inherit it without rewriting it, while still allowing them to override it if needed. Interfaces still cannot hold instance fields, so per-object state remains on the implementing class.
 :::
 
 :::qa
-What is a field declared on an interface?
+What is a field declared inside an interface?
 ---
-It is public, static, and final. int BUS = 25 is one constant, read as Fare.BUS, and an assignment to it does not compile. It is not a fare stored on each BusTicket. Two classes that implement Fare share that one BUS. A number that differs per object is a return value or a field on the class. FareBoard prints 25 twice because fare returns BUS, not because each object has a copy.
+Any field declared on an interface is automatically `public`, `static`, and `final`—a single shared constant accessed as `Fare.BUS`, which cannot be reassigned. It is never a per-object instance field.
 :::
 
 :::qa
-Why can a Payable variable not call label?
+Why can't a `Payable` variable call `label()`?
 ---
-The compiler looks at the variable type. Payable has fare and slip. Named has label. PayRef holds the object as Payable, so fare and slip compile and label would not. The object may implement both, as PaySlip's BusTicket does, and then a BusTicket variable or a Named variable can call label. A cast is not used. Widen the variable's type to the contract you actually call.
+The compiler checks method calls against the variable's declared type (`Payable`), which only declares `fare()` and `slip()`. Even if the underlying `BusTicket` object also implements `Named`, a `Payable` reference cannot see `label()`—you must declare the variable as `Named` or `BusTicket` to call it cleanly.
 :::

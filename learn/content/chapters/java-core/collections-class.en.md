@@ -47,7 +47,7 @@ Calling `min` on an empty list throws an exception, so always check `isEmpty()` 
 
 ## Example
 
-Sort, search, reverse. Guess the lines.
+First, sort, search, and reverse a list of names. Guess the six output lines.
 
 ```java SortNames.java run
 import java.util.ArrayList;
@@ -83,9 +83,9 @@ Aman
 Rahul
 ```
 
-The sort puts Aman first. Meera is at index 1. Rahul is last. `binarySearch` returns 1. Reverse flips that order. Aman's `frequency` is 1. `min` and `max` are Aman and Rahul by letter order. They do not care that the list was reversed. `binarySearch` after reverse is not in this program. The list is no longer sorted.
+`Collections.sort(names)` puts `"Aman"` first, `"Meera"` at index `1`, and `"Rahul"` last, so `binarySearch` finds `"Meera"` at `1`. Next, `reverse` flips the list to `[Rahul, Meera, Aman]`. `frequency` counts `1` occurrence of `"Aman"`, and `min` and `max` still return `"Aman"` and `"Rahul"` by alphabetical order because they scan the whole list rather than relying on sort order. Notice we do not call `binarySearch` after `reverse` because the list is no longer sorted ascending.
 
-Marks, not names. Guess the four lines.
+Now try `max`, `min`, `frequency`, and `reverse` on integer marks. Guess the four output lines.
 
 ```java MarkStats.java run
 import java.util.ArrayList;
@@ -116,75 +116,75 @@ public class MarkStats {
 [40, 90, 71]
 ```
 
-`max` is 90 and `min` is 40, before any sort. The `frequency` of 71 is 1. Reverse writes 40, then 90, then 71. `Integer` values compare as numbers. That is the wrapper's `compareTo`, already written for you. You did not write it.
+Even without sorting first, `max` returns `90` and `min` returns `40`, while `frequency(marks, 71)` returns `1`. Calling `reverse` flips the order to `[40, 90, 71]`. `Integer` values compare numerically using the wrapper's built-in `compareTo` implementation.
 
-Try it yourself. The sorted list is Aman, Meera, Rahul. You run `binarySearch` for `"Zara"`. Is the result an index you can pass to `get`?
+Try it yourself: the sorted list is `[Aman, Meera, Rahul]`, and you call `Collections.binarySearch(names, "Zara")`. Is the return value an index you can pass to `get`?
 
 :::answer
-No. Zara is missing, so the result is negative. A negative number is not a slot. Do not pass it to get. The list stays Aman, Meera, Rahul. Sort first, then search, and treat only a non-negative result as an index.
+No. Because `"Zara"` is not in the list, `binarySearch` returns a negative number, which is not a valid slot for `get`. Always sort first, then search, and only treat a non-negative return value as an index.
 :::
 
 ## Common mistakes
 
 - Trusting `binarySearch` on an unsorted or reversed list.
-- Turning a negative search result into an index.
-- Calling `min` on an empty list.
-- Treating `Collections` as a list you `add` into. The methods are static. The list is the argument.
-- Sorting with `Arrays.sort` when the holder is an `ArrayList`.
-- Expecting one correct output from `shuffle`. There is none. These programs do not run it.
+- Passing a negative `binarySearch` result directly to `get(index)`.
+- Calling `min` or `max` on an empty list without checking `isEmpty()` first.
+- Treating `Collections` as a container you instantiate or `add` into—its methods are `static`, and your list is passed as an argument.
+- Calling `Arrays.sort` when your variable is an `ArrayList` instead of an array.
+- Using `Collections.shuffle` in code where you expect a single deterministic output.
 
 ## Summary
 
-- **In place.** `sort` and `reverse` edit the list you pass. `sort` returns void.
-- **Search.** `binarySearch` needs that same sorted order. A present value returns an index. A missing value returns a negative number.
-- **A walk.** `min`, `max`, and `frequency` do not need a sort.
-- **Match the holder.** `Collections` for a `List`. `Arrays` for an array.
-- **Not random.** `shuffle` is not test output. Keep it out of expected lines.
+- **In-place updates:** `sort` and `reverse` modify the list you pass in and return `void`.
+- **Searching:** `binarySearch` requires ascending sort order, returning the element's index when found or a negative number when missing.
+- **Full-list scans:** `min`, `max`, and `frequency` work on unsorted lists because they scan every element.
+- **Match the container:** Use `Collections` for a `List` and `Arrays` for an array.
+- **Deterministic tests:** Avoid `shuffle` when you need predictable output.
 
-Next is a small gate register. Swipes sit in a list, unique names sit in a set, fees sit in a map, and one sort runs before the total.
+Next is a small gate register that combines lists for swipes, sets for unique names, maps for fees, and sorting before totals.
 
 ## Practice
 
-1. The list is Rahul, Aman, Meera. What prints after `Collections.sort`, and what does `binarySearch` return for Meera?
+1. The list holds `Rahul`, `Aman`, `Meera`. What prints after `Collections.sort`, and what does `binarySearch` return for `"Meera"`?
 
 :::answer
-[Aman, Meera, Rahul]. Meera is at index 1, so binarySearch returns 1. The sort changed that same list. A search before the sort is not an index you can trust. After reverse, do not search until you sort again.
+`[Aman, Meera, Rahul]`, and `binarySearch` returns `1` because `"Meera"` is at index `1`. `sort` modifies the list in place; do not trust `binarySearch` before sorting or after calling `reverse` until you sort again.
 :::
 
-2. The marks are 71, 90, and 40. What are `max` and `min`, and what does the list show after `reverse`?
+2. The marks are `71`, `90`, and `40`. What are `max` and `min`, and what does the list contain after `reverse`?
 
 :::answer
-max is 90 and min is 40. They do not need the list to be sorted. reverse prints [40, 90, 71]. The frequency of 71 is 1 because 71 appears once. Integer values compare as numbers.
+`max` is `90` and `min` is `40` (neither requires sorting first), and `reverse` turns the list into `[40, 90, 71]`. `frequency` of `71` is `1`, and `Integer` values compare numerically.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why must the list be sorted before binarySearch?
+Why must a list be sorted before calling binarySearch?
 ---
-binarySearch looks at the list in two parts from the middle. It assumes everything before the middle is smaller and everything after is larger. That is true only in sort order. On Rahul, Meera, Aman the halves lie, and a number you get must not be treated as an index. SortNames sorts first, finds Meera at 1, then reverses. It does not search after the reverse. A negative result means missing, or at least not a slot. Do not pass it to get.
+`binarySearch` inspects the middle element and discards half of the list on each step, assuming smaller values lie to the left and larger values to the right. That assumption only holds when the list is sorted in ascending order; on an unsorted list like `[Rahul, Meera, Aman]`, the midpoint check misleads the search and returns an unreliable number. In `SortNames`, we sort first, find `"Meera"` at `1`, and only then call `reverse`—never search after `reverse`, and never pass a negative result to `get`.
 :::
 
 :::qa
-Do min and max need a sort?
+Do min and max require a sorted list?
 ---
-No. They walk every element. MarkStats prints 90 and 40 before any sort. The sort is for binarySearch and for a printout that must be in order. min on an empty list throws, so check isEmpty when there are no rows. frequency also walks, and it uses equals. One 71 in that list makes frequency 1.
+No, because both methods scan every element from start to finish. `MarkStats` prints `90` and `40` without sorting first; sorting is only needed for `binarySearch` or ordered output. Calling `min` or `max` on an empty list throws `NoSuchElementException`, so check `isEmpty()` when a list might be empty. `frequency` also scans the entire list using `equals`.
 :::
 
 :::qa
-How is Collections.sort different from Arrays.sort?
+How does Collections.sort differ from Arrays.sort?
 ---
-Collections.sort takes a List and sorts it in place. Arrays.sort takes an array. The earlier shelf was an array, so Arrays.sort was the tool then. A roll that is an ArrayList uses Collections.sort. A copy in the middle, only to call the other method, is wasted work. asList is the bridge when the array already exists and you want a list view, and that view keeps a fixed size.
+`Collections.sort` sorts a `List` in place, whereas `Arrays.sort` sorts an array in place. Use the method that matches your container—`ArrayList` uses `Collections.sort`, while `String[]` uses `Arrays.sort`—without copying into the other type just to sort. If you already have an array and need a fixed-size `List` view over it, `Arrays.asList` bridges the two.
 :::
 
 :::qa
-What does reverse do to a later binarySearch?
+What does calling reverse do to a later binarySearch?
 ---
-reverse flips the order in place. Aman, Meera, Rahul become Rahul, Meera, Aman. The list is no longer sorted ascending. binarySearch assumes ascending order, so a search after reverse is not an index of the name. Sort again when you need the search. min and max still work after reverse, because they do not need order. SortNames prints min and max after reverse, and they are still Aman and Rahul.
+`reverse` flips the list order in place, turning `[Aman, Meera, Rahul]` into `[Rahul, Meera, Aman]`. Because the list is no longer sorted ascending, a subsequent `binarySearch` will return a wrong result. Sort again before searching, though `min` and `max` still work fine after `reverse` (as shown in `SortNames`).
 :::
 
 :::qa
-Is Collections a collection?
+Is Collections itself a collection?
 ---
-No. It is a class of static methods. You do not write new Collections(). You pass the list you already built. sort returns void and edits that list. The name is plural, and the type is not List, Set, or Map. Those are the holders. Collections is the toolbox. unmodifiableList is a view that refuses add on that view. The original list can still change if you kept it. The programs in this chapter sort and search. They do not wrap the list.
+No. `Collections` is a utility class of static methods—you never write `new Collections()`, and you always pass your existing `List` as an argument. `List`, `Set`, and `Map` are the container interfaces, while `Collections` is the toolbox (which also includes helpers like `unmodifiableList`, returning a read-only view backed by the original list).
 :::

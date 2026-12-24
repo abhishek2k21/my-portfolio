@@ -33,7 +33,7 @@ Aapki `.java` source file ek plain text file hai jise aap kisi bhi editor mein k
 
 Windows ki JVM aur Linux ki JVM alag programs hoti hain, lekin **`.class` bytecode file bilkul same rehti hai**. Pehle chapter wale *"Write Once, Run Anywhere"* ka asli matlab yahi hai: ek portable bytecode file, aur har OS ke liye apni compatible JVM.
 
-JVM aapke program ki memory bhi manage karti hai—objects **heap** pe rehte hain aur method calls **stack** use karte hain (inhe hum aage ke chapter mein padhenge). Aaj bas itna yaad rakho: JVM **bytecode chalati hai**, woh code compile nahi करती.
+JVM aapke program ki memory bhi manage karti hai—objects **heap** pe rehte hain aur method calls **stack** use karte hain (inhe hum aage ke chapter mein padhenge). Aaj bas itna yaad rakho: JVM **bytecode chalati hai**, woh code compile nahi karti.
 
 :::diagram
 title: Source se chalte main tak
@@ -85,7 +85,7 @@ Java **dono** use karta hai, ek fixed order mein:
 
 ## Example
 
-Output guess karo. Program pipeline ke baare mein do lines print karta hai. Source code nahi print karta.
+Pehle output guess karo: yeh program source code nahi, balki pipeline ke baare mein do lines print karta hai.
 
 ```java RunNote.java run
 public class RunNote {
@@ -104,9 +104,9 @@ Source compiled
 JVM is running this class
 ```
 
-Yeh lines tab dikhti hain jab `javac` ne `RunNote.class` likh di ho aur `java RunNote` ne JVM shuru kar di ho. Class file hata kar `java` dobara chalao to JVM ke paas load karne ko kuch nahi. Source folder mein pada reh sakta hai, bina kaam ke.
+Yeh lines tabhi dikhti hain jab `javac` ne `RunNote.class` bana di ho aur `java RunNote` ne JVM start kar di ho. Agar aap `.class` file delete karke `java` dobara chalao, to JVM ke paas load karne ke liye kuch nahi hoga—bhale hi `.java` source file folder mein padi rahe.
 
-Doosra program teen stages ko order mein naam deta hai. Guess karo aakhri word kya hai.
+Doosra program teenon stages ko order mein print karta hai—guess karo aakhri line kya hogi.
 
 ```java ClassSteps.java run
 public class ClassSteps {
@@ -127,75 +127,75 @@ public class ClassSteps {
 3 run
 ```
 
-Numbers sirf text hain. Order asli pipeline jaisa hai. Aap source likhte ho. `javac` bytecode banata hai. JVM chalati hai. Print stage 3 pe hota hai. Isliye teen lines saath dikhti hain.
+Yahan numbers sirf text hain, lekin order asli pipeline ko dikhata hai: aap source likhte ho, `javac` bytecode banata hai, aur JVM use chalati hai. Teeno lines stage 3 pe ek saath tabhi print hoti hain jab JVM `main` ko execute karti hai.
 
 ### Khud try karo
 
-`javac RunNote.java` safal hone ke baad `RunNote.java` ka naam `notes.txt` kar do. Bina compile `java RunNote` chalao. Kya ab bhi chalta hai?
+`javac RunNote.java` safal hone ke baad `RunNote.java` ka naam `notes.txt` kar do aur bina dobara compile kiye `java RunNote` chalao. Kya ab bhi chalta hai?
 
 :::answer
-`java RunNote` tab bhi chalta hai jab `RunNote.class` folder mein ho. JVM class file padhti hai, source ka naam nahi. Dubara compile tab tak fail hoga jab tak source ka naam phir se `RunNote.java` na ho, kyunki `javac` ko source chahiye.
+`java RunNote` tab bhi chalta hai jab tak `RunNote.class` folder mein maujood ho, kyunki JVM `.class` bytecode file padhti hai, `.java` source file nahi. Haan, dobara compile tab tak fail hoga jab tak source file ka naam phir se `RunNote.java` na rakho, kyunki `javac` ko `.java` source chahiye.
 :::
 
 ## Common mistakes
 
-- `javac` ko JVM kehna. `javac` compile karta hai. JVM class file chalati hai. `java` command us JVM ko start karti hai.
-- Sirf `.java` file us machine pe le jaana jahan runtime hai aur compiler nahi, phir ummeed rakhna ki `java HelloCampus` compile kar dega. Woh nahi karega.
-- Run command pe `.class` lagana. `java RunNote.class` toote hue naam ki class dhoondhta hai.
-- Interviewer ko kehna ki CPU Java source samajhta hai. CPU native code chalata hai. JVM bytecode se woh code banati hai, ya bytecode ko interpret karti hai.
+- `javac` ko JVM keh dena: `javac` compiler hai jo `.class` file banata hai, jabki `java` command JVM ko start karke use chalati hai.
+- Sirf `.java` file kisi aisi machine pe le jaana jahan runtime hai par compiler nahi, aur expect karna ki `java HelloCampus` use khud compile kar dega—aisa nahi hota, kyunki JVM sirf `.class` files chalati hai.
+- Run command mein `.class` lagana: `java RunNote.class` fail ho jaata hai kyunki `java` ko file extension nahi, sirf class ka naam (`RunNote`) chahiye hota hai.
+- Interviewer se yeh kehna ki CPU seedha Java source samajhta hai: CPU native machine code chalata hai, jise JVM bytecode se execute ya compile karti hai.
 
 ## Summary
 
-- **Flow.** `javac` source ko bytecode ki class file banata hai. JVM us file ko chalati hai.
-- **JVM.** JVM woh program hai jo ek operating system pe bytecode execute karta hai. Yeh language nahi hai.
-- **JRE.** JRE runtime bundle ka naam hai: JVM aur libraries. Compiler uska maqsad nahi.
-- **JDK.** Seekhne ke liye JDK install karo. Woh compile aur run dono kar sakta hai. Dono version commands 21 kahen.
-- **Portability.** Same class file doosre OS pe chal sakti hai jab compatible JVM ho.
+- **Flow:** `javac` `.java` source ko `.class` bytecode file mein badalta hai, aur JVM us bytecode ko chalati hai.
+- **JVM:** JVM woh engine hai jo kisi operating system pe bytecode execute karta hai—yeh Java language nahi hai.
+- **JRE:** JRE runtime bundle hai jisme JVM aur standard libraries hoti hain taaki built program chal sake, bina compiler ke.
+- **JDK:** JDK poora developer toolkit hai jise aap code likhne, compile (`javac`), aur run (`java`) karne ke liye install karte ho.
+- **Portability:** Wahi `.class` bytecode file kisi bhi OS pe chal sakti hai jahan compatible JVM installed ho.
 
-Aage aap file khologe aur program ke har hisse ka naam loge: class, `main`, aur `System.out.println`. Pipeline rehti hai. Text ka shape naya idea hai.
+Agle chapter mein aap `.java` file kholkar uske har hisse—class, `main`, aur `System.out.println`—ko samjhoge, jo isi pipeline ke upar build hota hai.
 
 ## Practice
 
-1. Lab PC `java RunNote` chala kar do lines print karta hai. `javac` installed nahi hai. Folder mein kaun si file honi chahiye?
+1. Ek lab PC `java RunNote` chala kar do lines print karta hai, jabki wahan `javac` installed nahi hai. Folder mein kaun si file honi zaroori hai?
 
 :::answer
-`RunNote.class` honi chahiye. JVM bytecode load karti hai. Sirf chalaane wali machine pe source optional hai. Text badal kar rebuild tabhi hoga jab JDK ho, aur isliye `javac` ho.
+Folder mein `RunNote.class` honi zaroori hai kyunki JVM compiled bytecode load karti hai. Sirf program chalane wali machine pe `.java` source optional hai, lekin code badal kar rebuild karne ke liye JDK aur `javac` chahiye hoga.
 :::
 
-2. Aap laptop pe compile karte ho aur `HelloCampus.class` Linux lab machine pe le jaate ho jahan JVM hai. Kya source Linux ke liye dobara likhna hai?
+2. Aap laptop pe compile karke `HelloCampus.class` ko ek Linux machine pe copy karte ho jahan JVM installed hai. Kya Linux ke liye source dobara likhna padega?
 
 :::answer
-Nahi. Class file portable form hai. Linux machine ko compatible JVM chahiye, phir `java HelloCampus`. Source tab likho jab program khud badalna ho. Tab nahi jab sirf OS badla ho aur JVM pehle se ho.
+Nahi. `.class` bytecode file OS ke hisaab se portable hoti hai—jab tak Linux machine pe compatible JVM hai, `java HelloCampus` use chala dega. Source tabhi badalna padta hai jab program ka logic badalna ho, OS badalne par nahi.
 :::
 
 ## Interview Q&A
 
 :::qa
-JDK, JRE, aur JVM mein farak kya hai?
+JDK, JRE, aur JVM mein kya farak hai?
 ---
-JVM bytecode execute karti hai. JRE us JVM aur standard libraries ka runtime bundle hai, taaki compiled program chale. JDK compiler `javac` jodta hai, taaki aap class files bana sako. Seekhne wala laptop JDK maangta hai. Jo machine sirf build chalati hai use runtime chahiye.
+**JVM** woh engine hai jo bytecode execute karta hai. **JRE** runtime bundle hai jisme JVM aur standard libraries hoti hain taaki compiled program chal sake. **JDK** mein runtime ke saath `javac` jaise developer tools bhi hote hain taaki aap code compile kar sako—dev machine pe JDK rakho aur production server pe runtime.
 :::
 
 :::qa
-Java seedha Windows executable ki jagah bytecode kyun banata hai?
+Java seedha Windows executable ki jagah bytecode mein kyun compile hota hai?
 ---
-Bytecode ek stable beech ka form hai. Har operating system apni JVM deti hai, aur woh JVM same class file chalati hai. Har OS ke liye alag source rewrite nahi karni padti. Keemat yeh hai ki JVM maujood honi chahiye. Aisi koi magic file nahi jo bina kuch install kiye chale.
+Bytecode ek portable intermediate format hai: har operating system apni JVM deta hai jo bilkul same `.class` file chala sakti hai, isliye har OS ke liye alag source nahi likhna padta. Iski shart bas itni hai ki target machine pe compatible JVM installed honi chahiye.
 :::
 
 :::qa
 java command asal mein kya start karti hai?
 ---
-Woh JVM start karti hai aur batati hai kaun si class load karni hai. `java RunNote` file `RunNote.class` load karti hai aur `main` bulati hai. Woh `RunNote.java` nahi kholti. Class file gayab ya purani ho to JVM aapka naya edit nahi dikha sakti.
+Yeh JVM ko start karti hai aur batati hai kaun si class load karni hai—jaise `java RunNote` file `RunNote.class` ko load karke `main` ko call karta hai. Yeh `RunNote.java` ko nahi padhta, isliye agar `.class` file missing ya purani hai to aapke naye edits nahi dikhenge.
 :::
 
 :::qa
-Kya same class file Windows aur Linux pe chal sakti hai?
+Kya same class file Windows aur Linux dono pe chal sakti hai?
 ---
-Haan, jab dono machines pe compatible JVM ho. Class file mein Windows-only machine code nahi hota. Har OS ki JVM alag hoti hai. `.class` file copy karo. Yeh ummeed mat rakho ki source doosri side pe khud compile ho jayega.
+Haan, jab tak dono machines pe compatible JVM installed ho. `.class` file mein OS-specific machine code nahi balki portable bytecode hota hai, aur har OS ki apni JVM platform ke farak ko sambhal leti hai.
 :::
 
 :::qa
-javac fail ho jaye to kya JVM crash hui?
+Agar javac fail ho jaye, to kya JVM crash hui hai?
 ---
-Nahi. `javac` source check ya translate karte waqt fail hua, isliye nayi class file nahi likhi. JVM ne woh program start nahi kiya. Compiler ka message padho, source theek karo, phir compile karo. Sirf safal class file woh cheez hai jo JVM chala sake.
+Nahi. `javac` compile karte waqt syntax ya type error ki wajah se fail hua hai, isliye usne koi `.class` file banayi hi nahi aur JVM ne program start hi nahi kiya. Compiler ka error padho, source fix karo, aur dobara compile karo.
 :::

@@ -102,7 +102,7 @@ lane: roll | int | 17
 
 ## Example
 
-A volunteer wants Meera's card printed from stored facts, not from one glued sentence. Guess the output. Name, then roll, then marks.
+Suppose you want to print Meera's student card from stored variables rather than one hardcoded string. Guess the output before reading on: name, roll number, and marks.
 
 ```java StudentCard.java run
 public class StudentCard {
@@ -126,9 +126,9 @@ Meera
 86.5
 ```
 
-Each variable is created, filled, and printed. `marks` keeps the fraction because the type is `double`. If you set `roll = 18` before the print, the screen shows 18. The old 17 is gone. The slot is still one slot.
+Each variable is declared, assigned a value, and printed. `marks` keeps its decimal `.5` because its type is `double`. If you reassign `roll = 18;` before printing, `18` replaces `17` inside the same slot.
 
-A second program stores a population, a paid flag, and a section letter. Guess the three lines.
+A second program stores a population, a paid flag, and a section letter. Guess the three lines of output.
 
 ```java TypeDemo.java run
 public class TypeDemo {
@@ -152,17 +152,17 @@ true
 B
 ```
 
-The `L` keeps the population in a `long`. The word `true` prints as true. `'B'` prints as B. `"B"` would be a one-character `String`, a different type, even though it looks similar.
+The `L` suffix tells Java that `1400000000L` is a `long`, `paid` prints as `true`, and `'B'` prints as `B` (note that `"B"` in double quotes would be a one-character `String`, a completely different type).
 
 ### Try it yourself
 
-You wrote `int marks = 86.5;`. What does the compiler do, and which type fixes it?
+Suppose you wrote `int marks = 86.5;`. What does the compiler do, and which type fixes it?
 
 :::answer
-The compiler rejects the line. `86.5` has a fraction, and an `int` holds only whole numbers. If you need the fraction, write `double marks = 86.5;`. If you truly want a whole number, write `int marks = 86;` yourself. Do not expect Java to drop the `.5` quietly.
+The compiler rejects that line because `86.5` is a fractional `double` literal and `int` only holds whole numbers. Use `double marks = 86.5;` if you need the decimal, or write `int marks = 86;` if you want a whole number—Java will not silently drop `.5`.
 :::
 
-Guess the wrap. The top `int` plus one, then a `byte` cast of 128.
+Next, guess what happens when you add `1` to `Integer.MAX_VALUE` and cast `128` to a `byte`.
 
 ```java OverflowDemo.java run
 public class OverflowDemo {
@@ -185,9 +185,9 @@ public class OverflowDemo {
 -128
 ```
 
-`2147483647 + 1` is not an error. The bits wrap to the smallest `int`. `(byte) 128` cannot hold +128, so the same wrap gives -128.
+`2147483647 + 1` does not throw an error—in two's complement, adding `1` wraps around to the minimum `int` (`-2147483648`). Similarly, a `byte` cannot hold `+128`, so `(byte) 128` wraps to `-128`.
 
-Widening needs no cast. Narrowing drops the fraction and demands a cast.
+Widening happens automatically without a cast, whereas narrowing drops the decimal part and requires an explicit cast.
 
 ```java CastDemo.java run
 public class CastDemo {
@@ -209,9 +209,9 @@ public class CastDemo {
 86
 ```
 
-`100` becomes `100.0` because every `int` in this range fits in a `double`. `86.9` becomes `86` because the cast throws the fraction toward zero. It does not round to 87.
+`100` widens cleanly to `100.0`, while `(int) 86.9` becomes `86` because casting truncates toward zero instead of rounding up to `87`.
 
-A cast copies into a smaller slot and drops what does not fit. `(int) 86.5` is 86, not 87. That is truncate. It is not round. `'A'` as an `int` is 65, the code unit. `(byte) 200` cannot hold 200, so the bits wrap to -56.
+Casting to a smaller type keeps only what fits: `(int) 86.5` truncates to `86`, `(int) 'A'` gives `65` (the UTF-16 code unit for `'A'`), and `(byte) 200` wraps to `-56` because `200` exceeds `127`.
 
 ```java CastMore.java run
 public class CastMore {
@@ -232,7 +232,7 @@ public class CastMore {
 -56
 ```
 
-A `final` slot is set once. A constant's name is `UPPER_SNAKE_CASE`, so a reader can see it is not a counter.
+Finally, a `final` variable can only be assigned once. Constants are conventionally named in `UPPER_SNAKE_CASE` so readers immediately know they won't change.
 
 ```java PassMark.java run
 public class PassMark {
@@ -250,37 +250,37 @@ public class PassMark {
 40
 ```
 
-`PASS_MARK = 41` does not compile. The compiler stops the second assignment. The JVM does not. That is what `final` means.
+Trying to reassign `PASS_MARK = 41;` fails to compile—the compiler enforces `final` before the program ever runs.
 
 ## Common mistakes
 
-- Reading `=` in your head as "is equal to." It stores a value. Comparison is a later operator.
-- Forgetting `L` on a `long` literal that is bigger than `int`. The line fails before the program runs.
-- Writing `'Meera'` for a name. Single quotes are one `char`. A name needs `"Meera"` and the type `String`.
-- Reading a local variable before it has a value. Declare it, put a value in, then print.
+- Reading `=` as "is equal to": `=` assigns a value into a variable, while `==` is the comparison operator.
+- Forgetting the `L` suffix on a `long` literal larger than `int`: the compiler rejects it before the program runs.
+- Writing `'Meera'` in single quotes: single quotes are only for a single `char`, whereas text needs double quotes (`"Meera"`) and the `String` type.
+- Reading a local variable before assigning it a value: always initialise a local variable before printing or using it.
 
 ## Summary
 
-- **Slot.** A variable is a named place for one value, and the type says what may sit there.
-- **Assign.** `=` puts a value in the slot and removes what was there before.
-- **Whole numbers.** `int` is the ordinary whole number. `long` with `L` holds the big numbers.
-- **Other facts.** `double` holds a fraction, `boolean` is true or false, and `char` is one character in single quotes.
-- **Text.** A `String` in double quotes is an object type for text, not a primitive.
+- **Slot:** A variable is a named memory slot whose declared type controls what values it can hold.
+- **Assign:** `=` stores a value in the slot and replaces whatever was there before.
+- **Whole numbers:** `int` is the default for ordinary whole numbers, and `long` (with an `L` suffix on large literals) handles values past two billion.
+- **Other primitives:** `double` stores decimals, `boolean` stores `true` or `false`, and `char` stores one character in single quotes.
+- **Text:** `String` (in double quotes) is an object reference type for text, not a primitive.
 
-Next, operators will make a new value from the values in these slots, such as a cart total. The slots stay. The arithmetic is new.
+Next, you will use **operators** to compute new values from variables—like adding prices into a cart total.
 
 ## Practice
 
-1. A city's population is `1400000000` and you stored it in an `int`. What breaks, and what do you write?
+1. A city's population is `1400000000`, and someone writes `long population = 3000000000;` without `L`. What breaks, and how do you fix it?
 
 :::answer
-That number does not fit in a 32-bit `int`. Write `long population = 1400000000L;`. The `L` makes the literal a `long`. Without it the compiler treats the digits as an `int` and rejects the overflow.
+Without `L`, the compiler treats `3000000000` as an `int` literal, which overflows `Integer.MAX_VALUE` and fails to compile. Adding the `L` suffix (`long population = 3000000000L;`) tells Java it is a `long` literal.
 :::
 
-2. You need a fee-paid fact and a section letter along with a name. Which types do you choose?
+2. You need to store whether a fee is paid, a single-letter section, and a student's name. Which types do you choose?
 
 :::answer
-`boolean paid` for the fee, `char section` for one letter such as `'B'`, and `String name` for the name. An `int` does not hold true or false. A `char` does not hold a whole name. Each fact gets its own box.
+Use `boolean paid` for the fee status, `char section` for a single letter like `'B'`, and `String name` for the student's name. An `int` cannot hold `true`/`false`, and a `char` cannot hold a full name.
 :::
 
 ## Interview Q&A
@@ -288,29 +288,29 @@ That number does not fit in a 32-bit `int`. Write `long population = 1400000000L
 :::qa
 What is a variable?
 ---
-A variable is a named slot with a declared type that holds one value. You reach it by the name. The type says what can be stored. Assignment with `=` changes the value. It does not mean mathematical equality.
+A variable is a named memory slot with a declared type that holds one value. You access it by name, the type restricts what can be stored there, and `=` updates the value inside that slot rather than testing equality.
 :::
 
 :::qa
 Why does int marks = 86.5 fail to compile?
 ---
-`86.5` is a `double` literal because of the fraction. An `int` holds only whole numbers. Java refuses the assignment. It does not drop the `.5`. Store it in a `double`, or write 86 if you truly want a whole number.
+`86.5` is a `double` literal, and Java will not silently drop the `.5` to fit it into an `int`. Either declare `double marks = 86.5;` to keep the fraction, or explicitly cast/write `86` if you want a whole number.
 :::
 
 :::qa
-When do you choose long, and when int?
+When do you choose long instead of int?
 ---
-Choose `long` when the value can pass the `int` limit, about two billion, such as a large count or a population. Put `L` on the literal. Keep `int` for ordinary counts, rolls, and loop indexes so the code stays on the usual width.
+Choose `long` when values can exceed `int`'s ~2.14 billion limit—such as large database IDs, timestamps, or populations—and append `L` to large integer literals. Keep `int` for ordinary counts, marks, and loop indexes.
 :::
 
 :::qa
 How is String different from a primitive?
 ---
-Primitives such as `int`, `double`, `boolean`, and `char` hold the value directly and cannot be `null`. `String` is an object type for text, written in double quotes. The variable refers to that object. One character in single quotes is a `char`, not a `String`.
+Primitives (`int`, `double`, `boolean`, `char`) store their value directly in the slot and can never be `null`. `String` is an object type for text written in double quotes, so the variable holds a reference to that object (and can be `null`), whereas a single character in single quotes is a `char`.
 :::
 
 :::qa
 What are the rules for a legal variable name?
 ---
-Start with a letter, `_`, or `$`. Then use letters, digits, `_`, or `$`. Do not start with a digit. Do not use a keyword such as `class` or `int`. `roll` and `Roll` are different. Prefer a readable name such as `rollNumber`.
+A variable name must start with a letter, `_`, or `$`, followed by letters, digits, `_`, or `$`. It cannot start with a digit or match a Java keyword (like `class` or `int`), and names are case-sensitive (`roll` and `Roll` are distinct).
 :::

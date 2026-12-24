@@ -49,7 +49,7 @@ Agar kisi field mein `null` ho toh use print karne se error nahi aata; `System.o
 
 ## Example
 
-Do objects. Rahul ke baad Meera ke marks badalte hain. Dono lines guess karo.
+Yahan hum do `Student` objects banate hain aur Rahul ke banne ke baad Meera ke marks update karte hain. Dono output lines guess karo.
 
 ```java SeatCard.java run
 public class SeatCard {
@@ -84,9 +84,9 @@ Meera 90
 Rahul 71
 ```
 
-`meera` aur `rahul` do objects hain kyunki do `new` calls hain. `line` dot se pehle wale object ke fields padhti hai. `meera.marks` ko `90` karne se `rahul` nahi chhuta. Agar dono variables ek hi `new` se aate, dono lines Meera kehti. Shared object ka fix doosra `new` hai.
+`meera` aur `rahul` do alag objects hain kyunki `new Student()` do baar chala hai, isliye `meera.marks` ko `90` karne se `rahul.marks` `71` hi rehta hai. Agar aapne `Student rahul = meera;` likha hota, to dono variables ek hi object pe point karte aur dono lines `Meera 90` print kartin.
 
-Ek object jise kisi ne bhara nahi. Teen lines guess karo, us shabd samet jo khali naam ban jata hai.
+Agle example mein ek naya `Student` object hai jismein abhi koi field set nahi kiya gaya. Teeno lines guess karo—yeh bhi ki concatenation mein `null` naam kya banta hai.
 
 ```java BlankCard.java run
 public class BlankCard {
@@ -117,9 +117,9 @@ null
 null 0
 ```
 
-`marks` `int` hai, isliye default `0` hai. Error nahi. `name` reference hai, isliye default `null` hai. Teesri line concatenation hai. Java `null` reference ko letters n-u-l-l bana deti hai. Space aur `0` jodti hai. Object maujood hai. Name field khali hai. Us `null` pe `length` call karna woh crash hai jo yeh program nahi karta.
+`marks` default mein `0` aur `name` default mein `null` hota hai. Jab `line()` `name + " " + marks` concatenate karta hai, to Java `null` reference ko text `"null"` mein badal deta hai aur `"null 0"` print hota hai. (Us `null` field pe method call karne par, jaise `card.name.length()`, `NullPointerException` aata hai.)
 
-Object apna field method se badalta hai. Parameter ka naam `name` nahi hai.
+Is teesre example mein `rename` instance method object ke apne `name` field ko update karta hai. Dhyaan do ki parameter ka naam `incoming` rakha gaya hai taaki `name` se clash na ho.
 
 ```java RenameCard.java run
 public class RenameCard {
@@ -151,75 +151,77 @@ class Student {
 Aman 0
 ```
 
-`rename` `card` pe chalti hai. `name = incoming` us object ka field likhti hai. `incoming` `"Aman"` ki copy hai. Call return pe chhoot jati hai. `marks` kabhi set nahi hua, isliye `0` rehta hai. Khali marks slot ka fix assignment hai, `card.marks = 86`. Ya method jo use set kare. Agla chapter dono ko `new` pe set karega.
+`card.rename("Aman")` `card.name` ko `"Aman"` set karta hai, jabki `marks` assign hone tak apne default `0` pe rehta hai. Agle chapter mein aap constructors ki madad se `new` ke waqt hi dono fields ek saath set karoge.
 
-Khud try karo. Aap `Student a = new Student(); a.name = "Meera"; Student b = a; b.name = "Rahul";` karte ho aur `a.name` print karte ho. Line kya hai?
+### Khud try karo
+
+Aap `Student a = new Student(); a.name = "Meera"; Student b = a; b.name = "Rahul";` likh kar `a.name` print karte ho. Kya print hoga?
 
 :::answer
-Line Rahul hai. b = a reference copy karta hai, isliye dono variables ek object pe point karte hain. b.name = "Rahul" usi ek field ko likhta hai, aur a.name use padhta hai. Doosra new Student() Meera ko rakhta. Do variables do objects nahi hain.
+`Rahul` print hoga. `b = a` naya object nahi banata balki sirf reference copy karta hai, isliye `a` aur `b` dono ek hi `Student` pe point karte hain. `b.name` badalne se wahi shared field overwrite hoti hai jise `a.name` padhta hai.
 :::
 
 ## Common mistakes
 
-- `main` mein har student ke liye ek hi pair of variables, isliye doosra naam pehle ki jagah le leta hai.
-- `Student b = a` likh kar samajhna ki doosra object ban gaya.
-- Naye object ke `String` field se `""` ki ummeed. Jab tak assign na karo, woh `null` hai.
-- `main` se instance method bina object ke, dot ke aage kuch na ho.
-- Parameter ko `name` kehna aur `name = name` likhna, jo field set nahi karta. Yeh chapter jaan boojh kar `incoming` use karta hai.
-- Class ko aise treat karna jaise usme Meera ke marks pade hon. Object rakhta hai. Class slots batati hai.
+- `main` mein har student ke liye ek hi pair of variables use karna, jisse naya naam pichle student ka data overwrite kar de.
+- `Student b = a;` likh kar yeh samajhna ki object ki ek alag copy ban gayi.
+- Naye object ke `String` field mein `""` ki ummeed karna—assign hone se pehle reference fields `null` hote hain.
+- `main` se bina object reference ke seedha instance method call karna.
+- Parameter ka naam `name` rakh kar `name = name;` likhna, jo field ke bajaye parameter ko khud hi assign kar deta hai.
+- Yeh sochna ki class khud Meera ke marks store karti hai—class sirf blueprint hai, values har object alag rakhta hai.
 
 ## Summary
 
-- **Blueprint aur object.** Class fields aur methods batati hai. `new` ek object banata hai jo values rakhta hai.
-- **Do objects.** Do `new` calls ka matlab do sets of fields. Ek ko likhne se doosra nahi likhta.
-- **Defaults.** Number field `0` se shuru hota hai. Reference field `null` se shuru hota hai.
-- **Field aur local.** Field object ke saath rehta hai. Parameter call ke liye rehta hai. Card ko rakhna ho to use field mein copy karo.
-- **Object pe call.** `meera.line()` Meera ke fields padhti hai. `main` ke apne fields nahi hain.
+- **Blueprint and object:** Class fields aur methods define karti hai; `new` ek real object instance banata hai jo values store karta hai.
+- **Independent objects:** Har `new` call apne alag fields allocate karta hai, isliye ek object badalne se doosre pe farak nahi padta.
+- **Defaults:** Unassigned numeric fields `0`, `boolean` `false`, aur object references `null` se shuru hote hain.
+- **Field vs local:** Fields object ke saath rehte hain, jabki parameters aur local variables sirf ek method call tak rehte hain.
+- **Calling on an object:** `meera.line()` jaise instance methods dot se pehle wale object pe chalte hain; `static` `main` ke apne fields nahi hote.
 
-Agla chapter Constructors hai. Wahan aap object ko `new` ke waqt bharoge, baad mein fields assign karne ki jagah.
+Agle chapter mein aap **Constructors** seekhoge, jinse aap `new` ke time par hi object ke fields initialise kar sakte ho.
 
 ## Practice
 
-1. `Student a = new Student(); a.marks = 70; Student b = new Student();` `b.marks` kya print karta hai? Kya print hota agar doosri line `Student b = a` hoti?
+1. Aap `Student a = new Student(); a.marks = 70; Student b = new Student();` likhte ho. `b.marks` kya print karega, aur agar doosri line `Student b = a;` ho to kya badlega?
 
 :::answer
-Doosre new ke saath b.marks 0 print karta hai, default, kyunki b alag object hai aur kisi ne uske marks assign nahi kiye. Agar line Student b = a ho, dono naam ek object pe point karte hain, isliye b.marks 70 print karta hai. Assignment reference copy karti hai. Woh fields ko naye object mein copy nahi karti.
+Doosre `new Student()` ke saath `b.marks` `0` (default) print karega kyunki `b` ek bilkul naya object hai. `Student b = a;` likhne par dono variables ek hi object pe point karenge, isliye `b.marks` `70` print karega.
 :::
 
-2. Khali `Student` pe `name == null` hai. `card.line()` kya print karta hai jab `line` `name + " " + marks` return kare? Kaun si call throw karti hai?
+2. Ek khali `Student` mein `name == null` hai. Jab `line` `name + " " + marks` return kare to `card.line()` kya print karega, aur kis call se `NullPointerException` aayega?
 
 :::answer
-Yeh null 0 print karta hai. Concatenation null reference ko shabd null banati hai aur default marks jodti hai, jo 0 hai. Object khud null nahi hai. card.name.length() throw karti hai, kyunki method call null reference pe hai. Programs field print karte hain aur uspe method nahi call karte.
+`card.line()` `null 0` print karega kyunki string concatenation `null` ko `"null"` bana kar `0` se jod deti hai. `NullPointerException` tab aayega jab aap khud `null` field pe koi method call karoge—jaise `card.name.length()`.
 :::
 
 ## Interview Q&A
 
 :::qa
-Class aur object mein farak kya hai?
+Class aur object mein kya farak hai?
 ---
-Class blueprint hai: field ke naam, unke types, aur methods. Object new se bana ek asli cheez hai, aur woh values rakhta hai. Class Meera ke marks store nahi karti. Meera ka object karta hai. Doosra new fields ka doosra set banata hai. Ek variable ko doosre mein assign karna reference copy karta hai. Woh doosra set nahi banata.
+Class ek blueprint hai jo field names, types, aur methods define karti hai, jabki object `new` se bana ek concrete instance hai jo memory mein actual values store karta hai. Ek variable ko doosre mein assign karna (`b = a`) sirf reference copy karta hai, jabki `new` dubara call karne par apne fields wala naya object banta hai.
 :::
 
 :::qa
 Do Student objects naam share kyun nahi karte?
 ---
-Har new apne fields banata hai. meera.name aur rahul.name alag slots hain jin ki declaration class pe same hai. meera.marks ko 90 karne se rahul.marks 71 rehta hai. Woh naam tab share karte jab dono variables ek object pe point karein. Student b = a wahi karta hai. Method ka code share hota hai. Field ki values nahi.
+Har `new Student()` memory mein apne alag field slots allocate karta hai—method ka code class pe share hota hai, par field values har instance ki apni hoti hain. Do variables naam tabhi share karte hain jab woh ek hi object pe point karein (`Student b = a;`).
 :::
 
 :::qa
 Assign karne se pehle field mein kya hota hai?
 ---
-Number field 0 hota hai, boolean false, aur reference null. new Student() in defaults ke liye kaafi hai kyunki yeh chapter compiler wala khali constructor use karta hai. null khali string nahi hai. Use print karne pe shabd null dikhta hai. Uspe method call throw karti hai. Woh call yahan nahi chalti.
+Java unassigned fields ko default values deta hai: numeric types ke liye `0`, `boolean` ke liye `false`, aur `String` jaise reference types ke liye `null`. `null` empty string `""` nahi hai—ise print karne par `null` dikhta hai aur ispe method call karne par `NullPointerException` aata hai.
 :::
 
 :::qa
-Field aur parameter mein farak kya hai?
+Field aur parameter mein kya farak hai?
 ---
-Field class pe declare hota hai aur object ke saath rehta hai. Parameter local copy hai jo call ke dauran rehti hai. rename incoming ko field mein copy karti hai taaki call ke baad bhi object ke paas naam ho. Yeh chapter parameter ko incoming kehta hai taaki assignment saaf field ho. Keyword this, jab naam mil jaayein, this wale chapter ka topic hai.
+Field class pe declare hota hai aur tab tak rehta hai jab tak object zinda hai, jabki parameter ek local variable hai jo sirf ek method call tak rehta hai. `rename` jaisa method incoming parameter ko field mein copy karta hai taaki call khatam hone ke baad bhi object value yaad rakhe.
 :::
 
 :::qa
-main bina object line kyun nahi call kar sakti?
+main bina object banaye line() ko seedha call kyun nahi kar sakta?
 ---
-line instance method hai. Woh fields padhti hai. main static hai, isliye uske fields nahi. Call ko dot ke aage object chahiye: meera.line(). Bina object ki call compile nahi hoti. Fix new hai, phir call. main pe static ab bhi Methods chapter ka shabd hai. Static fields static wale chapter mein aate hain. Yeh chapter koi static field nahi jodta.
+`line()` ek instance method hai jo object ke fields padhta hai, jabki `main` `static` hai aur uska apna koi object nahi hota. Pehle `new` se object banana padta hai aur phir us par method call karni hoti hai (`meera.line()`).
 :::

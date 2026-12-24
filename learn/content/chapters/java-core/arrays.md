@@ -81,7 +81,7 @@ Lists aur streams baad mein aayenge. Stream values par chalne ka baad ka tarika 
 
 ## Example
 
-Paanch subjects, aur aap pehla mark, length, aur total chahte ho. Teen lines guess karo. Dekhne se pehle jodo: 72, 81, 69, 90, 77.
+Maan lo aapke paas paanch subjects ke marks hain aur aapko pehla mark, array ki length, aur total print karna hai. Output guess karo.
 
 ```java SubjectMarks.java run
 public class SubjectMarks {
@@ -107,9 +107,9 @@ public class SubjectMarks {
 389
 ```
 
-`marks[0]` 72 hai, pehla subject, 81 nahi. `length` 5 hai. Loop har slot jodta hai: 72 + 81 = 153, plus 69 = 222, plus 90 = 312, plus 77 = 389. `i` 0, 1, 2, 3, 4 chalta hai. Body ke andar woh 5 nahi banta.
+`marks[0]` `72` hai (pehla subject, `81` nahi), aur `marks.length` `5` hai. Loop `i = 0, 1, 2, 3, 4` ke liye chalta hai aur saare marks jodkar `389` deta hai, bina index `5` ko chhue.
 
-Teen naam wali seats hain. Guess karo index 1 pe kaun hai, aur length kya hai.
+Agle example mein teen seats ki fixed row hai. Guess karo index `1` pe kaun hai aur `length` kya print hogi.
 
 ```java SeatRow.java run
 public class SeatRow {
@@ -132,17 +132,17 @@ Arjun
 3
 ```
 
-`new String[3]` row banata hai usse pehle ki koi naam ho. Index 1 doosri seat hai, Arjun. Assignments ke baad length 3 hi rehti hai. Aapne khali slots bhare. Row nahi badhi.
+`new String[3]` teen khali slots banata hai, aur index `1` pe `"Arjun"` (doosri seat) hai. Values bharne se slots bharte hain, lekin array ki fixed length `3` hi rehti hai.
 
 ### Khud try karo
 
-Paanch subject marks pe `marks[marks.length - 1]` kya print karta hai, aur `marks[marks.length]` se kya bigadta hai?
+Paanch subject marks `{ 72, 81, 69, 90, 77 }` pe `marks[marks.length - 1]` kya print karega, aur `marks[marks.length]` likhne par kya hoga?
 
 :::answer
-`marks.length - 1` 4 hai, aur `marks[4]` 77 hai, aakhri mark. `marks[marks.length]` `marks[5]` hai, jo end ke baad hai. Program run time pe index exception deta hai. Aakhri legal index hamesha length minus one hai.
+`marks.length - 1` `4` hota hai, isliye `marks[4]` `77` (aakhri mark) print karega. `marks[marks.length]` `marks[5]` padhne ki koshish karega jo bounds se bahar hai aur runtime pe `ArrayIndexOutOfBoundsException` throw karega—aakhri valid index hamesha `length - 1` hota hai.
 :::
 
-Lines guess karo. Raw print sirf `[I@` prefix rakhta hai, kyunki hex har run badalta hai. Phir utilities.
+Ab `java.util.Arrays` ke utilities dekho: `toString`, `sort`, `binarySearch`, `fill`, `copyOf`, `copyOfRange`, aur `equals`.
 
 ```java ArrayTools.java run
 import java.util.Arrays;
@@ -180,9 +180,9 @@ false
 true
 ```
 
-`toString` sort se pehle 72, 81, 69 dikhata hai. `sort` ke baad 72 index 1 pe hai, isliye `binarySearch` 1 deta hai. Length 5 wala `copyOf` 0 se bharta hai. `copyOfRange(marks, 0, 2)` index 2 se pehle rukta hai. `==` false hai kyunki `again` alag object hai. `equals` true hai kyunki values milti hain.
+`Arrays.sort` `marks` ko `[69, 72, 81]` mein sort karta hai, isliye `binarySearch` `72` ko index `1` pe paata hai. `copyOf(marks, 5)` extra slots mein `0` bhar deta hai, `copyOfRange(marks, 0, 2)` index `2` se pehle ruk jaata hai, aur `==` `false` deta hai jabki `Arrays.equals` `true` deta hai kyunki dono alag objects hain par contents bilkul same hain.
 
-Nayi row khali text nahi hai. Woh type ka default hai. Length 2 ki array pe `nums[2]` run pe `ArrayIndexOutOfBoundsException` deta hai. Woh line neeche ke program mein nahi hai, kyunki build ruk jayega. Legal reads defaults hain.
+Jab aap `new` se nayi array banate ho, to Java har slot mein uske type ki default value bhar deta hai (numbers ke liye `0`, `boolean` ke liye `false`, aur `String` jaise object references ke liye `null`).
 
 ```java DefaultSlots.java run
 public class DefaultSlots {
@@ -206,7 +206,7 @@ false
 null
 ```
 
-2D grid rows ki array hai. `grid[1][0]` doosri row ki pehli value hai.
+2D array arrays ki array hoti hai: `grid[1][0]` doosri row ki pehli value deta hai, aur `Arrays.deepToString` saari rows ko saaf print karta hai.
 
 ```java SeatGrid.java run
 import java.util.Arrays;
@@ -228,9 +228,7 @@ public class SeatGrid {
 [[1, 2], [3, 4]]
 ```
 
-`deepToString` 2D wala `toString` hai. `println(grid)` numbers nahi, `[I@` style identity dikhata.
-
-Pehla number batata hai kitne marks aayenge. Phir woh array mein baithte hain.
+Is input example mein pehla number batata hai ki kitne marks aage aayenge, aur `for` loop ek-ek karke sabko array mein store karta hai.
 
 ```java ReadMarksIn.java run stdin:3|70|80|90
 import java.util.Scanner;
@@ -259,7 +257,7 @@ public class ReadMarksIn {
 90
 ```
 
-Is file ka naam `ReadMarksIn` hai taaki pehle wale `ReadMarks` se na takraye, jo sirf ek number padhta tha. Highest, lowest, aur linear search: ek walk, phir doosri walk jo jaldi ruk sakti hai.
+Aakhir mein, aap array pe walk karke highest/lowest values nikal sakte ho ya linear search kar sakte ho jo target milte hi `break` kar jaaye.
 
 ```java MinMaxSearch.java run
 public class MinMaxSearch {
@@ -301,33 +299,33 @@ public class MinMaxSearch {
 
 ## Common mistakes
 
-- Index 1 ko pehli cheez maan lena. Index 0 pehli hai. Doosra subject `marks[1]` hai.
-- `i <= marks.length` se loop chalana. Aakhri pass woh slot padhta hai jo hai hi nahi.
-- `marks.length()` parentheses ke saath bulana. Array pe `length` method nahi hai.
-- `marks[5] = 88` se length-5 array badhne ki ummeed. Woh nahi badhti. Naya array banao aur copy karo.
+- Index `1` ko pehla element maan lena: Java arrays 0-indexed hain, isliye pehla element `marks[0]` aur doosra `marks[1]` hota hai.
+- Loop mein `i <= marks.length` likhna: aakhri pass `marks[marks.length]` padhne ki koshish karta hai aur out-of-bounds crash hota hai.
+- `marks.length()` parentheses ke saath likhna: array pe `length` ek field hai, method nahi.
+- Yeh sochna ki `marks[5] = 88;` likhne se length-5 array badh jaayegi: array ka size fix hota hai—badhane ke liye nayi array banakar copy karna padta hai.
 
 ## Summary
 
-- **Row.** Array ek variable hai jo ek type ki fixed ginti ki values rakhta hai.
-- **Index.** Index 0 se shuru hote hain. Aakhri legal index `length - 1` hai.
-- **length.** `length` slots ki ginti hai, bina parentheses, aur yeh stored mark nahi hai.
-- **Loop.** `for (int i = 0; i < marks.length; i++)` se chalo aur `marks[i]` padho.
-- **Fixed.** Slot badalne se length nahi badalti. Badhana naya array hai.
+- **Fixed row:** Array ek variable naam ke andar ek hi type ki fixed ginti ki values rakhta hai.
+- **0-based index:** Index `0` se shuru hote hain, aur aakhri valid index `length - 1` hota hai.
+- **`length`:** `marks.length` (bina parentheses) array mein maujood slots ki ginti batata hai.
+- **Looping:** `for (int i = 0; i < marks.length; i++)` se walk karke `marks[i]` padho.
+- **Fixed size:** Kisi slot ki value badalne se length nahi badalti; size badhane ke liye nayi array (ya `Arrays.copyOf`) chahiye.
 
-Ab aap row rakh sakte ho aur use jod sakte ho. Agle project mein aap isi index se paanch marks ka report banaoge.
+Ab aap values ki ek row store aur process kar sakte ho, jo aage reports aur collections banane ki neev hai.
 
 ## Practice
 
-1. `String[] seats = new String[3];` aur aap assignment se pehle `seats[0]` print karte ho. Kya dikhta hai, aur yeh khali naam kyun nahi?
+1. Aap `String[] seats = new String[3];` declare karke bina koi value assign kiye `seats[0]` print karte ho. Kya print hoga, aur yeh empty string `""` kyun nahi hai?
 
 :::answer
-`null` dikhta hai. Nayi object array har slot ko `null` se bharti hai, jiska matlab "abhi koi object nahi," khali text `""` nahi. Slot ko naam maanne se pehle `"Meera"` assign karo. `int` array 0 dikhati, kyunki numeric slots zero se shuru hote hain.
+`null` print hoga. Nayi object array har slot ko `null` ("abhi koi object nahi") se initialise karti hai, empty text `""` se nahi—jabki nayi `int[]` array numeric slots ko `0` se initialise karti hai.
 :::
 
-2. `{10, 20, 30}` ka total 40 print hota hai. Loop `for (int i = 1; i < marks.length; i++)` hai. Start index ne kya chhoda?
+2. `{10, 20, 30}` ka total `40` print hota hai jab loop `for (int i = 1; i < marks.length; i++)` likha ho. Loop ne kya skip kiya?
 
 :::answer
-Usne index 0 chhoda, yaani 10. Loop ne 20 aur 30 jode. Har slot chahiye to 0 se shuru karo. 1 se shuru karna tab sahi hai jab aap jaan boojh kar pehli value chhod rahe ho.
+Usne index `0` (`10`) skip kar diya aur sirf `20 + 30` joda. Har element ko shaamil karne ke liye loop hamesha `i = 0` se shuru karo.
 :::
 
 ## Interview Q&A
@@ -335,29 +333,29 @@ Usne index 0 chhoda, yaani 10. Loop ne 20 aur 30 jode. Har slot chahiye to 0 se 
 :::qa
 Java array indexes 0 se kyun shuru hote hain?
 ---
-Index row ke shuru se offset hai. Offset 0 pehli value hai. Doosri value ek kadam aage hai, index 1. Yeh loop `i < length` se milta hai. 1 se ginna aakhri legal index ko length ke barabar kar deta aur aam loop ko ek kadam aage le jaata.
+Array index shuruat se offset batata hai: offset `0` pehla element hai, offset `1` ek kadam aage wala element hai, and so on. Yeh `i < length` wale loop se bilkul fit baithta hai aur aakhri valid index `length - 1` rehta hai.
 :::
 
 :::qa
-marks.length mein kya store hai?
+marks.length mein kya store hota hai?
 ---
-Slots ki ginti, jo array banne pe fixed ho gayi. Yeh aakhri index nahi aur values ka jod nahi. Ise `marks.length` bina parentheses padho. Aakhri index `marks.length - 1` hai.
+`marks.length` array banate waqt allocate hue slots ki fixed ginti batata hai—yeh ek field hai (method nahi), aur aakhri valid index `marks.length - 1` hota hai.
 :::
 
 :::qa
-End se ek aage padho to kya hota hai?
+Agar aap array ke end se ek slot aage padhne ki koshish karo to kya hota hai?
 ---
-Compiler aksar nahi bata pata. Run time pe JVM index-out-of-bounds exception deti hai aur `main` rukta hai jab tak aap use handle na karo. Safe loop test `i < marks.length` hai, `i <= marks.length` nahi.
+Code aksar compile ho jaata hai kyunki compiler runtime index values track nahi karta, lekin runtime pe JVM `ArrayIndexOutOfBoundsException` throw karke thread rok deti hai. Loops mein hamesha `i < marks.length` use karo.
 :::
 
 :::qa
-Kya length-5 array mein chhatha element jod sakte ho?
+Kya aap length-5 array mein chhatha element jod sakte ho?
 ---
-Usi array mein nahi. Length fixed hai. Naya lamba array allocate karo, purani values copy karo, phir chhatha jodo. `ArrayList`, baad ka chapter, woh copy khud karta hai jab badhti row chahiye. Array tab rakho jab ginti problem ka hissa ho.
+Usi array mein nahi—ek baar banne ke baad array ki length fix hoti hai. Chhatha element rakhne ke liye nayi badi array banakar purani values copy karni padti hain (jaise `Arrays.copyOf` se), ya phir dynamic `ArrayList` use karna hota hai jo aage aayega.
 :::
 
 :::qa
-int[] a = new int[3] aur teen alag variables mein farak kya hai?
+int[] a = new int[3] aur teen alag variables mein kya farak hai?
 ---
-`new int[3]` ek object hai teen slots aur ek naam ke saath, isliye loop index se har slot dekh sakta hai. Teen variables ko teen naam chahiye aur total ke liye teen alag lines. Array ke slots 0 se shuru hote hain. Variables ko apna initialiser chahiye hoga.
+`new int[3]` ek single array object banata hai jismein teen indexed slots ek naam ke andar hote hain taaki loop sabhi elements pe chal sake, aur slots default mein `0` hote hain. Teen alag variables ko alag naam chahiye, loop se index nahi ho sakte, aur har ek ko alag initialise karna padta hai.
 :::

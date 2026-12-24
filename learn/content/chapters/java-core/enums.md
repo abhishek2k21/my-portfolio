@@ -45,7 +45,7 @@ Band list ke liye hamesha enum chunein. Kisi insaan ka naam string mein hi rakhe
 
 ## Example
 
-Naam aur position. Teen lines guess karo.
+Constant ka naam, uski position, aur exact naam se constant dhoondhna. Teeno lines guess karo.
 
 ```java DayNote.java run
 public class DayNote {
@@ -71,9 +71,9 @@ TUE
 MON
 ```
 
-`today` `Day.TUE` hai. Pehli line `TUE` print karti hai. Print number nahi hai. `toString` naam hai. `TUE` doosra constant hai. `MON` 0 pe hai. Isliye `ordinal` 1 hai. `valueOf("MON")` exact spelling chahta hai. Result `MON` hai. Baad mein aage `SUN` jodoge to `TUE` ka ordinal badal jaayega. Isliye ordinal store nahi karte. Naam store karo.
+`today` mein `Day.TUE` hai, isliye use print karne par `toString()` chalta hai aur `TUE` print hota hai (naam, na ki number). Kyunki `MON` position `0` par hai aur `TUE` doosre number par, `today.ordinal()` `1` return karta hai. `Day.valueOf("MON")` exact uppercase spelling se constant dhoondh kar `MON` return karta hai. Agar aap baad mein `Day` ke shuru mein `SUN` jod dein, toh `TUE` ka ordinal `1` se badal kar `2` ho jayega—isliye ordinal ke bajay naam store karna chahiye.
 
-Har meal ki keemat hai. Dono lines guess karo.
+Agle example mein har `Meal` constant apna `price` field rakhta hai. Dono output lines guess karo.
 
 ```java MessFee.java run
 public class MessFee {
@@ -107,75 +107,75 @@ enum Meal {
 50
 ```
 
-Constructor har constant ke liye ek baar chalta hai. Woh tab chalta hai jab enum class load hoti hai. `main` mein `LUNCH` likhne pe nahi. `LUNCH` 40 rakhta hai. `DINNER` 50 rakhta hai. Teesra meal nahi hai. Jo method `Meal` le, use galti se string nahi de sakte. Compiler rok deta hai. Keemat constant pe hai. Doosri list mein nahi, jo purani pad jaaye.
+Jab Java `Meal` class ko load karta hai, toh private constructor har constant ke liye ek baar chalta hai—`LUNCH` par `40` aur `DINNER` par `50` store karte hue. Koi bhi method jo `Meal` parameter leta hai, woh compile time par hi galat strings ko rok deta hai, aur `price` ko har constant par rakhne se alag lookup array out-of-sync hone ka khatra nahi rehta.
 
-Khud try karo. `Day.valueOf("TUE").ordinal()` call hota hai. Number kya hai?
+Khud try karo. `Day.valueOf("TUE").ordinal()` call karne par kya number return hoga?
 
 :::answer
-1. valueOf TUE constant deta hai. TUE doosra naam hai, isliye ordinal 1 hai. MON 0 hai. Number position hai, keemat nahi. Ise din ki identity mat banao.
+Yeh `1` return karega. `Day.valueOf("TUE")` `TUE` constant deta hai, aur kyunki `MON` index `0` par hai, `TUE` ka ordinal `1` hai. Yaad rakhein ki `ordinal()` sirf declaration ki position hai, koi fixed ID nahi.
 :::
 
 ## Common mistakes
 
-- Parameter `Day` hona chahiye aur aap string `"TUE"` de dete ho.
-- File mein `ordinal` rakhna. Constants ka order badalne se number badal jata hai.
-- Galat case se `valueOf`. Naam letter-letter milna chahiye.
-- `new Meal(10)` se constructor call karna. Enum constructors `main` ke liye nahi hain.
-- Enum naam ko haath se string se compare karna. Constants ko `==` se compare karo.
-- Field hone pe semicolon bhoolna. Constants khatam, phir field.
+- Jahan `Day` enum parameter chahiye wahan `"TUE"` string pass karna.
+- `ordinal()` ko file ya database mein save karna—constants ka order badalne ya naya constant jodne par woh numbers badal jate hain.
+- `valueOf()` ko galat case (jaise `"MON"` ki jagah `"mon"`) ke saath call karna, jisse `IllegalArgumentException` aata hai.
+- `main` se `new Meal(10)` call karne ki koshish karna; enum constructors private hote hain aur sirf enum load hote waqt chalte hain.
+- Enum constant ko string se compare karna, jabki constants ko seedhe `==` se compare karna chahiye.
+- Jab enum mein fields ya methods hon, toh constant list ke baad semicolon (`;`) lagana bhool jana.
 
 ## Summary
 
-- **Fixed objects.** Aap naam likhte ho. Java har naam ka ek object banati hai.
-- **Print.** `toString` naam hai. `TUE` `TUE` print karta hai.
-- **ordinal.** 0 se position. Ise saved id mat banao.
-- **valueOf.** Exact naam se constant milta hai. Galat text throw karta hai.
-- **Fields.** `LUNCH(40)` us constant pe keemat rakhta hai.
+- **Fixed objects:** Aap constant ke naam list karte hain, aur Java har naam ka ek object banata hai.
+- **Saaf printing:** `toString()` constant ka naam deta hai, isliye `Day.TUE` `TUE` print karta hai.
+- **`ordinal()` zero-based position hai:** Ise ID ki tarah save mat karein kyunki constants ka order badalne par yeh shift ho jata hai.
+- **`valueOf()` exact naam match karta hai:** Yeh exact string ko wapas enum constant mein badalta hai, aur galat spelling ya case par exception throw karta hai.
+- **Fields ke saath data rakhein:** `LUNCH(40)` jaise constants private constructor ko values dekar `final` fields mein store kar sakte hain.
 
-Aage class doosri class ke andar baith sakti hai. Inner class outer fields dekhti hai. Anonymous class lambda se theek pehle ka kadam hai.
+Agle chapter mein aap Wrapper Classes padhenge—kaise Java `int` jaise primitive types ko `Integer` jaise objects mein badalta hai jab collections ya generics ko reference type ki zaroorat hoti hai.
 
 ## Practice
 
-1. `Day` `MON`, phir `TUE` hai. `Day.TUE` aur `Day.TUE.ordinal()` kya print karte hain?
+1. `Day` mein `MON, TUE` declare hai. `Day.TUE` aur `Day.TUE.ordinal()` kya print karenge?
 
 :::answer
-TUE aur 1. Print constant ka naam hai. ordinal position hai, aur MON 0 pe hai. valueOf("TUE") wahi constant hai. valueOf("tue") throw karta hai aur nahi chalta.
+Yeh `TUE` aur `1` print karenge. `Day.TUE` print karne par constant ka naam aata hai, aur `ordinal()` `1` deta hai kyunki `MON` position `0` par hai. `Day.valueOf("TUE")` wahi `TUE` constant deta hai, jabki `Day.valueOf("tue")` `IllegalArgumentException` throw karta hai.
 :::
 
-2. `Meal.LUNCH` `LUNCH(40)` se declare hua. `price()` kya return karta hai, aur kya `main` `new Meal(10)` call kar sakta hai?
+2. `Meal.LUNCH` ko `LUNCH(40)` declare kiya gaya hai. `Meal.LUNCH.price()` kya return karega, aur kya `main` `new Meal(10)` call kar sakta hai?
 
 :::answer
-price 40 return karta hai. Constructor ne 40 us constant pe rakha jab enum load hua. main new se meal nahi bana sakta. Meals ka set wahi list hai jo aapne likhi. Dinner 50 rehta hai.
+`Meal.LUNCH.price()` `40` return karega, jo `Meal` enum load hote waqt uske `final` field mein store hua tha. `main` `new Meal(10)` call nahi kar sakta kyunki enum constructors private hote hain aur constants ki list compile time par fixed hoti hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-String ki jagah enum kyun?
+`String` ya `int` code ki jagah `enum` kyun use karein?
 ---
-String koi bhi spelling le leti hai. "Lunch" aur "lunch" alag hain. Dono compile hote hain. Enum parameter sirf woh constants leta hai jo aapne list kiye. Typo compile error hai. println naam dikhata hai, isliye log padha jaata hai. Int code chhota hai aur usme naam nahi hota. Program ke andar band list ke liye enum lo. Wire code ko boundary pe convert karo, agar zaroori ho.
+`String` `"Lunch"` ya `"lnch"` jaisi kisi bhi spelling ko compile hone deta hai, aur `int` code logs mein sirf bina naam ke numbers dikhata hai. `enum` compile time par hi values ko aapke declare kiye gaye constants tak seemit karta hai, saaf naam print karta hai, aur fields/methods ke saath achhe se kaam karta hai. Agar bahar se `int` code aaye, toh boundary par hi use `enum` mein convert kar lein.
 :::
 
 :::qa
-Kya enum constants pe == safe hai?
+Kya `enum` constants ko compare karne ke liye `==` safe hai?
 ---
-Haan. Har naam ek object hai. Java ne use banaya. Day.TUE == Day.TUE true hai. Same id wale do cards == nahi the, kyunki aapne new do baar kiya. Enum ke liye new nahi chalta. equals bhi chalta hai. Enums ke liye == lo. Strings aur apni value types ke liye equals lo.
+Haan. Java har enum constant ka sirf ek hi object banata hai, isliye `today == Day.TUE` bilkul sahi reference check karta hai aur null-safe bhi hai (bhale hi `today` `null` ho). Enums ke liye `==` use karein, aur strings ya custom value objects ke liye `equals()`.
 :::
 
 :::qa
-ordinal store kyun nahi?
+`ordinal()` ko database ya file mein store kyun nahi karna chahiye?
 ---
-ordinal source mein position hai. Counting 0 se hoti hai. MON ke aage naya constant jodoge to baad wale ordinal badal jaate hain. File jisne 1 ko TUE rakha, ab doosra din ho sakta hai. Naam rakho. Ya woh field rakho jo aapne di, jaise meal ki keemat. valueOf naam wapas padhta hai. Ordinal nahi padhta.
+`ordinal()` sirf enum declaration mein uski zero-based position hoti hai. Shuru mein ek naya constant jodne ya order badalne par baaki sabhi ordinals badal jate hain, jisse purane saved numbers ka matlab galat ho jata hai. Uski jagah `name()` ya apni explicit ID field store karein.
 :::
 
 :::qa
-Enum pe field kaise kaam karti hai?
+`enum` par fields aur constructors kaise kaam karte hain?
 ---
-Constants constructor ko arguments de sakte hain. LUNCH(40) aur DINNER(50) yahi hain. Constructor final field assign karta hai. price() woh field return karta hai. Constructor har constant ke liye ek baar chalta hai, jab class load hoti hai. Jab aap main mein LUNCH likhte ho tab nahi. main se new Meal nahi chalta breakfast jodne ko. Fields aur methods ke pehle constant list ke baad semicolon zaroori hai.
+Har constant private constructor ko arguments pass kar sakta hai—jaise `LUNCH(40)` aur `DINNER(50)`—jo enum load hote waqt ek `final` field mein store ho jate hain. Jab constants ke baad fields ya methods aayein, toh constant list ke baad semicolon (`;`) lagana zaroori hota hai.
 :::
 
 :::qa
-Enum kya extend karta hai?
+Kya `enum` kisi doosri class ko extend ya interfaces implement kar sakta hai?
 ---
-Woh Enum extend karta hai. Isliye name aur ordinal hain. Aap woh extends khud nahi likhte. Enum doosri class extend nahi kar sakta. Interfaces implement kar sakta hai. Baad ka switch chapter enum se value return karega, bina fall-through ke. Yeh chapter constant aur price print karta hai. Classic switch, agar use karo, ab bhi break maangta hai.
+Har `enum` apne aap `java.lang.Enum` ko extend karta hai (jisse `name()` aur `ordinal()` milte hain), isliye woh kisi doosri class ko extend nahi kar sakta. Lekin ek `enum` ek ya usse zyada interfaces ko implement kar sakta hai.
 :::

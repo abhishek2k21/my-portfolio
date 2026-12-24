@@ -48,7 +48,7 @@ Kaun sa chunoon? Bahut saare waiting tasks hon to virtual thread chuno, kyunki r
 
 ## Example
 
-Worker start hota hai. Output se pehle guess karo: `done` `join` se pehle aayega ya baad mein, aur worker kuch print karega?
+Pehle hum ek virtual thread start karte hain aur `join()` se uske khatam hone ka intezaar karte hain. Output dekhne se pehle guess karein ki `done` `join()` se pehle print hoga ya baad mein, aur kya worker kuch print karega.
 
 ```java VirtualDone.java run
 public class VirtualDone {
@@ -69,9 +69,9 @@ public class VirtualDone {
 done
 ```
 
-`startVirtualThread` worker start kar deta hai. Lambda print nahi karti. `join` tab tak rukta hai jab tak worker khatam na ho. Uske baad `main` `done` print karta hai. Worker ki taraf se koi line nahi hai, isliye order race nahi karta.
+`Thread.startVirtualThread` worker ko banakar turant start karta hai, jo bina kuch print kiye `1 + 1` karta hai. `worker.join()` `main` ko worker khatam hone tak rokta hai aur uske baad hi `main` `done` print karta hai, isliye output ka order kabhi race nahi karta.
 
-Doosra program do adds karta hai. Output se pehle guess karo: `main` `1` print karega ya `2`?
+Doosra program do concurrent additions karta hai. Guess karein ki `main` `1` print karega ya `2`.
 
 ```java TwoAdds.java run
 import java.util.concurrent.atomic.AtomicInteger;
@@ -99,44 +99,44 @@ public class TwoAdds {
 2
 ```
 
-Har thread `1` jodta hai. `addAndGet` woh add ek step mein karta hai, isliye ek update doosre ko nahi mitata. Dono `join` `get` se pehle khatam hote hain. Print `2` hai. Dono threads khud kuch print nahi karte.
+Dono virtual threads `addAndGet(1)` call karte hain, jo read aur add ko ek hi atomic step mein karta hai taaki ek update doosre ko overwrite na kare. Dono `join()` calls poori hone ke baad `count.get()` karne se `main` pakka `2` print karta hai.
 
-Khud try karo. Agar `done` worker ke andar print ho aur `main` bhi print kare, `join` ke bina, to order kyun fixed nahi rehta?
+Khud try karo: agar worker aur `main` dono bina `join()` ke print karein, to output ka order fixed kyun nahi rehta?
 
 :::answer
-Scheduler worker ka print pehle chala sakta hai ya `main` ka print pehle. Bina `join` ke `main` worker ka khatam hona nahi dekhta. Isliye is page pe worker print nahi karta. `VirtualDone` mein `join` pehle hai aur `done` uske baad hai. `TwoAdds` mein bhi print dono joins ke baad hai.
+Bina `join()` ke `main` worker ke khatam hone ka intezaar nahi karta, isliye scheduler kabhi worker ka print pehle chala sakta hai aur kabhi `main` ka. `VirtualDone` aur `TwoAdds` mein `join()` ke baad `main` se print karane par output hamesha ek jaisa rehta hai.
 :::
 
 ## Common mistakes
 
-- Virtual thread ke andar print karna. Do lines ka order race kar sakta hai.
-- `join` bhoolna aur `main` ko pehle print karne dena.
-- Tight CPU loop ko virtual thread se tez maan lena. Woh loop tez nahi hota.
-- Do threads ko saada `int` par `+ 1` karwana. Ek add kho sakta hai. `addAndGet` use rokta hai.
-- Thread id print karna. Id har run badalti hai.
+- Virtual threads ke andar se print karna aur har run mein ek hi line order ki ummeed rakhna.
+- `join()` lagana bhoolna, jisse `main` worker ke khatam hone se pehle hi print ya exit kar jaaye.
+- Yeh maan lena ki tight CPU-bound loop virtual thread par platform thread se zyada tez chalega.
+- `AtomicInteger.addAndGet(1)` ya synchronization ke bajay do virtual threads se saada `int` badhana, jisse ek update kho sakti hai.
+- Virtual thread ki ID print karna, jo har run mein badal jaati hai.
 
 ## Summary
 
-- **Start aur join.** `startVirtualThread` worker shuru karta hai, `join` uska intezaar karta hai, aur `main` `done` print karta hai.
-- **Koi worker print nahi.** Worker line nahi likhta, isliye `done` ka order race nahi karta.
-- **Do adds.** Do virtual threads `AtomicInteger` mein `1` jodte hain, dono `join` hote hain, aur `main` `2` print karta hai.
-- **Wait.** Ruka hua virtual thread carrier chhod sakta hai. CPU loop tez nahi hota.
-- **Platform.** Platform thread OS thread hai aur badi stack leta hai. Hazaaron waiting tasks ke liye woh mehnga hai.
+- **Start aur join.** `Thread.startVirtualThread` worker start karta hai, `join()` uska intezaar karta hai, aur `main` `done` print karta hai.
+- **Deterministic output.** Print ko `join()` ke baad `main` mein rakhne se worker aur `main` ke beech race nahi hoti.
+- **Atomic updates.** Do virtual threads `AtomicInteger` par `addAndGet(1)` se safely `1` jodte hain, aur dono `join()` ke baad `main` `2` print karta hai.
+- **Blocking banaam CPU.** Ruka hua virtual thread apna carrier doosre tasks ke liye chhod deta hai, jabki CPU-bound loop carrier ko pakde rakhta hai aur tez nahi hota.
+- **Kam memory kharch.** Badi OS stack wale platform threads ke muqable virtual threads badi OS stack reserve nahi karte, isliye hazaaron waiting tasks chalana aasaan hota hai.
 
 Agla chapter Sequenced collections hai, jahan list Meera phir Asha pe `getFirst`, `getLast`, aur `reversed` chalte hain.
 
 ## Practice
 
-1. `VirtualDone` kya print karta hai, aur `done` worker ke andar kyun nahi hai?
+1. `VirtualDone` kya print karta hai, aur `done` worker ke andar print kyun nahi kiya gaya?
 
 :::answer
-Print `done` hai. `join` worker ke khatam hone ka intezaar karta hai, phir `main` print karta hai. Worker ke andar print hota to scheduler us line ko `main` se pehle ya baad mein chala sakta tha. Is page pe worker sirf `1 + 1` karta hai aur kuch likhta nahi.
+Yeh `done` print karta hai. `join()` worker ke khatam hone ka intezaar karta hai aur phir `main` print karta hai. Agar worker ke andar print hota, to scheduler us line ko `main` ki baaki lines se pehle ya baad mein chala sakta tha; yahan worker sirf `1 + 1` karta hai aur kuch print nahi karta.
 :::
 
-2. `TwoAdds` `2` kyun print karta hai, aur saada `int` pe wahi wada kyun nahi hai?
+2. `TwoAdds` `2` kyun print karta hai, aur saada `int` par yahi guarantee kyun nahi milti?
 
 :::answer
-Do threads `addAndGet(1)` karte hain aur dono `join` `get` se pehle khatam hote hain, isliye print `2` hai. `addAndGet` add ko ek step mein karta hai. Saada `int` pe do threads ek hi `0` padh sakte hain aur ek write doosre ko mita sakta hai. Tab `1` bach sakta hai. Yeh program speed nahi napta.
+Dono virtual threads `addAndGet(1)` call karte hain aur dono `join()` `count.get()` se pehle poore hote hain, isliye output `2` aata hai. `addAndGet(1)` read aur add ko ek hi atomic step mein karta hai. Saada `int` par dono threads ek saath `0` padh kar ek doosre ka update overwrite kar sakte hain, jisse `2` ke bajay `1` bach sakta hai.
 :::
 
 ## Interview Q&A
@@ -144,23 +144,23 @@ Do threads `addAndGet(1)` karte hain aur dono `join` `get` se pehle khatam hote 
 :::qa
 startVirtualThread aur join milkar kya karte hain?
 ---
-startVirtualThread virtual thread banata hai aur use start kar deta hai. join main ko tab tak rokta hai jab tak woh thread khatam na ho. VirtualDone mein worker print nahi karta. main join ke baad done print karta hai. Worker ke andar print order ko race kar sakta hai, isliye woh line yahan nahi hai. Thread id bhi print nahi hoti, kyunki woh har run badalti hai.
+`Thread.startVirtualThread` ek virtual thread banakar turant start karta hai, jabki `join()` `main` ko tab tak rokta hai jab tak woh virtual thread khatam na ho jaaye. `VirtualDone` mein worker bina kuch print kiye apna kaam karta hai aur `main` `join()` ke baad `done` print karta hai, jisse output race ya badalti thread IDs se bacha ja sake.
 :::
 
 :::qa
-Do virtual threads AtomicInteger pe 2 kaise banate hain?
+Do virtual threads AtomicInteger par pakka 2 kaise banate hain?
 ---
-Har thread addAndGet(1) karta hai. Woh call read aur add ko ek step mein karti hai, isliye ek update doosre ko nahi mitata. Dono join get se pehle return karte hain, isliye dono adds dikhte hain aur print 2 hai. Saada int field pe dono threads 0 padh sakte hain aur ek add kho sakta hai. Threads khud print nahi karte.
+Har virtual thread `addAndGet(1)` call karta hai, jo read aur increment ko ek hi atomic step mein karta hai taaki koi update na khoye. `count.get()` se pehle dono threads par `join()` call karne se dono updates poore aur visible ho jaate hain, aur `main` `2` print karta hai. Saada `int` par dono threads ek saath `0` padh kar ek update kho sakte the.
 :::
 
 :::qa
-Virtual thread CPU loop ko tez kyun nahi karta?
+Virtual thread CPU-bound loop ko tez kyun nahi karta?
 ---
-CPU ka hisaab carrier thread ko us dauran pakde rehta hai. Virtual thread us hisaab ko chhota nahi karta. Fayda tab hai jab task JDK ki blocking call pe ruke, jaise sleep ya socket read. Ruka hua virtual thread carrier chhod sakta hai. Is page ke tasks block nahi karte. Woh start, join, aur safe add dikhate hain.
+CPU-bound calculation poore time carrier thread ko busy rakhti hai aur virtual thread par chalne se chhoti nahi ho jaati. Virtual threads ka fayda tab milta hai jab tasks `Thread.sleep` ya socket I/O jaise JDK operations par block hon—tab wait karta virtual thread carrier chhod deta hai taaki doosre virtual threads chal sakein.
 :::
 
 :::qa
-Platform thread se memory ka farak kya hai?
+Platform thread aur virtual thread mein memory ka kya farak hai?
 ---
-Platform thread OS thread ka wrapper hai aur badi OS stack leta hai. Hazaaron waiting tasks hazaaron stacks maangte hain. Virtual thread utni OS stack reserve nahi karta, aur waiting kaam thodi si carrier threads pe chal sakta hai. Yeh CPU loop ki tez raftar nahi hai. Ek chhota hisaab dono pe wahi hisaab rehta hai.
+Platform thread ek OS thread ka wrapper hota hai aur badi native stack reserve karta hai, jo hazaaron waiting tasks ke liye bahut mehnga padta hai. Virtual thread itni badi fixed OS stack reserve nahi karta aur bahut saare waiting tasks ko thode se carrier threads share karne deta hai—halanki ek single CPU-bound calculation ke liye dono ek jaisa behave karte hain.
 :::

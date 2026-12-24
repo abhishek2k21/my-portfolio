@@ -132,73 +132,73 @@ public class CallNow {
 main
 ```
 
-Khud try karo. `worker.run()` aur `worker.start()` ke baad `join()`. Kaun si line `main` hai? Kaun si `Thread-0`?
+Khud try karo: agar aap `worker.run()` call karein aur phir `worker.start()` ke saath `join()` karein, to kaun si line `main` print karegi aur kaun si `Thread-0`?
 
 :::answer
-run() main print karta hai, kyunki woh current thread use karta hai. start() phir join() Thread-0 print karta hai, nayi thread. join intezaar karta hai taaki doosri line kho na jaaye. Usi Thread pe start do baar throw karta hai. Doosri run ke liye naya Thread chahiye.
+`worker.run()` `main` print karta hai kyunki woh current thread par hi chalta hai, jabki `worker.start()` aur `join()` naye thread par chal kar `Thread-0` print karta hai. `join()` lagane se `main` intezaar karta hai taaki doosri line miss na ho. Ek hi `Thread` object par do baar `start()` call karne se exception aati hai—dubara chalane ke liye naya `Thread` banana padta hai.
 :::
 
 ## Common mistakes
 
-- `run` call karke maan lena ki nayi thread start ho gayi.
-- Ek `Thread` pe `start` do baar call karna.
-- Do threads se print karke order ko contract maan lena.
-- Shared `int` ko bina `synchronized` update karna.
-- Yeh ummeed rakhna ki `Callable.call` khud worker start kare.
-- Doosra gate, aur yeh hairani ki uska lock pehle ko cover nahi karta.
+- `run()` ko seedha call karke yeh maan lena ki naya thread start ho gaya hai.
+- Ek hi `Thread` instance par do baar `start()` call karna, jisse `IllegalThreadStateException` aata hai.
+- Do threads se bina `join()` ya synchronization ke print karke fixed output order ki ummeed rakhna.
+- Shared `int` field ko bina `synchronized` (ya atomic type) ke multiple threads se update karna.
+- Yeh sochna ki `Callable.call()` bina `ExecutorService` ke khud-ba-khud worker thread start kar dega.
+- Ek doosra `Gate` object banana aur ummeed karna ki uska lock pehle object ke counter ko protect karega.
 
 ## Summary
 
-- **run.** `worker.run()` `main` print karta hai. Aap caller pe rahe.
-- **start.** `start` phir `join` `Thread-0` print karta hai. Kaam nayi thread pe chala.
-- **join.** Intezar print ko order deta hai. Bina uske line mit sakti hai.
-- **synchronized.** Ek gate pe do enter 2 pe khatam hote hain. Lock gate hai.
-- **call.** `Callable.call` `main` pe 21 return karta hai. Pool agla chapter hai.
+- **Seedha `run()`.** `worker.run()` caller thread par hi chalta hai aur `main` print karta hai.
+- **`start()` se naya thread.** `worker.start()` ke baad `join()` karne par kaam naye thread par chalta hai aur `Thread-0` print hota hai.
+- **`join()` se order.** `join()` `main` thread ko worker ke khatam hone tak rokta hai taaki output sahi order mein mile.
+- **`synchronized` se safety.** Ek hi `Gate` par do `enter()` calls safely `2` tak pahunchti hain kyunki ek waqt par sirf ek thread lock pakadta hai.
+- **`Callable` se return value.** `Callable.call()` yahan `main` par `21` return karta hai; ise thread pool ke saath chalana agle chapter mein aayega.
 
-Aage pool task chalata hai. Concurrent map do fees rakhta hai. Do locks hamesha ek hi order mein liye jaate hain.
+Aage pool task chalata hai, concurrent map do fees rakhta hai, aur do locks hamesha ek hi order mein liye jaate hain.
 
 ## Practice
 
-1. `worker.run()` phir `worker.start()` aur `worker.join()`, aur runnable current thread ka naam print karta hai. Do lines kya hain?
+1. Aap `worker.run()`, phir `worker.start()` aur `worker.join()` call karte hain, aur `Runnable` current thread ka naam print karta hai. Do lines kya print hongi?
 
 :::answer
-main, phir Thread-0. run us thread ko use karta hai jisne use call kiya, jo main hai. start is program ki pehli extra thread banata hai, naam Thread-0. join us thread ka intezaar karta hai taaki doosra print main aage badhne se pehle ho. Naam stable hain kyunki har program apni process mein chalta hai.
+Pehle `main`, phir `Thread-0`. `run()` usi thread par chalta hai jisne use call kiya (`main`), jabki `start()` is program ka pehla extra thread (`Thread-0`) banata hai. `join()` lagane se `main` `Thread-0` ke print poora karne tak intezaar karta hai.
 :::
 
-2. Do threads ek gate pe `synchronized enter` call karti hain, phir dono join hoti hain, phir `inside()` print hota hai. Number kya hai?
+2. Do threads ek hi `Gate` object par `synchronized enter()` call karti hain, phir dono join hoti hain, aur uske baad `inside()` print hota hai. Output kya hoga?
 
 :::answer
-2. Har enter ek jodta hai, aur lock do jod ko ek write mein girne se rokta hai. Print main pe hai dono join ke baad, isliye updates ke beech nahi aata. Bina synchronized method wala gate count kho sakta hai. Yeh nahi khota.
+`2`. Har `enter()` `1` jodta hai, aur `synchronized` lock dono threads ko ek saath `0` padh kar ek doosre ka update overwrite karne se rokta hai. Kyunki `main` dono `join()` poore hone ke baad print karta hai, isliye final total hamesha `2` milta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-start aur run mein farak kya hai?
+start() aur run() mein kya farak hai?
 ---
-start runtime se kehta hai ki run nayi thread pe chale. run current thread pe ordinary method call hai. WhoRuns mein run main print karta hai aur start Thread-0. join nayi thread ka intezaar karta hai taaki doosri line output ka hissa ho. Ek hi Thread pe start do baar IllegalThreadStateException throw karta hai. Kaam phir chalana ho to naya Thread banao.
+`start()` JVM se kehta hai ki naya thread banakar us par `run()` chalaye, jabki `run()` ko seedha call karna current thread par ek normal method call hai. `WhoRuns` mein `worker.run()` `main` print karta hai aur `worker.start()` `Thread-0` (aur `join()` uska intezaar karta hai). Ek hi `Thread` par do baar `start()` call karne se `IllegalThreadStateException` aata hai; dubara chalane ke liye naya `Thread` banana padta hai.
 :::
 
 :::qa
-enter synchronized kyun hai?
+enter() ko synchronized kyun rakha gaya hai?
 ---
-inside = inside + 1 field padhta hai aur wapas likhta hai. Do threads dono purani value padh sakti hain aur dono wahi nayi value likh sakti hain, isliye ek entry gayab ho jati hai. enter pe synchronized poore method ke liye gate object ka lock rakhta hai. Doosri thread intezaar karti hai. Dono join ke baad count 2 hai. Doosre gate object ka doosra lock hai aur yeh field usse safe nahi hoti.
+`inside = inside + 1` ek read-modify-write step hai, single atomic operation nahi. Lock ke bina do threads ek saath `0` padh kar `1` likh sakti hain, jisse ek increment kho jata hai. `enter()` par `synchronized` lagane se poore method ke liye `Gate` object ka lock mil jata hai aur doosri thread ko intezaar karna padta hai, jisse dono joins ke baad count pakka `2` aata hai. Alag `Gate` object ka apna alag lock hota hai.
 :::
 
 :::qa
-Callable Runnable se alag kaise hai?
+Callable Runnable se kaise alag hai?
 ---
-Runnable.run void return karta hai aur checked exception throw nahi karta. Callable.call value return karta hai aur Exception throw kar sakta hai. CallNow main thread pe call karta hai aur 21 print karta hai, phir main. Call worker start nahi karta. ExecutorService, jo Callable submit karke Future return karta hai, agla chapter hai. Yeh chapter sirf interface aur seedha call dikhata hai.
+`Runnable.run()` `void` return karta hai aur checked exception throw nahi kar sakta, jabki `Callable.call()` ek value return kar sakta hai aur `Exception` throw kar sakta hai. `CallNow` mein `task.call()` seedha `main` par chalta hai aur `21` phir `main` print karta hai. Background thread par `Callable` chalane aur `Future` paane ke liye ise `ExecutorService` mein submit karte hain, jo agle chapter mein hai.
 :::
 
 :::qa
-Count print karne se pehle join kyun?
+Count print karne se pehle join() kyun call karte hain?
 ---
-start tab return karta hai jab thread schedule ho jaye, jab enter khatam ho tab nahi. Bina join ke main pe print dono add se pehle chal sakta hai, ya unke beech. join tab tak rukta hai jab tak us thread ka run return na kare. Do join, phir ek println, line 2 ko race ki jagah fact banate hain. Who-runs program bhi join karta hai taaki Thread-0 main khatam hone se pehle print ho.
+`start()` thread schedule hote hi return ho jata hai, `enter()` khatam hone ka intezaar nahi karta. Agar `main` bina `join()` ke print kare, to woh dono threads ke update se pehle ya beech mein chal sakta hai. Dono `join()` calls poori hone ke baad `inside()` print karne se pakka final value `2` milti hai.
 :::
 
 :::qa
-Thread pe method reference kya karta hai?
+Thread par gate::enter method reference kya karta hai?
 ---
-gate::enter bound reference hai. Gate chuna hai, aur thread uspe enter call karti hai. Yeh Runnable se milta hai, kyunki enter void return karta hai aur koi argument nahi leta. Yeh wahi idea hai jo method-references chapter mein System.out::println tha. Lock phir bhi synchronized method hai. Reference sirf yeh chunta hai ki kaun si method chale.
+`gate::enter` ek bound method reference hai jo us specific `gate` object se juda hai, isliye dono threads usi ek `gate` par `enter()` call karti hain. Kyunki `enter()` koi argument nahi leta aur `void` return karta hai, yeh `Runnable` ke `run()` signature se match karta hai. Thread safety ab bhi `enter()` ke `synchronized` hone se aati hai; method reference sirf target method batata hai.
 :::

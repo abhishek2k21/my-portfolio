@@ -55,7 +55,7 @@ Kaun sa chunoon? Range ya combined conditions (`&&` / `||`) ke liye `if`, aur ja
 
 ## Example
 
-Gate age padhti hai. Output guess karo jab typed age 17 ho.
+Yeh program age padh kar decide karta hai ki user vote de sakta hai ya nahi. Output guess karo jab input `17` ho.
 
 ```java VoteGate.java run stdin:17
 import java.util.Scanner;
@@ -80,9 +80,9 @@ public class VoteGate {
 Not yet
 ```
 
-`nextInt` 17 store karta hai. `17 >= 18` false hai, isliye `if` ka block chhoot jaata hai aur `else` chalta hai. File mein dono messages ka hona yeh nahi kehta ki dono chalenge. Sirf woh block chalta hai jiska test is dafe true nikla. 18 type karo to pehla message aata hai. Dono messages file mein hain. Ek chalta hai. Yahi point hai.
+`nextInt()` `17` store karta hai. Kyunki `17 >= 18` `false` hai, Java `if` block skip karke `else` block chalati hai. File mein dono messages likhe hone ka matlab yeh nahi ki dono chalenge—sirf matching branch chalti hai, aur `18` type karne par pehla message print hota hai.
 
-Mess board day number use karta hai. `day` 2 ho to line guess karo.
+Agle example mein hostel mess board day number ke hisaab se menu dikhata hai. Guess karo jab `day` `2` ho to kya print hoga.
 
 ```java MessMenu.java run
 public class MessMenu {
@@ -110,17 +110,17 @@ public class MessMenu {
 Tuesday: paneer
 ```
 
-`day` `case 2` se milta hai. Paneer ki line print hoti hai. `break` switch chhod deta hai. Monday ka case file mein pada rehta hai, par is run mein us tak pahunch hi nahi hoti. Monday print nahi hota. Paneer ke baad `break` hata do to program "Check the board" bhi print karega, kyunki fall-through aage badhta rehta hai. `default` doosri plate nahi hai. Woh day 3, 9, ya kisi aur number ka path hai jiska naam aapne nahi liya.
+`day` `case 2` se match karta hai, `"Tuesday: paneer"` print karta hai, aur `break` se `switch` ke bahar aa jaata hai. Agar aap `case 2` ke baad `break` hata do, to execution `default` mein gir kar `"Check the board"` bhi print kar degi. `default` kisi bhi aise number ko sambhalta hai jiska `case` nahi likha gaya.
 
 ### Khud try karo
 
-`age` 18 hai aur pehla test `if (age > 18)` hai. Else "Not yet" kahe to kya print hoga?
+`age` `18` hai aur condition `if (age > 18)` likhi hai, jabki `else` mein `"Not yet"` hai. Kya print hoga?
 
 :::answer
-"Not yet". `>` 18 ko shamil nahi karta. Is example mein vote ki umar `>= 18` hai. Ek nishaan raasta badal deta hai. `else` ko dosh dene se pehle operator padho.
+`"Not yet"` print hoga, kyunki `>` strict comparison hai aur `18` ko shaamil nahi karta. `>= 18` likhne par hi `18` pass hota hai—ek galat symbol boundary badal deta hai.
 :::
 
-74 kam se kam 40 hai, aur abhi 75 nahi, isliye andar wala `else` chalta hai. Ternary wahi pass sawal ek expression mein poochta hai.
+Is nested example mein `74` outer check (`>= 40`) pass karta hai lekin inner check (`>= 75`) fail karta hai, isliye andar wala `else` chalta hai. Neeche wala ternary expression wahi pass check ek line mein karta hai.
 
 ```java NestedGate.java run
 public class NestedGate {
@@ -149,67 +149,67 @@ pass
 pass
 ```
 
-Bahar wala test pehle chalta hai. Andar wala test sirf uske liye chalta hai jo pehle se andar hai. Ternary operators chapter ka chhota form hai, ek value ke liye, blocks ke nest ke liye nahi.
+Andar wala `if` tabhi chalta hai jab bahar wali condition `true` ho, jabki ternary operator `? :` ek expression mein do simple values mein se ek chunne ke liye behtar hai.
 
 ## Common mistakes
 
-- Condition ke andar `=` lagana. Aap `==` ya `>=` jaisi comparison chahte the.
-- Pehle chaudi range test karna aur patle block tak kabhi na pahunchna.
-- `switch` mein `break` bhoolna aur match ke baad har case print kar dena.
-- Braces chhod dena aur maan lena ki agla line ab bhi `if` ke andar hai. Woh nahi hai.
+- `if` condition mein `==` ya `>=` ki jagah `=` lagana: `=` assignment karta hai, comparison nahi.
+- `if / else if` chain mein broad condition ko narrow condition se pehle rakhna, jisse narrow block kabhi chal hi na paaye.
+- Classic `switch` mein `break` bhoolna, jisse execution neeche ke cases mein fall through ho jaati hai.
+- `if` blocks se curly braces `{ }` hatana aur maan lena ki agli indented line bhi `if` ke andar hai.
 
 ## Summary
 
-- **Choice.** Conditional ek block chalata hai aur baaki chhod deta hai, boolean ya mile hue case ke hisaab se.
-- **if.** Parentheses wala test true ho to agla block chalta hai.
-- **else.** `else` tab chalta hai jab `if` ka test false tha. `else if` ek aur test karta hai.
-- **switch.** `switch` milte `case` se shuru hota hai. `break` fall-through rokta hai.
-- **default.** `default` un values ko pakadta hai jinhe aapne list nahi kiya. Ranges ab bhi `if` ki hain.
+- **Choice:** Conditional `boolean` check ya `switch` value ke hisaab se ek matching block chalata hai aur baaki skip kar deta hai.
+- **`if`:** Tab apna block chalata hai jab parentheses mein likhi `boolean` condition `true` ho.
+- **`else` aur `else if`:** `else if` tab agla test karta hai jab pichle tests `false` hon, aur `else` bache hue sab cases sambhalta hai.
+- **`switch`:** Matching `case` pe jump karta hai, aur `break` agle cases mein fall-through rokta hai.
+- **`default`:** Kisi bhi unlisted value ko handle karta hai (ranges ke liye hamesha `if / else if` use karo).
 
-Aage ek block ek baar ki jagah kai baar chal sakta hai. Woh repeat loop hai. Yahan wali choice baad mein uske andar baith sakti hai.
+Agle chapter mein aap **loops** seekhoge, jinse ek hi code block ko ek baar ke bajaye kai baar repeat kiya jaata hai.
 
 ## Practice
 
-1. Age 20 ko vote karna chahiye. Code kehta hai `if (age > 20)`. Kya badloge, aur aaj 20 kya karta hai?
+1. Age 20 ko vote karne ki permission milni chahiye, lekin code mein `if (age > 20)` likha hai. Kya badloge, aur abhi 20 pe kya hota hai?
 
 :::answer
-Agar 20 kaafi hai to `>` ko `>=` karo. Aaj 20 test fail karta hai aur doosri branch leta hai. 21 pass karega. Program ka baaki hissa theek ho sakta hai jab boundary galat ho.
+`>` ko `>=` kar do. Abhi `20 > 20` `false` hota hai, isliye 20 `else` branch mein chala jaata hai jabki 21 pass hota hai.
 :::
 
-2. Day 1 pe `switch` Monday bhi print karta hai aur Tuesday bhi. Kya gayab hai?
+2. Day 1 pe `switch` Monday aur Tuesday dono print kar raha hai. Kya missing hai?
 
 :::answer
-Monday ke print ke baad `break`. Bina uske execution Tuesday ke case mein girti hai aur use bhi print karti hai. `case 2` se pehle `break` lagao. Agar day sach mein 1 tha to `default` wajah nahi hai.
+`case 1` ke end pe `break;` statement missing hai. Bina `break` ke execution seedha `case 2` mein gir jaati hai aur Tuesday bhi print kar deti hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-if aur switch mein farak kya hai?
+if aur switch mein kya farak hai?
 ---
-`if` boolean test karta hai, isliye ranges aur `&&` `||` wali conditions likh sakta hai. `switch` ek value ko labelled cases se milata hai. Day code ya status ke liye `switch` use karo. "Umar kam se kam 18" ya "fee paid aur photo match" ke liye `if` use karo.
+`if` koi bhi `boolean` expression test karta hai—isliye ranges aur `&&`/`||` wali conditions ke liye sahi hai—jabki `switch` ek single discrete value (jaise day code ya status) ke matching `case` pe jump karta hai.
 :::
 
 :::qa
-Fall-through kya hai?
+Fall-through kya hota hai?
 ---
-Classic `switch` mein match ke baad JVM agle case mein jaati rehti hai jab tak aap `break` ya `return` na karo. Yahi fall-through hai. Yeh jaan boojh kar ho sakta hai aur menu mein aksar bug hota hai. Naya switch expression, baad ka chapter, aise nahi girta.
+Classic `switch` mein ek `case` match hone ke baad execution lagatar neeche ke cases mein chalti rehti hai jab tak `break` ya `return` na mile. Isi ko fall-through kehte hain—yeh kabhi jaan-boojh kar use hota hai par aksar `break` bhoolne ki wajah se bug hota hai. (Modern switch expressions mein yeh nahi hota.)
 :::
 
 :::qa
 Kya if ki condition int ho sakti hai?
 ---
-Nahi. Woh `boolean` honi chahiye. `age` jab `int` ho to `if (age)` compile nahi hota. `if (age >= 18)` likho. Kuch languages 0 ko false maanti hain. Java nahi maanti.
+Nahi. Java `if (...)` ke andar strictly `boolean` maangta hai, isliye `int` variable pe `if (age)` compile nahi hota—aapko `if (age >= 18)` jaisa comparison likhna padta hai.
 :::
 
 :::qa
 Kya else if hamesha if ke baad chalta hai?
 ---
-Nahi. `else if` tab chalta hai jab pehle tests false the aur iska apna test true hai. Pehla `if` chal gaya to chain ka baaki hissa chhoot jaata hai. Tests ka order aisa rakho ki pehla true wahi path ho jo aap chahte ho.
+Nahi. `else if` tabhi check hota hai jab usse pehle wali sabhi `if` aur `else if` conditions `false` rahi hon. Jaise hi ek branch `true` hoti hai, chain ka baaki hissa skip ho jaata hai.
 :::
 
 :::qa
-default kahan baithe, aur kya zaroori hai?
+switch mein default kahan rakhte hain, aur kya yeh zaroori hai?
 ---
-`default` optional hai. Use wahan rakho jahan padhne wala "inme se koi nahi" expect kare, aksar aakhir mein, aur doosron ki tarah `break` karo. Bina `default` ke jis value ka case nahi, woh kuch nahi karti. Menu mein kuch na hona aksar "board dekho" se bura hai.
+`default` optional hai aur aam taur par `switch` ke end mein (apne `break` ke saath) unexpected values handle karne ke liye rakha jaata hai. Bina `default` ke, unmatched value pe kuch bhi nahi chalta.
 :::

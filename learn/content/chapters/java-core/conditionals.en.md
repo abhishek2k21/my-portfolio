@@ -55,7 +55,7 @@ Which one should I pick? Use `if` for ranges or combined conditions (`&&` / `||`
 
 ## Example
 
-The gate reads an age. Guess the output when the typed age is 17.
+This program reads an age and decides whether the person can vote. Guess the output when the input is `17`.
 
 ```java VoteGate.java run stdin:17
 import java.util.Scanner;
@@ -80,9 +80,9 @@ public class VoteGate {
 Not yet
 ```
 
-`nextInt` stores 17. `17 >= 18` is false, so the `if` block is skipped and `else` runs. Both messages sitting in the file does not mean both run. Only the block whose test is true this time runs. Type 18 and the first message appears. Both messages are in the file. One runs. That is the point.
+`nextInt()` stores `17`. Because `17 >= 18` is `false`, Java skips the `if` block and runs the `else` block instead. Even though both print statements live in the file, only the matching branch runs—typing `18` runs the first branch and skips `else`.
 
-The mess board uses a day number. Guess the line when `day` is 2.
+Next, a hostel mess board maps a day number to a menu using `switch`. Guess the output when `day` is `2`.
 
 ```java MessMenu.java run
 public class MessMenu {
@@ -110,17 +110,17 @@ public class MessMenu {
 Tuesday: paneer
 ```
 
-`day` matches `case 2`. The paneer line prints. `break` leaves the switch. Monday's case stays in the file, but this run never reaches it. Monday is not printed. Remove the `break` after paneer and the program also prints "Check the board", because fall-through keeps going. `default` is not a second plate. It is the path for day 3, 9, or any number you did not name.
+`day` matches `case 2`, prints `"Tuesday: paneer"`, and hits `break` to exit the `switch`. If you removed the `break` after `case 2`, execution would fall through into `default` and print `"Check the board"` as well. `default` handles any day number that doesn't match an explicit `case`.
 
 ### Try it yourself
 
-`age` is 18 and the first test is `if (age > 18)`. If the else says "Not yet", what prints?
+`age` is `18` and the condition is written as `if (age > 18)`, with `"Not yet"` in the `else` block. What prints?
 
 :::answer
-"Not yet". `>` does not include 18. In this example the voting age is `>= 18`. One symbol changes the path. Read the operator before you blame `else`.
+`"Not yet"` prints, because `>` is strict and does not include `18`. Using `>= 18` includes `18` itself—one wrong comparison symbol changes the boundary.
 :::
 
-74 is at least 40, and it is not yet 75, so the inner `else` runs. The ternary asks the same pass question in one expression.
+In this nested example, `74` passes the outer check (`>= 40`) and fails the inner check (`>= 75`), so the inner `else` runs. The ternary expression at the bottom checks the same pass condition in a single line.
 
 ```java NestedGate.java run
 public class NestedGate {
@@ -149,37 +149,37 @@ pass
 pass
 ```
 
-The outer test runs first. The inner test runs only for a value that is already inside. The ternary is the short form from the operators chapter, for one value, not for nesting blocks.
+The inner `if` runs only when the outer condition is `true`, whereas the ternary operator `? :` is best kept for picking between two simple values in one expression.
 
 ## Common mistakes
 
-- Using `=` inside the condition. You wanted a comparison such as `==` or `>=`.
-- Testing a wide range first, so the narrow block is never reached.
-- Forgetting `break` in a `switch` and printing every case after the match.
-- Dropping the braces and assuming the next line is still inside the `if`. It is not.
+- Using `=` inside an `if` condition instead of `==` or `>=`: `=` is assignment, not comparison.
+- Placing a wide condition before a narrow one in an `if / else if` chain, causing the narrow branch to be unreachable.
+- Forgetting `break` inside a classic `switch`, causing execution to fall through into subsequent cases.
+- Omitting curly braces `{ }` on `if` blocks and assuming a second indented line still belongs to the `if`.
 
 ## Summary
 
-- **Choice.** A conditional runs one block and skips the rest, based on a boolean or a matched case.
-- **if.** If the test in parentheses is true, the next block runs.
-- **else.** `else` runs when the `if` test was false. `else if` tries one more test.
-- **switch.** `switch` starts at the matching `case`. `break` stops fall-through.
-- **default.** `default` catches values you did not list. Ranges are still `if`.
+- **Choice:** A conditional executes one matching branch and skips the others based on a `boolean` check or a `switch` value.
+- **`if`:** Runs its block when the `boolean` condition in parentheses is `true`.
+- **`else` and `else if`:** `else if` tests another condition when earlier ones were `false`, and `else` catches everything remaining.
+- **`switch`:** Jumps to the matching `case`, and `break` prevents falling through into the next case.
+- **`default`:** Handles any value not listed in a `case` (use `if / else if` for ranges).
 
-Next, a block can run many times instead of once. That repeat is a loop. The choice from this chapter can sit inside it later.
+Next, you will learn **loops**, which let you repeat a block of code many times instead of running it just once.
 
 ## Practice
 
-1. Age 20 should be allowed to vote. The code says `if (age > 20)`. What do you change, and what does 20 do today?
+1. Age 20 should be allowed to vote, but the code says `if (age > 20)`. What do you change, and what happens for age 20 right now?
 
 :::answer
-If 20 is enough, change `>` to `>=`. Today 20 fails the test and takes the other branch. 21 would pass. The rest of the program can be fine when the boundary is wrong.
+Change `>` to `>=`. Right now, `20 > 20` evaluates to `false`, so age 20 falls into the `else` branch while 21 passes.
 :::
 
-2. On day 1 the `switch` prints Monday and also Tuesday. What is missing?
+2. On day 1, a `switch` prints both Monday and Tuesday. What is missing?
 
 :::answer
-`break` after Monday's print. Without it, execution falls into Tuesday's case and prints that too. Put `break` before `case 2`. If the day really was 1, `default` is not the cause.
+A `break;` statement at the end of `case 1`. Without `break`, execution falls straight into `case 2` and runs Tuesday's print statement too.
 :::
 
 ## Interview Q&A
@@ -187,29 +187,29 @@ If 20 is enough, change `>` to `>=`. Today 20 fails the test and takes the other
 :::qa
 What is the difference between if and switch?
 ---
-`if` tests a boolean, so it can write ranges and conditions with `&&` and `||`. `switch` matches one value to labelled cases. Use `switch` for a day code or a status. Use `if` for "age at least 18" or "fee paid and photo matches."
+`if` evaluates any `boolean` expression—making it right for ranges and combined conditions using `&&` and `||`—whereas `switch` jumps to a `case` matching a single discrete value (like a day code or status).
 :::
 
 :::qa
 What is fall-through?
 ---
-In a classic `switch`, after a match the JVM keeps going into the next case until you `break` or `return`. That is fall-through. It can be deliberate, and in a menu it is usually a bug. The newer switch expression, a later chapter, does not fall through.
+In a classic `switch`, once a `case` matches, execution continues sequentially into the following cases until it hits a `break` or `return`. That behaviour is called fall-through; it is occasionally intentional, but usually a bug when `break` is forgotten. (Modern switch expressions, covered later, do not fall through.)
 :::
 
 :::qa
-Can the condition of an if be an int?
+Can the condition of an if statement be an int?
 ---
-No. It must be a `boolean`. When `age` is an `int`, `if (age)` does not compile. Write `if (age >= 18)`. Some languages treat 0 as false. Java does not.
+No. Java strictly requires a `boolean` inside `if (...)`, so `if (age)` where `age` is an `int` fails to compile—you must write an explicit comparison like `if (age >= 18)`.
 :::
 
 :::qa
 Does else if always run after if?
 ---
-No. `else if` runs when the earlier tests were false and its own test is true. If the first `if` ran, the rest of the chain is skipped. Order the tests so the first true one is the path you want.
+No. `else if` is only evaluated when all preceding `if` and `else if` conditions were `false`. As soon as one branch is `true`, the rest of the chain is skipped.
 :::
 
 :::qa
-Where does default sit, and is it required?
+Where does default sit in a switch, and is it required?
 ---
-`default` is optional. Put it where a reader expects "none of these," often at the end, and `break` like the others. Without `default`, a value with no case does nothing. In a menu, doing nothing is often worse than "check the board."
+`default` is optional and is conventionally placed at the end of the `switch` (with its own `break`) to handle unexpected values. Without `default`, an unmatched value simply does nothing.
 :::

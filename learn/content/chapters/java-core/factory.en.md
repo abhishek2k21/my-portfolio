@@ -48,7 +48,7 @@ Which one should you pick? Pick the factory when the class name should stay hidd
 
 ## Example
 
-There are two words, `veg` and `egg`. Before you look at the output, guess the first line, and whether `main` writes `new VegThali`.
+Given `"veg"` and `"egg"`, predict the first printed line and check whether `main` ever calls `new VegThali()`.
 
 ```java ThaliOrder.java run
 public class ThaliOrder {
@@ -94,9 +94,9 @@ veg
 egg
 ```
 
-`make("veg")` is not `egg`, so a `VegThali` is created and `kind` returns `veg`. `make("egg")` creates an `EggThali` and `kind` returns `egg`. There is no `new VegThali` inside `main`. The `new` is inside `ThaliFactory.make`. The caller only sends a word and prints `kind`.
+`ThaliFactory.make("veg")` creates a `VegThali` whose `kind()` returns `veg`, and `make("egg")` creates an `EggThali` whose `kind()` returns `egg`. All `new` calls stay inside `ThaliFactory.make`, so `main` only passes a string and reads `kind()`.
 
-The second program asks through `serve`. Before you look at the output, guess whether the first line is `egg` or `veg`.
+The second program delegates creation through `serve`. Predict whether the first line is `egg` or `veg`.
 
 ```java EggPlate.java run
 public class EggPlate {
@@ -144,68 +144,68 @@ egg
 veg
 ```
 
-`serve("egg")` gets an egg plate from the factory, so the first line is `egg`. `serve("veg")` gets a veg plate, so the second line is `veg`. There is no `new VegThali` inside `serve`. The order is the order of the words the caller sent. `make` decides the class.
+`serve("egg")` prints `egg` and `serve("veg")` prints `veg` without ever mentioning `VegThali` or `EggThali`, because `ThaliFactory.make` handles the selection based on the argument passed in.
 
-Try it yourself. Which class does `make("vegg")` create, and what does `kind` return?
+Try it yourself: which class does `ThaliFactory.make("vegg")` instantiate, and what does `kind()` return?
 
 :::answer
-`vegg` is not equal to `egg`, so `make` creates a `VegThali` and `kind` returns `veg`. A typo quietly becomes veg. The factory on this page does not throw. If a bad name must be rejected, the check belongs in `make`. The caller still does not write `new VegThali`.
+Because `"vegg"` does not equal `"egg"`, `make` falls through to `new VegThali()` and `kind()` returns `veg`. This simple factory silently defaults unknown names to veg instead of throwing; if invalid names should be rejected, add validation inside `make` while keeping callers free of `new VegThali()`.
 :::
 
 ## Common mistakes
 
-- Leaving `new VegThali` in the caller, so every new class opens every call site.
-- Casting outside `make` and grabbing the concrete class again.
-- Treating every non-egg name as veg, and reading a typo as a separate plate.
-- Treating the factory as Strategy. Strategy swaps a rule. A factory creates an object.
-- Calling the extra call faster or cheaper than `new`. The reason is hiding the name.
+- Leaving direct `new VegThali()` calls in callers, forcing you to edit every call site when a new thali type is added.
+- Casting the returned `Thali` back to a concrete class outside `make`, which exposes the concrete type again.
+- Treating a lenient default fallback as validation—here any typo other than `"egg"` silently becomes `VegThali`.
+- Confusing Factory with Strategy: Strategy swaps a behavior object the caller holds, whereas Factory creates and returns a new object.
+- Claiming a factory is faster or cheaper than `new`; it still allocates one object and adds one method call for decoupling.
 
 ## Summary
 
-- **Hidden new.** A factory method keeps `new` of the concrete class in one place, and the caller receives a ready object.
-- **Words.** `make("veg")` returns `veg` and `make("egg")` returns `egg`. `main` does not write `new VegThali`.
-- **serve.** `serve` only calls `make` and `kind`, so the class name is not in that method.
-- **Typo.** A name that is not `egg` becomes veg, because this factory does not throw.
-- **Not speed.** Both paths create one plate. The extra call is not a faster `new`.
+- **Centralized creation.** `ThaliFactory.make` hides concrete `new` calls in one place and returns a `Thali` interface.
+- **Clean callers.** `make("veg")` returns `veg` and `make("egg")` returns `egg`, while `main` never writes `new VegThali()`.
+- **Decoupled `serve`.** `serve` only calls `make(name).kind()`, so adding a new concrete class does not require editing `serve`.
+- **Lenient fallback.** Any input other than `"egg"` defaults to `VegThali` unless `make` explicitly throws on unknown names.
+- **Decoupling over speed.** Both approaches allocate one plate; the factory trades one extra call to keep concrete class names out of callers.
 
 The next chapter is Singleton, where a static field creates one shared object when the class loads.
 
 ## Practice
 
-1. What are the two lines of `ThaliOrder`, and which method writes `new VegThali`?
+1. What are the two lines printed by `ThaliOrder`, and where is `new VegThali()` written?
 
 :::answer
-The lines are `veg` and `egg`. `make("veg")` creates a `VegThali` and `make("egg")` creates an `EggThali`. `new VegThali` is not in `main`. It is inside `ThaliFactory.make`, on the branch that is not `egg`. The caller prints `kind`.
+It prints `veg` followed by `egg`. `make("veg")` returns a `VegThali` and `make("egg")` returns an `EggThali`. The `new VegThali()` call lives inside `ThaliFactory.make` rather than `main`, so `main` only passes the name and prints `kind()`.
 :::
 
-2. Why is `VegThali` not written inside `serve`, and what does `make("vegg")` return?
+2. Why is `VegThali` never mentioned inside `serve`, and what does `make("vegg")` return?
 
 :::answer
-`serve` asks the factory for an object and calls `kind`. The class name stays inside `make`, so a new class does not open `serve`. `vegg` is not `egg`, so the result is `veg`. That branch is loose. If a bad name must stop, the factory has to throw.
+`serve` delegates object creation to `ThaliFactory.make(name)` and calls `kind()` on the `Thali` interface, keeping concrete class names isolated inside `make` so new thali types do not affect `serve`. Calling `make("vegg")` returns `veg` because `"vegg"` does not match `"egg"` and falls through to `new VegThali()`—to reject typos, `make` would need to throw an exception.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does a factory method hide, and what does the caller write?
+What does a factory method hide, and what does the caller see?
 ---
-A factory method hides new of the concrete class and returns a ready object. The caller holds a Thali, sends veg or egg to make, and prints kind. main does not write new VegThali. A new class changes make and does not change serve. This is not a library.
+A factory method hides the concrete `new` calls (`new VegThali()`, `new EggThali()`) and returns a ready object typed as the shared `Thali` interface. Callers pass `"veg"` or `"egg"` to `ThaliFactory.make` and call `kind()` without ever naming `VegThali`, so adding new concrete classes only updates `make`.
 :::
 
 :::qa
-Where does make decide between egg and veg?
+How does make choose between EggThali and VegThali?
 ---
-The decision is inside ThaliFactory.make. When the name is egg, the method creates an EggThali. For every other name it creates a VegThali. The if is not in the caller. That is why ThaliOrder prints veg and then egg. EggPlate prints egg first, because serve received that word first.
+Inside `ThaliFactory.make`, `"egg".equals(name)` returns `new EggThali()`, and all other inputs fall through to `new VegThali()`. Keeping that conditional inside `make` rather than in callers is why `ThaliOrder` prints `veg` then `egg` and `EggPlate` prints `egg` then `veg` based solely on the argument order.
 :::
 
 :::qa
-How is a factory different from Strategy?
+How is Factory different from Strategy?
 ---
-Strategy is the shape from the previous chapter. There the caller already holds a rule object and the reference swaps. A factory creates the object. The caller sends a word and receives a plate. Both use an interface, but the job is different. Do not write a factory only because Strategy came earlier.
+In Strategy, the caller holds a behavior object behind an interface and swaps rules (such as swapping `Discount` implementations). In Factory, the caller asks for an object by name or key and receives a newly created instance. Both rely on interfaces, but one swaps behavior while the other centralizes object creation.
 :::
 
 :::qa
-Why does a typo become veg, and why is the call not faster?
+Why does a typo like "vegg" return veg, and is a factory faster than new?
 ---
-make returns an EggThali only for egg. vegg is not equal to that word, so the branch falls through to VegThali and kind returns veg. This page does not throw. The factory is one extra call and it creates one plate. It is not faster or cheaper than a direct new. The reason is to take the class name off the caller.
+Because `make` only checks `"egg".equals(name)` and defaults everything else to `new VegThali()`, `"vegg"` silently returns `veg` unless you add strict validation that throws. A factory is not faster or cheaper than `new`—it creates the same plate object plus one extra method call, solely to decouple callers from concrete class names.
 :::

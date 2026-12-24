@@ -90,9 +90,9 @@ Kaun sa chunoon? Dono mein se ek nahi chunte—hamesha **pehle compile, phir run
 
 ## Example
 
-Aap lab mein ho. Screen khali hai. Aap ek sentence chahte ho. Woh sentence dikhaye ki kit ne aapki file sun li.
+Maan lo aap lab mein ho, screen khali hai, aur aap bas ek sentence print karke dekhna chahte ho ki JDK aapki file ko compile aur run kar paa raha hai.
 
-Output guess karo. Program ek greeting print karta hai. Aur kuch nahi.
+Pehle output guess karo: yeh program sirf ek greeting print karta hai aur kuch nahi.
 
 ```java HelloCampus.java run
 public class HelloCampus {
@@ -109,11 +109,11 @@ public class HelloCampus {
 Hello, campus
 ```
 
-Line se line padho. `public class HelloCampus` program ka naam hai. Yeh naam file se milna chahiye. `main` woh method hai jise chalane wala program dhundhta hai. Quotes ke andar ka text wahi hai jo dikhta hai. Koi hisaab nahi hota.
+Line by line dekho: `public class HelloCampus` program ka naam hai, jo file ke naam (`HelloCampus.java`) se bilkul match hona chahiye. `main` woh entry-point method hai jise launcher dhoondhta hai, aur quotes ke andar likha text bina kisi extra calculation ke screen pe print ho jaata hai.
 
-Quotes badal kar compile bhool gaye to purani class file purana sentence print karti rahegi. Har edit ke baad compile karo. Phir run karo.
+Agar aap quotes ke andar ka text badal kar dobara compile karna bhool jaate ho, to purani `.class` file purana hi sentence print karti rahegi—isliye har edit ke baad pehle compile karo, phir run karo.
 
-Doosri file check karti hai ki do lines dono aati hain. Phir guess karo. Upar kaun sa sentence hai?
+Doosri file check karti hai ki do `println` statements order mein print hoti hain ya nahi. Guess karo upar kaun si line aayegi.
 
 ```java ReadyCheck.java run
 public class ReadyCheck {
@@ -132,45 +132,45 @@ JDK is on this machine
 First program ran
 ```
 
-Pehla `println` apni line khatam karta hai. Phir doosra shuru hota hai. Screen pe order file ka order hai. Doosre program ka poora sabak yahi hai.
+Pehla `println` apni line khatam karta hai aur phir doosra shuru hota hai—screen pe lines ka order file mein likhe order ke bilkul barabar hota hai.
 
 ### Khud try karo
 
-`Hello, campus` ko apne sheher se badlo. Phir se compile karo. Phir chalao. Purani greeting ab bhi dikhe to kya karna hai?
+`Hello, campus` ko apne sheher ke naam se badlo, dobara compile karo, aur run karo. Agar purani greeting ab bhi dikhe to kya karna hoga?
 
 :::answer
-File save karo. `javac HelloCampus.java` phir se chalao. Phir `java HelloCampus` chalao. Jo cheez chalti hai woh class file hai. Source edit karke compile na karo to purani class file wahi rehti hai. Isliye purani greeting rukti hai.
+File save karo, `javac HelloCampus.java` dobara chalao, aur phir `java HelloCampus` chalao. Kyunki `java` compiled `.class` file ko chalata hai, source edit karke compile na karne par purani `.class` file hi chalti rehti hai.
 :::
 
 ## Common mistakes
 
-- `java HelloCampus.java` ko galti samajhna. Java 11 se yeh single-file launch legal hai. Yeh ek file ka shortcut hai. Asli path ab bhi `javac` hai, phir `java HelloCampus`. Asal program mein ek se zyada file hoti hai.
-- Public class `Hello` ko `hello.java` mein save karna. Capital naam ka hissa hai. File match karni chahiye.
-- IDE ke teer pe bharosa karna jab terminal mein `javac` hi nahi. Terminal compile na kare to button setup ki galti chhupa raha hai.
-- Source edit karke bina compile run karna. Purani `.class` file mein purana text hai.
+- `java HelloCampus.java` ko error samajh lena: Java 11 ke baad se ek single file ko seedha chalana legal hai, lekin yeh sirf ek shortcut hai; asli workflow `javac` ke baad `java` hi rehta hai kyunki real projects mein kai files hoti hain.
+- `public class Hello` ko `hello.java` naam se save karna: Java case-sensitive hai, isliye capital letters naam ka hissa hain aur file ka naam exact match hona chahiye.
+- Terminal mein `javac` na hone par bhi IDE ke Run button pe bharosa karna: agar terminal compile nahi kar paa raha, to IDE sirf aapke broken `PATH` ya JDK setup ko chhupa raha hai.
+- Source edit karke bina recompile kiye `java` chalana: purani `.class` file mein abhi bhi purana code hi hota hai.
 
 ## Summary
 
-- **Proof.** Hello World ek printed line hai. Woh dikhati hai ki JDK 21 aapki file compile aur run kar sakta hai.
-- **Kit.** Ek JDK 21 install karo. Naye terminal mein `java -version` aur `javac -version` dekho. Dono 21 kahen.
-- **Editor.** IDE wahi tools bulati hai. Button fail ho to terminal check hai.
-- **Naam.** Public class ka naam aur file ka naam milte hain. Capital letters bhi milte hain.
-- **Commands.** `javac HelloCampus.java` class file banati hai. `java HelloCampus` use chalati hai.
+- **Proof:** Hello World ek printed line hai jo prove karti hai ki JDK 21 aapki machine pe file ko compile aur run kar sakta hai.
+- **Kit:** Ek JDK 21 install karo aur naye terminal mein `java -version` wa `javac -version` dono check karo—dono 21 dikhane chahiye.
+- **Editor:** IDE peeche wahi tools chalata hai, isliye jab Run button fail ho to terminal hi aapka ground-truth check hai.
+- **Names:** `public class` ka naam aur `.java` file ka naam capital letters samet exact match hone chahiye.
+- **Commands:** `javac HelloCampus.java` `.class` file banata hai, aur `java HelloCampus` use chalata hai.
 
-Aage aap dekho ge ki yeh do commands ek doosre ko kya deti hain. Source aapki file hai. Bytecode beech ki file hai jo compiler likhta hai. JVM woh program hai jo use chalata hai. Greeting reh sakti hai. Agle chapter mein yahi flow hai.
+Agle chapter mein aap dekhoge ki yeh dono commands ek doosre ko kya pass karti hain: aapka `.java` source beech ke **bytecode** mein badalta hai, aur **JVM** us bytecode ko chalata hai.
 
 ## Practice
 
-1. `java -version` 21 dikhata hai, aur `javac` nahi milta. Kya toota hai, aur kya madad nahi karega?
+1. `java -version` 21 dikhata hai, lekin `javac` nahi mil raha. Kya toota hai, aur kya karne se madad nahi milegi?
 
 :::answer
-Compiler path pe nahi hai, ya install mein woh aaya hi nahi. Hello World compile nahi hoga. Editor dobara utarne se `javac` nahi aata. JDK 21 install karo. Naya terminal kholo. Dono commands mein 21 dekho. Uske baad class likho.
+Ya to JDK ka `bin` folder aapke `PATH` mein nahi hai, ya sirf runtime installed hai (poora JDK nahi)—isliye Hello World compile nahi ho sakta. Code editor dobara install karne se `javac` nahi aayega; JDK 21 install karo, `bin` folder ko `PATH` mein jodo, naya terminal kholo, aur dono commands mein 21 verify karo.
 :::
 
-2. File `HelloCampus.java` hai, andar `public class Hellocampus` hai, aur `javac` complaint karta hai. Kya rename karoge?
+2. File ka naam `HelloCampus.java` hai, andar `public class Hellocampus` likha hai, aur `javac` error de raha hai. Kya rename karoge?
 
 :::answer
-Class aur file ko same banao, capital letters ke saath. Ya class ko `HelloCampus` karo. Ya file ko `Hellocampus` se milao. Java in spellings ko alag naam maanti hai. Naam mil jaayein to phir se compile karo.
+Class aur file ke naam ko capital letters samet exact match karo—ya to class ko `HelloCampus` kar do, ya file ko `Hellocampus.java` naam de do. Java alag capitalization ko bilkul alag naam maanti hai, isliye dono match hone ke baad dobara compile karo.
 :::
 
 ## Interview Q&A
@@ -178,29 +178,29 @@ Class aur file ko same banao, capital letters ke saath. Ya class ko `HelloCampus
 :::qa
 JDK sahi install hai, iska sabse chhota proof kya hai?
 ---
-Ek program jo ek line print kare. `javac FileName.java` safal ho. Phir `java FileName` wahi line dikhaye jo aapne likhi. Version number mein 21 hona kahani ko sahara deta hai. Printed line proof hai ki compile aur run dono hue.
+Ek program jo compile ho kar ek line print kare: `javac FileName.java` safal hona chahiye aur `java FileName` aapka likha text print kare. `-version` sirf 21 installed hona dikhata hai, jabki printed line prove karti hai ki compile aur run dono kaam kar rahe hain.
 :::
 
 :::qa
-File ka naam public class se kyun milna chahiye?
+File ka naam public class se kyun match hona chahiye?
 ---
-Compiler public class ke naam se faisla karta hai ki use kaun si file chahiye. `public class HelloCampus` file `HelloCampus.java` mein rahegi. Alag capital alag naam hai. Seekhte waqt ek file mein ek public class rakho, taaki match saaf dikhe.
+Compiler `public class` ke naam se hi decide karta hai ki use kaun si `.java` file chahiye, isliye `public class HelloCampus` exact capitalization ke saath `HelloCampus.java` mein hi honi chahiye. Seekhte waqt ek file mein ek `public class` rakhna is match ko saaf rakhta hai.
 :::
 
 :::qa
-Command line pe javac aur java mein farak kya hai?
+Command line pe javac aur java mein kya farak hai?
 ---
-`javac` source padhta hai. Rules poore hon to woh `.class` file likhta hai. `java` us class ko chalata hai. `javac` ko file ka naam dete ho. `java` ko class ka naam dete ho, `.class` ke bina. IDE ka Run isi jodi ko bulata hai.
+`javac` aapka `.java` source padh kar errors na hone par `.class` file banata hai, jabki `java` JVM start karke us compiled class ko chalata hai. `javac` ko `.java` file ka naam dete hain aur `java` ko sirf class ka naam (bina `.class` ke)—IDE ka Run button bhi yahi pair chalata hai.
 :::
 
 :::qa
-IDE error dikhaye aur terminal compile kar de. Kis pe bharosa?
+IDE error dikhaye aur terminal compile kar de, to kis pe bharosa karein?
 ---
-Pehle hafte terminal pe bharosa karo. IDE purane JDK pe point kar rahi ho sakti hai. Ya file save nahi hui. Saved file pe `javac` sach hai. Woh chal jaaye to IDE ko wahi JDK 21 dikhao. Teer shortcut hai. Doosri language nahi.
+Terminal pe bharosa karo. IDE kisi purane JDK pe point kar raha ho sakta hai ya file save na hui ho, jabki saved file pe `javac` chalana hi ground truth hai. Terminal mein compile hone ke baad IDE ko usi JDK 21 pe point kar do.
 :::
 
 :::qa
-String badli aur purana text ab bhi print ho raha hai. Kyun?
+String badli aur purana text ab bhi print ho raha hai—kyun?
 ---
-Source badla. Class file nahi badli. `java` aakhri safal compile ki class file chalata hai. Save karo. `javac` phir se chalao. Phir `java` chalao. Compile chhodo to aap kal ka program dekh rahe ho.
+Aapki `.java` source file badli hai, `.class` file nahi—`java` hamesha aakhri successful compile wali `.class` file chalata hai. File save karo, `javac` dobara chalao taaki nayi `.class` file bane, aur phir `java` chalao.
 :::

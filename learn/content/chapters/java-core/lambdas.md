@@ -43,7 +43,7 @@ Chhota behaviour lambda se pass karo. Naam madad kare to named method rakho. Sta
 
 ## Example
 
-Hello, phir fee. Dono lines guess karo.
+Pehle lambdas ki madad se user ko greet karte hain aur ek fee calculate karte hain. Dono output lines guess karein.
 
 ```java LambdaGreet.java run
 public class LambdaGreet {
@@ -73,11 +73,11 @@ Hello, Meera
 50
 ```
 
-`greet` ek lambda hai. `greet.hello("Meera")` use chalata hai. Parameter `name` `Meera` hai. Result string `"Hello, Meera"` hai. `fee` 40 hai. Use dubara assign nahi kiya. Isliye `charge` use padh sakta hai. 40 + 10 = 50. Agli line `fee = 0` hoti to lambda compile nahi hota. Fix yeh hai: `fee` ko waise hi rakho. Ya fee ko parameter banao, capture chhod do.
+Yahan `greet` `Greeting.hello` ko lambda ke roop mein implement karta hai, isliye `greet.hello("Meera")` `"Hello, Meera"` return karta hai. Aage `fee` `40` hai aur use dubara assign nahi kiya gaya hai, isliye woh effectively final hai aur `charge` use capture karke `40 + 10 = 50` return kar sakta hai. Agar baad mein `fee = 0` likh diya jaaye toh code compile nahi hoga—ya toh `fee` ko na badlein ya use parameter ke roop mein pass karein.
 
-Anonymous form lambi thi. Woh bhi wahi hello print karti thi. Aap use dekh chuke ho. Lambda wahi program hai. Class ki lambi lines nahi hain. Interface `Greeting` nahi badla.
+Dekhein ki anonymous class wale tareeke (`AnonGreet`) se yeh kitna chhota hai, jabki `Greeting` interface bilkul wahi hai.
 
-Doosra interface pass marks check karta hai. Body ek comparison hai. Class nahi.
+Ab ek doosra single-method interface `Pass` dekhte hain, jiski body ek simple boolean comparison hai.
 
 ```java LambdaPass.java run
 public class LambdaPass {
@@ -101,75 +101,75 @@ true
 false
 ```
 
-40 barabar hai. Isliye pehli line true hai. 39 chhota hai. Isliye doosri line false hai. `Pass` ka ek hi method `ok` hai. Isliye lambda legal hai. Do abstract methods hote to yeh assign compile nahi hota.
+`40` pass line ke barabar hai isliye `pass.ok(40)` `true` deta hai, jabki `39` kam hai isliye `pass.ok(39)` `false` deta hai. Kyunki `Pass` mein sirf ek abstract method (`ok`) hai, lambda bilkul sahi fit hota hai; doosra abstract method jodne par compile error aa jayega.
 
-Khud try karo. `fee` 40 hai aur lambda `extra -> fee + extra` hai. `total(10)` call ho chuka hai. Kya print hota hai, aur lambda banne se pehle `fee` dubara assign karo to kya hota hai?
+Khud try karo: `fee` `40` hai aur lambda `extra -> fee + extra` hai. `total(10)` kya print karega, aur lambda banane se pehle `fee` dubara assign karne par kya hoga?
 
 :::answer
-50. Lambda 40 padhta hai aur 10 jodta hai. Lambda se pehle fee dubara assign ho to file compile nahi hoti. Local effectively final hona chahiye. fee ko parameter banana capture se bachata hai.
+Yeh `50` print karega kyunki lambda `40` padhkar usmein `10` jodta hai. Agar lambda se pehle (ya baad mein) `fee` dubara assign kiya jaaye toh file compile nahi hogi, kyunki captured local variables ka effectively final hona zaroori hai. `fee` ko parameter ki tarah pass karne se capture ki zaroorat nahi padti.
 :::
 
 ## Common mistakes
 
-- Do abstract methods wale interface ke liye lambda.
-- Local ko lambda ke capture ke baad assign karna.
-- 40 line ka lambda. Method ko naam do.
-- `withdraw` ko lambda se badalna kyunki lambdas naye hain.
-- Parameter type bhoolna jab compiler infer na kar sake. Tab `(String name) -> ...` likho.
-- Lambda ka naam expect karna jise doosri file se call karo. Variable hi naam hai.
+- Do ya zyada abstract methods wale interface ke liye lambda likhne ki koshish karna.
+- Jis local variable ko lambda capture karta hai use dubara assign karna.
+- 40 line ka lamba lambda likhna, jabki ek saaf named method banana chahiye.
+- Sirf naya syntax hone ke kaaran `withdraw` jaise core methods ko lambda se badalna.
+- Jab compiler parameter type infer na kar paaye tab explicit type na likhna (zaroorat par `(String name) -> ...` likhein).
+- Yeh ummeed karna ki lambda ka koi naam hoga jise doosri file se call kiya ja sake—sirf use hold karne wale variable ka naam hota hai.
 
 ## Summary
 
-- **Ek method.** Lambda target interface ki single abstract method implement karta hai.
-- **Teer.** Parameters, phir `->`, phir expression ya block.
-- **Effectively final.** Captured local dubara assign nahi hota. `final` optional hai.
-- **Har method nahi.** Named methods un behaviour ke liye rehte hain jo aap test aur reuse karte ho.
-- **Wahi class, kam source.** Compiler phir bhi class banata hai. Aap nahi likhte.
+- **Single abstract method:** Lambda apne target interface ke ekमात्र abstract method ko implement karta hai.
+- **Arrow syntax:** Parameters `->` se pehle aate hain, aur uske baad expression ya `{}` block likha jata hai.
+- **Effectively final:** Captured local variables ko dubara assign nahi kiya ja sakta, halanki `final` keyword lagana optional hai.
+- **Sahi jagah use:** Reusable aur testable domain logic ke liye named methods rakhein, aur chhote pass-around behaviours ke liye lambdas use karein.
+- **Kam boilerplate:** Compiler peeche khud hi backing class bana deta hai, aapko nahi likhni padti.
 
-Aage library un aam one-method interfaces ka naam leti hai: `Predicate`, `Function`, `Consumer`, aur `Supplier`.
+Aage aap standard library ke built-in single-method interfaces dekhenge: `Predicate`, `Function`, `Consumer`, aur `Supplier`.
 
 ## Practice
 
-1. `Greeting greet = name -> "Hello, " + name` aur `greet.hello("Meera")`. Kya print hota hai?
+1. `Greeting greet = name -> "Hello, " + name;` ke saath `greet.hello("Meera")` kya print karega?
 
 :::answer
-Hello, Meera. Lambda hello hai. name Meera hai. Expression return value hai. Source mein new Greeting class nahi. Interface ki ek abstract method hai, isliye lambda fit hota hai.
+`Hello, Meera`. Lambda seedha `Greeting.hello` ko implement karta hai—`name` mein `"Meera"` aata hai aur expression `"Hello, Meera"` return karti hai, bina alag se `Greeting` class likhe.
 :::
 
-2. `int fee = 40` aur `extra -> fee + extra`, phir `total(10)`. Result kya hai, aur lambda se pehle `fee = 0` illegal kyun hai?
+2. `int fee = 40;` aur `extra -> fee + extra` ke saath `total(10)` kya return karega, aur lambda se pehle `fee = 0;` likhna compile kyun nahi hota?
 
 :::answer
-50. Lambda local 40 padhta hai. fee dubara assign karna ka matlab local effectively final nahi, isliye capture compile nahi hota. fee ko chhod do, ya parameter banao. Rule wahi hai jo anonymous classes ka tha.
+`50`, kyunki lambda `40` capture karke `10` jodta hai. `fee = 0;` likhne par `fee` effectively final nahi rehta, isliye compiler capture ko mana kar deta hai—bilkul waise hi jaise anonymous classes mein hota hai. `fee` ko na badlein ya use parameter ke roop mein pass karein.
 :::
 
 ## Interview Q&A
 
 :::qa
-Lambda kya hai?
+Java mein lambda kya hota hai?
 ---
-Lambda ek chhoti function hai jise aap pass karte ho. Woh interface ki single abstract method ki body hai, class likhe bina. name -> "Hello, " + name Greeting.hello implement karta hai. Compiler class banata hai. Aap parameter aur result likhte ho. Interface ki do abstract methods hon to lambda fit nahi hota, aur aap class likhte ho. Lamba body named method hona chahiye, chahe lambda compile ho jaaye.
+Lambda ek chhota function hai jise aap value ki tarah pass kar sakte hain—yani kisi interface ke single abstract method ki body, bina poori class likhe. Jaise `name -> "Hello, " + name` `Greeting.hello` ko implement karta hai aur compiler peeche class bana deta hai. Agar interface mein ek se zyada abstract methods hon toh lambda nahi chalega, aur agar body lambi ho toh named method zyada saaf rehta hai.
 :::
 
 :::qa
-Effectively final ka matlab kya hai?
+Effectively final ka kya matlab hai?
 ---
-Jo local lambda capture kare, use value milne ke baad dubara assign nahi hona chahiye. final keyword zaroori nahi. int fee = 40 ko extra -> fee + extra padh sakta hai. fee = 0 us line se pehle ya baad, agar doosri assignment ho, compile nahi hota. Lambda woh value rakhta hai jo usne dekhi. Fields alag hain. Instance lambda fields use kar sakta hai. Is chapter ke samples static hain, isliye captures locals hain.
+Jis local variable ko lambda capture karta hai, use pehli assignment ke baad dubara assign nahi kiya ja sakta, bhale hi uspe `final` keyword na laga ho. `LambdaGreet` mein `int fee = 40` ko `extra -> fee + extra` capture kar sakta hai, lekin method mein kahin bhi `fee = 0` likhne par compile error aayega kyunki lambda value ki copy rakhta hai. (Instance fields par yeh rok nahi lagti, par hamare static examples sirf locals capture karte hain.)
 :::
 
 :::qa
-Lambda anonymous class se alag kaise hai?
+Lambda anonymous class se kaise alag hai?
 ---
-AnonGreet ne new Greeting() aur hello method likha taaki Hello, Meera aaye. LambdaGreet name -> "Hello, " + name assign karta hai aur wahi line print karta hai. Interface nahi badla. Anonymous class fields aur kai methods rakh sakti hai. Lambda ek method hai. Dono locals capture kar sakte hain jo dubara assign na hon. Jab itna hi chahiye, lambda rakho.
+Anonymous class (`new Greeting() { ... }`) poori class body likhti hai aur usmein fields ya kai methods ho sakte hain, jabki lambda kam boilerplate ke saath sirf ek abstract method implement karta hai (jaise `LambdaGreet` `Greeting` ke liye karta hai). Dono effectively final locals capture kar sakte hain; jab sirf ek method chahiye ho toh lambda chunein.
 :::
 
 :::qa
-Lambda kab nahi use karna chahiye?
+Lambda kab use nahi karna chahiye?
 ---
-Jab behaviour ka naam ho jise aap test karoge, jaise withdraw ya compareTo. Jab interface ki ek se zyada abstract methods hon. Jab body itni lambi ho ki bina naam ka stack trace dukh de. Lambda behaviour pass karne ke liye hai. Yeh class ki har method likhne ka naya tareeka nahi. Fee capture achha lambda hai. ATM ka withdraw nahi.
+Jab interface mein ek se zyada abstract methods hon, jab logic core domain behaviour ho jise aap naam dekar unit-test karna chahte hon (jaise `withdraw` ya `compareTo`), ya jab body itni lambi ho ki bina naam wale stack trace se debugging mushkil ho jaaye. Lambda sirf chhote pass-around behaviours ke liye use karein.
 :::
 
 :::qa
-Kya parameter ko type chahiye?
+Kya lambda parameters ko explicit type dena zaroori hai?
 ---
-Nahi, jab compiler interface se dekh sake. Greeting.hello String leta hai, isliye name String hai. Jab compiler infer na kar sake, type likho: (String name) -> .... Zero parameters () hain. Ek parameter parentheses chhod sakta hai. Kai parameters ko parentheses chahiye. Expression form ko return nahi chahiye. Block ko return chahiye agar method value deti ho.
+Aam taur par nahi, kyunki compiler target interface se parameter types samajh leta hai (`Greeting.hello` ke liye `name` apne aap `String` maana jata hai). Explicit types jaise `(String name) -> ...` sirf tab likhein jab compiler infer na kar paaye. Zero parameters ke liye `()`, ek inferred parameter par bina parentheses, aur multi-statement blocks mein `{ return ...; }` use karein.
 :::

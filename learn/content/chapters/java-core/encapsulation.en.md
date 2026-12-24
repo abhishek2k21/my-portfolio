@@ -47,7 +47,7 @@ While the counter in the Static Members chapter stayed a shared class slot so it
 
 ## Example
 
-One hundred, plus forty, and one negative that should not stick. Guess the balance.
+Start with 100, add 40, and try adding a negative amount that should be ignored. Predict the final balance.
 
 ```java MessAccount.java run
 public class MessAccount {
@@ -89,9 +89,9 @@ class Wallet {
 140
 ```
 
-The constructor stores `100`. `add(40)` passes the check and the field becomes `140`. `add(-10)` returns before the write, so the field stays `140`. `main` never names `balance`. `card.balance = -10` does not compile. The fix for a public field is this method, not a comment that says do not write a negative.
+The constructor stores `100`, `add(40)` passes the check to make the balance `140`, and `add(-10)` returns before modifying the field, leaving `balance` at `140`. Because `balance` is `private`, `main` cannot touch it directly—writing `card.balance = -10` fails to compile. Real protection comes from enforcing the rule inside the method rather than relying on comments or caller discipline.
 
-Marks must stay between `0` and `100`. Guess the boolean results and the line.
+In the next example, marks must stay between `0` and `100`. Predict the boolean results and the final line.
 
 ```java MarksCap.java run
 public class MarksCap {
@@ -134,9 +134,9 @@ false
 Meera 86
 ```
 
-`86` is inside the range, so the method stores it and returns `true`. `140` is outside, so the method returns `false` and does not assign. `line` still shows `86`. The parameter is `incoming` so it does not hide a field of the same name. A setter that does `marks = incoming` with no test would store `140`. The `private` keyword will not save you.
+`86` is within the valid range, so `setMarks(86)` stores it and returns `true`, whereas `140` fails the check, returns `false`, and leaves `marks` at `86`. The parameter is named `incoming` so it does not shadow the `marks` field. Without that `if` check, a setter doing `marks = incoming` would happily store `140` even though the field is `private`.
 
-A negative opening becomes zero, then a real top-up runs.
+In the third example, a negative opening balance is clamped to zero before a valid top-up runs.
 
 ```java ClosedWallet.java run
 public class ClosedWallet {
@@ -179,75 +179,75 @@ class Wallet {
 20
 ```
 
-The constructor turns a negative opening into `0` before the field is set. The object never holds `-50`. `add(20)` then stores `20`. The rule sits in both doors that write the field: the constructor and `add`. A third door, a public field, would walk around both. There is no third door.
+The constructor converts `-50` to `0` before assigning `balance`, so the wallet never holds a negative amount, and `add(20)` updates it to `20`. Every entry point that writes to `balance`—both the constructor and `add`—enforces the same rule, and `private` guarantees there is no back door around them.
 
-Try it yourself. `setMarks(86)` has already returned true. You call `setMarks(-1)` and then `line()`. What does `line` print, and what does the call return?
+Try it yourself. After `setMarks(86)` returns `true`, you call `setMarks(-1)` and then `line()`. What does `setMarks(-1)` return, and what does `line()` print?
 
 :::answer
-The call returns false. line still prints Meera 86. When the number is below 0 or above 100, the method returns before the assignment, so the stored marks stay 86. private is what stops main from writing -1 straight into the field. The if is what stops the method from writing it.
+`setMarks(-1)` returns `false`, and `line()` still prints `Meera 86`. Because `-1` is below `0`, the method returns before assigning `marks`, leaving `86` intact—`private` blocks direct writes from `main`, and the `if` guard blocks invalid writes through the setter.
 :::
 
 ## Common mistakes
 
-- Leaving the field public and telling callers to be careful.
-- Making the field `private` and writing a setter that assigns every value, including `140`.
-- Keeping the range check in `main` and not in the class, so the next caller forgets the check.
-- Returning a mutable object from a getter and calling it safe. An `int` or a `String` is safe. A builder is not.
-- Writing `card.balance` from `main` and being surprised that it does not compile. That error is the lock doing its job.
-- One `static` balance for every student. Encapsulation of one object is not one slot for the whole class.
+- Leaving fields `public` and expecting callers to be careful.
+- Making a field `private` but writing a setter that blindly assigns every value, including `140`.
+- Putting validation only in `main` instead of inside the class, so future callers can bypass it.
+- Returning a mutable object (such as a `StringBuilder`) from a getter, which exposes internal state to outside modification; `int` and `String` are safe.
+- Trying to access `card.balance` directly from `main` and being surprised by the compile error—that error is `private` doing its job.
+- Using a `static` field for each student's balance; encapsulation protects per-object state, not a single class-wide slot.
 
 ## Summary
 
-- **The field is private.** Other classes, including `main`, cannot read or write it.
-- **The method is the door.** `add` and `setMarks` are the places where a write is allowed.
-- **The rule.** A negative top-up is ignored. Marks outside `0` to `100` are refused and the old value stays.
-- **private is not enough.** A setter that assigns anything leaves the hole open.
-- **The return.** `getBalance` hands back a copy of the `int`. The caller cannot edit the field through that copy.
+- **Keep fields `private`:** Other classes, including `main`, cannot read or modify them directly.
+- **Use methods as gatekeepers:** Methods like `add` and `setMarks` are the only entry points for updating state.
+- **Enforce rules on every write:** Ignore negative top-ups and reject marks outside `0` to `100` so the previous valid value stays intact.
+- **`private` alone is not enough:** A setter without validation leaves the same bug open.
+- **Safe getters:** Returning an `int` passes a copy by value, and returning a `String` is safe because it is immutable.
 
-The next chapter is Inheritance. A child class will use the parent's methods through `extends`. A `private` field will stay hidden from that child too.
+The next chapter covers Inheritance, where a child class reuses a parent's methods via `extends`—and even a child class cannot see a parent's `private` fields.
 
 ## Practice
 
-1. A wallet is created at `100`, then `add(40)` and `add(-10)`. What does `getBalance` print, and why is the balance not `130`?
+1. A `Wallet` opens with `100`, followed by `add(40)` and `add(-10)`. What does `getBalance()` print, and why isn't the balance `130`?
 
 :::answer
-It prints 140. 100 plus 40 is 140, and add(-10) returns before the write, so the negative never applies. 130 would be 100 plus 40 minus 10, which is the bug a public field allows. The method is the fix. card.balance = -10 does not compile.
+It prints `140`. `add(40)` brings the balance from `100` to `140`, and `add(-10)` returns immediately before adding anything. A balance of `130` would only happen if a `public` field or an unguarded method allowed `-10` to be applied directly.
 :::
 
-2. `setMarks(86)` returned true and the next call is `setMarks(140)`. What does `line()` print after that, and what would a setter with no range test print?
+2. After `setMarks(86)` returns `true`, you call `setMarks(140)`. What does `line()` print afterward, and what would happen if the setter had no range check?
 
 :::answer
-line prints Meera 86. 140 fails the test, the method returns false, and the marks stay where they were. A setter that assigns incoming with no test would print Meera 140. The field could still have been private. The missing if is what let the wrong score in.
+`line()` prints `Meera 86` because `140` fails the range check, `setMarks(140)` returns `false`, and `marks` stays `86`. Without the `if` guard, the setter would assign `140` and `line()` would print `Meera 140` even if `marks` were `private`.
 :::
 
 ## Interview Q&A
 
 :::qa
-Is a private field the whole of encapsulation?
+Is making a field `private` the whole of encapsulation?
 ---
-No. private stops other classes from writing the field, and that is the lock. Encapsulation is the rule those classes have to pass through. A setter that does marks = incoming for every int, including 140, keeps the lock and drops the rule. setMarks returns false and leaves 86. The caller sees the refusal. A comment that says do not send 140 is not a rule.
+No. `private` is just the lock that blocks direct access from other classes; true encapsulation is enforcing validation rules inside the methods that read or modify that data. A setter that assigns `marks = incoming` without checking allows invalid values like `140` through, whereas `setMarks` validates the `0`–`100` range and returns `false` when it is violated.
 :::
 
 :::qa
-Why does add(-10) leave the balance at 140?
+Why does `add(-10)` leave the balance at `140`?
 ---
-add returns immediately when rupees is negative, before balance = balance + rupees. The earlier add(40) had already stored 140 on an opening of 100. There is no exception. The constructor uses the same idea for a negative opening and stores 0. Both writes pass through code that knows the rule. A public field lets main skip that code.
+`add` checks `if (rupees < 0)` and returns immediately before executing `balance = balance + rupees;`. Since `add(40)` had already updated the opening `100` to `140`, the balance remains `140` without throwing an exception. The constructor applies the same guard for negative opening balances by clamping them to `0`.
 :::
 
 :::qa
-Can main read card.balance if Wallet is in the same file?
+Can `main` read `card.balance` if `Wallet` is in the same `.java` file?
 ---
-No. private is the class, not the file. MessAccount and Wallet are two classes, so MessAccount cannot name balance. It calls getBalance. The compile error is the point of the keyword. The same file does not mean the same class. protected and package access are the Packages and Access chapter. This chapter needs only private.
+No. `private` restricts access to the declaring class, not the file. Because `MessAccount` and `Wallet` are separate classes, `MessAccount` cannot access `balance` directly and must call `getBalance()`.
 :::
 
 :::qa
-Why is returning an int from getBalance safe?
+Why is returning an `int` from `getBalance()` safe?
 ---
-Java sends a copy of the int. The caller can change its own local and the field stays as it was. A String is safe for a second reason: the caller cannot edit its characters. A getter that returns a StringBuilder hands the mutable inside out, and append would change the object. This chapter returns an int and a String and does not hand out a builder.
+Java passes primitive values by value, so `getBalance()` returns a copy of the `int`. Modifying that copy in the caller has no effect on the object's `balance` field. Returning a `String` is also safe because `String` objects are immutable, whereas returning a mutable object like `StringBuilder` would let callers mutate the object's internal state.
 :::
 
 :::qa
-Where should the range check live?
+Where should validation checks live?
 ---
-In the method that writes the field, and in the constructor if the constructor also writes. A check only in main saves one caller. The next caller of setMarks can send 140 and, without the if, the object stores it. MarksCap keeps the if on Subject. ClosedWallet keeps the negative check on Wallet. The object is responsible for its own rule.
+Inside the class itself—specifically in every constructor and setter/mutator method that writes to the field. Putting checks only in `main` protects just one caller, whereas putting them in `Subject` and `Wallet` guarantees every caller respects the object's invariants.
 :::
