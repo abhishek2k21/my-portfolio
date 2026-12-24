@@ -10,31 +10,31 @@ code: none
 
 ## Why it matters
 
-Ek call service tak pahunchne se pehle kai hops se guzar sakti hai, aur har hop alag cheez padh sakta hai. Interviewer wahi farq chahta hai: connection, path, aur token. Asli job mein caller network ke bahar se fee window kholta hai, aur aage ka darwaza decide karta hai ki woh kya dekh sakta hai. Is lesson mein lamba path 3 hops hai aur seedhi call 1 hop hai. Ek hop ka lesson time 2 ms ho to yeh 6 ms aur 2 ms hai. Yeh numbers lesson assumptions hain jinhe aap badal sakte ho.
+Ek request backend service tak pahunchne se pehle kai network hops se guzar sakti hai, aur har hop alag cheez inspect kar sakta hai. System design interview mein aapko yahi separation clear samjhana hota hai: kaun sirf connection dekhta hai, kaun URL path padhta hai, aur kaun auth token validate karta hai. Asli production system mein jab bahar se koi caller fee page kholta hai, to edge layer decide karti hai ki application code tak jaane se pehle kya check ya block karna hai. Is lesson mein hum 3-hop edge path aur 1-hop direct call ko compare karte hain. Agar har hop mein 2 ms lagen, to yeh 6 ms aur 2 ms banta hai — yeh baseline assumptions hain jinhe aap apne network ke hisaab se badal sakte ho.
 
 ## Definition
 
-L4 proxy connection dekhta hai: addresses aur ports. L7 proxy path dekhta hai. API gateway woh L7 darwaza hai jo yeh bhi check karta hai ki kaun call kar raha hai, limit lagata hai, phir aage bhejta hai. Reverse proxy woh box hai jo aage baith kar andar forward karta hai. L4 ya L7 batata hai ki woh box kya padh sakta hai.
+**L4 proxy** transport layer pe kaam karta hai aur sirf connection metadata dekhta hai: source aur destination IP addresses aur ports. **L7 proxy** application layer pe kaam karta hai aur HTTP host aur URL path padh sakta hai. **API gateway** ek L7 entry point hai jo iske aage badhkar caller ka token verify karta hai, rate limit lagata hai, aur phir request forward karta hai. **Reverse proxy** ek general term hai us front-facing box ke liye jo bahar ki traffic lekar andar services ko bhejta hai — L4 ya L7 hone se decide hota hai ki woh kya padh sakta hai.
 
-Chhota example: browser, L4 proxy, gateway, aur fee service 3 hops hain. Browser seedha fee service tak 1 hop hai. Extra hops 2 hain.
+Ek chhota example dekho: browser → L4 proxy → API gateway → fee service 3 hops hain, jabki browser se seedha fee service tak call sirf 1 hop hai — yaani 2 extra hops ka farq.
 
 ## How it works
 
 ### Har hop kya dekh sakta hai
 
-Is lesson ka lamba path fixed hai taaki aap use gin sako. Browser L4 proxy se connection kholta hai. Yeh hop 1 hai. Proxy connection gateway tak forward karta hai. Yeh hop 2 hai. Gateway fee service ko call karta hai. Yeh hop 3 hai. Seedhi call proxy aur gateway ko chhod deti hai, isliye path 1 hop hai. Teen minus ek se 2 extra hops hain.
+Is lesson mein 3-hop path fixed hai taaki aap network overhead aasani se gin sako. Pehle browser L4 proxy ke saath TCP connection kholta hai (hop 1). Phir L4 proxy us connection ko API gateway tak forward karta hai (hop 2). Aakhir mein gateway upstream fee service ko call karta hai (hop 3). Iske opposite, direct call dono intermediaries ko skip karke 1 hop mein service tak pahunchti hai, yaani 2 hops bachte hain.
 
-Is lesson mein har hop 2 ms hai, banaya hua network time taaki count ka unit ho. Teen hops 6 ms hain. Ek hop 2 ms hai. Per-hop time 5 ms karo to wahi paths 15 ms aur 5 ms ho jaate hain. 2 ms lesson time hai. 6 ms us time ka 3 guna hai. 6 aur 2 se pehle 3 aur 1 bolo.
+Agar hum maan lein ki har hop mein 2 ms lagta hai, to 3-hop path 6 ms leta hai aur 1-hop direct path 2 ms. Agar aapke network mein per-hop time 5 ms ho, to yahi paths 15 ms aur 5 ms ho jaate hain. Hamesha multiplication se pehle hop count (3 vs 1) clear bolo.
 
-L4 hop source address, destination, aur ports padh sakta hai. Woh connection aage bhej sakta hai. Woh `/fee` ya `/card` nahi padhta, kyunki path dekhta hi nahi. L4 proxy se yeh maangna ki fee calls ek taraf jayein aur card calls doosri taraf, usse woh fact maangna hai jo uske paas hai hi nahi.
+Kyunki L4 proxy sirf source/destination IPs aur ports dekhta hai, woh URL mein `/fee` ya `/card` nahi padh sakta. L4 proxy se yeh expect karna ki woh `/fee` calls ek service aur `/card` calls doosri service ko bheje, usse woh data maangna hai jo woh parse hi nahi karta.
 
-Gateway woh hop hai jiske paas path hai. Woh `/fee` ko fee service bhej sakta hai aur `/card` ko card service. Path ke upar woh token check karta hai aur limit lagata hai. Us limit ka counter kis machine pe rehta hai, yeh agla chapter hai. Yahan gateway woh jagah hai jahan check ek baar, services ke aage, baith sake. Saada L7 proxy path kaat sakta hai aur token chhod sakta hai. Gateway wahi proxy hai, check ke saath.
+Doosri taraf, API gateway HTTP terminate karta hai aur poora path dekhta hai. Woh `/fee` ko fee service aur `/card` ko card service bhej sakta hai, aur saath hi caller ka token verify karke rate limit bhi laga sakta hai (limit ka counter kis machine pe rehta hai, yeh hum agle chapter mein dekhenge). Ek plain L7 proxy bina auth check ke sirf path split kar sakti hai, jabki API gateway routing aur security checks dono ko services ke aage ek jagah centralize karta hai.
 
-### Seedha path
+### Seedha path aur uska trade-off
 
-Seedha path is lesson mein 1 hop aur 2 ms hai. Phir fee service token khud check karti hai, kyunki gateway chhoot gaya. Card service ko bhi wahi check chahiye agar caller use seedha chhu sake. Aapne 2 hops bachaye aur check ki copy bana di. Lamba path woh extra hops isliye kharch karta hai taaki token aur limit ek jagah rahein. 2 ms per hop pe woh 2 extra hops 4 ms hain.
+1-hop direct path is baseline mein sirf 2 ms leta hai, jisse 2 hops (4 ms) bachte hain. Lekin kyunki gateway bypass ho gaya, fee service ko auth token khud check karna padta hai — aur card service ya kisi bhi directly reachable service ko bhi wahi check lagana padega. Lamba path woh 2 extra hops isliye kharch karta hai taaki token check aur rate limit har service mein duplicate hone ke bajaye ek jagah rahein.
 
-Reverse proxy wahi aage wala box hai. Sirf connection ho to woh L4 hop hai. Path aur token hon to woh gateway hai. Load balancer chapter pehle hi spread 4, 3, aur 3 print kar chuka hai. Yeh chapter batata hai ki har hop kya padh sakta hai.
+Yaad rakho ki "reverse proxy" sirf front-facing role ka naam hai: agar woh sirf IP aur port dekh kar connection forward kare to L4 hop hai, aur agar path aur token check kare to API gateway hai. (Pichhle chapter ka 4, 3, aur 3 wala load-balancer spread in darwazon ke peeche ab bhi waise hi kaam karta hai; yeh chapter batata hai ki har hop kya padh sakta hai.)
 
 :::diagram
 title: Gate, path, aur token

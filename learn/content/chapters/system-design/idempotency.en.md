@@ -9,19 +9,17 @@ code: none
 
 ## Why it matters
 
-A timeout does not say whether the server charged the card. The client sends the call again. If the server charges again, the user pays twice for one timeout. This lesson has three amounts. 100, then 100, then 40. With no memory those become 240. With memory the second 100 is not added. The total stays 140. Where you'll see this in a real job is a payment retry. The first program remembers. The second program adds every amount.
+A network timeout never tells the client whether the server actually charged the card or dropped the request beforehand. Naturally, the client retries, and if the server blindly processes the retry, the user pays twice for a single timeout. In this lesson, we trace three incoming amounts — 100, 100, and 40: without deduplication memory they sum to 240, whereas with an idempotency key the second 100 is skipped and the total stays 140. In production, this shows up on every payment retry: a safe handler remembers past keys, while a naive one adds every incoming amount.
 
 ## Definition
 
-Sending the same request twice does the same thing as sending it once. That is called idempotency.
+**Idempotency** means that sending the exact same request multiple times produces the same server-side effect as sending it once.
 
-A key remembers the result of the first try. The same key returns that result. The work does not run a second time. The first program keeps a set of keys. set.add returns true only the first time. The first k1 adds 100. The second k1 adds nothing. k2 adds 40. The print is 140.
+To make an endpoint idempotent, the client sends a unique key that the server stores alongside the result of the first attempt. When a retry arrives with the same key, the server returns the stored response instead of running the business logic again. Using a key set where `set.add` returns `true` only on the first insert, `k1` adds 100, the duplicate `k1` adds nothing, and `k2` adds 40 — leaving the total at 140. Without that key check, all three requests are processed (`100 + 100 + 40 = 240`).
 
-With no key every amount is added. 100 plus 100 plus 40 is 240. The second program does that. Nothing remembers a key.
+In HTTP, `PUT` and `DELETE` are inherently idempotent because repeating them leaves the resource in the same state, whereas `POST` is not idempotent unless you attach a server-stored idempotency key. That key must remain stored at least as long as the client can retry — expiring it after one second turns a late retry into a double charge. Be sure to store the full response payload rather than just a boolean flag so retries can return the exact same status code and body.
 
-In HTTP, PUT and DELETE are idempotent methods. Repeating them leaves the resource in the same state. POST is not idempotent until you add a key the server stores. The key must last at least as long as the client can retry. A key forgotten after one second turns a retry into a second charge. Store the response you will return. Do not store only a boolean. The second call must be able to show the same body.
-
-The requirement is concrete. One user action charges once. That stays true even when the client sends it twice after a timeout. The estimate is the amounts 100, 100, and 40. The keys are k1, k1, and k2. This is not a company's traffic. Remove the key and the product moves from 140 to 240.
+The requirement is straightforward: one user action must charge at most once, even when a timeout triggers retries. Using our baseline inputs (amounts `100, 100, 40` with keys `k1, k1, k2`), removing the key check immediately shifts the total from 140 to 240.
 
 ## Example
 

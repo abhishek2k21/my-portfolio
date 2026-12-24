@@ -9,65 +9,65 @@ tags: [kibana, alerts, threshold, logs]
 
 ## Introduction
 
-A Kibana alert is a rule that runs a filter on a schedule and compares it to a threshold. In the sample the interval is 1 minute, the window is 5 minutes, and the threshold is 20. All three are lesson choices. No cluster measured 20 errors. Docs: [alerting](https://www.elastic.co/docs/explore-analyze/alerting). Move on when you can say the level order without looking back at the file.
+A Kibana alert rule evaluates a saved KQL filter on a schedule and compares the matching count against a threshold. In our sample, the check interval is 1 minute (`1m`), the lookback window is 5 minutes (`5m`), and the threshold is `20`—all three are lesson choices rather than a measured spike, as explained in [alerting](https://www.elastic.co/docs/explore-analyze/alerting).
 
-The rule name is checkout-error-lesson. The filter is the same KQL style: level ERROR and service checkout. Uber's live alert is not here. The company box is the homepage. This page did not fire an alert and did not write a fire count. Read the line out loud and point at the level and the message separately, because they do different jobs.
+The sample rule is named `checkout-error-lesson` and filters for `level: "ERROR" and service: "checkout"`. No live Uber alert is shown here, and this page never fires an alert or invents a fire count.
 
 ## 1. Rule parts
 
 ### 1.1 Schedule and window
 
-The interval says how soon the rule runs again. The window says how much time of data it looks at. The sample uses 1m and 5m so you see the difference: the check can be faster than the window is long. This is not a measured latency. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
+The `interval` defines how frequently the rule runs, while the `window` defines how much recent log data it inspects. Using `1m` and `5m` together shows that you can check every minute across a rolling 5-minute window without claiming any live latency.
 
-Every minute, every rule is load on a cluster. Do not create a crowd of rules just because typing 1m is easy. How many rules you have is your decision. There is no count of rules here. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+Every scheduled rule adds query load to your cluster every minute, so avoid creating dozens of `1m` rules just because they are easy to copy. Never put secrets, passwords, or customer payloads into log lines.
 
 ### 1.2 Threshold
 
-Threshold 20 means, in the lesson: if more than 20 ERRORs arrive in 5 minutes, the rule is true. Your real number will differ. Do not treat 20 as Uber's errors. It was chosen because it is a clearly round lesson number. Read a query as a filter, not as a result count.
+A threshold of `20` means the rule triggers if more than 20 `ERROR` logs arrive within 5 minutes. We chose `20` as a clean round lesson number rather than an Uber error rate; your real threshold should come from inspecting your own log baseline.
 
-A tiny threshold rings on every noise. A huge one never rings. First look at the table to see how many errors your demo has, then choose the number. The table here is empty. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Setting a threshold too low causes constant noise, while setting it too high misses real outages. Always check your log table first before choosing a number.
 
 ## 2. Actionable
 
 ### 2.1 Someone can do something
 
-An alert is useful when a person knows the next step. The message should include a link to the filter, not only the word error. A runbook, a written next step, is in a later course. Here you have the shape of the rule. The docs link is there so you can check a field name yourself.
+An alert is only useful when the responder knows what to do next, so include a direct link to the Kibana filter in the alert message rather than just printing `"error"`. Runbooks are covered in the observability course; here we focus on the rule shape.
 
-Do not page on every ERROR. Look at the dashboard first. Page when the threshold is crossed and the service is important, such as checkout. The sample service is a lesson name. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Do not page an engineer on every single `ERROR` log. Check the dashboard first, and reserve pages for when the threshold is breached on a critical service like `checkout`.
 
 ### 2.2 Not fired
 
-A fired alert is an event when the condition is true. This page did not create that event. That is why a sentence like '14 fires last week' is not here. 14 would be invented. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+A fired alert is an event created when the condition evaluates to true, which never happens on this static page—that is why there is no invented claim like "14 fires last week."
 
-If your Kibana shows a fire, that is your incident. Do not match it to this chapter's example output. The example only states the shape. Read the line out loud and point at the level and the message separately, because they do different jobs. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If your own Kibana instance fires an alert, treat that as your real incident rather than matching it against this static example output.
 
 ## 3. Tune without drama
 
 ### 3.1 Change one number
 
-When you change a threshold, change one number, not the interval and the filter together. Otherwise you cannot tell what helped. Write the reason in one line: demo noise was high. There is no before-after percent here. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
+When tuning an alert rule, adjust only one parameter at a time—never change the threshold, interval, and filter together—and write a one-line reason such as "demo noise was high" so you know what actually helped.
 
-If you change the 5m window to 1m, the meaning of the threshold changes. 20 errors in 1 minute and 20 in 5 minutes are different. Think about them together. The sample writes both so you can compare. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+Keep in mind that changing the window from `5m` to `1m` completely changes what a threshold of `20` means: 20 errors in 1 minute is five times more severe than 20 errors in 5 minutes.
 
 ### 3.2 Silence is a choice
 
-Sometimes you silence a rule during maintenance. That is a gap on purpose. If you forget, a real error can be missed. The sample has no silence flag. Remember the idea. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Teams sometimes silence an alert rule during planned maintenance. That creates an intentional blind spot, so always set an expiration rather than forgetting to un-silence it afterward.
 
-The Uber box is not their on-call schedule. It is the homepage. Who takes the page is what your team will write. There are no names here. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The Uber card is simply a homepage reference rather than their on-call schedule; your own team decides who receives pages.
 
 ## 4. Read the JSON
 
 ### 4.1 Fields
 
-The JSON has a name, consumer alerts, a schedule interval, and params: index, filter, threshold, and window. The example output says the rule shape was accepted, it did not fire, and 20 is a lesson choice. There is no active alert id. The docs link is there so you can check a field name yourself.
+The JSON defines `name`, `consumer: "alerts"`, `schedule.interval`, and `params` (`index`, `filter`, `threshold`, and `window`). The example output confirms the rule shape is valid and that it did not fire.
 
-The filter string has escaped quotes because it is a string inside JSON. The KQL is the same idea as the previous chapter, with service checkout. The index app-logs is a lesson name. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Notice the escaped quotes inside the `filter` string because KQL quotes sit inside a JSON string value. Both `app-logs` and `checkout` are lesson placeholders.
 
 ### 4.2 What you set
 
-Write your own threshold after you have seen a table. Do not copy 20 and call it production. Set the interval for your own load too. Put a link to the query in the message so nobody is blind on the page. Move on when you can say the level order without looking back at the file.
+Choose your own threshold and interval after observing your real log volume rather than copying `20` into production, and always include a query link in the alert notification so responders are not flying blind.
 
-This course teaches monitoring and on-call later. There you get the idea of an SLI and a page. Here you only have the shape of a log rule. Do not treat them as one alert until you have read the condition. Read the line out loud and point at the level and the message separately, because they do different jobs.
+Later courses connect log alerts with SLIs and on-call rotations; for now, focus on reading the rule condition clearly.
 
 ## 5. Commands and config
 

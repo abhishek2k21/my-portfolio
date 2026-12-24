@@ -9,65 +9,65 @@ tags: [elasticsearch, index, mapping, keyword]
 
 ## Introduction
 
-Elasticsearch stores JSON documents and lets you search them. An index is a collection of documents. You can think of it like a table, but the rows are JSON. One log line can be one document. Docs: [index basics](https://www.elastic.co/docs/manage-data/data-store/index-basics). Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Elasticsearch stores JSON documents and indexes them for fast search. An index is a collection of documents—similar to a database table where each row is a JSON object, such as a single log line—as explained in [index basics](https://www.elastic.co/docs/manage-data/data-store/index-basics). Every example here is a static learning model rather than a live cluster.
 
-A mapping says the type of each field. In the sample, cid, level, and service are keywords, which means exact match. msg is text, which means words. @timestamp is a date. No document count, shard count, or cluster color is given here as a live reading. The Amazon homepage is the company box, not their cluster. The output below is an example. This site did not run a log cluster.
+A mapping defines the data type of each field: in our sample, `cid`, `level`, and `service` are `keyword` fields for exact matching, `msg` is `text` for full-text word search, and `@timestamp` is a `date`. No document count, shard count, or cluster health color is measured here, and the Amazon card is simply a homepage reference.
 
 ## 1. Index and document
 
 ### 1.1 Two nouns
 
-An index name can be app-logs, for the lesson. A document is the JSON that holds cid and msg. The field cid is a key in that document. Do not mix those three words. An index is not a folder you open over SSH. The docs link is there so you can check a field name yourself.
+In our lesson, `app-logs` is an index name, a document is one JSON log object containing `cid` and `msg`, and `cid` is a field key inside that document. Keep those three terms distinct—an index is not a directory you browse over SSH.
 
-Many documents can live in one index. This page does not say how many. Your cluster will differ. The sample mapping is the shape of a create, not a filled index. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+A single index can hold many documents, though this static mapping shows only the creation shape rather than a populated index. Remember to include a correlation ID on every log line, not just on errors.
 
 ### 1.2 Keyword versus text
 
-Keep cid as keyword so ord-1042 matches whole, not cut into pieces. level and service are keywords too, because you want ERROR or checkout exact. msg is text so order and placed can be found as separate words. Move on when you can say the level order without looking back at the file.
+Map `cid` as `keyword` so that an ID like `ord-1042` matches as one exact token instead of being split on the hyphen. `level` and `service` are `keyword` fields too so filters for `ERROR` or `checkout` match exactly, while `msg` is `text` so individual words like `order` and `placed` are searchable.
 
-If you make cid text, an exact id search can get strange. Changing a type later is hard, so write the first mapping with care. The sample shows that choice. Read the line out loud and point at the level and the message separately, because they do different jobs. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If you accidentally map `cid` as `text`, exact-ID lookups behave unpredictably, and changing a field's type after indexing data is difficult—so get the initial mapping right.
 
 ## 2. Health words, not a reading
 
 ### 2.1 Three colors as names
 
-Elasticsearch health has names: green, yellow, and red. Green means assigned shards are treated as fine. Yellow means the primary exists but a replica is not assigned. Red means a primary is missing. Those are words. This page did not ping a cluster, so we claim no color. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
+Elasticsearch cluster health uses three status names: `green` (all primary and replica shards are assigned), `yellow` (all primaries are assigned, but some replicas are unassigned), and `red` (at least one primary shard is missing). Because this page never pings a live cluster, we do not claim any health color here.
 
-A shard is a piece of an index. A replica is a copy. How many shards you should have is your decision. The sample gives no number. Read the docs. Do not copy five shards from here and call it production. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+A shard is a partition of an index, and a replica is a redundant copy of a shard. Choosing shard counts depends on your data volume and cluster size—do not copy an arbitrary number like 5 shards into production, and never log secrets or customer payloads.
 
 ### 2.2 No invented stats
 
-A document count, a search latency, or a disk percent is not in this chapter. Those appear when a cluster runs. We are not running one. If a slide shows such a number, treat it as a lesson assumption, not a measurement. Read a query as a filter, not as a result count.
+Document counts, search latency, and disk percentages only exist when a real cluster is running. Treat any numbers on slides as lesson assumptions rather than live measurements, and read every query as a filter.
 
-The Amazon box does not mean their search cluster is described here. The idea is only that a large site could keep logs as documents. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The Amazon reference simply illustrates that large-scale platforms store logs as searchable documents, not that their internal cluster is described here.
 
 ## 3. Write path
 
 ### 3.1 Create empty
 
-First think of the index with a mapping, then write documents. Without a mapping, Elasticsearch guesses, and cid might become text. The sample does not leave it to a guess. It writes the types. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Define your index with an explicit mapping before writing documents; otherwise Elasticsearch guesses field types dynamically and may turn `cid` into `text`. Our sample explicitly declares every field type.
 
-Bulk write is a later topic. The shape of one document is in the previous chapter. Match it to the mapping: cid keyword, msg text. Do not panic at an extra unknown field, but do not send a secret field. A correlation id belongs on every line, not only on an error.
+Bulk indexing comes later; for now, match the single-document shape from the previous chapter (`cid` as `keyword`, `msg` as `text`), and never send secret fields into your index.
 
 ### 3.2 Localhost later
 
-This mapping has no URL. The cluster address in the next chapter's Filebeat sample is localhost, which might be your laptop, not production. Here there are only types. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+This mapping file contains no cluster URL; in the next chapter, the Filebeat sample points to `localhost` for local testing rather than production.
 
-The index name app-logs is a lesson name. Add your own prefix, such as demo-app-logs, so the name does not collide on a shared cluster. There is no cluster here anyway. Read the line out loud and point at the level and the message separately, because they do different jobs. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Prefix your own index names—such as `demo-app-logs`—so they do not collide on a shared cluster.
 
 ## 4. Read the mapping
 
 ### 4.1 Five fields
 
-Inside properties there are five fields: cid, level, service, msg, and @timestamp. The first three are keywords, msg is text, and the timestamp is a date. The example output repeats those types. There is no live acknowledged response, because no API call was made. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
+Inside `properties`, five fields are defined: `cid`, `level`, and `service` as `keyword`, `msg` as `text`, and `@timestamp` as `date`. The example output echoes those types without claiming a live API `acknowledged` response.
 
-The JSON is strict. @timestamp is in quotes because the name contains @. Do not drop the quotes when you copy it. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+JSON syntax is strict, and `@timestamp` is quoted because of the `@` prefix—keep those quotes intact when copying, and never include secrets or customer bodies in logs.
 
 ### 4.2 What you change
 
-Changing the index name is easy. Changing the cid type later is expensive. So do not turn keyword into text just as an experiment after you have put data in that index. The sample is an empty mapping. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Changing an index name is easy, whereas changing the `cid` field type after data has been indexed requires reindexing. Treat this sample as a clean starting mapping.
 
-There is no custom analyzer name here. Default text is enough at the start. When search looks strange, read the docs. Do not write a custom analyzer on day one. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+No custom analyzer is needed here; Elasticsearch's default text analyzer is plenty when starting out, so avoid writing custom analyzers on day one.
 
 ## 5. Commands and config
 

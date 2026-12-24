@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-Adding machines does little if every caller memorizes one of them. A load balancer is a front door that spreads requests across machines. It also has to stop sending work to a machine that failed its health check. Round robin is the simple spread: request i goes to server i modulo 3. Least connections looks at current work. A machine with zero open jobs should take the next request even when round robin would have skipped it. Where you'll see this in a real job: callers use one address, and a machine that stops answering leaves the pool.
+Adding more backend servers accomplishes very little if every caller hardcodes a single machine's address. A **load balancer** acts as a single front door that distributes incoming requests across a pool of servers and automatically stops routing traffic to any machine that fails its health check. With **round robin**, requests rotate evenly (`i % 3`), whereas **least connections** inspects active in-flight work so an idle machine with zero open jobs takes the next request even if round robin would have skipped it. In production, clients connect to one stable endpoint while unhealthy instances seamlessly enter and leave the pool.
 
 ## Definition
 
-A load balancer is a front door that spreads requests across machines. The machines behind it are the pool. A health check asks whether a machine is answering. A machine that fails the check leaves the list before either spread runs. Sending work to a dead machine is a miss of the front door.
+A **load balancer** is a front-door reverse proxy that spreads incoming traffic across a backend **pool** of machines, using periodic **health checks** to evict unresponsive servers before routing runs — because sending requests to a dead machine defeats the purpose of the front door.
 
-Round robin with 10 requests and 3 servers gives counts 4, 3, and 3. The first server gets one extra because 10 is not divisible by 3. The program stores that in counts[i % servers]. Requests 0 through 9 are the ten. Indexes 0, 3, 6, and 9 hit server 0, so that count is 4. Least connections scans open jobs 2, 0, and 1 and keeps the index of the minimum, which is 1.
+With 10 requests distributed across 3 servers via round robin (`counts[i % 3]` for requests `0..9`), the split comes out to `4, 3, 3`: server `0` gets one extra request because indexes `0, 3, 6, 9` land on it. With least connections scanning open job counts `[2, 0, 1]`, the balancer picks index `1` because it has the fewest active jobs.
 
-A layer-4 balancer sees the connection. A layer-7 balancer can see the HTTP path and send /health somewhere else. Sticky sessions pin a caller to one machine. That helps a session that lives only in that machine's memory, and it weakens the chance to remove any machine. The balancer adds one hop. The gain is that callers stop binding to one machine.
+At **Layer 4 (L4)**, a balancer routes based on TCP/UDP connection addresses and ports, whereas at **Layer 7 (L7)** it inspects the HTTP path (for example, routing `/health` differently). **Sticky sessions** pin a caller to one backend machine, which helps when session state lives only in local memory, though it makes draining or removing a machine harder. While the balancer adds one network hop, it decouples callers from individual servers.
 
-The prints here are 4 3 3 and 1. A memorized 7, or 75, or 140, belongs to a different input. A loop that refuses five writes is a small check. It is a poor picture of this front door.
+The exact baseline outputs here are `4 3 3` (round robin) and `1` (least connections) — any other numbers belong to different inputs.
 
 ## Example
 

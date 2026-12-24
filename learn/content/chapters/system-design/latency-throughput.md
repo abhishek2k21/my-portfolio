@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-User ek request ka wait mehsoos karta hai. Operator ginta hai kitni requests ek second mein khatam hoti hain. Yeh do alag sawal hain. Jo design ek ko behtar kare, woh doosre ko nuksan de sakta hai. Queue extra arrivals rok sakti hai, taaki service gir na jaaye. Line ke aakhir ki request zyada wait karti hai. Pehla program teen hops jodta hai. Doosra program arrivals se capacity ghataata hai. Asli job mein yeh farq tab dikhta hai jab screen dheemi lage aur completions flat hon.
+User ko ek single request ka wait time mehsoos hota hai, jabki operator yeh dekhta hai ki system har second kitni requests poori kar raha hai. Yeh dono bilkul alag metrics hain, aur ek ko sudharne wala design aksar doosre ko nuksan pahuncha sakta hai. Jaise extra traffic sambhalne ke liye queue lagane se service crash hone se bach jaati hai, par line ke aakhir wali requests ka wait time badh jaata hai. Is lesson mein hum teen sequential hops jodkar latency nikaalte hain aur arrivals mein se capacity ghatakar queue growth dekhte hain — real jobs mein yeh tab dikhta hai jab screen slow lage par total completions flat rahein.
 
 ## Definition
 
-Latency ka matlab hai ek request kitni der wait karti hai. Throughput ka matlab hai ek second mein kitni requests khatam hoti hain.
+**Latency** ka matlab hai ki ek request shuru se end tak kitna time leti hai, jabki **throughput** batata hai ki system ek second mein kitni requests complete karta hai.
 
-Sequential path pe waits judte hain. Program 20 + 40 + 15 print karta hai. Yog 75 ms hai. Yeh yog un hops ke liye galat hai jo ek saath chalte hain. Parallel hops mein dheema wala lagta hai. Total nahi lagta. Jodne se pehle diagram padho. Yeh teen boxes ek ke baad ek hain. Isliye yog sahi model hai.
+Sequential path pe saare hops ka wait time jud jaata hai: `20 + 40 + 15 = 75 ms`. Yaad rakho ki seedha jodna sirf sequential steps ke liye sahi hai; parallel hops mein total time sabse slow branch ke barabar hota hai, isliye jodne se pehle diagram zaroor dekho. Yahan teeno stages ek ke baad ek chal rahe hain, isliye sum sahi model hai.
 
-Throughput us 75 ms ka ulta nahi hai, jab tak ek worker aur kuch na kare. Jo worker 75 ms leta hai aur ek time pe ek request karta hai, woh lagbhag 13 ek second mein khatam karta hai. 1000 ms ko 75 se divide karo to yahi nazdeek ka ank aata hai. Kai workers throughput badalte hain. Doosra program milliseconds convert nahi karta. Woh 500 ki capacity aur 720 arrivals leta hai. Print 220 hai. Yeh lesson assumptions hain. Gap yeh hai ki queue kitni tez badhegi agar aur kuch na badle.
+Throughput sirf 75 ms ka ulta nahi hota, jab tak ki akela worker bina kisi concurrency ke ek-ek request handle na kar raha ho. Ek akela worker jo 75 ms per request leta hai, woh ek second mein lagbhag 13 requests khatam karega (`1000 / 75`), jabki zyada workers jodne se throughput badh jaata hai. Milliseconds convert karne ke bajaye hamara capacity model 720 req/s arrivals aur 500 req/s capacity ko compare karta hai — jisse 220 req/s ka gap nikalta hai, jo dikhata hai ki agar kuch na badla to queue kitni tezi se badhegi.
 
-Requirement yeh hai. Ek request ka budget hona chahiye jise aap jod sako. Service bole jab arrivals usse aage nikal jaayein jo woh khatam karti hai. Estimate 20, 40, aur 15 ms hai, ek line mein. Arrivals 720 hain. Capacity 500 hai. Yeh kisi company ka traffic nahi hai. Inputs badlo to 75 aur 220 dono badal jaate hain.
+Requirement bilkul saaf hai: har request ke liye ek additive latency budget (`20, 40, aur 15 ms`) hona chahiye, aur service ko pata hona chahiye ki kab arrivals (`720 req/s`) uski capacity (`500 req/s`) se aage nikal rahi hain. In baseline assumptions ko badlo to 75 ms aur 220 req/s dono badal jaayenge.
 
 ## Example
 

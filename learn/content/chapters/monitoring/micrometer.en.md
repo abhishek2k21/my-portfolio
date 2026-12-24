@@ -8,17 +8,17 @@ tags: [micrometer, java, counter, metrics]
 
 ## Introduction
 
-Micrometer is a library a Java app uses to record a counter, a gauge, and a timer, and systems such as Prometheus scrape them. This site has no Micrometer jar. Two programs show the same idea in plain Java. Docs: [Micrometer](https://docs.micrometer.io/micrometer/reference/). First say the type: counter, gauge, or histogram. Then look at the number.
+Micrometer is a Java instrumentation library that lets an application record counters, gauges, and timers so that systems like Prometheus can scrape them. Because this site does not include the Micrometer JAR, two plain Java programs model the core idea instead. You can check the official [Micrometer](https://docs.micrometer.io/micrometer/reference/) documentation for the full API, and always verify the metric type before interpreting any number.
 
-PlainCounter increments twice and prints orders_placed_total 2. 2 is a choice in the code, not a live total of payments. PlainTimer prints checkout_ms 40. 40 is also a sample written in the code. The Paytm homepage is the company box, not their metric. The output below is an example. This site did not start a Grafana or Prometheus process.
+In our examples, `PlainCounter` increments twice and prints `orders_placed_total 2`, where `2` is a hardcoded choice rather than a live payment count. Similarly, `PlainTimer` prints `checkout_ms 40`, where `40` is a static sample value; the Paytm card is just a homepage reference, and no Grafana or Prometheus process is running here.
 
 ## 1. Library versus model
 
 ### 1.1 What the jar does
 
-In real Micrometer you give a name with Counter.builder and call increment. A registry holds the number. Text comes out on /metrics. The builder class is not here, so there is an int variable. The comment says concept-model. The docs link is there so you can check the metric type name yourself.
+In real Micrometer, you register a metric using `Counter.builder(...)` and call `increment()`, while a meter registry tracks the value and exposes it as text on `/metrics`. Because the builder class is not present here, we use a plain `int` variable and mark the code with a `concept-model` comment.
 
-Concept-model means this code is not the library. It shows the idea by compiling. The output orders_placed_total 2 is exact because we wrote two increments. No request arrived. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Calling it a concept model simply means the code compiles to demonstrate the idea without bundling the library. The output `orders_placed_total 2` is deterministic because we wrote two increments—no live HTTP requests arrived, and every number remains a learning placeholder.
 
 This is a concept model of a Micrometer counter. There is no real library jar. After two increments the total is 2, which the code chose.
 
@@ -42,17 +42,17 @@ orders_placed_total 2
 
 ### 1.2 Name the same way
 
-The name orders_placed_total follows the counter habit. Do not call a gauge total. When the jar arrives, keep this name so a dashboard does not break. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The name `orders_placed_total` follows standard counter naming conventions, so never give a gauge a `_total` suffix. When you later switch to the real Micrometer JAR, keeping this exact name ensures your existing dashboards will not break, and remember that an SLI is a measurement while an SLO is a target.
 
-Do not put an order id in a label. Every order would be a new series. Keep the id in the log, not in the metric. The sample has no label at all. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Never put an `order_id` inside a metric label, because every unique order would spin up a brand-new time series; keep high-cardinality IDs in your logs instead. Our sample intentionally uses no labels at all.
 
 ## 2. Timer stand-in
 
 ### 2.1 Count and time
 
-A real timer keeps both a count and a total time, with histogram buckets. PlainTimer only prints two lines: count 1 and 40 ms. We chose 40. No checkout time was measured. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+A real Micrometer timer tracks both an observation count and a total duration, along with histogram buckets. `PlainTimer` simply prints two lines—a count of `1` and `40 ms`—using a chosen constant rather than measuring a real checkout.
 
-The difference from System.nanoTime is that nanoTime changes every run. That is why we print a fixed 40. The lesson stays stable. A live latency will differ. Do not put a secret or an account id in a metric label. This page does not start Prometheus. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+We print a fixed `40` instead of calling `System.nanoTime()` because `nanoTime()` changes on every run, whereas a fixed literal keeps the lesson output deterministic. As always, never put secrets or account IDs into metric labels.
 
 The 40 milliseconds are a sample written in the code, not a measurement of a live checkout.
 
@@ -76,37 +76,33 @@ checkout_ms 40
 
 ### 2.2 Do not graph 40
 
-Do not write 40 ms as a p99 or an average. It is not even an observation a user made. It is a literal. The moment you put it on a graph, it becomes a lie. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Never plot `40 ms` as a `p99` or an average, because it is not even a real user observation—it is just a literal in the code. Putting a hardcoded placeholder on a production graph turns it into misleading data.
 
-When you have the jar, timer.record will take a real duration. Build the dashboard then. The concept is enough for now. There is no number here for Paytm's payment time. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Once you have the real Micrometer JAR, `timer.record(...)` will capture actual durations and you can build dashboards around them. For now, understanding the concept is enough, and there is no Paytm payment latency number here.
 
 ## 3. Where it meets Prometheus
 
 ### 3.1 Registry
 
-A Micrometer registry can be a Prometheus meter registry that builds the text. The port is often 9464, the lesson port from the previous chapter. No HTTP server ran here. The programs only write a line to stdout. The docs link is there so you can check the metric type name yourself.
+A Micrometer `PrometheusMeterRegistry` formats your recorded metrics into Prometheus exposition text, often served on a port like `9464` as shown in the previous chapter. No HTTP server runs here; these programs simply write to standard output.
 
-A binder, such as JVM memory, adds extra metrics. It is not in the sample. Turn them on when a dashboard asks for them. Extra series are cardinality too. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Binders—such as JVM memory metrics—automatically add extra system metrics, though none are included in this sample. Enable binders only when your dashboards actually need them, because every extra series adds to your cardinality budget.
 
 ### 3.2 Test the increment
 
-In a test, increment a counter twice and assert 2. Do not assert time unless the sample is fixed. That is what PlainCounter does. Do not add a random sleep. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In a unit test, increment a counter twice and assert that its value equals `2`, just like `PlainCounter` demonstrates. Avoid asserting wall-clock durations in tests unless you use a fixed clock, and never add random `sleep()` calls.
 
-If the output is not 2, count the increments, not the library. There is no library here. The bug will be in your loop. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If the output is not `2`, check your own increment loop rather than blaming a library—there is no library here, so any bug is in the loop itself.
 
 ## 4. Read the programs
 
 ### 4.1 Counter file
 
-PlainCounter's comment is concept-model. The class name matches the file. The output is one line. The expected fence is that same line. This is not a scrape. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-
-There are two increments so the difference between 1 and 2 shows. One increment is still a counter, but two makes the rising total obvious. Do not put a secret or an account id in a metric label. This page does not start Prometheus. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+`PlainCounter` includes a `concept-model` comment, its class name matches the filename, and its expected output fence matches the single line it prints. Since there are two increments, you can clearly see the total rising from `1` to `2` rather than just seeing a single `1`.
 
 ### 4.2 Timer file
 
-PlainTimer does two printlns. 40L is a Java long literal. Do not read it as a measurement. The example output is both lines, with no timestamps. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-
-When you write a real timer, the code inside record will be what you want to measure, not a println. A println is enough for the concept now. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+`PlainTimer` executes two `println` calls where `40L` is a Java `long` literal rather than a live measurement, and the expected output displays both lines without timestamps. When you write a real timer in production, `record(...)` wraps the actual business logic you want to time rather than printing a fixed number.
 
 ## 5. Commands and config
 

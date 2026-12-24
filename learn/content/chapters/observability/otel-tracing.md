@@ -9,65 +9,65 @@ tags: [opentelemetry, span, trace, observability]
 
 ## Introduction
 
-Span ek timed operation hai jiska start aur end hota hai, jaise ek HTTP call ya ek database query. Trace us ek request ke saare spans ka set hai, jaise jaise request services ke beech chalti hai. Docs: [traces](https://opentelemetry.io/docs/concepts/signals/traces/). Uber ka live trace yahan nahi hai. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna.
+Span ek single timed operation hota hai jiska start aur end time hota hai—jaise ek HTTP call ya ek database query—jabki trace ek request ke dauran alag-alag services mein bane sabhi spans ka poora set hota hai. Details ke liye aap [traces](https://opentelemetry.io/docs/concepts/signals/traces/) docs dekh sakte ho; yahan Uber ka koi live trace nahi hai, aur is page par collector ya Jaeger start nahi hota.
 
-Trace id correlation id jaisa idea hai, lekin spans ke liye. Dono ko same id rakh sakte ho taaki log aur trace mil jayein. Sample mein trace-demo-1 placeholder hai, koi capture nahi hua. Collector config debug exporter pe khatam hoti hai, Jaeger start nahi hota. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya.
+Trace ID ka idea correlation ID jaisa hi hai, bas spans ke liye—aur agar aap logs mein bhi wahi ID rakho to log aur trace seedha jud jaate hain. Sample mein `trace-demo-1` sirf ek placeholder hai, kuch capture nahi hua hai, aur collector config `debug` exporter par khatam hoti hai.
 
 ## 1. Span and trace
 
 ### 1.1 Span
 
-Span ka naam operation bataye, jaise GET /checkout ya db query. Duration end minus start hai. Sample mein duration number nahi hai, kyunki koi span record nahi hua. Naam seekho, millisecond baad mein. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Har span ka naam uske operation ke hisaab se rakho, jaise `GET /checkout` ya `db query`, jahan duration end time minus start time hoti hai. Sample mein millisecond duration nahi diya gaya hai kyunki koi span record nahi hua, aur spans mein kabhi secrets, phone numbers, ya customer payloads mat daalna.
 
-Parent span child span ko rakhta hai. Checkout span ke andar payment span ho sakta hai. Trace un sab ka tree hai. Ek akela span trace ka poora safar nahi hai. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Ek parent span ke andar child spans ho sakte hain—jaise `checkout` span ke andar `payment` span—aur in sabka tree milkar ek trace banta hai. Yaad rakho ki ek akela span poori request ka safar nahi hota.
 
 ### 1.2 Trace
 
-trace-demo-1 ko real W3C trace id mat samajhna. Asli id lambi hex hoti hai aur capture se aati hai. Humne chhota naam rakha taaki koi use production trace na samjhe. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`trace-demo-1` ko kabhi asli W3C trace ID mat samajhna; asli IDs lambi hexadecimal strings hoti hain jo live capture se banti hain, jabki yahan chhota placeholder rakha gaya hai taaki koi ise production data na maane.
 
-Log ki cid aur trace id same rakhoge to ek line se trace khul jayega. Alag id rakhoge to join haath se karna padega. Lesson mein same id better hai. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar aapke log ki `cid` aur trace ID same hon, to ek hi log line se poora trace khul jata hai; agar alag hon to dono ko haath se milana padta hai.
 
 ## 2. What not to put in a span
 
 ### 2.1 Attributes
 
-Span attribute mein route aur status code rakh sakte ho. Customer body, card, ya phone mat rakhna. Trace bhi log ki tarah backup mein rehti hai. Uber ke rider data ka sample nahi hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Span attributes mein route aur HTTP status code rakhna safe hai, lekin customer body, card details, ya phone number kabhi mat rakho kyunki traces bhi logs ki tarah backups mein store hote hain.
 
-High cardinality attribute, jaise raw user id har request pe, traces ko mehnga kar deti hai. User id log mein rakho agar zaroorat ho, span ka primary attribute route rakho. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Har span par raw `user_id` jaise high-cardinality attributes rakhne se trace storage aur indexing mehengi ho jati hai; zaroorat ho to `user_id` logs mein rakho aur span ka primary attribute route rakho.
 
 ### 2.2 Sampling later
 
-Sampling ka matlab har trace store na karna. Head aur tail sampling baad ke topics hain. Sample config debug exporter hai, sampling percent nahi. Koi 10 percent rate invent nahi kiya. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Sampling ka matlab hai har request ka trace store karne ke bajaye sirf ek hissa store karna—head aur tail sampling aage ke topics hain. Hamara sample config `debug` exporter use karta hai, ismein koi `10%` sampling rate invent nahi kiya gaya hai.
 
-Debug exporter traces ko log karta hai, store nahi. Yeh local seekhne ke liye hai. Production mein aap Jaeger ya kisi aur backend ko export karoge. Woh agla chapter hai. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`debug` exporter local seekhne ke liye traces ko sirf console par log karta hai, store nahi karta. Production mein aap Jaeger ya kisi aur tracing backend ko export karoge, jo agle chapter mein aayega.
 
 ## 3. Collector
 
 ### 3.1 Receive and export
 
-Collector receivers, exporters, aur pipelines rakhta hai. Sample OTLP grpc 0.0.0.0:4317 pe sunta hai aur debug pe bhejta hai. 4317 common OTLP port hai, lesson port. Koi process yahan bind nahi hui. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+OpenTelemetry Collector mein receivers, exporters, aur pipelines hote hain. Hamara sample `0.0.0.0:4317` par OTLP gRPC sunta hai aur traces ko `debug` par bhejta hai, jahan `4317` standard OTLP port hai aur yahan koi live process bind nahi hua hai.
 
-0.0.0.0 ka matlab saari interfaces. Laptop pe theek ho sakta hai. Production mein soch kar bind karo. Sample insecure TLS nahi dikhata kyunki debug local hai. Secret yahan nahi hai. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`0.0.0.0` ka matlab sabhi network interfaces par sunna hai—laptop par theek hai, lekin production mein dhyan se bind karo. Kyunki `debug` sirf local hai, isliye sample mein TLS ya secrets nahi hain.
 
 ### 3.2 Not started
 
-YAML do spaces, koi tab nahi, koi anchor nahi. Example output shape accepted aur process not started kehta hai. Aap apni machine pe collector tab chalao jab binary ho. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+YAML mein do spaces ki indentation hai, koi tabs ya anchors nahi, aur example output confirm karta hai ki config ka shape valid hai lekin process start nahi hua. Binary install karne ke baad aap ise apni machine par chala sakte ho.
 
-App ko collector ka endpoint dena padta hai. Woh endpoint is file ka receiver hai. App code yahan nahi hai. Pehle pipeline samjho. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Aapke app ko collector ka endpoint dena hota hai jo is file ke receiver se match kare, halanki yahan app code nahi diya gaya hai taaki aap pehle pipeline samajh sakein.
 
 ## 4. Read the file
 
 ### 4.1 Three blocks
 
-Teen blocks padho. Pipeline receivers list otlp aur exporters list debug. Naam match hone chahiye. Galat naam pe pipeline start nahi hoti, lekin yahan start hogi hi nahi. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Teeno top-level blocks padhein to `traces` pipeline `otlp` receiver ko `debug` exporter se jodti hai. Yeh naam upar wale definitions se bilkul match hone chahiye; typo hone par real environment mein pipeline start nahi hogi.
 
-Metrics aur logs pipelines baad mein ho sakti hain. Sample sirf traces hai taaki span aur trace clear rahein. Uber ke trace volume ka number nahi hai. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Metrics aur logs pipelines baad mein add ki ja sakti hain; yahan sirf `traces` rakha gaya hai taaki span aur trace ka concept saaf rahe, bina Uber ke kisi trace volume ka andaza lagaye.
 
 ### 4.2 Next UI
 
-Agle chapter mein Jaeger UI ka idea hai. Woh traces dikhata hai. Kitni traces hain yeh hum nahi kahenge, kyunki UI chala hi nahi. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agle chapter mein hum Jaeger UI dekhenge jo traces ko visualize karta hai, bina kisi live trace count ke kyunki yahan UI start nahi hua hai.
 
-trace-demo-1 ko Jaeger mein dhoondhne ki koshish mat karna. Woh id capture nahi hui. Apni run ka id alag hoga. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Jaeger mein `trace-demo-1` dhoondhne ki koshish mat karna kyunki woh capture hi nahi hua tha—aapke apne local run ki trace ID alag hogi.
 
 ## 5. Commands aur config
 

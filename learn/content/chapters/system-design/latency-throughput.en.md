@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-A user feels the wait of one request. An operator counts how many requests finish in one second. Those are two different questions. A design that improves one can hurt the other. A queue can hold extra arrivals so the service does not fall over. The request at the end of the line waits longer. The first program adds three hops. The second program subtracts capacity from arrivals. Where you'll see this in a real job is a slow screen while the completion count stays flat.
+A user experiences the wait time of a single request, while an operator tracks how many requests the system finishes every second. Those are two distinct metrics, and optimizing one can easily hurt the other. For instance, adding a queue absorbs traffic spikes so the service does not crash, but requests at the back of the line wait much longer. In this lesson, we add three sequential hops to compute latency and subtract capacity from arrivals to see queue growth — a split you see in production whenever a screen feels sluggish even though overall completion rates look flat.
 
 ## Definition
 
-Latency is how long one request waits. Throughput is how many requests finish per second.
+**Latency** is how long a single request takes from start to finish, whereas **throughput** is how many requests the system completes per second.
 
-On a sequential path the waits add. The program prints 20 + 40 + 15. The sum is 75 ms. That sum is wrong for hops that run at the same time. Parallel hops take the slow one. They do not take the total. Read the diagram before you add. These three boxes stand one after another. The sum is the right model here.
+On a sequential path, hop latencies add up: `20 + 40 + 15 = 75 ms`. Keep in mind that adding latencies only works for sequential steps; parallel hops are bounded by the slowest branch rather than the sum, so always check the diagram before adding. Here, the three stages run one after another, making the sum the right model.
 
-Throughput is not the inverse of that 75 ms unless one worker does nothing else. A worker that takes 75 ms and handles one request at a time finishes about 13 in one second. Divide 1000 ms by 75 and you land near that count. Many workers change the throughput. The second program does not convert milliseconds. It takes a capacity of 500 and arrivals of 720. The print is 220. These are lesson assumptions. The gap is how fast a queue grows if nothing else changes.
+Throughput is not simply the inverse of 75 ms unless a single worker handles everything sequentially with zero concurrency. A lone worker taking 75 ms per request finishes roughly 13 requests per second (`1000 / 75`), while adding concurrent workers scales throughput up. Rather than converting milliseconds, our capacity model compares an arrival rate of 720 req/s against a service capacity of 500 req/s, leaving a 220 req/s surplus that shows how fast a queue grows if nothing changes.
 
-The requirement is concrete. One request needs a budget you can add. The service must say when arrivals run ahead of what it finishes. The estimate is 20, 40, and 15 ms on one line. Arrivals are 720. Capacity is 500. This is not a company's traffic. Change the inputs and both 75 and 220 change.
+The core requirement is to budget both dimensions separately: one request needs an additive latency budget (`20, 40, and 15 ms`), and the service must detect when arrivals (`720 req/s`) exceed capacity (`500 req/s`). Change any of these baseline assumptions and both 75 ms and 220 req/s move accordingly.
 
 ## Example
 

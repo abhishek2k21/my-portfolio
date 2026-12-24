@@ -9,65 +9,63 @@ tags: [runbook, incident, rollback, on-call]
 
 ## Introduction
 
-A runbook is the short file you read when a page arrives. It has a first check and a next step. In the sample, first_check is the error log for one trace, and next is rollback of the last demo change. This is not an internal IRCTC runbook. The homepage is the company box. First say the difference between a span and a trace, then read the file.
+A runbook is the concise guide an on-call responder opens as soon as a page arrives, giving a clear first check and one concrete next step. In our sample, `first_check` looks at the error log for a single trace and `next` rolls back the last demo change. This is a generic learning example rather than an internal IRCTC runbook, and neither Jaeger nor a collector runs here.
 
-The owner is the checkout-primary role, which matches the on-call chapter. There is no person's name. Severity sev2 is a lesson label, not a measured impact. There is no secret, password, or production host in this file. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The `owner` field uses the `checkout-primary` role (matching the on-call chapter) rather than an individual's name, and `severity: sev2` is simply a lesson label rather than a measured impact. No secrets, passwords, or production hosts appear in this file.
 
 ## 1. First check then next
 
 ### 1.1 Order
 
-The first check is a trace or an error log, so you avoid a blind rollback. Keep one next step. A file with ten steps is not read on a page. The sample stops at two actions. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Starting with a trace or error log check prevents blind rollbacks when something else is broken, and keeping only one next step ensures the responder can act quickly—nobody reads a ten-step novel at 3 a.m.
 
-If the check shows something else, do not run the next step. Stop and tell the incident lead. A runbook is not a script that always runs. It is a suggestion. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If the first check shows an unexpected symptom, stop instead of blindly running the next step and notify the incident lead. A runbook is a structured guide, not a blind automation script.
 
 ### 1.2 Rollback
 
-Rollback means going back to the last known good change. The sample says last demo change so nobody thinks it is a real release. A production rollback happens when you have the artifact the tests saw. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Rolling back means reverting to the last known good change, and our sample says `rollback_the_last_demo_change` so nobody mistakes it for a live release. In production, only roll back to an artifact that has already passed your test suite.
 
-A database migration rollback is different. The sample leaves it out. Learn an app-change rollback first. Do not write a data-loss step in the runbook without a warning. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Database migration rollbacks are far riskier and are intentionally omitted here; master application rollbacks first, and never include a potentially data-destructive step without an explicit warning.
 
 ## 2. Owner is a role
 
 ### 2.1 Role
 
-If the owner is one person's name, the runbook dies when they are away. With a role, any primary can update it. The sample keeps checkout-primary. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If a runbook's owner is a single person's name, it goes unmaintained whenever that person is away. Assigning a role like `checkout-primary` means any current primary can keep it up to date.
 
-Keep the runbook in git so it gets review. A hidden wiki page is not found during a page. The link should be in the alert message. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Store runbooks in Git so changes go through peer review, and link the runbook directly inside the alert message rather than burying it in an obscure wiki page. Never put secrets, phone numbers, or customer payloads into runbooks or spans.
 
 ### 2.2 Severity label
 
-sev2 in this lesson means user impact but not the whole site down. Your scale can differ. The sample does not give a number of users. The label is only for routing. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In this lesson, `sev2` indicates noticeable user impact without a full-site outage, though your team's severity scale may differ. The sample omits user counts because the label is purely for routing.
 
-Do not join sev to an IRCTC passenger count. That is their data and it is not here. The lesson label is enough. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Never tie your severity labels to another company's metrics like IRCTC passenger counts; keep them grounded in your own service's impact.
 
 ## 3. Keep it short
 
 ### 3.1 Length
 
-A long runbook goes stale. Have the role read it once a quarter. The sample has no date. Put your own date on. Do not copy one from here. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Long runbooks quickly rot and become unreliable, so have the owning role review each runbook once a quarter. Our sample omits a review date—add your own date when you create real runbooks.
 
-Keep a link to the dashboard or the trace, not a screenshot. A screenshot sticks an old number. A link shows current data when the tool is running. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Link to live dashboards or trace searches rather than pasting static screenshots, which freeze outdated numbers on the page.
 
 ### 3.2 No secrets
 
-Do not write a production hostname or a token in the runbook. They will enter git. The sample has only action names. Write a command when it is safe and does not ask for a secret. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-
-If you need a command, keep it in a separate private store and name it in the runbook. That command is not here. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Never commit production hostnames, API tokens, or credentials into a runbook stored in Git. Keep only safe action names here, and if a sensitive command is required, store it in a secure vault and reference its name in the runbook.
 
 ## 4. Read the YAML
 
 ### 4.1 Keys
 
-Five keys: title, owner, first_check, next, and severity. The example output reads those and says no secret and no user count. YAML uses two spaces. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The YAML uses two-space indentation and five keys: `title`, `owner`, `first_check`, `next`, and `severity`, which the example output echoes while confirming there are no secrets or user counts.
 
-checkout-5xx is a lesson title. It is not a count of IRCTC 5xx responses. Start your own title with demo- when you practice. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Here, `checkout-5xx` is simply a lesson title rather than an IRCTC error count; prefix your own practice titles with `demo-`.
 
 ### 4.2 Use it
 
-In a drill, read the runbook without a real page and say the first check. That shows whether a link is broken. No drill time is given here. You choose it. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+During a game-day drill, walk through the runbook without an active page and verify the first check to catch broken dashboard links early.
 
-The incident chapter will use this runbook together with severity. The shape of the file is enough for now. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Later, the incident-response chapter pairs this runbook pattern with severity handling, though the YAML shape itself is all you need for now.
 
 ## 5. Commands and config
 

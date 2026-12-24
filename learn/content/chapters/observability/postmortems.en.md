@@ -9,65 +9,65 @@ tags: [postmortem, blameless, incident, learning]
 
 ## Introduction
 
-A postmortem is the story written after an incident so the next time is better. Blameless means you do not blame a person. You understand the system. Docs: [postmortem culture](https://sre.google/workbook/postmortem-culture/). A real Netflix outage report is not here. The homepage is the company box. The docs link is there so you can check the name yourself.
+A postmortem is the written story of an incident created so that the next outage is easier to prevent or handle. Being blameless means focusing on system gaps rather than blaming an individual, as described in [postmortem culture](https://sre.google/workbook/postmortem-culture/). No real Netflix outage report appears here—this page uses static templates only.
 
-The template says leave impact blank until you have a measurement. The timeline is detect, mitigate, resolve. An action item has an owner, a date, and a check, but no real date and no rupee amount. The name is demo checkout template. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Our sample template (`demo checkout template`) instructs you to leave `impact` blank until you have a verified measurement, structures the timeline into `detect`, `mitigate`, and `resolve`, and gives each action item an owner, a date, and a check without inventing real dates or rupee losses.
 
 ## 1. Blameless
 
 ### 1.1 Person and system
 
-If you write 'X pressed the wrong button', people will hide. Write which guard was missing, such as a review or a flag. The template sets blameless true. There is no name. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If a postmortem says "X pressed the wrong button," engineers will hide mistakes instead of surfacing them. Instead, document which safeguard was missing—such as a peer review, a confirmation prompt, or a feature flag—which is why the template sets `blameless: true` without naming individuals.
 
-Blameless does not end accountability. An action item has a role as owner. The owner finishes the work. Hunting for a culprit is a different activity, and it is useless here. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Blameless does not mean zero accountability: every action item is assigned to a role owner who is responsible for completing the fix. Hunting for a scapegoat is counterproductive and wastes time.
 
 ### 1.2 What went well
 
-Do not write only the bad parts. Also write what went well, such as the rollback being easy to find, so that habit stays. The sample has no minutes. You will write your run's time when you have it. Do not treat a placeholder id as a real trace id. This page did not start a collector.
+Do not document only what broke; also record what worked well—such as a rollback being easy to locate—so your team preserves good habits. Our sample omits minute counts because real timings come from your own incident logs.
 
-The slow part should be a fact, not a guess. Tie it to the timeline. If you do not have the fact, write unknown. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Every slow step in the timeline must be backed by a verified fact rather than a guess. If you do not have a confirmed fact, write `unknown`, and never paste secrets, phone numbers, or customer payloads into notes.
 
 ## 2. Timeline and impact
 
 ### 2.1 Three beats
 
-The template gives three words, not timestamps. Timestamps will come from your incident notes. There is no 14:02 UTC here because no incident happened. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The template lists three timeline stages (`detect`, `mitigate`, `resolve`) rather than timestamps, since real timestamps come from your incident notes—there is no `14:02 UTC` here because no outage occurred.
 
-You can write steps in between, but the three jobs should stay clear. Only 'we fixed it' is not enough. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+You can add intermediate events between those three beats, but the core progression should remain clear; simply writing "we fixed it" is never enough.
 
 ### 2.2 Impact blank
 
-Write users, minutes, or money in impact only when they come from a dashboard or a log. The template gives a blank instruction. Netflix revenue loss is not here and should not be. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Only fill in affected users, downtime minutes, or revenue impact when those figures come directly from a dashboard or log query. The template leaves `impact` as a blank instruction, and no Netflix revenue loss is invented here.
 
-If you do not have a number, write unknown. Do not write zero until zero was measured. Zero is also a reading. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If you do not have a measured figure, write `unknown` rather than guessing `0`, because `0` itself implies a measurement was taken.
 
 ## 3. Action items
 
 ### 3.1 Owner date check
 
-An action item has three things: who (a role), when (your date), and what the check is. Without a check the item never finishes. The sample has placeholder words, not a real calendar date. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Every action item needs three fields: who owns it (a role), when it is due (a target date), and how completion will be verified (a check). Without a verification check, action items quietly stall.
 
-Do not put more than three action items at the start of one postmortem. What will not happen makes the list a lie. One strong item is better. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Limit a single postmortem to at most three concrete action items at the start; an overloaded list of ten items that nobody finishes turns into a lie, whereas one strong, completed fix actually improves reliability.
 
 ### 3.2 Follow through
 
-Do not leave the action item only in the incident channel. Make a ticket and review it. How many weeks is your choice. There is no SLA of actions here. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Never leave action items buried in an incident Slack channel—turn them into tracked tickets and review them regularly on your team's cadence.
 
-If an item is cancelled, write why. Removing it quietly breaks trust. Blameless stays alive only when the list is true. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If an action item is later cancelled, document why rather than deleting it silently, because blameless culture depends on keeping the record honest.
 
 ## 4. Read the template
 
 ### 4.1 Fields
 
-The JSON has title demo checkout template, blameless true, an impact instruction, a timeline of three words, and action items of three words. The example output says no revenue number and no real date. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The JSON template includes `title: "demo checkout template"`, `blameless: true`, an `impact` instruction, a three-item `timeline`, and a three-part `action_items` reminder. The example output confirms there is no revenue number or real calendar date.
 
-Do not connect this template to a Netflix show or outage. It is a learning outline. After your own incident you will copy it and fill numbers you measured. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Do not connect this outline to a real Netflix outage; after your own incident, copy this structure and fill in the numbers you actually measured.
 
 ### 4.2 Share
 
-Sharing inside is useful. When you share outside, remove customer data. The template has no PII. Your write-up might, so remove it. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Sharing postmortems internally helps other teams learn from your failure modes, and if you ever share externally, strip out all customer data and PII first.
 
-In the postmortem meeting, read the timeline. Do not assign blame. There is no minute count for the meeting here. Keep it short. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+During the postmortem review meeting, walk through the timeline together without assigning blame, and keep the meeting concise and focused on system improvements.
 
 ## 5. Commands and config
 

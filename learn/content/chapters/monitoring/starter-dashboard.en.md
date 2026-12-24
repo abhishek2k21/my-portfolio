@@ -9,65 +9,65 @@ tags: [grafana, dashboard, promql, starter]
 
 ## Introduction
 
-The starter dashboard is one panel whose only content is a query: sum(rate(http_requests_total[5m])). That is the idea of a request rate. The file has no value, no datapoint, and no 12.4. The 5m window is a lesson choice. It is not Amazon traffic. An SLI is a measurement. An SLO is a target. Do not call them the same thing.
+This starter dashboard contains a single panel with one PromQL query: `sum(rate(http_requests_total[5m]))`, which represents a request rate. The file intentionally holds no datapoints or live values like `12.4`, and the `5m` window is simply a lesson choice rather than Amazon's live traffic. Keep in mind that an SLI is a measurement while an SLO is a target.
 
-Earlier the dashboard structure was empty. Now there is one query, and still no result. No Grafana process started. When you connect your own Prometheus, a number will appear. Do not write it back onto this page. Treat the number as a lesson line, not a live scrape, because no server was scraped here.
+Earlier, we built an empty dashboard structure; now we add one query, still without inventing fake output. No Grafana process is running here, so once you connect your own Prometheus instance, real numbers will appear—just avoid pasting those live values back into these static examples.
 
 ## 1. One query
 
 ### 1.1 Expr
 
-rate sits on a counter, not on a gauge. http_requests_total was a counter. sum adds many instances. Without both, you only have one instance's rate. The sample is one expr, not many series. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+`rate()` belongs on a counter like `http_requests_total`, not on a gauge, and `sum(...)` aggregates rates across all running instances rather than showing just one. This sample shows a single `expr` string rather than live time series, and any percentage or threshold in examples is purely an assumption.
 
-Do not read 5m as a p95. It is a range vector. The result number is not in the file at all. It is not an Amazon request rate. Do not put a secret or an account id in a metric label. This page does not start Prometheus. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Do not confuse `5m` with a `p95` percentile—it is a range vector window. There is no result value or Amazon request rate in this file, and you should never put secrets or account IDs inside metric labels.
 
 ### 1.2 No datapoints
 
-The Grafana panel JSON has a targets array, refId A, and an expr string. There is no snapshotData or values key. That is why there is no live rate claim. The example output says query only. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The Grafana panel JSON defines a `targets` array with `refId: "A"` and an `expr` string, without any `snapshotData` or `values` keys. That is why there is no live rate claim here, and the example output notes that it is query-only.
 
-If you take a screenshot, it will contain a number. That number will be your data. The course will not repeat that number. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If you take a screenshot of your own running Grafana panel, it will display your real data, which belongs to your environment rather than this static course.
 
 ## 2. Four panels later
 
 ### 2.1 One now
 
-The first panel is traffic because a rate is the straightest counter. The second should be an error ratio, but a ratio needs two series and there is no data here. The third is a latency histogram. The fourth is a queue gauge. Only the first exists now. The docs link is there so you can check the metric type name yourself.
+The first panel focuses on traffic because a request rate is the most straightforward counter query. In a full four-panel board, the second panel would track error ratio (which needs two series), the third would show a latency histogram, and the fourth would display a queue gauge—but we start with just one here.
 
-Do not build four panels at once from empty queries. Understand one. Then the next. Nobody reads a page with too many panels. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Avoid building four panels at once from untested queries; understand one panel thoroughly before adding the next, because cluttered dashboards with too many panels are hard to read during an incident.
 
 ### 2.2 Title
 
-The title Request rate lesson says this is a lesson, not a production board. Writing the unit in the title is useful, such as per second, but do not write a number in the title. The number changes. An SLI is a measurement. An SLO is a target. Do not call them the same thing.
+The title `Request rate lesson` signals that this is a learning panel rather than a production board. Including units like "per second" in a panel title is helpful, but never hardcode a numeric value into the title since live numbers constantly change.
 
-The Amazon box is not a chart of their store traffic. It is the homepage. Keep demo names until you have a team board. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The Amazon card on the homepage is not a chart of their store traffic. Keep using demo names in your examples until you build a shared team dashboard.
 
 ## 3. When it breaks
 
 ### 3.1 No data
 
-If the panel is empty, three checks: the metric name is the same, the Prometheus target is up, and the series is a counter. Do not call empty zero traffic. None of the three checks happened here, because no process ran. If the sample has a percent, treat it as an assumption, not a company's SLO.
+If your panel renders empty, check three things: the metric name matches what your app exports, the Prometheus target is `up`, and the underlying metric is actually a counter. Never assume an empty panel means zero traffic—and note that none of these checks ran here since no server is running.
 
-If you put rate on a gauge, you get a query error or a useless graph. Look back at the types chapter. The sample expr is on a counter. Do not put a secret or an account id in a metric label. This page does not start Prometheus. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Applying `rate()` to a gauge produces a query error or a meaningless chart. Always double-check the metric type first, and never put secrets or account IDs in labels.
 
 ### 3.2 Labels
 
-sum without by adds every series. Learn by (job) later. Do not sum by user id. That explodes the series. The sample has no by clause. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Calling `sum(...)` without a `by` clause collapses all series into one total; you can add `by (job)` later, though you should never group by `user_id` because that explodes cardinality. Our sample keeps the query short by omitting `by`.
 
-One job was demo-app in the scrape chapter. The expr here does not filter that name, so the query stays short. Add a filter when you have many jobs. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In the scrape chapter, we used `demo-app` as a job name, and here the expression leaves out any job filter so it stays concise. Add a label filter once you are scraping multiple jobs.
 
 ## 4. Read the panel
 
 ### 4.1 JSON
 
-The JSON has a title, type timeseries, and one target refId A. There is no datasource uid, so there is no fake uid such as PROM. The example output is query only, no datapoint. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The panel JSON specifies a `title`, `type: "timeseries"`, and a single target with `refId: "A"`. It omits `datasource.uid` so no fake placeholder like `PROM` is needed, and the example output confirms there is no datapoint.
 
-timeseries means a line chart. It could have been a table. In this file a line chart can still show the query without a number, because there is no value. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Setting `type` to `timeseries` renders a line chart rather than a table. Even without live data, this JSON cleanly demonstrates how a panel query is wired up.
 
 ### 4.2 Next step
 
-The next steps are on your machine: app /metrics, Prometheus scrape, Grafana datasource, then this expr. Empty means something different at each step. The course stops at the expr. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+On your own machine, the full pipeline runs from your app's `/metrics` endpoint to Prometheus scraping, into a Grafana datasource, and finally to this `expr`. An empty graph can mean a different issue at each stage, while this lesson stops at the query itself.
 
-When a number appears, compare it with an SLI. Do not turn this panel into the SLO. The 5m window is a choice. The success ratio is a different formula. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+When real numbers do appear, compare them against an SLI rather than treating a single panel as your SLO. Remember that `5m` is a rate window, whereas a success ratio uses a separate formula.
 
 ## 5. Commands and config
 

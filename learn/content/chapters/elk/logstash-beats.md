@@ -9,65 +9,57 @@ tags: [filebeat, logstash, beats, logging]
 
 ## Introduction
 
-Filebeat ek Beat hai, matlab halka agent jo file ki nayi lines padh kar aage bhejta hai. Logstash beech mein filter laga sakta hai, jaise khali cid ko missing likhna. Output Elasticsearch ho sakta hai. Docs: [Filebeat](https://www.elastic.co/docs/reference/beats/filebeat) aur [Logstash](https://www.elastic.co/docs/reference/logstash). Neeche ka output example hai. Is site ne koi log cluster nahi chalaya.
+Filebeat ek halka Beat agent hai jo log files se nayi lines tail karke aage ship karta hai, jabki Logstash beech mein ek pipeline ki tarah events ko filter ya enrich karta hai—jaise khali `cid` par `"missing"` likhna—aur phir unhe Elasticsearch tak bhejta hai. Zyada details ke liye [Filebeat](https://www.elastic.co/docs/reference/beats/filebeat) aur [Logstash](https://www.elastic.co/docs/reference/logstash) docs dekh sakte ho, aur dhyaan rahe ki yeh site koi live log cluster nahi chalati.
 
-Sample hosts localhost:9200 hai. Yeh aapke laptop ka example address hai, production cluster nahi, aur Flipkart ka log host nahi. Path /var/log/app/*.log bhi example path hai. Yeh page in processes ko start nahi karti. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Sample configs mein `localhost:9200` aur `/var/log/app/*.log` sirf local laptop ke examples hain, koi production cluster ya Flipkart ka log host nahi.
 
 ## 1. Ship then filter
 
 ### 1.1 Beat
 
-Filebeat poori file har baar nahi padhta. Woh yaad rakhta hai kahan tak padh chuka hai, taaki restart pe duplicate kam ho. Yeh idea registry ka hai. Sample mein registry path nahi hai. Aap default pe reh sakte ho jab tak disk na bhar jaaye. Correlation id har line pe hona chahiye, sirf error pe nahi.
-
-Beat ko Logstash jitna logic mat do. Uska kaam padhna aur bhejna hai. Filter Logstash pe rakho. Dono ko ek process samajh loge to config ulajh jaati hai. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Filebeat har baar poori file shuru se nahi padhta; woh apni registry mein yaad rakhta hai ki kahan tak padha hai taaki restart par duplicate lines na jayein. Beat ko halka rakho—uska kaam sirf read aur ship karna hai, jabki heavy parsing aur filtering Logstash par chhodo taaki configs uljhein nahi.
 
 ### 1.2 Logstash
 
-Logstash teen blocks mein chalta hai: input, filter, output. Sample input beats port 5044 hai. Filter kehta hai agar cid khali ho to missing likho. Output index app-logs hai. Yeh pipeline of logs hai, Jenkins pipeline nahi. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
-
-5044 common Beats port hai, aapka production port ho sakta hai alag. Use lesson number samjho. Koi events-per-second yahan nahi hai. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Logstash pipeline teen blocks mein banti hoti hai: `input`, `filter`, aur `output`. Sample mein `beats` input port `5044` par sunta hai (jo ek common lesson port hai), khali `cid` ko `"missing"` mark karta hai, aur `app-logs` index mein bhejta hai—yahan koi events-per-second throughput invent nahi kiya gaya hai.
 
 ## 2. The two files
 
 ### 2.1 Filebeat YAML
 
-filebeat.inputs mein type filestream, id app-log, enabled true, aur path hai. id placeholder hai taaki ek machine pe do inputs mix na hon. Path glob hai. Output elasticsearch hosts ek list hai. YAML do spaces ka hai, tab nahi. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti.
+`filebeat.yml` mein `filebeat.inputs` ek `filestream` input set karta hai jismein `id: app-log`, `enabled: true`, aur ek glob path hai, aur YAML mein do spaces ki indentation hai (tabs nahi). `id` isliye hota hai taaki ek hi machine par do inputs mix na hon.
 
-Agar aap Logstash ko beech mein rakhna chahte ho to output elasticsearch ki jagah output logstash likhte ho. Sample seedha Elasticsearch dikhata hai taaki ek file chhoti rahe. Doosri file Logstash ki hai. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar aap logs ko beech mein Logstash se bhejna chahte ho, to `output.elasticsearch` ki jagah `output.logstash` likho; sample seedha Elasticsearch par point karta hai taaki pehli file chhoti rahe, aur logs mein kabhi secrets ya customer body mat daalna.
 
 ### 2.2 Empty cid filter
 
-Filter tabhi field add karta hai jab cid empty ho. Isse aap baad mein missing dhundh sakte ho. Yeh correlation chapter ka rule config mein aa gaya. Live count of missing nahi diya gaya. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`logstash.conf` mein `filter` block tabhi `cid => "missing"` add karta hai jab `[cid] == ""` ho—is tarah correlation-ID chapter ka rule config mein aa jata hai taaki aap tooti hui edge propagation dhoondh sakein.
 
-mutate add_field existing value ko overwrite kar sakta hai agar aap condition bhool jao. Isliye if [cid] == empty rakha hai. Bina if ke har line missing ban jaati. Condition mat hataana. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`if [cid] == ""` condition ko kabhi mat hatana, warna `mutate { add_field ... }` har ek log line par `missing` likh dega.
 
 ## 3. What not to ship
 
 ### 3.1 Paths
 
-Path ko app log tak rakho. /etc ya home directory mat daalna, warna keys bhi ship ho sakti hain. Glob *.log kaafi hai jab aap jaante ho file ka naam. Sample path example hai, aapke server ka asli path nahi. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Input glob ko hamesha apne application log folder (jaise `/var/log/app/*.log`) tak seemit rakho; kabhi `/etc` ya home directory mat daalna warna keys aur credentials bhi ship ho sakte hain.
 
-Multiline stack trace ek line mein nahi aata. Filebeat multiline setting baad ka topic hai. Abhi single line JSON assume karo, jo pichle chapters ne banaya. Yahan woh setting nahi hai. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Multi-line stack traces ke liye Filebeat ki multiline setting chahiye hoti hai jo baad ka topic hai; abhi ke liye pichle chapters jaisa single-line JSON assume karo.
 
 ### 3.2 Backpressure
 
-Agar Elasticsearch slow ho to Filebeat queue bharti hai. Queue disk pe hoti hai. Disk full ho to agent ruk sakta hai. Yeh page koi queue size number nahi deti. Default docs se padho aur apni disk dekho. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
-
-Logstash bhi persist kar sakta hai. Dono queues ko unlimited mat samajhna. Lesson mein itna kaafi hai ki shipper retry karta hai, data magic se nahi pahunchta. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar Elasticsearch slow ho jaye to Filebeat events ko disk queue mein buffer karta hai, aur agar disk full ho jaye to agent ruk sakta hai. Na Filebeat ki queue aur na hi Logstash ki persistent queue unlimited hoti hai, isliye disk space par nazar rakho.
 
 ## 4. Read both samples
 
 ### 4.1 Order
 
-Pehle Filebeat YAML padho: input, path, output. Phir Logstash text: input, filter, output. Dono mein localhost ya app-logs hai. Example output dono ke liye chhota hai: shape accepted, no process started. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Pehle `filebeat.yml` ko upar se neeche padho—input, path, output—aur phir `logstash.conf`—input, filter, output. Dono mein `localhost` ya `app-logs` ka zikr hai, aur example outputs confirm karte hain ki shape valid hai lekin koi process start nahi hua.
 
-YAML parser tabs aur anchors reject karta hai. Logstash file text hai, Groovy nahi, isliye uske braces syntax job nahi hain. Phir bhi aap gin sakte ho ki input, filter, output band hain. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Yaad rakho ki YAML tabs aur anchors reject karta hai, jabki `logstash.conf` apna block-brace syntax use karta hai jahan `input`, `filter`, aur `output` saaf khulte aur band hote hain.
 
 ### 4.2 Replace later
 
-Copy ke baad path aur host badalna. localhost ko production URL mat chhod dena. Password URL mein mat likhna. Agar cloud host ho to secret store use karo. Sample mein password hai hi nahi. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-Company box Flipkart ka homepage hai. Unke log path ka claim nahi. /var/log/app example hai jo aap badal sakte ho. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Apne environment mein chalane se pehle `/var/log/app/*.log` aur `localhost:9200` ko apne real log path aur cluster address se badlo, aur cloud credentials ko URL mein likhne ke bajaye secret store mein rakho. Homepage par Flipkart card unke internal log paths ka koi claim nahi hai.
 
 ## 5. Commands aur config
 

@@ -9,65 +9,57 @@ tags: [kibana, kql, search, logs]
 
 ## Introduction
 
-KQL ka matlab Kibana Query Language hai. Aap field, colon, aur value likhte ho, jaise level: "ERROR". and, or, aur not unhe jodte hain. Yeh SQL nahi hai. Docs: [KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql). Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+KQL ka matlab hai Kibana Query Language, jahan aap SQL ke bajaye `field: "value"` expressions ko `and`, `or`, aur `not` se jodkar logs filter karte ho. Full syntax ke liye aap [KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql) docs dekh sakte ho, aur dhyaan rakho ki is page par har example sirf ek static filter hai, koi live cluster result nahi.
 
-Sample query level ERROR, service checkout, aur cid ord-1042 ko and se jodti hai. Woh teen documents ya tees hazar documents nahi kehti. Woh sirf filter hai. Myntra ka search box yahan nahi hai. cid placeholder hai. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Hamari sample query `level: "ERROR"`, `service: "checkout"`, aur `cid: "ord-1042"` ko `and` se jodti hai. Yeh teen ya tees hazar documents hone ka koi claim nahi karti—yeh sirf ek filter hai, aur `ord-1042` Myntra ka order ID nahi balki ek placeholder hai.
 
 ## 1. Field and value
 
 ### 1.1 Colon
 
-KQL mein level: "ERROR" ka matlab us field mein woh value. Quotes tab useful hain jab value mein space ho ya aap exact chahte ho. Bina field ke sirf ERROR likhoge to kai fields mein dhundh sakta hai. Field likhna seekho. Jab aap bina file dekhe level ka order bata sako, tab aage badho.
+KQL mein `level: "ERROR"` ka matlab hai `level` field ke andar exact `"ERROR"` value dhoondhna. Quotes tab madad karte hain jab value mein space ya hyphen ho, ya jab aapko exact match chahiye ho; bina field ke sirf `ERROR` likhne par search kai fields mein fail kar sakti hai.
 
-Keyword fields, jaise level aur cid, is query ke liye sahi hain. msg text hai, isliye order placed words se mil sakta hai. Mapping chapter yahi choice thi. Query us mapping ke bina guess karti hai. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
+`keyword` mapped fields—jaise `level` aur `cid`—exact filters ke liye best hain, jabki `msg` `text` hai taaki `order placed` jaise alag words match ho sakein.
 
 ### 1.2 and or not
 
-and ka matlab dono shartein. Sample teen and use karta hai: level, service, cid. or ka matlab koi ek. not hataata hai. Inhe SQL ke AND jaisa padh sakte ho, lekin SELECT ya FROM nahi hota. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
+`and` ka matlab hai dono conditions match hon, `or` ka matlab koi ek match ho, aur `not` matching documents ko exclude karta hai. Yeh SQL operators jaise dikhte hain, lekin KQL mein koi `SELECT` ya `FROM` nahi hota.
 
-Bahut lamba or accidental hot hai, jaise ERROR or INFO, jo almost sab kuch la sakta hai. Pehle chhoti and query likho. Phir ek or add karo jab sach mein do values chahiye. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Galti se `ERROR or INFO` jaisi lambi `or` query mat likho jo lagbhag saare logs le aaye. Pehle ek chhoti `and` query se shuru karo, `or` tabhi lagao jab sach mein do values chahiye hon, aur logs mein kabhi secrets ya customer body mat daalna.
 
 ## 2. Not a count
 
 ### 2.1 Filter only
 
-Kibana query ke neeche hit count dikhata hai jab index mein data ho. Is page pe index nahi hai, isliye koi count nahi likha. 0 bhi claim nahi, kyunki 0 bhi ek reading hoti. Hum kehte hain: count is page pe nahi hai. Query ko filter ki tarah padho, result count ki tarah nahi.
+Live Kibana Discover mein query ke neeche hit count dikhta hai, lekin is page par koi index nahi hai, isliye humne koi count nahi likha—`0` bhi nahi, kyunki `0` bhi ek live reading jaisa lagega.
 
-Agar aap apne Kibana mein 42 dekho to woh aapka number hai. Use is lesson mein paste mat karna jaise woh course ka fact ho. Lesson query ko yaad rakho, number ko nahi. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar aapke apne Kibana mein `42` hits aayein, to woh aapke environment ka number hai, is lesson ka fact nahi. Number ke bajaye query ka structure yaad rakho.
 
 ### 2.2 Time range is separate
 
-Kibana mein time range query ke bahar hota hai, jaise last 15 minutes. Sample KQL mein time nahi hai. Range aap chunte ho. Koi range yahan 'it had 10 errors' nahi kehti. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-Last 15 minutes ek UI choice hai, measurement nahi. Use lesson mein default ki tarah mat ratna. Apni incident ki window alag hogi. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Kibana mein time picker (jaise "last 15 minutes") KQL query bar ke bahar hota hai, isliye sample KQL mein koi time clause nahi hai. Time window aap UI mein chunte ho, aur "last 15 minutes" sirf ek UI option hai, koi fixed rule nahi.
 
 ## 3. Common slips
 
 ### 3.1 Field names
 
-level aur Level alag ho sakte hain. Mapping ne level lowercase rakha hai. Query mein wahi naam likho. Galat naam zero jaisa dikhta hai, lekin yahan hum zero claim nahi karte. Sirf itna: naam match hona chahiye. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Field names case-sensitive hote hain: `level` aur `Level` alag hain, aur hamari mapping mein `level` lowercase hai. Galat field name likhne par kuch nahi milega, isliye hamesha mapping wala exact naam likho.
 
-service: checkout bina quotes ke kabhi chal jaata hai. Space aaye to quotes lagao. Sample mein quotes hain taaki habit bane. cid mein hyphen hai, quotes safe hain. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Bina quotes ke `service: checkout` kabhi chal jata hai, lekin `"checkout"` aur `"ord-1042"` mein quotes lagane ki aadat daalo taaki hyphen aur spaces mein galti na ho.
 
 ### 3.2 Lucene later
 
-Kibana Lucene query bhi chala sakta hai. Syntax alag hai. Is lesson mein KQL hi hai. Beech mein language badaloge to and ka matlab badal sakta hai. Ek language pe raho jab tak filter seedha na ho. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
-
-Wildcards baad mein seekhna. Pehle exact cid se ek request dhoondhna seekho. Wildcard se aap galti se bahut bada set khol sakte ho, aur phir count ko samajhna mushkil ho jaata hai. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Kibana Lucene syntax bhi support karta hai, jismein `and` jaise operators ke rules alag hote hain. Abhi KQL par hi raho jab tak filter saaf na ho jaye, aur wildcards baad mein seekhna jab aap exact `cid` se ek request dhoondhna seekh lo.
 
 ## 4. Read the query
 
 ### 4.1 Three parts
 
-Query teen conditions ko and se jodti hai. Example output wahi teen naam likhta hai aur kehta hai hits not shown. Koi table of results nahi. Yeh padhne ka filter hai. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-Aap apni query mein service ka naam badal sakte ho. checkout lesson naam hai. Myntra ke internal service ka naam nahi. cid ko apne demo id se badalna, real customer id se nahi. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Yeh query teen conditions ko `and` se jodti hai, aur example output inhi teeno parts ko dikhakar kehta hai ki hits shown nahi hain. Yahan `checkout` sirf ek lesson placeholder hai, Myntra ki internal service nahi; locally test karte waqt apna service name aur demo `cid` daalna.
 
 ### 4.2 Next is a page
 
-Agle chapter mein saved search ki columns hain, count nahi. Yahi KQL un columns ke saath sochna. Pehle filter seedha, phir page. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-Alert chapter isi filter ka threshold lagayega, lekin threshold lesson choice hoga. Query khud threshold nahi hai. Dono ko alag rakho. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Agla chapter isi KQL filter ko saved-search columns ke saath jodta hai, aur alerting chapter aage ispar threshold lagata hai—yaad rakho ki KQL query khud ek filter hai, koi alert threshold nahi.
 
 ## 5. Commands aur config
 

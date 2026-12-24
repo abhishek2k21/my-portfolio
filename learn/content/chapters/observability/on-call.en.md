@@ -9,65 +9,65 @@ tags: [on-call, incident, roles, handoff]
 
 ## Introduction
 
-On-call means who picks up the page this week. Primary takes the first call. Secondary comes in when primary does not answer. These are roles, not names. A list of Zerodha engineers is not here. Their homepage is the company box. Do not put a secret, a phone number, or a customer body in a span.
+On-call defines who is responsible for answering production pages during a given shift: the primary responder takes the initial alert, and the secondary responder steps in if the primary does not answer. These are rotating roles rather than specific individuals—there is no Zerodha engineer roster here, and you should never put secrets or phone numbers into spans or lessons.
 
-A handoff means the primary tells the next primary what is still open when the shift changes. The sample has no phone number, no personal email, and no real week calendar. You will write your team's roles. You will not assign a person from here. First say the difference between a span and a trace, then read the file.
+A handoff happens at shift change, when the outgoing primary tells the incoming primary what issues are still open. Our sample omits phone numbers, personal emails, and live calendars, giving you a clean role template to adapt for your own team.
 
 ## 1. Two roles
 
 ### 1.1 Primary
 
-Primary acknowledges the page so a second person does not wake on the same page. Ack is not the fix. The fix comes later. First say that you saw it. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The primary responder acknowledges the page right away so that a second person is not woken up for the same alert. Acknowledging ("ack") simply means you have seen the page—not that the issue is already fixed.
 
-If primary does not ack in 15 minutes, escalate to secondary. 15 minutes is a lesson choice, not a measured response time from a company. Choose your own number with the team. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If the primary does not acknowledge within 15 minutes, the alert escalates to the secondary responder. Here, `15m` is simply a lesson choice rather than a company SLA, so choose an escalation window that fits your team.
 
 ### 1.2 Secondary
 
-Secondary should not debug in parallel all the time, or two people break the same thing. Until primary asks, secondary stays ready and reads the docs. That is coordination. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The secondary responder should not jump in and debug in parallel right away, because two people changing things simultaneously can make an outage worse. Until the primary asks for help, the secondary stays ready and reviews relevant docs or runbooks.
 
-A swap means the roles change next week so one person does not wake every night. The sample has no week name. There is no public holiday claim. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Weekly rotation ("swap") ensures that no single engineer wakes up every night. Our sample does not name specific calendar weeks or holidays.
 
 ## 2. Handoff
 
 ### 2.1 What to say
 
-In the handoff note, write the alert name, the severity, and one next step. Do not write a customer's phone or an order list. The sample note uses roles: checkout-primary, which matches the runbook owner. This is an example, not a company's live trace or outage, so do not treat a number as a measurement.
+A clear handoff note includes the alert name, its severity, and one concrete next step—never customer phone numbers or order lists. Our sample uses the role `checkout-primary`, which matches the owner field in the runbook.
 
-If nothing is open, still write: nothing open. An empty handoff makes the next primary think the note was forgotten. Nothing open is a valid line, not a count. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Even when everything is quiet, explicitly write `nothing open` so the incoming primary knows you did not simply forget the handoff. `nothing open` is a valid status line rather than a count.
 
 ### 2.2 Tools
 
-Keep the page channel separate from chat. The sample has no channel name because that is your workspace. Do not run an incident in a private DM, or the log gets lost. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Keep your paging channel separate from casual team chat, and never run an active incident inside private DMs where decisions get lost. The sample leaves out specific channel names because those belong to your workspace.
 
-Do not paste anyone's mobile number into this lesson. Write the role. The number stays in the team's private roster, not in git. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Never paste anyone's mobile number into a lesson or Git repository; write the role name here and keep actual phone numbers in your team's private paging roster.
 
 ## 3. Load
 
 ### 3.1 Fair weeks
 
-Do not make one person primary every week. Rotation is the idea of fairness. How many people you need depends on team size. No headcount is given here. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Never leave the same engineer as primary week after week; fair rotation keeps on-call sustainable. How many engineers you need in the rotation depends on your team size, and no headcount is prescribed here.
 
-Follow-the-sun means another time zone's team takes the night. That is when you have two teams. The sample stops at two roles in one team. No time zone was invented. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+A "follow-the-sun" rotation hands night shifts to a sister team in another timezone when you have multi-region coverage. Our sample stops at two roles within a single team without inventing timezones.
 
 ### 3.2 After the page
 
-After a page, primary needs rest. Do not assign a new feature the next morning immediately. This is an idea about health, not a medical claim. There is no hours-of-sleep number. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+After handling a stressful page, the primary responder needs rest rather than being immediately assigned a heavy new feature the next morning. This is a practical health principle rather than a medical rule with a fixed hour count.
 
-Write a short note of what happened, so the postmortem has a timeline. Write a number, such as how many users, only when you measured it. Nothing was measured here. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Write a brief note of what happened so the postmortem has an accurate timeline, and only record impact numbers (such as affected users) after you have actually measured them.
 
 ## 4. Read the roles
 
 ### 4.1 Sample
 
-The example output names the roles: primary, secondary, no phone number. This is not a roster file. You will fill roles in your own tool. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The example output lists only the roles (`primary`, `secondary`) and confirms there is no phone number stored here. Treat this as a role pattern to configure in your own paging tool rather than a live roster.
 
-The 15 minute escalate is a lesson choice. Do not treat it as a company SLA. It is not a Zerodha response time. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Remember that `15m` is a lesson escalation choice rather than a company SLA or a Zerodha response metric.
 
 ### 4.2 Next
 
-On-call without a runbook is blind on the page. The next chapter has the first check and the next step. The owner role is checkout-primary, not a person's name. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+An on-call responder without a runbook is flying blind when a page arrives. The next chapter covers the first check and next mitigation step, using the same `checkout-primary` owner role.
 
-The incident chapter will hold severity. On-call will read that severity. Roles are enough for now. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production. Before you move on, separate a placeholder from a real value.
+Later, the incident-response chapter ties in severity labels so on-call responders know how urgently to act.
 
 ## 5. Commands and config
 

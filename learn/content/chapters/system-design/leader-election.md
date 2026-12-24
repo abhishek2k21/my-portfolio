@@ -10,33 +10,33 @@ code: none
 
 ## Why it matters
 
-Teen copies ek register rakhti hain. Do copies ek saath likh len to agla read koi bhi value la sakta hai. Aap yeh nahi bata sakte kaun si likhai rakhni hai. Asli job mein ek hi writer hona chahiye, warna ek record pe do kahani ho jaati hain. Interviewer poochta hai ki likhne ka haq kiske paas hai. Yeh lesson mein ek leader likhta hai, baaki padhte hain, aur 10 second ki lease ek baar khatam ho to ek election hota hai.
+Jab teen replicas ek hi register maintain karti hain aur do nodes ek saath write kar dein, to agla read kisi bhi ek value ko wapas de sakta hai — aap nahi bata sakte ki kaunsa write jeeta. Real systems mein conflicting history rokne ke liye ek waqt pe ek hi writer hona zaroori hai, isliye interviewer poochta hai ki write authority kaise enforce hoti hai. Is lesson mein ek leader likhta hai, baaki padhte hain, aur 10 second ki lease ek baar expire hone par sirf ek election hota hai.
 
 ## Definition
 
-Leader election mein ek machine chuni jaati hai jo faisla kare. Baaki uske peeche chalte hain. Isi ko leader election kehte hain. Jo machine chuni hai wahi likhti hai. Baaki padh sakti hain. Likh nahi sakti.
+**Leader election** woh process hai jisme cluster ek machine ko writes coordinate karne ke liye chunta hai aur baaki machines readers ki tarah follow karti hain.
 
-Lease us likhne ke haq pe ek timer hai. Timer khatam hote hi haq khatam hota hai. Phir aap dubara elect karte ho. Do writer ek saath likhen to split brain hai.
+**Lease** us write authority pe ek time-bound timer hai: agar timer bina renew hue khatam ho jaaye, to leader likhne ka haq kho deta hai aur naya election hota hai. Agar kabhi do nodes ek saath write kar dein, to usse **split brain** kehte hain.
 
-Chhota example yeh hai. Lease 10 second ki hai. Renewal pe election ki ginti 0 rehti hai. Ek expiry pe election 1 hota hai. Do writer hon to ginti 2 hai.
+Concrete numbers se dekho: 10-second ki lease mein normal renewal par election count `0` rehta hai, ek baar lease expire hone par `1` election hota hai, aur do concurrent writers hone par split-brain writer count `2` ho jaata hai.
 
 ## How it works
 
 ### Lease aur renewal
 
-Aap leader ko ek lease dete ho jiska expiry hai. Is lesson mein expiry 10 second hai. Jab tak lease valid hai, wahi node akela writer hai. Baaki nodes lease padhte hain. Apna naam nahi dekhte. Likhne se ruk jaate hain. Woh apni copy se read de sakte hain. Read thodi purani ho sakti hai. Yeh alag faisla hai. Is lesson ka niyam yeh hai ki kaun likhe.
+Cluster leader ko ek fixed expiry wali lease deta hai (is lesson mein 10 seconds). Jab tak lease valid hai, sirf wahi node likh sakti hai; baaki nodes lease check karti hain, apna naam na dekh kar writes rok deti hain, aur chahein to apni copy se thodi stale reads serve karti rehti hain.
 
-Leader 10 second khatam hone se pehle lease renew karta hai. Renewal wahi writer rakhti hai. Yeh election nahi hai. Agar aap har renewal pe election gino, ginti badhegi jabki writer kabhi nahi badla. Is lesson mein renewal us window ki election ginti ko 0 pe chodti hai. Aap renew isliye karte ho kyunki kaam ab bhi chal raha hai.
+10 seconds khatam hone se pehle active leader lease renew kar leta hai taaki write authority bani rahe. Renewal koi election nahi hai — har renewal ko election ginne se count badhta rahega jabki leader kabhi badla hi nahi. Hamare baseline mein kaam chalte rehne par renewals election count ko `0` pe rakhte hain.
 
 ### Ek expiry, ek election
 
-Leader renew karna band kare to lease apne expiry pe pahunchti hai. Tab aap ek election chalate ho. Ek node jeetta hai aur nayi lease likhta hai. Us expiry ki election ginti 1 hai. Ek expiry, ek election. Baad ki expiry naya event hai aur phir se ek election. Jo heartbeat ab bhi zinda lease ke andar aaye, uspe election mat jodo.
+Agar leader crash ho jaaye ya renew karna band kar de, to lease 10 seconds pe expire ho jaati hai aur cluster ek election chalata hai. Ek node jeetti hai, nayi lease leti hai, aur election count `1` ho jaata hai — yaani ek expiry pe ek election. Chalti lease ke beech koi heartbeat late aaye to uspe kabhi election mat chalao.
 
-Heartbeat ek ping hai. Matlab node ne jawab diya. Lease woh haq hai jo aapne ek waqt tak diya. Dono ek tool nahi hain. Ek chhuta hua ping dheeme network ki wajah se ho sakta hai. Har chhute ping pe elect karoge to purani lease ab bhi valid ho sakti hai. Tab do nodes dono yeh maan sakte hain ki haq unke paas hai.
+Yaad rakho ki **heartbeat** sirf ek liveness ping hai jo batata hai ki node ne jawab diya, jabki **lease** ek specific waqt tak likhne ka haq hai. Ek miss hua ping slow network ki wajah se bhi ho sakta hai; har missed ping pe elect karne se purani lease ke zinda rehte hi do nodes khud ko leader maan sakti hain.
 
 ### Split brain
 
-Split brain matlab do leader dono likhte hain. Maan lo node A ki lease second 10 tak hai, aur node B bhi likh deta hai kyunki usne intezar nahi kiya. Dono update maan lete hain. Baad ka read koi bhi update dikha sakta hai. Aapke paas ek kahani nahi rehti. Writers ki ginti 2 ho jaati hai. Is lesson ki marammat seedhi hai. Purani lease bite tak koi na likhe. Us ek election ka winner hi agli lease likhe. Do lease time pe overlap karen to aap fail ho chuke ho, chahe dono nodes theek mehsoos karen.
+**Split brain** tab hota hai jab do leaders ek saath write karne lagte hain — jaise node A ki lease second 10 tak valid hai, par node B bina intezar kiye pehle hi write shuru kar de. Dono updates accept ho jaati hain, baad ke reads alag values dikha sakte hain, aur system ek single history kho deta hai (writer count = `2`). Iska seedha ilaj hai: purani lease poori tarah expire hone tak koi nahi likhega, aur us ek election ka winner hi agli lease lega. Agar do leases time pe overlap kar gayin, to protocol pehle hi fail ho chuka hai, chahe dono nodes healthy dikh rahi hon.
 
 :::diagram
 title: One lease and one writer
@@ -44,9 +44,9 @@ caption: Writer lease pakde hue hai aur sirf wahi likhta hai. Lease khatam hote 
 lane: writer | lease | readers
 :::
 
-Aap lease tab chunte ho jab ek writer aur kai readers chahiye. Heartbeat se khamoshi dikhti hai, aur election phir bhi expiry ka intezar karti hai. Do writer aapko nahi chahiye. 10, 1, aur 1 lesson assumption hain. Lease badlo to window badlegi. 10 second ko kisi product ka timer mat kaho.
+Jab ek writer aur kai readers chahiye hon to lease chuno: heartbeats khamoshi pakadte hain, aur election hamesha lease expiry ka intezar karti hai taaki do writers kabhi overlap na hon. Yahan `10` seconds, `1` expiry, aur `1` election lesson assumptions hain, kisi specific product ka timer nahi — lease duration badlo to failover window bhi badal jaayegi.
 
-Dobara yaad rakho. Ek leader likhta hai. Baaki padhte hain. Renewal election nahi hai. Ek expiry pe ek election hota hai. Do lease overlap karen to split brain hai, aur dono likhai pe bharosa karna khatra hai. Hum teen chhute heartbeat ko election nahi maante.
+Dobara yaad rakho: ek leader likhta hai, followers padhte hain, renewal election nahi hai, ek expiry pe ek election hota hai, aur overlapping leases split brain banati hain jahan dono writes pe bharosa karna khatarnak hai.
 
 | | lease | heartbeat | split brain |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ Dobara yaad rakho. Ek leader likhta hai. Baaki padhte hain. Renewal election nah
 | Kya intezar | Expiry ka waqt | Election se pehle lease khatam ho | Do lease ka overlap |
 | Common pitfall | Renew karna bhoolna | Lease zinda ho tab elect karna | Dono likhai maan lena |
 
-Kaun sa chunoon? Likhai ke liye lease. Khamoshi ke liye heartbeat, phir bhi ek hi election jab expiry ho. Overlap ko success mat samajhna. Numbers badlo to ginti badlegi.
+Hamesha write authority ke liye lease aur liveness monitoring ke liye heartbeat saath rakho, aur single election se pehle lease expiry ka intezar karo — overlapping leases ko kabhi successful failover mat samajhna.
 
 ## Example
 

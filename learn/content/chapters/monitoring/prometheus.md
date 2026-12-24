@@ -9,65 +9,65 @@ tags: [prometheus, scrape, metrics, devops]
 
 ## Introduction
 
-Prometheus time-series database hai jo targets se text exposition khinchta hai. Is khinchne ko scrape kehte hain. Config mein job_name aur targets hote hain. Docs: [configuration](https://prometheus.io/docs/prometheus/latest/configuration/configuration/). Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Prometheus ek time-series database hai jo configured targets se regular interval par text exposition pull karta hai, aur is process ko scraping kehte hain. Ek basic config mein `job_name` aur `targets` hote hain, jinke baare mein aap [configuration](https://prometheus.io/docs/prometheus/latest/configuration/configuration/) docs mein padh sakte hain. Yahan diye sabhi examples sirf seekhne ke liye hain, kisi live production system ke nahi.
 
-Sample job demo-app hai aur target localhost:9464 hai. Yeh aapke laptop ka example port hai, Google ka metric server nahi. scrape_interval 15s lesson choice hai. Is page ne Prometheus start nahi kiya. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Hamare sample config mein job `demo-app` hai aur target `localhost:9464` hai—jo laptop par ek example port hai, Google ka koi metrics server nahi. `scrape_interval: 15s` bhi ek lesson choice hai, aur yeh page Prometheus start nahi karti.
 
 ## 1. Pull, not push
 
 ### 1.1 Pull
 
-App ek URL pe text rakhta hai, jaise /metrics. Prometheus us URL ko interval pe kholta hai. App khud Prometheus ko push nahi karta is basic model mein. Pushgateway alag tool hai, shuruat mein mat use karo jab tak job short-lived na ho. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho.
+Aapka application `/metrics` jaise URL par text format mein metrics serve karta hai, aur Prometheus har interval par us URL ko fetch karta hai. Is basic pull model mein app khud Prometheus ko data push nahi karta; Pushgateway ek alag tool hai jo sirf short-lived batch jobs ke liye use hota hai.
 
-Agar target down hai to scrape fail hoti hai aur Prometheus up metric 0 dikha sakta hai. Sample mein woh series nahi hai. Hum fail ka live graph nahi dikha rahe. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar target down ho jaye to scrape fail ho jati hai aur Prometheus `up` metric ko `0` dikha sakta hai. Hamare static sample mein woh series nahi hai, kyunki is site ne Grafana ya Prometheus start nahi kiya hai.
 
 ### 1.2 Job and target
 
-job_name demo-app series pe job label ban jaata hai. targets list mein ek string hai localhost:9464. Port 9464 aksar client libraries ka example hai. Aapka port alag ho sakta hai. Use lesson port samjho. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`job_name: demo-app` har scraped series par ek `job` label laga deta hai, jabki `targets` list mein `"localhost:9464"` diya gaya hai. Port `9464` client libraries ke liye ek common example port hai, halanki aapke app ka port alag ho sakta hai.
 
-Ek job mein kai targets ho sakte hain. Sample mein ek hai taaki list seedhi dikhe. Doosra target tab jodna jab doosri process sach mein ho. Fake host mat likhna. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Ek job ke andar kai targets ho sakte hain, lekin sample mein ek hi target rakha gaya hai taaki config saaf aur simple rahe. Doosra target tabhi add karo jab sach mein doosra process chal raha ho, kabhi fake host mat likhna.
 
 ## 2. Interval
 
 ### 2.1 15s is a choice
 
-scrape_interval 15s ka matlab har 15 second pe pull. Yeh lesson choice hai. Zyada tez scrape zyada load. Zyada dheema matlab chhota spike miss ho sakta hai. Koi measured lag yahan nahi hai. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`scrape_interval: 15s` ka matlab hai har 15 second mein metrics pull karna. Zyada tez scrape karne se CPU aur network load badhta hai, jabki zyada slow scrape se chhote traffic spikes miss ho sakte hain.
 
-Global interval sab jobs pe lagta hai jab tak job apna na likhe. Sample mein sirf global hai. Ek job ko 5s karna tab sochna jab uska dashboard sach mein chhoti window maange. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`global` interval sabhi jobs par lagu hota hai jab tak koi job apna alag interval na likhe. Is sample mein sirf global setting hai; kisi ek job ke liye `5s` tabhi rakho jab uske dashboard ko sach mein itni chhoti window chahiye ho.
 
 ### 2.2 Timeout
 
-scrape_timeout interval se chhota hona chahiye. Sample mein timeout likha nahi, default docs mein hai. Hum number invent nahi kar rahe. Agar target 15s se zyada le to scrape fail hoti hai. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`scrape_timeout` hamesha `scrape_interval` se chhota hona chahiye. Sample mein timeout nahi likha gaya hai isliye yeh docs ke default par chalta hai; agar target interval se zyada time le le to scrape fail ho jati hai.
 
-Fail ko chhupane ke liye timeout mat badha do itna ki interval se bada ho jaye. Pehle target ko tez karo. /metrics pe heavy database call mat rakhna. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Failure ko chhupane ke liye timeout ko interval se bada mat karo, balki pehle apne target ko fast banao aur `/metrics` endpoint par heavy database calls mat chalao.
 
 ## 3. What you query later
 
 ### 3.1 PromQL later
 
-PromQL Prometheus ki query language hai. rate(http_requests_total[5m]) counter se per-second rate nikalta hai 5 minute window pe. Sample config mein yeh query nahi hai. 5m lesson window ho sakta hai, measured traffic nahi. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+PromQL Prometheus ki query language hai—jaise `rate(http_requests_total[5m])` ek counter se 5-minute window par per-second rate nikalta hai. Yeh query is sample config ka hissa nahi hai, aur `5m` sirf ek example window hai.
 
-Gauge pe rate mat laga dena bina soche. Queue ki current value ke liye seedha naam kaafi hai. Type chapter yahi farak tha. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Gauge par bina soche `rate()` mat lagao; queue ki current length dekhne ke liye seedha gauge ka naam query karna kaafi hota hai.
 
 ### 3.2 Labels again
 
-Prometheus khud job aur instance labels lagata hai. instance target string hota hai. Aap config mein extra labels de sakte ho, lekin user id mat dena. Cardinality wahi problem hai. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Prometheus khud har series par `job` aur `instance` labels lagata hai, jahan `instance` target address hota hai. Aap config mein extra labels add kar sakte ho, lekin `user_id` jaise high-cardinality fields kabhi mat daalna.
 
-relabel rules powerful hain aur shuruat mein galat target chhupa dete hain. Sample mein relabel nahi hai. Pehle seedha static target chalao. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Relabeling rules bahut powerful hote hain, lekin shuruat mein woh galat target ko chhupa sakte hain. Isliye sample mein koi relabeling nahi hai taaki aap pehle ek seedha static target chala sakein.
 
 ## 4. Read the YAML
 
 ### 4.1 Shape
 
-YAML do spaces ka hai. global scrape_interval, phir scrape_configs list, ek job, static_configs, ek target. Example output yahi teen cheez kehta hai aur process not started. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+YAML mein do spaces ki indentation use hui hai: upar `global.scrape_interval`, phir `scrape_configs` list, ek job, `static_configs`, aur ek target. Example output inhi cheezon ko confirm karta hai aur batata hai ki Prometheus process start nahi hua hai.
 
-Tabs YAML ko tod dete hain. Anchor mat use karna. Site ka parser subset hai. Live Prometheus isse zyada keys maanta hai, lekin yeh shape valid hai. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Tabs YAML ko tod dete hain, aur YAML anchors se bhi bacho kyunki kai parsers unhe support nahi karte. Live Prometheus isse zyada keys accept karta hai, lekin yeh minimal shape bilkul valid hai.
 
 ### 4.2 Replace
 
-Jab aap apna app chalao, target ko us port se badlo jahan /metrics hai. localhost ko server ke address se badalna jab Prometheus doosri machine pe ho. Password is file mein nahi hai. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Jab aap apna app chalayein, to target ko us port se badal dein jahan `/metrics` serve ho raha hai, aur agar Prometheus kisi doosri machine par ho to `localhost` ki jagah server ka address daalein.
 
-Google box unke internal scrape interval ka claim nahi hai. 15s lesson hai. Homepage company example hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Homepage par Google box unke internal scrape interval ka koi claim nahi hai; `15s` sirf seekhne ke liye ek starting point hai, aur metric labels mein secrets kabhi mat daalna.
 
 ## 5. Commands aur config
 

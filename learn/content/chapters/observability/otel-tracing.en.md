@@ -9,65 +9,65 @@ tags: [opentelemetry, span, trace, observability]
 
 ## Introduction
 
-A span is one timed operation with a start and an end, such as an HTTP call or a database query. A trace is the full set of spans for one request as it moves across services. Docs: [traces](https://opentelemetry.io/docs/concepts/signals/traces/). Uber's live trace is not here. This is an example, not a company's live trace or outage, so do not treat a number as a measurement.
+A span represents a single timed operation with a start and end timestamp—such as an HTTP call or a database query—while a trace is the complete set of spans for one request as it travels across services. You can read the official [traces](https://opentelemetry.io/docs/concepts/signals/traces/) specification for details; note that no live Uber trace appears here, and this page does not run a collector or Jaeger.
 
-A trace id is a similar idea to a correlation id, but for spans. You can keep the same id so a log and a trace meet. In the sample, trace-demo-1 is a placeholder. Nothing was captured. The collector config ends at a debug exporter. Jaeger does not start. Do not treat a placeholder id as a real trace id. This page did not start a collector.
+A trace ID serves a similar purpose to a correlation ID, linking spans together—and if you share the same ID in your logs, logs and traces connect directly. In our sample, `trace-demo-1` is purely a placeholder, nothing was captured, and the collector configuration ends at a `debug` exporter.
 
 ## 1. Span and trace
 
 ### 1.1 Span
 
-A span name should say the operation, such as GET /checkout or db query. Duration is end minus start. The sample has no duration number, because no span was recorded. Learn the name. Milliseconds come later. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Name each span after the operation it performs, such as `GET /checkout` or `db query`, where duration is simply end time minus start time. Our sample omits millisecond durations because no span was actually recorded, and you should never store secrets, phone numbers, or customer payloads in a span.
 
-A parent span holds a child span. A checkout span can contain a payment span. The trace is the tree of all of them. One span alone is not the whole trip of the trace. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+A parent span can contain one or more child spans—for example, a `checkout` span wrapping a `payment` span—and the trace is the full tree of all of them. Remember that a single span is only one step, not the entire request journey.
 
 ### 1.2 Trace
 
-Do not treat trace-demo-1 as a real W3C trace id. A real id is long hex and comes from a capture. We kept a short name so nobody treats it as a production trace. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Never mistake `trace-demo-1` for a real W3C trace ID; real IDs are long hexadecimal strings generated during live captures, whereas we use a short placeholder here so nobody treats it as production data.
 
-If the log cid and the trace id are the same, one line opens the trace. If they differ, you join them by hand. In the lesson, the same id is better. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+When your log's `cid` and your trace ID match, a single log line lets you jump straight to the trace; if they differ, you have to correlate them manually.
 
 ## 2. What not to put in a span
 
 ### 2.1 Attributes
 
-You can keep a route and a status code in a span attribute. Do not keep a customer body, a card, or a phone. A trace stays in backups the way a log does. There is no sample of Uber rider data. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Safe span attributes include the route and HTTP status code, whereas customer request bodies, card numbers, and phone numbers do not belong there because traces are persisted in backups just like logs.
 
-A high cardinality attribute, such as a raw user id on every request, makes traces expensive. Keep a user id in the log if you need it. Keep the span's primary attribute as the route. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+High-cardinality attributes such as a raw `user_id` on every span also make trace storage and indexing expensive; keep user IDs in logs when needed and keep the span's primary attribute focused on the route.
 
 ### 2.2 Sampling later
 
-Sampling means you do not store every trace. Head and tail sampling are later topics. The sample config is a debug exporter, not a sampling percent. No 10 percent rate was invented. This is an example, not a company's live trace or outage, so do not treat a number as a measurement.
+Sampling means storing only a subset of traces rather than every single request, with head and tail sampling covered in later topics. Our sample config uses a `debug` exporter with no sampling percentage—no `10%` rate is invented here.
 
-A debug exporter logs traces. It does not store them. It is for local learning. In production you will export to Jaeger or another backend. That is the next chapter. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The `debug` exporter logs spans to standard output for local learning rather than persisting them. In production, you export to Jaeger or another tracing backend, which we cover next.
 
 ## 3. Collector
 
 ### 3.1 Receive and export
 
-The collector has receivers, exporters, and pipelines. The sample listens for OTLP grpc on 0.0.0.0:4317 and sends to debug. 4317 is the common OTLP port, a lesson port. No process bound it here. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+An OpenTelemetry Collector consists of receivers, exporters, and pipelines. Our sample listens for OTLP over gRPC on `0.0.0.0:4317` and forwards traces to `debug`, where `4317` is the standard OTLP port used here as a lesson example without binding a real process.
 
-0.0.0.0 means all interfaces. That can be fine on a laptop. Bind with care in production. The sample does not show insecure TLS because debug is local. There is no secret here. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Binding to `0.0.0.0` listens on all network interfaces, which is convenient on a laptop but requires care in production. Because `debug` is local-only, the sample omits TLS settings and contains no secrets.
 
 ### 3.2 Not started
 
-The YAML uses two spaces, no tabs, and no anchors. The example output says the shape was accepted and the process did not start. Run the collector on your machine when you have the binary. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The YAML uses two-space indentation with no tabs or anchors, and the example output confirms the configuration shape is valid while noting the process did not start. Run the collector locally once you have the binary installed.
 
-The app has to be given the collector endpoint. That endpoint is the receiver in this file. There is no app code here. Understand the pipeline first. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Your application must be configured with the collector's endpoint—which matches the receiver address in this file—though no application code is included here so you can focus on the pipeline first.
 
 ## 4. Read the file
 
 ### 4.1 Three blocks
 
-Read the three blocks. The pipeline lists receiver otlp and exporter debug. The names must match. A wrong name means the pipeline would not start, but it will not start here anyway. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Reading the three top-level blocks, the `traces` pipeline connects the `otlp` receiver to the `debug` exporter. Those names must match the definitions above; a typo would prevent the collector from starting in a real environment.
 
-Metrics and logs pipelines can come later. The sample is traces only so span and trace stay clear. There is no number for Uber's trace volume. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Metrics and logs pipelines can be added later, while this sample keeps only `traces` so the span-and-trace model stays clear, without inventing any Uber trace volume numbers.
 
 ### 4.2 Next UI
 
-The next chapter is the idea of the Jaeger UI. It shows traces. We will not say how many traces exist, because the UI did not run. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The next chapter introduces the Jaeger UI for visualizing traces, without claiming any live trace counts since the UI does not run here.
 
-Do not try to find trace-demo-1 in Jaeger. That id was not captured. The id from your own run will be different. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Do not try to search for `trace-demo-1` in Jaeger, as that placeholder was never captured—your own local runs will generate their own unique trace IDs.
 
 ## 5. Commands and config
 

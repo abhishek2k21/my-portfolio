@@ -9,19 +9,19 @@ code: none
 
 ## Why it matters
 
-Without a number a design cannot choose a database, a copy, or a machine count. You have to show the multiply a listener can check. In this lesson 1000 users times 20 actions is 20000 requests. That is not a measurement. 20000 rows times 500 bytes times 2 copies is 20000000 bytes. Change an assumption and the product changes. That is the skill. Where you'll see this in a real job is the moment someone asks how much disk you need. A round number you cannot recompute is only a guess with a unit on it.
+Without concrete numbers, a system design cannot justify a database choice, replication factor, or machine count. You need to show simple multiplications that an interviewer can verify on the spot. In this lesson, 1,000 users multiplied by 20 actions gives 20,000 requests — not as a real-world measurement, but as a baseline assumption. Similarly, 20,000 rows multiplied by 500 bytes and 2 copies yields 20,000,000 bytes (20 MB). Change any input assumption and the final number changes with it, which is the whole point of the exercise. In a real engineering job, this comes up the moment someone asks how much disk or capacity to provision; a round number you cannot recompute from assumptions is just a guess with a unit attached.
 
 ## Definition
 
-Estimation is the multiply you show. Label every input as an assumption.
+Back-of-the-envelope estimation means showing the exact multiplication from explicitly labeled assumptions rather than pulling numbers out of thin air.
 
-DailyRequests multiplies 1000 by 20 and prints 20000. Say the unit. These are the requests of the period you assumed. A day applies only when you said the 20 actions are per day. The file does not say per second. Do not divide by 86400 until you say that step out loud. 86400 is the number of seconds in one day. Without that sentence the division builds the wrong unit.
+For example, `DailyRequests` multiplies 1,000 users by 20 actions to produce 20,000 requests. Always state the unit clearly: those are requests per day only because we assumed 20 actions per user per day. Do not divide by 86,400 (the number of seconds in a day) to get requests per second unless you explicitly state that conversion step out loud; skipping that explanation leaves you with the wrong unit.
 
-StorageBytes multiplies 20000 rows by 500 bytes and by 2 copies. The print is 20000000. The 2 is a primary plus one replica. A third copy changes the product. Remove the replica and the copies become 1. The bytes halve to 10000000. 20000 times 500 is 10000000 first. Then times 2.
+Likewise, `StorageBytes` multiplies 20,000 rows by 500 bytes and by 2 copies to get 20,000,000 bytes. Here, 2 copies represent one primary plus one replica. Adding a third copy changes the total, whereas removing the replica drops the factor to 1 and halves the storage to 10,000,000 bytes (20,000 × 500 = 10,000,000 first, then × 2).
 
-Powers of ten keep the arithmetic checkable. Round after the multiply. Not before. Otherwise you hide the assumption inside the rounding. The earlier chapters used the same habit on 2500, on 75 ms, and on 5 tokens. Label the input. Run the operation. Read the print.
+Using powers of ten keeps the arithmetic easy to audit. Always round *after* you multiply, never before, because rounding inputs upfront hides your underlying assumptions. Earlier chapters followed the same discipline with 2,500, 75 ms, and 5 tokens: label each input, run the multiplication, and read the result.
 
-The requirement is this. You can defend a machine count or a disk size from inputs the listener can change. This is not a company's traffic.
+The goal is straightforward: you should be able to defend a machine count or disk size using explicit inputs that the listener can challenge or adjust, rather than pretending these lesson numbers represent a specific company's live traffic.
 
 ## Example
 

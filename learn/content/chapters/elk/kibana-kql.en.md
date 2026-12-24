@@ -9,65 +9,57 @@ tags: [kibana, kql, search, logs]
 
 ## Introduction
 
-KQL means Kibana Query Language. You write a field, a colon, and a value, such as level: "ERROR". and, or, and not join them. This is not SQL. Docs: [KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql). The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+KQL stands for Kibana Query Language, where you filter logs using `field: "value"` expressions joined by `and`, `or`, and `not` rather than SQL syntax. You can explore the official [KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql) reference for full syntax, and remember that every example on this page is a static learning filter rather than a live cluster result.
 
-The sample query joins level ERROR, service checkout, and cid ord-1042 with and. It does not say three documents or thirty thousand documents. It is only a filter. Myntra's search box is not here. The cid is a placeholder. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Our sample query combines `level: "ERROR"`, `service: "checkout"`, and `cid: "ord-1042"` with `and`. It makes no claim about three documents or thirty thousand documents—it is purely a filter, and `ord-1042` is a placeholder rather than a Myntra order ID.
 
 ## 1. Field and value
 
 ### 1.1 Colon
 
-In KQL, level: "ERROR" means that value in that field. Quotes help when the value has a space or when you want it exact. If you write only ERROR, with no field, the search can look in many fields. Learn to write the field. Move on when you can say the level order without looking back at the file.
+In KQL, `level: "ERROR"` searches for that exact value inside the `level` field. Quotes are helpful whenever a value contains spaces or hyphens, or when you want an exact match; typing bare `ERROR` without a field name searches across many fields unnecessarily.
 
-Keyword fields, such as level and cid, are the right ones for this query. msg is text, so order placed can match as words. That was the choice in the mapping chapter. A query guesses without that mapping. Read the line out loud and point at the level and the message separately, because they do different jobs.
+Fields mapped as `keyword`—such as `level` and `cid`—are ideal for exact filters, whereas `msg` is mapped as `text` so individual words like `order placed` match cleanly.
 
 ### 1.2 and or not
 
-and means both conditions. The sample uses three parts with and: level, service, and cid. or means one of them. not removes. You can read them like SQL AND, but there is no SELECT or FROM. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
+`and` requires both conditions to match, `or` matches either condition, and `not` excludes matching documents. While these look similar to SQL operators, KQL has no `SELECT` or `FROM` clauses.
 
-A long or is easy to write by accident, such as ERROR or INFO, which can bring almost everything. Write a small and query first. Add one or only when you truly want two values. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+Avoid writing broad `or` queries like `ERROR or INFO` by accident, which return almost everything. Start with a narrow `and` query and add `or` only when you genuinely need multiple values, and never log secrets or customer payloads.
 
 ## 2. Not a count
 
 ### 2.1 Filter only
 
-Kibana shows a hit count under a query when an index has data. There is no index on this page, so no count is written. We do not even claim 0, because 0 would also be a reading. We say: the count is not on this page. Read a query as a filter, not as a result count.
+In a live Kibana Discover view, a hit count appears beneath your query, but because there is no index on this page, we do not write any count—not even `0`, which would imply a live reading.
 
-If you see 42 in your own Kibana, that number is yours. Do not paste it into this lesson as if it were a course fact. Remember the query, not the number. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If your own Kibana instance returns `42` hits, that number belongs to your environment rather than this lesson. Focus on the query shape rather than an invented count.
 
 ### 2.2 Time range is separate
 
-In Kibana the time range sits outside the query, such as the last 15 minutes. The sample KQL has no time. You choose the range. No range here says 'it had 10 errors'. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-
-The last 15 minutes is a UI choice, not a measurement. Do not memorize it as the lesson default. Your incident window will differ. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Kibana's time picker (such as "last 15 minutes") sits outside the KQL bar, so our sample query contains no time clause. You choose the time window in the UI, and "last 15 minutes" is simply a UI option rather than a fixed rule.
 
 ## 3. Common slips
 
 ### 3.1 Field names
 
-level and Level can differ. The mapping kept level in lowercase. Write that same name in the query. A wrong name can look like zero, but we do not claim zero here. Only this: the name should match. Move on when you can say the level order without looking back at the file.
+Field names are case-sensitive: `level` and `Level` are different fields, and our mapping defined `level` in lowercase. A mismatched field name silently returns nothing, so always match the exact field name from your mapping.
 
-service: checkout without quotes sometimes works. When a space appears, add quotes. The sample uses quotes so the habit forms. The cid has a hyphen, and quotes are safe. Read the line out loud and point at the level and the message separately, because they do different jobs. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+While `service: checkout` without quotes sometimes works, adding quotes around values like `"checkout"` and `"ord-1042"` builds a safe habit for hyphens and spaces.
 
 ### 3.2 Lucene later
 
-Kibana can also run a Lucene query. The syntax differs. This lesson is KQL only. If you switch language in the middle, the meaning of and can change. Stay on one language until the filter is straight. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
-
-Learn wildcards later. First learn to find one request by an exact cid. A wildcard can open a much larger set by mistake, and then the count becomes hard to understand. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+Kibana also supports Lucene query syntax, which has different rules for operators like `and`. Stick to KQL here until your filter works cleanly, and learn wildcards later once you are comfortable finding a single request by its exact `cid`.
 
 ## 4. Read the query
 
 ### 4.1 Three parts
 
-The query joins three conditions with and. The example output writes those three names and says hits are not shown. There is no table of results. It is a filter for reading. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-
-You can change the service name in your own query. checkout is a lesson name. It is not an internal Myntra service name. Change cid to your own demo id, not a real customer id. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The query joins three conditions with `and`, and the example output echoes those three filter parts while noting that hits are not shown. Here, `checkout` is a lesson placeholder rather than an internal Myntra service name; swap in your own service name and demo `cid` when testing locally.
 
 ### 4.2 Next is a page
 
-The next chapter has saved-search columns, not a count. Think of this KQL with those columns. Straighten the filter first, then the page. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-
-The alert chapter will put a threshold on a filter like this, but the threshold will be a lesson choice. The query itself is not a threshold. Keep them apart. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The next chapter pairs this KQL filter with saved-search columns, and the alerting chapter later attaches a threshold to a filter like this—keep in mind that the KQL query itself is only a filter, not an alert threshold.
 
 ## 5. Commands and config
 

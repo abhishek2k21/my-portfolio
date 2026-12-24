@@ -10,27 +10,27 @@ code: none
 
 ## Why it matters
 
-A fee screen goes wrong when the facts sit in the wrong shape. An interviewer wants the join and the transaction when you pick SQL, and the single key when you pick a document or a wide row. Where you'll see this in a real job: the screen shows a student, a fee head, and a receipt together. This lesson sets one SQL row at 400 bytes, so three rows are 1200 bytes. A document under that student key is one read of the same slip. These sizes are assumptions. They are a lesson input, separate from any company's traffic.
+A fee screen breaks down when the underlying facts are stored in the wrong shape. In an interview, if you choose SQL, the interviewer wants to hear about joins and transactions; if you choose a document or wide-row store, they want to hear about single-key access. In a real application, a fee screen typically displays a student, a fee head, and a receipt together. Under this lesson's model, each SQL row is 400 bytes, so reading three rows totals 1,200 bytes, whereas a document keyed by student ID reads that same slip in a single lookup. Those sizes are lesson assumptions used to compare access patterns, not measurements from any production database.
 
 ## Definition
 
-SQL keeps facts in tables and can join them inside one transaction. A document keeps one document under one key. A wide row keeps many cells under one row key. You pick SQL when the screen needs a join and one commit that covers more than one row. You pick a document or a wide row when every read and write uses that one key.
+**SQL** stores structured facts in relational tables and can join them inside a single atomic transaction. A **document store** keeps an entire nested record under one key, while a **wide-row store** organizes many columns (cells) under a single row key. Choose SQL when a screen requires joining multiple entities or committing updates across more than one row together; choose a document or wide-row store when every read and write enters through that single key.
 
-A tiny example: one SQL row is 400 bytes in this lesson. Three rows are 1200 bytes, and the read is a join. The document of the same slip is also 1200 bytes, so the equal size leaves the join as the difference you can claim.
+In this lesson's example, one SQL row is 400 bytes, so three joined rows total 1,200 bytes. The matching document for the same slip is also set to 1,200 bytes so that equal payload sizes keep the comparison focused squarely on the join versus single-key read.
 
 ## How it works
 
 ### Joins and a transaction
 
-The fee screen needs three facts. Who the student is. Which fee head is due. Which receipt was written. In SQL those are three rows. You join them on the student id. The bytes in this lesson are 400 plus 400 plus 400, which is 1200. You pay for the join because the receipt should appear only when the fee row moves with it. One transaction commits the fee update and the receipt insert together. If the commit fails, both stay as they were. That is the reason to start with SQL.
+The fee screen needs three pieces of data: who the student is, which fee head is due, and which receipt was issued. In SQL, those live in three separate rows joined on `student_id`. At 400 bytes per row, the total payload is `400 + 400 + 400 = 1200` bytes. You accept the cost of that join because the receipt must only appear when the fee balance updates alongside it—one transaction commits both the fee update and the receipt insert together, and if the commit fails, both roll back cleanly. That transactional guarantee is the main reason to start with SQL.
 
-At 200 bytes the three rows are 600. At 400 they are 1200. The 400 is a lesson assumption you can replace. Say 400 before you say 1200, or the next input will not rerun. The 1200 is a sum of row sizes. It is a lesson size, and it is separate from a page size printed by a database vendor.
+If the assumed row size were 200 bytes, those three rows would total 600 bytes instead of 1,200. Always state the per-row assumption (400 bytes) before stating the 1,200-byte total so the math stays clear when the inputs change. Note that 1,200 bytes is simply the sum of the three lesson rows, separate from any database vendor's internal page size.
 
 ### One key
 
-A document store puts the student, the fee head, and the receipt inside one document. The key is the student id. The read is one key. In this lesson the document is also 1200 bytes, so the claim is the shape. There is no join. A concession note can sit on the document without a new table. A payment that must also update a separate ledger is two keys. This lesson does not give you one commit across those two keys. When that commit is the point, you stay with SQL.
+A document store packs the student, fee head, and receipt into a single document keyed by `student_id`, so fetching the slip is a single-key read with no join. Because this lesson sets the document size to the same 1,200 bytes, the difference is purely the data shape: you can even add a concession note to the document without creating a new table. However, if a payment must also update a separate ledger record, that spans two keys—and this lesson's document model does not give you a single atomic commit across both keys. Whenever that multi-key commit is required, stay with SQL.
 
-A wide row keeps the student id as the row key and each month as a cell. This lesson uses 12 month cells. You open one key and you see the year. A question that starts from a month, such as every student who paid in May, walks the row keys. That question wants SQL, where the month can be a join or a later index. The test here is whether you enter through that one key.
+A wide-row store uses `student_id` as the row key and stores each month as an individual cell—12 month cells in this lesson. Opening one key immediately gives you the entire year for that student. However, a query that starts from a month rather than a student (such as "every student who paid in May") has to scan across all row keys. That kind of query belongs in SQL, where the month column can be indexed or joined. The deciding test is whether every access path enters through that one primary key.
 
 :::diagram
 title: Three cards or one slip

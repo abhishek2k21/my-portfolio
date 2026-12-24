@@ -10,31 +10,31 @@ code: none
 
 ## Why it matters
 
-One program ships fee and card together. Two programs add a network call between them. An interviewer wants the hop before that split and the hop after it, and the reason you split at all. Where you'll see this in a real job: one team that ships one build does not gain from a second program on the same day. This lesson counts 1 hop before the split and 2 hops after it. At 4 ms a hop, that is 4 ms against 8 ms. These numbers are assumptions. They are not a measured layout from any company.
+Shipping `fee` and `card` inside one program keeps everything in a single process, whereas splitting them into two separate programs introduces a network call between them. In an interview, you need to explain the hop count before and after the split alongside the organizational reason for splitting at all. In practice, a single team shipping one build gains nothing by running a second service on day one. In this lesson, we compare 1 hop before the split against 2 hops afterward; assuming 4 ms per hop, that is 4 ms versus 8 ms — baseline assumptions rather than a measured company benchmark.
 
 ## Definition
 
-A monolith is one deployable program. A service is a separate program with its own deploy. When fee and card are methods inside that monolith, the network hop is only the gate to that program. The call inside it stays in memory, so its network count is 0. You split when those two parts must deploy on different days. The gate then calls the fee service, and the fee service calls the card service.
+A **monolith** is a single deployable program, whereas a **service** is an independent program with its own deployment lifecycle. When `fee` and `card` live as methods inside a monolith, the only network hop is from the gateway to that program; the call between `fee` and `card` stays in memory (`0` network hops). You split them only when the two modules must deploy on independent schedules — at which point the gateway calls the `fee` service, and the `fee` service makes a network call to the `card` service.
 
-A tiny example: 1 hop before the split, and 2 hops after it. The added hop is 1. At this lesson's 4 ms, that is 4 ms before and 8 ms after.
+In short: 1 hop before the split, 2 hops after it — adding 1 extra hop, or 4 ms vs 8 ms at 4 ms per hop.
 
 ## How it works
 
 ### One process
 
-While one team ships one build, keep one monolith. The gate reaches that program in 1 hop. A hop here is one network step, from one program to the next. Inside it, the fee method calls the card method in the memory of the same process. That call is not a hop, so the inside count is 0. A caller who asks "am I clear to borrow" gets both answers from the same program. One deploy ships both. A deploy means shipping a new build of that program.
+As long as one team ships one build, keep everything in a single monolith. The gateway reaches the program in 1 network hop, and inside that process the `fee` method calls the `card` method directly in memory (`0` extra network hops). A caller asking "am I clear to borrow?" gets both answers from one process, and a single deployment ships both modules together.
 
-A bug in the card code can stop the fee screen too, because they share the process. That shared fate is the cost of staying together. The win is the single hop and the single deploy. Two names are not smaller than one program. You do not split to sound smaller.
+The trade-off is shared fate: a bug or crash in the `card` module can bring down the `fee` screen too because they share the same process. In exchange, you get a single network hop and a single deployment pipeline — never split just to sound more sophisticated when one team owns the whole build.
 
-This lesson sets a network hop at 4 ms so the count has a unit. One hop is 4 ms. The inside method call adds no network time in this model. The 4 ms is not a timer from a desk. Change it to 3 ms and the one-program path is 3 ms. Say the hop count before the milliseconds. Say the unit, then the number.
+In this model, each network hop is assumed to take 4 ms while in-memory method calls add `0` network latency. Change the hop time to 3 ms and the monolith path drops to 3 ms; always state the hop count and unit before multiplying.
 
 ### The split
 
-You split when the deploys must differ. The fee window must ship on Tuesday, and the card window must stay on Monday's build. Two services can do that, because each service has its own deploy. One monolith cannot, because one deploy moves both. After the split the path is the gate to the fee service, which is 1 hop, and the fee service to the card service, which is another hop. The path is 2 hops. At 4 ms each, the lesson time is 8 ms. The added hop is 1, and the added time is 4 ms.
+You split into separate services when deployments must move independently — for example, when the `fee` team needs to ship on Tuesday while `card` stays on Monday's build. A monolith cannot do that because one deploy moves both, whereas two services have independent release cycles. After the split, the path runs from gateway → `fee` service (hop 1) → `card` service (hop 2), totaling 2 hops and 8 ms at 4 ms per hop (adding 1 hop and 4 ms).
 
-You also lose the in-memory call. A fee update and a card update are no longer one database commit inside one process. A later chapter can own a write that spans both services. This chapter only counts the hop. The name "microservices" is a name for this split. This lesson does not claim that a company uses that shape. The numbers are 1 hop before and 2 hops after, at 4 ms each.
+Splitting also means losing in-memory calls and single-process transactions: updating `fee` and `card` is no longer one atomic database commit inside one process (we cover cross-service writes in a later chapter; here we focus on hop count). While people call this architecture "microservices," our numbers simply track the hop trade-off: 1 hop before vs 2 hops after.
 
-A failed card service can now fail the borrow answer even though the fee process is up. That is the other side of leaving the shared process. Before the split, that bug stopped both screens. After the split, the bug stops only the card path, and the new loss is that the call between them can fail. Say both costs together.
+Failure isolation shifts too: a bug in `card` no longer crashes the `fee` process itself, but a network failure or outage in the `card` service can still fail the borrow check even while `fee` is healthy. Always weigh both sides of that trade-off together.
 
 :::diagram
 title: Two offices add one walk
@@ -50,7 +50,7 @@ lane: college gate | fee office | card office
 | Performance or memory | 1 hop from the gate, 4 ms here | 2 hops on the path, 8 ms here |
 | Common pitfall | Splitting on day one with one team | Forgetting the added hop after the split |
 
-Which shape should you pick? One monolith while the team is one and the deploys are one. The split when Tuesday's fee build must not move Monday's card build. Say the hops with that reason: 1 before, 2 after, and 4 ms added at this lesson's hop time. A card bug that stops the fee screen is a reason you might split later. It is not a reason to split while one team ships one build.
+Choose a monolith while one team ships one build, and split only when Tuesday's `fee` release must not move Monday's `card` build — explaining the cost clearly as 1 hop before, 2 hops after, and 4 ms added under our baseline assumption.
 
 ## Example
 

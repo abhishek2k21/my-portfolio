@@ -9,65 +9,65 @@ tags: [metrics, counter, gauge, histogram]
 
 ## Introduction
 
-A metric is a number that changes over time and has a name. There are three common types. A counter only goes up, such as how many requests have arrived. A gauge goes up and down, such as the length of a queue. A histogram keeps values in buckets, such as how long a request took. Docs: [metric types](https://prometheus.io/docs/concepts/metric_types/). Treat the number as a lesson line, not a live scrape, because no server was scraped here.
+A metric is a named numeric value that changes over time, and Prometheus organizes metrics into three core types. A counter only increases—tracking cumulative counts like total requests received—while a gauge can move both up and down to reflect current state, such as a queue length. A histogram groups observations into buckets, such as request durations. You can read more in the [metric types](https://prometheus.io/docs/concepts/metric_types/) documentation, and remember that every number here is a static lesson line rather than a live server scrape.
 
-The sample text has http_requests_total 3 and checkout_queue 4. We wrote those lines to show the types. No server was scraped. This is not Zerodha's live queue size. 3 and 4 are lesson numbers. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In our sample exposition, `http_requests_total 3` and `checkout_queue 4` are simple lines written to illustrate these types. No server was scraped, these are not Zerodha's live queue sizes, and `3` and `4` are purely placeholder values for learning.
 
 ## 1. Counter
 
 ### 1.1 Only up
 
-You do not reset a counter downward from application code. It keeps rising. On restart the process starts fresh and the counter can begin at 0. Prometheus understands that jump and computes a rate. The sample has no rate, only a total of 3. Do not put a secret or an account id in a metric label. This page does not start Prometheus.
+You never decrement or reset a counter downward from application code; it only moves upward. When a process restarts, it starts fresh and the counter can reset back to `0`, which Prometheus handles automatically when computing rates. Our sample shows only a static total of `3` with no rate calculation, and remember never to put secrets or account IDs inside metric labels.
 
-The name http_requests_total says total so nobody treats it as a gauge. Units belong in the name. The sample line is one exposition line, not the last value on a dashboard. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Naming the metric `http_requests_total` with a `_total` suffix makes it clear that it is a cumulative counter rather than a gauge, and including units in the name is a standard convention. Treat this sample line as a single exposition example rather than a live dashboard value, and always check the metric type before reading the number.
 
 ### 1.2 Rate later
 
-Do not look at a total in a log and say '3 requests per second'. 3 is a total, not a rate. The rate function comes later in the Prometheus chapter. A window such as 5m is something you choose. That function did not run here. The output below is an example. This site did not start a Grafana or Prometheus process.
+Avoid looking at a raw counter total in an exposition file and calling it "3 requests per second"—`3` is a cumulative total, not a rate. You compute rates using the `rate()` function over a chosen window such as `5m`, which we will cover in the Prometheus chapter and did not run here.
 
-A wrong way to get an average from a counter is to divide the last value by time without thinking about restarts. That is why you learn the type first. The wrong type makes the wrong graph. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+A common mistake is dividing a counter's latest value by elapsed time without accounting for process restarts. That is why identifying the metric type first matters: picking the wrong type leads directly to misleading graphs.
 
 ## 2. Gauge and histogram
 
 ### 2.1 Gauge
 
-checkout_queue 4 means 4 pieces of work are waiting right now, in this lesson line. The next scrape could be 2. A gauge is the current value. Do not call it a total. 4 is not a live broker queue. An alert should ring when a person can do something, not on every wiggle.
+In this lesson line, `checkout_queue 4` means four work items are currently waiting, and by the next scrape that number could drop to `2`. A gauge represents a point-in-time snapshot rather than a cumulative total, and `4` is an illustrative number rather than a live broker queue.
 
-A gauge can sit near zero or below for something like temperature, but a queue should not be negative. If you see a negative, that is a bug. The sample keeps a positive 4. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+While gauges like temperature can legitimately dip near or below zero, a queue length should never be negative—seeing a negative queue count signals an instrumentation bug. Keep in mind that an SLI is a measurement while an SLO is a target, so never conflate the two.
 
 ### 2.2 Histogram
 
-A histogram keeps request duration in buckets, such as under 0.1 seconds and under 0.5 seconds. From that you can form the idea of a percentile. The sample text has a TYPE comment for a histogram, but no bucket lines, so you see counter and gauge first. There is no p99 number here. Treat the number as a lesson line, not a live scrape, because no server was scraped here.
+A histogram records observations like request durations into configurable buckets, such as under `0.1` seconds or under `0.5` seconds, which allows you to estimate percentiles later. Our sample includes a `TYPE` comment for a histogram without any bucket lines so that you can focus on counters and gauges first, meaning there is no `p99` value here.
 
-Average duration often misleads, because one slow request pulls the average. A histogram shows that slow request in its own bucket. Compute a percentile when you have data. There is no data yet. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Average latency often hides real user pain because one slow outlier pulls the mean upward, whereas a histogram isolates that slow request in its own bucket. Once you have real bucket data from a live service, you can compute meaningful percentiles.
 
 ## 3. Exposition text
 
 ### 3.1 TYPE line
 
-In Prometheus text format, a TYPE line names the metric and the type, then a line has the name and the value. The sample has both a counter and a gauge. The format is written at [exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/). We wrote short lines. Do not put a secret or an account id in a metric label. This page does not start Prometheus.
+In Prometheus text exposition format (documented under [exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/)), a `# TYPE` line declares the metric name and type, followed by the metric name and its current value. Our short sample demonstrates both a counter and a gauge without running Prometheus.
 
-Labels, such as a code or a path, come later. Do not put a user id or an email in them, because every unique label adds a series and cardinality gets worse. The sample has no labels. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Labels—such as HTTP status codes or request paths—are added later, but you should never put high-cardinality values like user IDs or email addresses in labels because every unique label combination creates a new time series. This sample keeps things simple with no labels at all.
 
 ### 3.2 Lesson numbers
 
-Do not treat 3 and 4 as the last point on a graph. They are numbers written inside a text file. When you scrape your own app, the number will change. Do not write it back here. The output below is an example. This site did not start a Grafana or Prometheus process.
+Do not treat `3` and `4` as the latest data points on a live chart; they are simply static numbers in a text file. When you scrape your own application, those numbers will change dynamically, and you should keep your live values out of these static examples.
 
-The Zerodha box is not a number for their trading latency. It is the homepage. A system can share the idea of a metric, not a private series. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The Zerodha reference on the site is simply a homepage card rather than a claim about their trading latency. Systems share the same metric concepts, not private production series.
 
 ## 4. Read the text
 
 ### 4.1 Order
 
-Read the file: two TYPE comments, then two value lines. http_requests_total is a counter. checkout_queue is a gauge. The example output names those two numbers and says they are lesson lines. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Reading the sample file from top to bottom, you see two `# TYPE` comments followed by two value lines: `http_requests_total` as a counter and `checkout_queue` as a gauge. The example output echoes those two numbers and confirms they are static lesson lines rather than a live scrape.
 
-A histogram TYPE comment is also in the signals file later, without buckets. Read that as: the type is different, and the data did not arrive. The next chapter has the scrape config. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Later, in the signals file, you will see a histogram `TYPE` comment without buckets—read that as a reminder that the metric type is different even when no live data is present. The next chapter covers how Prometheus scrape configuration works.
 
 ### 4.2 Names
 
-A good name says what is measured and what the unit is. requests_total is a count. seconds is time. Do not call a queue seconds. The wrong unit makes the wrong alert. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+A well-chosen metric name states both what is being measured and its unit: `_total` signals a count, while `seconds` signals duration. Never name a queue in seconds, because mismatched units lead to broken alerts.
 
-Renaming leaves the old series behind. Think about the name before you keep it. The sample names are for the lesson. In your app you can add a prefix, such as demo_http_requests_total. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Renaming a metric in production leaves the old time series behind, so think carefully about naming before you ship. While these sample names are kept short for the lesson, you can add a service prefix like `demo_http_requests_total` in your own application.
 
 ## 5. Commands and config
 

@@ -10,31 +10,31 @@ code: none
 
 ## Why it matters
 
-Ek hi program ship karoge to fee aur card ek saath jaate hain. Do program banaoge to beech mein ek extra network call aati hai. Interviewer pehle wala hop aur baad wala hop chahta hai, aur yeh bhi ki split ki wajah kya hai. Asli job mein ek team jab ek build ship karti hai, doosra program usi din ka fayda nahi deta. Is lesson mein pehle path 1 hop hai aur baad mein 2 hops. Ek hop 4 ms maana hai, isliye 4 ms aur 8 ms. Yeh numbers assumption hain. Yeh kisi company ki naapi hui layout nahi hai.
+`fee` aur `card` ko ek hi program mein ship karne se sab kuch ek process mein rehta hai, jabki unhe do alag programs mein baantne se beech mein ek network call jud jaati hai. Interviewer aapse split se pehle aur baad ke hop count ke saath yeh bhi jaanna chahta hai ki aap split kar hi kyun rahe ho. Real job mein jab ek hi team ek build ship kar rahi ho, to pehle hi din doosra service banana koi fayda nahi deta. Is lesson mein hum split se pehle `1` hop aur baad mein `2` hops ginte hain; 4 ms per hop ke hisaab se yeh `4 ms` versus `8 ms` banta hai — yeh baseline assumptions hain, kisi company ka naapa hua benchmark nahi.
 
 ## Definition
 
-Monolith ek deployable program hai. Service alag program hai, apni deploy ke saath. Fee aur card jab usi monolith ke methods hon, network ka hop sirf gate se us program tak hai. Andar ki call memory mein hoti hai, isliye uski network ginti 0 hai. Split tab hota hai jab woh do hisse alag din deploy hone chahiye. Tab gate fee service ko call karta hai, aur fee service card service ko.
+**Monolith** ek single deployable program hai, jabki **service** ek alag program hai jiski apni alag deployment cycle hoti hai. Jab `fee` aur `card` usi monolith ke andar methods hote hain, to network hop sirf gate se us program tak hota hai aur andar ki call memory mein hi rehti hai (`0` network hops). Aap split tab karte ho jab dono hisson ko alag-alag din deploy karna zaroori ho — tab gate `fee` service ko call karta hai, aur `fee` service network ke zariye `card` service ko call karti hai.
 
-Chhota example: split se pehle 1 hop, baad mein 2 hops. Joda hua hop 1 hai. Is lesson ke 4 ms pe pehle 4 ms hain aur baad mein 8 ms.
+Short mein: split se pehle 1 hop, baad mein 2 hops — yaani 1 extra hop, jo 4 ms per hop ke hisaab se 4 ms se 8 ms ho jaata hai.
 
 ## How it works
 
 ### Ek process
 
-Jab ek team ek build ship kare, ek monolith rakho. Gate us program tak 1 hop mein pahunchta hai. Hop yahan ek network step hai, ek program se agle program tak. Andar fee method card method ko usi process ki memory mein call karta hai. Woh call hop nahi hai, isliye andar ki ginti 0 hai. Jo pooche "kya main borrow kar sakta hoon", use dono jawab usi program se milte hain. Ek deploy dono ko ship karti hai. Deploy ka matlab hai us program ki nayi build nikalna.
+Jab tak ek team ek hi build ship kar rahi hai, monolith rakhna best hai. Gate us program tak 1 network hop mein pahunchta hai, aur process ke andar `fee` method seedha memory mein `card` method ko call karta hai (`0` extra network hops). Jo caller poochta hai "kya main borrow kar sakta hoon?", use dono jawab ek hi process se mil jaate hain aur ek single deploy dono ko ship kar deta hai.
 
-Card code ka bug fee screen ko bhi rok sakta hai, kyunki dono ek process share karte hain. Yahi saanjhi kismat saath rehne ki keemat hai. Jeet ek hop aur ek deploy hai. Do naam ek program se chhote nahi hote. Chhota lagne ke liye split mat karo.
+Iska trade-off shared fate hai: `card` code ka ek bug `fee` screen ko bhi rok sakta hai kyunki dono ek hi process share karte hain. Badle mein aapko single hop aur single deploy ki simplicity milti hai — sirf chhota ya modern dikhne ke liye kabhi split mat karo.
 
-Is lesson mein network hop 4 ms hai taaki count ka unit ho. Ek hop 4 ms hai. Andar ki method call is model mein network time nahi jodti. 4 ms kisi desk ka timer nahi hai. Use 3 ms karo to ek-program path 3 ms ho jaata hai. Milliseconds se pehle hop count bolo. Unit bolo, phir number.
+Is model mein hum har network hop ko 4 ms maante hain, jabki in-memory method calls `0` network time jodti hain. Agar hop time 3 ms kar do to monolith path 3 ms ho jaata hai; hamesha milliseconds se pehle hop count aur unit clear bolo.
 
 ### Split
 
-Aap tab split karte ho jab deploys alag honi chahiye. Fee window Tuesday ko ship honi chahiye, aur card window Monday ki build pe rehni chahiye. Do services yeh kar sakti hain, kyunki har service ki apni deploy hai. Ek monolith nahi kar sakta, kyunki ek deploy dono ko hilata hai. Split ke baad path gate se fee service hai, yeh 1 hop, aur fee service se card service, yeh doosra hop. Path 2 hops hai. 4 ms each pe lesson time 8 ms hai. Joda hua hop 1 hai, aur joda hua time 4 ms hai.
+Aap tab split karte ho jab deployments ko alag chalna zaroori ho — jaise `fee` team ko Tuesday ko release karna hai jabki `card` ko Monday ki build pe rehna hai. Ek monolith yeh nahi kar sakta kyunki ek deploy dono ko hilata hai, jabki do services apni alag release cycle pe chal sakti hain. Split ke baad path gate → `fee` service (hop 1) → `card` service (hop 2) ho jaata hai, yaani 2 hops aur 4 ms per hop pe 8 ms (1 extra hop aur 4 ms).
 
-Aap in-memory call bhi kho dete ho. Fee update aur card update ab ek process ke andar ek database commit nahi hain. Baad ka chapter us write ko le sakta hai jo dono services ko chhue. Yeh chapter sirf hop ginta hai. "Microservices" sirf is split ka naam hai. Yeh lesson yeh claim nahi karta ki koi company woh shape chalati hai. Numbers yeh hain: pehle 1 hop, baad mein 2 hops, har ek 4 ms.
+Split karne par aap in-memory call aur single-process transaction bhi kho dete ho: `fee` aur `card` ka update ab ek process ke andar ek atomic database commit nahi rehta (cross-service writes hum aage ke chapter mein dekhenge; yahan sirf hop count dekh rahe hain). Log is shape ko "microservices" kehte hain, aur hamare numbers seedha uska hop cost dikhate hain: pehle 1 hop, baad mein 2 hops.
 
-Card service fail ho to borrow ka jawab fail ho sakta hai, bhale fee process up ho. Yahi doosri side hai shared process chhodne ki. Split se pehle woh bug dono screens ko rokta tha. Split ke baad woh bug sirf card path ko rokta hai, aur naya nuksan yeh hai ki beech ki call toot sakti hai. Dono keemat ek saath bolo.
+Failure isolation bhi badalti hai: `card` ka bug ab `fee` process ko crash nahi karega, lekin agar `card` service down ho ya network call fail ho jaaye, to `fee` process up hone ke baad bhi borrow ka jawab fail ho sakta hai. Hamesha dono sides ek saath batao.
 
 :::diagram
 title: Do offices ek walk jodti hain
@@ -50,7 +50,7 @@ lane: college gate | fee office | card office
 | Performance ya memory | Gate se 1 hop, yahan 4 ms | Path pe 2 hops, yahan 8 ms |
 | Common pitfall | Pehle din split, jab team ek ho | Split ke baad jude hop ko bhoolna |
 
-Kaun si shape chunein? Ek monolith jab team ek ho aur deploys ek hon. Split jab Tuesday ki fee build Monday ki card build ko na hilaye. Hops us wajah ke saath bolo: pehle 1, baad mein 2, aur is lesson ke hop time pe 4 ms jude. Card ka bug jo fee screen roke, woh wajah baad mein split ki ho sakti hai. Yeh wajah nahi jab ek team ek build ship kar rahi ho.
+Jab ek team ek build ship kare to monolith chuno, aur split sirf tab karo jab Tuesday ki `fee` build ko Monday ki `card` build na hilani ho — aur iska cost saaf batao: pehle 1 hop, baad mein 2 hops, aur baseline assumption pe 4 ms extra.
 
 ## Example
 

@@ -8,23 +8,19 @@ tags: [slf4j, logback, logging, java]
 
 ## Introduction
 
-SLF4J ek logging API hai, matlab aapka code logger interface pe depend karta hai. Logback us API ki ek implementation hai jo line ko pattern se format karti hai. Is site pe Logback ka jar nahi hai, isliye runnable programs java.util.logging aur ek chhote hand-rolled logger se hain. Docs: [Logger](https://docs.oracle.com/en/java/javase/21/docs/api/java.logging/java/util/logging/Logger.html). Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
+SLF4J ek logging facade (API) hai jise aapka application code call karta hai, jabki Logback uski ek implementation hai jo har log line ko pattern ke hisaab se format karti hai. Kyunki is site par Logback JAR maujood nahi hai, isliye runnable programs `java.util.logging` aur ek chhote hand-rolled logger ka use karte hain—zyada details ke liye JDK [Logger](https://docs.oracle.com/en/java/javase/21/docs/api/java.logging/java/util/logging/Logger.html) docs dekh sakte ho.
 
-Dono programs ek correlation id print karte hain. Correlation id ek request ka naam hai, jaise ord-1042, taaki aap us request ki saari lines ek saath dhoondh sako. Yeh Swiggy ka real order id nahi hai. Yeh lesson ka placeholder hai. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
+Dono programs ek correlation ID (`ord-1042` ya `pay-77`) print karte hain jo ek hi request ki saari log lines ko aapas mein jodta hai. Yeh sirf lesson placeholders hain, Swiggy ke real order IDs nahi.
 
 ## 1. API and implementation
 
 ### 1.1 Two jars, one habit
 
-Aapka business code SLF4J ke LoggerFactory se logger maangta hai. Kaun si implementation classpath pe hai, yeh runtime decide karti hai. Is page pe woh classpath hai hi nahi, isliye hum JDK ke logger se wahi idea dikhate hain: level, id, message. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti.
-
-Agar aap dono Logback aur koi doosri implementation ek saath rakh doge to binding warning aati hai aur line galat jagah ja sakti hai. Ek implementation rakho. Yahan choice JDK hai, kyunki woh extra download nahi maangta. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Aapka business logic SLF4J ke `LoggerFactory` se logger maangta hai, aur runtime classpath par jo implementation hoti hai wahi output handle karti hai. Classpath par kabhi Logback aur koi doosri SLF4J implementation ek saath mat rakho, warna binding warning aayegi aur logs galat jagah ja sakte hain. Yahan hum built-in JDK logger use karte hain taaki koi extra JAR download na karna pade.
 
 ### 1.2 The pattern
 
-Logback pattern %level cid=%X{cid} %msg ek common shape hai. %X{cid} MDC se aata hai, jo ek chhota map hai request ke thread pe. Hum MDC ko program mein nahi chalaye, kyunki woh Logback class hai. Hand-rolled line seedha cid print karti hai. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya.
-
-Pattern ko itna lamba mat banao ki message kho jaye. Level, cid, service, message kaafi hain shuruat mein. Stack trace sirf ERROR pe rakho, har INFO pe nahi. Sample XML yahi shape dikhati hai aur run nahi hoti. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`%level cid=%X{cid} %msg` jaisa common Logback pattern `cid` ko MDC (Mapped Diagnostic Context) se nikalta hai, jo active request ka thread-local map hota hai. Kyunki MDC Logback library ka hissa hai, isliye hamara hand-rolled program seedha `cid` print karta hai. Pattern ko chhota rakho—`level`, `cid`, `service`, aur `msg` kaafi hain—aur stack traces sirf `ERROR` lines par rakho, har `INFO` par nahi.
 
 Yeh hand-rolled logger hai. Logback ka jar is site pe nahi hai, isliye program seedha ek line print karta hai.
 
@@ -48,15 +44,13 @@ INFO cid=ord-1042 order placed
 
 ### 2.1 Hand-rolled line
 
-CorrLog ek string jod kar println karta hai. Yeh framework nahi hai. Yeh dikhata hai ki line mein id honi chahiye. Output exact hai: INFO cid=ord-1042 order placed. Time nahi hai, isliye test stable rehta hai. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-Real app mein aap yeh string har jagah haath se mat jodo. API use karo. Lesson mein haath se jodna isliye hai taaki aap dekh sako line ka shape kya hai, library ke andar chhupe bina. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`CorrLog` ek string jod kar `System.out.println` chalata hai aur `INFO cid=ord-1042 order placed` print karta hai—bina timestamp ke taaki output fixed rahe. Asli app mein hamesha logging API use karo, har jagah haath se strings mat jodo; yahan haath se isliye joda hai taaki log format bina kisi library ke andar chhupe saaf dikhe.
 
 ### 2.2 java.util.logging
 
-JulLine Logger.getLogger use karta hai aur parent handlers band karta hai, warna extra default line bhi nikal sakti hai. Custom Formatter sirf level aur message likhta hai. StreamHandler buffer karta hai, isliye flush zaroori hai. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
+`JulLine` `Logger.getLogger("pay")` se logger leta hai aur parent handlers band kar deta hai taaki default console handler duplicate line na print kare. Iska custom `Formatter` sirf level aur message likhta hai, aur `handler.flush()` buffered output ko turant print karta hai.
 
-SimpleFormatter date daal deta hai, jo har run pe badalti hai. Isliye hum use nahi karte is example mein. Output INFO cid=pay-77 captured hai. pay-77 bhi placeholder correlation id hai, kisi payment ka real id nahi. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
+Humne `SimpleFormatter` isliye nahi lagaya kyunki woh har run par badalta hua timestamp jodta hai. Output `INFO cid=pay-77 captured` mein `pay-77` sirf ek placeholder correlation ID hai.
 
 Yeh java.util.logging hai, JDK ke saath aata hai. Formatter time nahi likhta, isliye output stable rehta hai.
 
@@ -97,29 +91,21 @@ INFO cid=pay-77 captured
 
 ### 3.1 No secrets
 
-Log line aksar kai logon ke saamne hoti hai aur backup mein rehti hai. Card number, password, OTP, ya poora customer body mat likho. Order id aur service name kaafi hain. Swiggy ke real customer data ka koi sample yahan nahi hai. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti.
-
-Agar debug pe poora JSON chahiye to use sirf local pe rakho aur production level INFO rakho. DEBUG ko default mat chhodna. Agle chapter mein levels ka order hai. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Log lines kai engineers dekhte hain aur woh lambe samay tak backups mein rehti hain, isliye kabhi card numbers, passwords, OTPs, ya poora customer body mat likho—order ID aur service name kaafi hain. Agar debugging ke liye poora JSON chahiye ho to `DEBUG` sirf local machine par chalao aur production ko `INFO` par rakho.
 
 ### 3.2 One line, one event
 
-Har important event ki ek line honi chahiye: order placed, payment captured, ya error. Ek line mein das events mat ghusa dena. Baad mein Elasticsearch us line ko document maanega. Abhi document nahi, sirf text hai. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-Message ko stable rakho taaki search ho sake. 'something broke' se kuch nahi milta. 'order placed' milta hai. Id alag field ki tarah rakho, message ke beech mein chhupa ke nahi, jab tak aap structured JSON na likh lo. Docs link isliye hai taaki field ka naam aap khud check kar sako.
+Har zaroori event ke liye ek alag log line likho—jaise `order placed`, `payment captured`, ya error—ek hi line mein das events mat bharo. Messages ko consistent rakho taaki search sahi chale (`"order placed"` se search aasan hoti hai, jabki `"something broke"` se kuch pata nahi chalta), aur `cid` ko alag field mein rakho.
 
 ## 4. Read the XML
 
 ### 4.1 Appender and root
 
-XML mein STDOUT appender console pe likhta hai. Root level INFO hai, matlab DEBUG default pe nahi jayega. Pattern level, cid, aur message maangta hai. Yeh file tab kaam karegi jab Logback classpath pe ho. Yahan nahi hai. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-Example output XML ka pattern dikhata hai, live log nahi. Runnable programs ka output alag fences mein hai aur woh sach mein chalte hain. Dono ko mix mat karna. XML example hai. Java output verified hai. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`logback.xml` mein `STDOUT` appender console par likhta hai, aur `<root level="INFO">` default mein `DEBUG` logs ko rok deta hai. Yahan XML config sirf syntax example hai, jabki upar wale dono Java programs sach mein run aur verify kiye gaye hain.
 
 ### 4.2 Layout docs
 
-Pattern tokens ki list [Logback layouts](https://logback.qos.ch/manual/layouts.html) pe hai. %X MDC hai. %n nayi line hai. Itne tokens kaafi hain. Poora layout page ratna zaroori nahi. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-Jab aap jar jodogein, tab bhi line ka shape yahi rehna chahiye: level, cid, message. Library badalne se id gayab nahi honi chahiye. Test mein ek line assert karo, poora timestamp nahi. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Saare pattern tokens aap [Logback layouts](https://logback.qos.ch/manual/layouts.html) mein dekh sakte ho, jahan `%X` MDC se value padhta hai aur `%n` nayi line deta hai. Jab aap baad mein asli Logback JAR lagayein, to line ka shape yahi (`level`, `cid`, `message`) rakho, aur unit tests mein poore timestamp ke bajaye ek log line assert karo.
 
 ## 5. Commands aur config
 

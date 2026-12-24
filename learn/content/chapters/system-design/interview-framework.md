@@ -10,25 +10,25 @@ code: none
 
 ## Why it matters
 
-Interviewer aadhe sawal pe product ke naam sun kar ruk jata hai, kyunki usse design nahi mila. Aap bina order ke yeh nahi dikha sakte ki aapne kya chuna. Asli job mein scope poora system nahi hota. Ek chhota feature bolna hota hai. Yeh lesson library slip lookup hai. 200 lookups har minute, har lookup 1 row, har row lagbhag 100 bytes, isliye 20000 bytes har minute. Yeh kisi company ka traffic nahi hai.
+Interviewer aksar candidate ko beech mein hi rok deta hai jab woh bina koi design samjhaye sirf product names ginane lagta hai. Bina ek clear structure ke aap yeh nahi dikha paate ki aapne koi decision kyun liya. Asli job mein bhi aap poori company ka system ek saath design nahi karte — aapko ek chhote feature pe scope rakhna hota hai. Is lesson mein hum ek library slip lookup dekhte hain: har minute 200 lookups, jahan har lookup lagbhag 100 bytes ki 1 row padhta hai, yaani total 20,000 bytes per minute. Yeh sirf structure practice karne ke liye lesson assumptions hain, kisi company ka live traffic nahi.
 
 ## Definition
 
-Interview framework woh order hai jisme aap design bolte ho. Pehle requirements. Phir estimates, units ke saath. Phir ek box-and-arrow picture. Phir ek deep dive. Phir ek trade-off. Product ka naam is order ko replace nahi karta.
+Interview framework woh sequence hai jisme aap apna system design present karte ho: pehle requirements clear karo, phir units ke saath estimates nikaalo, ek box-and-arrow diagram banao, ek focused deep dive karo, aur aakhir mein ek trade-off batao. Seedha product names bol dena is order ki jagah nahi le sakta.
 
-Chhota example yeh hai. Reader ke paas slip id hai. Use title aur shelf chahiye. Ginti unit ke saath bolo. Picture mein teen box hain: reader, desk, slip store. Deep dive yeh hai ki read id se hoti hai. Trade-off yeh hai ki cache tez hai aur purani title dikha sakti hai. "Redis, phir Kafka" se shuru karna order todta hai.
+Library wale example se dekho: reader ke paas ek `slip_id` hai aur use book ka title aur shelf chahiye; hum traffic ko units ke saath bolte hain; diagram mein teen boxes hain (`reader`, `desk`, `slip store`); deep dive yeh hai ki lookup ID se point-read hai; aur trade-off yeh hai ki cache reads ko tez karta hai par kabhi-kabhi purana title dikha sakta hai. "Redis lagao, phir Kafka" se shuru karna is poore order ko tod deta hai.
 
 ## How it works
 
 ### Requirements aur numbers
 
-Requirements yeh kehti hain kaun maangta hai aur kya wapas aata hai. Is lesson mein ek reader hai, ek slip id hai, aur jawab ek row hai. Aap poori library, har member, aur har fine yahan design nahi karte. Scope chhota rakho taaki agli cheez usi feature pe rahe.
+Requirements yeh define karti hain ki kaun request bhej raha hai aur badle mein kya aayega. Is lesson mein ek reader `slip_id` bhejta hai aur badle mein ek row milti hai — aap poori library ya fines yahan design nahi karte, balki scope ko isi ek feature tak rakhte ho.
 
-Estimates mein unit hona chahiye. 200 akela estimate nahi hai. Is lesson mein 200 lookups har minute hain. Har lookup 1 row padhta hai. Ek slip id 8 bytes hai aur title 80 bytes hai, isliye ek row lagbhag 100 bytes hai. 200 rows gunah 100 bytes, 20000 bytes har minute. Units zor se bolo: lookups per minute, rows, bytes per minute. 200 per second alag load hai. 200 bytes traffic nahi hai. Yeh sab lesson assumption hai. Kisi company ka dashboard nahi. Hum yahan company trivia nahi poochte.
+Har estimate ke saath unit hona zaroori hai, kyunki akela "200" bolne ka koi matlab nahi. Yahan hum maante hain ki har minute 200 lookups hote hain aur har lookup 1 row padhta hai. Ek 8-byte `slip_id` aur 80-byte title milkar lagbhag 100 bytes ki row banate hain, isliye 200 rows × 100 bytes = 20,000 bytes per minute. Dhyaan rahe ki 200 per second bilkul alag load hoga, aur 200 bytes traffic rate nahi hai — yeh sab transparent math ke liye baseline assumptions hain.
 
-### Picture, ek deep dive, ek trade-off
+### Picture, ek deep dive, aur ek trade-off
 
-Picture teen box hai. Reader slip id desk ko deta hai. Desk slip store se ek row padhta hai. Row wapas aati hai. Doosra arrow, doosra store, aur ek queue is picture mein nahi hai, kyunki requirement ek read hai. Slip 41 bhi isi id se aati hai. Alag rasta nahi banta.
+Diagram mein sirf teen boxes hain: reader `slip_id` desk ko deta hai, desk slip store se ek row padhta hai, aur wahi row wapas aati hai. Extra arrows, doosre stores, ya queue yahan nahi aate kyunki requirement sirf ek read hai — slip 41 bhi isi ID wale path se aati hai.
 
 :::diagram
 title: A slip lookup is one read
@@ -36,11 +36,11 @@ caption: Reader ek slip id desk ko deta hai. Desk slip store se ek row padhta ha
 lane: reader | desk | slip store
 :::
 
-Deep dive ek hi jagah kholo. Yahan woh jagah key hai. Aap title ki poori list scan nahi karte. Ek id, ek row. Doosra deep dive, jaise sharding ya queue, isi jawab mein mat kholo. Interviewer ne ek feature diya. Aap ek faisla gehra karte ho. 8 bytes aur 80 bytes isi row ke hisson hain. Unhe alag system mat banao.
+Apna deep dive ek hi jagah rakho — yahan woh lookup key hai. Aap titles ki poori list scan nahi karte, balki ID se direct point read karte ho: ek ID pe ek row (jisme 8-byte key aur 80-byte title hai). Ek hi jawab mein sharding ya queue jaise doosre deep dives mat kholo; interviewer ne ek feature diya hai, to ek hi decision pe gehraai mein jaao.
 
-Trade-off bhi ek. Desk pe row cache kar sakte ho. Doosri lookup local ho jati hai. Title badle to cache purani reh sakti hai jab tak aap use hatao. Slip title ke liye thodi purani value chal sakti hai. Seat ke liye nahi chalegi, aur seat is sawal ka scope nahi hai. Ek trade-off bol kar ruk jao.
+Aakhir mein ek concrete trade-off batao. Aap desk pe row cache kar sakte ho taaki agli lookup local aur tez ho jaaye, lekin agar title badal jaaye to cache expire ya invalidate hone tak purani value dikha sakti hai. Library slip title ke liye thodi stale value chal sakti hai (jabki seat booking ke liye nahi chalegi, jo is sawal ka scope hi nahi hai). Ek trade-off bolkar ruk jaao.
 
-Product ka naam is order mein pehle nahi aata. "Redis, phir Kafka, phir load balancer" ek bura opening hai. Naam tab aata hai jab paanch hisson ke baad ek tool us ek kaam ke liye bache. Slip lookup ke liye lesson ki picture reader, desk, aur slip store hai. Ek row ki ek read ko queue ki zaroorat nahi. Company trivia, jaise kis company ne kya banaya, is jawab ka hissa nahi hai.
+Product names is order mein sabse end mein aate hain, jab paanch steps ke baad ek specific kaam ke liye koi tool chahiye ho. "Redis, phir Kafka, phir load balancer" se shuru karna requirements, units, aur diagram sab skip kar deta hai — aur 3-box slip lookup ke liye to queue ki zaroorat hi nahi hai.
 
 | | accha jawab | bura opening |
 | --- | --- | --- |
@@ -50,9 +50,7 @@ Product ka naam is order mein pehle nahi aata. "Redis, phir Kafka, phir load bal
 | Gehraai | Ek deep dive, read by id | Kai topics ek saath |
 | Common pitfall | Trade-off bhoolna | Naam se shuru karke ruk jana |
 
-Kaun sa order? Requirements, phir units, phir picture, phir ek deep dive, phir ek trade-off. 20000 bytes har minute is lesson ka yog hai. 8 aur 80 milkar lagbhag 100. Load badlo to yog badlega. 200 per second ho to yeh 200 lookups per minute wala size galat ho jaayega.
-
-Dobara. 200 lookups har minute. Har ek 1 row, lagbhag 100 bytes. Yog 20000 bytes har minute. Picture mein teen box hain. Deep dive id wali read hai. Trade-off cache ki tez raftaar aur purani title hai. Slip 41 isi read ka sample hai.
+Har baar yahi sequence follow karo: requirements, units ke saath numbers, diagram, ek deep dive, aur ek trade-off. Hamare baseline mein 200 lookups per minute aur ~100 bytes per row (8 + 80 bytes) se 20,000 bytes per minute bante hain; agar load 200 per second ho jaaye to yeh sizing turant badal jaayegi.
 
 ## Example
 

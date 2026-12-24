@@ -9,65 +9,65 @@ tags: [on-call, incident, roles, handoff]
 
 ## Introduction
 
-On-call ka matlab hai is hafte page kaun uthayega. Primary pehli call leti hai. Secondary tab aati hai jab primary jawab na de. Yeh roles hain, naam nahi. Zerodha ke engineers ki list yahan nahi hai. Unka homepage company box hai. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+On-call ka matlab hai ki is shift mein production pages kaun handle karega: primary responder pehli call leta hai, aur agar primary jawab na de to secondary responder step in karta hai. Yeh rotating roles hain, kisi ek insaan ka naam nahi—yahan Zerodha ke engineers ki koi list nahi hai, aur lessons ya spans mein kabhi secrets ya phone numbers nahi daalte.
 
-Handoff ka matlab shift badalte waqt primary next ko bataye kya open hai. Sample mein koi phone number, koi personal email, aur koi real week calendar nahi hai. Aap apni team ke roles likhoge, yahan se copy karke kisi ko assign nahi karoge. Pehle span aur trace ka farak bolo, phir file padho.
+Shift badalte waqt handoff hota hai, jismein outgoing primary agle primary ko batata hai ki kaun se issues abhi open hain. Hamare sample mein koi phone number, personal email, ya live calendar nahi hai; bas ek saaf role template hai jise aap apni team ke hisaab se adapt kar sakte ho.
 
 ## 1. Two roles
 
 ### 1.1 Primary
 
-Primary page ka acknowledgement deti hai taaki doosra insaan same page pe na jaage. Ack ka matlab fix nahi hai. Fix baad mein. Pehle bolo ki tumne dekha. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Primary responder alert aate hi page ko acknowledge karta hai taaki kisi doosre engineer ko usi alert par na jagaya jaye. Acknowledge ("ack") karne ka matlab sirf itna hai ki aapne alert dekh liya hai—yeh nahi ki issue fix ho gaya.
 
-Agar primary 15 minute mein ack na kare to secondary ko escalate karo. 15 minute lesson choice hai, kisi company ka measured response time nahi. Apna number team ke saath choose karna. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar primary 15 minute mein ack na kare, to alert secondary responder ko escalate ho jata hai. Yahan `15m` sirf seekhne ke liye ek choice hai, kisi company ka SLA nahi—apni team ke hisaab se sahi window choose karo.
 
 ### 1.2 Secondary
 
-Secondary hamesha parallel debug na kare, warna do log same cheez tod dete hain. Jab tak primary na kahe, secondary ready rahe aur docs padhe. Yeh coordination hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Secondary responder ko bina poochhe parallel mein debugging shuru nahi karni chahiye, kyunki ek saath do log system chhedenge to outage aur badh sakta hai. Jab tak primary madad na maange, secondary ready rahe aur relevant docs ya runbooks padhe.
 
-Swap ka matlab agle hafte roles badal jaayein taaki ek insaan hamesha raat na jaage. Sample mein hafte ka naam nahi hai. Koi public holiday claim nahi hai. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Har hafte rotation ("swap") karne se ek hi engineer ko har raat nahi jagna padta. Sample mein kisi specific calendar week ya holiday ka zikr nahi hai.
 
 ## 2. Handoff
 
 ### 2.1 What to say
 
-Handoff note mein alert ka naam, severity, aur ek next step likho. Customer ka phone ya order list mat likho. Sample note roles use karta hai: checkout-primary, jo runbook ke owner se milta hai. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Ek achhe handoff note mein alert ka naam, uski severity, aur ek clear next step likho—kabhi customer ka phone number ya order list mat likho. Hamare sample mein `checkout-primary` role diya gaya hai, jo runbook ke owner field se match karta hai.
 
-Agar kuch open na ho to bhi likho: nothing open. Khali handoff se next primary sochti hai ki note bhool gaya. Nothing open ek valid line hai, count nahi. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar sab kuch shaant ho tab bhi `nothing open` zaroor likho, warna agla primary samajh sakta hai ki aap handoff note likhna bhool gaye. `nothing open` ek valid status line hai, koi count nahi.
 
 ### 2.2 Tools
 
-Page channel alag rakho, chat alag. Sample mein channel ka naam nahi hai kyunki woh aapka workspace hai. Private DM se incident mat chalao, warna log kho jaata hai. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Paging channel ko normal team chat se alag rakho, aur kabhi bhi private DM mein incident mat chalao kyunki wahan liye gaye faisle kho jaate hain. Sample mein channel ka naam nahi hai kyunki woh aapke workspace par depend karta hai.
 
-Kisi ka mobile number is lesson mein paste nahi karna. Role likho. Number team ke private roster mein rehta hai, git mein nahi. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Is lesson ya Git repository mein kisi ka mobile number paste mat karo; yahan sirf role likho aur asli phone numbers apni team ke private paging roster mein rakho.
 
 ## 3. Load
 
 ### 3.1 Fair weeks
 
-Ek insaan ko har hafte primary mat banao. Rotation fairness ka idea hai. Kitne log chahiye, yeh team size pe depend karta hai. Yahan headcount nahi diya gaya. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Ek hi engineer ko har hafte primary mat banao; fair rotation se on-call sustainable rehta hai. Rotation mein kitne log chahiye yeh team ki size par depend karta hai, aur yahan koi fixed headcount nahi diya gaya hai.
 
-Follow-the-sun ka matlab doosre time zone ki team raat le. Yeh tab jab do teams hon. Sample ek team ke do roles tak hai. Time zone invent nahi kiya. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Jab do alag timezones mein teams hon, to "follow-the-sun" model mein raat ki shift doosre timezone ki team sambhalti hai. Hamara sample ek hi team ke do roles tak seemit hai.
 
 ### 3.2 After the page
 
-Page ke baad primary ko rest chahiye. Agli subah turant naya feature assign mat karo. Yeh health ka idea hai, medical claim nahi. Koi hours-of-sleep number nahi hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Raat ko bada page handle karne ke baad primary ko rest chahiye—agli hi subah turant unpar naya heavy feature mat daal do. Yeh ek practical health principle hai, koi medical rule nahi.
 
-Chhota note likho ki kya hua, taaki postmortem mein timeline ho. Number, jaise kitne users, tab likho jab measure kiya ho. Yahan measure nahi hua. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Jo kuch hua uska ek chhota note likh lo taaki postmortem mein sahi timeline mil sake, aur impacted users jaise numbers tabhi likho jab aapne unhe sach mein measure kiya ho.
 
 ## 4. Read the roles
 
 ### 4.1 Sample
 
-Example output roles kehta hai: primary, secondary, no phone number. Yeh roster file nahi hai. Aap apne tool mein roles bharoge. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Example output sirf roles (`primary`, `secondary`) dikhata hai aur confirm karta hai ki yahan koi phone number stored nahi hai. Ise ek live roster ke bajaye apne paging tool mein configure karne ka pattern samjho.
 
-15 minute escalate lesson choice hai. Use company SLA mat samajhna. Zerodha ka response time nahi hai. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Yaad rakho ki `15m` escalation sirf ek lesson choice hai, kisi company ka SLA ya Zerodha ka response metric nahi.
 
 ### 4.2 Next
 
-On-call bina runbook ke page pe andha hota hai. Agle chapter mein pehla check aur next step hai. Owner role checkout-primary hai, insaan ka naam nahi. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Bina runbook ke on-call engineer page aane par andhere mein rehta hai. Agle chapter mein hum pehla check aur next mitigation step dekhenge, jahan wahi `checkout-primary` owner role use hoga.
 
-Incident chapter severity rakhega. On-call us severity ko padhega. Abhi roles kaafi hain. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Uske baad incident-response chapter severity labels ko jodega taaki on-call responders ko pata rahe ki kitni tezi se react karna hai.
 
 ## 5. Commands aur config
 

@@ -9,65 +9,65 @@ tags: [kibana, alerts, threshold, logs]
 
 ## Introduction
 
-Kibana alert ek rule hai jo schedule pe filter chalati hai aur threshold se compare karti hai. Sample mein interval 1 minute hai, window 5 minute hai, aur threshold 20 hai. Yeh teeno lesson choices hain. Kisi cluster ne 20 errors measure nahi kiye. Docs: [alerting](https://www.elastic.co/docs/explore-analyze/alerting). Jab aap bina file dekhe level ka order bata sako, tab aage badho.
+Kibana alert ek rule hoti hai jo scheduled interval par ek KQL filter chalati hai aur matching logs ke count ko threshold se compare karti hai. Hamare sample mein interval 1 minute (`1m`), window 5 minutes (`5m`), aur threshold `20` hai—yeh teeno seekhne ke liye choices hain, koi measured spike nahi, jiske baare mein aap [alerting](https://www.elastic.co/docs/explore-analyze/alerting) docs mein padh sakte ho.
 
-Rule ka naam checkout-error-lesson hai. Filter wahi KQL style hai: level ERROR aur service checkout. Uber ka live alert yahan nahi hai. Company box homepage hai. Is page ne koi alert fire nahi kiya aur koi fire count nahi likha. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
+Rule ka naam `checkout-error-lesson` hai aur filter `level: "ERROR" and service: "checkout"` hai. Yahan Uber ka koi live alert nahi hai, aur is page par koi alert fire nahi hua hai.
 
 ## 1. Rule parts
 
 ### 1.1 Schedule and window
 
-Interval batata hai rule kitni der mein dobara chale. Window batati hai kitne time ka data dekhe. Sample 1m aur 5m hai taaki aap farak dekho: check tez ho sakta hai, window usse lambi. Yeh measured latency nahi hai. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
+`interval` batata hai ki rule kitni baar chalegi, jabki `window` batati hai ki woh pichle kitne time ka data check karegi. `1m` aur `5m` ko saath rakhne se dikhta hai ki aap har minute pichle 5 minute ki rolling window check kar sakte ho.
 
-Har minute har rule cluster pe load hai. Bahut si rules mat bana dena sirf isliye ki 1m likhna aasan hai. Kitni rules hon, yeh aapka faisla hai. Yahan count of rules nahi hai. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Har minute chalne wali har rule cluster par query load daalti hai, isliye sirf aasaan hone ki wajah se bahut saari `1m` rules mat banao. Logs mein kabhi secrets, passwords, ya customer body mat daalna.
 
 ### 1.2 Threshold
 
-Threshold 20 ka matlab lesson mein: 5 minute mein 20 se zyada ERROR aayein to rule true ho. Aapka sach ka number alag hoga. 20 ko Uber ke errors mat samajhna. Use isliye chuna kyunki woh clearly round lesson number hai. Query ko filter ki tarah padho, result count ki tarah nahi.
+`20` threshold ka matlab hai ki agar 5 minute mein 20 se zyada `ERROR` logs aayein, to rule true ho jaye. Humne `20` ko ek clean round lesson number ke taur par chuna hai, yeh Uber ke errors nahi hain; aapka asli threshold aapke apne logs ke baseline se aayega.
 
-Bahut kam threshold har noise pe bajega. Bahut bada kabhi nahi bajega. Pehle table se dekho aapke demo mein errors kitni hain, phir number choose karo. Yahan woh table khali hai. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Bahut chhota threshold har chhoti noise par bajega, aur bahut bada threshold kabhi nahi bajega—isliye pehle apna log table dekh kar sahi number choose karo.
 
 ## 2. Actionable
 
 ### 2.1 Someone can do something
 
-Alert tab useful hai jab koi insaan agla step jaanta ho. Message mein filter ka link hona chahiye, sirf 'error' nahi. Runbook, yaani likha hua agla step, agle course mein hai. Yahan rule ka shape hai. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Alert tabhi kaam ka hota hai jab engineer ko pata ho ki agla step kya lena hai, isliye alert message mein sirf `"error"` likhne ke bajaye seedha Kibana filter ka link daalo. Runbooks observability course mein cover honge; yahan hum rule ka structure dekh rahe hain.
 
-Har ERROR pe page mat bhejo. Pehle dashboard pe dekho. Page tab jab threshold cross ho aur service checkout jaisi important ho. Sample service lesson naam hai. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Har ek `ERROR` log par page mat bhejo. Pehle dashboard dekho, aur page tabhi bhejo jab threshold cross ho aur service `checkout` jaisi critical ho.
 
 ### 2.2 Not fired
 
-Fired alert ek event hota hai jab condition true ho. Is page ne woh event nahi banaya. Isliye 'last week 14 fires' jaisa sentence yahan nahi hai. 14 invent hota. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Alert tab fire hota hai jab condition sach mein true ho, jo is static page par nahi hota—isliye yahan "last week 14 fires" jaisa koi invented count nahi likha gaya hai.
 
-Agar aapke Kibana mein fire dikhe to woh aapka incident hai. Use is chapter ke example output se match mat karna. Example sirf shape kehta hai. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar aapke apne Kibana mein alert fire ho to woh aapka asli incident hai, use is static example output se match mat karna.
 
 ## 3. Tune without drama
 
 ### 3.1 Change one number
 
-Threshold badalte waqt ek number badlo, interval aur filter ek saath nahi. Warna pata nahi chalta kya kaam aaya. Reason ek line mein likho: demo noise zyada tha. Yahan koi before-after percent nahi hai. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Alert rule tune karte waqt ek baar mein sirf ek parameter badlo—threshold, interval, aur filter teeno ek saath mat badlo—aur uska reason ek line mein note karo (jaise "demo noise was high") taaki pata chale ki kis change se fayda hua.
 
-Window 5m ko 1m kar doge to threshold ka matlab badal jaata hai. 20 errors in 1 minute aur 20 in 5 minutes alag hain. Dono ko saath sochna. Sample dono likhta hai taaki aap compare karo. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti.
+Yaad rakho ki `5m` window ko `1m` karne se `20` threshold ka matlab poori tarah badal jata hai: 1 minute mein 20 errors, 5 minute mein 20 errors se paanch guna zyada serious hain.
 
 ### 3.2 Silence is a choice
 
-Kabhi aap rule ko maintenance ke dauran silence karte ho. Yeh jaan boojh ka gap hai. Use bhool jao to real error miss ho sakta hai. Sample mein silence flag nahi hai. Idea yaad rakho. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Planned maintenance ke dauran teams kabhi-kabhi alert rule ko silence kar deti hain. Kyunki yeh ek intentional gap hota hai, isliye hamesha expiry time set karo taaki baad mein rule ko un-silence karna bhool na jayein.
 
-Uber box unke on-call ka schedule nahi hai. Homepage hai. Kaun page lega, yeh aapki team likhegi. Yahan naam nahi hain. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Uber box sirf homepage reference hai, unka on-call schedule nahi; aapki apni team decide karti hai ki page kaun uthayega.
 
 ## 4. Read the JSON
 
 ### 4.1 Fields
 
-JSON mein name, consumer alerts, schedule interval, aur params hain: index, filter, threshold, window. Example output kehta hai rule shape accepted, not fired, 20 is a lesson choice. Koi active alert id nahi. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+JSON mein `name`, `consumer: "alerts"`, `schedule.interval`, aur `params` (`index`, `filter`, `threshold`, aur `window`) diye gaye hain. Example output confirm karta hai ki rule ka syntax valid hai aur yeh fire nahi hua.
 
-Filter string mein escaped quotes hain kyunki woh JSON ke andar string hai. KQL wahi hai jo pichle chapter mein thi, service checkout ke saath. Index app-logs lesson naam hai. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`filter` string mein escaped quotes hain kyunki KQL ke quotes ek JSON string ke andar likhe gaye hain. `app-logs` aur `checkout` dono lesson placeholders hain.
 
 ### 4.2 What you set
 
-Apna threshold tab likho jab aapne table dekhi ho. 20 ko copy karke production mat banana. Interval bhi apni load ke hisaab se. Message mein query ka link dena taaki page pe koi andha na ho. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Apna threshold aur interval apne real log volume ko dekhne ke baad set karo, `20` ko blindly production mein copy mat karna, aur alert notification mein hamesha query ka link rakho taaki responder andhere mein na rahe.
 
-Yeh course monitoring aur on-call aage padhayega. Wahan SLI aur page ka idea hai. Yahan sirf log rule ka shape hai. Dono ko ek alert mat samajhna jab tak aap condition na padh lo. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
+Aage ke courses log alerts ko SLIs aur on-call ke saath jodte hain; abhi ke liye rule condition ko saaf padhna kaafi hai.
 
 ## 5. Commands aur config
 

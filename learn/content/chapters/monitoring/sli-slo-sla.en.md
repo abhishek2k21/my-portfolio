@@ -9,65 +9,65 @@ tags: [sli, slo, sla, reliability]
 
 ## Introduction
 
-SLI means Service Level Indicator. It is the number that shows how the service is doing, such as the share of requests that succeed. SLO means Service Level Objective. It is the target you set on an SLI, such as 99.9 percent success. An SLA is a promise written for a customer, often with a credit if it is missed. Docs: [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). The output below is an example. This site did not start a Grafana or Prometheus process.
+An SLI (Service Level Indicator) is the measurement that tells you how a service is performing, such as the percentage of requests that succeed. An SLO (Service Level Objective) is the internal target you set for that indicator—for example, 99.9% success—while an SLA (Service Level Agreement) is a formal customer-facing promise that often carries financial credits if breached. You can read the foundational guide in [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/), and remember that this site does not run Grafana or Prometheus.
 
-In the sample YAML the objective is 99.9 and the window is 30d. Both are lesson assumptions. This is not a Razorpay contract. No account measured this percent. The company box is the homepage. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In our sample YAML, both the `99.9` objective and the `30d` window are illustrative assumptions rather than a real Razorpay contract or measured account data. Every figure on this page is a learning example rather than a production number.
 
 ## 1. Three words
 
 ### 1.1 SLI
 
-A simple SLI is the success ratio: successful requests divided by all requests. Include 5xx and timeouts in all. Treat 2xx as good, unless your product says otherwise. The sample writes the formula, not a number, because there is no data. An alert should ring when a person can do something, not on every wiggle.
+A straightforward SLI is the success ratio: successful requests divided by total requests, where `5xx` responses and timeouts count in the denominator and `2xx` responses count as good unless your product defines success differently. The sample writes out the indicator name rather than a percentage because no live data was collected here.
 
-Keep the SLI apart from a vanity metric, such as total signups. A signup count does not say reliability. The success ratio does. One SLI first, not five. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Keep your SLI separate from vanity metrics like total signups, which reflect growth rather than reliability. Start with one clear SLI rather than five competing ones, and always keep the distinction clear: an SLI is a measurement, while an SLO is a target.
 
 ### 1.2 SLO and SLA
 
-An SLO is an internal target. The team builds alerts from it. An SLA is the outside promise. People keep the SLO a bit tighter than the SLA so they notice before the promise breaks. No credit amount is written here, because that would be a contract. Treat the number as a lesson line, not a live scrape, because no server was scraped here.
+An SLO is an internal engineering target that your team uses to drive alerts and reliability work, whereas an SLA is an external commitment to customers. Teams typically set the SLO slightly tighter than the SLA so they catch regressions well before a customer promise is broken. No credit terms appear here because that belongs in a legal contract.
 
-99.9 percent means, in the lesson, about 1 failure in 1000 may be allowed. That is intuition, not a measurement. Write your own SLO when you have SLI data. Do not copy 99.9 and call it production. If the sample has a percent, treat it as an assumption, not a company's SLO.
+In this lesson, `99.9%` gives the intuition that roughly 1 failure in 1,000 requests is tolerated. Once you have real SLI data from your own service, compute your own target rather than copying `99.9` into production.
 
 ## 2. Error budget
 
 ### 2.1 Budget
 
-The error budget is the failure the SLO allows. At 99.9 the budget is small. When the budget is gone, work on reliability before features. That is the idea of the policy. There is no spent-budget percent here. Do not put a secret or an account id in a metric label. This page does not start Prometheus.
+The error budget is the amount of unreliability your SLO allows over its window. At `99.9%`, that budget is tight, and when it is exhausted, engineering teams shift focus from shipping new features to improving reliability—though no spent-budget percentage is tracked on this static page.
 
-Do not turn the budget into a blame tool. It is a planning tool. No team name is here. It is not a Razorpay budget. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Never turn an error budget into a blame tool; it is a planning mechanism for balancing velocity and stability. No specific team or Razorpay budget is referenced here, and you should never store secrets or account IDs in metric labels.
 
 ### 2.2 Window
 
-A 30d rolling window means the 30 days before today. Tomorrow the window slides forward. The sample writes 30d because books use that common example. You can choose 7d or 28d. It is not a measured window. The output below is an example. This site did not start a Grafana or Prometheus process.
+A `30d` rolling window measures the past 30 days relative to today and slides forward each day. We use `30d` because it is a standard textbook example, though you can choose `7d` or `28d` depending on your service.
 
-A short window is noisier. A long window reacts more slowly. Both are tradeoffs. No noise percent is given here. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Shorter windows react faster but are noisier, while longer windows smooth out spikes at the cost of slower reaction time. Every window involves a tradeoff, and no noise percentage is assumed here.
 
 ## 3. What not to promise
 
 ### 3.1 Not a contract
 
-Do not send this YAML to a customer as if it were your SLA. An SLA is written with a lawyer and the product side. An SLO is an engineering target. They are different documents. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Never send an engineering SLO YAML file to a customer as if it were an SLA. An SLA is drafted with legal and product teams, whereas an SLO is an internal engineering target—two completely different documents.
 
-Do not write a 100 percent SLO. That sets the budget to zero and stops every deploy. 99.9 is the lesson because it is not zero and it is still tight. Your number will come after data. An SLI is a measurement. An SLO is a target. Do not call them the same thing.
+Avoid setting a `100%` SLO, because zero error budget leaves no room for maintenance or deployments and halts every release. We use `99.9` here because it is strict without being impossible, and your real target should always come from observed data.
 
 ### 3.2 Good events
 
-Do not include health-check traffic in the SLI, or the success ratio lies. Include the user facing API. Write the rule in one line so someone else uses the same formula tomorrow. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Exclude internal health-check traffic from your SLI, or your success ratio will look artificially healthy even when users are failing. Measure the user-facing API directly and write the formula down in one clear line so everyone on the team calculates it the same way tomorrow.
 
-In a multi-step checkout, put the SLI on the step the user feels, not on every internal hop. Hops are a tracing job. The SLI belongs to the user. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In a multi-step checkout flow, attach the SLI to the outcome the user actually feels rather than every internal service hop. Tracking individual hops is the job of distributed tracing, whereas the SLI belongs to the user experience.
 
 ## 4. Read the YAML
 
 ### 4.1 Keys
 
-The YAML has service, indicator success_ratio, objective, window, and a note that this is an assumption. The example output says the same. There is no measured ratio. Do not put a secret or an account id in a metric label. This page does not start Prometheus. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The YAML defines `service`, `indicator: success_ratio`, `objective`, `window`, and a `note` clarifying that these values are assumptions. The example output mirrors those fields and confirms there is no measured ratio here.
 
-checkout is a lesson service. It is not a Razorpay product name. Put your own service name in. 99.9 is in quotes so YAML keeps it as a string. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Here, `checkout` is just a lesson service name rather than a Razorpay product—replace it with your own service name. Notice that `"99.9"` is wrapped in quotes so YAML preserves it as a string.
 
 ### 4.2 Alert later
 
-Burn rate says how fast the budget is being spent. Page on a fast burn, ticket on a slow burn. The sample has no burn number. The next chapter's alert is a different lesson threshold. Do not treat it as the SLO until you connect them. The output below is an example. This site did not start a Grafana or Prometheus process.
+Burn rate measures how fast you are consuming your error budget: page on a fast burn and file a ticket on a slow burn. This sample includes no burn-rate calculation, and the lesson threshold in the alert-design chapter is kept separate until you wire them together.
 
-Paging only on CPU, with no SLI, is common at the start and often useless. Success ratio first, then the alert. CPU can be a saturation signal, not the SLO. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Paging solely on CPU usage without an SLI is a common beginner mistake that creates noisy, unactionable alerts. Define your success ratio first, build alerts around it, and treat CPU as a supporting saturation signal rather than your SLO.
 
 ## 5. Commands and config
 

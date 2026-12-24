@@ -9,19 +9,17 @@ code: none
 
 ## Why it matters
 
-Timeout yeh nahi batata ki server ne card charge kiya ya nahi. Client dubara bhejta hai. Agar server phir charge kare, user ek timeout ke liye do baar deta hai. Is lesson mein teen amounts hain. 100, phir 100, phir 40. Bina yaad ke yeh 240 ban jaate hain. Yaad ke saath doosra 100 nahi judta. Total 140 rehta hai. Asli job mein yeh payment retry pe hota hai. Pehla program yaad rakhta hai. Doosra program har amount jodta hai.
+Network timeout yeh nahi batata ki server ne card charge kiya ya request pehle hi drop ho gayi. Client natural taur par retry bhejta hai, aur agar server bina soche har retry process kare to user ko ek timeout ke liye do baar paise dene padte hain. Is lesson mein hum teen amounts trace karte hain — 100, 100, aur 40: bina memory ke yeh 240 ban jaate hain, jabki idempotency key ke saath doosra 100 skip ho jaata hai aur total 140 rehta hai. Production mein yeh har payment retry pe dikhta hai: safe handler purani keys yaad rakhta hai, jabki naive handler har aane wala amount jod deta hai.
 
 ## Definition
 
-Wahi request do baar bhejne se wahi kaam hota hai jo ek baar bhejne se hota hai. Isi ko idempotency kehte hain.
+**Idempotency** ka matlab hai ki ek hi request ko do ya zyada baar bhejne par bhi server-side effect wahi rahe jo ek baar bhejne par hota hai.
 
-Ek key pehli koshish ka result yaad rakhti hai. Wahi key wahi result lautati hai. Kaam doosri baar nahi chalta. Pehla program keys ka set rakhta hai. set.add sirf pehli baar true return karta hai. k1 pehla 100 jodta hai. Doosra k1 kuch nahi jodta. k2 40 jodta hai. Print 140 hai.
+Ise achieve karne ke liye client ek unique key bhejta hai, jise server pehli koshish ke result ke saath store kar leta hai. Jab wahi key retry ke saath dubara aati hai, to server business logic dubara chalane ke bajaye stored response wapas kar deta hai. Agar hum ek set rakhein jahan `set.add` sirf pehli baar `true` deta hai, to pehla `k1` 100 jodta hai, duplicate `k1` kuch nahi jodta, aur `k2` 40 jodta hai — total 140 rehta hai. Bina key check ke teeno requests judkar `100 + 100 + 40 = 240` ban jaati hain.
 
-Bina key ke har amount judta hai. 100 plus 100 plus 40 hai 240. Doosra program yahi karta hai. Kuch bhi key yaad nahi rakhta.
+HTTP mein `PUT` aur `DELETE` natural taur par idempotent hote hain kyunki unhe repeat karne se resource ki state wahi rehti hai, jabki `POST` tab tak idempotent nahi hota jab tak aap server-stored idempotency key na jodo. Yeh key kam se kam utni der store rehni chahiye jitni der client retry kar sake — 1 second baad key expire karne se late retry double charge ban jaata hai. Saath hi, sirf boolean flag nahi balki poora response payload store karo taaki retry pe wahi status code aur body wapas mil sake.
 
-HTTP mein PUT aur DELETE idempotent methods hain. Unhe dohrane se resource wahi state mein rehta hai. POST tab tak idempotent nahi hai jab tak aap woh key na jodo jo server store kare. Key kam se kam utni der rehni chahiye jitni der client retry kar sake. Ek second baad bhuli hui key retry ko doosra charge bana deti hai. Woh response store karo jo aap return karoge. Sirf boolean nahi. Doosri call wahi body dikha sake.
-
-Requirement yeh hai. Ek user action ek baar charge kare. Chahe client timeout ke baad use do baar bheje. Estimate amounts 100, 100, aur 40 hain. Keys k1, k1, aur k2 hain. Yeh kisi company ka traffic nahi hai. Key hatao to product 140 se 240 ho jaata hai.
+Requirement bilkul clear hai: ek user action sirf ek baar charge hona chahiye, chahe timeout ke baad client use dubara bheje. Hamare baseline inputs (`100, 100, 40` amounts aur `k1, k1, k2` keys) mein key check hatate hi total 140 se 240 ho jaata hai.
 
 ## Example
 

@@ -9,65 +9,65 @@ tags: [postmortem, blameless, incident, learning]
 
 ## Introduction
 
-Postmortem incident ke baad likhi hui kahani hai taaki agli baar behtar ho. Blameless ka matlab insaan ko dosh nahi, system ko samajhna. Docs: [postmortem culture](https://sre.google/workbook/postmortem-culture/). Netflix ka real outage report yahan nahi hai. Homepage company box hai. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Postmortem kisi incident ke baad likhi gayi woh kahani hoti hai jisse agli baar system ko aur behtar banaya ja sake. Blameless hone ka matlab hai kisi ek insaan ko dosh dene ke bajaye system ki kamiyon ko samajhna, jiske baare mein aap [postmortem culture](https://sre.google/workbook/postmortem-culture/) mein padh sakte ho. Yahan Netflix ka koi asli outage report nahi hai—yeh sirf ek static template hai.
 
-Template impact leave blank until you have a measurement kehta hai. Timeline detect, mitigate, resolve hai. Action item mein owner, date, aur check hain, lekin koi asli date ya rupee nahi. demo checkout template naam hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Hamara sample template (`demo checkout template`) kehta hai ki `impact` ko tab tak khali rakho jab tak aapke paas koi measured figure na ho, timeline ko `detect`, `mitigate`, aur `resolve` mein rakhta hai, aur action items ke liye bina kisi fake date ya rupee loss ke owner, date, aur check dikhata hai.
 
 ## 1. Blameless
 
 ### 1.1 Person and system
 
-Agar likho 'X ne galat button dabaya' to log chhupayenge. Likho kaun sa guard missing tha, jaise review ya flag. Template blameless true rakhta hai. Naam nahi hai. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar postmortem mein likh diya jaye ki "X ne galat button daba diya," to log apni galtiyan chhupane lagenge. Iske bajaye yeh likho ki kaun sa safeguard missing tha—jaise peer review, confirmation prompt, ya feature flag—isliye template mein `blameless: true` rakha gaya hai aur kisi ka naam nahi likha gaya.
 
-Blameless ka matlab accountability khatam nahi. Action item ka owner role hota hai. Owner kaam complete karta hai. Doshi dhoondhna alag hai, bekaar hai. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Blameless hone ka matlab yeh nahi ki accountability khatam ho jati hai: har action item ka ek role owner hota hai jo us kaam ko poora karne ke liye zimmedar hota hai. Kisi doshi ko dhoondhna sirf time barbaad karta hai.
 
 ### 1.2 What went well
 
-Sirf galat cheezein mat likho. Jo theek hua, jaise rollback  jaldi mila, woh bhi likho taaki woh aadat rahe. Sample mein koi minute nahi hai. Aap apni run ka time likhoge jab ho. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Postmortem mein sirf kharab cheezein hi mat likho; jo cheezein achhi chalin—jaise rollback jaldi mil gaya—unhe bhi likho taaki team ki achhi habits bani rahein. Sample mein minutes nahi diye gaye hain kyunki asli timings aapki incident notes se aayengi.
 
-Slow hissa guess nahi, fact hona chahiye. Timeline se jodo. Agar fact na ho to likho unknown. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Timeline mein har slow step guess nahi balki verified fact hona chahiye. Agar koi fact confirm na ho to `unknown` likho, aur notes mein kabhi secrets, phone numbers, ya customer data mat daalna.
 
 ## 2. Timeline and impact
 
 ### 2.1 Three beats
 
-Template teen shabd deta hai, timestamps nahi. Timestamps aapki incident notes se aayenge. Yahan koi 14:02 UTC nahi hai kyunki koi incident nahi hua. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Template mein timestamps ke bajaye teen stages (`detect`, `mitigate`, `resolve`) diye gaye hain, kyunki asli timestamps aapki incident notes se aayenge—yahan `14:02 UTC` jaisa koi time nahi hai kyunki koi outage hua hi nahi.
 
-Beech ke steps bhi likh sakte ho, lekin teen kaam clear hone chahiye. Sirf 'we fixed it' kaafi nahi. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Aap in teeno ke beech ke steps bhi jod sakte ho, lekin yeh teen main stages saaf dikhne chahiye; sirf "humne fix kar diya" likh dena kaafi nahi hota.
 
 ### 2.2 Impact blank
 
-Impact mein users, minutes, ya money tab likho jab dashboard ya log se aaye. Template blank instruction deta hai. Netflix ka revenue loss yahan nahi hai aur hona bhi nahi chahiye. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Impact mein users, minutes, ya revenue tabhi likho jab woh numbers seedha dashboard ya log query se mile hon. Template mein `impact` ko blank instruction ke roop mein rakha gaya hai, aur yahan Netflix ka koi revenue loss invent nahi kiya gaya hai.
 
-Agar number na ho to likho unknown. Zero mat likho jab tak zero measure na ho. Zero bhi ek reading hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Agar aapke paas koi measured number nahi hai to `unknown` likho, bina measure kiye `0` mat likhna kyunki `0` bhi ek measurement maana jata hai.
 
 ## 3. Action items
 
 ### 3.1 Owner date check
 
-Action item mein teen cheezein: kaun (role), kab (date aapki), aur check kya hai. Bina check ke item kabhi khatam nahi hota. Sample mein placeholder words hain, asli calendar date nahi. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Har action item mein teen cheezein honi chahiye: kaun karega (role), kab tak karega (target date), aur complete hone ki verification kaise hogi (check). Bina check ke action items adhure reh jaate hain.
 
-Ek postmortem mein teen se zyada action items shuruat mein mat daalo. Jo nahi hoga, woh list ko jhoot banata hai. Ek strong item better hai. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Ek postmortem mein shuruat mein teen se zyada action items mat rakho; das items ki lambi list jo kabhi poori na ho woh bekaar hai, jabki ek solid aur poora hua fix sach mein reliability badhata hai.
 
 ### 3.2 Follow through
 
-Action item ko incident channel mein chhod mat dena. Ticket banao aur review karo. Kitne hafte, aap choose karo. Yahan SLA of actions nahi hai. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Action items ko sirf incident channel mein chhod mat do—unka proper ticket banao aur team ke saath regular review karo.
 
-Agar item cancel ho to likho kyun. Chupke se hataana trust todta hai. Blameless tabhi zinda rehta hai jab list sach ho. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Agar koi action item baad mein cancel ho jaye to chupke se delete karne ke bajaye uska reason likho, kyunki blameless culture tabhi bharosemand rehta hai jab record sachha ho.
 
 ## 4. Read the template
 
 ### 4.1 Fields
 
-JSON title demo checkout template, blameless true, impact instruction, timeline teen words, action_items teen words. Example output no revenue number, no real date. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+JSON template mein `title: "demo checkout template"`, `blameless: true`, `impact` instruction, teen shabdon ki `timeline`, aur teen parts wala `action_items` hai. Example output confirm karta hai ki yahan koi revenue number ya asli calendar date nahi hai.
 
-Netflix ke shows ya outage se is template ko mat jodna. Yeh seekhne ka khaka hai. Aap apni incident ke baad copy karke numbers bharoge jo aapne measure kiye. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Is outline ko kisi real Netflix outage se mat jodo; jab aapka apna incident ho tab ise copy karke apne measured numbers bharein.
 
 ### 4.2 Share
 
-Andar share karna useful hai. Bahar share karte waqt customer data hatao. Template mein PII hai hi nahi. Aapki likhai mein aa sakti hai, use hataana. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Postmortem ko team ke andar share karne se baaki log bhi seekh paate hain, aur agar kabhi bahar share karna ho to pehle saara customer data aur PII hata dein.
 
-Postmortem meeting mein timeline padho, dosh mat do. Meeting ka minute count yahan nahi hai. Chhota rakho. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Postmortem meeting mein milkar timeline padho, kisi ko blame mat karo, aur meeting ko chhota aur system improvements par focused rakho.
 
 ## 5. Commands aur config
 

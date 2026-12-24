@@ -9,65 +9,65 @@ tags: [jaeger, tracing, ui, spans]
 
 ## Introduction
 
-Jaeger stores traces and shows a span tree in a UI. You search by trace id and see which span was slow. Docs: [Jaeger docs](https://www.jaegertracing.io/docs/). The Google homepage is the company box, not their tracing backend. Do not treat a placeholder id as a real trace id. This page did not start a collector.
+Jaeger stores distributed traces and visualizes them as a span tree in a web UI, allowing you to look up a trace ID and see exactly which span was slow. You can explore the official [Jaeger docs](https://www.jaegertracing.io/docs/) for deployment details; note that the Google card is just a homepage reference, and this page does not start Jaeger or a collector.
 
-This page did not start Jaeger. No trace count, such as ten thousand per second, is given. trace-demo-1 is a placeholder and is not present in a UI. The collector debug exporter does not store, so Jaeger needs a separate export. Do not put a secret, a phone number, or a customer body in a span.
+Because Jaeger is not running here, no trace throughput such as "10,000 traces per second" is claimed. Similarly, `trace-demo-1` is purely a placeholder that is not stored in any UI, and since the debug exporter from the previous chapter does not persist traces, Jaeger requires a dedicated exporter. Never put secrets, phone numbers, or customer payloads inside a span.
 
 ## 1. What you look at
 
 ### 1.1 Tree
 
-In the UI the root span is the request and the children are a database or the next service. A long bar is a slow span. The sample has no bar length, because no trace was rendered. The idea is the tree. First say the difference between a span and a trace, then read the file.
+In the Jaeger UI, the root span represents the incoming request, while child spans represent downstream database calls or service hops, and a long horizontal bar highlights a slow span. Our sample has no bar lengths because no trace was rendered—only the tree concept is shown.
 
-A span name should be the operation. If every span is named request, the tree is useless. Keep the names from the previous chapter: GET /checkout, db query. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Name each span after the operation it performs (such as `GET /checkout` or `db query`); if every span were simply named `request`, the tree would be useless.
 
 ### 1.2 Search
 
-A trace id opens one trace. A service name opens a list of recent traces. The list in the sample is empty and we do not even write a count of 0, because the UI did not run. Do not treat a blank screen as zero traffic when the UI never started. The docs link is there so you can check the name yourself.
+Searching by a trace ID opens a single trace, while searching by service name lists recent traces. Here, that list is empty—and we do not even write a count of `0`—because the UI never ran. Never mistake a blank screen for zero traffic when the backend is not running.
 
-If you search trace-demo-1 it will not be found. That id was not captured. Your own run's id will show in the UI. Do not paste it here. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Searching for `trace-demo-1` will not return anything because it was never captured; your own local runs will generate real trace IDs that belong in your environment rather than this static lesson.
 
 ## 2. How data gets there
 
 ### 2.1 Export
 
-The app sends OTLP to the collector. The collector can send to Jaeger with a Jaeger exporter. The sample collector was debug only, not a Jaeger exporter. The UI stays empty until you change the export. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Your application sends OTLP telemetry to the OpenTelemetry Collector, which then forwards traces to Jaeger via a Jaeger-compatible exporter. Because our sample collector used only the `debug` exporter, the Jaeger UI stays empty until you configure that export pipeline.
 
-Jaeger all-in-one is for local learning. In production the storage is separate. We are not starting all-in-one. Read port numbers from the docs. Do not copy them from here and claim a port is live. This is an example, not a company's live trace or outage, so do not treat a number as a measurement.
+Jaeger `all-in-one` is handy for local learning, whereas production deployments separate storage into dedicated backends. Check port numbers in the official documentation rather than copying static lesson notes as live ports.
 
 ### 2.2 Compare to logs
 
-A log says what happened. A trace says where the time went. You want both. Jaeger alone will not show the error text if you never wrote it on the span. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Logs tell you *what* happened, while traces show *where* the time went—you need both during an outage. Jaeger alone will not display a detailed error message if you never recorded it in your logs or span events.
 
-Metrics show a rate. A trace shows one request. The golden signals chapter had no p99. Jaeger can show that one slow request when there is data. There is no data now. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Metrics show aggregate rates across many requests, whereas a trace zooms in on a single request. When you have live data, Jaeger lets you inspect the exact slow request behind a tail-latency spike.
 
 ## 3. Reading a tree without numbers
 
 ### 3.1 Question
 
-The question is: which span holds the time. If the root is long and the child is short, the app itself is slow. If the child is long, that dependency is slow. Ask this when a tree is visible. There is no tree here. First say the difference between a span and a trace, then read the file.
+When reading a trace tree, ask one central question: *which span holds the time?* If the root span is long and its child spans are short, the application code itself is slow; if a child span is long, that downstream dependency is the bottleneck.
 
-There is no millisecond example, such as 240 ms, here. That will belong to your run. Do not turn it into a lesson fact. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+No millisecond figure such as `240 ms` appears here, because real durations belong to your own local runs.
 
 ### 3.2 Errors on spans
 
-A span status can show an error. That is how you open the tree of a failed request. Keep the full error message in the log, and a short status on the span. Do not write the body on the span. The docs link is there so you can check the name yourself.
+A span's status can be marked with an error flag, making it easy to filter for failed requests in the UI. Keep the full stack trace or error message in your logs and attach only a concise error status to the span—never dump full request bodies onto spans.
 
-The Google box is not a screenshot of their production traces. It only says a large site could look at one request in a UI. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The Google card is not a screenshot of their production traces; it simply illustrates that large engineering teams inspect individual requests through a tracing UI.
 
 ## 4. What this page shows
 
 ### 4.1 Not a screenshot
 
-We are not attaching a screenshot, because it could contain a count or a duration we did not measure. Understand the tree from text. When you run Jaeger, keep the screenshot as yours. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+We intentionally avoid attaching a static screenshot because it would show invented counts or durations that were never measured. Understand the span tree structure from text first, and keep your own screenshots when you run Jaeger locally.
 
-The example output says the UI did not start and trace-demo-1 was not stored. That is an honest line. There is no fake trace list. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The example output states honestly that the UI did not start and `trace-demo-1` was not stored, with no fake trace list.
 
 ### 4.2 Next human steps
 
-Looking at a trace is one step of an incident, not the whole incident. On-call, the runbook, and the postmortem come next. Jaeger alone does not decide the page. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Inspecting a trace is just one step in incident debugging—not the whole incident. On-call rotations, runbooks, and postmortems come next, and Jaeger alone does not decide when to page someone.
 
-First read local all-in-one from the docs, then send one demo request, then look at the tree. Do not write a count report until you have your own UI. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+When you test this locally, read the `all-in-one` setup in the docs, send a single demo request, and inspect the resulting tree before writing any latency report.
 
 ## 5. Commands and config
 

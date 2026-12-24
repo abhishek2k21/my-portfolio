@@ -9,65 +9,63 @@ tags: [runbook, incident, rollback, on-call]
 
 ## Introduction
 
-Runbook woh chhoti file hai jo page aane pe padhte ho. Usme pehla check aur agla step hota hai. Sample mein first_check error log for one trace hai, next rollback the last demo change hai. IRCTC ka internal runbook nahi hai. Homepage company box hai. Pehle span aur trace ka farak bolo, phir file padho.
+Runbook woh chhoti guide hoti hai jise on-call engineer page aate hi kholta hai, aur ismein ek clear first check aur ek next step hota hai. Hamare sample mein `first_check` ek trace ka error log dekhna hai aur `next` last demo change ko rollback karna hai. Yeh IRCTC ka koi internal runbook nahi hai, aur yahan Jaeger ya collector start nahi hota.
 
-Owner checkout-primary role hai, jo on-call chapter se milta hai. Kisi ka naam nahi. Severity sev2 lesson label hai, measured impact nahi. Secret, password, ya production host is file mein nahi hai. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`owner` field mein kisi insaan ke naam ke bajaye `checkout-primary` role rakha gaya hai (jo on-call chapter se match karta hai), aur `severity: sev2` sirf ek lesson label hai, koi measured impact nahi. Is file mein koi secret, password, ya production host nahi hai.
 
 ## 1. First check then next
 
 ### 1.1 Order
 
-Pehla check trace ya error log hai, taaki andhe rollback se bacho. Next step ek hi rakho. Das steps wali file page pe nahi padhi jaati. Sample do actions tak hai. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Pehla check trace ya error log par rakhne se aap bina soche-samjhe blind rollback karne se bachte ho, aur sirf ek next step rakhne se responder raat ko 3 baje bhi turant kaam kar pata hai—das steps ki lambi file page ke waqt koi nahi padhta.
 
-Agar check kuch aur dikhaye to next step mat chalao. Ruko aur incident lead ko batao. Runbook script nahi hai jo hamesha chale. Woh suggestion hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar pehle check mein kuch aur hi dikhe to next step mat chalao; wahin ruk jao aur incident lead ko batao. Runbook ek guide hai, blind automation script nahi.
 
 ### 1.2 Rollback
 
-Rollback last known good change pe wapas jaana hai. Sample last demo change kehta hai taaki koi real release na samjhe. Production rollback tab jab aapke paas artifact ho, wahi jo tests ne dekha. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Rollback ka matlab hai aakhiri known-good change par wapas jaana, aur sample mein `rollback_the_last_demo_change` isliye likha hai taaki koi ise asli release na samjhe. Production mein hamesha usi artifact par rollback karo jo tests pass kar chuka ho.
 
-Database migration ka rollback alag hota hai. Sample use chhodta hai. Pehle app change ka rollback seekho. Data loss wala step runbook mein bina warning ke mat likho. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Database migration rollbacks kaafi risky hote hain isliye sample mein unhe chhod diya gaya hai; pehle app change rollback seekho aur kabhi bhi data-loss wala step bina warning ke runbook mein mat likho.
 
 ## 2. Owner is a role
 
 ### 2.1 Role
 
-Agar owner ek insaan ka naam ho to woh chhutti pe ho to runbook marr jaati hai. Role se koi bhi primary update kar sakti hai. Sample checkout-primary rakhta hai. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar runbook ka owner kisi ek insaan ka naam ho, to uske chhutti par jaane par runbook update hona band ho jati hai. `checkout-primary` jaisa role rakhne se koi bhi current primary use maintain kar sakta hai.
 
-Runbook ko git mein rakho taaki review ho. Wiki mein chhupa page page ke waqt nahi milta. Link alert message mein hona chahiye. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Runbook ko Git mein rakho taaki har change ka review ho sake, aur uska link seedha alert message mein daalo taaki page aane par kisi wiki mein na dhoondhna pade. Runbooks ya spans mein kabhi secrets, phone numbers, ya customer data mat daalna.
 
 ### 2.2 Severity label
 
-sev2 ka matlab is lesson mein user impact hai lekin poori site down nahi. Yeh aapka scale ho sakta hai alag. Sample number of users nahi deta. Label sirf routing ke liye hai. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Is lesson mein `sev2` ka matlab hai ki users ko dikkat ho rahi hai lekin poori site down nahi hai, halanki aapki team ka scale alag ho sakta hai. Sample mein user counts nahi hain kyunki yeh label sirf routing ke liye hai.
 
-IRCTC ke passenger count se sev mat jodo. Woh unka data hai aur yahan nahi hai. Lesson label kaafi hai. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Apni severity ko IRCTC ke passenger count jaisi kisi aur company ke data se mat jodo; use hamesha apne service impact par rakho.
 
 ## 3. Keep it short
 
 ### 3.1 Length
 
-Lambi runbook purani ho jaati hai. Har quarter role se ek baar padhwao. Sample mein date nahi hai. Aap apni date lagana, yahan se copy mat karna. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Lambi runbooks jaldi purani aur bekaar ho jati hain, isliye owning role ko har quarter ek baar runbook review karni chahiye. Sample mein koi date nahi hai—jab aap apni runbook banayein tab apni date daalein.
 
-Dashboard ya trace ka link rakho, screenshot nahi. Screenshot purana number chipka deta hai. Link hamesha current data dikhata hai jab tool chale. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Runbook mein static screenshots ke bajaye live dashboards ya trace search ka link lagao, kyunki screenshots purane numbers chipka dete hain.
 
 ### 3.2 No secrets
 
-Production hostname aur token runbook mein mat likho. Woh git mein chale jayenge. Sample mein sirf action names hain. Command tab likho jab woh safe ho aur secret na maange. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-Agar command chahiye to use alag private store mein rakho aur runbook mein naam do. Yahan woh command nahi hai. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Git mein rakhi runbook mein kabhi production hostnames, API tokens, ya passwords mat likho. Yahan sirf safe action names rakho, aur agar koi sensitive command zaroori ho to use ek secure vault mein rakh kar runbook mein sirf uska naam likho.
 
 ## 4. Read the YAML
 
 ### 4.1 Keys
 
-Paanch keys: title, owner, first_check, next, severity. Example output yahi padhta hai aur kehta hai no secret, no user count. YAML do spaces. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+YAML mein do spaces ki indentation aur paanch keys hain: `title`, `owner`, `first_check`, `next`, aur `severity`, jise example output confirm karta hai aur batata hai ki yahan koi secret ya user count nahi hai.
 
-checkout-5xx lesson title hai. IRCTC ke 5xx ka count nahi. Apna title demo- se shuru karo jab practice karo. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Yahan `checkout-5xx` sirf ek lesson title hai, IRCTC ke 5xx responses ka count nahi; practice karte waqt apna title `demo-` se shuru karo.
 
 ### 4.2 Use it
 
-Drill mein bina real page ke runbook padho aur first check bolo. Isse pata chalta hai link tutta hai ya nahi. Drill ka time yahan nahi diya. Aap choose karo. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Drill ke dauran bina kisi real page ke runbook padh kar pehla check verify karo—isse broken dashboard links pehle hi pakad mein aa jaate hain.
 
-Incident chapter is runbook ko severity ke saath use karega. Abhi file ka shape kaafi hai. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Aage incident-response chapter is runbook pattern ko severity ke saath jodta hai, lekin abhi ke liye is YAML ka structure samajhna kaafi hai.
 
 ## 5. Commands aur config
 

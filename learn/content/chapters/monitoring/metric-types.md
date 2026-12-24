@@ -9,65 +9,65 @@ tags: [metrics, counter, gauge, histogram]
 
 ## Introduction
 
-Metric ek number hai jo time ke saath badalta hai aur jiska naam hota hai. Teen common types hain. Counter sirf badhta hai, jaise kitni requests aa chuki hain. Gauge up aur down hota hai, jaise queue ki length. Histogram values ko buckets mein rakhta hai, jaise request kitni der ki thi. Docs: [metric types](https://prometheus.io/docs/concepts/metric_types/). Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua.
+Metric ek aisa named number hota hai jo time ke saath badalta hai, aur Prometheus mein iske teen common types hote hain. Counter sirf upar badhta hai—jaise ab tak kitni requests aayi hain—jabki gauge upar aur neeche dono ja sakta hai, jaise queue ki current length. Histogram values ko buckets mein rakhta hai, jaise request complete hone mein kitna time laga. Zyada detail ke liye [metric types](https://prometheus.io/docs/concepts/metric_types/) docs dekh sakte ho, aur dhyaan rakho ki yahan diye numbers sirf lesson lines hain, koi live server scrape nahi.
 
-Sample text mein http_requests_total 3 aur checkout_queue 4 hai. Yeh lines humne type samjhane ke liye likhi hain. Kisi server ne scrape nahi kiya. Zerodha ka live queue size nahi hai. 3 aur 4 lesson numbers hain. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Sample text mein `http_requests_total 3` aur `checkout_queue 4` sirf types samjhane ke liye likhe gaye hain. Yahan koi server scrape nahi hua, yeh Zerodha ka live queue size nahi hai, aur `3` aur `4` sirf seekhne ke liye placeholder numbers hain.
 
 ## 1. Counter
 
 ### 1.1 Only up
 
-Counter ko reset karke neeche nahi girate, application code se. Woh badhta rehta hai. Restart pe process naya start karta hai aur counter 0 se shuru ho sakta hai. Prometheus is jump ko samajh kar rate nikalta hai. Sample mein rate nahi hai, sirf total 3 hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti.
+Application code se counter ko kabhi reset karke neeche nahi giraya jata; woh sirf badhta rehta hai. Process restart hone par counter phir se `0` se shuru ho sakta hai, aur Prometheus is reset ko samajh kar sahi rate calculate kar leta hai. Hamare sample mein abhi koi rate nahi hai, sirf `3` ka total hai, aur metric labels mein kabhi secrets ya account IDs mat daalna.
 
-Naam http_requests_total isliye total kehta hai taaki koi use gauge na samjhe. Unit naam mein rakhte hain. Sample line ek exposition line hai, dashboard ka last value nahi. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`http_requests_total` mein `_total` lagane se saaf pata chalta hai ki yeh ek counter hai, gauge nahi, aur unit ko naam mein rakhna ek achhi habit hai. Is line ko ek static exposition example samjho, live dashboard ki value nahi, aur number dekhne se pehle hamesha metric type check karo.
 
 ### 1.2 Rate later
 
-Log mein total dekh kar '3 requests per second' mat bolna. 3 total hai, rate nahi. rate() function baad mein Prometheus chapter mein aayega. 5m jaisa window aap choose karte ho. Yahan woh function chala nahi. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Exposition file mein total dekh kar turant "3 requests per second" mat bol dena, kyunki `3` sirf ek cumulative total hai, rate nahi. Rate nikalne ke liye `rate()` function aur `5m` jaisa window use hota hai, jo hum aage Prometheus chapter mein dekhenge aur jo yahan run nahi hua hai.
 
-Counter se average nikalne ka galat tarika last value ko time se divide kar dena hai bina restart ke. Isliye type pehle samjho. Galat type galat graph banati hai. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Counter se average nikalne ka galat tarika yeh hai ki bina restarts ka hisaab lagaye last value ko time se divide kar diya jaye. Isliye pehle metric type samajhna zaroori hai, kyunki galat type se galat graph banta hai.
 
 ## 2. Gauge and histogram
 
 ### 2.1 Gauge
 
-checkout_queue 4 ka matlab abhi 4 kaam wait kar rahe hain, is lesson line mein. Agli scrape pe 2 ho sakta hai. Gauge current value hai. Use total mat bolo. 4 live broker queue nahi hai. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Is lesson line mein `checkout_queue 4` ka matlab hai ki abhi 4 kaam queue mein wait kar rahe hain, aur agli scrape par yeh ghat kar `2` bhi ho sakta hai. Gauge current snapshot dikhata hai, total nahi, aur `4` sirf ek example hai, kisi live broker ki queue nahi.
 
-Gauge kabhi kabhi neeche zero ke paas aa sakta hai, jaise temperature, lekin queue negative nahi honi chahiye. Agar negative dikhe to bug hai. Sample positive 4 rakhta hai. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Temperature jaise gauges zero ya usse neeche ja sakte hain, lekin queue ki length kabhi negative nahi honi chahiye—agar negative dikhe to woh ek bug hai. Yaad rakho ki SLI ek measurement hai aur SLO ek target, isliye dono ko ek mat samajhna.
 
 ### 2.2 Histogram
 
-Histogram request duration ko buckets mein rakhta hai, jaise 0.1 second se kam, 0.5 se kam. Isse aap percentile ka idea nikal sakte ho. Sample text mein histogram ka TYPE comment hai, lekin bucket lines nahi, taaki aap pehle counter aur gauge dekho. Koi p99 number yahan nahi hai. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua.
+Histogram request duration ko buckets mein baant kar rakhta hai, jaise `0.1` second se kam ya `0.5` second se kam, jisse aap baad mein percentiles nikal sakte ho. Sample text mein histogram ka `TYPE` comment diya gaya hai lekin bucket lines nahi hain, taaki aap pehle counter aur gauge par dhyan de sakein—isliye yahan koi `p99` number nahi hai.
 
-Average duration aksar dhoka hai, kyunki ek lambi request average ko kheench leti hai. Histogram us lambi request ko alag bucket mein dikhata hai. Percentile tab nikalna jab data ho. Abhi data nahi hai. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Average duration aksar dhokha deta hai kyunki ek hi bahut slow request pure average ko upar kheench leti hai, jabki histogram us slow request ko alag bucket mein dikhata hai. Jab aapke paas real bucket data aaye tab percentiles calculate karo.
 
 ## 3. Exposition text
 
 ### 3.1 TYPE line
 
-Prometheus text format mein # TYPE naam aur type hota hai, phir naam value. Sample mein counter aur gauge dono hain. Yeh format [exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/) pe likha hai. Humne chhoti lines likhi hain. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Prometheus text format (jise [exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/) mein padha ja sakta hai) mein `# TYPE` line metric ka naam aur type batati hai, aur uske baad ki line mein naam aur value hoti hai. Hamara chhota sample counter aur gauge dono ko bina Prometheus chalaye dikhata hai.
 
-Labels, jaise code ya path, baad mein aate hain. Unme user id ya email mat daalna, kyunki har unique label series badhati hai aur cardinality bigadti hai. Sample mein koi label nahi hai. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Labels—jaise status code ya path—baad mein aate hain, lekin unmein kabhi `user_id` ya email mat daalna kyunki har unique label se nayi time series banti hai aur cardinality bigadti hai. Is sample mein abhi koi label nahi hai.
 
 ### 3.2 Lesson numbers
 
-3 aur 4 ko graph ka last point mat samajhna. Woh text file ke andar likhe numbers hain. Jab aap apna app scrape karoge tab number badlega. Use yahan wapas mat likhna. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`3` aur `4` ko kisi live graph ka last point mat samajhna; yeh sirf ek text file mein likhe numbers hain. Jab aap apna app scrape karoge tab yeh numbers badlenge, aur un live numbers ko in static examples mein wapas mat daalna.
 
-Zerodha box unke trading latency ka number nahi hai. Homepage hai. Metric idea share kar sakte hain, private series nahi. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Site par Zerodha box unki trading latency ka koi claim nahi hai, sirf homepage ka ek reference hai. Systems metric ideas share karte hain, apni private series nahi.
 
 ## 4. Read the text
 
 ### 4.1 Order
 
-File padho: do TYPE comments, phir do value lines. http_requests_total counter hai. checkout_queue gauge hai. Example output wahi do numbers kehta hai aur lesson line likhta hai. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+File ko upar se neeche padhein to do `# TYPE` comments ke baad do value lines aati hain: `http_requests_total` ek counter hai aur `checkout_queue` ek gauge. Example output unhi dono numbers ko dikhata hai aur saaf kehta hai ki yeh lesson lines hain, live scrape nahi.
 
-Histogram TYPE comment signals file mein bhi hai, buckets ke bina. Use yeh samajhna ki type alag hai, data nahi aaya. Agle chapter mein scrape config hai. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Aage signals file mein aapko buckets ke bina ek histogram `TYPE` comment bhi milega—iska matlab yahi hai ki type alag hai lekin live data abhi nahi aaya hai. Agle chapter mein hum scrape config dekhenge.
 
 ### 4.2 Names
 
-Achha naam batata hai kya measure ho raha hai aur unit kya hai. requests_total count hai. seconds time hai. Queue ko seconds mat bolo. Galat unit galat alert banati hai. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Ek achha metric naam batata hai ki kya measure ho raha hai aur uski unit kya hai: `_total` count ke liye aur `seconds` time ke liye. Queue ko kabhi seconds mein naam mat do, kyunki galat unit se galat alert banta hai.
 
-Naam badalna purani series chhod deta hai. Pehle naam soch kar rakho. Sample names lesson ke liye hain. Apne app mein prefix laga sakte ho, jaise demo_http_requests_total. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Production mein metric ka naam badalne se purani series peeche chhoot jati hai, isliye naam soch-samajhkar rakho. Sample names seekhne ke liye chhote rakhe gaye hain, jabki aap apne app mein `demo_http_requests_total` jaisa prefix laga sakte ho.
 
 ## 5. Commands aur config
 

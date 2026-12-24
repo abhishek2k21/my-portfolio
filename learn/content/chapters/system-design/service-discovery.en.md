@@ -10,31 +10,31 @@ code: none
 
 ## Why it matters
 
-You do not call a program at the address you copied yesterday. Machines come and go, so you call a name. An address that has stopped answering and still sits in the list sends the call to a box that does no work. An interviewer asks whether the live list sits with the caller or with a front in the middle. Where you'll see this in a real job: the name `payments` stays, and the processes behind it change. This lesson assumes 4 instances are registered, one fails its health check, and 3 remain. That 3 is not milliseconds. It is a count of instances left, not a measured fleet from any company.
+You cannot call a backend service using an IP address you copied yesterday, because machines constantly start, stop, and move. Instead, you call a stable service name. If a failed address remains in the registry list, callers will keep routing requests to a dead box that cannot do any work. In an interview, you will be asked whether that live address list lives with the caller or behind a central proxy. In a real system, the name `payments` stays constant while the backing processes rotate underneath it. This lesson assumes 4 registered instances where 1 fails its health check, leaving 3 live addresses—a simple instance count, not milliseconds or a production fleet measurement.
 
 ## Definition
 
-Service discovery is the job that turns a name into the addresses that can take a call right now. The name stays. The address changes when an instance starts, stops, or fails a health check. A health check is the test that the process is answering. Discovery is not load balancing. Balancing picks one address from the list. Discovery builds that list.
+**Service discovery** is the mechanism that resolves a stable service name into the set of healthy addresses that can accept traffic right now. While the name stays fixed, the address list updates whenever an instance starts, shuts down cleanly, or fails a health check (the periodic probe confirming the process is actually responding). Discovery is distinct from load balancing: discovery builds the healthy list, and load balancing picks one address from that list.
 
-The tiny example is this lesson's number. Four instances are registered. One fails. Three addresses remain. Four minus one is three. Two failures leave four minus two, which is 2. The old 3 is wrong for that new input.
+Using this lesson's numbers, 4 instances are registered initially and 1 fails, leaving 3 addresses (`4 - 1 = 3`). If 2 instances fail, only 2 remain (`4 - 2 = 2`), so the old answer of 3 no longer applies.
 
 ## How it works
 
 ### Register, heartbeat, drop
 
-When an instance starts, it gives the registry its address. The registry is the list that keeps addresses under a name. The instance keeps sending a heartbeat. A heartbeat is a short message: I am still here. On a clean stop it removes its own address. A crash sends no clean message. The health check fails, and the address drops. If the port is open and the process is hung, you still remove the address on that failure. In this lesson 1 of 4 leaves and 3 remain. There is no extra grace count here, and 3 is not a unit of time.
+When a new instance starts up, it registers its network address with the **registry**—the central directory that maps service names to live addresses. While running, the instance sends periodic **heartbeats** ("I am still alive"). On a graceful shutdown, it deregisters itself immediately; on a crash, no clean deregister arrives, so the health check fails and the registry drops the address. Even if the TCP port is still open while the process is hung, a failed health check must still remove the address. In this lesson, 1 of the 4 instances drops and 3 remain, with no extra grace count (and again, `3` is an instance count, not time).
 
-The next lookup sees those 3. The old list, which had 4, is now wrong. A caller that cached 4 and did not refresh will call the failed address again. The drop works when the next read sees the new list. A cache with no refresh makes discovery a lie.
+The next lookup sees those 3 healthy addresses, making the old 4-address list stale. If a caller caches the 4-address list and never refreshes it, it will continue calling the dead instance. Removal only helps once the caller reads the updated list—a stale cache without a refresh defeats service discovery.
 
-The registry itself is reached through a seed address you already know. Looking it up by the same name is a loop, because the name lives in that list. The other programs are found by name after that seed. Say the seed first, then the live list.
+To find the registry itself, callers use a known seed address. Looking up the registry by a name stored inside that same registry would create a circular loop, so the seed address comes first and every other service is discovered by name after that.
 
 ### Client-side
 
-On the client side the caller asks the registry for the name, takes the live addresses, and picks one. In this lesson the pick is from 3, not from 4. Round robin or random, the set size stays 3. There is no extra hop in the middle. A hop is one network step. That is the gain. The cost is that every caller must keep the list fresh. One caller holds the old list and another holds the new one, so one name tells two truths. Choose this when callers can refresh.
+In **client-side discovery**, the caller queries the registry directly for a service name, receives the live address list, and chooses one instance itself (for example, via round-robin or random selection among the 3 remaining addresses). There is no extra network hop in the middle, which keeps latency lower. The trade-off is that every caller must keep its local list fresh; if one caller holds a stale list while another has the updated one, the same service name resolves differently across clients. Choose client-side discovery when callers can reliably refresh their lists and you want to avoid an extra proxy hop.
 
 ### Server-side
 
-On the server side the caller hits one stable front. The front reads the live list from the registry and forwards. The caller never sees the 4 addresses. The drop happens inside the front, and the next forward goes to the 3. The drop lives in one place, so a new caller does not need a separate library. The cost is that the front is itself a hop and can fail. A stale list on the front also sends traffic to a dead box. In both styles the live set is one set. The difference is whose hands hold the list.
+In **server-side discovery**, the caller sends requests to a single stable front (such as a load balancer or API gateway), which reads the live list from the registry and forwards traffic to one of the 3 healthy instances. The caller never sees the underlying 4 addresses, and health-check removal happens in one central place so new clients do not need a discovery library. The trade-off is that the front adds an extra network hop and becomes a component that can fail on its own—and if the front's list goes stale, it will also route traffic to a dead box. In both styles, the live set is the same; the only difference is who holds the list.
 
 :::diagram
 title: One failed address leaves the registry

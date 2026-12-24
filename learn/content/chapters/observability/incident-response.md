@@ -9,65 +9,65 @@ tags: [incident, severity, mitigate, comms]
 
 ## Introduction
 
-Incident woh time hai jab user ko service buri lage aur team use theek kare. Char kaam hain: detect, mitigate, resolve, communicate. Mitigate ka matlab user ko jaldi raahat, poora root cause baad mein. Ola ka live outage yahan nahi hai. Homepage company box hai. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota.
+Incident woh waqt hota hai jab users ko service mein dikkat aati hai aur engineering team use theek karne mein lagti hai. Ismein char main kaam hote hain: detect, mitigate, resolve, aur communicate. Mitigate ka matlab hai user ko turant raahat dena, jabki poora root cause baad mein dhoonda jata hai. Yahan Ola ka koi live outage nahi hai, aur is page par Jaeger ya collector start nahi hota.
 
-Template ka naam demo-checkout-slow hai, status template hai, impact likhta hai write what you measured. Koi customer count, koi rupee loss, koi minute down yahan nahi hai. sev2 lesson label hai jo runbook se milta hai. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Sample template mein incident ka naam `demo-checkout-slow` hai, status `template` hai, aur `impact` field yaad dilata hai ki sirf wahi likho jo aapne sach mein measure kiya ho. Yahan koi customer count, rupee loss, ya downtime minutes nahi diye gaye hain, aur `sev2` sirf runbook se match karne wala ek lesson label hai.
 
 ## 1. Four jobs
 
 ### 1.1 Detect and mitigate
 
-Detect alert, user report, ya dashboard se hota hai. Mitigate rollback, feature flag, ya traffic shift ho sakta hai. Sample rollback runbook se aata hai. Root cause dhoondte hue user ko wait mat karao. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Detection alert, user report, ya dashboard par anomaly se hoti hai, jabki mitigation rollback, feature flag toggle, ya traffic shift ho sakti hai. Hamara sample runbook se rollback leta hai taaki root cause dhoondte waqt users ko intezar na karna pade. Yaad rakho ki on-call ek role hai, kisi ka private phone number nahi.
 
-Resolve ka matlab mitigate stable hai aur aap normal pe ho. Resolve aur mitigate alag hain. Mitigate bandaaz hai. Resolve confirm hai ki bandaaz kaafi hai. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Resolve ka matlab hai ki mitigation stable ho chuki hai aur system normal par wapas aa gaya hai. Mitigate aur resolve alag steps hain: mitigate turant lagaya gaya bandage hai, aur resolve is baat ki confirmation hai ki bandage kaam kar raha hai. Iske baad postmortem seekhne ke liye likha jata hai, blame ke liye nahi.
 
 ### 1.2 Communicate
 
-Roles incident-lead, comms, aur operator hain. Lead priority kehta hai. Comms status likhta hai bina andaze ke number ke. Operator runbook chalata hai. Teen roles sample mein hain, naam nahi. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Incident ke teen common roles hain: `incident-lead`, `comms`, aur `operator`. Lead priority set karta hai, comms bina andaze lagaye status update likhta hai, aur operator runbook chalata hai. Sample mein sirf yeh roles diye gaye hain, kisi insaan ka naam nahi.
 
-Status update mein likho kya pata hai aur kya nahi. Users affected 10000 mat likho jab tak measure na ho. Template impact field yahi yaad dilata hai. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Har status update mein saaf likho ki aapko kya pata hai aur kya abhi check ho raha hai. Bina measure kiye "10,000 users affected" mat likhna—template ka `impact` field yahi yaad dilata hai.
 
 ## 2. Severity
 
 ### 2.1 Label
 
-sev2 shuruat ka label hai. Incident ke dauran use badal sakte ho agar impact badle. Badlav likho, chupke se mat badlo. Sample status template hai, active incident nahi. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`sev2` shuruat ka severity label hai, aur incident ke dauran agar user impact badle to aap ise update kar sakte ho—bas badlav ko openly note karo, chupke se nahi. Kyunki sample status `template` hai, isliye yeh koi active incident nahi hai, aur spans ya notes mein secrets, phone numbers, ya customer data kabhi mat daalna.
 
-Ola ke trip count se sev mat banao. Woh unka data hai. Aapka sev aapke user impact se aayega jab aap measure karo. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Apna severity level Ola ke trip count jaisi kisi aur company ke data se mat banao; use hamesha apne measured user impact par base karo.
 
 ### 2.2 Timeline
 
-Timeline mein time aur fact likho: alert aaya, rollback shuru. Guess ko fact mat banao. Sample timeline nahi deta kyunki koi incident hua nahi. Aap apni run mein likhoge. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Timeline mein exact time ke saath verified facts likho—jaise alert kab aaya ya rollback kab shuru hua—kisi andaze ko fact mat banao. Kyunki yahan koi real incident nahi hua, sample mein timeline nahi di gayi hai.
 
-Clock timezone likh dena taaki log confuse na hon. UTC lesson ke liye theek hai. Koi exact timestamp yahan nahi hai. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Hamesha clock ka timezone (jaise UTC) zaroor likho taaki alag-alag jagah ke log timestamps se confuse na hon.
 
 ## 3. During
 
 ### 3.1 One channel
 
-Ek incident channel rakho. Private DM se faisla kho jaata hai. Sample channel name nahi deta. Aapka workspace hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Poori coordination ek dedicated incident channel mein rakho, kyunki private DMs mein liye gaye faisle kho jaate hain. Sample mein channel ka naam nahi diya gaya hai kyunki woh aapka apna workspace hota hai.
 
-Notes mein command ka output chhota rakho. Poora customer dump mat paste karna. PII incident log mein bhi nahi honi chahiye. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Incident notes mein command output chhota rakho aur kabhi bhi poora customer dump ya PII incident log mein paste mat karo.
 
 ### 3.2 Mitigation ideas
 
-Feature flag sabse kam nuksan wala mitigate ho sakta hai agar flag pehle se ho. Rollback tab jab flag na ho. Traffic shift tab jab doosra region ho. Sample mein region nahi hai, isliye rollback likha hai. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna.
+Agar pehle se feature flag maujood ho, to use band karna sabse kam risk wali mitigation hoti hai; warna rollback kiya jata hai ya dusra region hone par traffic shift karte hain. Is sample mein koi dusra region nahi hai, isliye rollback likha gaya hai.
 
-Mitigate ke baad bhi watch karo. Turant resolve mat likho. Kuch minute dekho. Kitne minute, aap choose karo. Yahan number nahi hai. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Mitigation apply karte hi turant `resolve` mat likho; pehle kuch minute dashboards aur logs watch karo taaki confirm ho jaye ki sab stable hai.
 
 ## 4. Read the template
 
 ### 4.1 Fields
 
-JSON name, severity, status template, impact instruction, aur teen roles. Example output kehta hai not an active incident, impact not measured. Koi rupee nahi. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+JSON template mein `name`, `severity`, `status: "template"`, `impact` instruction, aur teen `roles` diye gaye hain. Example output confirm karta hai ki yeh active incident nahi hai aur koi impact ya rupee loss measure nahi hua.
 
-demo-checkout-slow ko real incident mat samajhna. Ola ka slow trip nahi hai. Aap apna naam lagana jab sach mein incident ho. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+`demo-checkout-slow` ko ek placeholder samjho, Ola ki slow trip ya asli incident nahi—jab aapka asli incident ho tab apna naam daalein.
 
 ### 4.2 After
 
-Incident band hone ke baad postmortem aata hai. Template uske liye khaali impact chhodta hai. Agla chapter blameless likhai hai. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Incident close hone ke baad blameless postmortem likha jata hai, aur isliye template mein `impact` field tab tak khali chhoda jata hai jab tak aap numbers verify na kar lein.
 
-On-call ko rest do. Incident ke turant baad naya project mat thopna. Yeh wahi idea hai jo on-call chapter mein tha. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Incident ke baad on-call engineer ko rest dena bhi zaroori hai; agli hi subah unpar naya project mat daal dena.
 
 ## 5. Commands aur config
 

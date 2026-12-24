@@ -9,65 +9,65 @@ tags: [incident, severity, mitigate, comms]
 
 ## Introduction
 
-An incident is the time when the service feels bad to users and the team repairs it. Four jobs: detect, mitigate, resolve, and communicate. Mitigate means quick relief for the user. The full root cause comes later. Ola's live outage is not here. The homepage is the company box. The output below is an example. Jaeger or a collector does not start here.
+An incident is any period when a service degrades for users and the engineering team steps in to restore it. Incident response revolves around four core jobs: detect, mitigate, resolve, and communicate. Mitigating means giving users quick relief right away, while investigating the full root cause comes later. This chapter uses static templates rather than a live Ola outage, and neither Jaeger nor a collector runs on this page.
 
-The template name is demo-checkout-slow, the status is template, and impact says write what you measured. There is no customer count, no rupee loss, and no minutes-down here. sev2 is a lesson label that matches the runbook. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In our sample template, the incident name is `demo-checkout-slow`, the status is `template`, and the `impact` field reminds you to write only what you actually measured. No customer count, rupee loss, or downtime duration is included here, and `sev2` is simply a lesson label matching the runbook.
 
 ## 1. Four jobs
 
 ### 1.1 Detect and mitigate
 
-Detect comes from an alert, a user report, or a dashboard. Mitigate can be a rollback, a feature flag, or a traffic shift. The sample rollback comes from the runbook. Do not make the user wait while you hunt the root cause. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Detection starts from an alert, a user report, or a dashboard anomaly, whereas mitigation can be a rollback, a feature flag toggle, or a traffic shift. Our sample uses a rollback from the runbook so users are not left waiting while engineers hunt for the root cause. Remember that on-call is a rotating role rather than a specific person's private phone number.
 
-Resolve means the mitigation is stable and you are back to normal. Resolve and mitigate are different. Mitigate is the bandage. Resolve is the confirmation that the bandage is enough. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Resolution means the mitigation is holding steady and the system has returned to normal. Mitigation and resolution are distinct steps: mitigation is the immediate bandage, while resolution confirms that the bandage is working. Afterward, a postmortem captures lessons without blame, and you should never invent an impact number.
 
 ### 1.2 Communicate
 
-The roles are incident-lead, comms, and operator. The lead sets priority. Comms writes status without a guessed number. The operator runs the runbook. Three roles are in the sample, not names. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Typical incident roles include `incident-lead`, `comms`, and `operator`: the lead sets priorities, comms writes status updates without guessing numbers, and the operator executes the runbook. Our sample lists those three role names rather than real people, and every value remains an illustrative example rather than a live outage.
 
-In a status update, write what you know and what you do not. Do not write 10000 users affected until you measure it. The template impact field is that reminder. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In every status update, state clearly what you know and what you do not know yet. Never write "10,000 users affected" until you have measured it—which is exactly what the template's `impact` instruction reinforces.
 
 ## 2. Severity
 
 ### 2.1 Label
 
-sev2 is the starting label. During the incident you can change it if impact changes. Write the change. Do not change it quietly. The sample status is template, not an active incident. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+`sev2` serves as the starting severity label, and you can upgrade or downgrade it during the incident if user impact changes—just document the change openly rather than altering it silently. Because the sample status is `template`, it does not represent an active incident, and you should never put secrets, phone numbers, or customer payloads into spans or incident notes.
 
-Do not build sev from an Ola trip count. That is their data. Your sev will come from your user impact when you measure it. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Do not derive severity from another company's metrics like Ola trip counts; base your severity on your own measured user impact.
 
 ### 2.2 Timeline
 
-In the timeline write time and fact: the alert arrived, rollback started. Do not turn a guess into a fact. The sample does not give a timeline because no incident happened. You will write it on your own run. The output below is an example. Jaeger or a collector does not start here.
+In an incident timeline, record timestamps alongside verified facts—such as when the alert fired or when the rollback started—without turning guesses into facts. Because no real incident occurred here, the sample omits a timeline, which you will fill in during your own run.
 
-Write the clock timezone so logs do not confuse people. UTC is fine for the lesson. There is no exact timestamp here. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Always include the timezone (such as UTC for consistency) so engineers across locations do not misread log timestamps.
 
 ## 3. During
 
 ### 3.1 One channel
 
-Keep one incident channel. A decision gets lost in a private DM. The sample does not give a channel name. That is your workspace. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Keep all incident coordination in a single dedicated incident channel, because decisions made in private DMs get lost and confuse responders. The sample omits a channel name since that belongs to your team's workspace.
 
-Keep command output short in the notes. Do not paste a full customer dump. PII should not be in the incident log either. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Keep pasted command output brief in your incident notes, and never dump full customer records or PII into the incident log.
 
 ### 3.2 Mitigation ideas
 
-A feature flag can be the lowest-harm mitigation if the flag already exists. Rollback when there is no flag. A traffic shift when there is another region. The sample has no region, so it writes rollback. This is an example, not a company's live trace or outage, so do not treat a number as a measurement.
+Toggling an existing feature flag is often the lowest-risk mitigation, whereas a rollback works when no flag exists and a traffic shift helps when you have a healthy secondary region. Since this sample has no secondary region, it uses a rollback.
 
-After mitigation, still watch. Do not write resolve immediately. Watch for some minutes. How many minutes is your choice. There is no number here. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Do not mark an incident as resolved the second you apply a mitigation; keep watching your dashboards and logs for several minutes to confirm stability before closing.
 
 ## 4. Read the template
 
 ### 4.1 Fields
 
-The JSON has a name, a severity, status template, an impact instruction, and three roles. The example output says it is not an active incident and impact was not measured. There are no rupees. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The JSON template defines `name`, `severity`, `status: "template"`, an `impact` reminder, and the three `roles`. The example output confirms this is not an active incident and that no impact or rupee loss was measured.
 
-Do not treat demo-checkout-slow as a real incident. It is not a slow Ola trip. Put your own name on when you really have an incident. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Treat `demo-checkout-slow` purely as a placeholder rather than a real incident or a slow Ola trip, and substitute your own incident name when an actual event occurs.
 
 ### 4.2 After
 
-After the incident closes, the postmortem comes. The template leaves impact empty for that. The next chapter is blameless writing. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Once the incident is closed, the team writes a blameless postmortem—which is why the template leaves `impact` empty until you have verified numbers.
 
-Give on-call rest. Do not pile a new project on immediately after the incident. This is the same idea as the on-call chapter. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Just as importantly, give the on-call engineer time to rest after a stressful page instead of piling new project work onto them the next morning.
 
 ## 5. Commands and config
 

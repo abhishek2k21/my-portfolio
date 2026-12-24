@@ -9,65 +9,61 @@ tags: [correlation-id, logging, json, tracing]
 
 ## Introduction
 
-A correlation id is the name of one request. The gateway creates it and passes it to every next service in a header. Every log line prints that same id. Then you can find checkout, payment, and notification lines together. ord-1042 is a placeholder, not a real PhonePe payment id. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+A correlation ID is a unique identifier assigned to a single request when it enters your system at the API gateway and passed forward in a header to every downstream service. When every service prints that same ID on every log line, you can pull together checkout, payment, and notification logs for that request in one search. Here, `ord-1042` is simply a placeholder rather than a real PhonePe payment ID, and this page does not start Elasticsearch.
 
-A user id is not a correlation id. One user has many requests. If you log only the user id, today's failed request mixes with yesterday's successful one. The request id should be separate. The sample JSON has a cid field. Read a query as a filter, not as a result count.
+Never confuse a user ID with a correlation ID: one user makes many requests over time, so logging only `user_id` mixes today's failed request with yesterday's successful one. Keep the request's `cid` in its own JSON field, and never put secrets, passwords, or customer payloads in log lines.
 
 ## 1. Where the id starts
 
 ### 1.1 Edge then services
 
-Create the id first at the edge, such as an API gateway. An inner service should not create a new one, or the chain breaks. If the header already has an id, keep passing that one. Create a new one only when the header is empty. The output below is an example. This site did not run a log cluster.
+Generate the correlation ID at the edge—such as an API gateway—and have internal services forward the incoming header rather than minting a new ID, which would break the chain. Create a new ID only when the incoming header is empty.
 
-You can name the header X-Request-Id or cid. The name matters less than every service reading the same header. The sample has no header code, only the log JSON. Understand the idea first. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Whether you name the header `X-Request-Id` or `cid` matters less than ensuring every service reads and forwards the exact same header name. Our sample focuses on the resulting JSON log shape rather than header-parsing code.
 
 ### 1.2 Not a user id
 
-A user id is useful, but in a separate field. Keep the cid field for the request. Do not join both into one string. Separate keys in JSON make search direct. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+A `user_id` is useful for debugging, but it belongs in its own separate JSON key rather than being merged into `cid`. Separate keys make filtering clean and direct, and a correlation ID should appear on every log line for the request—not only on errors.
 
-The sample has no user field, so nobody imagines a real user. There is only cid, level, service, and msg. Do not add personal data. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Our sample omits a user field so nobody imagines a real user record, keeping only `cid`, `level`, `service`, and `msg`.
 
 ## 2. The JSON line
 
 ### 2.1 Four fields
 
-A JSON line is easy for a machine. level, cid, service, and msg are separate keys. Later Elasticsearch will treat them as fields. For now this is only the shape of one example document, not a count of an index. Read the line out loud and point at the level and the message separately, because they do different jobs.
+Structured JSON logs are easy for machines to parse because `level`, `cid`, `service`, and `msg` sit in separate keys that Elasticsearch can index as distinct fields. At this stage, the sample represents the shape of a single example document rather than an index count.
 
-Keep msg stable: order placed. Do not hide the cid inside it. cid has its own key. If msg is a different sentence every time, search gets hard. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Keep `msg` concise and consistent—like `"order placed"`—instead of embedding the `cid` inside the message string or changing the sentence on every request, which makes searching harder.
 
 ### 2.2 One line per event
 
-Each event is its own line: placed, captured, failed. Do not put three events in one JSON. When you search by cid you should get separate documents, not one lump. A count of three documents is not given here, because there is no index. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+Emit one JSON log line per event—such as placed, captured, and failed—rather than stuffing three events into a single log object. Searching by `cid` then returns three separate, ordered documents.
 
-A timestamp field comes later. This sample has no @timestamp so you look at cid first. Real lines include a time. Do not assert that time here as an exact string. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Real production logs also include an `@timestamp` field, which is omitted here so you can focus on `cid` first without asserting a fixed timestamp string.
 
 ## 3. Passing it on
 
 ### 3.1 Copy the header
 
-Put the same header you received onto the next HTTP call and onto the log. If you create a new UUID in the middle, half the lines stay on the old id and half on the new one. The chain should be one id. The output below is an example. This site did not run a log cluster.
+Copy the incoming correlation ID header onto every outgoing HTTP call and every log entry. If an intermediate service generates a fresh UUID, half of your trace ends up under the old ID and half under the new one.
 
-Give the id to a background job too if it does that request's work. Do not leave the job with an empty cid. There is no job code in the sample. Remember the rule. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Pass the same `cid` into any background jobs triggered by that request so asynchronous work does not lose its request context.
 
 ### 3.2 Missing id
 
-If cid arrives empty, do not hide the line. Write cid=missing so you can find where the edge failed. The later Logstash sample has this idea in a filter. Here it is only the rule. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If a service receives a request with an empty `cid`, do not silently drop or hide the log line—write `cid=missing` so you can immediately spot where edge propagation broke. Later, the Logstash sample applies this same rule in a filter.
 
-Do not treat missing as success. It is a signal that propagation broke. There is no count of missing lines here. No cluster ran. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Treat `cid=missing` as a propagation bug signal rather than normal traffic, even though no cluster ran here to count missing lines.
 
 ## 4. Read the JSON
 
 ### 4.1 Keys
 
-Four keys: level INFO, cid ord-1042, service checkout, msg order placed. There is no phone number. There is no amount. The example output names those four fields. It is not a live search result. Read the line out loud and point at the level and the message separately, because they do different jobs.
-
-checkout is a service name for the lesson. It is not a claim about PhonePe's internal service map. Use your own service name when you write logs. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The sample JSON contains four keys: `level` (`INFO`), `cid` (`ord-1042`), `service` (`checkout`), and `msg` (`order placed`), with no phone numbers or payment amounts. Here, `checkout` is purely a lesson service name rather than a claim about PhonePe's internal architecture.
 
 ### 4.2 Search later
 
-In the next chapter, cid gets a keyword mapping so the match can be exact. Read the JSON now. A mapping works when there is an index. No index is created here. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
-
-In the KQL chapter you will write a filter with level and cid. That is a filter, not a hit count. Treat this JSON as an example document for that filter, not as a result. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In the next chapter, `cid` receives a `keyword` mapping in Elasticsearch so that exact-match lookups work reliably when an index exists. Later, in the KQL chapter, you will combine `level` and `cid` in a filter query—remembering to read a query as a filter rather than an invented hit count.
 
 ## 5. Commands and config
 

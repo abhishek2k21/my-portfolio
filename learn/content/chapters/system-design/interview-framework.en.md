@@ -10,25 +10,25 @@ code: none
 
 ## Why it matters
 
-An interviewer stops halfway when they hear product names, because they still do not have a design. You cannot show what you chose without an order. Where you'll see this in a real job, the scope is not the whole system. You have to speak one small feature. This lesson is a library slip lookup. 200 lookups each minute, each lookup one row, each row about 100 bytes, so 20000 bytes each minute. This is not traffic from a company.
+An interviewer often cuts a candidate off halfway when they start listing product names without presenting an actual design. Without a clear structure, you cannot show why you made any choice. In a real engineering role, you rarely design an entire company's platform at once — you scope down to one concrete feature. In this lesson, we walk through a library slip lookup: 200 lookups per minute, where each lookup reads 1 row of roughly 100 bytes, totaling 20,000 bytes per minute. These are lesson assumptions to practice the structure, not live company traffic.
 
 ## Definition
 
-An interview framework is the order in which you say a design. First the requirements. Then the estimates, with units. Then one box-and-arrow picture. Then one deep dive. Then one trade-off. A product name does not replace that order.
+An interview framework is the structured order in which you present a system design: first clarify requirements, then calculate estimates with explicit units, draw one box-and-arrow diagram, walk through one focused deep dive, and close with one clear trade-off. Dropping product names never replaces that sequence.
 
-Here is the tiny example. The reader has a slip id. They want the title and the shelf. Say the count with a unit. The picture has three boxes: reader, desk, slip store. The deep dive is that the read is by id. The trade-off is that a cache is fast and can show an old title. Starting with "Redis, then Kafka" breaks the order.
+For a quick preview using our library example: a reader has a `slip_id` and wants the book title and shelf; we state the traffic with units; we draw three boxes (`reader`, `desk`, `slip store`); our deep dive explains that the lookup is a point read by ID; and our trade-off notes that caching speeds up reads at the cost of serving stale titles. Starting with "add Redis, then Kafka" breaks this order immediately.
 
 ## How it works
 
 ### Requirements and numbers
 
-Requirements say who asks and what comes back. In this lesson there is one reader, one slip id, and the answer is one row. The scope stays on that feature.
+Requirements define who is calling and what comes back. In this lesson, a reader sends a `slip_id` and receives a single row back — keeping the scope tightly focused on that single feature.
 
-An estimate needs a unit. 200 alone is not an estimate. In this lesson there are 200 lookups each minute. Each lookup reads 1 row. A slip id is 8 bytes and the title is 80 bytes, so one row is about 100 bytes. 200 rows times 100 bytes is 20000 bytes each minute. 200 per second is a different load. 200 bytes is not the traffic. This is a lesson assumption, not a company dashboard.
+Every estimate needs an explicit unit, because saying "200" alone means nothing. Here, we assume 200 lookups per minute, with each lookup reading 1 row. An 8-byte `slip_id` plus an 80-byte title gives roughly 100 bytes per row, so 200 rows × 100 bytes equals 20,000 bytes per minute. Notice how 200 requests per second would be a completely different load, and 200 bytes is not the traffic rate — these are baseline assumptions to keep the math transparent.
 
-### The picture, one deep dive, one trade-off
+### The picture, one deep dive, and one trade-off
 
-The picture is three boxes. The reader gives the slip id to the desk. The desk reads one row from the slip store. The row comes back. A second arrow, a second store, and a queue are not in this picture, because the requirement is one read. Slip 41 arrives by that same id. It does not become a separate path.
+The architecture diagram has just three boxes: the reader passes the `slip_id` to the desk, the desk reads one row from the slip store, and the row returns. Extra arrows, secondary stores, or message queues do not belong here because the requirement is a single read. Even when slip 41 arrives, it follows that exact same path by ID.
 
 :::diagram
 title: A slip lookup is one read
@@ -36,11 +36,11 @@ caption: The reader gives one slip id to the desk. The desk reads a single row f
 lane: reader | desk | slip store
 :::
 
-Open the deep dive in one place. Here that place is the key. You do not scan the full list of titles. One id, one row. Do not open a second deep dive, such as sharding or a queue, in this same answer. The interviewer gave one feature. You go deep on one decision. 8 bytes and 80 bytes are parts of this row.
+Pick one place for your deep dive — here, it is the lookup key. Instead of scanning the entire list of titles, you do a direct point read: one ID returns one row (comprising the 8-byte key and 80-byte title). Resist the urge to open a second deep dive into sharding or queues in the same breath; the interviewer asked for one feature, so go deep on one decision.
 
-The trade-off is also one. You can cache the row at the desk. The next lookup becomes local. If the title changes, the cache can stay old until you remove it. A slightly old value is acceptable for a slip title. It is not acceptable for a seat, and a seat is not the scope of this question. Say one trade-off and stop.
+Finish with one concrete trade-off. You can cache the row at the desk so repeat lookups are served locally, though if a title changes, the cache will serve a slightly stale value until it expires or is invalidated. A brief stale title is acceptable for a library slip (whereas it would not be for seat inventory, which is outside this scope). State that trade-off clearly and stop.
 
-A product name does not come first in this order. "Redis, then Kafka, then a load balancer" is a bad opening. A name arrives after the five parts, when one tool remains for that one job. For a slip lookup the picture in the lesson is reader, desk, and slip store. One read of one row does not need a queue.
+Product names only enter at the end, once the five steps have narrowed down the exact job a tool needs to do. Opening with "Redis, then Kafka, then a load balancer" skips the requirements, units, and diagram entirely — and for a simple 3-box slip lookup, a queue isn't even needed.
 
 | | a strong answer | a bad opening |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ A product name does not come first in this order. "Redis, then Kafka, then a loa
 | Depth | One deep dive, the read by id | Several topics at once |
 | Common pitfall | Forgetting the trade-off | Starting with names and stopping |
 
-Which order should you pick? Requirements, then units, then the picture, then one deep dive, then one trade-off. 20000 bytes each minute is the sum in this lesson. 8 and 80 make about 100. Change the load and the sum changes. If the load were 200 per second, the size from 200 lookups each minute would be wrong.
+Follow the sequence every time: requirements, estimates with units, diagram, one deep dive, and one trade-off. Our baseline of 200 lookups per minute at ~100 bytes per row (8 + 80 bytes) gives 20,000 bytes per minute; if the load were 200 per second instead, that sizing would change immediately.
 
 ## Example
 

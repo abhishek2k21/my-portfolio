@@ -9,65 +9,65 @@ tags: [grafana, dashboard, metrics, prometheus]
 
 ## Introduction
 
-Grafana shows dashboards that query a source such as Prometheus. A panel is a chart or a table. The sample JSON title is Checkout starter and the panels array is empty. It is empty so no series number has to be invented. Docs: [Grafana](https://grafana.com/docs/grafana/latest/). Do not put a secret or an account id in a metric label. This page does not start Prometheus.
+Grafana renders interactive dashboards by querying time-series data sources such as Prometheus, where each individual chart or table is called a panel. In our sample JSON, the dashboard title is `Checkout starter` and the `panels` array is intentionally empty so that no fake series numbers have to be invented. You can explore the official [Grafana](https://grafana.com/docs/grafana/latest/) documentation for full schema details; as always, never place secrets or account IDs in metric labels, and note that this page does not start Prometheus.
 
-time from now-1h to now is a UI range, not a result. It does not mean how many requests arrived in the last hour. The LinkedIn homepage is the company box, not their dashboard. A datasource uid is not in this empty file either. First say the type: counter, gauge, or histogram. Then look at the number.
+The `time` block (`from: now-1h` to `to: now`) simply defines the UI query window rather than a measured result—it does not tell you how many requests arrived in the last hour. Similarly, the LinkedIn reference is just the company card rather than their internal dashboard, and no datasource `uid` is included in this empty starter file. Always verify a metric's type (counter, gauge, or histogram) before interpreting its numbers.
 
 ## 1. Dashboard and panel
 
 ### 1.1 Page
 
-A dashboard JSON has a title, a timezone, a schemaVersion, panels, and time. schemaVersion 39 is a number of Grafana's model, not your data. panels [] means no chart. This is a starter. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+A Grafana dashboard JSON contains a `title`, `timezone`, `schemaVersion`, `panels`, and `time` range. Here, `schemaVersion: 39` refers to Grafana's internal JSON model version rather than your application data, and `panels: []` indicates that no charts are configured yet. The output shown below is purely an example, as this site does not start a Grafana or Prometheus process.
 
-Timezone browser means the viewer's time. Do not treat it as a measurement. There is no annotation or alert count in this file. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Setting `timezone` to `browser` tells Grafana to display timestamps in the viewer's local time rather than treating it as a metric measurement. There are no annotations or alert counts in this starter file, and every value remains a learning placeholder rather than a live production system.
 
 ### 1.2 Empty on purpose
 
-The panels are empty because a fake series, such as 99 percent, would be a lie. When you connect your own Prometheus, a panel will run a query. Do not paste that result into this course. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The `panels` array is left empty on purpose because inventing a fake series—like claiming 99% availability—would be misleading. Once you connect your own Prometheus instance, each panel will execute a real query against your metrics, though you should never paste private production results into this course.
 
-The job of the starter dashboard is to show structure: title and time. The graph comes later. First save the empty file and see that the JSON is valid. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The goal of this starter dashboard is simply to establish a valid JSON structure with a title and time range before adding graphs later. Save the empty file first to confirm the JSON is valid, and keep in mind the distinction between an SLI (a measurement) and an SLO (a target).
 
 ## 2. Datasource
 
 ### 2.1 Prometheus source
 
-In this setup Grafana does not store the metrics itself. It asks Prometheus. A datasource is a connection. A uid such as PROM is a placeholder name. The empty sample leaves the uid out so you do not connect with a fake uid. Treat the number as a lesson line, not a live scrape, because no server was scraped here.
+In this architecture, Grafana does not store metrics itself; instead, it queries Prometheus through a configured datasource connection. A datasource `uid` such as `PROM` is typically a placeholder name, and this empty sample omits the `uid` completely so you do not accidentally point to a nonexistent connection.
 
-A wrong datasource shows an empty graph. Do not treat that as zero traffic. Test the datasource first, then the panel. No test happened here. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If a dashboard points to the wrong datasource, panels will render blank—which you should never mistake for zero traffic. Always test your datasource connection before debugging individual panels, and treat any percentages in lesson examples as assumptions rather than a company's live SLO.
 
 ### 2.2 Variables later
 
-A template variable makes a dropdown, such as a service. The sample has no variable. When you add one, do not make a user id variable. That breaks both cardinality and privacy. Do not put a secret or an account id in a metric label. This page does not start Prometheus. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Template variables let you add dropdown filters—such as selecting a service—to a dashboard, though this minimal sample has none. When you do add variables later, never create a `user_id` variable, as high-cardinality identifiers hurt both Prometheus performance and user privacy.
 
-LinkedIn's internal variable names are not here. demo-app and checkout are lesson names. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production. Before you move on, separate a placeholder from a real value.
+LinkedIn's internal variable names are not shown here; names like `demo-app` and `checkout` are simply lesson placeholders. Always separate placeholder values from real production data and verify the metric type before reading any numbers.
 
 ## 3. Time range
 
 ### 3.1 UI choice
 
-now-1h means the previous hour according to the viewer. It is a choice of query window. The file does not say how many requests arrived in that hour. There is no sparkline value. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The `now-1h` setting tells Grafana to query the previous hour relative to the viewer's current clock. It is strictly a UI window choice and does not report how many requests occurred or provide any sparkline data.
 
-Last 24h or 5m are choices too. Do not turn them into an SLO. The SLO is a separate chapter. Here there is only the dashboard time field. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+You can switch the UI window to `Last 24h` or `5m` for ad-hoc debugging, but do not confuse a dashboard time picker with an SLO evaluation window. SLOs are covered in their own chapter, whereas here we are only configuring the dashboard's `time` field.
 
 ### 3.2 Refresh
 
-Auto refresh runs the query again and again. The sample has no refresh key. Turn it on during an incident, then off. There is no 5s rule, because the load depends on your Prometheus and was not measured. An alert should ring when a person can do something, not on every wiggle.
+Auto-refresh repeatedly re-runs panel queries on a schedule, though this sample omits the `refresh` key. Enable auto-refresh during an active incident when you need live updates, and turn it off afterward; there is no universal `5s` rule because query load depends on your Prometheus setup.
 
-A refresh of a dashboard with many panels is expensive. The empty starter is cheap for that reason. One panel first, then more. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Refreshing a dashboard packed with dozens of panels can put heavy load on your metrics backend. Keeping this starter file empty makes it cheap to test—start with one panel at a time before expanding.
 
 ## 4. Read the JSON
 
 ### 4.1 Keys
 
-The JSON is strict. panels is an empty array, not null. The example output says panels are empty and there is no series value. Do not treat schemaVersion as your data. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+JSON syntax is strict: `panels` must be an empty array (`[]`) rather than `null`, and the example output confirms there are no panels or series values. Do not mistake `schemaVersion` for your application data, and treat all values as static lesson placeholders.
 
-If import fails, check commas. A trailing comma does not work in JSON. This file is valid JSON. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If importing this JSON into Grafana fails, check for syntax issues such as a trailing comma after the last property, which JSON does not allow. The sample file shown here is valid JSON as written.
 
 ### 4.2 Next panel
 
-The starter-dashboard chapter will keep one panel with only a query, not a value. The empty dashboard is enough for now. Do not mix them: the empty page is structure, and the query comes later. Do not put a secret or an account id in a metric label. This page does not start Prometheus.
+In the `starter-dashboard` chapter, you will add a single panel containing a query without inventing fake output values. For now, keep the two stages separate: this empty dashboard teaches the outer structure, and the query panel comes next.
 
-There is no screenshot of a LinkedIn dashboard here. If you build your own, do not paste a private series screenshot into the course. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+There is no screenshot of a LinkedIn dashboard in this course, and if you build your own Grafana dashboard locally, avoid pasting screenshots of private production series into public notes. Always identify the metric type first before interpreting any chart.
 
 ## 5. Commands and config
 

@@ -9,65 +9,65 @@ tags: [grafana, dashboard, metrics, prometheus]
 
 ## Introduction
 
-Grafana dashboards dikhata hai jo Prometheus jaise source se query karte hain. Panel ek chart ya table hota hai. Sample JSON ka title Checkout starter hai aur panels array khali hai. Khali isliye hai taaki koi series ka number na banana pade. Docs: [Grafana](https://grafana.com/docs/grafana/latest/). Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti.
+Grafana aise dashboards dikhata hai jo Prometheus jaise data sources se metrics query karte hain, aur har chart ya table ko ek panel kaha jata hai. Hamare sample JSON ka title `Checkout starter` hai aur `panels` array jaan-boojhkar khali rakha gaya hai taaki koi fake series number na banana pade. Full schema details ke liye aap [Grafana](https://grafana.com/docs/grafana/latest/) docs dekh sakte hain; metric labels mein secrets ya account IDs mat daalna, aur dhyaan rahe ki yeh page Prometheus start nahi karti.
 
-time from now-1h to now ek UI range hai, result nahi. Iska matlab yeh nahi ki pichle ghante mein kitni requests aayi. LinkedIn ka homepage company box hai, unka dashboard nahi. Datasource uid bhi is empty file mein nahi hai. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`time` block (`from: now-1h` se `to: now`) sirf ek UI query range hai, koi result nahi—yeh nahi batata ki pichle ghante mein kitni requests aayi. LinkedIn ka reference sirf company box ke liye hai, unka internal dashboard nahi, aur is khali file mein koi datasource `uid` bhi nahi hai. Kisi bhi number ko dekhne se pehle hamesha uska metric type (counter, gauge, ya histogram) check karo.
 
 ## 1. Dashboard and panel
 
 ### 1.1 Page
 
-Dashboard JSON mein title, timezone, schemaVersion, panels, aur time hote hain. schemaVersion 39 Grafana ke model ka number hai, aapka data nahi. Panels [] ka matlab koi chart nahi. Yeh starter hai. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Dashboard JSON mein `title`, `timezone`, `schemaVersion`, `panels`, aur `time` hote hain. Yahan `schemaVersion: 39` Grafana ke apne JSON model ka version hai, aapka data nahi, aur `panels: []` ka matlab hai ki abhi koi chart configured nahi hai. Neeche diya gaya output sirf ek example hai, kyunki is site ne Grafana ya Prometheus start nahi kiya hai.
 
-Timezone browser ka matlab viewer ka time. Use measurement mat samajhna. Koi annotation ya alert count is file mein nahi hai. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`timezone: "browser"` ka matlab hai ki timestamps viewer ke local time mein dikhenge; isse koi measurement mat samajhna. Is starter file mein koi annotation ya alert count nahi hai, aur har value sirf seekhne ke liye ek placeholder hai.
 
 ### 1.2 Empty on purpose
 
-Khali panels isliye hain kyunki ek fake series, jaise 99 percent, jhoot hoti. Jab aap apna Prometheus jodoge tab panel query chalayegi. Us result ko is course mein paste mat karna. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`panels` array ko jaan-boojhkar khali rakha gaya hai kyunki 99% availability jaisi koi fake series dikhana galat hota. Jab aap apna khud ka Prometheus connect karoge, tab har panel asli query chalayega—lekin apne live production results ko is course mein paste mat karna.
 
-Starter dashboard ka kaam structure dikhana hai: title aur time. Graph baad mein. Pehle khali file save karke dekho ki JSON valid hai. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Is starter dashboard ka kaam sirf basic JSON structure (`title` aur `time`) dikhana hai, jabki graphs baad mein aayenge. Pehle khali file save karke check karo ki JSON valid hai, aur yaad rakho ki SLI ek measurement hai aur SLO ek target.
 
 ## 2. Datasource
 
 ### 2.1 Prometheus source
 
-Grafana khud metrics store nahi karta is setup mein. Woh Prometheus se poochta hai. Datasource ek connection hai. Uid PROM jaisa naam placeholder hota hai. Sample empty file uid chhodti hai taaki aap fake uid se connect na karo. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua.
+Is setup mein Grafana khud metrics store nahi karta, balki datasource connection ke zariye Prometheus se query karta hai. `PROM` jaisa datasource `uid` ek placeholder naam hota hai, aur is khali sample mein `uid` isliye hata diya gaya hai taaki aap kisi fake `uid` se connect karne ki koshish na karein.
 
-Galat datasource khali graph dikhata hai. Use zero traffic mat samajhna. Pehle datasource test karo, phir panel. Yahan test nahi hua. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar datasource galat set ho to graph khali dikhega, lekin use zero traffic mat samajhna. Pehle datasource connection test karo aur phir panel check karo; kisi bhi example percentage ko assumption samjho, kisi company ka live SLO nahi.
 
 ### 2.2 Variables later
 
-Template variable dropdown banata hai, jaise service. Sample mein variable nahi hai. Jab lagao, user id variable mat banao. Woh cardinality aur privacy dono bigadta hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Template variable dashboard par ek dropdown banata hai—jaise service select karne ke liye—lekin is sample mein abhi koi variable nahi hai. Jab aap baad mein variable add karein, to kabhi `user_id` variable mat banana kyunki isse cardinality aur privacy dono kharab hote hain.
 
-LinkedIn ke internal variable names yahan nahi hain. demo-app ya checkout lesson names hain. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+LinkedIn ke internal variable names yahan nahi hain; `demo-app` aur `checkout` sirf lesson placeholders hain. Hamesha placeholder aur asli production value ka farak clear rakho.
 
 ## 3. Time range
 
 ### 3.1 UI choice
 
-now-1h ka matlab viewer ke hisaab se pichla ghanta. Yeh query window ki choice hai. Is ghante mein kitni requests aayi, yeh file nahi kehti. Koi sparkline value nahi hai. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`now-1h` ka matlab hai viewer ke time ke hisaab se pichla ek ghanta. Yeh sirf query window ki ek UI choice hai; yeh file yeh nahi batati ki us ghante mein kitni requests aayi ya koi sparkline value kya thi.
 
-Last 24h ya 5m bhi choices hain. Unhe SLO mat bana dena. SLO alag chapter hai. Yahan sirf dashboard ka time field hai. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Aap debugging ke liye `Last 24h` ya `5m` bhi choose kar sakte ho, lekin dashboard ke time picker ko SLO window mat samajhna. SLO ek alag chapter mein cover hota hai, jabki yahan sirf dashboard ka `time` field hai.
 
 ### 3.2 Refresh
 
-Auto refresh bar bar query chalata hai. Sample mein refresh key nahi hai. Jab incident ho tab on karo, phir band. Koi 5s rule nahi, kyunki load aapke Prometheus pe depend karta hai aur measure nahi hua. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Auto-refresh baar-baar panel ki queries ko run karta hai, aur is sample mein `refresh` key nahi di gayi hai. Incident ke dauran live updates ke liye ise on karo aur baad mein band kar do; iske liye koi fixed `5s` rule nahi hai kyunki query load aapke Prometheus par depend karta hai.
 
-Bahut saare panels wale dashboard ka refresh mehnga hota hai. Khali starter isliye sasta hai. Pehle ek panel, phir aur. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Bahut saare panels wale dashboard ko baar-baar refresh karna expensive hota hai. Isliye yeh khali starter file sasti aur safe hai—pehle ek panel se shuru karo aur phir aage badho.
 
 ## 4. Read the JSON
 
 ### 4.1 Keys
 
-JSON strict hai. panels empty array hai, null nahi. Example output kehta hai panels empty, no series value. schemaVersion ko apna data mat samjho. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+JSON ka syntax strict hota hai: `panels` ek empty array (`[]`) hona chahiye, `null` nahi, aur example output confirm karta hai ki yahan koi series value nahi hai. `schemaVersion` ko apna data mat samjho aur har number ko sirf ek lesson placeholder maano.
 
-Agar import fail ho to comma check karo. Trailing comma JSON mein nahi chalta. Yeh file valid JSON hai. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Agar Grafana mein JSON import fail ho, to commas check karo kyunki JSON mein trailing comma allow nahi hota. Yahan di gayi file bilkul valid JSON hai.
 
 ### 4.2 Next panel
 
-Starter dashboard chapter mein ek panel sirf query rakhega, value nahi. Abhi khali dashboard kaafi hai. Dono ko mix mat karna: khali page structure hai, query baad mein hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`starter-dashboard` chapter mein hum ek panel rakhenge jismein sirf query hogi, koi fake value nahi. Abhi ke liye dono ko alag rakho: khali dashboard structure sikhata hai aur query panel uske baad aata hai.
 
-LinkedIn ke dashboard ka screenshot yahan nahi hai. Agar aap apna banao to private series screenshot course mein mat chipkana. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Yahan LinkedIn ke dashboard ka koi screenshot nahi hai, aur agar aap apna dashboard banate ho to private production series ka screenshot public notes mein mat lagana. Number dekhne se pehle metric type zaroor check karo.
 
 ## 5. Commands aur config
 

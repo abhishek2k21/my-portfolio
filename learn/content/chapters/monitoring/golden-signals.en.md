@@ -9,65 +9,65 @@ tags: [golden-signals, latency, sre, metrics]
 
 ## Introduction
 
-The golden signals are four questions: latency is how long it took, traffic is how much demand there is, errors are how many requests failed, and saturation is how full a resource is. This is an idea from the Google SRE book. Docs: [monitoring distributed systems](https://sre.google/sre-book/monitoring-distributed-systems/). There is no live Swiggy latency number. An alert should ring when a person can do something, not on every wiggle.
+The four golden signals—taken from the Google SRE book ([monitoring distributed systems](https://sre.google/sre-book/monitoring-distributed-systems/))—ask four fundamental questions about any service: latency (how long requests take), traffic (how much demand the system sees), errors (how many requests fail), and saturation (how full your underlying resources are). This chapter uses static examples rather than live Swiggy latency numbers, and follows a core rule: alerts should only ring when an engineer can take action, not on every small fluctuation.
 
-The sample text shows checkout_errors_total 1 and http_requests_total 3. Both are lesson lines. There is a histogram TYPE comment and no buckets. That means the latency type is different, and no p99 is given. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In our sample exposition, `checkout_errors_total 1` and `http_requests_total 3` are both illustrative lesson lines. There is also a `histogram` `TYPE` comment without any bucket lines, which means latency is modeled separately and no `p99` value is provided here. Keep in mind that an SLI is a measurement while an SLO is a target, and every number on this page is a learning example rather than a live production scrape.
 
 ## 1. Four questions
 
 ### 1.1 Latency and traffic
 
-Latency is in seconds. Traffic can be requests per second, but that is a rate computed from a counter. The sample has only totals, not a rate. Do not read 3 as per second. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Latency is typically measured in seconds, whereas traffic is often viewed as requests per second—a rate computed from a monotonically increasing counter. Because our sample only shows raw totals rather than a rate over time, you should not read `3` as three requests per second. Treat every number here as a static lesson line rather than a live scrape from a running server.
 
-It is useful to keep success latency and error latency apart. One slow error pulls the average. The histogram comes later. Remember the question for now. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+When tracking latency, it is helpful to separate successful requests from failed ones, because fast errors (like an immediate 500 response) or a single slow timeout can skew the overall average. Histograms solve this by capturing distributions, which we cover later; for now, focus on the four core questions and treat any percentage in examples as an assumption rather than a company's live SLO.
 
 ### 1.2 Errors and saturation
 
-Look at errors as a ratio of total requests, not only as a count. 1 error and 3 requests are lesson lines. Do not claim the ratio 1/3 as if it were live. It is text. Do not put a secret or an account id in a metric label. This page does not start Prometheus.
+Always evaluate errors as a ratio against total requests rather than looking at a raw count in isolation. In this sample, `1` error and `3` requests are purely illustrative text, so do not treat `1/3` as a live failure rate. Never place secrets or account IDs inside metric labels, and note that this page does not start Prometheus.
 
-Saturation means how full CPU, memory, or a queue is. A queue is a gauge. 100 percent CPU is not always user pain. Look at errors and latency first. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Saturation measures how close a resource—such as CPU, memory, or a work queue—is to its capacity limit. While a queue depth is a gauge, hitting 100% CPU does not always mean users are experiencing pain. That is why you should check errors and latency first, and always identify the metric type (counter, gauge, or histogram) before interpreting the number.
 
 ## 2. What to page on
 
 ### 2.1 Page errors
 
-Page when the error ratio or latency hurts the user. A ticket is often enough on saturation, unless the queue makes the user wait. The alert chapter said the same. Nothing fired here. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Page an on-call engineer when the error ratio or user-facing latency degrades enough to hurt customers. Saturation, by contrast, is usually better suited for a ticket unless a full queue is actively stalling user requests. As covered in the alert design chapter, nothing actually fired here, and this site does not run Grafana or Prometheus.
 
-Four signals do not mean four pages. One page on error or latency, the rest on a dashboard. Too many pages get ignored. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Having four golden signals does not mean you should create four separate paging rules. Keep paging focused on errors and latency, and display the remaining signals on your dashboards so engineers do not get fatigued by too many pages. You can always check the official docs link to verify metric type names yourself.
 
 ### 2.2 Missing signal
 
-If you only have CPU and no error metric, you are not seeing user pain. Add an error counter first. In the sample that counter is a lesson line, not an app. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If you only monitor CPU usage and have no error metric, you are blind to actual user pain. Adding an error counter should be your first priority; in our sample, that counter is represented as a static lesson line rather than a running application. Remember that an alert should only trigger when someone can act on it.
 
-Traffic without errors is also incomplete. If 50 of 100 requests fail, both high traffic and high errors should show. That scenario was not measured here. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Monitoring traffic without errors is equally incomplete: if 50 out of 100 requests fail, your dashboards need to show both the incoming traffic and the elevated error rate. While that specific failure scenario is not simulated here, keeping SLIs (measurements) distinct from SLOs (targets) ensures your signals stay clear and actionable.
 
 ## 3. Units
 
 ### 3.1 Names
 
-http_request_duration_seconds should be a histogram. The sample has a TYPE comment. checkout_errors_total is a counter. Do not name a queue in seconds. The wrong unit makes the wrong alert. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+A duration metric like `http_request_duration_seconds` should be a histogram, which is why the sample includes a `TYPE` comment for it, whereas `checkout_errors_total` is a counter. Never name a queue length in seconds, because choosing the wrong unit leads to broken queries and misleading alerts. Every value here remains a static lesson line rather than a live server scrape.
 
-A HELP comment is optional. The sample has one HELP line that says sample line. Do not treat it as live help text a company wrote. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+A `HELP` comment is optional in Prometheus exposition format; the sample includes one `HELP` line simply to mark it as a lesson example, not production documentation from a company. Any percentage mentioned in these lessons is an assumption for learning, not an actual SLO.
 
 ### 3.2 No p99
 
-A p99 is computed when histogram buckets exist. The sample does not give buckets. There is no 200 ms p99. It is not a Swiggy number. Do not put a secret or an account id in a metric label. This page does not start Prometheus. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Calculating a `p99` percentile requires histogram buckets, which this sample intentionally omits—so there is no `200 ms` `p99` or Swiggy latency figure here. As a reminder, never put secrets or account IDs into metric labels, and note that Prometheus is not running on this page.
 
-Do not make average latency the golden signal. One slow request pulls it. A percentile is better when you have data. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Avoid using average latency as your primary golden signal, because a single outlier request can pull the mean upward and hide what most users experience. Once you have real bucket data, percentiles give a much clearer picture; until then, always verify the metric type before reading the value.
 
 ## 4. Read the text
 
 ### 4.1 Lines
 
-The text has a TYPE histogram, a HELP sample line, then two counters. The example output says lesson lines and no scrape. Do not turn 1 and 3 into a ratio and call it live. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Reading the sample from top to bottom, you see a `TYPE` histogram comment, a `HELP` line, and two counter lines. The example output confirms these are static lesson lines with no live scrape, so do not divide `1` by `3` and report it as a production error rate.
 
-The dashboard chapter will put these signals in panels, without numbers. First remember the four names. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production. Before you move on, separate a placeholder from a real value.
+In the dashboard chapter, you will place these signals into panels without inventing fake numbers. For now, focus on memorizing the four signal names and keeping placeholders clearly separated from real production values.
 
 ### 4.2 Order of learning
 
-The order was: type, scrape, dashboard, app counter, SLI, alert, and now signals. Signals give all of that one checklist. The checklist is not a number. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+So far, the learning path has moved from metric types, scraping, and dashboards to application counters, SLIs, alerts, and now golden signals. Together, the golden signals give you a single, practical checklist rather than a set of rigid numbers.
 
-The Swiggy box is not a claim about their order latency. It is the homepage. Ask the four questions of your own demo service. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The Swiggy card on the site is simply a homepage reference, not a claim about their internal order latency. Use these four questions to inspect your own demo service while keeping measurements (SLIs) and targets (SLOs) distinct.
 
 ## 5. Commands and config
 

@@ -9,65 +9,61 @@ tags: [correlation-id, logging, json, tracing]
 
 ## Introduction
 
-Correlation id ek request ka naam hai. Gateway use banati hai aur har agle service ko header mein de deti hai. Har log line usi id ko print karti hai. Isse aap checkout, payment, aur notification ki lines ek saath dhoondh sakte ho. ord-1042 placeholder hai, PhonePe ka real payment id nahi. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti.
+Correlation ID ek single request ka unique naam hota hai, jise API gateway request aate hi banata hai aur header ke zariye har downstream service tak bhejta hai. Jab har service apni har log line mein wahi ID print karti hai, to aap checkout, payment, aur notification ke sabhi logs ek saath dhoondh sakte ho. Yahan `ord-1042` sirf ek placeholder hai, PhonePe ka koi asli payment ID nahi, aur yeh page Elasticsearch start nahi karti.
 
-User id correlation id nahi hai. Ek user ki kai requests hoti hain. Agar aap sirf user id log karoge to aaj ki failed request aur kal ki successful request mix ho jayengi. Request id alag honi chahiye. Sample JSON mein cid field hai. Query ko filter ki tarah padho, result count ki tarah nahi.
+User ID ko kabhi correlation ID mat samajhna: ek user din mein kai requests bhejta hai, isliye agar aap sirf `user_id` log karoge to aaj ki failed request aur kal ki successful request aapas mein mix ho jayengi. Request ki `cid` hamesha alag JSON field mein rakho, aur logs mein kabhi secrets, passwords, ya customer body mat daalna.
 
 ## 1. Where the id starts
 
 ### 1.1 Edge then services
 
-Id ko sabse pehle edge pe banao, jaise API gateway. Andar ki service nayi id na banaye warna chain toot jaati hai. Agar header mein id already hai to use hi aage badhao. Nayi tab banao jab header khali ho. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya.
+Correlation ID hamesha edge par (jaise API gateway mein) create karo, aur andar ki services ko kaho ki woh naya ID banane ke bajaye aaye hue header ko hi aage pass karein, warna poori chain toot jayegi. Naya ID tabhi banao jab incoming header khali ho.
 
-Header ka naam X-Request-Id ya cid rakh sakte ho. Naam se zyada yeh zaroori hai ki har service same header padhe. Sample mein header code nahi hai, sirf log JSON hai. Idea pehle samjho. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Header ka naam `X-Request-Id` ho ya `cid`, isse zyada zaroori yeh hai ki har service wahi same header padhe aur aage bheje. Hamare sample mein header-parsing code ke bajaye sirf JSON log ka structure dikhaya gaya hai.
 
 ### 1.2 Not a user id
 
-User id useful hai, lekin alag field mein. cid field request ke liye rakho. Dono ko ek string mein mat jodo. JSON mein alag keys search ko seedha karti hain. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`user_id` debugging mein kaam aata hai, lekin use apni ek alag JSON key mein rakho, `cid` ke saath merge mat karo. Alag keys rakhne se search seedha aur fast hota hai, aur correlation ID har log line par hona chahiye—sirf error lines par nahi.
 
-Sample mein user field hai hi nahi, taaki koi real user na samjhe. Sirf cid, level, service, aur msg hain. Personal data mat jodo. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Is sample mein koi user field nahi rakha gaya hai taaki koi real user record na samjhe; yahan sirf `cid`, `level`, `service`, aur `msg` hain.
 
 ## 2. The JSON line
 
 ### 2.1 Four fields
 
-JSON line machine ke liye aasan hai. level, cid, service, msg alag keys hain. Baad mein Elasticsearch inhe fields maanega. Abhi yeh sirf ek example document ka shape hai, kisi index ka count nahi. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
+Structured JSON logs machines ke liye padhna aasan hota hai kyunki `level`, `cid`, `service`, aur `msg` alag keys mein hote hain jinhe Elasticsearch alag fields ki tarah index karta hai. Abhi ke liye yeh sirf ek example document ka shape hai, kisi index ka count nahi.
 
-msg ko stable rakho: order placed. Usme cid mat chhupao, cid ki apni key hai. Agar msg har baar alag sentence ho to search mushkil hoti hai. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`msg` ko stable aur chhota rakho—jaise `"order placed"`—uske andar `cid` chhupane ya har baar naya sentence likhne se search mushkil ho jati hai.
 
 ### 2.2 One line per event
 
-Har event alag line: placed, captured, failed. Ek JSON mein teen events mat daalo. Jab aap cid se search karoge to teen documents milenge, ek gadda nahi. Yahan teen documents ka count nahi diya gaya, kyunki koi index nahi hai. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti.
+Har event ke liye apni alag JSON log line likho—jaise placed, captured, aur failed—ek hi JSON object mein teen events mat bharo. Aisa karne par jab aap `cid` se search karoge to teen alag aur saaf documents milenge.
 
-Timestamp field baad mein aayega. Is sample mein @timestamp nahi hai taaki aap pehle cid dekho. Real lines mein time hota hai. Use yahan exact string ki tarah assert mat karna. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Asli production logs mein `@timestamp` field bhi hota hai, jise yahan chhoda gaya hai taaki aap pehle `cid` par focus kar sakein.
 
 ## 3. Passing it on
 
 ### 3.1 Copy the header
 
-Service ko jo header mila, wahi next HTTP call pe lagao aur wahi log pe. Beech mein naya UUID bana doge to aadhi line purani id pe reh jayegi aur aadhi nayi pe. Chain ek id ki honi chahiye. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya.
+Service ko jo correlation ID header mila hai, wahi har outgoing HTTP call aur har log line par copy karo. Agar beech ki kisi service ne naya UUID bana diya, to aadhi logs purani ID par aur aadhi nayi ID par chali jayengi.
 
-Background job ko bhi id do agar woh usi request ka kaam hai. Job ko khali cid ke saath mat chhodo. Sample mein job code nahi hai. Rule yaad rakho. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar woh request koi background job trigger karti hai, to us job ko bhi wahi `cid` pass karo taaki async kaam ka context na khoye.
 
 ### 3.2 Missing id
 
-Agar cid khali aaye to line ko chup mat karo. cid=missing likh do taaki aap dhundh sako kahan edge fail hua. Agle Logstash sample mein yahi idea filter mein hai. Yahan sirf rule hai. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar kabhi `cid` khali aaye, to log line ko chhupao mat—`cid=missing` likho taaki turant pakad mein aaye ki edge par propagation kahan toota. Aage Logstash chapter mein yahi rule ek filter mein dikhaya gaya hai.
 
-Missing ko success mat samajhna. Woh signal hai ki propagation toota hai. Count of missing lines yahan nahi hai. Koi cluster nahi chala. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`cid=missing` ko normal traffic ke bajaye ek propagation bug ka signal samjho, halanki yahan koi cluster missing lines count karne ke liye nahi chal raha.
 
 ## 4. Read the JSON
 
 ### 4.1 Keys
 
-Char keys: level INFO, cid ord-1042, service checkout, msg order placed. Koi phone number nahi. Koi amount nahi. Example output wahi char fields kehta hai. Yeh live search result nahi hai. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-checkout service ka naam lesson ke liye hai. PhonePe ke internal service map ka claim nahi. Apna service naam use karna jab aap log likho. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Sample JSON mein char keys hain: `level` (`INFO`), `cid` (`ord-1042`), `service` (`checkout`), aur `msg` (`order placed`), jismein koi phone number ya payment amount nahi hai. Yahan `checkout` sirf ek lesson service naam hai, PhonePe ke internal architecture ka koi claim nahi.
 
 ### 4.2 Search later
 
-Agle chapter mein cid ko keyword mapping milegi taaki exact match ho. Abhi JSON ko padh lo. Mapping tab kaam karti hai jab index ho. Yahan index create nahi hota. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-KQL chapter mein aap level aur cid se filter likhoge. Woh filter hai, hit count nahi. Is JSON ko us filter ka example document samjho, result nahi. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agle chapter mein `cid` ko Elasticsearch mein `keyword` mapping milegi taaki index banne par exact-match search sahi chale. Uske baad KQL chapter mein aap `level` aur `cid` ko milakar filter query likhoge—yaad rakho ki query ko ek filter ki tarah padhna hai, kisi hit count ki tarah nahi.
 
 ## 5. Commands aur config
 

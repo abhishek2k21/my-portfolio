@@ -9,65 +9,65 @@ tags: [alerts, prometheus, page, symptom]
 
 ## Introduction
 
-A good alert names a symptom, such as checkout errors high, not a cause, such as disk 80. On a symptom a person can act for the user. On a cause people often ignore the page. The sample rule is CheckoutErrorsHigh. The expr is checkout_errors > 5. 5 is a lesson choice, not a measured PhonePe error. The docs link is there so you can check the metric type name yourself.
+A good alert names a user-facing symptom, such as high checkout errors, rather than an internal cause like 80% disk usage. When an alert describes a symptom, an on-call engineer can immediately take action to help the user, whereas cause-based alerts often get ignored because they do not always mean anyone is impacted. In our sample rule `CheckoutErrorsHigh`, the expression is `checkout_errors > 5`, where `5` is simply a lesson threshold rather than a measured PhonePe error count. You can also check the official documentation link to verify the exact metric type name yourself.
 
-for: 10m means the condition must stay true for 10 minutes before the alert fires. That reduces flap. 10m is a lesson choice too. This page did not start Prometheus and no alert fired. Alert rule docs sit with the Prometheus config. An alert should ring when a person can do something, not on every wiggle.
+The `for: 10m` clause means the condition must stay true for 10 consecutive minutes before Prometheus fires the alert, which helps reduce noisy flapping. Like the threshold, `10m` is just a lesson choice, and this page does not start Prometheus or fire any real alert. Alert rules live alongside your Prometheus configuration, and the guiding principle is simple: an alert should only ring when a human can take meaningful action, not on every minor wiggle.
 
 ## 1. Symptom first
 
 ### 1.1 User
 
-Checkout errors high is a symptom. Disk full can be a cause, but disk full does not always show to the user. Write the alert close to the SLI first. A CPU page is often noisy. An SLI is a measurement. An SLO is a target. Do not call them the same thing.
+High checkout errors represent a clear symptom, while a full disk is an underlying cause that does not always surface to the user immediately. For that reason, you should write your first alerts close to your Service Level Indicators (SLIs) rather than paging on noisy CPU spikes. Remember that an SLI is a measurement of behavior and an SLO is the target for that measurement, so avoid using the two terms interchangeably.
 
-In the summary annotation, write what happened and where to look. The sample summary names the lesson threshold. A runbook link is in a later course. Here you have the idea of the link. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In the `summary` annotation, clearly state what happened and where the engineer should look first. Our sample summary references the lesson threshold, and while full runbook links are covered in a later course, you can see the basic pattern here. Treat every number in this example as a learning placeholder rather than a live scrape from a production server.
 
 ### 1.2 Severity
 
-severity page only when there is user impact and someone can act immediately. A ticket is for something that can wait. The sample label is page because the name is CheckoutErrorsHigh. Do not make every rule a page. If the sample has a percent, treat it as an assumption, not a company's SLO.
+Use `severity: page` only when users are actively impacted and someone needs to intervene right away; anything that can safely wait until working hours belongs in a ticket. Our sample uses the `page` label because `CheckoutErrorsHigh` indicates active checkout failures, though you should never mark every rule as a page. If a sample mentions a percentage, treat it as an illustrative assumption rather than a specific company's SLO.
 
-PhonePe's on-call rota is not here. The label is the lesson. Your team sends page and ticket to different channels. There is no channel name here. Do not put a secret or an account id in a metric label. This page does not start Prometheus. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+PhonePe's actual on-call rotation is not defined here, and the label is purely for demonstration. In practice, your team will route `page` and `ticket` severities to different notification channels, which are omitted in this generic example. Never place secrets or account IDs inside metric labels, and keep in mind that this page does not run Prometheus or connect to a live system.
 
 ## 2. for and threshold
 
 ### 2.1 Flap
 
-Without for, one scrape spike sends a page and the next minute resolves. The log becomes an alert storm. for reduces that storm. 10m is the lesson. You can choose 2m or 15m. There is no measured flap count. First say the type: counter, gauge, or histogram. Then look at the number.
+Without a `for` duration, a single transient scrape spike will trigger a page and then immediately resolve on the next scrape, turning your alert log into a noisy storm. Adding `for: 10m` prevents that storm by requiring the condition to persist, though you can tune it to `2m` or `15m` depending on your service. There is no measured flap count in this example; as a good habit, always identify the metric type—counter, gauge, or histogram—before interpreting the number.
 
-A very long for tells you about a real outage slowly. The user has already waited 30 minutes. Keep for shorter than the SLO window. The sample is 10m. The SLO chapter's 30d is a different thing. The output below is an example. This site did not start a Grafana or Prometheus process.
+On the other hand, setting `for` too high means you will learn about a real outage too slowly, after users have already been waiting for 30 minutes or more. Always keep `for` shorter than your SLO evaluation window—for instance, `10m` here is completely separate from the `30d` window used in the SLO chapter. The output shown below is an illustrative example, as this site does not start a Grafana or Prometheus process.
 
 ### 2.2 Threshold 5
 
-The 5 in checkout_errors > 5 is a round lesson number. Your threshold will come from a table. Do not make 5 production. The expr is a string so the greater-than sign does not start a YAML fold. The docs link is there so you can check the metric type name yourself.
+The `5` in `checkout_errors > 5` is a round lesson number, whereas your real production threshold should come from a baseline table for your service. Notice that the `expr` value is wrapped in quotes so the greater-than sign (`>`) is not parsed as a YAML block scalar fold, and you can verify metric types using the official docs.
 
-Do not change the threshold and for together. You will not know what helped. One change, one reason line. There is no before-after percent here. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Avoid changing both the threshold and the `for` duration at the same time, because you will not be able to tell which adjustment actually reduced noise. Make one change at a time with a clear reason behind it. There are no before-and-after percentages shown here, and the rule remains a learning example rather than a production configuration.
 
 ## 3. What the rule is not
 
 ### 3.1 Not an incident
 
-The YAML is the shape of a rule. A fire happens when Prometheus sees the condition true. Prometheus did not run here. That is why a fire count of 0 is not written either, because 0 would also be a reading. An SLI is a measurement. An SLO is a target. Do not call them the same thing.
+The YAML snippet only defines the shape of an alert rule; an actual fire only happens when Prometheus evaluates the condition as true. Because Prometheus did not run here, we do not even write a fire count of `0`, since `0` itself would imply a live measurement. Keep the distinction clear: an SLI is what you measure, and an SLO is the target you aim for.
 
-Your Alertmanager message is your incident. Do not match it to this example. The example says the shape was accepted. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Your real Alertmanager notification is what kicks off an incident, so do not confuse it with this static example. The example output simply confirms that the rule shape is valid, and every number should be read as a placeholder rather than a live server scrape.
 
 ### 3.2 Group
 
-Inside groups there is one group named checkout and one rule. Prometheus loads many files. The sample is one file. Add a second rule when the first one makes sense. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Inside `groups`, there is one group named `checkout` containing a single rule. While Prometheus can load many rule files in production, this sample focuses on one file so you can master the first rule before adding a second. Any percentage mentioned in these examples is an assumption for learning, not a company's real SLO.
 
-The rule name CheckoutErrorsHigh will show in the log. Do not name it step1. The name should say the symptom. Do not put a secret or an account id in a metric label. This page does not start Prometheus. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The rule name `CheckoutErrorsHigh` will appear directly in logs and alert notifications, so give it a clear symptom-based name instead of something vague like `step1`. As always, never put secrets or account IDs in metric labels, and remember that this static example does not start Prometheus.
 
 ## 4. Read the YAML
 
 ### 4.1 Lines
 
-Read: alert name, expr string, for 10m, label severity page, annotation summary. The example output says not fired and calls 5 a lesson threshold. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+When reading the YAML, check five key parts: the alert name, the quoted `expr` string, the `for: 10m` wait, the `severity: page` label, and the `summary` annotation. The example output notes that the alert has not fired and treats `5` as a lesson threshold. Always check whether the underlying metric is a counter, gauge, or histogram before acting on its value.
 
-YAML uses two spaces. expr is in quotes. Do not leave a greater-than alone on the line or the parser can treat it as a fold. We kept a string. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+YAML relies on consistent two-space indentation, and `expr` is quoted so the parser does not misinterpret the `>` character as a folded block. The output below is purely an example, as this site does not run Grafana or Prometheus.
 
 ### 4.2 Connect to SLO
 
-This rule is not wired to the SLO yet. That is on purpose. Learn the symptom and for first. Write a burn-rate alert when the SLI is running. The sample gives no burn number. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+This rule is intentionally not wired to an SLO burn rate yet so that you can focus on symptoms and `for` durations first. Once your SLIs are reliably running, you can introduce burn-rate alerts, though this sample does not include any burn numbers.
 
-The numbers in the two chapters differ: 99.9 is an assumption, 5 is a lesson threshold. Do not turn them into one piece of math without data. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Keep in mind that the numbers across chapters serve different purposes: `99.9` in the SLO chapter is an availability assumption, while `5` here is a lesson threshold. Do not combine them into a single calculation without real data, and remember that alerts should only ring when an engineer can take action.
 
 ## 5. Commands and config
 

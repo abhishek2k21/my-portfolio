@@ -9,65 +9,65 @@ tags: [sli, slo, sla, reliability]
 
 ## Introduction
 
-SLI ka matlab Service Level Indicator hai. Yeh woh number hai jo service ki sehat dikhata hai, jaise kitni requests succeed hui. SLO ka matlab Service Level Objective hai. Yeh woh target hai jo aap SLI pe lagate ho, jaise 99.9 percent success. SLA customer se likha hua promise hai, aksar credit ke saath agar toot jaaye. Docs: [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki.
+SLI (Service Level Indicator) woh measurement hai jo batata hai ki aapki service kaisi chal rahi hai—jaise kitni percent requests succeed ho rahi hain. SLO (Service Level Objective) woh internal target hai jo aap SLI par set karte ho, jaise 99.9% success, jabki SLA (Service Level Agreement) customer se kiya gaya ek formal promise hai jiske tootne par aksar credit dena padta hai. Is par Google SRE book ka [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/) chapter padh sakte ho, aur dhyaan rahe ki is site ne Grafana ya Prometheus start nahi kiya hai.
 
-Sample YAML mein objective 99.9 hai aur window 30d hai. Dono lesson assumptions hain. Razorpay ka contract nahi hai. Kisi account ne yeh percent measure nahi kiya. Company box homepage hai. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Sample YAML mein `99.9` objective aur `30d` window dono sirf seekhne ke assumptions hain—yeh kisi Razorpay contract ya live account ka data nahi hai. Is page ke numbers ko sirf learning example samjho, production values nahi.
 
 ## 1. Three words
 
 ### 1.1 SLI
 
-Ek simple SLI success ratio hai: successful requests divided by all requests. All mein 5xx aur timeout shaamil karo. 2xx ko good maano, jab tak aapka product alag na kahe. Sample formula likhta hai, number nahi, kyunki data nahi hai. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi.
+Ek simple SLI success ratio hai: successful requests divided by total requests, jahan `5xx` errors aur timeouts denominator mein aate hain aur `2xx` ko good maana jata hai (jab tak product ki definition alag na ho). Sample mein koi percentage number nahi likha gaya hai kyunki yahan koi live data measure nahi hua.
 
-SLI ko vanity metric se alag rakho, jaise total signups. Signup count reliability nahi batata. Success ratio batati hai. Pehle ek SLI, paanch nahi. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+SLI ko total signups jaise vanity metrics se alag rakho, kyunki signups growth batate hain, reliability nahi. Shuruat mein ek clear SLI rakho, aur hamesha yaad rakho ki SLI ek measurement hai jabki SLO ek target hai.
 
 ### 1.2 SLO and SLA
 
-SLO internal target hai. Team isse alert banati hai. SLA bahar ka promise hai. SLO ko SLA se thoda tight rakhte hain taaki promise tootne se pehle pata chal jaaye. Yahan koi credit amount nahi likha, kyunki woh contract hota. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua.
+SLO aapki team ka internal engineering target hai jisse alerts aur reliability kaam decide hota hai, jabki SLA bahari customers ko diya gaya promise hai. Teams aksar SLO ko SLA se thoda tight rakhti hain taaki customer promise tootne se pehle hi problem pakad mein aa jaye. Yahan koi credit amount nahi likha gaya hai kyunki woh legal contract ka hissa hota hai.
 
-99.9 percent ka matlab lesson mein har 1000 mein 1 fail ho sakta hai. Yeh intuition hai, measurement nahi. Apna SLO tab likho jab aapke paas SLI ka data ho. 99.9 copy karke production mat banana. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Lesson mein `99.9%` ka intuition yeh hai ki lagbhag har 1,000 requests mein 1 failure tolerate ho sakta hai. Jab aapke paas apni service ka asli SLI data aaye, tab apna target khud set karo, `99.9` ko blindly production mein copy mat karna.
 
 ## 2. Error budget
 
 ### 2.1 Budget
 
-Error budget woh failure hai jo SLO allow karta hai. 99.9 pe budget chhota hai. Jab budget khatam ho jaye to feature se pehle reliability pe kaam karo. Yeh policy ka idea hai. Yahan spent budget ka percent nahi hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti.
+Error budget woh failure margin hai jise aapka SLO apni window mein allow karta hai. `99.9%` par yeh budget kaafi chhota hota hai, aur jab budget khatam ho jaye to naye features ke bajaye reliability par kaam kiya jata hai—halanki is static page par koi spent-budget percentage track nahi hua hai.
 
-Budget ko blame tool mat banao. Woh planning tool hai. Kisi team ka naam yahan nahi hai. Razorpay ka budget nahi hai. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Error budget ko kabhi blame game ka tool mat banao; yeh speed aur stability balance karne ka ek planning tool hai. Yahan kisi team ya Razorpay ka budget nahi diya gaya hai, aur metric labels mein kabhi secrets ya account IDs mat daalna.
 
 ### 2.2 Window
 
-30d rolling window ka matlab aaj se pichle 30 din. Kal window aage khisak jaati hai. Sample 30d likhta hai kyunki books mein yahi common example hai. Aap 7d ya 28d choose kar sakte ho. Measured window nahi hai. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki.
+`30d` rolling window ka matlab hai aaj se pichle 30 din, aur kal yeh window ek din aage khisak jayegi. Sample mein `30d` isliye likha hai kyunki books mein yahi common example hai, lekin aap `7d` ya `28d` bhi choose kar sakte ho.
 
-Chhoti window zyada noisy hoti hai. Lambi window dheere react karti hai. Dono tradeoff hain. Yahan koi noise percent nahi diya gaya. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Chhoti window zyada noisy hoti hai, jabki lambi window spikes ko smooth kar deti hai par dheere react karti hai. Har window mein ek tradeoff hota hai.
 
 ## 3. What not to promise
 
 ### 3.1 Not a contract
 
-Is YAML ko customer ko mat bhej dena jaise yeh aapka SLA ho. SLA lawyer aur product ke saath likha jaata hai. SLO engineering target hai. Dono documents alag hain. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Is SLO YAML file ko kabhi customer ko SLA samajh kar mat bhej dena. SLA legal aur product teams ke saath milkar likha jata hai, jabki SLO ek internal engineering target hai—dono bilkul alag documents hain.
 
-100 percent SLO mat likho. Woh budget zero kar deta hai aur har deploy ko rokta hai. 99.9 lesson hai isliye kyunki zero nahi hai aur phir bhi tight hai. Aapka number data ke baad aayega. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`100%` SLO kabhi mat likho, kyunki zero error budget ka matlab hai ki maintenance ya deploy ke liye koi jagah nahi bachti aur har release ruk jati hai. `99.9` ek strict lekin realistic lesson example hai, aur aapka asli target hamesha live data se aana chahiye.
 
 ### 3.2 Good events
 
-Health check traffic SLI mein mat jodo, warna success ratio jhoot bolti hai. User facing API jodo. Rule ek line mein likho taaki kal koi aur same formula use kare. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Health-check traffic ko SLI mein shaamil mat karo, warna aapka success ratio nakli taur par achha dikhega jabki asli users fail ho rahe honge. Sirf user-facing API ko measure karo aur formula ek clear line mein likho taaki kal poori team wahi formula use kare.
 
-Multi-step checkout mein SLI us step pe rakho jo user feel karta hai, har internal hop pe nahi. Hop tracing ka kaam hai. SLI user ka hai. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Multi-step checkout flow mein SLI us step par rakho jo user seedha feel karta hai, har internal service hop par nahi. Internal hops ko track karna distributed tracing ka kaam hai, jabki SLI user experience ke liye hota hai.
 
 ## 4. Read the YAML
 
 ### 4.1 Keys
 
-YAML service, indicator success_ratio, objective, window, aur ek note rakhti hai ki yeh assumption hai. Example output wahi kehta hai. Koi measured ratio nahi. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Is YAML mein `service`, `indicator: success_ratio`, `objective`, `window`, aur ek `note` hai jo batata hai ki yeh sirf ek assumption hai. Example output bhi yahi fields dikhata hai aur confirm karta hai ki koi measured ratio nahi hai.
 
-checkout lesson service hai. Razorpay ka product name nahi. Apna service naam lagana. 99.9 ko quotes mein rakha hai taaki YAML use string rakhe. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Yahan `checkout` sirf ek lesson service naam hai, Razorpay ka product nahi—apni service ka naam khud daalein. `"99.9"` ko quotes mein isliye rakha gaya hai taaki YAML use string ki tarah preserve kare.
 
 ### 4.2 Alert later
 
-Burn rate batati hai budget kitni tez kharch ho raha hai. Fast burn pe page, slow burn pe ticket. Sample mein burn number nahi hai. Agle chapter ka alert alag lesson threshold hai. Use SLO mat samajhna jab tak aap jod na lo. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki.
+Burn rate batata hai ki aapka error budget kitni tezi se kharch ho raha hai: fast burn par page bhejo aur slow burn par ticket. Is sample mein koi burn-rate calculation nahi hai, aur alert-design chapter ka threshold tab tak alag rehta hai jab tak aap dono ko connect na karein.
 
-Alert bina SLI ke sirf CPU pe page karna shuruat mein common hai aur aksar bekaar hota hai. Pehle success ratio, phir alert. CPU saturation signal ho sakta hai, SLO nahi. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Bina SLI ke sirf CPU par page karna shuruat mein aam galti hai jo aksar bekaar noise banati hai. Pehle success ratio define karo, phir uspe alert banao, aur CPU ko sirf ek supporting saturation signal ki tarah dekho.
 
 ## 5. Commands aur config
 

@@ -9,65 +9,61 @@ tags: [logging, levels, info, debug]
 
 ## Introduction
 
-Log level ek filter hai jo batata hai ki line kitni important hai. Common order, sabse serious se: ERROR, WARN, INFO, DEBUG, TRACE. Jab aap INFO set karte ho to DEBUG aur TRACE ruk jaate hain. Yeh Zomato ke real log volume ka number nahi hai. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
+Log level ek severity filter hota hai jo batata hai ki koi log line kitni zaroori hai. Sabse serious se lekar sabse noisy tak paanch standard levels hain: `ERROR`, `WARN`, `INFO`, `DEBUG`, aur `TRACE`. Jab aap threshold `INFO` rakhte ho, to `DEBUG` aur `TRACE` logs mein nahi aate, aur yahan Zomato ke kisi real log volume ka koi claim nahi hai.
 
-JDK ki logging.properties is chapter mein INFO set karti hai. SimpleFormatter yahan config mein hai, lekin pichle chapter ne use isliye nahi chalaya kyunki date badalti hai. Yeh file example hai. Site isse JVM start nahi karti. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti.
+Is chapter mein JDK ki `logging.properties` file `INFO` aur `SimpleFormatter` set karti hai, jise humne yahan run nahi kiya kyunki woh live date print karta hai. Yeh sirf ek static example hai—yahan JVM ya Elasticsearch start nahi hota, aur logs mein kabhi secrets, passwords, ya customer body mat daalna.
 
 ## 1. Five names
 
 ### 1.1 Serious to noisy
 
-ERROR tab likho jab request fail ho aur kisi ko dekhna chahiye. WARN tab jab kaam ho gaya lekin ajeeb tha, jaise retry. INFO tab jab order placed jaisa normal event ho. DEBUG local detail hai. TRACE aur bhi zyada detail hai, shuruat mein use mat karo. Query ko filter ki tarah padho, result count ki tarah nahi.
+`ERROR` tab likho jab koi request fail ho aur kisi ko dekhna pade, `WARN` tab jab kaam ho gaya ho lekin kuch ajeeb hua (jaise retry), aur `INFO` tab jab `order placed` jaisa normal event ho. `DEBUG` local detail ke liye hai aur `TRACE` usse bhi zyada noisy hai, isliye shuruat mein `TRACE` band rakho.
 
-Level ko emotion mat banao. Har line ERROR likh doge to sach mein serious line kho jayegi. Har line DEBUG chhod doge to production mein bill aur noise badh jaata hai. Order yaad rakho. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Log levels ko kabhi mood ke hisaab se mat chuno: agar har line `ERROR` hogi to asli failure bheed mein kho jayega, aur agar production mein `DEBUG` chhod doge to noise aur storage bill dono badh jayenge.
 
 ### 1.2 What INFO keeps
 
-INFO pe aap order placed aur payment captured rakhte ho. DEBUG pe aap SQL ya poora payload rakhte ho. Production default INFO rakho. Debug tab on karo jab ek request ka cid pata ho aur aap short time ke liye dekh rahe ho. Docs link isliye hai taaki field ka naam aap khud check kar sako.
+`INFO` par `order placed` aur `payment captured` jaise milestones rakho, jabki SQL queries ya poora payload `DEBUG` mein rakhte hain. Production mein default `INFO` rakho, aur `DEBUG` sirf kuch minute ke liye tab on karo jab aap kisi ek `cid` ko trace kar rahe ho.
 
-Zyada lines ka matlab zyada storage. Yeh page koi gigabyte number nahi deti, kyunki woh aapke volume pe depend karta hai aur yahan measure nahi hua. Idea sirf itna hai ki DEBUG hamesha on mat chhodo. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Zyada log lines ka matlab zyada storage hota hai, halanki yahan koi gigabyte number nahi diya gaya hai kyunki woh aapke traffic par depend karta hai. Yaad rakho ki correlation ID har log line par hona chahiye, sirf errors par nahi.
 
 ## 2. The properties file
 
 ### 2.1 Three lines
 
-.level=INFO root logger ka level hai. ConsoleHandler.level=INFO us handler ka level hai. Dono INFO hain to DEBUG console tak nahi pahunchta. Agar ek ko FINE kar do aur doosra INFO rahe to line phir bhi ruk sakti hai. Dono ko saath dekho. Jab aap bina file dekhe level ka order bata sako, tab aage badho.
+`logging.properties` mein `.level=INFO` root logger ka level set karta hai aur `ConsoleHandler.level=INFO` console handler ka level. Dono `INFO` hone par `DEBUG` console tak nahi aata; agar aap sirf ek ko `FINE` kar dein aur doosre ko `INFO` chhod dein, to line phir bhi ruk sakti hai.
 
-JDK FINE ko DEBUG jaisa treat karta hai. Naam alag hai, idea paas hai. SLF4J DEBUG bolta hai. JDK FINE bolta hai. Interview mein yeh farak bolo, warna log confusing lagega. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Dhyaan rakho ki `java.util.logging` mein debug-level ko `FINE` kehte hain, jabki SLF4J ise `DEBUG` kehta hai. Interview mein yeh naming difference batane se confusion nahi hota.
 
 ### 2.2 Do not run it here
 
-SimpleFormatter date likhta hai. Isliye is chapter ka output fence date ka poora line nahi dikhata. Woh sirf itna kehta hai ki level INFO hai. Live run pe date aayegi. Use assert mat karna. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-Properties file tab load hoti hai jab aap JVM ko batao. Yeh site build ke time woh file attach nahi karti. Aap locally java -Djava.util.logging.config.file se try kar sakte ho. Yahan se nahi. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Kyunki `SimpleFormatter` har line par current date aur time jodta hai, isliye hamara example output sirf `INFO` level dikhata hai, poori dated line nahi. Aap locally `java -Djava.util.logging.config.file=...` ke saath ise test kar sakte ho.
 
 ## 3. Choosing a level
 
 ### 3.1 A small table in words
 
-Order place hua: INFO. Payment retry hua lekin pass ho gaya: WARN. Payment fail ho gaya: ERROR. User ne button dabaya: INFO, DEBUG nahi, warna har click production mein aa jayega. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Order place hone par `INFO`, payment retry pass hone par `WARN`, aur payment fail hone par `ERROR` likho. User ke har button click ko production mein `INFO` par log mat karo, warna har click log store bhar dega.
 
-Exception ko ERROR ke saath stack ke saath log karo, ek baar. Use catch karke dubara INFO pe mat likho warna do lines same galti dikhayengi. Ek jagah kaafi hai. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Exception ko ek baar `ERROR` par stack trace ke saath log karo—use catch karke dubara `INFO` par mat likhna warna ek hi galti do lines mein dikhegi.
 
 ### 3.2 Change level without a deploy myth
 
-Kuch systems level ko runtime pe badal dete hain. Yeh har app mein built-in nahi hota. Assume mat karo. Agar aapke paas aisa switch hai to use minutes ke liye on karo, phir INFO pe wapas lao. Hours ke liye DEBUG mat chhodo. Docs link isliye hai taaki field ka naam aap khud check kar sako.
+Kuch frameworks bina redeploy kiye runtime par log level badalne dete hain, lekin yeh har app mein built-in nahi hota. Agar aapke paas aisa toggle ho, to `DEBUG` ko sirf kuch minute ke liye on karke wapas `INFO` par le aao.
 
-Is chapter mein koi live toggle nahi hai. Sample file static INFO hai. Company box Zomato ka homepage hai, unke logger config ka leak nahi. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Is chapter mein koi live toggle nahi hai, aur Zomato box sirf homepage reference hai, unke logger config ka koi leak nahi.
 
 ## 4. Read the file
 
 ### 4.1 Keys
 
-Char lines hain: handlers, root level, handler level, formatter. Koi password nahi. Koi file path nahi jo aapka home directory ho. Example output sirf INFO word dikhata hai. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-Agar aap FINE likhoge to DEBUG jaisa noise aayega, lekin sirf tab jab handler bhi FINE ho. Ek jagah badalna bhool jaate hain. Dono keys ek saath badlo. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Char lines mein `handlers`, root `.level`, `ConsoleHandler.level`, aur `formatter` set kiye gaye hain, bina kisi password ya home path ke. `FINE` test karte waqt `.level` aur `ConsoleHandler.level` dono ko ek saath update karna mat bhoolna.
 
 ### 4.2 Next chapter
 
-Agle chapter mein correlation id hai. Level aur id alag cheezein hain. Level importance hai. Id request ka naam hai. Dono ek line pe reh sakte hain. Ek ko doosre ka substitute mat banao. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agla chapter correlation IDs ke baare mein hai. Yaad rakho ki level aur ID alag kaam karte hain—level importance batata hai, jabki `cid` request ka naam hai—aur dono ek hi log line par saath aate hain.
 
-Practice ke liye paanch events likho aur unka level choose karo. Koi count mat likho jaise 'hamare paas 10 lakh error hain'. Woh live stat hota, aur yahan aisa koi measure nahi hai. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Practice ke liye paanch events likho aur unka sahi level chuno, bina "10 lakh errors" jaise fake stats invent kiye.
 
 ## 5. Commands aur config
 

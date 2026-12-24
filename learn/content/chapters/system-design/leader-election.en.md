@@ -10,33 +10,33 @@ code: none
 
 ## Why it matters
 
-Three copies keep one register. If two copies write at the same time, the next read can return either value. You cannot say which write to keep. Where you'll see this in a real job, there should be one writer, or one record holds two stories. An interviewer asks who has the right to write. In this lesson one leader writes, the others read, and a 10 second lease that ends once means one election.
+When three replicas maintain a shared register, concurrent writes from two nodes leave the next read ambiguous — there is no single source of truth for which write won. In production, distributed systems need a single active writer to prevent conflicting histories, which is why interviewers ask how you enforce who holds the write lock. In this lesson, one leader writes while the others read, and a 10-second lease expiring once triggers exactly one election.
 
 ## Definition
 
-In leader election, one machine is chosen to decide, and the others follow. That is leader election. The chosen machine is the one that writes. The others can read. They cannot write.
+**Leader election** is the process of choosing a single node to coordinate writes while the remaining nodes follow as readers.
 
-A lease is a timer on that right to write. When the timer ends, the right ends. Then you elect again. If two writers write at the same time, that is split brain.
+A **lease** acts as a time-bounded lock on that write authority: when the timer expires without renewal, the leader loses the right to write and a new election runs. If two nodes ever write at the same time, the cluster enters **split brain**.
 
-Here is the tiny example. The lease is 10 seconds. On renewal the election count stays 0. One expiry means 1 election. Two writers mean a count of 2.
+To keep the numbers concrete: with a 10-second lease, normal renewals keep the election count at `0`, a single lease expiry triggers `1` election, and two concurrent writers produce a split-brain writer count of `2`.
 
 ## How it works
 
-### The lease and the renewal
+### Leases and renewals
 
-You give the leader a lease that has an expiry. In this lesson the expiry is 10 seconds. While the lease is valid, that node is the only writer. The other nodes read the lease. They do not see their own name. They stop writing. They can still serve a read from their own copy. The read can be a little old. That is a separate choice. The rule in this lesson is who writes.
+The cluster grants the leader a lease with a fixed expiry (10 seconds in this lesson). As long as the lease is valid, that node is the sole writer; other nodes inspect the lease, see that they are not the holder, and refuse writes, though they can still serve slightly stale reads from their local copy.
 
-The leader renews the lease before the 10 seconds end. Renewal keeps the same writer. It is not an election. If you count an election on every renewal, the count grows while the writer never changed. In this lesson renewal leaves the election count of that window at 0. You renew because the work is still running.
+Before the 10 seconds run out, the active leader renews the lease to retain write authority. Renewal is not an election — counting renewals as elections would inflate your count even though leadership never changed. In our baseline, renewals keep the election count at `0` while work continues uninterrupted.
 
 ### One expiry, one election
 
-If the leader stops renewing, the lease reaches its expiry. Then you run one election. One node wins and writes a new lease. The election count for that expiry is 1. One expiry, one election. A later expiry is a new event and one election again. Do not add an election for a heartbeat that still arrives inside a live lease.
+If the leader crashes or stops renewing, the lease reaches its 10-second expiry and the cluster runs a single election. One node wins, acquires a fresh lease, and increments the election count to `1` — one expiry, one election. Never trigger an election just because a heartbeat arrives late while the current lease is still valid.
 
-A heartbeat is a ping. It means the node answered. A lease is the right you gave until a time. They are not one tool. A missed ping can happen because the network is slow. If you elect on every missed ping, the old lease can still be valid. Then two nodes can both believe the right is theirs.
+Keep in mind that a **heartbeat** is merely a liveness ping confirming a node responded, whereas a **lease** is an explicit, time-bound right to write. A single missed ping can easily happen due to a transient network hiccup; electing a new leader on every missed ping while the old lease is still active lets two nodes both believe they are the leader.
 
 ### Split brain
 
-Split brain means two leaders both write. Suppose the lease of node A runs until second 10, and node B also writes because it did not wait. Both updates are accepted. A later read can show either update. You no longer have one story. The writer count becomes 2. The repair in this lesson is straight. Nobody writes until the old lease has expired. The winner of that one election writes the next lease. If two leases overlap in time, you have already failed, even if both nodes feel fine.
+**Split brain** occurs when two leaders write concurrently — for example, node A holds a lease until second 10, but node B starts writing early without waiting for expiry. Both updates get accepted, subsequent reads can return either value, and the cluster loses a single coherent history (writer count = `2`). The fix is strict: nobody writes until the previous lease has fully expired, and only the winner of that single election acquires the next lease. Overlapping leases mean the protocol has already failed, even if both nodes appear healthy.
 
 :::diagram
 title: One lease and one writer
@@ -44,9 +44,9 @@ caption: The writer holds the lease and is the only node that writes. When the l
 lane: writer | lease | readers
 :::
 
-You choose a lease when you want one writer and many readers. A heartbeat shows silence, and the election still waits for expiry. You do not want two writers. 10, 1, and 1 are lesson assumptions. Change the lease and the window changes. Do not call 10 seconds a timer from a product.
+Use a lease whenever you need one writer and many readers: heartbeats detect silence, while elections always wait for lease expiry so two writers never overlap. The values `10` seconds, `1` expiry, and `1` election are lesson assumptions rather than a specific product's timer — adjust the lease duration and the failover window scales with it.
 
-Remember it again. One leader writes. The others read. Renewal is not an election. One expiry means one election. If two leases overlap, that is split brain, and trusting both writes is dangerous.
+To recap: one leader writes, followers read, renewals are not elections, one expiry triggers one election, and overlapping leases cause split brain where trusting both writes is dangerous.
 
 | | lease | heartbeat | split brain |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ Remember it again. One leader writes. The others read. Renewal is not an electio
 | What you wait for | The expiry time | The lease to end before you elect | Two leases that overlap |
 | Common pitfall | Forgetting to renew | Electing while the lease is valid | Accepting both writes |
 
-Which one should you pick? A lease for the write. A heartbeat for silence, and still only one election when the expiry happens. Do not treat an overlap as success. Change the numbers and the count changes.
+Always pair a lease for write authority with heartbeats for liveness monitoring, and wait for lease expiry before running a single election — never treat overlapping leases as a successful failover.
 
 ## Example
 

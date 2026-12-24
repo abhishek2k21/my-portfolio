@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-Machines jodna kam kaam karta hai agar har caller unmein se ek yaad rakhe. Load balancer ek aisa front door hai jo requests ko machines pe phailata hai. Use us machine ko kaam bhejna band karna hai jo health check mein fail ho. Round robin seedha phailana hai: request i server i modulo 3 pe jaati hai. Least connections abhi ke kaam ko dekhta hai. Jis machine pe zero open jobs hon use agali request leni chahiye, chahe round robin use chhod deta. Asli job mein callers ek address use karte hain, aur jo machine jawab dena band kare woh pool se nikal jaati hai.
+Nayi machines jodne ka koi fayda nahi hota agar har caller ek hi machine ka address hardcode karke rakhe. **Load balancer** ek front door ki tarah kaam karta hai jo requests ko servers ke pool mein distribute karta hai aur kisi bhi unhealthy machine ko traffic bhejna turant band kar deta hai. **Round robin** requests ko barabar ghumata hai (`i % 3`), jabki **least connections** abhi chal rahe kaam ko dekhta hai — taaki jis machine pe zero open jobs hon, woh agli request le le chahe round robin use skip kar deta. Production mein callers sirf ek stable endpoint se baat karte hain aur dead machines chupchaap pool se bahar ho jaati hain.
 
 ## Definition
 
-Load balancer ek front door hai jo requests ko machines pe phailata hai. Uske peeche ki machines pool hain. Health check poochta hai ki machine jawab de rahi hai ya nahi. Jo machine check fail kare woh list se nikal jaati hai, dono spreads se pehle. Mari hui machine ko kaam bhejna front door ki chook hai.
+**Load balancer** ek front-door proxy hai jo incoming traffic ko backend machines ke **pool** pe distribute karta hai, aur routing se pehle **health checks** se check karta hai ki kaunsi machine jawab de rahi hai — kyunki mari hui machine ko request bhejna front door ki sabse badi galti hai.
 
-3 servers pe 10 requests round robin se counts 4, 3, aur 3 dete hain. Pehla server ek extra leta hai kyunki 10, 3 se poori tarah divide nahi hota. Program use counts[i % servers] mein rakhta hai. Requests 0 se 9 tak woh das hain. Indexes 0, 3, 6, aur 9 server 0 pe girte hain, isliye woh count 4 hai. Least connections open jobs 2, 0, aur 1 scan karta hai aur minimum ka index rakhta hai, jo 1 hai.
+3 servers pe 10 requests (`0..9`) ko round robin (`counts[i % 3]`) se bhejne par counts `4, 3, 3` aate hain: server `0` ko ek extra request milti hai kyunki indexes `0, 3, 6, 9` uspe jaate hain. Wahin least connections agar open jobs `[2, 0, 1]` scan kare, to woh minimum load wale index `1` ko chunta hai.
 
-Layer-4 balancer connection dekhta hai. Layer-7 balancer HTTP path dekh sakta hai aur /health ko kahin aur bhej sakta hai. Sticky sessions caller ko ek machine pe chipkate hain. Yeh us session ki madad karta hai jo sirf us machine ki memory mein hai, aur kisi bhi machine ko hatane ka mauka kam karta hai. Balancer ek hop jodta hai. Fayda yeh hai ki callers ek machine se band nahi rehte.
+**Layer-4 (L4)** balancer sirf TCP/UDP connection addresses aur ports dekhta hai, jabki **Layer-7 (L7)** balancer HTTP path padh sakta hai (jaise `/health` ko alag handle karna). **Sticky sessions** ek caller ko ek hi machine pe pin kar dete hain — yeh tab madad karta hai jab session state sirf us machine ki memory mein ho, par isse kisi machine ko pool se hatana mushkil ho jaata hai. Load balancer ek extra hop zaroor jodta hai, lekin callers ko individual servers se decouple kar deta hai.
 
-Yahan prints 4 3 3 aur 1 hain. Yaad kiya hua 7, ya 75, ya 140, kisi aur input ka hai. Jo loop paanch writes mana kare woh chhota check hai. Woh is front door ki kamzor picture hai.
+Hamare baseline inputs ke outputs `4 3 3` (round robin) aur `1` (least connections) hain — koi aur number kisi alag input ka result hoga.
 
 ## Example
 

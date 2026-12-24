@@ -10,31 +10,31 @@ code: none
 
 ## Why it matters
 
-Aap ek program ko us address se nahi bulaate jo aapne kal copy kiya tha. Machines aati hain aur chali jaati hain, isliye aap naam se bulaate ho. Jo address jawab dena band kar de aur list mein pada rahe, call us box pe jaati hai jo kaam nahi karta. Interviewer yeh poochta hai ki live list caller ke paas hai ya beech ke front ke paas. Asli job mein `payments` naam rehta hai aur uske peeche processes badalte hain. Yeh lesson assumption hai: 4 instances register hain, ek health fail karta hai, 3 rehte hain. Yeh 3 milliseconds nahi hai. Yeh bachi hui instances ki ginti hai, kisi company ki naapi hui fleet nahi.
+Aap kisi backend service ko kal copy kiye hue IP address se call nahi kar sakte, kyunki machines lagataar start, stop, aur move hoti rehti hain. Isliye aap ek stable service naam se call karte ho. Agar koi fail hua address list mein pada rahe, to requests ek dead machine par jaati rahengi jo koi kaam nahi kar rahi. Interviewer poochta hai ki live addresses ki list caller ke paas rehti hai ya beech ke kisi front/proxy ke paas. Asli system mein `payments` naam wahi rehta hai, jabki uske peeche chalne wale processes badalte rehte hain. Is lesson mein hum maan kar chalte hain ki 4 instances registered hain, 1 health check fail karta hai, aur 3 bachte hain—yeh `3` bachi hui instances ki ginti hai, milliseconds ya kisi company ki fleet ka naap nahi.
 
 ## Definition
 
-Service discovery woh kaam hai jo ek naam ko un addresses mein badalta hai jo abhi call le sakte hain. Naam stable hota hai. Address tab badalta hai jab instance start ho, band ho, ya health check fail kar de. Health check yeh test hai ki process jawab de raha hai. Discovery load balancing nahi hai. Balancing un addresses mein se ek chunta hai jo list mein hain. Discovery yeh list banati hai.
+**Service discovery** woh mechanism hai jo ek stable service naam ko un healthy addresses mein badalta hai jo abhi traffic le sakte hain. Naam wahi rehta hai, par jab bhi koi instance start ho, gracefully band ho, ya health check fail kare (woh probe jo check karta hai ki process jawab de raha hai), to address list update ho jaati hai. Discovery aur load balancing alag kaam hain: discovery healthy instances ki list banati hai, aur load balancing us list mein se ek address chunti hai.
 
-Chhota example yahi lesson number hai. Char instances register hain. Ek fail hota hai. Teen addresses bachti hain. Char minus ek teen hota hai. Do fail hon to char minus do, yani 2, bachte hain. Purana 3 us naye input pe galat hai.
+Is lesson ke numbers se dekhein to 4 instances registered hain aur 1 fail hota hai, to 3 addresses bachte hain (`4 - 1 = 3`). Agar 2 fail ho jaayein to sirf 2 bachenge (`4 - 2 = 2`), isliye naye input pe purana 3 galat ho jaayega.
 
 ## How it works
 
 ### Register, heartbeat, drop
 
-Instance start hote hi registry ko apna address deta hai. Registry woh list hai jo naam ke neeche addresses rakhti hai. Instance heartbeat bhejta rehta hai. Heartbeat ek chhota sandesh hai: main abhi yahan hoon. Saaf band hone pe woh khud address hata deta hai. Crash pe saaf sandesh nahi jaata. Health fail hota hai, aur address drop hota hai. Port khula ho aur process hung ho, tab bhi fail pe address hatao. Is lesson mein 4 mein se 1 hatta hai aur 3 bachte hain. Koi extra grace count yahan nahi hai, aur 3 time ki unit nahi hai.
+Jab koi naya instance start hota hai, to woh **registry** ko apna address deta hai—yeh ek central directory hai jo service naam ke neeche live addresses rakhti hai. Chalte waqt instance lagataar **heartbeats** ("main abhi zinda hoon") bhejta rehta hai. Clean shutdown par woh khud apna address hata deta hai; crash hone par koi clean message nahi jaata, isliye health check fail hota hai aur registry us address ko drop kar deti hai. Agar TCP port khula ho par process hang ho gaya ho, tab bhi health check fail hone par address hatana zaroori hai. Is lesson mein 4 mein se 1 hatta hai aur 3 bachte hain, bina kisi extra grace count ke (aur `3` time nahi, instance count hai).
 
-Agla lookup un 3 ko dekhta hai. Purani list, jismein 4 the, ab galat hai. Caller ne 4 cache kar liye aur refresh nahi kiya to woh fail hue address pe phir call karega. Drop tab kaam karta hai jab agli padhai nayi list dekhe. Cache bina refresh ke discovery ko jhoot bana deti hai.
+Agla lookup unhi 3 healthy addresses ko dekhta hai, aur purani 4-address wali list bekaar ho jaati hai. Agar caller ne 4 addresses cache kar liye aur refresh nahi kiya, to woh fail hue address pe phir call bhejega. Drop ka faayda tabhi milta hai jab agli read nayi list dekhe—bina refresh ki cache service discovery ko bekaar kar deti hai.
 
-Registry khud ek seed address se milti hai, jo aap pehle se jaante ho. Use phir se usi naam se dhoondhna loop hai, kyunki naam usi list mein hai. Baaki programs us seed ke baad naam se milte hain. Pehle yeh seed bolo, phir live list.
+Registry ko dhoondhne ke liye callers ek pehle se pata seed address use karte hain. Registry ko usi naam se dhoondhna jo uske andar hi stored ho, ek circular loop bana dega—isliye pehle seed address aata hai, aur baaki saari services uske baad naam se milti hain.
 
 ### Client-side
 
-Client-side mein caller khud registry se naam poochta hai, live addresses leta hai, aur unmein se ek chunta hai. Is lesson mein pick 3 mein se hai, 4 mein se nahi. Round robin ho ya random, set ka size 3 rehta hai. Beech mein extra hop nahi hota. Hop ek network step hai. Yahi fayda hai. Nuksan yeh hai ki har caller ko list taza rakhni chahiye. Ek caller purani list pakde aur doosra nayi, to ek naam do sach bolta hai. Yeh tab chuno jab callers refresh kar sakein.
+**Client-side discovery** mein caller seedha registry se service naam ke liye live addresses maangta hai aur unmein se ek khud chunta hai (jaise bache hue 3 addresses mein se round-robin ya random). Beech mein koi extra network hop nahi hota, jisse latency kam rehti hai. Iska nuksan yeh hai ki har caller ko apni local list taza rakhni padti hai; agar ek caller purani list rakhe aur doosra nayi, to ek hi naam do alag sach dikhata hai. Client-side tab chuno jab callers list ko refresh kar sakein aur aap extra proxy hop bachana chahte ho.
 
 ### Server-side
 
-Server-side mein caller ek stable front ko call karta hai. Front registry se live list leta hai aur aage bhejta hai. Caller ko 4 addresses dikhte hi nahi. Drop front ke andar hota hai, aur agli forward un 3 pe jaati hai. Drop ek jagah rehta hai, isliye naye caller ko alag library nahi chahiye. Nuksan yeh hai ki front khud ek hop hai aur khud fail ho sakta hai. Front ki list purani ho to woh bhi murde box pe bhejega. Dono styles mein live set ek hai. Farq yeh hai ki list kiske haath mein hai.
+**Server-side discovery** mein caller ek stable front (jaise load balancer ya API gateway) ko call karta hai, aur woh front registry se live list padh kar un 3 healthy instances mein se ek ko forward karta hai. Caller ko peeche ke 4 addresses kabhi dikhte hi nahi, aur health-check removal ek hi jagah hota hai isliye naye clients ko alag discovery library nahi chahiye. Iska nuksan yeh hai ki front khud ek extra network hop hai aur khud fail ho sakta hai—aur agar front ki list purani ho jaaye, to woh bhi dead machine pe traffic bhej dega. Dono styles mein live set ek hi hai; farq bas itna hai ki list kiske haath mein hai.
 
 :::diagram
 title: One failed address leaves the registry

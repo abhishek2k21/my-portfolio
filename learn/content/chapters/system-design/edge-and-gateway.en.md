@@ -10,31 +10,31 @@ code: none
 
 ## Why it matters
 
-A call can pass several hops before it reaches the service, and each hop is allowed to read something different. An interviewer wants that difference: the connection, the path, and the token. Where you'll see this in a real job: a caller outside the network opens a fee window, and the door in front decides what it may look at. This lesson counts 3 hops on the long path and 1 hop on a direct call. At a lesson time of 2 ms a hop, that is 6 ms against 2 ms. These numbers are lesson assumptions you can replace.
+A request often passes through several network hops before it reaches a backend service, and each hop is allowed to inspect different parts of the traffic. In a system design interview, you need to explain that separation clearly: who sees the network connection, who reads the URL path, and who validates the auth token. In a real system, an external caller hits your edge infrastructure to open a fee page, and the front-facing layer decides what can be inspected or blocked before any application code runs. In this lesson, we compare a 3-hop edge path against a 1-hop direct call. Using a baseline assumption of 2 ms per hop, that is 6 ms versus 2 ms — numbers you can easily adjust for your own network topology.
 
 ## Definition
 
-An L4 proxy sees the connection: the addresses and the ports. An L7 proxy sees the path. An API gateway is the L7 door that also checks who is calling and applies a limit, then forwards. A reverse proxy is the box in front that forwards inward. L4 or L7 says what that box may read.
+An **L4 proxy** operates at the transport layer and only sees connection metadata: source and destination IP addresses and ports. An **L7 proxy** operates at the application layer and can read the HTTP host and URL path. An **API gateway** is an L7 entry point that goes a step further by authenticating the caller, enforcing rate limits, and then forwarding the request. Finally, a **reverse proxy** is the general term for any front-facing box that accepts external traffic and forwards it inward; whether it is L4 or L7 determines what it can inspect.
 
-A tiny example: browser, L4 proxy, gateway, and fee service is 3 hops. Browser straight to the fee service is 1 hop. The extra hops are 2.
+To keep the math concrete: a path from browser → L4 proxy → API gateway → fee service takes 3 hops, whereas a direct call from the browser to the fee service takes 1 hop — a difference of 2 extra hops.
 
 ## How it works
 
-### What each hop may see
+### What each hop can inspect
 
-The long path in this lesson is fixed so you can count it. The browser opens a connection to the L4 proxy. That is hop 1. The proxy forwards the connection to the gateway. That is hop 2. The gateway calls the fee service. That is hop 3. A direct call skips the proxy and the gateway, so the path is 1 hop. Three minus one is 2 extra hops.
+The 3-hop path in this lesson gives us a fixed baseline to count network overhead. First, the browser opens a TCP connection to the L4 proxy (hop 1). Next, the L4 proxy forwards that connection to the API gateway (hop 2). Finally, the gateway calls the upstream fee service (hop 3). By contrast, a direct call skips both intermediaries and hits the service in 1 hop, saving 2 hops.
 
-Each hop is 2 ms in this lesson, a made-up network time so the count has a unit. Three hops are 6 ms. One hop is 2 ms. Change the per-hop time to 5 ms and the same paths are 15 ms and 5 ms. The 2 ms is a lesson time. The 6 ms is 3 times that time. Say 3 and 1 before you say 6 and 2.
+If we assume each network hop adds 2 ms of latency, the 3-hop path takes 6 ms while the 1-hop direct path takes 2 ms. If your network has 5 ms hops instead, those same paths take 15 ms and 5 ms. Always state the hop count (3 vs 1) before multiplying by your per-hop latency assumption.
 
-The L4 hop may read the source address, the destination, and the ports. It may pass the connection onward. It does not read `/fee` or `/card`, because it does not look at the path. Asking an L4 proxy to send fee calls one way and card calls another asks it for a fact it does not hold.
+Because the L4 proxy only inspects source/destination IPs and ports, it cannot read `/fee` or `/card` in the URL. Asking an L4 proxy to route `/fee` traffic to one backend and `/card` traffic to another is asking for application-layer data it never parses.
 
-The gateway is the hop that has the path. It can send `/fee` to the fee service and `/card` to the card service. On top of that path it checks a token and applies a limit. Where that limit's counter lives is the next chapter. Here the gateway is the place the check can sit, once, in front of the services. A plain L7 proxy can split the path and still skip the token. The gateway is that proxy plus the check.
+The API gateway, on the other hand, terminates HTTP and sees the full path. It can route `/fee` to the fee service and `/card` to the card service, while also validating the caller's token and enforcing rate limits. While a plain L7 proxy can split traffic by path without checking auth, an API gateway centralizes both routing and security checks in one place in front of your services.
 
-### The direct path
+### The direct path trade-off
 
-The direct path is 1 hop and 2 ms in this lesson. The fee service checks the token itself, because the gateway was skipped. The card service needs the same check if a caller can reach it directly. You saved 2 hops and copied the check. The long path spends those extra hops so the token and the limit live in one place. At 2 ms a hop, those 2 extra hops are 4 ms.
+The 1-hop direct path takes only 2 ms in our baseline, saving 2 hops (4 ms). However, because the gateway is bypassed, the fee service must validate the auth token itself — and so must the card service, or any other service exposed directly to callers. You trade 2 extra hops of latency on the long path to keep authentication and rate limiting in a single place rather than duplicating them across every service.
 
-A reverse proxy is that front box. With only the connection it is the L4 hop. With the path and the token it is the gateway. The load balancer chapter already printed the spread 4, 3, and 3. This chapter says what each hop may read.
+Remember that "reverse proxy" simply describes the front-facing role: if it only forwards connections by IP and port, it acts as an L4 hop; if it inspects paths and validates tokens, it acts as an API gateway. (The load-balancer spread of 4, 3, and 3 from the previous chapter still applies behind these doors; this chapter focuses on what each hop is allowed to read.)
 
 :::diagram
 title: The gate, the path, and the token

@@ -10,27 +10,27 @@ code: none
 
 ## Why it matters
 
-Fee screen tab bigadti hai jab facts galat shape mein baithe hon. Interviewer SQL pe join aur transaction sunna chahta hai, aur document ya wide row pe ek key. Asli job mein screen student, fee head, aur receipt saath dikhati hai. Is lesson mein ek SQL row 400 bytes hai, isliye teen rows 1200 bytes hain. Us student key ka document usi slip ki ek read hai. Yeh sizes assumptions hain. Yeh lesson input hain, aur kisi company ka traffic nahi hain.
+Fee screen tab gadbad karti hai jab data galat shape mein store ho. Interview mein agar aap SQL chunte ho to interviewer join aur transaction sunna chahta hai, aur agar document ya wide row chunte ho to single-key access. Asli application mein fee screen ek student, uska fee head, aur receipt ek saath dikhati hai. Is lesson ke model mein ek SQL row 400 bytes ki hai, to teen rows milkar 1,200 bytes banti hain, jabki `student_id` key wala document wahi slip ek hi read mein de deta hai. Yeh sizes access patterns compare karne ke liye assumptions hain, kisi production database ka measured traffic nahi.
 
 ## Definition
 
-SQL facts ko tables mein rakhta hai aur unhe ek transaction ke andar join kar sakta hai. Document ek key ke neeche ek document rakhta hai. Wide row ek row key ke neeche kai cells rakhti hai. Aap SQL tab chunte ho jab screen ko join chahiye aur commit ek se zyada row ko cover kare. Aap document ya wide row tab chunte ho jab har read aur write usi ek key se ho.
+**SQL** facts ko tables mein rakhta hai aur ek hi atomic transaction ke andar unhe join kar sakta hai. **Document store** ek key ke neeche poora nested record rakhta hai, jabki **wide-row store** ek row key ke neeche kai columns (cells) rakhta hai. SQL tab chuno jab screen ko join chahiye ya ek se zyada rows ek saath commit karni hon; document ya wide row tab chuno jab har read aur write usi ek key ke through aata ho.
 
-Chhota example: is lesson mein ek SQL row 400 bytes hai. Teen rows 1200 bytes hain, aur read join hai. Usi slip ka document bhi 1200 bytes hai, taaki barabar size join ko hi farq chhod de.
+Chhota sa example dekhein: is lesson mein ek SQL row 400 bytes ki hai, isliye teen joined rows 1,200 bytes ki hoti hain. Usi slip ka document bhi 1,200 bytes ka maana gaya hai taaki barabar size hone par comparison sirf join aur single-key read ke farq par rahe.
 
 ## How it works
 
 ### Join aur transaction
 
-Fee screen ko teen facts chahiye. Student kaun hai. Kaun sa fee head due hai. Kaun si receipt likhi gayi. SQL mein yeh teen rows hain. Aap unhe student id pe join karte ho. Is lesson ke bytes 400 plus 400 plus 400 hain, matlab 1200. Join isliye dete ho kyunki receipt tab aani chahiye jab fee row uske saath move kare. Ek transaction fee update aur receipt insert ko saath commit karta hai. Commit fail ho to dono waise hi rehte hain. SQL shuru karne ki yahi wajah hai.
+Fee screen ko teen cheezein chahiye: student kaun hai, kaun sa fee head due hai, aur kaun si receipt issue hui hai. SQL mein yeh teen alag rows hoti hain jinhe aap `student_id` par join karte ho. 400 bytes per row ke hisaab se kul size `400 + 400 + 400 = 1200` bytes hota hai. Aap is join ki cost isliye dete ho kyunki receipt tabhi dikhni chahiye jab fee balance bhi uske saath update ho—ek hi transaction fee update aur receipt insert ko saath commit karta hai, aur agar commit fail ho jaaye to dono roll back ho jaate hain. SQL se shuru karne ki yahi sabse badi wajah hai.
 
-200 bytes pe teen rows 600 hain. 400 pe 1200 hain. 400 lesson assumption hai, aap use badal sakte ho. 1200 se pehle 400 bolo, warna agla input dubara nahi chalega. 1200 row sizes ka yog hai. Yeh lesson size hai, aur yeh database vendor ke page size se alag hai.
+Agar row size 200 bytes hoti, to teen rows 600 bytes ki banti; 400 bytes par yeh 1,200 bytes hain. Hamesha 1,200 bolne se pehle 400 byte wala assumption batao taaki input badalne par hisaab saaf rahe. Dhyan rahe ki 1,200 bytes sirf teen lesson rows ka jod hai, kisi database vendor ke internal page size se iska koi lena-dena nahi.
 
 ### Ek key
 
-Document store student, fee head, aur receipt ko ek document ke andar rakhta hai. Key student id hai. Read ek key hai. Is lesson mein document bhi 1200 bytes hai, isliye claim shape ka hai. Join nahi hai. Concession note document pe aa sakta hai, nayi table ke bina. Jo payment alag ledger ko bhi update kare, woh do keys hain. Is lesson mein un do keys ke paar ek commit nahi milta. Jab wahi commit point ho, aap SQL pe rehte ho.
+Document store mein student, fee head, aur receipt sab kuch `student_id` key ke neeche ek hi document mein rehta hai, isliye slip nikalna bina join ke ek single-key read hai. Is lesson mein document bhi 1,200 bytes ka hai, to farq sirf data ki shape ka hai—aap bina nayi table banaye document mein ek concession note bhi jod sakte ho. Lekin agar payment ke saath ek alag ledger record bhi update karna ho, to woh do keys ho jaati hain, aur is lesson ke document model mein un dono keys ke paar ek atomic commit nahi milta. Jahan aisa multi-key commit zaroori ho, wahan SQL hi sahi rehta hai.
 
-Wide row student id ko row key rakhti hai aur har month ko cell. Is lesson mein 12 month cells hain. Aap ek key kholte ho aur saal dikh jaata hai. Jo sawal month se shuru ho, jaise har student jisne May mein pay kiya, woh row keys chalta hai. Woh sawal SQL maangta hai, jahan month join ya baad ka index ho sake. Yahan test yeh hai ki aap us ek key se enter karte ho ya nahi.
+Wide-row store `student_id` ko row key banata hai aur har mahine ko ek cell ke roop mein rakhta hai—is lesson mein 12 month cells hain. Ek key kholte hi aapko us student ka poora saal dikh jaata hai. Par agar sawaal student ke bajaye mahine se shuru ho (jaise "May mein fee bharne wale saare students dikhao"), to database ko saari row keys scan karni padengi. Aise sawaal ke liye SQL behtar hai, jahan month par index ya join lag sakta hai. Asli test bas itna hai ki kya aapka har access path usi ek primary key se shuru hota hai.
 
 :::diagram
 title: Teen cards ya ek slip

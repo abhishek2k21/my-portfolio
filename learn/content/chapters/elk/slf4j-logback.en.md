@@ -8,23 +8,19 @@ tags: [slf4j, logback, logging, java]
 
 ## Introduction
 
-SLF4J is a logging API, which means your code depends on a logger interface. Logback is one implementation of that API, and it formats a line from a pattern. This site has no Logback jar, so the runnable programs use java.util.logging and a tiny hand-rolled logger. Docs: [Logger](https://docs.oracle.com/en/java/javase/21/docs/api/java.logging/java/util/logging/Logger.html). Read the line out loud and point at the level and the message separately, because they do different jobs.
+SLF4J is a logging facade (API) that your application code calls, while Logback is an underlying implementation that formats and writes each log line according to a pattern. Because this site does not bundle the Logback JAR, the runnable programs use `java.util.logging` and a tiny hand-rolled logger instead—see the JDK [Logger](https://docs.oracle.com/en/java/javase/21/docs/api/java.logging/java/util/logging/Logger.html) docs for details.
 
-Both programs print a correlation id. A correlation id is the name of one request, such as ord-1042, so you can find every line from that request together. It is not a real order id from Swiggy. It is a placeholder for the lesson. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
+Both programs print a correlation ID (`ord-1042` or `pay-77`), which ties together every log line belonging to a single request. These are lesson placeholders rather than real Swiggy order IDs.
 
 ## 1. API and implementation
 
 ### 1.1 Two jars, one habit
 
-Your business code asks SLF4J's LoggerFactory for a logger. Which implementation sits on the classpath is a runtime choice. That classpath is not on this page, so we show the same idea with the JDK logger: level, id, and message. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
-
-If you keep Logback and another implementation together, you get a binding warning and the line can go to the wrong place. Keep one implementation. The choice here is the JDK, because it does not ask for an extra download. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Your business logic asks SLF4J's `LoggerFactory` for a logger, and whichever binding sits on the runtime classpath handles the output. Never put both Logback and another SLF4J implementation on the classpath together, or SLF4J will emit a binding warning and logs may route to the wrong destination. Here we use the built-in JDK logger so no extra JAR download is needed.
 
 ### 1.2 The pattern
 
-The Logback pattern %level cid=%X{cid} %msg is a common shape. %X{cid} comes from MDC, a small map on the request thread. We do not run MDC in the program, because that class is in Logback. The hand-rolled line prints cid directly. The output below is an example. This site did not run a log cluster.
-
-Do not make the pattern so long that the message disappears. Level, cid, service, and message are enough at the start. Keep a stack trace only on ERROR, not on every INFO. The sample XML shows that shape and does not run. The docs link is there so you can check a field name yourself.
+A standard Logback pattern like `%level cid=%X{cid} %msg` pulls `cid` from MDC (Mapped Diagnostic Context), a thread-local map for the active request. Because MDC belongs to the Logback library, our hand-rolled program prints `cid` directly. Keep your pattern concise—`level`, `cid`, `service`, and `msg` are enough—and save stack traces for `ERROR` lines rather than every `INFO`.
 
 This is a hand-rolled logger. The site does not ship a Logback jar, so the program prints one line directly.
 
@@ -48,15 +44,13 @@ INFO cid=ord-1042 order placed
 
 ### 2.1 Hand-rolled line
 
-CorrLog joins a string and calls println. It is not a framework. It shows that the line should contain the id. The output is exact: INFO cid=ord-1042 order placed. There is no time, so the test stays stable. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-
-In a real app, do not join this string by hand in every place. Use the API. The lesson joins it by hand so you can see the shape of the line without hiding inside a library. Move on when you can say the level order without looking back at the file.
+`CorrLog` concatenates a string and calls `System.out.println` to produce `INFO cid=ord-1042 order placed`, omitting a timestamp so the output stays deterministic. In a real application, always use a logging API rather than concatenating strings by hand—we only do it here so the log format stays transparent without hiding behind a library.
 
 ### 2.2 java.util.logging
 
-JulLine uses Logger.getLogger and turns parent handlers off, or an extra default line can also appear. The custom Formatter writes only the level and the message. StreamHandler buffers, so flush is required. Read the line out loud and point at the level and the message separately, because they do different jobs. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+`JulLine` obtains a logger via `Logger.getLogger("pay")` and disables parent handlers so the default console handler does not print a duplicate line. Its custom `Formatter` outputs only the level and message, and `handler.flush()` ensures buffered output appears immediately.
 
-SimpleFormatter adds a date, which changes every run. That is why this example does not use it. The output is INFO cid=pay-77 captured. pay-77 is also a placeholder correlation id, not a real payment id. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
+We skip `SimpleFormatter` because it prepends a changing timestamp on every run. The output `INFO cid=pay-77 captured` uses `pay-77` purely as a placeholder correlation ID.
 
 This is java.util.logging, which ships with the JDK. The formatter skips the time, so the output stays stable.
 
@@ -97,29 +91,21 @@ INFO cid=pay-77 captured
 
 ### 3.1 No secrets
 
-A log line is often visible to many people and it stays in backups. Do not write a card number, a password, an OTP, or a whole customer body. An order id and a service name are enough. There is no sample of real customer data here. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
-
-If you want the whole JSON on debug, keep that only on a local machine and keep production at INFO. Do not leave DEBUG as the default. The next chapter has the order of levels. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Log lines are visible to many engineers and persist in long-term backups, so never log card numbers, passwords, OTPs, or full customer payloads—an order ID and service name are enough. If you need full JSON payloads while debugging, keep `DEBUG` enabled locally and leave production at `INFO`.
 
 ### 3.2 One line, one event
 
-Every important event should have one line: order placed, payment captured, or an error. Do not stuff ten events into one line. Later, Elasticsearch will treat that line as a document. For now it is only text, not a document. The output below is an example. This site did not run a log cluster.
-
-Keep the message stable so a search can find it. 'something broke' finds nothing useful. 'order placed' does. Keep the id like a separate field, not hidden in the middle of the message, until you write structured JSON. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Emit one log line per key event—such as `order placed`, `payment captured`, or an error—rather than cramming ten events onto a single line. Keep messages consistent so searches work reliably (`"order placed"` is searchable, whereas `"something broke"` tells you nothing), and keep `cid` as its own distinct field.
 
 ## 4. Read the XML
 
 ### 4.1 Appender and root
 
-In the XML, the STDOUT appender writes to the console. The root level is INFO, so DEBUG does not go out by default. The pattern asks for level, cid, and message. This file works when Logback is on the classpath. It is not here. A correlation id belongs on every line, not only on an error.
-
-The example output shows the XML pattern, not a live log. The runnable programs have their own output fences, and those really run. Do not mix the two. The XML is an example. The Java output is verified. Move on when you can say the level order without looking back at the file.
+In `logback.xml`, the `STDOUT` appender writes to the console, and `<root level="INFO">` filters out `DEBUG` logs by default. While the XML config itself does not run here, the two Java programs above are actually executed and verified.
 
 ### 4.2 Layout docs
 
-The list of pattern tokens is on [Logback layouts](https://logback.qos.ch/manual/layouts.html). %X is MDC. %n is a new line. Those tokens are enough. You do not need to memorize the whole layout page. Read the line out loud and point at the level and the message separately, because they do different jobs. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-
-When you add the jar later, the shape of the line should stay the same: level, cid, message. Changing the library should not make the id disappear. In a test, assert one line, not a full timestamp. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
+You can check all pattern tokens in [Logback layouts](https://logback.qos.ch/manual/layouts.html), where `%X` reads from MDC and `%n` adds a newline. When you later add the real Logback JAR, keep the same `level`, `cid`, `message` shape, and in unit tests assert a single log line rather than a full wall-clock timestamp.
 
 ## 5. Commands and config
 

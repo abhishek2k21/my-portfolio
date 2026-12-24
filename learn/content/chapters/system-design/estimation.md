@@ -9,19 +9,19 @@ code: none
 
 ## Why it matters
 
-Bina number ke design database, copy, ya machine count nahi chun sakta. Aapko woh guna dikhana hai jise sunne wala check kar sake. Is lesson mein 1000 users guna 20 actions hai 20000 requests. Yeh measurement nahi hai. 20000 rows guna 500 bytes guna 2 copies hai 20000000 bytes. Assumption badlo aur product badal jaata hai. Yahi skill hai. Asli job mein yeh tab kaam aata hai jab koi pooche kitni disk chahiye. Jo round number aap dubara nikaal na sako, woh sirf unit laga hua andaza hai.
+Bina concrete numbers ke aap kisi design mein database, replication factor, ya machine count justify nahi kar sakte. Aapko aisa simple multiplication dikhana hota hai jise interviewer ya teammate turant check kar sake. Is lesson mein 1,000 users ko 20 actions se multiply karne par 20,000 requests milte hain — yeh koi live measurement nahi, ek baseline assumption hai. Isi tarah 20,000 rows × 500 bytes × 2 copies se 20,000,000 bytes (20 MB) bante hain. Koi bhi assumption badlo to final number bhi badal jaata hai, aur yahi asli skill hai. Real job mein yeh tab kaam aata hai jab koi pooche ki kitni disk ya capacity chahiye — jo round number aap dubara calculate karke na dikha sako, woh sirf ek unit laga hua andaza hai.
 
 ## Definition
 
-Estimation woh guna hai jo aap dikhate ho. Har input ko assumption ka label do.
+Back-of-the-envelope estimation ka matlab hai har input ko clearly assumption bolkar uska multiplication dikhana, na ki hawa mein koi number bol dena.
 
-DailyRequests 1000 ko 20 se guna karta hai aur 20000 print karta hai. Unit bolo. Yeh us period ki requests hain jo aapne maani. Yahan din sirf tab jab aapne kaha ho ki 20 actions roz ki hain. File per second nahi kehti. 86400 se divide mat karo jab tak aap woh step awaaz se na jodo. 86400 ek din ke seconds hain. Bina us sentence ke division galat unit bana deti hai.
+Jaise `DailyRequests` mein 1,000 users ko 20 actions se multiply karke 20,000 requests aate hain. Hamesha unit saaf bolo: yeh requests per day sirf tab hain jab aapne maana ki har user din mein 20 actions karta hai. Requests per second nikaalne ke liye 86,400 (ek din ke seconds) se divide karne se pehle woh step bolkar batao, warna unit galat ho jaayegi.
 
-StorageBytes 20000 rows ko 500 bytes se aur 2 copies se guna karta hai. Print 20000000 hai. 2 primary plus ek replica hai. Teesri copy product badal degi. Replica hatao to copies 1 ho jaati hain. Bytes aadhe hokar 10000000 ho jaate hain. 20000 guna 500 pehle 10000000 hai. Phir guna 2.
+Isi tarah `StorageBytes` 20,000 rows × 500 bytes × 2 copies se 20,000,000 bytes deta hai. Yahan 2 copies ka matlab ek primary aur ek replica hai. Agar teesri copy jodo to total badal jaayega, aur replica hata do to factor 1 reh jaata hai aur storage aadhi hokar 10,000,000 bytes ho jaati hai (pehle 20,000 × 500 = 10,000,000, phir × 2).
 
-Powers of ten hisaab ko checkable rakhte hain. Multiply ke baad round karo. Pehle nahi. Warna aap assumption ko rounding ke andar chhupa dete ho. Pehle chapters ke 2500, 75 ms, aur 5 tokens wahi aadat the. Input ka label. Operation chalao. Print padho.
+Powers of ten use karne se hisaab check karna aasaan rehta hai. Hamesha multiply karne ke *baad* round karo, pehle nahi, kyunki inputs ko pehle hi round karne se asli assumptions chhup jaati hain. Pichhle chapters mein bhi humne 2,500, 75 ms, aur 5 tokens ke saath yahi tarika rakha tha: har input ko label karo, calculation chalao, aur result padho.
 
-Requirement yeh hai. Aap machine count ya disk size ko un inputs se bacha sako jo sunne wala badal sake. Yeh kisi company ka traffic nahi hai.
+Asli goal simple hai: aap apne machine count ya disk size ko aise inputs se defend kar sako jinhe sunne wala badal kar test kar sake — yeh kisi ek company ka asli traffic nahi hai.
 
 ## Example
 

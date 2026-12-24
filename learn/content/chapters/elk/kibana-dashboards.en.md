@@ -9,65 +9,61 @@ tags: [kibana, dashboard, saved-search, logs]
 
 ## Introduction
 
-A dashboard is a saved page of panels: a table, a time chart, or a filter. The page saves you from asking the same question again. The sample has only the columns of a saved search, no chart number. IRCTC's live dashboard is not here. A correlation id belongs on every line, not only on an error.
+A Kibana dashboard is a saved page of panels—such as tables, time charts, or filters—that saves your team from rebuilding the same query during every outage. Our sample shows only the columns of a saved search without any chart numbers or live IRCTC dashboard data, and remember to include a correlation ID on every log line.
 
-The columns are @timestamp, level, service, cid, and msg. Those are field names, not counts. The sort is timestamp descending, which means a newer line on top, but it does not say how many lines exist. No top-10 error count was invented. Move on when you can say the level order without looking back at the file.
+The selected columns are `@timestamp`, `level`, `service`, `cid`, and `msg`, which are field names rather than hit counts. Sorting by `@timestamp` descending puts the newest log lines at the top, without inventing any top-10 error counts.
 
 ## 1. A page, not a number
 
 ### 1.1 Panels
 
-A table is enough at the start. Build a chart when you know which field you want to count. A chart without a question is only color. This lesson has no chart, so no number has to be invented. Read the line out loud and point at the level and the message separately, because they do different jobs.
+A simple log table is plenty when starting out; build a chart only after you know which field you want to aggregate, because a chart without a clear question is just decoration. This lesson intentionally omits charts so no fake numbers are invented.
 
-You pin a panel on a dashboard so the team sees the same page. A pin does not freeze the data. When the time picker changes, the panel asks for new data. There is no picker result here. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
+Pinning a panel to a dashboard lets your whole team view the same layout, though a pin does not freeze the underlying data—whenever the time picker changes, the panel re-queries your index.
 
 ### 1.2 Columns
 
-From the timestamp you see order. From cid you gather one request's lines. From msg you read the event. level and service sit in the middle so ERROR and checkout show. Five columns are enough. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+`@timestamp` gives you chronological order, `cid` groups all lines for one request, `msg` shows the event text, and `level` and `service` sit in the middle so `ERROR` and `checkout` stand out immediately. Five columns are enough.
 
-Do not make a card number or a body into a column. That field should not be in the log at all. A dashboard shows it to even more people. The sample has no such columns. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Never add card numbers, passwords, or raw customer bodies as columns—those fields should not be logged in the first place, and a shared dashboard exposes them even more widely.
 
 ## 2. Saved search JSON
 
 ### 2.1 What is in the file
 
-The JSON attributes hold a title, columns, and a sort. The title says lesson filter. There are no hits, no total, and no aggregations. The example output says the same: columns only. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Inside `attributes`, the JSON defines `title`, `columns`, and `sort`, with no `hits`, `total`, or `aggregations`. The example output confirms that it shows columns only.
 
-This is not a full Kibana saved-object export. That file is long and has ids. We kept a small shape so you see columns, not an internal id. There is no Kibana internal stat. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+This is a simplified shape rather than a full Kibana saved-object export (which includes internal IDs and metadata) so you can focus directly on the columns.
 
 ### 2.2 Title is not a claim
 
-The title is Checkout errors, lesson filter. That does not mean a page of IRCTC checkout errors. The company box is only the homepage. Their incident numbers are not here. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-
-Use your own title when you save, such as demo checkout errors. Do not put a joke title on a shared dashboard. The name should tell the question. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The title `"Checkout errors, lesson filter"` is purely a static label rather than a live IRCTC error dashboard. When you save your own search, give it a clear, descriptive title like `demo checkout errors` instead of an inside joke.
 
 ## 3. How you use it
 
 ### 3.1 One question
 
-Write the question: what are the lines for this cid. Then keep those columns. A second question, such as how many errors per minute, is another panel, and you build it when you have data. There is no data now, so there is no second panel. Read the line out loud and point at the level and the message separately, because they do different jobs.
+Start with one clear question—"what are the log lines for this `cid`?"—and keep only the columns that answer it. A second question, such as errors per minute, belongs in a separate panel once you have real data.
 
-Nobody reads a dashboard with too many panels. A table of five columns first. When the team opens it daily, add a chart. The chart's number will be yours, not the course's. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Nobody reads a cluttered dashboard packed with dozens of panels. Start with a five-column table, and add a chart once the team uses it daily.
 
 ### 3.2 Refresh
 
-Auto refresh can run the query every 5 seconds. That is load on a cluster. There is no 5 second rule in the lesson. During an incident, use a short refresh, then turn it off. There is no load number here. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+Auto-refresh can re-run queries every 5 seconds, which puts continuous load on your cluster—there is no universal 5-second rule, so turn on short refresh only during an active incident and turn it off afterward.
 
-The last 15 minutes is a UI choice, as in the previous chapter. Do not write it as a result of this dashboard. The sample JSON has no time range at all. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Time ranges like "last 15 minutes" are UI choices rather than dashboard results, and this sample JSON omits a time range completely.
 
 ## 4. Read the JSON
 
 ### 4.1 Three keys
 
-The file is small. Three things sit inside attributes. The example output says columns only. If you see a hits key in some export, do not expect it here. We left it out. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The file is concise, with three keys under `attributes`, and the example output confirms there is no `hits` key or hit count.
 
-The sort is an array: timestamp and desc. Desc means newest first. Asc is the reverse. The sample keeps desc because in logs you look at the latest. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The `sort` array uses `["@timestamp", "desc"]` so the newest log lines appear first, whereas `asc` puts the oldest first.
 
 ### 4.2 Later chart
 
-When you build a chart, the aggregation runs on your data. Do not attach that number to this course in a screenshot. The lesson ends here: columns, sort, and a question. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-
-Lens is Kibana's chart tool. Learn it later. First you should be able to find a cid from the table. A chart without the table is blind. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+When you build charts later in Kibana Lens, aggregations run on your own cluster data—never paste those live numbers back into this static course. Always master finding a `cid` in the table first, because a chart without the underlying log table leaves you blind.
 
 ## 5. Commands and config
 

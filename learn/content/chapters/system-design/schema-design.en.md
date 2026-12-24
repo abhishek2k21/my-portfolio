@@ -10,33 +10,33 @@ code: none
 
 ## Why it matters
 
-An extra column on the wrong row slows every read. An interviewer asks what the primary key is. And which write should not sit with that key. Where you'll see this in a real job is a short-code row that exists only for the redirect. If the click count is on that same row, every GET becomes a write. This is a lesson assumption. The redirect needs 1 read. The click count needs 1 separate write. Joining both on one row puts 2 pieces of work on one request.
+Putting an extra column on the wrong row slows down every read. In an interview, you will often be asked what the primary key should be and which writes do not belong alongside that key. A common real-world example is a URL shortener's short-code row, which exists solely to serve redirects. If you store the click count on that same row, every `GET` redirect turns into a database write. Under this lesson's model, a redirect needs 1 read, whereas a click count needs 1 separate write—combining both on a single row forces 2 units of work onto every request.
 
 ## Definition
 
-Schema design is the choice of which fact lives on which row, and which key finds that row. The primary key is the column that finds one row directly.
+Schema design is the decision of which fact lives on which row, and which key is used to look up that row. The **primary key** is the column that uniquely identifies and locates a single row directly.
 
-In this lesson the first row holds the code and the long URL. The primary key is the code. The click count is not on that row. It is a separate stream. A stream is one event after another, not an update of this same row.
+In this lesson, the primary table row holds only the short code and the long URL, with the code as the primary key. The click count does not live on that row; instead, it goes into a separate event stream, where each click is appended as a new event rather than updating the redirect row in place.
 
-Here is the small arithmetic. The redirect is 1 read. If the count is on that same request, there is 1 read and 1 write. The count of work is 2. Those are not milliseconds. They are a count of work. The user asked only for the redirect. The second design makes that user wait for a write.
+The arithmetic is straightforward: a redirect on its own is 1 read, while updating the count on the same request turns it into 1 read and 1 write—2 units of work. Those numbers represent units of work, not milliseconds. Since the user only asked for a redirect, putting the count on the hot row forces them to wait behind a write lock.
 
 ## How it works
 
 ### Keep the hot row small
 
-The job of the redirect is to turn a code into a long URL. The primary key is the code. The row holds the long URL. The user id, the campaign, and the click count are not on this row. Those columns make every read fatter. The click count wants an update on every GET. A lock sits on that row. The next reader waits.
+The redirect path has one job: turn a short code into a long URL. With the code as the primary key, the row only needs to store that long URL. Columns like the user ID, campaign name, and click count do not belong on this row because they make every read heavier. Worse, updating the click count on every `GET` places a write lock on the row, forcing concurrent readers to wait.
 
-In this lesson a request with no count is 1 read. If the count is on that same request, it is 1 read and 1 write. That is 2 pieces of work. Do not read `2` as time. It is a count of work. 1000 clicks are 1000 extra writes when the count is on the row. On a separate stream those same 1000 events exist. The redirect does not wait for them.
+Under this lesson's model, a redirect without an inline counter is 1 read, whereas tracking the count on the same row takes 1 read and 1 write—2 units of work (not milliseconds). Across 1,000 clicks, storing the count on the row triggers 1,000 extra writes on the redirect path. On a separate stream, those same 1,000 click events still happen, but the redirect itself never waits for them.
 
-Send the click event on a separate stream. The code and one increment. That stream can build the count later. A dashboard can be 1 minute old. The redirect cannot sit behind an old lock. The user wants the URL. Not the count. Return GET 302 while the row holds the URL. Whether the count has updated or not.
+Instead, emit each click event—just the code and an increment—to a separate stream so an analytics pipeline can aggregate the totals asynchronously. A dashboard can easily lag by a minute, whereas a redirect cannot sit behind a row lock. The user wants the destination URL, not the analytics count, so return `GET 302` immediately from the URL row regardless of whether the counter has updated yet.
 
 ### The key and a second table
 
-If a user wants their own links, keep a second table. User id and code. Do not join the user onto the redirect row. Otherwise every public GET touches that join. The person who clicks does not need the user's name. The index on that second table is the user id. The index on the first table is the code. That is already the primary key.
+When a user wants to view a list of their own links, store that mapping (`user_id` and `code`) in a second table instead of joining the user onto the redirect row. Otherwise, every public `GET` redirect pays the cost of a join even though the person clicking the link does not need the creator's name. The second table is indexed by `user_id`, while the first table is already indexed by `code` as its primary key.
 
-Do not keep a large column, such as a full header dump, on this row. Give it a pointer in a blob store, if you ever need it. This lesson does not count that pointer. It only says the hot path stays small.
+Similarly, avoid storing large blobs—such as a full HTTP header dump—on the hot row. If you ever need that data, store a pointer to a blob store instead. This lesson does not count that pointer lookup; the main principle is keeping the hot path small.
 
-Read it again. The code is the key. The URL is the value. The count is an event. The user is a second table. Four things, four places. If you keep two jobs in one place, the GET and the write meet on one lock. A late dashboard is fine. A late redirect is wrong.
+To recap the separation: the code is the key, the URL is the value, the click count is an event, and the user-to-links mapping lives in a second table. Keeping four distinct concerns in their proper places prevents `GET` reads and counter writes from colliding on the same lock. A slightly delayed dashboard is fine; a slow redirect is not.
 
 | | redirect row | click stream |
 | --- | --- | --- |

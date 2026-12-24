@@ -9,65 +9,65 @@ tags: [elasticsearch, index, mapping, keyword]
 
 ## Introduction
 
-Elasticsearch JSON documents store karta hai aur unhe search karne deta hai. Index documents ka collection hai, table jaisa soch sakte ho lekin rows JSON hoti hain. Ek log line ek document ho sakti hai. Docs: [index basics](https://www.elastic.co/docs/manage-data/data-store/index-basics). Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Elasticsearch JSON documents ko store karta hai aur unhe fast search ke liye index karta hai. Index documents ka collection hota hai—ek database table jaisa, jahan har row ek JSON object (jaise ek log line) hoti hai—jiske baare mein aap [index basics](https://www.elastic.co/docs/manage-data/data-store/index-basics) mein padh sakte ho. Yahan sab kuch seekhne ke liye static example hai, koi live cluster nahi.
 
-Mapping fields ka type batati hai. Sample mein cid, level, aur service keyword hain, matlab exact match. msg text hai, matlab words. @timestamp date hai. Koi document count, shard count, ya cluster color yahan live reading ki tarah nahi diya gaya. Amazon ka homepage company box hai, unka cluster nahi. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya.
+Mapping har field ka data type batati hai: sample mein `cid`, `level`, aur `service` exact match ke liye `keyword` hain, `msg` word search ke liye `text` hai, aur `@timestamp` `date` hai. Yahan koi document count, shard count, ya cluster health color measure nahi kiya gaya hai, aur Amazon box sirf homepage reference hai.
 
 ## 1. Index and document
 
 ### 1.1 Two nouns
 
-Index ka naam app-logs ho sakta hai, lesson ke liye. Document woh JSON hai jisme cid aur msg hain. Field cid us document ki key hai. Yeh teen shabd mix mat karo. Index file system ka folder nahi hai jo aap SSH karke kholte ho. Docs link isliye hai taaki field ka naam aap khud check kar sako.
+Is lesson mein `app-logs` index ka naam hai, document woh ek JSON log object hai jismein `cid` aur `msg` hain, aur `cid` us document ke andar ek field key hai. In teeno ko mix mat karo—index koi SSH folder nahi hota.
 
-Bahut se documents ek index mein reh sakte hain. Kitne hain, yeh is page nahi batati. Aapka cluster alag hoga. Sample mapping create ka shape hai, filled index nahi. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Ek index mein kai documents reh sakte hain, halanki yeh sample mapping sirf index banane ka structure dikhati hai, koi bhara hua index nahi. Yaad rakho ki correlation ID har log line par hona chahiye, sirf errors par nahi.
 
 ### 1.2 Keyword versus text
 
-cid ko keyword rakho taaki ord-1042 poora match ho, tukdon mein na kate. level aur service bhi keyword, kyunki aap ERROR ya checkout exact chahte ho. msg text hai taaki order aur placed alag words ki tarah mil sakein. Jab aap bina file dekhe level ka order bata sako, tab aage badho.
+`cid` ko `keyword` rakho taaki `ord-1042` jaisi ID poori ki poori exact match ho, hyphen par tukdon mein na bate. `level` aur `service` bhi `keyword` hain taaki `ERROR` ya `checkout` exact mile, jabki `msg` `text` hai taaki `order` aur `placed` jaise alag words search ho sakein.
 
-Agar cid ko text bana doge to exact id search ajeeb ho sakti hai. Type badalna baad mein mushkil hota hai, isliye pehli mapping soch kar likho. Sample yahi choice dikhati hai. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar aap galti se `cid` ko `text` bana doge to exact-ID search ajeeb behave karega, aur data index hone ke baad field ka type badalna mushkil hota hai—isliye shuruat mein hi mapping sahi rakho.
 
 ## 2. Health words, not a reading
 
 ### 2.1 Three colors as names
 
-Elasticsearch health ke naam hain: green, yellow, red. Green ka matlab assigned shards theek maane jaate hain. Yellow ka matlab primary hai lekin koi replica assign nahi. Red ka matlab primary missing hai. Yeh shabd hain. Is page ne koi cluster ping nahi kiya, isliye hum koi color claim nahi karte. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
+Elasticsearch cluster health ke teen status names hote hain: `green` (sabhi primary aur replica shards assigned hain), `yellow` (sabhi primaries hain lekin kuch replicas unassigned hain), aur `red` (koi primary shard missing hai). Kyunki is page ne kisi live cluster ko ping nahi kiya, isliye hum koi health color claim nahi karte.
 
-Shard index ka tukda hai. Replica copy hai. Kitne shards hone chahiye, yeh aapka faisla hai. Sample number nahi deta. Docs padho, yahan se 5 shards copy karke production mat samajhna. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Shard index ka ek hissa hota hai aur replica uski copy. Kitne shards rakhne hain yeh aapke data aur cluster size par depend karta hai—yahan se koi arbitrary number copy karke production mein mat daalna, aur logs mein kabhi secrets ya customer data mat rakhna.
 
 ### 2.2 No invented stats
 
-Document count, search latency, ya disk percent is chapter mein nahi hai. Woh tab bante hain jab cluster chale. Hum chala nahi rahe. Agar kisi slide pe aisa number ho to use lesson assumption samajhna, measurement nahi. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Document count, search latency, aur disk percentage tabhi bante hain jab asli cluster chal raha ho. Slides par dikhne wale numbers ko lesson assumptions samjho, live measurements nahi.
 
-Amazon box ka matlab yeh nahi ki unka search cluster yahan describe hai. Sirf idea hai ki ek badi site logs ko documents ki tarah rakh sakti hai. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Amazon box ka matlab yeh nahi ki unka search cluster yahan describe hai; yeh bas itna dikhata hai ki badi sites logs ko searchable documents ki tarah rakhti hain.
 
 ## 3. Write path
 
 ### 3.1 Create empty
 
-Pehle mapping ke saath index socho, phir documents likho. Bina mapping ke Elasticsearch guess karta hai, aur cid text ban sakta hai. Sample guess pe nahi chhodta. Woh types likhta hai. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Documents likhne se pehle hamesha explicit mapping ke saath index define karo; warna Elasticsearch field types khud guess karta hai aur `cid` ko `text` bana sakta hai. Hamara sample saare types saaf likh deta hai.
 
-Bulk write baad ka topic hai. Abhi ek document ka shape pichle chapter mein hai. Use mapping se match karo: cid keyword, msg text. Extra unknown field se ghabrao mat, lekin secret field mat bhejo. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Bulk write aage ka topic hai; abhi ke liye pichle chapter ke document shape ko mapping se match karo (`cid` as `keyword`, `msg` as `text`), aur kabhi secret fields mat bhejo.
 
 ### 3.2 Localhost later
 
-Is mapping mein URL nahi hai. Cluster address agle chapter ke Filebeat sample mein localhost hai, jo aapka laptop ho sakta hai, production nahi. Yahan sirf types hain. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Is mapping file mein koi cluster URL nahi hai; agle chapter mein Filebeat sample local testing ke liye `localhost` use karta hai, production nahi.
 
-Index name app-logs lesson naam hai. Apna prefix lagana, jaise demo-app-logs, taaki kisi shared cluster pe naam takraaye nahi. Yahan cluster hai hi nahi. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Apne index ka naam `demo-app-logs` jaisa prefix lagakar rakho taaki kisi shared cluster par naam takraye nahi.
 
 ## 4. Read the mapping
 
 ### 4.1 Five fields
 
-properties ke andar paanch fields hain: cid, level, service, msg, @timestamp. Pehli teen keyword, msg text, timestamp date. Example output yahi types dohraata hai. Koi acknowledged true ka live response nahi, kyunki API call nahi hui. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
+`properties` ke andar paanch fields hain: `cid`, `level`, aur `service` (`keyword`), `msg` (`text`), aur `@timestamp` (`date`). Example output inhi types ko confirm karta hai, bina kisi live API `acknowledged` response ke.
 
-JSON strict hai. @timestamp ko quotes mein rakha gaya hai kyunki naam mein @ hai. Copy karte waqt quotes mat hata dena. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+JSON syntax strict hota hai, aur `@timestamp` ko `@` ki wajah se quotes mein rakha gaya hai—copy karte waqt quotes mat hatana.
 
 ### 4.2 What you change
 
-Index ka naam badalna aasan hai. cid ka type badalna baad mein mehnga hai. Isliye keyword ko text mat kar dena sirf experiment ke liye agar aap us index mein data daal chuke ho. Sample khaali mapping hai. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Index ka naam badalna aasan hai, lekin data aane ke baad `cid` ka type badalna mehenga aur mushkil hota hai, isliye use experimental taur par mat badlo.
 
-Koi analyzer ka custom name yahan nahi hai. Default text kaafi hai shuruat mein. Jab search ajeeb lage tab docs padhna, pehle din se custom analyzer mat likhna. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Yahan koi custom analyzer nahi lagaya gaya hai; shuruat mein Elasticsearch ka default text analyzer kaafi hota hai, isliye pehle din se custom analyzer likhne ki zaroorat nahi.
 
 ## 5. Commands aur config
 

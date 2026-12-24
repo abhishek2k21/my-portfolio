@@ -9,65 +9,57 @@ tags: [filebeat, logstash, beats, logging]
 
 ## Introduction
 
-Filebeat is a Beat, a light agent that reads new lines from a file and ships them onward. Logstash can filter in the middle, such as writing missing when cid is empty. The output can be Elasticsearch. Docs: [Filebeat](https://www.elastic.co/docs/reference/beats/filebeat) and [Logstash](https://www.elastic.co/docs/reference/logstash). The output below is an example. This site did not run a log cluster.
+Filebeat is a lightweight Beat agent that tails log files for new lines and ships them forward, while Logstash acts as a middle-tier pipeline that can filter or enrich events—such as tagging missing `cid` values—before sending them to Elasticsearch. You can explore the official [Filebeat](https://www.elastic.co/docs/reference/beats/filebeat) and [Logstash](https://www.elastic.co/docs/reference/logstash) docs, and remember that this site does not start a live log cluster.
 
-The sample host is localhost:9200. That is an example address for a laptop, not a production cluster, and not a Flipkart log host. The path /var/log/app/*.log is an example path too. This page does not start these processes. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In our sample configs, `localhost:9200` and `/var/log/app/*.log` are local laptop examples rather than a production cluster or a Flipkart log host.
 
 ## 1. Ship then filter
 
 ### 1.1 Beat
 
-Filebeat does not read the whole file every time. It remembers how far it read, so a restart adds fewer duplicates. That idea is the registry. The sample has no registry path. You can stay on the default until disk fills. A correlation id belongs on every line, not only on an error.
-
-Do not give a Beat as much logic as Logstash. Its job is to read and send. Keep filters on Logstash. If you treat them as one process, the config gets tangled. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Filebeat does not re-read an entire log file from scratch on every cycle; it tracks its read offset in a registry so restarts avoid shipping duplicates. Keep your Beat lightweight—its job is to read and ship, while heavy parsing and filtering belong in Logstash so the two configs do not get tangled.
 
 ### 1.2 Logstash
 
-Logstash runs in three blocks: input, filter, and output. The sample input is beats on port 5044. The filter says if cid is empty, write missing. The output index is app-logs. This is a pipeline of logs, not a Jenkins pipeline. Read the line out loud and point at the level and the message separately, because they do different jobs.
-
-5044 is a common Beats port. Your production port can differ. Treat it as a lesson number. There are no events per second here. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+A Logstash pipeline is organized into three blocks: `input`, `filter`, and `output`. Our sample listens for Beats on port `5044` (a standard lesson port rather than a fixed production requirement), tags empty `cid` fields as `"missing"`, and writes to the `app-logs` index without inventing any events-per-second throughput.
 
 ## 2. The two files
 
 ### 2.1 Filebeat YAML
 
-filebeat.inputs has type filestream, id app-log, enabled true, and a path. The id is a placeholder so two inputs on one machine do not mix. The path is a glob. The output elasticsearch hosts value is a list. The YAML uses two spaces, not tabs. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+In `filebeat.yml`, `filebeat.inputs` configures a `filestream` input with `id: app-log`, `enabled: true`, and a glob path, using two-space YAML indentation without tabs. The `id` keeps multiple inputs on the same host from colliding.
 
-If you want Logstash in the middle, you write output logstash instead of output elasticsearch. The sample points straight at Elasticsearch so one file stays small. The second file is Logstash. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If you want to route logs through Logstash first, replace `output.elasticsearch` with `output.logstash`; our sample points straight to Elasticsearch to keep the first file concise, and never puts secrets or customer payloads into logs.
 
 ### 2.2 Empty cid filter
 
-The filter adds a field only when cid is empty. Later you can search for missing. The rule from the correlation chapter has become config. No live count of missing is given. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+In `logstash.conf`, the `filter` block adds `cid => "missing"` only when `[cid] == ""`, turning the rule from the correlation-ID chapter into working config so you can search for broken edge propagation later.
 
-mutate add_field can overwrite an existing value if you forget the condition. That is why if cid is empty stays. Without the if, every line becomes missing. Do not remove the condition. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Keeping that `if [cid] == ""` guard is critical: without it, `mutate { add_field ... }` would tag every incoming log line as missing.
 
 ## 3. What not to ship
 
 ### 3.1 Paths
 
-Keep the path to the app log. Do not add /etc or a home directory, or keys can ship too. A glob of *.log is enough when you know the file name. The sample path is an example, not the real path on your server. A correlation id belongs on every line, not only on an error.
+Restrict your input glob to your application log directory (such as `/var/log/app/*.log`) and never point Filebeat at `/etc` or home directories where keys or credentials could be shipped.
 
-A multiline stack trace does not arrive as one line. The Filebeat multiline setting is a later topic. For now, assume the single-line JSON from the earlier chapters. That setting is not here. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Multi-line stack traces require Filebeat's multiline parser, which is covered later; for now, assume single-line JSON logs as in earlier chapters.
 
 ### 3.2 Backpressure
 
-If Elasticsearch is slow, the Filebeat queue fills. The queue sits on disk. If the disk is full, the agent can stall. This page does not give a queue size number. Read the default in the docs and watch your own disk. Read the line out loud and point at the level and the message separately, because they do different jobs.
-
-Logstash can persist too. Do not treat both queues as unlimited. In the lesson it is enough that the shipper retries. Data does not arrive by magic. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+If Elasticsearch slows down, Filebeat buffers events in an on-disk queue, and if the disk fills up, the shipper can stall. Neither Filebeat's queue nor Logstash's persistent queue is unlimited, so monitor disk space and check the docs for default queue sizes.
 
 ## 4. Read both samples
 
 ### 4.1 Order
 
-Read the Filebeat YAML first: input, path, output. Then the Logstash text: input, filter, output. Both mention localhost or app-logs. The example output for both is short: shape accepted, no process started. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+Read `filebeat.yml` from top to bottom—input, path, output—and then read `logstash.conf`—input, filter, output. Both reference `localhost` or `app-logs`, and the example outputs confirm the shapes are valid without starting any daemon.
 
-The YAML parser rejects tabs and anchors. The Logstash file is text, not Groovy, so its braces are not a syntax job. You can still count that input, filter, and output close. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Remember that YAML rejects tabs and unsupported anchors, whereas `logstash.conf` uses its own block-brace syntax where `input`, `filter`, and `output` each open and close cleanly.
 
 ### 4.2 Replace later
 
-After you copy, change the path and the host. Do not leave localhost as a production URL. Do not write a password in the URL. If the host is in the cloud, use a secret store. The sample has no password at all. The output below is an example. This site did not run a log cluster.
-
-The company box is the Flipkart homepage. It is not a claim about their log path. /var/log/app is an example you can change. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Before running these in your own environment, replace `/var/log/app/*.log` and `localhost:9200` with your real log path and cluster address, and store any cloud credentials in a secret store rather than in a URL. The Flipkart card on the homepage is not a claim about their internal log paths.
 
 ## 5. Commands and config
 

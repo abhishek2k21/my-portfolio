@@ -8,17 +8,17 @@ tags: [micrometer, java, counter, metrics]
 
 ## Introduction
 
-Micrometer ek library hai jisse Java app counter, gauge, aur timer record karti hai, aur Prometheus jaise system unhe scrape karte hain. Is site pe micrometer jar nahi hai. Isliye do programs plain Java se wahi idea dikhate hain. Docs: [Micrometer](https://docs.micrometer.io/micrometer/reference/). Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Micrometer ek Java library hai jiske zariye aapka application counter, gauge, aur timer record karta hai, aur Prometheus jaise systems unhe scrape karte hain. Is site par Micrometer JAR maujood nahi hai, isliye do plain Java programs iska core idea model karte hain. Full API ke liye aap [Micrometer](https://docs.micrometer.io/micrometer/reference/) docs dekh sakte ho, aur kisi bhi number ko padhne se pehle metric type zaroor verify karo.
 
-PlainCounter do baar increment karke orders_placed_total 2 print karta hai. 2 code ki choice hai, kisi payment ka live total nahi. PlainTimer checkout_ms 40 print karta hai. 40 bhi code mein likha sample hai. Paytm ka homepage company box hai, unka metric nahi. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki.
+Hamare examples mein `PlainCounter` do baar increment hokar `orders_placed_total 2` print karta hai, jahan `2` sirf code ki ek choice hai, kisi live payment ka total nahi. Isi tarah `PlainTimer` `checkout_ms 40` print karta hai jo ek static sample value hai; Paytm ka card sirf homepage reference hai, aur yahan koi Grafana ya Prometheus process nahi chal raha.
 
 ## 1. Library versus model
 
 ### 1.1 What the jar does
 
-Asli Micrometer mein aap Counter.builder se naam dete ho aur increment call karte ho. Registry us number ko rakhti hai. /metrics pe text nikalta hai. Yahan builder class nahi hai, isliye int variable hai. Comment kehta hai concept-model. Docs link isliye hai taaki metric type ka naam aap khud check kar sako.
+Asli Micrometer mein aap `Counter.builder(...)` se metric ka naam dete ho aur `increment()` call karte ho, jabki registry us value ko store karke `/metrics` par expose karti hai. Yahan builder class nahi hai, isliye humne ek simple `int` variable use kiya hai aur code mein `concept-model` comment lagaya hai.
 
-Concept-model ka matlab yeh code library nahi hai. Woh idea compile karke dikhata hai. Output orders_placed_total 2 exact hai kyunki humne do increment likhe. Koi request aayi nahi. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Concept-model ka matlab bas itna hai ki yeh code bina library JAR ke idea ko compile karke dikhata hai. `orders_placed_total 2` output fixed hai kyunki humne do increments likhe hain—yahan koi live request nahi aayi hai.
 
 Yeh Micrometer counter ka concept-model hai. Asli library ka jar nahi hai. Do increments ke baad total 2 hai, jo humne code mein chuna.
 
@@ -42,17 +42,17 @@ orders_placed_total 2
 
 ### 1.2 Name the same way
 
-Naam orders_placed_total counter ki aadat follow karta hai. Gauge ko total mat bolo. Jab jar aayega tab bhi yahi naam rakhna taaki dashboard na toote. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`orders_placed_total` naam counter ki standard naming habit follow karta hai, isliye kabhi kisi gauge ko `_total` naam mat do. Jab baad mein asli Micrometer JAR add ho, tab bhi yahi naam rakhna taaki aapka dashboard na toote, aur yaad rakho ki SLI ek measurement hai aur SLO ek target.
 
-Label mein order id mat dena. Har order nayi series hai. Id log mein rakho, metric mein nahi. Sample mein label hai hi nahi. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Metric label mein kabhi `order_id` mat daalna, kyunki har naye order se ek nayi time series ban jayegi; aisi high-cardinality IDs hamesha logs mein rakho. Hamare sample mein abhi koi label nahi rakha gaya hai.
 
 ## 2. Timer stand-in
 
 ### 2.1 Count and time
 
-Asli timer count aur total time dono rakhta hai, histogram buckets ke saath. PlainTimer sirf do lines print karta hai: count 1 aur 40 ms. 40 humne choose kiya. Koi checkout time nahi napaa gaya. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Asli Micrometer timer observation count aur total duration dono track karta hai, saath mein histogram buckets bhi rakhta hai. `PlainTimer` sirf do lines—count `1` aur `40 ms`—print karta hai, jo ek fixed sample hai, kisi live checkout ki measurement nahi.
 
-System.nanoTime se farq yahi hai ki nanoTime har run badalta hai. Isliye hum fixed 40 print karte hain. Lesson stable rehti hai. Live latency alag hogi. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Humne `System.nanoTime()` ke bajaye fixed `40` isliye print kiya hai kyunki `nanoTime()` har run par badal jata hai, jabki fixed literal se lesson output stable rehta hai. Metric labels mein secrets ya account IDs kabhi mat daalna.
 
 40 millisecond code mein likha gaya sample hai, kisi live checkout ki measurement nahi.
 
@@ -76,37 +76,33 @@ checkout_ms 40
 
 ### 2.2 Do not graph 40
 
-40 ms ko p99 ya average mat likhna. Woh ek observation bhi nahi hai jo kisi user ne ki ho. Woh literal hai. Graph pe lagate hi woh jhoot ho jaata hai. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`40 ms` ko kabhi `p99` ya average mat likhna, kyunki yeh kisi user ki real observation nahi balki code mein likha ek literal hai. Aise placeholder ko graph par daalne se dashboard galat data dikhane lagta hai.
 
-Jab jar ho, timer.record ek real duration lega. Tab dashboard banao. Abhi concept kaafi hai. Paytm ke payment time ka number yahan nahi hai. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Jab aapke paas asli Micrometer JAR hoga, tab `timer.record(...)` real durations capture karega aur tab aap dashboard bana sakte ho. Abhi ke liye concept samajhna kaafi hai, aur yahan Paytm ke payment time ka koi number nahi hai.
 
 ## 3. Where it meets Prometheus
 
 ### 3.1 Registry
 
-Micrometer registry Prometheus meter registry ho sakti hai jo text banati hai. Port aksar 9464 hota hai, jo pichle chapter ka lesson port tha. Yahan HTTP server nahi chala. Programs sirf stdout pe line dete hain. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Micrometer ka `PrometheusMeterRegistry` aapke metrics ko Prometheus text format mein convert karta hai, jo aksar pichle chapter ke `9464` jaise port par expose hota hai. Yahan koi HTTP server nahi chal raha; programs sirf `stdout` par print karte hain.
 
-Binder, jaise JVM memory, extra metrics laata hai. Sample mein nahi hai. Unhe tab on karo jab dashboard unhe poochhe. Extra series bhi cardinality hai. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+JVM memory jaise binders extra system metrics automatically add kar dete hain, jo is sample mein nahi hain. Unhe tabhi on karo jab aapka dashboard unhe maange, kyunki extra series se cardinality badhti hai.
 
 ### 3.2 Test the increment
 
-Test mein counter ko do baar increment karke 2 assert karo. Time assert mat karo jab tak fixed sample na ho. Yahi PlainCounter karta hai. Random sleep mat daalna. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Unit test mein counter ko do baar increment karke `2` assert karo, bilkul jaise `PlainCounter` karta hai. Tests mein jab tak fixed clock na ho tab tak time assert mat karo, aur random `sleep()` bilkul mat daalna.
 
-Agar output 2 na ho to increment ki ginti dekho, library ko nahi. Yahan library hai hi nahi. Bug aapke loop mein hoga. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Agar output `2` nahi aaye to kisi library ko blame karne ke bajaye apna increment loop check karo—yahan koi library nahi hai, isliye bug loop mein hi hoga.
 
 ## 4. Read the programs
 
 ### 4.1 Counter file
 
-PlainCounter mein comment concept-model hai. Class ka naam file se match karta hai. Output ek line hai. Expected fence wahi line hai. Yeh scrape nahi hai. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-
-Do increments isliye hain taaki 1 aur 2 ka farak dikhe. Ek increment bhi counter hai, lekin do se total clearly badhta dikhta hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`PlainCounter` mein `concept-model` comment hai, class ka naam file se match karta hai, aur expected output wahi ek line dikhata hai. Do increments isliye rakhe gaye hain taaki total ka `1` se `2` tak badhna saaf dikhe.
 
 ### 4.2 Timer file
 
-PlainTimer do println karta hai. 40L Java long literal hai. Use measurement mat padhna. Example output dono lines hain, timestamps ke bina. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
-
-Jab aap asli timer likho, record ke andar ka code wahi hoga jo aap napna chahte ho, println nahi. Abhi println kaafi hai concept ke liye. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+`PlainTimer` do `println` chalata hai jahan `40L` ek Java `long` literal hai, koi live measurement nahi, aur expected output bina timestamps ke dono lines dikhata hai. Asli timer likhte waqt `record(...)` ke andar wahi business logic aayega jise aap measure karna chahte ho, `println` nahi.
 
 ## 5. Commands aur config
 

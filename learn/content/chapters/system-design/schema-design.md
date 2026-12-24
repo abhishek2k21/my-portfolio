@@ -10,33 +10,33 @@ code: none
 
 ## Why it matters
 
-Galat row pe extra column har read ko dheema kar deta hai. Interviewer poochta hai primary key kya hai. Aur kaun sa likhai us key ke saath nahi hona chahiye. Asli job mein short code ki row sirf redirect ke liye hoti hai. Click count usi row pe ho to har GET ek write ban jaata hai. Yeh lesson assumption hai. Redirect ko 1 read chahiye. Click count ko 1 alag write chahiye. Dono ko ek row pe jodna 2 kaam ek request pe laga deta hai.
+Galat row pe extra column rakhne se har read dheema ho jaata hai. Interviewer poochta hai ki primary key kya hogi, aur kaun sa write us key ke saath nahi hona chahiye. Asli system mein iski sabse aam misaal ek URL shortener ki short-code row hai, jo sirf redirect serve karne ke liye hoti hai. Agar aap click count bhi usi row pe rakh doge, to har `GET` redirect ek database write ban jaayega. Is lesson ke model mein redirect ko 1 read chahiye aur click count ko 1 alag write—dono ko ek hi row pe rakhne se har request pe 2 kaam aa jaate hain.
 
 ## Definition
 
-Schema design yeh faisla hai ki kaun sa fact kis row pe rehta hai, aur kaun si key us row ko dhoondhti hai. Primary key woh column hai jis se ek row seedha milti hai.
+Schema design yeh faisla hai ki kaun sa fact kis row pe rahega, aur kaun si key us row ko seedha dhoondhegi. **Primary key** woh column hai jo kisi ek row ko bina bhatke seedha locate karta hai.
 
-Is lesson ki pehli row mein code aur long URL hain. Primary key code hai. Click count us row pe nahi hai. Woh alag stream mein hai. Stream ka matlab ek ke baad ek event hai, isi row ka update nahi.
+Is lesson ki pehli row mein sirf short code aur long URL rehte hain, aur `code` primary key hai. Click count us row pe nahi rehta; woh ek alag event stream mein jaata hai, jahan har click ek naya event append karta hai na ki usi row ko update karta hai.
 
-Chhota hisaab yeh hai. Redirect 1 read hai. Count usi request pe ho to 1 read aur 1 write hain. Ginti 2 hai. Yeh milliseconds nahi hain. Yeh kaam ki ginti hai. User ne sirf redirect maanga. Doosra design use likhne ka wait de deta hai.
+Hisaab bilkul seedha hai: akela redirect 1 read hai, jabki usi request pe count update karne se 1 read aur 1 write—yaani kul 2 kaam—ho jaate hain. Yeh `2` milliseconds nahi, balki kaam ki ginti hai. User ne sirf redirect maanga tha, par doosra design use write lock ke peeche wait karwata hai.
 
 ## How it works
 
-### Garam row chhoti rakho
+### Hot row ko chhota rakho
 
-Redirect ka kaam code se long URL nikalna hai. Primary key code hai. Row mein long URL hai. User id, campaign, aur click count is row pe nahi hain. Woh columns har read ko mota karte hain. Click count har GET pe update maangta hai. Lock us row pe lagta hai. Agle reader wait karta hai.
+Redirect ka kaam sirf itna hai ki code ko long URL mein badle. Jab `code` primary key hai, to row mein sirf long URL hona chahiye. User ID, campaign name, aur click count jaise columns is row pe nahi hone chahiye kyunki yeh har read ko bhaari banate hain. Isse bhi bura yeh hai ki har `GET` pe click count update karne se row pe lock lag jaata hai, aur agle readers ko wait karna padta hai.
 
-Is lesson mein bina count ke request 1 read hai. Count usi request pe ho to 1 read aur 1 write. Yaani 2 kaam. `2` ko time mat samjho. Yeh kaam ki ginti hai. 1000 clicks, 1000 extra writes, yeh tab hai jab count row pe ho. Alag stream pe wahi 1000 events hain. Redirect unka wait nahi karta.
+Is lesson ke hisaab se bina counter wali request 1 read hai, jabki usi row pe count rakhne se 1 read aur 1 write—matlab 2 kaam—hote hain (yeh time nahi, kaam ki ginti hai). 1,000 clicks par inline counter 1,000 extra writes karwata hai. Alag stream pe wahi 1,000 events record hote hain, par redirect unka wait kiye bina nikal jaata hai.
 
-Alag stream mein click event bhejo. Code aur ek increment. Woh stream der se count bana sakti hai. Dashboard 1 minute purana chal sakta hai. Redirect nahi chal sakta purane lock ke saath. User ko URL chahiye. Count nahi. GET 302 tab tak de jab row mein URL ho. Count ka update ho ya na ho.
+Isliye click event (sirf code aur ek increment) ko alag stream mein bhejo taaki analytics pipeline baad mein count jod sake. Dashboard 1 minute purana chal sakta hai, par redirect row lock ke peeche nahi ruk sakta. User ko destination URL chahiye, count nahi—isliye row se URL milte hi turant `GET 302` bhej do, chahe counter update hua ho ya na hua ho.
 
 ### Key aur doosri table
 
-Agar user ki apni links chahiye, doosri table rakho. User id aur code. Redirect wali row ko user se mat jodo. Warna har public GET us join ko chhuyega. Click karne wale ko user ka naam nahi chahiye. Index us doosri table pe user id ka hai. Pehli table ka index code hai. Woh primary key hi hai.
+Jab kisi user ko apne banaye hue links dekhne hon, to `user_id` aur `code` ko ek doosri table mein rakho—user ko redirect wali row pe join mat karo. Warna har public `GET` redirect ko woh join jhelna padega, jabki link click karne wale ko creator ke naam se koi matlab nahi hota. Doosri table pe index `user_id` hoga, aur pehli table pe `code` pehle se primary key ke roop mein indexed hai.
 
-Badi column, jaise poora header dump, is row pe mat rakho. Use blob store ka pointer do, agar kabhi chahiye. Lesson yahan pointer nahi ginata. Woh sirf yeh kehta hai ki garam path chhota rahe.
+Isi tarah, full header dump jaise bade columns ko bhi is hot row pe mat rakho; zaroorat ho to blob store ka pointer rakh lo. Is lesson mein hum us pointer lookup ko nahi gin rahe—asli point bas itna hai ki hot path chhota rahe.
 
-Dobara padho. Code key hai. URL value hai. Count event hai. User doosri table hai. Char cheezein, char jagah. Ek jagah pe do kaam rakhoge to GET aur write ek lock pe milenge. Dashboard der se theek hai. Redirect der se galat hai.
+Seedhi baat yeh hai: code key hai, URL value hai, click count ek event hai, aur user ke links ki list ek doosri table hai. Chaar alag kaamon ko chaar alag jagah rakhne se `GET` reads aur counter writes ek hi lock pe nahi takraate. Dashboard thoda late update ho to chalega, par redirect late nahi hona chahiye.
 
 | | redirect row | click stream |
 | --- | --- | --- |

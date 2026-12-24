@@ -9,65 +9,65 @@ tags: [jaeger, tracing, ui, spans]
 
 ## Introduction
 
-Jaeger traces store karke UI mein span tree dikhata hai. Aap trace id se search karte ho aur dekhte ho kaun sa span slow tha. Docs: [Jaeger docs](https://www.jaegertracing.io/docs/). Google ka homepage company box hai, unka tracing backend nahi. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya.
+Jaeger distributed traces ko store karta hai aur unhe ek web UI mein span tree ke roop mein dikhata hai, jisse aap trace ID search karke dekh sakte ho ki kaun sa span slow tha. Setup details ke liye aap [Jaeger docs](https://www.jaegertracing.io/docs/) dekh sakte ho; Google ka box sirf homepage reference hai, aur is page par Jaeger ya collector start nahi hota.
 
-Is page ne Jaeger start nahi kiya. Koi trace count, jaise 10 hazar per second, nahi diya gaya. trace-demo-1 placeholder hai aur UI mein maujood nahi hai. Collector debug exporter store nahi karta, isliye Jaeger ko alag export chahiye hota hai. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Kyunki yahan Jaeger nahi chal raha, isliye koi trace count (jaise "10,000 per second") nahi diya gaya hai. `trace-demo-1` sirf ek placeholder hai jo kisi UI mein stored nahi hai, aur kyunki pichle chapter ka debug exporter traces store nahi karta, isliye Jaeger ko alag exporter chahiye hota hai. Spans mein kabhi secrets, phone numbers, ya customer data mat daalna.
 
 ## 1. What you look at
 
 ### 1.1 Tree
 
-UI mein root span request hai aur children database ya next service hain. Lamba bar slow span hai. Sample mein koi bar length nahi hai, kyunki koi trace render nahi hua. Idea tree ka hai. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Jaeger UI mein root span incoming request hota hai aur child spans database calls ya agle services ko dikhate hain, jahan lamba bar ek slow span ko highlight karta hai. Hamare sample mein koi bar length nahi hai kyunki yahan koi trace render nahi hua—sirf tree ka concept samjhaya gaya hai.
 
-Span ka naam operation hona chahiye. Agar sab span ka naam 'request' hai to tree bekaar hai. Naam pehle chapter wala rakho: GET /checkout, db query. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Har span ka naam uske operation ke hisaab se rakho (jaise `GET /checkout` ya `db query`); agar har span ka naam sirf `request` rakh doge to poora tree bekaar ho jayega.
 
 ### 1.2 Search
 
-Trace id se ek trace khulta hai. Service name se recent traces ki list. Sample mein list khali hai aur hum count 0 bhi nahi likhte, kyunki UI chali hi nahi. Khali screen ko zero traffic mat samajhna jab UI start hi na ho. Docs link isliye hai taaki aap naam khud check kar sako.
+Trace ID se search karne par ek single trace khulta hai, jabki service name se recent traces ki list milti hai. Yahan list khali hai—aur hum `0` count bhi nahi likhte—kyunki UI chala hi nahi. Jab UI start hi na hua ho to khali screen ko zero traffic mat samajhna.
 
-trace-demo-1 search karoge to nahi milega. Woh id capture nahi hui. Apni run ka id UI dikhayega, use yahan paste mat karna. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Agar aap `trace-demo-1` search karoge to kuch nahi milega kyunki woh capture hi nahi hua tha; aapke apne local run mein jo trace ID aayegi woh aapke environment ki hogi.
 
 ## 2. How data gets there
 
 ### 2.1 Export
 
-App OTLP se collector ko bhejti hai. Collector Jaeger exporter se Jaeger ko bhej sakta hai. Sample collector sirf debug tha, Jaeger exporter nahi. Isliye UI khali rahegi jab tak export na badlo. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Aapka application OTLP ke zariye OpenTelemetry Collector ko data bhejta hai, aur collector Jaeger exporter ke through traces ko Jaeger tak pahunchata hai. Hamare sample collector mein sirf `debug` exporter tha, isliye jab tak aap export config nahi badloge tab tak Jaeger UI khali rahega.
 
-Jaeger all-in-one local seekhne ke liye hai. Production mein storage alag hota hai. Hum all-in-one start nahi kar rahe. Port numbers docs se padhna, yahan se copy karke claim mat karna ki koi port live hai. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna.
+Jaeger `all-in-one` local seekhne ke liye achha hai, jabki production mein storage alag rakha jata hai. Port numbers hamesha official docs se padho, yahan ke static notes ko live port mat samajhna.
 
 ### 2.2 Compare to logs
 
-Log batata hai kya hua. Trace batata hai kahan time gaya. Dono chahiye. Sirf Jaeger se error message ka text nahi milta agar aapne use span pe likha hi nahi. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Log batata hai ki *kya* hua, jabki trace batata hai ki *time kahan gaya*—outage ke waqt dono ki zaroorat padti hai. Agar aapne error text log ya span par nahi likha hai, to sirf Jaeger dekh kar error message nahi milega.
 
-Metrics rate dikhate hain. Trace ek request dikhata hai. Golden signals mein latency ka p99 nahi tha. Jaeger us ek slow request ko dikha sakta hai jab data ho. Abhi data nahi hai. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Metrics overall request rate dikhate hain, jabki ek trace kisi ek particular request ko dikhata hai. Jab live data hoga tab Jaeger aapko us ek slow request ki detail dikha sakta hai.
 
 ## 3. Reading a tree without numbers
 
 ### 3.1 Question
 
-Sawal yeh hai: time kis span mein gaya. Root lamba aur child chhota ho to app khud slow hai. Child lamba ho to woh dependency slow hai. Yeh sawal tab poochhna jab tree dikhe. Yahan tree nahi hai. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Trace tree padhte waqt sabse bada sawal yeh hota hai: *sabse zyada time kis span ne liya?* Agar root span lamba hai aur child spans chhote hain, to aapka apna app slow hai; agar koi child span lamba hai, to woh downstream dependency slow hai.
 
-Koi millisecond example, jaise 240 ms, yahan nahi hai. Woh aapki run ka hoga. Use lesson fact mat banaana. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Yahan `240 ms` jaisa koi millisecond number nahi diya gaya hai, kyunki asli durations aapke apne local runs mein aayenge.
 
 ### 3.2 Errors on spans
 
-Span status error dikha sakta hai. Usse aap failed request ka tree kholte ho. Error message poora log mein rakho, span pe chhota status. Body span pe mat likho. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Span par error status set kiya ja sakta hai, jisse UI mein failed requests ko filter karna aasaan ho jata hai. Poora error message hamesha logs mein rakho aur span par sirf chhota error status lagao—request body kabhi span par mat daalna.
 
-Google box unke production traces ka screenshot nahi hai. Sirf itna hai ki ek badi site UI se ek request dekh sakti hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Google box unke production traces ka screenshot nahi hai; yeh bas itna dikhata hai ki badi teams UI mein individual requests ko inspect karti hain.
 
 ## 4. What this page shows
 
 ### 4.1 Not a screenshot
 
-Hum screenshot nahi laga rahe kyunki usme count ya duration ho sakta hai jo humne measure nahi kiya. Text se tree samjho. Jab aap Jaeger chalao tab screenshot apna rakho. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Humne yahan jaan-boojhkar koi screenshot nahi lagaya hai kyunki usmein aise counts ya durations dikhte jo humne measure hi nahi kiye. Pehle text se span tree samjho, aur jab aap locally Jaeger chalayein tab apne screenshots rakho.
 
-Example output kehta hai UI not started, trace-demo-1 not stored. Yeh honest line hai. Koi fake trace list nahi. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Example output saaf kehta hai ki UI start nahi hua aur `trace-demo-1` store nahi hua—yahan koi fake trace list nahi hai.
 
 ### 4.2 Next human steps
 
-Trace dekhna incident ka ek step hai, poora incident nahi. On-call, runbook, aur postmortem aage hain. Jaeger akele se page decide nahi karta. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+Trace dekhna incident debugging ka sirf ek step hai, poora incident nahi. Uske baad on-call, runbooks, aur postmortems aate hain, aur sirf Jaeger yeh decide nahi karta ki page kab bajna chahiye.
 
-Pehle local all-in-one docs se padho, phir ek demo request bhejo, phir tree dekho. Count report mat likhna jab tak aapka UI na ho. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+Local testing ke liye pehle docs se `all-in-one` setup padho, phir ek demo request bhejo, aur tree dekhne ke baad hi koi latency report likho.
 
 ## 5. Commands aur config
 

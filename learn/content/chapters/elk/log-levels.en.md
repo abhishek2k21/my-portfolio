@@ -9,65 +9,61 @@ tags: [logging, levels, info, debug]
 
 ## Introduction
 
-A log level is a filter that says how important a line is. The common order, from most serious, is ERROR, WARN, INFO, DEBUG, TRACE. When you set INFO, DEBUG and TRACE stay back. This is not a number for Zomato's real log volume. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
+A log level acts as a severity filter telling you how important a log line is. Ordered from most serious to most verbose, the five standard levels are `ERROR`, `WARN`, `INFO`, `DEBUG`, and `TRACE`. Setting the threshold to `INFO` keeps `DEBUG` and `TRACE` out of your logs, and no real Zomato log volume is claimed here.
 
-The JDK logging.properties in this chapter sets INFO. SimpleFormatter is in this config, but the previous chapter did not run it because the date changes. This file is an example. The site does not start a JVM from it. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+In this chapter, the JDK `logging.properties` config sets `INFO` alongside `SimpleFormatter`, which we do not execute here because it prints live timestamps. Every file here is a static example—this site does not start a JVM or Elasticsearch, and you should never log secrets, passwords, or customer payloads.
 
 ## 1. Five names
 
 ### 1.1 Serious to noisy
 
-Write ERROR when a request fails and someone should look. Write WARN when the work finished but something was odd, such as a retry. Write INFO for a normal event such as order placed. DEBUG is local detail. TRACE is even more detail. Do not use it at the start. Read a query as a filter, not as a result count.
+Use `ERROR` when a request fails and someone needs to investigate, `WARN` when work succeeded despite an odd event like a retry, and `INFO` for normal lifecycle milestones such as `order placed`. `DEBUG` captures local diagnostic detail, while `TRACE` is even noisier and should stay off at the start.
 
-Do not turn the level into a mood. If every line is ERROR, the truly serious line gets lost. If you leave every line at DEBUG, production noise and cost grow. Remember the order. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Never choose log levels based on mood: if every line is `ERROR`, real failures drown in noise, whereas leaving `DEBUG` enabled in production inflates both noise and storage bills.
 
 ### 1.2 What INFO keeps
 
-At INFO you keep order placed and payment captured. At DEBUG you keep SQL or a full payload. Keep the production default at INFO. Turn debug on when you know one request cid and you are looking for a short time. The docs link is there so you can check a field name yourself.
+At `INFO`, you record key milestones like `order placed` and `payment captured`, whereas `DEBUG` holds SQL queries or full payloads. Keep production defaulting to `INFO`, and enable `DEBUG` only briefly when tracing a specific `cid`.
 
-More lines mean more storage. This page does not give a gigabyte number, because that depends on your volume and it was not measured here. The idea is only that you should not leave DEBUG on forever. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+More log lines mean higher storage costs, though this page does not invent a gigabyte figure since volume depends on your own traffic. Always include a correlation ID on every log line, not just errors.
 
 ## 2. The properties file
 
 ### 2.1 Three lines
 
-.level=INFO is the root logger level. ConsoleHandler.level=INFO is that handler's level. When both are INFO, DEBUG does not reach the console. If you set one to FINE and leave the other at INFO, the line can still stop. Look at both together. Move on when you can say the level order without looking back at the file.
+In `logging.properties`, `.level=INFO` sets the root logger level and `ConsoleHandler.level=INFO` sets the console handler's level. When both are `INFO`, `DEBUG` messages are filtered out; if you change only one to `FINE` and leave the other at `INFO`, lines can still be dropped.
 
-The JDK treats FINE like DEBUG. The name differs. The idea is close. SLF4J says DEBUG. The JDK says FINE. Say this difference in an interview, or the log looks confusing. Read the line out loud and point at the level and the message separately, because they do different jobs. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Note that `java.util.logging` names its debug-equivalent level `FINE` whereas SLF4J calls it `DEBUG`. Mentioning that naming difference in interviews avoids confusion when reading JDK configs.
 
 ### 2.2 Do not run it here
 
-SimpleFormatter writes a date. That is why this chapter's output fence does not show a full dated line. It only says the level is INFO. A live run will include a date. Do not assert that. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
-
-The properties file loads when you tell the JVM. This site does not attach that file at build time. You can try it locally with java -Djava.util.logging.config.file. Not from here. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Because `SimpleFormatter` prepends the current date and time, our example output only notes that both levels are `INFO` rather than printing a timestamped line. You can load this properties file locally with `java -Djava.util.logging.config.file=...`, though this site does not attach it at build time.
 
 ## 3. Choosing a level
 
 ### 3.1 A small table in words
 
-An order was placed: INFO. A payment retry happened but passed: WARN. A payment failed: ERROR. The user pressed a button: INFO, not DEBUG, or every click enters production. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Use `INFO` when an order is placed, `WARN` when a payment retry succeeds, and `ERROR` when a payment fails. A user clicking a button should not be logged at `INFO` in production, or every click floods your log store.
 
-Log an exception once, at ERROR, with the stack. Do not catch it and write it again at INFO, or two lines show the same mistake. One place is enough. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+Log an exception once at `ERROR` with its stack trace—never catch it and log it again at `INFO`, which duplicates the same failure across two lines.
 
 ### 3.2 Change level without a deploy myth
 
-Some systems change the level at runtime. That is not built into every app. Do not assume it. If you have such a switch, turn it on for minutes, then return to INFO. Do not leave DEBUG on for hours. The docs link is there so you can check a field name yourself.
+Some frameworks let you toggle log levels at runtime without redeploying, but that capability is not built into every app. If you have a runtime toggle, turn `DEBUG` on for a few minutes and switch back to `INFO`.
 
-There is no live toggle in this chapter. The sample file is static INFO. The company box is the Zomato homepage, not a leak of their logger config. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+There is no live toggle here, and the Zomato card is simply a homepage reference rather than a leak of their logger config.
 
 ## 4. Read the file
 
 ### 4.1 Keys
 
-There are four lines: handlers, root level, handler level, and formatter. There is no password. There is no file path into your home directory. The example output only shows the word INFO. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-
-If you write FINE, you get DEBUG-like noise, but only when the handler is FINE too. People forget to change one place. Change both keys together. Read the line out loud and point at the level and the message separately, because they do different jobs. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+The four lines configure `handlers`, the root `.level`, the `ConsoleHandler.level`, and its `formatter`, with no passwords or home-directory paths. Remember to update both `.level` and `ConsoleHandler.level` together when testing `FINE`, because forgetting one is a classic mistake.
 
 ### 4.2 Next chapter
 
-The next chapter is the correlation id. The level and the id are different. The level is importance. The id is the request name. Both can sit on one line. Do not use one as a substitute for the other. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
+The next chapter covers correlation IDs. Remember that level and ID do different jobs—level measures importance, while `cid` names the request—and both belong on the same log line without substituting one for the other.
 
-For practice, write five events and choose their level. Do not write a count such as 'we have a million errors'. That would be a live stat, and nothing here was measured. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+For practice, write five application events and pick the right level for each, without inventing fake stats like "a million errors."
 
 ## 5. Commands and config
 
