@@ -2852,14 +2852,25 @@ function renderHome(sections, posts) {
         ${progressWidgets(featured, (chapter) => `course/${featured.id}/${chapter.slug}/`)}
       </article>`
     : "";
-  const openSections = sections.filter((section) => courseStatus(section) !== "soon");
-  const openCards = openSections.map((section, index) => courseListItem(section, index)).join("");
+  const openTrackBlocks = tracks
+    .map((track) => {
+      const open = track.sections.filter((section) => courseStatus(section) !== "soon");
+      if (!open.length) return "";
+      const cards = open.map((section, index) => courseListItem(section, index)).join("");
+      return `<section class="track-block" id="track-${esc(track.id)}" data-track-block="${esc(track.id)}">
+        <h2>${esc(trackLabel(track))} <span class="badge">${open.length}</span></h2>
+        <ol class="track-courses">${cards}</ol>
+      </section>`;
+    })
+    .join("");
   const roadmap = tracks
     .map((track) => {
       const soon = track.sections.filter((section) => courseStatus(section) === "soon");
       if (!soon.length) return "";
+      const hasOpen = track.sections.some((section) => courseStatus(section) !== "soon");
+      const idAttr = hasOpen ? "" : ` id="track-${esc(track.id)}"`;
       const items = soon.map((section) => `<li><span class="soon-course">${esc(section.title)}<span class="badge">${bi("Abhi nahi", "Coming soon")}</span></span></li>`).join("");
-      return `<section><h3>${esc(trackLabel(track))}</h3><ul class="track-courses">${items}</ul></section>`;
+      return `<section${idAttr}><h3>${esc(trackLabel(track))}</h3><ul class="track-courses">${items}</ul></section>`;
     })
     .join("");
   const latest = posts[0]
@@ -2881,10 +2892,7 @@ function renderHome(sections, posts) {
     ${goalPickerBlock()}
     ${featuredBlock}
     <p class="continue-row"><a class="btn btn--ghost" data-continue data-continue-course="${esc(featured ? featured.id : "")}" href="${esc(startHref)}"><span class="lang-hi">Jahan chhoda tha, wahan se</span><span class="lang-en">Continue where you left off</span></a></p>
-    <section class="track-block">
-      <h2><span class="lang-hi">Jo abhi khula hai</span><span class="lang-en">Open now</span></h2>
-      <ol class="track-courses">${openCards}</ol>
-    </section>
+    ${openTrackBlocks}
     <details class="roadmap">
       <summary><span class="lang-hi">Roadmap: baaki courses</span><span class="lang-en">Roadmap: the other courses</span></summary>
       ${roadmap}
@@ -3023,7 +3031,7 @@ function renderCourseIndex(sections) {
       </a>`;
         })
         .join("");
-      return `<section class="track-block"><h2>${esc(track.title)}</h2><p class="muted"><span class="lang-hi">${esc(track.blurb)}</span><span class="lang-en">${esc(track.blurbEn || track.blurb)}</span></p><div class="section-grid">${cards}</div></section>`;
+      return `<section class="track-block" id="track-${esc(track.id)}"><h2>${esc(track.title)}</h2><p class="muted"><span class="lang-hi">${esc(track.blurb)}</span><span class="lang-en">${esc(track.blurbEn || track.blurb)}</span></p><div class="section-grid">${cards}</div></section>`;
     })
     .join("");
   const main = `<header class="page-head">

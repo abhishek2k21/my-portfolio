@@ -632,12 +632,35 @@
 
   function setupGoalPicker() {
     var picker = document.querySelector("[data-goal-picker]");
+    var trackLinks = document.querySelectorAll('.chapter-nav a[href*="#track-"]');
+
+    function revealHashTarget() {
+      var hash = window.location.hash;
+      if (!hash || hash.indexOf("#track-") !== 0) return;
+      var target = document.querySelector(hash);
+      if (!target) return;
+      var details = target.closest("details.roadmap");
+      if (details) details.open = true;
+      setTimeout(function () {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 20);
+    }
+
+    window.addEventListener("hashchange", revealHashTarget);
+    trackLinks.forEach(function (link) {
+      link.addEventListener("click", function () {
+        setTimeout(revealHashTarget, 20);
+      });
+    });
+    if (window.location.hash) revealHashTarget();
+
     if (!picker) return;
     var buttons = picker.querySelectorAll("[data-goal-set]");
     var foot = picker.querySelector("[data-goal-foot]");
     var summary = picker.querySelector("[data-goal-summary]");
     var start = picker.querySelector("[data-goal-start]");
     var courses = document.querySelectorAll(".home-course[data-track]");
+    var trackBlocks = document.querySelectorAll("[data-track-block]");
 
     function applyGoal(goal, persist) {
       if (persist) {
@@ -656,11 +679,19 @@
       });
       courses.forEach(function (item) {
         if (!goal || goal === "all") {
-          item.classList.remove("is-goal-dim", "is-goal-match");
+          item.classList.remove("is-goal-dim", "is-goal-match", "is-goal-hidden");
         } else {
           var match = item.getAttribute("data-track") === goal;
           item.classList.toggle("is-goal-match", match);
-          item.classList.toggle("is-goal-dim", !match);
+          item.classList.toggle("is-goal-hidden", !match);
+          item.classList.remove("is-goal-dim");
+        }
+      });
+      trackBlocks.forEach(function (block) {
+        if (!goal || goal === "all") {
+          block.hidden = false;
+        } else {
+          block.hidden = block.getAttribute("data-track-block") !== goal;
         }
       });
       if (foot && summary && start) {

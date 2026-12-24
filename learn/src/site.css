@@ -678,16 +678,22 @@ a.is-done .tick::before { content: "✓ "; color: var(--accent); font-weight: 70
 
 .prose {
   font-family: var(--sans);
-  font-size: 1.125rem;
-  line-height: 1.7;
-  max-width: 70ch;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  max-width: 68ch;
+  overflow-wrap: anywhere;
 }
 
 .prose h2,
 .prose h3 {
   font-family: var(--sans);
   line-height: 1.25;
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: calc(var(--top) + 1rem);
+}
+
+.track-block,
+[id^="track-"] {
+  scroll-margin-top: calc(var(--top) + 1rem);
 }
 
 .prose h2 {
@@ -1191,6 +1197,10 @@ html:fullscreen .shell {
 
 .home-course.is-goal-dim {
   opacity: 0.42;
+}
+
+.home-course.is-goal-hidden {
+  display: none;
 }
 
 .home-course.is-goal-match {
