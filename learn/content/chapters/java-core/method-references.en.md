@@ -41,7 +41,7 @@ When you only want a string's length, `String::length` says it cleanly; if you n
 | Performance or memory | Same class generation as a lambda | The same |
 | Common pitfall | Using it when the body is not a pure call | A lambda that only forwards to one method |
 
-If you can name the method and stop, use `::`. If you would write more than the call, use a lambda. In interviews, it also helps to know the four kinds of method references: static (`Integer::parseInt`), bound instance (`System.out::println`), unbound instance (`String::length`, where the target object comes in as the first parameter), and constructor (`ArrayList::new`).
+If you can name the method and stop, use `::`. If you would write more than the call, use a lambda. In interviews, it also helps to know the four kinds of method references: static (`Integer::parseInt`), bound instance (`System.out::println`), unbound instance (`String::length`, where the target object comes in as the first parameter), and constructor (`ArrayList::new`), which creates a new object cleanly without boilerplate.
 
 ## Example
 
