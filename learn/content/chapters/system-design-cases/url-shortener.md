@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-Lamba link chat box mein aukha hai. Product chhota hai: ek lambe URL ko short code banao, aur baad mein visitor ko usi lambe URL pe bhejo. Mushkil hissa string nahi hai. Is lesson mein read path write path se sau guna zyada vyast hai, isliye jo redirect hamesha database pe jaaye woh gir jaayega jab creates theek dikhein. Framework ka naam lene se pehle lookup, cache, aur shard key design karo.
+Chat messages, SMS, ya QR codes mein lambe links share karna aukha lagta hai. Product simple hai: ek lambe URL ko chhote short code mein badlo, aur jab koi visitor us code ko khole toh use original destination par redirect kar do.
 
-Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+Asli engineering challenge read-write asymmetry hai. Is system mein redirects link creations se 100 guna zyada hoti hain, isliye agar har redirect seedha database hit karega toh database connections bhar jaayengi jabki link creation abhi bhi normal dikhega. Aapko shuru se hi cache key, expiration handling, aur shard key sahi design karni hogi.
 
 ## Requirements
 
-Functional jobs woh hain jinhe aap demo kar sako. POST ek lamba URL aur code pao. GET us code pe 302 jiska Location wahi lamba URL ho. Missing code 404 hai. Expired code 410 hai. Khaali lamba URL 400 hai. Non-functional: redirect garam path hai, creates thandi path hain, aur dohraya GET doosra code nahi banaye. Accounts, analytics, ya custom domains tab tak mat jodo jab tak interviewer na pooche. Woh naye products hain.
+Users ek lamba URL `POST` karke short code pa sakein (ya URL khali/galat hone par `400 Bad Request`). `GET /{code}` par HTTP `302 Found` redirect milna chahiye jiska `Location` header original long URL par point kare, code na hone par `404 Not Found`, aur link expire hone par `410 Gone`.
+
+Reads (`GET`) hot path hain aur fast tatha idempotent rehni chahiye—baar-baar `GET` karne par kabhi naya code nahi banna chahiye. User accounts, click analytics, aur custom domains is baseline design ke scope se bahar hain.
 
 ## Estimates
 
-Maan lo har second 100 naye codes aur har naye code pe 100 redirects. Product 10000 redirects har second hai. Is lesson mein har stored pair 500 bytes hai, isliye ek din ke creates 100 guna 500 guna 86400 hain, yaani 4320000000 bytes, indexes se pehle lagbhag 4.3 GB. Ek saal us figure guna 365 hai, lagbhag 1.6 TB. Base 62 mein length 6 mein 56800235584 codes hain. 100 creates ek second pe ek saal lagbhag 3.15 billion creates hai, isliye length 6 is lesson ke kai saal cover karta hai. Length 5 sirf 916132832 codes rakhta hai, jise yeh write rate paar kar jaayega.
+Maan lete hain har second 100 naye short codes bante hain aur har code par average 100 redirects aate hain. Isse read tier par 10,000 redirects per second bante hain. Har stored `(code, long_url, created_at, expires_at)` record 500 bytes ka maanein toh daily storage growth `100 * 500 * 86,400 = 4,320,000,000` bytes hogi—indexes se pehle lagbhag 4.3 GB per day, ya saal mein lagbhag 1.6 TB.
 
 | Assumption | Value |
 | --- | --- |
@@ -30,11 +32,11 @@ Maan lo har second 100 naye codes aur har naye code pe 100 redirects. Product 10
 | Bytes stored per day | 4320000000 |
 | Base62 codes of length 6 | 56800235584 |
 
-10000 ko 86400 se divide karke daily users mat kaho. 10000 redirects per second hai. Storage bytes hai, requests nahi. Agar creates 200 ek second ho jaayein aur read ratio 100 rahe, redirects 20000 ho jaate hain aur daily bytes double ho jaate hain. Factors yaad rakho.
+Code length ke liye, 6 characters ka Base62 (`0-9`, `a-z`, `A-Z`) total `62^6 = 56,800,235,584` unique codes deta hai. 100 creations per second (saal mein lagbhag 3.15 billion) par 6 characters kai saal chalenge, jabki 5 characters (`916,132,832` codes) kuch hi mahino mein khatam ho jaayenge. Units par dhyan dein: 10,000 redirects per second hai, daily users nahi, aur 4.3 GB/day storage growth hai, request rate nahi.
 
 ## High-level design
 
-Do paths. Create path lamba URL leta hai, id banata hai, encode karta hai, aur pair store karta hai. Open path code dhoondhta hai aur redirect karta hai. Cache open path pe baithta hai kyunki wahi path 10000 hai. Database dono paths ke liye source of truth hai.
+Architecture do alag paths mein banta hai. Write path par API long URL validate karta hai, ek unique ID mint karta hai, use Base62 mein encode karke short code banata hai, aur mapping ko sharded database mein save karta hai. Read path par redirect service pehle distributed cache check karti hai aur sirf cache miss hone par database par jaati hai.
 
 :::diagram
 title: Create stores the pair, open redirects
@@ -43,79 +45,87 @@ lane: client | POST long URL | API | database
 lane: client | GET code | cache or database | 302
 :::
 
+Database sabhi mappings ka durable source of truth rehta hai, jabki cache 10,000 redirects per second ka load uthata hai.
+
 ## Deep dive
 
-Ek numeric id banao jo sirf badhe, phir use base 62 mein encode karo taaki code chhota ho aur lookup uljhan wala na ho. Lambe URL ko code mein hash mat karo agar do log same URL chhota kar sakein aur aapko phir bhi do codes chahiye. Table ko short code se shard karo. Redirect tab ek shard se poochta hai, har shard se nahi. Cache key code hai aur value lamba URL plus expiry hai. Hit bina database ke 302 deta hai. Miss shard padhta hai, cache bharta hai, aur 302 deta hai. 404 ko lambi der cache mat karo, warna naya code dikhai nahi dega. Expiry row pe timestamp hai. Jab woh guzar jaaye, read 410 deti hai aur cache entry delete ho jaati hai. Mapping ke liye CDN kharab ghar hai: object chhota hai, aur purani edge copy expiry ke baad logon ko galat URL pe bhej degi. CDN tab lagao jab baad mein preview page serve karo, 302 lookup ke liye nahi.
+Bina database round-trip retries ke collision-free short codes banane ke liye ek distributed ID generator (ya har API node ke liye pre-allocated ID ranges) se monotonically increasing numeric IDs lo aur har integer ko Base62 mein encode karo. Counter use karne se long URL hash karne ki zaroorat nahi padti, jisme collision hota hai ya same URL shorten karne wale do users ko ek hi code share karna padta hai.
+
+Database table ko `short_code` (ya uski numeric ID) se shard karo taaki har redirect lookup poore cluster par scatter hone ke bajaye seedha ek shard par jaaye. Database ke aage Redis mein `short_code -> {long_url, expires_at}` store karo. Cache hit par agar `now < expires_at` hai, toh service bina database chhue turant `302 Found` return karti hai. Cache miss par woh owning shard query karti hai, milne par cache bharti hai, aur `302` deti hai.
+
+Expiration ko dono tiers par dhyan se handle karna hota hai. Jab link ka `expires_at` timestamp beet jaaye, toh read path `410 Gone` return karti hai aur cache key delete kar deti hai. `404` responses ko lambi der cache mat karo (ya bas kuch seconds ka short negative TTL rakho), warna naya bana code creation ke turant baad broken dikh sakta hai. Aakhir mein, expire ya delete hone wale `302` mappings ke liye CDN par bharosa mat karo: payload sirf kuch sau bytes ka hai, aur stale CDN edge copy TTL expire hone tak users ko galat ya revoked destination par bhejti rahegi.
 
 ## Trade-offs
 
-Cache 10000 ko sasta banata hai aur woh code de sakta hai jise aapne abhi expire kiya, jab tak aap key delete na karo. Counter ko encode karna codes chhote aur guessable banata hai. Random codes guess karna mushkil hai aur key space barbaad karte hain, isliye lambi string ya collision check chahiye. Code se sharding ek redirect ko ek query banata hai aur 'is user ke saare links' ko shards pe scatter kar deta hai. Woh list tab tak chhodo jab tak woh requirement na ho.
+Database ke aage Redis lagane se 10,000 redirects per second saste aur sub-millisecond ho jaate hain, lekin agar cache invalidation database update se peeche reh jaaye toh haal hi mein expire ya delete hua link serve ho sakta hai. Cached value ke andar `expires_at` rakhne se API key evict hone se pehle hi expired links ko turant reject kar sakti hai.
 
-Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
+Monotonic counter ko Base62 mein encode karne se creation par zero lookup overhead ke saath chhote aur collision-free codes milte hain, par codes sequential aur guessable hote hain. Random 6-character strings enumeration rokti hain, par key space bharne par collision checks (ya thode lambe codes) maangti hain.
+
+Database ko `short_code` se shard karne par har redirect ek single-shard point lookup ban jaata hai, jo 100x zyada busy read path ke liye best hai. Iska trade-off yeh hai ki secondary queries—jaise "user X ke saare links dikhao"—ko har shard par scatter hona padta hai jab tak aap ek alag `user_id`-indexed table na rakhein.
 
 ## Summary
 
-- Create pair store karta hai. Open usi lambe URL pe 302 deta hai.
-- Ek second mein 100 creates aur har ek pe 100 reads se 10000 redirects har second bante hain.
-- 500-byte pairs ka ek din 4320000000 bytes hai. Base 62 ki length 6 mein 56800235584 codes hain.
-- Code cache karo, code se shard karo, aur database ko source maano.
-- Mapping sirf CDN pe mat rakho. Expiry jhoot bol degi.
+- Cold write path (`POST` create) ko hot read path (`GET` `302 Found` redirect) se alag rakho.
+- 100 naye codes per second par 100 redirects each ka matlab 10,000 redirects per second hai; 500-byte records se roz 4.32 GB add hota hai.
+- Base62 length 6 se 56.8 billion codes milte hain jo 3.15 billion/year par kai saal chalte hain, jabki length 5 jaldi khatam ho jaati hai.
+- Redis mein `short_code -> {long_url, expires_at}` cache karo aur database ko `short_code` se shard karo.
+- Expired links par `410 Gone` return karo aur mutable `302` mappings ko CDN edge par cache mat karo.
 
 ## Practice
 
-1. Is lesson mein 100 guna 100 kya hai, aur unit kya hai?
+1. Is design mein 100 new codes per second guna 100 redirects per code kya hai, aur unit kya hai?
 
 :::answer
-10000 redirects per second. Factors naye codes per second aur har naye code pe redirects hain.
+Read path par 10,000 redirects per second.
 :::
 
-2. Cache key short code kyun hai?
+2. Cache aur database shard dono ko `short_code` se key kyun karna chahiye?
 
 :::answer
-Garam path code se GET hai. Hit ko lamba URL dena hai bina har shard se pooche.
+Kyunki hot path (`GET /{code}`) ek single short code lookup karta hai; dono ko `short_code` se key karne par cache hits `O(1)` rehte hain aur cache misses sirf ek database shard par jaate hain.
 :::
 
-3. Yahan length 5 chhoti kyun hai?
+3. Is workload ke liye Base62 length 5 kam kyun hai?
 
 :::answer
-62 ki paanchvi power 916132832 codes hai. Yeh lesson ek saal mein lagbhag 3.15 billion codes banata hai, isliye length 5 khatam ho jaayegi.
+`62^5 = 916,132,832` codes bante hain, jo 100 creations per second (saal mein lagbhag 3.15 billion codes) par kuch hi mahino mein khatam ho jaayenge.
 :::
 
 ## Interview Q&A
 
 :::qa
-Do paths kya hain?
+Do main request paths kaun se hain, aur unke traffic rates mein kya farq hai?
 ---
-Create lamba URL aur code likhta hai. Open code padhta hai aur 302 deta hai. Open code nahi banata.
+Write path (`POST`) ~100 req/s par naya short code banata hai, jabki read path (`GET`) ~10,000 req/s par code lookup karke `302` deta hai—100 guna zyada busy.
 :::
 
 :::qa
-Redirect pehle kahan dekhta hai?
+Redirect request sabse pehle kahan dekhti hai, aur miss hone par kya hota hai?
 ---
-Cache mein, short code ki key se. Miss us shard ko padhta hai jiske paas woh code hai, phir cache bharta hai.
+Woh `short_code` se keyed Redis cache check karti hai. Miss hone par woh us code ke owning database shard ko query karti hai, cache bharti hai, aur `302` (ya `404`/`410`) return karti hai.
 :::
 
 :::qa
-Code se shard kyun, user se kyun nahi?
+`user_id` ke bajaye `short_code` se shard kyun karte hain?
 ---
-Garam query ek code hai. User se sharding redirect ko user ke bina shard nahi chunne deti.
+`GET /{code}` kholne wala visitor sirf short code deta hai, creator ki `user_id` nahi. `user_id` se sharding karne par har cache-miss redirect ko sabhi shards par scatter-gather karna padega.
 :::
 
 :::qa
-410 kis liye hai?
+URL shortener mein HTTP `404` aur `410` ke beech kya farq hai?
 ---
-Code maujood tha aur expire ho gaya. 404 ka matlab hai woh store hi nahi hua. Client inhe alag pahchan sakta hai.
+`404 Not Found` ka matlab hai short code kabhi bana hi nahi tha, jabki `410 Gone` ka matlab hai link pehle maujood tha aur ab expire ya retire ho chuka hai.
 :::
 
 :::qa
-Lambe URL ko code ki tarah hash kyun nahi?
+Long URL ko hash karke short code kyun nahi banate?
 ---
-Same URL ke do creates takraayenge ya ek code share karenge. Counter plus base 62 har baar naya code deta hai.
+Long URL hash karne par collisions aate hain jinke liye extra resolution logic lagta hai, aur same URL shorten karne wale do alag users ko ek hi code aur lifecycle share karna padta hai.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
+Is design mein use hone wale load balancers, caches, queues, aur storage primitives ke liye yeh reference docs padho.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

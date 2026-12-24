@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-Jo hua, order ship hua, woh teen messages nahi hai jo aap uske baare mein bhej sako. Agar API khud email bheje, dheema mailbox request rok leta hai, aur retry doosra email bhejta hai. Fact ko sends se alag karo. Event id yaad rakho taaki retry boring ho.
+Ek domain event—jaise "order shipped"—ek akela fact hai, jabki uske baare mein user ko teen alag deliveries bhejni pad sakti hain: mobile push, email, aur SMS. Agar API request ke dauran hi email ya push bhejne lage, toh ek slow SMTP server ya push gateway poori request ko rok lega, aur upstream retry hone par user ko duplicate emails chali jaayengi.
 
-Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+Event ingestion ko channel delivery se alag karne se dono problems solve hoti hain. API event ko ek baar persist karke per-channel jobs enqueue karta hai, jabki `event_id` par keyed deduplication check ensure karta hai ki retries kabhi ek hi notification do baar na bhejein.
 
 ## Requirements
 
-Event ek baar accept karo. Use un channels pe deliver karo jo user allow kare, jaise push aur email. Dohrayi event id do baar notify na kare. Jo channel fail ho woh retry kare bina us channel ko roke jo safal ho chuka hai. API tab return kare jab event store ho, jab har phone use dikha de tab nahi.
+System ko ek incoming domain event ek baar accept karna hai aur un sabhi channels par deliver karna hai jo user ne allow kiye hain (jaise push, email, aur SMS). Ek hi `event_id` ki dobara delivery par user ko dubara notify nahi hona chahiye.
+
+Agar ek channel fail ho—jaise email provider timeout ho jaaye—toh sirf wahi channel retry kare, bina un channels ko dubara trigger kiye jo pehle hi safal ho chuke hain. API ko event durably store aur queue hote hi return kar dena chahiye, na ki har phone ya inbox par message dikhne ke baad. Template localization aur marketing campaign scheduling is design ke scope se bahar hain.
 
 ## Estimates
 
-Ek second ke 100 events aur 3 channels hai 300 channel jobs ek second. Yahi queue ki arrival rate hai, 100 nahi. Har job chhota hai. Keemat bahar ka send hai, jise aap instant nahi maante. Dedupe state retry window ke liye har event id ki ek row ya ek key hai.
+Maan lete hain 100 domain events per second aa rahe hain aur har event 3 notification channels par fan out hota hai. Isse queue par 300 channel jobs per second aayengi—jo raw event rate ka teen guna hai.
 
 | Assumption | Value |
 | --- | --- |
@@ -28,11 +30,11 @@ Ek second ke 100 events aur 3 channels hai 300 channel jobs ek second. Yahi queu
 | Jobs per second | 300 |
 | Duplicate deliveries of one id | 1 send |
 
-Agar chaotha channel jodo, jobs 400 ek second ho jaati hain. Worker count badalne se pehle 3 ko badlo.
+Har job payload bahut chhota hota hai (IDs aur template variables ke kuch sau bytes), isliye asli bottleneck queue bandwidth nahi balki external provider latency hoti hai. Deduplication state ke liye retry window tak har `(event_id, channel)` pair ki ek key ya row rakhni padti hai. Agar aap chautha channel jodte hain toh arrival rate turant 400 jobs per second ho jaayegi, isliye worker pools scale karne se pehle channel multiplier update karo.
 
 ## High-level design
 
-API event likhta hai aur kaam enqueue karta hai. Workers channel ke hisaab se pull karte hain. Dedupe store workers ke paas baithta hai taaki same id ki doosri copy ruk jaaye.
+Notification API event ko validate karke event store mein record karta hai, aur har target channel ke liye ek message queue par publish karke caller ko `202 Accepted` return kar deta hai. Channel-specific workers (push worker, email worker, SMS worker) apni-apni queues se pull karte hain, deduplication state check karte hain, latest user preferences padhte hain, aur external providers ko call karte hain.
 
 :::diagram
 title: One event, a job per channel
@@ -42,79 +44,87 @@ lane: queue | push worker
 lane: queue | email worker
 :::
 
+Har channel ko alag queue ya topic dene se email provider ka backlog ya outage kabhi time-sensitive push notifications ko block nahi karta.
+
 ## Deep dive
 
-Pehle event id store karo. Queue message event aur channel ka naam leta hai. Worker bhejta hai, phir us pair ko done mark karta hai. Agar process send ke baad aur mark se pehle mare, retry do baar bhej sakta hai, isliye mark ko send se pehle try karo jab provider idempotency key le sake, ya provider ki apni id check honi chahiye. Kam se kam event id us set mein rakho jise doosra worker pehle padhe. Email worker ki failure push ko phir se queue na karne do. Alag messages rakho. User preference send time pe padho taaki event ke baad ka opt-out email rok sake.
+Queue retries ke beech at-most-once user-facing delivery ensure karne ke liye pehle `event_id` persist karo aur delivery state ko `(event_id, channel)` par track karo. Jab worker job uthata hai, toh woh check karta hai ki `(event_id, channel)` pehle se sent mark toh nahi hai; agar hai, toh woh queue message ack karke provider call skip kar deta hai.
+
+Ek subtle race tab aati hai jab worker external email API call karne ke *baad* aur dedupe store mein done mark karne se *pehle* crash ho jaaye: retry par naive worker doosra email bhej dega. Is gap ko band karne ke liye provider call karne se pehle `(event_id, channel)` key ko `IN_PROGRESS` state mein claim karo (conditional insert ya Redis `SET NX` se), aur jab provider support kare toh `(event_id, channel)` ko provider ke `Idempotency-Key` header mein bhejo.
+
+Har channel ke liye alag messages rakhna bhi utna hi zaroori hai. Agar ek hi combined job push, email, aur SMS sequentially bheje, toh SMS timeout par poora job fail hoga aur retry push notification ko dubara bhej dega. Aakhir mein, user preferences aur opt-out flags enqueue time par freeze karne ke bajaye worker ke andar *send time* par padho, taaki backlog drain hote waqt unsubscribe karne wale user ko unwanted email na jaaye.
 
 ## Trade-offs
 
-Store time pe return karna API ko tez karta hai aur user email baad mein dekh sakta hai. Har channel ke baad return karna API ko sabse dheeme provider jitna dheema karta hai. Dedupe storage har event ki ek key kharch karti hai aur duplicate ding bachati hai. Dedupe chhodna sasta hai pehli retry tak.
+Event store hote hi `202 Accepted` return karne se API fast aur third-party outages se safe rehti hai, lekin user ko email queue depth ke hisaab se kuch seconds ya minutes baad milta hai. Har provider ka synchronously wait karne se API ki availability sabse slow external dependency se jud jaati hai.
 
-Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
+Deduplication store rakhne se har job par ek extra read aur conditional write judti hai, jo network retries par duplicate alerts se bachne ke liye ek chhoti si keemat hai. Dedupe chhodna banana aasaan aur fast lagta hai, jab tak pehli queue redelivery ya upstream timeout users ko spam na kar de.
+
+Har channel ki alag queues rakhne se head-of-line blocking rukti hai aur partial failure par safal channels dubara nahi chalte, halanki iske badle zyada worker deployments aur per-channel dead-letter queues manage karni padti hain.
 
 ## Summary
 
-- Event ek fact hai. Channel job ek send hai.
-- 100 events guna 3 channels hai 300 jobs ek second.
-- API tab return karti hai jab event store ho.
-- Dohrayi event id doosri baar na bheje.
-- Ek channel ki failure us channel ko phir queue nahi karti jo safal ho chuka hai.
+- Domain event (ek single fact) ko channel deliveries (har channel ka ek job) se alag rakho.
+- 100 events per second guna 3 channels ka matlab queue par 300 channel jobs per second hai.
+- API se tabhi return karo jab event durably store aur queue ho jaaye, na ki external providers ke response ke baad.
+- `(event_id, channel)` par deduplicate karo taaki retries kabhi ek hi notification do baar na bhejein.
+- Har channel ke messages alag rakho aur user opt-out preferences ko send time par padho.
 
 ## Practice
 
-1. 100 guna 3 kya hai?
+1. 100 events per second guna 3 channels kya hai, aur yeh kya naapta hai?
 
 :::answer
-300 channel jobs per second.
+300 notification jobs per second, jo delivery queues mein enter karne wali arrival rate hai.
 :::
 
-2. API kab return karti hai?
+2. Notification API ko caller ko success kab return karna chahiye?
 
 :::answer
-Jab event store ho aur jobs queue ho jaayein, jab email provider ne message accept kar liya ho tab nahi.
+Jaise hi event durably store ho jaaye aur per-channel jobs enqueue ho jaayein—na ki external email ya push providers ke confirm karne ke baad.
 :::
 
-3. Retry ko do baar ding karne se kya rokta hai?
+3. Workers queue retry ko duplicate notification bhejne se kaise rokte hain?
 
 :::answer
-Worker bhejne se pehle event id check karta hai. Id pehli koshish ke saath store ho chuki thi.
+Bhejne se pehle deduplication store mein `(event_id, channel)` check aur claim karke (aur jab supported ho toh external provider ko idempotency key bhej kar).
 :::
 
 ## Interview Q&A
 
 :::qa
-Rate 300 kyun hai, 100 kyun nahi?
+Queue arrival rate 100 ke bajaye 300 jobs per second kyun hai?
 ---
-Har event har channel ka ek job banta hai. Teen channels queue arrivals ko tees guna karte hain.
+Har incoming event har enabled channel ke liye ek independent job mein fan out hota hai. 3 channels ke saath, 100 events per second 300 jobs per second ban jaate hain.
 :::
 
 :::qa
-Queue kyun?
+API aur push/email providers ke beech message queue kyun lagate hain?
 ---
-Mailbox aur push provider dheeme hain aur fail hote hain. Jo request ne event record kiya use unka wait nahi karna chahiye.
+External providers slow hote hain aur kabhi-kabhi fail ya rate-limit karte hain. Queue API latency ko third-party reliability se decouple karti hai aur backoff ke saath bounded retries deti hai.
 :::
 
 :::qa
-Dedupe kaise karte ho?
+Jab queue ek hi message do baar deliver kare toh notifications deduplicate kaise karte ho?
 ---
-Event id persist karo aur bhejne se pehle use dekho. Jo doosra worker id dekhe woh nahi bhejta.
+Bhejne se pehle deduplication table ya Redis key mein conditional insert se `(event_id, channel)` store karo. Doosra worker maujooda record dekh kar send skip kar deta hai.
 :::
 
 :::qa
-Har channel ka alag message kyun?
+Teeno ke liye ek job ke bajaye har channel ke liye alag queue messages kyun publish karte hain?
 ---
-Taaki email ka retry us push ko bhi retry na kare jo safal ho chuka hai. Lesson assumption badle to ise dubara nikaalo.
+Agar ek hi job saare channels handle kare aur email fail ho jaaye, toh us job ko retry karne par push aur SMS dubara chal jaayenge ya complex partial-state tracking lagegi. Alag messages failures ko cleanly isolate karte hain.
 :::
 
 :::qa
-Opt-out kab padhte ho?
+Worker ko user ki opt-out preferences kab check karni chahiye?
 ---
-Send time pe. Jo preference sirf enqueue time pe store ho woh us insaan ko email karegi jisne job ke wait ke dauran opt out kar diya.
+Send time par, provider ko call karne se bilkul pehle. Enqueue time par cached preferences stale ho sakti hain agar user ne jobs ke queue mein wait karte waqt unsubscribe kar diya ho.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
+Is design mein use hone wale load balancers, caches, queues, aur storage primitives ke liye yeh reference docs padho.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-Do kharidar aakhri unit pe ek hi pal click kar sakte hain. Agar dono 'ek bacha' padhein aur dono zero likhein, aapne woh unit bech diya jo aapke paas nahi, ya do baar bech diya. Database ko faisla karna hai. Browser us faisle ki galat jagah hai.
+Do shoppers ek hi popular item ki bilkul aakhri unit par ek hi millisecond mein "Buy now" click kar sakte hain. Agar dono application servers `stock = 1` padh kar `0` likh dein, toh aapne apni inventory oversell kar di—yaani ek customer ka order fulfill nahi ho paayega, ya aapne ek hi physical unit do logon ko bech di.
 
-Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+Inventory check aur decrement hamesha database ke andar ek atomic conditional update se hona chahiye, kabhi browser mein ya application memory ke read-then-write se nahi. Saath hi, checkout ko payment capture aur warehouse notification ko is tarah coordinate karna hota hai ki slow external network calls par database row locks na atkein, aur commit ke turant baad server crash hone par bhi warehouse message miss na ho.
 
 ## Requirements
 
-Cart ki items ka order rakho. Jo item reserve na ho sake use confirm mat karo. Payment reserve ke baad lo, ya payment fail ho to reserve chhodne ko taiyaar raho. Warehouse ko ek baar batao. Dohra click same koshish ka doosra order na banaye.
+Checkout service ko cart ke saare items ka order place karna hai, aur kisi item ko tabhi confirm karna hai jab uska stock reserve ho sake. Inventory reservation ke baad payment liya jaaye, aur agar payment fail ho jaaye toh reserved units wapas available stock mein release ho jaayein.
+
+Order commit hote hi warehouse ko reliably notify kiya jaaye—ideally ek baar, aur agar message dobara deliver ho toh safely deduplicate ho. Checkout button par double click ya network retry hone par request idempotent honi chahiye taaki ek hi attempt se do orders na banein aur customer do baar charge na ho.
 
 ## Estimates
 
-Ek second ke 200 orders guna 3 item lines hai 600 item-row writes ek second, plus order row khud. Garam statement 600 nahi hai. Woh ek row hai jiska stock 1 hai, do transactions se chhui hui. Database ko 600 item writes ke liye size karo aur aakhri unit alag design karo.
+Maan lete hain peak load 200 orders per second hai aur har order mein average 3 item lines hain, jisse 200 order header writes ke saath 600 item-row writes per second bante hain. Relational database ke liye 600 writes per second poore catalog par sambhalna aasaan hai, lekin asli bottleneck ek single hot row par contention hai—khaaskar flash sale mein jab `stock = 1` wali ek row ko kai concurrent transactions touch karti hain.
 
 | Assumption | Value |
 | --- | --- |
@@ -28,11 +30,11 @@ Ek second ke 200 orders guna 3 item lines hai 600 item-row writes ek second, plu
 | Item rows per second | 600 |
 | Last unit | update where stock is at least 1 |
 
-Payment latency 600 mein nahi hai. Woh call hai jise aap lambe stock lock ke andar nahi pakadte. Outbox rate lagbhag ek message har safal order pe hai, is lesson mein 200 ek second, 600 nahi.
+Payment gateway ki latency (aksar 300–1,000 ms) in 600 database writes mein shaamil nahi hai kyunki aapko kisi third-party HTTP call ke dauran database row lock pakad kar nahi baithna chahiye. Outbox har committed order par lagbhag ek fulfillment event publish karta hai—yaani 200 messages per second, 600 nahi—kyunki warehouse poore order ko fulfill karta hai.
 
 ## High-level design
 
-Checkout conditional stock update chalata hai, order lines likhta hai, aur outbox row saath mein likhta hai. Worker outbox ko warehouse tak publish karta hai. Payment ek call hai apni idempotency key ke saath.
+Checkout ke dauran service ek single database transaction chalati hai jo har SKU ke liye conditionally stock decrement karti hai, order aur order-line rows insert karti hai, aur ek outbox table mein fulfillment event likhti hai. Ek asynchronous worker outbox table se events padh kar warehouse service ko publish karta hai.
 
 :::diagram
 title: Reserve, then pay, then tell the warehouse
@@ -41,79 +43,87 @@ lane: client | checkout | stock condition | order row
 lane: order row | outbox | warehouse
 :::
 
+Payment ek alag step mein chalta hai jise client-generated idempotency key protect karti hai; agar reservation ke baad payment fail ho jaaye toh ek compensating release stock ko wapas kar deta hai.
+
 ## Deep dive
 
-Jo statement matter karti hai woh update hai jo ek tabhi ghataaye jab stock kam se kam ek ho, aur bataye kitni rows badli. Ek row badli ka matlab aapne unit reserve kar li. Zero ka matlab nahi kiya, aur order mein woh item nahi honi chahiye. Yeh database mein karo, un order lines ke saath ek transaction mein jinhe aapne reserve kiya. Application mein stock padh kar phir set mat karo. Do checkouts dono ek dekhenge. Agar payment fail ho, ek compensating line ya doosra conditional update unit wapas rakhta hai. Decrement ko tab tak pakde mat rakho jab aap dheeme payment provider ka wait karo. Reserve karo, key ke saath pay karo, capture ya release karo. Warehouse ka message outbox se aata hai taaki commit ke baad crash unhe phir bhi bataye. Warehouse us message id ko dedupe karta hai.
+Asli concurrency primitive ek atomic conditional update hai: `UPDATE inventory SET stock = stock - 1 WHERE sku = ? AND stock >= 1`, aur uske baad affected row count check karna. Agar database 1 row updated bataye, toh reservation safal rahi; agar 0 rows updated bataye, toh item out of stock hai aur order confirm karne se pehle transaction ko abort ya us item ko exclude karna hoga. Yeh check-and-decrement ek hi SQL statement mein karne se lost-update race khatam ho jaati hai jahan do threads dono `stock = 1` padh kar `0` likh dete hain.
+
+Utna hi zaroori hai slow external calls ko database transaction se bahar rakhna. Agar checkout kisi popular SKU par row lock pakad kar payment provider ke 800 ms ke response ka wait kare, toh usi SKU ko kharidne wale baaki saare shoppers lock ke peeche queue ho jaayenge aur connection pool bhar jaayega. Iske bajaye, ek short-lived reservation record ke saath inventory reserve karke transaction jaldi commit kar do. Phir checkout attempt ki deterministic idempotency key ke saath payment gateway call karo. Payment pass hone par order ko `CONFIRMED` mark karke outbox row likho; payment fail ya timeout hone par compensating update se reserved stock wapas release kar do.
+
+Distributed two-phase commit ke bina warehouse notification guarantee karne ke liye, warehouse event ko usi local transaction mein `outbox` table mein likho jisme order confirm hota hai. Agar checkout process `COMMIT` ke turant baad crash bhi ho jaaye, toh outbox row durably save rehti hai. Background relay worker unpublished outbox rows ko queue ya warehouse API par bhej kar published mark karta hai, aur warehouse consumer `order_id` ya `event_id` par deduplicate karta hai.
 
 ## Trade-offs
 
-Chhota reserve jo expire ho units ko shelf pe lautata hai aur us kharidar ko cancel kar sakta hai jo pay karne mein dheema tha. Unit ko payment khatam hone tak pakadna us cancel ko rokta hai aur row ko network call ke dauran lock karta hai. Condition chhodna code mein tez hai aur aakhri unit ko zyada bech deta hai.
+Expiration window wali short-lived reservation use karne se payment ke dauran database locks turant free ho jaate hain, jisse hot SKUs par high concurrency milti hai. Iska trade-off complexity aur edge-case UX hai: jo shopper bank ke 3DSecure prompt par zyada der laga de, uski reservation expire ho sakti hai aur aakhri unit kisi aur ko mil sakti hai, jiske liye clean refund ya retry flow chahiye.
 
-Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
+Payment complete hone tak pessimistic database lock pakde rakhne se mid-checkout expiration ka risk hat jaata hai, lekin popular item ke saare buyers external payment latency ke peeche serialize ho jaate hain aur flash sale mein connection-pool exhaustion ka khatra rehta hai. Isi tarah, conditional `WHERE stock >= 1` check chhod kar application-level read par bharosa karna code karne mein aasaan hai, par do concurrent requests par overselling pakki hai.
+
+Aakhir mein, transactional outbox pattern `COMMIT` ke turant baad seedha HTTP call ya queue publish karne ke muqable ek extra table aur relay worker maangta hai. Lekin yeh extra component zaroori hai kyunki direct publish mein process crash hone par order paid aur committed reh sakta hai jabki warehouse ko kabhi pata hi na chale.
 
 ## Summary
 
-- 200 orders guna 3 items hai 600 item-row writes ek second.
-- Aakhri unit woh update hai jo row tab badle jab stock kam se kam 1 ho.
-- Zero rows badli ka matlab us item ko mat becho.
-- Payment call ke dauran stock lock mat pakdo.
-- Warehouse order ke baare mein outbox se sunta hai, ek baar.
+- 200 orders per second guna 3 items se 600 item-row writes per second bante hain, jabki concurrency risk `stock = 1` wali single hot rows par hota hai.
+- Aakhri unit ko database mein conditional update (`WHERE stock >= 1`) se enforce karo aur affected row count check karo.
+- Zero affected rows ka matlab hai unit ja chuki hai; application memory ya browser ke read-then-write par kabhi bharosa mat karo.
+- Slow payment gateway calls ko database row locks se bahar rakho—pehle stock reserve karo aur payment fail hone par release karo.
+- Order ke saath hi outbox row commit karo taaki warehouse ko reliably notification mile aur woh message ID par deduplicate kar sake.
 
 ## Practice
 
-1. 200 guna 3 kya hai?
+1. 200 orders per second guna 3 items kya hai, aur yeh poori concurrency kahani kyun nahi hai?
 
 :::answer
-600 item-row writes per second, plus order rows.
+600 item-row writes per second, plus order header rows. Yeh aggregate throughput batata hai, jabki asli concurrency bottleneck `stock = 1` wali single hot row par contention hai.
 :::
 
-2. Ek badli hui row ka matlab kya hai?
+2. Conditional stock update mein affected row count 1 banam 0 checkout service ko kya batata hai?
 
 :::answer
-Unit reserve ho gayi. Zero badli rows ka matlab woh pehle hi gayab thi.
+1 ka matlab hai unit atomically reserve ho gayi; 0 ka matlab hai kisi aur transaction ne pehle hi aakhri unit le li hai aur yeh item confirm nahi ho sakta.
 :::
 
-3. Payment call stock lock ke bahar kyun hai?
+3. Payment provider call ko database stock lock ke bahar kyun rakhna chahiye?
 
 :::answer
-Provider dheema hai. Row ko itni der pakadna baaki sab ko rokta hai jo us item ko chahte hain.
+Payment calls network par kai sau milliseconds leti hain; itni der row lock pakde rakhne se usi SKU ke baaki saare buyers block ho jaate hain aur database connections khatam ho jaate hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Browser mein decrement kyun nahi?
+`stock = 0` likhne se pehle hum browser ya application memory mein stock check kyun nahi kar sakte?
 ---
-Do browsers dono maanenge ki unhone aakhri unit li. Database race dekhta hai. Browser nahi.
+Do concurrent shoppers dono write se pehle `stock = 1` padh lenge aur dono maanenge ki unhe aakhri unit mil gayi. Sirf database hi us row par conditional update ko serialize karta hai.
 :::
 
 :::qa
-Conditional update kya hai?
+Conditional update overselling ko kaise rokta hai?
 ---
-Ek ghatao jahan stock kam se kam ek ho, aur row count padho. Woh count hi faisla hai. Lesson assumption badle to ise dubara nikaalo.
+`UPDATE inventory SET stock = stock - 1 WHERE sku = ? AND stock >= 1` row lock ke andar atomically check aur decrement karta hai. Returned row count (1 ya 0) saaf reservation faisla deta hai.
 :::
 
 :::qa
-Agar payment fail ho?
+Agar reservation safal ho jaaye par payment call fail ho jaaye toh kya hota hai?
 ---
-Reserve ko doosre conditional update ya compensating ledger line se chhodo. Unit ko gayab mat chhodo.
+Ek compensating transaction (ya conditional release) chalao jo available stock wapas badhaye aur reservation ya order ko failed mark kare, taaki inventory phansi na rahe.
 :::
 
 :::qa
-Outbox kya guarantee karta hai?
+Transactional outbox aisi kaun si guarantee deta hai jo commit ke baad direct API call nahi deta?
 ---
-Warehouse message order ke saath commit hota hai. Worker retry dedupe hota hai. Aap us call pe bharosa nahi karte jo commit ke baad mar jaaye.
+Outbox row order ke saath atomically commit hoti hai. Agar server `COMMIT` ke turant baad crash bhi ho jaaye, toh relay worker row utha kar warehouse ko bhej dega aur warehouse message ID par deduplicate kar lega.
 :::
 
 :::qa
-600 kis liye hai?
+Jab user checkout button par do baar click kare toh duplicate orders kaise rokte ho?
 ---
-Item-row writes ki capacity. Yeh concurrency ki kahani nahi hai. Concurrency ki kahani stock 1 wali ek row hai.
+Har checkout attempt ke liye client-generated idempotency key lo aur order table par unique constraint lagao, taaki doosri request naya order banane ke bajaye pehla order return kar de.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
+Is design mein use hone wale load balancers, caches, queues, aur storage primitives ke liye yeh reference docs padho.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

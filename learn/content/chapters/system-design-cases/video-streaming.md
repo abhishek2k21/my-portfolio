@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-Ek saath dekhne wale das hazaar log sab us machine se connect nahi karenge jisne file store ki. Bytes bahut hain aur har viewer ke liye lagbhag same hain. Origin mehenga kaam ek baar kare. Edge use dohraye.
+Jab das hazaar viewers ek hi video ek saath dekhte hain, toh woh sab seedha us origin server se connect nahi kar sakte jisne upload store kiya tha. Video files badi hoti hain aur har viewer ke liye lagbhag ek jaisi hoti hain, isliye origin ko encoding aur storage ka mehenga kaam ek baar karna chahiye jabki global CDN edge unhe baar-baar serve kare.
 
-Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+Viewers bilkul alag-alag networks par dekhte hain—fiber broadband se lekar bheed-bhaad wale subway cellular links tak. Ek single badi MP4 stream karne se slow clients baar-baar buffer par atak jaate hain; adaptive bitrate streaming player ko bina playback roke quality smoothly neeche laane deti hai.
 
 ## Requirements
 
-Upload accept karo. Use us quality pe chalao jo network seh sake. Agar player stall ho, ghumne ki jagah bitrate girao. Yahan comments ya recommendations mat design karo.
+Creators video upload kar sakein, jise system alag-alag network conditions ke hisaab se playback ke liye process kare. Jab viewer ki bandwidth gire aur player stall hone lage, toh buffering wheel ghumane ke bajaye use smoothly kam bitrate par switch kar jaana chahiye.
+
+Comments, like counters, aur personalized recommendation feeds is design ke scope se bahar hain taaki hum ingestion, transcoding, segmentation, aur CDN delivery par focus kar sakein.
 
 ## Estimates
 
-4 megabits per second ki 10000 concurrent plays hai 40000 megabits per second, yaani 40 gigabits per second. Yahi CDN ki problem hai. Origin ko upload aur har segment ki pehli fill dikhe, 40 Gbps ki steady playback nahi. Lesson mein stall player ko 4 Mbps se 1.5 Mbps pe le jaata hai.
+Maan lete hain 10,000 concurrent viewers 4 Mbps rendition stream kar rahe hain. Isse `10,000 * 4 Mbps = 40,000 Mbps`, yaani 40 Gbps ki aggregate egress bandwidth banti hai. Yeh 40 Gbps CDN edge ka kaam hai, origin ka nahi: origin ko sirf initial uploads aur har segment ki pehli cache-fill request dikhni chahiye.
 
 | Assumption | Value |
 | --- | --- |
@@ -28,11 +30,11 @@ Upload accept karo. Use us quality pe chalao jo network seh sake. Agar player st
 | Aggregate | 40 Gbps |
 | After a stall | 1.5 Mbps |
 
-Agar aadhe viewers neeche wali seedhi pe hon, aggregate girta hai, aur aapko 40 ko taqdeer kehne ki jagah dubara hisaab karna chahiye. 40 hai 10000 guna 4, unit bits per second hai, bytes nahi.
+Agar network congestion ki wajah se aadhe viewers 4 Mbps se 1.5 Mbps par aa jaayein, toh total bandwidth uske hisaab se ghat jaati hai (`5,000 * 4 + 5,000 * 1.5 = 27.5 Gbps`)—jab bhi bitrate mix badle, dubara calculate karein. Units bhi saaf rakhein: 40 Gbps bits per second hai, bytes per second nahi (jo 5 GB/s hoga).
 
 ## High-level design
 
-Upload object storage mein jaata hai. Transcoder renditions likhta hai. Packager segments kaatta hai. Players CDN se segments maangte hain. Origin cache fill hai, steady path nahi.
+Upload kiye gaye source videos seedha object storage mein jaate hain, jisse ek asynchronous transcoding pipeline trigger hoti hai. Transcoder workers source ko kai bitrate renditions (jaise 4 Mbps aur 1.5 Mbps) mein encode karte hain, aur ek packager har rendition ko playback manifest ke saath chhote fixed-duration segments mein kaatta hai.
 
 :::diagram
 title: Origin once, CDN for every play
@@ -41,79 +43,87 @@ lane: upload | object storage | transcoder
 lane: player | CDN | segments
 :::
 
+Viewers manifest fetch karte hain aur sabse paas wale CDN edge node se video segments pull karte hain; origin sirf cache misses serve karta hai.
+
 ## Deep dive
 
-Original upload ko source rakho. Use chhote set of bitrates mein transcode karo, is lesson mein 4 aur 1.5 Mbps samet, aur unhe chhote segments mein kaato. Manifest segments aur bitrates ki list hai. Player manifest padhta hai, CDN se segments kheenchta hai, aur stall pe neeche wali seedhi chunta hai. Segments ko edge pe rendition aur time range ki key se cache karo. Manifest ko itni der cache mat karo ki live stream jhoot bole, agar baad mein live jodo. Is on-demand lesson mein lambi edge cache hi point hai. Origin segments store karta hai aur miss ka jawab deta hai. Authorization, agar video private ho, CDN URL dene se pehle check honi chahiye, warna edge us URL wale kisi ko bhi bytes khushi se de dega.
+Original uploaded file ko durable master copy ke roop mein object storage mein rakho. Transcoding pipeline ek bitrate ladder banati hai—is design mein kam se kam 4 Mbps (HD) aur 1.5 Mbps (SD)—aur HLS ya DASH playback ke liye har rendition ko chhote segments (aam taur par 2 se 6 seconds) mein package karti hai. Manifest file har available rendition aur uske sequential segments ke URLs ya byte ranges ki list rakhti hai.
+
+Playback par client manifest download karta hai, 4 Mbps par pehle segments fetch karta hai, aur download speed naapta rehta hai. Agar bandwidth girne lage aur player ka buffer kam ho, toh woh agle hi segment boundary par 1.5 Mbps rendition par switch ho jaata hai taaki video bina ruke chalta rahe. Har segment ko CDN edge par `(video_id, rendition, segment_index)` se key karke aggressively cache karo. On-demand video ke liye segments immutable hote hain aur lambi edge TTL rakh sakte hain; agar aap baad mein live streaming jodein, toh live manifest ki TTL chhoti (1–2 seconds) rakhein taaki players ko naye segments turant milein.
+
+Private ya paid videos ke liye CDN bytes serve karne se pehle access control check hona chahiye. Private content ke liye kabhi permanent, unauthenticated public CDN URL mat do—iske bajaye API mein permissions verify karke us video ke liye short-lived signed URLs ya signed CDN cookies issue karo.
 
 ## Trade-offs
 
-Zyada renditions stalls ko smooth karti hain aur storage aur transcode time ko guna karti hain. Lamba segment achhi tarah cache hota hai aur player ko react karne mein dheema karta hai. Origin se serve karna saral hai aur 40 Gbps pe mar jaata hai. Public CDN URL tez hai aur private video ko leak karta hai.
+Zyada bitrate rungs (jaise 8 Mbps, 4 Mbps, 1.5 Mbps, 400 kbps) encode karne se fluctuating networks par quality transitions smooth hoti hain, lekin transcoding CPU time badhta hai aur origin storage multiply hoti hai. Kam rungs chunne se processing aur storage cost kam hoti hai, par quality jumps bade aur jhatke wale lagte hain.
 
-Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
+Lambe segments (jaise 2 seconds ke bajaye 10 seconds) compression efficiency behtar karte hain aur CDN par HTTP request overhead kam karte hain, lekin viewer ka network achanak girne par bitrate adaptation dheema react karta hai. Chhote segments stalls par jaldi react karte hain, par manifest entries aur edge requests badh jaati hain.
+
+Segments ko seedha origin se serve karna bina CDN configuration ke simple lagta hai, par 40 Gbps egress par turant baith jaata hai aur viewers ko high cross-region latency deta hai. Object storage ke aage CDN lagane se egress aur latency dono solve hote hain, jabki private access revoke hone par signed URLs/cookies aur cache invalidation manage karni padti hai.
 
 ## Summary
 
-- 4 Mbps ki 10000 plays 40 Gbps hain. Woh traffic CDN pe hai.
-- Origin upload aur segments store karta hai. Woh steady playback nahi uthata.
-- Ek se zyada bitrate mein transcode karo. Stall 4 Mbps se 1.5 Mbps pe jaata hai.
-- Segments edge pe cache karo. Private video ka URL banane se pehle permission check karo.
-- 40 viewers guna bits per second hai. Bitrate mix badle to dubara nikaalo.
+- 4 Mbps par 10,000 concurrent streams ka matlab 40 Gbps egress hai, jise origin ke bajaye CDN edge ko serve karna chahiye.
+- Original upload ko object storage mein rakho aur asynchronously multiple bitrate renditions (jaise 4 Mbps aur 1.5 Mbps) mein transcode karo.
+- Har rendition ko chhote segments mein package karo taaki stall par players segment boundaries par quality neeche la sakein.
+- Immutable on-demand segments ko CDN edge par aggressively cache karo; private videos ko short-lived signed URLs ya cookies se protect karo.
+- Units saaf rakho: 40 Gbps bits per second hai, aur viewers ke bitrate switch karne par aggregate bandwidth badalti hai.
 
 ## Practice
 
-1. 10000 guna 4 kya hai, aur unit kya hai?
+1. 10,000 concurrent plays guna 4 Mbps kya hai, aur unit kya hai?
 
 :::answer
-40000 megabits per second, yaani 40 gigabits per second.
+40,000 megabits per second, yaani aggregate egress bandwidth ka 40 gigabits per second (Gbps).
 :::
 
-2. Steady playback kaun serve karta hai?
+2. Steady-state video playback kaun sa tier serve karta hai, aur origin kya sambhalta hai?
 
 :::answer
-CDN. Origin upload aur cache misses ke liye hai.
+CDN edge steady-state segment playback serve karta hai; origin initial uploads, transcoded output storage, aur CDN cache misses sambhalta hai.
 :::
 
-3. Is lesson mein stall pe kya hota hai?
+3. 4 Mbps stream ke dauran bandwidth girne par player kaise recover karta hai?
 
 :::answer
-Player 4 Mbps se 1.5 Mbps pe neeche aata hai.
+Agli segment boundary par player buffer par atakne ke bajaye manifest mein listed kam bitrate wali rendition (1.5 Mbps) request karta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Har play origin pe kyun nahi?
+Sabhi 10,000 viewers ko seedha origin object store se stream kyun nahi karwana chahiye?
 ---
-Same bytes ka 40 Gbps ek storage cluster pe baith jaayega. Edge cacheable bytes dohrane ke liye hai.
+Ek hi origin se identical segment bytes ka 40 Gbps stream karne se egress links saturate ho jaati hain aur cross-region latency badhti hai. CDN edge har PoP par segment ko ek baar cache karke hazaaron viewers ko locally serve karta hai.
 :::
 
 :::qa
-Rendition kya hai?
+Video rendition kya hoti hai, aur hum ek se zyada kyun banate hain?
 ---
-Wahi video doosri bitrate pe encoded. Player chunta hai. Yeh lesson 4 aur 1.5 Mbps ka naam leta hai.
+Rendition ek hi video ki specific resolution aur bitrate (jaise 4 Mbps ya 1.5 Mbps) par encoded copy hoti hai. Multiple renditions players ko alag-alag network speeds ke hisaab se adapt karne deti hain.
 :::
 
 :::qa
-Segments kyun?
+Ek badi MP4 file serve karne ke bajaye har rendition ko chhote segments mein kyun kaat-te hain?
 ---
-Player segment ki boundary pe bitrate badal sakta hai. Ek badi file beech mein quality nahi gira sakti bina naye download ke.
+Segments player ko poori file shuru se dubara download kiye bina segment boundaries par seamlessly bitrate switch karne dete hain.
 :::
 
 :::qa
-Private video CDN ko kahan todta hai?
+CDN use karte waqt private video ko kaise protect karte ho?
 ---
-Agar URL public aur lambi umar ka ho, koi bhi segment kheench sakta hai. Pehle permission check karo, ya chhoti umar ka URL use karo.
+Permanent public CDN URLs dene ke bajaye pehle API mein authorization verify karo aur short-lived signed URLs ya signed cookies issue karo.
 :::
 
 :::qa
-Aapne kya design nahi kiya?
+Is baseline video-streaming case ke scope se bahar kya hai?
 ---
-Recommendations aur comments. Woh alag read paths hain aur byte problem ko chhupa denge. Lesson assumption badle to ise dubara nikaalo.
+Comments, view counters, aur recommendation feeds. Yeh alag metadata/graph services hain jo core transcoding aur 40 Gbps CDN delivery path se dhyan bhatkayengi.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
+Is design mein use hone wale load balancers, caches, queues, aur storage primitives ke liye yeh reference docs padho.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

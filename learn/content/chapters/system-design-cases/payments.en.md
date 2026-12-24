@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-A payment request that times out will be sent again. If you insert a new charge every time, the customer pays three times for one click. The ledger is the memory. The key is how the retry finds that memory.
+A payment request that times out over a mobile connection will almost certainly be retried by the client or gateway. If your backend inserts a new charge every time that HTTP request arrives, a customer can be charged three times for a single click of the "Pay" button.
 
-Every number below is a lesson assumption. It is not measured traffic from a company. Write the unit beside the number. If a listener changes one input, multiply again before you defend the old total. A box in the diagram is a process or a store. An arrow is a request or a message. The deep dive names the component that fails first: the cache key, the shard key, the queue, the CDN, or the conditional write. The trade-off names what got worse. A design that only lists boxes is unfinished.
+Preventing double charges requires two guarantees working together: an idempotency key that collapses repeated attempts to the exact same stored outcome, and an append-only ledger that records money movement without race-prone in-place balance edits.
 
 ## Requirements
 
-Take a charge once for one customer action. A retry with the same key returns the first result and does not move money again. Record the movement in a ledger you do not edit in place. Tell the order service after the ledger line exists. Do not design a bank's card network here.
+The system must execute a charge exactly once per customer payment action. Any retry carrying the same idempotency key must return the original result without calling the card network or moving money a second time.
+
+Every financial movement must be recorded in an immutable, append-only ledger rather than overwriting a balance column in place. Once the ledger entry commits, the order service must be notified reliably. Designing the external card network or bank settlement rails is out of scope for this case.
 
 ## Estimates
 
-The lesson is not a giant QPS. It is three attempts and one line. The expensive bug is the extra line, not the request rate. After success, one outbox message notifies the order. Three HTTP retries must still produce that one message, not three.
+The core challenge in payments is correctness under retries, not massive QPS. Consider three HTTP attempts for a single checkout action: all three share one idempotency key, so they must produce exactly one ledger line and one outbox notification to the order service.
 
 | Assumption | Value |
 | --- | --- |
@@ -27,11 +29,11 @@ The lesson is not a giant QPS. It is three attempts and one line. The expensive 
 | Ledger lines for that key | 1 |
 | Outbox messages after success | 1 |
 
-If you later assume 50 charges a second, the ledger append rate is 50 lines a second, not 150, as long as the key collapses retries. Say that before you size the database.
+If you later scale the system to 50 unique charges per second, the steady-state ledger append rate is 50 lines per second—not 150—because the idempotency layer absorbs all client retries before they touch the ledger. State that assumption clearly before sizing database IOPS.
 
 ## High-level design
 
-The charge API checks the key, appends a ledger line on the first sight of that key, and returns the stored result after that. An outbox row is written in the same transaction as the ledger line. A worker publishes it.
+The charge API inspects the client-supplied idempotency key first before contacting any external payment processor. On the first sighting, it coordinates the payment and atomically writes the idempotency record, an append-only ledger entry, and an outbox row in a single database transaction. On any subsequent retry with the exact same key, it skips the charge and returns the saved response.
 
 :::diagram
 title: One key, one ledger line
@@ -40,79 +42,87 @@ lane: client | charge API | key lookup | ledger
 lane: ledger | outbox | order service
 :::
 
+A background outbox worker publishes the payment-succeeded event to the order service, which also deduplicates by message ID.
+
 ## Deep dive
 
-The ledger is append-only. A charge is a new line, not an update of a balance column that two requests can both read and both write. The idempotency key is unique. The insert of the line and the insert of the key succeed together or not at all. A retry selects the key, finds the line, and returns it. Do not call the card network again on that path. The outbox is in the same database transaction so you cannot commit the money and forget to tell the order service. The worker can send the outbox message more than once. The order service must treat that message id as idempotent too. Balances, if you keep them, are derived from the lines or updated in the same transaction as the append. A balance updated in a second request is how the double charge sneaks back in.
+The ledger is strictly append-only: a charge adds a new debit/credit entry rather than running `UPDATE accounts SET balance = balance - amount` after reading an old balance in application memory. Read-modify-write balance updates across concurrent requests are how money disappears or gets double-counted. If you maintain a materialized `balance` column for fast reads, derive it from ledger lines or update it inside the exact same serializable/row-locked transaction as the ledger insert.
+
+To make retries safe, enforce a `UNIQUE` constraint on `idempotency_key` in the database. When the first request arrives, insert the key in an `IN_PROGRESS` state before calling the external payment processor, or lock on that key so two simultaneous retries cannot both reach the card network. If a second request arrives while the first is still awaiting the processor, return `409 Conflict` (or ask the client to retry after a short delay) rather than starting a parallel charge. Once the processor responds, commit the final status, the stored HTTP response payload, the append-only ledger row, and the outbox row in one atomic transaction. Any later retry selects the key, sees the completed response, and returns it immediately.
+
+Putting the outbox row in the same database transaction prevents a classic split-brain failure: committing the customer's charge and then crashing before notifying the order service. Because the outbox relay delivers at-least-once, the order service must also store processed `outbox_event_id` values so a worker retry marks the order paid only once. Pair this with a daily reconciliation job comparing ledger totals against processor settlement files to catch any rare external discrepancy.
 
 ## Trade-offs
 
-An append-only ledger is easy to audit and larger on disk than a single balance cell. A unique key adds a lookup on every retry and removes the double charge. Putting the outbox in the same transaction couples the payment database to a row you could have sent blindly, and it prevents the silent success.
+Using an append-only ledger consumes more disk space over time than overwriting a single `balance` cell, and computing a historical balance requires summing entries or maintaining periodic checkpoints. In return, you get a complete, auditable history of every cent moved and eliminate lost-update balance bugs.
 
-Walk the case out loud in the same order every time, because a listener who is lost cannot check your arithmetic. Start with the jobs a person can finish, including the failure they must not see, such as a double charge, a missing redirect, or a sold unit you do not have. Then write the assumptions in a column with units. Multiply once. Read the product back with the unit still attached. A rate per second is not a count of users, and a byte total is not a request rate. If the listener changes one factor, cross out the old product and compute the new one before you defend a machine count. The picture comes next. Name every box as a process or a store, and every arrow as a request or a message. If you cannot say what the arrow carries, delete it. The deep dive is one component, not a tour of every box. Pick the one that breaks first under the estimate you just did: the cache key, the shard key, the queue retry, the conditional row update, or the CDN in front of large bytes. Say how a retry behaves. A second delivery of the same id should not do the work twice. Say what is stale on purpose. A replica, a feed cache, and an edge copy can all be behind the source, and that is acceptable only when you named it. Close with the loss. Every design above makes something worse: a faster read that can be old, a shard that forces another query to ask every machine, a direct upload that means the API never saw the bytes, a shared limiter that adds a hop to every call. If you stop at the boxes, you have not finished. None of the rates in these lessons are a measurement of a live company. They exist so you can recompute. When you are unsure which box is the deep dive, follow the biggest number. If the number is redirects, talk about the cache key and the shard. If the number is bytes on the wire, talk about the CDN or object storage and keep the API off that path. If the number is a single hot row, talk about the conditional update and do not hide it inside an average. If the number is a retry, talk about the id that makes the second attempt boring. Draw that path and stop adding boxes. Say the failure the person must not see, then the component that prevents it, then the number that justified that component.
+Enforcing uniqueness on the idempotency key adds a database lookup (and lock/insert) on every charge request and requires storing response payloads for a retention window (e.g., 24–72 hours). That small overhead is non-negotiable because it completely eliminates duplicate charges on network timeouts.
+
+Finally, committing the outbox row in the same transaction couples the payment database schema to an outbox table and requires a relay worker, rather than firing a best-effort HTTP webhook after commit. The extra moving part is essential because a missed webhook leaves a paid customer with an unpaid order.
 
 ## Summary
 
-- Three attempts with one key post one ledger line.
-- The ledger is append-only. Do not read-modify-write a balance from two requests.
-- The key and the line commit together. A retry returns the line and does not charge again.
-- The outbox sits in that same transaction.
-- The order service must ignore a repeated outbox message id.
+- Three retry attempts sharing one idempotency key must produce exactly one ledger line and one outbox event.
+- Keep the ledger append-only; never read a balance in app memory and overwrite it in a separate request.
+- Enforce a unique idempotency key so retries return the stored first result without re-calling the card network.
+- Commit the ledger entry and the outbox row in the same database transaction so paid orders are never silently lost.
+- Deduplicate outbox deliveries inside the order service by message ID.
 
 ## Practice
 
-1. How many ledger lines do three retries create?
+1. If a client sends three retries with the same idempotency key, how many ledger lines should exist?
 
 :::answer
-One, if they share an idempotency key.
+Exactly one ledger line, because the unique idempotency key collapses retries to the original stored outcome.
 :::
 
-2. Why not update a balance in a second request?
+2. Why is updating an account balance in a separate read-then-write request unsafe for payments?
 
 :::answer
-Two requests can both read the old balance and both write. One charge disappears or lands twice.
+Two concurrent requests can both read the same starting balance and overwrite each other's changes, causing lost updates or double charges.
 :::
 
-3. Why is the outbox in the same transaction?
+3. Why must the outbox row commit in the same transaction as the ledger line?
 
 :::answer
-So you cannot commit the money and fail before the notification row exists.
+So a process crash right after committing the payment cannot leave the money taken while failing to notify the order service.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does the retry return?
+What does a payment retry with the same idempotency key return?
 ---
-The stored result of the first successful line. It does not call the card network again. Recompute it if the lesson assumption changes.
+It returns the exact stored response from the first completed attempt without calling the card network or appending a second ledger line.
 :::
 
 :::qa
-What is unique?
+How do you prevent two simultaneous retries from racing before the first one finishes?
 ---
-The idempotency key. A second insert of that key fails, and the handler reads the winner. Recompute it if the lesson assumption changes.
+Insert the `idempotency_key` with a `UNIQUE` constraint in an `IN_PROGRESS` state before calling the processor. The second concurrent request hits the constraint and either waits or receives a `409 Conflict` / retry-later signal.
 :::
 
 :::qa
-Why append-only?
+Why use an append-only ledger instead of updating a single balance column?
 ---
-History of money movement stays. An in-place balance has no story of how it got there unless you also kept the lines.
+An append-only ledger preserves a complete audit trail of every credit and debit and avoids race conditions from in-place balance overwrites.
 :::
 
 :::qa
-What if the outbox worker crashes?
+What happens if the outbox relay worker crashes after sending the message to the order service?
 ---
-It retries the message. The consumer dedupes on the message id. The money line is already committed.
+The worker retries the unpublished outbox row, and the order service deduplicates on the outbox message ID so the order is marked paid only once.
 :::
 
 :::qa
-What is out of scope?
+What is out of scope in this payments case?
 ---
-The card network itself. This case is the record of the charge and the exactly-once effect on the order.
+Designing the external card network, issuing banks, and inter-bank settlement clearing. This case focuses on idempotent charge recording and reliable downstream order notification.
 :::
 
 ## Problems
 
-Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages for the components in these cases.
+Review these reference docs for the load balancers, caches, queues, and storage primitives used across this design.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-Jo limit ek API process mein rehti hai woh jhoot hai jaise hi aap do processes chalao. Har process sirf woh ginta hai jo woh dekhta hai, isliye client poora budget har machine ko bhej sakta hai. Limiter ko ek key ka ek faisla hona chahiye, har server ke saath shared. Faisla atomic bhi hona chahiye. Do requests jo dono 'ek token bacha' padhein, dono use kharch karengi agar read aur write alag hon.
+Ek single API server ki local memory mein rakha gaya rate limit tabhi toot jaata hai jab aap load balancer ke peeche do servers chalate hain. Har server sirf wahi requests ginta hai jo uske paas aati hain, jisse client har machine par poora budget kharch kar sakta hai.
 
-Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+Ek sahi distributed rate limiter ko sabhi API servers ke beech har key ke liye ek shared decision dena hota hai, aur woh decision atomic hona chahiye. Agar do concurrent requests dono "1 token remaining" padh kar alag-alag `0` likh dein, toh ek token par dono calls nikal jaayengi.
 
 ## Requirements
 
-Call allow karo jab user ke paas budget bacha ho. 429 se mana karo jab na ho. Client ko limit batao, 500 nahi. Wahi count lagao chahe call kisi bhi API server pe aaye. Is case mein dashboard mat banao. Kaam request path pe allow ya reject hai.
+Jab caller ke paas budget bacha ho toh request allow honi chahiye, aur jab bucket khali ho toh HTTP `429 Too Many Requests` se reject honi chahiye—normal throttling par kabhi `500` error nahi aana chahiye. Chahe request kisi bhi API server par jaaye, wahi shared quota apply hona chahiye.
+
+`Retry-After` jaise standard headers bhejna ache clients ko backoff karne mein madad karta hai. Admin dashboards, dynamic rule-editing UIs, aur billing tier management is design ke scope se bahar hain taaki hum hot request path par focus kar sakein.
 
 ## Estimates
 
-Ek crore users jo call kar sakte hain, har ek ka 64 bytes state: key, bache tokens, aur last refill time. Yeh 640000000 bytes hai, lagbhag 640 MB, overhead se pehle. Lesson ka bucket 10 tokens rakhta hai aur har second 1 token bharta hai. Jo user 0 pe 3 seconds baithe, uske paas phir 3 tokens hain, aur kabhi 10 se zyada nahi. Memory woh estimate hai jo batati hai yeh state ek shared store pe fit hoti hai ya nahi.
+Maan lete hain 1 crore (10 million) active keys hain (jaise user IDs ya API keys), aur har key lagbhag 64 bytes state leti hai—key string, bache tokens, aur last-refill timestamp ke liye. Yeh total 640,000,000 bytes, yaani overhead se pehle lagbhag 640 MB banta hai, jo ek memory-optimized Redis node ya chhote sharded cluster mein aasani se fit ho jaata hai.
 
 | Assumption | Value |
 | --- | --- |
@@ -29,11 +31,11 @@ Ek crore users jo call kar sakte hain, har ek ka 64 bytes state: key, bache toke
 | Bucket size | 10 tokens |
 | Refill | 1 token each second |
 
-Ek crore ko request rate se guna karke memory mat kaho. Memory keys guna bytes hai. Request rate batati hai store ko kitne atomic updates khatam karne hain, jo alag line hai agar interviewer pooche.
+10 tokens ki capacity aur 1 token per second ke refill rate wale token bucket mein, jo user `0` par 3 seconds rukta hai use 3 tokens wapas mil jaate hain, aur idle users kabhi 10 se zyada tokens jama nahi kar paate. Dhyan rahe ki keys guna bytes sirf memory batata hai; Redis CPU aur network bandwidth size karne ke liye aapko peak requests per second alag se nikaalna hota hai.
 
 ## High-level design
 
-API server stateless hai. Woh user id shared token store ko bhejta hai aur allow ya reject ka wait karta hai. Store counters ka maalik hai. Rejected call HTTP 429 banti hai.
+API servers bilkul stateless rehte hain. Protected handler chalane se pehle API gateway ya middleware caller ki key ko ek shared in-memory token store (jaise Redis) par bhejta hai aur allow-ya-reject faisle ka wait karta hai.
 
 :::diagram
 title: Every API server asks one limiter
@@ -42,79 +44,87 @@ lane: API server | user key | shared token store
 lane: empty bucket | 429 | client
 :::
 
+Agar store token de deta hai toh request backend tak jaati hai; agar bucket khali hai toh API turant client ko `429 Too Many Requests` return kar deti hai.
+
 ## Deep dive
 
-Us user ke liye token count aur timestamp ek value mein rakho. Update unhe padhe, beete time ka refill jode, 10 pe cap kare, aur ek ghataaye agar token bacha ho. Yeh store mein ek operation ho, API server ke get ke baad set nahi. Do servers jo get-then-set karein dono last token dekhenge. Ek script ya ek atomic command woh race band karti hai. Agar store down ho, requirements mein decide karo ki fail open (call allow) karoge ya fail closed (429). Yeh lesson fail closed karta hai, kyunki limiter ka point service ko bachana hai. Local fallback counter alag product hai aur servers pe alag ho jaayega.
+Har caller key ke liye remaining token count aur `last_refill_ts` ko ek hi hash ya value mein saath store karo. Har request par limiter ko dono fields padhni hoti hain, `last_refill_ts` se beete seconds nikaal kar `elapsed * refill_rate` jodna hota hai (10 par cap karke), aur agar kam se kam 1 token bacha ho toh 1 ghataana hota hai.
+
+API server se pehle `GET` aur phir `SET` chalane par classic race condition aati hai: do simultaneous requests handle karne wale do API servers dono `1` token bacha padh lenge, dono `0` compute karenge, aur dono call ko allow kar denge. Poora refill-and-spend logic ek atomic Redis Lua script (ya single-threaded atomic command) ke andar chalane se yeh race poori tarah khatam ho jaati hai kyunki Redis Lua scripts ko bina interleaving ke sequentially execute karta hai.
+
+Aapko pehle hi decide karna hota hai ki agar shared store unreachable ho jaaye toh limiter kya karega. Fail open (Redis down hone par requests allow karna) cache outage ke dauran genuine users ke liye availability bachata hai, jabki fail closed (`429` ya `503` return karna) kamzor downstream databases ko unthrottled flood se bachata hai. Yeh design fail closed chunta hai kyunki origin ko bachana limiter ka main kaam hai. Outage ke dauran local per-process counters par fallback karne se bachein kyunki woh instances ke beech drift ho jaate hain.
 
 ## Trade-offs
 
-Ek shared store count ko sach banata hai aur har request pe ek network hop jodta hai. Fail closed service ko bachata hai aur store bimaar hone pe sabko mana karta hai. Fail open upar rehta hai aur burst ko jaane deta hai. Moti key, jaise har IP pe ek bucket, memory bachati hai aur us address ke peeche har user ko saza deti hai.
+State ko ek shared Redis store mein centralize karne se saare API servers par accurate global counts milte hain, lekin har incoming request par ek network round trip (aam taur par 0.5–2 ms) judta hai aur Redis availability critical ban jaati hai. Counters ko local process memory mein rakhna us network hop ko bachata hai, par effective rate limit ko API instances ki ginti se guna kar deta hai.
 
-Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
+Limiter store degraded hone par fail closed karne se backend services overload se bachti hain, lekin Redis outage ke dauran genuine traffic bhi block ho jaata hai. Fail open rakhne se API outage mein bhi chalti rehti hai, par downstream services bursts ya abuse ke liye khul jaati hain.
+
+Aakhir mein, authenticated `user_id` ke bajaye client IP jaisi moti key chunne se state memory kam lagti hai aur unauthenticated endpoints bhi bach jaate hain, lekin ek corporate NAT ya mobile carrier gateway ke peeche baithe hazaaron genuine users bina wajah throttle ho sakte hain.
 
 ## Summary
 
-- Do API servers ke baad per-process counter limit nahi rehta.
-- 64 bytes ki ek crore keys lesson state ke 640000000 bytes hain.
-- Bucket 10 rakhta hai aur har second 1 token bharta hai, 10 se aage nahi.
-- Token ek atomic update mein kharch karo taaki do callers last token na le sakein.
-- Yeh lesson 429 ke saath fail closed karta hai jab store jawab na de.
+- Do ya zyada API servers chalte hi per-process rate-limit counters fail ho jaate hain; state ek shared store mein rehni chahiye.
+- 64 bytes per key par 1 crore keys ka matlab 640 MB raw state hai, jo memory mein aasani se fit hota hai.
+- 10 tokens ka bucket jo 1 token/sec se refill ho, bursts ko limit karta hai aur steady traffic ko smooth rakhta hai.
+- Refill, cap, aur decrement ko ek atomic Lua script ya single-threaded command mein chalao—kabhi alag `GET` phir `SET` mat karo.
+- Store unreachable hone par pehle se decide karo ki fail closed (backends bachane ke liye) karoge ya fail open (availability ke liye).
 
 ## Practice
 
-1. 64 bytes ki 10000000 keys kitne bytes use karti hain?
+1. 64 bytes per key par 10,000,000 rate-limiter keys kitni memory leti hain?
 
 :::answer
-640000000 bytes, store overhead se pehle.
+Redis data-structure overhead se pehle 640,000,000 bytes (lagbhag 640 MB) ki raw key-value state.
 :::
 
-2. Get-then-set galat kyun hai?
+2. Concurrency mein API server se `GET` ke baad `SET` chalana fail kyun hota hai?
 
 :::answer
-Do servers dono ek bacha token padh sakte hain aur dono zero likh sakte hain. User ne ek token ke liye do calls kharch kar di.
+Do API servers ek saath `1` remaining token padh sakte hain aur dono `0` write kar sakte hain, jisse ek token par do requests pass ho jaati hain.
 :::
 
-3. Store down ho to yeh lesson kya karta hai?
+3. Jab shared token store unreachable ho jaaye toh yeh design kaise behave karta hai, aur kyun?
 
 :::answer
-Fail closed. API limit chhodne ki jagah 429 deta hai.
+Yeh limit bypass karne ke bajaye `429` return karke fail closed karta hai, taaki unthrottled bursts serve karne ke bajaye downstream services ki suraksha ko priority mile.
 :::
 
 ## Interview Q&A
 
 :::qa
-Counter API process mein kyun nahi?
+Rate-limit counters ko har API server ki local memory mein kyun nahi rakhte?
 ---
-Doosre process ki apni memory hai. Client ko har machine pe naya budget milta hai. Lesson assumption badle to ise dubara nikaalo.
+Har API process ki apni isolated memory hoti hai, isliye jis client ki requests N servers par round-robin hoti hain use N guna quota mil jaata hai.
 :::
 
 :::qa
-Atomic kya hona chahiye?
+Token bucket check ke kaun se exact steps atomic hone chahiye?
 ---
-Refill plus spend. Agar woh do calls hon, do requests last token dono paar kar sakti hain.
+Current tokens aur timestamp padhna, 10 par cap karke elapsed refill jodna, `tokens >= 1` check karna, aur 1 ghataana—yeh sab ek atomic unit (jaise Redis Lua script) mein chalna chahiye.
 :::
 
 :::qa
-64 bytes mein kya hai?
+Har key ke 64 bytes mein kaun se fields store hote hain?
 ---
-Key, bache tokens, aur last refill ka time. Lesson yeh size use karta hai. Asli encoding alag ho sakti hai. Jo size maano use bolo.
+Key identifier, bacha hua token count (ya float), aur last refill ka timestamp. Asli memory usage Redis encoding aur key length ke hisaab se thoda badal sakta hai.
 :::
 
 :::qa
-Refill ko 10 pe cap kyun?
+Token bucket ko 10 tokens par cap kyun karte hain?
 ---
-Khali samay infinite burst jama nahi kare. Teen shaant seconds 3 tokens jodte hain. Tees shaant seconds phir bhi 10 pe rukte hain.
+Cap ke bina ek idle user ghanton mein hazaaron tokens jama karke achanak ek bada burst bhej sakta hai jo backend ko ek saath baitha de.
 :::
 
 :::qa
-Fail open kab karoge?
+Production system kab fail closed ke bajaye fail open chunega?
 ---
-Jab har user ko mana karna ek chhoti unlimited khidki se bura ho. Yeh lesson doosri taraf chunta hai, aur aapko yeh bolna chahiye.
+Jab rate limiter ek secondary abuse-prevention control ho aur Redis outage ke dauran saare genuine users ko block karna thodi der unthrottled traffic aane dene se zyada bura ho.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
+Is design mein use hone wale load balancers, caches, queues, aur storage primitives ke liye yeh reference docs padho.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

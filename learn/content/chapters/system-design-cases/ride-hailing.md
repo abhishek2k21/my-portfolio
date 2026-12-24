@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-Har request pe har driver ko scan karke paas ka driver dhoondhna location ki baadh se nahi bachega. Drivers hilte hain. Index ko 'is area mein kaun hai' ka jawab dena hai bina poori table padhe. Driver assign karna doosri problem hai: do riders ko yeh nahi batna chahiye ki unke paas same car hai.
+Har ride request par sabhi active drivers ke coordinates scan karke paas ka driver dhoondhna location updates ki baadh mein turant fail ho jaata hai. Drivers lagatar move kar rahe hain, isliye spatial index ko poori table padhe bina ek chhote local slice se jawab dena hota hai ki "is pickup point ke paas kaun hai?"
 
-Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+Matching mein ek strict concurrency requirement bhi hoti hai: ek hi pal par car mangne wale do riders—ya ek hi ride offer karne wale do dispatch workers—kabhi yeh na samjhein ki un dono ne ek hi driver ya ek hi ride claim kar li hai.
 
 ## Requirements
 
-Driver se location update lo. Rider se ride request lo. Ride paas ke driver ko offer karo aur zyada se zyada ek ko assign karo. Same ride ka doosra accept fail ho. Yahan pricing ya maps rendering mat plan karo.
+System ko active drivers se periodic location pings lene hain aur riders se ride requests accept karni hain. Jab rider trip request kare, toh matcher paas ke available drivers dhoondhe, ride offer kare, aur us ride par zyada se zyada ek driver assign kare.
+
+Pehle se assigned ride par doosra accept (ya pehle se busy driver par doosri ride) cleanly fail hona chahiye. Dynamic surge pricing, ETA routing graphs, aur map tile rendering is baseline design ke scope se bahar hain.
 
 ## Estimates
 
-10000 drivers jo har 5 seconds pe report karein, 10000 ko 5 se divide hai, yaani 2000 location writes ek second. Yahi stream write load hai. Match reads kam hain aur kuch cells ke andar rehni chahiye, warna har ride request 10000 rows ki scan ban jaati hai.
+Maan lete hain ek metro region mein 10,000 active drivers hain aur har driver har 5 seconds mein apni GPS coordinates bhejta hai. Isse spatial index par `10,000 / 5 = 2,000` location writes per second bante hain. Ride-matching reads location pings se kam hoti hain, lekin har match ko sabhi 10,000 driver rows scan karne ke bajaye kuch hi grid cells tak seemit rehna chahiye.
 
 | Assumption | Value |
 | --- | --- |
@@ -28,11 +30,11 @@ Driver se location update lo. Rider se ride request lo. Ride paas ke driver ko o
 | Location writes per second | 2000 |
 | Match | rider cell plus neighbor cells |
 
-Agar interval 1 second ho jaaye, writes 10000 ek second ho jaati hain. Cell index ko yeh pehle sehna hai, usse pehle ki aap fancier ranker ki baat karo.
+Agar product change karke GPS ping interval 5 seconds se 1 second kar diya jaaye, toh location writes 5 guna badh kar 10,000 writes per second ho jaati hain. Fancier ranking logic jodne se pehle spatial index ko is write rate ke liye size karo.
 
 ## High-level design
 
-Location writer driver ki current cell update karta hai. Match service rider ki cell aur neighbor cells padhti hai, ek candidate chunti hai, aur ek conditional assign try karti hai. Assign hi source of truth hai ki ride kise mili.
+Ek location writer service driver pings leti hai, `(lat, lon)` ko ek spatial cell ID (jaise Geohash ya H3 cell) mein map karti hai, aur cell index mein driver ki latest position update karti hai. Jab rider trip request karta hai, toh match service rider ki cell aur uske aas-paas ki neighbor cells query karti hai, candidates ko rank karti hai, aur ek single atomic conditional update se match claim karti hai.
 
 :::diagram
 title: Locations in, one assignment out
@@ -41,79 +43,87 @@ lane: driver | location writer | cell index
 lane: rider | match | cell index | conditional assign
 :::
 
+Driver ke phone par bheja gaya push notification nahi, balki conditional database update hi ride ownership ka canonical source of truth hai.
+
 ## Deep dive
 
-Latest point aur cell id rakho, jaise geohash prefix, har point ka history nahi, jab tak trips replay karne ki requirement na ho. Match ek cell plus adjacent cells padhta hai taaki border ke us paar ka driver dikhe. Us chhote set ke andar distance se rank karo. Phir ride row ko condition ke saath update karo: sirf agar woh ab bhi unassigned ho. Zero rows updated ka matlab kisi aur ne jeet liya, aur aap agla candidate try karte ho ya rider ko wait kehte ho. Driver ke phone pe push tak lock mat pakdo. Phone dheema ho sakta hai. Row assignment hi commit hai. Queue offer le ja sakti hai, aur offer handler ko wahi conditional update use karna hai. Same ride offer karne wale do workers dono safal nahi ho sakte.
+Cell index har driver ki sirf latest coordinates, availability status, aur current cell ID (jaise Geohash prefix) store karta hai, aur har 5-second ping par pichhli entry overwrite kar deta hai—bina unbounded GPS history append kiye. Agar trip-history replay chahiye toh woh ek alag append-only stream mein jaana chahiye.
+
+Rider ko match karte waqt sirf rider ki exact cell query karne se woh driver miss ho sakta hai jo grid boundary ke us paar 100 meter door khada hai. Rider ki cell ke saath uski 8 surrounding neighbor cells (3x3 grid window) padhne se border wale drivers bhi dikh jaate hain aur candidate set chhota rehta hai jise memory mein distance se sort kiya ja sake.
+
+Candidate milne ke baad, ride row par ek atomic conditional update se assignment claim karo: `UPDATE rides SET driver_id = ?, status = 'ASSIGNED' WHERE ride_id = ? AND status = 'REQUESTED'`. Agar `0` rows update hon, toh kisi aur matcher ya driver ne pehle hi ride le li hai, isliye worker ruk jaata hai ya agle candidate par badhta hai. Mobile network par driver ke phone ke response ka wait karte hue kabhi database lock pakad kar mat baitho; offers ko short timeout ke saath asynchronously bhejo aur conditional update ko winner decide karne do.
 
 ## Trade-offs
 
-Patli cell candidate set chhota karti hai aur aapko zyada neighbor cells padhni padti hain taaki edge ka driver na chhoote. Moti cell ek read hai aur bada sort. Har second location update karna tazaa hai aur is lesson ke write rate se paanch guna hai. Conditional update chhodna saral hai aur car ko do baar assign kar deta hai.
+Chhoti grid cells rakhne se har cell mein kam drivers aate hain jisse crowded downtown areas mein sorting fast rehti hai, lekin kam bheed wale suburbs mein kaafi candidates paane ke liye zyada neighbor cells padhni padti hain. Badi cells mein kam lookups lagte hain, par busy city center mein saikdon drivers wapas aa sakte hain jinhe filter aur sort karna padta hai.
 
-Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
+Driver ping frequency ko har 5 seconds se har 1 second karne par matchers ko zyada fresh coordinates aur smooth map animation milta hai, par location write throughput 5x ho jaata hai. Isi tarah, conditional `WHERE status = 'REQUESTED'` check chhodna code mein aasaan lagta hai, par do dispatchers ke race karne par double-assigned rides pakki hain.
+
+Aakhir mein, in-memory cell index mein sirf latest position rakhne se memory chhoti aur writes fast rehti hain, jabki historical route playback tabhi milega jab aap pings ko alag time-series ya log store mein fork karein.
 
 ## Summary
 
-- Har 5 seconds pe 10000 drivers hai 2000 location writes ek second.
-- Drivers ko cell se index karo. Match rider ki cell aur uske neighbors padhta hai.
-- Har ride request ke liye har driver ko scan mat karo.
-- Conditional update se assign karo taaki sirf ek rider car jeete.
-- Us faisle ko tab tak khula mat rakho jab driver ka phone dheema ho.
+- Har 5 seconds mein report karne wale 10,000 drivers 2,000 location writes per second generate karte hain.
+- Drivers ko spatial grid cell (Geohash ya H3) se index karo taaki match sabhi drivers scan karne ke bajaye rider ki cell aur neighbor cells padhe.
+- Hot spatial index mein har driver ki sirf latest location aur availability store karo.
+- Ride assignment ke single source of truth ke liye atomic conditional update (`WHERE status = 'REQUESTED'`) use karo.
+- Driver ke phone par slow mobile push calls ke dauran kabhi database locks hold mat karo.
 
 ## Practice
 
-1. 10000 ko 5 se divide kya hai?
+1. Agar 10,000 drivers har 5 seconds mein apni location report karein, toh location write rate kya hogi?
 
 :::answer
-2000 location writes per second.
+`10,000 / 5 = 2,000` location writes per second.
 :::
 
-2. Match kin drivers ko padhta hai?
+2. Match service rider ke pickup location ke liye kaun si spatial cells query karti hai?
 
 :::answer
-Rider ki cell aur adjacent cells wale, 10000 ki poori table nahi.
+Rider ki current cell aur uski aas-paas ki neighboring cells (jaise 3x3 window), jisse sabhi 10,000 drivers ka full scan bach jaata hai.
 :::
 
-3. Zero rows updated ka matlab kya hai?
+3. Conditional ride assignment update mein `0` rows updated ka kya matlab hota hai?
 
 :::answer
-Ride pehle se assign ho chuki thi. Is candidate ko nahi mili.
+Kisi aur worker ya driver ne pehle hi ride claim kar li hai; is candidate ko assignment nahi mila.
 :::
 
 ## Interview Q&A
 
 :::qa
-Cell index kyun?
+Sabhi drivers ke raw latitude/longitude query karne ke bajaye spatial cell index kyun use karte hain?
 ---
-Kyunki 2000 writes ek second sehne layak hain, aur match har driver ki scan nahi banega. Lesson assumption badle to ise dubara nikaalo.
+Har ride request par sabhi 10,000 drivers scan karna scale nahi hota, jabki `(lat, lon)` ko grid cell mein hash karne se lookup ek cell aur uske neighbors ki bounded read ban jaata hai.
 :::
 
 :::qa
-Neighbor cells kyun?
+Matcher ko rider ki cell ke saath neighbor cells kyun padhni chahiye?
 ---
-Jo driver cell border ke doosri taraf khada hai woh paas hai. Sirf exact cell padhne se woh chhup jaata hai.
+Cell boundary ke paas khada rider us available driver se sirf 50 meter door ho sakta hai jo border ke us paar adjacent cell mein khada hai.
 :::
 
 :::qa
-Conditional update kyun?
+Conditional update ride ki double-assignment ko kaise rokta hai?
 ---
-Do matchers same driver ya same ride chun sakte hain. Database ek update ko jeetne deta hai.
+Ek hi ride assign karne ke liye race karne wale do dispatch workers dono `WHERE ride_id = ? AND status = 'REQUESTED'` chalate hain. Database row lock serialize karta hai taaki sirf ek ko `1` row updated mile; haarne wale ko `0` milta hai aur woh ruk jaata hai.
 :::
 
 :::qa
-Location ke liye kya store karte ho?
+Hot spatial index mein kaun si location state rehni chahiye?
 ---
-Latest point aur cell. Poori trail alag requirement hai. Lesson assumption badle to ise dubara nikaalo.
+Sirf driver ka latest `(lat, lon)`, cell ID, aur availability status—poori historical GPS trail nahi, jo offline analytics ya trip-replay store mein jaani chahiye.
 :::
 
 :::qa
-Is case mein kya nahi hai?
+Is baseline ride-hailing design ke scope se bahar kya hai?
 ---
-Pricing aur map tiles. Unhe jodna match aur assign ko chhupa deta hai, jo design hain. Lesson assumption badle to ise dubara nikaalo.
+Dynamic surge pricing, turn-by-turn map tile rendering, aur road-network ETA routing. Inhe alag rakhne se core location-ingestion aur atomic-matching problem par focus rehta hai.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
+Is design mein use hone wale load balancers, caches, queues, aur storage primitives ke liye yeh reference docs padho.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

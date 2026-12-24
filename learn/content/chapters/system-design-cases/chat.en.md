@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-A chat send that waits for the other person's phone to be online will time out whenever they are in a tunnel. The send must finish when the message is durable. Delivery is a second step. Unread is not a scan of every message. It is the gap between the latest id and the id the reader has already seen.
+A chat send that waits for the recipient's phone to come online will time out whenever they step into a tunnel or lose signal. Sending a message must finish as soon as the message is durably stored; delivering it to the other person's device is a separate, asynchronous step.
 
-Every number below is a lesson assumption. It is not measured traffic from a company. Write the unit beside the number. If a listener changes one input, multiply again before you defend the old total. A box in the diagram is a process or a store. An arrow is a request or a message. The deep dive names the component that fails first: the cache key, the shard key, the queue, the CDN, or the conditional write. The trade-off names what got worse. A design that only lists boxes is unfinished.
+Just as important, unread counts should never require scanning every message in a thread. By tracking a single read cursor per user per conversation, the unread count becomes a simple subtraction between the latest message ID and the last ID the reader has acknowledged. Separating durability, delivery, and read state keeps the write path fast and prevents lost messages when push notifications fail.
 
 ## Requirements
 
-Send a message into a conversation and get an id back. Deliver it to the other participant when they are connected, and keep it for when they are not. Show an unread count. Do not lose the message if the push fails. Do not mark it read because you sent a push. Read is a cursor the client advances.
+Users must be able to send a message into a conversation and immediately receive a canonical message ID back. If the recipient has an active connection, the system delivers the message in real time; if they are offline, the message waits in their inbox until they reconnect.
+
+Each conversation must also display an accurate unread count. A failed mobile push notification must never lose a message, and sending a push must never mark a message as read—only the client advancing its read cursor should clear unread state. Group fan-out to thousands of members and end-to-end encryption key management are out of scope for this baseline design.
 
 ## Estimates
 
-5000 messages a second at 200 bytes is 1000000 bytes a second, about 1 MB/s of new message body. That is a modest disk rate and a serious fanout problem if every message also becomes a push, an unread update, and a search index write. Unread in the lesson is 55 minus 40, which is 15. The cursor is one number per reader per conversation, not a row per unread message.
+Assume 5,000 messages per second with an average body size of 200 bytes, which equals 1,000,000 bytes per second (roughly 1 MB/s) of new message payload. While 1 MB/s is modest for disk throughput, the real challenge is fan-out: each message triggers an inbox update, a live socket push or mobile notification, and potentially a search index write.
 
 | Assumption | Value |
 | --- | --- |
@@ -30,11 +32,11 @@ Send a message into a conversation and get an id back. Deliver it to the other p
 | Latest message id | 55 |
 | Unread | 15 |
 
-Do not store 15 rows to represent an unread count of 15. Store the cursor. The bytes per second are body bytes, not the push traffic, which you add only if the interviewer asks for mobile fanout.
+For unread tracking, suppose a reader's cursor is at message ID 40 and the latest message in the thread is ID 55. The unread count is simply 55 minus 40, or 15—one integer per reader per conversation rather than 15 separate unread rows. Note that the 1 MB/s estimate covers message bodies only; metadata, socket frames, and push payloads sit on top of it.
 
 ## High-level design
 
-The API writes the message and acknowledges the sender. A queue carries 'conversation, message id, recipient' to an inbox worker. A connection registry pushes to a live socket. The inbox remains if nobody is connected.
+The chat API validates the request, persists the message in the message store, and acknowledges the sender right away. It then publishes an event containing the conversation ID, message ID, and recipient ID onto a queue, which an inbox worker consumes to update the recipient's inbox and trigger a live socket push via a connection registry.
 
 :::diagram
 title: Accept, then deliver
@@ -43,79 +45,87 @@ lane: sender | API | message store
 lane: API | queue | inbox | recipient socket
 :::
 
+If the recipient is offline or the socket push fails, the message remains safely in both the message store and the inbox so the client can sync it on the next reconnect.
+
 ## Deep dive
 
-The message row is the source of truth, ordered by an id that only grows inside that conversation. The recipient inbox stores that id, not a second copy of the body, if you can bear a lookup. The unread count is latest id minus cursor. When the reader opens the thread, the client sends the new cursor and the count drops. A push is a hint. If the socket is down, the queue still updates the inbox, and the next connect reads from the cursor forward. Do not use the push service as the only store. A retry of the queue message must be safe: writing the same message id into the inbox twice does not create two messages. Shard conversations by conversation id so one thread's history is one shard. A user's inbox list is a different key. Say which query you optimized.
+The message store is the single source of truth, ordering messages inside each conversation by a monotonically increasing message ID (such as a per-conversation sequence or Snowflake-style ID). Storing only the message ID and a short preview—or just the ID if an extra lookup is acceptable—in the recipient's inbox keeps inbox writes small and avoids duplicating full message bodies across every participant.
+
+Unread state relies on a single read cursor per `(user_id, conversation_id)`. When the client opens a thread and renders up to message 55, it sends a cursor update to 55, and the unread count drops to zero. Push notifications act strictly as a wake-up hint: if the push gateway drops a packet or the phone is in airplane mode, the inbox still holds the reference, and the client fetches everything newer than its last synced cursor upon reconnecting.
+
+Because message queues provide at-least-once delivery, inbox workers must be idempotent. Writing the same `(recipient_id, conversation_id, message_id)` twice must either overwrite cleanly or be ignored via a conditional insert so retries never create duplicate entries. Finally, shard the message store by `conversation_id` so an entire thread's history lives on one shard and can be paginated sequentially. A user's list of active conversations (their inbox) is keyed by `user_id`—a separate access pattern that requires its own sharded store.
 
 ## Trade-offs
 
-Acknowledging at the store makes send fast and means the other person may not see it yet. Acknowledging at the socket makes the sender wait and fails in a tunnel. Copying the body into every inbox makes reads cheap and storage larger. Storing only the id makes storage small and adds a lookup.
+Acknowledging the sender as soon as the message hits durable storage keeps send latency low and predictable, even when the recipient is offline. Waiting for an end-to-end socket acknowledgment from the recipient would tie send latency to mobile network quality and fail whenever the recipient is unreachable.
 
-Walk the case out loud in the same order every time, because a listener who is lost cannot check your arithmetic. Start with the jobs a person can finish, including the failure they must not see, such as a double charge, a missing redirect, or a sold unit you do not have. Then write the assumptions in a column with units. Multiply once. Read the product back with the unit still attached. A rate per second is not a count of users, and a byte total is not a request rate. If the listener changes one factor, cross out the old product and compute the new one before you defend a machine count. The picture comes next. Name every box as a process or a store, and every arrow as a request or a message. If you cannot say what the arrow carries, delete it. The deep dive is one component, not a tour of every box. Pick the one that breaks first under the estimate you just did: the cache key, the shard key, the queue retry, the conditional row update, or the CDN in front of large bytes. Say how a retry behaves. A second delivery of the same id should not do the work twice. Say what is stale on purpose. A replica, a feed cache, and an edge copy can all be behind the source, and that is acceptable only when you named it. Close with the loss. Every design above makes something worse: a faster read that can be old, a shard that forces another query to ask every machine, a direct upload that means the API never saw the bytes, a shared limiter that adds a hop to every call. If you stop at the boxes, you have not finished. None of the rates in these lessons are a measurement of a live company. They exist so you can recompute. When you are unsure which box is the deep dive, follow the biggest number. If the number is redirects, talk about the cache key and the shard. If the number is bytes on the wire, talk about the CDN or object storage and keep the API off that path. If the number is a single hot row, talk about the conditional update and do not hide it inside an average. If the number is a retry, talk about the id that makes the second attempt boring. Draw that path and stop adding boxes. Say the failure the person must not see, then the component that prevents it, then the number that justified that component.
+Storing only the message ID in the recipient's inbox minimizes storage amplification and keeps queue payloads tiny, at the cost of an extra lookup to the message store when rendering conversation previews. Duplicating the full message body into every inbox makes inbox reads single-hop, but multiplies storage and makes edits or deletions harder to propagate.
+
+Using a single integer cursor per conversation instead of per-message read flags reduces storage by orders of magnitude and makes marking a whole thread read an `O(1)` update. The trade-off is that it cannot represent gaps—if a user reads message 55, the system assumes they have seen messages 41 through 54 as well. Similarly, sharding by `conversation_id` optimizes thread history queries while forcing inbox-list queries to live in a separate `user_id`-sharded table that stays eventually consistent via the queue.
 
 ## Summary
 
-- Send finishes when the message row exists, not when the phone is online.
-- 5000 messages at 200 bytes are 1000000 bytes each second.
-- Unread is 55 minus 40, which is 15. Store the cursor, not 15 rows.
-- A queue updates the inbox. A socket push is a hint on top.
-- The same message id written twice must not become two messages.
+- Acknowledge the sender once the message is durably written to the message store, not after the recipient's phone receives it.
+- 5,000 messages per second at 200 bytes each is 1,000,000 bytes per second of body data, with fan-out driving most of the system load.
+- Compute unread counts as `latest_id - cursor` (e.g., 55 minus 40 equals 15) rather than maintaining a row per unread message.
+- Treat socket pushes as best-effort hints; the queue and inbox ensure offline clients catch up from their last cursor on reconnect.
+- Make inbox writes idempotent on `message_id` so queue retries never duplicate messages.
 
 ## Practice
 
-1. What is 5000 times 200?
+1. What is 5,000 messages per second times 200 bytes, and what does it exclude?
 
 :::answer
-1000000 bytes per second of message body in this lesson.
+1,000,000 bytes per second (about 1 MB/s) of raw message body; it excludes metadata, socket framing, and mobile push fan-out traffic.
 :::
 
-2. What is unread when the cursor is 40 and the latest id is 55?
+2. If a reader's cursor is 40 and the latest message ID is 55, what is the unread count and how is it stored?
 
 :::answer
-15. It is a subtraction, not a count of stored unread rows.
+15. It is computed by subtracting the stored cursor (40) from the latest message ID (55), rather than storing 15 separate unread rows.
 :::
 
-3. What is the source of truth?
+3. What guarantees a message is not lost if a live socket push fails?
 
 :::answer
-The message row. The push can fail. The inbox and the next connect still read from the cursor.
+The message row is already persisted in the message store, and the queue updates the recipient's inbox so the client syncs from its cursor on the next reconnect.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why not wait for the recipient?
+Why not wait for the recipient's device to acknowledge before returning success to the sender?
 ---
-Their phone may be offline. The sender's request would sit until a timeout. Durability is the ack you can honestly give.
+The recipient's phone may be offline, in a tunnel, or have push disabled. Waiting for delivery would cause sender requests to hang and time out; durable persistence in the message store is the honest acknowledgment.
 :::
 
 :::qa
-How do you avoid double delivery from a queue retry?
+How do you prevent duplicate messages when the queue retries an inbox write?
 ---
-The inbox write is keyed by message id. The second write finds the id and does nothing new.
+Key the inbox write by `message_id` (or use a unique constraint / conditional insert). A retry sees that the ID is already present and becomes a no-op.
 :::
 
 :::qa
-Why is the cursor one number?
+Why represent unread state as a single cursor instead of a boolean flag per message?
 ---
-The reader has seen everything up to that id. Unread is the gap to the latest id. You do not need a flag on every row.
+A single integer per user per conversation means marking 50 messages read is one update instead of 50 row writes, and unread count is just `latest_id - cursor`.
 :::
 
 :::qa
-What does the queue carry?
+What role does the queue play if the message is already in the message store?
 ---
-The fact that a recipient should learn about a message id. It does not replace the message store.
+The queue decouples durable message storage from recipient fan-out, carrying the notification to update the recipient's inbox and trigger a best-effort socket push without blocking the sender.
 :::
 
 :::qa
-Which shard key fits the history read?
+Which shard key fits conversation history, and what access pattern does it leave out?
 ---
-Conversation id. One thread stays together. The inbox list of a user is a second access path, and you should say so.
+Sharding by `conversation_id` keeps all messages of a thread together for fast sequential pagination. A user's inbox list of conversations is keyed by `user_id` and must be maintained in a separate store.
 :::
 
 ## Problems
 
-Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages for the components in these cases.
+Review these reference docs for the load balancers, caches, queues, and storage primitives used across this design.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

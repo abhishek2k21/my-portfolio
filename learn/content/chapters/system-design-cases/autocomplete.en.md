@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-A keystroke will not wait for a table scan of every title you have ever seen. The suggestion has to be ready. The count of how often a phrase is typed can be old by a minute. The list the user sees cannot be a full scan.
+When a user types into a search box, they expect completions to appear before their next keystroke—usually within 50 to 100 milliseconds. If every keystroke triggered a full scan over millions of historical queries, database CPU and disk I/O would saturate almost immediately. At the same time, the popularity of a search phrase does not need to be accurate to the exact millisecond; a ranking that lags by a minute is completely acceptable for almost every product.
 
-Every number below is a lesson assumption. It is not measured traffic from a company. Write the unit beside the number. If a listener changes one input, multiply again before you defend the old total. A box in the diagram is a process or a store. An arrow is a request or a message. The deep dive names the component that fails first: the cache key, the shard key, the queue, the CDN, or the conditional write. The trade-off names what got worse. A design that only lists boxes is unfinished.
+Separating the read path from the write path is what makes autocomplete scale. Keystrokes hit a precomputed, in-memory prefix structure or a hot-prefix cache, while an asynchronous background pipeline aggregates raw search logs and periodically refreshes the index. That way, the user-facing path stays bounded, predictable, and fast regardless of how large the raw query log grows.
 
 ## Requirements
 
-Given a prefix, return a short list of completions, highest frequency first. Updates to frequencies can lag. A query must stay fast as the log grows. Do not design spelling correction here.
+Given a text prefix from the user, the system must return up to five matching completions ordered by descending frequency. End-to-end latency should stay under 100 milliseconds at peak load so suggestions feel instantaneous as the user types.
+
+Frequency counts can lag behind live traffic by roughly one minute; real-time per-keystroke ranking updates are not required. The serving path must remain fast even as the historical search log grows over months. Spelling correction, personalized ranking, and multi-language tokenization are out of scope for this design so we can focus on prefix lookup and aggregation.
 
 ## Estimates
 
-2000 prefix queries a second times 5 suggestions is 10000 suggestion slots a second. That is the read rate of the serving structure. The frequency log is a write stream you batch. You do not look up the log on the keystroke.
+Assume peak read traffic of 2,000 prefix queries per second, where each query returns 5 suggestions. That yields 10,000 suggestion slots served per second from the read tier. Meanwhile, completed searches arrive on a separate write stream that we batch and aggregate rather than querying inline on every keystroke.
 
 | Assumption | Value |
 | --- | --- |
@@ -27,11 +29,13 @@ Given a prefix, return a short list of completions, highest frequency first. Upd
 | Suggestions each | 5 |
 | Slots per second | 10000 |
 
-Five is a product choice. Ten suggestions doubles the slots to 20000 and does not change the fact that the structure must answer from memory.
+Returning 5 suggestions is a product decision; doubling it to 10 raises the output to 20,000 slots per second, which increases payload size slightly but does not change the core architecture. Even with a modest QPS, disk-backed full scans cannot meet a 50–100 millisecond latency budget under concurrent load, so the active index must live in memory.
+
+If the vocabulary holds 10 million unique phrases averaging 30 bytes each, the raw strings take roughly 300 MB. Including trie pointers, node metadata, and precomputed top-5 lists at each node, the working set fits comfortably in a few gigabytes of RAM—well within a single modern memory-optimized node, or across a small handful of shards for redundancy and throughput.
 
 ## High-level design
 
-Keystrokes hit a cache of hot prefixes or an in-memory prefix structure. A separate job folds the frequency log into that structure. The user path does not touch the log.
+Keystrokes route through a load balancer to stateless autocomplete API servers, which check a cache of hot short prefixes first and otherwise query an in-memory prefix structure. Separately, completed search queries flow into a frequency log, where a scheduled aggregation job rolls up counts and rebuilds or swaps in a fresh in-memory index.
 
 :::diagram
 title: Keystroke hits memory, not the log
@@ -40,79 +44,89 @@ lane: keystroke | prefix cache or memory | top suggestions
 lane: frequency log | rebuild | memory
 :::
 
+Keeping the user path completely isolated from the frequency log means a spike in write volume or a slow aggregation batch never stalls keystroke latency.
+
 ## Deep dive
 
-A trie, or a sorted prefix index, keeps completions under each prefix so the lookup is a walk, not a scan. Each node can hold the top few completions already ranked, which makes the 5-slot answer a read of one node. Rebuilding that ranking from a frequency log every minute is enough for this lesson. Doing it on every keystroke locks the whole tree. Cache the hottest prefixes, the ones that are one or two characters, because they are most of the traffic and they change slowly. A new rare phrase can wait for the next rebuild. Shard the memory by the first character if one machine cannot hold the tree, and accept that a prefix query hits one shard.
+A trie (prefix tree) or a sorted prefix index stores completions under each prefix so lookups walk character by character in `O(L)` time, where `L` is the prefix length, rather than scanning the entire dataset. To avoid traversing every descendant leaf on every request, each trie node caches its top 5 precomputed completions sorted by frequency. That turns a query into a single path walk of a few characters followed by an `O(1)` read of the node's top-5 list.
+
+Rebuilding those top-5 rankings from the aggregated frequency log every minute—or every few minutes using a rolling window—is sufficient. Updating node rankings synchronously on every keystroke would force fine-grained locks across the tree and create heavy contention on popular prefixes. Instead, the background builder constructs a new snapshot (or updates a secondary copy) and atomically swaps the active reference so readers never observe a half-built tree.
+
+Short prefixes of one or two characters account for the vast majority of traffic because every multi-character query passes through them first, yet their top completions change slowly. Caching these shortest prefixes in an edge cache or local process cache absorbs most of the read load before it even reaches the trie. A brand-new or rare phrase simply waits for the next scheduled rebuild to appear.
+
+If the index outgrows a single machine's memory or read throughput, shard the trie by the first one or two characters of the prefix. Because each prefix maps deterministically to one shard, a query only hits a single machine and never requires scatter-gather fan-out. To prevent hot-shard skew on common starting letters like `s` or `a`, replicate the busiest shards or front them with an aggressive local cache.
 
 ## Trade-offs
 
-A fresher ranking means more rebuilds and a heavier write path. A staler ranking means a new meme is missing for a minute. Caching short prefixes saves the tree and serves a list that is slightly old. Scanning the log on each keystroke is simple and dies at 2000 queries a second.
+Choosing periodic batch rebuilds over real-time updates trades freshness for read stability and lock-free lookups. A trending meme or breaking news term will be missing from suggestions for up to one rebuild interval, which is an acceptable price for keeping keystroke latency flat under load.
 
-Walk the case out loud in the same order every time, because a listener who is lost cannot check your arithmetic. Start with the jobs a person can finish, including the failure they must not see, such as a double charge, a missing redirect, or a sold unit you do not have. Then write the assumptions in a column with units. Multiply once. Read the product back with the unit still attached. A rate per second is not a count of users, and a byte total is not a request rate. If the listener changes one factor, cross out the old product and compute the new one before you defend a machine count. The picture comes next. Name every box as a process or a store, and every arrow as a request or a message. If you cannot say what the arrow carries, delete it. The deep dive is one component, not a tour of every box. Pick the one that breaks first under the estimate you just did: the cache key, the shard key, the queue retry, the conditional row update, or the CDN in front of large bytes. Say how a retry behaves. A second delivery of the same id should not do the work twice. Say what is stale on purpose. A replica, a feed cache, and an edge copy can all be behind the source, and that is acceptable only when you named it. Close with the loss. Every design above makes something worse: a faster read that can be old, a shard that forces another query to ask every machine, a direct upload that means the API never saw the bytes, a shared limiter that adds a hop to every call. If you stop at the boxes, you have not finished. None of the rates in these lessons are a measurement of a live company. They exist so you can recompute. When you are unsure which box is the deep dive, follow the biggest number. If the number is redirects, talk about the cache key and the shard. If the number is bytes on the wire, talk about the CDN or object storage and keep the API off that path. If the number is a single hot row, talk about the conditional update and do not hide it inside an average. If the number is a retry, talk about the id that makes the second attempt boring. Draw that path and stop adding boxes. Say the failure the person must not see, then the component that prevents it, then the number that justified that component.
+Caching one- and two-character prefixes drastically reduces trie traversals and protects backend memory, at the cost of serving slightly staler results for the shortest prefixes. In contrast, scanning the raw frequency log on every keystroke is simple to implement with zero rebuild pipeline, but it collapses quickly at 2,000 queries per second as disk seeks and table scans pile up.
+
+Sharding by prefix keeps every read on a single shard, which eliminates cross-node coordination. The downside is uneven load distribution because English letters are not uniformly distributed—a shard owning `s` or `c` receives far more traffic than one owning `x` or `z`, requiring either range-based splitting (grouping rare prefixes together) or extra replicas for hot shards. Finally, precomputing top-5 lists at every node multiplies memory usage compared to storing strings only at leaves, so you trade extra RAM for predictable `O(L)` read latency.
 
 ## Summary
 
-- 2000 queries times 5 suggestions is 10000 slots a second.
-- Serve from memory. Do not scan the frequency log on the keystroke.
-- Rank ahead of time. Rebuild on a schedule, not under a lock per keystroke.
-- Cache the shortest prefixes. They are most of the traffic.
-- A new rare phrase can wait for the next rebuild.
+- Serving 2,000 queries per second with 5 suggestions each requires 10,000 suggestion slots per second, which demands an in-memory read path.
+- Never scan the raw frequency log on a keystroke; isolate reads from writes with a background aggregation pipeline.
+- Store precomputed top-K completions at each trie node so lookups take `O(L)` time without traversing subtrees.
+- Cache the shortest prefixes (one or two characters) because they carry the highest traffic and change the slowest.
+- Accept a one-minute freshness lag for new phrases in exchange for lock-free, low-latency reads.
 
 ## Practice
 
-1. What is 2000 times 5?
+1. What is 2,000 queries per second times 5 suggestions, and what does it represent?
 
 :::answer
-10000 suggestion slots per second, the read rate of the serving path.
+10,000 suggestion slots per second, which is the read output rate of the serving path.
 :::
 
-2. What does the keystroke read?
+2. What does the keystroke path read instead of the raw frequency log?
 
 :::answer
-A memory structure or a hot prefix cache, not the raw frequency log.
+An in-memory prefix structure (such as a trie with precomputed top-5 lists) or a hot-prefix cache.
 :::
 
-3. How fresh is a new phrase?
+3. How soon does a brand-new search phrase appear in autocomplete suggestions?
 
 :::answer
-It appears at the next rebuild. This lesson does not promise the same second.
+It appears after the next scheduled index rebuild; this design intentionally trades sub-second freshness for fast, lock-free reads.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why memory?
+Why keep the prefix index in memory instead of querying a disk-backed database?
 ---
-2000 lookups a second cannot each scan a growing log. The walk of a prefix structure is bounded.
+At 2,000 lookups per second with a sub-100 millisecond latency target, scanning a growing log or hitting disk on every keystroke does not scale. Walking an in-memory trie is bounded by the prefix length.
 :::
 
 :::qa
-Why precompute the top 5?
+Why precompute the top 5 completions at each trie node?
 ---
-Ranking at read time walks every completion under that prefix. Storing the winners makes the read one node.
+Computing rankings at read time requires traversing every descendant completion under that prefix and sorting them. Storing the top 5 winners at each node turns the query into a short prefix walk and a single node read.
 :::
 
 :::qa
-What is stale on purpose?
+What data is intentionally stale in this design, and why is that acceptable?
 ---
-Frequencies. A minute-old count is acceptable. A minute-old keystroke answer that scans disk is not the trade you want.
+Phrase frequencies are intentionally stale by about a minute. Users tolerate a short delay before a brand-new trend appears, whereas they will immediately abandon a search box that lags on every keystroke.
 :::
 
 :::qa
-How do you shard?
+How do you shard the trie when it no longer fits on one machine?
 ---
-By the first character or the first few, so one prefix hits one machine. A query does not fan out.
+Shard by the first one or two characters of the prefix so every query routes deterministically to a single shard without scatter-gather fan-out. Group rare prefixes together and replicate hot shards to balance traffic.
 :::
 
 :::qa
-What is out of scope?
+What is out of scope in this baseline design, and how would it change things?
 ---
-Spelling correction. It is a second index and a second product. Recompute it if the lesson assumption changes.
+Spelling correction and personalization are out of scope. Supporting fuzzy matching requires an edit-distance or phonetic index alongside the trie, which increases memory and CPU per query and would require revisiting the capacity estimates.
 :::
 
 ## Problems
 
-Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages for the components in these cases.
+Review these reference docs for the load balancers, caches, queues, and storage primitives used across this design.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-The thing that happened, an order shipped, is not the same as the three messages you might send about it. If the API sends email itself, a slow mailbox holds up the request, and a retry sends a second email. Split the fact from the sends. Remember the event id so the retry is boring.
+A domain event—such as "order shipped"—is a single fact, whereas notifying the customer may fan out into three separate deliveries: a mobile push, an email, and an SMS. If the API sends those notifications inline during the request, a slow SMTP server or flaky push gateway stalls the caller, and an upstream retry ends up spamming the customer with duplicate emails.
 
-Every number below is a lesson assumption. It is not measured traffic from a company. Write the unit beside the number. If a listener changes one input, multiply again before you defend the old total. A box in the diagram is a process or a store. An arrow is a request or a message. The deep dive names the component that fails first: the cache key, the shard key, the queue, the CDN, or the conditional write. The trade-off names what got worse. A design that only lists boxes is unfinished.
+Separating event ingestion from channel delivery solves both problems. The API persists the event once and enqueues per-channel jobs, while a deduplication check keyed by event ID ensures retries never send the same notification twice.
 
 ## Requirements
 
-Accept an event once. Deliver it on the channels the user allows, such as push and email. A repeated event id must not notify twice. A failed channel retries without blocking the channel that already succeeded. The API returns when the event is stored, not when every phone has displayed it.
+The system must accept an incoming domain event once and deliver notifications across whichever channels the user has enabled (such as push, email, and SMS). A repeated delivery of the same `event_id` must not notify the user a second time.
+
+If one channel fails—for example, an email provider times out—only that channel should retry, without re-triggering channels that already succeeded. The API must return as soon as the event is durably stored and queued, not after every phone or inbox receives the message. Template localization and marketing campaign scheduling are out of scope for this design.
 
 ## Estimates
 
-100 events a second and 3 channels is 300 channel jobs a second. That is the queue's arrival rate, not 100. Each job is small. The cost is the external send, which you do not pretend is instant. Dedupe state is one row or one key per event id for the retry window.
+Assume 100 domain events per second, each fanning out to 3 notification channels. That produces 300 channel jobs per second arriving on the queue—three times the raw event rate.
 
 | Assumption | Value |
 | --- | --- |
@@ -28,11 +30,11 @@ Accept an event once. Deliver it on the channels the user allows, such as push a
 | Jobs per second | 300 |
 | Duplicate deliveries of one id | 1 send |
 
-If you add a fourth channel, jobs become 400 a second. Change the 3 before you change the worker count.
+Each job payload is tiny (a few hundred bytes of IDs and template variables), so the real bottleneck is external provider latency rather than queue bandwidth. Deduplication state requires one key or row per `(event_id, channel)` pair retained for the length of the retry window. Adding a fourth channel immediately raises the arrival rate to 400 jobs per second, so adjust the channel multiplier before scaling worker pools.
 
 ## High-level design
 
-The API writes the event and enqueues work. Workers pull by channel. A dedupe store sits beside the workers so a second copy of the same id stops.
+The notification API validates the incoming payload, records the event in the durable event store, and publishes one message per target channel onto the message queue before returning `202 Accepted` to the caller. Channel-specific workers (push worker, email worker, SMS worker) independently consume their respective queues, check deduplication state, read current user preferences, and call external providers.
 
 :::diagram
 title: One event, a job per channel
@@ -42,79 +44,87 @@ lane: queue | push worker
 lane: queue | email worker
 :::
 
+Isolating each channel into its own queue or topic ensures a backlog or outage in the email provider never starves time-sensitive push notifications.
+
 ## Deep dive
 
-Store the event id first. The queue message names the event and the channel. The worker sends, then marks that pair done. If the process dies after the send and before the mark, a retry might send twice, so the mark has to be attempted before the send when the provider can accept an idempotency key, or the provider's own id must be checked. At least record the event id in a set that the second worker reads first. Do not let the email worker's failure requeue the push. Separate messages. A user preference is read at send time so an opt-out after the event still stops the email.
+To guarantee at-most-once user-facing delivery across queue retries, persist the event ID first and track delivery state per `(event_id, channel)`. When a worker picks up a job, it checks whether `(event_id, channel)` is already marked sent; if so, it acknowledges the queue message and skips the provider call.
+
+A subtle race occurs if a worker crashes *after* calling the external email API but *before* marking the pair as done in the dedupe store: on retry, a naive worker would send a second email. To close that gap, claim the `(event_id, channel)` key in an `IN_PROGRESS` state (via a conditional insert or Redis `SET NX`) before calling the provider, and pass `(event_id, channel)` as the provider's own `Idempotency-Key` header whenever the provider supports it.
+
+Keeping per-channel messages separate is equally important. If one combined job attempted to send push, email, and SMS sequentially, an SMS timeout would fail the job and cause a retry that re-sends the push notification. Separate queues also allow independent rate limiting, exponential backoff, and dead-letter queues (DLQ) per provider: when an external SMTP relay throttles traffic, email jobs can back off and land in a DLQ for inspection without delaying urgent push alerts. Finally, check user notification preferences and opt-out flags at *send time* inside the worker rather than freezing them at enqueue time, so a user who unsubscribes while a backlog drains will not receive an unwanted email.
 
 ## Trade-offs
 
-Returning at store time makes the API fast and the user may see the email later. Returning after every channel makes the API as slow as the slowest provider. Dedupe storage costs a key per event and saves a duplicate ding. Skipping dedupe is cheaper until the first retry.
+Returning `202 Accepted` as soon as the event is stored keeps the API fast and resilient to third-party outages, at the cost of asynchronous delivery latency—users receive the email seconds or minutes later depending on queue depth. Waiting synchronously for every provider would tie API availability to the slowest external dependency.
 
-Walk the case out loud in the same order every time, because a listener who is lost cannot check your arithmetic. Start with the jobs a person can finish, including the failure they must not see, such as a double charge, a missing redirect, or a sold unit you do not have. Then write the assumptions in a column with units. Multiply once. Read the product back with the unit still attached. A rate per second is not a count of users, and a byte total is not a request rate. If the listener changes one factor, cross out the old product and compute the new one before you defend a machine count. The picture comes next. Name every box as a process or a store, and every arrow as a request or a message. If you cannot say what the arrow carries, delete it. The deep dive is one component, not a tour of every box. Pick the one that breaks first under the estimate you just did: the cache key, the shard key, the queue retry, the conditional row update, or the CDN in front of large bytes. Say how a retry behaves. A second delivery of the same id should not do the work twice. Say what is stale on purpose. A replica, a feed cache, and an edge copy can all be behind the source, and that is acceptable only when you named it. Close with the loss. Every design above makes something worse: a faster read that can be old, a shard that forces another query to ask every machine, a direct upload that means the API never saw the bytes, a shared limiter that adds a hop to every call. If you stop at the boxes, you have not finished. None of the rates in these lessons are a measurement of a live company. They exist so you can recompute. When you are unsure which box is the deep dive, follow the biggest number. If the number is redirects, talk about the cache key and the shard. If the number is bytes on the wire, talk about the CDN or object storage and keep the API off that path. If the number is a single hot row, talk about the conditional update and do not hide it inside an average. If the number is a retry, talk about the id that makes the second attempt boring. Draw that path and stop adding boxes. Say the failure the person must not see, then the component that prevents it, then the number that justified that component.
+Maintaining a deduplication store adds an extra read and conditional write per job, which is a small price to prevent embarrassing duplicate alerts during network retries. Skipping deduplication is simpler and faster to build, until the first queue redelivery or upstream timeout spams users.
+
+Separating queues per channel prevents head-of-line blocking and avoids re-running succeeded channels on partial failure, at the cost of operating more worker deployments and per-channel dead-letter queues.
 
 ## Summary
 
-- An event is a fact. A channel job is one send.
-- 100 events times 3 channels is 300 jobs a second.
-- The API returns when the event is stored.
-- A repeated event id must not send a second time.
-- One channel's failure does not requeue the channel that succeeded.
+- Separate the domain event (a single fact) from channel deliveries (one job per channel).
+- 100 events per second across 3 channels equals 300 channel jobs per second on the queue.
+- Return from the API as soon as the event is durably stored and queued, not after external providers respond.
+- Deduplicate on `(event_id, channel)` so retries never send the same notification twice.
+- Isolate channels into separate messages and read user opt-out preferences at send time.
 
 ## Practice
 
-1. What is 100 times 3?
+1. What is 100 events per second times 3 channels, and what does it measure?
 
 :::answer
-300 channel jobs per second.
+300 notification jobs per second, which is the arrival rate entering the delivery queues.
 :::
 
-2. When does the API return?
+2. When should the notification API return success to the caller?
 
 :::answer
-When the event is stored and the jobs are queued, not when the email provider has accepted the message.
+As soon as the event is durably stored and the per-channel jobs are enqueued—not after external email or push providers confirm delivery.
 :::
 
-3. What stops a retry from dinging twice?
+3. How do workers prevent a queue retry from sending a duplicate notification?
 
 :::answer
-The worker checks the event id before it sends. The id was stored with the first attempt.
+By checking and claiming `(event_id, channel)` in the deduplication store (and passing an idempotency key to the external provider when supported) before sending.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the rate 300 and not 100?
+Why is the queue arrival rate 300 jobs per second instead of 100?
 ---
-Each event becomes one job per channel. Three channels triple the queue arrivals. Recompute it if the lesson assumption changes.
+Each incoming event fans out into one independent job per enabled channel. With 3 channels per event, 100 events per second becomes 300 jobs per second.
 :::
 
 :::qa
-Why a queue at all?
+Why put a message queue between the API and the push/email providers?
 ---
-The mailbox and the push provider are slow and fail. The request that recorded the event should not wait on them.
+External providers are slow and periodically fail or rate-limit. A queue decouples API latency from third-party reliability and enables bounded retries with backoff.
 :::
 
 :::qa
-How do you dedupe?
+How do you deduplicate notifications when the queue delivers a message twice?
 ---
-Persist the event id and consult it before sending. A second worker that sees the id does not send.
+Store `(event_id, channel)` in a deduplication table or Redis key with a conditional insert before sending. A second worker sees the existing record and skips sending.
 :::
 
 :::qa
-Why separate messages per channel?
+Why publish separate queue messages per channel instead of one job for all three?
 ---
-So a retry of email does not also retry a push that already succeeded. Recompute it if the lesson assumption changes.
+If a single job handles all channels and email fails, retrying that job would either re-send push and SMS or require complex partial-state tracking. Separate messages isolate failures cleanly.
 :::
 
 :::qa
-When do you read the opt-out?
+When should the worker check a user's opt-out preferences?
 ---
-At send time. A preference stored only at enqueue time will email someone who opted out while the job waited.
+At send time, right before calling the provider. Preferences cached at enqueue time can go stale if a user unsubscribes while jobs are waiting in a backlog.
 :::
 
 ## Problems
 
-Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages for the components in these cases.
+Review these reference docs for the load balancers, caches, queues, and storage primitives used across this design.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

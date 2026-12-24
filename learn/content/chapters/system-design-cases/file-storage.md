@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-50 MB ki file aapke API process se nahi guzarni chahiye. Woh process is lesson mein har second 1000 MB hilayega aur kuch aur useful nahi karega. Bytes object storage mein hain. API us chhote record pe hai jo kehta hai kaun se chunks file banate hain.
+50 MB ki file ko API server se guzarna memory aur bandwidth ki barbaadi hai. 20 uploads per second par API ko 1,000 MB/s proxy karna padega. Binary bytes seedha object storage mein jaane chahiye, aur API par sirf authorization aur chhota manifest record rehna chahiye.
 
-Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+Files ko fixed-size chunks mein baantne se kharab networks par bhi upload resilient rehta hai. Connection drop hone par poori 50 MB file dubara bhejne ke bajaye, client sirf missing 8 MB chunk retry karta hai.
 
 ## Requirements
 
-File tukdon mein upload karo taaki fail hui connection phir se shuru ho sake. Khatam file download karo. Jano file kab poori hai. Public file edge pe cache ho sakti hai. Private file permanent public URL nahi ho sakti. Yahan photo filters mat design karo.
+Clients badi files chunks mein upload kar sakein taaki tootne wala transfer bina pehle bheje gaye parts dubara bheje resume ho sake. Saare chunks aane par system file complete mark kare aur reliable downloads de.
+
+Public files CDN edge par cache ho sakti hain, jabki private files par authorization zaroori hai aur unka permanent public URL nahi hona chahiye. Photo filters aur video transcoding scope se bahar hain.
 
 ## Estimates
 
-Ek second ke 20 uploads guna 50 MB hai ingress ka 1000 MB/s. 8 MB chunk ka matlab 50 MB file 7 chunks hai, kyunki 6 chunks 48 MB hain aur aakhri bache 2 MB rakhta hai. Manifest bytes ke saamne chhota hai. Object storage ko 1000 MB/s ke liye size karo aur database ko 20 manifest writes ek second ke liye, 1000 MB/s rows ke liye nahi.
+Maan lete hain 20 file uploads per second ho rahe hain aur har file average 50 MB ki hai, jisse 1,000 MB/s (1 GB/s) ki ingress bandwidth banti hai. 8 MB chunk size ke saath, ek 50 MB file 7 chunks mein toot-ti hai: chhe poore 8 MB chunks (48 MB) aur ek aakhri 2 MB ka tail chunk.
 
 | Assumption | Value |
 | --- | --- |
@@ -29,11 +31,11 @@ Ek second ke 20 uploads guna 50 MB hai ingress ka 1000 MB/s. 8 MB chunk ka matla
 | Chunk size in MB | 8 |
 | Chunks per file | 7 |
 
-Ek chunk ki retry phir 8 MB hai, doosre 50 MB nahi, agar client sirf missing piece bheje. Isliye chunks hain.
+File bytes ke muqable metadata manifest bahut chhota hota hai—har file ke liye bas kuch sau bytes. Aap object storage ko 1,000 MB/s binary ingress ke liye size karte hain aur metadata database ko 20 manifest writes per second (plus chunk completion updates) ke liye, na ki 1,000 MB/s database I/O ke liye. Ek chunk fail hone par retry sirf 8 MB kharch karta hai, 50 MB nahi.
 
 ## High-level design
 
-Client chunks object storage pe upload karta hai. API manifest likhta hai: file id, chunk count, checksums, aur set poora hai ya nahi. Public file ka download object storage ke aage CDN pe jaata hai.
+Client API se upload authorization maangta hai, pre-signed upload URLs paata hai, aur har 8 MB chunk ko seedha object storage par stream karta hai. Jaise-jaise chunks complete hote hain, client (ya object-storage event) database mein manifest ko har chunk ke checksum ke saath update karta hai jab tak saare 7 chunks record na ho jaayein.
 
 :::diagram
 title: Chunks to object storage, manifest in the database
@@ -43,42 +45,50 @@ lane: client | API | manifest database
 lane: download | CDN | object storage
 :::
 
+Public downloads object storage ke aage lage CDN se serve hote hain, jabki private downloads authorization check ke baad API se ek short-lived signed URL lete hain.
+
 ## Deep dive
 
-Ek file ki saat chunk keys, file id aur index se naam, taaki resume pooche kaun se indexes missing hain, shuru se nahi. Manifest row complete tab flip hoti hai jab har index ka checksum ho. Tab tak download 409 ya 404 deti hai, ek aadhi file nahi jo poori banne ka natak kare. Object storage bytes rakhta hai aur wahi system ho sakta hai jisse CDN bharta hai. 50 MB ko API se stream mat karo. Client ko har chunk ka seedha upload do. Private file ko authorization check ke baad chhoti umar ka URL milta hai. Private object ka lamba public CDN cache ek leak hai. Delete manifest aur chunk keys hataata hai. CDN purge late hai, isliye deleted public file tab tak mil sakti hai jab tak edge use na chhode. Woh lag bolo.
+Har file ke chunks deterministic keys jaise `{file_id}/part_{index}` (`0` se `6` tak) ke neeche store hote hain. Jab mobile client 60% par network khota hai aur reconnect karta hai, toh woh manifest endpoint se poochta hai ki kaun se chunk indexes ke checksums pehle hi verify ho chuke hain, aur sirf bache hue parts upload karta hai.
+
+Manifest row tab tak `PENDING` state mein rehti hai jab tak saare expected chunk indexes aa na jaayein aur unke checksums match na karein. Jab tak manifest `COMPLETE` na ho, download requests `409 Conflict` ya `404 Not Found` return karti hain taaki aadhi file poori banne ka natak na kare. Complete hone par object storage parts ko compose ya manifest ke through serve karta hai, aur API tier se koi byte nahi guzarti.
+
+Access control public aur private paths ko saaf alag rakhta hai. Private files kabhi lambi TTL wale public CDN cache mein nahi baithti; iske bajaye API permissions check karke ek short-lived pre-signed URL (jaise 60 seconds valid) deta hai. File delete karne par manifest aur chunk objects dono hat-te hain, lekin CDN edge par cached public file tab tak milti reh sakti hai jab tak edge TTL expire na ho ya purge propagate na ho jaaye.
 
 ## Trade-offs
 
-Chhote chunks tez resume karte hain aur requests ko guna karte hain. Bade chunks retry pe zyada barbaad karte hain aur kam calls mein khatam hote hain. Seedha storage upload API se load hataata hai aur iska matlab hai API ko bytes dekhne ki jagah checksums verify karne hain. CDN public downloads saste karta hai aur delete ko har jagah sach hone mein dheema karta hai.
+Chhote chunks (jaise 8 MB ke bajaye 2 MB) fail retry par kam bandwidth barbaad karte hain aur weak connections par resume granularity behtar banate hain, lekin har upload par `4x` zyada HTTP requests, pre-signed URLs, aur manifest updates lagte hain. Bade chunks (jaise 32 MB) request overhead kam karte hain, par part ke end mein connection tootne par bada retry karwate hain.
 
+Direct-to-object-storage uploads API servers se 1,000 MB/s proxy traffic hata dete hain, jisse API tier chhota aur stateless rehta hai. Iska trade-off yeh hai ki API raw bytes ko inline nahi dekhta, isliye file ready mark karne se pehle use client ya storage checksums (aur asynchronous virus/content scanning) par bharosa karna padta hai.
 
+Public files ke aage CDN lagane se origin egress cost kaafi ghat-ti hai aur global download latency sudharti hai, lekin delete aur update par propagation lag aata hai: ek deleted public file purge poora hone tak edge cache se serve ho sakti hai.
 
 ## Summary
 
-- 50 MB ki 20 files 1000 MB/s hain. Woh bytes API se nahi guzarte.
-- 8 MB chunk size 50 MB file ko 7 chunks banata hai.
-- Database ka manifest batata hai har chunk kab maujood hai.
-- Public downloads CDN use karte hain. Private files chhoti umar ka URL use karti hain.
-- Delete edge pe late hai. Woh lag bolo.
+- 50 MB ki 20 files per second ka matlab 1,000 MB/s ingress hai jo API tier ko bypass karke seedha object storage mein jaana chahiye.
+- 50 MB file ko 8 MB chunks mein baantne se 7 chunks (chhe 8 MB parts plus ek 2 MB tail) bante hain, jisse retry cost 8 MB tak seemit rehti hai.
+- Database ek halka manifest store karta hai jo chunk indexes, checksums, aur completion state track karta hai.
+- Public files edge caching ke liye CDN use karti hain; private files ko authorization check aur short-lived signed URL chahiye hota hai.
+- Public file delete karna CDN edge par eventually consistent hota hai jab tak cache purge ya TTL expiration poora na ho.
 
 ## Practice
 
-1. 20 guna 50 kya hai?
+1. 20 uploads per second guna 50 MB kya hai, aur kaun sa tier is bandwidth ko sambhalta hai?
 
 :::answer
-1000 megabytes per second upload, object storage ki taraf.
+1,000 MB/s upload ingress, jise application API servers ke bajaye seedha object storage sambhalta hai.
 :::
 
-2. 7 chunks kyun?
+2. Jab chunk size 8 MB ho toh 50 MB ki file 7 chunks mein kyun toot-ti hai?
 
 :::answer
-8 MB ke chhe chunks 48 MB hain. Aakhri chunk bache 2 MB rakhta hai. File 6 pe poori nahi hai.
+Chhe chunks 48 MB (`6 * 8 MB`) rakhte hain, aur saatvein tail chunk mein bache hue 2 MB jaate hain; saare 7 chunks verify hone tak file complete nahi hoti.
 :::
 
-3. API kya store karta hai?
+3. 50 MB file body ke bajaye API database mein kya store karta hai?
 
 :::answer
-Manifest: ids, checksums, aur completeness. 50 MB body nahi.
+File manifest: file ID, chunk indexes, checksums, aur yeh flag ki saare parts aa chuke hain ya nahi.
 :::
 
 ## Interview Q&A
@@ -86,102 +96,102 @@ Manifest: ids, checksums, aur completeness. 50 MB body nahi.
 :::qa
 URL shortener kya cache karta hai?
 ---
-Short code se lamba URL. Hit bina database ke 302 deta hai. Database source rehta hai, code se sharded.
+Woh short code se long URL ki mapping cache karta hai. Cache hit bina database chhue `302` redirect return karta hai, jabki database short code se sharded durable source rehta hai.
 :::
 
 :::qa
-Base62 length 6 kitni badi hai?
+Base62 length 6 se kitne codes bante hain?
 ---
-56800235584 codes. Yeh lesson 100 ek second pe ek saal mein lagbhag 3.15 billion banata hai, isliye length 6 chalti hai aur length 5 nahi.
+`62^6 = 56,800,235,584` codes. 100 naye links per second (saal mein lagbhag 3.15 billion) par length 6 kai saal chalti hai, jabki length 5 kuch mahino mein khatam ho jaati hai.
 :::
 
 :::qa
-Rate limit API process mein kyun nahi?
+Rate limiter ko apne counters sirf local API process memory mein kyun nahi rakhne chahiye?
 ---
-Doosra process doosra budget de dega. Token spend shared store mein ek atomic update hai. 64 bytes ki ek crore keys 640000000 bytes hain.
+Har API instance apna alag budget de dega, jisse allowed rate server count se guna ho jaayegi. Token updates shared store mein atomic hone chahiye; 64 bytes ki 1 crore keys 640 MB leti hain.
 :::
 
 :::qa
-Unread chat kaise ginte ho?
+Messages scan kiye bina unread chat counts kaise ginte ho?
 ---
-Latest message id minus reader ka cursor. 55 minus 40 hai 15. Aap 15 unread rows nahi rakhte.
+Thread ki latest message ID mein se reader ka saved cursor ghata kar (`55 - 40 = 15`), jisse har unread message ke liye alag row nahi rakhni padti.
 :::
 
 :::qa
-Feed ka fanout kab rokte ho?
+News feed post ko write time par fan out karna kab rokte ho?
 ---
-Lesson cutoff 10000 followers pe. Usse neeche, 100 posts guna 400 followers hai 40000 writes ek second. Usse upar, read celebrity ko pull karti hai.
+Celebrity cutoff par (hamare lesson mein 10,000 followers). Usse neeche, 100 posts guna 400 average followers = 40,000 writes per second; usse upar, reader read time par celebrity posts pull karta hai.
 :::
 
 :::qa
-100 events guna 3 channels kya hai?
+100 notification events per second guna 3 channels kya hai?
 ---
-300 notification jobs ek second. Dohrayi event id ek baar bhejti hai. Ek channel ki failure us channel ko retry nahi karti jo safal ho chuka hai.
+300 notification jobs per second. Event ID par deduplication double sends rokta hai, aur channels ko isolate karne se ek channel ki failure baaki safal channels ko dubara trigger nahi karti.
 :::
 
 :::qa
-10000 drivers kitni location writes karte hain?
+10,000 active drivers kitni location writes generate karte hain?
 ---
-2000 ek second, agar har ek har 5 seconds pe report kare. Match cell aur neighbors padhta hai, phir ek conditional assign.
+2,000 writes per second, agar har driver har 5 seconds mein report kare. Matching ek spatial cell aur uske neighbors padhti hai, phir ek single conditional assignment se driver claim karti hai.
 :::
 
 :::qa
-40 Gbps video kaun uthata hai?
+40 Gbps video playback traffic kaun sa component uthata hai?
 ---
-CDN. 4 Mbps ki 10000 plays 40 Gbps hai. Origin renditions store karta hai. Stall 1.5 Mbps pe jaata hai.
+CDN edge. 4 Mbps par 10,000 concurrent streams = 40 Gbps; origin encoded renditions store karta hai, aur stall hone par player 1.5 Mbps rendition par step down karta hai.
 :::
 
 :::qa
-Teen payment retries kitni ledger lines likhti hain?
+Ek hi payment request ke teen retries se kitni ledger lines likhi jaani chahiye?
 ---
-Ek, ek idempotency key ke liye. Line append-only hai aur outbox row ke saath commit hoti hai.
+Sirf ek, ek single idempotency key par keyed. Append-only ledger entry outbox row ke saath atomically commit hoti hai.
 :::
 
 :::qa
-Autocomplete keystroke pe kya padhta hai?
+Autocomplete keystroke par kya padhta hai?
 ---
-Memory, ya garam prefixes ka cache. 2000 queries guna 5 suggestions hai 10000 slots ek second. Frequency log schedule pe rebuild hota hai.
+Ek in-memory prefix structure ya hot-prefix cache. 2,000 queries guna 5 suggestions = 10,000 slots per second, jabki frequency log background schedule par index rebuild karta hai.
 :::
 
 :::qa
-Cache key 42 kahan jaati hai?
+4-node modulo cluster mein cache key 42 kahan jaati hai?
 ---
-4 mein se node 2 pe, kyunki 42 modulo 4 hai 2. Replica use serve kar sakti hai aur peeche ho sakti hai. 1000 bytes ke 50000 gets 50 MB/s hain.
+Node 2 par, kyunki `42 % 4 = 2`. Replica thode lag ke saath reads serve kar sakti hai, aur 1,000 bytes ke 50,000 gets = 50 MB/s hote hain.
 :::
 
 :::qa
-Aakhri unit kaise bechte ho?
+Checkout par aakhri unit ko oversell hone se kaise rokte ho?
 ---
-Conditional update jo row tab badle jab stock kam se kam 1 ho. 200 orders guna 3 items hai 600 item rows ek second. Zero rows ka matlab mat becho.
+Aisa conditional database update use karo jo tabhi stock ghataaye jab `stock >= 1` ho aur affected row count check karo. 200 orders guna 3 items = 600 item-row writes per second; zero rows ka matlab hai mat becho.
 :::
 
 :::qa
-50 MB file mein kitne chunks hain?
+8 MB per chunk par 50 MB file mein kitne chunks hote hain?
 ---
-7, 8 MB ke, kyunki 48 MB plus 2 MB ki poonch. Aise bees uploads object storage mein 1000 MB/s hain, API se nahi.
+7 chunks (chhe poore 8 MB chunks se 48 MB plus ek 2 MB tail). 20 concurrent uploads per second ka matlab seedha object storage mein 1,000 MB/s hai.
 :::
 
 :::qa
-Lesson assumption kya hai?
+System design interview mein lesson assumption kya hoti hai?
 ---
-Woh input jo aapne likha taaki koi use badal kar dubara nikaal sake. In rates mein se koi company ka naapa hua traffic nahi hai.
+Ek explicit input jo aap unit ke saath likhte ho taaki interviewer kisi factor ko badal kar aapse capacity dubara nikaalwa sake, na ki kisi company ka naapa hua live traffic.
 :::
 
 :::qa
-Diagram ko kya dikhana hai?
+System design diagram mein kya saaf dikhna chahiye?
 ---
-Processes aur stores ke boxes, requests ya messages ke arrows. Deep dive phir us cache, queue, shard, CDN, ya conditional write ka naam leta hai jo pehle fail hota hai.
+Processes ya stores dikhane wale boxes aur requests ya messages dikhane wale arrows, aur phir us component—cache, queue, shard, CDN, ya conditional write—ka deep dive jo aapke estimates par sabse pehle toote.
 :::
 
 :::qa
-Number ke baad kya bolte ho?
+Kisi component ki sizing ke turant baad kya bolna chahiye?
 ---
-Unit, factors, aur trade-off. Tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, CDN jo delete ko late kare.
+Unit, woh factors jinse number aaya, aur usse aane wala trade-off—jaise tez read jo stale ho sake, shard jo secondary queries ko mushkil banaye, ya CDN jo deletes ko delay kare.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
+Is design mein use hone wale load balancers, caches, queues, aur storage primitives ke liye yeh reference docs padho.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-Jo payment request timeout ho woh phir bheji jaayegi. Agar aap har baar naya charge insert karo, customer ek click ke liye teen baar deta hai. Ledger hi yaad hai. Key woh hai jisse retry us yaad ko dhoondhti hai.
+Mobile network par jo payment request timeout ho jaati hai, client ya gateway use lagbhag pakka retry karega. Agar aapka backend har baar HTTP request aane par naya charge insert kar de, toh "Pay" button ke ek hi click par customer se teen baar paise kat sakte hain.
 
-Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+Double charges rokne ke liye do guarantees saath kaam karti hain: ek idempotency key jo repeated attempts ko usi stored result par collapse kare, aur ek append-only ledger jo race-prone in-place balance edits ke bina paise ka movement record kare.
 
 ## Requirements
 
-Ek customer action ke liye charge ek baar lo. Same key wali retry pehla result return kare aur paise phir na hilaaye. Movement us ledger mein likho jise aap jagah pe edit nahi karte. Order service ko tab batao jab ledger line maujood ho. Yahan bank ka card network mat design karo.
+System ko ek customer payment action ke liye charge bilkul ek baar execute karna hai. Ek hi idempotency key ke saath aane wali koi bhi retry original result return kare, bina card network ko dubara call kiye ya paise dobara move kiye.
+
+Har financial movement ko ek immutable, append-only ledger mein record kiya jaaye, na ki balance column ko jagah par overwrite karke. Ledger entry commit hote hi order service ko reliably notify kiya jaaye. External card network ya bank settlement rails design karna is case ke scope se bahar hai.
 
 ## Estimates
 
-Lesson badi QPS nahi hai. Yeh teen attempts aur ek line hai. Mehengi bug extra line hai, request rate nahi. Safalta ke baad ek outbox message order ko batata hai. Teen HTTP retries phir bhi wohi ek message banayein, teen nahi.
+Payments mein asli challenge bhaari QPS nahi, balki retries ke beech correctness hai. Ek checkout action ke liye teen HTTP attempts maanein: teeno ek hi idempotency key share karti hain, isliye unse bilkul ek ledger line aur order service ke liye ek outbox notification banni chahiye.
 
 | Assumption | Value |
 | --- | --- |
@@ -27,11 +29,11 @@ Lesson badi QPS nahi hai. Yeh teen attempts aur ek line hai. Mehengi bug extra l
 | Ledger lines for that key | 1 |
 | Outbox messages after success | 1 |
 
-Agar baad mein 50 charges ek second maano, ledger append rate 50 lines ek second hai, 150 nahi, jab tak key retries ko jod de. Database size karne se pehle yeh bolo.
+Agar aap baad mein system ko 50 unique charges per second par scale karte hain, toh steady-state ledger append rate 50 lines per second hogi—150 nahi—kyunki idempotency layer saari client retries ko ledger tak pahunchne se pehle hi absorb kar leti hai. Database IOPS size karne se pehle yeh assumption saaf bolein.
 
 ## High-level design
 
-Charge API key check karti hai, us key ki pehli nazar pe ledger line append karti hai, aur uske baad stored result return karti hai. Outbox row ledger line ke saath usi transaction mein likhi jaati hai. Worker use publish karta hai.
+Charge API sabse pehle client ki bheji idempotency key check karti hai. Pehli baar key dikhne par woh payment coordinate karti hai aur ek hi database transaction mein idempotency record, append-only ledger entry, aur outbox row ko atomically likhti hai. Usi key ke saath kisi bhi agli retry par woh charge skip karke saved response return kar deti hai.
 
 :::diagram
 title: One key, one ledger line
@@ -40,79 +42,87 @@ lane: client | charge API | key lookup | ledger
 lane: ledger | outbox | order service
 :::
 
+Ek background outbox worker payment-succeeded event order service ko publish karta hai, jo message ID par deduplicate bhi karti hai.
+
 ## Deep dive
 
-Ledger append-only hai. Charge nayi line hai, balance column ka update nahi jise do requests dono padh sakein aur dono likh sakein. Idempotency key unique hai. Line ka insert aur key ka insert saath mein safal hon ya bilkul nahi. Retry key select karti hai, line dhoondhti hai, aur use return karti hai. Us path pe card network ko phir call mat karo. Outbox usi database transaction mein hai taaki aap paise commit karke order service ko batana na bhoolo. Worker outbox message ek se zyada baar bhej sakta hai. Order service ko us message id ko bhi idempotent maanna hai. Balances, agar rakho, lines se niklein ya append ke saath usi transaction mein update hon. Jo balance doosri request mein update ho wahi tarika hai jisse double charge wapas aa jaata hai.
+Ledger strictly append-only hota hai: charge ek nayi debit/credit entry jodta hai, na ki application memory mein purana balance padh kar `UPDATE accounts SET balance = balance - amount` chalata hai. Concurrent requests ke beech read-modify-write balance updates se hi paise gayab hote hain ya double-count hote hain. Agar aap fast reads ke liye materialized `balance` column rakhte bhi hain, toh use ledger lines se derive karein ya ledger insert ke saath usi atomic transaction mein update karein.
+
+Retries ko safe banane ke liye database mein `idempotency_key` par `UNIQUE` constraint lagao. Pehli request aane par external payment processor call karne se pehle key ko `IN_PROGRESS` state mein insert karo taaki do simultaneous retries dono card network tak na pahunch jaayein. Processor ka jawab aate hi final status, stored HTTP response payload, append-only ledger row, aur outbox row ko ek atomic transaction mein commit karo. Koi bhi baad ki retry key select karke completed response turant wapas de deti hai.
+
+Outbox row ko usi database transaction mein rakhne se classic split-brain failure bachti hai: customer ka charge commit ho gaya aur order service ko batane se pehle server crash ho gaya. Kyunki outbox relay at-least-once delivery deta hai, order service ko bhi processed `outbox_event_id` values store karni chahiye taaki worker retry par order sirf ek baar paid mark ho.
 
 ## Trade-offs
 
-Append-only ledger audit karna aasaan hai aur disk pe ek balance cell se bada hai. Unique key har retry pe lookup jodti hai aur double charge hataati hai. Outbox ko usi transaction mein rakhna payment database ko ek row se jodta hai jise aap andha bhej sakte the, aur yeh chup si safalta ko rokta hai.
+Append-only ledger use karne se ek single `balance` cell overwrite karne ke muqable disk space zyada lagti hai, aur historical balance nikaalne ke liye entries sum karni padti hain ya periodic checkpoints rakhne padte hain. Badle mein aapko har rupaye ke movement ka poora auditable history milta hai aur lost-update balance bugs khatam ho jaate hain.
 
-Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
+Idempotency key par uniqueness enforce karne se har charge request par ek database lookup (aur lock/insert) judta hai aur response payloads ko retention window (jaise 24–72 hours) tak store karna padta hai. Yeh chhota overhead zaroori hai kyunki yeh network timeouts par duplicate charges ko poori tarah khatam kar deta hai.
+
+Aakhir mein, usi transaction mein outbox row commit karne se payment database schema ko ek outbox table aur relay worker ki zaroorat padti hai, bajaye commit ke baad best-effort HTTP webhook fire karne ke. Yeh extra component zaroori hai kyunki missed webhook se customer paise de chuka hota hai par order unpaid reh jaata hai.
 
 ## Summary
 
-- Ek key ki teen attempts ek ledger line likhti hain.
-- Ledger append-only hai. Do requests se balance ko read-modify-write mat karo.
-- Key aur line saath commit hoti hain. Retry line return karti hai aur phir charge nahi karti.
-- Outbox usi transaction mein baithta hai.
-- Order service dohraye outbox message id ko ignore kare.
+- Ek idempotency key share karne wali teen retry attempts se bilkul ek ledger line aur ek outbox event banna chahiye.
+- Ledger ko append-only rakho; app memory mein balance padh kar alag request mein overwrite mat karo.
+- Unique idempotency key enforce karo taaki retries card network ko dubara call kiye bina pehla stored result return karein.
+- Ledger entry aur outbox row ko ek hi database transaction mein commit karo taaki paid orders kabhi chupchaap lose na hon.
+- Order service ke andar message ID par outbox deliveries deduplicate karo.
 
 ## Practice
 
-1. Teen retries kitni ledger lines banati hain?
+1. Agar client ek hi idempotency key ke saath teen retries bheje, toh kitni ledger lines banni chahiye?
 
 :::answer
-Ek, agar woh ek idempotency key share karein.
+Bilkul ek ledger line, kyunki unique idempotency key retries ko pehle stored outcome par collapse kar deti hai.
 :::
 
-2. Doosri request mein balance update kyun nahi?
+2. Alag read-then-write request mein account balance update karna payments ke liye unsafe kyun hai?
 
 :::answer
-Do requests dono purana balance padh sakti hain aur dono likh sakti hain. Ek charge gayab ho jaata hai ya do baar lagta hai.
+Do concurrent requests dono ek hi starting balance padh kar ek doosre ke changes overwrite kar sakti hain, jisse lost updates ya double charges hote hain.
 :::
 
-3. Outbox usi transaction mein kyun hai?
+3. Outbox row ko ledger line ke saath usi transaction mein commit hona kyun zaroori hai?
 
 :::answer
-Taaki aap paise commit karke notification row se pehle fail na ho jao.
+Taaki payment commit hone ke turant baad process crash hone par aisa na ho ki paise kat jaayein aur order service ko notification hi na jaaye.
 :::
 
 ## Interview Q&A
 
 :::qa
-Retry kya return karti hai?
+Ek hi idempotency key wali payment retry kya return karti hai?
 ---
-Pehli safal line ka stored result. Woh card network ko phir call nahi karti. Lesson assumption badle to ise dubara nikaalo.
+Woh card network ko dubara call kiye bina ya doosri ledger line append kiye bina pehle completed attempt ka exact stored response return karti hai.
 :::
 
 :::qa
-Unique kya hai?
+Pehla attempt khatam hone se pehle do simultaneous retries ko race karne se kaise rokte ho?
 ---
-Idempotency key. Us key ka doosra insert fail hota hai, aur handler jeetne wali row padhta hai.
+Processor call karne se pehle `UNIQUE` constraint ke saath `idempotency_key` ko `IN_PROGRESS` state mein insert karo. Doosri concurrent request constraint par rukegi aur wait ya `409 Conflict` / retry-later signal paayegi.
 :::
 
 :::qa
-Append-only kyun?
+Ek single balance column update karne ke bajaye append-only ledger kyun use karte hain?
 ---
-Paise ke movement ki history rehti hai. Jagah pe balance ke paas yeh kahani nahi hoti ki woh wahan kaise pahuncha, jab tak aap lines bhi na rakho.
+Append-only ledger har credit aur debit ka poora audit trail bachata hai aur in-place balance overwrites se aane wali race conditions ko khatam karta hai.
 :::
 
 :::qa
-Agar outbox worker crash ho?
+Agar outbox relay worker order service ko message bhejne ke baad crash ho jaaye toh kya hota hai?
 ---
-Woh message retry karta hai. Consumer message id pe dedupe karta hai. Paise ki line pehle se commit hai.
+Worker unpublished outbox row ko retry karta hai, aur order service outbox message ID par deduplicate karti hai taaki order sirf ek baar paid mark ho.
 :::
 
 :::qa
-Scope se bahar kya hai?
+Is payments case ke scope se bahar kya hai?
 ---
-Card network khud. Yeh case charge ka record hai aur order pe exactly-once asar hai. Lesson assumption badle to ise dubara nikaalo.
+External card network, issuing banks, aur inter-bank settlement clearing design karna. Yeh case idempotent charge recording aur reliable downstream order notification par focus karta hai.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
+Is design mein use hone wale load balancers, caches, queues, aur storage primitives ke liye yeh reference docs padho.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

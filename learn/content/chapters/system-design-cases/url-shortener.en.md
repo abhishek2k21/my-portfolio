@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-A long link is awkward in a chat box. The product is small: turn one long URL into a short code, and later send the visitor to that same long URL. The hard part is not the string. The read path is a hundred times busier than the write path in this lesson, so a redirect that always hits the database will fall over while creates still look fine. You design the lookup, the cache, and the shard key before you name a framework.
+Long links are awkward to share in chat messages, SMS, or QR codes. The product itself is simple: turn a long URL into a compact short code, and redirect visitors who open that code back to the original destination.
 
-Every number below is a lesson assumption. It is not measured traffic from a company. Write the unit beside the number. If a listener changes one input, multiply again before you defend the old total. A box in the diagram is a process or a store. An arrow is a request or a message. The deep dive names the component that fails first: the cache key, the shard key, the queue, the CDN, or the conditional write. The trade-off names what got worse. A design that only lists boxes is unfinished.
+The real engineering challenge is read-write asymmetry. In this system, redirects outnumber link creations by 100 to 1, so a design that queries the primary database on every redirect will saturate database connections while link creation still looks idle. You have to get the cache key, expiration handling, and shard key right from the start.
 
 ## Requirements
 
-Functional jobs are the ones you can demo. POST a long URL and receive a code. GET that code and receive a 302 whose Location is the same long URL. A missing code is 404. An expired code is 410. A empty long URL is 400. Non-functional: the redirect is the hot path, creates are the cold path, and a repeated GET must not create a second code. Do not add accounts, analytics, or custom domains until the interviewer asks. Those are new products.
+Users can `POST` a long URL to receive a short code (or `400 Bad Request` if the URL is empty or malformed). Visiting `GET /{code}` must return an HTTP `302 Found` redirect with the `Location` header pointing to the original long URL, `404 Not Found` if the code does not exist, and `410 Gone` if the link has expired.
+
+Reads (`GET`) are the hot path and must remain fast and idempotent—a repeated `GET` must never mint a new code. User accounts, click analytics, and custom branded domains are out of scope for this baseline design.
 
 ## Estimates
 
-Assume 100 new codes each second and 100 redirects for each new code. The product is 10000 redirects each second. Each stored pair is 500 bytes in this lesson, so a day of creates is 100 times 500 times 86400, which is 4320000000 bytes, about 4.3 GB before indexes. A year is that figure times 365, about 1.6 TB. Length 6 in base 62 holds 56800235584 codes. At 100 creates a second, a year is about 3.15 billion creates, so length 6 covers many years of this lesson. Length 5 holds only 916132832 codes, which this write rate would pass.
+Assume 100 new short codes are created per second, and each code receives an average of 100 redirects. That yields 10,000 redirects per second on the read tier. At 500 bytes per stored `(code, long_url, created_at, expires_at)` record, daily storage growth is `100 * 500 * 86,400 = 4,320,000,000` bytes—roughly 4.3 GB per day before indexes, or about 1.6 TB per year.
 
 | Assumption | Value |
 | --- | --- |
@@ -30,11 +32,11 @@ Assume 100 new codes each second and 100 redirects for each new code. The produc
 | Bytes stored per day | 4320000000 |
 | Base62 codes of length 6 | 56800235584 |
 
-Do not divide 10000 by 86400 and call it daily users. 10000 is redirects per second. Storage is bytes, not requests. If creates double to 200 a second and the read ratio stays 100, redirects become 20000 and the daily bytes double. Remember the factors.
+For code length, Base62 (`0-9`, `a-z`, `A-Z`) with 6 characters provides `62^6 = 56,800,235,584` unique codes. At 100 creations per second (about 3.15 billion per year), 6 characters comfortably cover many years of growth, whereas 5 characters (`916,132,832` codes) would exhaust in a few months. Be careful not to confuse units: 10,000 is redirects per second, not daily users, and 4.3 GB/day is storage growth, not request rate.
 
 ## High-level design
 
-Two paths. The create path accepts the long URL, mints an id, encodes it, and stores the pair. The open path looks up the code and redirects. A cache sits on the open path because that path is the 10000. The database is the source of truth for both paths.
+The architecture splits into two distinct paths. On the write path, the API validates the long URL, mints a unique ID, Base62-encodes it into a short code, and persists the mapping in a sharded database. On the read path, the redirect service checks a distributed cache first and falls back to the database only on a cache miss.
 
 :::diagram
 title: Create stores the pair, open redirects
@@ -43,79 +45,87 @@ lane: client | POST long URL | API | database
 lane: client | GET code | cache or database | 302
 :::
 
+The database remains the durable source of truth for all mappings, while the cache absorbs the 10,000 redirects per second.
+
 ## Deep dive
 
-Mint a numeric id that only grows, then encode it in base 62 so the code is short and has no ambiguous lookup. Do not hash the long URL into the code if two people may shorten the same URL and you still want two codes. Shard the table by the short code. A redirect then asks one shard, not every shard. The cache key is the code and the value is the long URL plus the expiry. A hit returns 302 without the database. A miss reads the shard, fills the cache, and returns 302. A 404 is not cached for long, or a newly created code stays invisible. Expiry is a timestamp on the row. When it has passed, the read returns 410 and the cache entry is deleted. The CDN is a poor home for the mapping itself: the object is tiny, and a stale edge copy would send people to the wrong URL after an expiry. Put a CDN in front only if you later serve a preview page, not for the 302 lookup.
+To generate collision-free short codes without database round-trip retries, allocate monotonically increasing numeric IDs from a distributed ID generator (or pre-allocated ID ranges per API node) and encode each integer in Base62. Using a counter avoids hashing the long URL, which would either collide or force two different users shortening the same URL to share a single code and expiry.
+
+Shard the database table by `short_code` (or the underlying numeric ID) so every redirect lookup routes directly to a single shard rather than scattering across the cluster. In front of the database, store `short_code -> {long_url, expires_at}` in Redis. On a cache hit, if `now < expires_at`, the service immediately returns `302 Found` without touching the database. On a cache miss, it queries the owning shard, populates the cache if found, and returns `302`.
+
+Expiration requires careful handling on both tiers. When a link's `expires_at` timestamp has passed, the read path returns `410 Gone` and deletes or invalidates the cache key. Avoid caching `404` responses for long (or use a very short negative TTL like a few seconds), otherwise a newly created code could appear broken right after creation. Finally, do not rely on a CDN to cache `302` redirects for mappings that can expire or be deleted: the payload is only a few hundred bytes, and a stale CDN edge copy will keep redirecting users to an expired or revoked destination until the edge TTL expires.
 
 ## Trade-offs
 
-A cache makes the 10000 cheap and can serve a code you just expired until you delete the key. Encoding a counter makes codes short and guessable. Random codes are harder to guess and waste the key space, so you need a longer string or a collision check. Sharding by code makes one redirect one query and makes 'list every link for this user' a scatter across shards. Skip that list until it is a requirement.
+Putting Redis in front of the database makes 10,000 redirects per second cheap and sub-millisecond, at the cost of serving a recently expired or deleted link if cache invalidation lags behind the database update. Storing `expires_at` inside the cached value lets the API reject expired links immediately even before the cache key is evicted.
 
-Walk the case out loud in the same order every time, because a listener who is lost cannot check your arithmetic. Start with the jobs a person can finish, including the failure they must not see, such as a double charge, a missing redirect, or a sold unit you do not have. Then write the assumptions in a column with units. Multiply once. Read the product back with the unit still attached. A rate per second is not a count of users, and a byte total is not a request rate. If the listener changes one factor, cross out the old product and compute the new one before you defend a machine count. The picture comes next. Name every box as a process or a store, and every arrow as a request or a message. If you cannot say what the arrow carries, delete it. The deep dive is one component, not a tour of every box. Pick the one that breaks first under the estimate you just did: the cache key, the shard key, the queue retry, the conditional row update, or the CDN in front of large bytes. Say how a retry behaves. A second delivery of the same id should not do the work twice. Say what is stale on purpose. A replica, a feed cache, and an edge copy can all be behind the source, and that is acceptable only when you named it. Close with the loss. Every design above makes something worse: a faster read that can be old, a shard that forces another query to ask every machine, a direct upload that means the API never saw the bytes, a shared limiter that adds a hop to every call. If you stop at the boxes, you have not finished. None of the rates in these lessons are a measurement of a live company. They exist so you can recompute. When you are unsure which box is the deep dive, follow the biggest number. If the number is redirects, talk about the cache key and the shard. If the number is bytes on the wire, talk about the CDN or object storage and keep the API off that path. If the number is a single hot row, talk about the conditional update and do not hide it inside an average. If the number is a retry, talk about the id that makes the second attempt boring. Draw that path and stop adding boxes. Say the failure the person must not see, then the component that prevents it, then the number that justified that component.
+Encoding a monotonic counter in Base62 guarantees short, collision-free codes with zero lookup overhead on creation, but makes codes sequential and predictable. Generating random 6-character strings prevents enumeration, at the cost of needing collision checks (or slightly longer codes) as the key space fills up.
+
+Sharding the database by `short_code` turns every redirect into a single-shard point lookup, which is ideal for the 100x hotter read path. The trade-off is that secondary queries—such as "list all links created by user X"—must scatter across every shard unless you maintain a separate `user_id`-indexed table.
 
 ## Summary
 
-- Create stores a pair. Open returns 302 to the same long URL.
-- 100 creates a second and 100 reads each make 10000 redirects a second.
-- A day of 500-byte pairs is 4320000000 bytes. Length 6 in base 62 holds 56800235584 codes.
-- Cache the code, shard by the code, and treat the database as the source.
-- Do not keep the mapping only on a CDN. Expiry would lie.
+- Separate the cold write path (`POST` to create) from the hot read path (`GET` to return `302 Found`).
+- 100 new codes per second with 100 redirects each equals 10,000 redirects per second; 500-byte records add 4.32 GB per day.
+- Base62 length 6 yields 56.8 billion codes, lasting years at 3.15 billion creations per year, whereas length 5 runs out quickly.
+- Cache `short_code -> {long_url, expires_at}` in Redis and shard the database by `short_code`.
+- Return `410 Gone` for expired links and avoid caching mutable `302` mappings on a CDN edge.
 
 ## Practice
 
-1. What is 100 times 100 in this lesson, and what is the unit?
+1. In this design, what is 100 new codes per second times 100 redirects per code, and what is the unit?
 
 :::answer
-10000 redirects per second. The factors are new codes per second and redirects per new code.
+10,000 redirects per second on the read path.
 :::
 
-2. Why is the cache key the short code?
+2. Why should the cache and database shard both be keyed by `short_code`?
 
 :::answer
-The hot path is GET by code. A hit must return the long URL without asking every shard.
+Because the hot path (`GET /{code}`) looks up a single short code; keying both by `short_code` ensures cache hits are `O(1)` and cache misses hit exactly one database shard.
 :::
 
-3. Why is length 5 too small here?
+3. Why is Base62 length 5 insufficient for this workload?
 
 :::answer
-62 to the fifth is 916132832 codes. This lesson creates about 3.15 billion codes a year, so length 5 would run out.
+`62^5 = 916,132,832` codes, which would be exhausted in just a few months at 100 creations per second (roughly 3.15 billion codes per year).
 :::
 
 ## Interview Q&A
 
 :::qa
-What are the two paths?
+What are the two main request paths, and how do their traffic rates compare?
 ---
-Create writes the long URL and the code. Open reads the code and answers 302. Open must not mint a code.
+The write path (`POST`) creates and stores a new short code at ~100 req/s, while the read path (`GET`) looks up the code and returns `302` at ~10,000 req/s—100x busier.
 :::
 
 :::qa
-Where does a redirect look first?
+Where does a redirect request look first, and what happens on a miss?
 ---
-The cache, keyed by the short code. A miss reads the shard that owns that code, then fills the cache.
+It checks the Redis cache keyed by `short_code`. On a miss, it queries the single database shard owning that code, populates the cache, and returns `302` (or `404`/`410`).
 :::
 
 :::qa
-Why shard by the code and not by the user?
+Why shard by `short_code` instead of `user_id`?
 ---
-The hot query is one code. Sharding by user would send every redirect for popular links through one key's shard only if the code lived there, and a code lookup would not know the user.
+A visitor opening `GET /{code}` only provides the short code, not the creator's `user_id`. Sharding by `user_id` would force every cache-miss redirect to scatter-gather across all shards.
 :::
 
 :::qa
-What is 410 for?
+What is the difference between HTTP `404` and `410` in a URL shortener?
 ---
-The code existed and has expired. 404 means it was never stored. The client can tell those apart.
+`404 Not Found` means the short code was never created, whereas `410 Gone` means the link existed and has expired or been intentionally retired.
 :::
 
 :::qa
-Why not hash the long URL as the code?
+Why not generate the short code by hashing the long URL?
 ---
-Two creates of the same URL would collide or share one code. A counter plus base 62 gives a new code each time.
+Hashing the long URL causes collisions that require extra resolution logic and forces two different users shortening the same URL to share one code and lifecycle.
 :::
 
 ## Problems
 
-Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages for the components in these cases.
+Review these reference docs for the load balancers, caches, queues, and storage primitives used across this design.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-Pushing one post into every follower's list is cheap when someone has 400 followers and disastrous when someone has 10 million. The design has to split those two writes. A single fanout for everyone will either melt the write path or make a celebrity's post late for the people who actually open the app.
+Pushing a new post into every follower's timeline list is fast and cheap when an author has 400 followers, but catastrophic when a celebrity has 10 million followers. A single fan-out strategy applied uniformly either melts the write pipeline during celebrity posts or forces every normal user's feed read to scatter-gather across hundreds of authors.
 
-Every number below is a lesson assumption. It is not measured traffic from a company. Write the unit beside the number. If a listener changes one input, multiply again before you defend the old total. A box in the diagram is a process or a store. An arrow is a request or a message. The deep dive names the component that fails first: the cache key, the shard key, the queue, the CDN, or the conditional write. The trade-off names what got worse. A design that only lists boxes is unfinished.
+A hybrid feed splits those two paths at a follower-count threshold. Normal authors fan out asynchronously on write so feed reads are a single list fetch, while celebrities above the cutoff write once to their own timeline and are merged in at read time.
 
 ## Requirements
 
-Publish a post. Show a follower a feed of recent posts from people they follow, newest first. A celebrity post must still appear. It does not have to be copied into ten million lists at publish time. Do not build ads or ranking in this lesson. Order by time is enough.
+Users must be able to publish posts and view a home feed showing recent posts from everyone they follow, ordered newest first. Posts from high-follower celebrities must appear reliably without being copied into ten million individual feed lists at publish time.
+
+Ranking models, ad insertion, and personalized ML scoring are out of scope for this design; chronological ordering by publish time is sufficient.
 
 ## Estimates
 
-100 posts a second times 400 average followers is 40000 feed writes a second, if every post is fanned out. That average hides the celebrity. The cutoff in the lesson is 10000 followers. At or above that, you do not fan out. You record the post on the celebrity and merge it when the follower reads. The 40000 figure is only the normal-user path.
+Assume 100 new posts per second from normal authors who average 400 followers each. Fanning out every post produces 40,000 feed-list writes per second across the cache tier. However, that average hides extreme skew: a single post from a celebrity with 10 million followers would demand 10 million writes—consuming 250 seconds of the entire 40,000 writes/sec budget for one post.
 
 | Assumption | Value |
 | --- | --- |
@@ -28,11 +30,11 @@ Publish a post. Show a follower a feed of recent posts from people they follow, 
 | Fanout writes per second | 40000 |
 | Celebrity cutoff | 10000 followers |
 
-If one celebrity with 10 million followers posted once, a full fanout would be 10 million writes for one post, which is 250 seconds of the 40000-per-second budget. That is why the cutoff exists. Say the cutoff when you say the 40000.
+To protect the write pipeline, we set a celebrity cutoff at 10,000 followers. Authors below 10,000 use fan-out-on-write (accounting for the 40,000 writes/sec estimate); authors at or above 10,000 skip fan-out and are pulled at read time.
 
 ## High-level design
 
-A post hits an API, then a fanout worker for normal authors, which writes small entries into each follower's feed cache. Reads hit that cache. Celebrity posts skip the worker and are merged at read time.
+When a user publishes a post, the API persists the post body once in the post store. For normal authors below the follower cutoff, a fan-out worker reads the author's follower list from the social graph and appends the post ID to each follower's feed cache.
 
 :::diagram
 title: Fanout for most, pull for a celebrity
@@ -41,79 +43,87 @@ lane: post | fanout worker | follower feed cache
 lane: read | feed cache | celebrity pull | merge
 :::
 
+When a follower opens their feed, the read service fetches their precomputed feed cache list, pulls recent posts from any celebrities they follow, merges both streams by timestamp, and hydrates the post bodies.
+
 ## Deep dive
 
-The feed cache is a list per user, capped, for example the last few hundred post ids. The worker appends an id. It does not copy the whole post body into a million places. The body lives once, keyed by post id. A celebrity is any author at or above 10000 followers. Their post is stored on their own timeline. When a follower reads, you take their fanout list and the recent posts of celebrities they follow, merge by time, and return a page. Cache that merged page briefly if the same user refreshes, and do not cache it so long that a new post is invisible. The follower graph read has to be fast enough for the worker. If the graph is huge, the worker pages through follower ids. A failed fanout retries from the queue. Appending the same post id twice must leave one entry.
+Each user's feed cache is a bounded list (for example, the most recent 500 post IDs) stored in Redis or a similar fast key-value store. Crucially, the worker appends only the `(post_id, timestamp)` reference rather than duplicating the full text, media URLs, or like counts into millions of lists. The canonical post body lives once in the post store, keyed by `post_id`, and is batch-hydrated when rendering a page.
+
+When an author has 10,000 or more followers, the publish path writes the post only to the post store and the author's own outbox timeline. On a feed read, the read service checks which celebrities the viewer follows (usually a small subset), fetches their latest posts from a cached per-celebrity timeline, and performs a k-way merge with the viewer's fanned-out list. Caching that merged response for a few seconds absorbs rapid pull-to-refresh bursts without hiding new posts for long.
+
+Because fan-out workers consume from a message queue, a worker crash mid-batch will trigger a retry. Appending to a follower's feed cache must therefore be idempotent (for example, using a Redis sorted set keyed by `post_id` with timestamp as score) so retrying a batch never inserts duplicate posts. For large normal-tier authors (say 8,000 followers), the worker paginates through follower IDs in chunks so no single queue message times out.
 
 ## Trade-offs
 
-Fanout makes the read a single list and makes the write huge for a celebrity. Pull makes the write one row and makes every read assemble the feed. The cutoff is the compromise, and it is wrong for someone who sits just below 10000 and suddenly goes viral. You will move them across the line late. Say that.
+Pure fan-out-on-write makes home feed reads a single `O(1)` list fetch, but collapses under celebrity write amplification and wastes work pushing posts to inactive followers who rarely open the app. Pure fan-out-on-read (pull) keeps publishing to a single row write, but forces every feed read to query hundreds of followed timelines and merge them on the fly.
 
-Walk the case out loud in the same order every time, because a listener who is lost cannot check your arithmetic. Start with the jobs a person can finish, including the failure they must not see, such as a double charge, a missing redirect, or a sold unit you do not have. Then write the assumptions in a column with units. Multiply once. Read the product back with the unit still attached. A rate per second is not a count of users, and a byte total is not a request rate. If the listener changes one factor, cross out the old product and compute the new one before you defend a machine count. The picture comes next. Name every box as a process or a store, and every arrow as a request or a message. If you cannot say what the arrow carries, delete it. The deep dive is one component, not a tour of every box. Pick the one that breaks first under the estimate you just did: the cache key, the shard key, the queue retry, the conditional row update, or the CDN in front of large bytes. Say how a retry behaves. A second delivery of the same id should not do the work twice. Say what is stale on purpose. A replica, a feed cache, and an edge copy can all be behind the source, and that is acceptable only when you named it. Close with the loss. Every design above makes something worse: a faster read that can be old, a shard that forces another query to ask every machine, a direct upload that means the API never saw the bytes, a shared limiter that adds a hop to every call. If you stop at the boxes, you have not finished. None of the rates in these lessons are a measurement of a live company. They exist so you can recompute. When you are unsure which box is the deep dive, follow the biggest number. If the number is redirects, talk about the cache key and the shard. If the number is bytes on the wire, talk about the CDN or object storage and keep the API off that path. If the number is a single hot row, talk about the conditional update and do not hide it inside an average. If the number is a retry, talk about the id that makes the second attempt boring. Draw that path and stop adding boxes. Say the failure the person must not see, then the component that prevents it, then the number that justified that component.
+The hybrid cutoff is a practical compromise, though it introduces edge cases around the threshold. An author sitting at 9,500 followers who suddenly goes viral or crosses 10,000 mid-day will continue fanning out until their tier flag updates—or, if promoted abruptly, their older fanned-out posts and newer pulled posts must both be handled cleanly during the transition.
+
+Finally, storing only post IDs in the feed cache keeps memory usage small and ensures edits or deletes reflect immediately on hydration, at the cost of a batch lookup to the post store (or post cache) on every feed render.
 
 ## Summary
 
-- Normal posts fan out. Celebrity posts are pulled at read time.
-- 100 posts a second times 400 followers is 40000 fanout writes a second.
-- The lesson cutoff is 10000 followers. Above that, do not copy the post into every feed.
-- Store post bodies once. Feed lists hold ids.
-- A retry must not insert the same post id twice.
+- Use a hybrid feed: fan out normal posts on write, and pull celebrity posts at read time.
+- 100 posts per second times 400 average followers equals 40,000 fan-out writes per second on the normal-user path.
+- Set a celebrity cutoff (10,000 followers here) so a single 10-million-follower post never stalls the write queue.
+- Store post bodies once keyed by `post_id`, and keep feed caches lightweight with bounded lists of IDs.
+- Make feed-cache appends idempotent on `post_id` so partial fan-out retries never create duplicate entries.
 
 ## Practice
 
-1. What is 100 times 400?
+1. What is 100 posts per second times 400 followers, and which users does it cover?
 
 :::answer
-40000 fanout writes per second, for the average follower count, not for a celebrity.
+40,000 fan-out writes per second, covering normal authors below the celebrity cutoff rather than viral celebrities.
 :::
 
-2. What happens at 10000 followers?
+2. What changes when an author crosses the 10,000-follower cutoff?
 
 :::answer
-The author crosses the cutoff. New posts are stored on their timeline and merged when a follower reads.
+Their new posts skip the fan-out worker, write only to their own timeline, and are pulled and merged at read time when their followers load the feed.
 :::
 
-3. What does the feed cache store?
+3. Why does the feed cache store post IDs instead of full post bodies?
 
 :::answer
-Post ids for that user, not a full copy of every body.
+Storing IDs avoids duplicating large text and media metadata across thousands of follower lists and ensures edits or deletions appear immediately when the feed hydrates from the canonical post store.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why not fan out everyone?
+Why not fan out every post regardless of follower count?
 ---
-One celebrity post would be millions of writes. The 40000-per-second budget is for the average of 400, not for that spike.
+A single post from an author with 10 million followers would generate 10 million writes, consuming 250 seconds of a 40,000 writes/sec budget and starving normal users' posts in the queue.
 :::
 
 :::qa
-Why not pull everyone?
+Why not pull every followed author at read time instead of fanning out at all?
 ---
-Every feed read would query every follow. That read is the path users hit all day. Fanout pays at write time so the common read is one list.
+Reads vastly outnumber writes in a social feed. Pulling hundreds of timelines on every app open turns the hottest user-facing path into an expensive scatter-gather query.
 :::
 
 :::qa
-Where does the post body live?
+Where does the canonical post body live, and how is it fetched?
 ---
-Once, under the post id. Lists point at it. Copying the body into every feed multiplies storage by the follower count.
+Once in the post store (and a post-level cache) keyed by `post_id`. The feed service collects the merged page of IDs and batch-fetches the bodies in one round trip.
 :::
 
 :::qa
-How does a read build the page?
+How does a feed read assemble the final page in a hybrid architecture?
 ---
-The user's fanout list plus recent posts from celebrities they follow, merged by time. Recompute it if the lesson assumption changes.
+It fetches the user's precomputed fan-out list, pulls recent posts from any followed celebrities above the cutoff, merges both by timestamp, and hydrates the top N post IDs.
 :::
 
 :::qa
-What if fanout crashes halfway?
+What happens if a fan-out worker crashes halfway through a 5,000-follower list?
 ---
-The queue retries. The append of a post id is idempotent, so the follower does not see two copies.
+The message queue retries the job. Because feed-cache writes are idempotent on `post_id` (such as a sorted set), re-processing earlier followers leaves no duplicates.
 :::
 
 ## Problems
 
-Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages for the components in these cases.
+Review these reference docs for the load balancers, caches, queues, and storage primitives used across this design.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-Ek cache machine ek jagah hai kho jaane ki aur ek network card hai bhar jaane ki. Keys ko machines pe baantna capacity badhata hai aur naya sawal banata hai: is key ka maalik kaun si machine hai, aur kya hota hai jab woh machine mare. Jawab key ka function plus ek copy hai, har node ko phone call nahi.
+Ek akeli cache machine single point of failure bhi hai aur ek single network card bhi jo heavy read traffic par jaldi saturate ho jaati hai. Keys ko kai cache nodes par partition karne se memory capacity aur network bandwidth dono badhti hai, par turant do naye sawal khade hote hain: client ko kaise pata chalega ki kaun si key kis node par hai, aur jab woh node crash hoga toh kya hoga?
 
-Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+Iska jawab deterministic key routing aur slot replication ke combination mein hai, na ki cluster ke har node ko broadcast karne mein. Key ko hash karke ek specific primary node par bhejne aur alag failure domain mein uska replica rakhne se normal reads single-hop rehti hain aur ek node fail hone par poora cache khali nahi hota.
 
 ## Requirements
 
-Key se get aur set karo. Get value dhoondhe bina har node se pooche. Ek node khona sirf wahi copy khona nahi hona chahiye. Badli hui node clients ko hamesha andaza nahi karne de. Is case mein cache ke peeche database mat design karo. Cache hi system hai.
+System ko low aur predictable latency ke saath `get(key)` aur `set(key, value)` operations support karne hain. Ek `get` ko cluster ki har machine se pooche bina seedha owning node mil jaana chahiye.
+
+Ek cache node khone se uske cached entries ki iklauti copy lose nahi honi chahiye, aur mare hue node ko replace karne par clients hamesha unreachable host par request na bhejte rahein. Cache ke peeche wale database ya cache-fill pipeline ko design karna is case ke scope se bahar hai; yahan focus sirf distributed cache tier par hai.
 
 ## Estimates
 
-Ek second ke 50000 gets guna 1000 bytes hai 50000000 bytes ek second, yaani 50 MB/s. 4 nodes pe yeh lagbhag 12.5 MB/s har ek hai agar keys barabar hon, jo nahi hongi agar ek key mashhoor ho. Placement ka lesson chhota hai: 42 ko 4 se divide karne pe remainder 2 bachta hai, isliye key 42 node 2 pe rehti hai.
+Maan lete hain steady-state read traffic 50,000 `get` requests per second hai aur har value average 1,000 bytes ki hai. Isse 50,000,000 bytes per second, yaani 50 MB/s ki outbound cache bandwidth banti hai. Agar yeh 4 nodes par barabar bante toh har machine lagbhag 12.5 MB/s serve karegi—halanki real workloads mein jab ek viral key par zyada traffic aata hai toh distribution uniform nahi rehta.
 
 | Assumption | Value |
 | --- | --- |
@@ -30,11 +32,11 @@ Ek second ke 50000 gets guna 1000 bytes hai 50000000 bytes ek second, yaani 50 M
 | Key | 42 |
 | Node for key 42 | 2 |
 
-50 MB/s steady get traffic hai. Jo miss database se bhare woh extra hai aur is 50 mein nahi hai. Agar baad mein database jodo to yeh bolo.
+Key placement ke liye ek simple 4-node cluster dekhein: `42 % 4 = 2`, isliye key `42` node 2 par jaati hai. Dhyan rahe ki 50 MB/s steady-state cache hits ka traffic hai; cache miss hone par database se refill karne ka traffic iske alag hai.
 
 ## High-level design
 
-Clients key se node nikalte hain aur us node se baat karte hain. Har slot ki replica hai. Mara hua primary replica se serve hota hai jab tak ring na hile.
+Clients (ya ek thin routing proxy) key ko hash karte hain, published cluster map mein owning node dekhte hain, aur seedha us node ko request bhejte hain. Har hash slot ya partition ka ek replica doosri physical machine par bhi rehta hai taaki primary node down hone par replica reads serve kar sake.
 
 :::diagram
 title: The key picks a node, a replica keeps a copy
@@ -43,79 +45,87 @@ lane: client | hash key | node 2
 lane: node 2 | replica slot
 :::
 
+Jab koi node cluster chhodta hai ya naya node judta hai, toh cluster coordinator ring ya slot map update karke publish karta hai taaki clients dead hosts ko traffic bhejna band kar dein.
+
 ## Deep dive
 
-Modulo 4 lesson ka function hai: key 42 node 2 pe jaati hai. Ise samjhana aasaan hai aur dukhad hai jab aap paanchva node jodo, kyunki lagbhag har key hilti hai. Consistent hashing sirf un keys ko hilata hai jo nayi boundary pe rehti thi. Dono mein map publish karo taaki clients aur servers agree karein. Node 2 ke slots ki replica doosre node pe rakho. Reads replica maan sakti hain aur use write se peeche sehna hoga. Writes primary pe jaati hain aur phir replica pe. Agar aap primary pe write ke turant baad replica padho, value miss ho sakti hai. Yahi lag kahani hai jo database replica ki hai, memory mein. Garam key phir bhi ek node pe baithti hai. Replication ek mashhoor key ko nahi baantti. Use thanda karne ke liye application change chahiye, jaise us ek key ko aage cache karna.
+Modulo hashing (`hash(key) % N`) key `42` ko `4` nodes mein node `2` par bhejne ka sabse simple tareeka hai, aur tab tak badhiya chalta hai jab tak `N` na badle. Jaise hi aap paanchva node (`N = 5`) jodte hain, `key % 5` lagbhag har key ka remainder badal deta hai, jisse cache misses aur key migrations ka bada storm aata hai. Consistent hashing is problem ko nodes aur keys dono ko ek hash ring par rakh kar solve karta hai (aksar uneven slices smooth karne ke liye virtual nodes ke saath). Node jodne ya hatane par sirf adjacent ring segments ki keys—lagbhag `1/N` dataset—move hoti hain aur baaki sab apni jagah rehti hain.
+
+Node crashes se bachne ke liye har partition ka primary node writes ko asynchronously doosre rack ya availability zone ke secondary replica par replicate karta hai. Writes hamesha pehle primary par jaati hain aur phir replica par stream hoti hain. Agar koi client primary write ke turant baad replica padh le—ya failover ke waqt jab aakhri kuch writes abhi pahunchi na hon—toh use stale value ya cache miss mil sakta hai, jo bilkul database read replicas jaisi replication-lag kahani hai, bas memory mein.
+
+Aakhir mein, replication hot-key problem solve nahi karti. Ek single mashhoor key (jaise breaking news banner ya celebrity profile) phir bhi ek hi primary node par hash hoti hai, aur uske writes wahin serialize hote hain. Hot key ko thanda karne ke liye application servers par chhote TTL (kuch seconds) wala in-process local cache lagao, ya read-heavy hotspots ke liye key ko explicitly suffix-shard (`key#1` se `key#k`) karo.
 
 ## Trade-offs
 
-Modulo saaf hai aur har naye node pe phir se baantta hai. Consistent hashing samjhana mushkil hai aur kam data hilata hai. Replicas padhna capacity jodta hai aur purani value de sakta hai. Replica reads mana karna value ko taza rakhta hai aur aapko ek node ke network card pe chhod deta hai.
+Modulo hashing implement aur debug karne mein behad aasaan hai, lekin cluster resize hote hi lagbhag saari keys reshuffle ho jaati hain. Virtual nodes ke saath consistent hashing scaling ya node replacement par key movement ko kam rakhta hai, par clients ya proxies ke beech ring-to-slot membership map maintain aur distribute karna padta hai.
 
-Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
+Replicas se reads allow karne par aggregate read throughput badhta hai aur primary fail hone par bhi availability bani rehti hai, lekin isse eventual consistency aati hai jahan `set` ke turant baad `get` purana data de sakta hai. Saare reads ko primary tak seemit rakhne se single key par read-your-writes freshness milti hai, par replica bandwidth bekaar baithi rehti hai aur failover ke dauran us shard ke reads ruk jaate hain.
+
+Client-side routing har `get` par ek extra proxy network hop bachati hai, halanki har application instance ko cluster topology changes ke saath sync rehna padta hai. Stateless proxy layer ke through route karne se topology updates aur connection pooling centralize ho jaati hain, par har cache lookup mein ek extra network hop jud jaata hai.
 
 ## Summary
 
-- 1000 bytes ke 50000 gets 50 MB/s hain.
-- Key 42 modulo 4 node 2 hai.
-- Replica us slot ko rakhti hai taaki ek maut poora nuksan na ho.
-- Replica primary se peeche ho sakti hai. Wahan ki read naya write miss kar sakti hai.
-- Mashhoor key phir bhi ek node hai. Replication use nahi baantti.
+- 50,000 `get` requests per second par 1,000 bytes each ka matlab cache tier par 50 MB/s ki read bandwidth hai.
+- Deterministic key routing (jaise `42 % 4 = 2`, ya production mein consistent hashing) bina broadcast kiye ek hop mein owning node dhoondh leti hai.
+- Modulo hashing ke bajaye consistent hashing chuno taaki node jodne ya hatane par poore cluster ke bajaye sirf `1/N` keys move hon.
+- Fault tolerance ke liye har partition ko doosre node par replicate karo, yeh maante hue ki asynchronous replicas primary se thoda peeche ho sakte hain.
+- Replication ek single hot key ko nahi baantti; hotspots ko short-TTL local caching ya key salting se handle karo.
 
 ## Practice
 
-1. 50000 guna 1000 kya hai?
+1. 50,000 gets per second guna 1,000 bytes per value kya hai?
 
 :::answer
-50000000 bytes per second, ya 50 MB/s.
+50,000,000 bytes per second, yaani steady-state cache read bandwidth ka 50 MB/s.
 :::
 
-2. 4 nodes hon to key 42 ka maalik kaun sa node hai?
+2. 4 nodes par modulo hashing use karne par key 42 ka maalik kaun sa node hai?
 
 :::answer
-Node 2, kyunki 42 modulo 4 mein 2 bachta hai.
+Node 2, kyunki `42 % 4` mein remainder 2 bachta hai.
 :::
 
-3. Replica kya theek nahi karti?
+3. Replica jodne se ek single hot key ki problem kyun theek nahi hoti?
 
 :::answer
-Ek garam key. Dono copies phir bhi ek key ka traffic primary ke write path pe dher karti hain.
+Saare writes phir bhi ek hi primary par jaate hain, aur jab tak reads ko explicitly replicas par spread na kiya jaaye ya app mein locally cache na kiya jaaye, ek hot key ka traffic ek hi slot par dher hota rehta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Har node se kyun na poocho?
+Cache cluster mein har node ko `get` broadcast kyun nahi karte?
 ---
-Get rate 50000 ek second hai. Broadcast use node count se guna karta hai aur phir bhi answers jodne padte hain.
+50,000 gets per second par broadcast karne se network aur CPU load nodes ki ginti se guna (`4x` ya zyada) ho jaata hai aur client ko kai responses ka wait karke unhe merge karna padta hai.
 :::
 
 :::qa
-Modulo dukhad kyun hai?
+Cache cluster scale karte waqt modulo hashing dukhad kyun hoti hai?
 ---
-Node jodna zyada keys ka remainder badal deta hai. Woh sab hilti hain. Consistent hashing hilne ko ek boundary tak rokta hai.
+`key % N` mein `N` badalne se lagbhag har key ki destination badal jaati hai, jisse poore cluster mein cache miss storm aata hai. Consistent hashing key movement ko sirf added ya removed node ki boundaries tak seemit rakhta hai.
 :::
 
 :::qa
-Kya replica get serve kar sakti hai?
+Kya normal operation mein replicas ko `get` requests serve karni chahiye?
 ---
-Haan, agar aap lag maan lo. Nahi, agar is cache ko latest set dikhana hi ho. Bolo kaun sa.
+Haan agar aapko zyada read capacity chahiye aur thoda replication lag chalega; nahi agar aapke workload ko cache tier par strict read-after-write freshness chahiye.
 :::
 
 :::qa
-Writes kahan jaati hain?
+Primary aur replica ke beech writes kis order mein jaate hain, aur kya gadbad ho sakti hai?
 ---
-Primary pe, phir replica pe. Jo client beech mein replica padhe woh write miss kar sakta hai.
+Writes pehle primary par jaati hain aur asynchronously replica par replicate hoti hain. Primary write ke turant baad replica padhne wala client nayi value miss kar sakta hai ya purana data padh sakta hai.
 :::
 
 :::qa
-Is case se bahar kya hai?
+Is distributed cache case ke scope se bahar kya hai?
 ---
-Woh database jo miss bharta hai. Yeh design cache tier khud hai. Lesson assumption badle to ise dubara nikaalo.
+Peeche wala database aur cache-miss refill strategy. Agar aap cache ke peeche database jodte hain, toh miss-storm protection (jaise single-flight coalescing) aur TTL/invalidation policies bhi design karni hongi.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
+Is design mein use hone wale load balancers, caches, queues, aur storage primitives ke liye yeh reference docs padho.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

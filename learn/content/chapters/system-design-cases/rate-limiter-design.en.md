@@ -9,17 +9,19 @@ code: none
 
 ## Why it matters
 
-A limit that lives in one API process is a lie as soon as you run two processes. Each process counts only what it sees, so a client can send the full budget to every machine. The limiter has to be one decision for one key, shared by every server. The decision also has to be atomic. Two requests that both read 'one token left' will both spend it if the read and the write are separate.
+A rate limit stored inside a single API server's local memory breaks the moment you run two servers behind a load balancer. Each instance counts only the requests it sees, allowing a client to spend their full quota on every machine in the fleet.
 
-Every number below is a lesson assumption. It is not measured traffic from a company. Write the unit beside the number. If a listener changes one input, multiply again before you defend the old total. A box in the diagram is a process or a store. An arrow is a request or a message. The deep dive names the component that fails first: the cache key, the shard key, the queue, the CDN, or the conditional write. The trade-off names what got worse. A design that only lists boxes is unfinished.
+A real distributed rate limiter needs one shared decision per key across all API servers, and that decision must be atomic. If two concurrent requests both read "1 token remaining" and then separately write `0`, both calls slip through on a single token.
 
 ## Requirements
 
-Allow a call when the user still has budget. Reject with 429 when they do not. Tell the client the limit, not a 500. Apply the same count no matter which API server received the call. Do not build a dashboard in this case. The job is the allow or reject on the request path.
+The limiter must allow a request when the caller has remaining budget and reject it with HTTP `429 Too Many Requests` when the bucket is empty—never returning a `500` error for normal throttling. The same quota must apply regardless of which API server receives the request.
+
+Returning standard rate-limit headers (such as `Retry-After`) helps well-behaved clients back off. Admin dashboards, dynamic rule-editing UIs, and billing tier management are out of scope so we can focus on the hot request path.
 
 ## Estimates
 
-Ten million users who might call, 64 bytes of state each: the key, the tokens left, and the last refill time. That is 640000000 bytes, about 640 MB, before overhead. The bucket in the lesson holds 10 tokens and refills 1 token each second. A user who sits at 0 for 3 seconds has 3 tokens again, and never more than 10. Memory is the estimate that decides whether this state fits on one shared store.
+Assume 10 million active keys (for example, user IDs or API keys), each consuming roughly 64 bytes of state for the key string, current token count, and last-refill timestamp. That totals 640,000,000 bytes—about 640 MB before data-structure overhead—which fits comfortably in a single memory-optimized Redis node or a small sharded cluster.
 
 | Assumption | Value |
 | --- | --- |
@@ -29,11 +31,11 @@ Ten million users who might call, 64 bytes of state each: the key, the tokens le
 | Bucket size | 10 tokens |
 | Refill | 1 token each second |
 
-Do not multiply 10 million by the request rate and call it memory. Memory is keys times bytes. The request rate tells you how many atomic updates the store must finish, which is a separate line if the interviewer asks.
+Using a token bucket with a capacity of 10 tokens and a refill rate of 1 token per second, a caller who sits at `0` for 3 seconds regains 3 tokens, and idle callers never accumulate more than 10. Note that multiplying keys by bytes sizes memory; to size Redis CPU and network bandwidth, you separately estimate peak requests per second across all API servers.
 
 ## High-level design
 
-The API server is stateless. It sends the user id to a shared token store and waits for allow or reject. The store owns the counters. A rejected call becomes HTTP 429.
+API servers remain completely stateless across the entire fleet. Before executing a protected handler, the API gateway or middleware sends the caller's rate-limit key to a shared in-memory token store (such as a Redis cluster) and waits for an allow-or-reject decision.
 
 :::diagram
 title: Every API server asks one limiter
@@ -42,79 +44,87 @@ lane: API server | user key | shared token store
 lane: empty bucket | 429 | client
 :::
 
+If the store grants a token, the request proceeds normally to the downstream backend handler; if the bucket is empty, the API immediately returns `429 Too Many Requests` to the client without touching the database.
+
 ## Deep dive
 
-Keep the token count and the timestamp in one value for that user. The update must read them, add the refill for the elapsed time, cap at 10, and subtract one if a token remains. Do that as one operation in the store, not as a get from the API server followed by a set. Two servers doing get-then-set will both see the last token. A script or a single atomic command closes that race. If the store is down, decide in the requirements whether you fail open (allow the call) or fail closed (429). This lesson fails closed, because the point of the limiter is to protect the service. A local fallback counter is a different product and will drift across servers.
+For each caller key, store the remaining token count and the `last_refill_ts` together in a single hash or value. On every request, the limiter must read both fields, compute elapsed seconds since `last_refill_ts`, add `elapsed * refill_rate` capped at `10`, and decrement by `1` only if at least one token is available.
+
+Running that sequence as a `GET` from the API server followed by a `SET` creates a classic race condition: two API servers handling simultaneous requests can both read `1` token left, both compute `0`, and both allow the call. Executing the entire refill-and-spend logic inside a single atomic Redis Lua script (or single-threaded atomic command) eliminates the race completely because Redis executes Lua scripts sequentially without interleaving. Returning `X-RateLimit-Remaining` and `Retry-After` headers on `429` responses lets well-behaved clients back off cleanly instead of hammering the gateway.
+
+You must also decide up front how the limiter behaves if the shared store is unreachable. Failing open (allowing requests when Redis is down) preserves availability for legitimate users during a cache outage, while failing closed (returning `429` or `503`) protects fragile downstream databases from an unthrottled flood. This design fails closed because protecting the origin is the limiter's primary job. Avoid falling back to local per-process counters during an outage, as they drift across instances and create unpredictable behavior.
 
 ## Trade-offs
 
-One shared store makes the count true and adds a network hop to every request. Fail closed protects the service and rejects everyone when the store is sick. Fail open stays up and lets a burst through. A coarser key, such as one bucket per IP, saves memory and punishes every user behind that address.
+Centralizing state in a shared Redis store guarantees accurate global counts across all API servers, at the cost of adding one network round trip (typically 0.5–2 ms) to every incoming request and making Redis availability critical. Keeping counters in local process memory avoids that network hop, but multiplies the effective rate limit by the number of API instances.
 
-Walk the case out loud in the same order every time, because a listener who is lost cannot check your arithmetic. Start with the jobs a person can finish, including the failure they must not see, such as a double charge, a missing redirect, or a sold unit you do not have. Then write the assumptions in a column with units. Multiply once. Read the product back with the unit still attached. A rate per second is not a count of users, and a byte total is not a request rate. If the listener changes one factor, cross out the old product and compute the new one before you defend a machine count. The picture comes next. Name every box as a process or a store, and every arrow as a request or a message. If you cannot say what the arrow carries, delete it. The deep dive is one component, not a tour of every box. Pick the one that breaks first under the estimate you just did: the cache key, the shard key, the queue retry, the conditional row update, or the CDN in front of large bytes. Say how a retry behaves. A second delivery of the same id should not do the work twice. Say what is stale on purpose. A replica, a feed cache, and an edge copy can all be behind the source, and that is acceptable only when you named it. Close with the loss. Every design above makes something worse: a faster read that can be old, a shard that forces another query to ask every machine, a direct upload that means the API never saw the bytes, a shared limiter that adds a hop to every call. If you stop at the boxes, you have not finished. None of the rates in these lessons are a measurement of a live company. They exist so you can recompute. When you are unsure which box is the deep dive, follow the biggest number. If the number is redirects, talk about the cache key and the shard. If the number is bytes on the wire, talk about the CDN or object storage and keep the API off that path. If the number is a single hot row, talk about the conditional update and do not hide it inside an average. If the number is a retry, talk about the id that makes the second attempt boring. Draw that path and stop adding boxes. Say the failure the person must not see, then the component that prevents it, then the number that justified that component.
+Failing closed protects backend services from overload whenever the limiter store is degraded, at the cost of blocking legitimate traffic during a Redis outage. Failing open keeps the API serving normally during a store failure, but leaves downstream services exposed to bursts or abuse.
+
+Finally, choosing a coarser key—such as rate-limiting by client IP instead of authenticated `user_id`—reduces state memory and protects unauthenticated endpoints, but unfairly throttles thousands of legitimate users sharing a corporate NAT or mobile carrier gateway.
 
 ## Summary
 
-- A per-process counter is not a limit once two API servers run.
-- Ten million keys at 64 bytes are 640000000 bytes of lesson state.
-- The bucket holds 10 and refills 1 token each second, never past 10.
-- Spend the token in one atomic update so two callers cannot take the last one.
-- This lesson fails closed with 429 when the store cannot answer.
+- Per-process rate-limit counters break as soon as traffic spans two or more API servers; state must live in a shared store.
+- 10 million keys at 64 bytes each equals 640 MB of raw state, easily fitting in memory.
+- A token bucket of size 10 refilling at 1 token/sec bounds bursts while smoothing steady traffic.
+- Execute the refill, cap, and decrement in one atomic Lua script or single-threaded command—never a separate `GET` then `SET`.
+- Explicitly choose fail-closed (to protect backends) or fail-open (to prioritize availability) when the limiter store is unreachable.
 
 ## Practice
 
-1. How many bytes do 10000000 keys of 64 bytes use?
+1. How much memory do 10,000,000 rate-limiter keys require at 64 bytes per key?
 
 :::answer
-640000000 bytes, before store overhead.
+640,000,000 bytes (about 640 MB) of raw key-value state before Redis data-structure overhead.
 :::
 
-2. Why is get-then-set wrong?
+2. Why does a `GET` followed by a `SET` from the API server fail under concurrency?
 
 :::answer
-Two servers can both read one remaining token and both write zero. The user spent two calls for one token.
+Two API servers can simultaneously read `1` remaining token and both write `0`, allowing two requests through on a single token.
 :::
 
-3. What does this lesson do when the store is down?
+3. How does this design behave when the shared token store is unreachable, and why?
 
 :::answer
-Fail closed. The API returns 429 rather than skipping the limit.
+It fails closed by returning `429` rather than bypassing the limit, prioritizing protection of downstream services over serving unthrottled bursts.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why not keep the counter in the API process?
+Why not keep rate-limit counters in each API server's local memory?
 ---
-A second process has its own memory. The client gets a fresh budget on each machine. Recompute it if the lesson assumption changes.
+Each API process has isolated memory, so a client whose requests round-robin across N servers receives N times the intended quota.
 :::
 
 :::qa
-What has to be atomic?
+Which exact steps of the token bucket check must be atomic?
 ---
-Refill plus spend. If those are two calls, two requests can both pass the last token. Recompute it if the lesson assumption changes.
+Reading the current tokens and timestamp, computing the elapsed refill capped at 10, checking `tokens >= 1`, and decrementing by 1 must all execute as one atomic unit (e.g., a Redis Lua script).
 :::
 
 :::qa
-What is in the 64 bytes?
+What fields are stored in the 64 bytes per key?
 ---
-The key, the tokens left, and the time of the last refill. The lesson uses that size. A real encoding may differ. Say the size you assumed.
+The key identifier, the remaining token count (or float), and the timestamp of the last refill. Actual memory usage varies slightly with Redis encoding and key length.
 :::
 
 :::qa
-Why cap the refill at 10?
+Why cap the token bucket at 10 tokens?
 ---
-Idle time must not bank an infinite burst. Three quiet seconds add 3 tokens. Thirty quiet seconds still stop at 10.
+Without a cap, an idle user could accumulate thousands of tokens over hours and unleash a massive burst that overwhelms the backend all at once.
 :::
 
 :::qa
-When would you fail open?
+When would a production system choose to fail open instead of fail closed?
 ---
-When refusing every user is worse than a short unlimited window. This lesson chooses the other side, and you should say so.
+When the rate limiter is a secondary abuse-prevention control and blocking all legitimate users during a Redis outage would be worse than briefly allowing unthrottled traffic.
 :::
 
 ## Problems
 
-Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages for the components in these cases.
+Review these reference docs for the load balancers, caches, queues, and storage primitives used across this design.
 
 1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
 2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
