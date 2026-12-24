@@ -9,33 +9,33 @@ template: concept
 
 ## Why it matters
 
-A local `int` and a `Box` on the heap are not the same storage. Mixing `final`, `finally`, and `finalize` is a classic interview trap. `final` is a rule about assignment. `finally` is the block that still runs. `finalize` is a method the garbage collector might call. You do not use it. Where you'll see this in a real job: a pass mark that must not be assigned again. A log line that must print after try. And an object the collector can take once no variable points at it.
+A local `int` and a `Box` allocated on the heap do not live in the same kind of memory. Mixing up `final`, `finally`, and `finalize` is also a classic interview trap. `final` is a rule about assignment, `finally` is a block that always runs on the way out of `try`, and `finalize` is a deprecated method the garbage collector might call—one you should never use. Where you'll see this in a real job: a pass mark that must not be reassigned, a log line that must print after `try`, and an object the collector can reclaim once no variable points to it.
 
 ## Definition
 
-The stack holds the current call's locals. The heap holds objects. A local int lives with the call. The object lives on the heap. When the method returns, the local is gone. The object stays until nothing points at it. Garbage collection takes back heap objects no live reference can reach. `final` means one assignment. `finally` means the block after `try`. `finalize` is not a close method. You do not call it to free the object.
+The stack holds the current method call's local variables, while the heap holds objects created with `new`. When a method returns, its local variables disappear, whereas an object on the heap stays alive until nothing reachable points to it. Garbage collection reclaims heap objects that no live reference can reach. Separately, `final` means a variable can be assigned only once, `finally` is the cleanup block after `try`, and `finalize` is an old collector hook—not a close method you call to free memory.
 
-Tiny example: a local `3` and a `Box` whose field is `3` both print `3`. One is a local. One is a field.
+Tiny example: a local `3` and a `Box` whose field is `3` both print `3`, even though one lives on the stack and the other lives on the heap.
 
 ## How it works
 
 ### Stack and heap
 
-`int local = 3` stores 3 in `main`'s frame. `new Box(3)` allocates the object on the heap. The local variable `box` holds the reference. `box.n` reads the field. Both prints are 3. They are not the same 3. Changing the field would not change the local. The sample changes neither.
+Writing `int local = 3` stores the value `3` directly inside `main`'s stack frame. Writing `new Box(3)` allocates the `Box` object on the heap, and the local variable `box` in `main`'s frame holds a reference to that object. Both `local` and `box.n` print `3`, but they are separate storage: changing `box.n` would not change `local`.
 
-When `main` returns, the frame is popped. The local `int` goes with it. The `Box` becomes unreachable if nothing else points at it. The collector takes unreachable objects back. It does not run on the line you choose. This sample does not call `System.gc`. A test that expects a print from the collector flakes.
+When `main` returns, its stack frame is popped and `local` disappears with it. If nothing else points to the `Box`, it becomes unreachable, and the garbage collector can reclaim it on its own schedule—not on a specific line you pick. This chapter's programs do not call `System.gc()`, because it is only a hint and tests that expect output from the collector are flaky.
 
-A stack overflow is a different failure from an out-of-memory error. Recursion that never returns fills frames until `StackOverflowError`. Too many live objects fill the heap until `OutOfMemoryError`. This chapter runs neither. Recursion that does not return is not a demo. It is a crash. The fix is a base case. That belongs with your methods, not with a program built to die.
+A stack overflow and an out-of-memory error are different failures. Infinite recursion keeps pushing frames until the thread hits `StackOverflowError`, whereas keeping too many live objects fills the heap until `OutOfMemoryError`. Neither is shown as a runnable demo here, because unbounded recursion is a crash rather than a stable example; the fix is a proper base case in your recursive method.
 
-References live in the frame. The object lives on the heap. An `ArrayList` is an object. The list variable is a reference. Clearing the variable does not mean the collector ran. It means you dropped your reference.
+Remember that references live in the stack frame while the actual objects live on the heap. An `ArrayList` is an object on the heap, and the list variable is just a reference to it. Clearing or nulling that variable does not immediately run the collector; it simply drops your reference to the object.
 
 ### final, finally, finalize
 
-`final int pass = 40` allows one assignment. A second `pass = 0` does not compile. The sample prints 40 and does not assign again. `final` on a variable is not `finally`. `final` on a class means no subclass. The inheritance chapter already showed that as one word. The sample here is a local.
+`final int pass = 40` allows only one assignment, so a second `pass = 0` fails to compile. On a class, `final` prevents subclassing, as seen in the inheritance chapter; here it locks a local variable.
 
-`try` prints try. `finally` prints finally. There is no catch because nothing is thrown. `finally` still runs. The exceptions chapter taught this for a block that must close. The same block prints the line you need on both paths. Do not return from `finally`. A return there replaces the value try meant to give.
+In `try { ... } finally { ... }`, the `try` block prints `try` and the `finally` block prints `finally`. Even without a `catch` block—and even when nothing is thrown—`finally` still runs on the way out. Never `return` from a `finally` block, because that return value overwrites whatever `try` meant to return.
 
-`finalize` is a method on `Object`. The collector may call it before taking the object back. It is deprecated. It may never run. It may run after you needed the close. It is not a substitute for try-with-resources. It is not a method you call to free a file. The file chapter closed the reader with try-with-resources. That is the tool. `finalize` is the word you must not mix with the other two. This chapter does not override it. It does not call it.
+`finalize` is a method on `Object` that the collector may call before reclaiming an object, but it is deprecated because it might never run or might run far too late. It is never a substitute for `try-with-resources` when closing files or readers, so leave it unused.
 
 | | stack | heap |
 | --- | --- | --- |

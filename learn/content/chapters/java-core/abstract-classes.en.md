@@ -9,37 +9,43 @@ template: concept
 
 ## Why it matters
 
-The abstraction chapter already said the caller should see the action and not the steps. This chapter is the first Java tool for that. It is not a second definition of the idea. A ticket that can be constructed with no fare lets a bus pass and a metro pass both print `0`. The counter charges nothing. The shared line, name plus fare, is real. The fare itself is not one number. An abstract method forces every child to supply that number. `new` on the parent is refused, so a half ticket cannot leave the constructor. Interviewers want that split: shared code on the parent, and a hole the child must fill. Where you'll see this in a real job: one receipt line for every ticket. The fare is known only by the bus or the metro.
+In the previous chapter, we saw that callers should depend on *what* an action does rather than *how* it's implemented. An **abstract class** is Java's first tool for enforcing that rule.
+
+Suppose a base `Ticket` class could be instantiated with no fare—both bus and metro passes could accidentally print `0` and charge nothing. Every ticket shares a receipt line (`name + fare`), yet only the specific child (`BusTicket` or `MetroTicket`) knows its real fare. Marking `Ticket` and `fare()` as `abstract` prevents anyone from calling `new Ticket(...)` and forces every concrete child to supply a real `fare()`.
+
+In interviews, you are expected to explain that split: shared state and logic on the parent, and an abstract contract the child must fill.
+
+Where you'll see this in a real job: a single receipt formatter shared across all ticket types, where each concrete type supplies its own pricing rule.
 
 ## Definition
 
-An abstract class is a parent you do not construct. That is the English name for this type. It can hold fields, a constructor, and ordinary methods. An abstract method is a signature with no body. Each concrete child must write that body.
+An **abstract class** is a parent class that cannot be instantiated directly with `new`. It can hold fields, constructors, and normal concrete methods, along with **abstract methods**—method signatures without a body that every concrete child class is forced to implement.
 
-Tiny example: after `Ticket bus = new BusTicket("Meera")`, `bus.line()` prints `Meera 25`. `new Ticket("Meera")` does not compile.
+Tiny example: after `Ticket bus = new BusTicket("Meera");`, calling `bus.line()` prints `Meera 25`, while `new Ticket("Meera")` fails to compile.
 
 ## How it works
 
 ### No new on the abstract type
 
-`abstract class Ticket` cannot be the target of `new`. The variable can still be `Ticket`. The polymorphism chapter showed a parent variable pointing at a child. That still works: `Ticket bus = new BusTicket("Meera")`. What does not work is `new Ticket(...)`. The object that exists is the child. The variable's type is the parent. The loop can call `line()` without knowing bus from metro.
+You cannot call `new` on `abstract class Ticket`, but you *can* declare a variable of type `Ticket` and point it to a child object: `Ticket bus = new BusTicket("Meera");`. Just as in Polymorphism, your code can loop over `Ticket` references and call `line()` without caring whether each one is a bus or metro ticket.
 
-A class can be abstract even when every method has a body. `abstract class Gate` has only `label()`. `new Gate("north")` still does not compile. You mark it abstract when the type is a category. It is not a thing you would hold. `new NorthGate("north")` is the object. Do not use abstract as a decoration on a class you do construct.
+A class can be declared `abstract` even if every method inside it already has a body (like `abstract class Gate` with a concrete `label()` method)—you do this when the parent represents a general category rather than something you should instantiate directly.
 
 ### The hole the child fills
 
-`abstract int fare();` has a semicolon. It has no braces. `line()` is concrete. It returns `name + " " + fare()`. When `line` runs on a `BusTicket`, `fare()` is the child's method. That is the same dispatch as the polymorphism chapter. The number is `25`. On a `MetroTicket` it is `40`. The parent could not have written one honest return, because the two fares differ. Leaving `fare` concrete and returning `0` would compile. Then it charges nothing. Abstract makes that mistake a compile error on the child that forgets the method.
+`abstract int fare();` ends with a semicolon and has no `{}` body. Meanwhile, `line()` is concrete and returns `name + " " + fare()`. When `bus.line()` runs, dynamic dispatch calls `BusTicket`'s `fare()` (`25`), whereas `metro.line()` calls `MetroTicket`'s `fare()` (`40`). Leaving `fare()` concrete on `Ticket` returning `0` would compile and silently charge `0` if a child forgot to override it; making it `abstract` turns that oversight into a compile error.
 
-A child that does not write `fare` must itself be abstract. A concrete class, one you can `new`, has to fill every abstract method it inherits. The constructor on `Ticket` is still required in this sense: the children call `super(name)`. Abstract classes can have constructors. You just do not call `new` on them. `super` is how the name gets stored. `name` is not private here, so the examples stay short. The encapsulation rule still applies when a later class hides the field. This chapter's point is the abstract method, not a second pass over `private`.
+Any child class that doesn't implement all inherited abstract methods must also be marked `abstract`. And yes—an abstract class *can* have a constructor (`Ticket(String name)`), which child classes call via `super(name)` to initialize shared fields, even though you can't call `new Ticket(...)` directly. (We keep `name` package-private here for brevity; in production code, keep fields `private` with encapsulation.)
 
 | | abstract class | concrete class |
 | --- | --- | --- |
-| What it is | A parent with shared code and at least the option of a missing body | A class you can construct |
-| Syntax | `abstract class Ticket` and `abstract int fare();` | `class BusTicket extends Ticket` with a `fare` body |
-| When to use | Every ticket has a line, and only the child knows the fare | The thing you actually `new` |
-| Performance or memory | No object of the abstract type itself | One object per `new` |
-| Common pitfall | `new Ticket(...)`, which does not compile | A concrete `fare` that returns `0` so the hole looks filled |
+| What it is | A parent with shared code and optional abstract methods | A complete class you can instantiate |
+| Syntax | `abstract class Ticket` and `abstract int fare();` | `class BusTicket extends Ticket` implementing `fare()` |
+| When to use | Shared state/logic where only children know a specific step | Something you actually create with `new` |
+| Performance or memory | No direct instance of the abstract type itself | One object allocated per `new` |
+| Common pitfall | Calling `new Ticket(...)` (won't compile) | Writing a dummy `return 0;` instead of `abstract` |
 
-Which one should you pick? Shared fields and a method with a real body belong on the abstract parent. The part that has no single answer, the fare, is abstract. The bus and the metro are concrete. An interface, which has no constructor and no instance fields, is the next chapter. You will learn it there. This chapter does not write `interface`.
+Which one should you pick? Put shared fields, constructors, and common logic on the `abstract` parent, and mark only the child-specific behavior `abstract`. (Next, we'll cover **interfaces**, which define contracts without constructors or instance fields.)
 
 ## Example
 

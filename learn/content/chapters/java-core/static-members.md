@@ -9,39 +9,39 @@ template: concept
 
 ## Why it matters
 
-Gate jo current student ko ek `static` naam mein rakhe, Rahul aate hi Meera bhool jati hai. Dono visitors wahi ek slot share karte hain. Doosri likhai pehli ki jagah le leti hai. Log mein sirf Rahul bachta hai. Andar kitne log hain, uski ginti ulta case hai. Poore gate ka ek number wahi chahiye. Interviewer poochta hai kaun sa data class pe hai. `static` method `this` kyun nahi dekh sakti. Asli job mein open requests ki ginti hoti hai. Us user ka naam nahi jisne ek request bheji.
+Agar koi gate current student ka naam ek `static` variable mein rakhe, toh Rahul ke aate hi Meera ka naam gayab ho jayega kyunki dono visitors wahi ek slot share karte hain aur doosri write pehli ko overwrite kar deti hai. Iske bilkul ulta, andar kitne log hain iski ginti ke liye poore gate par ek hi shared number chahiye hota hai. Interview mein aksar poochha jata hai ki kaun sa data class par hona chahiye aur kaun sa object par, aur `static` method `this` ko kyun nahi dekh sakti. Asli job mein open requests ki ginti ek `static` counter ho sakti hai, na ki us user ka naam jisne ek request bheji hai.
 
 ## Definition
 
-`static` member class ka hota hai, ek object ka nahi. `static` field ek hai, chahe `new` kitni baar ho. `static` method bina object chalti hai, isliye uska `this` nahi hota. English mein is shabd ko `static` kehte hain.
+`static` member kisi ek object ka nahi, balki poori class ka hota hai. Chahe aap `new` se kitne bhi objects bana lo, `static` field ki sirf ek hi copy rehti hai, aur `static` method bina kisi object ke chalta hai isliye uska apna `this` nahi hota. English mein ise `static` kehte hain.
 
-Chhota example: teen `enter` calls ke baad `Visitor.inside` `3` hai, aur `b.name` ab bhi `Rahul` hai.
+Chhota sa example: teen `enter` calls ke baad `Visitor.inside` ki value `3` ho jati hai, jabki `b.name` ab bhi `"Rahul"` hi rehta hai.
 
 ## How it works
 
 ### Ek slot
 
-`static int inside` tab banta hai jab class load ho. Matlab Java class ko pehli baar yaad karti hai, kisi `new` se pehle. Default `0` hai. Wahi default jo naye object pe instance `int` ka hota hai. `static String current` `null` se shuru hota hai. Har object usi ek slot ko padhta aur likhta hai. `a.enter()` `inside = inside + 1` karta hai. `b.enter()` usi `inside` mein jodta hai. Teen enter `3` print karte hain. Chahe aap `Visitor.inside` poochho ya `a.inside`.
+`static int inside` tab banta hai jab Java class ko pehli baar load karta hai, yani kisi bhi `new` call se pehle. Iska default `0` hota hai (bilkul ek instance `int` ki tarah), jabki `static String current` `null` se shuru hota hai. Har object usi ek shared slot ko padhta aur likhta hai: `a.enter()` `inside` mein 1 jodta hai aur `b.enter()` bhi usi `inside` ko badhata hai, isliye teen enters ke baad `Visitor.inside` aur `a.inside` dono `3` print karte hain.
 
-`a.inside` compile hota hai. Yahi aam phanda hai. Yeh `a` ka field jaisa dikhta hai. Hai nahi. Rahul ke object ka apna `inside` nahi. `Visitor.inside` likho taaki code kahe class. Instance field `name` alag hai. `a.name` Meera hai. `b.name` Rahul hai. Har `new` ne ek `name` banaya.
+`a.inside` compile toh ho jata hai, lekin yeh ek aam phanda (trap) hai kyunki dekhne mein lagta hai ki `inside` `a` ka apna field hai, jabki aisa bilkul nahi hai. Hamesha `Visitor.inside` likhna behtar hai taaki code saaf bataye ki yeh class ka member hai. Iske alawa instance field `name` har `new` par alag banta hai, isliye `a.name` Meera aur `b.name` Rahul rehta hai.
 
-Methods wale chapter ne helpers pe `static` isliye lagaya kyunki `main` ke paas object nahi tha. Us shabd ka asli matlab ab hai. `main` `static` hai kyunki JVM use bina object ke call karti hai. JVM woh program hai jo aapki class file chalata hai. Jo helper sirf arguments maange, woh `static` reh sakta hai. Jo helper object ke fields maange, woh instance method ho. Ya `static` method jo object argument mein le.
+Methods wale chapter mein humne helpers par `static` isliye lagaya tha kyunki `main` ke paas koi object nahi tha, aur ab uski asli wajah samajh aati hai: `main` `static` isliye hai kyunki JVM (woh program jo aapki class file chalata hai) use bina kisi object ke call karti hai. Jo helper sirf apne arguments par kaam kare woh `static` reh sakta hai, jabki jise object ke fields chahiye woh ya toh instance method hona chahiye ya ek `static` method jo object ko argument mein le.
 
 ### this nahi
 
-`static` method ka `this` nahi hota. `shout` ke andar `return name;` compile nahi hota. `name` instance field hai. Method ko nahi pata kaun sa visitor. Fix object pass karna hai: `static String shout(Visitor card) { return card.name; }`. Call `Visitor.shout(card)` hai. Instance method `static` fields padh sakti hai. `enter` wahi karti hai. `static` method instance fields nahi padh sakti jab tak aap use object na do.
+Kyunki `static` method ke paas `this` nahi hota, isliye `shout` ke andar seedhe `return name;` likhna compile nahi hoga—`name` ek instance field hai aur method ko nahi pata aap kis visitor ki baat kar rahe ho. Iska fix hai object ko argument mein pass karna: `static String shout(Visitor card) { return card.name; }`, jise `Visitor.shout(card)` se call karte hain. Ek instance method `static` fields ko padh sakta hai (jaise `enter` karta hai), lekin `static` method instance fields ko tab tak nahi padh sakta jab tak aap use object na dein.
 
-Current user ko `static` field mein mat rakho. `Desk.current = "Meera"` phir `Desk.current = "Rahul"` sirf Rahul chhodta hai. Pehla naam gaya. Woh program bug hai, jaan boojh kar print. Fix `Visitor` pe `name` field hai, har object ka. `GateCount` pehle se use karta hai. `static` field us data ke liye hai jo ek hi ho: ginti, limit, constant. `final` ka matlab value badal nahi sakti. Woh variables wale chapter ka tha. `static final` saath shared constant ki aam shakal hai. Is chapter ki ginti mutable rehti hai kyunki woh badalti hai. Mutable ka matlab badal sakti hai.
+Current user ko kabhi `static` field mein mat rakho. `Desk.current = "Meera"` ke baad `Desk.current = "Rahul"` karne se Meera ka naam hamesha ke liye hatt jata hai—hamara doosra program jaan-boojh kar yahi bug dikhata hai. Sahi tarika hai `Visitor` par har object ke liye alag `name` field rakhna, jaisa `GateCount` mein hai. `static` field sirf us data ke liye rakho jo poori class mein ek hi ho: jaise ginti, koi limit, ya shared constant (`static final`, jahan `final` ka matlab hai value badal nahi sakti). Is chapter ki ginti mutable hai (yani badal sakti hai) kyunki har entry par badhti hai.
 
 | | static field | instance field |
 | --- | --- | --- |
-| Kya hai | Class pe ek slot | Har object pe ek slot |
+| Kya hai | Class par ek slot | Har object par ek slot |
 | Syntax | `static int inside;` aur `Visitor.inside` | `String name;` aur `a.name` |
-| Kab use karo | Ginti ya limit jo ek hi ho | Is card ka naam ya marks |
-| Speed ya memory | Ek slot, chahe objects kitne hon | Har `new` pe ek slot |
-| Common pitfall | Current user ka naam, jise agla user overwrite kare | `a.inside` padh kar samajhna ki `a` us number ka malik hai |
+| Kab use karo | Ginti ya limit jo poori class mein ek hi ho | Is card ka naam ya marks |
+| Speed ya memory | Sirf ek slot, chahe kitne bhi objects hon | Har `new` par ek naya slot |
+| Common pitfall | Current user ka naam rakhna, jise agla user overwrite kar de | `a.inside` dekh kar samajhna ki `a` us number ka malik hai |
 
-Kaun sa chunoon? Agar do objects alag ho sakte hain, data instance field hai. Agar poori class ek number share kare, woh `static` hai. User, order, ya student ka naam kabhi woh shared slot nahi.
+Kaun sa chunna chahiye? Agar do objects ki values alag-alag ho sakti hain, toh use instance field banao; agar poori class ek hi number share karti hai, toh `static` rakho. Kisi user, order, ya student ka naam kabhi shared `static` slot mein nahi hona chahiye.
 
 ## Example
 

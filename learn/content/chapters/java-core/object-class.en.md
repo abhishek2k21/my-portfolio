@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-`System.out.println` on a card prints a useless identity when you do not write `toString`. A set that already learned `equals` still breaks when `hashCode` does not use the same id. Every class you have written is already an `Object`, even when the file does not say `extends Object`. An interviewer wants the three methods. They want `==` kept for "the same object". Where you'll see this in a real job: a log line should read `L18 Meera`, not a token nobody can read.
+When you pass an object like a `Card` to `System.out.println` without writing `toString`, Java prints a useless identity string instead of readable data. Even if you implement `equals`, a `HashSet` or `HashMap` still breaks when `hashCode` does not use the same `id` field. Every class you write already inherits from `Object`, even when the file does not say `extends Object`. In interviews, you are expected to know how `toString`, `equals`, and `hashCode` work together, and why `==` stays reserved for checking whether two references point to the same object. Where you'll see this in a real job: a log line should read `L18 Meera`, not an unreadable memory token.
 
 ## Definition
 
-`Object` is the parent of every class. `toString` is the object's text, and `println` prints that text. `equals` asks whether two objects are the same value. `hashCode` is the number a hash set uses to choose a bucket. A bucket is the slot in an array where the set stores the object.
+`Object` is the parent of every class in Java. `toString` returns the object's text representation, which `println` prints. `equals` checks whether two objects represent the same value, while `hashCode` returns the integer a hash-based collection uses to pick a bucket. A bucket is the slot in an internal array where the set or map stores the object.
 
-Tiny example: on a card that wrote `toString`, `println` prints `L18 Meera`.
+Tiny example: on a `Card` that overrides `toString`, `println` prints `L18 Meera`.
 
 ## How it works
 
 ### You already extend Object
 
-A class with no `extends` still extends `Object`. That is why `equals` and `toString` exist even when you did not write them. The parent `toString` is the class name, `@`, and a hex number. That number changes every run. Do not put it in a test. The parent `equals` is `==`. Two `new Card("L18")` calls make two objects. So the default `equals` is false even when the ids match. The sets chapter already showed that repair. This chapter is the methods those repairs live in.
+Any class without an explicit `extends` clause automatically extends `Object`, which is why `equals`, `hashCode`, and `toString` exist even when you have not written them. The default `toString` from `Object` returns the class name, `@`, and a hex number that changes on every run, so you should never assert it in a test. The default `equals` simply runs `==`. Because two `new Card("L18")` calls create two distinct objects in memory, the default `equals` returns `false` even when their ids match. The sets chapter showed how overriding these fixes duplicates; this chapter explains the methods themselves.
 
-`println(card)` calls `toString` and prints the result. `card.toString()` is the same call. When the method returns `id + " " + name`, both lines are `L18 Meera`.
+Calling `println(card)` invokes `card.toString()` under the hood and prints whatever text it returns. When your `toString` returns `id + " " + name`, both `println(card)` and `println(card.toString())` output `L18 Meera`.
 
 ### equals and hashCode
 
-`equals` takes `Object`, not `Card`. The caller can pass a string. The first check is `instanceof Card`. When that is false, return false. Then cast, and compare the id with `String.equals`. Do not use `==` on the ids. `new String("L18")` is a different object. The letters are the same.
+`equals` must accept `Object`, not `Card`, because the caller might pass any type—even a `String`. Your first check should be `instanceof Card`, returning `false` immediately if it fails. After that, cast to `Card` and compare the `id` fields using `String.equals`. Never use `==` on strings inside `equals`, because `new String("L18")` is a separate object even when the characters match.
 
-When `equals` is true, `hashCode` must return the same int. The sets chapter showed size 2 when `hashCode` was left on identity. Return `id.hashCode()` so both cards fall into one bucket. The set then sees that they are equal. The other direction is not required. The same hash does not mean `equals` is true. That is a collision. A collision means two values hash into the same bucket. The set then calls `equals`.
+Whenever `a.equals(b)` is `true`, `a.hashCode()` and `b.hashCode()` must return the same `int`. Earlier, leaving `hashCode` at its default identity implementation caused a `HashSet` to keep both cards (size 2) because they landed in different buckets. Returning `id.hashCode()` ensures equal cards land in the same bucket so the set can call `equals` and detect the duplicate. The reverse is not required: two unequal objects can share a hash code, which is called a collision, and the set resolves it by calling `equals` on the items in that bucket.
 
-Do not change the id after the card is in the set. The bucket was chosen from the old hash. The id field is `final`.
+Never mutate the `id` after placing a card into a `HashSet` or using it as a `HashMap` key, because the bucket was chosen using the old hash. Making the `id` field `final` prevents that bug.
 
-`==` remains the question "are these two variables the same object?" On two `new` calls, `a == b` is false. When the ids match, `a.equals(b)` is true. Use `equals` for the member. Use `==` for the same piece of plastic.
+Meanwhile, `==` still answers a different question: "do these two variables point to the exact same object in memory?" On two `new` calls, `a == b` is `false`, while `a.equals(b)` is `true` when the ids match. Use `equals` to check if two cards belong to the same member, and `==` only when you care about the exact same object instance.
 
 | | == | equals | hashCode |
 | --- | --- | --- | --- |

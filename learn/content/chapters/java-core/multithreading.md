@@ -9,37 +9,33 @@ template: concept
 
 ## Why it matters
 
-Ek thread pe entries ginna padhne mein aasaan hai. Doosri thread jodte hi count galat ho sakta hai. Dono threads wahi number padhein aur dono use wapas likhein to ek value chhoot sakti hai. Interviewer `start` versus `run` chahta hai. Bina result wala `Runnable` chahta hai. Ek value return karne wala `Callable` chahta hai. Shared update pe `synchronized` chahta hai. Asli job mein: do turnstile, ek counter. Print tab hota hai jab dono enter kar chuke hon.
+Ek single thread par entries ginna bilkul aasaan hai, lekin jaise hi doosra thread bhi count badhane lage, galti ho sakti hai. Agar dono threads ek hi number padh lein aur wahi naya number wapas likh dein, to ek entry gayab ho jati hai. Interview mein `start` versus `run`, bina return value wala `Runnable`, value return karne wala `Callable`, aur shared update par `synchronized` zaroor poocha jata hai. Asli job mein: do entry gates ek hi shared counter ko update kar rahe hain, aur dono ke enter hone ke baad final total print hota hai.
 
 ## Definition
 
-`Thread` execution ka rasta hai. `Runnable` kaam hai. `run` method bina result ke hai, aur bina checked exception ke. `start` runtime se kehta hai ki `run` nayi thread pe chale. `run` khud call karna current thread pe rehta hai. `synchronized` ka matlab hai us object pe us method ke andar ek waqt pe ek thread. Do threads ek hi number padh sakti hain aur dono wahi naya number likh sakti hain. Phir ek entry chhoot jaati hai. `synchronized` doosri thread ko rukwata hai jab tak pehli update khatam na kare.
+`Thread` execution ka ek alag rasta hai, jabki `Runnable` woh kaam hai jo chalana hai (`run` kuch return nahi karta aur checked exception throw nahi karta). `start` JVM se kehta hai ki `run` ko ek naye thread par chalaye, jabki khud `run` call karne par woh current thread par hi ek aam method ki tarah chal jata hai. `synchronized` lagane ka matlab hai ki ek waqt par sirf ek hi thread us object ke us method mein ghus sakta hai—doosre thread ko tab tak rukna padta hai jab tak pehla update poora na kar le.
 
-Chhota example: `worker.run()` `main` print karta hai. `worker.start()` phir `join` `Thread-0` print karta hai.
+Chhota example: `worker.run()` `main` print karta hai, jabki `worker.start()` ke baad `join()` karne par `Thread-0` print hota hai.
 
 ## How it works
 
 ### start aur run
 
-`new Thread(runnable)` kaam nahi chalata. Woh sirf thread object banata hai. Us object pe `run()` runnable ko current thread pe call karta hai. Isliye `Thread.currentThread().getName()` `main` hai. `start()` kaam schedule karta hai. Nayi thread ka naam `Thread-0` hai. Yeh is program ki pehli extra thread hai. `join()` tab tak rukta hai jab tak us thread ka `run` return na ho. Isliye print race nahi hai. `join` ke bina main thread line aane se pehle khatam ho sakti hai. Lines us order mein bhi aa sakti hain jise test band nahi kar sakta. Yeh sample join karta hai. Phir program khatam hota hai.
+`new Thread(runnable)` likhne se kaam shuru nahi hota; woh sirf `Thread` object banata hai. Us par `worker.run()` call karne se `Runnable` current thread par hi chalta hai, isliye `Thread.currentThread().getName()` `main` deta hai. `worker.start()` ek naya thread schedule karta hai—jiska naam yahan `Thread-0` hai, is program ka pehla extra thread. `join()` `main` thread ko tab tak rokta hai jab tak `Thread-0` ka `run` khatam na ho jaaye; `join()` ke bina `main` pehle hi khatam ho sakta hai ya output ka order bigad sakta hai.
 
-Anonymous class nested-classes chapter ka form hai. Runnable ka ek method hai. Lambda bhi `Runnable` se milta hai. `run` single abstract method hai. Pehla program anonymous class use karta hai taaki `run` method page pe dikhe.
-
-Ek hi `Thread` pe `start` do baar `IllegalThreadStateException` throw karta hai. Doosri run ke liye naya `Thread` banao. Sample ek baar start karta hai.
+Pehla program nested-classes chapter wali anonymous class use karta hai taaki `run` method saaf dikhe, halanki lambda bhi chalega kyunki `Runnable` mein sirf ek hi abstract method hai. Ek hi `Thread` object par do baar `start()` kabhi mat call karo—usse `IllegalThreadStateException` aata hai; dubara chalane ke liye naya `Thread` banana padta hai.
 
 ### Shared counter
 
-`Gate.enter` `inside = inside + 1` karta hai. Do threads us read aur write ko beech mein kaat sakti hain. Dono 0 padh sakti hain. Dono 1 likh sakti hain. Gate 1 insaan batata hai. `enter` pe `synchronized` poore method ke liye gate object ka lock leta hai. Doosri thread intezaar karti hai. Dono `join` ke baad `inside()` 2 hai. Print threads ke bahar hai, main pe, dono join ke baad. Isliye ek line hai aur woh 2 hai.
+`Gate.enter()` mein `inside = inside + 1` ek step mein nahi hota: pehle `inside` padha jata hai, phir `1` joda jata hai, aur phir wapas likha jata hai. Do threads beech mein aakar dono `0` padh sakte hain aur dono `1` likh sakte hain, jisse ek entry kho jati hai. `enter()` par `synchronized` lagane se poore method ke liye `Gate` object ka lock mil jata hai, isliye doosra thread intezaar karta hai. Dono `join()` khatam hone ke baad `gate.inside()` pakka `2` hota hai.
 
-Threads `gate::enter` se banti hain. Woh method reference method-references chapter ka bound form hai. Gate object pehle se chuna hai. Har thread usi gate pe `enter` call karti hai.
-
-`synchronized` class ko khaas nahi banata. Woh ek object pe method ya block ki hifazat karta hai. Doosre gate ka doosra lock hai. Do gates pe do threads ek doosre ka intezaar nahi karti. Is program mein ek gate hai.
+Yahan threads `gate::enter` se bane hain, jo ek bound method reference hai—yaani `gate` object pehle se fix hai aur dono threads usi ek `Gate` par `enter` call karte hain. Dhyaan rahe ki `synchronized` ek specific object par lock lagata hai: agar do alag `Gate` objects hon, to unke locks bhi alag honge aur woh ek doosre ko nahi rokenge.
 
 ### Callable, ab bhi isi thread pe
 
-`Runnable.run` void return karta hai. `Callable<Integer>` ka `call` 21 return kar sakta hai. `task.call()` khud call karna `main` pe chalta hai. Jaise `run()` chala tha. Naam `main` print hota hai. Jo pool `call` ko worker pe chalaye, woh agla chapter hai. Yeh chapter interface dikhata hai. Seedha call dikhata hai taaki return value pool ke bina dikhe. `call` `Exception` throw kar sakta hai. `main` `throws Exception` likhta hai.
+`Runnable.run` `void` return karta hai, jabki `Callable<Integer>` ka `call()` method ek value (jaise `21`) return kar sakta hai aur `Exception` bhi throw kar sakta hai. `task.call()` ko seedha call karna ab bhi `main` thread par hi chalta hai, bilkul `run()` ki tarah. `Callable` ko kisi worker thread par chalane ke liye thread pool chahiye, jo agle chapter mein aayega; yahan hum ise seedha call kar rahe hain taaki bina pool ke return value dikh sake.
 
-Do threads se print karke fixed order ki ummeed mat rakho jab tak pehle `join` na karo aur baad mein print karo. Safe-count program ek baar print karta hai, dono join ke baad. Who-runs program `run` ke andar print karta hai. `run()` `start()` se pehle hota hai. `join()` main aage badhne se pehle hota hai. Isliye dono naam order mein hain.
+Do threads ke print se kisi fixed order ki ummeed mat rakho jab tak aap `join()` karke uske baad print na karo. `WhoRuns` mein `run()` `start()` se pehle hota hai aur `join()` `main` ke aage badhne se pehle, isliye `main` hamesha `Thread-0` se pehle print hota hai. `SafeCount` mein `main` dono threads ke `join()` ke baad hi `inside()` print karta hai.
 
 | | Runnable | Callable | synchronized |
 | --- | --- | --- | --- |

@@ -9,29 +9,29 @@ template: concept
 
 ## Why it matters
 
-An object filled after `new` can stay half done. One path sets the name and forgets the marks. The gate reads `0` as a real score. A constructor is the one place that runs as the object is born. A card does not exist without its starting values. Interviewers want no return type, the removal of the default constructor, and why two constructors are an overload. Where you'll see this in a real job: an order that must have an id at the moment it is created, not from a later patch.
+An object whose fields are filled only after `new` can easily be left half-initialized if one code path sets the name and forgets the marks, making `0` look like a real score. A constructor prevents this by running automatically at the moment the object is born, ensuring a card never exists without its starting values. Interviewers commonly ask why constructors have no return type, when the default constructor disappears, and how constructor overloading works. Where you'll see this in a real job: an order object that must receive its order ID at creation time rather than through a patch later.
 
 ## Definition
 
-A constructor is the block that runs when `new` makes an object. Its name matches the class. It has no return type. Its job is to put starting values into the fields. The English term is constructor.
+A constructor is a special block of code that runs automatically when `new` creates an object, sharing the exact same name as the class and having no return type. Its job is to place starting values into the object's fields. The English term is constructor.
 
-Tiny example: `new Student("Meera", 86)` runs the constructor, then `main` prints the line. The word `ready` appears first because the constructor prints before `new` returns.
+For example, `new Student("Meera", 86)` runs the constructor first and then `main` prints the line, so the word `ready` appears first because the constructor finishes printing before `new` returns.
 
 ## How it works
 
 ### Not a method
 
-A constructor looks like a method and is not one. There is no `void`, no `int`, and no `String` in front of the name. `Student(String studentName, int studentMarks)` is a constructor. `void Student(...)` is an ordinary method that happens to share the class name, and `new` will not call it. That mistake does not compile into a working `new`. This chapter does not run it. The fix is to delete the return type.
+Although a constructor looks similar to a method, it is not one—there is no `void`, `int`, or `String` before its name. `Student(String studentName, int studentMarks)` is a constructor, whereas `void Student(...)` is just an ordinary method that happens to share the class name, so `new` will not call it. To fix a broken constructor declaration, simply remove the return type.
 
-The compiler writes a public empty constructor only when you write none. The classes chapter relied on that. The moment you write any constructor, that empty one is gone. `new Student()` no longer compiles, because there is no zero-argument constructor left. The fix is to pass the arguments your constructor asks for, or to write a second constructor that needs none. You do not get both unless you write both.
+The compiler automatically generates a public empty constructor only when you have not written any constructor at all, which is what the previous chapter relied on. The moment you write any constructor of your own, that empty default disappears, so `new Student()` no longer compiles because no zero-argument constructor remains. You must either pass the arguments your constructor expects or explicitly write a second constructor that takes none.
 
-The constructor finishes before `new` hands the reference back. In the first program the print `ready` happens inside the constructor. `Meera 86` happens after `new` returns. Field assignments in the constructor are the values `line` sees. There is no window where `main` holds the object and the constructor is still waiting.
+A constructor always finishes running before `new` hands the object reference back to the caller. In our first program, `"ready"` is printed inside the constructor, while `"Meera 86"` is printed after `new` returns, ensuring `main` never holds a half-built object while the constructor is still waiting.
 
 ### Overloading, still without this
 
-Constructors overload the same way methods do. `Student(String)` and `Student(String, int)` are two constructors. `new Student("Meera")` matches the first and stores year `1`. `new Student("Rahul", 3)` matches the second. The compiler picks from the arguments. A boolean flag inside one constructor is the same mistake as a flag inside `fee`.
+Constructors can be overloaded in the exact same way as methods. Having both `Student(String)` and `Student(String, int)` gives you two constructors: `new Student("Meera")` matches the first and stores year `1`, while `new Student("Rahul", 3)` matches the second, with the compiler choosing based on the arguments passed. Using a boolean flag inside a single constructor to switch behavior would be the same mistake as putting a flag inside `fee`.
 
-The two bodies in this chapter both assign `name` and `year`. That repetition is deliberate. The next chapter's `this(...)` calls one constructor from the other so the assignments live in one place. You will learn `this` in the this-keyword chapter. This chapter does not write `this`. The parameter names stay `studentName` and `studentYear` so they do not hide the fields.
+Notice that both constructor bodies in this chapter assign `name` and `year`. That repetition is intentional for now; in the next chapter (The this Keyword), you will learn how `this(...)` lets one constructor call another so assignments live in one place. We also keep parameter names as `studentName` and `studentYear` here so they do not shadow the fields.
 
 | | Constructor | Method |
 | --- | --- | --- |
@@ -41,9 +41,9 @@ The two bodies in this chapter both assign `name` and `year`. That repetition is
 | Performance or memory | Once per `new` | Every call |
 | Common pitfall | `void` in front turns it into a method the `new` ignores, and your own constructor deletes the empty default | Expecting a method to run just because you wrote `new` |
 
-Which one should you pick? Starting values belong in the constructor so a half-built object cannot escape. Later edits, such as a rename, stay methods. Do not use the constructor as a place to print a report the caller did not ask for, except the one `ready` line in the first program that shows the order.
+Which one should you pick? Starting values belong in the constructor so an incomplete object cannot escape into the program, while later updates like `rename` belong in methods. Avoid using a constructor to print reports the caller did not ask for, aside from the single `ready` line in our first example that demonstrates execution order.
 
-A constructor can call methods, but those methods run while the object is still being built. This chapter keeps the body to assignments and one print, so nothing runs on a half-set object. Fields you do not assign still have the defaults from the classes chapter: `0`, `false`, or `null`.
+While a constructor can call other methods, those methods run before the object is fully constructed. Keeping the constructor body limited to field assignments ensures nothing runs on a half-initialized object, and any fields you leave unassigned keep their normal defaults (`0`, `false`, or `null`).
 
 ## Example
 

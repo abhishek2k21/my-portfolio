@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-A list of "Meera 86" walks the whole list to find Meera. A map answers `get("Meera")` from the key. The second `put` of Meera does not add a row. It replaces 86 with 90. An interviewer asks about buckets. A bucket is one slot in an array, and the hash drops the key there. They ask what a collision is. A collision means two different keys land in the same bucket. They also ask why the load factor is 0.75. The load factor says how full the map must be before it builds a bigger array. They ask which map keeps order. Where you'll see this in a real job: a fee table from a code to an amount, where typing the code again must update the amount, not make a duplicate.
+Searching a list of `"Meera 86"` pairs means walking through every entry until you find Meera. A map looks up `get("Meera")` directly by key, and calling `put("Meera", 90)` replaces `86` with `90` instead of adding a duplicate row. In interviews, you will be asked how buckets work (slots in an internal array picked by the key's hash), what a collision is (two different keys landing in the same bucket), why the default load factor is `0.75` (how full the map gets before resizing), and which map implementation preserves order. Where you'll see this in a real job: a fee table mapping a fee code to an amount, where entering the same code again must update the amount rather than create a duplicate.
 
 ## Definition
 
-A map stores a value under a key. `get` returns the value for that key. When the key is missing, `get` returns null. A `put` on a key that is already there does not add a row. It replaces the old value.
+A map stores key-value pairs, where `get(key)` returns the associated value or `null` if the key is missing. Calling `put` with a key that already exists does not add a second entry; it replaces the old value.
 
-Tiny example: put 86 for Meera, then put 90 for Meera. `get("Meera")` is 90. If she is the only key, `size` stays 1. With Rahul as well, `size` is 2.
+Tiny example: if you put `86` for Meera and then put `90` for Meera, `get("Meera")` returns `90` and `size()` stays `1`. Adding Rahul brings `size()` to `2`.
 
 ## How it works
 
 ### The key and the value
 
-`HashMap<String, Integer>` holds a string key and an `Integer` value. The brackets name both. `put("Meera", 86)` boxes 86 into an `Integer` object. Boxing means storing the number as an object. `get` returns the `Integer`. After the replace, the print shows 90. `containsKey` asks about the key. `getOrDefault("Aman", 0)` returns 0 when Aman was never put. You do not open a null into an `int`. Opening an object into a primitive is unboxing. `size` counts keys. It does not count how many times `put` ran.
+`HashMap<String, Integer>` holds `String` keys and `Integer` values, as shown in the angle brackets. Calling `put("Meera", 86)` automatically boxes the primitive `86` into an `Integer` object, and `get` returns that `Integer`. After replacing Meera's score, `get("Meera")` prints `90`. Use `containsKey` to check whether a key exists, and `getOrDefault("Aman", 0)` to safely return `0` when Aman is absent instead of unboxing a `null` into an `int` (which throws a `NullPointerException`). Note that `size()` counts distinct keys, not how many times `put` was called.
 
-The key uses the same rule as a set. `equals` and `hashCode` must agree. The map finds the bucket from the hash, then checks `equals`. Do not change a key's fields after it is in the map. The value may change. `put` of the same key is how you change it. A null value is allowed in `HashMap`. A missing key and a stored null both make `get` return null. `containsKey` tells those apart. These programs do not store null.
+Map keys follow the same contract as `HashSet` elements: `equals` and `hashCode` must agree. The map locates the bucket using `hashCode` and then compares keys with `equals`, so you must never mutate a key's fields after inserting it. Values can change freely by calling `put` again on the same key. While `HashMap` allows `null` values, both a missing key and a stored `null` make `get` return `null`; `containsKey` distinguishes the two, though none of the examples here store `null`.
 
 ### Buckets, load, and trees
 
-`HashMap` keeps an array of buckets. The key's `hashCode` picks a bucket. Two different keys can pick the same bucket. That is a collision. The bucket then holds both. `get` uses `equals` to choose. When a bucket's chain gets long, modern Java turns that chain into a tree. The lookup does not become a walk of every colliding key. You do not see the tree. You see that `get` stays correct.
+Internally, `HashMap` maintains an array of buckets, and each key's `hashCode` determines which bucket it lands in. When two different keys land in the same bucket, that is a collision, and the bucket holds both entries so `get` can pick the right one using `equals`. In modern Java, if a single bucket's chain grows too long, it converts into a balanced tree so lookups do not degrade into scanning every colliding key. You never interact with that tree directly—you simply observe that `get` stays fast and accurate.
 
-The default load factor is 0.75. When `size` passes about three quarters of the bucket array, the map builds a bigger array and rehashes. Rehash means placing the old keys into buckets of the new array. That is the same idea as `ArrayList` growth. The copy happens rarely, so an ordinary `put` stays cheap. 0.75 is the balance the library picked between empty buckets and long chains. You do not set it in these programs. Knowing the number is the interview answer.
+The default load factor is `0.75`. Once `size()` crosses roughly three-quarters of the bucket array's capacity, the map allocates a larger array and rehashes all existing keys into their new buckets, much like `ArrayList` grows its backing array. Because resizing happens rarely, a typical `put` remains fast. The `0.75` threshold is the library's built-in balance between wasting memory on empty buckets and letting chains grow too long. You do not configure it here, but knowing `0.75` is a standard interview question.
 
 ### Which map
 
-`HashMap` does not fix a print order. Do not print it as the expected line. `LinkedHashMap` walks in insertion order. `TreeMap` walks in key order. `Hashtable` is the old synchronized map. Synchronized means a lock on every call. One thread does not need the lock. It refuses null keys and null values. `ConcurrentHashMap` is the map two threads can share. Threads are a later chapter. The table names it so you do not pick `Hashtable` out of habit.
+`HashMap` makes no guarantee about iteration order, so never print an entire `HashMap` in a test expecting a fixed line. `LinkedHashMap` iterates in insertion order, and `TreeMap` iterates in sorted key order. `Hashtable` is an older map that synchronizes every method call—adding lock overhead you do not need on a single thread—and rejects both `null` keys and `null` values. `ConcurrentHashMap` is the modern map built for multiple threads, which a later chapter covers; it is included in the table so you do not reach for `Hashtable` out of habit.
 
 | | HashMap | LinkedHashMap | TreeMap | Hashtable | ConcurrentHashMap |
 | --- | --- | --- | --- | --- | --- |

@@ -9,43 +9,39 @@ template: concept
 
 ## Why it matters
 
-Har kaam ke liye `new Thread` scale nahi karta. Do locks ulta order mein liye jaayein to intezaar hamesha ka ho sakta hai. Pool worker ko dobara use karta hai. Wahi lock order dono threads ko khatam karne deta hai. `ConcurrentHashMap` do threads se alag keys ke puts leta hai. Interviewer `ExecutorService` chahta hai. Deadlock ko cycle kyun chahiye, yeh chahta hai. Plain `HashMap` shared board ke liye galat kyun hai, yeh bhi chahta hai. Asli job mein: ek worker 21 ki fee nikalta hai. Do gates shared count badhate hain. Bus aur lab ki fees ek map mein baithti hain.
+Har kaam ke liye ek `new Thread` banana scale nahi karta, aur agar do locks ulte order mein liye jayein to threads hamesha ke liye atak sakte hain. Ek thread pool workers ko dubara use karta hai, ek hi lock order rakhne se dono threads apna kaam khatam kar paate hain, aur `ConcurrentHashMap` alag-alag threads se safe updates accept karta hai. Interview mein aapse `ExecutorService`, deadlock mein cycle kyun banti hai, aur shared data ke liye plain `HashMap` galat kyun hai, yeh sab poocha jata hai. Asli job mein: ek worker `21` ki fee calculate karta hai, do gates ek shared counter badhate hain, aur bus aur lab ki fees ek hi shared map mein rakhi jati hain.
 
 ## Definition
 
-`ExecutorService` woh tasks chalata hai jo aap submit karte ho. `Callable` ka `submit` `Future` return karta hai. `get` value ka intezaar karta hai. `ConcurrentHashMap` aisa map hai jo concurrent puts ke liye bana hai. Do objects pe `synchronized` tab safe hai jab har thread unhe ek hi order mein le. `ReentrantLock` explicit lock hai jise aap lock aur unlock karte ho. Ulta order mein do locks le lo to har thread ek lock pakad kar doosre ka intezaar karti hai. Wahi order, pehle phir doosra, dono ko khatam karne deta hai.
+`ExecutorService` ek thread pool hai jo submit kiye gaye tasks chalata hai; `Callable` submit karne par ek `Future` milta hai aur `get()` uske result ka intezaar karta hai. `ConcurrentHashMap` ek thread-safe map hai jo concurrent `put` operations ke liye bana hai. Do objects par `synchronized` tab tak safe hai jab tak har thread unhe ek hi order mein lock kare—agar do threads unhe ulte order mein lock karein, to har thread ek lock pakad kar doosre ka intezaar karta rahega aur deadlock ho jayega. `ReentrantLock` ek explicit lock hai jise aap khud `lock()` aur `unlock()` karte ho.
 
-Chhota example: ek-thread pool aisa callable submit karta hai jo 21 return kare. Print 21 hai. Phir pool band hota hai.
+Chhota example: ek single-thread pool aisa `Callable` chalata hai jo `21` return karta hai, `21` print hota hai, aur phir pool band ho jata hai.
 
 ## How it works
 
 ### Pool aur future
 
-`Executors.newSingleThreadExecutor()` ek worker wala pool banata hai. `submit` `Callable<Integer>` leta hai. Anonymous class `call` se 21 return karti hai. `get` main thread ko tab tak rokta hai jab tak value na ho. Print 21 hai. `shutdown` pool se kehta hai ki aur tasks mat lo. Jo kaam hai use khatam karo. `shutdown` bhoolne se non-daemon worker chalta rehta hai. Chhota program exit nahi kar pata. Yeh sample pool ko end se pehle band karta hai. `shutdown` ka matlab "task ko maar do" nahi hai. Task `get` se pehle hi mil chuki hai.
+`Executors.newSingleThreadExecutor()` ek worker wala pool banata hai. `submit` ek `Callable<Integer>` leta hai—yahan ek anonymous class jo `21` return karti hai—aur ek `Future<Integer>` deta hai. `get()` `main` thread ko tab tak rokta hai jab tak worker value na de de, aur phir `21` print hota hai. `shutdown()` pool se kehta hai ki naye tasks mat lo aur bacha hua kaam khatam karke band ho jao; agar `shutdown()` bhool jao, to non-daemon worker chalta rahega aur program exit nahi karega.
 
-Yeh woh pool hai jis ki taraf multithreading chapter ne ishara kiya. Wahan `call` main pe chala. Yahan pool ka worker `call` chalata hai. Main sirf `get` pe rukta hai. Ek worker ka matlab tasks queue hoti hain. Yeh program ek task submit karta hai.
+Yeh wahi pool hai jiski baat multithreading chapter mein hui thi: wahan `call()` `main` par chala tha, jabki yahan pool ka worker `call()` chalata hai aur `main` sirf `get()` par rukta hai. Ek worker hone ka matlab hai ki tasks ek queue mein lag kar ek-ek karke chalte hain.
 
 ### Wahi order, deadlock nahi
 
-Deadlock intezaar ka cycle hai. Thread A lock 1 pakde hai aur lock 2 chahti hai. Thread B lock 2 pakde hai aur lock 1 chahti hai. Koi aage nahi badhta. Sample woh cycle nahi banata. Dono threads `enter` call karti hain. `enter` hamesha pehle `first` pe synchronize karta hai. Phir `second` pe. Doosri thread `first` ka intezaar karti hai. Woh `second` pakad kar ulta intezaar nahi karti. Dono join ke baad `count()` 2 hai.
+Deadlock intezaar ki ek cycle hai: Thread A lock 1 pakde hai aur lock 2 maang raha hai, jabki Thread B lock 2 pakde hai aur lock 1 maang raha hai—isliye koi aage nahi badh paata. `SameOrder` is cycle se bachta hai kyunki dono threads `enter()` call karte hain, jo hamesha pehle `first` ko lock karta hai aur phir `second` ko. Doosra thread `first` par hi ruk jata hai, `second` ko pehle nahi pakadta. Dono `join()` ke baad `count()` `2` milta hai.
 
-Ulta order yahan samjhaya gaya hai. Chalaya nahi gaya. Jo program deadlock kare woh print nahi karta. Build tab tak rukti jab tak use maara na jaaye. Do locks chahiye to ek order chuno. Har method mein wahi use karo. Fields ke paas use likh do.
+Ulte order wala deadlock yahan sirf samjhaya gaya hai, chalaya nahi gaya—kyunki deadlock hone par program kuch print nahi karta aur atak jata hai. Jab bhi do locks ki zaroorat ho, ek fixed order chuno, fields ke paas likho, aur lock objects ko `private final` rakho taaki bahar se koi unhe alag order mein lock na kar sake.
 
-`synchronized (first)` block form hai. Method khud synchronized nahi hai. Lock objects private final fields hain. Bahar se koi caller unhe alag order mein lock nahi kar sakta. Order ko ek hi rakhne ka yahi aam tareeka hai.
+### Map jisme do threads put kar sakein
 
-### Map jisme do threads put kar saken
+Bina bahar ke lock ke plain `HashMap` do threads ke `put` ke liye safe nahi hai—entry kho sakti hai ya purani implementations mein infinite loop bhi lag sakta hai. `ConcurrentHashMap` do threads ko alag-alag keys ek saath put karne deta hai. Yahan ek thread `"bus"` ko `40` aur doosra `"lab"` ko `20` put karta hai; dono ke `join()` ke baad `size()` `2` aur dono `get` ka sum `60` print hota hai. Map khud print nahi kiya gaya kyunki concurrent map kisi fixed iteration order ki guarantee nahi deta.
 
-`HashMap` do threads ke `put` ke liye safe nahi hai jab bahar koi lock na ho. Map entry kho sakta hai. Purani implementation mein loop bhi kar sakta hai. `ConcurrentHashMap` alag keys ke concurrent puts allow karta hai. Yeh program do threads pe `bus` ko 40 aur `lab` ko 20 put karta hai. Dono ko join karta hai. Phir `size` aur dono get ka sum print karta hai. Lines 2 aur 60 hain. Map khud print nahi hota. Concurrent map iteration order ka woh vaada nahi karta jise test mein jam karo.
-
-Lambdas `() -> fee.put("bus", 40)` `Runnable` se milte hain. Map variable effectively final hai. Puts map badalte hain. Woh `fee` ko dubara assign nahi karte.
-
-`Hashtable` purana synchronized map hai. Naya code `ConcurrentHashMap` use karta hai. Maps chapter ne dono ka naam liya. Asli use yahan chhoda.
+`() -> fee.put("bus", 40)` wale lambdas `Runnable` se match karte hain, aur `fee` effectively final hai kyunki `put` map ke andar data badalta hai, `fee` variable ko reassign nahi karta. Naye multi-threaded code mein hamesha `ConcurrentHashMap` use karo, purana `Hashtable` nahi.
 
 ### Explicit lock
 
-`ReentrantLock` lock object hai. Yeh `synchronized` ka intrinsic lock nahi hai. `lock` use leta hai. `unlock` `finally` mein hona chahiye. `lock` aur `unlock` ke beech throw hone pe bhi use chhodna hai. Sample lock karta hai. Print karta hai ki current thread use pakde hai. Woh `true` hai. `finally` mein unlock karta hai. Phir print karta hai. Woh `false` hai. `isHeldByCurrentThread` race pe depend nahi karta. Ek thread hai. Doosra locker nahi.
+`ReentrantLock` ek explicit lock object hai, `synchronized` wala intrinsic lock nahi. Ise `lock.lock()` se pakadte hain aur `finally` block ke andar `lock.unlock()` se chhodte hain, taaki `lock` aur `unlock` ke beech koi exception aane par bhi lock hamesha release ho jaaye. `LockOnce` mein `isHeldByCurrentThread()` `try` ke andar `true` aur `finally` ke baad `false` print karta hai.
 
-`synchronized` chhota hai jab lock poori method ho. `ReentrantLock` woh hai jise aap try kar sako, interrupt kar sako, ya dekh sako. Yeh chapter lock dikhata hai aur woh unlock jo khatam hota hai. Yeh `tryLock` ka timing nahi dikhata.
+Chhote blocks ya poore method ke liye `synchronized` simple rehta hai, jabki `ReentrantLock` tab kaam aata hai jab aapko `tryLock()`, interruptible wait, ya lock state check karne jaise controls chahiye hon.
 
 | | synchronized | ReentrantLock | ConcurrentHashMap |
 | --- | --- | --- | --- |

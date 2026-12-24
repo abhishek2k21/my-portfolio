@@ -9,29 +9,31 @@ template: concept
 
 ## Why it matters
 
-A loop that both filters and totals hides which lines keep a name and which lines add. A stream names the steps. Filter the long names. Map each one to its length. Reduce the lengths to a sum. The source list stays the same size. Interviewers want lazy versus terminal, and `groupingBy`. Where you'll see this in a real job: pass marks summed without a hand-written index, and the roll still intact afterward.
+A traditional loop that both filters items and totals them hides which lines keep a name and which lines add to the sum. A stream names each step clearly: filter the long names, map each one to its length, and reduce those lengths to a sum—while leaving the source list unchanged. Interviewers look for the difference between lazy intermediate operations and terminal operations, along with `Collectors.groupingBy`. Where you'll see this in a real job: summing pass marks without a hand-written index loop, while keeping the original student roll intact afterward.
 
 ## Definition
 
-A stream is a pipeline over a source. Intermediate steps such as `filter` and `map` only describe the work. A terminal step such as `reduce` or `collect` runs the pipeline. The source list is not changed. This pipeline is called a stream. Tiny example: Meera, Ram, and Rahul, keep length greater than 3, add the lengths. The sum is 10. The list size stays 3.
+A stream is a data-processing pipeline over a source such as a list or array. Intermediate steps like `filter` and `map` only describe what to do, while a terminal step like `reduce` or `collect` actually runs the pipeline without modifying the source list.
+
+Tiny example: starting with Meera, Ram, and Rahul, keeping names longer than `3` characters and summing their lengths gives `10`, while the list's `size()` stays `3`.
 
 ## How it works
 
 ### Lazy until the end
 
-`names.stream()` does not walk the list. `filter` does not walk it. `map` does not walk it. `reduce` is terminal. The walk happens there, once. If you never call a terminal operation, nothing runs. That is why a stream variable you forget to finish does no work and throws no error. Always end with `reduce`, `collect`, `count`, `forEach`, or `sum`.
+Calling `names.stream()`, `filter(...)`, or `map(...)` does not walk the list yet. Everything stays lazy until a terminal operation such as `reduce`, `collect`, `count`, `forEach`, or `sum` triggers a single pass over the data. If you forget to end a stream with a terminal operation, nothing executes and no error is thrown.
 
-`filter(name -> name.length() > 3)` drops Ram. Ram's length is 3. Meera and Rahul stay. `map(String::length)` turns each survivor into an int. `reduce(0, Integer::sum)` starts at 0 and adds. 5 + 5 is 10. `Integer::sum` is the method reference from the last chapter. A lambda `(a, b) -> a + b` is the same reduce.
+In the example below, `filter(name -> name.length() > 3)` drops `"Ram"` (length `3`) and keeps `"Meera"` and `"Rahul"`. Then `map(String::length)` turns each surviving name into an `int`, and `reduce(0, Integer::sum)` starts at `0` and adds them (`5 + 5 = 10`). `Integer::sum` is a method reference from the previous chapter, equivalent to the lambda `(a, b) -> a + b`.
 
-The source is not a copy you edit. After the pipeline, `names.size()` is still 3. Ram is still in the list. If you needed a new list of the long names, `collect` builds one. The original stays.
+Because a stream never edits its source, `names.size()` is still `3` after the pipeline finishes and `"Ram"` is still in the list. When you want a new list of only the long names, use `collect`—the original list stays untouched.
 
 ### groupingBy
 
-`Collectors.groupingBy(String::length)` builds a `Map` from length to the names of that length. The map is a `HashMap` unless you ask for another. Do not print the map and expect key order. Pull one key. Sort that list. Length 5 is Meera and Rahul. Sorted, that is `[Meera, Rahul]`. Ram is under 3. He is not printed.
+`Collectors.groupingBy(String::length)` builds a `Map` from each length to the list of names with that length. By default it returns a `HashMap`, so never print the map directly expecting a fixed key order; instead, pull out one key and sort that list. For length `5`, sorting gives `[Meera, Rahul]`, while `"Ram"` sits under key `3`.
 
-`map` on a stream does not mean the map collection. `map` transforms elements. `groupingBy` collects into a `Map`. The two words collide. Say "transform" for `map`. Say "group" for `groupingBy`.
+Be careful not to confuse the stream operation `map` with the `Map` collection: `map` transforms elements one by one, whereas `groupingBy` groups elements into a `Map`.
 
-A stream is one shot. After the terminal operation you do not reuse it. Call `names.stream()` again for a second pipeline. The list is the thing you keep.
+Finally, a stream is single-use. Once a terminal operation runs, that stream is spent, so call `names.stream()` again if you need a second pipeline over the same list.
 
 | | filter | map | reduce | groupingBy |
 | --- | --- | --- | --- | --- |

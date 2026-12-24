@@ -9,27 +9,27 @@ template: concept
 
 ## Why it matters
 
-Two students cannot both keep a name on one pair of variables. The second assignment replaces the first. The attendance list forgets whoever came first. A blueprint lets you make two objects. Each object holds its own name and marks. Interviewers want the difference between the class and the object. They also want why two objects do not share fields. Where you'll see this in a real job: one order type, and a separate object for every order id on the desk.
+Two students cannot share a single pair of variables, because the second assignment overwrites the first and the list forgets whoever came earlier. A class solves this by acting as a blueprint, letting you create separate objects where each one holds its own name and marks. In interviews, you will often be asked the difference between a class and an object, and why two objects do not share their fields. Where you'll see this in a real job: one order class definition, with a separate object created for every order ID that comes in.
 
 ## Definition
 
-A class is the blueprint. An object is one real thing made from that blueprint with `new`. The class describes the fields and the methods. The object holds the values. The English terms are class and object.
+A class is a blueprint that describes what fields and methods an item has, while an object is a real instance created from that blueprint using `new` to hold actual values. The English terms are class and object.
 
-Tiny example: `Student meera = new Student();` then `meera.name = "Meera";` fills one object. A second `new Student()` is a different object.
+For a quick example, `Student meera = new Student();` followed by `meera.name = "Meera";` creates and fills one object, while a second `new Student()` creates a completely separate object.
 
 ## How it works
 
 ### What new does
 
-`new Student()` asks for an object. It runs the empty constructor the compiler writes when you do not write one. You will learn how to write a constructor in the next chapter. That chapter is Constructors. This chapter keeps the empty one, so `new Student()` is legal. The fields start at their defaults. A number field starts at `0`. A `boolean` starts at `false`. A reference such as `String` starts at `null`. That is the same default an array slot uses.
+When you write `new Student()`, Java allocates a new object in memory and runs the empty constructor that the compiler provides whenever you have not written one yourself. You will learn how to write your own constructors in the next chapter (Constructors), so for now we rely on the compiler's empty one to keep `new Student()` legal. Every field on a new object starts at its default value: numbers start at `0`, `boolean` fields start at `false`, and reference fields like `String` start at `null`, just like array slots do.
 
-The variable `meera` holds a reference, not the whole object. `Student rahul = meera;` would make both names point at one object. This chapter's programs use two `new` calls so the objects are separate. Assigning `meera.marks = 90` writes one object's field. `rahul.marks` stays `71`.
+Keep in mind that the variable `meera` holds a reference to the object, not the object itself. Writing `Student rahul = meera;` would make both variables point to the exact same object. The programs in this chapter use two separate `new` calls so the objects remain independent—assigning `meera.marks = 90` updates only Meera's field, leaving `rahul.marks` at `71`.
 
 ### Fields and locals
 
-A field is declared on the class. It lives as long as the object lives. A local variable is declared inside a method. It lives for that call. `String incoming` in `rename` is a local. `name` on `Student` is a field. The parameter `incoming` is also a local slot. It starts as a copy of the argument. That is the rule from the Methods chapter. The method body copies it into the field: `name = incoming`. The parameter name is deliberately not `name`, so this chapter does not need `this`. You will learn `this` two chapters from here. That chapter is The this Keyword.
+A field is declared directly on the class and lives for as long as the object exists, whereas a local variable is declared inside a method and lasts only for that single call. In `rename`, `String incoming` is a local parameter that starts as a copy of the passed argument (following the rule from the Methods chapter), while `name` on `Student` is a field. The method body copies that parameter into the field with `name = incoming`. Notice that the parameter is deliberately named `incoming` instead of `name` so we do not need the `this` keyword yet—you will learn `this` two chapters from now in The this Keyword.
 
-An instance method, `line` or `rename`, runs on one object. The call `meera.line()` reads Meera's fields. `rahul.line()` reads Rahul's. The method's code is not copied onto each object. The code is on the class. The fields it sees belong to the object. `main` is still `static` and has no object of its own. It makes an object and then calls the method on that object. Calling `line()` from `main` with no object does not compile. The fix is the `new` you see in the programs.
+An instance method such as `line` or `rename` always runs on a specific object. Calling `meera.line()` reads Meera's fields, while `rahul.line()` reads Rahul's. The method's code itself lives on the class and is not duplicated per object, but the fields it accesses belong to whichever object is before the dot. Because `main` is `static`, it has no object of its own, so calling `line()` directly from `main` without an object will not compile. You must create an object with `new` first and then call the method on it.
 
 | | Field | Local variable |
 | --- | --- | --- |
@@ -39,13 +39,13 @@ An instance method, `line` or `rename`, runs on one object. The call `meera.line
 | Performance or memory | Kept with the object | Dropped when the call returns |
 | Common pitfall | Expecting two objects to share one name | Expecting `incoming` to still exist in `main` |
 
-Which one should you pick? A name that the object must remember is a field. A temporary word used only while `rename` runs is a local. Two students need two objects, not two writes into one pair of locals in `main`.
+Which one should you pick? Any value the object needs to remember after a method finishes belongs in a field, whereas a temporary value used only while `rename` runs belongs in a local variable. Storing two students requires two separate objects, not two overwrites on one pair of local variables in `main`.
 
 ### What this chapter leaves alone
 
-Fields here are visible to `main`. That is how the first programs set them. Hiding them behind methods is the Encapsulation chapter. You will learn `private` there. This chapter does not mark a field `private`, and it does not write a constructor. The method `rename` is the early shape of a setter. The object changes its own field when you call it.
+In this chapter, fields are left visible to `main` so the early programs can set them directly. Hiding fields behind methods with `private` is covered later in the Encapsulation chapter. We also do not write a constructor yet, and the `rename` method serves as an early preview of a setter where the object updates its own field when called.
 
-Printing a `null` name does not throw by itself. `System.out.println(card.name)` prints the word `null`. Concatenation does the same, so `name + " " + marks` on a blank object is the text `null 0`. A method call on that `null`, such as `card.name.length()`, would throw. That call is not in the programs.
+Printing a `null` field does not throw an error on its own: `System.out.println(card.name)` simply prints the word `null`. String concatenation behaves the same way, turning `name + " " + marks` on a blank object into `"null 0"`. Calling a method on that `null` reference, such as `card.name.length()`, would throw an exception, which is why our examples avoid doing that.
 
 ## Example
 

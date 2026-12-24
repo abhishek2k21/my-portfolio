@@ -9,47 +9,47 @@ template: concept
 
 ## Why it matters
 
-ATM pe aap Withdraw dabate ho. Aap sau ke note nahi ginte. Aap yeh bhi nahi dekhte ki note kis tray se aaye. Agar screen yeh kaam aapse karwaye, har bank ke alag button honge. Tray badalne pe har caller tootega. `withdraw(200)` baad mein note ka size badal sakta hai. Student ka code rehta hai. Interviewer yeh encapsulation ke saath poochta hai. Woh farak chahta hai, ek shabd dono ke liye nahi. Asli job mein payment call kehti hai "itna charge karo". UPI ke steps aur card ke steps ek hi method mein nahi hote.
+Jab aap ATM par Withdraw dabate ho, toh aap sau ke note nahi ginte aur na hi yeh dekhte ho ki note kis tray se aaye. Agar screen yeh kaam aapse karwane lage, toh har bank ke alag buttons honge aur tray badalte hi saara caller code toot jayega. `withdraw(200)` call rakhne se ATM baad mein note ka size bhi badal sakta hai, aur bahar ka code bilkul nahi tutega. Interview mein aksar abstraction aur encapsulation ko saath poochha jata hai taaki aap dono ka saaf farak bata sakein. Asli job mein, payment call sirf "itna charge karo" kehti hai—UPI aur card ke andaruni steps caller ke method mein nahi rakhe jate.
 
 ## Definition
 
-Caller ko dikhe kya karna hai. Tareeka type ke andar rahe. Is idea ka English naam abstraction hai. Caller action ka naam leta hai. Type steps faisla karti hai.
+Abstraction ka matlab hai caller ko sirf yeh dikhana ki *kya* karna hai (action), aur us kaam ko karne ka andaruni *tareeka* (steps) type ke andar chhupa kar rakhna. Caller action ka naam leta hai, aur type apne steps khud sambhalti hai. English mein ise abstraction kehte hain.
 
-Chhota example: `atm.withdraw(200)` `cash 200` return karta hai. Caller kabhi nahi padhta ki kitne note lage.
+Chhota sa example: `atm.withdraw(200)` `"cash 200"` return karta hai, aur caller ko kabhi yeh jaanne ki zaroorat nahi padti ki kitne note lage.
 
 ## How it works
 
 ### Action aur steps
 
-Achhi type actions ka chhota set hai. `withdraw`, `press`, `turn`. Har action ka naam hota hai. Parameters hote hain. Result hota hai. Body notes gin sakti hai. Tray chun sakti hai. Wheels ghumaa sakti hai. Woh body badal sakti hai. Call nahi badalti. Agar `withdraw` caller ko note count dene lage, har screen us detail pe tik jaayegi. Woh detail user ka sawal nahi. User ka sawal yeh hai ki cash nikla ya nahi.
+Ek achhi class bahar sirf kuch saaf actions dikhati hai—jaise `withdraw`, `press`, ya `turn`—jahan har action ka ek naam, parameters, aur result hota hai. Method ki body ke andar woh notes gin sakti hai, tray chun sakti hai, ya wheels ghuma sakti hai, aur yeh body baad mein badal bhi sakti hai bina call ko tode. Agar `withdraw` caller ko note ki ginti return karne lage, toh har screen us detail par depend ho jayegi jiski user ko zaroorat hi nahi thi.
 
-Isliye lamba `main` jo fields mein haath daale, bhangur hota hai. Pichhle chapters ne `main` ko object ki methods call karna diya. Abstraction woh niyam hai ki woh methods kaun si hon. Jo action ka naam lein. Jo step bahar na dikhayein. `subtractNotes` ek step hai. `withdraw` ek action hai. Boundary pe action rakho. Step ko private rakho. Ya aisi method rakho jiski bahar ko zaroorat na ho.
+Isliye lamba `main` method jo seedhe fields mein haath daale, bahut jaldi toot jata hai. Abstraction yeh batata hai ki class ko kaun se methods bahar dikhane chahiye: woh jo action ka naam batayein (jaise `withdraw`), na ki andaruni steps (jaise `subtractNotes`). Action ko boundary par rakho aur andaruni steps ko private ya hidden rakho.
 
-Program phir bhi seedha ho sakta hai. How chhupane ke liye naya keyword nahi chahiye. Ordinary class, private field, ek public action: yeh pehle se abstraction hai. Neeche wale ATM ke paas `notes` aur `withdraw` hain. Caller ke paas sirf doosra naam hai.
+Abstraction ke liye kisi naye keyword ki zaroorat nahi hoti—ek aam class, ek `private` field, aur ek public action method pehle se hi abstraction hai. Neeche wale ATM mein `notes` chhupa hua hai aur caller ke paas sirf `withdraw` ka rasta hai.
 
 ### Encapsulation nahi
 
-Encapsulation aur abstraction ek hi interview sawal mein aate hain, kyunki dono "chhupana" kehte hain. Woh alag cheezein chhupate hain.
+Interview mein encapsulation aur abstraction aksar ek hi sawal mein poochhe jate hain kyunki dono "chhupane" ki baat karte hain, lekin dono bilkul alag cheezein chhupate hain.
 
-Encapsulation data chhupata hai aur niyam rakhta hai. Encapsulation wale chapter ka wallet private balance rakhta hai, taaki `main` `-10` na rakh sake. Method `add` negative top-up mana karti hai. Sawal yeh hai: yeh field kaun likh sakta hai, aur kaun si values legal hain?
+Encapsulation data chhupata hai aur us par niyam lagata hai: Encapsulation chapter ka wallet `balance` ko `private` rakhta hai taaki `main` `-10` na likh sake, aur `add` negative top-up ko mana kar deta hai. Iska sawal hai: *yeh field kaun likh sakta hai, aur kaun si values valid hain?*
 
-Abstraction tareeka chhupata hai. Sawal yeh hai: caller ko kaun si action chahiye, aur kaun se steps use kabhi nahi dikhne chahiye? ATM encapsulation mein strong ho sakta hai aur abstraction mein kamzor, agar methods sirf `getNotes` aur `setNotes` hon. Data band hai. Caller phir bhi cashier ka kaam kar raha hai. ATM `withdraw` ka naam de sakta hai aur `notes` public chhod sakta hai. Action sahi dikhti hai. Koi bhi line count bigaad sakti hai. Aapko dono chahiye. Encapsulation field ka taala hai. Abstraction bahar ki action ka chunav hai.
+Abstraction kaam karne ka tareeka chhupata hai. Iska sawal hai: *caller ko kaun sa action chahiye, aur kaun se steps use kabhi nahi dikhne chahiye?* Agar kisi ATM mein sirf `getNotes()` aur `setNotes()` hon, toh wahan encapsulation toh strong hai (field locked hai), lekin abstraction kamzor hai kyunki caller ko ab bhi cashier ka kaam karna pad raha hai. Wahin agar ATM mein `withdraw()` ho lekin `notes` public ho, toh action sahi hai par koi bhi line count ko bigaad sakti hai. Isliye dono zaroori hain: encapsulation field par taala hai, aur abstraction bahar dikhne wale action ka chunav hai.
 
 | | Encapsulation | Abstraction |
 | --- | --- | --- |
-| Kya hai | Data chhupao aur uska niyam rakho | Steps chhupao aur action dikhao |
-| Syntax | `private` field, method jo check kare | Method jise caller steps ke bina use kare, aksar general type pe |
-| Kab use karo | Balance, marks, id | Withdraw, charge, turn, slip print |
-| Speed ya memory | Ek field jo bahar se nahi likhi ja sakti | Caller extra detail pe depend nahi karta |
-| Common pitfall | Setter jo har value le le | `getNotes` aur `setNotes` hi poora ATM |
+| Kya hai | Data chhupao aur uska niyam bachao | Steps chhupao aur sirf action dikhao |
+| Syntax | `private` field, aur check karne wala method | Aisa method jise caller bina steps jaane use kare, aksar general type par |
+| Kab use karo | Balance, marks, ya id | Withdraw, charge, turn, slip print |
+| Speed ya memory | Ek field jise bahar se nahi likha ja sakta | Caller extra detail par depend nahi karta |
+| Common pitfall | Aisa setter jo har value maan le | `getNotes` aur `setNotes` ko hi poora ATM bana dena |
 
-Aap kaun sa chuno? Dono, alag chhed ke liye. Agar galat value chipakni nahi chahiye, woh encapsulation hai. Woh chapter ho chuka. Agar caller woh steps kar raha hai jo type ke andar hone chahiye, woh abstraction hai. Yeh chapter wahi marammat hai.
+Kaun sa chunna chahiye? Dono alag-alag samasyaon ke liye hain: galat value ko andar aane se rokne ke liye encapsulation use karo, aur caller ko andaruni steps karne se rokne ke liye abstraction use karo.
 
 ### General type
 
-Caller ko aur kam detail milta hai jab parameter parent type ho. `use(Machine machine)` `machine.press()` call karti hai. Woh `Atm` ya `Counter` ka naam nahi leti. Polymorphism, pichhla chapter, child ki `press` chalata hai. Abstraction yeh hai ki method `Machine` leti hai, `Atm` nahi. Desk action pe depend kare. Is baat pe nahi ki kaun sa box khada hai. Baad mein nayi machine aaye aur `use` rahe. Class ke naam pe `if` nahi rahega.
+Jab method ka parameter ek parent type hota hai, toh caller ko aur bhi kam detail jaanni padti hai. `use(Machine machine)` sirf `machine.press()` call karta hai aur `Atm` ya `Counter` ka naam bhi nahi leta. Pichhle chapter ka polymorphism child ki `press()` chalata hai, jabki `Atm` ki jagah `Machine` lene ka faisla abstraction hai. Isse baad mein koi nayi machine aane par bhi `use` ko badalna nahi padta, jabki class ke naam par `if` lagane se code toot jata.
 
-Is shape ke do Java tools hain. Agle chapters wahi tools hain. Abstract class woh parent hai jise aap construct nahi karte. Usme ek method hai jo child ko likhni padti hai. Interface method naam ki list hai jise class likhne ka vaada karti hai. Yeh chapter dono keywords use nahi karta. Programs ordinary parent class use karte hain. Aap use likhna jaante ho. Preview sirf tool ka naam hai. Syntax intezaar karega.
+Java mein iske liye do khaas tools bhi hain—`abstract` class (ek aisa parent jise aap seedhe construct nahi karte aur jiske kuch methods child ko likhne padte hain) aur `interface` (method ke naamon ka ek contract jise class poora karne ka vaada karti hai). In keywords ke baare mein aap aage ke chapters mein padhoge; yahan ek aam parent class is idea ko samajhne ke liye kaafi hai.
 
 ## Example
 

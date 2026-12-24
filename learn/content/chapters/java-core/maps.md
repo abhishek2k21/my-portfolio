@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-"Meera 86" ki list Meera dhoondhne ke liye poori list chalti hai. Map `get("Meera")` key se jawab deta hai. Meera ka doosra `put` nayi row nahi jodta. Woh 86 ko 90 se badal deta hai. Interviewer buckets poochta hai. Bucket array ka woh khana hai jahan hash se key girti hai. Woh collision poochta hai. Collision ka matlab do alag keys ka ek hi bucket mein girna. Woh load factor 0.75 bhi poochta hai. Load factor batata hai kitna bhara ho to map bada array banaye. Woh yeh bhi poochta hai kaun sa map order rakhta hai. Asli job mein fee table code se amount tak hoti hai. Code dubara likhna amount update kare, duplicate na banaye.
+Agar aap `"Meera 86"` jaisi list rakhein, to Meera ko dhoondhne ke liye poori list chalni padti hai. Map mein `get("Meera")` seedha key se jawab de deta hai, aur doosri baar `put("Meera", 90)` karne se nayi row nahi banti balki `86` ki jagah `90` update ho jata hai. Interview mein aapse buckets (array ke slots jahan hash ke hisaab se key rakhi jati hai), collision (jab do alag keys ek hi bucket mein gir jayein), load factor `0.75` (map kab resize hota hai), aur order rakhne wale maps ke baare mein poocha jata hai. Asli job mein ek fee table hoti hai jo code ko amount se map karti hai; wahi code dubara daalne par amount update hona chahiye, duplicate entry nahi banni chahiye.
 
 ## Definition
 
-Map ek value ko key ke neeche rakhta hai. `get` us key ki value deta hai. Key na ho to `get` null deta hai. Jo `put` pehle se maujood key par ho, woh nayi row nahi jodta. Woh purani value badal deta hai.
+Map ek key ke neeche ek value store karta hai, aur `get(key)` us key ki value return karta hai (ya key na hone par `null`). Agar aap pehle se maujood key par dubara `put` karte ho, to nayi row nahi judti balki purani value badal jati hai.
 
-Chhota example: Meera par 86 put karo, phir Meera par 90. `get("Meera")` 90 hai. Sirf yahi key ho to `size` 1 rehta hai. Rahul ke saath `size` 2 hai.
+Chhota example: Meera ke liye `86` put karo aur phir `90` put karo. `get("Meera")` `90` dega aur `size` `1` hi rahega; Rahul ko jodne par `size` `2` ho jayega.
 
 ## How it works
 
 ### Key aur value
 
-`HashMap<String, Integer>` string key aur `Integer` value rakhta hai. Brackets dono ka naam lete hain. `put("Meera", 86)` 86 ko `Integer` object mein box karta hai. Box ka matlab number ko object bana kar rakhna. `get` `Integer` return karta hai. Replace ke baad print 90 dikhata hai. `containsKey` key ke baare mein poochta hai. `getOrDefault("Aman", 0)` 0 deta hai jab Aman kabhi put na hua ho. Isliye aap null ko `int` mein nahi kholte. Us kholne ko unbox kehte hain. `size` keys ginta hai. Yeh nahi ginta ki `put` kitni baar chala.
+`HashMap<String, Integer>` ek `String` key aur `Integer` value rakhta hai, jaisa angle brackets mein likha hota hai. `put("Meera", 86)` likhne par `86` apne aap `Integer` object mein box ho jata hai, aur `get` wahi `Integer` return karta hai. Replace ke baad print karne par `90` milta hai. Key maujood hai ya nahi, yeh check karne ke liye `containsKey` use hota hai, aur `getOrDefault("Aman", 0)` tab `0` deta hai jab Aman kabhi put hi na hua ho—is se aap `null` ko `int` mein unbox karne (jisse `NullPointerException` aata hai) se bach jate ho. `size()` sirf unique keys ginta hai, yeh nahi ki `put` kitni baar chala.
 
-Key wahi rule use karti hai jo set ka hai. `equals` aur `hashCode` milne chahiye. Map bucket hash se dhoondhta hai, phir `equals` check karta hai. Map mein aane ke baad key ke fields mat badlo. Value badal sakti hai. Same key ka `put` use badalta hai. `HashMap` mein null value allowed hai. Gayab key aur stored null dono `get` ko null dete hain. `containsKey` unhe alag karta hai. Yeh programs null store nahi karte.
+Map ki keys bhi set wala hi rule follow karti hain: `equals` aur `hashCode` aapas mein match hone chahiye. Map pehle `hashCode` se bucket dhoondhta hai aur phir `equals` se key check karta hai, isliye map mein daalne ke baad key ke fields kabhi mat badlo. Value zaroor badal sakti hai—bas usi key par dubara `put` kar do. `HashMap` mein `null` value rakh sakte hain, lekin gayab key aur stored `null` dono par `get` `null` hi deta hai; in dono mein farak `containsKey` batata hai (halanki in programs mein hum `null` store nahi karte).
 
 ### Buckets, load, aur trees
 
-`HashMap` buckets ka array rakhta hai. Key ka `hashCode` bucket chunta hai. Do alag keys wahi bucket chun sakti hain. Woh collision hai. Bucket phir dono rakhta hai. `get` `equals` se chunta hai. Jab bucket ki chain lambi ho, modern Java us chain ko tree bana deta hai. Lookup har colliding key ki walk nahi banta. Aap tree nahi dekhte. Aap dekhte ho ki `get` sahi rehta hai.
+Andar se `HashMap` buckets ka ek array rakhta hai, aur key ka `hashCode` chunta hai ki woh kis bucket mein jayegi. Jab do alag keys ek hi bucket mein aa jayein to use collision kehte hain; bucket dono entries rakhta hai aur `get` `equals` ki madad se sahi entry nikalta hai. Modern Java mein agar kisi bucket ki chain bahut lambi ho jaaye, to woh ek tree mein badal jati hai taaki lookup har colliding key ko scan karne jitna slow na ho. Aapko woh tree dikhta nahi, bas `get` fast aur sahi rehta hai.
 
-Default load factor 0.75 hai. Jab `size` bucket array ka lagbhag teen chauthai paar kare, map bada array banata hai aur rehash karta hai. Rehash ka matlab purani keys ko naye array ke buckets mein phir se rakhna. Yahi idea `ArrayList` ki growth ka hai. Copy kam baar hoti hai, taaki aam `put` sasta rahe. 0.75 woh balance hai jo library ne khali buckets aur lambi chains ke beech chuna. In programs mein aap use set nahi karte. Number jaanna interview ka jawab hai.
+Default load factor `0.75` hota hai. Jab `size()` bucket array ki capacity ke lagbhag teen-chauthai (three-quarters) se aage badhta hai, to map ek bada array banata hai aur purani keys ko naye buckets mein rehash karta hai—bilkul waise hi jaise `ArrayList` apna array badhata hai. Yeh copy bahut kam baar hoti hai, isliye aam `put` fast rehta hai. `0.75` library ka chuna hua balance hai khali buckets aur lambi chains ke beech; in programs mein aap ise set nahi karte, par interview ke liye yeh number yaad rakhna zaroori hai.
 
 ### Kaun sa map
 
-`HashMap` print order ka pakka rule nahi deta. Use expected line ki tarah print mat karo. `LinkedHashMap` insertion order mein chalta hai. `TreeMap` key order mein chalta hai. `Hashtable` purana synchronized map hai. Synchronized ka matlab har call par lock. Ek thread ko lock nahi chahiye. Yeh null keys aur null values mana karta hai. `ConcurrentHashMap` woh map hai jo do threads share kar sakein. Threads aage ka chapter hai. Table ise isliye naam leti hai taaki aap aadat se `Hashtable` na chuno.
+`HashMap` print order ki koi guarantee nahi deta, isliye poora `HashMap` print karke kisi fixed order ki ummeed mat rakho. `LinkedHashMap` insertion order mein chalta hai, aur `TreeMap` sorted key order mein. `Hashtable` ek purana map hai jo har call par lock lagata hai—single thread mein yeh lock sirf extra cost hai—aur yeh `null` keys ya values ko bhi mana karta hai. `ConcurrentHashMap` multiple threads ke liye bana hai, jise hum aage threads wale chapter mein padhenge; table mein iska naam isliye diya hai taaki aap purani aadat se `Hashtable` na chun lein.
 
 | | HashMap | LinkedHashMap | TreeMap | Hashtable | ConcurrentHashMap |
 | --- | --- | --- | --- | --- | --- |

@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-A platform thread is an OS thread, and each OS thread brings a large stack. Starting thousands of OS threads for thousands of waiting tasks gets expensive. A virtual thread is a JVM thread that runs on a carrier platform thread. While it waits, it can leave the carrier. Where you'll see this in a real job: many waiting calls go on virtual threads, and the print stays in `main` after `join` so the order does not race.
+A platform thread wraps an OS thread, and each OS thread allocates a large stack, so spinning up thousands of them for waiting tasks quickly gets expensive. A virtual thread is a lightweight JVM-managed thread that runs on a carrier platform thread and can step off that carrier whenever it blocks or waits. Where you'll see this in a real job: thousands of waiting I/O calls can run on virtual threads, while `main` waits with `join()` before printing so the output order never races.
 
 ## Definition
 
-A virtual thread is a `Thread` that `Thread.startVirtualThread` starts and the JVM runs on a carrier. The English name is virtual thread. It is a final tool in Java 21. `join` holds `main` until that thread has finished. Tiny example: the worker starts, `join` waits for it, and `main` prints `done`. The worker does not print. A platform thread wraps an OS thread, and a virtual thread does not hold that OS thread for the whole wait.
+A virtual thread is a lightweight `Thread` (finalized in Java 21) started with `Thread.startVirtualThread` and scheduled by the JVM onto a carrier thread. Unlike a platform thread—which ties up an OS thread for its entire lifetime—a virtual thread frees its carrier while waiting. Calling `join()` pauses `main` until that virtual thread finishes.
+
+Tiny example: a virtual worker runs, `join()` waits for it to finish, and `main` prints `done`—the worker itself prints nothing.
 
 ## How it works
 
 ### start begins the work, and join fixes the order
 
-`Thread.startVirtualThread` creates a virtual thread and starts it. The return value is that `Thread`. The task is a lambda. In the first program the lambda only does `int step = 1 + 1` and does not print. `worker.join()` returns when the worker has finished. After that, `main` prints `done`. A print inside the worker could race with the line in `main`. The scheduler can run the worker's print first or `main`'s print first. `join` removes that race, because `done` runs only when the worker is finished.
+`Thread.startVirtualThread` creates and immediately starts a virtual thread, returning the `Thread` handle. In the first example, the lambda simply computes `int step = 1 + 1` without printing anything, and `worker.join()` waits until it finishes before `main` prints `done`. If the worker also printed, the scheduler could run the worker's print before or after `main`'s print, creating a race condition; `join()` guarantees `done` prints only after the worker is done.
 
-If two workers both print, their lines can also tangle with each other, before `join`, not after it. That is why no virtual thread on this page prints. Only `main` prints, after both joins. The thread id is not printed either. The id changes every run and the output fence would break.
-
-`main` declares `InterruptedException`, because `join` can throw it. There is no interrupt on this page. The declaration is there so the program compiles.
+If two workers both print before `join()`, their output lines can interleave unpredictably. That is why none of the virtual threads on this page print directly—only `main` prints after joining. We also avoid printing the thread id, since it changes on every run. Notice that `main` declares `throws InterruptedException` because `join()` can throw it, even though nothing interrupts the thread here.
 
 ### AtomicInteger keeps two adds in one count
 
-The second program starts an `AtomicInteger` at zero. Two virtual threads each call `addAndGet(1)`. After both joins, `main` prints `get`, and the line is `2`. `addAndGet` does the read and the add as one step. On a plain `int` field, two threads can read and write separately, and one add can be lost. The print can be `1` when both have read `0`. `AtomicInteger` stops that loss. `join` promises that both adds have finished before `get`.
+In the second program, two virtual threads each call `addAndGet(1)` on an `AtomicInteger` initialized to `0`. After both `join()` calls finish, `main` prints `count.get()`, which is guaranteed to be `2`. Because `addAndGet(1)` performs the read and increment as one atomic step, no update is lost—unlike a plain `int` field, where both threads could read `0` and both write `1`.
 
-This program does not measure speed. It shows start, join, and one safe add. A virtual thread does not make a tight CPU loop faster. CPU work holds the carrier for the whole calculation. The gain is when the task blocks in a JDK call, such as sleep or a socket read. A waiting virtual thread can leave the carrier, and the carrier can run another virtual thread. The tasks on this page do not block. They only show that the print is fixed after `join`.
+Keep in mind that this example demonstrates safe coordination rather than speed: virtual threads do not make tight CPU loops run faster, because CPU-bound work holds onto the carrier thread for the entire calculation. The real benefit appears when tasks block on JDK calls like `Thread.sleep` or socket reads, allowing a waiting virtual thread to release its carrier so other virtual threads can run.
 
 ### A platform thread has a different cost
 
-`new Thread` creates a platform thread. It is a wrapper around an OS thread. The OS stack is large, often around a megabyte. Thousands of platform threads ask for thousands of stacks. A virtual thread does not reserve an OS stack of that size. Waiting work can keep many virtual threads on a few carrier threads. That is a memory difference, not a faster CPU loop. One small calculation is the same calculation on a platform thread. A virtual thread does not make it smaller.
+Calling `new Thread(...)` creates a platform thread backed by an OS thread with a large native stack (often around a megabyte), so thousands of waiting platform threads demand gigabytes of stack memory. Virtual threads do not reserve a fixed OS stack of that size, allowing many waiting tasks to share just a few carrier threads. That is a memory and scalability advantage for blocking workloads—not a way to speed up a single CPU calculation.
 
 | | Virtual thread | Platform thread |
 | --- | --- | --- |

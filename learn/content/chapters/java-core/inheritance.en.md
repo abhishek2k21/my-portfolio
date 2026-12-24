@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-A staff card and a student card both need a name. They both need `label` too. If you copy `label` into a second class, the next fix lands in one file. The other file stays old. The same name can print in two formats. `extends` keeps that method in one place. The child adds only the new part, such as a desk. Interviewers ask for `super`. They also ask you to say that constructors are not inherited. Where you'll see this in a real job: a staff pass must still answer the name check that every other pass answers.
+Both a staff card and a student card need a `name` and a `label()` method. If you copy `label()` into a second class, the next bug fix lands in only one file while the other stays outdated, causing the same name to format differently. Using `extends` keeps that shared method in one place while letting the child class add only what is new, such as a `desk`. Interviewers frequently ask how `super` works and expect you to know that constructors are not inherited. Where you'll see this in a real job: a specialized staff pass that must still answer the exact same name check as every other pass.
 
 ## Definition
 
-A child class is a more specific type of the parent. The English name for this is inheritance. You write `extends`. The child receives the parent's methods. The child can add its own fields. The child does not receive the parent's constructors.
+Inheritance allows a child class to be a more specific type of a parent class using the `extends` keyword. The child automatically receives the parent's methods and can add its own fields, though it does not inherit the parent's constructors. The English term is inheritance.
 
-Tiny example: after `new StaffCard("Meera", "gate")`, `label()` prints `Meera`. `label` is written on `MessCard`. `StaffCard` calls it.
+For example, after `new StaffCard("Meera", "gate")`, calling `label()` prints `"Meera"`—even though `label` is written on `MessCard`, `StaffCard` can call it directly.
 
 ## How it works
 
 ### extends and super
 
-`class StaffCard extends MessCard` says that a staff card is a mess card. `label()` is written once on the parent. The child calls it. The child does not write it again.
+Writing `class StaffCard extends MessCard` declares that a staff card is a mess card. Because `label()` is written once on the parent, the child can call it directly without rewriting it.
 
-`name` on `MessCard` is `private`. That rule comes from the encapsulation chapter. The child cannot read `name` directly. It calls `label()`. The parent keeps the field. The method offers the behaviour. That is the point of the method.
+Notice that `name` on `MessCard` is `private` (from the Encapsulation chapter), so the child cannot read `name` directly and must call `label()`. The parent guards the field while the method exposes the behavior.
 
-The parent constructor is `MessCard(String name)`. There is no empty constructor. You wrote the constructor that takes a name, so the default one is gone. Constructors are not inherited. `new StaffCard("Meera")` does not compile just because the parent can be built from a name. The child must write its own constructor.
+The parent's only constructor is `MessCard(String name)`—there is no empty constructor, because writing a parameterized constructor removed the default one. Since constructors are not inherited, `new StaffCard("Meera")` will not compile just because the parent accepts a name; the child must define its own constructor.
 
-The first line must be `super(name)`. That call runs the parent constructor. After that, the child sets `desk`. A statement before `super(...)` does not compile. This is the same first-line rule as `this(...)`. When you write nothing, the compiler inserts `super()`. `super()` looks for an empty parent constructor. This parent does not have one. You must write `super(name)` yourself.
+The first line of the child constructor must be `super(name)`, which runs the parent constructor before the child sets `desk`. Just like `this(...)`, placing any statement before `super(...)` will not compile. If you omit `super(...)`, the compiler automatically inserts `super()` with no arguments, which fails here because `MessCard` has no empty constructor.
 
-`this(...)` and `super(...)` are both first-line calls. A constructor uses one of them. It does not use both. This chapter uses `super` because the parent must run. The child does not also chain with `this`.
+Because both `this(...)` and `super(...)` must be on the first line, a constructor can use one or the other, never both. Here we use `super(name)` so the parent initializes `name` first.
 
 ### Is-a, not has-a
 
-A staff card is a mess card. That is why `extends` fits here. A desk name is something the card has. That is a field: `String desk`. It is not a subclass of `String`. Writing `extends` only to take one method is wrong when the child is not really the parent. Two types that should stay separate get joined. A change to `MessCard` then lands on every child. It also lands on a child that only wanted a helper.
+A staff card *is a* mess card, which is why `extends` fits naturally. By contrast, a `desk` name is something the card *has*, so it belongs in a field (`String desk;`), not as a subclass of `String`. Using `extends` just to borrow a single method when the child is not truly a kind of the parent ties two unrelated types together, so every future change to `MessCard` would ripple into classes that only wanted a helper.
 
 | | extends | a field |
 | --- | --- | --- |
@@ -43,11 +43,11 @@ A staff card is a mess card. That is why `extends` fits here. A desk name is som
 | Performance or memory | One object, with the parent's fields inside it | One field, no parent constructor to call |
 | Common pitfall | Extending to copy one method when the child is not that thing | Forgetting `super(name)` when the parent has no empty constructor |
 
-Which one should you pick? If you would say "a staff card is a mess card", write `extends`. Call `super` with the parent's arguments. If you would say "a card has a desk", use a field. Do not extend `String` to add one word.
+Which one should you pick? If you can honestly say "a staff card is a mess card," use `extends` and call `super` with the parent's arguments. If you would say "a card has a desk," use a field instead.
 
-Two child objects do not share the parent's fields. `name` is private. It is an instance field, not `static`. Meera's card and Aman's card each run `super` with a different name. `label()` on each card returns that object's name. The static chapter was the case of one shared slot. Inheritance does not make fields static.
+Keep in mind that two child objects do not share the parent's instance fields. Even though `name` is inherited, it is still an instance field (not `static`), so Meera's card and Aman's card each run `super` with their own name and `label()` returns each object's own value.
 
-Replacing `label` with a child version is overriding. You will learn that in the next chapter. This chapter adds `full()`. That method calls the parent's `label`. It does not write a second `label`.
+Replacing `label()` with a child-specific version is called overriding, which you will learn in the next chapter (Polymorphism). Here, `StaffCard` simply adds `full()`, which calls the parent's `label()`.
 
 ## Example
 

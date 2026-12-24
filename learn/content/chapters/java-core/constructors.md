@@ -9,41 +9,41 @@ template: concept
 
 ## Why it matters
 
-`new` ke baad bhara hua object adhura reh sakta hai. Ek raasta naam set karta hai aur marks bhool jata hai. Gate `0` ko asli score padh leti hai. Constructor wahi ek jagah hai jo object paida hote waqt chalti hai. Isliye object apni shuruaati values ke bina maujood nahi hota. Interviewer return type ka na hona chahta hai. Default constructor ka hatna chahta hai. Do constructors ka overload chahta hai. Asli job mein order ke paas id usi waqt honi chahiye jab woh bane. Baad ki patch se nahi.
+Agar aap `new` karne ke baad fields alag se bharoge, toh object adhura reh sakta hai—kisi code path mein naam set ho gaya aur marks bhool gaye, toh system `0` ko hi asli score maan lega. Constructor woh jagah hai jo object bante hi apne aap chalta hai, taaki koi bhi card apni shuruaati values ke bina exist hi na kare. Interview mein aksar poochha jata hai ki constructor ka return type kyun nahi hota, default constructor kab gayab hota hai, aur do constructors ko overload kaise karte hain. Asli job mein, ek order bante hi uske paas order ID honi chahiye, na ki baad mein kisi patch se lagayi jaye.
 
 ## Definition
 
-Constructor woh block hai jo `new` object banate waqt chalta hai. Uska naam class se milta hai. Uska return type nahi hota. Uska kaam fields mein shuruaati values rakhna hai. English mein ise constructor kehte hain.
+Constructor ek khaas block hai jo `new` se object banate waqt apne aap chalta hai; iska naam bilkul class ke naam jaisa hota hai aur iska koi return type nahi hota. Iska kaam object ke fields mein shuruaati values rakhna hai. English mein ise constructor kehte hain.
 
-Chhota example: `new Student("Meera", 86)` constructor chalata hai. Phir `main` line print karti hai. Shabd `ready` pehle aata hai kyunki constructor `new` ke return se pehle print karta hai.
+Chhota sa example dekho: `new Student("Meera", 86)` pehle constructor chalata hai aur uske baad `main` line print karta hai, isliye `ready` shabd pehle dikhta hai kyunki `new` ke return karne se pehle hi constructor print kar deta hai.
 
 ## How it works
 
 ### Yeh method nahi hai
 
-Constructor method jaisa dikhta hai. Method nahi hai. Naam ke aage `void`, `int`, ya `String` nahi hota. `Student(String studentName, int studentMarks)` constructor hai. `void Student(...)` ordinary method hai jiska naam class jaisa hai. `new` use nahi bulayegi. Woh galti chalte `new` mein compile nahi hoti. Yeh chapter use nahi chalata. Fix return type hata dena hai.
+Constructor dekhne mein method jaisa lagta hai, lekin yeh method nahi hai—iske naam ke aage `void`, `int`, ya `String` kuch bhi nahi lagta. `Student(String studentName, int studentMarks)` ek constructor hai, jabki `void Student(...)` ek aam method ban jati hai jiska naam bas class se milta hai, isliye `new` use call hi nahi karega. Iska seedha fix yahi hai ki naam ke aage se return type hata do.
 
-Compiler public khali constructor tab likhta hai jab aap koi na likho. Classes wale chapter ne usi pe bharosa kiya tha. Jaise hi aap koi constructor likhte ho, woh khali wala chala jata hai. `new Student()` ab compile nahi hota. Zero-argument constructor bacha nahi. Fix woh arguments dena hai jo aapka constructor maange. Ya doosra constructor likhna jo kuch na maange. Dono tab milte hain jab aap dono likho.
+Jab aap khud koi constructor nahi likhte, tabhi compiler aapke liye ek public khali constructor banata hai, aur pichhla chapter usi par chal raha tha. Jaise hi aap apna koi bhi constructor likh dete ho, woh khali default constructor gayab ho jata hai aur `new Student()` compile hona band ho jata hai kyunki ab zero-argument constructor bacha hi nahi. Aise mein aapko ya toh constructor ke maange hue arguments pass karne honge, ya khud ek doosra bina-argument wala constructor likhna hoga.
 
-Constructor khatam hota hai usse pehle jab `new` reference wapas de. Pehle program mein print `ready` constructor ke andar hota hai. `Meera 86` `new` ke return ke baad hota hai. Constructor ki field assignments wahi values hain jo `line` dekhti hai. Koi window nahi jisme `main` ke paas object ho aur constructor ab bhi intezaar kare.
+Constructor apna kaam poora karne ke baad hi `new` ko object ka reference wapas deta hai. Pehle program mein `"ready"` constructor ke andar print hota hai aur `"Meera 86"` `new` ke return hone ke baad, isliye aisa kabhi nahi hota ki `main` ke paas adhura object aa jaye aur constructor abhi chal hi raha ho.
 
 ### Overloading, abhi bina this
 
-Constructors bhi methods ki tarah overload hote hain. `Student(String)` aur `Student(String, int)` do constructors hain. `new Student("Meera")` pehle se milta hai aur year `1` rakhta hai. `new Student("Rahul", 3)` doosre se milta hai. Compiler arguments se chunta hai. Ek constructor ke andar boolean flag wahi galti hai jo `fee` ke andar flag thi.
+Constructors bhi bilkul methods ki tarah overload ho sakte hain. `Student(String)` aur `Student(String, int)` do alag constructors hain: `new Student("Meera")` pehle wale se match hokar year `1` set karta hai, jabki `new Student("Rahul", 3)` doosre wale se match hota hai, aur compiler arguments dekh kar khud chun leta hai. Ek hi constructor ke andar boolean flag laga kar alag kaam karwana wahi purani galti hai jo `fee` mein flag lagane par hui thi.
 
-Is chapter ki dono bodies `name` aur `year` assign karti hain. Woh dohrav jaan boojh kar hai. Agle chapter ka `this(...)` ek constructor ko doosre se call karta hai taaki assignments ek jagah rahein. `this` The this Keyword chapter mein seekhoge. Yeh chapter `this` nahi likhta. Parameter ke naam `studentName` aur `studentYear` rehte hain taaki woh fields ko na chhupayein.
+Is chapter mein dono constructors ke andar `name` aur `year` assign ho rahe hain, aur yeh dohrav jaan-boojh kar rakha gaya hai. Agle chapter (The this Keyword) mein aap `this(...)` se ek constructor ko doosre se call karna seekhoge taaki assignments ek hi jagah rahein. Abhi humne parameter ke naam bhi `studentName` aur `studentYear` rakhe hain taaki woh fields ke naam se na takrayein.
 
 | | Constructor | Method |
 | --- | --- | --- |
 | Kya hai | Block jo `new` fields shuru karne ke liye chalata hai | Block jise aap baad mein naam se call karte ho |
-| Syntax | `Student(String studentName, int studentMarks)` bina return type | `String line()` ya `void rename(String incoming)` |
-| Kab use karo | Values jo object ke paas janm pe hon | Kaam jo object ke maujood hone ke baad ho |
-| Speed ya memory | Har `new` pe ek baar | Har call pe |
-| Common pitfall | Aage `void` use method bana deta hai jise `new` chhod de, aur apna constructor khali default hata deta hai | Ummeed ki method sirf `new` likhne se chalegi |
+| Syntax | `Student(String studentName, int studentMarks)` bina return type ke | `String line()` ya `void rename(String incoming)` |
+| Kab use karo | Aisi values jo object ke paas bante waqt hi honi chahiye | Kaam jo object banne ke baad hota hai |
+| Speed ya memory | Har `new` par ek baar | Har call par |
+| Common pitfall | Aage `void` lagane se woh method ban jata hai jise `new` ignore kar deta hai, aur apna constructor likhne se khali default hatt jata hai | Yeh ummeed karna ki sirf `new` likhne se koi method chal jayegi |
 
-Kaun sa chunoon? Shuruaati values constructor mein rakho taaki adhura object bahar na nikle. Baad ke edits, jaise rename, methods rehte hain. Constructor ko report print karne ki jagah mat banao jab caller ne nahi manga. Siwaye pehle program ki `ready` line ke, jo order dikhati hai.
+Kaun sa chunna chahiye? Shuruaati values constructor mein rakho taaki adhura object bahar na ja sake, aur baad ke badlav jaise `rename` methods mein rakho. Constructor ke andar bina maange koi report print mat karo—siwaye pehle program ki us ek `ready` line ke, jo sirf execution order dikhane ke liye hai.
 
-Constructor methods call kar sakta hai. Woh methods tab chalti hain jab object ab bhi ban raha ho. Yeh chapter body ko assignments aur ek print tak rakhta hai. Adhe-set object pe kuch na chale. Jo fields aap assign nahi karte, unpe classes wale chapter ke defaults rehte hain: `0`, `false`, ya `null`.
+Constructor chahe toh doosre methods call kar sakta hai, lekin woh methods tab chalengi jab object abhi ban hi raha hoga. Isliye is chapter mein hum constructor ko sirf assignments tak rakhte hain taaki adhe-bane object par kuch na chale, aur jo fields aap assign nahi karte unmein wahi defaults (`0`, `false`, ya `null`) rehte hain.
 
 ## Example
 

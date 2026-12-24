@@ -9,37 +9,43 @@ template: concept
 
 ## Why it matters
 
-Abstraction wale chapter ne kaha tha ki caller ko action dikhe, steps nahi. Yeh chapter us idea ka pehla Java tool hai. Yeh idea ki doosri definition nahi. Ticket jo bina fare ke ban sake, bus pass aur metro pass dono `0` print karte hain. Counter kuch nahi leti. Shared line, naam plus fare, asli hai. Fare khud ek number nahi. Abstract method har child ko woh number dene pe majboor karti hai. Parent pe `new` mana hai, taaki aadha ticket constructor se bahar na nikle. Interviewer woh baant chahta hai: parent pe shared code, aur ek chhed jo child bhare. Asli job mein har ticket ki ek receipt line hoti hai. Fare sirf bus ya metro jaanta hai.
+Pichhle chapter mein humne dekha ki caller ko sirf action dikhna chahiye, andar ke steps nahi—**abstract class** Java mein us rule ko enforce karne ka pehla tool hai.
+
+Socho agar ek base `Ticket` class bina fare ke ban sake, to bus aur metro pass dono galti se `0` print kar sakte hain aur counter kuch charge nahi karega. Har ticket ki receipt line (`name + fare`) common hai, par asli fare sirf child (`BusTicket` ya `MetroTicket`) ko pata hai. `Ticket` aur `fare()` ko `abstract` banane se koi `new Ticket(...)` nahi kar paata, aur har concrete child ko apna `fare()` likhna hi padta hai.
+
+Interview mein yahi split poocha jaata hai: parent pe shared state aur logic, aur ek abstract contract jise child fill kare.
+
+Asli job mein yeh yahan dikhega: sabhi ticket types ke liye ek shared receipt formatter, jahan har concrete class apna pricing rule deti hai.
 
 ## Definition
 
-Abstract class woh parent hai jise aap construct nahi karte. Is type ka English naam abstract class hai. Woh fields, constructor, aur ordinary methods rakh sakti hai. Abstract method signature hai bina body. Har concrete child ko woh body likhni padti hai.
+**Abstract class** ek aisi parent class hai jiska object aap seedha `new` se nahi bana sakte. Ismein fields, constructors, aur normal concrete methods ho sakte hain, aur saath hi **abstract methods**—bina body wali signatures jinhein har concrete child class ko implement karna zaroori hota hai.
 
-Chhota example: `Ticket bus = new BusTicket("Meera")` ke baad `bus.line()` `Meera 25` print karta hai. `new Ticket("Meera")` compile nahi hota.
+Chhota example: `Ticket bus = new BusTicket("Meera");` ke baad `bus.line()` `Meera 25` print karta hai, jabki `new Ticket("Meera")` compile hi nahi hota.
 
 ## How it works
 
 ### Abstract type pe new nahi
 
-`abstract class Ticket` `new` ka nishana nahi ban sakti. Variable phir bhi `Ticket` ho sakta hai. Polymorphism wale chapter ne parent variable ko child pe point karte dikhaya. Woh ab bhi chalta hai: `Ticket bus = new BusTicket("Meera")`. Jo nahi chalta woh `new Ticket(...)` hai. Jo object maujood hai woh child hai. Variable ka type parent hai. Loop `line()` call kar sakti hai bina bus aur metro ko alag jaane.
+Aap `abstract class Ticket` pe `new` nahi chala sakte, lekin `Ticket` type ka variable banakar use child object pe point kar sakte ho: `Ticket bus = new BusTicket("Meera");`. Polymorphism ki tarah aapka loop `Ticket` references pe `line()` call kar sakta hai bina yeh jaane ki woh bus hai ya metro.
 
-Class abstract ho sakti hai jab har method ki body ho. `abstract class Gate` ke paas sirf `label()` hai. `new Gate("north")` phir bhi compile nahi hota. Use abstract tab mark karo jab type category ho. Woh cheez nahi jise aap haath mein pakdo. `new NorthGate("north")` object hai. Abstract ko sajaawat mat banao us class pe jise aap construct karte ho.
+Ek class tab bhi `abstract` ho sakti hai jab uske har method ki body likhi ho (jaise `abstract class Gate` jismein concrete `label()` hai)—jab parent sirf ek category dikhaye aur uska direct object banana galat ho.
 
 ### Chhed jo child bhare
 
-`abstract int fare();` ke baad semicolon hai. Braces nahi. `line()` concrete hai. Woh `name + " " + fare()` return karti hai. Jab `line` `BusTicket` pe chale, `fare()` child ki method hai. Yeh polymorphism wale chapter wala hi dispatch hai. Number `25` hai. `MetroTicket` pe `40` hai. Parent ek imaan daar return nahi likh sakta tha, kyunki dono fare alag hain. `fare` ko concrete chhod kar `0` return karna compile ho jata hai. Phir kuch charge nahi hota. Abstract us galti ko compile error bana deta hai us child pe jo method bhool jaaye.
+`abstract int fare();` ke end mein semicolon hota hai, `{}` body nahi. Wahin `line()` concrete hai aur `name + " " + fare()` return karta hai. Jab `bus.line()` chalta hai, tab dynamic dispatch `BusTicket` ka `fare()` (`25`) call karta hai, aur `metro.line()` pe `MetroTicket` ka (`40`). Agar `fare()` ko parent pe concrete chhod kar `0` return kar diya jaata, to koi child bhool jaane par bhi code compile hokar `0` charge karta—`abstract` us galti ko compile error bana deta hai.
 
-Jo child `fare` na likhe, use khud abstract hona padta hai. Concrete class, jise aap `new` kar sako, ko har abstract method ki body likhni padti hai jo inherit ho. `Ticket` ka constructor is maayne mein ab bhi chahiye ki children `super(name)` call karte hain. Abstract classes ke constructors ho sakte hain. Aap unpe `new` nahi karte. `super` se naam store hota hai. `name` yahan private nahi, taaki examples chhote rahein. Encapsulation ka niyam tab bhi lagta hai jab baad ki class field chhupaye. Is chapter ka point abstract method hai, `private` pe doosri baar nahi.
+Jo child saare inherited abstract methods implement na kare, use khud `abstract` mark karna padta hai. Aur haan—abstract class mein **constructor ho sakta hai** (`Ticket(String name)`), jise child classes `super(name)` se call karke shared fields set karti hain, bhale hi aap `new Ticket(...)` seedha na kar sakein. (Yahan example chhota rakhne ke liye `name` package-private hai; real code mein fields `private` rakho.)
 
 | | abstract class | concrete class |
 | --- | --- | --- |
-| Kya hai | Parent jisme shared code ho aur body missing ho sake | Class jise aap construct kar sako |
-| Syntax | `abstract class Ticket` aur `abstract int fare();` | `class BusTicket extends Ticket` jisme `fare` ki body ho |
-| Kab use karo | Har ticket ki line ho, aur fare sirf child jaane | Woh cheez jise aap sach mein `new` karo |
-| Speed ya memory | Abstract type ka khud koi object nahi | Har `new` pe ek object |
-| Common pitfall | `new Ticket(...)`, jo compile nahi hota | Concrete `fare` jo `0` de, taaki chhed bhara dikhe |
+| Kya hai | Parent jismein shared code aur optional abstract methods hon | Complete class jiska object `new` se ban sake |
+| Syntax | `abstract class Ticket` aur `abstract int fare();` | `class BusTicket extends Ticket` jo `fare()` likhe |
+| Kab use karo | Shared state/logic jahan ek step sirf child ko pata ho | Jiska object aap sach mein `new` se banate ho |
+| Speed ya memory | Abstract type ka khud koi direct instance nahi banta | Har `new` pe ek object allocate hota hai |
+| Common pitfall | `new Ticket(...)` likhna (compile nahi hota) | `abstract` ki jagah dummy `return 0;` likh dena |
 
-Aap kaun sa chuno? Shared fields aur asli body wali method abstract parent pe rakho. Jiska ek jawab na ho, fare, woh abstract hai. Bus aur metro concrete hain. Interface, jiska constructor aur instance fields nahi hote, agla chapter hai. Wahan seekhoge. Yeh chapter `interface` nahi likhta.
+Kaun sa chunoon? Shared fields, constructors, aur common logic `abstract` parent pe rakho, aur sirf child-specific behaviour ko `abstract` mark karo. (Agle chapter mein **interfaces** aayenge, jo bina constructors ya instance fields ke pure contracts hote hain.)
 
 ## Example
 

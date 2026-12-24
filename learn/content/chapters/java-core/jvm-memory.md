@@ -9,33 +9,33 @@ template: concept
 
 ## Why it matters
 
-Local `int` aur heap pe `Box` ek hi storage nahi hain. `final`, `finally`, aur `finalize` ko milana classic interview trap hai. `final` assignment ka rule hai. `finally` woh block hai jo phir bhi chalta hai. `finalize` woh method hai jise garbage collector shayad call kare. Aap use use nahi karte. Asli job mein: pass marks jo dubara assign na ho. Log ki line jo try ke baad print honi hi hai. Aur object jise collector tab le sake jab koi variable uski taraf na dikhaye.
+Local `int` aur heap pe bana `Box` ek hi tarah ki memory mein nahi rehte. `final`, `finally`, aur `finalize` ko aapas mein milana bhi ek classic interview trap hai. `final` assignment ka rule hai, `finally` woh block hai jo `try` ke baad hamesha chalta hai, aur `finalize` ek deprecated method hai jise garbage collector shayad call kare—aap ise kabhi use nahi karte. Asli job mein: ek pass mark jo dubara assign na ho sake, ek log line jo `try` ke baad print honi hi chahiye, aur ek object jise collector tab reclaim kar sake jab koi variable uski taraf point na kare.
 
 ## Definition
 
-Stack current call ke locals rakhta hai. Heap objects rakhta hai. Local int call ke saath rehta hai. Object heap pe rehta hai. Method return kare to local chala jata hai. Object tab tak rehta hai jab tak koi uski taraf na dikhaye. Garbage collection un heap objects ko wapas leta hai jin tak koi live reference nahi pahunch sakta. `final` ka matlab ek assignment hai. `finally` ka matlab `try` ke baad ka block hai. `finalize` close method nahi hai. Aap use free karne ke liye call nahi karte.
+Stack current method call ke local variables rakhta hai, jabki heap `new` se bane objects rakhta hai. Method return hote hi local variable khatam ho jata hai, lekin heap wala object tab tak rehta hai jab tak koi reachable reference uski taraf point kare. Garbage collection un heap objects ko wapas leta hai jin tak koi live reference nahi pahunch sakta. Alag se, `final` ka matlab hai sirf ek baar assignment, `finally` ka matlab hai `try` ke baad chalne wala block, aur `finalize` koi close method nahi hai jise aap memory free karne ke liye call karein.
 
-Chhota example: local `3` aur `Box` jiska field `3` hai, dono `3` print karte hain. Ek local hai. Ek field hai.
+Chhota example: ek local `3` aur ek `Box` jiska field `3` hai, dono `3` print karte hain—ek stack pe hai aur doosra heap pe.
 
 ## How it works
 
 ### Stack aur heap
 
-`int local = 3` `main` ke frame mein 3 rakhta hai. `new Box(3)` object ko heap pe allocate karta hai. Local variable `box` mein reference rakhta hai. `box.n` field padhta hai. Dono prints 3 hain. Woh ek hi 3 nahi hain. Field badalne se local nahi badalta. Sample dono mein se kisi ko nahi badalta.
+`int local = 3` likhne se `3` seedha `main` ke stack frame mein store hota hai. `new Box(3)` likhne se object heap pe allocate hota hai, aur `main` ke frame mein maujood local variable `box` uska reference rakhta hai. `local` aur `box.n` dono `3` print karte hain, par yeh alag-alag storage hai; `box.n` badalne se `local` nahi badlega.
 
-`main` return kare to frame pop hota hai. Local `int` uske saath jata hai. `Box` unreachable ho jata hai agar aur kuch uski taraf na dikhaye. Collector unreachable objects wapas leta hai. Woh us line pe nahi chalta jo aap chuno. Yeh sample `System.gc` call nahi karta. Jo test collector se print expect kare woh flake karta hai.
+Jab `main` return karta hai, to uska frame pop ho jata hai aur `local` uske saath chala jata hai. Agar koi aur variable `Box` ki taraf point nahi kar raha, to woh unreachable ho jata hai aur garbage collector use apne schedule pe wapas le sakta hai—aapki chuni hui kisi line pe nahi. Yeh sample `System.gc()` call nahi karta, kyunki woh sirf ek hint hai aur collector se output expect karne wale tests reliable nahi hote.
 
-Stack overflow out-of-memory error se alag failure hai. Jo recursion kabhi return na kare, frames bharti hai jab tak `StackOverflowError` na ho. Bahut saare live objects heap bharte hain jab tak `OutOfMemoryError` na ho. Yeh chapter dono mein se koi nahi chalata. Jo recursion return na kare woh demo nahi hai. Woh crash hai. Fix base case hai. Woh aapke methods ke saath hai. Us program ke saath nahi jo marne ke liye bana ho.
+Stack overflow aur out-of-memory error do alag failures hain. Jo recursion kabhi rukti nahi, woh stack frames bharti jati hai jab tak `StackOverflowError` na aa jaaye. Bahut saare live objects heap bhar dete hain jab tak `OutOfMemoryError` na aa jaaye. Yeh chapter dono ko run karke nahi dikhata, kyunki rukne wali na ho to woh recursion demo nahi balki crash hai; uska fix aapke method mein ek sahi base case hota hai.
 
-References frame mein rehte hain. Object heap pe rehta hai. `ArrayList` object hai. List variable reference hai. Variable clear karna yeh nahi ki collector chal gaya. Iska matlab hai aapne apna reference chhoda.
+Yaad rakho ki references stack frame mein rehte hain aur asli objects heap pe. `ArrayList` ek object hai aur list variable sirf uska reference hai. Variable ko clear ya `null` karne ka matlab yeh nahi ki collector chal gaya; iska matlab sirf itna hai ki aapne apna reference chhod diya.
 
 ### final, finally, finalize
 
-`final int pass = 40` ek assignment allow karta hai. Doosra `pass = 0` compile nahi hota. Sample 40 print karta hai aur dubara assign nahi karta. Variable pe `final` `finally` nahi hai. Class pe `final` ka matlab koi subclass nahi. Inheritance chapter pehle se yeh ek shabd ke roop mein dikha chuka hai. Yahan sample local hai.
+`final int pass = 40` sirf ek assignment allow karta hai, isliye doosri baar `pass = 0` likhne par code compile nahi hota. Class ke aage `final` lagane se subclass nahi ban sakti, jaisa inheritance chapter mein dikhaya tha; yahan yeh ek local variable ko lock karta hai.
 
-`try` try print karta hai. `finally` finally print karta hai. Catch nahi hai kyunki kuch throw nahi hota. `finally` phir bhi chalta hai. Exceptions chapter ne yeh us block ke liye sikhaya jo band hona hi hai. Wahi block woh line print karta hai jo dono taraf chahiye. `finally` se return mat karo. Wahan ka return us value ki jagah le leta hai jo try dena chahta tha.
+`try { ... } finally { ... }` mein `try` block `try` print karta hai aur `finally` block `finally` print karta hai. Bina `catch` ke aur bina kisi exception ke bhi `finally` bahar nikalte waqt zaroor chalta hai. `finally` ke andar se kabhi `return` mat karo, kyunki wahan ka `return` us value ko dabaa deta hai jo `try` bhejna chahta tha.
 
-`finalize` `Object` pe method hai. Collector object wapas lene se pehle use call kar sakta hai. Woh deprecated hai. Woh kabhi na chale. Woh uske baad chale jab aapko close chahiye tha. Woh try-with-resources ka badal nahi hai. Woh method nahi hai jise aap file free karne ke liye call karo. File chapter ne reader ko try-with-resources se band kiya. Woh tool hai. `finalize` woh shabd hai jise baaki do se milana nahi hai. Yeh chapter use override nahi karta. Call bhi nahi karta.
+`finalize` `Object` ka ek method hai jise collector object wapas lene se pehle call kar sakta hai, lekin yeh deprecated hai kyunki ho sakta hai yeh kabhi chale hi na ya bahut der se chale. Files ya readers band karne ke liye yeh `try-with-resources` ka badal bilkul nahi hai, isliye ise chhod do.
 
 | | stack | heap |
 | --- | --- | --- |

@@ -9,43 +9,43 @@ template: concept
 
 ## Why it matters
 
-Do students ek hi pair of variables pe nahi reh sakte. Doosri assignment pehli ki jagah le leti hai. Attendance list pehle wale ko bhool jati hai. Blueprint se do objects bante hain. Har object apna naam aur marks rakhta hai. Interviewer class aur object ka farak chahta hai. Woh yeh bhi chahta hai ki do objects fields share kyun nahi karte. Asli job mein ek order type hoti hai. Desk pe har order id ka alag object hota hai.
+Do students ka data ek hi pair of variables mein nahi reh sakta, kyunki doosri assignment pehle wale ki value overwrite kar deti hai aur list pehle student ko bhool jati hai. Class ek blueprint ki tarah kaam karti hai jisse aap alag-alag objects bana sakte ho, aur har object apna naam aur marks alag rakhta hai. Interview mein aksar class aur object ka farak poochha jata hai, aur yeh bhi ki do objects apne fields share kyun nahi karte. Asli job mein aap ek `Order` class banate ho, aur system mein aane wale har order id ke liye ek alag object banta hai.
 
 ## Definition
 
-Class ek blueprint hai. Object us blueprint se `new` karke bana ek asli cheez hai. Class fields aur methods batati hai. Object values rakhta hai. English mein inhe class aur object kehte hain.
+Class ek blueprint hai jo batati hai ki kisi cheez ke paas kaun se fields aur methods honge, jabki object us blueprint se `new` karke banaya gaya ek asli instance hai jo actual values store karta hai. English mein inhe class aur object kehte hain.
 
-Chhota example: `Student meera = new Student();` phir `meera.name = "Meera";` ek object bharta hai. Doosra `new Student()` alag object hai.
+Chhota sa example dekho: `Student meera = new Student();` likhne ke baad `meera.name = "Meera";` ek object ko bharta hai, aur doosra `new Student()` ek bilkul naya aur alag object banata hai.
 
 ## How it works
 
 ### new kya karta hai
 
-`new Student()` object maangta hai. Woh khali constructor chalata hai jo compiler likhta hai jab aap khud nahi likhte. Constructor likhna agle chapter mein seekhoge. Agle chapter ka naam Constructors hai. Yeh chapter wahi khali wala rakhta hai. Isliye `new Student()` legal hai. Fields apne defaults se shuru hote hain. Number field `0` se shuru hota hai. `boolean` `false` se shuru hota hai. `String` jaisa reference `null` se shuru hota hai. Wahi default array slot use karta hai.
+Jab aap `new Student()` likhte ho, toh Java memory mein ek naya object banata hai aur woh khali constructor chalata hai jo compiler khud likh deta hai jab aapne koi constructor na likha ho. Apna constructor likhna aap agle chapter (Constructors) mein seekhoge, isliye is chapter mein hum compiler ke khali constructor pe hi kaam kar rahe hain taaki `new Student()` valid rahe. Naye object ke saare fields apni default values se shuru hote hain: number fields `0` se, `boolean` `false` se, aur `String` jaise reference fields `null` se—bilkul waise hi jaise array ke slots shuru hote hain.
 
-Variable `meera` reference rakhta hai. Poora object nahi. `Student rahul = meera;` dono naam ek object pe point kara deta hai. Is chapter ke programs do `new` calls use karte hain taaki objects alag hon. `meera.marks = 90` ek object ka field likhta hai. `rahul.marks` `71` rehta hai.
+Dhyaan rakho ki variable `meera` poora object nahi rakhta, balki us object ka reference rakhta hai. Agar aap `Student rahul = meera;` likh doge, toh dono variables ek hi object ki taraf point karne lagenge. Is chapter ke programs do alag `new` calls use karte hain taaki dono objects alag rahein; `meera.marks = 90` likhne par sirf Meera ka field badalta hai aur `rahul.marks` ab bhi `71` hi rehta hai.
 
 ### Fields aur locals
 
-Field class pe declare hota hai. Woh tab tak rehta hai jab tak object rehe. Local variable method ke andar declare hota hai. Woh us call tak rehta hai. `rename` mein `String incoming` local hai. `Student` pe `name` field hai. Parameter `incoming` bhi local slot hai. Woh argument ki copy se shuru hota hai. Yeh Methods chapter ka rule hai. Method ki body use field mein copy karti hai: `name = incoming`. Parameter ka naam jaan boojh kar `name` nahi hai. Isliye is chapter ko `this` nahi chahiye. `this` yahan se do chapter baad seekhoge. Us chapter ka naam this hai.
+Field seedhe class ke andar declare hota hai aur jab tak object zinda rehta hai tab tak bana rehta hai, jabki local variable kisi method ke andar declare hota hai aur sirf us ek call tak hi rehta hai. `rename` method mein `String incoming` ek local parameter hai jo passed argument ki copy se shuru hota hai (yeh Methods chapter ka rule hai), jabki `Student` par `name` ek field hai. Method ki body is parameter ko `name = incoming` se field mein copy kar deti hai. Yahan parameter ka naam jaan-boojh kar `incoming` rakha gaya hai, `name` nahi, taaki humein abhi `this` keyword ki zaroorat na pade—`this` aap yahan se do chapter baad The this Keyword mein seekhoge.
 
-Instance method, `line` ya `rename`, ek object pe chalti hai. Call `meera.line()` Meera ke fields padhti hai. `rahul.line()` Rahul ke fields padhti hai. Method ka code har object ke paas copy nahi hota. Code class pe hai. Jo fields woh dekhti hai, woh object ke hain. `main` ab bhi `static` hai. Uska apna object nahi. Isliye woh object banati hai aur phir us object pe method call karti hai. `main` se bina object `line()` call karna compile nahi hota. Fix programs mein jo `new` dikhta hai wahi hai.
+Ek instance method, jaise `line` ya `rename`, hamesha kisi ek object par chalti hai. `meera.line()` call karne par Meera ke fields padhe jate hain, aur `rahul.line()` call karne par Rahul ke. Method ka code har object ke liye alag se copy nahi hota, balki class par hi rehta hai, lekin woh jis object ke dot ke pehle laga hai usi ke fields dekhta hai. Kyunki `main` ek `static` method hai, uska apna koi object nahi hota, isliye `main` se bina object banaye seedhe `line()` call karna compile nahi hoga. Iska sahi tarika yahi hai ki pehle `new` se object banao aur phir us par method call karo.
 
 | | Field | Local variable |
 | --- | --- | --- |
-| Kya hai | Har object pe ek slot | Ek method call ke andar slot |
-| Syntax | Class pe `String name;` | Method pe `String incoming` |
-| Kab use karo | Data jo card ko call ke baad bhi rakhna hai | Sirf is call ki scratch value |
-| Speed ya memory | Object ke saath rehti hai | Call return pe chhoot jati hai |
-| Common pitfall | Do objects se ek naam share karne ki ummeed | Ummeed ki `incoming` `main` mein ab bhi hai |
+| Kya hai | Har object par ek slot | Ek method call ke andar ka slot |
+| Syntax | Class par `String name;` | Method par `String incoming` |
+| Kab use karo | Aisa data jo call khatam hone ke baad bhi object ko yaad rakhna hai | Sirf us ek call ke liye temporary value |
+| Speed ya memory | Object ke saath rehti hai | Call return hote hi khatam ho jati hai |
+| Common pitfall | Yeh ummeed karna ki do objects ek hi naam share karenge | Yeh samajhna ki `incoming` `main` mein bhi milega |
 
-Kaun sa chunoon? Naam jo object ko yaad rakhna hai, field hai. `rename` ke dauran ka temporary shabd local hai. Do students ko do objects chahiye. `main` ke ek pair of locals mein do writes kaafi nahi.
+Kaun sa chunna chahiye? Jo value object ko method khatam hone ke baad bhi yaad rakhni hai woh field hoti hai, aur jo temporary value sirf `rename` chalte waqt chahiye woh local variable hoti hai. Do students ka data rakhne ke liye do alag objects chahiye, na ki `main` ke ek hi pair of local variables ko baar-baar overwrite karna.
 
 ### Yeh chapter kya chhodta hai
 
-Fields yahan `main` ko dikhte hain. Pehle programs unhe set karte hain. Unhe methods ke peeche chhupana Encapsulation chapter hai. `private` wahan seekhoge. Yeh chapter field ko `private` nahi karta. Constructor bhi nahi likhta. Method `rename` setter ki pehli shakal hai. Object apna field tab badalta hai jab aap use call karte ho.
+Is chapter mein fields `main` ko seedhe dikhte hain taaki shuruaati programs unhe aasani se set kar sakein. Unhe `private` bana kar methods ke peeche chhupana aap Encapsulation chapter mein seekhoge. Is chapter mein humne na toh kisi field ko `private` kiya hai aur na hi koi constructor likha hai. `rename` method ek setter ki shuruaati shakal hai, jise call karne par object apna field khud update karta hai.
 
-`null` naam print karne se apne aap throw nahi hota. `System.out.println(card.name)` shabd `null` print karta hai. Concatenation bhi wahi karti hai. Khali object pe `name + " " + marks` text `null 0` hai. Us `null` pe method call, jaise `card.name.length()`, throw karti hai. Woh call programs mein nahi hai.
+Agar kisi field mein `null` ho toh use print karne se error nahi aata; `System.out.println(card.name)` bas shabd `null` print kar deta hai. Concatenation bhi aise hi kaam karti hai, isliye khali object par `name + " " + marks` text `"null 0"` ban jata hai. Haan, agar aap us `null` reference par koi method call karoge, jaise `card.name.length()`, toh exception throw hoga—isliye hamare programs aisi call nahi karte.
 
 ## Example
 

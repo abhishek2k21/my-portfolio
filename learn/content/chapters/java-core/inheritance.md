@@ -9,45 +9,45 @@ template: concept
 
 ## Why it matters
 
-Staff card aur student card dono ko naam chahiye. Dono ko `label` bhi chahiye. `label` ko doosri class mein copy karoge to agla sudhaar ek file mein lagega. Doosri file purani reh jaayegi. Ek hi naam do format mein print ho sakta hai. `extends` us method ko ek jagah rakhta hai. Child sirf naya hissa jodta hai, jaise desk. Interviewer `super` poochta hai. Woh yeh bhi poochta hai ki constructors inherit nahi hote. Asli job mein staff pass ko wahi naam wala check dena padta hai jo baaki har pass deti hai.
+Staff card aur student card dono ko ek `name` aur `label()` method chahiye. Agar aap `label()` ko doosri class mein copy kar doge, toh agla fix sirf ek file mein lagega aur doosri file purani reh jayegi. `extends` us shared method ko ek hi jagah rakhta hai, jabki child class sirf apni nayi cheez (jaise `desk`) jodti hai. Interview mein aksar `super` ke baare mein aur yeh poochha jata hai ki constructors inherit kyun nahi hote. Asli job mein ek staff pass ko bhi wahi naam check dena padta hai jo baaki har pass deta hai.
 
 ## Definition
 
-Child class parent ki ek khaas qism hoti hai. Is relationship ka English naam inheritance hai. Aap `extends` likhte ho. Child ko parent ke methods mil jaate hain. Child apne fields jod sakta hai. Parent ke constructors child ko nahi milte.
+Inheritance mein ek child class `extends` keyword ke zariye parent class ka ek khaas (specific) type banti hai. Child ko parent ke methods mil jate hain aur woh apne fields jod sakta hai, lekin parent ke constructors child ko nahi milte. English mein ise inheritance kehte hain.
 
-Chhota example: `new StaffCard("Meera", "gate")` ke baad `label()` `Meera` print karta hai. `label` `MessCard` pe likha hai. `StaffCard` use call karti hai.
+Chhota sa example: `new StaffCard("Meera", "gate")` ke baad `label()` call karne par `"Meera"` print hota hai—bhale hi `label` `MessCard` par likha hai, `StaffCard` use seedhe call kar sakta hai.
 
 ## How it works
 
 ### extends aur super
 
-`class StaffCard extends MessCard` yeh kehta hai ki staff card ek mess card hai. `label()` parent pe ek baar likha hai. Child use call karti hai. Dobara nahi likhti.
+`class StaffCard extends MessCard` batata hai ki staff card ek tarah ka mess card hi hai. Kyunki `label()` parent par ek baar likha hai, child use bina dobara likhe seedhe call kar sakta hai.
 
-`MessCard` pe `name` `private` hai. Yeh encapsulation wale chapter ka niyam hai. Child `name` seedha nahi padh sakta. Woh `label()` call karta hai. Parent field rakhta hai. Method behaviour deti hai. Yahi method ka kaam hai.
+Dhyaan rakho ki `MessCard` par `name` `private` hai (Encapsulation chapter ke niyam se), isliye child `name` ko seedhe nahi padh sakta aur use `label()` call karna padta hai. Parent field ko chhupa kar rakhta hai aur method behaviour provide karta hai.
 
-Parent ka constructor `MessCard(String name)` hai. Khali constructor nahi hai. Aapne naam wala constructor likha, isliye default hat gaya. Constructors inherit nahi hote. `new StaffCard("Meera")` isliye compile nahi hota ki parent naam se ban sakta hai. Child ko apna constructor likhna padta hai.
+Parent ka constructor `MessCard(String name)` hai, aur usmein koi khali constructor nahi hai kyunki naam wala constructor likhne se default constructor hatt gaya tha. Kyunki constructors inherit nahi hote, `new StaffCard("Meera")` sirf isliye compile nahi hoga ki parent naam se ban sakta hai—child ko apna constructor khud likhna padta hai.
 
-Pehli line `super(name)` honi chahiye. Yeh parent ka constructor chalati hai. Uske baad child `desk` set karti hai. `super(...)` se pehle koi statement compile nahi hoti. Yahi pehli-line wala niyam `this(...)` ka bhi tha. Aap kuch na likho to compiler `super()` daal deta hai. `super()` khali parent constructor dhoondhega. Woh yahan hai nahi. Isliye `super(name)` aap khud likhte ho.
+Child constructor ki sabse pehli line `super(name)` honi chahiye, jo parent ka constructor chalati hai aur uske baad child `desk` set karta hai. Bilkul `this(...)` ki tarah, `super(...)` se pehle koi bhi statement likhne par code compile nahi hoga. Agar aap kuch nahi likhte, toh compiler khud bina arguments wala `super()` daal deta hai, jo yahan fail ho jayega kyunki `MessCard` mein khali constructor nahi hai.
 
-`this(...)` aur `super(...)` dono pehli line ki calls hain. Ek constructor inme se ek use karta hai. Dono nahi. Yeh chapter `super` use karta hai, kyunki parent ko chalna hai. Child saath mein `this` se chain nahi karti.
+Kyunki `this(...)` aur `super(...)` dono pehli line par hi aate hain, ek constructor dono mein se sirf ek hi use kar sakta hai. Is chapter mein hum `super(name)` use karte hain taaki parent pehle chal sake.
 
 ### Is-a, has-a nahi
 
-Staff card mess card hai. Isliye `extends` yahan sahi hai. Desk ka naam woh cheez hai jo card ke paas hai. Woh field hai: `String desk`. Yeh `String` ki subclass nahi. Sirf ek method lene ke liye `extends` likhna galat hai, jab child sach mein parent na ho. Do alag types jud jaate hain. `MessCard` ka badlav phir har child pe aata hai. Us child pe bhi aata hai jo sirf ek helper chahta tha.
+Ek staff card *is a* mess card (ek tarah ka mess card hai), isliye yahan `extends` bilkul sahi baithta hai. Iske ulta, `desk` ka naam card ke paas *has a* (ek field) hai: `String desk;`, na ki `String` ki subclass. Sirf ek method udhaar lene ke liye `extends` lagana galat hai jab child sach mein parent type na ho—isse do alag-alag classes jud jati hain aur `MessCard` mein kiya gaya har badlav us child par bhi asar daalta hai.
 
 | | extends | field |
 | --- | --- | --- |
-| Kya hai | Child parent type hai aur uske methods leta hai | Object doosri value rakhta hai |
+| Kya hai | Child parent type hota hai aur uske methods leta hai | Object ke andar ek doosri value rakhi hoti hai |
 | Syntax | `class StaffCard extends MessCard` | Class ke andar `String desk;` |
-| Kab use karo | Staff card wahan kaam kare jahan mess card kaam kare | Desk, ginti, ya note jo card sirf rakhe |
-| Speed ya memory | Ek object, parent ke fields usi ke andar | Ek field, parent constructor nahi |
-| Common pitfall | Ek method copy karne ke liye extend karna jab child woh cheez na ho | `super(name)` bhoolna jab parent ka khali constructor na ho |
+| Kab use karo | Jab staff card wahan chalna chahiye jahan mess card chalta hai | Desk, ginti, ya note jo card bas apne paas rakhta hai |
+| Speed ya memory | Ek object, jiske andar parent ke fields hote hain | Ek field, koi parent constructor call nahi |
+| Common pitfall | Sirf ek method copy karne ke liye extend karna jab child woh cheez na ho | `super(name)` bhoolna jab parent ke paas khali constructor na ho |
 
-Aap kaun sa chuno? Agar aap keh sakte ho "staff card mess card hai", `extends` likho. Parent ke arguments ke saath `super` call karo. Agar aap keh sakte ho "card ke paas desk hai", field use karo. Ek shabd jodne ke liye `String` extend mat karo.
+Kaun sa chunna chahiye? Agar aap keh sakte ho "staff card ek mess card hai", toh `extends` likho aur parent ke arguments ke saath `super` call karo; agar aap kehte ho "card ke paas ek desk hai", toh field use karo.
 
-Do child objects parent ke fields share nahi karte. `name` private hai. Yeh instance field hai, `static` nahi. Meera ka card aur Aman ka card alag `super` chalate hain. Har call apna naam deti hai. Har card pe `label()` usi object ka naam deta hai. Static wale chapter mein ek shared slot tha. Inheritance fields ko static nahi banata.
+Dhyaan rakho ki do child objects parent ke instance fields share nahi karte. `name` bhale hi inherit hua ho, woh ab bhi ek instance field hai (`static` nahi), isliye Meera ka card aur Aman ka card apna-apna `super` chalate hain aur `label()` har object ka apna naam deta hai.
 
-`label` ki jagah child wala version likhna overriding hai. Woh agle chapter mein aayega. Yeh chapter `full()` jodta hai. Woh parent ka `label` call karta hai. Doosra `label` nahi likhta.
+`label` ko child ke andar apne naye version se badalna overriding kehlata hai, jo aap agle chapter (Polymorphism) mein seekhoge. Is chapter mein `StaffCard` sirf `full()` jodta hai jo parent ke `label()` ko call karta hai.
 
 ## Example
 

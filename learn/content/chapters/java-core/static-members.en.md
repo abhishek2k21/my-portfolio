@@ -9,29 +9,29 @@ template: concept
 
 ## Why it matters
 
-A gate that stores the current student in one `static` name forgets Meera the moment Rahul arrives. Both visitors share that single slot. The second write replaces the first. The log shows only Rahul. A count of people inside is the opposite case. One number for the whole gate is what you want. Interviewers ask which data belongs on the class, and why a `static` method cannot see `this`. Where you'll see this in a real job: a counter of open requests, not the name of the user who sent one.
+A gate that stores the current student in a single `static` name forgets Meera the moment Rahul arrives, because both visitors share that one slot and the second write overwrites the first. A count of people inside is the exact opposite case, where you actually want one shared number for the entire gate. Interviewers often ask which data belongs on the class versus the object, and why a `static` method cannot access `this`. Where you'll see this in a real job: a shared counter of open requests, never the name of the specific user who sent one.
 
 ## Definition
 
-A `static` member belongs to the class, not to one object. There is one `static` field, however many objects `new` makes. A `static` method runs without an object, so it has no `this`. The English term is `static`.
+A `static` member belongs to the class itself rather than to any individual object. There is only one copy of a `static` field no matter how many objects `new` creates, and a `static` method runs without an object, so it has no `this`. The English term is `static`.
 
-Tiny example: after three `enter` calls, `Visitor.inside` is `3`, and `b.name` is still `Rahul`.
+For example, after three `enter` calls, `Visitor.inside` becomes `3`, while `b.name` remains `"Rahul"`.
 
 ## How it works
 
 ### One slot
 
-`static int inside` is created when the class loads. That means Java remembers the class for the first time, before any `new`. Its default is `0`, the same default an instance `int` has on a new object. `static String current` starts as `null`. Every object reads and writes that one slot. `a.enter()` does `inside = inside + 1`. `b.enter()` adds to the same `inside`. Three enters print `3` whether you ask `Visitor.inside` or `a.inside`.
+A `static` field like `static int inside` is created when Java loads the class for the first time, before any `new` is called. Its default value is `0` (just like an instance `int`), while `static String current` starts as `null`. Every object reads and writes that single shared slot: `a.enter()` increments `inside`, and `b.enter()` adds to the exact same `inside`, so three enters print `3` whether you check `Visitor.inside` or `a.inside`.
 
-`a.inside` compiles and is the usual trap. It looks like a field of `a`. It is not. Rahul's object does not have its own `inside`. Prefer `Visitor.inside` so the code says the class. The instance field `name` is different. `a.name` is Meera and `b.name` is Rahul because each `new` allocated a `name`.
+Although `a.inside` compiles, it is a common trap because it looks like `inside` belongs to `a`, when Rahul's object does not actually own its own `inside`. Always prefer `Visitor.inside` so the code clearly shows it belongs to the class. By contrast, the instance field `name` is allocated separately on each `new`, so `a.name` stays `"Meera"` and `b.name` stays `"Rahul"`.
 
-The methods chapter put `static` on helpers because `main` had no object. That word now has the real meaning. `main` is `static` because the JVM calls it with no object in hand. The JVM is the program that runs your class file. A helper that only needs its arguments can stay `static`. A helper that needs an object's fields should be an instance method, or a `static` method that receives the object.
+In the Methods chapter, we put `static` on helper methods simply because `main` had no object, and now you can see why: `main` is `static` because the JVM (the program that runs your class file) calls it before any object exists. A helper that only depends on its arguments can stay `static`, whereas one that needs an object's fields should either be an instance method or a `static` method that takes the object as a parameter.
 
 ### No this
 
-A `static` method has no `this`. `return name;` inside `shout` does not compile, because `name` is an instance field and the method does not know which visitor you mean. The fix is to pass the object: `static String shout(Visitor card) { return card.name; }`. The call is `Visitor.shout(card)`. An instance method can read `static` fields, which is what `enter` does. A `static` method cannot read instance fields unless you hand it an object.
+Because a `static` method has no `this`, writing `return name;` inside `shout` will not compile—`name` is an instance field and the method has no idea which visitor you mean. The fix is to pass the object explicitly: `static String shout(Visitor card) { return card.name; }`, called as `Visitor.shout(card)`. While an instance method like `enter` can freely read and update `static` fields, a `static` method cannot touch instance fields unless you hand it an object reference.
 
-Do not store the current user in a `static` field. `Desk.current = "Meera"` then `Desk.current = "Rahul"` leaves only Rahul. The first name is gone. That program is the bug, printed on purpose. The fix is the `name` field on `Visitor`, one per object, which `GateCount` already uses. A `static` field is for data there is only one of: the count, a limit, a constant. `final` means the value cannot change. That was the variables chapter. `static final` together is the usual shape of a shared constant. The count in this chapter stays mutable because it changes. Mutable means it can change.
+Never store the current user in a `static` field. Setting `Desk.current = "Meera"` and then `Desk.current = "Rahul"` erases Meera completely—our second program prints that bug on purpose. The fix is an instance field `name` on `Visitor` (one per object), as `GateCount` does. Reserve `static` fields for values that truly have only one copy across the class, such as a count, a limit, or a shared constant (`static final`, where `final` means the value cannot change). Our `inside` counter stays mutable (meaning it can change) because it updates as visitors enter.
 
 | | static field | instance field |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Do not store the current user in a `static` field. `Desk.current = "Meera"` then
 | Performance or memory | One slot, however many objects | A slot per `new` |
 | Common pitfall | The current user's name, which the next user overwrites | Reading `a.inside` and believing `a` owns that number |
 
-Which one should you pick? If two objects should be allowed to differ, the data is an instance field. If the whole class shares one number, it is `static`. A user, an order, or a student name is never that shared slot.
+Which one should you pick? Whenever two objects need to hold different values, use an instance field; whenever the entire class shares a single value, make it `static`. A user, an order, or a student's name should never live in a shared `static` slot.
 
 ## Example
 

@@ -9,41 +9,41 @@ template: concept
 
 ## Why it matters
 
-Public balance wala card kisi bhi line ko `-10` likhne deta hai. Phir balance negative dikhta hai. Kisi method ko mana karne ka mauka nahi mila. `private` field band karta hai. Method `add` hi darwaza hai. Woh negative top-up ko chhod deti hai. Interviewer setter mein woh niyam chahta hai. Akela keyword nahi. Asli job mein marks 0 aur 100 ke beech rehne chahiye, chahe form 140 bheje.
+Agar kisi card ka balance `public` ho, toh koi bhi line seedhe `-10` likh kar wallet ko negative kar sakti hai aur kisi method ko ise rokne ka mauka hi nahi milega. Field ko `private` karne se seedha access band ho jata hai, aur `add` akela darwaza ban jata hai jo negative top-up ko ignore kar sakta hai. Interview mein sirf `private` keyword nahi, balki setter ke andar rakha gaya validation rule poochha jata hai. Asli job mein, exam marks hamesha 0 aur 100 ke beech rehne chahiye, chahe koi form `140` hi kyun na bhej de.
 
 ## Definition
 
-Object ka data andar rehta hai. Bahar methods use karti hain. Field `private` hai. Method likhne se pehle niyam check karti hai. English mein ise encapsulation kehte hain.
+Encapsulation ka matlab hai object ke data ko `private` fields ke andar chhupa kar rakhna aur bahar ke code ko sirf un methods ke zariye badlav karne dena jo likhne se pehle rules check karein. English mein ise encapsulation kehte hain.
 
-Chhota example: wallet `100` se khulta hai, `add(40)` chalti hai, `add(-10)` kuch nahi karti, aur `getBalance()` `140` deta hai.
+Chhota sa example: agar wallet `100` se khulta hai aur aap `add(40)` ke baad `add(-10)` call karte ho, toh `-10` kuch nahi badalta aur `getBalance()` `140` return karta hai.
 
 ## How it works
 
 ### private taala hai, idea nahi
 
-`private int balance` sirf `Wallet` ke andar ka code padh aur likh sakta hai. `main` doosri class hai, chahe file wahi ho. `card.balance = -10` compile nahi hota. Classes wale chapter ne fields khule chhode the taaki pehle objects dikh sakein. Woh arzi darwaza tha. Yeh chapter use band karta hai.
+`private int balance` ko sirf `Wallet` class ke andar ka code hi padh aur likh sakta hai. Bhale hi `main` usi file mein ho, woh ek alag class hai, isliye `card.balance = -10` compile nahi hoga. Classes wale chapter mein humne fields khule chhode the taaki shuru mein objects ko samajhna aasan ho, aur ab hum woh darwaza band kar rahe hain.
 
-Private field jiska setter jo bhi mile assign kar de, wahi likhai ka lamba raasta hai. Encapsulation method ke andar ka niyam hai. `add` turant return karti hai jab `rupees < 0`. Field nahi badalta. Constructor negative opening ko waisa hi treat karta hai. Woh `0` store karta hai. Marks boolean use karte hain. `setMarks` `false` return karti hai aur purani value chhod deti hai jab number `0` se `100` ke bahar ho. Caller mana dekh sakta hai. Wallet pe chup `return` kaafi hai jab caller ko flag nahi chahiye. Woh shakal chuno jo sawal se mile.
+Lekin field ko `private` karke aisa setter likhna jo har value bina soche assign kar de, sirf wahi purani galti karne ka lamba tarika hai. Asli encapsulation method ke andar ke rule mein hai: `add` turant return kar deta hai jab `rupees < 0` ho taaki balance na badle, aur constructor bhi negative opening balance ko `0` kar deta hai. `Subject` mein `setMarks` ek boolean (`false`) return karta hai aur purane marks ko wahi rehne deta hai jab number `0` se `100` ke bahar ho, taaki caller ko pata chale ki value reject hui hai. Jab caller ko flag ki zaroorat na ho toh `Wallet` ki tarah chup-chaap `return` kar dena bhi kaafi hai.
 
-`getBalance` `int` return karti hai. Caller ko number ki copy milti hai. Yeh Methods chapter wala pass-by-value hai. Call ke baad local `int` badalne se field nahi badalta. Number ke liye yeh safe hai. Getter jo mutable builder de, andar ka hissa bahar de deta hai. Mutable ka matlab badal sakta hai. Yeh chapter `int` aur `String` return karta hai. `String` edit nahi hota. `name` return karne se caller field ke characters nahi likh sakta.
+`getBalance()` `int` return karta hai, jismein caller ko number ki ek copy milti hai (Methods chapter wala pass-by-value rule), isliye call ke baad apna local `int` badalne se field par koi asar nahi padta. `int` aur `String` dono return karna safe hai kyunki `String` ke characters ko bhi caller edit nahi kar sakta; iske ulta, agar koi getter mutable builder object return kare, toh woh andar ka state bahar expose kar dega.
 
 ### Public kya rehta hai
 
-Class dikhai de sakti hai. Constructor call ho sake, warna `new Wallet(100)` nahi likh sakte. Jo methods bahar use kare, woh bina `private` rehti hain: `add`, `getBalance`, `setMarks`, `line`. `private` method woh helper hoti jo sirf class call kare. Is chapter ko uski zaroorat nahi. Field pe `private` woh hissa hai jo maayne rakhta hai.
+Class khud, uska constructor (taaki `new Wallet(100)` chal sake), aur bahar use hone wale methods (`add`, `getBalance`, `setMarks`, `line`) bina `private` ke rehte hain. Aap chahein toh sirf class ke andar kaam aane wale helper methods ko `private` bana sakte hain, halanki is chapter mein uski zaroorat nahi hai.
 
-File ki doosri classes bahar hain. `MessAccount` `balance` ka naam nahi le sakti. Woh `getBalance` call karti hai. Agla chapter Inheritance hai. Woh `extends` jodega. Child bhi parent ka `private` field nahi dekhta. `protected` packages ke saath aata hai. Woh Packages aur access chapter hai. Yeh chapter `private` use karta hai aur `extends` nahi likhta.
+Ek hi file ki doosri classes bhi bahar ki classes hi maani jati hain, isliye `MessAccount` seedhe `balance` nahi padh sakti aur use `getBalance()` call karna padta hai. Agle chapter (Inheritance) mein aap `extends` seekhoge, aur wahan bhi child class parent ka `private` field nahi dekh sakti—`protected` ke baare mein aap Packages aur Access chapter mein padhoge.
 
 | | public field | private field aur method |
 | --- | --- | --- |
-| Kya hai | Koi bhi class slot likh sakti hai | Sirf class slot likhti hai, method se |
+| Kya hai | Koi bhi class slot likh sakti hai | Sirf class khud slot likhti hai, method ke zariye |
 | Syntax | `card.marks = 140;` | `paper.setMarks(140)` false deta hai |
-| Kab use karo | Lagbhag kabhi nahi, jab niyam maujood ho | Balance, score, naam jise object bachaye |
-| Speed ya memory | Ek likhai | Ek call, aur check |
-| Common pitfall | `140` store ho jata hai aur asli score dikhta hai | Setter jo kuch bhi assign kare, isliye private ne kuch nahi badla |
+| Kab use karo | Lagbhag kabhi nahi, jab koi rule maujood ho | Balance, score, ya naam jise object ko bachana ho |
+| Speed ya memory | Ek write | Ek call, aur check |
+| Common pitfall | `140` store ho jata hai aur asli score jaisa dikhta hai | Aisa setter jo kuch bhi assign kar de, jisse private ka fayda khatam ho jaye |
 
-Kaun sa chunoon? Agar galat value chipakni nahi chahiye, field `private` hai aur method use mana karti hai. Public field mana nahi kar sakta. Field `private` karke setter mein andha assign karna wahi chhed hai, zyada typing ke saath.
+Kaun sa chunna chahiye? Jab galat value ko andar aane se rokna ho, toh field ko `private` rakho aur method mein rule lagao. Field ko `private` karke setter mein bina check ke assign kar dena wahi purana chhed khula chhodna hai, bas zyada typing ke saath.
 
-Static wale chapter ki ginti class ka slot reh sakti hai. User ka balance nahi reh sakta. Encapsulation `static` ki jagah nahi leta. Woh bahar walon ko ek object ka niyam todne se rokta hai. `GateCount` ne `inside` jaan boojh kar khula chhoda taaki ginti dikhe. Balance us tarah ka number nahi.
+Static wale chapter ka counter class ka ek shared slot reh sakta hai, lekin kisi user ka balance nahi. Encapsulation `static` ki jagah nahi leta; woh bahar ke code ko ek object ke rules todne se rokta hai.
 
 ## Example
 

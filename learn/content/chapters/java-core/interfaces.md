@@ -9,39 +9,45 @@ template: concept
 
 ## Why it matters
 
-Abstraction wale chapter ne interface ko doosra tool kaha aur wahi ruka. Yeh chapter woh contract hai. Bus ticket ke paas fare hai. Uske paas label bhi hai. Yeh do vaade hain. Yeh fields se bhara ek parent nahi. Agar dono vaade abstract classes hon, ticket dono ko extend nahi kar sakta. Class ka ek parent hota hai. Woh dono interfaces implement kar sakta hai. Gate ticket ko `Payable` ki tarah pakad sakti hai bina yeh jaane ki woh `Named` bhi hai. Interviewer woh baant chahta hai. Woh yeh bhi chahta hai ki interface ka field asal mein kya hai. Asli job mein payment call ko sirf `fare()` chahiye. Woh bus ticket aur baad ka koi card share kar sake jo ticket ho hi nahi.
+Ek bus ticket mein `fare()` bhi hota hai aur `label()` bhi—yeh do alag capabilities hain, fields se bhara ek bada parent class nahi. Kyunki Java mein ek class sirf **ek** parent ko `extends` kar sakti hai, dono ko abstract class banane par ticket dono ko inherit nahi kar paayega.
+
+**Interfaces** ke saath ek hi class `Payable` aur `Named` dono ko implement kar sakti hai—jisse payment service kisi bhi `Payable` (chahe bus ticket ho ya gift card) ko handle kar sakti hai bina baaki details jaane.
+
+Interview mein `abstract class` vs `interface`, `default` methods, aur interface ke andar likha field asal mein kya hota hai (`public static final`)—yeh sab poocha jaata hai.
+
+Asli job mein yeh yahan dikhega: ek payment module jise sirf `Payable.fare()` chahiye aur jo alag-alag classes pe kaam karta hai.
 
 ## Definition
 
-Interface methods ke naam ka contract hai. Is type ka English naam interface hai. Class contract `implements` karti hai aur bodies likhti hai. Interface construct nahi hota. Interface type ka variable kisi bhi class pe point kar sakta hai jo use implement kare.
+**Interface** method signatures ka ek pure contract hai. Ek class `implements` keyword se us contract ko sign karti hai aur un methods ki body likhti hai. Interface ko `new` se instantiate nahi kiya ja sakta, aur interface type ka variable kisi bhi implementing class ke object pe point kar sakta hai.
 
-Chhota example: `bus.fare()` `25` hai, `bus.label()` `bus` hai, aur `bus.slip()` `fare 25` hai. `slip` default method se aata hai.
+Chhota example: `bus.fare()` `25` deta hai, `bus.label()` `"bus"` deta hai, aur `bus.slip()` ek `default` method se `"fare 25"` deta hai.
 
 ## How it works
 
 ### implements, aur public
 
-Interface ki method public hoti hai. Class mein kamzor method mat likho. `public` ke bina `int fare()` implementation ki tarah compile nahi hoti. Class ki method doosri classes se chhupi rehti hai. Contract kehta hai koi bhi call kar sake. Programs `public int fare()` likhte hain. Interface khud shabd `public` chhod sakta hai. Woh maan liya jata hai.
+Interface ke har method pe `public` implicit hota hai, isliye implementing class mein method ko **`public` likhna zaroori hai**—bina `public` ke `int fare()` visibility kam kar deta hai aur compile nahi hota.
 
-Class ek class extend karti hai. Woh kai interfaces implement kar sakti hai. `BusTicket implements Payable, Named` legal hai. `extends Ticket` aur `extends Gate` saath legal nahi. Wahi limit hai jis wajah se fare ka vaada abstract class se hata jab doosra vaada aaya. Abstract class sahi parent rehti hai jab fields aur constructor chahiye. `Ticket` ne naam store kiya aur `super` chalaya. `Payable` dono nahi rakhta. Woh sirf `fare()` maangta hai.
+Ek class sirf **ek** class ko `extends` kar sakti hai, par **kai** interfaces ko `implements` kar sakti hai (`class BusTicket implements Payable, Named`). Jab shared instance fields aur constructor (`super(...)`) chahiye tab abstract class lo; jab alag-alag classes ke beech ek capability share karni ho tab interface lo.
 
-`Payable card = new BusTicket()` wahi polymorphism hai jo parent variable ka tha. `card.fare()` aur `card.slip()` compile hote hain, kyunki woh `Payable` pe hain. `card.label()` us variable pe compile nahi hota, kyunki `label` `Named` pe hai, `Payable` pe nahi. Object ke paas dono hain. Variable ek contract dekhta hai. Program mein cast nahi.
+Parent variable ki tarah `Payable card = new BusTicket();` mein bhi polymorphism chalta hai: `card.fare()` aur `card.slip()` compile hote hain kyunki woh `Payable` pe hain, par `card.label()` compile nahi hoga kyunki `label()` `Named` pe hai.
 
 ### default aur constant
 
-`default` method ki body interface pe hoti hai. `slip()` `"fare " + fare()` return karti hai. Jo class `slip` na likhe, uske paas phir bhi hai. Apni `slip` tab likho jab us ticket ka vakya alag hona chahiye. Default isliye hai taaki chhota shared vakya abstract class pe majboor na kare. Yeh user state ke fields chhupane ki jagah nahi. Static wale chapter ne pehle hi kaha tha user ka naam ek shared slot mein nahi hota.
+`default` method interface pe ek chhoti body dene ki suvidha deta hai (jaise `default String slip() { return "fare " + fare(); }`), jisse implementing classes use bina dubara likhe inherit kar leti hain (aur zaroorat ho to override kar sakti hain).
 
-Interface ka field `public static final` hota hai chahe aap sirf `int BUS = 25` likho. Interface pe ek `BUS` hai, har ticket pe ek nahi. `Fare.BUS` `25` print karta hai. `Fare.BUS = 30` compile nahi hota. Yeh constant hai. Variables wale chapter ka `final`, aur static wale chapter ka ek slot. Yeh instance field nahi. Agar har ticket ka apna fare number alag ho sake, woh number `fare()` ka return hai, ya class ka field. Interface ka field nahi.
+Interface ke andar likha koi bhi field—chahe aap sirf `int BUS = 25;` likho—automatically **`public static final`** hota hai (yani sabke liye ek shared constant, har object ka alag field nahi). Ise `Fare.BUS` se padhte hain aur `Fare.BUS = 30;` compile nahi hota. Har object ki alag value class ke instance fields mein ya `fare()` ke return mein rakho.
 
 | | abstract class | interface |
 | --- | --- | --- |
-| Kya hai | Parent jisme fields, constructor, aur methods hon, kuch abstract | Methods ka contract, instance fields ke bina |
+| Kya hai | Parent jismein fields, constructor, aur methods (kuch abstract) hon | Capabilities ka contract, bina instance fields ke |
 | Syntax | `abstract class Ticket` aur `class BusTicket extends Ticket` | `interface Payable` aur `class BusTicket implements Payable, Named` |
-| Kab use karo | Shared naam, `super`, aur ek is-a parent | Ek capability, aur uske saath doosri |
-| Speed ya memory | Object ke fields us parent pe rehte hain | Interface khud per-object field nahi deta |
-| Common pitfall | Do ko extend karna, jo compile nahi hota | `int BUS = 25` ko har ticket ka field samajhna |
+| Kab use karo | Shared state, `super(...)`, aur ek "is-a" hierarchy | Capabilities jo alag-alag classes share karein |
+| Speed ya memory | Instance fields parent pe rehte hain | Interface khud koi per-object field nahi deta |
+| Common pitfall | Do classes ko extend karne ki koshish (illegal) | `int BUS = 25` ko har ticket ka instance field samajhna |
 
-Aap kaun sa chuno? Ek parent jo naam aur constructor ka malik ho, abstract class hai. Fare jo aisi cheez pe lag sake jo ticket na ho, interface hai. Jab dono chahiye, ek class extend karo aur interfaces implement karo. `label` ke liye doosra parent mat banao.
+Kaun sa chunoon? Shared state aur constructor rakhne wale single parent ke liye `abstract class`, aur `Payable` ya `Named` jaisi capabilities ke liye `interface` use karo. Dono chahiye hon to ek class `extends` karo aur interfaces `implements` karo.
 
 ## Example
 

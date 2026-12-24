@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-You press Withdraw on an ATM. You do not count the hundred-rupee notes. You also do not look at which tray they came from. If the screen made you do that work, every bank would have a different set of buttons. Every caller would break when the tray changed. `withdraw(200)` can change the note size later. The student code stays. Interviewers ask this beside encapsulation. They want the difference, not one word used for both. Where you'll see this in a real job: a payment call says "charge this amount". The UPI steps and the card steps do not sit in the same method.
+When you press Withdraw on an ATM, you do not count the hundred-rupee notes or pick which tray they come from. If the screen forced you to do that work, every bank would expose different buttons and every caller would break whenever a tray changed. Calling `withdraw(200)` lets the ATM change its note size later without breaking any caller code. Interviewers often ask about abstraction alongside encapsulation and expect you to clearly explain the difference between the two. Where you'll see this in a real job: a payment call that simply says "charge this amount," keeping UPI steps and card steps hidden behind separate implementations rather than in the caller's method.
 
 ## Definition
 
-The caller sees what to do. The mechanism stays inside the type. The English name for this is abstraction. The caller names the action. The type decides the steps.
+Abstraction shows the caller *what* action it can perform while hiding the internal *how* (the mechanism) inside the type. The caller names the action, and the type decides the steps. The English term is abstraction.
 
-Tiny example: `atm.withdraw(200)` returns `cash 200`. The caller never reads how many notes that took.
+For example, `atm.withdraw(200)` returns `"cash 200"`, and the caller never sees how many notes were counted.
 
 ## How it works
 
 ### The action and the steps
 
-A useful type is a small set of actions. `withdraw`, `press`, `turn`. Each action has a name. It has parameters. It has a result. The body can count notes. It can choose a tray. It can turn wheels. That body may change. The call does not. If `withdraw` started returning the note count to the caller, every screen would depend on a detail that is not the user's question. The user's question is whether the cash came out.
+A well-designed type exposes a small set of clear actions—such as `withdraw`, `press`, or `turn`—where each action has a name, parameters, and a result. Inside the method body, the type can count notes, pick a tray, or turn wheels, and that body can change later without affecting the caller. If `withdraw` started returning the internal note count, every caller would become coupled to a detail it never needed; the user only cares whether the cash came out.
 
-This is why a long `main` that reaches into fields is brittle. The last chapters let `main` call methods on an object. Abstraction is the rule for which methods those should be. The ones that name an action. Not the ones that expose a step. A method called `subtractNotes` is a step. A method called `withdraw` is an action. Keep the action at the boundary. Keep the step private. Or keep it as a method the outside does not need.
+This is why a long `main` method that reaches directly into fields is fragile. Abstraction guides which methods a class should expose: methods that name a high-level action (like `withdraw`), rather than internal steps (like `subtractNotes`). Keep the action at the public boundary and keep internal steps private or hidden inside.
 
-The program can still be simple. Hiding the how does not need a new keyword. An ordinary class, a private field, and one public action is already abstraction. The ATM below has `notes` and `withdraw`. The caller has only the second name.
+You do not need any special keyword to practice abstraction—an ordinary class with a `private` field and one public action method is already abstraction. In our ATM example, `notes` stays hidden and `withdraw` is the only door the caller sees.
 
 ### Not encapsulation
 
-Encapsulation and abstraction land in the same interview question, because both use the word "hide". They hide different things.
+Encapsulation and abstraction often appear in the same interview question because both involve "hiding," yet they hide completely different things.
 
-Encapsulation hides data and keeps the rule. The wallet from the encapsulation chapter keeps a private balance, so `main` cannot store `-10`. The method `add` refuses a negative top-up. The question is this: who may write this field, and which values are legal?
+Encapsulation hides data and enforces rules on it: the `Wallet` from the Encapsulation chapter keeps `balance` `private` so `main` cannot store `-10`, and `add` refuses a negative top-up. It answers the question: *who may write this field, and which values are legal?*
 
-Abstraction hides the mechanism. The question is this: which action does the caller need, and which steps should they never see? An ATM can be strong at encapsulation and weak at abstraction, if the only methods are `getNotes` and `setNotes`. The data is locked. The caller is still doing the cashier's job. An ATM can also name `withdraw` and leave `notes` public. The action looks right. Any line can still corrupt the count. You want both. Encapsulation is the lock on the field. Abstraction is the choice of action on the outside.
+Abstraction hides the mechanism and internal steps. It answers the question: *which action does the caller need, and which steps should they never see?* An ATM with `getNotes()` and `setNotes()` has strong encapsulation (the field is locked) but weak abstraction, because the caller is still doing the cashier's job. Conversely, an ATM with `withdraw()` and a `public` `notes` field has the right action name, yet any line can still corrupt the count. You need both: encapsulation is the lock on the field, and abstraction is the choice of action on the outside.
 
 | | Encapsulation | Abstraction |
 | --- | --- | --- |
@@ -43,13 +43,13 @@ Abstraction hides the mechanism. The question is this: which action does the cal
 | Performance or memory | One field the outside cannot write | The caller does not depend on extra detail |
 | Common pitfall | A setter that accepts every value | `getNotes` and `setNotes` as the whole ATM |
 
-Which one should you pick? Both, for different holes. If a bad value must not stick, that is encapsulation. That chapter is already done. If the caller is performing steps that belong inside the type, that is abstraction. This chapter is that repair.
+Which one should you pick? You use both to solve different problems: use encapsulation to stop invalid values from sticking, and use abstraction to stop callers from performing steps that belong inside the type.
 
 ### A general type
 
-The caller gets even less detail when the parameter is a parent type. `use(Machine machine)` calls `machine.press()`. It does not name `Atm` or `Counter`. Polymorphism, the previous chapter, is what runs the child's `press`. Abstraction is why the method takes `Machine` and not `Atm`. The desk should depend on the action. It should not depend on which box is standing there. A new machine can arrive later and `use` stays. An `if` on the class name would not.
+The caller sees even less detail when a method parameter uses a parent type. Calling `use(Machine machine)` invokes `machine.press()` without ever naming `Atm` or `Counter`. Polymorphism (from the previous chapter) runs the child's `press()`, while abstraction is the design choice to depend on `Machine` rather than `Atm`. That way, a new machine can be added later without changing `use`, whereas an `if` on the class name would break.
 
-Two Java tools exist for this shape. The next chapters are those tools. An abstract class is a parent you do not construct. It has a method the child must write. An interface is a list of method names a class promises to write. This chapter uses neither keyword. The programs use an ordinary parent class. You already know how to write that. The preview is only the name of the tool. The syntax waits.
+Java also provides two dedicated tools for this pattern—an `abstract` class (a parent you do not instantiate directly, with methods children must implement) and an `interface` (a contract of method names a class promises to write). Those keywords come in later chapters; here, an ordinary parent class is enough to show the core idea.
 
 ## Example
 

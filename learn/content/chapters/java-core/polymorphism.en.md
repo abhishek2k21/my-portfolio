@@ -9,21 +9,21 @@ template: concept
 
 ## Why it matters
 
-There is one list of passes. Some are staff. Some are students. An `if` on a type name in every check breaks the day a third kind of pass appears. Every list has to learn the new name. One parent variable, and a method the child replaces, leaves the choice on the object. Interviewers want that dispatch. They also want the fact that a field does not do it. Where you'll see this in a real job: one loop over passes prints the right word. It does not ask each object for its class.
+Suppose you have a list of passes—some for staff and some for students. Writing an `if` check on the class name in every loop breaks the day a third pass type is added, because every loop has to be updated with the new name. Holding a parent variable and letting each child replace the method pushes that decision onto the object itself. Interviewers look for this runtime dispatch, as well as knowing that fields do not behave the same way. Where you'll see this in a real job: a single loop over a list of passes that prints the right label without ever asking each object for its class.
 
 ## Definition
 
-A variable of the parent type can point at a child object. The call uses the child's method. The English name for this is polymorphism. The variable's type picks what you are allowed to call. The object's type picks which body runs.
+Polymorphism allows a variable of a parent type to point at a child object so that calling a method executes the child's version. The variable's type decides which methods you are allowed to call, while the object's type decides which method body actually runs. The English term is polymorphism.
 
-Tiny example: after `Pass staff = new StaffPass();`, `staff.gate()` prints `staff`.
+For example, after `Pass staff = new StaffPass();`, calling `staff.gate()` prints `"staff"`.
 
 ## How it works
 
 ### The method follows the object
 
-`StaffPass` extends `Pass`. It writes `gate` again. The name is the same. The parameter list is empty, the same as the parent. That is overriding. `Pass staff = new StaffPass()` is legal, because a staff pass is a pass. That comes from the inheritance chapter. The call `staff.gate()` looks up the method on the object. The object is a `StaffPass`. The body that returns `staff` runs. `Pass plain = new Pass()` runs the parent body. It returns `student`.
+When `StaffPass` extends `Pass` and writes `gate()` again with the exact same name and empty parameter list, that is called overriding. Writing `Pass staff = new StaffPass()` is legal because a staff pass is a pass (as covered in the Inheritance chapter). Calling `staff.gate()` looks up the method on the actual object in memory—since the object is a `StaffPass`, the body returning `"staff"` runs, whereas `Pass plain = new Pass()` runs the parent body and returns `"student"`.
 
-This choice happens when the program runs. It comes from the object that `new` made. It is not the choice the compiler made for `fee(int)` and `fee(int, int)`. That was overloading. One name, different parameter lists, picked from the arguments at compile time. A child method `gate(int desk)` does not override `gate()`. It overloads. A `Pass` variable does not see `gate(int)`, because the parent type has no such method. The child variable does. `card.gate()` on that object still runs `Pass.gate`. It prints `student`, because nothing replaced the no-argument method.
+This decision happens at runtime based on the object created by `new`, unlike overloading (`fee(int)` vs `fee(int, int)`), where the compiler picks from the argument types at compile time. A child method like `gate(int desk)` does not override `gate()`; it overloads it. A `Pass` variable cannot see `gate(int)` because the parent type has no such method, while a `StaffPass` variable can. Meanwhile, calling `card.gate()` on that object still runs `Pass.gate()` and prints `"student"`, because nothing replaced the zero-argument method.
 
 | | Overloading | Overriding |
 | --- | --- | --- |
@@ -33,13 +33,13 @@ This choice happens when the program runs. It comes from the object that `new` m
 | Performance or memory | Chosen at compile time from the arguments | Chosen at run time from the object |
 | Common pitfall | A different return type alone does not compile | A different parameter list is an overload, so the parent call does not see it |
 
-Which one should you pick? Change the parameter list when the caller is offering different arguments. Write the same signature on the child when a parent variable should run the child's body. A boolean flag inside one `gate` is still the weaker third option.
+Which one should you pick? Change the parameter list when the caller is passing different arguments, and keep the exact same signature on the child when a parent variable should run the child's body. Adding a boolean flag inside a single `gate` method remains the weaker third option.
 
 ### A field follows the variable
 
-`StaffPass` can declare `String kind = "staff"`. `Pass` can have `String kind = "student"`. That is hiding, not overriding. After `Pass card = staff`, `card.kind` reads the parent's field. It prints `student`. `staff.kind`, when the variable is `StaffPass`, prints `staff`. One object, two answers. The field is chosen from the variable's type at compile time. `card.gate()` still prints `staff`, because the method is chosen from the object. If the word must follow the object, make it a method. Do not hide a field and expect the loop to see the child's word.
+If `StaffPass` declares `String kind = "staff"` while `Pass` has `String kind = "student"`, that is field hiding, not overriding. After `Pass card = staff`, `card.kind` reads the parent's field (`"student"`), whereas `staff.kind` reads the child's field (`"staff"`). Even on the same object, fields are resolved from the variable's type at compile time, while `card.gate()` still prints `"staff"` because methods follow the object. Whenever a value needs to follow the object, put it in a method instead of hiding a field.
 
-The parent variable cannot call a method that exists only on the child. There is no cast in these programs. A cast can fail at run time. Failure handling is a later chapter. Keep the call on a method the parent actually has.
+Also note that a parent variable cannot call a method that exists only on the child. We do not use casts in these programs because a wrong cast can fail at runtime (covered in a later chapter), so keep calls on methods the parent actually declares.
 
 ## Example
 

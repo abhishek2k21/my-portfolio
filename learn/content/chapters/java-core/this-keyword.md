@@ -9,39 +9,39 @@ template: concept
 
 ## Why it matters
 
-Constructor `name = name` khatam sa dikhta hai aur field `null` chhod deta hai. Parameter ne field chhupa di. Ise shadow kehte hain. Assignment ne parameter ko khud pe copy kiya. Card ke paas ab bhi naam nahi. `this.name` us object ka field hai jise `new` bana raha hai. Interviewer woh shadow chahta hai. Woh yeh rule bhi chahta hai ki `this(...)` pehli line ho. Asli job mein constructor ka parameter wahi shabd use karta hai jo column ka hai. `studentName` nahi.
+Agar constructor mein `name = name` likha ho, toh code dekhne mein sahi lagta hai lekin field `null` hi reh jata hai kyunki parameter field ko chhupa deta hai (jise shadowing kehte hain). Assignment parameter ki value ko khud parameter mein hi copy kar deti hai, aur object ke paas naam aata hi nahi. `this.name` batata hai ki humein us object ke field mein value rakhni hai jise `new` bana raha hai. Interview mein shadowing ke saath-saath yeh rule bhi poochha jata hai ki `this(...)` constructor ki pehli line kyun honi chahiye. Asli job mein constructor parameters ke naam wahi rakhe jate hain jo field ya column ke hote hain, na ki `studentName` jaise alag naam.
 
 ## Definition
 
-`this` us object ko kehta hai jispe abhi method ya constructor chal rahi hai. `this.name` us object ka field hai. `this(...)` usi class ke doosre constructor ki call hai. English mein is shabd ko `this` kehte hain.
+`this` us current object ko refer karta hai jis par abhi method ya constructor chal raha hai. `this.name` us object ka field access karta hai, jabki `this(...)` usi class ke doosre constructor ko call karta hai. English mein ise `this` kehte hain.
 
-Chhota example: `this.name = name;` parameter ko field mein rakhta hai. Agli line `Meera` print kar sakti hai.
+Chhota sa example: `this.name = name;` parameter ki value ko field mein store karta hai, taaki agli line `Meera` print kar sake.
 
 ## How it works
 
 ### Field aur parameter
 
-Jab parameter ya local ka naam field jaisa ho, nanga naam parameter ko kehta hai. `name = name` parameter padhta hai aur parameter likhta hai. Field default pe rehta hai, `null` ya `0`. Classes wale chapter ne parameter ko `incoming` keh kar yeh bacha tha. Constructors wale chapter ne `studentName` use kiya. Asli code aksar ek hi shabd rakhta hai. `this.name` field hai, kyunki `this` object hai. Right side `name`, bina `this`, ab bhi parameter hai. Fix itna hi hai.
+Jab kisi parameter ya local variable ka naam bilkul field jaisa hota hai, toh bina `this` ke likha gaya naam parameter ko hi point karta hai. Isliye `name = name` likhne par value parameter se padh kar parameter mein hi likhi jati hai, aur field apni default value (`null` ya `0`) par hi rehta hai. Classes wale chapter mein humne parameter ko `incoming` aur Constructors mein `studentName` bol kar is takrav ko bachaya tha, lekin asli code mein dono ka naam ek hi rakha jata hai. `this.name` likhne ka matlab hai current object ka field, jabki right side par bina `this` ke `name` ab bhi parameter hi hai.
 
-Instance method ke andar, jab kuch chhupa na raha ho, nanga field naam bhi `this.field` hai. `line` `this.name` ya `name` keh sakti hai. Dono field padhte hain. Keyword tab maayne rakhta hai jab parameter naam chheen le. Har read pe zaroori nahi.
+Instance method ke andar, jab koi parameter ya local variable field ka naam na chhupa raha ho, tab seedha `name` likhna bhi `this.name` hi hota hai. Jaise `line()` mein aap `this.name` likho ya `name`, dono field hi padhte hain; `this` ki zaroorat tab padti hai jab parameter naam ko shadow kar le, har read par nahi.
 
-`this` class nahi hai. Yeh ek object hai. `meera.print()` tab chalti hai jab `this` `meera` ho. Doosra object wahi method alag `this` ke saath chalayega. `static` method mein `this` nahi chalega. `static` method ka object nahi hota. Teesre program ki `label` `static` hai aur card argument se leti hai. Instance method `print` `this` us argument mein bhejti hai. `static` agle chapter mein seekhoge. Us chapter ka naam static hai. Yahan point yeh hai ki `this` ek reference hai jise aap bhej sakte ho.
+Dhyaan rakho ki `this` poori class nahi hai, balki ek specific object hai. `meera.print()` chalte waqt `this` `meera` hota hai, aur doosre object par wahi method alag `this` ke saath chalta hai. Aap `static` method ke andar `this` use nahi kar sakte kyunki `static` method ka koi object nahi hota. Teesre program mein `label` `static` hai aur card ko argument mein leta hai, jabki instance method `print` usmein `this` pass karta hai. `static` ke baare mein aap agle chapter (Static Members) mein detail se padhoge; yahan main baat yeh hai ki `this` ek object reference hai jise aap argument ki tarah pass bhi kar sakte ho.
 
-### this() pehli line hai
+### this() pehli line honi chahiye
 
-`this(name, 1)` usi class ke doosre constructor ko call karta hai. Yeh pehla statement hona chahiye. `this(...)` se pehle print, ya koi aur statement, compile nahi hoti. Wajah order hai. Doosra constructor fields set kare usse pehle yeh constructor kuch aur kare. Ek-argument wale constructor ka kaam sirf default year chunna aur aage dena hai. Do-argument wala `this.name` aur `this.year` assign karta hai. Constructors wale chapter ki dohri assignments ab ek body mein hain.
+`this(name, 1)` usi class ke doosre constructor ko call karta hai, aur yeh constructor ka sabse pehla statement hona chahiye. Agar aap `this(...)` se pehle `System.out.println` ya koi bhi statement likhoge, toh code compile nahi hoga, kyunki doosre constructor ko pehle fields set karne hote hain usse pehle ki current constructor koi aur kaam kare. Yahan ek-argument wale constructor ka kaam sirf default year (`1`) chun kar do-argument wale constructor ko aage dena hai, jo `this.name` aur `this.year` ek hi jagah set karta hai.
 
-`this()` aur `super()` saath nahi likhte. `super` inheritance ka hai. Woh Inheritance chapter hai. Yeh chapter sirf `this(...)` call karta hai. Constructor `this(...)` ek baar call karta hai, pehli line pe, ya bilkul nahi. Field assignment ke baad nahi. Us line ki compiler error ka fix call ko upar le jana hai. Pehle assign karke baad mein chain nahi.
+Aap ek hi constructor mein `this()` aur `super()` saath nahi likh sakte—`super` Inheritance chapter ka hissa hai, jabki yahan hum sirf `this(...)` use karte hain. Constructor `this(...)` ko sirf ek baar pehli line par call kar sakta hai, kabhi field assignment ke baad nahi. Agar compiler is line par error de, toh fix yahi hai ki `this(...)` ko upar pehli line par le jao.
 
 | | this.name | parameter name |
 | --- | --- | --- |
 | Kya hai | Us object ka field jise `this` point karta hai | Is call mein aayi local copy |
-| Syntax | `this.name = name;` | Right side pe `name`, ya argument |
-| Kab use karo | Parameter field ko chhupa raha ho | Caller ne jo value di use padhna |
-| Speed ya memory | Ek field write | Extra object nahi |
-| Common pitfall | `this` bhool kar parameter ko khud pe assign karna | Samajhna ki nanga naam ab bhi field hai |
+| Syntax | `this.name = name;` | Right side par `name`, ya argument mein |
+| Kab use karo | Jab parameter field ko chhupa raha ho | Caller ne jo value di use padhne ke liye |
+| Speed ya memory | Ek field write | Koi extra object nahi |
+| Common pitfall | `this` bhool kar parameter ko khud par assign karna | Yeh samajhna ki seedha `name` ab bhi field hai |
 
-Kaun sa chunoon? Jab naam milen, left side `this.name` hai aur right side parameter. Jab naam alag hon, `this` optional hai. `this(...)` tab use karo jab doosra constructor sirf default chune aur aage de. Assignments dono bodies mein phir se copy mat karo.
+Kaun sa chunna chahiye? Jab parameter aur field ke naam ek hon, toh left side `this.name` aur right side parameter rakho; jab naam alag hon toh `this` optional hai. `this(...)` tab use karo jab doosre constructor ko sirf ek default value dekar kaam aage badhana ho, taaki assignments do jagah copy na karne padein.
 
 ## Example
 

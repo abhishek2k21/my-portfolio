@@ -9,29 +9,29 @@ template: concept
 
 ## Why it matters
 
-A constructor written as `name = name` looks finished and leaves the field `null`. The parameter hid the field. That hiding is called shadowing. The assignment copied the parameter onto itself. The object still has no name. `this.name` is the field on the object `new` is building. Interviewers want that shadow. They also want the rule that `this(...)` is the first line. Where you'll see this in a real job: a constructor parameter that uses the same word as the column, which is the usual name, not `studentName`.
+A constructor written with `name = name` looks complete at first glance, yet it leaves the field `null` because the parameter hides (or shadows) the field. The assignment ends up copying the parameter onto itself, leaving the object with no name at all. Writing `this.name` explicitly targets the field on the object that `new` is building. Interviewers frequently ask about shadowing and the rule that `this(...)` must be the first statement in a constructor. Where you'll see this in a real job: constructor parameters that match the exact database or model field names, rather than artificial names like `studentName`.
 
 ## Definition
 
-`this` means the current object. It is the object the method or constructor is running on right now. `this.name` is that object's field. `this(...)` is a call to another constructor of the same class. The English term is `this`.
+`this` refers to the current object—the specific instance on which a method or constructor is currently executing. `this.name` accesses that object's field, while `this(...)` calls another constructor in the same class. The English term is `this`.
 
-Tiny example: `this.name = name;` stores the parameter into the field. The next line can print `Meera`.
+For example, `this.name = name;` stores the incoming parameter into the object's field so the next line can print `Meera`.
 
 ## How it works
 
 ### The field and the parameter
 
-When a parameter or a local uses the same name as a field, the bare name means the parameter. `name = name` reads the parameter and writes the parameter. The field stays at its default, `null` or `0`. The classes chapter avoided this by calling the parameter `incoming`. The constructors chapter used `studentName`. Real code usually keeps one word. `this.name` means the field, because `this` is the object. The right side `name`, with no `this`, is still the parameter. That is the whole fix.
+Whenever a parameter or local variable shares the same name as a field, writing the bare name refers to the parameter. As a result, `name = name` reads from the parameter and writes right back to the parameter, leaving the field at its default (`null` or `0`). The Classes chapter avoided this by naming the parameter `incoming`, and Constructors used `studentName`, but real-world Java code usually keeps the same name for both. Writing `this.name` tells Java you mean the field on the current object, while the bare `name` on the right side still refers to the parameter.
 
-Inside an instance method, a bare field name also means `this.field` when nothing hides it. `line` can say `this.name` or `name` and both read the field. The keyword matters when a parameter steals the name. It is not required on every read.
+Inside an instance method, a bare field name automatically means `this.field` as long as no parameter or local variable hides it. In `line()`, `this.name` and `name` both read the field, so `this` is only needed when a parameter shadows the name, not on every read.
 
-`this` is not the class. It is one object. `meera.print()` runs with `this` equal to `meera`. A second object would run the same method with a different `this`. You cannot use `this` in a `static` method, because a `static` method has no object. `label` in the third program is `static` and receives the card as an argument. The instance method `print` passes `this` into that argument. You will learn `static` in the next chapter. That chapter is Static Members. The point here is that `this` is a reference you can pass.
+Remember that `this` is a reference to one specific object, not to the class itself. Calling `meera.print()` runs with `this` pointing to `meera`, whereas a second object runs the same method with a different `this`. You cannot use `this` inside a `static` method because a `static` method has no object. In our third program, `label` is `static` and receives the card as an argument, while the instance method `print` passes `this` into it. You will learn more about `static` in the next chapter (Static Members); the key takeaway here is that `this` is an object reference you can pass around.
 
 ### this() is the first line
 
-`this(name, 1)` calls another constructor of the same class. It must be the first statement. A print, or any other statement, before `this(...)` does not compile. The reason is order. The other constructor should set the fields before this constructor does anything else. The one-argument constructor's only job is to choose the default year and hand off. The two-argument constructor assigns `this.name` and `this.year`. The duplicated assignments from the constructors chapter now live in one body.
+Calling `this(name, 1)` invokes another constructor in the same class, and it must be the very first statement in the constructor. Putting a print statement or anything else before `this(...)` will not compile, because Java requires the delegated constructor to initialize the fields before the current constructor does any other work. Here, the one-argument constructor's only job is to pick the default year (`1`) and forward to the two-argument constructor, which assigns `this.name` and `this.year` in one place instead of duplicating assignments.
 
-You do not write `this()` and `super()` together. `super` belongs to inheritance. That is the Inheritance chapter. This chapter only calls `this(...)`. A constructor calls `this(...)` once, on the first line, or not at all. It does not call it after a field assignment. The fix for a compiler error on that line is to move the call up, not to assign first and chain later.
+You also cannot write `this()` and `super()` together in the same constructor—`super` belongs to the Inheritance chapter, and this chapter uses only `this(...)`. A constructor can call `this(...)` at most once on its first line, never after a field assignment. If the compiler rejects your `this(...)` call, move it to line one rather than assigning fields first and chaining later.
 
 | | this.name | the parameter name |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ You do not write `this()` and `super()` together. `super` belongs to inheritance
 | Performance or memory | One field write | No extra object |
 | Common pitfall | Forgetting `this` and assigning the parameter to itself | Believing the bare name still means the field |
 
-Which one should you pick? When the names match, the left side is `this.name` and the right side is the parameter. When the names differ, `this` is optional. Use `this(...)` when a second constructor would only pick a default and forward. Do not copy the assignments into both bodies again.
+Which one should you pick? When a parameter and field share a name, put `this.name` on the left side and the bare parameter on the right; when the names differ, `this` is optional. Use `this(...)` whenever a second constructor only needs to supply a default and forward to a fuller constructor, rather than duplicating field assignments across both bodies.
 
 ## Example
 

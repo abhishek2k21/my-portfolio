@@ -10,31 +10,33 @@ template: concept
 
 ## Why it matters
 
-Program chal gaya, iska matlab har result sahi hai, yeh wada nahi. Aaj `2 + 2` chaar hai. Kal koi line badal de to wahi sum paanch ho sakta hai, aur aapko tab pata chale jab koi screen padhe. Unit test woh method hai jo ek result check karta hai aur values alag hon to fail kehta hai. Asli job mein mail bhejne wala code test ke dauran asli mail nahi bhejta, kyunki mock sirf yeh yaad rakhta hai ki `send` hua ya nahi.
+Sirf program ke chal jane ka matlab yeh nahi ki har result sahi hi hai. Aaj `2 + 2` chaar aa raha hai, par kal ek line badalne se wahi sum paanch ho sakta hai, aur aapko tab pata chalega jab koi screen par dhyaan se padhega. Unit test ek aisa method hota hai jo ek result ko khud check karta hai aur expected aur actual values alag hone par test fail kar deta hai. Asli job mein: mail bhejne wala code test ke dauran asli email nahi bhejta, kyunki ek mock sirf yeh yaad rakhta hai ki `send` call hua ya nahi.
 
 ## Definition
 
-Unit test ek chhota method hai jo ek result check karta hai. English mein ise unit test kehte hain. JUnit `@Test` se method mark karta hai aur `assertEquals` tab fail karta hai jab expected aur actual alag hon. Mockito ek fake mailer deta hai. `when` return set karta hai, aur `verify` call ko dekhta hai. Chhota example: `assertEquals(4, 2 + 2)` pass hai, aur `verify(mailer).send("Meera")` tab pass hai jab `send` us naam se hui ho.
+Unit test ek chhota method hai jo ek specific result ko verify karta hai. JUnit `@Test` se test method ko mark karta hai, aur `assertEquals` tab fail hota hai jab expected aur actual values match na karein. Mockito aapko ek fake object (mock) deta hai, jisme `when` return value set karta hai aur `verify` check karta hai ki koi method call hua ya nahi. Dono tools test classpath par rehte hain.
+
+Chhota example: `assertEquals(4, 2 + 2)` pass hota hai, aur `verify(mailer).send("Meera")` tab pass hota hai jab `send` `"Meera"` ke saath call hua ho.
 
 ## How it works
 
-### assertEquals expected pehle maangta hai
+### assertEquals expected value pehle maangta hai
 
-`@Test` annotation method ko mark karti hai, taaki JUnit use dhundh kar chala sake. Bina is mark ke method ek ordinary method rehti hai aur test run mein nahi aati. `assertEquals` expected value pehle leta hai aur actual value baad mein. `assertEquals(4, 2 + 2)` tab pass hai jab dono `4` hon. Order isliye expected pehle hai kyunki fail message yeh batata hai ki aap kya chahte the aur kya mila. Ulta order message ko ulta padhwa deta hai. Aankh se `main` padhna ek check hai jab aap screen dekh rahe ho. Aankh ek galat line chhod sakti hai. Assertion khud fail karti hai.
+`@Test` annotation kisi method ko mark karti hai taaki JUnit use dhoondh kar chala sake; bina `@Test` ke woh ek aam method rehti hai aur test run mein nahi aati. `assertEquals` pehle expected value leta hai aur baad mein actual value, isliye `assertEquals(4, 2 + 2)` dono `4` hone par pass hota hai. Expected value pehle rakhne se failure message seedha rehta hai ("expected 4 but was 5"), jabki order ulta karne par message bhi ulta padhna padta hai. Aankh se `main` ka output dekhna tabhi tak kaam karta hai jab tak aap screen dekh rahe ho—aankh koi galat line chhod sakti hai, lekin assertion khud fail kar deta hai.
 
-`assertThrows` do cheezein leta hai: exception ka class, aur woh code jo chalna hai. `assertThrows(IllegalArgumentException.class, () -> fee(0))` tab pass hai jab `fee(0)` usi type ki exception phenke. Exception na aaye to test fail hota hai. Doosri type aaye to bhi fail hota hai. `fee` amount `1` se chhota ho to `IllegalArgumentException` phenkti hai aur message `fee` rakhti hai. Yeh `if` test ka counter nahi hai. Yeh woh rule hai jise test check karta hai. Lambda isliye hai kyunki assertion ko code tab chalana hai jab woh khud taiyaar ho, pehle nahi. Pehle chala doge to exception test tak pahunchti hi nahi.
+`assertThrows` do cheezein leta hai: expected exception ki class, aur ek lambda jisme woh code chalega. `assertThrows(IllegalArgumentException.class, () -> fee(0))` tabhi pass hota hai jab `fee(0)` `IllegalArgumentException` throw kare; agar koi exception na aaye ya koi doosri type aaye, to test fail ho jata hai. `fee` mein `amount < 1` hone par exception throw karna woh business rule hai jise test check kar raha hai, aur lambda isliye hai taaki `assertThrows` code ko sahi waqt par khud chala sake—pehle hi call kar doge to exception assertion tak pahunchegi hi nahi.
 
 ### Mock call yaad rakhta hai
 
-`@Mock` ek fake `Mailer` banata hai. `@ExtendWith(MockitoExtension.class)` test se pehle us field ko bhar deta hai. Bina extension ke `@Mock` null rehta hai aur pehli call `NullPointerException` pe girti hai. Annotation akeli field nahi bharti. Extension wahi kaam karti hai jo `MockitoAnnotations.openMocks` haath se karta.
+`@Mock` ek fake `Mailer` banata hai, aur `@ExtendWith(MockitoExtension.class)` test chalne se pehle us field ko initialize kar deta hai. Bina is extension ke `@Mock` `null` rehta hai aur pehli call par `NullPointerException` aa jata hai; akela annotation field nahi bharta, balki extension wahi kaam karta hai jo `MockitoAnnotations.openMocks` haath se karta.
 
-`when(mailer.fee()).thenReturn(40)` us method ka return set karta hai jo value deti hai. `fee` `int` deti hai, isliye `thenReturn(40)` jaayaz hai. `assertEquals(40, mailer.fee())` stub ko check karta hai. `send` value nahi deti. `when` us void call ka return set nahi karta. `verify(mailer).send("Meera")` dekhta hai ki `send` us argument se hui. Argument alag ho to verify fail hota hai. Asli mailer message bhej deta. Mock kuch nahi bhejta. Woh invocation record karta hai.
+`when(mailer.fee()).thenReturn(40)` us method ka return value set karta hai jo koi value deta hai: kyunki `fee()` `int` return karta hai, `thenReturn(40)` lagane par `assertEquals(40, mailer.fee())` pass hota hai. `send` `void` hai, isliye uspe `when` nahi lagate; balki `verify(mailer).send("Meera")` check karta hai ki `send` sach mein `"Meera"` argument ke saath call hua ya nahi. Asli mailer message bhej deta, lekin mock kuch nahi bhejta—woh sirf calls ko record karta hai.
 
-Stub bhool jao to `fee` default `0` deti hai, kyunki unstubbed `int` zero hota hai. Test phir `40` ki jagah `0` dekh sakta hai aur aap maan lete ho ki fee rule toota. Rule nahi toota. Stub gayab tha. `verify` har getter pe mat lagao. Us call pe lagao jo behaviour hai, yahan `send("Meera")`.
+Agar aap `fee()` ko stub karna bhool jao, to Mockito `int` ke liye default `0` return kar deta hai. Test mein `40` ki jagah `0` dekh kar lag sakta hai ki fee rule toot gaya, jabki asal mein sirf stub missing tha. Har getter par `verify` mat lagao; `verify` sirf us action ya behaviour par lagao jo zaroori hai, jaise yahan `send("Meera")`.
 
-### pom dono jars test pe rakhta hai
+### pom dono jars test scope mein rakhta hai
 
-JUnit aur Mockito classpath pe tab aate hain jab build file unhe test scope mein likhe. `junit-jupiter` `5.11.4` assertions aur `@Test` deta hai. `mockito-junit-jupiter` `5.14.2` `@Mock` aur `MockitoExtension` deta hai. Dono ka scope `test` hai, isliye application jar inhe pack nahi karti. Bina in coordinates ke import compile nahi hota. Yeh page Maven lifecycle dobara nahi padhta. Woh pichhle chapter mein hai. Yahan snippet sirf itna hai ki in do classes ko kaun si dependency chahiye.
+JUnit aur Mockito classpath par tab aate hain jab aap unhe `pom.xml` mein `test` scope ke saath likhte ho: `junit-jupiter` `5.11.4` assertions aur `@Test` deta hai, jabki `mockito-junit-jupiter` `5.14.2` `@Mock` aur `MockitoExtension` deta hai. Dono ka scope `test` hone ki wajah se final application jar mein yeh pack nahi hote. In dependencies ke bina imports compile nahi honge. (Maven lifecycle pichhle chapter mein cover ho chuka hai.)
 
 | | JUnit assertion | Mockito mock |
 | --- | --- | --- |

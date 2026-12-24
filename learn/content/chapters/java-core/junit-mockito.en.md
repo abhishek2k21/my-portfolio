@@ -10,31 +10,33 @@ template: concept
 
 ## Why it matters
 
-A program that ran is not a promise that every result is right. Today `2 + 2` is four. Tomorrow one line can change and the same sum can be five, and you notice only when someone reads the screen. A unit test is a method that checks one result and says fail when the values differ. Where you'll see this in a real job: code that sends mail does not send real mail during the test, because the mock only remembers whether `send` happened.
+Just because a program ran does not guarantee every result is right. Today `2 + 2` is four, but tomorrow a one-line change could turn it into five, and you might only notice when someone happens to read the screen. A unit test is a method that checks one result automatically and fails whenever the actual value differs from what you expected. Where you'll see this in a real job: code that sends email should not send real messages during a test—a mock replaces the mailer and simply remembers whether `send` was called.
 
 ## Definition
 
-A unit test is a small method that checks one result. The English name is unit test. JUnit marks the method with `@Test` and `assertEquals` fails when the expected value and the actual value differ. Mockito gives you a fake mailer. `when` sets a return, and `verify` looks at a call. Both tools live on the test classpath. Tiny example: `assertEquals(4, 2 + 2)` passes, and `verify(mailer).send("Meera")` passes when `send` happened with that name.
+A unit test is a small method that verifies one specific result. JUnit marks test methods with `@Test`, and `assertEquals` fails the test when the expected and actual values do not match. Mockito gives you a fake object (a mock), where `when` defines what a method should return and `verify` checks whether a method was called. Both libraries live on the test classpath.
+
+Tiny example: `assertEquals(4, 2 + 2)` passes, and `verify(mailer).send("Meera")` passes if `send` was called with `"Meera"`.
 
 ## How it works
 
 ### assertEquals wants the expected value first
 
-The `@Test` annotation marks the method, so JUnit can find it and run it. Without that mark the method stays an ordinary method and does not enter the test run. `assertEquals` takes the expected value first and the actual value second. `assertEquals(4, 2 + 2)` passes when both are `4`. The expected value comes first because the failure message says what you wanted and what you got. The reversed order makes you read that message backwards. Reading `main` with your eyes is a check while you are looking at the screen. An eye can skip a wrong line. The assertion fails on its own.
+The `@Test` annotation marks a method so JUnit can discover and run it; without `@Test`, it stays an ordinary method and is skipped. `assertEquals` takes the expected value first and the actual value second, so `assertEquals(4, 2 + 2)` passes when both equal `4`. Putting the expected value first keeps failure messages readable ("expected 4 but was 5"), whereas reversing them flips the message backwards. Unlike visually checking `main` output on a screen—where your eyes can easily miss a wrong line—an assertion fails automatically.
 
-`assertThrows` takes two things: the exception class, and the code that should run. `assertThrows(IllegalArgumentException.class, () -> fee(0))` passes when `fee(0)` throws that type. If no exception arrives, the test fails. If a different type arrives, it fails too. `fee` throws `IllegalArgumentException` with the message `fee` when the amount is below `1`. That `if` is not a test counter. It is the rule the test checks. The lambda exists because the assertion must run the code when it is ready, not before. If you call `fee(0)` first, the exception never reaches the test.
+`assertThrows` takes two arguments: the expected exception class and a lambda containing the code to run. `assertThrows(IllegalArgumentException.class, () -> fee(0))` passes only if `fee(0)` throws an `IllegalArgumentException`; if nothing is thrown or a different exception type arrives, the test fails. Inside `fee`, throwing when `amount < 1` is the business rule under test, and the lambda lets `assertThrows` execute `fee(0)` at the right moment instead of throwing before the assertion even starts.
 
 ### A mock remembers the call
 
-`@Mock` creates a fake `Mailer`. `@ExtendWith(MockitoExtension.class)` fills that field before the test. Without the extension, `@Mock` stays null and the first call falls on `NullPointerException`. The annotation alone does not fill the field. The extension does the work that `MockitoAnnotations.openMocks` does by hand.
+`@Mock` declares a fake `Mailer`, and `@ExtendWith(MockitoExtension.class)` initializes it before each test runs. Without that extension, `@Mock` stays `null` and the first method call throws a `NullPointerException`; the annotation alone does not create the object without the extension (or a manual `MockitoAnnotations.openMocks` call).
 
-`when(mailer.fee()).thenReturn(40)` sets the return of the method that gives a value. `fee` returns an `int`, so `thenReturn(40)` is legal. `assertEquals(40, mailer.fee())` checks the stub. `send` returns nothing. `when` does not set a return for that void call. `verify(mailer).send("Meera")` checks that `send` happened with that argument. A different argument fails the verify. A real mailer would send the message. The mock sends nothing. It records the invocation.
+`when(mailer.fee()).thenReturn(40)` stubs a method that returns a value: since `fee()` returns an `int`, `thenReturn(40)` makes `assertEquals(40, mailer.fee())` pass. Because `send` returns `void`, you do not use `when` on it; instead, `verify(mailer).send("Meera")` checks that `send` was actually called with `"Meera"`, failing if it was not called or received a different argument. Unlike a real mailer, the mock sends nothing—it only records invocations.
 
-Forget the stub and `fee` returns the default `0`, because an unstubbed `int` is zero. The test can then see `0` instead of `40`, and you may think the fee rule broke. The rule did not break. The stub was missing. Do not put `verify` on every getter. Put it on the call that is the behavior, here `send("Meera")`.
+If you forget to stub `fee()`, Mockito returns the default value `0` for an `int`. Seeing `0` instead of `40` might trick you into thinking the fee rule broke, when really the stub was missing. Also avoid putting `verify` on every getter; save `verify` for the side-effect or behavior that matters, such as `send("Meera")`.
 
 ### The pom keeps both jars on test
 
-JUnit and Mockito reach the classpath when the build file lists them in test scope. `junit-jupiter` `5.11.4` provides the assertions and `@Test`. `mockito-junit-jupiter` `5.14.2` provides `@Mock` and `MockitoExtension`. Both scopes are `test`, so the application jar does not pack them. Without these coordinates the imports do not compile. This page does not teach the Maven lifecycle again. That was the previous chapter. The snippet here only says which dependency these two classes need.
+JUnit and Mockito are added to the test classpath by listing them in `pom.xml` with `test` scope: `junit-jupiter` `5.11.4` provides `@Test` and assertions, while `mockito-junit-jupiter` `5.14.2` provides `@Mock` and `MockitoExtension`. Because both use `<scope>test</scope>`, neither jar is packaged into your final application jar. Without these dependencies, the imports will not compile. (The Maven lifecycle itself was covered in the previous chapter.)
 
 | | JUnit assertion | Mockito mock |
 | --- | --- | --- |

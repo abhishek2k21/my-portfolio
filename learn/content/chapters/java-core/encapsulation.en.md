@@ -9,29 +9,29 @@ template: concept
 
 ## Why it matters
 
-A card with a public balance lets any line write `-10`. The balance then shows a negative wallet. No method had a chance to refuse. `private` closes the field. The method `add` is the only door, and it ignores a negative top-up. Interviewers want that rule in the setter, not the keyword alone. Where you'll see this in a real job: marks that must stay between 0 and 100, even when a form posts 140.
+A card with a public balance lets any line of code write `-10`, turning the wallet negative before any method gets a chance to refuse it. Marking the field `private` closes that direct access so `add` becomes the only door, where a negative top-up can be ignored. Interviewers want to see that validation rule inside the setter, not just the `private` keyword by itself. Where you'll see this in a real job: keeping exam marks between 0 and 100 even when a user or form submits `140`.
 
 ## Definition
 
-The object's data stays inside. The outside uses methods. The field is `private`. The method checks the rule before it writes. The English term is encapsulation.
+Encapsulation keeps an object's data hidden inside `private` fields and forces outside code to go through methods that enforce rules before writing. The English term is encapsulation.
 
-Tiny example: a wallet opens at `100`, `add(40)` runs, `add(-10)` does nothing, and `getBalance()` returns `140`.
+For example, if a wallet opens at `100` and runs `add(40)` followed by `add(-10)`, the negative call does nothing and `getBalance()` returns `140`.
 
 ## How it works
 
 ### private is the lock, not the idea
 
-`private int balance` can be read and written only by code inside `Wallet`. `main` is another class, even in the same file, so `card.balance = -10` does not compile. The classes chapter left fields open so the first objects were easy to see. That was a temporary door. This chapter closes it.
+A `private int balance` field can only be read or written by code inside the `Wallet` class. Even though `main` is in the same file, it is a separate class, so `card.balance = -10` will not compile. We left fields open in the Classes chapter so early examples were easy to see, and now we close that door.
 
-A private field with a setter that assigns whatever it is given is only a longer path to the same write. Encapsulation is the rule in the method. `add` returns immediately when `rupees < 0`, so the field does not change. The constructor treats a negative opening the same way. It stores `0`. Marks use a boolean. `setMarks` returns `false` and leaves the old value when the number is outside `0` to `100`. The caller can see the refusal. A silent `return` on the wallet is enough when the caller does not need a flag. Pick the shape that matches the question you have to answer.
+Simply making a field `private` and writing a setter that blindly assigns whatever it receives is just a longer path to the same bug. Real encapsulation is the validation rule inside the method: `add` returns immediately if `rupees < 0` so the field stays untouched, and the constructor handles a negative opening balance by storing `0`. For `Subject`, `setMarks` returns a `boolean` (`false`) and leaves the previous marks unchanged when the input is outside `0` to `100`, letting the caller know the update was rejected. A silent `return` in `Wallet` works fine when no flag is needed, so pick whichever style fits your use case.
 
-`getBalance` returns the `int`. The caller receives a copy of the number, the same pass-by-value rule as the Methods chapter. Changing a local `int` after the call does not change the field. That is safe for a number. A getter that returned a mutable builder would hand out the inside. Mutable means it can change. This chapter returns an `int` and a `String`. A `String` cannot be edited, so returning `name` does not let the caller rewrite the field's characters.
+When `getBalance()` returns an `int`, the caller receives a copy of that number (following the pass-by-value rule from the Methods chapter), so modifying a local `int` afterward never affects the field. Returning an `int` or a `String` is safe because neither can be mutated by the caller—a `String` cannot have its characters edited. By contrast, a getter that returned a mutable builder object would expose the object's internal state.
 
 ### What stays public
 
-The class can stay visible. The constructor stays callable, or you could not write `new Wallet(100)`. Methods you want the outside to use stay without `private`: `add`, `getBalance`, `setMarks`, `line`. A `private` method would be a helper only the class calls. This chapter does not need one. `private` on the field is the piece that matters.
+The class itself, its constructor (so `new Wallet(100)` works), and the methods meant for outside callers (`add`, `getBalance`, `setMarks`, `line`) remain accessible without `private`. You can also mark helper methods `private` when only the class itself should call them, though this chapter does not need one.
 
-Other classes in the file are outside. `MessAccount` cannot mention `balance`. It calls `getBalance`. The next chapter is Inheritance. It will add `extends`. A child does not see a `private` field of the parent either. You will learn `protected` with packages. That is the Packages and Access chapter. This chapter uses `private` and does not write `extends`.
+Other classes in the same file count as outside code, so `MessAccount` cannot reference `balance` directly and must call `getBalance()`. In the next chapter (Inheritance), you will see `extends`, and even a child class cannot see a parent's `private` field—we will cover `protected` later in the Packages and Access chapter.
 
 | | public field | private field and a method |
 | --- | --- | --- |
@@ -41,9 +41,9 @@ Other classes in the file are outside. `MessAccount` cannot mention `balance`. I
 | Performance or memory | One write | One call, and the check |
 | Common pitfall | `140` is stored and looks like a real score | A setter that assigns anything, so private changed nothing |
 
-Which one should you pick? If a bad value must not stick, the field is `private` and the method refuses it. A public field cannot refuse. Marking the field `private` and then assigning blindly in the setter is the same hole with more typing.
+Which one should you pick? Whenever invalid values must be blocked, make the field `private` and enforce the rule inside the method. Making a field `private` and then assigning blindly in the setter leaves the exact same hole open with extra typing.
 
-The static chapter's count can stay a class slot. A user's balance cannot. Encapsulation does not replace `static`. It stops outsiders from breaking one object's rule. `GateCount` left `inside` open on purpose so the count was visible. A balance is not that kind of number.
+While the counter in the Static Members chapter stayed a shared class slot so it could be read directly, a user's balance belongs to each object and must be guarded. Encapsulation does not replace `static`; it protects each object's own rules from outside code.
 
 ## Example
 

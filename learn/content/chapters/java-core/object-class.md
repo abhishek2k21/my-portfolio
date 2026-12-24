@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-Card par `System.out.println` bekar identity print karta hai agar aap `toString` na likho. Set jo `equals` seekh chuka hai phir bhi toot ta hai jab `hashCode` wahi id use na kare. Har class jo aapne likhi hai pehle se `Object` hai, chahe file `extends Object` na kahe. Interviewer teen methods chahta hai. Woh `==` ko "wahi object" ke liye rakhna chahta hai. Asli job mein log line `L18 Meera` honi chahiye. Aisa token nahi jo padha na ja sake.
+Agar aap `toString` nahi likhte, to `System.out.println(card)` ek bekar sa identity text print karta hai. Agar `equals` likhne ke baad bhi `hashCode` wahi `id` use na kare, to `HashSet` ya `HashMap` phir bhi toot jata hai. Java mein aap jo bhi class likhte ho woh pehle se `Object` hoti hai, chahe file mein `extends Object` na likha ho. Interview mein aapse yeh teeno methods pooche jate hain, aur yeh bhi ki `==` ko sirf "same object" check karne ke liye kyun rakha jata hai. Asli job mein log line `L18 Meera` dikhni chahiye, na ki koi aisa hex token jo padha hi na ja sake.
 
 ## Definition
 
-`Object` har class ka parent hai. `toString` object ka text hai, jo `println` print karta hai. `equals` poochta hai kya do objects ek hi value hain. `hashCode` woh number hai jis se hash set bucket choose karta hai. Bucket array ka woh khana hai jahan set object rakhta hai.
+`Object` har class ka parent hota hai. `toString` object ka text form deta hai, jise `println` print karta hai. `equals` check karta hai ki kya do objects ek hi value dikhate hain, aur `hashCode` woh integer number hai jis se hash collection apna bucket chunta hai. Bucket array ka woh slot hai jahan set ya map us object ko rakhta hai.
 
-Chhota example: jis card ne `toString` likha hai, us par `println` `L18 Meera` print karta hai.
+Chhota example: jis `Card` mein `toString` likha hota hai, uspe `println` `L18 Meera` print karta hai.
 
 ## How it works
 
 ### Aap pehle se Object extend karte ho
 
-Jis class ka `extends` nahi, woh bhi `Object` extend karti hai. Isliye `equals` aur `toString` tab bhi hain jab aapne na likhe hon. Parent wala `toString` class ka naam, `@`, aur hex number hai. Woh number har run badalta hai. Use test mein mat daalo. Parent wala `equals` `==` hai. Do `new Card("L18")` do objects hain. Isliye default `equals` false hai chahe ids milen. Sets wale chapter ne yeh repair dikha di thi. Yeh chapter woh methods hain jahan woh rehte hain.
+Jis class mein `extends` nahi likha hota, woh bhi apne aap `Object` extend karti hai. Isi wajah se `equals`, `hashCode`, aur `toString` pehle se maujood hote hain, chahe aapne unhe na likha ho. Parent wala default `toString` class ka naam, `@`, aur ek hex number deta hai jo har run mein badalta hai, isliye use test mein mat daalo. Parent wala default `equals` sirf `==` chalata hai. Do baar `new Card("L18")` likhne se memory mein do alag objects bante hain, isliye default `equals` false deta hai chahe dono ki ids match karti hon. Sets wale chapter mein humne yeh fix dekha tha; is chapter mein hum un teeno methods ko detail mein samjhenge.
 
-`println(card)` `toString` call karta hai aur result print karta hai. `card.toString()` wahi call hai. Agar method `id + " " + name` return kare, dono lines `L18 Meera` hain.
+`println(card)` andar se `card.toString()` call karta hai aur uska result print karta hai. Agar method `id + " " + name` return kare, to `println(card)` aur `println(card.toString())` dono `L18 Meera` print karte hain.
 
 ### equals aur hashCode
 
-`equals` `Object` leta hai, `Card` nahi. Caller string bhej sakta hai. Pehla check `instanceof Card` hai. False ho to false return karo. Phir cast karo aur id ko `String.equals` se compare karo. Ids par `==` mat use karo. `new String("L18")` alag object hai. Letters wahi hain.
+`equals` parameter mein `Object` leta hai, `Card` nahi, kyunki caller koi bhi type—yahan tak ki ek `String`—bhi pass kar sakta hai. Pehla check `instanceof Card` hona chahiye; agar woh false ho to turant `false` return kar do. Uske baad cast karo aur `id` ko `String.equals` se compare karo. Ids par `==` mat lagao, kyunki `new String("L18")` ek alag object hota hai chahe uske letters same hon.
 
-Agar `equals` true hai, `hashCode` wahi int de. Sets wale chapter ne size 2 dikhaya tha jab `hashCode` identity par chhoda gaya. `id.hashCode()` return karo taaki dono cards ek bucket mein giren. Set dekhe ki woh equal hain. Ulti disha zaroori nahi. Same hash ka matlab `equals` true nahi. Woh collision hai. Collision ka matlab do values ka hash ek hi bucket mein girna. Set phir `equals` call karta hai.
+Jab bhi `a.equals(b)` true ho, `a.hashCode()` aur `b.hashCode()` ko wahi `int` return karna chahiye. Sets wale chapter mein humne dekha tha ki `hashCode` ko default identity par chhodne se size 2 ho gaya tha, kyunki dono alag buckets mein chale gaye the. `id.hashCode()` return karne se dono cards ek hi bucket mein girte hain aur set `equals` call karke dekh leta hai ki woh barabar hain. Iska ulta zaroori nahi hai: same hash aane ka matlab yeh nahi ki `equals` bhi true hoga. Jab do alag values ka hash ek hi bucket mein girta hai to use collision kehte hain, aur set phir `equals` se confirm karta hai.
 
-Set mein aane ke baad id mat badlo. Bucket purane hash se chuna gaya tha. Id field `final` hai.
+Card ke set mein aane ke baad uski `id` mat badlo, kyunki bucket purane hash se chuna gaya tha. `id` field ko `final` rakhne se yeh galti hoti hi nahi.
 
-`==` sawal rehta hai "kya yeh do variables wahi object hain?" Do `new` par `a == b` false hai. Ids milen to `a.equals(b)` true hai. Member ke liye `equals`. Wahi plastic piece ke liye `==`.
+`==` ab bhi yahi poochta hai: "kya yeh dono variables memory mein ek hi object ki taraf ishara kar rahe hain?" Do `new` calls par `a == b` false hota hai, jabki ids milne par `a.equals(b)` true hota hai. Same member check karne ke liye `equals` use karo, aur same object instance ke liye `==`.
 
 | | == | equals | hashCode |
 | --- | --- | --- | --- |

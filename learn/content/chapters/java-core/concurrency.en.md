@@ -9,43 +9,39 @@ template: concept
 
 ## Why it matters
 
-`new Thread` for every task does not scale. Two locks taken in opposite orders can wait forever. A pool reuses the worker. The same lock order lets both threads finish. A `ConcurrentHashMap` accepts puts of different keys from two threads. Interviewers want `ExecutorService`. They want why a deadlock needs a cycle. They want why a plain `HashMap` is wrong for a shared board. Where you'll see this in a real job: one worker computes a fee of 21. Two gates raise a shared count. The bus fee and the lab fee sit in one map.
+Creating a `new Thread` for every single task does not scale, and acquiring two locks in opposite orders can leave threads waiting forever. A thread pool reuses worker threads, taking locks in a consistent order lets every thread finish, and `ConcurrentHashMap` safely accepts concurrent updates from multiple threads. In interviews, you will be asked about `ExecutorService`, why deadlocks require a cycle of locks, and why a plain `HashMap` is unsafe when shared across threads. Where you'll see this in a real job: a worker thread computes a fee of `21`, two gates safely increment a shared count, and bus and lab fees live in one shared map.
 
 ## Definition
 
-An `ExecutorService` runs the tasks you submit. `submit` of a `Callable` returns a `Future`. `get` waits for the value. A `ConcurrentHashMap` is a map built for concurrent puts. `synchronized` on two objects is safe when every thread takes them in the same order. A `ReentrantLock` is an explicit lock you lock and unlock. If two threads lock two objects in opposite orders, each holds one and waits for the other. The same order, first then second, lets both finish.
+An `ExecutorService` manages a pool of worker threads to run submitted tasks; submitting a `Callable` returns a `Future`, and calling `get()` waits for its result. A `ConcurrentHashMap` is a thread-safe map built for concurrent reads and writes. Using `synchronized` on two objects stays safe as long as every thread acquires them in the same order—if two threads lock them in opposite orders, each holds one and waits for the other in a deadlock. Finally, a `ReentrantLock` is an explicit lock that you manually `lock()` and `unlock()`.
 
-Tiny example: a one-thread pool submits a callable that returns 21. The print is 21. Then the pool shuts down.
+Tiny example: a single-thread pool runs a `Callable` that returns `21`, prints `21`, and then shuts down.
 
 ## How it works
 
 ### A pool and a future
 
-`Executors.newSingleThreadExecutor()` builds a pool with one worker. `submit` takes a `Callable<Integer>`. The anonymous class returns 21 from `call`. `get` blocks the main thread until the value is there. The print is 21. `shutdown` tells the pool to take no more tasks and to finish the work it has. Forget `shutdown` and the non-daemon worker keeps running. A small program cannot exit. This sample shuts the pool down before the end. `shutdown` does not mean "kill the task." The task has already been received by `get`.
+`Executors.newSingleThreadExecutor()` creates a pool with one reusable worker thread. `submit` accepts a `Callable<Integer>`—here an anonymous class returning `21`—and returns a `Future<Integer>`. Calling `get()` blocks `main` until the worker finishes and hands back `21`. Calling `shutdown()` tells the pool to stop accepting new tasks and exit once current work finishes; if you forget `shutdown()`, the non-daemon worker thread keeps the JVM alive and the program hangs.
 
-This is the pool the multithreading chapter pointed at. There, `call` ran on main. Here the pool's worker runs `call`. Main only waits on `get`. One worker means tasks queue. This program submits one task.
+This is the pool previewed in the multithreading chapter: instead of running `call()` on `main`, the pool's worker thread runs `call()` while `main` waits on `get()`. With one worker, submitted tasks queue up one after another.
 
 ### Same order, no deadlock
 
-A deadlock is a cycle of waiting. Thread A holds lock 1 and wants lock 2. Thread B holds lock 2 and wants lock 1. Nobody moves. The sample does not build that cycle. Both threads call `enter`. `enter` always synchronizes on `first` first, then on `second`. The second thread waits for `first`. It does not grab `second` and wait the other way. After both joins, `count()` is 2.
+A deadlock is a cycle of waiting: Thread A holds lock 1 and waits for lock 2, while Thread B holds lock 2 and waits for lock 1, so neither can move. `SameOrder` avoids that cycle because both threads call `enter()`, which always locks `first` before `second`. The second thread simply waits on `first` instead of grabbing `second` first. After both `join()` calls complete, `count()` is `2`.
 
-The opposite order is explained here. It is not run. A program that deadlocks does not print. The build waits until that program is killed. When you need two locks, choose one order and use it in every method. Write it next to the fields.
-
-`synchronized (first)` is the block form. The method itself is not synchronized. The lock objects are private final fields, so no caller outside can lock them in a different order. That is the usual way to keep the order in one place.
+We explain the reversed-order deadlock rather than running it, because a deadlocked program never prints and hangs until killed. Whenever you need two locks, pick one global order, document it next to the fields, and use `private final` lock objects so outside callers cannot lock them in a different order.
 
 ### A map two threads can put into
 
-A `HashMap` is not safe for `put` from two threads when there is no lock outside. The map can lose an entry. In an old implementation it can also loop. A `ConcurrentHashMap` allows concurrent puts of different keys. This program puts `bus` at 40 and `lab` at 20 on two threads, joins both, then prints `size` and the sum of the two gets. The lines are 2 and 60. The map itself is not printed. A concurrent map does not promise an iteration order you can lock in a test.
+A plain `HashMap` is unsafe for concurrent `put` calls without external locking—it can lose entries or, in older implementations, even loop forever. `ConcurrentHashMap` allows two threads to put different keys safely at the same time. Here, one thread puts `"bus" -> 40` and another puts `"lab" -> 20`; after both join, `size()` is `2` and the sum of the two `get` calls is `60`. We do not print the map directly because a concurrent map does not guarantee a fixed iteration order.
 
-The lambdas `() -> fee.put("bus", 40)` match `Runnable`. The map variable is effectively final. The puts change the map. They do not assign `fee` again.
-
-`Hashtable` is the old synchronized map. New code uses `ConcurrentHashMap`. The maps chapter named both and left the real use for here.
+The lambdas `() -> fee.put("bus", 40)` match `Runnable`, and `fee` is effectively final because the `put` calls mutate the map's contents without reassigning the variable. New multi-threaded code should always use `ConcurrentHashMap`, never the legacy `Hashtable`.
 
 ### An explicit lock
 
-A `ReentrantLock` is a lock object. It is not the intrinsic lock of `synchronized`. `lock` takes it. `unlock` must sit in `finally`, because the lock must be released even when something throws between `lock` and `unlock`. The sample locks, prints that the current thread holds it (`true`), unlocks in `finally`, and prints again (`false`). `isHeldByCurrentThread` does not depend on a race. There is one thread. There is no second locker.
+`ReentrantLock` is an explicit lock object rather than the intrinsic lock behind `synchronized`. You acquire it with `lock.lock()` and must release it with `lock.unlock()` inside a `finally` block so an exception between `lock` and `unlock` never leaves the lock stuck held. In `LockOnce`, `isHeldByCurrentThread()` prints `true` inside `try` and `false` after `finally` unlocks it.
 
-`synchronized` is the short form when the lock is the whole method. `ReentrantLock` is the one you can try, interrupt, or inspect. This chapter shows the lock and the unlock that finishes. It does not show the timing of `tryLock`.
+Use `synchronized` for simple blocks or whole methods, and reach for `ReentrantLock` when you need explicit features like `tryLock()`, interruptible waiting, or inspecting lock state.
 
 | | synchronized | ReentrantLock | ConcurrentHashMap |
 | --- | --- | --- | --- |

@@ -9,39 +9,45 @@ template: concept
 
 ## Why it matters
 
-The abstraction chapter named an interface as the second tool and stopped there. This chapter is that contract. A bus ticket has a fare. It also has a label. Those are two promises. They are not one parent full of fields. If both promises are abstract classes, the ticket cannot extend both. A class has one parent. It can implement both interfaces. The gate can hold the ticket as `Payable` without knowing it is also `Named`. Interviewers want that split. They also want what a field on an interface actually is. Where you'll see this in a real job: a payment call that only needs `fare()`. A bus ticket and a later card that is not a ticket at all can share it.
+A bus ticket has a `fare()`, and it also has a `label()`. Those are two separate capabilities—not one big parent class full of fields. Because a Java class can only `extends` **one** parent class, making both abstract classes makes it impossible to inherit both.
+
+With **interfaces**, one class can implement `Payable` and `Named` at the same time—allowing a payment service to accept any `Payable` (whether it's a bus ticket or an unrelated gift card) without caring what else it is.
+
+In interviews, you are expected to explain `abstract class` vs `interface`, `default` methods, and what a field declared on an interface actually is (`public static final`).
+
+Where you'll see this in a real job: a payment module that only cares about `Payable.fare()`, shared across completely unrelated domain classes.
 
 ## Definition
 
-An interface is a contract of method names. That is the English name for this type. A class `implements` the contract and writes the bodies. The interface is not constructed. A variable of the interface type can point at any class that implements it.
+An **interface** is a pure contract of method signatures. A class signs that contract with `implements` and provides the method bodies. You cannot instantiate an interface with `new`, and an interface variable can point to any object whose class implements it.
 
-Tiny example: `bus.fare()` is `25`, `bus.label()` is `bus`, and `bus.slip()` is `fare 25`. `slip` comes from a default method.
+Tiny example: `bus.fare()` returns `25`, `bus.label()` returns `"bus"`, and `bus.slip()` returns `"fare 25"` from a `default` method.
 
 ## How it works
 
 ### implements, and public
 
-An interface method is public. Do not write a weaker method in the class. `int fare()` without `public` does not compile as the implementation. The class method would stay hidden from other classes. The contract says anyone can call it. The programs write `public int fare()`. The interface itself can omit the word `public`. It is implied.
+Every method in an interface is implicitly `public`, so when a class implements it, the implementing method **must** be marked `public`—writing `int fare()` without `public` narrows visibility and fails to compile.
 
-A class extends one class. It can implement many interfaces. `BusTicket implements Payable, Named` is legal. `extends Ticket` and `extends Gate` together is not. That limit is why the fare promise moved off the abstract class when a second promise appeared. The abstract class remains the right parent when you need fields and a constructor. `Ticket` stored a name and ran `super`. `Payable` stores neither. It only demands `fare()`.
+A class can `extends` at most **one** class, but it can `implements` **many** interfaces (`class BusTicket implements Payable, Named`). Use an abstract class when you need shared instance fields and a constructor (`super(...)`); use an interface when you want to define a capability that unrelated classes can share.
 
-`Payable card = new BusTicket()` is the same polymorphism as a parent variable. `card.fare()` and `card.slip()` compile, because they are on `Payable`. `card.label()` does not compile on that variable, because `label` is on `Named`, not on `Payable`. The object has both. The variable sees one contract. There is no cast in the program.
+Just like with parent classes, `Payable card = new BusTicket();` uses polymorphism: `card.fare()` and `card.slip()` compile because they belong to `Payable`, while `card.label()` does not compile on `card` because `label()` belongs to `Named`.
 
 ### default and the constant
 
-A `default` method has a body on the interface. `slip()` returns `"fare " + fare()`. A class that does not write `slip` still has it. Write your own `slip` only when that ticket's sentence should differ. The default exists so a small shared sentence does not force an abstract class. It is not a place to hide fields of user state. The static chapter already said a user's name does not belong in one shared slot.
+A `default` method lets an interface provide a small method body (like `default String slip() { return "fare " + fare(); }`) so implementing classes inherit it automatically unless they choose to override it.
 
-A field on an interface is `public static final` even when you write only `int BUS = 25`. There is one `BUS` on the interface, not one per ticket. `Fare.BUS` prints `25`. `Fare.BUS = 30` does not compile. That is a constant. It is the `final` from the variables chapter plus the one slot from the static chapter. It is not an instance field. If each ticket has its own fare number that can differ, that number is the return of `fare()`, or a field on the class. It is not a field on the interface.
+Any field declared inside an interface—even if you just write `int BUS = 25;`—is automatically **`public static final`** (a shared constant, not a per-object instance field). You read it as `Fare.BUS`, and trying to reassign `Fare.BUS = 30;` fails to compile. Per-object values belong in instance fields on the implementing class or as return values of methods like `fare()`.
 
 | | abstract class | interface |
 | --- | --- | --- |
-| What it is | A parent with fields, a constructor, and methods, some abstract | A contract of methods, with no instance fields |
+| What it is | A parent with fields, constructors, and methods (some abstract) | A contract of capabilities, with no instance fields |
 | Syntax | `abstract class Ticket` and `class BusTicket extends Ticket` | `interface Payable` and `class BusTicket implements Payable, Named` |
-| When to use | Shared name, `super`, and one is-a parent | A capability, and a second capability beside it |
-| Performance or memory | The object's fields live on that parent | No per-object field from the interface itself |
-| Common pitfall | Extending two of them, which does not compile | Treating `int BUS = 25` as a field of each ticket |
+| When to use | Shared state, `super(...)`, and a single "is-a" hierarchy | Capabilities shared across unrelated classes |
+| Performance or memory | Instance fields live on the parent | No per-object fields from the interface itself |
+| Common pitfall | Trying to extend two classes (illegal in Java) | Mistaking `int BUS = 25` for a per-object instance field |
 
-Which one should you pick? One parent that owns the name and the constructor is an abstract class. A fare you might stick on something that is not a ticket is an interface. When you need both, extend the one class and implement the interfaces. Do not invent a second parent to hold `label`.
+Which one should you pick? Use an `abstract class` for a single parent owning shared state and constructors; use an `interface` for capabilities like `Payable` or `Named`. When you need both, extend the one base class and implement the interfaces.
 
 ## Example
 
