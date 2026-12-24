@@ -17,7 +17,7 @@ Separating event ingestion from channel delivery solves both problems. The API p
 
 The system must accept an incoming domain event once and deliver notifications across whichever channels the user has enabled (such as push, email, and SMS). A repeated delivery of the same `event_id` must not notify the user a second time.
 
-If one channel fails—for example, an email provider times out—only that channel should retry, without re-triggering channels that already succeeded. The API must return as soon as the event is durably stored and queued, not after every phone or inbox receives the message. Template localization and marketing campaign scheduling are out of scope for this design.
+If one channel fails—for example, an email provider times out—only that channel should retry, without re-triggering channels that already succeeded. The API must return as soon as the event is durably stored and queued, not after every phone or inbox receives the message. Template localization, user preference UIs, and marketing campaign scheduling are out of scope for this design so we can focus on reliable fan-out and deduplication.
 
 ## Estimates
 

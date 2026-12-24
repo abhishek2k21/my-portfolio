@@ -17,7 +17,7 @@ A real distributed rate limiter needs one shared decision per key across all API
 
 The limiter must allow a request when the caller has remaining budget and reject it with HTTP `429 Too Many Requests` when the bucket is empty—never returning a `500` error for normal throttling. The same quota must apply regardless of which API server receives the request.
 
-Returning standard rate-limit headers (such as `Retry-After`) helps well-behaved clients back off. Admin dashboards, dynamic rule-editing UIs, and billing tier management are out of scope so we can focus on the hot request path.
+Returning standard rate-limit headers (such as `Retry-After` and `X-RateLimit-Remaining`) helps well-behaved clients back off cleanly. Admin dashboards, dynamic rule-editing UIs, and billing tier management are out of scope so we can focus on the hot request path and atomic enforcement.
 
 ## Estimates
 

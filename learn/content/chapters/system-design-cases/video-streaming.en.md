@@ -17,7 +17,7 @@ Viewers also watch on wildly different connections—from fiber broadband to con
 
 Creators must be able to upload a video, which the system processes for playback across varying network conditions. When a viewer's bandwidth drops and the player risks stalling, it must switch down to a lower bitrate smoothly rather than spinning on a buffer wheel.
 
-Comments, like counters, and personalized recommendation feeds are out of scope so we can focus on ingestion, transcoding, segmentation, and CDN delivery.
+Comments, like counters, live chat, and personalized recommendation feeds are out of scope so we can focus on ingestion, transcoding, segmentation, adaptive bitrate switching, and global CDN edge delivery.
 
 ## Estimates
 
