@@ -143,7 +143,7 @@
 <p><code>int[]</code> pe <code>println</code> numbers nahi dikhata. Woh <code>[I@</code> aur ek hex identity dikhata hai jo har run badalti hai, isliye stable line nahi hai. <code>marks[marks.length]</code> run pe <code>ArrayIndexOutOfBoundsException</code> deta hai kyunki woh index slot nahi hai. Compiler aksar galat index nahi dekh pata, isliye file compile ho sakti hai.</p>
 <p>Lists aur streams baad mein aayenge. Stream values par chalne ka baad ka tarika hai. Yahan unhe use mat karo.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Paanch subjects, aur aap pehla mark, length, aur total chahte ho. Teen lines guess karo. Dekhne se pehle jodo: 72, 81, 69, 90, 77.</p>
+<p>Maan lo aapke paas paanch subjects ke marks hain aur aapko pehla mark, array ki length, aur total print karna hai. Output guess karo.</p>
 <figure class="code"><figcaption><span>SubjectMarks.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SubjectMarks {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// Index 0 is the first subject; length is not a slot</span>
@@ -161,8 +161,8 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>72
 5
 389</code></pre></figure>
-<p><code>marks[0]</code> 72 hai, pehla subject, 81 nahi. <code>length</code> 5 hai. Loop har slot jodta hai: 72 + 81 = 153, plus 69 = 222, plus 90 = 312, plus 77 = 389. <code>i</code> 0, 1, 2, 3, 4 chalta hai. Body ke andar woh 5 nahi banta.</p>
-<p>Teen naam wali seats hain. Guess karo index 1 pe kaun hai, aur length kya hai.</p>
+<p><code>marks[0]</code> <code>72</code> hai (pehla subject, <code>81</code> nahi), aur <code>marks.length</code> <code>5</code> hai. Loop <code>i = 0, 1, 2, 3, 4</code> ke liye chalta hai aur saare marks jodkar <code>389</code> deta hai, bina index <code>5</code> ko chhue.</p>
+<p>Agle example mein teen seats ki fixed row hai. Guess karo index <code>1</code> pe kaun hai aur <code>length</code> kya print hogi.</p>
 <figure class="code"><figcaption><span>SeatRow.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SeatRow {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// A fixed row: you cannot add a sixth seat here</span>
@@ -177,11 +177,11 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Arjun
 3</code></pre></figure>
-<p><code>new String[3]</code> row banata hai usse pehle ki koi naam ho. Index 1 doosri seat hai, Arjun. Assignments ke baad length 3 hi rehti hai. Aapne khali slots bhare. Row nahi badhi.</p>
+<p><code>new String[3]</code> teen khali slots banata hai, aur index <code>1</code> pe <code>&quot;Arjun&quot;</code> (doosri seat) hai. Values bharne se slots bharte hain, lekin array ki fixed length <code>3</code> hi rehti hai.</p>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
-<p>Paanch subject marks pe <code>marks[marks.length - 1]</code> kya print karta hai, aur <code>marks[marks.length]</code> se kya bigadta hai?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>marks.length - 1</code> 4 hai, aur <code>marks[4]</code> 77 hai, aakhri mark. <code>marks[marks.length]</code> <code>marks[5]</code> hai, jo end ke baad hai. Program run time pe index exception deta hai. Aakhri legal index hamesha length minus one hai.</p></div></details>
-<p>Lines guess karo. Raw print sirf <code>[I@</code> prefix rakhta hai, kyunki hex har run badalta hai. Phir utilities.</p>
+<p>Paanch subject marks <code>{ 72, 81, 69, 90, 77 }</code> pe <code>marks[marks.length - 1]</code> kya print karega, aur <code>marks[marks.length]</code> likhne par kya hoga?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>marks.length - 1</code> <code>4</code> hota hai, isliye <code>marks[4]</code> <code>77</code> (aakhri mark) print karega. <code>marks[marks.length]</code> <code>marks[5]</code> padhne ki koshish karega jo bounds se bahar hai aur runtime pe <code>ArrayIndexOutOfBoundsException</code> throw karega—aakhri valid index hamesha <code>length - 1</code> hota hai.</p></div></details>
+<p>Ab <code>java.util.Arrays</code> ke utilities dekho: <code>toString</code>, <code>sort</code>, <code>binarySearch</code>, <code>fill</code>, <code>copyOf</code>, <code>copyOfRange</code>, aur <code>equals</code>.</p>
 <figure class="code"><figcaption><span>ArrayTools.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> ArrayTools {
@@ -211,8 +211,8 @@
 [69, 72]
 false
 true</code></pre></figure>
-<p><code>toString</code> sort se pehle 72, 81, 69 dikhata hai. <code>sort</code> ke baad 72 index 1 pe hai, isliye <code>binarySearch</code> 1 deta hai. Length 5 wala <code>copyOf</code> 0 se bharta hai. <code>copyOfRange(marks, 0, 2)</code> index 2 se pehle rukta hai. <code>==</code> false hai kyunki <code>again</code> alag object hai. <code>equals</code> true hai kyunki values milti hain.</p>
-<p>Nayi row khali text nahi hai. Woh type ka default hai. Length 2 ki array pe <code>nums[2]</code> run pe <code>ArrayIndexOutOfBoundsException</code> deta hai. Woh line neeche ke program mein nahi hai, kyunki build ruk jayega. Legal reads defaults hain.</p>
+<p><code>Arrays.sort</code> <code>marks</code> ko <code>[69, 72, 81]</code> mein sort karta hai, isliye <code>binarySearch</code> <code>72</code> ko index <code>1</code> pe paata hai. <code>copyOf(marks, 5)</code> extra slots mein <code>0</code> bhar deta hai, <code>copyOfRange(marks, 0, 2)</code> index <code>2</code> se pehle ruk jaata hai, aur <code>==</code> <code>false</code> deta hai jabki <code>Arrays.equals</code> <code>true</code> deta hai kyunki dono alag objects hain par contents bilkul same hain.</p>
+<p>Jab aap <code>new</code> se nayi array banate ho, to Java har slot mein uske type ki default value bhar deta hai (numbers ke liye <code>0</code>, <code>boolean</code> ke liye <code>false</code>, aur <code>String</code> jaise object references ke liye <code>null</code>).</p>
 <figure class="code"><figcaption><span>DefaultSlots.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DefaultSlots {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// new fills numeric slots with 0 and references with null</span>
@@ -228,7 +228,7 @@ true</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
 false
 null</code></pre></figure>
-<p>2D grid rows ki array hai. <code>grid[1][0]</code> doosri row ki pehli value hai.</p>
+<p>2D array arrays ki array hoti hai: <code>grid[1][0]</code> doosri row ki pehli value deta hai, aur <code>Arrays.deepToString</code> saari rows ko saaf print karta hai.</p>
 <figure class="code"><figcaption><span>SeatGrid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> SeatGrid {
@@ -242,8 +242,7 @@ null</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 [[1, 2], [3, 4]]</code></pre></figure>
-<p><code>deepToString</code> 2D wala <code>toString</code> hai. <code>println(grid)</code> numbers nahi, <code>[I@</code> style identity dikhata.</p>
-<p>Pehla number batata hai kitne marks aayenge. Phir woh array mein baithte hain.</p>
+<p>Is input example mein pehla number batata hai ki kitne marks aage aayenge, aur <code>for</code> loop ek-ek karke sabko array mein store karta hai.</p>
 <figure class="code"><figcaption><span>ReadMarksIn.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Scanner;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> ReadMarksIn {
@@ -264,7 +263,7 @@ null</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 70
 90</code></pre></figure>
-<p>Is file ka naam <code>ReadMarksIn</code> hai taaki pehle wale <code>ReadMarks</code> se na takraye, jo sirf ek number padhta tha. Highest, lowest, aur linear search: ek walk, phir doosri walk jo jaldi ruk sakti hai.</p>
+<p>Aakhir mein, aap array pe walk karke highest/lowest values nikal sakte ho ya linear search kar sakte ho jo target milte hi <code>break</code> kar jaaye.</p>
 <figure class="code"><figcaption><span>MinMaxSearch.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MinMaxSearch {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// Linear search walks every slot until the value is found</span>
@@ -297,21 +296,21 @@ null</code></pre></figure>
 69
 2</code></pre></figure>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li>Index 1 ko pehli cheez maan lena. Index 0 pehli hai. Doosra subject <code>marks[1]</code> hai.</li><li><code>i &lt;= marks.length</code> se loop chalana. Aakhri pass woh slot padhta hai jo hai hi nahi.</li><li><code>marks.length()</code> parentheses ke saath bulana. Array pe <code>length</code> method nahi hai.</li><li><code>marks[5] = 88</code> se length-5 array badhne ki ummeed. Woh nahi badhti. Naya array banao aur copy karo.</li></ul>
+<ul><li>Index <code>1</code> ko pehla element maan lena: Java arrays 0-indexed hain, isliye pehla element <code>marks[0]</code> aur doosra <code>marks[1]</code> hota hai.</li><li>Loop mein <code>i &lt;= marks.length</code> likhna: aakhri pass <code>marks[marks.length]</code> padhne ki koshish karta hai aur out-of-bounds crash hota hai.</li><li><code>marks.length()</code> parentheses ke saath likhna: array pe <code>length</code> ek field hai, method nahi.</li><li>Yeh sochna ki <code>marks[5] = 88;</code> likhne se length-5 array badh jaayegi: array ka size fix hota hai—badhane ke liye nayi array banakar copy karna padta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Row.</strong> Array ek variable hai jo ek type ki fixed ginti ki values rakhta hai.</li><li><strong>Index.</strong> Index 0 se shuru hote hain. Aakhri legal index <code>length - 1</code> hai.</li><li><strong>length.</strong> <code>length</code> slots ki ginti hai, bina parentheses, aur yeh stored mark nahi hai.</li><li><strong>Loop.</strong> <code>for (int i = 0; i &lt; marks.length; i++)</code> se chalo aur <code>marks[i]</code> padho.</li><li><strong>Fixed.</strong> Slot badalne se length nahi badalti. Badhana naya array hai.</li></ul>
-<p>Ab aap row rakh sakte ho aur use jod sakte ho. Agle project mein aap isi index se paanch marks ka report banaoge.</p>
+<ul><li><strong>Fixed row:</strong> Array ek variable naam ke andar ek hi type ki fixed ginti ki values rakhta hai.</li><li><strong>0-based index:</strong> Index <code>0</code> se shuru hote hain, aur aakhri valid index <code>length - 1</code> hota hai.</li><li><strong><code>length</code>:</strong> <code>marks.length</code> (bina parentheses) array mein maujood slots ki ginti batata hai.</li><li><strong>Looping:</strong> <code>for (int i = 0; i &lt; marks.length; i++)</code> se walk karke <code>marks[i]</code> padho.</li><li><strong>Fixed size:</strong> Kisi slot ki value badalne se length nahi badalti; size badhane ke liye nayi array (ya <code>Arrays.copyOf</code>) chahiye.</li></ul>
+<p>Ab aap values ki ek row store aur process kar sakte ho, jo aage reports aur collections banane ki neev hai.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li><code>String[] seats = new String[3];</code> aur aap assignment se pehle <code>seats[0]</code> print karte ho. Kya dikhta hai, aur yeh khali naam kyun nahi?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>null</code> dikhta hai. Nayi object array har slot ko <code>null</code> se bharti hai, jiska matlab &quot;abhi koi object nahi,&quot; khali text <code>&quot;&quot;</code> nahi. Slot ko naam maanne se pehle <code>&quot;Meera&quot;</code> assign karo. <code>int</code> array 0 dikhati, kyunki numeric slots zero se shuru hote hain.</p></div></details>
-<ol start="2"><li><code>{10, 20, 30}</code> ka total 40 print hota hai. Loop <code>for (int i = 1; i &lt; marks.length; i++)</code> hai. Start index ne kya chhoda?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Usne index 0 chhoda, yaani 10. Loop ne 20 aur 30 jode. Har slot chahiye to 0 se shuru karo. 1 se shuru karna tab sahi hai jab aap jaan boojh kar pehli value chhod rahe ho.</p></div></details>
+<ol><li>Aap <code>String[] seats = new String[3];</code> declare karke bina koi value assign kiye <code>seats[0]</code> print karte ho. Kya print hoga, aur yeh empty string <code>&quot;&quot;</code> kyun nahi hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>null</code> print hoga. Nayi object array har slot ko <code>null</code> (&quot;abhi koi object nahi&quot;) se initialise karti hai, empty text <code>&quot;&quot;</code> se nahi—jabki nayi <code>int[]</code> array numeric slots ko <code>0</code> se initialise karti hai.</p></div></details>
+<ol start="2"><li><code>{10, 20, 30}</code> ka total <code>40</code> print hota hai jab loop <code>for (int i = 1; i &lt; marks.length; i++)</code> likha ho. Loop ne kya skip kiya?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Usne index <code>0</code> (<code>10</code>) skip kar diya aur sirf <code>20 + 30</code> joda. Har element ko shaamil karne ke liye loop hamesha <code>i = 0</code> se shuru karo.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Java array indexes 0 se kyun shuru hote hain?</summary><div class="qa__a prose"><p>Index row ke shuru se offset hai. Offset 0 pehli value hai. Doosri value ek kadam aage hai, index 1. Yeh loop <code>i &lt; length</code> se milta hai. 1 se ginna aakhri legal index ko length ke barabar kar deta aur aam loop ko ek kadam aage le jaata.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>marks.length mein kya store hai?</summary><div class="qa__a prose"><p>Slots ki ginti, jo array banne pe fixed ho gayi. Yeh aakhri index nahi aur values ka jod nahi. Ise <code>marks.length</code> bina parentheses padho. Aakhri index <code>marks.length - 1</code> hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>End se ek aage padho to kya hota hai?</summary><div class="qa__a prose"><p>Compiler aksar nahi bata pata. Run time pe JVM index-out-of-bounds exception deti hai aur <code>main</code> rukta hai jab tak aap use handle na karo. Safe loop test <code>i &lt; marks.length</code> hai, <code>i &lt;= marks.length</code> nahi.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Kya length-5 array mein chhatha element jod sakte ho?</summary><div class="qa__a prose"><p>Usi array mein nahi. Length fixed hai. Naya lamba array allocate karo, purani values copy karo, phir chhatha jodo. <code>ArrayList</code>, baad ka chapter, woh copy khud karta hai jab badhti row chahiye. Array tab rakho jab ginti problem ka hissa ho.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>int[] a = new int[3] aur teen alag variables mein farak kya hai?</summary><div class="qa__a prose"><p><code>new int[3]</code> ek object hai teen slots aur ek naam ke saath, isliye loop index se har slot dekh sakta hai. Teen variables ko teen naam chahiye aur total ke liye teen alag lines. Array ke slots 0 se shuru hote hain. Variables ko apna initialiser chahiye hoga.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>Java array indexes 0 se kyun shuru hote hain?</summary><div class="qa__a prose"><p>Array index shuruat se offset batata hai: offset <code>0</code> pehla element hai, offset <code>1</code> ek kadam aage wala element hai, and so on. Yeh <code>i &lt; length</code> wale loop se bilkul fit baithta hai aur aakhri valid index <code>length - 1</code> rehta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>marks.length mein kya store hota hai?</summary><div class="qa__a prose"><p><code>marks.length</code> array banate waqt allocate hue slots ki fixed ginti batata hai—yeh ek field hai (method nahi), aur aakhri valid index <code>marks.length - 1</code> hota hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Agar aap array ke end se ek slot aage padhne ki koshish karo to kya hota hai?</summary><div class="qa__a prose"><p>Code aksar compile ho jaata hai kyunki compiler runtime index values track nahi karta, lekin runtime pe JVM <code>ArrayIndexOutOfBoundsException</code> throw karke thread rok deti hai. Loops mein hamesha <code>i &lt; marks.length</code> use karo.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Kya aap length-5 array mein chhatha element jod sakte ho?</summary><div class="qa__a prose"><p>Usi array mein nahi—ek baar banne ke baad array ki length fix hoti hai. Chhatha element rakhne ke liye nayi badi array banakar purani values copy karni padti hain (jaise <code>Arrays.copyOf</code> se), ya phir dynamic <code>ArrayList</code> use karna hota hai jo aage aayega.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>int[] a = new int[3] aur teen alag variables mein kya farak hai?</summary><div class="qa__a prose"><p><code>new int[3]</code> ek single array object banata hai jismein teen indexed slots ek naam ke andar hote hain taaki loop sabhi elements pe chal sake, aur slots default mein <code>0</code> hote hain. Teen alag variables ko alag naam chahiye, loop se index nahi ho sakte, aur har ek ko alag initialise karna padta hai.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../loops/"><span>Pichla</span><strong>Loops</strong></a><a class="pager__next" href="../marks-report/"><span>Agla</span><strong>Project Marks Report</strong></a></nav>
     </div>
@@ -319,7 +318,7 @@ null</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 10 of 68</p>
       <p class="lede">An array is one name for a fixed row of values of one type. You reach each value with an index that starts at zero.</p>
       <ul class="meta">
-        <li>9 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=arrays">arrays</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=length">length</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-creating-and-indexing">Creating and indexing</a></li><li><a href="#en-walking-with-a-loop">Walking with a loop</a></li><li><a href="#en-fixed-size-is-the-point-and-the-limit">Fixed size is the point and the limit</a></li><li><a href="#en-arraysequals-and">Arrays.equals and ==</a></li><li><a href="#en-javautilarrays">java.util.Arrays</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -355,7 +354,7 @@ null</code></pre></figure>
 <p><code>println</code> on an <code>int[]</code> does not print the numbers. It prints <code>[I@</code> and a hex identity that changes every run, so there is no stable line to show. <code>marks[marks.length]</code> throws <code>ArrayIndexOutOfBoundsException</code> when the program runs, because that index is not a slot. The compiler often cannot see the bad index, so the file can still compile.</p>
 <p>Lists and streams come later. A stream is a later way to walk values. Do not use them here.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>Five subjects, and you want the first mark, the length, and the total. Guess the three lines. Add the marks before you look: 72, 81, 69, 90, 77.</p>
+<p>Suppose you have five subject marks and want to print the first mark, the array length, and the total. Guess the three output lines before reading on.</p>
 <figure class="code"><figcaption><span>SubjectMarks.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SubjectMarks {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// Index 0 is the first subject; length is not a slot</span>
@@ -373,8 +372,8 @@ null</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>72
 5
 389</code></pre></figure>
-<p><code>marks[0]</code> is 72, the first subject, not 81. <code>length</code> is 5. The loop adds every slot: 72 + 81 = 153, plus 69 = 222, plus 90 = 312, plus 77 = 389. <code>i</code> runs 0, 1, 2, 3, 4. Inside the body it does not become 5.</p>
-<p>There are three named seats. Guess who is at index 1, and what the length is.</p>
+<p><code>marks[0]</code> is <code>72</code> (the first subject, not <code>81</code>), and <code>marks.length</code> is <code>5</code>. The loop runs for <code>i</code> = <code>0, 1, 2, 3, 4</code> and sums every slot to <code>389</code> without ever stepping onto index <code>5</code>.</p>
+<p>Next, a fixed row holds three named seats. Guess who sits at index <code>1</code> and what <code>length</code> prints.</p>
 <figure class="code"><figcaption><span>SeatRow.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SeatRow {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// A fixed row: you cannot add a sixth seat here</span>
@@ -389,11 +388,11 @@ null</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Arjun
 3</code></pre></figure>
-<p><code>new String[3]</code> creates the row before any name exists. Index 1 is the second seat, Arjun. After the assignments the length is still 3. You filled empty slots. You did not grow the row.</p>
+<p><code>new String[3]</code> allocates three empty slots, and index <code>1</code> holds <code>&quot;Arjun&quot;</code> (the second seat). Assigning into those slots fills them without changing the fixed length <code>3</code>.</p>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
-<p>On five subject marks, what does <code>marks[marks.length - 1]</code> print, and what breaks with <code>marks[marks.length]</code>?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>marks.length - 1</code> is 4, and <code>marks[4]</code> is 77, the last mark. <code>marks[marks.length]</code> is <code>marks[5]</code>, which is past the end. The program throws an index exception at run time. The last legal index is always length minus one.</p></div></details>
-<p>Guess the lines. A raw print keeps only the <code>[I@</code> prefix, because the hex changes every run. Then the utilities.</p>
+<p>On the five subject marks <code>{ 72, 81, 69, 90, 77 }</code>, what does <code>marks[marks.length - 1]</code> print, and what happens with <code>marks[marks.length]</code>?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>marks.length - 1</code> is <code>4</code>, so <code>marks[4]</code> prints <code>77</code> (the last mark). <code>marks[marks.length]</code> tries to read <code>marks[5]</code>, which is out of bounds and throws an <code>ArrayIndexOutOfBoundsException</code> at run time—the last valid index is always <code>length - 1</code>.</p></div></details>
+<p>Now let's test the <code>java.util.Arrays</code> utilities: <code>toString</code>, <code>sort</code>, <code>binarySearch</code>, <code>fill</code>, <code>copyOf</code>, <code>copyOfRange</code>, and <code>equals</code>.</p>
 <figure class="code"><figcaption><span>ArrayTools.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> ArrayTools {
@@ -423,8 +422,8 @@ null</code></pre></figure>
 [69, 72]
 false
 true</code></pre></figure>
-<p><code>toString</code> shows 72, 81, 69 before the sort. After <code>sort</code>, 72 is at index 1, so <code>binarySearch</code> returns 1. <code>copyOf</code> to length 5 pads with 0. <code>copyOfRange(marks, 0, 2)</code> stops before index 2. <code>==</code> is false because <code>again</code> is a different object. <code>equals</code> is true because the values match.</p>
-<p>A new row is not empty text. It is the default for the type. On a length-2 array, <code>nums[2]</code> throws <code>ArrayIndexOutOfBoundsException</code> at run time. That line is not in the program below, because the build would stop. The legal reads are the defaults.</p>
+<p><code>Arrays.sort</code> sorts <code>marks</code> in place to <code>[69, 72, 81]</code>, so <code>binarySearch</code> finds <code>72</code> at index <code>1</code>. <code>copyOf(marks, 5)</code> pads extra slots with <code>0</code>, <code>copyOfRange(marks, 0, 2)</code> stops before index <code>2</code>, and <code>==</code> returns <code>false</code> while <code>Arrays.equals</code> returns <code>true</code> because the two arrays are different objects with identical contents.</p>
+<p>When you create a new array with <code>new</code>, Java fills every slot with its type's default value (<code>0</code> for numbers, <code>false</code> for <code>boolean</code>, <code>null</code> for object references like <code>String</code>).</p>
 <figure class="code"><figcaption><span>DefaultSlots.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DefaultSlots {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// new fills numeric slots with 0 and references with null</span>
@@ -440,7 +439,7 @@ true</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
 false
 null</code></pre></figure>
-<p>A 2D grid is an array of rows. <code>grid[1][0]</code> is the first value of the second row.</p>
+<p>A 2D array is an array of arrays, so <code>grid[1][0]</code> reads the first value of the second row, and <code>Arrays.deepToString</code> prints all rows cleanly.</p>
 <figure class="code"><figcaption><span>SeatGrid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> SeatGrid {
@@ -454,8 +453,7 @@ null</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 [[1, 2], [3, 4]]</code></pre></figure>
-<p><code>deepToString</code> is the 2D form of <code>toString</code>. <code>println(grid)</code> shows an <code>[I@</code> style identity, not the numbers.</p>
-<p>The first number says how many marks will follow. Then those marks sit in the array.</p>
+<p>In this input example, the first number tells you how many marks follow, and a <code>for</code> loop reads each mark into the array.</p>
 <figure class="code"><figcaption><span>ReadMarksIn.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Scanner;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> ReadMarksIn {
@@ -476,7 +474,7 @@ null</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 70
 90</code></pre></figure>
-<p>This file is named <code>ReadMarksIn</code> so it does not clash with the earlier <code>ReadMarks</code>, which read only one number. Highest, lowest, and a linear search: one walk, then a second walk that can stop early.</p>
+<p>Finally, you can walk an array to find the highest and lowest values, or perform a linear search that breaks early once it finds a target.</p>
 <figure class="code"><figcaption><span>MinMaxSearch.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MinMaxSearch {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// Linear search walks every slot until the value is found</span>
@@ -509,21 +507,21 @@ null</code></pre></figure>
 69
 2</code></pre></figure>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Treating index 1 as the first thing. Index 0 is first. The second subject is <code>marks[1]</code>.</li><li>Looping with <code>i &lt;= marks.length</code>. The last pass reads a slot that does not exist.</li><li>Calling <code>marks.length()</code> with parentheses. On an array, <code>length</code> is not a method.</li><li>Expecting <code>marks[5] = 88</code> to grow a length-5 array. It does not grow. Create a new array and copy.</li></ul>
+<ul><li>Treating index <code>1</code> as the first element: Java arrays are 0-indexed, so the first element is <code>marks[0]</code> and the second is <code>marks[1]</code>.</li><li>Looping with <code>i &lt;= marks.length</code>: the final iteration accesses <code>marks[marks.length]</code>, which is out of bounds and crashes.</li><li>Writing <code>marks.length()</code> with parentheses: <code>length</code> on an array is a field, not a method.</li><li>Expecting <code>marks[5] = 88;</code> to resize a length-5 array: arrays have fixed size—you must allocate a new array and copy elements over.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Row.</strong> An array is one variable that holds a fixed count of values of one type.</li><li><strong>Index.</strong> Indexes start at 0. The last legal index is <code>length - 1</code>.</li><li><strong>length.</strong> <code>length</code> is the count of slots, with no parentheses, and it is not a stored mark.</li><li><strong>Loop.</strong> Walk with <code>for (int i = 0; i &lt; marks.length; i++)</code> and read <code>marks[i]</code>.</li><li><strong>Fixed.</strong> Changing a slot does not change the length. Growing means a new array.</li></ul>
-<p>You can now store a row and total it. The next project is a marks report that uses this same index.</p>
+<ul><li><strong>Fixed row:</strong> An array holds a fixed number of values of the same type under one variable name.</li><li><strong>0-based index:</strong> Indexes start at <code>0</code>, and the last valid index is <code>length - 1</code>.</li><li><strong><code>length</code>:</strong> <code>marks.length</code> (no parentheses) gives the number of slots in the array.</li><li><strong>Looping:</strong> Walk an array with <code>for (int i = 0; i &lt; marks.length; i++)</code> and read <code>marks[i]</code>.</li><li><strong>Fixed size:</strong> Modifying a slot keeps the same length; growing requires creating a new array (or using <code>Arrays.copyOf</code>).</li></ul>
+<p>You can now store and process a row of values—the foundation for building multi-student reports and collections next.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li><code>String[] seats = new String[3];</code> and you print <code>seats[0]</code> before any assignment. What appears, and why is it not an empty name?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>null</code> appears. A new object array fills every slot with <code>null</code>, which means &quot;no object yet,&quot; not the empty text <code>&quot;&quot;</code>. Assign <code>&quot;Meera&quot;</code> before you treat the slot as a name. An <code>int</code> array would show 0, because numeric slots start at zero.</p></div></details>
-<ol start="2"><li>The total of <code>{10, 20, 30}</code> prints as 40. The loop is <code>for (int i = 1; i &lt; marks.length; i++)</code>. What did the start index skip?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It skipped index 0, which is 10. The loop added 20 and 30. Start at 0 when you want every slot. Starting at 1 is right only when you mean to leave the first value out.</p></div></details>
+<ol><li>You declare <code>String[] seats = new String[3];</code> and print <code>seats[0]</code> before assigning anything. What prints, and why isn't it an empty string <code>&quot;&quot;</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>null</code> prints. A newly created object array initializes every slot to <code>null</code> (&quot;no object yet&quot;) rather than <code>&quot;&quot;</code>, whereas a new <code>int[]</code> initializes numeric slots to <code>0</code>.</p></div></details>
+<ol start="2"><li>The sum of <code>{10, 20, 30}</code> prints as <code>40</code> when the loop is <code>for (int i = 1; i &lt; marks.length; i++)</code>. What did the loop skip?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It skipped index <code>0</code> (<code>10</code>) and only summed <code>20 + 30</code>. Start at <code>i = 0</code> whenever you want to include every element.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>Why do Java array indexes start at 0?</summary><div class="qa__a prose"><p>An index is an offset from the start of the row. Offset 0 is the first value. The second value is one step on, at index 1. That matches a loop of <code>i &lt; length</code>. Counting from 1 makes the last legal index equal to the length and walks the usual loop one step too far.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What is stored in marks.length?</summary><div class="qa__a prose"><p>The count of slots, fixed when the array was created. It is not the last index and not the sum of the values. Read it as <code>marks.length</code> with no parentheses. The last index is <code>marks.length - 1</code>.</p></div></details>
-<details class="note qa" id="en-q3"><summary>What happens if you read one past the end?</summary><div class="qa__a prose"><p>The compiler often cannot tell. At run time the JVM throws an index-out-of-bounds exception and <code>main</code> stops unless you handle it. The safe loop test is <code>i &lt; marks.length</code>, not <code>i &lt;= marks.length</code>.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Can you add a sixth element to a length-5 array?</summary><div class="qa__a prose"><p>Not in that same array. The length is fixed. Allocate a new longer array, copy the old values, then add the sixth. <code>ArrayList</code>, a later chapter, does that copy for you when you need a row that grows. Keep an array when the count is part of the problem.</p></div></details>
-<details class="note qa" id="en-q5"><summary>What is the difference between int[] a = new int[3] and three separate variables?</summary><div class="qa__a prose"><p><code>new int[3]</code> is one object with three slots and one name, so a loop can see every slot by index. Three variables need three names and three separate lines for a total. The array slots start at 0. The variables would each need their own initialiser.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>Why do Java array indexes start at 0?</summary><div class="qa__a prose"><p>An array index represents the offset from the start of the array: offset <code>0</code> is the first element, offset <code>1</code> is one step further, and so on. That pairs naturally with loops of the form <code>i &lt; length</code>, keeping the last valid index at <code>length - 1</code>.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is stored in marks.length?</summary><div class="qa__a prose"><p><code>marks.length</code> stores the fixed count of slots allocated when the array was created—it is a field (not a method), and the last valid index is <code>marks.length - 1</code>.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What happens if you read one slot past the end of an array?</summary><div class="qa__a prose"><p>The code often compiles because the compiler doesn't track runtime index values, but at run time the JVM throws <code>ArrayIndexOutOfBoundsException</code> and stops the thread unless caught. Always use <code>i &lt; marks.length</code> in loops.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Can you add a sixth element to a length-5 array?</summary><div class="qa__a prose"><p>Not in place—an array's length is fixed once created. To add a sixth element, you must allocate a larger array and copy the old values (for example with <code>Arrays.copyOf</code>), or use a dynamic <code>ArrayList</code> (covered later).</p></div></details>
+<details class="note qa" id="en-q5"><summary>What is the difference between int[] a = new int[3] and three separate variables?</summary><div class="qa__a prose"><p><code>new int[3]</code> allocates one array object with three indexed slots under a single name so loops can process all elements uniformly, and its slots default to <code>0</code>. Three separate variables require separate names, cannot be indexed in a loop, and must be initialized individually.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../loops/"><span>Previous</span><strong>Loops</strong></a><a class="pager__next" href="../marks-report/"><span>Next</span><strong>Project Marks Report</strong></a></nav>
     </div>

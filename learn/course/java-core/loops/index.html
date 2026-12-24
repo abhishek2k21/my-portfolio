@@ -133,7 +133,7 @@
 <table><thead><tr><th></th><th>for</th><th>while</th><th>do-while</th><th>enhanced for</th></tr></thead><tbody><tr><td>Kya hai</td><td>Header mein count</td><td>Test jo aap khud update karo</td><td>Body ek baar, phir test</td><td>Har value, index nahi</td></tr><tr><td>Syntax</td><td><code>for (int i = 0; i &lt; n; i++)</code></td><td><code>while (cups &lt;= 3)</code></td><td><code>do { } while (cups &lt;= 3);</code></td><td><code>for (int mark : marks)</code></td></tr><tr><td>Kab use karo</td><td>Ginti pata ho</td><td>Rukna event pe ho, count pe nahi</td><td>Pehle se false ho tab bhi ek baar chale</td><td>Har element chahiye, index nahi</td></tr><tr><td>Speed ya memory</td><td>Counted while jaisa</td><td>Update bhoolna aasaan</td><td>Test shuru mein false ho to ek extra pass</td><td>Index variable nahi; index se overwrite nahi kar sakte</td></tr><tr><td>Common pitfall</td><td><code>&lt;</code> vs <code>&lt;=</code> row gira ya jod dete hain</td><td>Infinite loop</td><td><code>while (...)</code> ke baad <code>;</code> bhoolna</td><td><code>i</code> nahi dikhta, <code>marks[i]</code> nahi likh sakte</td></tr></tbody></table>
 <p>Kaun sa chunoon? Pata ginti ke liye <code>for</code>, event-based rukne ke liye <code>while</code>, jab body kam se kam ek baar chalni hi ho tab <code>do-while</code>, aur arrays/collections pe bina index ke ghoomne ke liye enhanced <code>for</code> (<code>for (int mark : marks)</code>).</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Scorer ko teen over labels chahiye. Output guess karo. Teen lines, numbers 1, 2, aur 3.</p>
+<p>Maan lo scorer ko teen overs ke labels print karne hain. Output guess karo: teen lines hongi, 1, 2, aur 3.</p>
 <figure class="code"><figcaption><span>Overs.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Overs {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// The counter moves, the body repeats</span>
@@ -146,8 +146,8 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Over 1
 Over 2
 Over 3</code></pre></figure>
-<p><code>over</code> 1 se shuru hota hai. Body print karti hai, phir <code>over</code> 2 hota hai, phir 3. 3 ke baad update 4 banata hai. <code>4 &lt;= 3</code> false hai. &quot;Over 4&quot; nahi hai. <code>+</code> us line ke liye word aur number ko ek string mein jodta hai. <code>&lt;=</code> ko <code>&lt;</code> kar do to over 3 chhoot jaata hai.</p>
-<p>Chai counter <code>while</code> use karta hai. Lines guess karo.</p>
+<p><code>over</code> <code>1</code> se shuru hota hai, print karta hai, aur <code>2</code> phir <code>3</code> tak badhta hai. <code>Over 3</code> ke baad <code>over++</code> ise <code>4</code> banata hai, <code>4 &lt;= 3</code> <code>false</code> hota hai, aur loop ruk jaata hai. <code>&lt;=</code> ko <code>&lt;</code> karne se <code>Over 3</code> chhoot jaayega.</p>
+<p>Ab ek chai counter <code>while</code> loop use karta hai. Output lines guess karo.</p>
 <figure class="code"><figcaption><span>ChaiCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ChaiCount {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// while checks the condition before each cup</span>
@@ -162,11 +162,11 @@ Over 3</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
 3</code></pre></figure>
-<p><code>cups</code> loop se pehle banta hai. <code>for</code> ka counter header mein banta hai. Yahan aisa nahi. Body print karti hai, phir ek jodti hai. <code>cups</code> 4 hote hi test fail hota hai. <code>cups = cups + 1</code> ko print se upar le jao to 1 chhootega aur 4 print ho sakta hai. Body ke andar ka order matlab ka hissa hai.</p>
+<p><code>for</code> loop ke ulta, <code>cups</code> <code>while</code> loop se pehle declare hota hai. Har pass mein <code>cups</code> print aur increment hota hai jab tak <code>cups</code> <code>4</code> na ho jaaye aur <code>4 &lt;= 3</code> <code>false</code> na ho. Agar aap <code>cups = cups + 1;</code> ko <code>println</code> se upar le jaao, to <code>1</code> skip ho jaayega aur <code>4</code> print ho jaayega—loop body ke andar statements ka order bahut zaroori hai.</p>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
-<p><code>while</code> ki body <code>cups</code> print karti hai aur use kabhi nahi badhati. Program kya karta hai?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Woh 1 hamesha print karta hai, ya jab tak aap use na maaro. Condition <code>cups &lt;= 3</code> true rehti hai kyunki <code>cups</code> 1 pe rukta hai. Har <code>while</code> ko aisa badlaav chahiye jo condition ko false bana sake. <code>for</code> ka update header mein bhoolna mushkil hai. <code>while</code> ka update aapka kaam hai.</p></div></details>
-<p><code>cups</code> 4 se shuru hota hai, aur test <code>&lt;= 3</code> maangta hai. Line guess karo. Body test se pehle chalti hai.</p>
+<p>Agar <code>while</code> ki body <code>cups</code> ko sirf print kare aur kabhi update na kare, to program kya karega?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Yeh hamesha ke liye <code>1</code> print karta rahega (infinite loop) jab tak aap process ko band na karo, kyunki <code>cups &lt;= 3</code> hamesha <code>true</code> rehta hai. Har <code>while</code> loop ki body mein ek aisa update hona zaroori hai jo aakhir mein condition ko <code>false</code> bana sake.</p></div></details>
+<p>Is <code>do-while</code> example mein <code>cups</code> <code>4</code> se shuru hota hai jabki condition <code>&lt;= 3</code> check karti hai. Guess karo kya print hoga.</p>
 <figure class="code"><figcaption><span>DoWhileDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DoWhileDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// The body runs once before the test</span>
@@ -179,8 +179,8 @@ Over 3</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
-<p>Wahi numbers pe <code>while</code> kuch print nahi karta. <code>do-while</code> 4 print karta hai, phir dekhta hai 5 <code>&lt;= 3</code> nahi, aur rukta hai. Yeh ek extra pass hi ise chunne ki wajah hai.</p>
-<p>Nested loop andar ki row khatam karta hai, phir bahar wala counter badhta hai. Line ke end pe space hai kyunki har number ke baad space print hota hai.</p>
+<p><code>cups = 4</code> ke saath ek normal <code>while</code> loop kuch bhi print nahi karega, jabki <code>do-while</code> pehle ek baar body chalakar <code>4</code> print karta hai, phir dekhta hai ki <code>5 &lt;= 3</code> <code>false</code> hai, aur ruk jaata hai.</p>
+<p>Nested loop mein inner loop poori ek row khatam karta hai, aur uske baad hi outer counter agli row pe badhta hai.</p>
 <figure class="code"><figcaption><span>TimesTable.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TimesTable {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// The inner loop finishes one row before the outer moves on</span>
@@ -196,7 +196,7 @@ Over 3</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 3 
 2 4 6 </code></pre></figure>
-<p>Marks tab tak type karo jab tak <code>-1</code> na aaye. <code>-1</code> rukne ka signal hai. Woh jod mein nahi aata.</p>
+<p>Sentinel loop tab tak marks padhta hai jab tak <code>-1</code> na aaye—yahan <code>-1</code> rukne ka signal hai, isliye use <code>sum</code> mein nahi joda jaata.</p>
 <figure class="code"><figcaption><span>SentinelSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Scanner;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> SentinelSum {
@@ -214,7 +214,7 @@ Over 3</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>30</code></pre></figure>
-<p><code>continue</code> 3 ko chhodta hai. <code>break</code> 5 print hone se pehle nikal jaata hai.</p>
+<p>Aakhir mein, <code>continue</code> current pass ka baaki hissa skip karta hai (<code>3</code> skip ho jaata hai), jabki <code>break</code> <code>5</code> print hone se pehle hi loop se bahar nikal deta hai.</p>
 <figure class="code"><figcaption><span>BreakDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BreakDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// break leaves the loop; continue skips the rest of this pass</span>
@@ -233,23 +233,23 @@ Over 3</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
 4</code></pre></figure>
-<p>Quit jaisa word <code>String</code> comparison maangta hai, jo baad ka chapter hai. <code>-1</code> sirf <code>int</code> aur <code>while</code> use karta hai.</p>
+<p>(<code>&quot;quit&quot;</code> jaise word ko sentinel banane ke liye <code>String</code> comparison chahiye jo Strings chapter mein aayega—<code>-1</code> is example ko <code>int</code> aur <code>while</code> par simple rakhta hai.)</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li>Overs 1, 2, aur 3 chahiye aur <code>over &lt; 3</code> likhna. Aakhri value andar nahi aati.</li><li><code>while</code> mein update bhoolna aur terminal atka dena.</li><li>Counter body ke andar declare karna taaki woh har pass reset ho. <code>for</code> mein start ek baar chalta hai.</li><li>Counter ko body mein bhi badalna aur <code>for</code> ke update mein bhi, taaki woh do se kude aur ek line chhoot jaaye.</li></ul>
+<ul><li>Overs 1, 2, aur 3 chahiye hone par <code>over &lt; 3</code> likh dena: <code>&lt; 3</code> <code>3</code> se pehle hi ruk jaata hai.</li><li><code>while</code> loop ke andar counter update karna bhoolna, jisse infinite loop ban jaata hai aur program hang ho jaata hai.</li><li>Counter ko loop body ke andar declare ya reset karna, bajaye loop se pehle ya <code>for</code> header mein ek baar initialise karne ke.</li><li>Counter ko <code>for</code> body ke andar <em>aur</em> <code>for</code> header mein dono jagah update karna, jisse woh 2-2 karke aage badhta hai aur values skip kar deta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Repeat.</strong> Loop block tab tak chalata hai jab tak condition true ho, phir loop ke baad aage badhta hai.</li><li><strong>for.</strong> <code>for</code> ka start ek baar chalta hai, test har pass se pehle, aur update har pass ke baad.</li><li><strong>while.</strong> <code>while</code> pehle test karta hai. Aap khud variable update karo, warna loop khatam nahi hota.</li><li><strong>Bounds.</strong> <code>&lt;= 3</code> teen ko shamil karta hai. <code>&lt; 3</code> nahi karta. Woh bound chuno jo aapki label se mile.</li><li><strong>Body ka order.</strong> Update se pehle print current value dikhata hai. Pehle update karo to aap chhodte ya aage nikal jaate ho.</li></ul>
-<p>Aage kai marks ek naam share karte hain aur aap unpe index loop se chalte ho jo ab seekha. Woh shared naam array hai.</p>
+<ul><li><strong>Repeat:</strong> Loop tab tak code block chalata hai jab tak condition <code>true</code> rahe, aur phir neeche ke code pe aage badhta hai.</li><li><strong><code>for</code>:</strong> Initialization ek baar chalti hai, condition har pass se pehle check hoti hai, aur update har pass ke baad chalta hai.</li><li><strong><code>while</code>:</strong> Pehle condition check karta hai; body ke andar variable update karne ki zimmedari aapki hoti hai taaki loop ruk sake.</li><li><strong>Bounds:</strong> <code>&lt;= 3</code> mein <code>3</code> shaamil hai, jabki <code>&lt; 3</code> <code>2</code> pe ruk jaata hai—apni problem ke hisaab se sahi bound chuno.</li><li><strong>Body order:</strong> Update se pehle print karne par current value dikhti hai; pehle update karne se printed range ek aage khisak jaati hai.</li></ul>
+<p>Agle chapter mein aap ek hi naam ke andar kai marks—yani <strong>array</strong>—store karoge aur isi <code>for</code> loop se unpar chaloge.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li>Aap overs 1 se 5 ki lines chahte ho. Aapne <code>for (int over = 1; over &lt; 5; over++)</code> likha. Kaun sa over gayab hai, aur kya badloge?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Over 5 kabhi nahi chalta, kyunki <code>over</code> 5 hote hi test fail hota hai. <code>&lt;</code> ko <code>&lt;=</code> karo, ya exclusive end chahiye to <code>over &lt; 6</code> likho. Update <code>over++</code> pehle se theek hai.</p></div></details>
-<ol start="2"><li><code>while</code> ko 1, 2, aur 3 print karna chahiye, par woh 2, 3, aur 4 print karta hai. Update kahan khisak gaya?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Update print se pehle chalta hai, aur shuruat 1 thi, isliye pehli printed value 2 hai. 3 se shuru hone wale pass mein update 4 banata hai aur print ab bhi hota hai kyunki test pass ke shuru mein true tha. Output 2, 3, 4 hai to increment print se pehle hai aur condition 4 ko allow karti hai. Print pehle rakho aur <code>cups = cups + 1</code> uske baad, <code>while (cups &lt;= 3)</code> aur <code>cups</code> 1 se shuru.</p></div></details>
+<ol><li>Aap overs 1 se 5 ke liye lines chahte ho, aur aapne <code>for (int over = 1; over &lt; 5; over++)</code> likha. Kaun sa over missing hai, aur kya badloge?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Over 5 missing hai kyunki <code>over</code> <code>5</code> hote hi loop ruk jaata hai. <code>over++</code> bilkul sahi hai—bas <code>&lt;</code> ko <code>&lt;=</code> kar do (ya <code>over &lt; 6</code> likho).</p></div></details>
+<ol start="2"><li>Ek <code>while</code> loop ko <code>1</code>, <code>2</code>, aur <code>3</code> print karna chahiye, lekin woh <code>2</code>, <code>3</code>, aur <code>4</code> print kar raha hai. Kyun?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Update (<code>cups = cups + 1;</code>) <code>println</code> se <em>pehle</em> likha hai aur condition <code>3</code> ko andar aakar <code>4</code> banne deti hai. <code>cups</code> ko <code>1</code> se shuru karke <code>while (cups &lt;= 3)</code> ke andar pehle <code>println(cups)</code> aur baad mein <code>cups = cups + 1;</code> rakho.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>for loop ke teen hisse kya hain?</summary><div class="qa__a prose"><p>Initialisation, condition, aur update. <code>for (int over = 1; over &lt;= 3; over++)</code> <code>over</code> ek baar banata hai, har pass se pehle <code>over &lt;= 3</code> test karta hai, aur body ke baad <code>over++</code> chalata hai. Body teen header hisso mein se ek nahi hai. Woh woh cheez hai jinhe yeh hisse control karte hain.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>while kab chuno, for kab?</summary><div class="qa__a prose"><p><code>for</code> tab jab repeat ek ginti ho jise aap header mein shuru, test, aur update kar sako. <code>while</code> tab jab rukne ki condition koi event ho jo kaam ke andar dikhe, jaise &quot;insaan ne quit type kiya,&quot; aur counter kahani na ho. Dono same repeats likh sakte hain. Header us wajah se milna chahiye jis wajah se aap rukte ho.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Infinite loop kis se banta hai?</summary><div class="qa__a prose"><p>Aisi condition se jo kabhi false na ho. <code>while</code> mein aam wajah yeh hai ki jis variable ko test padhta hai use update karna bhool gaye. <code>for</code> mein aap galat variable update kar sakte ho ya body mein counter reset kar sakte ho. Program <code>main</code> khatam nahi karta. Aap use bahar se rokte ho.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Agar test shuru mein hi false ho to kya for ka update chalta hai?</summary><div class="qa__a prose"><p>Nahi. Update us body ke baad chalta hai jo chali. Agar <code>over</code> 5 se shuru ho aur test <code>over &lt;= 3</code> ho, body nahi chalti aur update nahi chalta. Loop chhoot jaata hai, jo infinite loop se alag hai.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>break aur condition ke false hone mein farak kya hai?</summary><div class="qa__a prose"><p>False condition planned stop hai, header pe check. <code>break</code> body ke andar se turant nikal jaata hai, chahe header ab bhi true hota. Normal end ke liye condition use karo. <code>break</code> tab jab jaldi rukne ki wajah ho, aur comment mein woh wajah likho taaki agla padhne wala dekhe.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>for loop ke teen hisse kya hote hain?</summary><div class="qa__a prose"><p>Initialization, condition, aur update. <code>for (int over = 1; over &lt;= 3; over++)</code> mein <code>int over = 1</code> shuru mein ek baar chalta hai, <code>over &lt;= 3</code> har pass se pehle check hota hai, aur <code>over++</code> body chalne ke baad chalta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>while aur for mein se kab kaun sa chunna chahiye?</summary><div class="qa__a prose"><p><code>for</code> tab chuno jab iteration count ya index range pehle se pata ho; <code>while</code> tab chuno jab rukna kisi event ya sentinel value (jaise <code>-1</code> aane tak input padhna) pe depend karta ho.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Infinite loop kaise banta hai?</summary><div class="qa__a prose"><p>Jab loop ki condition kabhi <code>false</code> na ho—aksar <code>while</code> loop ke andar condition variable ko update karna bhool jaane se, ya <code>for</code> loop mein galti se galat variable update karne se.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Agar condition shuru mein hi false ho, to kya for ka update chalta hai?</summary><div class="qa__a prose"><p>Nahi. Update sirf tab chalta hai jab loop body kam se kam ek baar chale. Agar <code>over</code> <code>5</code> se shuru ho aur condition <code>over &lt;= 3</code> ho, to body aur update dono nahi chalte aur loop skip ho jaata hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>break aur loop condition ke false hone mein kya farak hai?</summary><div class="qa__a prose"><p>Condition ka <code>false</code> hona header pe check hone wala normal planned exit hai, jabki <code>break</code> body ke andar se hi turant loop se bahar nikal deta hai—bhale hi header condition abhi bhi <code>true</code> ho.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../conditionals/"><span>Pichla</span><strong>Conditionals</strong></a><a class="pager__next" href="../arrays/"><span>Agla</span><strong>Arrays</strong></a></nav>
     </div>
@@ -257,7 +257,7 @@ Over 3</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 9 of 68</p>
       <p class="lede">A loop repeats a block while a condition stays true. for carries its own counter. while checks a condition you update yourself.</p>
       <ul class="meta">
-        <li>8 min read</li>
+        <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=for">for</a> <a class="tag" href="../../../search/?tag=while">while</a> <a class="tag" href="../../../search/?tag=loops">loops</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-three-parts-of-for">The three parts of for</a></li><li><a href="#en-while-and-the-update-you-must-not-forget">while, and the update you must not forget</a></li><li><a href="#en-for-while-do-while-and-the-enhanced-for">for, while, do-while, and the enhanced for</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -283,7 +283,7 @@ Over 3</code></pre></figure>
 <table><thead><tr><th></th><th>for</th><th>while</th><th>do-while</th><th>enhanced for</th></tr></thead><tbody><tr><td>What it is</td><td>Count in the header</td><td>Test you update yourself</td><td>Body once, then the test</td><td>Each value, no index</td></tr><tr><td>Syntax</td><td><code>for (int i = 0; i &lt; n; i++)</code></td><td><code>while (cups &lt;= 3)</code></td><td><code>do { } while (cups &lt;= 3);</code></td><td><code>for (int mark : marks)</code></td></tr><tr><td>When to use</td><td>You know the count</td><td>Stop on an event, not a count</td><td>Must run at least once even if initially false</td><td>You need every element without its index</td></tr><tr><td>Performance or memory</td><td>Same as a counted while</td><td>Easy to forget the update</td><td>One extra pass when test starts false</td><td>No index variable; cannot overwrite by index</td></tr><tr><td>Common pitfall</td><td><code>&lt;</code> vs <code>&lt;=</code> drops or adds a row</td><td>Infinite loop</td><td>Missing <code>;</code> after <code>while (...)</code></td><td>Cannot see <code>i</code> to write <code>marks[i]</code></td></tr></tbody></table>
 <p>Which one should I pick? Use <code>for</code> for a known count, <code>while</code> when stopping depends on an event (like user input), <code>do-while</code> only when the body must execute once first, and the enhanced <code>for</code> (<code>for (int mark : marks)</code>) for arrays/collections when you don't need the index.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The scorer wants three over labels. Guess the output. Three lines, numbers 1, 2, and 3.</p>
+<p>Suppose a scorer needs labels for three overs. Guess the output before reading on: three lines, numbered 1, 2, and 3.</p>
 <figure class="code"><figcaption><span>Overs.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Overs {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// The counter moves, the body repeats</span>
@@ -296,8 +296,8 @@ Over 3</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Over 1
 Over 2
 Over 3</code></pre></figure>
-<p><code>over</code> starts at 1. The body prints, then <code>over</code> becomes 2, then 3. After 3 the update makes 4. <code>4 &lt;= 3</code> is false. There is no &quot;Over 4&quot;. The <code>+</code> joins the word and the number into one string for that line. Change <code>&lt;=</code> to <code>&lt;</code> and you lose over 3.</p>
-<p>The chai counter uses <code>while</code>. Guess the lines.</p>
+<p><code>over</code> starts at <code>1</code>, prints, and increments to <code>2</code> and <code>3</code>. After <code>Over 3</code>, <code>over++</code> makes <code>4</code>, <code>4 &lt;= 3</code> evaluates to <code>false</code>, and the loop exits. Changing <code>&lt;=</code> to <code>&lt;</code> would drop <code>Over 3</code>.</p>
+<p>Next, a chai counter uses a <code>while</code> loop. Guess the output lines.</p>
 <figure class="code"><figcaption><span>ChaiCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ChaiCount {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// while checks the condition before each cup</span>
@@ -312,11 +312,11 @@ Over 3</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
 3</code></pre></figure>
-<p><code>cups</code> is created before the loop. A <code>for</code> counter is created in the header. This one is not. The body prints, then adds one. When <code>cups</code> is 4 the test fails. Move <code>cups = cups + 1</code> above the print and you skip 1, and 4 can print. The order inside the body is part of the meaning.</p>
+<p>Unlike a <code>for</code> loop, <code>cups</code> is declared before the <code>while</code> loop. Each pass prints <code>cups</code> and increments it until <code>cups</code> hits <code>4</code> and <code>4 &lt;= 3</code> is <code>false</code>. Moving <code>cups = cups + 1;</code> above <code>println</code> would skip <code>1</code> and print <code>4</code> instead—statement order inside the loop body matters.</p>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
-<p>The <code>while</code> body prints <code>cups</code> and never changes it. What does the program do?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It prints 1 forever, or until you stop it. The condition <code>cups &lt;= 3</code> stays true because <code>cups</code> stays at 1. Every <code>while</code> needs a change that can make the condition false. The <code>for</code> update is hard to forget because it sits in the header. The <code>while</code> update is your job.</p></div></details>
-<p><code>cups</code> starts at 4, and the test wants <code>&lt;= 3</code>. Guess the line. The body runs before the test.</p>
+<p>If the <code>while</code> body prints <code>cups</code> and never updates it, what does the program do?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It prints <code>1</code> forever (an infinite loop) until you terminate the process, because <code>cups &lt;= 3</code> remains <code>true</code>. Every <code>while</code> loop needs an update inside the body that can eventually make its condition <code>false</code>.</p></div></details>
+<p>In this <code>do-while</code> example, <code>cups</code> starts at <code>4</code> even though the condition checks <code>&lt;= 3</code>. Guess what prints.</p>
 <figure class="code"><figcaption><span>DoWhileDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DoWhileDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// The body runs once before the test</span>
@@ -329,8 +329,8 @@ Over 3</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
-<p>A <code>while</code> with the same numbers prints nothing. <code>do-while</code> prints 4, then sees that 5 is not <code>&lt;= 3</code>, and stops. That one extra pass is the reason to choose it.</p>
-<p>A nested loop finishes the inner row, then the outer counter moves. There is a space at the end of the line because a space is printed after each number.</p>
+<p>A regular <code>while</code> loop with <code>cups = 4</code> would print nothing, whereas <code>do-while</code> executes the body once, prints <code>4</code>, sees that <code>5 &lt;= 3</code> is <code>false</code>, and stops.</p>
+<p>In a nested loop, the inner loop finishes an entire row before the outer counter advances to the next row.</p>
 <figure class="code"><figcaption><span>TimesTable.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TimesTable {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// The inner loop finishes one row before the outer moves on</span>
@@ -346,7 +346,7 @@ Over 3</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 3 
 2 4 6 </code></pre></figure>
-<p>Keep typing marks until <code>-1</code> arrives. <code>-1</code> is the signal to stop. It is not added into the sum.</p>
+<p>A sentinel loop reads marks until <code>-1</code> arrives—<code>-1</code> acts as the stop signal and is not added to <code>sum</code>.</p>
 <figure class="code"><figcaption><span>SentinelSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Scanner;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> SentinelSum {
@@ -364,7 +364,7 @@ Over 3</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>30</code></pre></figure>
-<p><code>continue</code> skips 3. <code>break</code> leaves before 5 is printed.</p>
+<p>Finally, <code>continue</code> skips the rest of the current iteration (<code>3</code> is skipped), while <code>break</code> exits the loop before <code>5</code> is printed.</p>
 <figure class="code"><figcaption><span>BreakDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BreakDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// break leaves the loop; continue skips the rest of this pass</span>
@@ -383,23 +383,23 @@ Over 3</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
 4</code></pre></figure>
-<p>A word such as quit needs a <code>String</code> comparison, which is a later chapter. <code>-1</code> uses only <code>int</code> and <code>while</code>.</p>
+<p>(Using a word like <code>&quot;quit&quot;</code> as a sentinel requires <code>String</code> comparison, which we cover in the Strings chapter—<code>-1</code> keeps this example focused on <code>int</code> and <code>while</code>.)</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Wanting overs 1, 2, and 3 and writing <code>over &lt; 3</code>. The last value is not included.</li><li>Forgetting the update in a <code>while</code> and freezing the terminal.</li><li>Declaring the counter inside the body so it resets on every pass. In a <code>for</code>, the start runs once.</li><li>Changing the counter in the body and also in the <code>for</code> update, so it jumps by two and skips a line.</li></ul>
+<ul><li>Writing <code>over &lt; 3</code> when you want overs 1, 2, and 3: <code>&lt; 3</code> stops before <code>3</code>.</li><li>Forgetting the update inside a <code>while</code> loop, creating an infinite loop that freezes the program.</li><li>Resetting a counter inside the loop body instead of initializing it once before or in the <code>for</code> header.</li><li>Updating the loop counter inside the <code>for</code> body <em>and</em> in the <code>for</code> header, causing it to jump by two and skip iterations.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Repeat.</strong> A loop runs the block while the condition is true, then moves on after the loop.</li><li><strong>for.</strong> The <code>for</code> start runs once, the test runs before each pass, and the update runs after each pass.</li><li><strong>while.</strong> <code>while</code> tests first. You update the variable yourself, or the loop never ends.</li><li><strong>Bounds.</strong> <code>&lt;= 3</code> includes three. <code>&lt; 3</code> does not. Pick the bound that matches your label.</li><li><strong>Body order.</strong> A print before the update shows the current value. Update first and you skip a value or step past it.</li></ul>
-<p>Next, many marks share one name and you walk them with the index loop you just learned. That shared name is an array.</p>
+<ul><li><strong>Repeat:</strong> A loop repeats a block while its condition is <code>true</code>, then moves to the code below.</li><li><strong><code>for</code>:</strong> Runs initialization once, checks the condition before each pass, and runs the update after each pass.</li><li><strong><code>while</code>:</strong> Checks the condition first; you are responsible for updating the variable inside the body so the loop can end.</li><li><strong>Bounds:</strong> <code>&lt;= 3</code> includes <code>3</code>, while <code>&lt; 3</code> stops at <code>2</code>—match the bound to your problem.</li><li><strong>Body order:</strong> Printing before updating shows the current value; updating first shifts the printed range by one.</li></ul>
+<p>Next, you will store multiple marks under a single name—an <strong>array</strong>—and walk through them using the <code>for</code> loop you just learned.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>You want lines for overs 1 through 5. You wrote <code>for (int over = 1; over &lt; 5; over++)</code>. Which over is missing, and what do you change?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Over 5 never runs, because the test fails as soon as <code>over</code> is 5. Change <code>&lt;</code> to <code>&lt;=</code>, or write <code>over &lt; 6</code> if you want an exclusive end. The update <code>over++</code> is already right.</p></div></details>
-<ol start="2"><li>A <code>while</code> should print 1, 2, and 3, but it prints 2, 3, and 4. Where did the update slide?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The update runs before the print, and the start was 1, so the first printed value is 2. On the pass that starts at 3, the update makes 4 and the print still happens because the test was true at the start of the pass. If the output is 2, 3, 4, the increment is before the print and the condition allows 4. Print first, then <code>cups = cups + 1</code>, with <code>while (cups &lt;= 3)</code> and <code>cups</code> starting at 1.</p></div></details>
+<ol><li>You want lines for overs 1 through 5, and you wrote <code>for (int over = 1; over &lt; 5; over++)</code>. Which over is missing, and what do you change?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Over 5 is missing because the loop stops as soon as <code>over</code> reaches <code>5</code>. Change <code>&lt;</code> to <code>&lt;=</code> (or write <code>over &lt; 6</code>) while keeping <code>over++</code> as is.</p></div></details>
+<ol start="2"><li>A <code>while</code> loop should print <code>1</code>, <code>2</code>, and <code>3</code>, but it prints <code>2</code>, <code>3</code>, and <code>4</code>. Why?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The update (<code>cups = cups + 1;</code>) is placed <em>before</em> <code>println</code> and the condition allows <code>3</code> to enter and increment to <code>4</code>. Move <code>println(cups)</code> before <code>cups = cups + 1;</code> with <code>cups</code> starting at <code>1</code> and <code>while (cups &lt;= 3)</code>.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What are the three parts of a for loop?</summary><div class="qa__a prose"><p>Initialisation, condition, and update. <code>for (int over = 1; over &lt;= 3; over++)</code> creates <code>over</code> once, tests <code>over &lt;= 3</code> before each pass, and runs <code>over++</code> after the body. The body is not one of the three header parts. It is the thing those parts control.</p></div></details>
-<details class="note qa" id="en-q2"><summary>When do you choose while, and when for?</summary><div class="qa__a prose"><p>Choose <code>for</code> when the repeat is a count you can start, test, and update in the header. Choose <code>while</code> when the stop is an event that shows up inside the work, such as &quot;the person typed quit,&quot; and a counter is not the story. Both can write the same repeats. The header should match the reason you stop.</p></div></details>
-<details class="note qa" id="en-q3"><summary>What makes an infinite loop?</summary><div class="qa__a prose"><p>A condition that never becomes false. In a <code>while</code>, the usual cause is forgetting to update the variable the test reads. In a <code>for</code>, you can update the wrong variable or reset the counter in the body. The program does not finish <code>main</code>. You stop it from outside.</p></div></details>
-<details class="note qa" id="en-q4"><summary>If the test is already false at the start, does the for update run?</summary><div class="qa__a prose"><p>No. The update runs after a body that ran. If <code>over</code> starts at 5 and the test is <code>over &lt;= 3</code>, the body does not run and the update does not run. The loop is skipped, which is different from an infinite loop.</p></div></details>
-<details class="note qa" id="en-q5"><summary>What is the difference between break and the condition becoming false?</summary><div class="qa__a prose"><p>A false condition is the planned stop, checked at the header. <code>break</code> leaves immediately from inside the body, even if the header would still be true. Use the condition for a normal end. Use <code>break</code> when there is a reason to stop early, and write that reason in a comment so the next reader can see it.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>What are the three parts of a for loop?</summary><div class="qa__a prose"><p>Initialization, condition, and update. In <code>for (int over = 1; over &lt;= 3; over++)</code>, <code>int over = 1</code> runs once at the start, <code>over &lt;= 3</code> is checked before every pass, and <code>over++</code> runs after each pass of the body.</p></div></details>
+<details class="note qa" id="en-q2"><summary>When do you choose while vs for?</summary><div class="qa__a prose"><p>Use <code>for</code> when you know the iteration count or index range up front; use <code>while</code> when stopping depends on an event or sentinel value inside the body (like reading input until <code>-1</code>).</p></div></details>
+<details class="note qa" id="en-q3"><summary>What causes an infinite loop?</summary><div class="qa__a prose"><p>A loop condition that never becomes <code>false</code>—most commonly forgetting to update the condition variable inside a <code>while</code> loop, or accidentally resetting/modifying the wrong counter in a <code>for</code> loop.</p></div></details>
+<details class="note qa" id="en-q4"><summary>If the condition is already false at the start, does the for update run?</summary><div class="qa__a prose"><p>No. The update only runs after a pass of the loop body. If <code>over</code> starts at <code>5</code> with <code>over &lt;= 3</code>, the body never executes, the update never runs, and the loop is skipped cleanly.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What is the difference between break and the loop condition becoming false?</summary><div class="qa__a prose"><p>A false condition is the normal planned exit checked at the loop header, whereas <code>break</code> exits the loop immediately from inside the body—even if the header condition would still be <code>true</code>.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../conditionals/"><span>Previous</span><strong>Conditionals</strong></a><a class="pager__next" href="../arrays/"><span>Next</span><strong>Arrays</strong></a></nav>
     </div>
