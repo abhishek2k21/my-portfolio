@@ -8,31 +8,29 @@ tags: [big-o, time, space]
 
 ## Why it matters
 
-Aap loop chala chuke ho. Aap array bhi bana chuke ho. DSA ka pehla sawal yeh nahi hai ki code chalta hai ya nahi. Sawal yeh hai ki input bada ho to code kitna kaam karega. Chhoti list pe program theek lagta hai. Lakh numbers pe wahi program atak sakta hai.
+Aap loops aur arrays bana chuke ho. DSA ka pehla sawal yeh hai ki input bada hone par code kitna kaam karega—chhoti list pe program theek lagta hai, par lakh numbers pe wahi atak sakta hai.
 
-Is chapter mein teen sawal hain. Ek loop kitne steps leta hai? Nested loop itna bada kyun ho jaata hai? Big O un steps ka naam kaise rakhta hai, aur chhote terms kyun hat jaate hain? Extra array aur in-place reverse mein memory ka farak kya hai?
+Is chapter mein teen sawal hain: ek loop aur nested loop mein step count ka farak, Big O un steps ko kaise naam deta hai, aur extra array aur in-place reverse mein memory ka kya farak hai.
 
-Hum clock nahi dekhenge. Laptop tez ho ya slow, step ka shape same rehta hai. Isliye hum `n` ko input ka size maante hain. `n` badla, to count kaise badla, wahi complexity hai.
-
-Do programs hain. Pehla ek loop aur ek nested loop ka count print karta hai. Doosra ek copy banata hai, phir usi array ko ulta karta hai. Pehle numbers haath se gino. Phir output se milao. Naam baad mein lagana.
+Hum clock nahi dekhenge, kyunki laptop tez ho ya slow, steps ka shape same rehta hai. `n` ko input size maano: `n` badalne par count kaise badalta hai, wahi complexity hai. Pehle steps haath se gino, phir output se milao, aur complexity ka naam baad mein lagao.
 
 ## Definition
 
-Time complexity yeh hai ki input badhe to kaam kaise badhta hai. English term time complexity hai. Space complexity extra memory hai. Input ka array is ginti mein nahi aata. Big O us term ka naam hai jo baaki sab se tez badhta hai.
+Time complexity batati hai ki input badhne par kaam kaise badhta hai, jabki space complexity input ke alawa extra memory ginti hai. Big O us term ka naam hai jo baaki sab se tez badhta hai.
 
-Chhota example: `n` items pe ek loop `n` steps hai. Ise `O(n)` kehte hain. Loop ke andar loop `O(n²)` hai. Thodi si variables `O(1)` extra space hain.
+Ek chhota example dekho: `n` items par ek loop `n` steps leta hai, jise `O(n)` kehte hain, loop ke andar loop `O(n²)` hota hai, aur kuch fixed variables `O(1)` extra space lete hain.
 
 ## Example
 
-Brute matlab pehla slow tarika. Yahan brute yeh feeling hai ki chhota sample tez chala, isliye idea theek hoga. Better matlab aap steps gino. `OpCount` ek loop ko nested loop se milata hai. Optimal matlab aap tight family ka naam bolo, jaise `O(n)`. Constants aur chhote terms hata ke family yeh ho sakti hai: `O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, ya `O(n²)`. Naam sach ho, tab tool chuno.
+Brute matlab yeh maan lena ki chhota sample tez chala to idea theek hoga. Better matlab steps ginna, jaise `OpCount` ek loop ko nested loop ke saath dikhata hai. Optimal matlab tight family ka naam bolna (`O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, ya `O(n²)`), constants aur chhote terms hatane ke baad.
 
 ### 1. Counting the work
 
-Complexity ek feeling nahi hai. Yeh ek count hai. Aap soch sakte ho ki loop chhota hai. Computer ko yeh feeling nahi dikhti. Use yeh dikhta hai ki body kitni baar chali.
+Complexity koi feeling nahi, ek step count hai. Aapko lag sakta hai ki loop chhota hai, par computer ko yeh feeling nahi dikhti—use sirf yeh dikhta hai ki loop body kitni baar chali.
 
 #### 1.1 One loop
 
-Ek loop tab seedha hota hai jab har element ek baar milta hai. `n` items hain to body `n` baar chalti hai. Array ka size double ho, to yeh kaam bhi lagbhag double hota hai. Yeh seedha rishta hai. Isliye hum ise linear kehte hain.
+Ek loop tab linear hota hai jab har element ek baar visit hota hai, isliye `n` items par body `n` baar chalti hai. Array ka size double hone par yeh kaam bhi lagbhag double ho jaata hai—yeh seedha rishta hai, isliye hum ise linear kehte hain.
 
 ```text
 for (int i = 0; i < n; i++) single++;
@@ -46,7 +44,7 @@ for (int i = 0; i < n; i++) {
 }
 ```
 
-Neeche dono counts ek hi `n` pe hain. Pehli line single loop hai. Doosri line nested loop hai. Dono alag variables mein hain, taaki ek doosre ko overwrite na kare.
+Neeche dono counts ek hi `n` par hain: pehli line single loop ka count hai aur doosri line nested loop ka. Dono alag variables mein hain taaki ek doosre ko overwrite na kare.
 
 ```java OpCount.java run
 public class OpCount {
@@ -74,29 +72,29 @@ public class OpCount {
 
 ### 2. Big O names
 
-Count exact ho sakta hai. Naam us family ka hota hai. Big O woh family hai. Hum yeh poochte hain: `n` bahut bada ho, to kaun sa term jeetega?
+Step count exact ho sakta hai, jabki Big O us growth ki family ka naam hai—yeh poochhte hue ki `n` bahut bada ho to kaun sa term jeetega.
 
 #### 2.1 O(1) O(n) O(n^2)
 
-`O(n)` ek aisi line hai jo input ke saath badhti hai. Upar wala single loop yahi hai. `n` double ho, to steps double hote hain. Array ko ek baar padhna, ek baar copy karna, ya ek baar sum nikalna, yeh sab isi family mein aate hain jab har element ek constant kaam kare.
+`O(n)` input ke saath seedhi badhti hai: `n` double ho to steps bhi double hote hain. Array ko ek baar padhna, copy karna, ya sum nikalna sab isi family mein aate hain.
 
-Aur bhi naam hain, jaise `O(log n)`. Woh binary search mein aayega. Abhi teen naam kaafi hain. Inhe mix mat karo. Ek slot padhna square nahi hai. Do poori loops linear nahi hain. Naam loop ke shape se aata hai, file ke naam se nahi.
+`O(log n)` binary search mein aayega; abhi teen naam kaafi hain. Ek slot padhna square nahi hota, aur do poori loops bhi linear rehti hain—naam loop ke shape se aata hai.
 
 #### 2.2 Drop constants and smaller terms
 
-Yeh beimaani nahi hai. Yeh zoom out hai. Hum yeh nahi keh rahe ki `16` aur `20` same number hain. Hum keh rahe hain ki bade input pe shape square ki hai. Chhote sample se shape seekho. Bade `n` se naam choose karo. Dono kaam alag hain.
+Big O ka matlab zoom out karna hai: `16` aur `20` barabar nahi hain, par bade input par dono square jaise badhte hain. Chhote sample se shape samjho, aur bade `n` se Big O ka naam chuno.
 
-> Yaad rakho: Big O exact step count nahi hai. Yeh growth ka naam hai. Ek loop `O(n)` hai. Poora nested loop `O(n^2)` hai. Fixed variables `O(1)` hain.
+> Yaad rakho: Big O exact step count nahi, balki growth ka naam hai. Ek loop `O(n)` hai, poora nested loop `O(n^2)` hai, aur fixed variables `O(1)` hain.
 
 ### 3. Space
 
-Time steps ka count hai. Space extra memory ka count hai. Input ka array caller de chuka hai. Usse hum aksar extra nahi kehte. Extra woh hai jo aapka code input ke upar maangta hai.
+Time steps ka count hai, jabki space extra memory ka count hai. Input ka array caller pehle hi de chuka hota hai, isliye use extra nahi gina jaata—extra woh memory hai jo aapka code input ke upar alag se maangta hai.
 
 #### 3.1 An extra array
 
-`copy.length` print karna yeh dikhata hai ki nayi line bani hai. Value `3` hai kyunki `a` mein teen numbers the. `length` field hai, method nahi. `copy.length()` mat likhna. Woh compile nahi hoga. Yeh Java core wala rule yahan bhi wahi hai.
+`copy.length` print karne se dikhta hai ki ek nayi line bani hai, aur uski value `3` hai kyunki `a` mein teen numbers the. Dhyan rahe ki `length` ek field hai, method nahi, isliye `copy.length()` mat likhna warna compile nahi hoga—Java core wala rule yahan bhi laagu hai.
 
-Copy ke slots shuru mein `0` hote hain. Loop unme `a[i]` daalta hai. Bina loop ke copy zeros dikhayegi, original numbers nahi. `new` size deta hai. Values aap bharte ho. Size mil gayi, kaam khatam nahi hua. Copy banane mein time bhi lagta hai.
+Copy ke slots shuru mein `0` hote hain aur loop unme `a[i]` daalta hai; bina loop ke copy sirf zeros dikhayegi. `new` size deta hai aur values aap bharte ho, isliye bada input hone par copy bhi badi banti hai aur use bharne mein time bhi lagta hai.
 
 #### 3.2 Reverse in place
 
@@ -106,7 +104,7 @@ a[left] = a[right];
 a[right] = t;
 ```
 
-Neeche pehli line copy ki length hai. Doosri aur teesri line reverse ke baad ke ends hain. Beech wala `2` print nahi hota. Usse gayab mat samajhna.
+Neeche pehli line copy ki length print karti hai, aur doosri-teesri line reverse ke baad ke ends dikhati hain. Beech wala `2` print nahi hota, par use gayab mat samajhna.
 
 ```java SpaceDemo.java run
 public class SpaceDemo {
@@ -141,7 +139,7 @@ public class SpaceDemo {
 
 ## Dry run
 
-`n` ko `4` rakho. Single loop char baar ek jodti hai, isliye pehli line `4` hai. Nested loops `4` guna `4` chalte hain, isliye doosri line `16` hai. `SpaceDemo` `{1, 2, 3}` ki copy banata hai aur length `3` print karta hai. In-place reverse ends ko badalta hai, array `{3, 2, 1}` ban jaata hai. Program naye ends print karta hai, pehle `3`, phir `1`. Beech wala `2` print nahi hota. Woh gayab nahi hota. Woh ab bhi beech mein hai.
+`n` ko `4` rakho. Single loop chaar baar `1` jodta hai, isliye pehli line `4` aati hai, jabki nested loops `4` guna `4` chalte hain, isliye doosri line `16` aati hai. `SpaceDemo` `{1, 2, 3}` ki copy banakar length `3` print karta hai. Phir in-place reverse ends ko swap karta hai jisse array `{3, 2, 1}` ban jaata hai, aur program pehle `3` phir `1` print karta hai jabki beech wala `2` ab bhi wahin rehta hai.
 
 ## Common mistakes
 

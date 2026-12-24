@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Caller ke haath mein parent type hai, aur woh `fare` se ek number maangta hai. Bike `20` de aur cab `60` de, to caller dono ko number ki tarah jod sakta hai. Child agar usi call par throw kare, to caller ka agla hisaab chalta hi nahi. Interviewer substitution ka yeh farak poochta hai. Asli job mein alag price allowed hai. Jo parent ne number diya, use child exception se nahi todta.
+Caller ke paas parent type ka reference hota hai aur woh `fare` se ek number expect karta hai. Agar bike `20` de aur cab `60` de, to caller dono ko number ki tarah jod ya compare kar sakta hai; lekin agar koi subclass usi call par exception throw kar de, to caller ka agla hisaab chal hi nahi paata. Interviewer substitution ka yehi farq poochta hai. Asli job mein alag price return karna bilkul theek hai, lekin parent ke promise ko exception se todna galat hai.
 
 ## Definition
 
-Subclass us caller ko surprise nahi deti jo parent type pakde hue hai. English mein is rule ko Liskov substitution kehte hain. Parent `fare` ek number return karta hai. Bike aur cab alag number de sakte hain, kyunki dono phir bhi fare return karte hain. Jo method throw kare jahan parent ne fare diya, woh break hai. Caller ne number padha tha, exception nahi.
+Ek subclass ko aise behave nahi karna chahiye ki parent type rakhne wala caller surprise ho jaaye—English mein is rule ko Liskov substitution kehte hain. Parent `fare` se ek number return karta hai, isliye bike aur cab alag numbers de sakte hain kyunki dono phir bhi fare hi return kar rahe hain. Lekin jahan parent number deta ho wahan child exception throw kare, to woh contract ka break hai kyunki caller ne number expect kiya tha, exception nahi.
 
-Chhota example: chaar kilometre par bike `20` hai aur cab `60` hai. Broken child `break` sunata hai.
+Chhota example: 4 km par bike `20` aur cab `60` deti hai, jabki broken child `break` print karta hai.
 
 ## How it works
 
 ### Alag fare allowed hai
 
-`Ride.fare` `10 * km` return karta hai. Chaar kilometre par parent `40` deta. `Bike` us method ko `5 * km` se replace karta hai, isliye chaar par `20`. `Cab` `15 * km` return karta hai, isliye chaar par `60`. Dono numbers alag hain. Dono `int` hain. Caller ka variable type `Ride` hai. Asli object `Bike` ya `Cab` hai. Call object ki body par jaati hai. Parent ki khaali `10 * km` tab chalti hai jab object sach mein `Ride` ho.
+`Ride.fare` `10 * km` return karta hai, isliye 4 km par plain `Ride` `40` deta hai. `Bike` isse `5 * km` (`20`) aur `Cab` `15 * km` (`60`) se override karti hai. Bhale hi caller ke variable ka type `Ride` ho, runtime par asli object `Bike` ya `Cab` hota hai, isliye call child ki body par jaati hai; parent ka `10 * km` sirf tab chalta hai jab object sach mein `Ride` ho.
 
-Yeh surprise nahi hai. Caller ne promise padha tha ki `fare` number dega. Bike number deta hai. Cab number deta hai. Price ka formula child ka apna hai. Formula badalna contract todna nahi hai, jab tak return type aur matlab fare hi rahe. Caller `20` aur `60` ko jod sakta hai, print kar sakta hai, ya compare kar sakta hai. Use yeh nahi pata chahiye ki andar `5` hai ya `15`. Use yeh pata hai ki number aayega.
+Ismein caller ke liye koi surprise nahi hai. Caller ne sirf yeh promise dekha tha ki `fare` ek `int` number dega, aur bike aur cab dono number hi dete hain. Price ka formula child ka apna hai—formula badalne se contract nahi toot-ta, jab tak return type aur uska matlab fare hi rahe. Caller `20` aur `60` ko jod sakta hai, print kar sakta hai, ya compare kar sakta hai, bina yeh jaane ki andar `5` hai ya `15`.
 
-`@Override` compiler se kehlwata hai ki naam aur arguments parent se milte hain. Galat spelling nayi method bana deti hai, aur parent wali body chhup kar chalti rehti hai. Is sample mein spelling sahi hai. Bike parent ki `10 * km` nahi chalti. Cab bhi nahi. Dono apna formula chalate hain, aur caller ko number milta hai.
+`@Override` compiler ko batata hai ki method ka naam aur arguments parent se match karte hain. Agar galti se spelling galat ho jaaye, to ek naya method ban jaata hai aur parent wala `10 * km` chhup kar chalta rehta hai. Is sample mein `@Override` sahi laga hai, isliye bike aur cab dono apna formula chalakar number return karte hain.
 
 ### Throw break hai
 
-`BrokenCab.fare` `IllegalStateException` throw karti hai. Parent `Ride` usi signature par number return karta hai. Caller jo `Ride` pakde hue hai, `ride.fare(4)` ko number ki tarah use karta hai. Throw us line ko tod deta hai. Agli line, jo number jodti, chalti hi nahi. Yahi substitution ka break hai. Alag price break nahi tha. Exception break hai.
+`BrokenCab.fare` usi signature par `IllegalStateException` throw karta hai jahan parent `Ride` ek `int` return karta hai. Jo caller `Ride` reference pakde hue hai, woh `ride.fare(4)` ko ek number ki tarah use karta hai—throw hote hi woh line ruk jaati hai aur aage ka hisaab nahi chal paata. Yehi substitution ka break hai: alag price break nahi tha, balki exception throw karna break hai.
 
-Sample pehle seedha `Ride` par `fare(4)` chalata hai. Line `40` hai, kyunki `10 * 4` hai. Phir variable ka type phir `Ride` hai, aur object `BrokenCab` hai. `fare(4)` throw karti hai. `catch` `break` print karta hai. `catch` isliye hai taaki program sample dikha sake. Asli caller, jise sirf parent pata ho, is catch ko har child ke liye nahi likhta. Woh number ki ummeed karta hai. Child use woh ummeed tod kar exception deta hai.
+Sample pehle plain `Ride` par `fare(4)` chalakar `40` print karta hai, aur phir `Ride` variable mein `BrokenCab` rakhkar `fare(4)` call karta hai, jahan exception aane par `catch` block `break` print karta hai. Yeh `catch` sirf demo dikhane ke liye lagaya gaya hai; asli code mein jo caller sirf `Ride` ko jaanta hai, woh har child ke liye `catch` nahi likhta. Woh number ki ummeed karta hai, aur child exception throw karke us ummeed ko tod deta hai.
 
-Fix yeh hai ki child bhi number de, jaise bike aur cab dete hain. Mehanga fare allowed hai. Null, ya throw, ya parent ke number ki jagah khaali string, allowed nahi. Yahan return `int` hai, isliye string ka rasta hai hi nahi. Throw hi woh rasta hai jo compile hone ke baad bhi caller ko todta hai. Checked exception parent ke signature par nahi hai. `IllegalStateException` unchecked hai, isliye compiler child ko rokta nahi. Rule compiler se aage hai. Caller ka padha hua contract number hai.
+Iska fix yeh hai ki child bhi bike aur cab ki tarah ek number return kare. Zyada ya kam fare allowed hai, lekin parent ke number ki jagah `null`, khaali string, ya exception throw karna allowed nahi. Yahan return type `int` hone se string return nahi ho sakti, isliye unchecked `IllegalStateException` hi woh rasta hai jo compile hone ke baad bhi caller ko tod deta hai. Kyunki `IllegalStateException` unchecked hai, compiler ise nahi rokta—rule compiler se aage ka hai, aur contract ke mutabik caller ko number milna chahiye.
 
 | | Alag fare | Throw |
 | --- | --- | --- |

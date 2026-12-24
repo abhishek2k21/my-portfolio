@@ -8,17 +8,17 @@ tags: [heap, priority-queue, top-k]
 
 ## Why it matters
 
-In a BST a smaller key went left and a larger key went right. A heap makes a different promise. In a min-heap the smallest number stays at the root. Left and right do not have to be sorted against each other. You do not write a left-right search.
+In a BST, a smaller key goes left and a larger key goes right, whereas a heap keeps the smallest number at the root without sorting left and right children against each other, so you never write a left-right search.
 
-Two jobs matter. `add` a new number. `poll` removes the smallest. Java's `PriorityQueue` is that min-heap for integers, until a comparator reverses the order.
+Two operations matter: `add` inserts a number, and `poll` removes the smallest. Java's `PriorityQueue` is a min-heap for integers unless you pass a comparator to reverse the order.
 
-The first program adds `5`, `1`, and `3`, then polls twice. `1` comes out first, then `3`. `5` stays inside. The second program takes the top 2 largest from `4, 1, 7, 3`. The heap is not allowed to grow past size `2`. The last polls are `4`, then `7`.
+The first program adds `5`, `1`, and `3`, then polls twice: `1` comes out first, then `3`, while `5` stays inside. The second finds the top 2 largest from `4, 1, 7, 3` without letting the heap exceed size `2`, so the final polls print `4` and `7`.
 
 ## Definition
 
-A min-heap keeps the smallest value on top. A parent is smaller than or equal to its children. That is why the root is the smallest value in the whole heap.
+A min-heap keeps the smallest value on top because every parent is smaller than or equal to its children, which guarantees the root is the smallest value in the entire heap.
 
-`offer` and `poll` are O(log n). `peek` is O(1). A max-heap keeps the largest value on top. Top K of n values can keep a heap of size K instead of sorting the whole line.
+Both `offer` and `poll` run in O(log n) time, while `peek` is O(1). A max-heap flips this rule and keeps the largest value on top. To find the top K of n values, you can maintain a heap of size K instead of sorting the entire array.
 
 :::diagram
 title: Min-heap: a parent is never larger
@@ -33,15 +33,15 @@ node: 5 | 5 | 3
 
 There are three ways. Brute means the direct way that still gives the right answer, even when it is slow or uses extra memory. Better means a cheaper step toward that same answer. Optimal means the cheapest correct way for this problem.
 
-Brute sorts the whole line, O(n log n). The better and optimal min-heap, once built, polls the smallest in O(log n). Building it with n offers is also O(n log n), like a sort. The heap wins when you need a few polls, or a running top K. The optimal top K stops at size K. Each new value is O(log K). The extra space is K, not n.
+Brute sorts the whole array in O(n log n) time. The better and optimal min-heap, once built, polls the smallest element in O(log n). Building it with n offers also takes O(n log n), just like a sort, so the heap wins when you only need a few polls or a running top K. The optimal top K approach caps the heap at size K, so each new value takes O(log K) time and uses O(K) extra space instead of O(n).
 
 #### 1.1 Smallest comes out first
 
-`PriorityQueue<Integer>` with no comparator uses natural order. The natural order of an integer is smaller-first. That makes this a min-heap. A max-heap needs a different comparator. Neither file in this chapter passes one.
+`PriorityQueue<Integer>` with no comparator uses natural order, which for integers means smaller-first, making it a min-heap. A max-heap requires a custom comparator, which neither file in this chapter passes.
 
-`5` becomes the only root. `1` is smaller, so it becomes the root. `3` stays a child. The first poll removes the root `1`, not the arrival order. After `1` leaves, `5` and `3` remain. The new root is `3`, because `3 < 5`. The second poll is `3`. `5` would be third. The program does not remove it.
+`5` starts as the only root, then `1` arrives and replaces it as the root because `1` is smaller, while `3` stays as a child. The first poll removes the root `1` rather than following arrival order. After `1` leaves, `5` and `3` remain, and `3` becomes the new root because `3 < 5`. The second poll returns `3`, leaving `5` inside since the program stops after two polls.
 
-`poll` on an empty heap returns `null`. `println` writes `null`. That is not zero. This file has three numbers and two polls, so null does not appear.
+Calling `poll` on an empty heap returns `null`, and `println` prints `null` rather than zero. This program adds three numbers and polls twice, so `null` never appears.
 
 #### 1.2 add and poll
 
@@ -67,23 +67,19 @@ public class MinHeapDemo {
 3
 ```
 
-The first line is the first poll. The second line is the second poll. If the output is `1` then `5`, poll is not reading a min-heap. `5` is larger than `3`, so `3` should leave first. Compile with `javac MinHeapDemo.java` and run `java MinHeapDemo`.
+The first line is the first poll, and the second line is the second poll. If the output were `1` then `5`, `poll` would not be reading a min-heap, since `5` is larger than `3` and `3` should leave first. Compile with `javac MinHeapDemo.java` and run `java MinHeapDemo`.
 
 #### 2.1 Keep only K
 
-Sometimes you do not want the whole sorted list. You want only the K largest. Here K is `2` and the list is `4, 1, 7, 3`. Do not keep more than K numbers. The ones still seated at the end are the top 2. The one to drop is the weakest in that group. A min-heap keeps that smallest at the root, so `poll` throws it away.
+Sometimes you do not need the whole sorted list, only the K largest elements. Here K is `2` and the array is `4, 1, 7, 3`. By never keeping more than K numbers in the heap, the ones still left at the end are the top 2. The value to drop each time is the weakest one in that group, and since a min-heap keeps that smallest value at the root, `poll` throws it away in one step.
 
 #### 2.2 Throw away the current smallest
 
-`4` arrives. The size is `1`. There is no poll.
+First, `4` arrives (size `1`, no poll), then `1` arrives (size `2`, still no poll since the size has not exceeded `2`), leaving `1` and `4` in the heap.
 
-`1` arrives. The size is `2`. There is no poll, because the size is not yet above `2`. The heap holds `1` and `4`.
+When `7` arrives, size becomes `3`, so `poll` removes `1` and leaves `4` and `7`. Finally, `3` arrives (size `3` again), and `poll` removes `3` in the same iteration, leaving `4` and `7`.
 
-`7` arrives. The size becomes `3`. Poll removes `1`. What remains is `4` and `7`.
-
-`3` arrives. The size is `3` again. Poll removes `3`. `3` arrived and left in the same iteration. What remains is `4` and `7`.
-
-The loop ends. Two polls are for the output. The min-heap gives `4` first, then `7`. The top 2 largest are `7` and `4`. The print does not go from largest to smallest. The print is poll order, smallest first.
+After the loop, two polls print `4` then `7`—in poll order (smallest first) rather than largest to smallest, even though the top 2 largest are `7` and `4`.
 
 ```java TopK.java run
 import java.util.PriorityQueue;
@@ -113,7 +109,7 @@ public class TopK {
 
 #### 3.2 The heap is not a sorted print
 
-`toString` on a `PriorityQueue` shows the inner layout. After `5, 1, 3` it is `[1, 5, 3]`. The root `1` is correct. `5` and `3` are not a sorted row. Only the top is ordered.
+Calling `toString` on a `PriorityQueue` reveals its internal array layout, which after adding `5, 1, 3` is `[1, 5, 3]`. The root `1` is in the right place, but `5` and `3` are not in sorted order because only the top of the heap is guaranteed to be the minimum.
 
 > Remember this: `PriorityQueue` is a min-heap for integers. `poll` removes the smallest. For the top K largest, keep size K and throw away the current smallest when an extra value arrives. A direct print of the heap is not a sorted line.
 

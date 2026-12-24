@@ -8,27 +8,27 @@ tags: [sorting, bubble, merge]
 
 ## Why it matters
 
-Sorting means putting numbers into one order. Here the order increases. Small on the left. Large on the right. You know loops and arrays, and you know the base case of recursion. A sort puts all three to work on one job.
+Sorting means putting numbers into a single order—here, increasing from small on the left to large on the right. You already know loops, arrays, and the base case of recursion, and a sort puts all three to work on one job.
 
-This chapter asks three questions. Why does bubble sort leave a sorted tail after swapping neighbours? Why does merge sort cut the list in half, and how does it join two sorted parts? When should you write `Arrays.sort`, and when should you write your own sort?
+This chapter asks three questions: why bubble sort leaves a sorted tail after swapping neighbours, why merge sort splits the list in half and how it joins two sorted parts, and when to call `Arrays.sort` versus writing your own sort.
 
-There are three programs. Bubble turns `{4, 1, 3, 2}` into `{1, 2, 3, 4}` and prints indexes `0`, `1`, and `3`. Those lines are `1`, `2`, and `4`. Merge sorts `{5, 1, 4, 2}` and prints the first `1` and the last `5`. `Arrays.sort` on `{9, 2, 7}` prints the first `2` and the last `9`. The middle numbers are not gone. They are not printed. Write the full line on paper and run it.
+There are three programs: bubble sort turns `{4, 1, 3, 2}` into `{1, 2, 3, 4}` and prints indexes `0`, `1`, and `3` (`1`, `2`, `4`); merge sort sorts `{5, 1, 4, 2}` and prints the first (`1`) and last (`5`); and `Arrays.sort` on `{9, 2, 7}` prints `2` and `9`. The middle numbers are still there—just not printed—so write the full array on paper as you trace.
 
-On a short list the three sorts feel equally fast. The gap shows on a large `n`. Bubble is nested loops. Merge keeps cutting the list in half. Use the library when the job is to finish.
+On a short list all three sorts feel equally fast, whereas the gap shows up on a large `n`: bubble uses nested loops, merge keeps cutting the list in half, and you should use the library sort whenever the job is simply to get it done.
 
 ## Definition
 
-Sorting puts values in order. Bubble sort swaps neighbours until a pass makes no new swap. Merge sort splits the row, sorts the halves, and merges them with an extra buffer. Quick sort picks a pivot and partitions the row around it.
+Sorting puts values into order. Bubble sort swaps neighbours until a pass makes no new swap, merge sort splits the row, sorts the halves, and merges them using an extra buffer, and quick sort picks a pivot and partitions the row around it.
 
-A tiny example: bubble swaps `4` and `1` in `{4, 1}` and leaves `{1, 4}`. `Arrays.sort` is the library sort you use when the problem does not ask you to show a particular method.
+As a quick example, bubble sort swaps `4` and `1` in `{4, 1}` to leave `{1, 4}`, while `Arrays.sort` is the library sort to use when a problem does not ask you to implement a particular algorithm.
 
 ## Example
 
-Brute means the first slow way. Here brute is bubble sort: repeated neighbour swaps and `O(n²)` comparisons. Better means you count the steps. Merge sort promises `O(n log n)` time and spends `O(n)` extra space on the buffer. Optimal means you name the tight family, such as `O(n log n)`. In ordinary Java that choice is `Arrays.sort`, unless the interviewer asked for the partition story. Quick sort is that story. The average is `O(n log n)`. A bad pivot on an already sorted row can fall toward `O(n²)`.
+Brute means the first slow approach—here, bubble sort with repeated neighbour swaps and `O(n²)` comparisons. Better means counting the steps: merge sort guarantees `O(n log n)` time at the cost of `O(n)` extra buffer space. Optimal means naming the tight family, `O(n log n)`, which in everyday Java is `Arrays.sort` unless an interviewer asks for the partition story. Quick sort tells that story: its average is `O(n log n)`, though a bad pivot on an already sorted row can degrade toward `O(n²)`.
 
 ### 1. Bubble sort
 
-The rule of bubble is small. Look at two neighbors. If the left one is larger, swap them. This `if` does not worry about the rest of the list. The loops run this rule again and again.
+Bubble sort's rule is simple: look at two neighbors, and if the left one is larger, swap them. This `if` does not worry about the rest of the list—the loops simply repeat this rule until the tail is sorted.
 
 #### 1.1 Swap neighbours
 
@@ -71,11 +71,11 @@ public class BubbleSort {
 
 ### 2. Merge sort
 
-Merge sort does not keep pulling neighbors. It breaks the list until one element remains. One element is already sorted. Then it joins two sorted parts.
+Merge sort does not keep pulling neighbors; instead, it breaks the list down until one element remains—which is already sorted—and then joins two sorted parts.
 
 #### 2.1 Split
 
-One split of `{5, 1, 4, 2}` reaches the sorted halves `1, 5` and `2, 4`. The join writes `1, 2, 4, 5`.
+Splitting `{5, 1, 4, 2}` recursively reaches the sorted halves `1, 5` and `2, 4`, and joining them writes `1, 2, 4, 5`.
 
 #### 2.2 Merge two halves
 
@@ -121,11 +121,11 @@ public class MergeSortDemo {
 5
 ```
 
-After `5, 1, 4, 2` is sorted, it is `1, 2, 4, 5`. The first line is the first slot. The second line is the last slot. `a[1]` is `2`. `a[2]` is `4`. Neither is in the output.
+After `5, 1, 4, 2` is sorted, the array is `1, 2, 4, 5`: the first line prints the first slot (`1`) and the second prints the last slot (`5`), while `a[1] = 2` and `a[2] = 4` stay hidden.
 
 ### 3. The library
 
-Your own sort is for understanding. Everyday code calls the library. Java has `Arrays.sort`.
+Writing your own sort is for understanding, whereas everyday code calls the library—in Java, `Arrays.sort`.
 
 #### 3.1 Arrays.sort
 
@@ -149,15 +149,15 @@ public class BuiltInSort {
 9
 ```
 
-After `9, 2, 7` is sorted, it is `2, 7, 9`. The first line is the smallest. The second line is the largest. The value at index `1` is `7`. Keep it in the trace.
+After `9, 2, 7` is sorted, the array becomes `2, 7, 9`, so the first line prints the smallest value (`2`) and the second prints the largest (`9`), while `7` sits at index `1` in your trace.
 
 #### 3.2 When to write your own
 
-Do not call bubble "wrong." Call it "the sort for learning." Call merge "the fast sort for understanding." Call `Arrays.sort` "the sort for the job." The three have different aims. Do not pile all three onto one question in one file.
+Do not call bubble sort "wrong"—think of it as the sort for learning, merge sort as the fast sort for understanding, and `Arrays.sort` as the sort for the job. Each has a different aim, so do not pile all three into one question.
 
-> Remember: bubble swaps neighbors and leaves the tail. Merge joins two sorted parts, so it needs `tmp`. On a working `int` array, write `Arrays.sort`.
+> Remember: bubble swaps neighbors and leaves a sorted tail, merge joins two sorted halves using `tmp`, and on a working `int` array you should call `Arrays.sort`.
 
-Close the trace of four numbers only when the hidden middle slots are also correct. The short output lines should not show you half a sort.
+Close your trace of four numbers only when the hidden middle slots are also in order—short output lines should never hide half a sort.
 
 #### 4.2 Average and the worst case
 
@@ -212,7 +212,7 @@ public class QuickSortDemo {
 
 ## Dry run
 
-Bubble sort starts at {4, 1, 3, 2}. Neighbour swaps walk it to {1, 2, 3, 4}. The program prints index 0, index 1, and index 3: 1, then 2, then 4. The hidden index 2 is 3. Arrays.sort on {9, 2, 7} prints the new ends 2 and 9. Quick sort's first line prints three slots of its mixed row, 1 4 8, then the two numbers its run method returns, 6 and 4.
+Bubble sort starts at `{4, 1, 3, 2}` and swaps neighbours until it reaches `{1, 2, 3, 4}`, printing indexes `0`, `1`, and `3` (`1`, `2`, and `4`) while index `2` holds `3`. `Arrays.sort` on `{9, 2, 7}` prints the ends `2` and `9`, and quick sort prints three slots of its mixed row (`1 4 8`) followed by the comparison counts `6` and `4` returned by `run`.
 
 ## Common mistakes
 
@@ -226,8 +226,8 @@ Bubble sort starts at {4, 1, 3, 2}. Neighbour swaps walk it to {1, 2, 3, 4}. The
 - **1. Bubble sort.** This `if` does not worry about the rest of the list.
 - **2. Merge sort.** Merge sort does not keep pulling neighbors.
 - **4. Quick sort.** Quick sort moves one element to its final place and splits the rest into two parts.
-- bubble swaps neighbors and leaves the tail. Merge joins two sorted parts, so it needs `tmp`. On a working `int` array, write `Arrays.sort`.
-- the average is `O(n log n)` when the pivot cuts in half. The worst is `O(n^2)` when the pivot settles at the edge every time, as with sorted input and a last pivot. The space is the stack depth, average `O(log n)`, worst `O(n)`.
+- Bubble swaps neighbors and leaves the tail, merge joins two sorted parts using `tmp`, and on a working `int` array you should write `Arrays.sort`.
+- The average is `O(n log n)` when the pivot cuts in half, while the worst case is `O(n^2)` when the pivot settles at the edge every time (as with sorted input and a last-element pivot). The space is the stack depth: average `O(log n)`, worst `O(n)`.
 
 ## Practice
 

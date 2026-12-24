@@ -8,19 +8,19 @@ tags: [bst, insert, search]
 
 ## Why it matters
 
-Pichhle tree mein `2`, `1` se bada hote hue bhi left pe tha. Walk chal gayi, numbers sorted nahi the.
+Pichhle tree mein `2`, `1` se bada hote hue bhi left par tha—walk chal gayi, par numbers sorted nahi the.
 
-BST chhota key left mein bhejta hai. Jo chhota nahi, woh right mein jaata hai. Search ek raasta choose karti hai.
+BST chhote key ko left mein aur baaki ko right mein bhejta hai, isliye search har step par ek hi raasta chunta hai.
 
-Pehla tree `5, 2, 8, 1` hai. Inorder `1 2 5 8` hai. Search `8` true hai. Search `3` false hai. Doosra tree `7, 3, 9, 1` hai. Minimum `1` hai. Root `7` rehta hai.
+Pehla tree `5, 2, 8, 1` hai jiska inorder `1 2 5 8` hai, aur `8` search karne par `true` jabki `3` par `false` aata hai. Doosra tree `7, 3, 9, 1` hai jahan minimum `1` hai aur root `7` rehta hai.
 
 ## Definition
 
-Binary search tree order rakhta hai. Left subtree ki har value node se chhoti hoti hai. Right subtree ki har value badi hoti hai. Rule sirf root pe nahi, har node pe hota hai.
+Binary search tree ek order rakhta hai: har node par left subtree ki har value usse chhoti aur right subtree ki har value usse badi hoti hai—yeh rule har node par laagu hota hai.
 
-Search aur insert usi comparison pe left ya right jaate hain. Null pe rukte hain. Inorder sorted order hai. Minimum leftmost node hai.
+Search aur insert usi comparison par left ya right jaakar `null` par rukte hain; inorder sorted order deta hai aur minimum leftmost node hota hai.
 
-Delete ke teen shape hain. Leaf ki jagah null aa jaata hai. Ek child upar aa jaata hai. Do children pe right ka minimum copy hota hai, phir woh successor delete hota hai.
+Delete ke teen cases hain: leaf ki jagah `null` aa jaata hai, ek child hone par woh upar aa jaata hai, aur do children hone par right ka minimum copy karke us successor ko delete kar diya jaata hai.
 
 :::diagram
 title: Left chhota, right bada
@@ -35,9 +35,7 @@ node: 14 | 14 | 10
 
 ## Example
 
-Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
-
-Order ko ignore karke har node scan karna brute hai. Time O(n) hai. Better aur optimal search, insert, aur minimum comparisons ke peeche chalte hain. Time O(h) hai. Balanced tree pe `h` lagbhag log n hota hai. Sorted insert order pe tree ek line ban jaati hai, aur `h` n ho jaata hai. Optimal delete wahi walk karta hai, phir ek node theek karta hai. Poora tree dubara banana brute repair hai.
+Brute matlab order ignore karke har node scan karna (`O(n)`). Better aur optimal search, insert, aur minimum `O(h)` time mein chalte hain: balanced tree par `h` lagbhag `log n` aur sorted insert par `n` hota hai. Optimal delete ek node theek karta hai, jabki poora tree dubara banana brute repair hai.
 
 #### 1.1 Smaller goes left
 
@@ -119,11 +117,11 @@ false
 
 #### 3.1 Inorder is sorted
 
-Pehli key se pehle space nahi hota. Keys ke beech ek space hota hai. Line `1 2 5 8` hai. Left chhota hai aur right bada hai, isliye line sorted hai.
+Keys ke beech ek space hone se line `1 2 5 8` banti hai—left chhota aur right bada hone se yeh sorted hai.
 
 #### 3.2 Leftmost node
 
-Chhota key hamesha left gaya. `min` left pe jaati hai jab tak left null na ho. Doosre sample mein walk `7` se `3`, phir `1`. Print `1`, phir root `7`. Sabse bada key rightmost hota. Is file mein woh method nahi hai. Doosre tree pe woh `9` hota.
+`min` tab tak left jaata hai jab tak left `null` na ho: doosre sample mein `7 -> 3 -> 1` par rukkar `1` aur root `7` print hota hai (largest key rightmost node `9` hota).
 
 ```java BstMin.java run
 class BNode {
@@ -244,7 +242,7 @@ public class BstDelete {
 
 ## Dry run
 
-`5, 2, 8, 1` ka inorder `1 2 5 8` sorted hai. Search `8` true hai. Search `3` false hai. Minimum `1` print karta hai, phir root `7`. Delete ki lines `1 2 3 5 7 8 9`, phir `2 3 5 7 8 9`, phir `2 3 5 7 9`, phir `3 5 7 9` do baar hain. Missing `4` aakhri line nahi badalta.
+`5, 2, 8, 1` ka inorder `1 2 5 8` sorted hai, jabki `8` search karne par `true` aur `3` par `false` aata hai. Minimum demo `1` aur phir root `7` print karta hai. Delete demo pehle `1 2 3 5 7 8 9`, phir leaf `1` hatne par `2 3 5 7 8 9`, phir `8` hatne par `2 3 5 7 9`, aur phir `3 5 7 9` do baar print karta hai kyunki missing `4` aakhri line nahi badalta.
 
 ## Common mistakes
 
@@ -256,7 +254,7 @@ public class BstDelete {
 ## Summary
 
 - **Order.** Har node pe chhota left mein hai aur jo chhota nahi woh right mein hai. Pehla insert root ban kar rehta hai.
-- **Search.** Missing key null pe `false` deti hai, exception nahi. `3` `5` phir `2` ke null right pe rukta hai.
+- **Search.** Missing key `null` par `false` deta hai, exception nahi—`3` pehle `5` aur phir `2` ke `null` right par rukta hai.
 - **Inorder.** Left, node, right sorted line deta hai. Pehle sample pe `1 2 5 8`.
 - **Minimum.** Leftmost node sabse chhota hai. Doosre sample pe `1`, aur root `7` rehta hai.
 - **Delete.** Leaf null hota hai. Ek child upar aata hai. Do children pe successor copy hota hai. Missing `4` line nahi badalta.

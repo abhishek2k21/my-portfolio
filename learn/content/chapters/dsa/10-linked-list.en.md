@@ -8,25 +8,19 @@ tags: [linked-list, reverse, two-pointers]
 
 ## Why it matters
 
-In an array, `a[2]` lands on the third slot at once. A linked list has no index like that.
+In an array, `a[2]` jumps straight to the third slot, whereas a linked list has no such index. Instead, each node holds a value and the address of the next node—called `next`—and when `next` is `null`, the list ends.
 
-Each node holds a value. The same node holds the address of the next node. That address is called `next`. When `next` is `null`, the list is over.
+To reach a middle node, you start at the first node and follow `next` step by step without shortcuts.
 
-To reach a middle node, you start at the first node and follow `next`. Then you follow it again. There is no shortcut.
-
-Three questions sit in this chapter. What do `value` and `next` hold? Why does a reverse need three addresses, and why is the new head not the old head? How do one slow step and two fast steps find the middle?
+This chapter answers three questions: what `value` and `next` hold, why reversing needs three references and why the new head is not the old head, and how one slow step paired with two fast steps finds the middle.
 
 ## Definition
 
-A linked list is a chain of nodes. Each node holds a value and the address of the next node. The last address is `null`.
+A linked list is a chain of nodes where each node holds a value and the address of the next node, ending with `null`. Because there is no index, you cannot write `head[2]`—the third node is `head.next.next`.
 
-There is no index. You cannot write `head[2]`. The third node is `head.next.next`.
+Reversing turns each `next` pointer backward so the new head becomes `prev`, while finding the middle moves `slow` by one node and `fast` by two so that when `fast` stops, `slow` sits at the middle.
 
-Reverse turns each `next` backward. The new head is `prev`.
-
-For the middle, slow moves one node and fast moves two. When fast stops, slow is on the middle.
-
-A tiny chain is `1`, `2`, `3`. The head is `1`. The next of `1` is `2`. The next of `3` is `null`.
+As a quick example, in the chain `1 -> 2 -> 3`, the head is `1`, the `next` of `1` is `2`, and the `next` of `3` is `null`.
 
 :::diagram
 title: Three nodes, then null
@@ -36,13 +30,7 @@ lane: head | 10 | 20 | 30 | null
 
 ## Example
 
-There are three ways. Brute means the direct way that still gives the right answer, even when it is slow or uses extra memory. Better means a cheaper step toward that same answer. Optimal means the cheapest correct way for this problem.
-
-The brute reverse copies the values into an array, reverses the array, and builds a new list. That is correct. The extra space is O(n).
-
-The better and optimal reverse uses `prev`, `cur`, and `nxt`. The time is O(n). The extra space is O(1).
-
-The brute middle counts the length first. That extra pass is correct. The optimal slow and fast pair finds the middle in one pass.
+Brute means the direct approach that gets the right answer even if it is slow or uses extra memory—here, copying values into an array, reversing it, and building a new list in `O(n)` extra space. Better and optimal reverse uses `prev`, `cur`, and `nxt` in-place for `O(n)` time and `O(1)` extra space. Similarly, the brute middle counts the length in an extra pass, while the optimal slow-and-fast pair finds the middle in one pass.
 
 ### 1. Nodes
 
@@ -62,19 +50,15 @@ Save the forward address in `nxt` before you break it. Otherwise you lose the ad
 
 #### 2.1 Three references
 
-`prev` starts as `null`. It is the part already turned. At the start that part is empty.
+`prev` starts as `null` (the reversed part, empty at first), `cur` starts at `head` (the node being turned), and `nxt` saves `cur.next` before it is overwritten.
 
-`cur` starts as `head`. It is the node being turned on this lap.
+On the second lap, `cur` is node `2`: `nxt` saves node `3`, `cur.next = prev` points node `2` back to node `1`, `prev` becomes `2`, and `cur` becomes `3` (leaving `2 -> 1 -> null` while node `3` still points to `null`).
 
-`nxt` is the next node. Save that address before `cur.next` changes.
-
-On the second lap `cur` is node `2`. `nxt` saves node `3`. `cur.next = prev` turns node `2` toward node `1`. `prev` becomes node `2`. `cur` becomes node `3`. The chain is `2 -> 1 -> null`. The next of node `3` is still `null`.
-
-On the third lap `cur` is node `3`. `nxt` is `null`. Node `3` turns toward node `2`. `prev` becomes node `3`. `cur` becomes `null`. The loop stops. The chain is `3 -> 2 -> 1 -> null`.
+On the third lap, `cur` is node `3` and `nxt` is `null`: node `3` turns toward node `2`, `prev` becomes `3`, and `cur` becomes `null`, ending the loop with `3 -> 2 -> 1 -> null`.
 
 #### 2.2 The new head
 
-`main` reads three values from `rev`. `rev.value` is `3`. `rev.next.value` is `2`. `rev.next.next.value` is `1`. The next address is `null`. Asking that `null` for `value` would crash. No new nodes were built. The same three objects had their `next` turned.
+`main` reads three values from `rev`: `rev.value` is `3`, `rev.next.value` is `2`, and `rev.next.next.value` is `1`, followed by `null` (asking `null` for `value` would crash). No new nodes were created—only the `next` pointers of the same three objects were reversed.
 
 ```java ReverseList.java run
 class Node {
@@ -163,11 +147,9 @@ The list is `1-2-3-4-5`. `slow` stops on node `3` when `fast` reaches node `5` a
 
 ## Dry run
 
-Reverse walks `1-2-3`. First node `1` turns toward `null`, and `nxt` still holds node `2`. Then node `2` turns toward node `1`. Then node `3` turns toward node `2`.
+Reverse walks `1-2-3`: first node `1` points to `null` while `nxt` holds node `2`, then node `2` points to `1`, and finally node `3` points to `2`, printing `3`, `2`, and `1` from the new head `rev`.
 
-The first printed value is `3`. That is the new head. Then `2` prints. Then `1` prints. The three lines are the new order.
-
-The middle walks `1-2-3-4-5`. First slow is `2` and fast is `3`. Then slow is `3` and fast is `5`. The next of fast is `null`, so the loop stops. The print is `3`. A null head stays `null`. One node stays that same node.
+Middle walks `1-2-3-4-5`: first `slow` moves to `2` and `fast` to `3`, then `slow` moves to `3` and `fast` to `5`, where `fast.next` is `null` so the loop stops and prints `3`. A `null` head stays `null`, and a single node stays itself.
 
 ## Common mistakes
 

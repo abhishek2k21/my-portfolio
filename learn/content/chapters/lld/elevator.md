@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-Lift ka interview jaldi scheduler ban jaata hai, jabki ek shaft ke paas floor, legal range, aur is call ka direction hai. Agar press floor ko `9` kar de jab building `5` pe khatam hoti hai, baad ka schedule jhoot floor pe chalega. Interviewer poochta hai reject ke baad floor kahan hai. Asli job mein range check assignment se pehle hota hai. Direction alag field nahi hota jo update bhool jaaye.
+Elevator interview aksar bahut jaldi multi-lift scheduler par chala jaata hai, jabki pehle ek single shaft ke paas apna floor, legal range, aur direction hona zaroori hai. Agar `5` floor wali building mein `press` floor ko `9` set kar de, to baad ka saara schedule galat state par chalega. Interviewer aksar poochta hai ki reject hone ke baad lift kis floor par hai. Asli systems mein range check hamesha assignment se pehle hota hai, aur direction ko alag field mein store karne ke bajaye har call par compute kiya jaata hai.
 
 ## Definition
 
-Ek shaft sirf un floors pe jaata hai jo uski range mein hon. English mein is hadd ko shaft range kehte hain. Is program mein range `0` se `5` hai, dono end shamil. Bahar ka target `reject` hai aur `floor` assign nahi hota.
+Ek lift shaft sirf apni valid range ke andar ke floors par hi move karta hai—English mein is limit ko shaft range kehte hain. Is program mein range `0` se `5` inclusive hai; iske bahar ka koi bhi target `reject` return karta hai aur `floor` ko bilkul nahi chhuta.
 
-Chhota example: `press(3)` `from 0 to 3` deta hai. `press(9)` `reject 9` deta hai. Floor `3` pe rehta hai. `call(1)` jab floor `1` ho to `stay 1 1` hai, error nahi.
+Chhota example: `press(3)` `from 0 to 3` deta hai, `press(9)` `reject 9` deta hai aur floor `3` par hi rehta hai, aur jab floor pehle se `1` ho tab `call(1)` `stay 1 1` deta hai, error nahi.
 
 ## How it works
 
 ### Default floor 0 hai, aur check pehle hai
 
-`ShaftLift.floor` ek `int` field hai. Constructor use set nahi karta. Instance `int` `0` se shuru hota hai. Local variable aisa nahi karta. Woh assign maangta hai. Isliye pehli line ka `from` `0` hai, bina `floor = 0` likhe.
+`ShaftLift.floor` ek `int` instance field hai jise constructor set nahi karta. Java mein instance `int` automatically `0` se shuru hota hai (local variable ki tarah explicitly assign karna zaroori nahi hota), isliye pehli call bina `floor = 0` likhe `0` se shuru hoti hai.
 
-`press` pehle `target < 0 || target > 5` dekhta hai. True ho to `"reject "` + target return hota hai. `floor = target` us branch mein hai hi nahi. False ho to `from` purana floor pakadta hai, phir `floor = target`, phir `"from "` + from + `" to "` + floor. Order isliye hai taaki illegal target floor ko chhue hi nahi. Agar aap pehle assign karo aur phir check karo, `press(9)` floor ko `9` kar dega aur `reject` jhoot hoga. Building `5` pe khatam hai. Floor `9` ek aisi jagah hai jahan cabin hai hi nahi.
+`press` ke andar sabse pehle `target < 0 || target > 5` check hota hai: agar true ho to yeh turant `"reject " + target` return kar deta hai aur `floor = target` nahi chalta; agar false ho to `from` purana floor save karta hai, `floor = target` update hota hai, aur `"from " + from + " to " + floor` return hota hai. Check pehle rakhne se illegal target kabhi `floor` ko kharab nahi kar sakta—agar aap pehle assign aur baad mein check karo, to `press(9)` floor ko `9` kar dega jabki line `reject` bolegi.
 
-`main` `press(3)` karta hai. `3` range mein hai. Line `from 0 to 3` hai. Floor ab `3` hai. `press(9)` reject hai. Assignment nahi hoti. Floor `3` rehta hai. Sample doosri line ke baad floor print nahi karta. Rule yahi hai: reject branch field ko nahi likhti. `0` aur `5` legal hain, kyunki check `< 0` aur `> 5` hai, barabar nahi. `6` aur `-1` reject hain. Sample `9` dikhata hai.
+`main` mein `press(3)` range ke andar hai, isliye `from 0 to 3` print hota hai aur floor `3` ban jaata hai. Uske baad `press(9)` reject branch mein jaakar `reject 9` print karta hai aur `floor` `3` par hi rehta hai. Kyunki check `< 0` aur `> 5` hai, `0` aur `5` dono valid hain, jabki `-1`, `6`, aur `9` reject hote hain.
 
 ### Direction do numbers se nikalta hai
 
-`CallLift.call` wahi range check pehle karta hai. Legal target pe direction ek local string hai, field nahi. `target > floor` ho to `up`. `target < floor` ho to `down`. Warna `stay`. Phir `from` save hota hai, `floor = target` hota hai, aur return `dir + " " + from + " " + floor` hai.
+`CallLift.call` bhi pehle wahi range check karta hai, phir direction ko field banane ke bajaye ek local string mein nikalta hai: `target > floor` par `"up"`, `target < floor` par `"down"`, aur barabar hone par `"stay"`. Phir `from` save karke `floor = target` set hota hai aur `dir + " " + from + " " + floor` return hota hai.
 
-`call(4)` floor `0` se: `4 > 0`, isliye `up 0 4`. Floor ab `4` hai. `call(1)`: `1 < 4`, isliye `down 4 1`. Floor ab `1` hai. `call(1)`: `1` na bada hai na chhota, isliye `stay 1 1`. Assign `floor = 1` dubara hota hai. Number wahi rehta hai. Stay error nahi hai. User ne wahi floor dabaya jahan cabin hai. Print yeh kehti hai ki move ki lambai zero hai. Reject alag hai. Reject range ke bahar hai. Stay range ke andar same floor hai.
+`main` ko trace karein: `0` se `call(4)` par `4 > 0` hone se `up 0 4` milta hai; phir `call(1)` par `1 < 4` hone se `down 4 1` milta hai; aur aakhir mein `call(1)` par dono barabar hone se `stay 1 1` milta hai. Jis floor par lift pehle se khadi hai wahi dabana koi error nahi hai—`stay` batata hai ki valid range ke andar zero movement hui, jabki `reject` ka matlab hai target `0..5` ke bahar tha.
 
-Direction field isliye nahi kyunki woh doosra fact ban jaata hai. Reject path use update karna bhool sakti hai, aur shabd `up` reh jaata hai jab floor hila hi nahi. Local string is call ke do numbers se banti hai aur method ke baad gayab ho jaati hai. Jo bachta hai woh sirf `floor` hai. Agli call phir se shabd nikalti hai. Do sources nahi hain jo disagree kar sakein.
+Direction ko field na banane se woh doosra conflicting fact nahi banta. Agar direction field hota aur reject path use update karna bhool jaata, to lift hile bina bhi `"up"` memory mein atka reh sakta tha. Har call par local string compute karne se sirf `floor` hi single source of truth rehta hai.
 
 ### Ek shaft pehle, scheduler baad mein
 
-Do lifts, queue, aur nearest-car tab kaam ke hain jab ek shaft jhoot floor pe na jaaye. Yeh chapter ek object rakhta hai. `floor` uska fact hai. Range `0` se `5` hai. Direction print ka hissa hai, stored state nahi. Agar aap direction ko field banaoge to har return path, reject samet, use likhe. Ek path chhootega to print jhoot hogi. Compute karna us bug ko method ke bahar hi nahi aane deta.
+Do lifts, request queue, aur nearest-car logic tabhi kaam ke hain jab ek single shaft galat floor par na ja sake. Is chapter mein sirf ek object hai jiska state `floor` hai, valid range `0` se `5` hai, aur direction sirf output ke liye calculate hota hai.
 
-`PressFloor` direction nahi bolta. Woh from aur to bolta hai. `LiftCall` shabd jodta hai. Dono ka range check same hai. Alag class isliye hai taaki pehli file sirf reject dikhaye, aur doosri file up, down, aur stay dikhaye. Floor dono mein `0` se shuru hota hai.
+`PressFloor` direction ke bajaye `from` aur `to` dikhata hai, jabki `LiftCall` `up`, `down`, aur `stay` jodta hai. Dono mein range check bilkul same hai aur floor `0` se shuru hota hai—dono ko alag classes mein isliye rakha gaya hai taaki pehli file sirf reject dikhaye aur doosri direction.
 
 | | Range ke andar | Range ke bahar |
 | --- | --- | --- |

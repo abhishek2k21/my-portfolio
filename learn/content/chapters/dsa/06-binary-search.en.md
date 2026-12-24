@@ -8,19 +8,19 @@ tags: [binary-search, lower-bound]
 
 ## Why it matters
 
-Finding a number in a sorted array can also touch every slot. That is `O(n)`. Binary search asks the middle and throws away half. The same question remains on the part that is left. A long list therefore takes very few checks.
+Finding a number in a sorted array by checking every slot takes `O(n)` time, whereas binary search checks the middle and throws away half, repeating the same question on what remains so even a long list takes very few checks.
 
-This chapter asks three questions. Why is throwing away half true only on a sorted array? How do `lo`, `mid`, and `hi` shrink the window? When the exact value is found, why return the index, and why `-1` when it is missing? Why is a lower bound different from an exact match, and why does its `hi` start at the length?
+This chapter asks three questions: why throwing away half works only on a sorted array, how `lo`, `mid`, and `hi` shrink the window (returning the index on a hit or `-1` on a miss), and how a lower bound differs from an exact match—including why its `hi` starts at the array length.
 
-There are two programs. The array is `1, 3, 5, 7, 9`. The target `7` is at index `3`. The target `4` is missing, so the answer is `-1`. The second array is `1, 2, 2, 4`. The first index whose value is not smaller than `2` is `1`. The first index whose value is not smaller than `3` is `3`, which holds `4`. Do not treat both as an exact search. The second one looks for the first fit.
+There are two programs: on `1, 3, 5, 7, 9`, target `7` is at index `3` and missing target `4` returns `-1`; on `1, 2, 2, 4`, the first index not smaller than `2` is `1`, and the first index not smaller than `3` is `3` (holding `4`). Do not treat both as exact search—the second one looks for the first fit.
 
 ## Definition
 
-Binary search finds a target in a sorted row. The list must be in order. You jump to the middle, then drop half.
+Binary search finds a target in a sorted row by jumping to the middle and dropping half on each step—so the list must be in order.
 
-The exact-search window is closed, from `lo` to `hi`, with both ends included. The middle is `lo + (hi - lo) / 2`, which avoids a `lo + hi` overflow. If the middle is too small, `lo` becomes `mid + 1`. If it is too large, `hi` becomes `mid - 1`. The search fails when `lo` passes `hi`, and this program returns `-1`.
+The exact-search window is closed from `lo` to `hi` (both ends included), with `mid = lo + (hi - lo) / 2` to avoid `lo + hi` overflow. If the middle is too small, `lo` becomes `mid + 1`; if it is too large, `hi` becomes `mid - 1`; and if `lo` passes `hi`, the search fails and returns `-1`.
 
-A lower bound is the first index whose value is not smaller than the target. Its window is half-open: `lo` included, `hi` excluded. A tiny example: in `{1, 3, 5, 7, 9}`, `7` is at index `3`. `4` is nowhere, so the answer is `-1`.
+A lower bound is the first index whose value is not smaller than the target, using a half-open window (`lo` included, `hi` excluded). As a quick example, in `{1, 3, 5, 7, 9}`, `7` is at index `3` while `4` is missing, returning `-1`.
 
 :::diagram
 title: low, mid, and high
@@ -31,15 +31,15 @@ lane: low 7 | high 9
 
 ## Example
 
-Brute means the first slow way. Here brute scans the sorted row from the left until it hits the target, which is `O(n)`. Better means you count the steps. Each check throws away half the window. Optimal means you name the tight family, such as `O(log n)` comparisons and `O(1)` extra space. The lower-bound loop is that same optimal family with a different stop. It returns the insertion index, not only an exact hit.
+Brute means the first slow approach—scanning the sorted row from the left until hitting the target in `O(n)` time. Better means counting the steps as each check discards half the window. Optimal means naming the tight family: `O(log n)` comparisons and `O(1)` extra space. The lower-bound loop sits in that same optimal family with a different stopping rule, returning the insertion index rather than only an exact hit.
 
 ### 1. Half the array
 
-Each step cuts the window about in half. The window is the indexes where the answer can still live. The indexes outside cannot, because the order has already forbidden them.
+Each step cuts the window roughly in half, keeping only the indexes where the answer can still live—the indexes outside are already ruled out by the sorted order.
 
 #### 1.1 Sorted only
 
-`lo`, `mid`, and `hi` are the window. You drop the half that cannot hold the target. That drop is legal only because the list is in order.
+`lo`, `mid`, and `hi` define the active window, and discarding the half that cannot hold the target is legal only because the list is sorted.
 
 #### 1.2 lo mid hi
 
@@ -85,19 +85,19 @@ public class BinarySearchDemo {
 -1
 ```
 
-The first line is the index of target `7`. In the array `1, 3, 5, 7, 9`, `7` is the fourth slot, and counting starts at index `0`, so `3`. The second line is target `4`. It is not present, so `-1`.
+The first line prints the index of target `7`—in `1, 3, 5, 7, 9`, `7` sits in the fourth slot, which is index `3`—while the second line prints `-1` because `4` is not present.
 
 ### 3. Lower bound
 
-A lower bound does not ask for any index of the exact value. It asks for the first index whose value is not smaller than the target. Not smaller means `>=`. Equal is fine. Larger is also fine, if equal is nowhere.
+A lower bound does not ask for any arbitrary index of the exact value; it asks for the first index whose value is not smaller than the target (`>=`), so equal works and larger also works if equal is absent.
 
 #### 3.1 First fit
 
-This is also the index of "insert here." If you put a new value at this place in a sorted line, the order will not break. In this chapter we do not insert. We only say the index. The idea is the same.
+This is also the "insert here" index: placing a new value at this spot in a sorted row keeps the order intact. We do not insert in this chapter, only report the index, though the idea is the same.
 
 #### 3.2 hi starts at length
 
-Target `3`: `mid = 2`, value `2`, `2 < 3`, `lo = 3`. Then `mid = 3`, value `4`, `4` is not smaller, `hi = 3`. `lo` and `hi` meet. Return `3`. That is the slot of `4`.
+For target `3`, `mid = 2` holds `2 < 3`, so `lo` becomes `3`; next `mid = 3` holds `4`, which is not smaller, so `hi` becomes `3`. When `lo` and `hi` meet, the method returns `3`, the slot of `4`.
 
 ```java LowerBound.java run
 public class LowerBound {
@@ -129,7 +129,7 @@ public class LowerBound {
 > Remember: binary search tells the truth only on a sorted array. An exact miss is `-1`. In a lower bound, `hi` starts at the length, because the fit can also sit after the end.
 ## Dry run
 
-The row is {1, 3, 5, 7, 9} and the target is 7. The first mid is index 2, value 5, which is too small, so lo becomes 3. The next mid is index 3, value 7, and the method returns 3. A missing target walks until lo passes hi and returns -1. Lower bound on {1, 2, 2, 4} for target 2 returns 1, the first 2. Target 3 falls between 2 and 4, so the method returns 3, the index of 4.
+The row is `{1, 3, 5, 7, 9}` and the target is `7`: the first `mid` is index `2` (value `5`), which is too small so `lo` becomes `3`, and the next `mid` is index `3` (value `7`), returning `3`. For a missing target, the loop runs until `lo` passes `hi` and returns `-1`. Lower bound on `{1, 2, 2, 4}` for target `2` returns `1` (the first `2`), while target `3` lands between `2` and `4` and returns `3` (the index of `4`).
 
 ## Common mistakes
 
@@ -143,7 +143,7 @@ The row is {1, 3, 5, 7, 9} and the target is 7. The first mid is index 2, value 
 - **1. Half the array.** The window is the indexes where the answer can still live.
 - **2. Find the value.** The job of an exact search is: at which index is this value?
 - **3. Lower bound.** A lower bound does not ask for any index of the exact value.
-- binary search tells the truth only on a sorted array. An exact miss is `-1`. In a lower bound, `hi` starts at the length, because the fit can also sit after the end.
+- Binary search tells the truth only on a sorted array. An exact miss returns `-1`, and in a lower bound `hi` starts at the array length because the first fit can sit past the end.
 - Read the trace again, including the empty input and the one-item case.
 
 ## Practice

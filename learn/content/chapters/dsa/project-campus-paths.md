@@ -9,67 +9,25 @@ code: java
 
 ## Why it matters
 
-Graph, union-find, aur shortest path alag chapters the.
-Yeh project unhe ek saath poochta hai.
-Chaar buildings hain, number `0`, `1`, `2`, aur `3`.
-Do sawal hain.
-Kitne alag groups hain?
-Ek building se doosri kitne hop door hai?
+Graph, union-find, aur shortest path alag chapters the, aur yeh project unhein ek saath chaar buildings (`0`, `1`, `2`, aur `3`) par laata hai. Yahan do alag sawal hain: kitne alag groups hain, aur ek building se doosri building kitne hops door hai?
 
-Unions `0-1` aur `2-3` parts `2` chhodte hain.
-Hop edges `0-1` aur `1-3` hain.
-`0` se `3` ki doori `2` hai.
-Dono programs `2` print karte hain.
-Number barabar hai.
-Sawal alag hai.
+`0-1` aur `2-3` ko unite karne se `2` parts bachte hain, jabki hop edges `0-1` aur `1-3` se `0` se `3` ki doori `2` aati hai. Dono programs `2` print karte hain—number barabar hai, lekin sawal bilkul alag hai.
 
-Asli job mein gate se lab tak bhi do sawal ho sakte hain.
-Kitne alag hisse hain, aur kitne hop door hai.
-Unit alag rakho.
+Asli kaam mein gate se lab tak ka sawal bhi do hisson mein aata hai: kitne alag hisse hain, aur rasta kitne hops ka hai—isliye units hamesha alag rakhein.
 
 ## Definition
 
-Yeh capstone do graph tools jodta hai.
-Union-find batata hai kaun se buildings ek connected part mein hain.
-BFS unweighted hops ginta hai.
-English terms union-find aur breadth-first search hain.
-Topological order tab hai jab direction pehle-baad kahe.
-Yahan hop wala graph undirected hai.
-Order nahi nikalta.
-Chhota example do prints hain, dono `2`, alag matlab ke saath.
+Yeh capstone do graph tools ko jodta hai: union-find batata hai ki kaun si buildings ek connected part mein hain, aur BFS unweighted hops ginta hai. Topological order tab lagta hai jab direction pehle-aur-baad dikhaye, jabki yahan hop graph undirected hai aur koi order nahi banata. Dono programs `2` print karte hain, par alag matlab ke saath.
 
 ## Example
 
-Brute force har building se har building tak poori list scan karta hai.
-Better BFS ek baar distance likhta hai.
-Union-find edges aane pe parts ghatata hai.
-Optimal yahi hai jab ek sawal connected hai ya nahi, aur doosra sawal kitne hop hain.
-Dijkstra tab chahiye jab weight alag ho.
-Yahan har edge ek hop hai.
-Negative weight is BFS mein nahi hai.
+Brute force har building se har building tak poora graph scan karta hai. Better BFS ek baar mein distance likhta hai, aur union-find edges aate hi parts ghatata hai. Optimal tarika connectivity ke liye union-find aur hop count ke liye BFS ko alag rakhta hai. Dijkstra tab chahiye jab weights alag hon; yahan har edge ek hop hai, aur negative weights BFS ka case nahi hain.
 
-Union file mein `0` aur `1` ek part hain.
-`2` aur `3` doosra part hain.
-Beech mein koi unite nahi hai.
-Isliye parts `2` hain.
-Chaar buildings se do successful unions do parts chhodte hain.
-`4 - 2 = 2`.
+Union file mein `0` aur `1` ek part hain aur `2` aur `3` doosra part hain, aur unke beech koi unite nahi hai, isliye chaar buildings par do successful unions `4 - 2 = 2` parts chhodte hain.
 
-Hop file alag edges leti hai.
-`0-1` ek hop hai.
-`1-3` doosra hop hai.
-Path `0` se `1` se `3` hai.
-Seedha edge `0-3` is file mein nahi hai.
-Building `2` is queue mein aati hi nahi.
-`dist[2]` `-1` rehta hai.
-`-1` ka matlab visit nahi hui.
-Use `0` mat padho.
-Program sirf `dist[3]` print karta hai, jo `2` hai.
+Hop file alag edges leti hai: `0-1` ek hop aur `1-3` doosra hop hai, jisse rasta `0 -> 1 -> 3` banta hai aur seedhi edge `0-3` maujood nahi hai. Building `2` kabhi queue mein nahi aati, isliye `dist[2]` `-1` rehta hai (yani visit nahi hui, `0` nahi), aur program sirf `dist[3]` (`2`) print karta hai.
 
-Agar `0-3` seedha edge hota to hop `1` hota.
-Purana `2` us graph pe galat hai.
-Parts tab bhi `2` reh sakte hain agar union edges na badle.
-Hop badla, group nahi badla.
+Agar `0-3` seedhi edge hoti to hop `1` ho jaata aur purana `2` us graph par galat hota, jabki union edges na badalne par parts abhi bhi `2` reh sakte hain. Hop badla, par group nahi badla.
 
 ```java CampusParts.java run
 public class CampusParts {
@@ -140,35 +98,11 @@ public class CampusHops {
 2
 ```
 
-`CampusHops` `2` print karta hai.
-Yeh hop count hai, component count nahi.
-Dono files ek graph nahi hain.
-Interview mein bolo kaun si file kaun sa sawal hai.
-Building `2` group mein `3` ke saath hai.
-Hop path pe `2` nahi hai.
+`CampusHops` `2` print karta hai—yeh hop count hai, component count nahi—kyunki dono files ek hi graph par nahi chalti hain. Interview mein saaf batao ki kaun si file kis sawal ka jawab deti hai: building `2` group mein `3` ke saath hai, bhale hi woh hop path par na ho.
 
-Union wale parent ko alag se likho.
-Shuru `[0, 1, 2, 3]`.
-`0-1` ke baad `[0, 0, 2, 3]`, parts `3`.
-`2-3` ke baad `[0, 0, 2, 2]`, parts `2`.
-`1` ka parent `0` hai aur `3` ka parent `2` hai.
-Find `1` aur find `3` alag roots dete hain.
-Isliye yeh do groups hain.
-Teesra unite is file mein hai hi nahi.
+Union wale parent array ko alag se dekhein: shuru mein `[0, 1, 2, 3]`, `0-1` ke baad `[0, 0, 2, 3]` (`3` parts), aur `2-3` ke baad `[0, 0, 2, 2]` (`2` parts) banta hai. Kyunki `find(1)` `0` aur `find(3)` `2` deta hai, isliye do alag groups hain aur teesra unite is file mein nahi hai.
 
-Hop queue alag file mein chalti hai.
-`dist` shuru `-1, -1, -1, -1` hai.
-`dist[0] = 0`, queue mein `0`.
-`0` nikalta hai, edge `0-1` milta hai, `dist[1] = 1`, queue mein `1`.
-`1` nikalta hai, edge `1-3` milta hai, `dist[3] = 2`, queue mein `3`.
-`3` nikalta hai, uski koi nayi building nahi.
-`2` kabhi queue mein nahi aata.
-`dist` ant mein `0, 1, -1, 2` hai.
-Print sirf aakhri cell hai.
-Agar aap parts wale `2` ko is array ke `2` se jod doge to do sawal ek ban jaayenge.
-Pehla `2` groups hain.
-Doosra `2` hops hain.
-Unit bolo, phir number.
+Doosri file mein hop queue chalti hai: `dist` `-1, -1, -1, -1` se shuru hota hai, jahan `dist[0] = 0` aur queue mein `0` hai. `0` nikalne par `0-1` se `dist[1] = 1` set hokar `1` aata hai, `1` nikalne par `1-3` se `dist[3] = 2` set hokar `3` aata hai, aur `3` nikalne par koi nayi building nahi milti. Building `2` kabhi queue mein nahi aati, isliye ant mein `dist` `0, 1, -1, 2` rehta hai aur sirf aakhri cell print hota hai. Parts ke `2` ko is `2` ke saath mat jodo—pehla `2` groups hain aur doosra `2` hops—hamesha unit ke saath number bolo.
 
 ## Dry run
 

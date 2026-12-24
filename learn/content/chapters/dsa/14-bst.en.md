@@ -8,19 +8,19 @@ tags: [bst, insert, search]
 
 ## Why it matters
 
-In the last tree, `2` was larger than `1` and still sat on the left. The walk ran, but the numbers were not sorted.
+In the last tree, `2` was larger than `1` yet still sat on the left—the walk ran, but the numbers were not sorted.
 
-A BST sends a smaller key left. A key that is not smaller goes right. Search chooses one path.
+A BST sends smaller keys left and keys that are not smaller right, so search chooses a single path at each step.
 
-The first tree is `5, 2, 8, 1`. Inorder is `1 2 5 8`. Search for `8` is true. Search for `3` is false. The second tree is `7, 3, 9, 1`. The minimum is `1`. The root stays `7`.
+The first tree is `5, 2, 8, 1`, whose inorder is `1 2 5 8`: searching for `8` returns `true` and searching for `3` returns `false`. The second tree is `7, 3, 9, 1`, where the minimum is `1` and the root stays `7`.
 
 ## Definition
 
-A binary search tree keeps an order. Every left value is smaller than the node. Every right value is larger. The rule sits on every node.
+A binary search tree maintains an ordering rule on every node: every value in the left subtree is smaller than the node, and every value in the right subtree is larger.
 
-Search and insert follow that comparison and stop at null. Inorder is sorted. The minimum is the leftmost node.
+Search and insert follow that comparison down one path until hitting `null`; inorder traversal produces a sorted line, and the minimum is always the leftmost node.
 
-Delete has three shapes. A leaf becomes null. One child moves up. With two children, the right minimum is copied, and then that successor is deleted.
+Deletion has three cases: a leaf becomes `null`, a node with one child is replaced by its child, and a node with two children copies the minimum from its right subtree and then deletes that successor.
 
 :::diagram
 title: Smaller on the left, larger on the right
@@ -35,9 +35,7 @@ node: 14 | 14 | 10
 
 ## Example
 
-There are three ways. Brute means the direct way that still gives the right answer, even when it is slow or uses extra memory. Better means a cheaper step toward that same answer. Optimal means the cheapest correct way for this problem.
-
-Scanning every node and ignoring the order is brute, O(n). The better and optimal search, insert, and minimum follow the comparisons, O(h). On a balanced tree, `h` is about log n. Sorted inserts make a line, and `h` becomes n. The optimal delete walks, then fixes one node. Rebuilding the whole tree is the brute repair.
+Brute means scanning every node in `O(n)` while ignoring BST order. Better and optimal search, insert, and minimum follow comparisons in `O(h)` time—about `log n` on a balanced tree, or `n` on sorted inserts. Optimal delete fixes one node, whereas rebuilding the whole tree is brute repair.
 
 #### 1.1 Smaller goes left
 
@@ -119,11 +117,11 @@ false
 
 #### 3.1 Inorder is sorted
 
-There is no space before the first key. One space sits between keys. The line is `1 2 5 8`. The left side is smaller and the right side is larger, so the line is sorted.
+With one space between keys, the output is `1 2 5 8`—sorted because left is smaller and right is larger.
 
 #### 3.2 Leftmost node
 
-A smaller key always went left. `min` moves left until left is null. On the second sample the walk goes from `7` to `3`, then stops on `1`. The print is `1`, then the root `7`. The largest key would be the rightmost node. That method is not in this file. On the second tree it would be `9`.
+`min` walks left until `left` is `null`: on the second sample it walks `7 -> 3 -> 1`, printing `1` and root `7` (the largest key would be the rightmost node, `9`).
 
 ```java BstMin.java run
 class BNode {
@@ -244,7 +242,7 @@ public class BstDelete {
 
 ## Dry run
 
-The inorder of `5, 2, 8, 1` is the sorted line `1 2 5 8`. Search for `8` is true. Search for `3` is false. The minimum prints `1`, then the root `7`. The delete lines are `1 2 3 5 7 8 9`, then `2 3 5 7 8 9`, then `2 3 5 7 9`, then `3 5 7 9` twice. The missing `4` does not change the last line.
+The inorder of `5, 2, 8, 1` prints the sorted line `1 2 5 8`, while searching for `8` returns `true` and searching for `3` returns `false`. The minimum demo prints `1` followed by the root `7`. The delete demo prints `1 2 3 5 7 8 9`, then `2 3 5 7 8 9` after removing leaf `1`, then `2 3 5 7 9` after replacing `8`, and finally `3 5 7 9` twice—because deleting the missing `4` leaves the tree unchanged.
 
 ## Common mistakes
 

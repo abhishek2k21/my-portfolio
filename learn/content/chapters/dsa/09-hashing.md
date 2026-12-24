@@ -8,17 +8,17 @@ tags: [hashmap, two-sum, frequency]
 
 ## Why it matters
 
-Array mein number dhoondhna ho to aap shuru se end tak chal sakte ho. Woh chalna sahi hai. Naya sawal aaye to wahi chalna phir shuru se hota hai. Hash is dohrane ko yaad se badal deta hai. Jo cheez ek baar dekh li, use ek key bana do. Agli baar key poocho. Map batata hai ki key hai ya nahi. Saath ki value bhi de deta hai. Java mein yeh kaam `HashMap` karta hai. Aap hash function khud nahi likhte. Aap `put`, `get`, aur `containsKey` use karte ho.
+Array mein kisi number ko dhoondhne ke liye har naye sawal par shuru se chalna kaam dohrana hai. Hashing ise yaad se badal deti hai: jo cheez dekh li uska key bana do, aur agli baar map se value pooch lo. Java mein `HashMap` yeh kaam `put`, `get`, aur `containsKey` se karta hai.
 
-Is chapter mein teen sawal hain. Two sum mein number ko index se kaise yaad rakhte hain? Partner pehle aa chuka hai ya nahi, yeh kaise poochte hain? Frequency ke baad pehla unique character kaise milta hai? Tez lookup ke badle extra memory kyun dete hain? Map ko seedha print kyun nahi karte?
+Is chapter mein teen sawal hain: Two Sum mein index kaise yaad rakhte hain, frequency count ke baad pehla unique character kaise milta hai, aur extra memory kyun dete hain jabki map ko seedha print nahi karte.
 
 ## Definition
 
-Hash map ek key ke neeche value rakhta hai. English term hash map hai. `contains` aur `get` expected constant time mein jawab dete hain. Two sum chalte hue har value ka index yaad rakhta hai. Woh poochta hai ki `target - current` pehle dikha tha ya nahi.
+Hash map ek key ke neeche value rakhta hai, aur `containsKey` aur `get` expected constant time mein jawab dete hain. Two Sum chalte hue har value ka index yaad rakhta hai aur poochta hai ki `target - current` pehle dikha tha ya nahi.
 
-Collision ka matlab do keys ek hi bucket mein girna. Chain phir bhi sahi key dhoondh leti hai. Load factor yeh hai ki table kitni bhari hai, grow hone se pehle.
+Collision tab hota hai jab do keys ek hi bucket mein gir jaayein, par chain phir bhi sahi key dhoondh leti hai; load factor batata hai ki table resize hone se pehle kitni bhari hai.
 
-Chhota example: `{2, 7}` aur target `9`. Pehle `2` store hota hai. `7` aate hi need `2` mil jaata hai. Indexes `0,1` hain.
+Chhota example: `{2, 7}` aur target `9` mein pehle `2` store hota hai, aur `7` aate hi need `2` mil jaati hai, jisse indexes `0,1` aate hain.
 
 :::diagram
 title: Do keys, ek bucket
@@ -31,11 +31,11 @@ lane: bucket 3 empty
 
 ## Example
 
-Brute matlab pehla slow tarika. Yahan brute two sum ke liye har pair check karta hai. `O(n²)` time, `O(1)` extra space. Better matlab aap steps gino. Seen values map mein rakho. Har index ek lookup aur ek insert karta hai. Optimal matlab tight family ka naam, jaise expected `O(n)` time. Extra space map ke liye `O(n)` hai. Yeh space doosre loop ko chhodne ki keemat hai. First unique character wahi trade hai. Ek pass mein count, phir pehli count `1` ke liye scan.
+Brute matlab pehla slow tarika—yahan Two Sum ke liye har pair check karna, jo `O(n²)` time aur `O(1)` extra space leta hai. Better matlab steps ginna: seen values ko map mein rakho taaki har index ek lookup aur ek insert kare. Optimal matlab tight family ka naam bolna, jaise expected `O(n)` time aur map ke liye `O(n)` extra space—yahi doosre loop ko chhodne ki keemat hai. First Unique Character mein bhi yahi trade hai: ek pass mein count karo, phir pehli count `1` ke liye scan karo.
 
 ### 1. Remember what you saw
 
-Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho. Array sorted hai, yeh wada nahi hai. Isliye dono ends wale pointers yahan seedha nahi chalenge. Map original order mein yaad rakhta hai.
+Two Sum ka sawal yeh hai: do alag indexes dhoondo jin par numbers ka sum target ke barabar ho. Kyunki array sorted hone ka koi wada nahi hai, dono ends wale pointers yahan seedha nahi chalenge—map original order mein indexes yaad rakhta hai.
 
 #### 1.2 Two sum
 
@@ -113,11 +113,11 @@ Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte. Us tez ke bad
 
 ### 4. Collisions, load factor, and resize
 
-Hash ka wada yeh nahi hai ki har key ka bucket alag hoga. Bucket kam hain, keys zyada ho sakti hain. Jab do keys ek hi bucket maangein, use collision kehte hain. Collision error nahi hai. Use sambhalne ke do seedhe tareeke hain: chaining, aur open addressing.
+Hash ka wada yeh nahi ki har key ko alag bucket milega; jab do keys ek hi bucket maangein to use collision kehte hain, jise chaining aur open addressing se sambhalte hain.
 
 #### 4.1 Chaining and open addressing
 
-Chhote table ki length `4` rakho. Bucket number `key % 4` hai. Keys `1`, `5`, aur `9` sab `1` dete hain, kyunki `1 % 4`, `5 % 4`, aur `9 % 4` teeno `1` hain. Teen alag keys, ek bucket. Yahi collision hai.
+Length `4` ki table mein bucket `key % 4` hai, isliye keys `1`, `5`, aur `9` teeno bucket `1` mein jaate hain—yahi collision hai.
 
 #### 4.2 Load factor and how Java's HashMap resizes
 
@@ -157,7 +157,7 @@ public class CollisionDemo {
 
 ## Dry run
 
-{2, 7, 11, 15} aur target 9 pe index 0, 2 store karta hai. Index 1 pe need 2 hai, jo map mein index 0 pe pehle se hai, isliye program 0,1 print karta hai. {1, 2, 3} aur target 7 pe koi need maujood nahi, isliye doosri line none hai. Collision demo apni chain ki length, phir mila hua index, phir capacity print karta hai. Un teen lines ko us file ke inserts se milao, guess kiye bucket se nahi.
+`{2, 7, 11, 15}` aur target `9` par index `0` par `2` store hota hai, aur index `1` par need `2` pehle se map mein index `0` par maujood hai, isliye program `0,1` print karta hai. `{1, 2, 3}` aur target `7` par koi need nahi milti, isliye doosri line `none` aati hai. Collision demo pehle apni chain ki length (`3`), phir open addressing se mila index (`2`), aur phir resize ke baad capacity (`8`) print karta hai—in teeno lines ko file ke inserts se milao, andaaze se nahi.
 
 ## Common mistakes
 

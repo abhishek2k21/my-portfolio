@@ -8,17 +8,17 @@ tags: [two-pointers, pair, palindrome]
 
 ## Why it matters
 
-Two numbers sit on a sorted line, small on the left and large on the right. Adding every pair works, and it repeats work. Two pointers walk from the two ends toward the middle. Each step leaves one index behind.
+Two numbers sit on a sorted line, small on the left and large on the right. Adding every pair works, yet it repeats work—whereas two pointers walk from opposite ends toward the middle, retiring one index at each step.
 
-This chapter asks three questions. On a sorted array, how is a pair sum checked from both ends, and which pointer moves? On a palindrome, how do those ends land on characters? When does the sum rule break, once the data is not sorted?
+This chapter asks three questions: how a pair sum is checked from both ends on a sorted array and which pointer moves, how those ends compare characters in a palindrome, and when the sum rule breaks if the data is not sorted.
 
-Here a pointer is an index, not a memory address. `i` marks one place. `j` marks the other.
+Here a pointer is simply an index rather than a memory address: `i` marks one position and `j` marks the other.
 
 ## Definition
 
-Two pointers are two indexes on a sorted row, or on a string. They usually start at opposite ends and move toward each other. The left index moves right when the sum is too small. The right index moves left when the sum is too large. A palindrome pointer compares the characters at the ends.
+Two pointers are two indexes on a sorted row or a string that usually start at opposite ends and move toward each other. In a pair sum, the left index moves right when the sum is too small and the right index moves left when the sum is too large, while a palindrome check compares the characters at both ends.
 
-A tiny example: `{1, 4}` with target `5` hits at the two ends. A short sum moves the left index. A large sum moves the right index.
+As a quick example, `{1, 4}` with target `5` hits at the two ends—a small sum moves the left index forward, and a large sum moves the right index backward.
 
 :::diagram
 title: Both ends, target 6
@@ -30,15 +30,15 @@ lane: i = 2 | 4 | j = 4
 
 ## Example
 
-Brute means the first slow way. Here brute checks every pair. That is a nested loop and `O(n²)` sums. Better means you count the steps. In sorted order, each step throws away an end that cannot be in the answer. Optimal means you name the tight family, such as `O(n)` time and `O(1)` extra space. The palindrome check is that same optimal shape: `O(n)` character compares and no extra string.
+Brute means the first slow approach—here, checking every pair in a nested loop for `O(n²)` sums. Better means counting the steps: in sorted order, each step discards an end that cannot be part of the answer. Optimal means naming the tight family, `O(n)` time and `O(1)` extra space, and the palindrome check shares that same optimal shape with `O(n)` character comparisons and no extra string.
 
 ### 1. Both ends
 
-In a pair sum both pointers start at the two ends of the array. The middle indexes stay hidden until one end walks toward them.
+In a pair sum, both pointers start at opposite ends of the array, leaving the middle indexes untouched until one of the ends walks toward them.
 
 #### 1.2 Which side moves
 
-`4 + 2` and `1 + 4` are not checked on their own in this call. `2` was already left behind because `2 + 7` was only `9`, and `7` was the largest partner still available. A smaller partner cannot reach `10`. A short pair retires its left number.
+`4 + 2` and `1 + 4` are not checked separately in this call: `2` was already retired because `2 + 7` was only `9` and `7` was the largest partner left, so any smaller partner cannot reach `10`.
 
 ```java PairSum.java run
 public class PairSum {
@@ -68,19 +68,19 @@ true
 false
 ```
 
-The first line is target `6`, so `true`. The second line is target `10`, so `false`. Java prints a `boolean` without quotes. In the array `1, 2, 4, 7` the pair is `2 + 4`, and `10` has no pair. If the second line came out `true`, either the target changed or the array order stopped being sorted. The method does not sort on its own.
+The first line is `true` for target `6` (using `2 + 4`) and the second is `false` for target `10`, since Java prints booleans without quotes. If the second line ever came out `true`, either the target changed or the array was no longer sorted—this method does not sort on its own.
 
 ### 2. Palindrome
 
-A palindrome also has two ends. The difference is that no sum is built here. A pair of characters has to match, and both pointers always move together.
+A palindrome also uses two ends, except no sum is built here: each pair of characters must match, and both pointers always move together.
 
 #### 2.1 Compare chars
 
-A palindrome means that reading the string forward or backward brings the characters in the same order. `level` forward is `l`, `e`, `v`, `e`, `l`. Backward it is the same five characters. `java` starts with `j` forward and starts with `a` backward. The first pair is already different.
+A palindrome reads the same forward and backward: `level` is `l, e, v, e, l` in both directions, whereas `java` starts with `j` forward and `a` backward, failing on the very first pair.
 
-`i` walks from index `0`. `j` walks from `s.length() - 1`. `charAt` gives the `char` at that index. `s.charAt(i) != s.charAt(j)` means these two places do not hold the same letter. One mismatch is enough. The method returns `false` at that moment. Looking at the rest of the string does not repair that mismatch, so further compares are wasted.
+`i` walks from `0` and `j` walks from `s.length() - 1`, using `charAt` to inspect each character. If `s.charAt(i) != s.charAt(j)`, one mismatch is enough to return `false` immediately because checking the rest of the string cannot repair it.
 
-When both characters are equal, `i` grows by one and `j` shrinks by one. In the sum code, sometimes only `i` grew and sometimes only `j` shrank. A palindrome has no half step like that. Both sides of the mirror move together. If you push the left forward and leave the right where it is, you are not building the next mirror pair. You are matching one letter against a letter from a different place.
+When both characters match, `i` advances by one and `j` steps back by one. Unlike pair sum, where only one pointer moves at a time, both sides of a palindrome mirror must move together—moving only one side would compare a letter against the wrong mirror position.
 
 #### 2.2 Meet in the middle
 
@@ -110,11 +110,11 @@ true
 false
 ```
 
-The first line is `level`, so `true`. The second line is `java`, so `false`. `level` is a palindrome because its ends match `l` with `l` and then `e` with `e`, and the middle `v` is left alone. `java` is not a palindrome because `j` and `a` differ on the very first check. Both lines are `boolean` values, the same print type as the pair-sum program. The question changed. The type of the print did not.
+The first line is `true` for `level` (matching `l` with `l` and `e` with `e`, leaving `v` in the middle) and the second is `false` for `java` (where `j` and `a` differ on the first check). Both lines print `boolean` values just like the pair-sum program—the question changed, not the output type.
 
 ## Dry run
 
-The row is {1, 2, 4, 7}. Target 6 starts as 1 + 7 = 8, which is too big, so the right index steps to 4. Then 1 + 4 = 5 is too small, so the left index steps to 2. Then 2 + 4 = 6, and the method returns true. Target 10 never hits an equal sum before the indexes meet, so the second line is false. level matches from both ends and prints true. java fails on the first compare, j against a, and prints false.
+On `{1, 2, 4, 7}` with target `6`, the sum starts at `1 + 7 = 8` (too big, so `j` steps left to `4`), then `1 + 4 = 5` (too small, so `i` steps right to `2`), and finally `2 + 4 = 6`, returning `true`. Target `10` never finds an equal sum before the indexes meet, returning `false`. Meanwhile `level` matches from both ends and prints `true`, while `java` fails on the first check (`j` vs `a`) and prints `false`.
 
 ## Common mistakes
 

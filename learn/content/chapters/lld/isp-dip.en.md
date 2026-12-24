@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-If the interface also has refund, invoice, and email, every lane must write methods that checkout never calls. If the desk itself writes `new CardLane()`, the wallet test opens the desk's file. An interviewer asks for a small interface and an object passed in from outside as separate ideas. Where you'll see this in a real job, checkout takes a `PayPort`, and `main` passes card or wallet. When the desk writes the lane's class name inside, every new lane opens the old file.
+If a payment interface also includes refund, invoice, and email methods, every payment lane has to implement methods that checkout never calls. Worse, if the checkout desk instantiates `new CardLane()` itself, even testing a wallet lane forces you to edit the desk's file. Interviewers ask about keeping interfaces small and injecting dependencies from outside as two distinct principles. In real production code, checkout depends on a `PayPort` interface while `main` (or a DI container) passes in the card or wallet implementation; hardcoding concrete class names inside the desk forces you to modify it for every new lane.
 
 ## Definition
 
-A small interface keeps only the method the caller uses, and the class above does not construct the concrete class with `new`. In English the first rule is called interface segregation and the second is called dependency inversion. `PayPort` has only `pay`. `CheckoutDesk` depends on that port. `main` passes `CardLane` or `WalletLane`. The lane's name is not inside the desk.
+Keep interfaces focused on only the methods a caller actually needs, and avoid instantiating concrete dependencies with `new` inside high-level classes. The first rule is the Interface Segregation Principle (ISP), and the second is the Dependency Inversion Principle (DIP). Here, `PayPort` defines only `pay`, `CheckoutDesk` depends solely on that port, and `main` supplies `CardLane` or `WalletLane` without the desk ever knowing their concrete names.
 
-A small example: card returns `card 100`. Wallet returns `wallet 100`. The same desk can also return `wallet 40` on wallet.
+As a quick example, card returns `card 100`, wallet returns `wallet 100`, and the same desk also returns `wallet 40` when given a wallet lane.
 
 ## How it works
 
 ### PayPort has only pay
 
-`PayPort` asks for one method, `pay(int amount)`. Refund, invoice, and email are not on it. Inside `charge`, checkout only calls `port.pay(amount)`. It does not need a second method. If those methods were on the interface, both `CardLane` and `WalletLane` would have to write an empty body. Even when wallet does not refund, the compiler would ask for the method. The interface is small so a lane writes only the work the desk calls.
+`PayPort` declares a single method, `pay(int amount)`, leaving out refund, invoice, and email. Inside `charge`, checkout only calls `port.pay(amount)` and needs nothing else. If those extra methods lived on `PayPort`, both `CardLane` and `WalletLane` would be forced to write empty stub bodies—even if the wallet lane does not support refunds, the compiler would still demand the method. Keeping the interface minimal ensures each lane only implements what checkout actually calls.
 
-`CardLane.pay` returns `card ` and the amount. `WalletLane.pay` returns `wallet ` and the amount. Both return a `String`. The lane's word sits in front of the amount. The desk does not know that word. It returns `port.pay` directly. `charge(100)` is `card 100` on card and `wallet 100` on wallet. `charge(40)` is `wallet 40` or `card 40` the same way. The desk does not format the amount again.
+`CardLane.pay` returns `"card " + amount`, and `WalletLane.pay` returns `"wallet " + amount`. Each lane prepends its own label, while the desk remains unaware of those labels and returns `port.pay(amount)` directly. Calling `charge(100)` yields `card 100` or `wallet 100`, and `charge(40)` yields `wallet 40` or `card 40` without the desk reformatting the amount.
 
-Another job, such as refund, can be another interface. Do not join it onto `PayPort`. The lane that refunds will implement the other interface. The lane that does not refund will not write an empty method to satisfy the compiler. A caller who only asks for pay does not even see refund.
+Other capabilities, such as refunds, belong on a separate interface rather than being tacked onto `PayPort`. Only lanes that support refunds implement that second interface, so non-refunding lanes never carry empty dummy methods and callers that only process payments never see refund methods.
 
 ### The desk does not construct the concrete class
 
-`CheckoutDesk` has a `PayPort` field. The constructor takes that port. `charge` calls `pay` on the field. `new CardLane()` is not inside the class. `new WalletLane()` is not either. `main` writes `new CheckoutDesk(new CardLane())`, or `new CheckoutDesk(new WalletLane())`. The composition is in `main`. The desk's source is the same in both runs.
+`CheckoutDesk` holds a `PayPort` field received through its constructor, and `charge` delegates directly to `port.pay(amount)`. Neither `new CardLane()` nor `new WalletLane()` appears anywhere inside the desk; instead, `main` wires `new CheckoutDesk(new CardLane())` or `new CheckoutDesk(new WalletLane())`. Composition happens in `main`, leaving the desk's source identical across both runs.
 
-If the desk itself writes `new CardLane()`, the wallet run asks for an edit of the desk. The test and the new lane both get stuck on one file. Passing the lane in from outside keeps the desk from learning the lane's name. The class above does not depend on the concrete class below. Both depend on `PayPort`. The lane implements the interface. The desk takes the interface. `main` joins the two.
+If the desk constructed `new CardLane()` itself, adding a wallet run would force edits to the desk, coupling tests and new lanes to the same file. Injecting the lane from outside prevents the desk from depending on concrete lane classes: both the high-level desk and the low-level lanes depend on the `PayPort` abstraction, while `main` wires them together.
 
-`charge` does not run the amount through a gate. Checking the amount is not this chapter's job. The question here is who calls and who supplies the object. `40` still reaches `pay`, because the desk does not validate. The print is the lane's word and the number.
+Notice that `charge` does not pass `amount` through a validation gate—checking amounts is not this chapter's focus. The goal here is separating who calls the port from who supplies the implementation, so `40` passes straight through to `pay` and prints the lane's label and number.
 
-The field is `private final`. The port `main` passes to the constructor cannot be swapped by `charge`. One desk keeps one lane. A second desk takes a second port. The card desk and the wallet desk are two objects. `charge` on one does not touch the other's port. `pay` is public, because the lane is another class and the interface contract is visible to the caller. A package-private method would not be the promise of the interface outside the desk. That is why `CardLane` and `WalletLane` write `public String pay`. The desk calls them through the field, not through the class name. The two desks return `card 100` and `wallet 100` together, because each desk's port is a different object.
+Because the `port` field is `private final`, the implementation passed to the constructor cannot be swapped by `charge`, binding each desk instance to one lane. A second desk can take a different port, so card and wallet desks operate independently without interfering with each other. Finally, `pay` is `public` in `CardLane` and `WalletLane` because interface methods are public contracts visible across classes, allowing the desk to invoke `port.pay` through the interface and return `card 100` and `wallet 100` from separate desk objects.
 
 | | PayPort | new CardLane inside the desk |
 | --- | --- | --- |

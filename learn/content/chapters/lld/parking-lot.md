@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-Do cars ek spot par hon to yeh nahi pata kaun si car bahar nikalegi. Spot khud yeh rule pakde, lot ki alag string nahi. Interviewer poochta hai doosri plate purani plate ki jagah likhti hai ya mana karti hai, aur galat leave plate ko hatati hai ya chhodti hai. Asli job mein spot plate ka maalik hota hai. Lot sirf code se us spot tak pahunchta hai, aur status ka ek hi shabd `full` hota hai.
+Agar do cars ek hi spot par aa jaayein, to yeh pata hi nahi chalega ki kaun si car bahar nikalni hai. Yeh rule spot ko khud enforce karna chahiye, lot ki kisi alag status string par depend nahi rehna chahiye. Interviewer aksar poochta hai ki doosri plate pehli ko replace karegi ya reject hogi, aur galat `leave` call par spot clear hoga ya waisa hi rahega. Asli systems mein `Spot` khud apni `car` ka maalik hota hai, lot sirf code se spot tak pahunchta hai, aur bhare hue spot ka status hamesha `full` hota hai.
 
 ## Definition
 
-Ek parking spot ek plate rakhta hai, ya kuch nahi. English mein is rule ko invariant kehte hain. Invariant ek aisa rule hai jo har method ke baad bhi sach rehta hai. Yahan rule yeh hai ki spot par koi plate nahi hai, ya exactly ek plate hai. `park` plate tabhi likhta hai jab field khaali ho. Bhara spot `full` return karta hai. `leave` field tabhi clear karta hai jab argument stored plate ke `equals` ho.
+Ek parking spot par ya to koi plate nahi hoti, ya phir sirf ek plate hoti hai—English mein is rule ko invariant kehte hain, yaani aisi condition jo har method chalne ke baad bhi sach rahe. Yahan `park` tabhi plate store karta hai jab field khaali ho aur warna `full` return karta hai, jabki `leave` tabhi field clear karta hai jab di gayi plate stored plate se `equals` ho.
 
-Chhota example: `KA01AB1234` spot `A1` par `parked` hota hai. Agla plate `full` sunta hai. Field pehli plate par rehta hai.
+Chhota example: `KA01AB1234` spot `A1` par `parked` hota hai, agli car ko `full` milta hai, aur spot par pehli hi plate bani rehti hai.
 
 ## How it works
 
 ### Ek field, ek fact
 
-`Spot` ke paas `code` hai aur `car` hai. `car` shuru mein `null` hai, kyunki constructor use set nahi karta. `null` ka matlab koi plate nahi. `park` pehle `car != null` dekhta hai. Agar plate pehle se hai, method `"full"` return karta hai. Assignment nahi hoti. Agar field khaali hai, `car = plate` hota hai aur return `"parked "` + plate + `" at "` + code hota hai.
+`Spot` mein `code` aur `car` do fields hain, jismein `car` shuru mein `null` rehta hai kyunki constructor use set nahi karta—`null` ka matlab hai spot khaali hai. `park` pehle `car != null` check karta hai: agar koi car pehle se khadi hai, to woh bina assignment kiye `"full"` return kar deta hai; warna `car = plate` set karke `"parked " + plate + " at " + code` return karta hai.
 
-`main` pehle `KA01AB1234` park karta hai. Line `parked KA01AB1234 at A1` hai. Phir `KA02CD5678` park karta hai. Field null nahi hai, isliye line `full` hai. Doosri plate field mein gayi hi nahi. `A1` ab bhi `KA01AB1234` hai. Overwrite isliye mana hai kyunki do plates ek spot par hon to leave ko pata nahi chalta kaun si car bahar hai. Invariant ek string mein rehta hai: `null` ya ek plate. Teesri state, jaise do plates ki list, is class mein hai hi nahi.
+`main` pehle `KA01AB1234` park karta hai jisse `parked KA01AB1234 at A1` print hota hai, aur phir `KA02CD5678` park karne par `car != null` milne se `full` print hota hai aur `A1` par ab bhi `KA01AB1234` rehta hai. Overwrite ko mana karne se `leave` ke waqt confusion nahi hota ki kaun si car andar hai, aur ek hi `car` field hone se sirf do hi states possible hain (`null` ya ek plate)—do plates ki list kabhi nahi banti.
 
-`full` ek status word hai. Code us word ke saath nahi judta. `full A1` aur `busy` do alag boliyan hain, aur woh split is chapter mein nahi hai. Dono programs bhare spot par `full` hi kehte hain. Ek hi shabd isliye hai taaki caller doosri file mein doosra matlab na dhoonde. `A1` park ki safal line mein hai, `parked KA01AB1234 at A1`. Mana ki line sirf `full` hai.
+Dhyan dein ki `"full"` ek single status word hai jiske saath spot code nahi joda gaya. Dono classes (`Spot` aur `Bay`) mein ek hi shabd rakhne se (alag-alag `"full A1"` aur `"busy"` ki jagah) caller ko kabhi do alag refusal strings nahi dhoondhni padti: spot code `A1` sirf success line (`parked KA01AB1234 at A1`) mein dikhta hai, aur refusal sirf `full` hai.
 
-### Leave tabhi clear karta hai jab plate mile
+### Leave tabhi clear karta hai jab plate match kare
 
-`Bay` leave ka rule dikhata hai, aur `park` wahi `full` return karta hai. Khaali spot par return `"parked "` + plate + `" at "` + code hai. Dono classes ka bhara jawab ek hai. `leave` do checks ek condition mein karta hai: `car == null` ya `!car.equals(plate)`. Dono par return `"missing"` hai. Field nahi badalti. Sahi plate par `car = null` hota hai aur return `"left "` + plate hai. `equals` letters dekhta hai. `==` do string objects ko dekhta hai. Plates text hain, isliye `equals` hai.
+`Bay` `leave` ka rule dikhata hai aur `park` par wahi `"full"` return karta hai. `leave` ek hi condition mein do checks karta hai: `car == null || !car.equals(plate)`—agar spot khaali hai ya plate match nahi karti, to woh `"missing"` return karke `car` ko bina chhue chhod deta hai; plate match hone par `car = null` karke `"left " + plate` return karta hai. Kyunki plates strings hain, letters match karne ke liye `equals` use hota hai, `==` nahi (jo sirf object reference compare karta hai).
 
-`main` pehle `MH12XY1001` park karta hai, spot `B2` par. Phir `MH99ZZ0000` se leave. Letters nahi milte, isliye `missing`. Field ab bhi `MH12XY1001` hai. Phir `MH12XY1002` park hota hai. Field null nahi hai, isliye line `full` hai. Doosri plate andar nahi gayi. Phir sahi plate se leave. Line `left MH12XY1001` hai. Field `null` hai. Phir `MH12XY1002` park hota hai, kyunki khaali check pass hota hai. Line `parked MH12XY1002 at B2` hai.
+`main` pehle `B2` par `MH12XY1001` park karta hai, phir `MH99ZZ0000` se `leave` karne par letters match na hone se `missing` milta hai aur `MH12XY1001` wahin rehta hai. Uske baad `MH12XY1002` park karne par `full` milta hai. Jab sahi plate `MH12XY1001` leave karti hai (`left MH12XY1001`), tab `car` `null` hota hai aur uske baad `MH12XY1002` aaram se park ho jaati hai (`parked MH12XY1002 at B2`).
 
-Har call ke baad rule sach rehta hai. Park ke baad ek plate hai. Galat leave ke baad wahi ek plate hai. `full` ke baad bhi wahi ek plate hai, kyunki assignment nahi hui. Sahi leave ke baad koi plate nahi hai. Agla park phir se exactly ek plate rakhta hai. Koi call do plates nahi banati, aur koi call galat plate ko `null` nahi karti.
+Har call ke baad invariant sach rehta hai: park ke baad ek plate hoti hai, galat leave ya `full` refusal ke baad bhi wahi plate rehti hai, aur sahi leave ke baad spot phir se khaali ho jaata hai. Koi bhi call do plates nahi bana sakti aur na hi galat plate se spot ko `null` kar sakti hai.
 
 ### Spot maalik hai, lot nahi
 
-Agar lot ek alag string mein "A1 free" likhe aur spot ke `car` mein plate ho, dono facts alag ho sakte hain. Is chapter mein fact spot ke field mein hai. Code spot ka naam hai, plate nahi. Kai spots baad mein code se spot ka map ho sakte hain. Rule us map par nahi chadhta. Har spot apna `car` khud check karta hai. Map sirf spot dhoondhta hai. Woh agla growth hai. Yahan ek spot kaafi hai, kyunki invariant ek object par dikh jaata hai.
+Agar lot ek alag string mein `"A1 free"` likh le jabki spot ke `car` mein koi plate khadi ho, to dono jaankariyan aapas mein mismatch ho sakti hain. Isliye state seedha har spot ke `car` field mein rehti hai—aage chal kar jab bada `ParkingLot` code se spot dhoondhne ke liye `Map<String, Spot>` use karega, tab bhi map sirf spot dhundega aur invariant har `Spot` khud enforce karega.
 
-Same letters dubara park karna bhi `full` hai. `park` doosri call par `equals` nahi dekhta. Woh sirf `null` dekhta hai. Pehli plate ab bhi field mein hai, chahe doosri call wahi text ho. Leave hi field ko `null` karta hai, aur woh bhi tab jab letters milen. Isliye `full` overwrite nahi hai. Woh mana hai.
+Yahan tak ki bilkul wahi plate string dubara park karne par bhi `full` hi milta hai, kyunki `park` sirf `car != null` dekhta hai, `equals` nahi. Sirf matching `leave` hi `car` ko `null` karta hai, isliye `full` overwrite nahi balki ek strict refusal hai.
 
 | | Khaali spot | Bhara spot |
 | --- | --- | --- |

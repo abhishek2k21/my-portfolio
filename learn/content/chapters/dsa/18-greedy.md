@@ -8,67 +8,23 @@ tags: [greedy, activity, coins]
 
 ## Why it matters
 
-Greedy ek local rule hai.
-Aap abhi ki best choice lete ho.
-Phir aap us choice pe wapas nahi jaate.
-Agla step isi rule se aata hai.
-Rule tabhi kaam ka hota hai jab yeh local choice baad ka best jawab kharab na kare.
-Har problem ka rule alag hota hai.
-"Hamesha sabse bada lo" greedy ka poora matlab nahi hai.
+Greedy ek local rule hai: abhi ki best choice lo aur us par wapas mat jaao. Yeh tabhi kaam karta hai jab local choice baad ka best jawab kharab na kare, isliye har problem ka rule alag hota hai.
 
-Is chapter mein do programs hain.
-Pehla program meetings hai.
-Meetings pehle se end time pe sorted hain.
-Pairs yeh hain: `(1,3)`, `(2,4)`, `(3,5)`, `(5,7)`.
-Jo meeting sabse pehle khatam ho, use lo.
-Phir agli meeting lo jo us end ke baad shuru ho.
-Teen meetings fit hoti hain.
-Print `3` hai.
+Is chapter mein do programs hain. Pehla end time par sorted meetings `(1,3)`, `(2,4)`, `(3,5)`, aur `(5,7)` schedule karta hai: sabse pehle khatam hone wali meeting lo, phir agli jo uske baad shuru ho, jisse `3` meetings fit hoti hain. Doosra `10`, `5`, aur `1` coins se amount `16` banata hai, sabse bada coin pehle lekar—teen coins (`10 + 5 + 1`) lagte hain aur `0` bachta hai.
 
-Doosra program coins se amount banata hai.
-Coins `10`, `5`, aur `1` hain.
-Amount `16` hai.
-Sabse bada coin pehle aata hai.
-Teen coins lagte hain.
-Woh `10 + 5 + 1` hain.
-Bacha hua amount `0` hai.
-
-Asli job mein ek shared slot aise hi chun sakte ho.
-Jo kaam pehle khatam ho, use lo.
-Pehli choice ko baad mein swap mat karo.
+Asli kaam mein shared slot par jo kaam pehle khatam ho use lo, aur baad mein swap mat karo.
 
 ## Definition
 
-Greedy best local choice leta hai.
-Woh choice wapas nahi karta.
-English term greedy choice yahi hai.
-Activity pick finishing time se chalti hai.
-Agla start pichhle finish ke barabar ho sakta hai.
-Woh uske baad bhi ho sakta hai.
-Coin pick is set pe sabse bade coin ki jitni copies ban sakein utni leti hai.
-Chhota example amount `16` hai.
-Ek `10`, ek `5`, aur ek `1` kaafi hain.
+Greedy bina backtrack kiye best local choice leta hai, jise greedy choice kehte hain. Activity selection finishing time ke hisaab se chalta hai, jahan agla start pichhle finish ke barabar ya uske baad ho sakta hai. Is coin set par algorithm sabse bade coin ki jitni copies ban sakein utni leta hai; `16` ke liye ek `10`, ek `5`, aur ek `1` kaafi hain.
 
 ## Example
 
-Brute force har subset try karta hai.
-Activities ke subsets, ya coins ke combinations.
-Bada input jaldi phat padta hai.
+Brute force har subset try karta hai—chahe woh meetings ke subsets hon ya coins ke combinations—jo bade input par bahut slow ho jaata hai.
 
-Better activity sort end time se hai.
-Start time se nahi.
-Meeting ki lambai se bhi nahi.
-Sort ke baad ek scan kaafi hoti hai.
+Better tarika activities ko start time ya lambai ke bajaye end time se sort karta hai, jiske baad ek scan kaafi hoti hai.
 
-Optimal scan pehli meeting leti hai.
-Phir har baad wali leti hai jo overlap na kare.
-In coins pe optimal count greedy count hi hai.
-Har bada coin agle coin ka multiple hai.
-`10` paanch ka double hai.
-`5` ek ka paanch guna hai.
-Yeh har coin set pe sach nahi hota.
-Greedy ek proof maangta hai.
-Yeh aadat nahi hai.
+Optimal scan pehli meeting leta hai aur phir har non-overlapping meeting ko chunta hai. In coins par optimal count greedy count ke barabar hai kyunki har bada coin agle coin ka multiple hai (`10` paanch ka double hai, aur `5` ek ka paanch guna). Yeh har coin set par sach nahi hota, isliye greedy ko proof chahiye, sirf aadat nahi.
 
 #### 1.2 The rule must be safe
 
@@ -76,41 +32,17 @@ Yeh aadat nahi hai.
 
 #### 2.1 Sort by end time
 
-Pehli meeting `(1,3)` hai.
-Sort ke baad yeh sabse jaldi khatam hoti hai.
-Isliye code ise pehle leta hai.
-`(2,4)` baad mein khatam hoti hai.
-Agar aap use pehle uthao to room `4` tak khali nahi hota.
-`(3,5)` usse takraati hai.
-Jaldi khatam hone wali choice baaki do ko jagah deti hai.
-Earliest start yahan safe nahi hai, kyunki jaldi shuru hone wali meeting der tak chal sakti hai.
+Pehli meeting `(1,3)` sort ke baad sabse jaldi khatam hoti hai, isliye code ise pehle leta hai. `(2,4)` baad mein khatam hoti hai; agar aap use pehle uthaayein to room `4` tak busy rahega aur `(3,5)` usse takra jaayegi. Jaldi khatam hone wali choice baaki do ke liye jagah chhodti hai, jabki earliest start yahan safe nahi hai kyunki jaldi shuru hone wali meeting der tak chal sakti hai.
 
 #### 2.2 Next start
 
-Trace yeh hai.
-`count = 1`.
-`end = 3`.
-Pehli meeting `(1,3)` loop se pehle chun chuki hai.
+Loop se pehle hi `(1,3)` chun li jaati hai, isliye `count = 1` aur `end = 3` set hote hain.
 
-`(2,4)` ka start `2` hai.
-`2 >= 3` nahi hai.
-Yeh pehli meeting ke andar shuru ho jaati hai.
-Ise chhod do.
-`end` `3` hi rehta hai.
+Agli meeting `(2,4)` ka start `2` hai; `2 >= 3` false hai kyunki yeh pehli meeting ke dauraan shuru hoti hai, isliye ise chhod dete hain aur `end` `3` hi rehta hai.
 
-`(3,5)` ka start `3` hai.
-`3 >= 3` hai.
-Ise lo.
-`count` ab `2` hai.
-`end` ab `5` hai.
+Phir `(3,5)` ka start `3` hai; `3 >= 3` true hone par ise lete hain, jisse `count` `2` aur `end` `5` ho jaata hai.
 
-`(5,7)` ka start `5` hai.
-`5 >= 5` hai.
-Ise lo.
-`count` ab `3` hai.
-`end` ab `7` hai.
-`>=` us meeting ko leta hai jo previous end pe hi shuru hoti hai.
-`>` hota to `(3,5)` gir jaati.
+Aakhir mein `(5,7)` ka start `5` hai; `5 >= 5` true hone par ise bhi lete hain, aur `count` `3` tatha `end` `7` ho jaata hai. Yahan `>=` us meeting ko allow karta hai jo pichhle end par hi shuru ho, jabki `>` lagane se `(3,5)` chhoot jaati.
 
 ```java ActivityPick.java run
 public class ActivityPick {
@@ -138,38 +70,9 @@ public class ActivityPick {
 
 #### 3.1 Largest coin first
 
-`CoinGreedy` amount `16` ko coins `10`, `5`, `1` se banata hai.
-Array ka order hi rule hai.
-Bada coin pehle likha hai.
-Loop sort nahi karta.
-Agar `1` pehle likh doge to loop pehle `1` se poora amount bhar dega.
-Solah coins lagenge.
-`10` kabhi kaam nahi aayega.
-Isliye order bada se chhota hai.
+`CoinGreedy` coins `10`, `5`, aur `1` se `16` banata hai, jahan bada coin pehle rakhna hi rule hai. Agar `1` pehle hota to loop solah `1` ke coins se amount bhar deta aur `10` kabhi kaam na aata.
 
-Trace yeh hai.
-`used = 0`.
-`amount = 16`.
-
-Coin `10` pe `16 / 10 = 1`.
-`used` ab `1` hai.
-Leftover `6` hai.
-
-Coin `5` pe `6 / 5 = 1`.
-`used` ab `2` hai.
-Leftover `1` hai.
-
-Coin `1` pe `1 / 1 = 1`.
-`used` ab `3` hai.
-Leftover `0` hai.
-
-Print `used` hai `3`.
-Print bacha hua `amount` hai `0`.
-Teen coins `10 + 5 + 1` hain.
-Do coins se `16` nahi banta.
-`10 + 5` ki value `15` hai.
-`10 + 10` ki value `20` hai.
-Is set mein teen se kam combination hai hi nahi.
+`used = 0` aur `amount = 16` se: `10` par `16 / 10 = 1` (`used = 1`, bacha `6`), `5` par `6 / 5 = 1` (`used = 2`, bacha `1`), aur `1` par `1 / 1 = 1` (`used = 3`, bacha `0`). Output `3` aur `0` print hota hai (`10 + 5 + 1`), kyunki `10 + 5 = 15` aur `10 + 10 = 20` se kam mein `16` nahi banta.
 
 #### 3.2 This coin set is safe
 
@@ -197,19 +100,9 @@ public class CoinGreedy {
 0
 ```
 
-Activities mein chhoti finish pehli choice hai.
-Coins mein bada coin pehli choice hai.
-Rule ka direction problem batati hai.
+Activities mein jaldi finish pehli choice hai, jabki coins mein bada coin pehli choice hai—rule ka direction khud problem batati hai.
 
-Coins `4`, `3`, aur `1` pe amount `6` dekho.
-Largest-first ek `4` aur do `1` leta hai.
-Teen coins.
-Do `3` behtar hain.
-Sirf do coins.
-Is set pe greedy count bura hai.
-`10`, `5`, `1` pe aisa farak nahi padta.
-Har bada coin agle ka multiple hai.
-Isliye yahan greedy count optimal count hai.
+Coins `4`, `3`, aur `1` par amount `6` dekhein: largest-first ek `4` aur do `1` (kul teen coins) leta hai, jabki sirf do `3` ke coins behtar hain. `10`, `5`, aur `1` par aisa farak nahi padta kyunki har bada coin agle ka multiple hai, isliye yahan greedy count hi optimal count hai.
 
 ## Dry run
 

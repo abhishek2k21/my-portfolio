@@ -8,31 +8,31 @@ tags: [big-o, time, space]
 
 ## Why it matters
 
-You have already run loops and built arrays. The first question here is how much work the code does when the input grows. A short list can feel fine. A hundred thousand numbers can stall the same program.
+You have already run loops and built arrays. The first question here is how much work the code does when the input grows, because a short list can feel fast while a hundred thousand numbers can stall the same program.
 
-This chapter asks three questions. How many steps does one loop take, and why is a nested loop so much larger? How does Big O name those steps, and why do smaller terms disappear? What memory sits between an extra array and an in-place reverse?
+This chapter asks three questions: how many steps one loop takes compared to a nested loop, how Big O names that growth while dropping smaller terms, and how much extra memory separates a copied array from an in-place reverse.
 
-We will not look at the clock. A fast laptop and a slow laptop keep the same shape of steps. Treat `n` as the input size and count. When `n` changes, the way the count changes is the complexity.
+We will not look at the clock, because a fast laptop and a slow laptop still execute the same shape of steps. Treat `n` as the input size and count how the step count changes when `n` changes—that growth is the complexity.
 
-Two programs follow. The first prints one loop and a nested loop. The second builds a copy, then reverses the same array. Count by hand first. Then match the output. Put the name on afterwards.
+Two programs follow: the first prints counts for one loop and a nested loop, and the second builds a copy before reversing the same array. Count the steps by hand first, match the output, and name the complexity afterwards.
 
 ## Definition
 
-Time complexity is how the work grows when the input grows. Space complexity is extra memory, not the input itself. Big O names the term that grows fastest.
+Time complexity describes how the work grows as the input grows, while space complexity measures extra memory beyond the input itself. Big O names the term that grows fastest.
 
-A tiny example: one loop over `n` items is `O(n)`. A loop inside a loop over the same `n` is `O(n²)`. A few fixed variables are `O(1)` extra space.
+As a quick example, one loop over `n` items takes `O(n)` time, a loop nested inside another over `n` items takes `O(n²)`, and a few fixed variables take `O(1)` extra space.
 
 ## Example
 
-Brute means the first slow way. Here that way is a feeling: the small sample ran fast, so the idea must be fine. Better means you count the steps. `OpCount` sets one loop beside a square of loops. Optimal means you name the tight family, such as `O(n)`. Drop constants and smaller terms. The names are `O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, and `O(n²)`. Pick a tool only when the name is honest.
+Brute means the first slow approach—here, assuming an idea is fine just because a small sample ran fast. Better means counting the actual steps, as `OpCount` does by setting one loop beside a nested square of loops. Optimal means naming the tight growth family, such as `O(n)`, after dropping constants and smaller terms. Common families are `O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, and `O(n²)`, and you should pick a tool only when that name honestly fits.
 
 ### 1. Counting the work
 
-Complexity is a count, not a feeling. The computer does not see that the loop feels small. It sees how many times the body ran.
+Complexity is a step count, not a feeling. Even if a loop looks small to you, the computer only sees how many times the loop body runs.
 
 #### 1.1 One loop
 
-A loop is straight when each element is visited once. If there are `n` items, the body runs `n` times. Double the size of the array, and this work roughly doubles. That straight relationship is why we call it linear. It is one pass over the row, not a check of every pair.
+A loop is linear when each element is visited once, so for `n` items the body runs `n` times. Double the size of the array, and this work roughly doubles—one straight pass over the row rather than checking every pair.
 
 ```text
 for (int i = 0; i < n; i++) single++;
@@ -46,7 +46,7 @@ for (int i = 0; i < n; i++) {
 }
 ```
 
-Both counts below use the same `n`. The first line is the single loop. The second line is the nested loop. Separate variables keep one count from overwriting the other.
+Both counts below use the same `n`: the first line tracks the single loop, and the second tracks the nested loop. Using separate variables keeps one count from overwriting the other.
 
 ```java OpCount.java run
 public class OpCount {
@@ -74,29 +74,29 @@ public class OpCount {
 
 ### 2. Big O names
 
-A count can be exact. The name is the family. Big O is that family. When `n` is very large, which term wins?
+A step count can be exact, while Big O names the growth family—asking which term wins when `n` gets very large.
 
 #### 2.1 O(1) O(n) O(n^2)
 
-`O(n)` is a line that grows with the input. The single loop above is this family. Double `n`, and the steps double. Reading an array once, copying it once, or summing it once all sit in this family when each element does a constant amount of work.
+`O(n)` grows in a straight line with the input, just like the single loop above: double `n`, and the steps double. Reading an array once, copying it once, or summing it once all sit in this family when each element does a constant amount of work.
 
-`O(log n)` arrives with binary search. Three names are enough for now. Do not mix them. Reading one slot is not a square. Two full loops are not linear. The name comes from the shape of the loops, not from the file name.
+`O(log n)` arrives later with binary search, so three names are enough for now—just do not mix them up. Reading one slot is not quadratic, and two full loops are not quadratic either; the name comes from the shape of the loops, not from the file name.
 
 #### 2.2 Drop constants and smaller terms
 
-This is a zoom out. `16` and `20` are not the same number. On a large input the shape is still a square. Learn the shape from the small sample. Choose the name from a large `n`.
+Think of Big O as zooming out: `16` and `20` are not the same number, yet on a large input both still grow like a square. Learn the exact shape from a small sample, and choose the Big O name from a large `n`.
 
-> Remember: Big O is not an exact step count. It is the name of the growth. One loop is `O(n)`. A full nested loop is `O(n^2)`. Fixed variables are `O(1)`.
+> Remember: Big O is not an exact step count, but the name of the growth. One loop is `O(n)`, a full nested loop is `O(n^2)`, and fixed variables are `O(1)`.
 
 ### 3. Space
 
-Time is a count of steps. Space is a count of extra memory. The caller has already given the input array. We often do not call that extra. Extra is what your code asks for on top of the input.
+Time is a count of steps, whereas space is a count of extra memory. Since the caller has already provided the input array, we do not count that as extra—extra space is only what your code allocates on top of the input.
 
 #### 3.1 An extra array
 
-Printing `copy.length` shows that a new row exists. The value is `3` because `a` held three numbers. `length` is a field, not a method. Do not write `copy.length()`. That will not compile. The same Java rule from the core notes is still the rule here.
+Printing `copy.length` shows that a new array exists, with a value of `3` because `a` held three numbers. Remember that `length` is a field, not a method, so writing `copy.length()` will not compile—the same Java rule from the core notes applies here.
 
-The new slots start at `0`. The loop fills them with `a[i]`. Without the loop the copy shows zeros. `new` gives the size, and you fill the values. A longer input means a longer copy, one slot per item, and filling it also costs time.
+The new slots start at `0`, and the loop fills them with `a[i]`; without the loop, the copy would stay all zeros. `new` allocates the size while you fill the values, so a longer input needs a longer copy—one slot per item—and filling it costs time as well.
 
 #### 3.2 Reverse in place
 
@@ -106,7 +106,7 @@ a[left] = a[right];
 a[right] = t;
 ```
 
-The first line below is the length of the copy. The second and third lines are the ends after the reverse. The middle `2` is not printed. Do not treat it as missing.
+The first line below prints the length of the copy, and the next two lines print the ends after the reverse. The middle `2` is not printed, though it is still there.
 
 ```java SpaceDemo.java run
 public class SpaceDemo {
@@ -141,7 +141,7 @@ public class SpaceDemo {
 
 ## Dry run
 
-Set `n` to `4`. The single loop adds one, four times, so the first printed line is `4`. The nested loops run four times four, so the second line is `16`. `SpaceDemo` then copies `{1, 2, 3}` into a new array and prints that length, `3`. The in-place reverse swaps the ends, so the array becomes `{3, 2, 1}`. The program prints the new ends, `3` and then `1`. The hidden middle is still `2`.
+Set `n` to `4`. The single loop adds one four times, so the first printed line is `4`, while the nested loops run four times four, giving `16` on the second line. `SpaceDemo` then copies `{1, 2, 3}` into a new array and prints its length, `3`. Finally, the in-place reverse swaps the ends so the array becomes `{3, 2, 1}`, printing `3` and then `1` while the hidden middle stays `2`.
 
 ## Common mistakes
 

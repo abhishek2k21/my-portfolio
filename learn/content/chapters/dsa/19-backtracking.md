@@ -8,95 +8,39 @@ tags: [backtracking, subsets, permutations]
 
 ## Why it matters
 
-Backtracking choices try karta hai.
-Aap ek choice pakadte ho.
-Us choice ke saath aage badhte ho.
-Jab woh raasta khatam ho jaye, choice hata dete ho.
-Hataane ke baad agli choice saaf state se shuru hoti hai.
+Backtracking choices try karta hai: ek choice lo, aage badho, aur raasta khatam hone par use hata do taaki agli choice saaf state se shuru ho.
 
-Is chapter mein do chhote programs hain.
-Pehla subsets banata hai.
-Doosra permutations banata hai.
-Aap recursion pehle se jaante ho.
-Recursion ka matlab hai ek method khud ko call kare.
-Woh chhote kaam ke saath call karti hai.
-Base case pe ruk jaati hai.
-Backtracking us recursion ke upar ek aadat hai.
-Call se wapas aane ke baad shared state ko purani halat mein lao.
+Is chapter mein do programs hain: pehla subsets aur doosra permutations banata hai. Recursion mein method chhote kaam ke saath khud ko call karti hai aur base case par rukti hai; backtracking us par shared state wapas purani halat mein laane ka tarika hai.
 
-`SubsetDemo` array `1, 2` ke subsets print karta hai.
-Order skip-first hai.
-Khali subset screen pe `-` dikhta hai.
-Uske baad `2` aata hai.
-Phir `1` aata hai.
-Phir `1,2` aata hai.
-`PermDemo` letters `A` aur `B` ke permutations print karta hai.
-Pehle `AB` aata hai.
-Phir `BA` aata hai.
+`SubsetDemo` `1, 2` ke subsets skip-first order mein print karta hai (`-`, `2`, `1`, `1,2`), aur `PermDemo` `A` aur `B` ke permutations (`AB`, `BA`) print karta hai.
 
-Asli job mein search aise hi chalti hai.
-Ek letter try karo, aur raasta band ho to use hatao.
+Asli kaam mein search aise hi chalti hai: ek letter try karo, aur raasta band ho to hata do.
 
 ## Definition
 
-Backtracking ek choice try karta hai, phir use undo karta hai.
-English term backtracking yahi hai.
-Undo hi point hai.
-Subsets current value ko ya chhodte hain ya lete hain.
-Phir agle index pe jaate hain.
-Permutations value ko used mark karte hain.
-Gehrai mein jaate hain.
-Phir mark hataate hain.
-Call stack path ko pakde rehta hai.
-Chhota example `{1, 2}` hai.
-Print `-|2|1|1,2` hai.
+Backtracking ek choice try karta hai aur phir use undo karta hai—yahi undo sabse zaroori hai. Subsets current value ko ya chhodte hain ya lete hain aur phir agle index par jaate hain, jabki permutations kisi value ko used mark karke gehrai mein jaati hain aur lautne par mark hata deti hain. Call stack path ko pakde rehta hai; `{1, 2}` par output `-|2|1|1,2` aata hai.
 
 ## Example
 
-Brute force nested loops ki tarah bhi likha ja sakta hai.
-Har position pe ek loop.
-Yeh tabhi chalta hai jab length fixed aur chhoti ho.
+Brute force ko nested loops ki tarah bhi likha ja sakta hai—har position par ek loop—lekin yeh tabhi chalta hai jab length fixed aur chhoti ho.
 
-Better shape recursive choose, explore, undo hai.
-Teen steps ka naam rakh lo.
-Choose ek choice pakadta hai.
-Explore us choice ke saath aage jaata hai.
-Undo choice hataata hai, taaki agli choice saaf shuru ho.
+Better tarika recursive choose, explore, undo hai: choose ek option pakadta hai, explore uske saath aage badhta hai, aur undo us choice ko hataata hai taaki agli choice saaf state se shuru ho.
 
-Subsets aur permutations ke liye wahi recursion optimal enumeration hai.
-Har jawab ek baar banta hai.
-Har fail hui branch store nahi hoti.
-Time phir bhi answers ki sankhya guna ek copy ke kaam ke barabar hai.
-`n` ke saare subsets `O(2^n)` outputs se kam mein enumerate nahi ho sakte.
+Subsets aur permutations ke liye yahi recursion optimal enumeration hai: har jawab ek baar banta hai aur fail hui branch store nahi hoti. Time phir bhi answers ki ginti guna ek copy ke kaam ke barabar rehta hai, kyunki `n` ke saare subsets `O(2^n)` outputs se kam mein nahi nikaale ja sakte.
 
 #### 1.2 Why undo
 
 > Yaad rakho: choose, explore, undo. Shared `used` array pe `false` likhna undo hai. Naya `String` banane pe caller ka path khud waisa hi rehta hai.
 
-Subset wale program mein bhi wahi teen steps hain.
-Skip aur take do calls hain.
-Path copy ki tarah aage jaata hai.
-Order yaad rakho, kyunki print usi order mein banta hai.
+Subset wale program mein bhi wahi teen steps hain, jahan skip aur take do calls hain aur path copy ki tarah aage badhta hai. Is order ko yaad rakho, kyunki print isi sequence mein banta hai.
 
 #### 2.1 Skip then take
 
-Array `{1, 2}` pe tree yeh hai.
-Shuru `i = 0`, path khali.
+Array `{1, 2}` par hum `i = 0` aur khali path se shuru karte hain. Pehli call `1` ko skip karti hai (`i` `1` hota hai, path ab bhi khali), aur uske andar `2` ko bhi skip karne par `i = 2` par `-` print hota hai, jabki `2` ko lene par `2` print hota hai.
 
-Pehli call skip hai.
-`i` `1` ho jaata hai, path ab bhi khali.
-Uske andar phir skip: `i` `2` hai, path khali, dash print hota hai.
-Phir take `2`: path `2` hai, `2` print hota hai.
+Wapas `i = 0` par `1` ko lene par path `1` banta hai: `2` ko skip karne par `1` print hota hai, aur `2` ko lene par `1,2` print hota hai.
 
-Wapas `i = 0` pe take `1` chalti hai.
-Path `1` ban jaata hai.
-Skip `2`: path `1` print hota hai.
-Take `2`: path `1,2` print hota hai.
-
-Isi order ko code neeche chalata hai.
-`main` ek `StringBuilder` banata hai.
-`go` ko `{1, 2}` deta hai.
-Poora `out` ek line pe print hota hai.
+Neeche diya code isi order ko chalata hai: `main` ek `StringBuilder` banata hai, `go` ko `{1, 2}` deta hai, aur poora `out` ek line par print karta hai.
 
 ```java SubsetDemo.java run
 public class SubsetDemo {
@@ -127,42 +71,13 @@ public class SubsetDemo {
 
 #### 2.2 How to read the print
 
-`-` khali subset hai.
-Dono numbers skip hue.
-Yeh valid subset hai.
-Khali group bhoolna common galti hai.
-Code use dash se dikha kar bachata hai.
-Khali string seedha print karoge to dikhegi nahi.
-
-`2` woh subset hai jisme `1` skip hua aur `2` liya gaya.
-`1` baad mein aata hai kyunki `1` ki take call skip call ke return ke baad chalti hai.
-`1,2` aakhri hai.
-Dono liye gaye.
-Comma tab laga jab path pehle se `"1"` tha.
+`-` khali subset hai jahan dono numbers skip hue; ise dash se dikhaya gaya hai kyunki khali string print mein dikhai nahi deti. `2` mein `1` skip aur `2` take hua, `1` skip call return hone ke baad aaya, aur `1,2` mein dono liye gaye.
 
 #### 3.2 Put the choice back
 
-`A` aur `B` ka trace yeh hai.
-Shuru mein dono flags false hain.
-Path khali hai.
+`A` aur `B` par dono `used` flags `false` se shuru hote hain. Pehle index `0` (`A`) lekar `used[0] = true` karte hain; andar `A` skip hokar `B` milta hai aur `AB` print hota hai, phir lautne par `used[1]` aur `used[0]` `false` ho jaate hain.
 
-Pehle index `0` pe `A` lo.
-`used[0]` true ho jaata hai.
-Path `A` hai.
-Andar `A` used hai, isliye `continue` us index ko chhodta hai.
-`B` free hai.
-Path `AB` ban jaata hai.
-Length poori hai, isliye `AB` print hota hai.
-Wapas aate hi `used[1]` false ho jaata hai.
-Phir `used[0]` false ho jaata hai.
-
-Ab index `1` pe `B` lo.
-`used[1]` true hai.
-Path `B` hai.
-Andar `A` free hai.
-Path `BA` print hota hai.
-Undo `A` ko free karta hai.
-Phir undo `B` ko free karta hai.
+Phir index `1` (`B`) lekar `used[1] = true` karte hain; andar `A` free milne par `BA` print hota hai, aur undo dono ko free kar deta hai.
 
 ```java PermDemo.java run
 public class PermDemo {
@@ -194,13 +109,7 @@ public class PermDemo {
 AB BA
 ```
 
-`continue` us index ko chhodta hai.
-Method khatam nahi hota.
-Jo letter used hai, uspe explore mat karo.
-Agle index pe jao.
-Woh free ho sakta hai.
-
-Agar `used[i] = false` bhool jao to `A` used pada rehta hai, aur `BA` shuru hi nahi hota.
+`continue` method ko khatam kiye bina us index ko chhod deta hai, taaki aap used letter ko explore karne ke bajaye agle free index par ja sakein. Agar aap `used[i] = false` bhool jaayein to `A` used hi reh jaata hai aur `BA` kabhi shuru nahi hota.
 
 ## Dry run
 

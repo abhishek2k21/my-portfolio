@@ -8,11 +8,11 @@ tags: [queue, deque, window]
 
 ## Why it matters
 
-Queue ek line hai. Jo pehle aaya, woh pehle nikalta hai. Naya number peeche judta hai. Stack pe jo baad mein aaya tha, woh pehle nikalta tha. Queue ulta intezam hai.
+Queue ek line ki tarah hai: jo pehle aaya woh pehle nikalta hai, aur naya number peeche judta hai. Stack par jo baad mein aaya tha woh pehle nikalta tha, jabki queue uska ulta intezam hai.
 
-Teen sawal yeh hain. `addLast` aur `removeFirst` order `10`, `20`, `30` kaise banate hain? Window maximum ki deque indexes kyun rakhti hai? Front answer kyun hai, aur print ek line `3 5 5` kyun hai?
+Teen sawal yeh hain: `addLast` aur `removeFirst` `10`, `20`, `30` ka order kaise banate hain, window maximum ki deque indexes kyun rakhti hai, aur front answer kyun hai jabki output ek line `3 5 5` hai.
 
-Pehla program queue hai. `10` aata hai, phir `20`. Pehla nikalta `10` hai. Phir `30` peeche judta hai. Agle nikalte `20` aur `30` hain. Doosra program array `1, 3, 2, 5, 4` hai. Window ki size `3` hai. Teen maximum `3`, `5`, aur `5` hain.
+Pehla program queue hai: `10` aur `20` aate hain, `10` pehle nikalta hai, phir `30` peeche judta hai aur uske baad `20` aur `30` nikalte hain. Doosra program `1, 3, 2, 5, 4` par window size `3` ke saath chalta hai, jahan teen maximum `3`, `5`, aur `5` hain.
 
 ## Definition
 
@@ -28,9 +28,7 @@ lane: front A | B | C back
 
 ## Example
 
-Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
-
-Window maximum ka brute har window ka max scan karta hai. Comparisons lagbhag n guna k hain. Better structure candidates ki deque hai. Optimal update teen kaam karta hai. Woh indexes hatata hai jo window ke left se bahar gir chuke. Woh indexes hatata hai jinki values naye value se chhoti hain. Phir woh naya index push karta hai. Har index ek baar aata hai aur ek baar jaata hai. Time O(n) hai. Deque mein zyada se zyada k indexes hote hain.
+Brute matlab seedha tarika jo sahi jawab deta hai chahe slow ho ya extra jagah le—window maximum ka brute har window ka max scan karta hai, jo lagbhag `n * k` comparisons leta hai. Better aur optimal candidates ki deque use karte hain aur har step par teen kaam karte hain: window ke left se bahar gire indexes hatao, back se naye value se chhote ya barabar indexes hatao, aur naya index push karo. Har index ek baar aata aur ek baar jaata hai, isliye time `O(n)` hai aur deque mein zyada se zyada `k` indexes rehte hain.
 
 ### 1. Queue
 
@@ -38,13 +36,13 @@ Front woh number hai jo sabse pehle aaya aur abhi tak nahi nikla. Back woh jagah
 
 #### 1.1 First in first out
 
-`addLast(10)` aur `addLast(20)` pehle hote hain. Front `10` hai. Pehli `removeFirst` `10` print karti hai. Phir `addLast(30)`. Front ab `20` hai. Back `30` hai. Agli `removeFirst` `20` print karti hai. Aakhri `removeFirst` `30` print karti hai. Queue khali ho jaati hai.
+Pehle `addLast(10)` aur `addLast(20)` hote hain jisse front `10` rehta hai, aur pehli `removeFirst` `10` print karti hai. Phir `addLast(30)` `30` ko back par jodta hai jabki `20` front par hota hai, isliye agli do `removeFirst` calls `20` aur `30` print karti hain aur queue khali ho jaati hai.
 
 #### 1.2 addLast and removeFirst
 
-`addLast` hamesha back pe likhta hai. `removeFirst` hamesha front se padhta hai. In dono se queue banti hai. `addFirst` aur `removeLast` doosra intezam hain. Is demo mein woh nahi hain. Unhe beech mein mila doge to order `10`, `20`, `30` nahi rahega.
+`addLast` hamesha back par likhta hai aur `removeFirst` hamesha front se padhta hai—in dono se queue banti hai, jabki `addFirst` ya `removeLast` beech mein mila dene se `10, 20, 30` ka order bigad jaayega.
 
-Yeh `Deque<Integer>` hai, khali `int` nahi. `10` andar `Integer` ban kar rehta hai. `println` number dikhata hai. Aapko alag box line nahi likhni.
+Yeh `Deque<Integer>` hai (raw `int` nahi), isliye `10` andar `Integer` ban kar rehta hai aur `println` seedha number dikha deta hai.
 
 ```java QueueDemo.java run
 import java.util.ArrayDeque;
@@ -123,9 +121,9 @@ public class WindowMax {
 
 ## Dry run
 
-Queue pehle `10` aur `20` leti hai. Pehli printed line `10` hai, kyunki woh pehle aaya tha. Phir `30` peeche judta hai. Agli lines `20` aur `30` hain.
+Queue pehle `10` aur `20` leti hai aur `10` print karti hai kyunki woh pehle aaya tha; phir `30` peeche judta hai aur agli lines `20` aur `30` aati hain.
 
-Window indexes rakhti hai. Index `0` ki value `1` hai. Index `1` ki value `3` badi hai, isliye `1` back se girta hai. Pehli poori window ka front `3` hai. `5` aate hi chhote indexes girte hain. Agle do windows ka max `5` hai. Printed row `3 5 5` hai. Khali `removeFirst` zero nahi hai. Pehle size dekho.
+Window deque indexes rakhti hai: index `0` (`1`) back se gir jaata hai jab index `1` (`3`) aata hai, jisse pehli poori window ka front `3` banta hai, aur `5` aate hi chhote indexes girne se agli do windows ka max `5` aata hai—printed row `3 5 5` hai. Khali deque par `removeFirst` zero nahi deta balki exception deta hai, isliye pehle size dekho.
 
 ## Common mistakes
 
@@ -257,7 +255,7 @@ Naya number `addLast` se peeche judta hai. Number `removeFirst` se aage nikalta 
 :::qa
 addLast aur removeFirst khali deque pe kya maangte hain?
 ---
-`addLast` khali deque pe bhi chal sakta hai. Pehla number usi waqt front bhi hai aur back bhi. `removeFirst` khali deque pe nahi chalna chahiye. Nikalne ke liye koi number nahi hota, aur Java exception deti hai. Demo teen daalta hai aur teen nikalta hai.
+`addLast` khali deque par bhi chal sakta hai kyunki pehla number usi waqt front bhi hai aur back bhi, jabki `removeFirst` khali deque par nahi chalna chahiye kyunki nikalne ke liye koi number nahi hota aur Java exception deta hai. Demo teen daalta hai aur teen nikalta hai.
 :::
 
 :::qa

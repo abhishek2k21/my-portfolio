@@ -8,15 +8,15 @@ tags: [stack, parentheses, next-greater]
 
 ## Why it matters
 
-A stack does not open from the middle. You add at one end. You remove from that same end.
+A stack does not open from the middle: you add at one end and remove from that same end.
 
-A pile of plates shows the same rule. Put the new plate on top. Take the plate from that same top. A plate in the middle stays until the plates above it are gone. The name of this rule is last in, first out.
+A pile of plates follows the same rule—you place a new plate on top and take from that same top, while any plate in the middle waits until the plates above it are gone. That rule is called last in, first out (LIFO).
 
-`push` puts a value on top. `pop` removes the top value. `peek` reads the top and does not remove it.
+`push` places a value on top, `pop` removes the top value, and `peek` reads the top without removing it.
 
-Three questions sit in this chapter. Why does `(` push and `)` pop? Why does next greater scan from the right, and why do smaller candidates fall? Why does an empty stack mean two different things in the two programs?
+Three questions sit in this chapter: why `(` pushes and `)` pops, why next greater scans from the right and drops smaller candidates, and why an empty stack means two different things in the two programs.
 
-In `(())` every open meets a close. The stack is empty at the end, so the print is `true`. In `(()` one `(` remains, so the print is `false`. The array is `2, 1, 3`. The answers are `3`, `3`, and `-1`.
+In `(())`, every opener meets a closer and the stack ends empty, printing `true`; in `(()`, one `(` remains, printing `false`. On `{2, 1, 3}`, the next greater answers are `3`, `3`, and `-1`.
 
 ## Definition
 
@@ -36,11 +36,9 @@ lane: bottom 1
 
 ## Example
 
-There are three ways. Brute means the direct way that still gives the right answer, even when it is slow or uses extra memory. Better means a cheaper step toward that same answer. Optimal means the cheapest correct way for this problem.
+Brute means the direct approach that gets the right answer even if it is slow or uses extra memory—here, scanning right from every index in `O(n²)` time for next greater. Better and optimal use a stack to keep candidates in decreasing order: when the current value is larger, smaller candidates pop, so each index is pushed and popped at most once for `O(n)` time and `O(n)` extra space.
 
-The brute next greater scans to the right from every index. That is O(n²). The better and optimal stack keeps candidates in decreasing order. When the current value is larger, the smaller candidates pop. Each index is pushed once and popped once. The time is O(n). The extra stack space is O(n).
-
-A counter is enough for one bracket kind. Mixed kinds need the opener saved on a stack. That stack is the optimal tool for this check.
+For parentheses, a simple counter works for a single bracket type, whereas mixed bracket types need the opener saved on a stack—making a stack the optimal tool for this check.
 
 ### 1. Last in first out
 
@@ -48,9 +46,9 @@ The top value leaves first. The latest `(` must meet the next `)`.
 
 #### 1.2 Parentheses
 
-`(())` pushes the first `(`. It pushes the second `(`. Two opens sit on the stack. The top one is the new one. The first `)` pops. One `(` remains. The second `)` pops. The stack is empty. `isEmpty` returns `true`.
+`(())` pushes the first `(` and then the second `(`, leaving the newest opener on top; the first `)` pops one and the second `)` pops the other, so `isEmpty` returns `true`.
 
-`(()` starts with two pushes. One `)` pops once. One `(` remains when the string ends. `isEmpty` is false. Nothing crashed in the middle, because an open was present for that close. The mistake is the value left at the end.
+`(()` starts with two pushes and one `)` pops once, leaving one `(` on the stack when the string ends so `isEmpty` returns `false`—nothing crashed mid-way because an opener was available for that closer, and the mistake is the leftover opener at the end.
 
 ```java ValidParens.java run
 import java.util.ArrayDeque;
@@ -97,11 +95,7 @@ The array is `2, 1, 3`. The next greater of `2` is `3`. The `1` in the middle is
 
 #### 2.2 Drop smaller candidates
 
-The scan starts at the right. `3` is pushed first. Its answer is `-1`, because the stack was empty.
-
-Then `1` arrives. The top is `3`. `3` is bigger, so the answer for `1` is `3`. Then `1` itself is pushed.
-
-Then `2` arrives. The top is `1`. `1` is smaller, so it pops. The top is now `3`. `3` is bigger, so the answer for `2` is `3`. `peek` reads it without removing it. A smaller value that already popped does not come back.
+The scan starts at the right: `3` is pushed first with answer `-1` because the stack is empty. Next, `1` arrives and sees `3` on top—since `3` is bigger, `1` gets `3` and is pushed onto the stack. Finally, `2` arrives and sees `1` on top: `1` is smaller so it pops, revealing `3` which is bigger, so `2` gets `3` via `peek` without removing `3`. Any smaller value that already popped never comes back.
 
 ```java NextGreater.java run
 import java.util.ArrayDeque;
@@ -136,9 +130,9 @@ public class NextGreater {
 
 ## Dry run
 
-Walk `(())` with the stack. An opener is pushed. A closer pops. The stack is empty at the end, so the first line is `true`. `(()` ends with one `(` left, so the second line is `false`.
+Walk `(())` with the stack: each opener pushes and each closer pops, leaving the stack empty at the end so the first line prints `true`, whereas `(()` ends with one `(` left and prints `false`.
 
-Next greater walks `2, 1, 3` from the right. The answer for `3` is `-1`. `1` finds `3`. Before `2` is answered, the smaller `1` falls, and then `3` becomes its answer. The printed lines are `3`, `3`, and `-1`. A pop on an empty stack is a failure, not zero.
+Next greater walks `2, 1, 3` from the right: `3` gets `-1`, `1` sees `3`, and before `2` is answered the smaller `1` pops so `3` becomes its answer as well, printing `3`, `3`, and `-1`. Note that popping an empty stack is a failure, not zero.
 
 ## Common mistakes
 

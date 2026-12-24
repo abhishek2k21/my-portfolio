@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-Class diagram woh lines hain jinhe aap board pe point kar sako. Box ke upar class ka naam hota hai, beech mein field, neeche method, aur do boxes ke beech ki line decoration nahi hoti. Woh line kehti hai ek object doosre ko jaanta hai, aur kinare ka number kehta hai kitne. Interviewer multiplicity isliye poochta hai kyunki galat number doosra `add` jhoot bana deta hai. Asli job mein design review pe log box ke naam se aage field aur link ka number pakadte hain.
+Class diagram woh boxes aur lines hain jinhe aap whiteboard par point karke samjha sakte ho. Box ke upar class ka naam hota hai, beech mein fields, aur neeche methods—aur do boxes ke beech ki line sirf decoration nahi hoti. Woh line batati hai ki ek object doosre ko jaanta hai, aur line ke kinare likha number batata hai ki kitne objects jude hain. Interviewer multiplicity isliye poochta hai kyunki galat number likhne par doosra `add` call diagram ko jhoota sabit kar deta hai. Asli job ke design review mein log sirf box ka naam nahi, balki fields aur link ki multiplicity bhi dhyan se dekhte hain.
 
 ## Definition
 
-Class box teen lines hain: class ka naam, uska field, aur uska method. English mein is drawing ko class diagram kehte hain. Association woh field hai jo doosre object ki taraf point karti hai. Kinare ka number, multiplicity, batata hai kitne objects us link mein aa sakte hain.
+Class box mein teen hisse hote hain: class ka naam, uske fields, aur uske methods—aur is drawing ko English mein class diagram kehte hain. Association woh field hai jo kisi doosre object ki taraf point karti hai, aur line ke kinare likha number (multiplicity) batata hai ki us link mein kitne objects aa sakte hain.
 
-Chhota example: box `Cart`, field `itemCount`, method `addItem` print karta hai. Doosra program Asha ko tickets `12` aur `13` se jodta hai. Print `Asha orders 2 ids 12,13` hai.
+Chhota example: pehla program `Cart` box print karta hai jismein `itemCount` field aur `addItem` method hai, aur doosra program `Asha` ko tickets `12` aur `13` se jodkar `Asha orders 2 ids 12,13` print karta hai.
 
 ## How it works
 
 ### Box upar se neeche padho
 
-`ClassCard` ek method `box` hai jo teen lines print karta hai. Pehli line `class` aur naam hai. Doosri `field` aur field ka naam hai. Teesri `method` aur method ka naam hai. Sample `Cart`, `itemCount`, `addItem` hai. Yahi ek class box ka text form hai. Upar noun hai, jo class hai. Beech woh data hai jo object yaad rakhta hai. Neeche woh verb hai jo data badal sakta hai.
+`ClassCard` mein `box` naam ka method hai jo teen lines print karta hai: `class` ke saath naam, `field` ke saath field ka naam, aur `method` ke saath method ka naam. `Cart`, `itemCount`, aur `addItem` milkar ek class box ka text form banate hain. Upar noun hota hai (class), beech mein woh data jo object yaad rakhta hai, aur neeche woh verb jo us data ko badal sakta hai.
 
-Sirf naam wala box design nahi hai. `Cart` bolne se yeh nahi pata ki object kya store karta hai aur kaun sa call use badalta hai. `itemCount` batata hai ki count ek number hai. `addItem` batata hai ki count badhane ka method kaun sa hai. Agar method missing ho, aap yeh nahi keh sakte ki count kaun badalta hai. Agar field missing ho, method ke paas likhne ko kuch nahi. Interview mein box ko isi order mein padho: naam, field, method. Teen mein se ek gayab ho to box abhi adhoora hai.
+Sirf naam wala box koi poora design nahi hai, kyunki akele `Cart` bolne se yeh nahi pata chalta ki object kya store karta hai ya kaun sa call use badalta hai. `itemCount` batata hai ki count ek number hai, aur `addItem` batata hai ki kaun sa method use badhata hai—agar method gayab ho to yeh nahi pata chalega ki state kaun badalta hai, aur field gayab ho to method ke paas update karne ko kuch nahi hoga. Interview mein box ko hamesha isi order mein padho: naam, field, method; agar teen mein se ek bhi missing ho to box abhi adhoora hai.
 
 ### Association number nahi, doosra object hai
 
-`OrderLink` mein `Shopper` ke paas `name` hai aur `List<ShopTicket>` hai. `ShopTicket` ke paas `id` hai. List association hai. Woh `int count` nahi hai. `add` list mein ticket daalta hai. `summary` naam, size, aur har id ko jodta hai. Asha pe do `add` hote hain, id `12` aur id `13`. Size `2` hai. Ids `12,13` hain, beech mein comma, pehle id se pehle comma nahi. Print `Asha orders 2 ids 12,13` hai.
+`OrderLink` mein `Shopper` ke paas `name` aur `List<ShopTicket>` hai, aur har `ShopTicket` ke paas apna `id` hai. Yahan list hi association hai—koi `int count` nahi—jismein `add` naya ticket jodta hai aur `summary` naam, size, aur har id ko milakar string banata hai. Asha ke liye `12` aur `13` add karne par size `2` ho jaata hai aur ids `12,13` aate hain (beech mein comma, pehle id se pehle koi comma nahi), jisse `Asha orders 2 ids 12,13` print hota hai.
 
-Agar aap sirf `int orderCount` rakhte, print ids nahi nikaal sakta. Count `2` ho sakta hai jab asal tickets `12` aur `99` hon, ya count `1` ho jab list mein do hon. Do fields ek fact ko do jagah rakhte hain, aur woh alag ho sakte hain. Isliye link khud objects ki list hai. Size list se aata hai. Id ticket se aata hai. Koi alag counter assign nahi hota.
+Agar aap sirf `int orderCount` rakhte, to ids print hi nahi ho paate—aur isse bhi badi dikkat yeh hoti ki ek hi jaankari do jagah rakhne se count aur asli list aapas mein mismatch ho sakte the (jaise count `2` dikhe par list mein alag tickets hon). Objects ki list ko hi single source of truth rakhne se size aur saare ids seedha tickets se mil jaate hain, aur koi alag counter rakhne ki zaroorat nahi padti.
 
-`StringBuilder` yahan sirf line jodne ke liye hai. Woh diagram ka hissa nahi. Loop `i > 0` pe comma lagata hai, isliye pehli id se pehle comma nahi aata. Order list ke insertion order pe hai, kyunki `ArrayList` wahi order rakhti hai jis order mein `add` hua.
+`StringBuilder` yahan sirf output line jodne ke liye use hua hai, woh diagram ka hissa nahi hai. Loop sirf `i > 0` hone par comma lagata hai taaki pehle id se pehle comma na aaye, aur `ArrayList` wahi order maintain rakhti hai jis order mein `add` call hua.
 
 ### Kinare ka number code se match karo
 
-Customer wale kinare `1` ka matlab hai yeh list ek shopper ki hai. Program mein `name` ek string hai, list usi object pe hai. Doosra kinara orders ka hai. List khaali shuru hoti hai, phir `add` use badhata hai. Khaali list `0` hai. Do adds ke baad `2` hai. Jo number zero ko bhi maane aur kai ko bhi, use `0..*` ya `*` likhte hain. `1..*` ka matlab kam se kam ek hai. Yeh program khaali list ko reject nahi karta, isliye neeche ki hadd `0` hai. Sample ke baad size `2` hai, jo `0..*` ke andar aata hai.
+Customer wale kinare par `1` ka matlab hai ki yeh list ek hi `Shopper` ki hai, jo us object ke single `name` string se match karta hai. Doosri taraf orders ka kinara hai: list khaali (`0`) shuru hoti hai aur har `add` ke saath badhti hai (do adds ke baad `2`). Jo multiplicity zero ya usse zyada objects ko allow kare, use `0..*` ya `*` likhte hain, jabki `1..*` ka matlab kam se kam ek hota hai. Kyunki yeh program khaali list ko reject nahi karta, isliye lower bound `0` hai aur sample ka size `2` aaram se `0..*` ke andar aata hai.
 
-`1` orders ke kinare pe jhoot hoga. Doosra `add` exactly-one tod deta hai. `1..*` do ko allow karta hai, lekin zero ko allow nahi karta. Sample do ids dikhata hai, iska matlab diagram ko "exactly 2" nahi likhna. Do is run ka result hai, rule ki hadd nahi. Hadd woh hai jo `add` kar sakta hai: zero se shuru, phir jitne add hon.
+Orders ke kinare par `1` likhna code ke khilaaf hoga, kyunki doosra `add` call "exactly one" wale rule ko tod deta hai. Isi tarah `1..*` do items ko to allow karta hai, par zero ko mana karta hai. Sample mein do ids dikhne ka matlab yeh nahi ki diagram mein "exactly 2" likh do—do bas is ek run ka result hai, jabki multiplicity woh rule batati hai jo `add` follow karta hai: zero se shuru होकर jitne chaho utne add.
 
-Agar rule yeh ho ki shopper tab tak valid nahi jab tak kam se kam ek ticket na ho, tab diagram `1..*` kehta hai aur code ko khaali list pe refusal chahiye. Yeh file woh refusal nahi karti. Diagram ko code se sakht mat banao, aur code ko diagram se dhila mat chhodo. Jo number aap likho, usi ko `add` follow kare.
+Agar rule yeh hota ki kam se kam ek ticket ke bina shopper valid nahi hoga, tab diagram `1..*` dikhata aur code mein khaali list par check lagana padta. Is program mein aisa koi check nahi hai. Diagram ko code se zyada sakht mat banao, aur code ko diagram se zyada dhila mat chhodo—dono ko ek hi rule par rakho.
 
 | | Number field | Association |
 | --- | --- | --- |

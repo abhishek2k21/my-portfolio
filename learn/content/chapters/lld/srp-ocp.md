@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Jo ek class amount check kare aur receipt ki line bhi likhe, woh har hafte do wajah se badalti hai. Nayi payment lane usi method ke switch mein jud jaaye to purani file har baar khulti hai. Interviewer single responsibility aur open-closed alag poochta hai. Asli job mein amount ka rule ek class mein rehta hai, receipt ki line doosri class mein rehti hai, aur upi ek nayi class hoti hai.
+Jo class amount bhi check kare aur receipt ki line bhi banaye, woh har hafte do alag wajahon se badalti hai. Aur agar har nayi payment lane usi method ke `switch` mein judti rahe, to purani file ko har baar kholkar edit karna padega. Interviewer single responsibility aur open-closed ko alag-alag poochta hai. Asli job mein amount ka rule ek class mein rehta hai, receipt ki formatting doosri class mein, aur UPI jaisi nayi lane apni alag class bankar aati hai.
 
 ## Definition
 
-Ek class ek wajah se badalti hai, aur naya behaviour nayi class se aata hai. English mein pehle rule ko single responsibility kehte hain aur doosre ko open-closed. Amount `0` reject hai ya nahi, yeh ek wajah hai. Receipt par naam aur number kaise judenge, yeh doosri wajah hai. Card lane aur upi lane do classes hain. `run` un par switch ki nayi baah nahi jodta.
+Ek class sirf ek hi wajah se badalni chahiye, aur naya behaviour purani class ko chhede bina ek nayi class ke roop mein aana chahiye. English mein pehle rule ko single responsibility aur doosre ko open-closed kehte hain. Amount `0` reject hoga ya nahi, yeh ek zimmedari hai, aur receipt par naam aur number kaise judenge, yeh doosri zimmedari hai. Card lane aur UPI lane do alag classes hain, isliye `run` ko koi naya `switch` case nahi jodna padta.
 
-Chhota example: `check(0)` `reject` deta hai. `check(100)` receipt ke saath `ok order-12 100` banata hai. Upi lane `upi 100` deti hai.
+Chhota example: `check(0)` `reject` deta hai, `check(100)` receipt ke saath milkar `ok order-12 100` banata hai, aur UPI lane `upi 100` return karti hai.
 
 ## How it works
 
 ### Amount ek class hai, receipt doosri
 
-`AmountGate.check` sirf `amount <= 0` dekhta hai. `0` ya usse chhota amount `reject` hai. Baaki amount `ok` hai. Gate naam nahi jaanta. Woh receipt ka format nahi jaanta. `ReceiptLine.line` sirf `name + " " + amount` return karti hai. Woh yeh nahi jaanti ki zero reject hai. Dono ke badalne ki wajah alag hai, isliye dono class alag hain.
+`AmountGate.check` sirf `amount <= 0` dekhta hai—`0` ya usse kam par `reject` aur baaki sab par `ok` deta hai—aur use order ke naam ya receipt ke format se koi matlab nahi hai. Wahin `ReceiptLine.line` sirf `name + " " + amount` return karta hai, aur use yeh nahi pata ki zero reject hota hai. Kyunki dono ke badalne ki wajah alag hai, isliye dono alag classes mein rehte hain.
 
-`main` pehle `gate.check(0)` print karta hai. Woh `reject` hai, kyunki `0 <= 0` sach hai. Phir woh `gate.check(100)` ko ek space se `receipt.line("order-12", 100)` se jodta hai. Check `ok` deta hai. Line `order-12 100` deti hai. Beech ka space `main` lagata hai, receipt nahi. Poori print `ok order-12 100` hai. Agar zero ka rule badle, sirf `AmountGate` badalti hai. Agar format badle, sirf `ReceiptLine` badalti hai. Ek hi class mein dono hone se har edit dono kaamon ko chhoo leti hai.
+`main` pehle `gate.check(0)` print karta hai, jo `0 <= 0` true hone ke kaaran `reject` aata hai. Phir woh `gate.check(100)` aur `receipt.line("order-12", 100)` ko ek space lagakar jodta hai—yeh beech ka space `main` lagata hai, receipt nahi—jisse poori line `ok order-12 100` banti hai. Agar zero wala rule badle to sirf `AmountGate` badlegi, aur agar format badle to sirf `ReceiptLine` badlegi; dono kaam ek hi class mein hone par har edit dono logic ko affect karta hai.
 
-`check(-5)` bhi `reject` hai, kyunki `-5 <= 0` sach hai. Receipt us call mein chalti hi nahi. Format ka code rejection mein shamil nahi hai. `check(1)` `ok` hai, kyunki `1` zero se bada hai. Boundary `<=` par hai. Barabar zero mana hai. Ek rupaya allowed hai. Yeh boundary gate ke andar likhi hai. Receipt use dobara nahi likhti. Space bhi receipt ka hissa nahi hai. `main` `ok` aur `order-12 100` ke beech ek space jodta hai, isliye poori line teen tukdon se banti hai. Receipt sirf naam aur number ke beech ka space jaanti hai.
+`check(-5)` bhi `reject` deta hai kyunki `-5 <= 0` true hai, aur us call par receipt wala code chalta hi nahi. `check(1)` par `ok` milta hai kyunki `1` zero se bada hai. Yeh `<=` boundary gate ke andar likhi hai taaki zero block ho aur ek rupaya pass ho jaaye, aur receipt ko yeh check dobara nahi likhna padta. `ReceiptLine` sirf naam aur number ke beech ka space jaanta hai, jabki `main` `ok` aur `order-12 100` ke beech ka space jodta hai.
 
 ### Nayi lane nayi class hai
 
-Open-closed ka matlab hai purana source band rahe aur naya behaviour nayi class se aaye. `FareLane` ek method maangta hai, `quote(int amount)`. `CardLane` `card ` aur amount return karti hai. `UpiLane` `upi ` aur amount return karti hai. `run` sirf `lane.quote(amount)` call karta hai. `run` ke andar `card` ya `upi` shabd nahi hai. Nayi lane, jaise upi, nayi class hai. `CardLane` ki file uske liye nahi khulti. `run` ki body bhi nahi khulti. `main` naya object pass karta hai.
+Open-closed ka matlab hai ki purana code badlaav ke liye band rahe aur naya behaviour nayi class ke through aaye. `FareLane` ek method `quote(int amount)` maangta hai: `CardLane` `"card "` ke saath amount deta hai, `UpiLane` `"upi "` ke saath amount deta hai, aur `run` bina `card` ya `upi` ka naam jaane bas `lane.quote(amount)` call karta hai. UPI add karne ke liye aapko bas `UpiLane` class banani padti hai—na `CardLane` ki file khulti hai aur na hi `run` ki body, kyunki `main` naya object pass kar deta hai.
 
-Switch ulta karta hai. Method ke andar `case "card"` aur `case "upi"` purani file ko har nayi lane par kholte hain. Woh nayi baah purane method mein judti hai. Class file ko band rakhti hai. Isliye upi `UpiLane` hai, `run` ka naya case nahi. `quote(100)` card par `card 100` hai aur upi par `upi 100` hai. Amount dono mein wahi number hai. Farq lane ki class mein hai.
+`switch` iska bilkul ulta karta hai: method ke andar `case "card"` aur `case "upi"` likhne se har nayi lane ke liye purani file kholni padti hai. Alag class banane se purana code safe aur band rehta hai, isliye UPI `UpiLane` hai na ki `run` ka naya `case`. Dono lanes mein `quote(100)` par amount wahi `100` hai—farq bas lane ki class ka hai, jisse `card 100` aur `upi 100` milta hai.
 
-Jo caller parent type pakde use child surprise na de, yeh agle chapter mein aayega. Yahan dono lanes `quote` se string deti hain. Chhota port aur bahar se di hui lane uske baad ke chapter ka hissa hai. Is page par do rules hain: ek wajah ek class, aur nayi lane nayi class.
+Dhyan rahe ki jo caller parent type pakde use child class se koi surprise nahi milna chahiye—yeh agle chapter (LSP) mein aayega. Yahan dono lanes `quote` se bas string return karti hain, aur bahar se dependency pass karne wala pattern uske baad ke chapter mein aata hai. Is page ke do main rules hain: ek class mein ek zimmedari, aur nayi lane matlab nayi class.
 
 | | Alag class | Switch ki nayi baah |
 | --- | --- | --- |

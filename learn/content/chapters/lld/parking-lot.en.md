@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-When two cars share one spot, nobody can tell which car should leave. The spot itself keeps that rule, not a separate string on the lot. An interviewer asks whether the second plate replaces the first or is refused, and whether a wrong leave clears the plate or leaves it. Where you'll see this in a real job, the spot owns the plate. The lot only reaches that spot by its code, and the status word for a taken spot is `full`.
+If two cars ever end up assigned to the same spot, nobody can tell which car is supposed to leave. The spot itself must enforce that rule rather than relying on a separate status string on the lot. Interviewers often ask whether a second plate overwrites the first or gets rejected, and whether a mismatched `leave` clears the spot or leaves it intact. In real systems, each `Spot` owns its `car` field, the lot simply looks up spots by code, and an occupied spot consistently reports `full`.
 
 ## Definition
 
-A parking spot holds one plate, or it holds nothing. In English this rule is called an invariant. An invariant is a rule that is still true after every method. Here the rule is: the spot holds no plate, or exactly one plate. `park` writes a plate only when the field is empty. A taken spot returns `full`. `leave` clears the field only when the argument `equals` the stored plate.
+A parking spot holds either no plate or at most one plate—a rule known as an invariant, meaning a condition that stays true after every method call. Here, `park` stores a plate only when the field is empty and returns `full` otherwise, while `leave` clears the field only when the provided plate `equals` the stored one.
 
-A small example: `KA01AB1234` is `parked` on spot `A1`. The next plate hears `full`. The field stays on the first plate.
+As a quick example, `KA01AB1234` gets `parked` at spot `A1`, the next car receives `full`, and the spot keeps the first plate.
 
 ## How it works
 
 ### One field, one fact
 
-`Spot` has a `code` and a `car`. `car` starts as `null`, because the constructor does not set it. `null` means no plate. `park` checks `car != null` first. If a plate is already there, the method returns `"full"`. There is no assignment. If the field is empty, `car = plate` runs and the return is `"parked "` + plate + `" at "` + code.
+`Spot` holds a `code` and a `car` field that starts as `null` because the constructor leaves it unset, representing an empty spot. Calling `park` checks `car != null` first: if a car is already parked, it returns `"full"` without touching `car`; otherwise it assigns `car = plate` and returns `"parked " + plate + " at " + code`.
 
-`main` parks `KA01AB1234` first. The line is `parked KA01AB1234 at A1`. Then it parks `KA02CD5678`. The field is not null, so the line is `full`. The second plate never entered the field. `A1` still holds `KA01AB1234`. Overwrite is refused because two plates on one spot leave `leave` unable to say which car is outside. The invariant lives in one field: `null`, or one plate. A third state, such as a list of two plates, does not exist in this class.
+In `main`, parking `KA01AB1234` first prints `parked KA01AB1234 at A1`, and then trying to park `KA02CD5678` sees `car != null` and prints `full` without overwriting `car`, so `A1` still holds `KA01AB1234`. Rejecting overwrites prevents `leave` from losing track of which car is actually in the bay, and the single `car` field guarantees only two states exist (`null` or one plate)—never a list of two plates.
 
-`full` is one status word. The code is not joined to that word. `full A1` and `busy` are two different phrases, and that split is not in this chapter. Both programs say `full` for a taken spot. One word exists so a caller does not hunt for a second meaning in the other file. `A1` appears on the successful park line, `parked KA01AB1234 at A1`. The refusal line is only `full`.
+Notice that `"full"` is a single status word without the spot code appended. Using consistent wording across both `Spot` and `Bay` (rather than mixing `"full A1"` and `"busy"`) ensures callers never have to guess between multiple refusal strings: the spot code `A1` appears on success (`parked KA01AB1234 at A1`), while refusal is simply `full`.
 
 ### Leave clears the field only when the plate matches
 
-`Bay` shows the leave rule, and `park` returns the same `full`. On an empty spot the return is `"parked "` + plate + `" at "` + code. The taken answer of both classes is one answer. `leave` makes two checks in one condition: `car == null` or `!car.equals(plate)`. Both return `"missing"`. The field does not change. On the right plate, `car = null` runs and the return is `"left "` + plate. `equals` looks at the letters. `==` looks at whether two string objects are the same object. Plates are text, so the check is `equals`.
+`Bay` adds the `leave` rule while keeping the exact same `park` behaviour and `"full"` response. Inside `leave`, one guard checks `car == null || !car.equals(plate)`: if the spot is empty or the plate does not match, it returns `"missing"` and leaves `car` untouched; if it matches, it sets `car = null` and returns `"left " + plate`. Because plates are strings, matching uses `equals` to compare characters rather than `==`, which only checks object identity.
 
-`main` first parks `MH12XY1001` on spot `B2`. Then it leaves with `MH99ZZ0000`. The letters do not match, so the line is `missing`. The field is still `MH12XY1001`. Then `MH12XY1002` parks. The field is not null, so the line is `full`. The second plate did not enter. Then the right plate leaves. The line is `left MH12XY1001`. The field is `null`. Then `MH12XY1002` parks, because the empty check passes. The line is `parked MH12XY1002 at B2`.
+In `main`, `B2` first parks `MH12XY1001`, then receives `leave("MH99ZZ0000")` and prints `missing` while keeping `MH12XY1001`. Trying to park `MH12XY1002` next prints `full` because the spot is still occupied. Once the matching plate leaves (`left MH12XY1001`), `car` resets to `null`, allowing `MH12XY1002` to park (`parked MH12XY1002 at B2`).
 
-After every call the rule is still true. After park there is one plate. After the wrong leave that same one plate remains. After `full` that same one plate remains, because there was no assignment. After the right leave there is no plate. The next park holds exactly one plate again. No call builds two plates, and no call sets a wrong plate to `null`.
+Notice how the invariant holds after every single call: after `park` there is one plate; after a mismatched `leave` or a `full` refusal that same plate remains; and after a valid `leave` the spot is empty again, ready for the next car. No sequence of calls can ever create two plates in one spot or let the wrong plate clear it.
 
 ### The spot owns the plate, not the lot
 
-If the lot writes a separate string "A1 free" while the spot's `car` holds a plate, the two facts can disagree. In this chapter the fact lives in the spot's field. The code is the spot's name, not the plate. Many spots can later be a map from code to spot. The rule does not move onto that map. Each spot checks its own `car`. The map only finds the spot. That growth comes later. One spot is enough here, because the invariant shows up on one object.
+If the lot maintained a separate string like `"A1 free"` while `Spot.car` held a plate, the two sources of truth could easily drift out of sync. Keeping the state directly inside each spot's `car` field avoids that split—even when a larger `ParkingLot` later indexes spots in a `Map<String, Spot>` by code, the map only locates the spot while each `Spot` still enforces its own invariant.
 
-Parking the same letters again is also `full`. The second `park` does not look at `equals`. It only looks at `null`. The first plate is still in the field, even when the second call has the same text. Only `leave` sets the field to `null`, and only when the letters match. That is why `full` is not an overwrite. It is a refusal.
+Even parking the exact same plate string twice returns `full`, because `park` only checks `car != null` rather than `equals`. Only a matching `leave` resets `car` to `null`, making `full` a strict refusal rather than an overwrite.
 
 | | Empty spot | Taken spot |
 | --- | --- | --- |

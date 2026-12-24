@@ -8,19 +8,19 @@ tags: [arrays, prefix-sum, rotation]
 
 ## Why it matters
 
-Array aap pehle bana chuke ho. Slot, index, aur `length` jaan liye hain. DSA mein array sirf storage nahi rehta. Usi line pe sawal aate hain. "Is range ka sum kya hai?" "Poori line ko ek kadam right khiska do." Dono sawal naya rule nahi maangte. Woh purane index ko tez aur safe banate hain.
+Aap array ke slot, index, aur `length` jaan chuke ho. DSA mein usi line par sawal aate hain—jaise kisi range ka sum nikalna ya line ko ek kadam right khiskana.
 
-Is chapter mein teen sawal hain. Prefix ek baar jod ke baad range subtraction kyun ban jaati hai? Right rotate mein last value pehle kyun bachani padti hai? Index kis disha mein chalna chahiye? Fixed size aur off-by-one in programs ko kahan kaat sakte hain?
+Is chapter mein teen sawal hain: prefix ke baad range sum subtraction kyun ban jaata hai, right rotate mein last value pehle kyun bachani padti hai, aur off-by-one bugs kahan aa sakte hain.
 
-Examples chhote hain. Pehla array `2, 1, 3, 4` hai. Prefix ka ant `10` hai. Index `1` se `3` tak ka sum `8` hai. Doosra array `1, 2, 3, 4` hai. Right by one ke baad woh `4, 1, 2, 3` banega. Program har slot print nahi karta. Jo line aaye, use poori line se milao. Beech ka number gayab nahi hota. Woh sirf print nahi hota.
+Pehla array `2, 1, 3, 4` hai (prefix `10`, index `1` se `3` ka sum `8`), aur doosra `1, 2, 3, 4` hai jo right rotate ke baad `4, 1, 2, 3` banega. Jo slots print nahi hote woh gayab nahi hote, bas dikhte nahi.
 
 ## Definition
 
-Array slots ki fixed line hai. English term array hai. Index `0` pehli slot hai. Aakhri legal index `length - 1` hai.
+Array slots ki ek fixed line hai, jahan index `0` pehli slot aur `length - 1` aakhri legal index hai.
 
-Index `i` pe prefix, `0` se `i` tak ka total hai, dono ends samet. Right rotation by one aakhri value ko index `0` pe laata hai. Baaki ek step right khiskte hain. Kadane ka running sum woh best contiguous stretch hai jo isi index pe khatam hota hai.
+Index `i` par prefix, `0` se `i` tak ka total hota hai (dono ends samet). Right rotation by one aakhri value ko index `0` par laata hai aur baaki sabko ek step right khiskata hai, jabki Kadane ka running sum woh best contiguous stretch rakhta hai jo isi index par khatam hota hai.
 
-Chhota example: `{2, 1, 3}` ka prefix `{2, 3, 6}` hai. Index `1` se `2` ka sum `6 - 2` hai, yaani `4`. `2` range se pehle ka total hai.
+Chhota example: `{2, 1, 3}` ka prefix `{2, 3, 6}` hai, isliye index `1` se `2` ka sum `6 - 2 = 4` hai, jahan `2` range se pehle ka total hai.
 
 :::diagram
 title: Index 0 pehli slot hai
@@ -30,7 +30,7 @@ lane: [0] 4 | [1] 7 | [2] 3 | [3] 8 | [4] 5
 
 ## Example
 
-Brute matlab pehla slow tarika. Yahan brute har range ko naye loop se jodta hai, isliye line baar baar padhti hai. Better matlab aap steps gino. Prefix ek baar likho, phir har range ek subtraction hai. Optimal matlab tight family ka naam, jaise `O(1)` query jab array badalta nahi. Build `O(n)` hai. Doosra array sahi rotate hai, par extra space leta hai. Optimal in-place walk last value bacha ke end se chalta hai. Kadane ek pass mein best stretch rakhta hai.
+Brute matlab pehla slow tarika—yahan har range ko naye loop se jodna, jisse line baar baar padhni padti hai. Better matlab steps ginna: prefix ek baar `O(n)` mein banao, phir har range ek subtraction hai. Optimal matlab tight family ka naam bolna, jaise `O(1)` per query jab array badalta nahi. Isi tarah doosra array banana sahi rotate hai par extra space leta hai, jabki optimal in-place walk last value bacha ke end se chalta hai. Kadane ek hi pass mein best stretch rakhta hai.
 
 ### 1. Prefix sums
 
@@ -69,7 +69,7 @@ public class PrefixSum {
 
 ### 2. Rotate
 
-Right rotate by one ka matlab hai har value ek index aage chali jaaye. Aakhri slot front pe aa jaati hai. Array ki length nahi badalti. Sirf values ghoomti hain.
+Right rotate by one ka matlab hai har value ek index aage khisak jaaye aur aakhri slot ki value front par aa jaaye. Array ki length nahi badalti, sirf values ghoomti hain.
 
 #### 2.2 Index movement
 
@@ -104,27 +104,20 @@ public class RotateRight {
 
 #### 4.1 The running sum
 
-Ungli se chalo.
+Ungli rakh ke step by step chalo:
 
-`1` aata hai. `-2 + 1` hai `-1`. Akela `1` bada hai. `cur` ban ke `1`. `best` bhi `1`. Purana negative hissa chhoot gaya.
+- `1` aata hai: `-2 + 1 = -1`, par akela `1` bada hai, isliye `cur` aur `best` dono `1` ho jaate hain.
+- `-3` aata hai: `1 + -3 = -2`, jo `-3` se bada hai, isliye `cur = -2` aur `best = 1`.
+- `4` aata hai: `-2 + 4 = 2`, par akela `4` bada hai, isliye `cur` aur `best` dono `4` ban jaate hain.
+- `-1` aata hai: `4 + -1 = 3`, isliye hissa chalta rehta hai (`cur = 3`, `best = 4`).
+- `2` aur `1` aate hain: `cur` aur `best` pehle `5` aur phir `6` ho jaate hain (window `4, -1, 2, 1`).
+- `-5` aur `4` aate hain: `cur` `1` aur `5` tak jaata hai par `6` se chhota rehta hai, isliye `6` final jawab hai.
 
-`-3` aata hai. `1 + -3` hai `-2`. Akela `-3` usse chhota hai. `cur` ban ke `-2`. `best` `1` pe rukta hai.
-
-`4` aata hai. `-2 + 4` hai `2`. Akela `4` bada hai. `cur` ban ke `4`. `best` ban ke `4`. Naya hissa yahin se shuru hua.
-
-`-1` aata hai. `4 + -1` hai `3`. Akela `-1` chhota hai, isliye hissa toota nahi. `cur` hai `3`. `best` abhi `4` hai.
-
-`2` aata hai. `3 + 2` hai `5`. `cur` aur `best` dono `5`.
-
-`1` aata hai. `5 + 1` hai `6`. `cur` aur `best` dono `6`. Yeh window `4, -1, 2, 1` hai.
-
-`4` aata hai. `1 + 4` hai `5`. `cur` hai `5`. `best` `6` se chhota hai, isliye `6` hi rehta hai.
-
-Khali array is method ke liye allowed nahi hai. `a[0]` padhte hi program gir jaayega. Caller ko pehle length check karni chahiye. Ek element pe loop chalti hi nahi. Woh element hi best hai, chahe woh negative ho.
+Khali array par `a[0]` crash karega, isliye pehle length check karo. Ek element par loop nahi chalta aur wahi element best hota hai.
 
 #### 4.2 All negative, and a zero
 
-Teesra sample `{0}` hai. Loop nahi chalti. Print `0` hai. Zero ek valid subarray hai. Woh na to positive window ko har baar beat karta hai, na all-negative rule ko todta hai.
+Teesra sample `{0}` hai, jahan loop nahi chalta aur output `0` aata hai—zero ek valid subarray hai.
 
 ```java KadaneDemo.java run
 public class KadaneDemo {
@@ -158,7 +151,7 @@ public class KadaneDemo {
 
 ## Dry run
 
-2, 1, 3, 4 se shuru karo. Prefix slot 0 hai 2. Slot 1 hai 3. Slot 2 hai 6. Slot 3 hai 10, yahi pehli line hai. Index 1 se 3 tak ka range 10 minus prefix 0 hai, yaani 8, aur 1 + 3 + 4 bhi 8 hai. Rotate sample 1, 2, 3, 4 hai. 4 bachaao, phir peeche chalo: line 4, 1, 2, 3 ban jaati hai. Program index 0, 1, aur 3 print karta hai, isliye 4, phir 1, phir 3 dikhta hai. Chhupa index 2 hai 2. Kadane {-2, 1, -3, 4, -1, 2, 1, -5, 4} pe stretch 4 + -1 + 2 + 1 = 6 rakhta hai. Sab negative {-3, -1, -2} pe -1 rehta hai. Akela 0, 0 print karta hai.
+`2, 1, 3, 4` se shuru karo: prefix slots `2`, `3`, `6`, aur `10` bante hain, isliye pehli line `10` print hoti hai, aur index `1` se `3` tak ka sum `10 - 2 = 8` aata hai (jo `1 + 3 + 4` ke barabar hai). Rotate sample `1, 2, 3, 4` hai, jahan `4` bachakar peeche chalne se array `4, 1, 2, 3` ban jaata hai; program index `0`, `1`, aur `3` print karta hai isliye `4`, `1`, aur `3` dikhte hain jabki index `2` par `2` chhupa rehta hai. Kadane `{-2, 1, -3, 4, -1, 2, 1, -5, 4}` par `4 + -1 + 2 + 1 = 6` rakhta hai, `{-3, -1, -2}` par `-1` deta hai, aur `{0}` par `0` print karta hai.
 
 ## Common mistakes
 

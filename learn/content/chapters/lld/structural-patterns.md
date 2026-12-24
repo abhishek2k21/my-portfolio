@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-Purana till paise nahi, seedha rupees maangta hai, aur naya caller paise bhejta hai. Till ko dubara likhoge to purane caller tootenge jo pehle se rupees dete hain. Wrap alag sawal hai: shirt ki class ko chhue bina price badhani hai. Interviewer yeh poochta hai ki wrap shirt ka subclass kyun nahi hai. Asli job mein purani API ke aage ek chhoti class khadi hoti hai, aur purani file band rehti hai.
+Purana till paise nahi, seedha rupees maangta hai, jabki naya caller paise bhejta hai. Till ko dubara likhoge to woh purane callers toot jaayenge jo pehle se rupees bhejte hain. Wrap ek alag sawaal hai: shirt class ko chhue bina uski price badhani hai. Interviewer aksar poochta hai ki wrap ko shirt ka subclass kyun nahi banaya gaya. Asli job mein purani API ke aage ek chhoti wrapper class khadi kar di jaati hai, aur purani file bilkul band rehti hai.
 
 ## Definition
 
-Structural pattern nayi class ko purane object ke aage rakhta hai, taaki purani class edit na ho. English term structural pattern hai. Adapter do method shapes ke beech convert karta hai. Decorator wahi interface rakhta hai aur extra kaam jodta hai.
+Structural pattern ek nayi class ko purane object ke aage rakhta hai, taaki purani class edit na karni pade—English mein inhe structural patterns kehte hain. Adapter do alag method shapes ya units ke beech convert karta hai, jabki decorator wahi interface rakhte hue upar se extra kaam jod deta hai.
 
-Chhota example: `250` paise `rupees 2` bante hain. `99` paise `rupees 0` bante hain, kyunki integer division remainder gira deta hai. Shirt `800` hai. Wrap ke baad `shirt+wrap 840` hai.
+Chhota example: `250` paise `rupees 2` bante hain, `99` paise `rupees 0` bante hain kyunki integer division remainder hata deta hai, aur `800` ki shirt par wrap lagne ke baad `shirt+wrap 840` print hota hai.
 
 ## How it works
 
 ### Adapter units badalta hai, till nahi
 
-`LegacyTill.collectRupees` jo rupees aaye wahi return karta hai. Woh paise nahi jaanta. `PaisePay` naya interface hai. `pay` paise leta hai aur string deta hai. `TillAdapter` till ko field mein rakhta hai. `pay` pehle `paise / 100` karta hai, phir `till.collectRupees` call karta hai, phir `"rupees "` jodta hai.
+`LegacyTill.collectRupees` jo rupees milte hain wahi return karta hai, aur use paise ki koi jaankari nahi hai. `PaisePay` naya interface hai jiska `pay(int paise)` method paise lekar string return karta hai. `TillAdapter` till ko ek field mein rakhta hai: `pay` pehle `paise / 100` nikalta hai, phir `till.collectRupees` call karta hai, aur aage `"rupees "` jod deta hai.
 
-`250 / 100` integer division mein `2` hai. Remainder `50` gir jaata hai. `99 / 100` `0` hai, kyunki `99` `100` se chhota hai. Java positive integers pe remainder ko neeche ki taraf nahi, zero ki taraf kaat-ti hai. Yahan dono positive hain, isliye `99` ek rupee nahi banta. Round up chahiye hota to `50` jod kar divide karte. Yeh file woh nahi karti. `99` ka print `rupees 0` hai. Galat ummeed `rupees 1` hai.
+Integer division mein `250 / 100` `2` deta hai aur remainder `50` gir jaata hai, jabki `99 / 100` `0` deta hai kyunki `99`, `100` se chhota hai. Java positive integers par decimal part ko seedha truncate kar deta hai, isliye `99` paise round up hokar ek rupee nahi banta (round up karne ke liye divide se pehle `50` jodna padta, jo yeh code nahi karta)—isliye `99` ka output `rupees 0` aata hai, `rupees 1` nahi.
 
-Adapter isliye hai kyunki doosri class ka contract alag hai. Purana method `collectRupees(int rupees)` hai. Naya method `pay(int paise)` hai. Caller naya interface pakadta hai: `PaisePay pay = new TillAdapter(new LegacyTill())`. Till ki file mein paise ka shabd nahi aata. Naye caller ko `/ 100` har jagah nahi likhna. Conversion ek class mein hai. Till ko edit karoge to jo purana code `collectRupees(2)` likhta hai, woh achanak paise samajh baithega aur `2` ko `2` paise maan lega. Adapter dono duniya ko alag rakhta hai.
+Adapter isliye zaroori hai kyunki dono classes ka contract alag hai: purana method `collectRupees(int rupees)` hai aur naya `pay(int paise)`. Caller naye interface se baat karta hai (`PaisePay pay = new TillAdapter(new LegacyTill())`), jisse till ki file mein paise ka zikr nahi aata aur har jagah `/ 100` nahi likhna padta. Agar aap till ko hi edit kar dein, to purana code jo `collectRupees(2)` bhejta hai uske `2` ko galti se `2` paise maan liya jaayega—adapter dono contracts ko alag aur safe rakhta hai.
 
 ### Decorator subclass nahi, wrapper hai
 
-`PricedItem` `price()` aur `label()` maangta hai. `PlainShirt` `800` aur `shirt` deta hai. `WrapFee` andar ek `PricedItem` rakhta hai. `price` `inner.price() + 40` hai. `label` `inner.label() + "+wrap"` hai. Shirt class mein `40` kahin nahi hai. Wrap class mein `800` kahin nahi hai. `800` shirt se aata hai, `40` wrap se.
+`PricedItem` `price()` aur `label()` maangta hai, jismein `PlainShirt` `800` aur `"shirt"` return karta hai. `WrapFee` bhi `PricedItem` implement karta hai aur andar ek `PricedItem` rakhta hai: `price()` `inner.price() + 40` aur `label()` `inner.label() + "+wrap"` return karta hai. Shirt class mein `40` kahin nahi hai aur wrap class mein `800` kahin nahi—`800` shirt se aata hai aur `40` wrap se.
 
-`main` pehle plain shirt print karta hai: `shirt 800`. Phir `new WrapFee(plain)` print karta hai: `shirt+wrap 840`. `840` `800 + 40` hai. Wrap ne `800` replace nahi kiya. Usne joda. Plain variable ab bhi `800` dikhata hai, kyunki wrap alag object hai. Andar wahi shirt hai.
+`main` pehle plain shirt print karta hai (`shirt 800`), aur phir `new WrapFee(plain)` print karta hai (`shirt+wrap 840`). Wrap ne `800` ko replace nahi kiya balki usmein `40` joda, aur `plain` variable ab bhi `800` hi dikhata hai kyunki wrap ek alag outer object hai jiske andar wahi shirt rakhi hai.
 
-Subclass se yeh isliye nahi banta kyunki doosra extra, jaise gift aur express, shirt ki nayi child class maangega, phir dono extras ke liye teesri child. Wrapper same interface hai. Doosra wrap `new WrapFee` ko phir se wrap kar sakta hai. Yeh file ek baar wrap karti hai. Shape wahi hai: bahar wala object andar wale se poochhta hai, phir apna hissa jodta hai. Shirt ko pata nahi ki use wrap kiya gaya.
+Subclass banana yahan isliye galat hai kyunki doosra extra (jaise express delivery) aate hi shirt ki ek aur child class banani padegi, aur dono extras saath chahiye hon to teesri class. Kyunki `WrapFee` wahi `PricedItem` interface implement karta hai, isliye ek aur decorator `new WrapFee(plain)` ko phir se wrap kar sakta hai. Yeh file sirf ek baar wrap karti hai, par pattern bilkul same rehta hai: bahar wala object andar wale se poochkar apna hissa jod deta hai, aur shirt ko pata bhi nahi chalta ki use wrap kiya gaya hai.
 
-### Dono wrap hain, kaam alag hai
+### Dono aage baithte hain, par kaam alag hai
 
-Adapter caller ka interface badalta hai. `PaisePay` aur `LegacyTill` same method nahi hain. Decorator caller ka interface nahi badalta. Plain shirt aur wrap dono `PricedItem` hain. Caller `price()` aur `label()` dono pe call karta hai. Is farak se tool chunta hai. Units ya method ka naam badalna ho to adapter. Same methods pe extra fee ya extra shabd jodna ho to decorator.
+Adapter caller ko dikhne wala interface badalta hai, kyunki `PaisePay` aur `LegacyTill` ka method signature alag hai. Decorator caller ka interface nahi badalta: plain shirt aur wrap dono `PricedItem` hain aur dono par `price()` aur `label()` hi call hota hai. Isi farq se decide hota hai ki kaun sa pattern use karna hai—jab unit ya method ka naam badalna ho to adapter chuno, aur jab wahi methods rakhte hue extra fee ya label jodna ho to decorator chuno.
 
-Adapter ke andar conversion ek number hai, `100`. Decorator ke andar extra ek number hai, `40`. Dono numbers class mein likhe hain, caller mein nahi. Caller `250` aur `99` bhejta hai, ya shirt pakadta hai. Rule badle to ek class badalti hai.
+Adapter ke andar conversion `100` par aur decorator ke andar extra fee `40` par likhi hai—callers bas `250`, `99`, ya shirt pass karte hain, isliye rule badalne par sirf ek hi class edit hoti hai.
 
 | | Adapter | Decorator |
 | --- | --- | --- |

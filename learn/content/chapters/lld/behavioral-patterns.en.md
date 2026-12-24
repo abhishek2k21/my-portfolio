@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-An `if` on the vehicle inside the trip opens the old file for every new ride. The fare number is not a field of the trip, and it is a separate plan you can swap. The other shape is the observer: one drop, many listeners, and the drop does not know the class name of the inbox or the banner. An interviewer asks why a third listener does not edit `drop`. Where you'll see this in a real job: a new fare plan is one class, and a new listener is one `add` on the list.
+Putting an `if` on the vehicle type inside `TripQuote` forces you to open and edit the trip class for every new ride. The fare calculation is not a fixed property of the trip—it is an interchangeable plan you can swap. Observer solves the opposite problem: a single event notifies many listeners without the emitter knowing the concrete class names of the inbox or banner. Interviewers often ask why adding a third listener does not require editing `drop`. In real production code, a new fare plan is one new class, and a new listener is just one `subscribe` call on a list.
 
 ## Definition
 
-A behavioral pattern keeps a changing action in its own object. The English term is behavioral pattern. A strategy is one slot you replace, and the owner takes one answer. An observer is a list of listeners. One event tells all of them, and nobody asks for a single return.
+Behavioral patterns encapsulate a changing action or communication rule in its own object. A strategy provides a single swappable slot where the owner delegates work and receives one result, whereas an observer maintains a list of listeners so one event notifies all of them without expecting a return value.
 
-Tiny example: the same 4 km prints `bike 30`, then `auto 52`. One `drop("Show-12")` prints `inbox Show-12` and `banner Show-12`.
+As a quick example, the same 4 km trip prints `bike 30` and then `auto 52`, while a single `drop("Show-12")` prints `inbox Show-12` and `banner Show-12`.
 
 ## How it works
 
 ### The plan is not inside the trip
 
-`FarePlan` asks for `cost(int km)`. `BikePlan` returns `10 + 5 * km`. `AutoPlan` returns `20 + 8 * km`. `TripQuote` holds one `FarePlan`. `quote` is only `plan.cost(km)`. `setPlan` replaces that field. `main` builds one trip with the bike plan. `quote(4)` is `10 + 20`, which is `30`. Then `setPlan(new AutoPlan())`. The same trip, the same `4`. `20 + 32` is `52`. The print is `bike 30` then `auto 52`.
+`FarePlan` defines `cost(int km)`: `BikePlan` returns `10 + 5 * km` and `AutoPlan` returns `20 + 8 * km`. `TripQuote` holds a single `FarePlan` field, `quote(int km)` delegates to `plan.cost(km)`, and `setPlan` swaps the active plan. In `main`, the trip starts with `BikePlan` so `quote(4)` returns `30` (`10 + 20`), and after calling `setPlan(new AutoPlan())` on the exact same trip, `quote(4)` returns `52` (`20 + 32`).
 
-The numbers are not on the trip because the vehicle changes and the trip does not. If `10` and `5` were also fields of the trip and also the body of the plan, one edit would be needed in two places and the two could disagree. The plan owns the formula. The trip only passes kilometres and takes a number.
+The rate numbers live in the plan rather than on `TripQuote` because the vehicle changes while the trip does not. Storing `10` and `5` both as trip fields and inside the plan would force every rate change to happen in two places that could drift out of sync. Instead, the plan owns the formula while the trip simply passes kilometres and receives the result.
 
-A subclass of `TripQuote` for every vehicle is the wrong tool. A subclass copies the rest of the trip, such as distance or rider, along with every fare rule. Strategy leaves one trip in place and changes the rule. `setPlan` is that same object. A new vehicle is a new class that implements `FarePlan`. The source of `quote` does not open.
+Creating a subclass of `TripQuote` for every vehicle is the wrong approach because each subclass duplicates the rest of the trip's state (such as distance or rider) alongside every fare rule. Strategy keeps a single `TripQuote` object and swaps only the rule via `setPlan`, so adding a new vehicle means writing a new `FarePlan` implementation without touching `quote`.
 
 ### One drop, in list order
 
-`FanNote` asks for `onDrop(String show)`. `InboxNote` prints `inbox ` plus the show. `BannerNote` prints `banner ` plus the show. `ShowCatalog` holds a `List<FanNote>`. `subscribe` does `add`. `drop` loops the list and calls `onDrop` on each fan. `main` subscribes the inbox first, then the banner, then `drop("Show-12")`. The first line is `inbox Show-12`. The second is `banner Show-12`.
+`FanNote` defines `onDrop(String show)`: `InboxNote` prints `"inbox " + show`, and `BannerNote` prints `"banner " + show`. `ShowCatalog` keeps a `List<FanNote>`, adds listeners via `subscribe`, and iterates through them in `drop` to call `onDrop`. In `main`, subscribing the inbox first and the banner second before calling `drop("Show-12")` prints `inbox Show-12` followed by `banner Show-12`.
 
-The order is the subscribe order, not a hidden order. `ArrayList` keeps insertion order. `HashSet` does not promise that, so this code uses a list. The output fence wants fixed lines. The collection has to give the order in which `subscribe` happened. A third listener is `fans.add`. The body of `drop` does not contain a class name. The catalog does not `new` an `InboxNote` or a `BannerNote`. It knows only the interface. One listener does not call the other. Both heard the same id, separately.
+The output order matches the exact order in which listeners subscribed—`ArrayList` preserves insertion order, whereas a `HashSet` would not guarantee deterministic output lines. Adding a third listener only requires calling `subscribe`, because `drop` contains no concrete class names and never instantiates `InboxNote` or `BannerNote`. Each listener receives the same show id independently without calling the others.
 
-`drop` does not collect a return. `onDrop` is `void`. The catalog does not know what the listener did, only that the call happened. If you want a number back, this list does not give one. Strategy returns a number. Observer delivers a notice.
+Notice that `drop` collects no return values because `onDrop` returns `void`. `ShowCatalog` only knows that each listener was notified, not what it did with the event. If you need a computed value back, use Strategy; if you need to broadcast a notification, use Observer.
 
 ### One slot, or the whole list
 
-In a strategy the collaborator is one. You replace it. In an observer the collaborators are many. You send one id to all of them. The trip needs one fare, not the average of two. That is why the slot is there. The show must reach every subscriber. That is why the list is there. The wrong tool asks the opposite question: a list for the fare forces `quote` to choose which plan runs, and a single listener for the drop means the banner never hears it.
+Strategy holds one collaborator that you swap out because a trip needs a single fare, not an average of several plans. Observer holds many collaborators because every subscriber must receive the same show drop. Picking the wrong pattern causes immediate friction: using a list for fares would force `quote` to decide which plan wins, while keeping a single listener for drops would leave the banner silent.
 
-Do not keep the fare numbers both in the trip and in the plan. Do not turn the show into concrete calls `inbox.onDrop` and `banner.onDrop`. Those calls would teach `drop` the names of those classes. A new listener would then be an edit of `drop`, not a `subscribe`.
+Never duplicate fare constants in both the trip and the plan, and never replace the observer loop with hardcoded calls like `inbox.onDrop` and `banner.onDrop`. Hardcoding those calls couples `drop` to concrete classes, turning every new listener into an edit of `drop` instead of a simple `subscribe`.
 
 | | Strategy | Observer |
 | --- | --- | --- |

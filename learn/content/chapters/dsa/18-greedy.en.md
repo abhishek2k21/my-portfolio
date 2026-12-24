@@ -8,62 +8,25 @@ tags: [greedy, activity, coins]
 
 ## Why it matters
 
-Greedy is a local rule.
-You take the best choice right now.
-You do not go back and change that choice.
-The next step uses the same rule.
-The rule works only when this local choice does not spoil the best answer later.
-Each problem has its own rule.
-"Always take the largest" is not the whole meaning of greedy.
+Greedy is a local rule: you take the best choice right now and never go back to change it, applying the same rule at the next step. This works only when the local choice does not spoil the optimal answer later. Each problem has its own rule, so "always take the largest" is not the whole meaning of greedy.
 
-This chapter has two programs.
-The first program is meetings.
-The meetings are already sorted by end time.
-The pairs are `(1,3)`, `(2,4)`, `(3,5)`, and `(5,7)`.
-Take the meeting that finishes first.
-Then take the next meeting that starts at that end or after it.
-Three meetings fit.
-The print is `3`.
+This chapter has two programs. The first schedules meetings that are already sorted by end time: `(1,3)`, `(2,4)`, `(3,5)`, and `(5,7)`. You take the meeting that finishes first, then the next one that starts at or after that end time, which fits three meetings and prints `3`.
 
-The second program builds an amount from coins.
-The coins are `10`, `5`, and `1`.
-The amount is `16`.
-The largest coin comes first.
-Three coins are used.
-They are `10 + 5 + 1`.
-The leftover amount is `0`.
+The second program builds amount `16` from coins `10`, `5`, and `1`, picking the largest coin first. It uses three coins (`10 + 5 + 1`) and leaves `0`.
 
-Where you'll see this in a real job: take the job that frees a shared slot first, and do not swap that choice later.
+Where you'll see this in a real job: pick the task that frees a shared resource earliest, and do not swap that choice later.
 
 ## Definition
 
-Greedy picks the best local choice.
-It does not go back.
-The English term is greedy choice.
-Activity selection walks by finishing time.
-The next start may equal the previous finish, or come after it.
-On this coin set, the coin pick takes as many of the largest coin as it can.
-A tiny example is the amount `16`.
-One `10`, one `5`, and one `1` are enough.
+Greedy picks the best local choice without backtracking—known as the greedy choice property. Activity selection walks in finishing-time order, where the next start may equal or follow the previous finish. On this coin set, the algorithm takes as many of the largest coin as possible; for amount `16`, one `10`, one `5`, and one `1` are enough.
 
 ## Example
 
-Brute force tries every subset.
-That means every subset of meetings, or every mix of coins.
-A large input blows up.
+Brute force tries every subset of meetings or every combination of coins, which blows up on large inputs.
 
-The better activity sort is by end time.
-It is not a sort by start time or by length.
-One scan is enough after that sort.
+A better approach sorts activities by end time rather than start time or length, so one scan is enough afterward.
 
-The optimal scan takes the first meeting.
-Then it takes each later meeting that does not overlap.
-On these coins the optimal count is the greedy count.
-Each larger coin is a multiple of the next coin.
-`10` is a multiple of `5`, and `5` is a multiple of `1`.
-That fact is not true for every coin set.
-Greedy needs a proof.
-It is not a habit.
+The optimal scan takes the first meeting and then each non-overlapping meeting after it. On these coins, the optimal count matches the greedy count because each larger coin is a multiple of the next (`10` is a multiple of `5`, and `5` is a multiple of `1`). That property does not hold for every coin set, which is why greedy requires a proof, not just a habit.
 
 #### 1.2 The rule must be safe
 
@@ -71,41 +34,17 @@ It is not a habit.
 
 #### 2.1 Sort by end time
 
-The first meeting is `(1,3)`.
-After the sort, it finishes first.
-That is why the code takes it first.
-`(2,4)` finishes later.
-If you take it first, the room stays busy until `4`.
-`(3,5)` then collides with it.
-The choice that finishes early leaves room for the other two.
-Earliest start is not safe here, because a meeting can start early and still run for a long time.
+The first meeting `(1,3)` finishes earliest after sorting, so the code picks it first. `(2,4)` finishes later; picking it would keep the room busy until `4` and collide with `(3,5)`. Picking the earliest finish leaves room for the other two, whereas earliest start is unsafe because a meeting can start early and run for a long time.
 
 #### 2.2 Next start
 
-The trace is this.
-`count = 1`.
-`end = 3`.
-The first meeting `(1,3)` was chosen before the loop.
+Before the loop starts, the first meeting `(1,3)` is chosen, so `count = 1` and `end = 3`.
 
-The start of `(2,4)` is `2`.
-`2 >= 3` is false.
-It starts inside the first meeting.
-Skip it.
-`end` stays `3`.
+Next, `(2,4)` starts at `2`; since `2 >= 3` is false, it overlaps with the first meeting, so we skip it and `end` stays `3`.
 
-The start of `(3,5)` is `3`.
-`3 >= 3` is true.
-Take it.
-`count` is now `2`.
-`end` is now `5`.
+Then `(3,5)` starts at `3`; `3 >= 3` is true, so we take it, updating `count` to `2` and `end` to `5`.
 
-The start of `(5,7)` is `5`.
-`5 >= 5` is true.
-Take it.
-`count` is now `3`.
-`end` is now `7`.
-`>=` takes the meeting that starts on the previous end.
-With `>`, `(3,5)` would fall out.
+Finally, `(5,7)` starts at `5`; `5 >= 5` is true, so we take it as well, making `count` `3` and `end` `7`. Using `>=` accepts a meeting that starts right when the previous one ends, whereas `>` would drop `(3,5)`.
 
 ```java ActivityPick.java run
 public class ActivityPick {
@@ -133,35 +72,11 @@ public class ActivityPick {
 
 #### 3.1 Largest coin first
 
-`CoinGreedy` builds the amount `16` from the coins `10`, `5`, and `1`.
-The array order is the rule, and the large coin is written first.
-If you write `1` first, the loop fills the whole amount with ones.
-That uses sixteen coins.
-`10` never gets used.
-That is why the order is large to small.
+`CoinGreedy` builds `16` from coins `10`, `5`, and `1`, where the array order—largest coin first—is the rule. If `1` were placed first, the loop would fill the entire amount with sixteen `1` coins and never touch `10`, which is why the array goes from large to small.
 
-The trace is this.
-`used = 0`.
-`amount = 16`.
+Starting with `used = 0` and `amount = 16`, coin `10` gives `16 / 10 = 1`, so `used` becomes `1` and `6` is left over. Coin `5` gives `6 / 5 = 1`, bringing `used` to `2` with `1` left over. Coin `1` gives `1 / 1 = 1`, making `used` `3` and leaving `0`.
 
-On coin `10`, `16 / 10 = 1`.
-`used` is now `1`.
-The leftover is `6`.
-
-On coin `5`, `6 / 5 = 1`.
-`used` is now `2`.
-The leftover is `1`.
-
-On coin `1`, `1 / 1 = 1`.
-`used` is now `3`.
-The leftover is `0`.
-
-The print of `used` is `3`, and the remaining `amount` is `0`.
-The three coins are `10 + 5 + 1`.
-`16` cannot be made with two coins.
-`10 + 5` is `15`.
-`10 + 10` is `20`.
-This set has no mix with fewer than three coins.
+The program prints `3` for `used` and `0` for the remaining `amount`, using `10 + 5 + 1`. You cannot make `16` with fewer than three coins from this set, since `10 + 5 = 15` and `10 + 10 = 20`.
 
 #### 3.2 This coin set is safe
 
@@ -189,17 +104,9 @@ public class CoinGreedy {
 0
 ```
 
-In activities, the early finish is the first choice.
-In coins, the large coin is the first choice.
-The problem tells you the direction of the rule.
+In activities, the earliest finish comes first; in coins, the largest coin comes first—the problem itself tells you which direction the rule takes.
 
-Look at coins `4`, `3`, and `1` with amount `6`.
-Largest-first takes one `4` and two `1` coins.
-Two `3` coins are better.
-On that set the greedy count is worse.
-On `10`, `5`, and `1` this gap does not appear.
-Each larger coin is a multiple of the next.
-That is why the greedy count is the optimal count here.
+Consider coins `4`, `3`, and `1` for amount `6`: largest-first picks one `4` and two `1` coins, even though two `3` coins are better. That gap does not happen on `10`, `5`, and `1` because each larger coin is a multiple of the next, making the greedy count optimal here.
 
 ## Dry run
 

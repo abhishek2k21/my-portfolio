@@ -8,15 +8,15 @@ tags: [stack, parentheses, next-greater]
 
 ## Why it matters
 
-Stack beech se nahi khulta. Aap ek hi end pe add karte ho. Aap usi end se remove karte ho.
+Stack beech se nahi khulta: aap ek hi end par add karte ho aur usi end se remove karte ho.
 
-Plates ka dher yahi rule dikhata hai. Nayi plate upar rakho. Plate usi upar se uthao. Beech ki plate tab tak nahi nikalta jab tak upar ki plates na hatt jaayein. Is rule ka naam last in, first out hai.
+Plates ka dher bhi yahi rule dikhata hai—nayi plate upar rakho aur plate usi upar se uthao, jabki beech ki plate tab tak nahi nikalti jab tak upar ki plates na hatt jaayein. Is rule ka naam last in, first out (LIFO) hai.
 
-`push` upar rakhta hai. `pop` upar se hatata hai. `peek` upar dekhta hai, use hataye bina.
+`push` upar value rakhta hai, `pop` upar se hatata hai, aur `peek` upar dekhta hai bina hataye.
 
-Teen sawal yeh hain. Parentheses mein `(` push kyun hota hai aur `)` pop kyun hota hai? Next greater right se scan kyun hota hai, aur chhote candidates kyun girte hain? Khali stack do programs mein do alag matlab kyun rakhta hai?
+Teen sawal yeh hain: parentheses mein `(` push aur `)` pop kyun hota hai, next greater right se scan kyun karta hai aur chhote candidates kyun girte hain, aur khali stack dono programs mein do alag matlab kyun rakhta hai.
 
-`(())` mein har open ka close milta hai. End pe stack khali hai, isliye print `true` hai. `(()` mein ek `(` reh jaata hai, isliye print `false` hai. Array `2, 1, 3` hai. Jawab `3`, `3`, aur `-1` hai.
+`(())` mein har open ko close milta hai aur ant mein stack khali rehta hai isliye `true` print hota hai, jabki `(()` mein ek `(` bach jaata hai isliye `false` aata hai. Array `2, 1, 3` ke answers `3`, `3`, aur `-1` hain.
 
 ## Definition
 
@@ -36,11 +36,9 @@ lane: bottom 1
 
 ## Example
 
-Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
+Brute matlab seedha tarika jo sahi jawab deta hai chahe slow ho ya extra jagah le—next greater ka brute har index se right ki taraf scan karta hai (`O(n²)`). Better aur optimal stack candidates ko decreasing order mein rakhta hai: current value badi ho to chhote candidates pop hote hain, isliye har index ek baar push aur ek baar pop hokar `O(n)` time aur `O(n)` extra space leta hai.
 
-Next greater ka brute har index se right ki taraf scan karta hai. Yeh O(n²) hai. Better aur optimal stack candidates ko decreasing order mein rakhta hai. Current value badi ho to chhote candidates pop hote hain. Har index ek baar push hota hai aur ek baar pop hota hai. Time O(n) hai. Stack ki extra space O(n) hai.
-
-Ek hi bracket kind pe counter kaam kar sakta hai. Mixed kinds ko opener stack pe chahiye. Yahi stack is check ka optimal tool hai.
+Ek hi bracket kind par counter kaam kar sakta hai, par mixed kinds ke liye opener ko stack par rakhna padta hai—isliye stack is check ka optimal tool hai.
 
 ### 1. Last in first out
 
@@ -48,9 +46,9 @@ Upar wali cheez pehle nikalti hai. Sabse baad wala `(` sabse pehle `)` se milna 
 
 #### 1.2 Parentheses
 
-`(())` pehle `(` push karta hai. Doosra `(` phir push hota hai. Stack pe do open hain. Upar wala naya hai. Pehla `)` pop karta hai. Ek `(` bachta hai. Doosra `)` phir pop karta hai. Stack khali hai. `isEmpty` `true` deta hai.
+`(())` mein pehla aur doosra `(` push hota hai jisse naya opener top par rehta hai; phir pehla `)` aur doosra `)` dono ko pop karte hain aur `isEmpty` `true` deta hai.
 
-`(()` do push se shuru hota hai. Ek `)` ek pop karta hai. Ek `(` reh jaata hai. String khatam hoti hai. `isEmpty` false hai. Beech mein crash nahi hua, kyunki close ke waqt open pada tha. Galti end ki bachi hui cheez hai.
+`(()` do push se shuru hota hai aur ek `)` ek pop karta hai, jisse string khatam hone par ek `(` bach jaata hai aur `isEmpty` `false` aata hai—beech mein crash nahi hua kyunki close ke liye open maujood tha, galti ant mein bacha hua open hai.
 
 ```java ValidParens.java run
 import java.util.ArrayDeque;
@@ -97,11 +95,7 @@ Array `2, 1, 3` hai. `2` ka next greater `3` hai. Beech ka `1` chhota hai, isliy
 
 #### 2.2 Drop smaller candidates
 
-Scan right se chalti hai. `3` pehle stack pe chadhata hai. Uska jawab `-1` hai, kyunki stack khali tha.
-
-Phir `1` aata hai. Top `3` hai. `3` bada hai, isliye `1` ka jawab `3` hai. `1` khud push ho jaata hai.
-
-Phir `2` aata hai. Top `1` hai. `1` chhota hai, isliye pop. Ab top `3` hai. `3` bada hai, isliye `2` ka jawab `3` hai. `peek` use hataye bina padhta hai. Jo chhota pop ho chuka, woh wapas nahi aata.
+Scan right se chalta hai: pehle `3` stack par chadhta hai aur uska jawab `-1` hota hai kyunki stack khali tha. Phir `1` aata hai aur top par `3` ko bada dekhkar apna jawab `3` rakhta hai aur khud push ho jaata hai. Phir `2` aata hai: top `1` chhota hai isliye pop hota hai, aur ab top `3` bada hai isliye `2` ka jawab `peek` se `3` milta hai. Jo chhota pop ho chuka, woh wapas nahi aata.
 
 ```java NextGreater.java run
 import java.util.ArrayDeque;
@@ -136,9 +130,9 @@ public class NextGreater {
 
 ## Dry run
 
-`(())` pe stack ke saath chalo. Opener push hota hai. Closer pop karta hai. End pe stack khali hai, isliye pehli line `true` hai. `(()` ek `(` chhod kar khatam hota hai, isliye doosri line `false` hai.
+`(())` par opener push aur closer pop hota hai, aur ant mein stack khali hone se pehli line `true` aati hai, jabki `(()` ek `(` chhodkar khatam hota hai isliye doosri line `false` aati hai.
 
-Next greater `2, 1, 3` pe right se chalta hai. `3` ka jawab `-1` hai. `1` ko `3` milta hai. `2` se pehle chhota `1` girta hai, phir `3` uska jawab banta hai. Printed lines `3`, `3`, `-1` hain. Khali stack pe `pop` failure hai, zero nahi.
+Next greater `2, 1, 3` par right se chalta hai: `3` ka jawab `-1` hai, `1` ko `3` milta hai, aur `2` se pehle chhota `1` pop hokar `3` uska bhi jawab banta hai—isliye `3`, `3`, `-1` print hote hain. Khali stack par `pop` failure hai, zero nahi.
 
 ## Common mistakes
 
@@ -258,7 +252,7 @@ false
 :::qa
 Stack last in first out kaise rakhta hai?
 ---
-`push` nayi cheez usi end pe rakhta hai jahan se `pop` hatata hai. Jo sabse baad aayi, woh sabse pehle jaati hai. Beech ki cheez tab tak nahi nikalta jab tak upar ki na hatt jaaye. Parentheses mein sabse naya `(` sabse pehle `)` se milna chahiye. Yeh files `ArrayDeque` use karti hain.
+`push` nayi cheez usi end par rakhta hai jahan se `pop` hatata hai, isliye jo sabse baad aayi woh sabse pehle jaati hai aur beech ki cheez tab tak nahi nikalti jab tak upar ki cheezein na hatt jaayein. Parentheses mein sabse naya `(` sabse pehle `)` se milna chahiye, aur yeh files `ArrayDeque` use karti hain.
 :::
 
 :::qa

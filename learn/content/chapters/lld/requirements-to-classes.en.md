@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-A requirement is one sentence. The design is the nouns and verbs in that sentence, not an empty class named Manager. A word such as `quickly` does not become a class, because it has neither a field nor a method. An interviewer asks for the first cut: which word is a class, which is a method, and which is a skip. Where you'll see this in a real job: a ticket exists when the noun has an id, a name, and a price, and a verb joins them into one line.
+Every requirement starts as a plain English sentence, and your design comes from the nouns and verbs in that sentence—not from an empty class named `Manager`. A word like `quickly` should never become a class because it holds neither data nor behaviour. Interviewers often ask for this first cut: which words become classes, which become methods, and which get skipped. In real design work, a ticket exists because the noun owns an id, a name, and a price, and a verb ties them together.
 
 ## Definition
 
-A noun that owns data becomes a class, and a verb that changes that data becomes a method. The English term for this cut is noun-verb analysis. A word that only says the manner, such as `quickly`, is a skip. No class is built for it.
+A noun that owns data becomes a class, and a verb that acts on that data becomes a method—a technique known as noun-verb analysis. Words that only describe manner, such as adverbs like `quickly`, are skipped and never turned into classes.
 
-Tiny example: `customer` is a class, `place` is a method, `quickly` is a skip, and `order` is a class. The ticket that gets built prints `order 12 idli 40`.
+As a quick example, `customer` and `order` become classes, `place` becomes a method, `quickly` is skipped, and the resulting ticket prints `order 12 idli 40`.
 
 ## How it works
 
 ### The job of the word comes before the class name
 
-`NounPick.kind` takes one word. `customer`, `restaurant`, `dish`, and `order` return `class`. `place`, `add`, and `cancel` return `method`. Everything else is `skip`. `main` runs four words: `customer`, `place`, `quickly`, `order`. The print is four lines: `customer class`, `place method`, `quickly skip`, `order class`.
+`NounPick.kind` classifies each word: `customer`, `restaurant`, `dish`, and `order` return `"class"`, `place`, `add`, and `cancel` return `"method"`, and everything else returns `"skip"`. Running `main` on `customer`, `place`, `quickly`, and `order` prints `customer class`, `place method`, `quickly skip`, and `order class`.
 
-`quickly` is a skip because it is an adverb. It says how fast the work happened. It stores nothing and changes nothing. A class for it would be an empty box: no field, no method. `restaurant` is a class in the list, and this `main` does not print it. The method is ready. The sample does not put that word in the array.
+`quickly` is skipped because it is an adverb—it describes how fast an action happens without storing state or performing work, so turning it into a class would leave an empty box with no fields or methods. Notice that `restaurant` is also recognized by `kind` even though `main` does not include it in the sample array.
 
-This first program only gives a label. It does not build an object. A wrong label makes the second program grab the wrong noun. The cut comes first, and `new` comes after. A word that is `skip` does not get a `new` at all.
+This first program only assigns labels without instantiating any objects. Getting the classification right first matters, because mislabeling a word leads to building the wrong classes later; any word marked `skip` never gets a `new` call.
 
 ### The fields are the ones in the sentence
 
-`PlateItem` has `name` and `price`. Both are `final`. In this sample they do not change after the plate is built. `FoodTicket` has an `id` and one `PlateItem`. `line` returns `"order "` plus the id, a space, the name, a space, and the price. `main` does `new PlateItem("idli", 40)`, then `new FoodTicket(12, plate)`. The print is `order 12 idli 40`.
+`PlateItem` holds two `final` fields—`name` and `price`—that stay fixed once constructed, while `FoodTicket` holds an `id` and a `PlateItem`. Calling `line()` formats `"order "` followed by the id, the dish name, and the price, so `new PlateItem("idli", 40)` paired with `new FoodTicket(12, plate)` prints `order 12 idli 40`.
 
-`id` is the identity of the order. `idli` is the name of the dish. `40` is the price. Price is not its own class, because `40` has no method. It is a field of `PlateItem`. If a tax rule arrives later, that is a separate class. In this sentence it is one number. The dish is a class because the name and the price stay together. The order is a class because the id knows that plate through one ticket.
+Here, `id` identifies the order, `idli` is the dish name, and `40` is the price. Price is not its own class because `40` has no behaviour of its own—it is simply a field on `PlateItem` (though a separate class would make sense later if tax or discount rules were added). Dish is a class because name and price travel together, and order is a class because `FoodTicket` links an id to that plate.
 
-`place` is a method label in the first program. In the second program it is `main` doing `new FoodTicket`. There is no method named `place` in this file. The work is the same: seat an order with a dish and a price. A customer object is not in the second file. The first file called `customer` a class. The second file shows the ticket. In an interview you can make the customer the owner of the ticket. Here the print is only the order line, so the fields show directly.
+Although `place` was labeled a method in the first program, the second program performs that action via `new FoodTicket` inside `main` rather than defining a separate `place` method, and it omits `Customer` so the ticket fields appear directly. In an interview, you can easily hang the ticket off a `Customer` class; here the goal is simply printing the order line.
 
 ### A verb is not a new noun
 
-If the next sentence says the kitchen accepts the order, `accept` is one more method. It is not a new noun. `kind` will call it `method` when the word is on the list. `cancel` is already a method. A new noun appears when new data appears, such as a separate payment that has its own id. One more action, with no new data, is one method on the old class.
+If the next requirement says the kitchen accepts the order, `accept` becomes another method on an existing class rather than a new noun—just like `cancel` is already a method. A new noun only appears when genuinely new data appears, such as a separate payment with its own id; adding another action on existing data just adds a method.
 
-Two verbs on one class split when their reasons to change differ. `line` only prints. If that same class also took a payment, the format and the money rule would stick in one file. The sample in this chapter is small enough that the ticket only builds a line. There is no payment here.
+You only split two verbs into separate classes when their reasons to change differ. For example, if `FoodTicket` both formatted receipts (`line()`) and processed payments, formatting and money rules would be coupled in one file. In this small chapter, the ticket only formats a line and handles no payments.
 
 | | Noun | Verb | Adverb |
 | --- | --- | --- | --- |

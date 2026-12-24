@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-Requirement ek sentence hai. Design us sentence ke nouns aur verbs hain, Manager naam ki khaali class nahi. `quickly` jaisa word class nahi banta, kyunki uske paas na field hai na method. Interviewer pehla kaat maangta hai: kaun sa word class hai, kaun sa method, kaun sa skip. Asli job mein ticket tab banti hai jab noun ke paas id, naam, aur price hon, aur verb unhe ek line mein jode.
+Har requirement ek simple sentence se shuru hoti hai, aur design us sentence ke nouns aur verbs se banta hai—`Manager` naam ki kisi khaali class se nahi. `quickly` jaisa word kabhi class nahi banta, kyunki uske paas na koi field hai aur na hi koi method. Interviewer aksar pehla breakdown poochta hai: kaun sa word class banega, kaun sa method, aur kaun sa skip hoga. Asli job mein ticket tab banti hai jab noun ke paas id, naam, aur price ho, aur verb unhe ek action mein jode.
 
 ## Definition
 
-Noun jiske paas data ho class banta hai, aur verb jo us data ko badle method banta hai. English mein is kaat ko noun-verb analysis kehte hain. Jo word sirf tarika bataye, jaise `quickly`, woh skip hai. Uske liye class nahi banti. Khaali naam wala box sentence khatam nahi karta.
+Jis noun ke paas apna data ho woh class banta hai, aur jo verb us data par kaam kare woh method banta hai—English mein is breakdown ko noun-verb analysis kehte hain. Jo words sirf kaam karne ka tarika batate hain (jaise `quickly` adverb), unhe skip kar diya jaata hai aur unke liye koi class nahi banti.
 
-Chhota example: `customer` class hai, `place` method hai, `quickly` skip hai, `order` class hai. Jo ticket banti hai uski line `order 12 idli 40` hai.
+Chhota example: `customer` aur `order` class bante hain, `place` method banta hai, `quickly` skip hota hai, aur jo ticket banti hai woh `order 12 idli 40` print karti hai.
 
 ## How it works
 
 ### Pehle word ka kaam, phir class ka naam
 
-`NounPick.kind` ek word leta hai. `customer`, `restaurant`, `dish`, aur `order` `class` return karte hain. `place`, `add`, aur `cancel` `method` return karte hain. Baaki sab `skip` hai. `main` chaar words chalaata hai: `customer`, `place`, `quickly`, `order`. Print char lines hain: `customer class`, `place method`, `quickly skip`, `order class`.
+`NounPick.kind` ek word lekar use classify karta hai: `customer`, `restaurant`, `dish`, aur `order` par `"class"`, `place`, `add`, aur `cancel` par `"method"`, aur baaki sab par `"skip"` return karta hai. `main` mein `customer`, `place`, `quickly`, aur `order` chalane par `customer class`, `place method`, `quickly skip`, aur `order class` print hota hai.
 
-`quickly` isliye skip hai kyunki woh adverb hai. Woh batata hai kaam kitni jaldi hua. Woh kuch store nahi karta aur kuch badalta nahi. Usse class banaoge to box khaali hoga: na field, na method. `restaurant` list mein class hai, lekin is `main` ne use print nahi kiya. Method tayyar hai. Sample us word ko array mein nahi daalta.
+`quickly` ko isliye skip kiya gaya kyunki woh ek adverb hai—woh bas yeh batata hai ki kaam kitni tezi se hua, aur na kuch store karta hai na kuch badalta hai. Uske liye class banane par sirf ek khaali box milega jismein na field hoga na method. Notice karo ki `restaurant` bhi `kind` ki list mein hai, bhale hi `main` ne use sample array mein print nahi kiya.
 
-Yeh pehla program sirf label deta hai. Woh object nahi banata. Label galat ho to doosra program galat noun pakdega. Isliye kaat pehle hai, `new` baad mein. Jo word `skip` hai uske liye `new` likhna hi nahi.
+Yeh pehla program sirf labels deta hai, koi object nahi banata. Pehle sahi classification zaroori hai, kyunki galat label dene par aage galat classes ban jaayengi; aur jo word `skip` mark ho uske liye kabhi `new` nahi likha jaata.
 
 ### Fields wahi hain jo sentence mein hain
 
-`PlateItem` ke paas `name` aur `price` hain. Dono `final` hain. Is sample mein plate banne ke baad badalte nahi. `FoodTicket` ke paas `id` aur ek `PlateItem` hai. `line` `"order "` + id + space + name + space + price return karti hai. `main` `new PlateItem("idli", 40)` karta hai, phir `new FoodTicket(12, plate)`. Print `order 12 idli 40` hai.
+`PlateItem` mein do `final` fields hain—`name` aur `price`—jo banne ke baad nahi badalte, jabki `FoodTicket` mein ek `id` aur ek `PlateItem` hota hai. `line()` method `"order "` ke saath id, dish ka naam, aur price jodta hai, isliye `new PlateItem("idli", 40)` aur `new FoodTicket(12, plate)` milkar `order 12 idli 40` print karte hain.
 
-`id` order ki identity hai. `idli` dish ka naam hai. `40` price hai. Price alag class nahi hai, kyunki `40` ka koi method nahi. Woh `PlateItem` ka field hai. Agar price pe baad mein tax ka rule aaye, tab alag class ki baat hai. Is sentence mein woh ek number hai. Dish class isliye hai kyunki naam aur price ek saath rehte hain. Order class isliye hai kyunki id us plate ko ek ticket se jaanta hai.
+Yahan `id` order ki pehchan hai, `idli` dish ka naam hai, aur `40` price hai. Price alag class isliye nahi hai kyunki `40` ka apna koi method nahi hai—woh bas `PlateItem` ka ek field hai (haan, agar baad mein tax ya discount ka rule aaye to alag class ban sakti hai). Dish ek class hai kyunki naam aur price saath rehte hain, aur order ek class hai kyunki `FoodTicket` id ko us plate se jodta hai.
 
-`place` pehle program mein method label hai. Doosre program mein woh `main` ka `new FoodTicket` hai. Alag method `place` naam se is file mein nahi hai. Kaam wahi hai: ek customer ke order ko dish aur price ke saath bithana. Customer ka object is doosri file mein nahi hai. Pehli file ne `customer` ko class kaha. Doosri file ticket dikhati hai. Interview mein aap customer ko ticket ka maalik bana sakte ho. Yahan print sirf order ki line hai, taaki fields seedhe dikhein.
+Pehle program mein `place` ek method label tha, jabki doosre program mein wahi kaam `main` ke andar `new FoodTicket` banakar kiya gaya hai aur `Customer` class ko chhod diya gaya hai taaki ticket ke fields seedhe dikh sakein. Interview mein aap `Customer` ko ticket ka owner bana sakte ho; yahan focus sirf order line print karne par hai.
 
 ### Verb naya noun nahi hai
 
-Agar agla sentence kahe ki kitchen order accept kare, `accept` ek aur method hai. Woh naya noun nahi. `kind` use tab `method` kahega jab word list mein ho. `cancel` pehle se method hai. Naya noun tab banta hai jab naya data aaye, jaise ek alag payment jiske paas apna id ho. Sirf ek aur kaam, bina naye data ke, purani class pe ek method hai.
+Agar agla requirement kahe ki kitchen order accept karega, to `accept` purani class par ek naya method banega, naya noun nahi—bilkul waise hi jaise `cancel` pehle se ek method hai. Naya noun sirf tab banta hai jab koi naya data aaye, jaise alag payment jiska apna id ho; maujooda data par ek naya action aane se sirf ek method badhta hai.
 
-Do verbs ek class pe tab alag hain jab unke badalne ki wajah alag ho. `line` sirf print karti hai. Agar wahi class payment bhi kaate, format aur paise ka rule ek file mein chipak jaayenge. Is chapter ka sample itna chhota hai ki ticket sirf line banati hai. Payment yahan hai hi nahi.
+Ek hi class ke do verbs ko alag classes mein tab baanta jaata hai jab unke badalne ki wajah alag ho. Jaise `line()` sirf print karta hai; agar wahi class payment bhi process kare, to formatting aur paise ka rule ek hi file mein chipak jaayenge. Is chhote chapter mein ticket sirf ek line format karti hai aur koi payment handle nahi karti.
 
 | | Noun | Verb | Adverb |
 | --- | --- | --- | --- |

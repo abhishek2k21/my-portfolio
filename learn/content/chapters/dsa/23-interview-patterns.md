@@ -8,61 +8,23 @@ tags: [patterns, interviews]
 
 ## Why it matters
 
-Pattern us shape ka naam hai jo aap pehle solve kar chuke ho.
-Interview mein naya sawal aksar purani shape pe baitha hota hai.
-Pehla kaam loop likhna nahi hai.
-Pehla kaam clue padhna hai.
-Phir us clue ka tool naam lena hai.
-Tool woh chapter hai jahan yeh shape pehli baar code bani thi.
+Pattern us shape ka naam hai jo aap pehle solve kar chuke ho, aur interview mein naya sawal aksar kisi purani shape par hi baitha hota hai. Pehla kaam loop likhna nahi hai—pehla kaam clue padhna aur uske hisaab se tool ka naam lena hai, yani woh chapter jahan yeh shape pehli baar code bani thi.
 
-Is chapter mein nayi data structure nahi aati.
-Ek file mein do sketches hain.
-Doosri file clue ko tool ke naam se map karti hai.
-Asli job mein pehle purani shape ka naam lo, phir code likho.
+Is chapter mein koi nayi data structure nahi aati: ek file mein do sketches hain, aur doosri file clue ko tool ke naam se map karti hai. Asli kaam mein naya code likhne se pehle purani shape ka naam lo.
 
 ## Definition
 
-Interview pattern input ki shape hai.
-Yeh pichhle problem ka costume nahi hai.
-English term pattern yahi hai.
-Sorted pair two pointers ki taraf ishaara karta hai.
-Fixed-size segment sliding window ki taraf.
-Word ka prefix trie ki taraf.
-Unweighted graph pe sabse kam hops breadth-first search ki taraf.
-Pehle shape ka naam lo.
-Phir cost ka naam lo.
-Phir code likho.
-Chhota example sorted pair `1, 2, 4, 7` aur target `6` hai.
-Indexes `1` aur `2` rukte hain.
+Interview pattern input ki shape hai, na ki pichhle problem ka costume. Sorted pair two pointers ki taraf ishaara karta hai, fixed-size segment sliding window ki taraf, word ka prefix trie ki taraf, aur unweighted graph par sabse kam hops breadth-first search ki taraf. Pehle shape ka naam lo, phir cost batao, aur phir code likho. Chhota example sorted `1, 2, 4, 7` aur target `6` hai, jahan pointers indexes `1` aur `2` par rukte hain.
 
 ## Example
 
-Brute force woh pattern try karta hai jo yaad hai, aur ummeed karta hai ki sample pass ho jaaye.
-Better step clue ko ek line mein dobara kehta hai.
-Sorted, window, prefix, hops, ya overlapping subproblems.
-Optimal step woh tool hai jo us clue se milta hai.
-Time aur space aise hon jinhe aap defend kar sako.
-`PatternPick` aur `PatternMap` yahi naming hain, kisi lambi solution se pehle.
+Brute force wahi pattern try karta hai jo yaad ho aur ummeed karta hai ki sample pass ho jaaye. Better step clue ko ek line mein dobara kehta hai—sorted, window, prefix, hops, ya overlapping subproblems—aur optimal step us clue se match karne wala tool chunta hai jiski time aur space complexity aap defend kar sakein. `PatternPick` aur `PatternMap` kisi lambe solution se pehle yahi naming dikhate hain.
 
 #### 2.2 Fixed window
 
-Array `{1, 2, 4, 7}` hai, target `6`.
-`i` left pe hai, `j` right pe.
-Pehle `1 + 7 = 8`, jo target se bada hai, isliye `j` ghata.
-Phir `1 + 4 = 5`, jo chhota hai, isliye `i` badha.
-Phir `2 + 4 = 6`.
-Indexes `1` aur `2` hain.
-Print `1+2` indexes hai, values nahi.
-Values `2` aur `4` hain.
+Array `{1, 2, 4, 7}` aur target `6` par `i` left aur `j` right par rehta hai: pehle `1 + 7 = 8` bada hone se `j` ghatta hai, phir `1 + 4 = 5` chhota hone se `i` badhta hai, aur aakhir mein `2 + 4 = 6` milta hai. Print `1+2` indexes hain, jabki values `2` aur `4` hain.
 
-Wahi file window bhi chalati hai.
-Array `{2, 1, 5, 1, 3}` hai, width `3`.
-Pehli window `2 + 1 + 5 = 8`.
-Slide `8 + 1 - 2 = 7`, window `1, 5, 1`.
-Slide `7 + 3 - 1 = 9`, window `5, 1, 3`.
-Best `9` hai.
-Beech ke numbers dubara nahi jodte.
-Sirf naya right aata hai aur purana left nikalta hai.
+Wahi file `{2, 1, 5, 1, 3}` par width `3` ki sliding window bhi chalati hai: pehli window `2 + 1 + 5 = 8`, phir `8 + 1 - 2 = 7` (`1, 5, 1`), aur phir `7 + 3 - 1 = 9` (`5, 1, 3`), jahan best `9` milta hai. Beech ke numbers dobara nahi jode jaate; sirf naya right aata hai aur purana left nikalta hai.
 
 ```java PatternPick.java run
 public class PatternPick {
@@ -100,13 +62,7 @@ sliding-window 9
 
 #### 3.1 Four clues
 
-`PatternMap` chaar clues jaanti hai.
-`sorted-pair` ka tool two pointers hai.
-`k-window` ka tool sliding window hai.
-`prefix-word` ka tool trie hai.
-`shortest-hops` ka tool bfs hai.
-Anjaan clue pe method `restate the clue` return karti hai.
-`main` teen clues print karti hai.
+`PatternMap` chaar clues jaanta hai: `sorted-pair` ke liye two pointers, `k-window` ke liye sliding window, `prefix-word` ke liye trie, aur `shortest-hops` ke liye bfs. Anjaan clue par method `restate the clue` return karta hai, aur `main` teen clues print karta hai.
 
 ```java PatternMap.java run
 public class PatternMap {
@@ -136,12 +92,7 @@ bfs
 
 #### 3.2 What to do when the clue is new
 
-Pehle clue ka naam lo, phir tool.
-Sorted pair pe two pointers.
-Fixed `k` pe sliding window.
-Prefix pe trie.
-Shortest hops pe BFS.
-Chhota jawab baar baar aaye to dynamic programming.
+Hamesha tool se pehle clue ka naam lo: sorted pair par two pointers, fixed `k` par sliding window, prefix par trie, shortest hops par BFS, aur jab chhota jawab baar-baar aaye to dynamic programming.
 
 ## Dry run
 

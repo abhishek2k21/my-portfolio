@@ -10,15 +10,15 @@ tags: [shortest-path, bfs, dijkstra]
 
 The last chapter wrote the visit order. This chapter asks how far a node is from `0`.
 
-In the first file every edge is one hop. The edges are `0-1`, `0-2`, `1-3`, and `2-3`. `1` is one hop from `0`. `3` is two hops from `0`. Both paths, `0-1-3` and `0-2-3`, have two edges.
+In the first file, every edge is one hop: `0-1`, `0-2`, `1-3`, and `2-3`. Node `1` is one hop from `0`, while `3` is two hops away along either `0-1-3` or `0-2-3`.
 
-The second file is directed. `0` to `1` costs `1`, `1` to `3` costs `1`, `0` to `2` costs `4`, and `2` to `3` costs `1`. There is no edge back. The cheap cost to `3` is `2`, on `0-1-3`. The cost to `2` is `4`. `0-2-3` totals `5`.
+The second file is directed: `0` to `1` costs `1`, `1` to `3` costs `1`, `0` to `2` costs `4`, and `2` to `3` costs `1`, with no edges going back. The cheapest path to `3` is `0-1-3` with cost `2`, whereas `0-2-3` totals `5`, and the cost to `2` is `4`.
 
 ## Definition
 
-On an unweighted graph the shortest path is the fewest edges. Breadth-first search finds it, because the first reach is the fewest hops.
+On an unweighted graph, the shortest path has the fewest edges, which breadth-first search finds because the first visit always takes the fewest hops.
 
-On positive weights the shortest path is the smallest sum. Dijkstra grows the next cheapest vertex with a priority queue. A negative weight breaks that rule, because the best `d` should not become cheaper later.
+On positive weights, the shortest path has the smallest sum, and Dijkstra expands the next cheapest vertex using a priority queue. Negative weights break that rule, because the best `d` settled so far must never become cheaper later.
 
 :::diagram
 title: Hops and weight are different
@@ -41,7 +41,7 @@ Brute tries every path and keeps the smallest sum. The path count grows fast. Th
 
 #### 1.2 First visit is the shortest
 
-Every slot of `dist` starts at `-1`. Only `dist[0] = 0`. `-1` means there is no path yet. `0` leaves the queue and writes `1` on `1` and on `2`. Then `1` leaves and writes `dist[1] + 1` on `3`, which is `2`. When `2` later shows `3`, `dist[3]` is no longer `-1`. The check fails. The second `+ 1` does not run. The print is `dist[3]` then `dist[1]`: `2` and `1`.
+Every slot of `dist` starts at `-1` (meaning no path yet), except `dist[0] = 0`. Node `0` leaves the queue and sets `dist` to `1` for both `1` and `2`. Next, `1` leaves and writes `dist[1] + 1` onto `3`, which is `2`. When `2` later visits `3`, `dist[3]` is no longer `-1`, so the check fails and the second `+ 1` never runs. The program prints `dist[3]` then `dist[1]`: `2` and `1`.
 
 ```java BfsDistance.java run
 import java.util.ArrayDeque;
@@ -88,26 +88,26 @@ public class BfsDistance {
 
 #### 2.1 Dijkstra
 
-The graph is directed. The loop adds `{e[1], e[2]}` only into `g.get(e[0])`. `e[2]` is the weight. No edge is built back. You cannot go from `3` to `0`. You cannot go from `2` to `0`.
+The graph is directed, so the loop adds `{e[1], e[2]}` only to `g.get(e[0])`, where `e[2]` is the weight and no reverse edge is built. You cannot go from `3` to `0` or from `2` to `0`.
 
 ```text
 0 --1--> 1 --1--> 3
 0 --4--> 2 --1--> 3
 ```
 
-The priority queue stores pairs: `{distance, node}`. The comparator compares `a[0]` with `b[0]`. The smaller distance leaves first. This is a min-heap, on `int[]` instead of `Integer`. The queue starts with `{0, 0}`.
+The priority queue stores `{distance, node}` pairs, and its comparator compares `a[0]` with `b[0]` so the smaller distance leaves first. This acts as a min-heap on `int[]` rather than `Integer`, starting with `{0, 0}`.
 
 #### 2.2 Relax an edge
 
-First `{0, 0}` leaves. The new cost from `0` to `1` is `1`. `dist[1] = 1`. The new cost from `0` to `2` is `4`. `dist[2] = 4`.
+First, `{0, 0}` leaves the queue, setting `dist[1] = 1` from `0` to `1` and `dist[2] = 4` from `0` to `2`.
 
-Then `{1, 1}` leaves, because `1` is smaller than `4`. The cost from `1` to `3` is `1 + 1 = 2`. `dist[3] = 2`.
+Next, `{1, 1}` leaves because `1` is smaller than `4`, updating `dist[3]` to `1 + 1 = 2`.
 
-Then node `3` leaves, because its distance is `2` and the distance of node `2` is still the larger `4`. Node `3` has no outgoing edge. Nothing improves.
+Node `3` leaves next because its distance `2` is smaller than node `2`'s distance of `4`, and since `3` has no outgoing edges, nothing changes.
 
-Then `{4, 2}` leaves. The candidate from `2` to `3` is `4 + 1 = 5`. `5` is not smaller than the `2` already in `dist[3]`. There is no update.
+Finally, `{4, 2}` leaves, and the candidate from `2` to `3` is `4 + 1 = 5`; since `5` is not smaller than the `2` already in `dist[3]`, no update happens.
 
-The print of `dist[3]` is `2`. The print of `dist[2]` is `4`. In this drawing there is one edge to `2`. In hops that is one hop, but the cost is `4`.
+Printing `dist[3]` gives `2` and `dist[2]` gives `4`. Even though `2` is only one hop away in the drawing, its edge cost is `4`.
 
 ```java DijkstraDemo.java run
 import java.util.ArrayList;

@@ -10,41 +10,41 @@ template: concept
 
 ## Why it matters
 
-Har screen apna `new` likhe, to naya meal type har screen ko edit karwata hai. Factory woh ek jagah hai jo naam se class chunti hai. Builder us object ke liye hai jiske kai optional parts hon, taaki constructor mein lambi null list na bhejni pade. Interviewer poochta hai kaun `new` karta hai, caller ya ek class. Asli job mein naya plate type ek desk pe judta hai, har button ke handler pe nahi.
+Agar har screen apna `new` khud likhne lage, to ek naya meal type aane par har screen ko edit karna padega. Factory woh ek jagah hai jo naam dekhkar sahi class chunti hai, jabki builder aise objects ke liye hai jinke kai optional parts hon—taaki aapko constructor mein lambi `null` list na bhejni pade. Interviewer aksar poochta hai ki `new` kaun call karega, caller ya ek alag class. Asli job mein naya plate type sirf ek factory desk par add hota hai, har button handler mein nahi.
 
 ## Definition
 
-Creational pattern `new` ko ek class mein rakhta hai, har caller mein nahi. English term creational pattern hai. Factory ek naam leta hai aur us naam ki class banata hai. Builder parts ko alag-alag calls se set karta hai, phir ek baar object deta hai. Caller class ka naam andar nahi likhta.
+Creational pattern `new` ko ek alag class mein rakhta hai, har caller mein bikhra hua nahi chhodta—English mein inhe creational patterns kehte hain. Factory ek naam lekar uske hisaab se class banati hai, jabki builder alag-alag calls se object ke parts set karke aakhir mein ek baar object return karta hai, taaki caller ko concrete class ka naam andar na likhna pade.
 
-Chhota example: naam `veg` `veg thali` deta hai. Naam `soup` `refused soup` deta hai. Sauce ke bina burger `sesame bean none` print karta hai.
+Chhota example: `"veg"` par `veg thali` milti hai, `"soup"` par `refused soup` print hota hai, aur bina sauce wale burger par `sesame bean none` dikhta hai.
 
 ## How it works
 
 ### Naam se class, caller se nahi
 
-`MealPlate` interface `plate()` maangta hai. `VegPlate` `veg thali` return karta hai. `EggPlate` `egg thali` return karta hai. `MealMaker.make` string dekhta hai. `"egg"` pe `new EggPlate()` hai. `"veg"` pe `new VegPlate()` hai. Baaki naam pe `null` hai. `main` veg aur egg pe `plate()` call karta hai. Soup pe woh pehle `null` check karta hai. `null` ho to print `refused soup` hai, `plate()` nahi.
+`MealPlate` interface `plate()` maangta hai, jismein `VegPlate` `"veg thali"` aur `EggPlate` `"egg thali"` return karta hai. `MealMaker.make` string check karta hai: `"egg"` par `new EggPlate()`, `"veg"` par `new VegPlate()`, aur kisi aur naam par `null` deta hai. `main` veg aur egg par seedha `plate()` call karta hai, lekin soup ke liye pehle `null` check karke `refused soup` print karta hai aur `plate()` nahi chalata.
 
-Yeh split jaan-bujh kar dikhta hai. Factory unknown naam pe object nahi banati. Woh `null` deti hai. Shabd `refused soup` `main` likhta hai, factory nahi. Ek hi `main` yeh yaad rakhta hai. Doosra caller jo seedha `make("soup").plate()` likhe, `null` pe method call karega aur crash karega. Isliye refusal factory ke return mein hona behtar shape hai, lekin yeh file `null` dikhati hai taaki aap woh risk dekho. Print phir bhi `refused soup` hai, kyunki yeh `main` check bhoolta nahi.
+Yeh alag-alag hissa jaan-bujh kar dikhaya gaya hai. Factory unknown naam par object nahi banati, balki `null` deti hai, aur `refused soup` shabd `main` print karta hai. Is `main` mein to check yaad rakha gaya hai, par agar koi doosra caller seedha `make("soup").plate()` likh de to woh `null` par method call karke crash kar jaayega. Production mein refusal factory ke andar hi handle karna behtar hota hai, aur yeh example `null` isliye dikhata hai taaki aap us risk ko samajh sakein.
 
-Caller `VegPlate` ka naam nahi likhta. Woh `"veg"` likhta hai. Nayi plate, jaise `FishPlate`, `make` ke andar ek branch hai aur ek nayi class hai. Har screen ka `new` nahi badalta. Yahi factory ki wajah hai. `new` bikhra ho to har caller ko class ka naam pata hona chahiye, aur unknown naam ka refusal har caller ko khud likhna chahiye.
+Caller kabhi `VegPlate` ka naam nahi likhta, woh sirf `"veg"` pass karta hai. Kal ko `FishPlate` add karni ho to bas ek nayi class aur `make` mein ek branch badhegi—har screen par `new` nahi badlega. Yehi factory ka fayda hai: agar `new` har jagah bikhra ho, to har caller ko har class ka naam jaanna padega aur unknown naam ka check bhi har jagah likhna padega.
 
-`equals` naam pe hai, `==` nahi. `"egg".equals(kind)` tab bhi safe rehta hai jab `kind` null ho, lekin yahan call `kind` pe nahi, literal pe hai: `"egg".equals(kind)`. Null kind `false` hai aur `null` return hota hai. Sample null kind nahi bhejta.
+Comparison ke liye `==` ke bajaye `"egg".equals(kind)` use kiya gaya hai. Literal par `.equals` call karne se agar `kind` `null` bhi ho tab bhi code crash nahi hota aur `false` dekar `null` return kar deta hai.
 
 ### Optional part alag call hai
 
-`BurgerStack` teen fields se shuru hota hai: `bun` `plain`, `patty` `missing`, `sauce` `none`. `BurgerMaker` ek stack rakhta hai. `bun`, `patty`, aur `sauce` field set karke `this` return karte hain, isliye calls jud sakti hain. `build` wahi stack return karta hai. Woh copy nahi banata.
+`BurgerStack` teen default fields se shuru hota hai: `bun` `"plain"`, `patty` `"missing"`, aur `sauce` `"none"`. `BurgerMaker` ek stack rakhta hai, aur `bun`, `patty`, aur `sauce` setters field set karke `this` return karte hain taaki calls chain ho sakein—aur `build()` bina copy banaye wahi stack return kar deta hai.
 
-Poora order `bun("sesame").patty("bean").sauce("mint").build()` hai. `describe` `sesame bean mint` hai. Doosra order sauce call chhod deta hai. Field default `none` rehta hai. Print `sesame bean none` hai. Sauce gayab hone pe throw nahi hota. Design ne sauce ko optional kaha, isliye default dikhta hai. Zaroori part, jaise patty, default `missing` rakhta hai taaki bhool dikhe. Sample dono burgers pe patty set karta hai, isliye `missing` print nahi hota.
+Pehla order `bun("sesame").patty("bean").sauce("mint").build()` chain karta hai, jisse `describe()` `sesame bean mint` print karta hai. Doosra order `sauce` call skip kar deta hai, isliye woh field default `"none"` par rehta hai aur `sesame bean none` print hota hai. Sauce missing hone par exception nahi aata kyunki sauce optional hai aur uska default dikhta hai, jabki zaroori field `patty` ka default `"missing"` rakha gaya hai taaki bhool turant dikh jaaye (sample mein dono burgers par `patty` set hai, isliye `missing` print nahi hota).
 
-`build` ke baad wahi object bahar hai. Agar koi `sauce` ko `build` ke baad phir set kare, pehle se return ho chuka burger bhi badal jaayega, kyunki reference ek hai. Sample aisa nahi karta. Do orders do `new BurgerMaker()` hain, isliye do stacks hain. Ek maker ko doosri baar `build` karoge to wahi object dobara milega.
+Kyunki `build()` andar ka wahi `BurgerStack` reference return karta hai, agar `build()` ke baad usi maker par dubara `sauce` set kiya jaaye to pehle return ho chuka burger bhi badal jaayega. Yahan dono orders ke liye do alag `new BurgerMaker()` banaye gaye hain, isliye dono stacks alag hain—par ek hi maker par do baar `build()` call karne par wahi object dobara milega.
 
-Builder tab kaam aata hai jab parts kai hon aur kuch optional hon. Ek hi zaroori field ho, aur koi option na ho, to seedha constructor saaf hai. Builder us case mein calls ki line lamba kar deta hai aur default chhupa deta hai. Factory tab kaam aati hai jab class hi naam se badle. Builder class nahi badalta. Woh ek hi class ke fields bharta hai.
+Builder tab kaam aata hai jab object mein kai parts hon aur kuch optional hon; agar sirf ek zaroori field ho aur koi option na ho, to seedha constructor zyada saaf rehta hai. Factory tab kaam aati hai jab naam ke hisaab se poori class badalni ho—builder class nahi badalta, woh sirf ek hi class ke fields bharta hai.
 
 ### Null aur none alag jawab hain
 
-Soup ka `null` ka matlab hai class bani hi nahi. Sauce ka `none` ka matlab hai object bana, aur woh part default pe hai. Dono ko ek shabd mat do. `null` pe `plate()` crash hai. `none` ek normal string hai jo `describe` chhaap sakta hai. Interview mein bolo: unknown type refuse hota hai, missing optional part naam leta hai.
+Soup ke liye `null` ka matlab hai koi object bana hi nahi, jabki sauce ke liye `"none"` ka matlab hai object bana aur us optional part ko default value mili. Dono ke liye ek hi cheez mat use karo: `null` par `plate()` call karne se crash hota hai, jabki `"none"` ek normal string hai jise `describe()` aaram se print kar sakta hai. Interview mein saaf kaho: unknown type refuse hota hai, aur missing optional part ko ek default naam milta hai.
 
-Factory ki mapping ek jagah hai. Builder ka default ek jagah hai. Caller dono mein `new VegPlate` ya `burger.sauce = "none"` seedha nahi likhta. Pehla `make` se hota hai. Doosra setter se hota hai. Isse rule badalne pe ek file khulti hai.
+Factory ki mapping ek jagah rehti hai aur builder ka default ek jagah. Caller kahin bhi seedha `new VegPlate()` ya `burger.sauce = "none"` nahi likhta—sab `make` aur setters ke through hota hai, isliye rule badalne par sirf ek file khulni padti hai.
 
 | | Factory | Builder |
 | --- | --- | --- |

@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-A class that checks the amount and also writes the receipt line changes every week for two reasons. If a new payment lane joins a switch in that same method, the old file opens every time. An interviewer asks for single responsibility and open-closed as separate ideas. Where you'll see this in a real job, the amount rule stays in one class, the receipt line stays in another class, and upi is a new class.
+A class that both validates an amount and formats the receipt line changes every week for two completely different reasons. Worse, if every new payment lane is added as another `switch` arm inside that same method, you have to open and edit the existing file every time. Interviewers often ask about the Single Responsibility Principle and the Open-Closed Principle as separate ideas. In real production code, the amount rule lives in one class, the receipt formatting lives in another, and a new payment method like UPI arrives as its own class.
 
 ## Definition
 
-One class changes for one reason, and new behaviour arrives as a new class. In English the first rule is called single responsibility and the second is called open-closed. Whether amount `0` is a reject is one reason. How the name and the number join on the receipt is another reason. The card lane and the upi lane are two classes. `run` does not add a new switch arm for them.
+One class should have only one reason to change, and new behaviour should be added by writing new classes rather than modifying existing ones. The first rule is the Single Responsibility Principle (SRP), and the second is the Open-Closed Principle (OCP). Deciding whether `0` is rejected is one responsibility, while formatting the order name and amount on a receipt is another; similarly, card and UPI are separate classes so `run` never needs a new `switch` branch.
 
-A small example: `check(0)` returns `reject`. `check(100)` with the receipt builds `ok order-12 100`. The upi lane returns `upi 100`.
+As a quick example, `check(0)` returns `reject`, combining `check(100)` with the receipt produces `ok order-12 100`, and the UPI lane returns `upi 100`.
 
 ## How it works
 
 ### The amount is one class, and the receipt is another
 
-`AmountGate.check` only looks at `amount <= 0`. An amount of `0` or less is `reject`. Any other amount is `ok`. The gate does not know the name. It does not know the receipt format. `ReceiptLine.line` returns only `name + " " + amount`. It does not know that zero is a reject. The two have different reasons to change, so they are different classes.
+`AmountGate.check` only inspects `amount <= 0`, returning `reject` for `0` or less and `ok` otherwise, without knowing anything about the order name or receipt layout. Conversely, `ReceiptLine.line` simply returns `name + " " + amount`, completely unaware that zero is rejected. Because these two concerns change for different reasons, they belong in separate classes.
 
-`main` first prints `gate.check(0)`. That is `reject`, because `0 <= 0` is true. Then it joins `gate.check(100)` to `receipt.line("order-12", 100)` with one space. The check returns `ok`. The line returns `order-12 100`. `main` puts the space in the middle, not the receipt. The full print is `ok order-12 100`. If the zero rule changes, only `AmountGate` changes. If the format changes, only `ReceiptLine` changes. With both jobs in one class, every edit touches both jobs.
+In `main`, `gate.check(0)` runs first and prints `reject` because `0 <= 0` is true. Next, `main` joins `gate.check(100)` and `receipt.line("order-12", 100)` with a single space—`main` inserts that separator, not `ReceiptLine`—producing `ok order-12 100`. If the minimum-amount rule changes, only `AmountGate` is touched; if the receipt format changes, only `ReceiptLine` is touched. Mixing both jobs into one class forces every edit to risk breaking both.
 
-`check(-5)` is also `reject`, because `-5 <= 0` is true. The receipt does not run on that call. The format code is not part of the rejection. `check(1)` is `ok`, because `1` is greater than zero. The boundary is `<=`. Zero itself is refused. One rupee is allowed. That boundary is written inside the gate. The receipt does not write it again.
+Calling `check(-5)` also returns `reject` because `-5 <= 0` is true, and the receipt formatter never runs on that path. Passing `1` returns `ok` because `1` is above zero. The `<=` boundary is enforced inside `AmountGate` so zero is refused while one rupee passes, and `ReceiptLine` never duplicates that check.
 
 ### A new lane is a new class
 
-Open-closed means the old source stays closed and the new behaviour arrives as a new class. `FareLane` asks for one method, `quote(int amount)`. `CardLane` returns `card ` and the amount. `UpiLane` returns `upi ` and the amount. `run` only calls `lane.quote(amount)`. The words `card` and `upi` are not inside `run`. A new lane, such as upi, is a new class. The `CardLane` file does not open for it. The body of `run` does not open either. `main` passes the new object.
+Open-closed means existing source code stays closed for modification while new behaviour arrives as a new class. `FareLane` defines a single method, `quote(int amount)`: `CardLane` returns `"card " + amount`, `UpiLane` returns `"upi " + amount`, and `run` simply calls `lane.quote(amount)` without mentioning `card` or `upi` anywhere. Adding UPI means creating `UpiLane`—neither `CardLane` nor `run` has to be opened or edited, because `main` passes the new object in.
 
-A switch does the opposite. `case "card"` and `case "upi"` inside the method open the old file for every new lane. That new arm joins the old method. A class keeps the file closed. That is why upi is `UpiLane`, not a new case in `run`. `quote(100)` is `card 100` on card and `upi 100` on upi. The amount is the same number in both. The difference is the lane's class.
+A `switch` statement does the exact opposite: adding `case "card"` and `case "upi"` forces you to modify the existing method for every new payment lane. Keeping each lane in its own class leaves existing code untouched, which is why UPI is `UpiLane` rather than a new branch in `run`. Both lanes receive the same `100` and return `card 100` or `upi 100`; the difference comes purely from which class was instantiated.
 
-A caller who holds the parent type should not be surprised by the child, and that arrives in the next chapter. Here both lanes return a string from `quote`. A small port and a lane passed in from outside belong to the chapter after that. This page has two rules: one reason in one class, and a new lane as a new class.
+Of course, any child class must also behave safely when a caller holds the parent type—a rule covered in the next chapter on LSP. Here, both lanes simply return a formatted string from `quote`, while dependency injection of a port or lane belongs to the chapter after that. This chapter focuses on two core rules: one reason to change per class, and new lanes as new classes.
 
 | | Separate class | New switch arm |
 | --- | --- | --- |

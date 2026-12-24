@@ -107,29 +107,28 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 24 of 28</p>
       <p class="lede">Subsets by take-or-skip, and permutations with a used flag.</p>
       <ul class="meta">
-        <li>9 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=backtracking">backtracking</a> <a class="tag" href="../../../search/?tag=subsets">subsets</a> <a class="tag" href="../../../search/?tag=permutations">permutations</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Backtracking choices try karta hai. Aap ek choice pakadte ho. Us choice ke saath aage badhte ho. Jab woh raasta khatam ho jaye, choice hata dete ho. Hataane ke baad agli choice saaf state se shuru hoti hai.</p>
-<p>Is chapter mein do chhote programs hain. Pehla subsets banata hai. Doosra permutations banata hai. Aap recursion pehle se jaante ho. Recursion ka matlab hai ek method khud ko call kare. Woh chhote kaam ke saath call karti hai. Base case pe ruk jaati hai. Backtracking us recursion ke upar ek aadat hai. Call se wapas aane ke baad shared state ko purani halat mein lao.</p>
-<p><code>SubsetDemo</code> array <code>1, 2</code> ke subsets print karta hai. Order skip-first hai. Khali subset screen pe <code>-</code> dikhta hai. Uske baad <code>2</code> aata hai. Phir <code>1</code> aata hai. Phir <code>1,2</code> aata hai. <code>PermDemo</code> letters <code>A</code> aur <code>B</code> ke permutations print karta hai. Pehle <code>AB</code> aata hai. Phir <code>BA</code> aata hai.</p>
-<p>Asli job mein search aise hi chalti hai. Ek letter try karo, aur raasta band ho to use hatao.</p>
+<p>Backtracking choices try karta hai: ek choice lo, aage badho, aur raasta khatam hone par use hata do taaki agli choice saaf state se shuru ho.</p>
+<p>Is chapter mein do programs hain: pehla subsets aur doosra permutations banata hai. Recursion mein method chhote kaam ke saath khud ko call karti hai aur base case par rukti hai; backtracking us par shared state wapas purani halat mein laane ka tarika hai.</p>
+<p><code>SubsetDemo</code> <code>1, 2</code> ke subsets skip-first order mein print karta hai (<code>-</code>, <code>2</code>, <code>1</code>, <code>1,2</code>), aur <code>PermDemo</code> <code>A</code> aur <code>B</code> ke permutations (<code>AB</code>, <code>BA</code>) print karta hai.</p>
+<p>Asli kaam mein search aise hi chalti hai: ek letter try karo, aur raasta band ho to hata do.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Backtracking ek choice try karta hai, phir use undo karta hai. English term backtracking yahi hai. Undo hi point hai. Subsets current value ko ya chhodte hain ya lete hain. Phir agle index pe jaate hain. Permutations value ko used mark karte hain. Gehrai mein jaate hain. Phir mark hataate hain. Call stack path ko pakde rehta hai. Chhota example <code>{1, 2}</code> hai. Print <code>-|2|1|1,2</code> hai.</p>
+<p>Backtracking ek choice try karta hai aur phir use undo karta hai—yahi undo sabse zaroori hai. Subsets current value ko ya chhodte hain ya lete hain aur phir agle index par jaate hain, jabki permutations kisi value ko used mark karke gehrai mein jaati hain aur lautne par mark hata deti hain. Call stack path ko pakde rehta hai; <code>{1, 2}</code> par output <code>-|2|1|1,2</code> aata hai.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Brute force nested loops ki tarah bhi likha ja sakta hai. Har position pe ek loop. Yeh tabhi chalta hai jab length fixed aur chhoti ho.</p>
-<p>Better shape recursive choose, explore, undo hai. Teen steps ka naam rakh lo. Choose ek choice pakadta hai. Explore us choice ke saath aage jaata hai. Undo choice hataata hai, taaki agli choice saaf shuru ho.</p>
-<p>Subsets aur permutations ke liye wahi recursion optimal enumeration hai. Har jawab ek baar banta hai. Har fail hui branch store nahi hoti. Time phir bhi answers ki sankhya guna ek copy ke kaam ke barabar hai. <code>n</code> ke saare subsets <code>O(2^n)</code> outputs se kam mein enumerate nahi ho sakte.</p>
+<p>Brute force ko nested loops ki tarah bhi likha ja sakta hai—har position par ek loop—lekin yeh tabhi chalta hai jab length fixed aur chhoti ho.</p>
+<p>Better tarika recursive choose, explore, undo hai: choose ek option pakadta hai, explore uske saath aage badhta hai, aur undo us choice ko hataata hai taaki agli choice saaf state se shuru ho.</p>
+<p>Subsets aur permutations ke liye yahi recursion optimal enumeration hai: har jawab ek baar banta hai aur fail hui branch store nahi hoti. Time phir bhi answers ki ginti guna ek copy ke kaam ke barabar rehta hai, kyunki <code>n</code> ke saare subsets <code>O(2^n)</code> outputs se kam mein nahi nikaale ja sakte.</p>
 <h4 id="hi-12-why-undo"><a href="#hi-12-why-undo">1.2 Why undo</a></h4>
 <blockquote class="note"><p>Yaad rakho: choose, explore, undo. Shared <code>used</code> array pe <code>false</code> likhna undo hai. Naya <code>String</code> banane pe caller ka path khud waisa hi rehta hai.</p></blockquote>
-<p>Subset wale program mein bhi wahi teen steps hain. Skip aur take do calls hain. Path copy ki tarah aage jaata hai. Order yaad rakho, kyunki print usi order mein banta hai.</p>
+<p>Subset wale program mein bhi wahi teen steps hain, jahan skip aur take do calls hain aur path copy ki tarah aage badhta hai. Is order ko yaad rakho, kyunki print isi sequence mein banta hai.</p>
 <h4 id="hi-21-skip-then-take"><a href="#hi-21-skip-then-take">2.1 Skip then take</a></h4>
-<p>Array <code>{1, 2}</code> pe tree yeh hai. Shuru <code>i = 0</code>, path khali.</p>
-<p>Pehli call skip hai. <code>i</code> <code>1</code> ho jaata hai, path ab bhi khali. Uske andar phir skip: <code>i</code> <code>2</code> hai, path khali, dash print hota hai. Phir take <code>2</code>: path <code>2</code> hai, <code>2</code> print hota hai.</p>
-<p>Wapas <code>i = 0</code> pe take <code>1</code> chalti hai. Path <code>1</code> ban jaata hai. Skip <code>2</code>: path <code>1</code> print hota hai. Take <code>2</code>: path <code>1,2</code> print hota hai.</p>
-<p>Isi order ko code neeche chalata hai. <code>main</code> ek <code>StringBuilder</code> banata hai. <code>go</code> ko <code>{1, 2}</code> deta hai. Poora <code>out</code> ek line pe print hota hai.</p>
+<p>Array <code>{1, 2}</code> par hum <code>i = 0</code> aur khali path se shuru karte hain. Pehli call <code>1</code> ko skip karti hai (<code>i</code> <code>1</code> hota hai, path ab bhi khali), aur uske andar <code>2</code> ko bhi skip karne par <code>i = 2</code> par <code>-</code> print hota hai, jabki <code>2</code> ko lene par <code>2</code> print hota hai.</p>
+<p>Wapas <code>i = 0</code> par <code>1</code> ko lene par path <code>1</code> banta hai: <code>2</code> ko skip karne par <code>1</code> print hota hai, aur <code>2</code> ko lene par <code>1,2</code> print hota hai.</p>
+<p>Neeche diya code isi order ko chalata hai: <code>main</code> ek <code>StringBuilder</code> banata hai, <code>go</code> ko <code>{1, 2}</code> deta hai, aur poora <code>out</code> ek line par print karta hai.</p>
 <figure class="code"><figcaption><span>SubsetDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SubsetDemo {
     <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, String path, StringBuilder out) {
         <span class="tok-k">if</span> (i == a.length) {
@@ -151,12 +150,10 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-|2|1|1,2</code></pre></figure>
 <h4 id="hi-22-how-to-read-the-print"><a href="#hi-22-how-to-read-the-print">2.2 How to read the print</a></h4>
-<p><code>-</code> khali subset hai. Dono numbers skip hue. Yeh valid subset hai. Khali group bhoolna common galti hai. Code use dash se dikha kar bachata hai. Khali string seedha print karoge to dikhegi nahi.</p>
-<p><code>2</code> woh subset hai jisme <code>1</code> skip hua aur <code>2</code> liya gaya. <code>1</code> baad mein aata hai kyunki <code>1</code> ki take call skip call ke return ke baad chalti hai. <code>1,2</code> aakhri hai. Dono liye gaye. Comma tab laga jab path pehle se <code>&quot;1&quot;</code> tha.</p>
+<p><code>-</code> khali subset hai jahan dono numbers skip hue; ise dash se dikhaya gaya hai kyunki khali string print mein dikhai nahi deti. <code>2</code> mein <code>1</code> skip aur <code>2</code> take hua, <code>1</code> skip call return hone ke baad aaya, aur <code>1,2</code> mein dono liye gaye.</p>
 <h4 id="hi-32-put-the-choice-back"><a href="#hi-32-put-the-choice-back">3.2 Put the choice back</a></h4>
-<p><code>A</code> aur <code>B</code> ka trace yeh hai. Shuru mein dono flags false hain. Path khali hai.</p>
-<p>Pehle index <code>0</code> pe <code>A</code> lo. <code>used[0]</code> true ho jaata hai. Path <code>A</code> hai. Andar <code>A</code> used hai, isliye <code>continue</code> us index ko chhodta hai. <code>B</code> free hai. Path <code>AB</code> ban jaata hai. Length poori hai, isliye <code>AB</code> print hota hai. Wapas aate hi <code>used[1]</code> false ho jaata hai. Phir <code>used[0]</code> false ho jaata hai.</p>
-<p>Ab index <code>1</code> pe <code>B</code> lo. <code>used[1]</code> true hai. Path <code>B</code> hai. Andar <code>A</code> free hai. Path <code>BA</code> print hota hai. Undo <code>A</code> ko free karta hai. Phir undo <code>B</code> ko free karta hai.</p>
+<p><code>A</code> aur <code>B</code> par dono <code>used</code> flags <code>false</code> se shuru hote hain. Pehle index <code>0</code> (<code>A</code>) lekar <code>used[0] = true</code> karte hain; andar <code>A</code> skip hokar <code>B</code> milta hai aur <code>AB</code> print hota hai, phir lautne par <code>used[1]</code> aur <code>used[0]</code> <code>false</code> ho jaate hain.</p>
+<p>Phir index <code>1</code> (<code>B</code>) lekar <code>used[1] = true</code> karte hain; andar <code>A</code> free milne par <code>BA</code> print hota hai, aur undo dono ko free kar deta hai.</p>
 <figure class="code"><figcaption><span>PermDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PermDemo {
     <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">char</span>[] a, <span class="tok-k">boolean</span>[] used, String path, StringBuilder out) {
         <span class="tok-k">if</span> (path.length() == a.length) {
@@ -180,8 +177,7 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>AB BA</code></pre></figure>
-<p><code>continue</code> us index ko chhodta hai. Method khatam nahi hota. Jo letter used hai, uspe explore mat karo. Agle index pe jao. Woh free ho sakta hai.</p>
-<p>Agar <code>used[i] = false</code> bhool jao to <code>A</code> used pada rehta hai, aur <code>BA</code> shuru hi nahi hota.</p>
+<p><code>continue</code> method ko khatam kiye bina us index ko chhod deta hai, taaki aap used letter ko explore karne ke bajaye agle free index par ja sakein. Agar aap <code>used[i] = false</code> bhool jaayein to <code>A</code> used hi reh jaata hai aur <code>BA</code> kabhi shuru nahi hota.</p>
 <h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
 <p><code>{1, 2}</code> ke subsets <code>-|2|1|1,2</code> print hote hain. Dash khali subset hai. Phir woh branch jo sirf <code>2</code> leti hai. Phir woh jo sirf <code>1</code> leti hai. Phir woh jo <code>1</code> ke baad <code>2</code> leti hai. <code>A</code> aur <code>B</code> ke permutations <code>AB BA</code> print hote hain. Har path ek letter jodta hai. Undo doosre letter ko woh slot deta hai. Undo bhool gaye to doosra permutation shuru hi nahi hota.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
@@ -270,24 +266,23 @@
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Backtracking tries choices. You take one choice. You move forward with that choice. When that path is finished, you remove the choice. After the removal, the next choice starts from a clean state.</p>
-<p>This chapter has two small programs. The first builds subsets. The second builds permutations. You already know recursion. Recursion means a method calls itself. It calls itself with a smaller job. It stops at a base case. Backtracking is a habit on top of that recursion. After the call returns, you put the shared state back.</p>
-<p><code>SubsetDemo</code> prints the subsets of the array <code>1, 2</code>. The order is skip-first. The empty subset shows on the screen as <code>-</code>. After that comes <code>2</code>. Then comes <code>1</code>. Then comes <code>1,2</code>. <code>PermDemo</code> prints the permutations of the letters <code>A</code> and <code>B</code>. First comes <code>AB</code>. Then comes <code>BA</code>.</p>
-<p>Where you'll see this in a real job: try one letter in a search, and remove it when the path is closed.</p>
+<p>Backtracking tries choices one by one: you pick a choice, move forward with it, and when that path finishes, remove it so the next choice starts from a clean state.</p>
+<p>This chapter has two small programs: the first builds subsets, and the second builds permutations. You already know recursion, where a method calls itself on a smaller job until it hits a base case. Backtracking builds on top of recursion by restoring the shared state after each call returns.</p>
+<p><code>SubsetDemo</code> prints the subsets of <code>1, 2</code> in skip-first order, showing the empty subset as <code>-</code>, followed by <code>2</code>, <code>1</code>, and <code>1,2</code>. <code>PermDemo</code> prints the permutations of <code>A</code> and <code>B</code>: first <code>AB</code>, then <code>BA</code>.</p>
+<p>Where you'll see this in a real job: try one character in a search, and remove it when that path closes.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>Backtracking tries a choice, and then it undoes that choice. The English term is backtracking. The undo is the point. Subsets either skip the current value or take it. Then they move to the next index. Permutations mark a value used. They go deeper. Then they clear the mark. The call stack holds the path. A tiny example is <code>{1, 2}</code>. The print is <code>-|2|1|1,2</code>.</p>
+<p>Backtracking tries a choice and then undoes it—the undo is the whole point. Subsets either skip or take the current value before moving to the next index, while permutations mark a value as used, recurse deeper, and clear the mark on return. The call stack holds the current path; on <code>{1, 2}</code>, the output is <code>-|2|1|1,2</code>.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>Brute force can also be written as nested loops. One loop sits on each position. That shape works only when the length is fixed and tiny.</p>
-<p>The better shape is recursive choose, explore, undo. Give the three steps names. Choose takes one choice. Explore moves forward with that choice. Undo removes the choice, so the next choice starts clean.</p>
-<p>For subsets and permutations, that recursion is the optimal enumeration. Each answer is built once. A failed branch is not stored. The time is still the number of answers times the work to copy one. You cannot list all subsets of <code>n</code> in fewer than <code>O(2^n)</code> outputs.</p>
+<p>Brute force can also be written as nested loops—one loop per position—but that works only when the length is fixed and tiny.</p>
+<p>A better pattern is recursive choose, explore, undo: choose picks an option, explore moves forward with it, and undo removes it so the next option starts clean.</p>
+<p>For subsets and permutations, that recursion is optimal enumeration: each answer is built once, and failed branches are never stored. The time still equals the number of answers times the work to copy each one, since you cannot list all subsets of <code>n</code> in fewer than <code>O(2^n)</code> outputs.</p>
 <h4 id="en-12-why-undo"><a href="#en-12-why-undo">1.2 Why undo</a></h4>
 <blockquote class="note"><p>Keep this: choose, explore, undo. Writing <code>false</code> on the shared <code>used</code> array is the undo. When a new <code>String</code> is built, the caller's path stays as it was.</p></blockquote>
-<p>The subset program uses the same three steps. There are two calls, skip and take. The path moves forward like a copy. Remember the order, because the print is built in that order.</p>
+<p>The subset program uses the same three steps with two calls, skip and take, passing the path forward as a copy. Keep this order in mind, because the output is built in that exact sequence.</p>
 <h4 id="en-21-skip-then-take"><a href="#en-21-skip-then-take">2.1 Skip then take</a></h4>
-<p>On the array <code>{1, 2}</code> the tree is this. Start at <code>i = 0</code> with an empty path.</p>
-<p>The first call is skip. <code>i</code> becomes <code>1</code>, and the path is still empty. Inside that, skip again: <code>i</code> is <code>2</code>, the path is empty, and a dash is printed. Then take <code>2</code>: the path is <code>2</code>, and <code>2</code> is printed.</p>
-<p>Back at <code>i = 0</code>, the take of <code>1</code> runs. The path becomes <code>1</code>. Skip <code>2</code>: the path <code>1</code> is printed. Take <code>2</code>: the path <code>1,2</code> is printed.</p>
-<p>The code below runs that same order. <code>main</code> builds a <code>StringBuilder</code>. It gives <code>go</code> the array <code>{1, 2}</code>. The whole <code>out</code> prints on one line.</p>
+<p>On <code>{1, 2}</code>, we start at <code>i = 0</code> with an empty path. The first call skips <code>1</code> (<code>i</code> becomes <code>1</code>, path still empty), and skipping <code>2</code> inside it reaches <code>i = 2</code> and prints <code>-</code>. Taking <code>2</code> instead prints <code>2</code>.</p>
+<p>Back at <code>i = 0</code>, taking <code>1</code> sets the path to <code>1</code>: skipping <code>2</code> prints <code>1</code>, and taking <code>2</code> prints <code>1,2</code>.</p>
+<p>The code below follows that exact order: <code>main</code> creates a <code>StringBuilder</code>, passes <code>{1, 2}</code> to <code>go</code>, and prints <code>out</code> on one line.</p>
 <figure class="code"><figcaption><span>SubsetDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SubsetDemo {
     <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, String path, StringBuilder out) {
         <span class="tok-k">if</span> (i == a.length) {
@@ -309,12 +304,11 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-|2|1|1,2</code></pre></figure>
 <h4 id="en-22-how-to-read-the-print"><a href="#en-22-how-to-read-the-print">2.2 How to read the print</a></h4>
-<p><code>-</code> is the empty subset. Both numbers were skipped. That is a valid subset. Forgetting the empty group is a common mistake. The code saves it by showing a dash. An empty string printed directly would not be visible.</p>
-<p><code>2</code> is the subset in which <code>1</code> was skipped and <code>2</code> was taken. <code>1</code> comes later because the take call for <code>1</code> runs after the skip call returns. <code>1,2</code> is last. Both numbers were taken. The comma was added when the path was already <code>&quot;1&quot;</code>.</p>
+<p><code>-</code> represents the empty subset where both numbers were skipped. It is a valid subset, and forgetting the empty group is a common mistake; the code prints a dash because an empty string would be invisible.</p>
+<p><code>2</code> is the subset where <code>1</code> was skipped and <code>2</code> was taken. <code>1</code> appears later because the take call for <code>1</code> runs after its skip call returns, and <code>1,2</code> comes last with both numbers taken (adding a comma only when the path is already <code>&quot;1&quot;</code>).</p>
 <h4 id="en-32-put-the-choice-back"><a href="#en-32-put-the-choice-back">3.2 Put the choice back</a></h4>
-<p>Here is the trace for <code>A</code> and <code>B</code>. At the start both flags are false. The path is empty.</p>
-<p>First take index <code>0</code>, which is <code>A</code>. <code>used[0]</code> becomes true. The path is <code>A</code>. Inside, <code>A</code> is used, so <code>continue</code> skips that index. <code>B</code> is free. The path becomes <code>AB</code>. The length is full, so <code>AB</code> is printed. On the way back, <code>used[1]</code> becomes false. Then <code>used[0]</code> becomes false.</p>
-<p>Now take index <code>1</code>, which is <code>B</code>. <code>used[1]</code> is true. The path is <code>B</code>. Inside, <code>A</code> is free. The path <code>BA</code> is printed. Undo frees <code>A</code>. Then undo frees <code>B</code>.</p>
+<p>For <code>A</code> and <code>B</code>, both <code>used</code> flags start as <code>false</code> with an empty path. First, we take index <code>0</code> (<code>A</code>), set <code>used[0] = true</code>, and build path <code>A</code>. Inside the call, <code>A</code> is already used so <code>continue</code> skips it, leaving <code>B</code> free to form <code>AB</code>; once full length is reached, <code>AB</code> is printed, and on return <code>used[1]</code> and <code>used[0]</code> are reset to <code>false</code>.</p>
+<p>Next, we take index <code>1</code> (<code>B</code>) with <code>used[1] = true</code> and path <code>B</code>. Now <code>A</code> is free, so <code>BA</code> is printed, and undoing frees <code>A</code> and then <code>B</code>.</p>
 <figure class="code"><figcaption><span>PermDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PermDemo {
     <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">char</span>[] a, <span class="tok-k">boolean</span>[] used, String path, StringBuilder out) {
         <span class="tok-k">if</span> (path.length() == a.length) {
@@ -338,8 +332,7 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>AB BA</code></pre></figure>
-<p><code>continue</code> skips that index. It does not end the method. Do not explore a letter that is already used. Move to the next index. That one may be free.</p>
-<p>If you forget <code>used[i] = false</code>, <code>A</code> stays used, and <code>BA</code> never starts.</p>
+<p><code>continue</code> skips that index without ending the method, so you avoid exploring an already-used letter and move on to the next free index. If you forget <code>used[i] = false</code>, <code>A</code> stays marked as used and <code>BA</code> never starts.</p>
 <h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
 <p>Subsets of <code>{1, 2}</code> print <code>-|2|1|1,2</code>. The dash is the empty subset. Then the branch that takes only <code>2</code>. Then the branch that takes only <code>1</code>. Then the branch that takes <code>1</code> and then <code>2</code>. Permutations of <code>A</code> and <code>B</code> print <code>AB BA</code>. Each path adds a letter. The undo lets the other letter use that slot. If you forget the undo, the second permutation never starts.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>

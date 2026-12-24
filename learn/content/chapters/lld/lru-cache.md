@@ -10,39 +10,37 @@ template: concept
 
 ## Why it matters
 
-Jo cache kisi bhi key ko nikaale, woh us key ko gira dega jise caller ne abhi padha. Least recently used ka matlab get bhi use hai, sirf put nahi. Order hi design hai, aur map us order ko yaad rakhta hai. Interviewer yeh poochta hai ki get ke baad kaun si key niklegi. Asli job mein bhara cache sabse purani key hataata hai, aur missing get box ko bada nahi karta.
+Agar koi cache bina soche-samjhe kisi bhi key ko nikaal de, to woh us key ko bhi hata sakta hai jise caller ne abhi-abhi padha hai. Least Recently Used (LRU) ka matlab hai ki `get` bhi utna hi use hai jitna `put`, isliye cache ko insertion order ke bajaye access order yaad rakhna padta hai. Interviewer aksar poochta hai ki `get` ke baad kaun si key evict hogi. Asli systems mein bhara hua cache sabse purani unused key ko hataata hai, aur missing `get` par cache ka size nahi badhta.
 
 ## Definition
 
-LRU cache fixed capacity ka box hai jo sabse kam recently use hui key nikalta hai. English term least recently used hai. `get` jo key mile use recent end pe le jaata hai. `get` jo key na mile `miss` kehta hai aur insert nahi karta.
+LRU cache ek fixed-capacity store hai jo bhar jaane par sabse kam recently use hui key ko hata deta hai. Jo `get` kisi key ko dhoondh leta hai woh use most-recent end par le jaata hai, jabki missing key par `get` bina kuch insert kiye `miss` return karta hai.
 
-Chhota example: capacity `2` pe `put 1`, `put 2`, `get 1`, phir `put 3` key `2` nikalta hai. Capacity `1` pe `get 9` `miss` hai aur size `0` rehta hai.
+Chhota example: capacity `2` par `put 1`, `put 2`, `get 1`, aur `put 3` key `2` ko evict karta hai; capacity `1` par `get 9` `miss` deta hai aur size `0` hi rehta hai.
 
 ## How it works
 
 ### Access order get ko use maanta hai
 
-`RecentBox` `LinkedHashMap` banata hai: `new LinkedHashMap<>(16, 0.75f, true)`. Pehla number shuru ki capacity hai, size ki hadd nahi. `0.75f` load factor hai, jab map grow kare. Teesra `true` access order hai. Default `false` insertion order hota. Access order mein `get` aur `put` entry ko end pe shift karte hain. End most recent hai. Iteration ki pehli key least recent hai.
+`RecentBox` `new LinkedHashMap<>(16, 0.75f, true)` banata hai. Yahan `16` sirf shuru ki internal bucket capacity hai (cache ki limit nahi), `0.75f` resize ka load factor hai, aur teesra argument `true` default insertion order (`false`) ke bajaye access order enable karta hai. Access order mein har `get` aur `put` entry ko most-recent end par bhej deta hai, jisse iteration ki pehli key hamesha least-recent (eldest) rehti hai.
 
-`put` pehle `map.put` karta hai. Size `cap` se chhota ya barabar ho to return `"put "` + key hai. Size bada ho to `keySet().iterator().next()` eldest key hai. `remove` use hataata hai. Return `"put "` + key + `" evict "` + eldest hai. Nayi key abhi put hui hai, isliye woh end pe hai, eldest nahi. Check put ke baad isliye hai taaki naya key pehle andar aaye aur purana bahar jaaye. Pehle nikaloge to aap us key ko nikaal sakte ho jise aap refresh kar rahe ho.
+`put` pehle `map.put` chalata hai: agar `map.size() <= cap` ho to woh `"put " + key` return karta hai; agar size `cap` se bada ho jaaye, to `keySet().iterator().next()` se sabse purani key nikaal kar `remove` karta hai aur `"put " + key + " evict " + eldest` return karta hai. Size check `put` ke baad rakhne se nayi key pehle recent end par safe ho jaati hai aur purani key bahar jaati hai—agar pehle evict karte, to galti se wahi key nikal sakti thi jise aap refresh kar rahe the.
 
-Capacity `2`. `put(1, "A")` size `1`. `put(2, "B")` size `2`. Order `1` phir `2` hai. `get(1)` value `A` deta hai aur key `1` ko end pe le jaata hai. Order ab `2` phir `1` hai. `put(3, "C")` size `3` karta hai, jo `2` se bada hai. Eldest `2` hai. Line `put 3 evict 2` hai. `get(2)` `miss` hai. `get(3)` `C` hai.
-
-Agar teesra argument `false` hota, `get(1)` order nahi badalta. Order `1` phir `2` rehta. `put 3` key `1` nikalta, wahi key jise abhi padha gaya. Sample key `2` nikalta hai. Yahi proof hai ki get use hai. Insertion order LRU nahi hai.
+`LruTrace` ko capacity `2` par trace karein: `put(1, "A")` aur `put(2, "B")` se order `1, 2` banta hai. Phir `get(1)` `"A"` return karke key `1` ko recent end par le jaata hai, jisse order `2, 1` ho jaata hai. Jab `put(3, "C")` size ko `3` karta hai, to eldest key `2` evict hoti hai (`put 3 evict 2`), isliye `get(2)` `miss` aur `get(3)` `C` deta hai. Agar access order `false` hota, to `get(1)` order nahi badalta aur `put(3, "C")` hot key `1` ko hi nikaal deta.
 
 ### Miss insert nahi karta
 
-`get` `map.get` karta hai. Value `null` ho to `"miss"` return hota hai. `put` us branch mein nahi hai. Is sample ki values `A` se `E` hain, `null` nahi, isliye `null` ka matlab missing hai, stored null nahi. `LruMiss` capacity `1` hai. `get(9)` khaali map pe `miss` hai. Size `0` rehta hai. Typo key box ko bhari nahi karti.
+`get` mein agar `map.get(key)` `null` de, to method bina `map.put` kiye turant `"miss"` return kar deta hai. Kyunki is sample ki values `"A"` se `"E"` hain (kabhi `null` nahi), `null` ka matlab saaf hai ki key maujood nahi hai. `LruMiss` (capacity `1`) mein khaali map par `get(9)` `miss` deta hai aur size `0` hi rehta hai, taaki galat ya missing keys cache ko na bharein.
 
-`put(4, "D")` size `1` hai, cap ke barabar, evict nahi. `put(5, "E")` size `2` karta hai. Eldest `4` hai. Line `put 5 evict 4` hai. `get(4)` `miss` hai. `get(5)` `E` hai. Capacity `1` ka matlab box mein ek hi key zinda rehti hai. Nayi key purani ko hataati hai, chahe purani ko get na kiya gaya ho.
+Uske baad `put(4, "D")` size `1` karta hai (jo `cap` ke barabar hai, isliye koi eviction nahi), aur `put(5, "E")` size `2` hone par `4` ko evict kar deta hai (`put 5 evict 4`). Capacity `1` hone se sirf ek recent key zinda rehti hai, isliye `get(4)` `miss` aur `get(5)` `E` deta hai.
 
-Library mein `removeEldestEntry` naam ka hook hai jo `true` pe eldest hataata hai. Yeh file use override nahi karti. `put` khud `oldest` nikalta hai taaki return string mein evict ka number ho. Hook boolean deta hai, key ka print nahi. Is chapter ko woh number line pe chahiye.
+Java ka `LinkedHashMap` `removeEldestEntry` naam ka hook bhi deta hai jo `true` return karne par eldest entry khud delete kar deta hai, lekin yeh code use override nahi karta taaki `put` khud `oldest` nikaal kar `"put " + key + " evict " + oldest` string mein evicted key ka number dikha sake.
 
 ### Update size nahi badhata
 
-Maujud key pe `put` value badalta hai aur access order mein use end pe le jaata hai. Size nahi badhta. Evict tab hi hai jab size `cap` se aage jaaye. Sample sirf nayi keys daalta hai, isliye har extra put ek eviction hai. Interview mein yeh farak bolo: naya key bhara box se ek purana nikalta hai. Purane key ka dubara `put` sirf use recent banata hai.
+Pehle se maujood key par `put` karne se uski value update hoti hai aur access order mein woh recent end par chali jaati hai, par `map.size()` nahi badhta—eviction sirf tab chalta hai jab koi nayi key size ko `cap` se paar le jaaye. Interview mein yeh farq saaf batao: full cache mein nayi key purani key ko evict karti hai, jabki purani key par dubara `put` sirf uski recency refresh karta hai.
 
-`16` aur `0.75f` LRU ka rule nahi hain. Woh map ke grow ke numbers hain. Rule `cap` field hai, jo `2` ya `1` hai. Map ki inner capacity `16` hone se box `16` keys nahi rakhta. `put` khud size check karta hai.
+Dhyan rahe ki `16` aur `0.75f` sirf `LinkedHashMap` ki internal growth settings hain; cache ki asli limit sirf `cap` field (`2` ya `1`) hai jise `put` check karta hai.
 
 | | Access order | Insertion order |
 | --- | --- | --- |

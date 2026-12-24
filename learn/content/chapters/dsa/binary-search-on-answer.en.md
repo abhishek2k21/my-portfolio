@@ -9,11 +9,9 @@ code: java
 
 ## Why it matters
 
-You have already used binary search on a sorted array. There you look for an index. In this chapter the array does not have to be the sorted thing. The line of answers is what is sorted.
+You have already used binary search on a sorted array to look for an index, but here the array does not have to be sorted—instead, the range of possible answers is sorted.
 
-The weights are `1, 2, 3, 4`. The day limit is `3`. The question is the smallest capacity that ships the whole load within three days. The answer is `4`. At that capacity the days are also `3`.
-
-Capacity is a load. Days are a separate count. Do not turn the two into one number. The first printed line is the capacity. The second printed line is the days.
+With weights `1, 2, 3, 4` and a day limit of `3`, we want the smallest capacity that ships the entire load within three days. That answer is `4`, which also takes `3` days. Remember that capacity is a load and days are a separate count, so never mix them into one number: the first printed line is capacity, and the second is days.
 
 ## Definition
 
@@ -21,23 +19,17 @@ Binary search on the answer searches a sorted range of answers. At each mid you 
 
 When the answer is yes, a smaller capacity may still work. You set high to mid. When the answer is no, low becomes `mid + 1`.
 
-Low is the max item, `4`. A smaller capacity cannot hold the item `4`. High is the full sum, `10`. One day can always hold the whole load, so that capacity is feasible. Search outside those two ends is wasted.
+Low starts at the max item (`4`) because a smaller capacity cannot even carry `4`, and high starts at the full sum (`10`) because one day can always carry the whole load. Searching outside those bounds is wasted.
 
 ## Example
 
-There are three ways. Brute means the direct way that still gives the right answer, even when it is slow or uses extra memory. Better means a cheaper step toward that same answer. Optimal means the cheapest correct way for this problem.
+Brute force counts the days for every capacity from `4` through `10`, while better cuts that line in half. The optimal solution is binary search because the feasible side is monotonic: once a capacity works, every larger capacity also works. This takes O(log R) checks, where each check runs in O(n) time and O(1) extra space, with R being the range from `4` to `10`.
 
-Brute counts the days for every capacity from `4` through `10`. Better cuts that same line in half. Optimal is that binary search, because the yes side is sorted. Once one capacity says yes, every larger capacity also says yes. The checks are O(log R). Each check is O(n). The extra space is O(1). Here R is the range from `10` down to `4`.
+`days` accumulates the load, and whenever `load + x` exceeds capacity, it starts a new day and resets the load to that item.
 
-`days` adds the load. When `load + x` is larger than the capacity, a new day starts and the load fills again from zero with that item. The item goes on the new day.
+Starting with `low = 4` and `high = 10`, `mid = (4 + 10) / 2 = 7`. At capacity `7`, `1 + 2 + 3` fit on day 1 and `4` goes on day 2, taking `2` days (`<= 3`), so `high` becomes `7`. Next, `mid = (4 + 7) / 2 = 5`, where `1 + 2`, `3`, and `4` take `3` days (matching the limit), so `high` becomes `5`. Finally, `mid = (4 + 5) / 2 = 4`, which also takes `3` days, so `high` becomes `4` and meets `low`. The program prints `4`, then `3`.
 
-Low is `4`. High is `10`. Mid is `(4 + 10) / 2`, which is `7`. At capacity `7`, `1 + 2 + 3` fit on one day. `4` goes on the next day. The days are `2`. `2` is less than three, so high becomes `7`.
-
-Now mid is `(4 + 7) / 2`, which is `5`. At capacity `5`, `1 + 2` is the first day. `3` is the second day. `4` is the third day. The days are `3`, equal to the limit. High becomes `5`.
-
-Now mid is `(4 + 5) / 2`, which is `4`. Capacity `4` also takes `3` days. High becomes `4`. Low and high meet. The print is `4`, then the `3` days at that capacity.
-
-Capacity `6` is not the end of this search. It takes `2` days. It is feasible. It is not the minimum. That is the monotonic rule. If one capacity works, a larger one works too. You search the left side for the smaller answer. The weight line stays where it is. The line that is cut in half is the capacity line.
+Capacity `6` is not where this search stops: it takes `2` days, so it is feasible, just not the minimum. Because of monotonicity, if one capacity works, larger ones work too, so you search left for the smallest answer—cutting the capacity line in half while leaving the weight array untouched.
 
 ```java ShipDays.java run
 public class ShipDays {

@@ -10,37 +10,35 @@ template: concept
 
 ## Why it matters
 
-Seat ka rule parking spot jaisa hai: ya to free hai, ya ek booking hai. Extra rule yeh hai ki jo code kabhi seat tha hi nahi, use book karke bana nahi sakte. Interviewer poochta hai doosra naam taken kyun hai, padosi seat kyun nahi badli, aur B9 ko no seat kyun milta hai. Asli job mein hall map ka maalik hota hai. Unknown code nayi seat insert nahi karta.
+Seat ka rule bilkul parking spot jaisa hai: ya to woh free hoti hai, ya ek booking rakhti hai. Extra rule yeh hai ki jo code kabhi seat tha hi nahi, use book karne ki koshish se nayi seat nahi banni chahiye. Interviewer aksar poochta hai ki doosre user ko `taken` kyun mila, padosi seat kyun nahi badli, aur `B9` par `no seat` kyun aaya. Asli systems mein hall seat map ka maalik hota hai aur unknown code kabhi nayi seat insert nahi karta.
 
 ## Definition
 
-Ek seat ya free hoti hai, ya ek insaan ke naam pe booked. English mein is rule ko seat invariant kehte hain. Doosri book usi code pe `taken` kehti hai aur naam replace nahi karti. Jo code map mein hai hi nahi, woh `no seat` hai.
+Ek seat ya to free hoti hai, ya ek insaan ke naam par booked hoti hai—English mein ise seat invariant kehte hain. Usi seat par doosri booking `taken` return karti hai aur purana naam nahi badalti, jabki map mein maujood na hone wala code `no seat` deta hai.
 
-Chhota example: Neha `A1` book karti hai. Ravi ko `A1 taken` milta hai. Hall mein `A2` `free` rehta hai. `B9` `no seat B9` sunta hai.
+Chhota example: Neha `A1` book karti hai, Ravi ko `A1 taken` milta hai, hall mein `A2` `free` rehta hai, aur `B9` par `no seat B9` print hota hai.
 
 ## How it works
 
 ### Boolean sirf mana karta hai, naam nahi rakhta
 
-`MovieSeat` ke paas `code` hai aur `booked` boolean hai. Boolean `false` se shuru hota hai. `book` pehle `booked` dekhta hai. True ho to `code + " taken"` return hota hai. False ho to `booked = true` aur return `code + " booked for " + user` hota hai. User ka naam field nahi hai. Woh sirf pehli return string mein hai.
+`MovieSeat` mein ek `code` aur ek `booked` boolean hai jo `false` se shuru hota hai. `book(user)` pehle `booked` check karta hai: agar `true` ho to `code + " taken"` return hota hai; agar `false` ho to `booked = true` set karke `code + " booked for " + user` return hota hai. Dhyan dein ki user ka naam kisi field mein store nahi hota—woh sirf pehli return string mein dikhta hai.
 
-`main` pehle `book("Neha")` karta hai. Line `A1 booked for Neha` hai. Phir `book("Ravi")`. Flag true hai, isliye `A1 taken` hai. Ravi ka naam store nahi hua. Neha ka naam bhi doosri baar padhne ko kahin nahi hai, kyunki pehli string print ho kar gayi. Boolean itna hi kehta hai ki doosri book mana hai. Woh yeh nahi kehta ki pehli book kiski thi. Ek seat ka refusal yahi se poora hai. Hall ka sawal, padosi aur naam, is class mein hai hi nahi.
-
-Flag ko baad mein false kiye bina doosri book kabhi pass nahi hoti. Yeh file unbook nahi karti. Taken final hai jab tak koi aur method flag na giraaye. Aisa method yahan nahi hai.
+`main` pehle `book("Neha")` call karta hai jisse `A1 booked for Neha` print hota hai, aur phir `book("Ravi")` call karne par `booked == true` milne se `A1 taken` print hota hai. Na Ravi ka naam store hua aur na hi Neha ka naam baad mein padha ja sakta hai, kyunki boolean sirf itna batata hai ki doosri booking mana hai—yeh nahi ki pehli booking kiski thi. Kyunki is class mein flag ko wapas `false` karne ka koi unbook method nahi hai, isliye `A1` par aage ki har booking mana hoti rahegi.
 
 ### Map ek value mein free ya naam rakhta hai
 
-`SmallHall` `LinkedHashMap` rakhta hai. Constructor `A1` aur `A2` ko `"free"` se put karta hai. `B9` put nahi hota. `book` pehle `containsKey` dekhta hai. Key na ho to `"no seat "` + code return hota hai. Put nahi hota. Key ho aur value `"free"` na ho to `code + " taken"` return hota hai. Value free ho to `put(code, user)` hota hai aur return `code + " " + user` hota hai.
+`SmallHall` seats ko `LinkedHashMap` mein rakhta hai aur constructor mein `"A1"` aur `"A2"` ko `"free"` set karta hai (par `"B9"` nahi daalta). `book(code, user)` pehle `containsKey(code)` check karta hai: agar key nahi hai to map ko chhue bina `"no seat " + code` return hota hai; agar key hai aur value `"free"` nahi hai to `code + " taken"` return hota hai; warna `seats.put(code, user)` karke `code + " " + user` return hota hai.
 
-`main` `book("A1", "Neha")` karta hai. Line `A1 Neha` hai. `row` `A1=` + value + ` A2=` + value jodta hai. Print `A1=Neha A2=free` hai. Phir `book("B9", "Ravi")`. Key nahi hai. Line `no seat B9` hai. Map mein `B9` bana hi nahi. `A2` ab bhi `free` hai, kyunki `A1` ki booking ne doosri key nahi chhui.
+`main` ko trace karein: `book("A1", "Neha")` `A1` ko `"Neha"` set karke `A1 Neha` print karta hai, aur `row()` `A1=Neha A2=free` print karta hai. Phir `book("B9", "Ravi")` missing key par `no seat B9` print karta hai bina map mein `B9` banaye, aur `A2` ab bhi `free` rehta hai.
 
-Ek value isliye kaafi hai kyunki `"free"` aur naam ek hi slot hain. Boolean alag aur naam alag hon to ek true ho sakta hai jab naam null ho, ya naam ho jab flag false ho. Map woh split nahi karta. Value ya `free` hai ya insaan ka naam. `row` seedha wahi value print karta hai. `LinkedHashMap` insertion order rakhta hai. `row` keys ko naam se maangta hai, loop se nahi, isliye line `A1` phir `A2` fixed hai.
+Ek hi string value (`"free"` ya insaan ka naam) rakhne se state split hone ka khatra nahi rehta: agar boolean aur naam alag fields hon, to flag `true` aur naam `null` ho sakta hai, jabki map mein value hamesha ya to `"free"` hoti hai ya kisi ka naam. `LinkedHashMap` insertion order rakhta hai aur `row()` dono keys ko seedhe naam se padhta hai taaki output order fixed rahe.
 
 ### Unknown code nayi seat nahi hai
 
-`containsKey` pehle isliye hai kyunki missing aur taken alag jawab hain. `B9` taken nahi hai. Taken ka matlab seat thi aur kisi ne le li. `B9` thi hi nahi. Agar missing pe `put` kar do, hall badh jaayega aur galat code asli seat ban jaayega. Invariant yeh hai ki seats wahi hain jo constructor ne daali. `book` size nahi badhata.
+`containsKey` pehle check karne se `no seat` aur `taken` bilkul alag rehte hain. `B9` `taken` nahi hai—`taken` ka matlab hai seat pehle se exist karti hai aur kisi ne book kar li hai, jabki `B9` hall mein thi hi nahi. Missing key par `put` karne se galat code asli seat ban jaayega, jo is invariant ko tod dega ki hall ki seats constructor se fixed hain.
 
-Doosri book `A1` pe `taken` hogi, kyunki value `Neha` hai aur `"free".equals` false hai. Sample woh doosri book hall pe nahi chalaata. Pehli file wahi refusal boolean se dikhati hai. Hall wali file padosi aur missing code dikhati hai. Interview mein dono lines bolo: same seat `taken`, unknown code `no seat`.
+`SmallHall` par `A1` ko dubara book karne par `A1 taken` milega kyunki `"free".equals("Neha")` false hai. Pehli file boolean refusal dikhati hai aur doosri file padosi seat aur missing code—interview mein dono baatein saaf bolo: same seat `taken` aur unknown code `no seat`.
 
 | | Boolean flag | Map value |
 | --- | --- | --- |

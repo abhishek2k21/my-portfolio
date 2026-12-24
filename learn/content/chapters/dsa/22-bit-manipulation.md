@@ -8,81 +8,27 @@ tags: [bits, xor, shift]
 
 ## Why it matters
 
-Bit `0` ya `1` hota hai.
-Java ka `int` aisi bits ki ek line hai.
-Ab tak aap `int` ko poora number samajh kar jodte rahe.
-Is chapter mein us number ke andar ki line dikhegi.
-`AND`, `OR`, `XOR`, aur shift us line pe kaam karte hain.
-Yeh decimal ke jod pe nahi chalte.
+Bit `0` ya `1` hota hai, aur Java ka `int` aisi bits ki ek line hai. Ab tak aap `int` ko poora number samajh kar jodte rahe, lekin is chapter mein us number ke andar ki bit line dikhegi jahan `AND`, `OR`, `XOR`, aur shift seedhe kaam karte hain.
 
-Do chhote numbers kaafi hain.
-`5` ki bits `101` hain.
-`3` ki bits `011` hain.
-Neeche sirf wahi bits hain jo matter karti hain.
-`int` mein aur bits bhi hoti hain.
-Is pair mein woh extra bits `0` hain.
-In do lines se `AND` ki value `1` banti hai.
-`OR` ki value `7` banti hai.
-`XOR` ki value `6` banti hai.
-`1 << 3` ki value `8` hai.
-Yeh chaar numbers `BitOps` ki chaar lines hain.
+Do chhote numbers kaafi hain: `5` ki bits `101` aur `3` ki `011` hain (baki extra bits is pair mein `0` hain). In dono se `AND` `1`, `OR` `7`, `XOR` `6`, aur `1 << 3` `8` milta hai—yahi chaar `BitOps` ke outputs hain.
 
-Doosri file do kaam karti hai.
-`13` ki bits `1101` hain, isliye set bits ki ginti `3` hai.
-Set bit woh bit hai jo `1` hai.
-`8` power of two hai.
-`6` power of two nahi hai.
-Power of two mein ek hi bit `1` hota hai.
-Test `n > 0` aur `n & (n - 1) == 0` ko milakar chalta hai.
-Asli job mein flag ya parity isi line se nikalta hai.
+Doosri file do kaam karti hai: `13` ki bits `1101` hain isliye set bits (jo `1` hain) ki ginti `3` hai, aur `8` power of two hai jabki `6` nahi hai. Power of two mein sirf ek bit `1` hota hai, jise `n > 0` aur `n & (n - 1) == 0` se check karte hain. Asli kaam mein flag ya parity check isi line se nikalte hain.
 
 ## Definition
 
-Bit int ke binary form mein `0` ya `1` hai.
-English terms AND, OR, XOR, aur shift hain.
-AND, jise `&` likhte hain, bit tab rakhta hai jab dono sides pe `1` ho.
-OR, jise `|` likhte hain, bit tab rakhta hai jab kisi ek side pe `1` ho.
-XOR, jise `^` likhte hain, bit tab rakhta hai jab sides alag hon.
-`n & 1` aakhri bit hai.
-`n & (n - 1)` sabse neeche wali set bit hataata hai.
-Positive power of two ek aise clear ke baad zero ban jaati hai.
-Chhota example `5 & 3` hai, jawab `1`.
+Bit ek `int` ke binary form mein `0` ya `1` hota hai. AND (`&`) bit tab rakhta hai jab dono sides par `1` ho, OR (`|`) tab rakhta hai jab kisi ek side par `1` ho, aur XOR (`^`) tab rakhta hai jab dono sides alag hon. `n & 1` aakhri bit deta hai, aur `n & (n - 1)` sabse neeche wali set bit hataata hai—jisse positive power of two ek hi baar mein `0` ban jaati hai. Chhota example `5 & 3` hai, jiska jawab `1` hai.
 
 ## Example
 
-Brute force number ko binary string bana ke characters ginta hai.
-Better loop number ko right shift karta hai aur `n & 1` jodta hai.
-Yeh `O(bits)` hai aur string nahi leta.
-Optimal power-of-two test ek expression hai.
-`n > 0 && (n & (n - 1)) == 0`.
-Yeh `O(1)` hai.
-Yahi bit tricks scan ki jagah tab aati hain jab sawal parity, lowest set bit, ya missing number ka ho.
-Missing number XOR mein cancel ho jaata hai jab do copies mil jaayein.
+Brute force number ko binary string bana kar characters ginta hai. Better loop number ko right shift karta hai aur `n & 1` jodta hai, jo bina string banaye `O(bits)` mein chalta hai. Optimal power-of-two test ek `O(1)` expression hai: `n > 0 && (n & (n - 1)) == 0`. Yahi bit tricks parity, lowest set bit, ya XOR se missing number nikaalne mein loop ki jagah leti hain.
 
 #### 1.1 AND OR XOR on 5 and 3
 
-Place values left se right `4`, `2`, aur `1` hain.
-`5` hai `1 0 1`.
-`3` hai `0 1 1`.
-
-AND sirf us column ko `1` rakhta hai jahan dono `1` hon.
-Woh sirf aakhri column hai.
-Result `001` hai, decimal `1`.
-
-OR us column ko `1` rakhta hai jahan koi ek bhi `1` ho.
-Teeno columns `1` ho jaate hain.
-`111` ki value `7` hai.
-
-XOR alag columns rakhta hai.
-Pehla column value `4` deta hai, beech wala `2`, aakhri `0`.
-`4 + 2 = 6`.
+Left se right place values `4`, `2`, aur `1` hain, isliye `5` `1 0 1` aur `3` `0 1 1` hai. AND sirf us column mein `1` rakhta hai jahan dono `1` hon (aakhri column), jisse `001` (`1`) milta hai. OR wahan `1` rakhta hai jahan koi ek bhi `1` ho, jisse `111` (`7`) banta hai. XOR alag columns rakhta hai—pehle se `4`, beech se `2`, aakhri se `0`—jisse `4 + 2 = 6` milta hai.
 
 #### 1.2 A left shift
 
-Left shift bit ko higher place pe le jaati hai.
-`1` se teen moves `2`, `4`, phir `8` hain.
-`1 << 3` isi liye `8` hai.
-`main` chaar prints karti hai: `5 & 3`, `5 | 3`, `5 ^ 3`, aur `1 << 3`.
+Left shift bit ko higher place par le jaati hai: `1` se teen moves `2`, `4`, phir `8` par jaate hain, isliye `1 << 3` `8` hota hai. `main` `5 & 3`, `5 | 3`, `5 ^ 3`, aur `1 << 3` print karta hai.
 
 ```java BitOps.java run
 public class BitOps {
@@ -107,43 +53,17 @@ public class BitOps {
 
 #### 2.2 Shift right
 
-Loop tab tak chalti hai jab tak `n > 0`.
-Har chakkar do kaam karta hai.
-Aakhri bit count mein jodo.
-Phir `n` ko right shift karo.
-Jab `n` zero ho jaye, koi set bit bacha nahi.
+Loop tab tak chalta hai jab tak `n > 0`: har step mein aakhri bit (`n & 1`) count mein judta hai aur phir `n` right shift hota hai, jab tak `n` zero na ho jaaye.
 
-`13` ka trace yeh hai.
-`n = 13`, bits `1101`. `13 & 1 = 1`. Count `1`. Shift ke baad `n = 6`.
-`n = 6`, bits `110`. `6 & 1 = 0`. Count `1` rehta hai. Shift ke baad `n = 3`.
-`n = 3`, bits `11`. `3 & 1 = 1`. Count `2`. Shift ke baad `n = 1`.
-`n = 1`. `1 & 1 = 1`. Count `3`. Shift ke baad `n = 0`.
-Loop rukti hai.
-`1101` mein teen set bits the.
-Zero pe loop chalti hi nahi.
+`13` (`1101`) par `13 & 1 = 1` (count `1`, `n = 6`), `6 & 1 = 0` (count `1`, `n = 3`), `3 & 1 = 1` (count `2`, `n = 1`), aur `1 & 1 = 1` (count `3`, `n = 0`) hokar loop `3` set bits ke saath rukta hai. Zero par loop chalta hi nahi.
 
 #### 3.1 One bit is on
 
-`1`, `2`, `4`, `8`, `16` ki bits mein ek hi `1` hota hai.
-Baaki bits `0` hoti hain.
-Do `1` ho jaayen to number do alag powers ka jod hai.
-`6` hai `4 + 2`, bits `110`.
-Woh power of two nahi hai.
-`8` ek hi `1` hai, bits `1000`.
-`powerOfTwo(8)` true hai.
-`powerOfTwo(6)` false hai.
-Pehli line alag se `bits(13)` ki `3` hai.
+`1`, `2`, `4`, `8`, `16` ki bits mein sirf ek `1` hota hai, lekin agar do `1` hon to number do alag powers ka jod hota hai: `6` (`4 + 2`, bits `110`) power of two nahi hai, jabki `8` (`1000`) mein ek hi `1` hai, isliye `powerOfTwo(8)` true aur `powerOfTwo(6)` false aata hai (pehli line `bits(13)` ka `3` print karne ke baad).
 
 #### 3.2 n and n-1
 
-`1` ghatane se sabse daayen wala `1` zero ho jaata hai.
-Agar left mein aur `1` bacha ho to AND zero nahi hota.
-`8` hai `1000`, aur `7` hai `0111`.
-`8 & 7` zero hai.
-`6` hai `110`, aur `5` hai `101`.
-`6 & 5` ki value `4` hai, zero nahi.
-Isliye test `n > 0` bhi maangta hai.
-`0` power of two nahi hai.
+`1` ghatane se sabse daayen wala `1` zero ho jaata hai, isliye agar left mein koi aur `1` bacha ho to AND zero nahi hota. `8` (`1000`) & `7` (`0111`) zero hai, jabki `6` (`110`) & `5` (`101`) `4` deta hai. Test `n > 0` bhi maangta hai kyunki `0` power of two nahi hai.
 
 ```java BitCount.java run
 public class BitCount {

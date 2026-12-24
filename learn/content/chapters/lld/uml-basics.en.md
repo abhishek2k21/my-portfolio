@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-A class diagram is the lines you can point at on a board. The top of the box is the class name, the middle is the field, the bottom is the method, and the line between two boxes is not decoration. That line says one object knows another, and the number on an end says how many. An interviewer asks about multiplicity because the wrong number makes a second `add` a lie. Where you'll see this in a real job: a design review holds the field and the link count, not only the name on the box.
+A class diagram is the set of boxes and lines you point at on a whiteboard. The top of a box holds the class name, the middle lists its fields, the bottom lists its methods, and the line between two boxes is never just decoration. That line declares that one object knows about another, while the number at each end specifies how many. Interviewers ask about multiplicity because writing the wrong number turns a second `add` call into a contradiction. In real design reviews, teammates inspect the fields and link cardinalities, not just the class names.
 
 ## Definition
 
-A class box is three lines: the class name, its field, and its method. The English term for this drawing is a class diagram. An association is the field that points at another object. The number on an end, the multiplicity, says how many objects that link may hold.
+A class box has three sections: the class name, its fields, and its methods—and the resulting drawing is called a class diagram. An association is a field that references another object, while the number at an end of that line, called multiplicity, specifies how many objects the link may hold.
 
-Tiny example: the box prints `Cart`, field `itemCount`, method `addItem`. The second program links Asha to tickets `12` and `13`. The print is `Asha orders 2 ids 12,13`.
+As a quick example, the first program prints a box for `Cart` with field `itemCount` and method `addItem`, and the second links `Asha` to tickets `12` and `13`, printing `Asha orders 2 ids 12,13`.
 
 ## How it works
 
 ### Read the box from top to bottom
 
-`ClassCard` has a method `box` that prints three lines. The first line is `class` and the name. The second is `field` and the field name. The third is `method` and the method name. The sample is `Cart`, `itemCount`, `addItem`. That is one class box in text. The top is the noun, the class. The middle is the data the object remembers. The bottom is the verb that can change the data.
+`ClassCard` defines a `box` method that prints three lines: `class` with the class name, `field` with the field name, and `method` with the method name. For `Cart`, `itemCount`, and `addItem`, those three lines form a single class box in text. The top names the noun (the class), the middle lists the state the object remembers, and the bottom names the verb that updates that state.
 
-A box with only a name is not a design. Saying `Cart` does not say what the object stores or which call changes it. `itemCount` says the count is a number. `addItem` says which method increases that count. If the method is missing, you cannot say who changes the count. If the field is missing, the method has nothing to write. In an interview, read the box in that order: name, field, method. If one of the three is gone, the box is still unfinished.
+A box with only a class name is not a complete design, because saying `Cart` alone reveals neither what the object stores nor how callers modify it. Naming `itemCount` shows that the count is a number, and `addItem` identifies the method that increments it; without the method you cannot see who mutates the state, and without the field the method has nothing to update. In an interview, always read a class box from top to bottom—name, field, method—because if any of the three is missing, the box is still incomplete.
 
 ### An association is another object, not a number
 
-In `OrderLink`, a `Shopper` has a `name` and a `List<ShopTicket>`. A `ShopTicket` has an `id`. The list is the association. It is not an `int count`. `add` puts a ticket on the list. `summary` joins the name, the size, and each id. Asha gets two `add` calls, id `12` and id `13`. The size is `2`. The ids are `12,13`, with a comma between them and no comma before the first id. The print is `Asha orders 2 ids 12,13`.
+In `OrderLink`, a `Shopper` holds a `name` and a `List<ShopTicket>`, where each `ShopTicket` has an `id`. That list is the association—not an `int count`—with `add` appending a ticket and `summary` joining the shopper's name, the list size, and every ticket id. After adding tickets `12` and `13` for Asha, the list size is `2` and the ids are `12,13` with a comma between them and none before the first id, producing `Asha orders 2 ids 12,13`.
 
-If you stored only `int orderCount`, the print could not produce the ids. The count could be `2` while the real tickets were `12` and `99`, or the count could be `1` while the list held two. Two fields that keep one fact can drift apart. The link is the list of objects. The size comes from the list. The id comes from the ticket. No separate counter is assigned.
+If you stored only an `int orderCount`, you could never print the ticket ids—and worse, a separate counter could drift out of sync, showing `2` while the list holds `12` and `99`, or `1` while the list holds two items. Keeping the list of objects as the single source of truth lets both the size and every id come directly from the tickets without maintaining a separate counter.
 
-`StringBuilder` is only here to join the line. It is not part of the diagram. The loop writes a comma when `i > 0`, so there is no comma before the first id. The order is the insertion order, because `ArrayList` keeps the order of `add`.
+`StringBuilder` is only used here to format the output string and is not part of the diagram. The loop inserts a comma only when `i > 0` so there is no leading comma before the first id, and `ArrayList` preserves the exact order in which `add` was called.
 
 ### Match the end number to the code
 
-The customer end `1` means this list belongs to one shopper. In the program `name` is one string, and the list sits on that same object. The other end is the orders. The list starts empty, then `add` grows it. An empty list is `0`. After two adds it is `2`. The number that allows zero and also allows many is written `0..*` or `*`. `1..*` means at least one. This program does not reject an empty list, so the lower bound is `0`. After the sample the size is `2`, which sits inside `0..*`.
+On the customer side, a multiplicity of `1` means the ticket list belongs to a single `Shopper`, matching the single `name` string on that object. On the orders side, the list starts empty (`0`) and grows with each `add` call (becoming `2` after two additions). A multiplicity that allows zero or more objects is written `0..*` (or `*`), whereas `1..*` requires at least one. Because this program never rejects an empty list, the lower bound is `0`, and the sample's size of `2` falls cleanly within `0..*`.
 
-A `1` on the order end would be a lie. The second `add` breaks exactly-one. `1..*` allows two, and it does not allow zero. The sample shows two ids, and that does not mean the diagram should say "exactly 2". Two is the result of this run, not the bound of the rule. The bound is what `add` can do: start at zero, then as many adds as you make.
+Writing `1` on the orders end would contradict the code, since a second `add` breaks "exactly one." Similarly, `1..*` allows two items but forbids zero. Seeing two ids in the sample output does not mean the diagram should say "exactly 2"—two is merely the outcome of this particular run, whereas the multiplicity expresses the rule that `add` permits: starting at zero and growing without a fixed cap.
 
-If the rule is that a shopper is invalid until at least one ticket exists, the diagram says `1..*` and the code needs a refusal on the empty list. This file does not make that refusal. Do not draw the diagram stricter than the code, and do not leave the code looser than the diagram. The number you write is the number `add` follows.
+If the domain rule required every shopper to have at least one ticket, the diagram would use `1..*` and the code would have to reject an empty list. Since this implementation has no such check, keep the diagram and code aligned: never draw a stricter multiplicity than the code enforces, and never leave the code looser than the diagram promises.
 
 | | Number field | Association |
 | --- | --- | --- |

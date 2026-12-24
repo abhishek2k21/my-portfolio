@@ -8,11 +8,11 @@ tags: [queue, deque, window]
 
 ## Why it matters
 
-A queue is a line of people. The person who came first leaves first. A new number joins at the back. On a stack, the one who came later left first. A queue is the other rule.
+A queue works like a line of people: the one who arrived first leaves first, while a new number joins at the back. On a stack, the last arrival left first; a queue uses the opposite rule.
 
-Three questions sit in this chapter. How do `addLast` and `removeFirst` make the order `10`, `20`, `30`? Why does the window-maximum deque store indexes? Why is the front the answer, and why is the print one line, `3 5 5`?
+Three questions sit in this chapter: how `addLast` and `removeFirst` produce the order `10`, `20`, `30`; why the window-maximum deque stores indexes; and why the front is the answer while the output is one line, `3 5 5`.
 
-The first program is a queue. `10` arrives, then `20`. The first one out is `10`. Then `30` joins at the back. The next ones out are `20` and `30`. The second program uses `1, 3, 2, 5, 4`. The window size is `3`. The three maximums are `3`, `5`, and `5`.
+The first program is a queue: `10` and `20` arrive, `10` leaves first, then `30` joins at the back before `20` and `30` leave. The second program uses `1, 3, 2, 5, 4` with window size `3`, producing the three maximums `3`, `5`, and `5`.
 
 ## Definition
 
@@ -28,9 +28,7 @@ lane: front A | B | C back
 
 ## Example
 
-There are three ways. Brute means the direct way that still gives the right answer, even when it is slow or uses extra memory. Better means a cheaper step toward that same answer. Optimal means the cheapest correct way for this problem.
-
-The brute window maximum scans every window for its max. The comparisons are about n times k. The better structure is a deque of candidates. The optimal update does three jobs. It removes indexes that have fallen out on the left of the window. It removes indexes whose values are smaller than the new value. Then it pushes the new index. Each index enters once and leaves once. The time is O(n). The deque holds at most k indexes.
+Brute means the direct approach that gets the right answer even if it is slow or uses extra memory—here, scanning every window for its maximum in roughly `n * k` comparisons. Better and optimal use a deque of candidate indexes, doing three things per step: drop indexes that fell off the left of the window, drop back indexes whose values are smaller than or equal to the new value, and push the new index. Each index enters and leaves once for `O(n)` time, while the deque holds at most `k` indexes.
 
 ### 1. Queue
 
@@ -38,13 +36,13 @@ The front is the number that arrived first and has not left yet. The back is the
 
 #### 1.1 First in first out
 
-`addLast(10)` and `addLast(20)` happen first. The front is `10`. The first `removeFirst` prints `10`. Then `addLast(30)` runs. The front is now `20`. The back is `30`. The next `removeFirst` prints `20`. The last `removeFirst` prints `30`. The queue is empty.
+First `addLast(10)` and `addLast(20)` run, making `10` the front, so the first `removeFirst` prints `10`. Then `addLast(30)` puts `30` at the back while `20` is at the front, so the next two `removeFirst` calls print `20` and `30`, leaving the queue empty.
 
 #### 1.2 addLast and removeFirst
 
-`addLast` always writes at the back. `removeFirst` always reads from the front. Those two calls make a queue. `addFirst` and `removeLast` are a different arrangement. This demo does not use them. If you mix them in, the order will not stay `10`, `20`, `30`.
+`addLast` always writes at the back and `removeFirst` always reads from the front—together those two calls make a queue, whereas mixing in `addFirst` or `removeLast` would break the `10, 20, 30` order.
 
-This is a `Deque<Integer>`, not a raw `int`. `10` sits inside as an `Integer`. `println` shows the number. You do not write a separate boxing line.
+Because this is a `Deque<Integer>` rather than raw `int`, `10` is autoboxed as an `Integer`, and `println` prints the number directly.
 
 ```java QueueDemo.java run
 import java.util.ArrayDeque;
@@ -123,9 +121,9 @@ public class WindowMax {
 
 ## Dry run
 
-The queue takes `10` and `20` first. The first printed line is `10`, because that value arrived first. Then `30` joins at the back. The next lines are `20` and `30`.
+The queue receives `10` and `20` first and prints `10` because it arrived first, then `30` joins at the back and the next two prints are `20` and `30`.
 
-The window stores indexes. Index `0` holds `1`. Index `1` holds `3`, which is larger, so `1` falls from the back. The front of the first full window is `3`. When `5` arrives, the smaller indexes fall. The max of the next two windows is `5`. The printed row is `3 5 5`. An empty `removeFirst` is not zero. Check the size first.
+For the window maximum, the deque stores indexes: index `0` (`1`) is dropped from the back when index `1` (`3`) arrives, making `3` the front of the first full window, and when `5` arrives smaller indexes drop so the next two windows both have maximum `5`, printing `3 5 5`. Note that `removeFirst` on an empty deque throws rather than returning zero, so check size first.
 
 ## Common mistakes
 

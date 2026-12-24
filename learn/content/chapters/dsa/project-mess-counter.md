@@ -11,27 +11,27 @@ code: java
 
 Hashing, sliding window, aur two pointers alag chapters mein the. Yeh counter unhe ek slip line pe maangta hai.
 
-Slips `40, 20, 40, 10` hain. Teen sawal alag hain. `40` ki slip kitni baar aayi? Do padosi slips ka sabse bada sum kya hai? Sorted line pe `60` ka pair hai ya nahi?
+Slips `40, 20, 40, 10` hain, aur yahan teen alag sawal hain: `40` ki slip kitni baar aayi, do padosi slips ka sabse bada sum kya hai, aur kya sorted line par `60` ka pair milta hai?
 
-`40` do baar aata hai. Best adjacent sum `60` hai. Sorted pair milta hai, print `1`. Yeh teen numbers teen alag units hain. `2` count hai. `60` sum hai. `1` pair mila ya nahi ka flag hai. Inhe ek number mat banao.
+`40` do baar aata hai, best adjacent sum `60` hai, aur sorted pair mil jaata hai (`1`). Yeh teen numbers alag units hain—`2` count hai, `60` sum hai, aur `1` pair milne ka flag hai—isliye inhein ek number mat samjho.
 
 ## Definition
 
 Yeh capstone teen tools ko ek bill line pe jodta hai. Hash count ek value ki ginti hai. Sliding window do padosi slots ka sum hai. Two pointers sorted line ke do ends se target pair dhoondhte hain.
 
-Pehli slip `40` hai. Doosri `20` hai. Teesri phir `40` hai. Aakhri `10` hai. Counter pehle `40` ginata hai. Phir padosi jod dekhta hai. Phir sorted copy pe pair dekhta hai.
+Pehli slip `40`, doosri `20`, teesri `40`, aur aakhri `10` hai. Counter pehle `40` ginta hai, phir padosi slips ka jod dekhta hai, aur aakhir mein sorted copy par pair dhoondhta hai.
 
 ## Example
 
-Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
+Teen tarike hain: brute force seedha tarika hai jo har case check karke sahi jawab deta hai bhale hi slow ho, better usi jawab ka sasta kadam hai, aur optimal is problem ke liye sabse sasta sahi tarika hai.
 
-Brute har value ko har value se compare karta hai, aur har pair alag loop mein. Better hash se count O(n) hai. Window ek pass hai. Sorted pair bhi sort ke baad ek pass hai. Optimal yahi teen passes hain. Extra space hash aur sorted copy ka hai. Nested pair search O(n²) yahan zaroori nahi. Chhoti line pe woh sasta lagta hai. Lambi line pe wahi loop ruk jaata hai.
+Brute force nested loops se har value ko har value se compare karta hai, jo lambi line par O(n²) tak jaata hai. Better hash count O(n) mein chalta hai, sliding window ek pass leta hai, aur sorted pair sort ke baad ek pass mein mil jaata hai. Yahi teen passes optimal hain, jahan extra space sirf hash aur sorted copy ka lagta hai aur O(n²) nested loop ki zaroorat nahi padti.
 
-Slips `40, 20, 40, 10`. Count sirf `40` ki hai. Index `0` count ko `1` karta hai. Index `1` ka `20` count nahi badalta. Index `2` count ko `2` karta hai. Index `3` ka `10` count nahi badalta. Pehli line `2` hai.
+`40, 20, 40, 10` par `40` ki ginti index `0` par `1` aur index `2` par `2` hoti hai, jabki `20` aur `10` se count nahi badalta, isliye pehli line `2` print hoti hai.
 
-Adjacent sums `40 + 20 = 60`, `20 + 40 = 60`, aur `40 + 10 = 50` hain. Best `60` rehta hai. `50` chhota hai, isliye best nahi badalta. Doosri line `60` hai.
+Adjacent sums `40 + 20 = 60`, `20 + 40 = 60`, aur `40 + 10 = 50` hain, isliye best `60` rehta hai aur doosri line `60` aati hai.
 
-Sorted copy `10, 20, 40, 40` hai. Left `10` pe hai. Right aakhri `40` pe hai. `10 + 40 = 50`, jo `60` se chhota hai, isliye sirf left aage badhta hai. Ab `20 + 40 = 60`. Pair mil gaya. Print `1` hai. Original order pe pointers mat chalana. Right end `10` hai, jo sabse bada number nahi hai, aur rule toot jaata hai. Isliye pehle sort.
+Sorted copy `10, 20, 40, 40` par left `10` par aur right aakhri `40` par hota hai. `10 + 40 = 50` `60` se chhota hone ke kaaran left aage badh kar `20` par aata hai, jahan `20 + 40 = 60` milne par `1` print hota hai. Original unsorted order par two pointers mat chalayein kyunki right end `10` sabse bada number nahi hai aur rule toot jaata hai—isliye pehle sort karna zaroori hai. Agar sorted array par target `100` hota to sabse bada pair `40 + 40 = 80` bhi kam padta aur `0` print hota.
 
 ```java MessBoard.java run
 public class MessBoard {

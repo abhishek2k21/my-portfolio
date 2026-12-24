@@ -9,66 +9,25 @@ code: java
 
 ## Why it matters
 
-Course schedule mein pehle wala course baad wale se pehle aana chahiye.
-Edge `0` se `1` ka matlab hai `0` pehle hai.
-Is lesson mein chaar nodes hain.
-Edges `0->1`, `0->2`, `1->3`, aur `2->3` hain.
-Kahn ka order `0 1 2 3` hai.
-Doosri line `4` hai, matlab saare nodes place hue.
+Course schedule mein pehle wala course baad wale se pehle aana chahiye, isliye `0` se `1` ki edge ka matlab hai ki `0` pehle aata hai. Is lesson mein chaar nodes aur edges `0->1`, `0->2`, `1->3`, aur `2->3` hain: Kahn ka order `0 1 2 3` hai, aur doosri line `4` hai, jiska matlab saare nodes place hue.
 
-`3` tabhi aa sakta hai jab `1` aur `2` dono nikal chuke hon.
-`1` aur `2` sirf `0` pe depend karte hain.
-Woh ek doosre pe depend nahi karte.
-Isliye unka aapas ka order edge list se aata hai.
+`3` tabhi aa sakta hai jab `1` aur `2` dono queue se nikal chuke hon. Kyunki `1` aur `2` sirf `0` par depend karte hain aur ek-doosre par nahi, unka aapas ka order edge list se tay hota hai.
 
-Asli job mein build step bhi isi tarah chalti hai.
-Jo step kisi pe depend nahi karti, woh pehle chalti hai.
+Asli kaam mein build steps bhi isi tarah chalti hain: jo step kisi par depend nahi karti, woh sabse pehle chalti hai.
 
 ## Definition
 
-Topological order directed graph ka order hai.
-Har edge ka source, target se pehle aata hai.
-English term topological order yahi hai.
-Kahn indegree ginta hai.
-Indegree ka matlab hai kitni edges is node pe aa rahi hain.
-Jiska indegree `0` hai, woh queue mein jaata hai.
-Use nikalte hi uske bahar wale edges ki indegree ghatati hai.
-Chhota example yahi chaar nodes hain.
-Print `0 1 2 3` hai.
+Topological order kisi directed graph ka aisa order hai jahan har edge ka source apne target se pehle aata hai. Kahn ka algorithm har node ki indegree—yani us par aane wali edges ki ginti—rakhta hai aur jis node ki indegree `0` ho use queue mein daalta hai. Queue se node nikaalte hi usse nikalne wali edges ke targets ki indegree ghatti hai; in chaar nodes par output `0 1 2 3` aata hai.
 
 ## Example
 
-Brute force har order try karta hai aur edges check karta hai.
-`n` nodes pe `n!` orders hain.
-Better DFS finish time se order bana sakta hai.
-Woh bhi `O(n + e)` hai.
-Optimal yahan Kahn hai, kyunki indegree `0` wala node abhi safe hai.
-Time `O(n + e)` hai.
-Extra space queue ka hai.
+Brute force har order try karke edges check karta hai, jo `n` nodes par `n!` orders banata hai. Better DFS finish time se `O(n + e)` mein order bana sakta hai. Yahan optimal tarika Kahn hai kyunki indegree `0` wala node turant safe hota hai; iska time `O(n + e)` aur extra space queue ka hai.
 
-Pehle indegree banao.
-`0` pe koi edge nahi aati, indegree `0`.
-`1` pe `0` se ek edge, indegree `1`.
-`2` pe `0` se ek edge, indegree `1`.
-`3` pe `1` aur `2` se do edges, indegree `2`.
-Queue mein shuru sirf `0` hai.
+Pehle indegree array banayein: `0` par koi edge nahi aati (indegree `0`), `1` par `0` se ek edge (indegree `1`), `2` par `0` se ek edge (indegree `1`), aur `3` par `1` aur `2` se do edges aati hain (indegree `2`), isliye queue mein shuru mein sirf `0` rehta hai.
 
-`0` nikalte hi `1` aur `2` ki indegree `0` ho jaati hai.
-Edge list mein `0->1` pehle hai, isliye `1` pehle queue mein aata hai.
-Phir `2` aata hai.
-`1` nikalne pe `3` ki indegree `1` rehti hai.
-`3` abhi queue mein nahi jaata.
-`2` nikalne pe `3` ki indegree `0` hoti hai.
-Tab `3` queue mein aata hai.
-`3` nikalta hai aur queue khatam.
-Char nikaasi hain.
-Pehli line `0 1 2 3` hai.
-Doosri line `4` hai.
+`0` nikalte hi `1` aur `2` dono ki indegree `0` ho jaati hai; edge list mein `0->1` pehle hone ke kaaran `1` queue mein `2` se pehle aata hai. `1` ke nikalne par `3` ki indegree abhi `1` rehti hai isliye `3` rukta hai, aur `2` ke nikalne par `3` ki indegree `0` hote hi `3` queue mein aata hai. Aakhir mein `3` nikalta hai aur queue khatam hoti hai—kul chaar removals ke baad pehli line `0 1 2 3` aur doosri line `4` print hoti hai.
 
-Agar `2` pehle `1` se queue mein hota to order `0 2 1 3` hota.
-Dono orders valid hain.
-Yeh unique order ka claim nahi hai.
-Yeh is edge list ka order hai.
+Agar `2`, `1` se pehle queue mein aata to order `0 2 1 3` hota. Dono orders valid hain kyunki topological order ka unique hona zaroori nahi hai; yeh bas is edge list ka order hai.
 
 ```java TopoOrder.java run
 public class TopoOrder {
@@ -106,12 +65,7 @@ public class TopoOrder {
 4
 ```
 
-`CycleSeen` cycle `0->1` aur `1->0` hai.
-Dono ki indegree `1` hai.
-Indegree `0` wala node hai hi nahi.
-Queue khali rehti hai.
-Place hue nodes `0` hain.
-Cycle mein koi aisa order nahi jisme har edge sahi disha mein ho.
+`CycleSeen` cycle `0->1` aur `1->0` ko dikhata hai, jahan dono ki indegree `1` hai aur kisi bhi node ki indegree `0` nahi hai. Queue khali rehti hai aur `0` nodes place hote hain, kyunki cycle mein aisa koi order nahi ho sakta jahan har edge aage ki taraf jaaye.
 
 ```java CycleSeen.java run
 public class CycleSeen {
@@ -131,21 +85,9 @@ public class CycleSeen {
 0
 ```
 
-Agar aap `3` ko tab nikaal do jab indegree abhi `1` hai, to `3` us edge se pehle aa jaayega jo use maangta hai.
-Yahi galat order hai.
-Kahn isi liye indegree `0` ka wait karta hai.
+Agar aap `3` ko tab nikaal dein jab uski indegree abhi `1` hai, to `3` us edge se pehle aa jaayega jo abhi use maangti hai—yahi wajah hai ki Kahn indegree `0` hone ka intezaar karta hai.
 
-Indegree array ko shuru se likho: `0, 1, 1, 2`.
-Queue ka `tail` tab badhta hai jab naya zero banta hai.
-`head` tab badhta hai jab node nikalta hai.
-`head` aur `tail` barabar hon to queue khali hai.
-`seen` har nikaasi pe badhta hai.
-`seen` `4` ka matlab char nodes place hue.
-Agar `2->3` edge na ho to `3` ki shuruaati indegree `1` reh jaati hai.
-`1` nikalte hi `3` zero ho jaata hai.
-Order phir bhi ban sakta hai, lekin dependency badal gayi.
-Is file ki edges mat badlo jab tak naya indegree na banao.
-Purana print naye graph pe mat chipkao.
+Shuru ka indegree array `0, 1, 1, 2` hai. Queue ka `tail` tab badhta hai jab naya zero aata hai, `head` tab badhta hai jab node nikalta hai, aur `head == tail` hone par queue khali hoti hai. `seen` har removal par badhta hai, isliye `seen == 4` ka matlab hai ki chaaron nodes place ho gaye. Agar `2->3` edge na hoti to `3` ki shuruaati indegree `1` rehti aur `1` nikalte hi `3` zero ho jaata—order phir bhi ban sakta tha, lekin dependency badal jaati. Is file ki edges badalne par naya indegree aur naya expected output zaroor banayein.
 
 ## Dry run
 

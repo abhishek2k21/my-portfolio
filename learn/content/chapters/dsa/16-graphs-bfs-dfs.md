@@ -8,7 +8,7 @@ tags: [graph, dfs, bfs]
 
 ## Why it matters
 
-Is graph mein cycle hai. Nodes `0`, `1`, `2`, aur `3` hain. Undirected edges `0-1`, `0-2`, `1-3`, aur `2-3` hain. Edge dono taraf chalti hai. `0` se `3` seedha edge nahi hai. `3` tak `1` se bhi raasta hai aur `2` se bhi.
+Is graph mein cycle hai: nodes `0`, `1`, `2`, aur `3` hain, aur undirected edges `0-1`, `0-2`, `1-3`, aur `2-3` hain. Har edge dono taraf chalti hai aur `0` se `3` tak seedhi edge nahi hai, isliye `3` tak aap `1` ya `2` ke raaste pahunch sakte hain.
 
 ```text
 0 —— 1
@@ -18,13 +18,13 @@ Is graph mein cycle hai. Nodes `0`, `1`, `2`, aur `3` hain. Undirected edges `0-
 
 Teen sawal yeh hain. Adjacency list nodes aur edges ko kaise rakhti hai, aur neighbours sort kyun hote hain? DFS ek raaste mein gehra kyun jaata hai, aur `seen` cycle ko kaise rokta hai? BFS queue se paas wale nodes pehle kyun likhta hai?
 
-`DfsDemo` ki line `0 1 3 2` hai. `BfsDemo` ki line `0 1 2 3` hai. Dono same graph banati hain. Neighbours sort hote hain, taaki walk har baar yahi rahe.
+`DfsDemo` ka output `0 1 3 2` hai aur `BfsDemo` ka `0 1 2 3` hai. Dono programs ek hi graph banate hain, aur neighbours ko sort kiya gaya hai taaki traversal har baar ek hi order mein chale.
 
 ## Definition
 
-Graph vertices plus edges hai. Yeh chapter undirected graph ko adjacency list ki tarah rakhta hai. Har vertex ke liye neighbours ki list hoti hai.
+Graph vertices aur edges se banta hai, aur yeh chapter undirected graph ko adjacency list mein store karta hai jahan har vertex ke paas neighbours ki list hoti hai.
 
-Depth-first search ek neighbour pe jitna door ja sakti hai jaati hai, phir agla try karti hai. Call stack us wapas aane ko rakhta hai. Breadth-first search neighbours ko us order mein milti hai jis order mein woh discover hue. Queue yeh order rakhti hai. Visited array cycle ko hamesha ke liye chalne se rokta hai.
+DFS ek neighbour par jitni door ja sakti hai jaati hai, phir agla try karti hai, jismein call stack wapas aane ka rasta rakhta hai. BFS neighbours ko milne ke order mein queue se visit karti hai, aur visited array cycle ko rokta hai.
 
 :::diagram
 title: BFS pehle padosi, phir gehra
@@ -40,7 +40,7 @@ link: C | D
 
 Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
 
-Brute bina visited mark ke har vertex se search restart karta hai. Cycle kabhi khatam nahi hoti. Better vertex ko tab record karta hai jab aap use pehli baar dekho. Optimal traversals DFS aur BFS hain. Dono O(n + e) hain, n vertices aur e edges pe. Har vertex aur har neighbour reference constant baar handle hota hai. BFS level by level milta hai. DFS pehle branch khatam karta hai. Sawal se chuno.
+Brute bina visited mark ke har vertex se search restart karta hai, jisse cycle kabhi khatam nahi hoti. Better vertex ko pehli baar dekhte hi record karta hai. Optimal traversals DFS aur BFS hain, dono O(n + e) mein n vertices aur e edges par. Har vertex aur neighbour reference constant baar handle hota hai. BFS level by level chalta hai, jabki DFS pehle branch khatam karta hai.
 
 #### 1.1 Nodes and edges
 
@@ -51,23 +51,23 @@ Brute bina visited mark ke har vertex se search restart karta hai. Cycle kabhi k
 3: 1, 2
 ```
 
-Bahar wali list ka index node hai. Andar wali list uske neighbours hain. `g.get(0)` mein `1` aur `2` hain. `g.get(3)` mein `1` aur `2` hain. `0` aur `3` ek dusre ki list mein nahi hain. Node ka alag object nahi banta. Node ka number hi uski pehchaan hai.
+Bahar wali list ka index node hai aur andar wali list neighbours rakhti hai: `g.get(0)` aur `g.get(3)` dono mein `1` aur `2` hain, jabki `0` aur `3` ek-doosre ki list mein nahi. Node ka number hi uski pehchaan hai.
 
 #### 1.2 Sort the neighbours
 
-Undirected edge dono lists mein likha hai. `0` ki list mein `1` hai aur `1` ki list mein `0` hai. Sirf ek taraf likhoge to wapas ka rasta toot jaata hai.
+Undirected edge dono lists mein likhi jaati hai, warna wapas aane ka rasta toot jaata hai.
 
-`Integer::compareTo` list ke integers ko unke apne compare se sort karta hai. Chhota number pehle aata hai. Is edge array pe lists pehle se `1` phir `2` hain, isliye sort unhe badalta nahi. Doosra add order, jaise pehle `2` phir `0`, bina sort `0` ki list `2 1` bana deta. Sort use `1 2` kar deta. Walk usi order ko follow karti hai.
+`Integer::compareTo` list ko natural order mein sort karta hai taaki chhota number pehle aaye. Is edge array par lists pehle se `1, 2` hain, lekin agar insertion order `2, 0` hota to bina sort ke `0` ki list `2 1` ban jaati. Sort use `1 2` kar deta hai, aur walk usi order ko follow karti hai.
 
 > Yaad rakho: undirected edge dono lists mein likha hai. Neighbours sort hain, taaki chhota number pehle aaye. Walk usi order ko follow karti hai.
 
 #### 2.1 Go deep
 
-DFS start `0` se hoti hai. Pehli branch `1` hai, phir `3`, phir `2`. Line `0 1 3 2` hai.
+DFS `0` se shuru hota hai aur pehli branch `1`, phir `3`, phir `2` par jaakar `0 1 3 2` print karta hai.
 
-`seen` ek `boolean[4]` hai. Pehla kaam `seen[u] = true` hai, print se pehle. Cycle `0-1-3-2-0` hai. Bina `seen` ke stack badhta rehta hai. Ant tab hai jab saare neighbours seen hon. Null child yahan ant nahi hai.
+`seen` ek `boolean[4]` array hai, aur print karne se pehle hi `seen[u] = true` set kiya jaata hai. Kyunki cycle `0-1-3-2-0` hai, bina `seen` ke call stack lagatar badhta rahega. Yahan traversal null child par nahi balki tab rukta hai jab saare neighbours seen ho jaayein.
 
-Start `3` karoge to line badlegi. Is file ko `0` pe chhod kar output milao.
+Agar aap `3` se start karenge to output order badal jaayega, isliye output match karne ke liye is file ko `0` se hi shuru rakhein.
 
 #### 2.2 Mark seen
 

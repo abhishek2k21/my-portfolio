@@ -8,19 +8,19 @@ tags: [arrays, prefix-sum, rotation]
 
 ## Why it matters
 
-You have already built an array. You know the slot, the index, and `length`. Here the array is not only storage. Questions land on that same line. What is the sum of this range? Shift the whole line one step right. Neither question asks for a new rule. Each one makes the old index fast and safe.
+You have already built an array and know its slots, indexes, and `length`. Here the array is not just storage—questions land directly on that same line, asking for the sum of a range or shifting the whole row one step right. Neither question needs a new rule; each just makes index access fast and safe.
 
-This chapter asks three questions. Why does one prefix pass turn a later range into a subtraction? In a right rotate, why must the last value be saved first, and which way should the index walk? Where can a fixed size and an off-by-one cut these programs?
+This chapter asks three questions: why one prefix pass turns any later range sum into a single subtraction, why a right rotate must save the last value first and walk backward, and where fixed bounds or off-by-one bugs can break these programs.
 
-The samples are small. The first array is `2, 1, 3, 4`. The prefix ends at `10`. The sum from index `1` through `3` is `8`. The second array is `1, 2, 3, 4`. A right rotate by one makes it `4, 1, 2, 3`. The program does not print every slot. A middle number is not gone. It is only not printed.
+The samples are small. The first array is `2, 1, 3, 4`, where the prefix ends at `10` and the sum from index `1` through `3` is `8`. The second array is `1, 2, 3, 4`, which becomes `4, 1, 2, 3` after a right rotate by one. Notice that the program does not print every slot—an unprinted middle number is still there, just not shown.
 
 ## Definition
 
-An array is a fixed row of slots. Index `0` is the first slot. The last legal index is `length - 1`.
+An array is a fixed row of slots where index `0` is the first slot and `length - 1` is the last legal index.
 
-A prefix at index `i` is the total from `0` through `i`, both ends included. A right rotation by one puts the last value at index `0` and shifts the rest one step right. Kadane's running sum is the best contiguous stretch that ends at the current index.
+A prefix at index `i` is the total from `0` through `i`, inclusive. A right rotation by one moves the last value to index `0` and shifts the rest one step right, while Kadane's running sum tracks the best contiguous stretch ending at the current index.
 
-A tiny example: the prefix of `{2, 1, 3}` is `{2, 3, 6}`. The sum from index `1` through `2` is `6 - 2`, which is `4`. The `2` is the total before the range.
+As a quick example, the prefix of `{2, 1, 3}` is `{2, 3, 6}`, so the sum from index `1` through `2` is `6 - 2 = 4`, where `2` is the total before the range.
 
 :::diagram
 title: Index 0 is the first slot
@@ -30,7 +30,7 @@ lane: [0] 4 | [1] 7 | [2] 3 | [3] 8 | [4] 5
 
 ## Example
 
-Brute means the first slow way. Here brute adds each range in a fresh loop, so the row is reread. Better means you count the steps. Write the prefix once, then each range is one subtraction. Optimal means you name the tight family, such as `O(1)` per query, when the array does not change. The build is `O(n)`. A second array is a correct rotate and uses extra space. The optimal in-place walk saves the last value and moves from the end. Kadane keeps the best stretch in one pass.
+Brute means the first slow approach—here, summing each range in a fresh loop so the row gets reread every time. Better means counting the steps: build the prefix once in `O(n)`, then answer each range in one subtraction. Optimal means naming that tight family, such as `O(1)` per query when the array does not change. Similarly, a second array gives a correct rotate using extra space, whereas the optimal in-place walk saves the last value and shifts from the end. Kadane's algorithm keeps the best contiguous stretch in a single pass.
 
 ### 1. Prefix sums
 
@@ -69,7 +69,7 @@ public class PrefixSum {
 
 ### 2. Rotate
 
-A right rotate by one means every value moves one index forward. The value that sat in the last slot comes to the front. The length of the array does not grow. Only the values turn.
+A right rotate by one moves every value one index forward and brings the last slot's value to the front. The array's length stays the same—only the values shift.
 
 #### 2.2 Index movement
 
@@ -104,27 +104,21 @@ public class RotateRight {
 
 #### 4.1 The running sum
 
-Walk it with a finger.
+Walk through the trace step by step:
 
-`1` arrives. `-2 + 1` is `-1`. Alone, `1` is larger. `cur` becomes `1`. `best` becomes `1`. The old negative stretch is left behind.
+- `1` arrives: `-2 + 1` is `-1`, while `1` alone is larger, so `cur` and `best` both become `1` and the old negative stretch is left behind.
+- `-3` arrives: `1 + -3` is `-2`, which beats `-3` alone, so `cur` becomes `-2` while `best` stays `1`.
+- `4` arrives: `-2 + 4` is `2`, while `4` alone is larger, so both `cur` and `best` jump to `4` as a new stretch starts.
+- `-1` arrives: `4 + -1` is `3`, which beats `-1` alone so the stretch continues with `cur = 3` and `best = 4`.
+- `2` arrives: `3 + 2` is `5`, raising both `cur` and `best` to `5`.
+- `1` arrives: `5 + 1` is `6`, raising both `cur` and `best` to `6` for the window `4, -1, 2, 1`.
+- `-5` and `4` arrive: `cur` drops to `1` and then `5`, staying below `6`, so `6` remains the final answer.
 
-`-3` arrives. `1 + -3` is `-2`. Alone, `-3` is smaller. `cur` becomes `-2`. `best` stays at `1`.
-
-`4` arrives. `-2 + 4` is `2`. Alone, `4` is larger. `cur` becomes `4`. `best` becomes `4`. A new stretch starts here.
-
-`-1` arrives. `4 + -1` is `3`. Alone, `-1` is smaller, so the stretch does not break. `cur` is `3`. `best` is still `4`.
-
-`2` arrives. `3 + 2` is `5`. Both `cur` and `best` become `5`.
-
-`1` arrives. `5 + 1` is `6`. Both `cur` and `best` become `6`. That window is `4, -1, 2, 1`.
-
-`4` arrives. `1 + 4` is `5`. `cur` is `5`. That is smaller than `6`, so `6` remains the answer.
-
-An empty array is not allowed for this method. Reading `a[0]` would crash. The caller should check the length first. On one element the loop never runs. That element is the best, even when it is negative.
+An empty array is not allowed for this method because reading `a[0]` would crash, so the caller must check the length first. On a single-element array the loop never runs, and that sole element is the best sum even if it is negative.
 
 #### 4.2 All negative, and a zero
 
-The third sample is `{0}`. The loop does not run. The print is `0`. Zero is a valid subarray. It does not beat every positive window, and it does not break the all-negative rule.
+The third sample is `{0}`, where the loop does not run and the output is `0`. Zero is a valid subarray—it neither beats positive windows nor breaks the all-negative rule.
 
 ```java KadaneDemo.java run
 public class KadaneDemo {
@@ -158,7 +152,7 @@ public class KadaneDemo {
 
 ## Dry run
 
-Start with 2, 1, 3, 4. Prefix slot 0 is 2. Slot 1 is 3. Slot 2 is 6. Slot 3 is 10, and that is the first printed line. The range from index 1 to 3 is 10 minus prefix 0, which is 8, and 1 + 3 + 4 is 8. The rotate sample starts as 1, 2, 3, 4. Save 4, then walk backward: the row becomes 4, 1, 2, 3. The program prints index 0, index 1, and index 3, so you see 4, then 1, then 3. The hidden index 2 is 2. Kadane on {-2, 1, -3, 4, -1, 2, 1, -5, 4} keeps the stretch 4 + -1 + 2 + 1 = 6. All negatives {-3, -1, -2} keep -1. A single 0 prints 0.
+Start with `2, 1, 3, 4`: the prefix slots are `2`, `3`, `6`, and `10`, so `10` is the first printed line, and the range from index `1` to `3` is `10 - 2 = 8` (matching `1 + 3 + 4`). The rotate sample starts as `1, 2, 3, 4`, saves `4`, and walks backward to become `4, 1, 2, 3`; printing indexes `0`, `1`, and `3` shows `4`, `1`, and `3` while index `2` stays `2`. Kadane on `{-2, 1, -3, 4, -1, 2, 1, -5, 4}` finds `4 + -1 + 2 + 1 = 6`, on `{-3, -1, -2}` it keeps `-1`, and on `{0}` it prints `0`.
 
 ## Common mistakes
 

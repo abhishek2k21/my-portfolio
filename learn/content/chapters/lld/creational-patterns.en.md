@@ -10,41 +10,41 @@ template: concept
 
 ## Why it matters
 
-If every screen writes its own `new`, a new meal type forces an edit on every screen. A factory is the one place that picks the class from a name. A builder is for an object with many optional parts, so you do not pass a long list of nulls into one constructor. An interviewer asks who calls `new`, the caller or one class. Where you'll see this in a real job: a new plate type is added on one desk, not in every button handler.
+If every screen calls `new` on its own, adding a new meal type forces you to edit every screen. A factory centralizes class selection in one place based on a name, while a builder constructs objects with many optional parts without forcing callers to pass a long list of `null` values into a constructor. Interviewers often ask who should call `new`—the caller or a dedicated creator. In real production code, a new plate type is registered in a single factory rather than scattered across button handlers.
 
 ## Definition
 
-A creational pattern keeps `new` in one class, not in every caller. The English term is creational pattern. A factory takes a name and builds the class for that name. A builder sets the parts with separate calls, then hands back the object once. The caller does not write the class name inside itself.
+Creational patterns keep `new` inside a dedicated class instead of scattering it across callers. A factory takes a name and instantiates the matching class, whereas a builder sets fields step by step through separate calls and returns the finished object once—so the caller never hardcodes concrete class names.
 
-Tiny example: the name `veg` returns `veg thali`. The name `soup` returns `refused soup`. A burger with no sauce prints `sesame bean none`.
+As a quick example, `"veg"` returns `veg thali`, `"soup"` produces `refused soup`, and a burger built without sauce prints `sesame bean none`.
 
 ## How it works
 
 ### The class comes from the name, not from the caller
 
-The `MealPlate` interface asks for `plate()`. `VegPlate` returns `veg thali`. `EggPlate` returns `egg thali`. `MealMaker.make` looks at the string. `"egg"` does `new EggPlate()`. `"veg"` does `new VegPlate()`. Any other name returns `null`. `main` calls `plate()` for veg and egg. For soup it checks `null` first. When the value is `null`, the print is `refused soup`, and `plate()` does not run.
+The `MealPlate` interface defines `plate()`: `VegPlate` returns `"veg thali"` and `EggPlate` returns `"egg thali"`. Inside `MealMaker.make`, `"egg"` returns `new EggPlate()`, `"veg"` returns `new VegPlate()`, and any other string returns `null`. In `main`, veg and egg call `plate()` directly, while for soup `main` checks for `null` first and prints `refused soup` instead of calling `plate()`.
 
-That split is visible on purpose. The factory does not build an object for an unknown name. It returns `null`. The words `refused soup` are written by `main`, not by the factory. This one `main` remembers the check. A second caller that writes `make("soup").plate()` calls a method on `null` and crashes. Putting the refusal in the factory return is the cleaner shape, and this file shows `null` so you can see that risk. The print is still `refused soup`, because this `main` does not forget the check.
+That split is intentional. The factory returns `null` rather than constructing an object for an unknown name, leaving `main` to print `refused soup`. While this `main` remembers the `null` check, another caller that writes `make("soup").plate()` directly will crash with a `NullPointerException`. Returning a refusal object or throwing a clear error inside the factory is cleaner in production, and this example uses `null` specifically to highlight that risk.
 
-The caller does not write the name `VegPlate`. The caller writes `"veg"`. A new plate, such as `FishPlate`, is one branch inside `make` and one new class. The `new` on each screen does not change. That is why the factory exists. When `new` is scattered, every caller must know the class name, and every caller must write the refusal for an unknown name.
+Because callers pass `"veg"` instead of naming `VegPlate`, adding a `FishPlate` only requires a new class and one new branch in `make`—no screen-level `new` calls change. That is the whole point of a factory: when `new` is scattered everywhere, every caller must know every concrete class name and repeat the unknown-name handling.
 
-The compare uses `equals`, not `==`. `"egg".equals(kind)` stays safe when `kind` is null, and the call is on the literal, not on `kind`. A null kind is false, and the method returns `null`. The sample does not pass a null kind.
+Notice also that the comparison uses `"egg".equals(kind)` rather than `==` or `kind.equals("egg")`. Calling `.equals` on the string literal stays safe even if `kind` is `null`, returning `false` so the method falls through to `null`.
 
 ### An optional part is its own call
 
-`BurgerStack` starts with three fields: `bun` is `plain`, `patty` is `missing`, and `sauce` is `none`. `BurgerMaker` holds one stack. `bun`, `patty`, and `sauce` set a field and return `this`, so the calls can chain. `build` returns that same stack. It does not make a copy.
+`BurgerStack` initializes three fields with defaults: `bun` to `"plain"`, `patty` to `"missing"`, and `sauce` to `"none"`. `BurgerMaker` holds one `BurgerStack` instance, and each setter (`bun`, `patty`, `sauce`) updates its field and returns `this` so calls can be chained, with `build()` returning that stack directly without copying it.
 
-The full order is `bun("sesame").patty("bean").sauce("mint").build()`. `describe` is `sesame bean mint`. The second order skips the sauce call. The field stays at the default `none`. The print is `sesame bean none`. A missing sauce does not throw. The design called sauce optional, so the default is visible. A required part, such as the patty, keeps the default `missing` so a skip is visible. The sample sets the patty on both burgers, so `missing` is not printed.
+The first order chains `bun("sesame").patty("bean").sauce("mint").build()`, so `describe()` prints `sesame bean mint`. The second order omits `sauce`, leaving the field at its default `none` and printing `sesame bean none`. Skipping sauce does not throw because sauce is optional and its default makes the omission explicit, whereas a required field like `patty` defaults to `"missing"` so forgetting it stands out immediately (both sample burgers set `patty`, so `missing` never appears).
 
-After `build`, that same object is outside. If someone sets `sauce` again after `build`, the burger already returned changes too, because the reference is one object. The sample does not do that. The two orders are two `new BurgerMaker()` calls, so there are two stacks. Calling `build` twice on one maker returns the same object again.
+Because `build()` returns the internal `BurgerStack` reference directly, mutating `sauce` on the same maker after `build()` would also change the burger already returned. Here, each order creates a fresh `new BurgerMaker()`, keeping the two stacks separate—though calling `build()` twice on the same maker would return the same object.
 
-A builder earns its place when there are many parts and some are optional. When there is one required field and no option, a constructor is the clear form. A builder in that case only lengthens the call line and hides a default. A factory earns its place when the class itself changes with the name. A builder does not change the class. It fills the fields of one class.
+A builder earns its keep when an object has many fields and several are optional; when there is only one required field and no options, a plain constructor is cleaner and avoids unnecessary boilerplate. A factory, by contrast, is for choosing between different classes based on a name—a builder never changes the class, it only populates one class's fields.
 
 ### Null and none are different answers
 
-A `null` for soup means no class was built. A `none` for sauce means the object was built, and that part is still the default. Do not give both the same word. `plate()` on `null` is a crash. `none` is an ordinary string that `describe` can print. In an interview, say this: an unknown type is refused, and a missing optional part is named.
+Returning `null` for `"soup"` means no object was created, whereas `"none"` for sauce means the burger was created with a default value for that optional part. Keeping those two concepts distinct matters: calling `plate()` on `null` crashes, whereas `"none"` is a normal string that `describe()` prints safely. In an interview, summarize it clearly: an unknown type is refused, while a missing optional part gets an explicit default.
 
-The factory mapping lives in one place. The builder default lives in one place. The caller does not write `new VegPlate` or `burger.sauce = "none"` directly. The first goes through `make`. The second goes through a setter. A rule change then opens one file.
+Both the factory mapping and the builder defaults live in one place. Callers never write `new VegPlate()` or `burger.sauce = "none"` directly—they go through `make` and the builder setters—so changing a rule only touches a single file.
 
 | | Factory | Builder |
 | --- | --- | --- |

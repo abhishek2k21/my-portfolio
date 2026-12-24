@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-An elevator interview turns into a scheduler too fast, before one shaft has a floor, a legal range, and a direction for this call. If press sets the floor to `9` when the building ends at `5`, every later schedule runs on a lie. An interviewer asks where the floor is after a reject. Where you'll see this in a real job: the range check happens before the assignment. Direction is not a separate field that an update can forget.
+Elevator interviews often jump straight into multi-lift scheduling before a single shaft even enforces its floor, legal range, and direction. If `press` sets the floor to `9` in a building that stops at `5`, every later scheduling decision runs on corrupted state. Interviewers specifically check where the floor sits after a rejected request. In real systems, the range check always runs before the assignment, and direction is derived on the fly rather than stored as a separate field that can go stale.
 
 ## Definition
 
-A shaft moves only to floors inside its range. The English term for this bound is the shaft range. In this program the range is `0` through `5`, and both ends count. A target outside that range is `reject`, and `floor` is not assigned.
+A lift shaft only moves to floors within its valid bounds—known as the shaft range. In this program, the range is `0` through `5` inclusive; any target outside that range returns `reject` and leaves `floor` untouched.
 
-Tiny example: `press(3)` returns `from 0 to 3`. `press(9)` returns `reject 9`. The floor stays at `3`. `call(1)` when the floor is already `1` is `stay 1 1`, not an error.
+As a quick example, `press(3)` returns `from 0 to 3`, `press(9)` returns `reject 9` while leaving the floor at `3`, and `call(1)` when already on floor `1` returns `stay 1 1` rather than an error.
 
 ## How it works
 
 ### The default floor is 0, and the check comes first
 
-`ShaftLift.floor` is an `int` field. The constructor does not set it. An instance `int` starts at `0`. A local variable does not. A local demands an assignment. That is why the `from` on the first line is `0`, with no written `floor = 0`.
+`ShaftLift.floor` is an `int` instance field that the constructor leaves unset. In Java, an instance `int` defaults to `0` (unlike a local variable, which must be assigned before use), so the first call starts from `0` without writing `floor = 0`.
 
-`press` first checks `target < 0 || target > 5`. When that is true, it returns `"reject "` plus the target. `floor = target` is not on that branch. When it is false, `from` captures the old floor, then `floor = target`, then `"from "` plus from plus `" to "` plus floor. The order exists so an illegal target never touches the floor. If you assign first and check after, `press(9)` sets the floor to `9` and the `reject` is a lie. The building ends at `5`. Floor `9` is a place where the cabin does not exist.
+Inside `press`, the guard `target < 0 || target > 5` runs first: if true, it returns `"reject " + target` immediately without touching `floor`; if false, it saves the current floor in `from`, updates `floor = target`, and returns `"from " + from + " to " + floor`. Running the check before the assignment guarantees an out-of-range target never corrupts `floor`—if you assigned first and checked afterward, `press(9)` would move the cabin to a nonexistent floor `9` while claiming to reject it.
 
-`main` calls `press(3)`. `3` is inside the range. The line is `from 0 to 3`. The floor is now `3`. `press(9)` is a reject. The assignment does not run. The floor stays `3`. The sample does not print the floor after the second line. The rule is this: the reject branch does not write the field. `0` and `5` are legal, because the check is `< 0` and `> 5`, not equality. `6` and `-1` are rejects. The sample shows `9`.
+In `main`, `press(3)` passes the range check and prints `from 0 to 3`, updating `floor` to `3`. Next, `press(9)` hits the reject branch and returns `reject 9` without modifying `floor`, so the cabin remains at `3`. Because the boundary check uses `< 0` and `> 5`, both `0` and `5` are legal, whereas `-1`, `6`, and `9` are rejected.
 
 ### Direction comes from the two numbers
 
-`CallLift.call` does the same range check first. For a legal target the direction is a local string, not a field. `target > floor` means `up`. `target < floor` means `down`. Otherwise `stay`. Then `from` is saved, `floor = target` runs, and the return is `dir + " " + from + " " + floor`.
+`CallLift.call` runs the exact same range check first, then computes `dir` as a local string rather than a field: `"up"` when `target > floor`, `"down"` when `target < floor`, and `"stay"` when they are equal. After saving `from` and setting `floor = target`, it returns `dir + " " + from + " " + floor`.
 
-`call(4)` from floor `0`: `4 > 0`, so `up 0 4`. The floor is now `4`. `call(1)`: `1 < 4`, so `down 4 1`. The floor is now `1`. `call(1)`: `1` is neither greater nor smaller, so `stay 1 1`. The assign `floor = 1` runs again. The number stays the same. Stay is not an error. The user pressed the floor the cabin is already on. The print says the move has length zero. Reject is different. Reject is outside the range. Stay is the same floor inside the range.
+Tracing `main`: starting at `0`, `call(4)` sees `4 > 0` and returns `up 0 4`; next, `call(1)` sees `1 < 4` and returns `down 4 1`; finally, `call(1)` sees `1 == 1` and returns `stay 1 1`. Pressing the floor the cabin is already on is not an error—`stay` simply reports a zero-floor move inside the legal range, whereas `reject` means the target is outside `0..5`.
 
-Direction is not a field because it would become a second fact. The reject path can forget to update it, and the word `up` can remain when the floor never moved. The local string is built from the two numbers of this call and disappears after the method. What remains is only `floor`. The next call computes the word again. There are not two sources that can disagree.
+Keeping direction as a local variable prevents it from becoming a second source of truth. If direction were stored as a field, a reject branch that forgot to clear it could leave `"up"` sitting in memory even though the cabin never moved. Computing it from `target` and `floor` on each call guarantees it can never disagree with `floor`.
 
 ### One shaft first, a scheduler later
 
-Two lifts, a queue, and a nearest-car choice matter only after one shaft cannot go to a false floor. This chapter keeps one object. `floor` is its fact. The range is `0` through `5`. Direction is part of the print, not stored state. If you make direction a field, every return path, including reject, must write it. One missed path makes the print a lie. Computing it keeps that bug from existing outside the method.
+Adding multiple lifts, request queues, or nearest-car dispatch only makes sense once a single shaft cannot jump to an invalid floor. This chapter focuses on that single-shaft invariant: `floor` is the sole stored state, valid targets are `0` through `5`, and direction is computed strictly for output.
 
-`PressFloor` does not say a direction. It says from and to. `LiftCall` adds the word. The range check is the same in both. They are separate classes so the first file only shows reject, and the second file shows up, down, and stay. The floor starts at `0` in both.
+`PressFloor` omits direction and prints `from ... to ...`, while `LiftCall` adds `up`, `down`, and `stay`. Both share the exact same range check and start at floor `0`, separated into two classes so the first example isolates rejection and the second isolates direction.
 
 | | Inside the range | Outside the shaft |
 | --- | --- | --- |

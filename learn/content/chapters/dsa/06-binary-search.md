@@ -8,19 +8,19 @@ tags: [binary-search, lower-bound]
 
 ## Why it matters
 
-Sorted list ko slot-slot padhna `O(n)` hai. Binary search beech se poochta hai aur aadha hissa phenk deta hai. Bacha hua hissa wahi sawal hai. Badi list pe checks bahut kam hote hain.
+Sorted list ko slot-slot padhna `O(n)` leta hai, jabki binary search beech se poochkar aadha hissa phenk deta hai—isliye badi list par bhi bahut kam checks lagte hain.
 
-Is chapter mein teen sawal hain. Aadha phenkna sirf sorted array pe hi sach kyun hai? `lo`, `mid`, aur `hi` window ko kaise chhota karte hain? Exact value mile to index kyun laute, aur na mile to `-1` kyun? Lower bound exact match se alag kyun hai? Uska `hi` length se kyun shuru hota hai?
+Is chapter mein teen sawal hain: aadha hissa phenkna sirf sorted array par hi sach kyun hai, `lo`, `mid`, aur `hi` window ko kaise chhota karte hain, aur lower bound exact match se alag kyun hai jahan `hi` length se shuru hota hai.
 
-Do programs hain. Array `1, 3, 5, 7, 9` hai. Target `7` index `3` pe hai. Target `4` hai hi nahi, isliye `-1`. Doosra array `1, 2, 2, 4` hai. Jo value `2` se chhoti na ho, uska pehla index `1` hai. Jo value `3` se chhoti na ho, uska pehla index `3` hai, yaani `4`. Dono ko exact search mat samajhna. Doosra pehli fit dhundhta hai.
+`1, 3, 5, 7, 9` mein target `7` index `3` par milta hai aur `4` par `-1` aata hai; jabki `1, 2, 2, 4` mein `2` ka lower bound index `1` aur `3` ka index `3` (`4`) hai.
 
 ## Definition
 
-Binary search sorted row mein target dhoondhta hai. English term binary search hai. List order mein honi chahiye. Beech pe jao, phir aadha hissa chhod do.
+Binary search sorted row mein beech par jaakar har step mein aadha hissa chhod deta hai, isliye list ka order mein hona zaroori hai.
 
-Window `lo` se `hi` tak band hai, dono ends samet. Middle `lo + (hi - lo) / 2` hai. Yeh `lo + hi` overflow se bachta hai. Middle chhota ho to `lo = mid + 1`. Bada ho to `hi = mid - 1`. `lo` jab `hi` ke aage nikal jaaye, search fail hoti hai aur program `-1` lautaata hai.
+Exact search ki window `lo` se `hi` tak band hoti hai (dono ends samet), aur `mid = lo + (hi - lo) / 2` rakha jaata hai taaki `lo + hi` overflow na ho. Middle chhota ho to `lo = mid + 1`, bada ho to `hi = mid - 1`, aur `lo` jab `hi` ke aage nikal jaaye to search fail hokar `-1` lautaati hai.
 
-Lower bound pehla index hai jiski value target se chhoti nahi. Window half-open hai: `lo` samet, `hi` bahar. Chhota example: `{1, 3, 5, 7, 9}` mein `7` index `3` pe hai. `4` missing hai, isliye `-1`.
+Lower bound pehla index hai jiski value target se chhoti na ho, aur iski window half-open hoti hai (`lo` samet, `hi` bahar). Chhota example: `{1, 3, 5, 7, 9}` mein `7` index `3` par hai aur `4` missing hai, isliye `-1` milta hai.
 
 :::diagram
 title: low, mid, aur high
@@ -31,11 +31,11 @@ lane: low 7 | high 9
 
 ## Example
 
-Brute matlab pehla slow tarika. Yahan brute sorted row ko left se tab tak padhta hai jab tak target na mile. Yeh `O(n)` hai. Better matlab aap steps gino. Har check aadhi window phenkta hai. Optimal matlab tight family ka naam, jaise `O(log n)` comparisons aur `O(1)` extra space. Lower-bound loop usi optimal family mein hai. Stop alag hai. Woh insertion index lautaata hai, sirf exact hit nahi.
+Brute matlab pehla slow tarika—yahan sorted row ko left se tab tak padhna jab tak target na mile, jo `O(n)` leta hai. Better matlab steps ginna jab har check aadhi window hata deta hai. Optimal matlab tight family ka naam bolna: `O(log n)` comparisons aur `O(1)` extra space. Lower-bound loop isi optimal family mein aata hai, bas stop alag hai—woh sirf exact hit nahi, balki insertion index lautaata hai.
 
 ### 1. Half the array
 
-Har step window ko lagbhag aadha kar deta hai. Window woh indexes hain jahan jawab abhi ho sakta hai. Bahar wale indexes ho nahi sakte, kyunki order unhe mana kar chuka hai.
+Har step window ko lagbhag aadha kar deta hai, aur window mein sirf wahi indexes bachte hain jahan jawab abhi ho sakta hai—bahar wale indexes ko sorted order pehle hi mana kar chuka hota hai.
 
 #### 1.2 lo mid hi
 
@@ -49,7 +49,7 @@ Exact search ka kaam hai: yeh value kis index pe hai? Kahin nahi hai to aisa num
 
 #### 2.2 Missing
 
-`-1` isliye kyunki koi bhi asli index `-1` nahi hota. Caller `if (index == -1)` likh sakta hai. `0` return karna khatarnaak hai. Index `0` pe `1` pada hai, asli element. "Nahi mila" aur "pehla slot" alag hone chahiye. Signal aisa number ho jo slot na ho.
+`-1` isliye kyunki koi asli index `-1` nahi hota, jabki `0` pehla slot hai isliye "nahi mila" aur "pehla slot" alag hone chahiye.
 
 ```java BinarySearchDemo.java run
 public class BinarySearchDemo {
@@ -79,19 +79,19 @@ public class BinarySearchDemo {
 -1
 ```
 
-Pehli line target `7` ka index hai. Array `1, 3, 5, 7, 9` mein `7` chaarwa slot hai, aur index `0` se ginti hoti hai, isliye `3`. Doosri line target `4` hai. Woh maujood nahi, isliye `-1`.
+Pehli line target `7` ka index hai: array `1, 3, 5, 7, 9` mein `7` chautha slot hai aur ginti `0` se shuru hoti hai, isliye `3` aata hai, jabki doosri line mein target `4` maujood nahi hai isliye `-1` aata hai.
 
 ### 3. Lower bound
 
-Lower bound exact value ka koi bhi index nahi maangta. Woh pehla index maangta hai jiski value target se chhoti na ho. Chhoti nahi, matlab `>=`. Barabar bhi chalega. Bada bhi chalega, agar barabar kahin na ho.
+Lower bound exact value ka koi bhi index nahi maangta, balki woh pehla index maangta hai jiski value target se chhoti na ho (`>=`)—barabar bhi chalega, aur agar barabar kahin na ho to usse bada bhi chalega.
 
 #### 3.1 First fit
 
-Yeh "insert yahan karo" wala index bhi hai. Sorted line mein nayi value ko isi jagah rakhoge to order nahi tootega. Is chapter mein hum insert nahi karte. Hum sirf index bolte hain. Idea wahi hai.
+Yeh "insert yahan karo" wala index bhi hai, kyunki sorted line mein nayi value ko isi jagah rakhne par order nahi tootega. Is chapter mein hum insert nahi karte, sirf index batate hain, par idea wahi hai.
 
 #### 3.2 hi starts at length
 
-Target `3`: `mid = 2`, value `2`, `2 < 3`, `lo = 3`. Phir `mid = 3`, value `4`, `4` chhoti nahi, `hi = 3`. `lo` aur `hi` milte hain. Return `3`. Yahi `4` wala slot hai.
+Target `3` par `mid = 2` ki value `2 < 3` hai isliye `lo = 3` hota hai; phir `mid = 3` par `4` milta hai jo chhota nahi hai, isliye `hi = 3` ho jaata hai aur `lo` aur `hi` milne par `3` (yaani `4` ka slot) return hota hai.
 
 ```java LowerBound.java run
 public class LowerBound {
@@ -120,15 +120,15 @@ public class LowerBound {
 3
 ```
 
-Pehli line target `2` ki pehli fit hai. Index `1` pe pehla `2` hai. Doosri line target `3` ki pehli fit hai. Index `3` pe `4` hai. `3` khud array mein nahi hai. Jawab phir bhi valid index hai.
+Pehli line target `2` ki pehli fit (index `1`) hai aur doosri line target `3` ki pehli fit (index `3`, yaani `4`) hai—`3` array mein nahi hai, phir bhi jawab valid index hai.
 
-> Yaad rakho: binary search sirf sorted array pe sach bolta hai. Exact miss `-1` hai. Lower bound mein `hi` length se shuru hota hai, kyunki fit ant ke baad bhi ho sakti hai.
+> Yaad rakho: binary search sirf sorted array par sach bolta hai. Exact miss `-1` hai, aur lower bound mein `hi` length se shuru hota hai kyunki fit ant ke baad bhi ho sakti hai.
 
-Dono programs ko ek hi template mat bana lena. `hi` ki shuruaat alag hai. Loop ki condition alag hai. Barabar milne pe ek return karta hai, doosra `hi` ko `mid` pe laata hai. Farq chhota dikhta hai. Ek `mid - 1` poori pehli fit ko mita deta hai.
+Dono programs ko ek template mat bana lena, kyunki `hi` aur loop condition alag hain—yahan `mid - 1` pehli fit ko mita sakta hai.
 
 ## Dry run
 
-Row {1, 3, 5, 7, 9} hai aur target 7 hai. Pehla mid index 2 hai, value 5, jo chhota hai, isliye lo 3 ban jaata hai. Agla mid index 3 hai, value 7, aur method 3 lautaata hai. Gayab target tab tak chalti hai jab tak lo, hi ke aage na nikal jaaye, phir -1. {1, 2, 2, 4} pe target 2 ka lower bound 1 hai, pehla 2. Target 3, 2 aur 4 ke beech girta hai, isliye method 3 lautaata hai, yaani 4 ka index.
+Row `{1, 3, 5, 7, 9}` hai aur target `7` hai: pehla `mid` index `2` (value `5`) chhota hai isliye `lo` `3` ban jaata hai, aur agla `mid` index `3` (value `7`) milne par method `3` lautaata hai. Gayab target ke liye loop tab tak chalta hai jab tak `lo`, `hi` ke aage na nikal jaaye aur phir `-1` deta hai. `{1, 2, 2, 4}` par target `2` ka lower bound `1` (pehla `2`) aata hai, jabki target `3` `2` aur `4` ke beech girta hai isliye `3` (`4` ka index) milta hai.
 
 ## Common mistakes
 
@@ -142,7 +142,7 @@ Row {1, 3, 5, 7, 9} hai aur target 7 hai. Pehla mid index 2 hai, value 5, jo chh
 - **1. Half the array.** Har step window ko lagbhag aadha kar deta hai.
 - **2. Find the value.** Exact search ka kaam hai: yeh value kis index pe hai?
 - **3. Lower bound.** Lower bound exact value ka koi bhi index nahi maangta.
-- binary search sirf sorted array pe sach bolta hai. Exact miss `-1` hai. Lower bound mein `hi` length se shuru hota hai, kyunki fit ant ke baad bhi ho sakti hai.
+- Binary search sirf sorted array par sach bolta hai. Exact miss `-1` hai, aur lower bound mein `hi` length se shuru hota hai kyunki fit ant ke baad bhi ho sakti hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
 
 ## Practice
@@ -256,7 +256,7 @@ Index bataata hai value kahan hai. Value woh hai jo aapne dhundi. `7` index `3` 
 :::qa
 Lower bound duplicates pe exact search se behtar jawab kab deta hai?
 ---
-Jab aapko run ki shuruat chahiye. `2, 2` mein pehla `2` index `1` hai is array `1, 2, 2, 4` pe. Exact search `mid` ke hisaab se index `2` bhi de sakti hai. Dono indexes value `2` rakhte hain. "Pehli baar kahan aaya" ka sawal sirf ek index maanta hai.
+Jab aapko run ki shuruaat chahiye ho. Array `1, 2, 2, 4` mein pehla `2` index `1` par hai, par exact search `mid` ke hisaab se index `2` bhi de sakta hai kyunki dono par `2` hi hai. "Pehli baar kahan aaya" ka sawal sirf ek hi sahi index maanta hai.
 :::
 
 :::qa

@@ -8,84 +8,31 @@ tags: [dp, knapsack, stairs]
 
 ## Why it matters
 
-Dynamic programming chhota jawab store karta hai, taaki aap use dobara na gino.
-Bada jawab un chhote jawabon se banta hai.
-Wahi chhota jawab kai baar maanga jaata hai.
-Aap use ek baar nikal kar rakh lete ho.
-Rakhne ki jagah ek variable ho sakti hai.
-Woh ek array bhi ho sakti hai.
+Dynamic programming chhota jawab store karta hai taaki aap use dobara na gino, aur un chhote jawabon se bada jawab banta hai. Jab wahi chhota sawal baar-baar aata hai, to aap use ek baar nikaal kar kisi variable ya array mein rakh lete ho.
 
-Aap recursion dekh chuke ho.
-Wahan method chhote input pe khud ko call karti thi.
-Stairs ka sawal bhi chhota input use karta hai.
-`n` seedhiyon ke tareeke, `n - 1` aur `n - 2` ke tareekon ka jod hain.
-Is chapter ka code woh poora tree nahi banata.
-Woh do numbers ko aage sarkata hai.
+Aap recursion dekh chuke ho jahan method chhote input par khud ko call karti thi. Stairs ka sawal bhi yahi karta hai—`n` seedhiyon ke tareeke `n - 1` aur `n - 2` ke tareekon ka jod hain—lekin is chapter ka code poora tree banane ke bajaye sirf do numbers ko aage sarkata hai.
 
-Doosra program ek chhota knapsack hai.
-Har capacity ka best value ek `int` array mein pada rehta hai.
-`ways(4)` ki value `5` hai.
-`ways(2)` ki value `2` hai.
-Knapsack mein weights `2` aur `3` hain, values `3` aur `4` hain.
-Capacity `5` hai.
-Best value `7` hai, kyunki dono items samaate hain.
+Doosra program ek chhota knapsack hai jo har capacity ki best value ek `int` array mein rakhta hai. `ways(4)` ki value `5` aur `ways(2)` ki `2` hai; knapsack mein weights `2` aur `3` aur values `3` aur `4` hain, aur capacity `5` par best value `7` milti hai kyunki dono items aa jaate hain.
 
-Asli job mein jo chhota hisaab baar baar aaye, use ek baar likh lo.
+Asli kaam mein jo chhota hisaab baar-baar aaye, use ek baar nikaal kar table mein rakh lo.
 
 ## Definition
 
-Dynamic programming chhota jawab store karta hai, taaki aap use dobara compute na karo.
-English term dynamic programming yahi hai.
-Stairs pe aakhri kadam ek seedhi ka hota hai, ya do seedhi ka.
-Isliye `ways(n)` = `ways(n - 1)` + `ways(n - 2)`.
-0-1 knapsack har item pe skip ya take chunta hai.
-Item do baar nahi liya jaata.
-Memoization table ko recursive call se bharta hai.
-Tabulation use loop se bharta hai.
-Kadane best subarray sum ka one-pass version hai.
-Chhota example `ways(4)` hai, jawab `5`.
+Dynamic programming chhote jawab store karta hai taaki unhein dobara compute na karna pade. Stairs mein aakhri kadam ek ya do seedhi ka hota hai, isliye `ways(n) = ways(n - 1) + ways(n - 2)`. 0-1 knapsack har item ke liye skip ya take chunta hai aur kisi item ko do baar nahi leta. Memoization table ko recursion se bharta hai, tabulation loop se bharta hai, aur Kadane best subarray sum ka one-pass tarika hai. Chhota example `ways(4)` hai, jiska jawab `5` hai.
 
 ## Example
 
-Stairs ki brute force recursion wahi `n` baar baar jodti hai.
-Calls exponential ho jaati hain.
-Better memo har `n` ko pehli baar store karta hai.
-Har state ek baar solve hoti hai.
-Optimal stairs loop sirf aakhri do jawab rakhta hai.
-Time `O(n)` hai.
-Extra space `O(1)` hai.
+Stairs ki brute-force recursion wahi `n` baar-baar ginti hai, jisse calls exponential ho jaati hain. Better memo har `n` ko pehli baar store karta hai taaki har state ek hi baar solve ho, jabki optimal loop sirf aakhri do jawab rakhta hai aur `O(n)` time tatha `O(1)` extra space mein chalta hai.
 
-Knapsack ka brute force har subset try karta hai.
-Optimal 0-1 loop capacity ko peeche chalta hai, taaki item ek baar lage.
-Time `O(items * capacity)` hai.
+Knapsack ka brute force har subset try karta hai, jabki optimal 0-1 loop capacity par peeche se chalta hai taaki har item ek hi baar use ho aur time `O(items * capacity)` rahe.
 
 #### 2.1 One step or two
 
-`ways(4)` ka matlab `ways(3) + ways(2)` hai.
-`3 + 2 = 5`.
-Paanch raaste yeh hain.
-
-`1+1+1+1`
-
-`1+1+2`
-
-`1+2+1`
-
-`2+1+1`
-
-`2+2`
-
-Koi raasta do baar nahi hai.
-`1+1+2` aur `2+1+1` alag hain, kyunki double step alag jagah hai.
-Isliye `ways(4)` print karta hai `5`.
+`ways(4)` ka matlab `ways(3) + ways(2)` (`3 + 2 = 5`) hai, jiske paanch alag raaste hain: `1+1+1+1`, `1+1+2`, `1+2+1`, `2+1+1`, aur `2+2`. Koi raasta repeat nahi hota (`1+1+2` aur `2+1+1` mein double step ki jagah alag hai), isliye `ways(4)` `5` print karta hai.
 
 #### 2.2 Two variables
 
-`a = 1` aur `b = 2` isliye hain kyunki yeh `ways(1)` aur `ways(2)` hain.
-Loop `i = 3` se chalti hai.
-`ways(2)` loop mein jaata hi nahi.
-`n <= 2` true hai, method turant `2` return karti hai.
-`main` pehle `ways(4)` print karti hai, phir `ways(2)`.
+`a = 1` aur `b = 2` shuru mein `ways(1)` aur `ways(2)` hain, aur loop `i = 3` se chalta hai. `ways(2)` loop mein jaata hi nahi kyunki `n <= 2` true hote hi method turant `2` return kar deta hai, aur `main` pehle `5` phir `2` print karta hai.
 
 ```java ClimbStairs.java run
 public class ClimbStairs {
@@ -116,30 +63,13 @@ public class ClimbStairs {
 
 #### 3.1 Weight and value
 
-Chaar choices yeh hain.
-Kuch na lo: weight `0`, value `0`.
-Sirf pehla: weight `2`, value `3`. Capacity `5` mein samaata hai.
-Sirf doosra: weight `3`, value `4`. Yeh bhi samaata hai.
-Dono: weight `5`, value `7`. Capacity ke barabar hai, isliye samaata hai.
-Best value `7` hai.
-`7` se bada number is input pe possible nahi, kyunki teesra item hai hi nahi.
+Chaar choices hain: kuch na lena (weight `0`, value `0`), sirf pehla lena (weight `2`, value `3`), sirf doosra lena (weight `3`, value `4`), ya dono lena (weight `5`, value `7`), aur yeh sab capacity `5` mein aa jaate hain. Best value `7` hai kyunki koi teesra item hai hi nahi.
 
 #### 3.2 Loop capacity from the right
 
-Capacity ki loop right se left chalti hai.
-`dp[c - weight]` abhi is item se update nahi hua hota.
-Warna wahi item do baar jud jaata hai.
+Capacity ka loop right se left chalta hai taaki `dp[c - weight]` abhi current item se update na hua ho, warna wahi item do baar jud sakta hai.
 
-Pehla item, value `3`, weight `2`.
-`c = 5` se `c = 2` tak `dp` `3` ban jaata hai.
-Array ab `0, 0, 3, 3, 3, 3` hai.
-
-Doosra item, weight `3`, value `4`.
-`c = 5`: `dp[2] + 4 = 7`. `dp[5]` ban ke `7`.
-`c = 4`: `dp[1] + 4 = 4`. `dp[4]` ban ke `4`.
-`c = 3`: `dp[0] + 4 = 4`. `dp[3]` ban ke `4`.
-Aakhri array `0, 0, 3, 4, 4, 7` hai.
-Print `dp[5]` hai `7`.
+Pehla item (value `3`, weight `2`) `c = 5` se `c = 2` tak `dp` ko `3` bana deta hai, jisse array `0, 0, 3, 3, 3, 3` hota hai. Doosre item (weight `3`, value `4`) par `dp[5]` `dp[2] + 4 = 7`, `dp[4]` `dp[1] + 4 = 4`, aur `dp[3]` `dp[0] + 4 = 4` ho jaata hai; aakhri array `0, 0, 3, 4, 4, 7` banta hai aur `dp[5]` `7` print hota hai.
 
 > Yaad rakho: 0-1 knapsack mein capacity peeche chalti hai. Aage chalog to wahi item do baar lag sakta hai.
 
@@ -170,12 +100,7 @@ public class KnapsackDemo {
 
 #### 4.2 Bottom-up, and the knapsack memo
 
-`StairsMemo` wahi `5` do tarike se deta hai.
-`topDown` recursion se table bharta hai.
-`memo[n] != 0` ka matlab jawab pehle se pada hai.
-Stairs ke stored answers `1` se shuru hote hain, isliye `0` khali slot ka matlab hai.
-`bottomUp` chhote index se array bharta hai.
-`bottomUp(5)` `8` hai, kyunki `ways(5) = 5 + 3`.
+`StairsMemo` wahi `5` do tarikon se deta hai: `topDown` recursion se table bharta hai (`memo[n] != 0` ka matlab jawab pehle se stored hai, kyunki stairs ke jawab `1` se shuru hote hain), aur `bottomUp` chhote index se array bharta hai jahan `bottomUp(5)` `8` (`5 + 3`) deta hai.
 
 ```java StairsMemo.java run
 public class StairsMemo {
@@ -249,16 +174,7 @@ public class KnapsackMemo {
 
 #### 5.2 Why the space is O(1)
 
-Kadane har index pe do choice dekhta hai.
-Is element se naya stretch shuru karo.
-Ya ise purane stretch mein jodo.
-`best` kabhi peeche nahi jaata.
-Classic row pe best sum `6` hai.
-Woh `4 + -1 + 2 + 1` hai.
-All-negative line pe best sum negative hota hai.
-`{-3, -1, -2}` pe print `-1` hai, zero nahi.
-Khali array pe `a[0]` crash hai.
-Ek element pe loop nahi chalti, wahi element best hai.
+Kadane har index par do choices dekhta hai: is element se naya stretch shuru karna, ya ise purane stretch mein jodna, jabki `best` kabhi peeche nahi jaata. Classic array par best sum `6` (`4 + -1 + 2 + 1`) hai. All-negative array `{-3, -1, -2}` par best sum `-1` hota hai, zero nahi; khali array par `a[0]` crash karega, aur ek element par loop chale bina wahi element best hoga.
 
 ```java KadaneDemo.java run
 public class KadaneDemo {

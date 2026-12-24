@@ -10,39 +10,37 @@ template: concept
 
 ## Why it matters
 
-The state of a vending machine is one field: how many coins are in the box. Vend and cancel both bring that field back to zero, and the work is different. Vend keeps the price and gives the change, and cancel returns the whole box without giving the item. An interviewer asks why the second cancel is 0. Where you'll see this in a real job: without clearing the box, the next customer buys with the previous customer's coins.
+A vending machine's core state is a single field: how many coins are currently in the box. Both `vend` and `cancel` reset that field to zero, yet they do completely different things—`vend` keeps the item's price and returns the change, while `cancel` returns everything in the box without dispensing an item. Interviewers often ask why a second `cancel` returns `0`. In real systems, forgetting to clear the box lets the next customer buy an item using the previous customer's leftover coins.
 
 ## Definition
 
-The coin box is one number, and only vend or cancel brings it back to zero. The English term for this number is the machine state. Vend gives the item only when the coins are not short of the price. The refund is `coins - price`. Cancel returns whatever is in the box.
+The coin box holds one integer balance, and only `vend` or `cancel` brings it back to zero—this balance is the machine's state. `vend` dispenses the item only when the inserted coins are at least the price, returning `coins - price` as change, whereas `cancel` returns the entire balance.
 
-Tiny example: price `20`, insert `50`, the lines are `inserted 50` then `item refund 30`. On cancel, insert `15` and the first refund is `15` and the second is `0`.
+As a quick example, with price `20` and `insert(50)`, the output is `inserted 50` followed by `item refund 30`; on `cancel`, inserting `15` yields `refund 15` first and `refund 0` on a second `cancel`.
 
 ## How it works
 
 ### Vend gives the change and zeros the box
 
-`CoinMachine` takes the price from the constructor, and `coins` starts at `0`. `insert` does `coins += amount` and returns `"inserted "` plus coins. Two inserts add together. The sample inserts `50` once, so the line is `inserted 50`.
+`CoinMachine` receives `price` in its constructor while `coins` starts at `0`. Each `insert(amount)` adds to `coins` and returns `"inserted " + coins`, so multiple inserts accumulate; in the example, a single `insert(50)` prints `inserted 50`.
 
-`vend` first checks `coins < price`. When that is true it returns `"need "` plus `(price - coins)`. The coins stay in the field. Short money does not give the item, and it does not empty the box either. A later insert can join that same total. The sample does not run this branch. `50` is not less than `20`.
+Inside `vend`, the guard `coins < price` runs first: if funds are short, it returns `"need " + (price - coins)` and leaves `coins` untouched so a later insert can top up the balance. Because `50` is not less than `20`, this branch is skipped in the main example.
 
-When the coins are enough, `refund = coins - price`. `50 - 20` is `30`. Then `coins = 0`. The return is `"item refund "` plus the refund. The line is `item refund 30`. The price does not go back. It is the sale. Only the change goes out. The box is zero so the next customer does not find `30` still sitting there. If you forget the clear, the next `vend` gives another item from those same coins.
-
-A second `vend` after a successful one returns `need 20`, because the coins are `0` and the price is `20`. The sample does not make that third call. The rule comes from the field, not from a separate flag. Whether the item was given is visible from the compare of coins and price.
+When `coins` covers the price, `vend` computes `refund = coins - price` (`50 - 20 = 30`), resets `coins = 0`, and returns `"item refund " + refund` (`item refund 30`). The `20` price stays with the sale while only the change goes back, and zeroing `coins` ensures the next customer does not find `30` still sitting in the box. If you forget `coins = 0`, a second `vend` call would dispense another item using those leftover coins instead of returning `need 20`. Because the state lives directly in `coins`, no separate flag is needed to track whether the item was dispensed.
 
 ### Cancel returns the whole box and does not know the price
 
-`CancelTill` has no price at all. `insert` returns `"coin "` plus coins. For `15` the line is `coin 15`. `cancel` first sets `back = coins`, then `coins = 0`, then `"refund "` plus back. The order saves the number, clears the field, then returns the saved number. If you clear first, the refund becomes `0` while `15` was in the box.
+`CancelTill` has no `price` field at all: `insert(15)` prints `coin 15`, and `cancel()` saves `back = coins`, resets `coins = 0`, and returns `"refund " + back`. Saving `back` before clearing `coins` is critical—if you cleared `coins` first, `cancel` would return `refund 0` even when `15` was in the box.
 
-The first cancel is `refund 15`. The second cancel finds `back` equal to `0`, because the first call already zeroed the field. The line is `refund 0`. That is not an error. It is the proof that the coins already left. The method does not say "already cancelled". It reads the field. The field is `0`, so the print is `0`.
+The first `cancel()` prints `refund 15`, and the second `cancel()` reads `0` because the first call already emptied the box, printing `refund 0`. That `0` is not an error or a special `"already cancelled"` string—it simply reflects the current balance of `0`.
 
-Cancel does not compute change, because there was no sale. All `15` comes back. Vend keeps `20` out of `50` and gives `30`. Both end at zero. The arithmetic in the middle is different. `CancelTill` has no price so the cancel rule does not mix with the sale price.
+Unlike `vend`, `cancel` never computes change because no sale occurred, so the full `15` comes back. Both operations leave `coins` at `0`, even though `vend` deducts the price while `cancel` returns everything.
 
 ### Short coins do not vend
 
-On `coins < price` there is no item line. `insert(10)` with price `20` makes `vend` say `need 10`. The `10` stays in the box. A second `insert(10)` makes the total `20`, then vend gives refund `0` and the item. This file does not run those two inserts. The formula is the same: the refund is `coins - price`, and there is no refund when the coins are short.
+When `coins < price`, no item is dispensed: calling `insert(10)` with a price of `20` causes `vend` to return `need 10` while keeping `10` in the box. A second `insert(10)` brings the total to `20`, after which `vend` dispenses the item with `item refund 0`.
 
-Do not make the price the refund. Returning the price `20` on an insert of `50` is wrong. The customer needs `30`, and the machine needs `20`. The code returns `coins - price`, not the price. Then the box is `0`. The machine has no separate field for "money kept". The sale shows because the refund is the change, not the whole insert.
+Never return `price` as the refund. On an insert of `50` for a `20` item, returning `20` would shortchange the customer (`30` is owed, `20` belongs to the machine). Returning `coins - price` and resetting `coins = 0` keeps both the change and the sale accurate without needing a separate field for retained revenue.
 
 | | Vend | Cancel |
 | --- | --- | --- |

@@ -10,35 +10,35 @@ template: concept
 
 ## Why it matters
 
-A split that hides the leftover rupee short-changes someone. Dividing `100` by `3` cannot give everyone `33` and still use the whole bill. An interviewer asks why `33` three times is not `100`, who paid, and why the payer does not pay themselves again. Where you'll see this in a real job: the share and the remainder are both on the line. An integer bill is not settled with a float.
+A bill split that hides the leftover rupee short-changes someone, because dividing `100` by `3` cannot give everyone `33` and still account for the full bill. Interviewers often ask why three shares of `33` do not add up to `100`, who actually paid, and why the payer never owes themselves. In real systems, both the per-person share and the remainder are surfaced explicitly rather than settling integer bills with floating-point numbers.
 
 ## Definition
 
-An equal split reports each person's share and the leftover remainder. This chapter keeps the numbers as integers. The English term for the leftover is remainder. The share is `total / people`. The remainder is `total % people`. Adding them back should produce the total again.
+An equal integer split reports both each person's share and any leftover remainder: `share` is `total / people`, `remainder` is `total % people`, and `share * people + remainder` must always equal the original total.
 
-Tiny example: `300` and `3` give share `100` and remainder `0`. `100` and `3` give share `33` and remainder `1`. `33` three times is `99`, not `100`.
+As a quick example, splitting `300` across `3` people yields share `100` and remainder `0`, while splitting `100` across `3` yields share `33` and remainder `1` (since `33` three times is `99`, not `100`).
 
 ## How it works
 
 ### Integer division does not make a fraction
 
-`ShareMath.split` first checks `people <= 0`. When that is true it returns `"no people"`. Division by zero is an exception. The method does not let it run. The sample does not pass zero people. Then `share = total / people` and `remainder = total % people`. Both are `int`. `300 / 3` is `100`. `300 % 3` is `0`. `100 / 3` is `33`. `100 % 3` is `1`. For positive integers Java cuts division toward zero. The remainder is the part that did not fit in the share.
+`ShareMath.split` starts by checking `people <= 0` and returning `"no people"` to guard against division by zero (and negative counts). Next, it computes `share = total / people` and `remainder = total % people` as `int` values: for `300` and `3`, `share` is `100` and `remainder` is `0`; for `100` and `3`, `share` is `33` and `remainder` is `1`. Because Java truncates integer division toward zero, the remainder captures the exact amount that could not divide evenly.
 
-`33 + 33 + 33` is `99`. The leftover `1` is the remainder. `share * people + remainder` comes back to `100`. If you drop the remainder from the print, the book shows `99` while the bill was `100`. One rupee disappears. This file reports the remainder. It does not choose whether the extra rupee goes to B or to C. That choice is a separate rule. Hiding the number makes the choice vanish.
+Notice that `33 + 33 + 33` equals `99`, leaving `1` as the remainder so `share * people + remainder` reconstructs `100`. Omitting the remainder would make the ledger sum to `99` on a `100` bill, silently losing a rupee. Reporting the remainder keeps the ledger honest without deciding whether B or C pays the extra rupee—that tie-breaking rule belongs to a separate policy.
 
-With `double`, `100 / 3.0` becomes `33.333...`. Paise do not settle on that fraction. A rounding rule would be another chapter's work. `int` is here so the leftover shows up as one number, instead of spinning as a tiny fraction.
+Using `double` (`100 / 3.0 = 33.333...`) does not settle cleanly in integer paise without introducing a separate rounding rule, whereas `int` arithmetic keeps the leftover visible as a whole number.
 
 ### The payer does not pay themselves
 
-`GroupBill.settle` refuses an uneven bill with `"uneven "` plus the total, when `total % people != 0`. An even bill returns `"share "` plus `total / people`. `main` prints `settle(300, 3)`. That is `share 100`. Then it writes three lines itself: `A paid 300`, `B owes A 100`, `C owes A 100`. The method did not calculate those three lines. The story is fixed in this `main`: A paid the whole bill, there are three people, and the share is `100`.
+`GroupBill.settle` takes a stricter policy: if `total % people != 0`, it refuses with `"uneven " + total`, and otherwise returns `"share " + (total / people)`. In `main`, `settle(300, 3)` prints `share 100`, followed by three fixed narrative lines (`A paid 300`, `B owes A 100`, `C owes A 100`) illustrating that A paid the full `300` for three people.
 
-A does not pay A, because A already paid `300`. Each person's part is `100`. A's `100` is inside that `300`. B owes `100`. C owes `100`. `100 + 100` is `200`, which comes back to A. A's own `100` plus that `200` is `300` again. If you also take `100` from A, A pays twice. The sample does not give A an owes line.
+A never owes A `100` because A's own `100` share is already part of the `300` A paid upfront. B and C each owe `100`, returning `200` to A—which together with A's `100` accounts for `300`. Charging A another `100` would double-count A's share.
 
-`settle(100, 3)` does not run in this file. It would return `"uneven 100"`, because `100 % 3` is not `0`. `GroupBill` does not hand back a partial share. `ShareMath` gives both the share and the remainder for those same numbers. There are two policies. One refuses to settle until the bill divides fully. The other shows the leftover rupee. In an interview, say which policy you mean. Do not build one method that sometimes says `uneven` and sometimes hides the remainder.
+If `settle(100, 3)` were called, it would return `"uneven 100"` rather than a partial share, whereas `ShareMath.split(100, 3)` returns both `share 33` and `remainder 1`. Those are two distinct policies—refusing uneven bills versus reporting the remainder—so in an interview, state clearly which policy you are implementing instead of mixing both into one inconsistent method.
 
 ### Do not divide when there are zero people
 
-`people <= 0` comes first in both classes. `3` is the sample count. A negative count also breaks division. The return is `"no people"`, not a number. The caller can tell that a share of `0` did not appear because the bill was `0`, but because there were no people. A `0` bill and `3` people is a different question: share `0`, remainder `0`. That is a valid split. The sample does not run it. Zero people is invalid input.
+Both classes guard `people <= 0` first because zero or negative people cannot divide a bill. Returning `"no people"` instead of `0` lets callers distinguish an invalid headcount from a valid `0` bill split across `3` people (which legitimately gives share `0`, remainder `0`).
 
 | | Exact divide | Leftover |
 | --- | --- | --- |

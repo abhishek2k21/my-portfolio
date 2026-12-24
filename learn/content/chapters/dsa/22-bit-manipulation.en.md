@@ -8,78 +8,27 @@ tags: [bits, xor, shift]
 
 ## Why it matters
 
-A bit is `0` or `1`.
-A Java `int` is a line of such bits.
-In this chapter the line inside that number is visible.
-`AND`, `OR`, `XOR`, and shift work on that line.
+A bit is either `0` or `1`, and a Java `int` is a line of those bits where `AND`, `OR`, `XOR`, and bit shifts operate directly.
 
-Two small numbers are enough.
-The bits of `5` are `101`.
-The bits of `3` are `011`.
-Below, only the bits that matter are written.
-An `int` has more bits.
-In this pair those extra bits are `0`.
-From these two lines, `AND` is `1`.
-`OR` is `7`.
-`XOR` is `6`.
-`1 << 3` is `8`.
-Those four numbers are the four lines of `BitOps`.
+Two small numbers are enough to see this: `5` is `101` and `3` is `011` (ignoring the leading `0` bits of a full `int`). From these two, `AND` gives `1`, `OR` gives `7`, `XOR` gives `6`, and `1 << 3` gives `8`—the four output lines of `BitOps`.
 
-The second file does two jobs.
-The bits of `13` are `1101`, so the count of set bits is `3`.
-A set bit is a bit that is `1`.
-`8` is a power of two.
-`6` is not a power of two.
-A power of two has only one bit equal to `1`.
-The test is `n > 0` together with `n & (n - 1) == 0`.
-Where you'll see this in a real job: a flag or a parity check reads this line.
+The second file does two jobs: `13` in binary is `1101` so it has `3` set bits (bits equal to `1`), and `8` is a power of two while `6` is not. A power of two has only one bit equal to `1`, checked by `n > 0` and `n & (n - 1) == 0`. Where you'll see this in a real job: flags and parity checks read these bit lines directly.
 
 ## Definition
 
-A bit is a `0` or a `1` in the binary form of an int.
-The English terms are AND, OR, XOR, and shift.
-AND, written `&`, keeps a bit only when both sides have `1`.
-OR, written `|`, keeps a bit when either side has `1`.
-XOR, written `^`, keeps a bit when the sides differ.
-`n & 1` is the last bit.
-`n & (n - 1)` clears the lowest set bit.
-A positive power of two becomes zero after one such clear.
-A tiny example is `5 & 3`, and the answer is `1`.
+A bit is a `0` or `1` in the binary form of an `int`. AND (`&`) keeps a bit only when both sides have `1`, OR (`|`) keeps a bit when either side has `1`, and XOR (`^`) keeps a bit when the sides differ. `n & 1` extracts the last bit, while `n & (n - 1)` clears the lowest set bit—turning a positive power of two into `0` in one step. For example, `5 & 3` equals `1`.
 
 ## Example
 
-Brute force turns the number into a binary string and counts characters.
-The better loop shifts the number right and adds `n & 1`.
-That is `O(bits)`, and it uses no string.
-The optimal power-of-two test is one expression.
-`n > 0 && (n & (n - 1)) == 0`.
-That is `O(1)`.
-The same bit tricks replace a scan for parity, the lowest set bit, or a missing number that cancels under XOR.
+Brute force converts the number into a binary string and counts characters. A better loop shifts the number right and adds `n & 1` in `O(bits)` time without allocating a string. The optimal power-of-two test is a single `O(1)` expression: `n > 0 && (n & (n - 1)) == 0`. Similar bit tricks replace loops for parity, the lowest set bit, or finding a missing number via XOR cancellation.
 
 #### 1.1 AND OR XOR on 5 and 3
 
-The place values, from the left, are `4`, `2`, and `1`.
-`5` is `1 0 1`.
-`3` is `0 1 1`.
-
-AND keeps `1` only in a column where both bits are `1`.
-That is only the last column.
-The result is `001`, decimal `1`.
-
-OR keeps `1` in a column where either side has `1`.
-All three columns become `1`.
-The value of `111` is `7`.
-
-XOR keeps the columns that differ.
-The first column gives `4`, the middle gives `2`, and the last gives `0`.
-`4 + 2 = 6`.
+From left to right, the place values are `4`, `2`, and `1`, so `5` is `1 0 1` and `3` is `0 1 1`. AND keeps `1` only where both columns are `1` (the last column), giving `001` (`1`). OR keeps `1` where either side has `1`, making all three columns `111` (`7`). XOR keeps columns that differ—`4` from the first, `2` from the middle, and `0` from the last—for `4 + 2 = 6`.
 
 #### 1.2 A left shift
 
-A left shift moves a bit to a higher place.
-Three moves from `1` are `2`, then `4`, then `8`.
-That is why `1 << 3` is `8`.
-`main` prints four times: `5 & 3`, `5 | 3`, `5 ^ 3`, and `1 << 3`.
+A left shift moves each bit to a higher place: three moves from `1` go to `2`, then `4`, then `8`, which is why `1 << 3` equals `8`. `main` prints `5 & 3`, `5 | 3`, `5 ^ 3`, and `1 << 3`.
 
 ```java BitOps.java run
 public class BitOps {
@@ -104,41 +53,17 @@ public class BitOps {
 
 #### 2.2 Shift right
 
-The loop runs while `n > 0`.
-Each turn does two jobs.
-Add the last bit into the count.
-Then shift `n` to the right.
-When `n` becomes zero, no set bit is left.
+The loop runs while `n > 0`: each step adds the last bit (`n & 1`) to the count and shifts `n` right until `n` reaches zero.
 
-Here is the trace of `13`.
-`n = 13`, bits `1101`. `13 & 1 = 1`. The count is `1`. After the shift, `n = 6`.
-`n = 6`, bits `110`. `6 & 1 = 0`. The count stays `1`. After the shift, `n = 3`.
-`n = 3`, bits `11`. `3 & 1 = 1`. The count is `2`. After the shift, `n = 1`.
-`n = 1`. `1 & 1 = 1`. The count is `3`. After the shift, `n = 0`.
-The loop stops.
-There were three set bits in `1101`.
-On zero the loop never runs.
+For `13` (`1101`), `13 & 1 = 1` (count `1`, `n = 6`), `6 & 1 = 0` (count `1`, `n = 3`), `3 & 1 = 1` (count `2`, `n = 1`), and `1 & 1 = 1` (count `3`, `n = 0`), stopping with `3` set bits. On `0`, the loop never runs.
 
 #### 3.1 One bit is on
 
-If two `1` bits appear, the number is the sum of two different powers.
-`6` is `4 + 2`, bits `110`.
-That is not a power of two.
-`8` has a single `1`, bits `1000`.
-`powerOfTwo(8)` is true.
-`powerOfTwo(6)` is false.
-The first line, separately, is `3` from `bits(13)`.
+If two `1` bits appear, the number is a sum of two different powers: `6` is `4 + 2` (`110`), which is not a power of two, whereas `8` has a single `1` (`1000`), so `powerOfTwo(8)` is `true` and `powerOfTwo(6)` is `false` (after `bits(13)` prints `3` on the first line).
 
 #### 3.2 n and n-1
 
-Subtracting `1` turns the rightmost `1` into `0`.
-If another `1` stays on the left, the AND is not zero.
-`8` is `1000`, and `7` is `0111`.
-`8 & 7` is zero.
-`6` is `110`, and `5` is `101`.
-`6 & 5` is `4`, not zero.
-The test also requires `n > 0`.
-`0` is not a power of two.
+Subtracting `1` flips the rightmost `1` to `0`, so if another `1` remains to the left, the AND is non-zero. `8` (`1000`) & `7` (`0111`) is `0`, while `6` (`110`) & `5` (`101`) is `4`. The check also requires `n > 0` because `0` is not a power of two.
 
 ```java BitCount.java run
 public class BitCount {

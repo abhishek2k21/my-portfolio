@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Agar interface par refund, invoice, aur email bhi hon, to har lane ko woh methods likhne padte hain jinhe checkout call hi nahi karta. Agar desk khud `new CardLane()` likhe, to wallet wala test desk ki file kholta hai. Interviewer chhota interface aur bahar se aaya hua object alag poochta hai. Asli job mein checkout `PayPort` leti hai, aur `main` card ya wallet pass karta hai. Desk lane ka class naam andar likhe to har nayi lane purani file kholti hai.
+Agar interface mein refund, invoice, aur email bhi daal diye jaayein, to har payment lane ko aise methods likhne padte hain jinhe checkout kabhi call hi nahi karta. Aur agar desk khud `new CardLane()` likh le, to wallet lane test karne ke liye bhi desk ki file kholni padegi. Interviewer chhota interface aur bahar se object pass karne ko alag-alag poochta hai. Asli job mein checkout `PayPort` interface leta hai, aur `main` card ya wallet pass karta hai; agar desk ke andar concrete class ka naam likha ho, to har nayi lane par purani file kholni padti hai.
 
 ## Definition
 
-Chhota interface sirf woh method rakhta hai jo caller use karta hai, aur upar wali class concrete class ko `new` nahi karti. English mein pehle rule ko interface segregation kehte hain aur doosre ko dependency inversion. `PayPort` par sirf `pay` hai. `CheckoutDesk` us port par depend karti hai. `main` `CardLane` ya `WalletLane` pass karta hai. Desk ke andar lane ka naam nahi hai.
+Chhota interface sirf wahi methods rakhta hai jo caller use karta hai, aur upar wali class neeche ki concrete class ko `new` se nahi banati. English mein pehle rule ko interface segregation aur doosre ko dependency inversion kehte hain. Yahan `PayPort` par sirf `pay` hai, `CheckoutDesk` usi port par depend karta hai, aur `main` `CardLane` ya `WalletLane` pass karta hai bina desk ko unka naam bataye.
 
-Chhota example: card `card 100` deta hai. Wallet `wallet 100` deta hai. Wahi desk wallet par `wallet 40` bhi de sakti hai.
+Chhota example: card `card 100` deta hai, wallet `wallet 100` deta hai, aur wahi desk wallet lane par `wallet 40` bhi deta hai.
 
 ## How it works
 
 ### PayPort par sirf pay hai
 
-`PayPort` ek method maangta hai, `pay(int amount)`. Refund, invoice, aur email us par nahi hain. Checkout `charge` ke andar sirf `port.pay(amount)` call karti hai. Use doosra method chahiye hi nahi. Agar woh methods interface par hon, `CardLane` aur `WalletLane` dono ko khaali body likhni padegi. Wallet refund na karti ho, tab bhi compiler method maangega. Chhota interface isliye hai taaki lane sirf woh kaam likhe jo desk call karti hai.
+`PayPort` sirf ek method `pay(int amount)` maangta hai—refund, invoice, aur email is par nahi hain. `charge` ke andar checkout sirf `port.pay(amount)` call karta hai aur use kisi doosre method ki zaroorat nahi hai. Agar woh extra methods interface par hote, to `CardLane` aur `WalletLane` dono ko khaali body likhni padti—bhale hi wallet refund support na kare, compiler phir bhi method maangta. Interface chhota rakhne se har lane sirf wahi kaam likhti hai jo checkout sach mein call karta hai.
 
-`CardLane.pay` `card ` aur amount return karti hai. `WalletLane.pay` `wallet ` aur amount return karti hai. Dono `String` deti hain. Amount ke aage lane ka shabd hai. Desk woh shabd nahi jaanti. Woh `port.pay` ka return seedha lautati hai. `charge(100)` card par `card 100` hai aur wallet par `wallet 100` hai. `charge(40)` isi tarah `wallet 40` ya `card 40` hai. Desk amount ko dobara format nahi karti.
+`CardLane.pay` `"card "` ke saath amount deta hai aur `WalletLane.pay` `"wallet "` ke saath amount deta hai. Amount ke aage apna label lane khud lagati hai; desk ko woh label nahi pata hota aur woh `port.pay` ka return seedha wapas kar deta hai. Isliye `charge(100)` card par `card 100` aur wallet par `wallet 100` deta hai, aur `charge(40)` bina desk ke reformat kiye `wallet 40` ya `card 40` deta hai.
 
-Doosra kaam, jaise refund, doosra interface ho sakta hai. Use `PayPort` par mat jodo. Jo lane refund karti hai, woh doosra interface implement karegi. Jo nahi karti, woh compile par khaali method nahi likhegi. Caller jo sirf pay maange, use refund dikhe hi nahi.
+Refund jaisa doosra kaam ek alag interface par hona chahiye, `PayPort` par nahi. Jo lane refund support karti hai woh us doosre interface ko implement karegi, aur jo nahi karti use compiler ko khush karne ke liye khaali method nahi likhna padega; saath hi jo caller sirf payment karta hai use refund dikhega bhi nahi.
 
 ### Desk concrete class ko new nahi karti
 
-`CheckoutDesk` ke paas `PayPort` field hai. Constructor wahi leta hai. `charge` field par `pay` call karti hai. Class ke andar `new CardLane()` nahi hai. `new WalletLane()` bhi nahi hai. `main` `new CheckoutDesk(new CardLane())` likhta hai, ya `new CheckoutDesk(new WalletLane())`. Composition `main` mein hai. Desk ka source dono runs mein same hai.
+`CheckoutDesk` mein ek `PayPort` field hai jo constructor ke through aata hai, aur `charge` usi field par `pay` call karta hai. Desk ke andar kahin bhi `new CardLane()` ya `new WalletLane()` nahi likha hai; balki `main` `new CheckoutDesk(new CardLane())` ya `new CheckoutDesk(new WalletLane())` banakar deta hai. Wiring `main` mein hoti hai, isliye dono runs mein desk ka source code bilkul same rehta hai.
 
-Agar desk khud `new CardLane()` likhe, to wallet wala run desk ko edit maangega. Test aur nayi lane dono ek hi file par atak jaate hain. Bahar se pass karna isliye hai taaki desk lane ka naam na seekhe. Upar wali class neeche ki concrete class par depend nahi karti. Dono `PayPort` par depend karti hain. Lane interface implement karti hai. Desk interface leti hai. `main` dono ko jodta hai.
+Agar desk khud `new CardLane()` likh le, to wallet wale run ke liye desk ko edit karna padega, jisse tests aur nayi lanes ek hi file par atak jaate hain. Lane ko bahar se pass karne se desk ko lane ka naam jaanne ki zaroorat nahi padti: upar wali class neeche ki concrete class par depend nahi karti, balki dono `PayPort` par depend karte hain aur `main` unhe jodta hai.
 
-`charge` amount ko gate se nahi guzaarta. Amount ka check is chapter ka kaam nahi hai. Yahan sawal yeh hai ki kaun call karta hai aur kaun object deta hai. `40` bhi `pay` tak pahunchta hai, kyunki desk validation nahi karti. Print lane ka shabd aur number hai.
+Dhyan dein ki `charge` amount ko kisi validation gate se nahi guzaarta, kyunki amount check karna is chapter ka kaam nahi hai. Yahan sawaal yeh hai ki kaun call karta hai aur kaun object supply karta hai, isliye `40` seedha `pay` tak pahunchkar lane ka naam aur number print kar deta hai.
 
-Field `private final` hai. `main` constructor mein jo port de, `charge` use badal nahi sakti. Ek desk ek lane pakde rehti hai. Doosri desk doosra port leti hai. Card wali desk aur wallet wali desk do objects hain. Ek par `charge` doosri ke port ko nahi chhuta. `pay` public hai, kyunki lane doosri class hai aur interface ka contract caller ko dikhta hai. Package-private method desk ke bahar se interface ka wada nahi banata. Isliye `CardLane` aur `WalletLane` `public String pay` likhti hain. Desk unhe field ke through call karti hai, class ke naam se nahi. Do desks ek saath `card 100` aur `wallet 100` deti hain, kyunki har desk ka port alag object hai.
+Field `private final` hai, isliye `main` ne constructor mein jo port diya, `charge` use badal nahi sakta. Ek desk ek lane pakde rehta hai aur doosri desk doosra port le sakti hai, isliye card desk aur wallet desk ek doosre ko affect nahi karte. `pay` ko `public` rakha gaya hai kyunki interface ka contract har caller ko dikhna chahiye; isliye `CardLane` aur `WalletLane` `public String pay` likhti hain, aur dono desks apne-apne port objects ke through `card 100` aur `wallet 100` return karte hain.
 
 | | PayPort | Desk ke andar new CardLane |
 | --- | --- | --- |

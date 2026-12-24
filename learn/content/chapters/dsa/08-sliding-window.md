@@ -8,15 +8,15 @@ tags: [sliding-window, substring]
 
 ## Why it matters
 
-Ek lambi line hai. Aapko usme ek chhota tukda dekhna hai. Tukda lagataar hota hai. Beech ka number chhod kar agla nahi utha sakte. Is tukde ka naam window hai. Array pe yeh subarray hai. String pe yeh substring hai. Edges do hain, start aur end. Unhe aise hilao ki poori line har baar shuru se na jodni pade.
+Ek lambi line mein aapko aksar ek chhota lagataar tukda dekhna hota hai, jahan beech ka number chhodkar agla nahi utha sakte. Is tukde ko window kehte hain—array par subarray aur string par substring—aur sawal yeh hai ki iske start aur end edges ko aise kaise hilaayein ki poori line baar-baar shuru se na jodni pade.
 
-Is chapter mein teen sawal hain. Fixed size ki window pe pehla sum kaise banta hai? Agla sum purane sum se kaise slide hota hai? Repeat letter na ho, to start kaise aage kudti hai? Fixed window aur grow-shrink window alag kaise hain? Memory mein kya rakhte ho?
+Is chapter mein teen sawal hain: fixed-size window par pehla sum kaise banta hai aur agla sum purane se kaise slide hota hai, repeat letter na ho to start aage kaise kudta hai, aur fixed window aur grow-shrink window mein kya farq hai aur memory mein kya rakhte hain.
 
 ## Definition
 
-Sliding window ek contiguous hissa hai jo line pe chalta hai. English term sliding window hai. Fixed window ki length `k` constant hoti hai. Aap naya right value jodte ho. Jo value left se giri, use ghataate ho. Variable window right pe badhti hai. Left tab tak aage jaati hai jab tak hissa phir valid na ho. Dono ek pass hain.
+Sliding window ek lagataar hissa hai jo line par aage badhta hai. Fixed window ki length `k` constant rehti hai—aap naya right value jodte ho aur left se nikla purana value ghataate ho—jabki variable window right par badhti hai aur left ko tab tak aage laati hai jab tak hissa phir valid na ho. Dono ek hi pass mein chalte hain.
 
-Chhota example: `{2, 1, 5}` ka sum `8` hai. `2` niklo, `1` aao, naya sum `7` hai.
+Chhota example: `{2, 1, 5}` ka sum `8` hai; ek slot slide karne par `2` nikalta hai aur `1` aata hai, jisse naya sum `7` ban jaata hai.
 
 :::diagram
 title: Size 3 ki window ek slot sarki
@@ -27,19 +27,19 @@ lane: 2 | [1 5 1] | 3
 
 ## Example
 
-Brute matlab pehla slow tarika. Yahan brute har `k`-length window ko shuru se jodta hai. Yeh lagbhag `n` guna `k` additions hain. Better matlab aap steps gino. Fixed window running sum rakhta hai aur use har step pe `O(1)` mein update karta hai. Optimal matlab tight family ka naam, jaise `O(n)` time aur `O(1)` extra space. Unique-character window usi optimal family mein hai. Left edge current letter ki pichhli copy ke turant baad kudta hai. Zero pe restart nahi karta.
+Brute matlab pehla slow tarika—yahan har `k`-length window ko shuru se jodna, jo lagbhag `n * k` additions leta hai. Better matlab steps ginna: fixed window ek running sum rakhta hai aur har step par `O(1)` mein update karta hai. Optimal matlab tight family ka naam bolna, jaise `O(n)` time aur `O(1)` extra space—aur unique-character window bhi isi optimal family mein aata hai jahan left edge zero par restart kiye bina pichhli copy ke turant baad kudta hai.
 
 ### 1. Fixed size
 
-Fixed window ki width pehle se pata hai. Is program mein width `k` hai, aur `k` ki value `3` hai. Teen numbers andar hain. Ek naya number right se aata hai to ek purana number left se nikalta hai. Width `3` hi rehti hai.
+Fixed window ki width pehle se pata hoti hai—is program mein `k = 3` hai, isliye ek baar mein teen numbers andar rehte hain aur right se naya number aane par left se ek purana nikal jaata hai.
 
 #### 1.1 First window
 
-Agar `k` array ki length se bada ho, to pehla loop `a[i]` pe aisi jagah maangega jo hai hi nahi, aur program crash karega. Is file mein `k` `3` hai aur length `5` hai, isliye pehli window andar hai. `k` kam se kam `1` bhi maana hua hai. Yeh checks method ke andar likhe nahi hain. Sample unhe toda nahi hai.
+Agar `k` array ki length se bada ho to pehla loop `a[i]` par bahar chala jaayega aur crash karega, par is file mein `k = 3` aur length `5` hai (aur `k >= 1` maana gaya hai) isliye sample safe hai.
 
 #### 1.2 Slide
 
-`7` `best` se bada nahi hai. `best` `8` pe rehta hai. `best` tabhi badalta hai jab naya sum strictly bada ho. Barabar sum pe purana `best` reh jaata hai. Is program ko index nahi chahiye, sirf sabse bada sum chahiye, isliye barabar hone pe print nahi badalta.
+Kyunki `7` `best` (`8`) se bada nahi hai, `best` `8` par hi rehta hai—yeh tabhi badalta hai jab naya sum strictly bada ho, kyunki program ko sirf sabse bada sum chahiye, index nahi.
 
 ```java WindowSum.java run
 public class WindowSum {
@@ -65,15 +65,15 @@ public class WindowSum {
 9
 ```
 
-Ek hi line hai, kyunki sawal sabse bada sum maangta hai, windows ki list nahi. Array `2, 1, 5, 1, 3` aur window `3` pe teen sums `8`, `7`, aur `9` hain. `9` jeetta hai. Woh aakhri window `5, 1, 3` hai. Pehli window `8` best ki shuruaat thi. Beech ki window `7` use hara nahi paayi.
+Sirf ek hi line print hoti hai kyunki sawal sabse bada sum maangta hai, windows ki list nahi: `2, 1, 5, 1, 3` par `k = 3` ke teen sums `8`, `7`, aur `9` hain, jisme aakhri window `5, 1, 3` (`9`) jeet jaati hai.
 
 ### 2. A moving start
 
-Agli window ki width koi `k` nahi deta. Rule yeh hai: substring mein koi letter do baar nahi aana chahiye. End har step ek aage badhta hai. Start wahin rehti hai jab tak rule poora ho, aur aage kud jaati hai jab koi letter window ke andar doosri baar dikhe.
+Agli window ke liye koi fixed `k` nahi diya jaata, balki rule yeh hai ki substring mein koi letter do baar na aaye. End har step ek aage badhta hai, jabki start wahin rehta hai jab tak rule poora ho aur kisi letter ke repeat hote hi aage kud jaata hai.
 
 #### 2.1 No repeat
 
-`longest` method length return karta hai, substring khud nahi. `abca` ka answer `3` hai. Aap `abc` bhi keh sakte ho aur `bca` bhi. Dono ki length `3` hai. Program letters print nahi karta, sirf woh length. `bbbb` ka answer `1` hai. Do `b` ek window mein nahi reh sakte, isliye sabse lambi safe window ek character ki hai.
+`longest` method substring nahi balki uski length return karta hai: `abca` ke liye `abc` aur `bca` dono ki length `3` hai, jabki `bbbb` mein do `b` saath nahi reh sakte isliye sabse lambi safe window `1` ki hai.
 
 #### 2.2 Last index of a letter
 
@@ -120,21 +120,21 @@ Dono programs ek line pe chalte hain. Dono mein right edge aage badhti hai. Farq
 
 ## Dry run
 
-Row {2, 1, 5, 1, 3} hai aur k 3 hai. Pehli window 2 + 1 + 5 = 8 hai. 2 ghatao aur 1 jodo, sum 7 hai. 1 ghatao aur 3 jodo, sum 9 hai. Best 9 hai, yahi akeli printed line hai. abca pe window abc tak badhti hai, length 3, phir doosra a start ko aage kheenchta hai. bbbb pe har repeat start ko current b pe le aata hai, isliye best length 1 hai. Program 3, phir 1 print karta hai.
+Row `{2, 1, 5, 1, 3}` par `k = 3` ke saath pehli window `2 + 1 + 5 = 8` banti hai; `2` ghatakar `1` jodne par `7` aur `1` ghatakar `3` jodne par `9` milta hai, isliye `best` `9` print hota hai. `abca` par window `abc` (length `3`) tak badhti hai phir doosra `a` start ko aage kheenchta hai, jabki `bbbb` par har repeat start ko current `b` par le aata hai aur best length `1` rehti hai—program `3` phir `1` print karta hai.
 
 ## Common mistakes
 
-- Galat left value ghatana. Jo value jaati hai woh a[i - k] hai, a[i] nahi.
-- Pehli window poori hone se pehle best update karna.
+- Galat left value ghatana. Jo value jaati hai woh `a[i - k]` hai, `a[i]` nahi.
+- Pehli window poori hone se pehle `best` update karna.
 - Unique-window start ko peeche le jaana. Start sirf aage badhta hai.
-- Fixed k us problem pe use karna jiski window badhti aur ghat-ti hai. Update se pehle window ka naam lo.
+- Fixed `k` us problem par use karna jiski window chhoti-badi hoti hai. Update se pehle window ka type tay karo.
 
 ## Summary
 
 - **1. Fixed size.** Is program mein width `k` hai, aur `k` ki value `3` hai.
 - **2. A moving start.** Rule yeh hai: substring mein koi letter do baar nahi aana chahiye.
 - **3. Name the difference.** Farq width ka hai, aur us cheez ka hai jo aap extra variables mein rakhte ho.
-- fixed window ki width nahi badalti. Naya number aata hai aur purana `a[i - k]` nikalta hai. Repeat wale letter wali window ki start aage kudti hai, end peeche nahi aata, aur answer length hai, substring ki poori copy nahi.
+- Fixed window ki width nahi badalti: naya number aata hai aur purana `a[i - k]` nikalta hai. Repeat wale letter wali window ka start aage kudta hai, end peeche nahi aata, aur answer length hai, substring ki poori copy nahi.
 - Trace dubara padho, khali input aur ek item ka case bhi.
 
 ## Practice

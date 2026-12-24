@@ -8,40 +8,15 @@ tags: [trie, prefix]
 
 ## Why it matters
 
-Trie prefixes ka tree hai.
-Har kadam ek letter hai.
-Jo words shuru mein same letters rakhte hain, woh wahi raasta share karte hain.
-`cat` aur `car` dono `c` se `a` tak saath chalte hain.
-Uske baad `t` ek taraf jaata hai aur `r` doosri taraf.
-Poori string alag rakhoge to yeh hissa do baar likhega.
-Trie use ek baar rakhta hai.
+Trie prefixes ka tree hai jahan har kadam ek letter hota hai, isliye ek hi letters se shuru hone wale words wahi raasta share karte hain. `cat` aur `car` dono `c` se `a` tak saath chalte hain aur phir `t` aur `r` par alag ho jaate hain; poori strings alag rakhne ke bajaye trie us common shuruaat ko ek hi baar store karta hai.
 
-Is trie mein bachche `26` hain, `a` se `z` tak.
-Har node pe ek `end` mark hai.
-Mark true ho to us node pe poora word khatam hota hai.
-Mark false ho to wahan sirf prefix ka beech hai.
+Is trie mein har node ke `26` children (`a` se `z` tak) aur ek `end` mark hota hai. Mark true ho to us node par poora word khatam hota hai, aur false ho to woh sirf kisi prefix ka beech ka hissa hai.
 
-Do sawal alag hain.
-Kya yeh poora word store hai?
-Kya yeh prefix kisi store word ki shuruaat hai?
-`ca` prefix hai.
-`cat` aur `car` uske neeche hain.
-`ca` khud store nahi hai.
-`dog` pehli file mein hai hi nahi.
-Doosri file `cat`, `car`, aur `dog` daalti hai.
-`ca` pe count `2` hai, `d` pe `1`, `z` pe `0`.
+Do sawal alag hain: kya yeh poora word store hai, aur kya yeh prefix kisi stored word ki shuruaat hai? Yahan `ca` ek prefix hai jiske neeche `cat` aur `car` hain, lekin `ca` khud store nahi hai aur pehli file mein `dog` maujood nahi hai. Doosri file `cat`, `car`, aur `dog` daalti hai, jisse `ca` par count `2`, `d` par `1`, aur `z` par `0` milta hai.
 
 ## Definition
 
-Trie prefixes ka tree hai.
-English term trie, ya prefix tree, yahi hai.
-Har node ke `26` children ho sakte hain, har lowercase letter ke liye ek.
-Ek boolean kehta hai ki yahan word khatam hota hai.
-Insert word ka path chalta hai ya banata hai, aur end mark set karta hai.
-Search path chalta hai aur end mark bhi maangta hai.
-Prefix walk wahi path hai, bina end mark ke.
-Chhota example `cat` aur `car` hai.
-Dono `c` aur `a` share karte hain.
+Trie (ya prefix tree) prefixes ka tree hai jahan har node ke `26` tak children ho sakte hain—har lowercase letter ke liye ek—aur ek boolean batata hai ki yahan word khatam hota hai. Insert path chalta ya banata hai aur end mark set karta hai, search path ke saath end mark bhi maangta hai, aur prefix walk bina end mark check kiye sirf path dekhti hai. Chhota example `cat` aur `car` hai, jo `c` aur `a` share karte hain.
 
 :::diagram
 title: cat aur car ek prefix share karte hain
@@ -55,40 +30,15 @@ node: r | r | a
 
 ## Example
 
-Brute force har query ke liye words ki list scan karta hai.
-Har batch pe cost `O(words * length)` hai.
-Better structure trie hai.
-Insert word ki length ek baar deta hai.
-Har baad ki search query ki length deti hai.
-Fixed dictionary pe kai prefix sawaalon ke liye yahi optimal shape hai.
-Poore words ka hash set exact search ka jawab deta hai.
-Woh "ca se kya shuru hota hai" ka jawab bina scan ke nahi deta.
-Trie memory kharch karta hai, stored path pe har character ka ek node, taaki prefix walk `O(length)` ho.
+Brute force har query ke liye words ki list scan karta hai, jiski cost har batch par `O(words * length)` hoti hai. Better structure trie hai: insert mein word ki length ek baar lagti hai aur har baad ki search mein sirf query ki length lagti hai, jo fixed dictionary par prefix sawaalon ke liye optimal hai. Poore words ka hash set exact search to bata deta hai, lekin bina scan ke "ca se kya shuru hota hai" nahi bata sakta. Trie stored path ke har character ke liye ek node ki memory lekar `O(length)` prefix walk deta hai.
 
 #### 1.2 The end mark
 
-Root ke neeche `c` hai.
-`c` ke neeche `a` hai.
-`a` ka `end` false hai.
-`a` ke neeche `t` hai, `end` true, yeh `cat` hai.
-`a` ke neeche `r` hai, `end` true, yeh `car` hai.
-Root kisi letter pe nahi khada.
-Array ka index hi letter hai.
-`'a'` slot `0` hai.
-`'c'` slot `2` hai, kyunki `'c' - 'a'` ki value `2` hai.
+Root ke neeche `c` hai aur `c` ke neeche `a` hai, jiska `end` false hai. `a` ke neeche `t` (`end` true, yani `cat`) aur `r` (`end` true, yani `car`) hain. Root kisi letter par nahi khada hota; array ka index hi letter batata hai, jahan `'a'` slot `0` aur `'c'` slot `2` (`'c' - 'a'`) hai.
 
 #### 2.2 A prefix can stop early
 
-`search("cat")` true hai, kyunki `t` pe end mark hai.
-`search("ca")` false hai, kyunki `a` ka end false hai.
-Nodes maujood hone se word nahi ban jaata.
-`starts("ca")` true hai.
-Prefix ke liye path kaafi hai.
-`starts("dog")` false hai.
-Root pe `d` ka bachcha hai hi nahi.
-Walk pehle letter pe ruk jaati hai.
-Insert hi nodes banati hai.
-Search aur starts naya node nahi banate.
+`search("cat")` true hai kyunki `t` par end mark hai, jabki `search("ca")` false hai kyunki `a` ka end false hai—sirf nodes maujood hone se word nahi ban jaata. `starts("ca")` true hai kyunki prefix ke liye path kaafi hai, lekin `starts("dog")` pehle hi letter par false ho jaata hai kyunki root par `d` ka child nahi hai. Sirf `insert` hi naye nodes banata hai; `search` aur `starts` kabhi node nahi banate.
 
 ```java TrieDemo.java run
 class TrieNode {
@@ -145,31 +95,13 @@ true
 false
 ```
 
-`TrieNode` public nahi hai.
-Public class `TrieDemo` hai, isliye file ka naam `TrieDemo.java` hai.
-Insert do baar chalti hai, pehle `cat`, phir `car`.
-Dono words ek hi root mein jaate hain.
-Naya root banaoge to tree khali ho jaayega.
+`TrieNode` public nahi hai; public class `TrieDemo` hai, isliye file ka naam `TrieDemo.java` hai. `insert` do baar (`cat`, phir `car`) ek hi `root` mein chalta hai, kyunki naya root banane se tree khali ho jaayega.
 
 #### 3.2 Count end marks below
 
-Doosri file teen words daalti hai: `cat`, `car`, aur `dog`.
-`c` branch pe `cat` aur `car` hain.
-`d` branch pe `dog` hai.
-`withPrefix` pehle prefix ke letters pe chalti hai.
-Beech mein null mile to `0` return hota hai.
-`z` yahi karta hai.
-Letters mil jaayen to `countEnds` us node se neeche chalti hai.
-Apna `end` true ho to `1`, warna `0`.
-Har child ka count judta hai.
-`ca` pe `2` aata hai.
-`d` pe `1` aata hai.
-`z` pe `0` aata hai.
+Doosri file `cat`, `car`, aur `dog` daalti hai, jahan `c` branch mein `cat` aur `car` hain aur `d` branch mein `dog`. `withPrefix` pehle prefix ke letters par chalta hai aur beech mein `null` milne par `0` return karta hai—`z` ke saath yahi hota hai. Agar letters mil jaayein to `countEnds` us node se neeche jaata hai, apna `end` true hone par `1` (warna `0`) jodta hai aur har child ka count mila kar `ca` ke liye `2`, `d` ke liye `1`, aur `z` ke liye `0` deta hai.
 
-Agar `ca` khud stored word hota, to `a.end` true hota.
-Count `1` se shuru hota, phir `cat` aur `car` judte.
-Kul `3` hota.
-Is demo mein `ca` insert nahi hua, isliye shuruaat `0` hai.
+Agar `ca` khud stored word hota, to `a.end` true hota aur count `1` se shuru hokar `cat` aur `car` ke saath kul `3` banta; is demo mein `ca` insert nahi hua, isliye shuruaat `0` se hoti hai.
 
 ```java PrefixCount.java run
 class TNode2 {

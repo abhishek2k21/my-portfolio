@@ -112,25 +112,24 @@
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-counting-the-work">1. Counting the work</a></li><li><a href="#hi-2-big-o-names">2. Big O names</a></li><li><a href="#hi-3-space">3. Space</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Aap loop chala chuke ho. Aap array bhi bana chuke ho. DSA ka pehla sawal yeh nahi hai ki code chalta hai ya nahi. Sawal yeh hai ki input bada ho to code kitna kaam karega. Chhoti list pe program theek lagta hai. Lakh numbers pe wahi program atak sakta hai.</p>
-<p>Is chapter mein teen sawal hain. Ek loop kitne steps leta hai? Nested loop itna bada kyun ho jaata hai? Big O un steps ka naam kaise rakhta hai, aur chhote terms kyun hat jaate hain? Extra array aur in-place reverse mein memory ka farak kya hai?</p>
-<p>Hum clock nahi dekhenge. Laptop tez ho ya slow, step ka shape same rehta hai. Isliye hum <code>n</code> ko input ka size maante hain. <code>n</code> badla, to count kaise badla, wahi complexity hai.</p>
-<p>Do programs hain. Pehla ek loop aur ek nested loop ka count print karta hai. Doosra ek copy banata hai, phir usi array ko ulta karta hai. Pehle numbers haath se gino. Phir output se milao. Naam baad mein lagana.</p>
+<p>Aap loops aur arrays bana chuke ho. DSA ka pehla sawal yeh hai ki input bada hone par code kitna kaam karega—chhoti list pe program theek lagta hai, par lakh numbers pe wahi atak sakta hai.</p>
+<p>Is chapter mein teen sawal hain: ek loop aur nested loop mein step count ka farak, Big O un steps ko kaise naam deta hai, aur extra array aur in-place reverse mein memory ka kya farak hai.</p>
+<p>Hum clock nahi dekhenge, kyunki laptop tez ho ya slow, steps ka shape same rehta hai. <code>n</code> ko input size maano: <code>n</code> badalne par count kaise badalta hai, wahi complexity hai. Pehle steps haath se gino, phir output se milao, aur complexity ka naam baad mein lagao.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Time complexity yeh hai ki input badhe to kaam kaise badhta hai. English term time complexity hai. Space complexity extra memory hai. Input ka array is ginti mein nahi aata. Big O us term ka naam hai jo baaki sab se tez badhta hai.</p>
-<p>Chhota example: <code>n</code> items pe ek loop <code>n</code> steps hai. Ise <code>O(n)</code> kehte hain. Loop ke andar loop <code>O(n²)</code> hai. Thodi si variables <code>O(1)</code> extra space hain.</p>
+<p>Time complexity batati hai ki input badhne par kaam kaise badhta hai, jabki space complexity input ke alawa extra memory ginti hai. Big O us term ka naam hai jo baaki sab se tez badhta hai.</p>
+<p>Ek chhota example dekho: <code>n</code> items par ek loop <code>n</code> steps leta hai, jise <code>O(n)</code> kehte hain, loop ke andar loop <code>O(n²)</code> hota hai, aur kuch fixed variables <code>O(1)</code> extra space lete hain.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Brute matlab pehla slow tarika. Yahan brute yeh feeling hai ki chhota sample tez chala, isliye idea theek hoga. Better matlab aap steps gino. <code>OpCount</code> ek loop ko nested loop se milata hai. Optimal matlab aap tight family ka naam bolo, jaise <code>O(n)</code>. Constants aur chhote terms hata ke family yeh ho sakti hai: <code>O(1)</code>, <code>O(log n)</code>, <code>O(n)</code>, <code>O(n log n)</code>, ya <code>O(n²)</code>. Naam sach ho, tab tool chuno.</p>
+<p>Brute matlab yeh maan lena ki chhota sample tez chala to idea theek hoga. Better matlab steps ginna, jaise <code>OpCount</code> ek loop ko nested loop ke saath dikhata hai. Optimal matlab tight family ka naam bolna (<code>O(1)</code>, <code>O(log n)</code>, <code>O(n)</code>, <code>O(n log n)</code>, ya <code>O(n²)</code>), constants aur chhote terms hatane ke baad.</p>
 <h3 id="hi-1-counting-the-work"><a href="#hi-1-counting-the-work">1. Counting the work</a></h3>
-<p>Complexity ek feeling nahi hai. Yeh ek count hai. Aap soch sakte ho ki loop chhota hai. Computer ko yeh feeling nahi dikhti. Use yeh dikhta hai ki body kitni baar chali.</p>
+<p>Complexity koi feeling nahi, ek step count hai. Aapko lag sakta hai ki loop chhota hai, par computer ko yeh feeling nahi dikhti—use sirf yeh dikhta hai ki loop body kitni baar chali.</p>
 <h4 id="hi-11-one-loop"><a href="#hi-11-one-loop">1.1 One loop</a></h4>
-<p>Ek loop tab seedha hota hai jab har element ek baar milta hai. <code>n</code> items hain to body <code>n</code> baar chalti hai. Array ka size double ho, to yeh kaam bhi lagbhag double hota hai. Yeh seedha rishta hai. Isliye hum ise linear kehte hain.</p>
+<p>Ek loop tab linear hota hai jab har element ek baar visit hota hai, isliye <code>n</code> items par body <code>n</code> baar chalti hai. Array ka size double hone par yeh kaam bhi lagbhag double ho jaata hai—yeh seedha rishta hai, isliye hum ise linear kehte hain.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>for (int i = 0; i &lt; n; i++) single++;</code></pre></figure>
 <h4 id="hi-12-nested-loops"><a href="#hi-12-nested-loops">1.2 Nested loops</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>for (int i = 0; i &lt; n; i++) {
     for (int j = 0; j &lt; n; j++) nested++;
 }</code></pre></figure>
-<p>Neeche dono counts ek hi <code>n</code> pe hain. Pehli line single loop hai. Doosri line nested loop hai. Dono alag variables mein hain, taaki ek doosre ko overwrite na kare.</p>
+<p>Neeche dono counts ek hi <code>n</code> par hain: pehli line single loop ka count hai aur doosri line nested loop ka. Dono alag variables mein hain taaki ek doosre ko overwrite na kare.</p>
 <figure class="code"><figcaption><span>OpCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpCount {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// n steps once, then n*n steps</span>
@@ -149,23 +148,23 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
 16</code></pre></figure>
 <h3 id="hi-2-big-o-names"><a href="#hi-2-big-o-names">2. Big O names</a></h3>
-<p>Count exact ho sakta hai. Naam us family ka hota hai. Big O woh family hai. Hum yeh poochte hain: <code>n</code> bahut bada ho, to kaun sa term jeetega?</p>
+<p>Step count exact ho sakta hai, jabki Big O us growth ki family ka naam hai—yeh poochhte hue ki <code>n</code> bahut bada ho to kaun sa term jeetega.</p>
 <h4 id="hi-21-o1-on-on2"><a href="#hi-21-o1-on-on2">2.1 O(1) O(n) O(n^2)</a></h4>
-<p><code>O(n)</code> ek aisi line hai jo input ke saath badhti hai. Upar wala single loop yahi hai. <code>n</code> double ho, to steps double hote hain. Array ko ek baar padhna, ek baar copy karna, ya ek baar sum nikalna, yeh sab isi family mein aate hain jab har element ek constant kaam kare.</p>
-<p>Aur bhi naam hain, jaise <code>O(log n)</code>. Woh binary search mein aayega. Abhi teen naam kaafi hain. Inhe mix mat karo. Ek slot padhna square nahi hai. Do poori loops linear nahi hain. Naam loop ke shape se aata hai, file ke naam se nahi.</p>
+<p><code>O(n)</code> input ke saath seedhi badhti hai: <code>n</code> double ho to steps bhi double hote hain. Array ko ek baar padhna, copy karna, ya sum nikalna sab isi family mein aate hain.</p>
+<p><code>O(log n)</code> binary search mein aayega; abhi teen naam kaafi hain. Ek slot padhna square nahi hota, aur do poori loops bhi linear rehti hain—naam loop ke shape se aata hai.</p>
 <h4 id="hi-22-drop-constants-and-smaller-terms"><a href="#hi-22-drop-constants-and-smaller-terms">2.2 Drop constants and smaller terms</a></h4>
-<p>Yeh beimaani nahi hai. Yeh zoom out hai. Hum yeh nahi keh rahe ki <code>16</code> aur <code>20</code> same number hain. Hum keh rahe hain ki bade input pe shape square ki hai. Chhote sample se shape seekho. Bade <code>n</code> se naam choose karo. Dono kaam alag hain.</p>
-<blockquote class="note"><p>Yaad rakho: Big O exact step count nahi hai. Yeh growth ka naam hai. Ek loop <code>O(n)</code> hai. Poora nested loop <code>O(n^2)</code> hai. Fixed variables <code>O(1)</code> hain.</p></blockquote>
+<p>Big O ka matlab zoom out karna hai: <code>16</code> aur <code>20</code> barabar nahi hain, par bade input par dono square jaise badhte hain. Chhote sample se shape samjho, aur bade <code>n</code> se Big O ka naam chuno.</p>
+<blockquote class="note"><p>Yaad rakho: Big O exact step count nahi, balki growth ka naam hai. Ek loop <code>O(n)</code> hai, poora nested loop <code>O(n^2)</code> hai, aur fixed variables <code>O(1)</code> hain.</p></blockquote>
 <h3 id="hi-3-space"><a href="#hi-3-space">3. Space</a></h3>
-<p>Time steps ka count hai. Space extra memory ka count hai. Input ka array caller de chuka hai. Usse hum aksar extra nahi kehte. Extra woh hai jo aapka code input ke upar maangta hai.</p>
+<p>Time steps ka count hai, jabki space extra memory ka count hai. Input ka array caller pehle hi de chuka hota hai, isliye use extra nahi gina jaata—extra woh memory hai jo aapka code input ke upar alag se maangta hai.</p>
 <h4 id="hi-31-an-extra-array"><a href="#hi-31-an-extra-array">3.1 An extra array</a></h4>
-<p><code>copy.length</code> print karna yeh dikhata hai ki nayi line bani hai. Value <code>3</code> hai kyunki <code>a</code> mein teen numbers the. <code>length</code> field hai, method nahi. <code>copy.length()</code> mat likhna. Woh compile nahi hoga. Yeh Java core wala rule yahan bhi wahi hai.</p>
-<p>Copy ke slots shuru mein <code>0</code> hote hain. Loop unme <code>a[i]</code> daalta hai. Bina loop ke copy zeros dikhayegi, original numbers nahi. <code>new</code> size deta hai. Values aap bharte ho. Size mil gayi, kaam khatam nahi hua. Copy banane mein time bhi lagta hai.</p>
+<p><code>copy.length</code> print karne se dikhta hai ki ek nayi line bani hai, aur uski value <code>3</code> hai kyunki <code>a</code> mein teen numbers the. Dhyan rahe ki <code>length</code> ek field hai, method nahi, isliye <code>copy.length()</code> mat likhna warna compile nahi hoga—Java core wala rule yahan bhi laagu hai.</p>
+<p>Copy ke slots shuru mein <code>0</code> hote hain aur loop unme <code>a[i]</code> daalta hai; bina loop ke copy sirf zeros dikhayegi. <code>new</code> size deta hai aur values aap bharte ho, isliye bada input hone par copy bhi badi banti hai aur use bharne mein time bhi lagta hai.</p>
 <h4 id="hi-32-reverse-in-place"><a href="#hi-32-reverse-in-place">3.2 Reverse in place</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>t = a[left];
 a[left] = a[right];
 a[right] = t;</code></pre></figure>
-<p>Neeche pehli line copy ki length hai. Doosri aur teesri line reverse ke baad ke ends hain. Beech wala <code>2</code> print nahi hota. Usse gayab mat samajhna.</p>
+<p>Neeche pehli line copy ki length print karti hai, aur doosri-teesri line reverse ke baad ke ends dikhati hain. Beech wala <code>2</code> print nahi hota, par use gayab mat samajhna.</p>
 <figure class="code"><figcaption><span>SpaceDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SpaceDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// lesson sample</span>
@@ -191,7 +190,7 @@ a[right] = t;</code></pre></figure>
 3
 1</code></pre></figure>
 <h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
-<p><code>n</code> ko <code>4</code> rakho. Single loop char baar ek jodti hai, isliye pehli line <code>4</code> hai. Nested loops <code>4</code> guna <code>4</code> chalte hain, isliye doosri line <code>16</code> hai. <code>SpaceDemo</code> <code>{1, 2, 3}</code> ki copy banata hai aur length <code>3</code> print karta hai. In-place reverse ends ko badalta hai, array <code>{3, 2, 1}</code> ban jaata hai. Program naye ends print karta hai, pehle <code>3</code>, phir <code>1</code>. Beech wala <code>2</code> print nahi hota. Woh gayab nahi hota. Woh ab bhi beech mein hai.</p>
+<p><code>n</code> ko <code>4</code> rakho. Single loop chaar baar <code>1</code> jodta hai, isliye pehli line <code>4</code> aati hai, jabki nested loops <code>4</code> guna <code>4</code> chalte hain, isliye doosri line <code>16</code> aati hai. <code>SpaceDemo</code> <code>{1, 2, 3}</code> ki copy banakar length <code>3</code> print karta hai. Phir in-place reverse ends ko swap karta hai jisse array <code>{3, 2, 1}</code> ban jaata hai, aur program pehle <code>3</code> phir <code>1</code> print karta hai jabki beech wala <code>2</code> ab bhi wahin rehta hai.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
 <ul><li>Nested loop ko <code>O(n)</code> bolna kyunki har inner step chhota dikhta hai.</li><li>Input array ko extra space ginna. Extra space copy, recursion stack, ya map hai.</li><li>Loop ki bound hatana. <code>n = 4</code> pe <code>16</code> inner steps hain, <code>n = 10</code> pe <code>100</code>.</li><li>Middle ke baad bhi reverse chalana. <code>left</code> aur <code>right</code> mil gaye to agla swap reverse ko undo kar deta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
@@ -272,25 +271,25 @@ a[right] = t;</code></pre></figure>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-counting-the-work">1. Counting the work</a></li><li><a href="#en-2-big-o-names">2. Big O names</a></li><li><a href="#en-3-space">3. Space</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>You have already run loops and built arrays. The first question here is how much work the code does when the input grows. A short list can feel fine. A hundred thousand numbers can stall the same program.</p>
-<p>This chapter asks three questions. How many steps does one loop take, and why is a nested loop so much larger? How does Big O name those steps, and why do smaller terms disappear? What memory sits between an extra array and an in-place reverse?</p>
-<p>We will not look at the clock. A fast laptop and a slow laptop keep the same shape of steps. Treat <code>n</code> as the input size and count. When <code>n</code> changes, the way the count changes is the complexity.</p>
-<p>Two programs follow. The first prints one loop and a nested loop. The second builds a copy, then reverses the same array. Count by hand first. Then match the output. Put the name on afterwards.</p>
+<p>You have already run loops and built arrays. The first question here is how much work the code does when the input grows, because a short list can feel fast while a hundred thousand numbers can stall the same program.</p>
+<p>This chapter asks three questions: how many steps one loop takes compared to a nested loop, how Big O names that growth while dropping smaller terms, and how much extra memory separates a copied array from an in-place reverse.</p>
+<p>We will not look at the clock, because a fast laptop and a slow laptop still execute the same shape of steps. Treat <code>n</code> as the input size and count how the step count changes when <code>n</code> changes—that growth is the complexity.</p>
+<p>Two programs follow: the first prints counts for one loop and a nested loop, and the second builds a copy before reversing the same array. Count the steps by hand first, match the output, and name the complexity afterwards.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>Time complexity is how the work grows when the input grows. Space complexity is extra memory, not the input itself. Big O names the term that grows fastest.</p>
-<p>A tiny example: one loop over <code>n</code> items is <code>O(n)</code>. A loop inside a loop over the same <code>n</code> is <code>O(n²)</code>. A few fixed variables are <code>O(1)</code> extra space.</p>
+<p>Time complexity describes how the work grows as the input grows, while space complexity measures extra memory beyond the input itself. Big O names the term that grows fastest.</p>
+<p>As a quick example, one loop over <code>n</code> items takes <code>O(n)</code> time, a loop nested inside another over <code>n</code> items takes <code>O(n²)</code>, and a few fixed variables take <code>O(1)</code> extra space.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>Brute means the first slow way. Here that way is a feeling: the small sample ran fast, so the idea must be fine. Better means you count the steps. <code>OpCount</code> sets one loop beside a square of loops. Optimal means you name the tight family, such as <code>O(n)</code>. Drop constants and smaller terms. The names are <code>O(1)</code>, <code>O(log n)</code>, <code>O(n)</code>, <code>O(n log n)</code>, and <code>O(n²)</code>. Pick a tool only when the name is honest.</p>
+<p>Brute means the first slow approach—here, assuming an idea is fine just because a small sample ran fast. Better means counting the actual steps, as <code>OpCount</code> does by setting one loop beside a nested square of loops. Optimal means naming the tight growth family, such as <code>O(n)</code>, after dropping constants and smaller terms. Common families are <code>O(1)</code>, <code>O(log n)</code>, <code>O(n)</code>, <code>O(n log n)</code>, and <code>O(n²)</code>, and you should pick a tool only when that name honestly fits.</p>
 <h3 id="en-1-counting-the-work"><a href="#en-1-counting-the-work">1. Counting the work</a></h3>
-<p>Complexity is a count, not a feeling. The computer does not see that the loop feels small. It sees how many times the body ran.</p>
+<p>Complexity is a step count, not a feeling. Even if a loop looks small to you, the computer only sees how many times the loop body runs.</p>
 <h4 id="en-11-one-loop"><a href="#en-11-one-loop">1.1 One loop</a></h4>
-<p>A loop is straight when each element is visited once. If there are <code>n</code> items, the body runs <code>n</code> times. Double the size of the array, and this work roughly doubles. That straight relationship is why we call it linear. It is one pass over the row, not a check of every pair.</p>
+<p>A loop is linear when each element is visited once, so for <code>n</code> items the body runs <code>n</code> times. Double the size of the array, and this work roughly doubles—one straight pass over the row rather than checking every pair.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>for (int i = 0; i &lt; n; i++) single++;</code></pre></figure>
 <h4 id="en-12-nested-loops"><a href="#en-12-nested-loops">1.2 Nested loops</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>for (int i = 0; i &lt; n; i++) {
     for (int j = 0; j &lt; n; j++) nested++;
 }</code></pre></figure>
-<p>Both counts below use the same <code>n</code>. The first line is the single loop. The second line is the nested loop. Separate variables keep one count from overwriting the other.</p>
+<p>Both counts below use the same <code>n</code>: the first line tracks the single loop, and the second tracks the nested loop. Using separate variables keeps one count from overwriting the other.</p>
 <figure class="code"><figcaption><span>OpCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpCount {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// n steps once, then n*n steps</span>
@@ -309,23 +308,23 @@ a[right] = t;</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
 16</code></pre></figure>
 <h3 id="en-2-big-o-names"><a href="#en-2-big-o-names">2. Big O names</a></h3>
-<p>A count can be exact. The name is the family. Big O is that family. When <code>n</code> is very large, which term wins?</p>
+<p>A step count can be exact, while Big O names the growth family—asking which term wins when <code>n</code> gets very large.</p>
 <h4 id="en-21-o1-on-on2"><a href="#en-21-o1-on-on2">2.1 O(1) O(n) O(n^2)</a></h4>
-<p><code>O(n)</code> is a line that grows with the input. The single loop above is this family. Double <code>n</code>, and the steps double. Reading an array once, copying it once, or summing it once all sit in this family when each element does a constant amount of work.</p>
-<p><code>O(log n)</code> arrives with binary search. Three names are enough for now. Do not mix them. Reading one slot is not a square. Two full loops are not linear. The name comes from the shape of the loops, not from the file name.</p>
+<p><code>O(n)</code> grows in a straight line with the input, just like the single loop above: double <code>n</code>, and the steps double. Reading an array once, copying it once, or summing it once all sit in this family when each element does a constant amount of work.</p>
+<p><code>O(log n)</code> arrives later with binary search, so three names are enough for now—just do not mix them up. Reading one slot is not quadratic, and two full loops are not quadratic either; the name comes from the shape of the loops, not from the file name.</p>
 <h4 id="en-22-drop-constants-and-smaller-terms"><a href="#en-22-drop-constants-and-smaller-terms">2.2 Drop constants and smaller terms</a></h4>
-<p>This is a zoom out. <code>16</code> and <code>20</code> are not the same number. On a large input the shape is still a square. Learn the shape from the small sample. Choose the name from a large <code>n</code>.</p>
-<blockquote class="note"><p>Remember: Big O is not an exact step count. It is the name of the growth. One loop is <code>O(n)</code>. A full nested loop is <code>O(n^2)</code>. Fixed variables are <code>O(1)</code>.</p></blockquote>
+<p>Think of Big O as zooming out: <code>16</code> and <code>20</code> are not the same number, yet on a large input both still grow like a square. Learn the exact shape from a small sample, and choose the Big O name from a large <code>n</code>.</p>
+<blockquote class="note"><p>Remember: Big O is not an exact step count, but the name of the growth. One loop is <code>O(n)</code>, a full nested loop is <code>O(n^2)</code>, and fixed variables are <code>O(1)</code>.</p></blockquote>
 <h3 id="en-3-space"><a href="#en-3-space">3. Space</a></h3>
-<p>Time is a count of steps. Space is a count of extra memory. The caller has already given the input array. We often do not call that extra. Extra is what your code asks for on top of the input.</p>
+<p>Time is a count of steps, whereas space is a count of extra memory. Since the caller has already provided the input array, we do not count that as extra—extra space is only what your code allocates on top of the input.</p>
 <h4 id="en-31-an-extra-array"><a href="#en-31-an-extra-array">3.1 An extra array</a></h4>
-<p>Printing <code>copy.length</code> shows that a new row exists. The value is <code>3</code> because <code>a</code> held three numbers. <code>length</code> is a field, not a method. Do not write <code>copy.length()</code>. That will not compile. The same Java rule from the core notes is still the rule here.</p>
-<p>The new slots start at <code>0</code>. The loop fills them with <code>a[i]</code>. Without the loop the copy shows zeros. <code>new</code> gives the size, and you fill the values. A longer input means a longer copy, one slot per item, and filling it also costs time.</p>
+<p>Printing <code>copy.length</code> shows that a new array exists, with a value of <code>3</code> because <code>a</code> held three numbers. Remember that <code>length</code> is a field, not a method, so writing <code>copy.length()</code> will not compile—the same Java rule from the core notes applies here.</p>
+<p>The new slots start at <code>0</code>, and the loop fills them with <code>a[i]</code>; without the loop, the copy would stay all zeros. <code>new</code> allocates the size while you fill the values, so a longer input needs a longer copy—one slot per item—and filling it costs time as well.</p>
 <h4 id="en-32-reverse-in-place"><a href="#en-32-reverse-in-place">3.2 Reverse in place</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>t = a[left];
 a[left] = a[right];
 a[right] = t;</code></pre></figure>
-<p>The first line below is the length of the copy. The second and third lines are the ends after the reverse. The middle <code>2</code> is not printed. Do not treat it as missing.</p>
+<p>The first line below prints the length of the copy, and the next two lines print the ends after the reverse. The middle <code>2</code> is not printed, though it is still there.</p>
 <figure class="code"><figcaption><span>SpaceDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SpaceDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// lesson sample</span>
@@ -351,7 +350,7 @@ a[right] = t;</code></pre></figure>
 3
 1</code></pre></figure>
 <h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
-<p>Set <code>n</code> to <code>4</code>. The single loop adds one, four times, so the first printed line is <code>4</code>. The nested loops run four times four, so the second line is <code>16</code>. <code>SpaceDemo</code> then copies <code>{1, 2, 3}</code> into a new array and prints that length, <code>3</code>. The in-place reverse swaps the ends, so the array becomes <code>{3, 2, 1}</code>. The program prints the new ends, <code>3</code> and then <code>1</code>. The hidden middle is still <code>2</code>.</p>
+<p>Set <code>n</code> to <code>4</code>. The single loop adds one four times, so the first printed line is <code>4</code>, while the nested loops run four times four, giving <code>16</code> on the second line. <code>SpaceDemo</code> then copies <code>{1, 2, 3}</code> into a new array and prints its length, <code>3</code>. Finally, the in-place reverse swaps the ends so the array becomes <code>{3, 2, 1}</code>, printing <code>3</code> and then <code>1</code> while the hidden middle stays <code>2</code>.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
 <ul><li>Calling a nested loop <code>O(n)</code> because each inner step looks small.</li><li>Counting the input array as extra space. Extra space is the copy, the recursion stack, or the map.</li><li>Dropping the loop bound. <code>n = 4</code> gives <code>16</code> inner steps, and <code>n = 10</code> gives <code>100</code>.</li><li>Reversing past the middle. Once <code>left</code> meets <code>right</code>, another swap undoes the reverse.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>

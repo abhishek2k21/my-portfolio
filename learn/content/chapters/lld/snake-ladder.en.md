@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-The board is a map, not a long chain of separate `if`s. A square either jumps to another square, or it stays where it is. The token adds the roll, refuses to pass the last square, then asks the board where that square actually lands. An interviewer asks why the snake and the ladder are not different classes. Where you'll see this in a real job: the direction of a link is the stored number, not a separate type.
+A Snake and Ladder board is just a map, not a long chain of `if` statements. Every square either jumps to another square or stays put, and on each turn the token adds the roll, refuses to move past the final square, and checks the board for a jump. Interviewers often ask why snakes and ladders are not modeled as separate classes. In real designs, the direction of a link comes from the destination number stored in the map, not from a separate class hierarchy.
 
 ## Definition
 
-A board is a map from a square to its next square. The English term for this link is a jump. When the entry exists, the token goes there. When the entry does not exist, the token stays on that square. When a roll would pass the last square, the token does not move at all.
+A board is a map from a starting square to a destination square—called a jump. When a square has an entry in the map, the token moves there; otherwise it stays on that square, and if a roll would push it past the last square, the token does not move at all.
 
-Tiny example: the jump from `14` is `7`. `8` has no entry, so it stays `8`. A roll of `5` from `18` totals `23`, which is greater than `20`, so the token stays on `18`.
+As a quick example, `14` jumps to `7`, `8` has no entry so it stays `8`, and rolling `5` from `18` gives `23` (past `20`), so the token remains on `18`.
 
 ## How it works
 
 ### One map, two directions
 
-`SnakeBoard` holds a `HashMap`, from head to tail. `snake(14, 7)` does `put`. `land` calls `jump.get(square)`. When that is `null`, it returns the square itself. When there is an entry, it returns the tail. `land(14)` is `7`. `land(8)` is `8`. `8` is not an error. A square with no entry is a normal land.
+`SnakeBoard` stores head-to-tail jumps in a `HashMap`: `snake(14, 7)` calls `put`, and `land(square)` calls `jump.get(square)`. When `get` returns `null`, `land` returns the square itself; otherwise it returns the destination, so `land(14)` is `7` and `land(8)` is `8` (a plain square, not an error).
 
-A snake and a ladder are the same `put`. `14` to `7` is down. `3` to `11` is up. The class has no sign. The direction is the number you stored. Two classes, one snake and one ladder, force the token to know which type it hit. The map only gives the token the next number. A second `put` on the same head replaces the first entry. The sample keeps one link on one head.
+Both snakes and ladders use the exact same `put`: `14 -> 7` goes down while `3 -> 11` goes up, with the direction encoded purely in the numbers rather than in separate classes. Creating separate `Snake` and `Ladder` classes would force the token to inspect which type it hit, whereas the map simply hands back the next square. Calling `put` twice on the same starting square overwrites the previous entry, so this board keeps at most one jump per square.
 
-`HashMap` iteration order is not fixed. This program does not print the whole map. It asks for one square with `get`. The output stays deterministic. Printing the whole map could change order between runs. That is why the lines are `14 -> 7` and `8 -> 8`, not a dump of the map.
+Because `HashMap` does not guarantee iteration order, the program never dumps the whole map; instead it queries individual squares with `get`, keeping the output (`14 -> 7` and `8 -> 8`) deterministic across runs.
 
 ### The end check comes before the jump
 
-`JumpPath.step` first sets `raw = token + roll`. When `raw > 20`, the method returns `token`. The jump map is not consulted on that branch. `20` is the last square. `23` is not on the board. If you `get(23)` first, you apply a jump for a square the token never reached. The check comes first for that reason.
+`JumpPath.step` first computes `raw = token + roll`. If `raw > 20`, it returns `token` immediately without ever querying the jump map, because `20` is the final square and `23` is off the board—calling `get(23)` first would risk looking up a square the token never actually reached.
 
-`raw > 20` is strict. `raw == 20` goes inside. `18 + 2` would be `20`, and a jump would apply if `20` had an entry. The sample does not roll that. `18 + 5` is `23`, so `step(18, 5)` returns `18`. The token stays. The roll is lost. It does not move backward, and it does not move forward.
+The `raw > 20` check is strict: `raw == 20` is allowed to land (and would trigger a jump if `20` had one), whereas `18 + 5` equals `23`, so `step(18, 5)` returns `18` and discards the roll without moving forward or backward.
 
-`10 + 4` is `14`. `14` is not greater than `20`. `get(14)` is `7`. The print is `token 7`. `1 + 2` is `3`. `get(3)` is `11`. The print is `token 11`. The ladder and the snake both join through one `link` method. `link(14, 7)` and `link(3, 11)`.
+Tracing the other two calls: `10 + 4` is `14`, which is within `20` and jumps via `get(14)` to `7` (`token 7`); `1 + 2` is `3`, which jumps via `get(3)` to `11` (`token 11`). Both the snake (`link(14, 7)`) and the ladder (`link(3, 11)`) use the exact same `link` method.
 
 ### One hop, not a second
 
-`land` and `step` call `get` once. `14` returns `7`. If `7` also had an entry, this code would not follow it. The return is `7`, not `get(7)`. A chain would be a different rule. This file is one hop. In an interview, say one lookup, then stop. A second jump happens only if the method calls `land` again on its own return. That call is not here.
+Both `land` and `step` call `get` at most once. When `14` maps to `7`, the token stops at `7` even if `7` itself had an entry in the map, because the code returns `next` rather than calling `get(next)` in a loop. Chaining multiple hops would require looping or recursing on `land`, which this board intentionally does not do.
 
-`SnakeSlide` does not roll. It only shows `land`. `TokenMove` adds the roll, checks the end, then takes one hop. Both maps are `HashMap`s. The first file names the method `snake`. The second file names it `link`, because that same method also stores the ladder. The work is still `put`.
+`SnakeSlide` demonstrates `land` on its own without dice rolls, while `TokenMove` adds the roll, checks the `20` boundary, and takes one hop. Both use a `HashMap`—the first names its method `snake`, and the second names it `link` because it handles both snakes and ladders via `put`.
 
 | | Jump square | Plain square |
 | --- | --- | --- |

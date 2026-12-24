@@ -9,67 +9,25 @@ code: java
 
 ## Why it matters
 
-Graphs, union-find, and shortest path were separate chapters.
-This project asks them together.
-There are four buildings, numbered `0`, `1`, `2`, and `3`.
-There are two questions.
-How many separate groups are there?
-How many hops is one building from another?
+Graphs, union-find, and shortest path were separate chapters, and this project brings them together on four buildings numbered `0`, `1`, `2`, and `3`. It asks two separate questions: how many separate groups exist, and how many hops one building is from another.
 
-The unions `0-1` and `2-3` leave `2` parts.
-The hop edges are `0-1` and `1-3`.
-The distance from `0` to `3` is `2`.
-Both programs print `2`.
-The number matches.
-The question does not.
+Uniting `0-1` and `2-3` leaves `2` parts, while the hop edges `0-1` and `1-3` give a distance of `2` from `0` to `3`. Both programs print `2`—the number matches, even though the questions do not.
 
-Where you'll see this in a real job: a gate-to-lab question can be two questions.
-How many separate pieces, and how many hops.
-Keep the unit separate.
+Where you'll see this in a real job: a gate-to-lab query often splits into two separate questions—how many disconnected pieces exist, and how many hops a path takes—so keep the units separate.
 
 ## Definition
 
-This capstone joins two graph tools.
-Union-find says which buildings share a connected part.
-BFS counts unweighted hops.
-The English terms are union-find and breadth-first search.
-A topological order applies when a direction means before and after.
-The hop graph here is undirected.
-It does not produce an order.
-A tiny example is two prints of `2`, with different meanings.
+This capstone combines two graph tools: union-find tells which buildings share a connected component, while BFS counts unweighted hops. Topological order applies only when directed edges mean before-and-after, whereas the hop graph here is undirected and has no ordering. Both outputs print `2`, with completely different meanings.
 
 ## Example
 
-Brute force scans the whole list from every building to every building.
-The better BFS writes distance once.
-Union-find drops the parts as edges arrive.
-The optimal split is one question for connected or not, and another question for the hop count.
-Dijkstra is for the case where weights differ.
-Here every edge is one hop.
-A negative weight is not a case for this BFS.
+There are three ways to solve graph problems like this: brute force checks every pair directly even when it is slow, a better approach avoids repeated scans, and the optimal split uses the right tool for each question. Brute force scans the whole graph from every building to every other building. Better BFS records distances in one pass, and union-find shrinks the component count as edges arrive. The optimal split uses union-find for connectivity and BFS for hop count. Dijkstra is only needed when edge weights differ; here every edge is one hop, and negative weights do not apply to BFS.
 
-In the union file, `0` and `1` are one part.
-`2` and `3` are the other part.
-There is no unite between them.
-The parts are therefore `2`.
-Two successful unions on four buildings leave two parts.
-`4 - 2 = 2`.
+In the union file, `0` and `1` form one part and `2` and `3` form the other, with no union between them, so two successful unions on four buildings leave `4 - 2 = 2` parts.
 
-The hop file uses different edges.
-`0-1` is one hop.
-`1-3` is the second hop.
-The path is `0` to `1` to `3`.
-A direct edge `0-3` is not in this file.
-Building `2` never enters this queue.
-`dist[2]` stays `-1`.
-`-1` means not visited.
-Do not read it as `0`.
-The program prints only `dist[3]`, which is `2`.
+The hop file uses different edges: `0-1` is one hop and `1-3` is the second, forming the path `0 -> 1 -> 3` with no direct `0-3` edge. Building `2` never enters the queue, so `dist[2]` stays `-1` (meaning unvisited, not `0`), and the program prints only `dist[3]`, which is `2`.
 
-If a direct edge `0-3` existed, the hop would be `1`.
-The old `2` would be wrong on that graph.
-The parts can stay `2` if the union edges do not change.
-The hop changed, and the group did not.
+If a direct edge `0-3` existed, the hop count would drop to `1`, making the old `2` wrong for that graph, while the component count could stay `2` if the union edges stayed the same. The hop count changed, and the group count did not. Always keep the two edge lists and their units distinct when explaining both outputs.
 
 ```java CampusParts.java run
 public class CampusParts {
@@ -140,35 +98,11 @@ public class CampusHops {
 2
 ```
 
-`CampusHops` prints `2`.
-That is a hop count, not a component count.
-The two files are not one graph.
-In an interview, say which file answers which question.
-Building `2` shares a group with `3`.
-`2` is not on the hop path.
+`CampusHops` prints `2`—a hop count, not a component count—because the two files do not share the same graph. In an interview, always state which file answers which question: building `2` shares a group with `3`, even though `2` is not on the hop path.
 
-Write the union parent on its own.
-It starts as `[0, 1, 2, 3]`.
-After `0-1` it is `[0, 0, 2, 3]`, and the parts are `3`.
-After `2-3` it is `[0, 0, 2, 2]`, and the parts are `2`.
-The parent of `1` is `0` and the parent of `3` is `2`.
-Find on `1` and find on `3` return different roots.
-That is why there are two groups.
-A third unite is not in this file.
+Tracing the union parent array on its own: it starts as `[0, 1, 2, 3]`, becomes `[0, 0, 2, 3]` (`3` parts) after `0-1`, and becomes `[0, 0, 2, 2]` (`2` parts) after `2-3`. Because `find(1)` returns `0` and `find(3)` returns `2`, there are two separate groups with no third union.
 
-The hop queue runs in the other file.
-`dist` starts as `-1, -1, -1, -1`.
-`dist[0] = 0`, and the queue holds `0`.
-`0` leaves, edge `0-1` matches, `dist[1] = 1`, and `1` enters.
-`1` leaves, edge `1-3` matches, `dist[3] = 2`, and `3` enters.
-`3` leaves, and it has no new building.
-`2` never enters the queue.
-At the end `dist` is `0, 1, -1, 2`.
-The print is only the last cell.
-If you add the parts value `2` to this array's `2`, you merge two questions.
-The first `2` is groups.
-The second `2` is hops.
-Say the unit, then the number.
+Meanwhile, in the hop file, `dist` starts as `-1, -1, -1, -1` with `dist[0] = 0` and `0` in the queue. When `0` leaves, edge `0-1` sets `dist[1] = 1` and enqueues `1`. When `1` leaves, edge `1-3` sets `dist[3] = 2` and enqueues `3`. When `3` leaves, no new buildings are reachable, and `2` never enters the queue, leaving `dist` as `0, 1, -1, 2`. Only the last cell is printed; adding the `2` from parts to this `2` would mix two different units (groups vs. hops), so always state the unit alongside the number.
 
 ## Dry run
 

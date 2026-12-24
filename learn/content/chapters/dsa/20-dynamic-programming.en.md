@@ -8,79 +8,29 @@ tags: [dp, knapsack, stairs]
 
 ## Why it matters
 
-Dynamic programming stores a smaller answer so you do not compute it again.
-A larger answer is built from those smaller answers.
-The same smaller answer is asked for many times.
-You compute it once and keep it.
-The place you keep it can be one variable.
-It can also be an array.
+Dynamic programming stores a smaller answer so you do not compute it again, building larger answers from smaller ones that are requested repeatedly. You compute each subproblem once and keep it in a variable or an array.
 
-The stair code does not build the whole recursion tree.
-It slides two numbers forward.
-The second program is a small knapsack.
-The best value for each capacity sits in an `int` array.
-`ways(4)` is `5`.
-`ways(2)` is `2`.
-The knapsack weights are `2` and `3`, and the values are `3` and `4`.
-The capacity is `5`.
-The best value is `7`, because both items fit.
+The stair code slides two numbers forward instead of building the full recursion tree, while the second program is a small knapsack storing the best value for each capacity in an `int` array. `ways(4)` is `5` and `ways(2)` is `2`; for the knapsack, weights `2` and `3` with values `3` and `4` in capacity `5` give a best value of `7` since both items fit.
 
-Where you'll see this in a real job: when a small total comes back, write it once and read the table next time.
+Where you'll see this in a real job: when a small total keeps coming back, compute it once and read it from the table next time.
 
 ## Definition
 
-Dynamic programming stores a smaller answer so you do not recompute it.
-The English term is dynamic programming.
-On the stairs, the last step is one stair or two stairs.
-That is why `ways(n)` = `ways(n - 1)` + `ways(n - 2)`.
-A 0-1 knapsack chooses skip or take for each item.
-An item is not taken twice.
-Memoization fills a table from a recursive call.
-Tabulation fills it with a loop.
-Kadane is the one-pass version of the best subarray sum.
-A tiny example is `ways(4)`, and the answer is `5`.
+Dynamic programming stores smaller answers so you do not recompute them. On the stairs, the last step is either one stair or two, so `ways(n) = ways(n - 1) + ways(n - 2)`. A 0-1 knapsack chooses skip or take for each item without taking an item twice. Memoization fills a table via recursion, tabulation fills it with a loop, and Kadane is the one-pass version of the best subarray sum. For example, `ways(4)` equals `5`.
 
 ## Example
 
-Brute force recursion for stairs adds the same `n` again and again.
-The calls become exponential.
-The better memo stores each `n` the first time.
-Each state is solved once.
-The optimal stairs loop keeps only the last two answers.
-The time is `O(n)`.
-The extra space is `O(1)`.
+Brute-force recursion for stairs recomputes the same `n` repeatedly, making the calls exponential. A better memoization approach stores each `n` the first time so every state is solved once, while the optimal loop keeps only the last two answers in `O(n)` time and `O(1)` extra space.
 
-Knapsack's brute force tries every subset.
-The optimal 0-1 loop walks capacity backward, so an item is used once.
-The time is `O(items * capacity)`.
+Knapsack's brute force tries every subset, whereas the optimal 0-1 loop walks capacity backward so each item is used at most once in `O(items * capacity)` time.
 
 #### 2.1 One step or two
 
-`ways(4)` means `ways(3) + ways(2)`.
-`3 + 2 = 5`.
-The five paths are these.
-
-`1+1+1+1`
-
-`1+1+2`
-
-`1+2+1`
-
-`2+1+1`
-
-`2+2`
-
-No path is listed twice.
-`1+1+2` and `2+1+1` differ because the double step is in a different place.
-That is why `ways(4)` prints `5`.
+`ways(4)` equals `ways(3) + ways(2)` (`3 + 2 = 5`), giving five distinct paths: `1+1+1+1`, `1+1+2`, `1+2+1`, `2+1+1`, and `2+2`. No path is listed twice (`1+1+2` and `2+1+1` differ by where the double step sits), which is why `ways(4)` prints `5`.
 
 #### 2.2 Two variables
 
-`a = 1` and `b = 2` because those are `ways(1)` and `ways(2)`.
-The loop starts at `i = 3`.
-`ways(2)` never enters the loop.
-`n <= 2` is true, and the method returns `2` at once.
-`main` prints `ways(4)` first, then `ways(2)`.
+`a = 1` and `b = 2` hold `ways(1)` and `ways(2)`, and the loop starts at `i = 3`. `ways(2)` never enters the loop because `n <= 2` is true and returns `2` immediately, so `main` prints `5` then `2`.
 
 ```java ClimbStairs.java run
 public class ClimbStairs {
@@ -111,30 +61,13 @@ public class ClimbStairs {
 
 #### 3.1 Weight and value
 
-The four choices are these.
-Take nothing: weight `0`, value `0`.
-Only the first: weight `2`, value `3`. It fits in capacity `5`.
-Only the second: weight `3`, value `4`. This fits too.
-Both: weight `5`, value `7`. The weight equals the capacity, so it fits.
-The best value is `7`.
-A number larger than `7` is not possible on this input, because there is no third item.
+The four choices are taking nothing (weight `0`, value `0`), taking only the first (weight `2`, value `3`), taking only the second (weight `3`, value `4`), or taking both (weight `5`, value `7`), all of which fit in capacity `5`. The best value is `7`, since no third item exists.
 
 #### 3.2 Loop capacity from the right
 
-The capacity loop runs from right to left.
-`dp[c - weight]` has not yet been updated by this item.
-Otherwise the same item gets added twice.
+The capacity loop runs from right to left so `dp[c - weight]` has not yet been updated by the current item; otherwise the same item could be added twice.
 
-The first item has value `3` and weight `2`.
-From `c = 5` down to `c = 2`, those cells become `3`.
-The array is now `0, 0, 3, 3, 3, 3`.
-
-The second item has weight `3` and value `4`.
-At `c = 5`: `dp[2] + 4 = 7`. `dp[5]` becomes `7`.
-At `c = 4`: `dp[1] + 4 = 4`. `dp[4]` becomes `4`.
-At `c = 3`: `dp[0] + 4 = 4`. `dp[3]` becomes `4`.
-The final array is `0, 0, 3, 4, 4, 7`.
-The print of `dp[5]` is `7`.
+For the first item (value `3`, weight `2`), cells from `c = 5` down to `c = 2` become `3`, giving `0, 0, 3, 3, 3, 3`. For the second item (weight `3`, value `4`), `dp[5]` becomes `dp[2] + 4 = 7`, `dp[4]` becomes `dp[1] + 4 = 4`, and `dp[3]` becomes `dp[0] + 4 = 4`, leaving `0, 0, 3, 4, 4, 7` and printing `7` for `dp[5]`.
 
 > Keep this: in a 0-1 knapsack the capacity walks backward. If you walk forward, the same item can be used twice.
 
@@ -165,12 +98,7 @@ public class KnapsackDemo {
 
 #### 4.2 Bottom-up, and the knapsack memo
 
-`StairsMemo` gives the same `5` in two ways.
-`topDown` fills the table from recursion.
-`memo[n] != 0` means the answer is already stored.
-Stair answers start at `1`, so `0` means an empty slot.
-`bottomUp` fills an array from the small index.
-`bottomUp(5)` is `8`, because `ways(5) = 5 + 3`.
+`StairsMemo` computes the same `5` in two ways: `topDown` fills the table recursively (`memo[n] != 0` means already computed, since stair answers start at `1`), while `bottomUp` fills an array from small indices upward, giving `bottomUp(5) = 8` (`5 + 3`).
 
 ```java StairsMemo.java run
 public class StairsMemo {
@@ -244,16 +172,7 @@ public class KnapsackMemo {
 
 #### 5.2 Why the space is O(1)
 
-Kadane looks at two choices on each index.
-Start a new stretch with this element.
-Or add this element to the old stretch.
-`best` never moves backward.
-On the classic row the best sum is `6`.
-That stretch is `4 + -1 + 2 + 1`.
-On an all-negative line the best sum is negative.
-On `{-3, -1, -2}` the print is `-1`, not zero.
-On an empty array, `a[0]` crashes.
-On one element the loop does not run, and that element is the best.
+Kadane checks two choices at each index: start a new stretch with the current element, or extend the previous stretch, while `best` only moves forward. On the classic array, the best sum is `6` (`4 + -1 + 2 + 1`). On an all-negative array like `{-3, -1, -2}`, the best sum is `-1` (not zero); on an empty array `a[0]` crashes, and on a single element the loop does not run so that element is returned.
 
 ```java KadaneDemo.java run
 public class KadaneDemo {

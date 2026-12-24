@@ -8,45 +8,45 @@ tags: [strings, anagram, frequency]
 
 ## Why it matters
 
-String characters ki line hai. Aap `length` aur `charAt` pehle se jaante ho. DSA mein aksar sawal yeh hota hai. Har letter kitni baar aaya? Do words mein wahi letters hain ya nahi? Sort karke compare kar sakte ho. Chhoti alphabet pe usse sasta ek array hai. Chhabbees slots. Ek slot ek letter.
+String characters ki ek line hai, aur aap `length` aur `charAt` pehle se jaante ho. DSA mein aksar yeh sawal aata hai ki har letter kitni baar aaya, ya do words mein wahi letters hain ya nahi. Aap sort karke bhi compare kar sakte ho, par chhoti alphabet par ek count array zyada sasta padta hai—chhabbees slots, har letter ke liye ek.
 
-Is chapter mein teen sawal hain. `a` se `z` ko `0` se `25` kyun banaya jaata hai? Ek word us array mein kaise girta hai? Anagram ka matlab kya hai? Ek hi array pe plus, phir minus, kyun kaafi hai? Yeh `26` slots kab toot te hain? Map kab safer hai?
+Is chapter mein teen sawal hain: `a` se `z` ko `0` se `25` mein kaise map karte hain aur ek word us array mein kaise jaata hai, anagram ka kya matlab hai aur ek hi array par plus phir minus kyun kaafi hai, aur yeh `26` slots kab toot jaate hain jahan map zyada safe hota hai.
 
-Do programs hain. Pehla word `aabbc` hai. `a` do baar, `b` do baar, `c` ek baar. Doosra `listen` aur `silent` ko same maanta hai. `rat` aur `car` ko nahi. Dono sirf chhote English letters maan ke chalte hain. Bada letter abhi mat bhejna. Woh limit ant mein saaf hogi.
+Do programs hain: pehla `aabbc` ko ginta hai (`a` do baar, `b` do baar, `c` ek baar), aur doosra `listen` aur `silent` ko pass karta hai jabki `rat` aur `car` ko reject karta hai. Dono sirf chhote English letters maan kar chalte hain—bada letter abhi mat bhejna, kyunki uski limit chapter ke ant mein saaf hogi.
 
-Yeh count baad mein hashing jaisa lagega. Abhi `HashMap` ki zaroorat nahi. Fixed alphabet ho to array seedha aur tez hota hai. Pehle yahi lo.
+Yeh count aage chalkar hashing jaisa lagega, par abhi `HashMap` ki zaroorat nahi hai. Jab alphabet fixed ho to array seedha aur tez hota hai, isliye pehle yahi seekho.
 
 ## Definition
 
-String yahan characters ki line hai, indexes ke saath, array ki tarah. English term string hai. Frequency table ginti hai ki har letter kitni baar aaya. Do strings anagram hain jab same letters same count mein hon. Order koi bhi ho.
+String yahan indexes ke saath characters ki ek line hai (array ki tarah), aur frequency table ginti hai ki har letter kitni baar aaya. Do strings tab anagram hoti hain jab unme same letters same ginti mein hon, chahe order kuch bhi ho.
 
-Chhota example: `aab` mein `a` do baar hai aur `b` ek baar. `aba` anagram hai. `abc` nahi, kyunki `c` extra hai. Is chapter ki table mein `26` slots hain, har lowercase English letter ke liye ek.
+Chhota example: `aab` mein `a` do baar aur `b` ek baar hai, isliye `aba` anagram hai jabki `abc` nahi kyunki `c` extra hai. Is chapter ki table mein `26` slots hain, har lowercase English letter ke liye ek.
 
 ## Example
 
-Brute matlab pehla slow tarika. Yahan brute dono strings ko sort karke compare karta hai. Yeh sahi hai, aur sort ka kharcha hai. Better matlab aap steps gino. Ek string jodo, doosri ko `26` slots mein ghatao. Optimal matlab tight family ka naam, jaise `O(n)` ek pass, jab har slot zero pe khatam ho. Nayi sorted copy woh extra space hai jise aap chhod sakte ho.
+Brute matlab pehla slow tarika—yahan dono strings ko sort karke compare karna, jo sahi hai par sort ka kharcha leta hai. Better matlab steps ginna: ek string ko `26` slots mein jodo aur doosri ko ghatao. Optimal matlab tight family ka naam bolna, jaise ek pass mein `O(n)` jab har slot zero par khatam ho, bina nayi sorted copy ki extra space liye.
 
 ### 1. A count of letters
 
-Frequency ka matlab hai ginti. Letter ka order bhool jao. Sirf yeh yaad rakho kaun kitni baar aaya. Order baad mein anagram ke liye bhi nahi chahiye.
+Frequency ka matlab ginti hai: letter ka order bhool jao aur sirf yeh yaad rakho ki kaun kitni baar aaya, kyunki baad mein anagram ke liye bhi order nahi chahiye.
 
 #### 1.1 26 slots
 
-English ke chhote letters `a` se `z` tak `26` hain. `new int[26]` unke liye `26` khane banata hai. Index `0` ka matlab `a`. Index `1` ka matlab `b`. Index `25` ka matlab `z`. Naye `int` slots `0` se shuru hote hain. Jo letter aaya hi nahi, uski ginti `0` rehti hai. Aapko pehle se `0` bharne ki zaroorat nahi.
+English ke chhote letters `a` se `z` tak `26` hain, isliye `new int[26]` unke liye `26` khane banata hai—index `0` par `a`, index `1` par `b`, aur index `25` par `z`. Naye `int` slots `0` se shuru hote hain, isliye jo letter nahi aaya uski ginti apne aap `0` rehti hai aur aapko pehle se `0` bharne ki zaroorat nahi padti.
 
 ```text
 count[letter - 'a']++;
 ```
 
-Yeh `O(1)` tab toot jaata hai jab alphabet fixed na ho. Ant wala section wahi baat karega. Abhi wada yeh hai: sirf `a` se `z`.
+Yeh `O(1)` tab toot jaata hai jab alphabet fixed na ho (jiski baat ant wale section mein hogi), isliye abhi wada sirf `a` se `z` ka hai.
 
 #### 1.2 Read a word
 
-Word `aabbc` hai. Loop `i = 0` se `length` tak chalta hai. `charAt(i)` us jagah ka letter deta hai. String pe `length()` method hai, array wala field nahi. Parentheses bhoolna compile error hai. Yeh Java core ka farak yahan bhi zinda hai.
+Word `aabbc` hai, jahan loop `i = 0` se `length()` tak chalta hai aur `charAt(i)` us jagah ka letter deta hai. Dhyan rahe ki String par `length()` method hota hai, array wala field nahi, isliye parentheses bhoolna compile error dega.
 
-Kyun teeno alag lines? Taaki aap har letter ki ginti alag padh sako. Ek string `"2 2 1"` bhi sahi hoti, lekin is course ka style ek value, ek line hai. `println` yahi karta hai.
+Teeno counts alag lines par isliye print kiye hain taaki har letter ki ginti alag dikhe—ek string `"2 2 1"` bhi sahi hoti, par is course ka style `println` se ek line mein ek value dikhana hai.
 
-Agar word khali ho, to loop ek baar bhi nahi chalta. Teenon prints `0` rehte. Yeh crash nahi hai. Khali word mein koi letter nahi. Ginti zero hi honi chahiye. `charAt` khali string pe tab hi girta hai jab aap `0` padho. Loop condition `i < s.length()` usse bachati hai. Length zero ho to body nahi chalti.
+Agar word khali ho to loop ek baar bhi nahi chalta aur teeno prints `0` rehte hain—yeh crash nahi hota kyunki `i < s.length()` condition `0` length par body chalne hi nahi deti.
 
 ```java CharFreq.java run
 public class CharFreq {
@@ -70,28 +70,28 @@ public class CharFreq {
 1
 ```
 
-Word `aabbc` hai. `count[0]` letter `a` hai, do baar. `count[1]` letter `b` hai, do baar. `count[2]` letter `c` hai, ek baar. Baaki `23` slots zero hain. Unhe program print nahi karta.
+Word `aabbc` mein `count[0]` (`a`) `2` hai, `count[1]` (`b`) `2` hai, aur `count[2]` (`c`) `1` hai, jabki baaki `23` slots zero hain aur print nahi hote.
 
 ### 2. Anagrams
 
-Anagram ka matlab hai do strings mein wahi letters, wahi ginti, order kuch bhi. Jagah badal sakti hai. Extra letter nahi aa sakta. Letter kam nahi ho sakta.
+Anagram ka matlab hai do strings mein wahi letters aur wahi ginti ho, chahe order kuch bhi ho—jagah badal sakti hai, par na koi extra letter aa sakta hai aur na koi kam ho sakta hai.
 
 #### 2.1 Same letters
 
-Same length ka matlab anagram nahi hai. `rat` aur `car` same length hain, phir bhi alag hain. Length sirf pehli chhanni hai. Andar ki ginti doosri chhanni hai. Dono chahiye.
+Sirf same length hone ka matlab anagram nahi hota: `rat` aur `car` ki length barabar hai, phir bhi dono alag hain. Length sirf pehli chhanni hai aur andar ki ginti doosri chhanni—aapko dono chahiye.
 
-Sort karke bhi compare kar sakte ho. Dono words ke letters ko order mein rakho, phir strings barabar dekho. Woh bhi sahi hai. Sort `O(n log n)` ke aas-paas hota hai. Count ek loop mein khatam hota hai, fixed alphabet pe. Isliye yahan count hai. Sort wala raasta galat nahi hai. Yeh chapter usse chhota bill dikha raha hai.
+Aap dono words ko sort karke bhi compare kar sakte ho, par sort `O(n log n)` leta hai jabki fixed alphabet par count ek hi `O(n)` loop mein khatam ho jaata hai—isliye yahan count zyada sasta hai.
 
 #### 2.2 Plus then minus
 
-Ek hi array dono words ko sambhal leta hai. Pehle word ka letter slot mein `+1` karta hai. Doosre word ka usi index wala letter `-1` karta hai. Order alag ho to bhi ant mein farak nahi padta. Plus aur minus total dekhte hain, position nahi.
+Ek hi array dono words ko sambhal leta hai: pehle word ka letter apne slot mein `+1` karta hai aur doosre word ka usi index wala letter `-1` karta hai. Order alag hone par bhi ant mein farak nahi padta kyunki plus aur minus sirf total dekhte hain, position nahi.
 
 ```text
 count[a.charAt(i) - 'a']++;
 count[b.charAt(i) - 'a']--;
 ```
 
-`println` boolean ko `true` ya `false` likhta hai, `1` ya `0` nahi. Output ke words yahi hain. Inhe string samajh ke quotes mat dhundhna. `println` quotes nahi lagata.
+Dhyan rahe ki `println` boolean ko `true` ya `false` print karta hai (`1` ya `0` nahi), aur bina quotes ke kyunki yeh boolean values hain, strings nahi.
 
 ```java AnagramCheck.java run
 public class AnagramCheck {
@@ -120,11 +120,11 @@ true
 false
 ```
 
-Pehli line `listen` aur `silent` hai. Same letters, same ginti. Anagram hai. Doosri line `rat` aur `car` hai. `t` aur `c` match nahi karte. Anagram nahi hai.
+Pehli line `listen` aur `silent` hai, jahan same letters aur same ginti hone se yeh anagram hai (`true`), jabki `rat` aur `car` mein `t` aur `c` match nahi karte isliye `false` aata hai.
 
 ## Dry run
 
-aabbc slot 0 ko do baar, slot 1 ko do baar, aur slot 2 ko ek baar bharta hai, isliye program 2, phir 2, phir 1 print karta hai. listen aur silent ke same letters hain, isliye pehli anagram line true hai. rat aur car ke nahi, isliye doosri line false hai. Table words ko dobara store nahi karti. Woh sirf counts rakhti hai.
+`aabbc` slot `0` ko do baar, slot `1` ko do baar, aur slot `2` ko ek baar bharta hai, isliye program `2`, `2`, aur `1` print karta hai. `listen` aur `silent` mein same letters hain isliye pehli anagram line `true` aati hai, jabki `rat` aur `car` mein slots zero nahi hote isliye doosri line `false` aati hai. Table words ko store nahi karti, sirf counts rakhti hai.
 
 ## Common mistakes
 
@@ -252,7 +252,7 @@ Jab alphabet ka wada na ho aur aap map nahi likhna chahte. Letters ko sort karke
 :::qa
 true aur false print hone ka matlab kya hai?
 ---
-`isAnagram` boolean lautat hai. `System.out.println` boolean ko words mein likhta hai. `true` ka matlab method ne `true` return kiya. Quotes nahi aati. Yeh `String` nahi hai jo aapne banayi ho. Agar aap `1` aur `0` expect kar rahe ho, to output galat lagega jabki method sahi hai. Java mein boolean ka print yahi hai.
+`isAnagram` boolean return karta hai, aur `System.out.println` boolean ko `true` ya `false` words mein print karta hai. Bina quotes ke dikhta hai kyunki yeh koi `String` nahi hai jo aapne banaya ho. Agar aap `1` aur `0` expect kar rahe ho, to output galat lagega jabki method sahi hai—Java mein boolean aise hi print hota hai.
 :::
 
 :::qa

@@ -10,15 +10,15 @@ tags: [shortest-path, bfs, dijkstra]
 
 Pichhle chapter ne visit order likha tha. Is chapter ka sawal yeh hai: `0` se kisi node tak kitna door hai?
 
-Pehli file mein har edge ek hop hai. Edges `0-1`, `0-2`, `1-3`, `2-3` hain. `0` se `1` ek hop hai. `0` se `3` do hop hai. Raaste `0-1-3` aur `0-2-3` hain.
+Pehli file mein har edge ek hop hai, jahan edges `0-1`, `0-2`, `1-3`, aur `2-3` hain. `0` se `1` ek hop door hai aur `0` se `3` do hop door hai, chahe aap `0-1-3` raaste se jaayein ya `0-2-3` se.
 
-Doosri file directed hai. `0` se `1` ka weight `1` hai. `1` se `3` ka weight `1` hai. `0` se `2` ka weight `4` hai. `2` se `3` ka weight `1` hai. Wapas aane wala edge nahi hai. `3` tak sasta cost `2` hai, raasta `0-1-3`. `2` tak cost `4` hai, seedha edge. `0-2-3` ka total `5` hai.
+Doosri file directed hai: `0` se `1` ka weight `1`, `1` se `3` ka weight `1`, `0` se `2` ka weight `4`, aur `2` se `3` ka weight `1` hai, aur wapas aane wali koi edge nahi hai. `3` tak sabse sasta raasta `0-1-3` hai jiska cost `2` hai, jabki `0-2-3` ka total `5` banta hai aur `2` tak ka seedha cost `4` hai.
 
 ## Definition
 
-Unweighted graph pe shortest path sabse kam edges hai. Breadth-first search yahi nikalta hai, kyunki pehli baar kisi vertex tak pahunchna sabse kam hops se hota hai.
+Unweighted graph par shortest path sabse kam edges hai, jise BFS nikalta hai kyunki pehli visit sabse kam hops se hoti hai.
 
-Positive weights pe shortest path weights ka sabse chhota sum hai. Dijkstra agle sabse saste vertex ki frontier badhata hai, priority queue se. Negative weight yeh rule tod deta hai. Jo node aap best `d` ke saath nikal rahe ho, uska cost baad mein aur sasta nahi hona chahiye. Negative edge us wade ko tod sakti hai.
+Positive weights par shortest path weights ka sabse chhota sum hai, jise Dijkstra priority queue se nikalta hai. Negative weight yeh rule tod deta hai kyunki settle ho chuke node ka cost baad mein kam nahi hona chahiye.
 
 :::diagram
 title: Hops aur weight alag hain
@@ -35,13 +35,11 @@ link: C | D | 1
 
 ## Example
 
-Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
-
-Brute har path try karta hai aur sabse chhota sum rakhta hai. Path count jaldi badh jaata hai. Better unweighted jawab BFS hai, O(n + e). Optimal weighted jawab, jab har weight positive ho, Dijkstra hai. Simple binary heap ke saath time O((n + e) log n) hai. Bellman-Ford tab ka tool hai jab weight negative ho sakta hai, aur woh mehnga hai. Dijkstra chala ke ummeed mat rakho.
+Brute har path try karta hai aur sabse chhota sum rakhta hai, jisse path count jaldi badhta hai. Better unweighted jawab BFS hai, O(n + e). Optimal positive-weight jawab Dijkstra hai, jo binary heap ke saath O((n + e) log n) leta hai. Negative weight hone par Bellman-Ford use hota hai, jo mehnga hai.
 
 #### 1.2 First visit is the shortest
 
-`dist` shuru mein har slot `-1` hai. Sirf `dist[0] = 0`. `-1` ka matlab abhi koi raasta nahi. Queue se `0` nikalta hai aur `1` aur `2` ko `1` likhta hai. Phir `1` nikalta hai aur `3` ko `dist[1] + 1` likhta hai, yaani `2`. Jab `2` baad mein `3` dikhata hai, `dist[3]` ab `-1` nahi hai. Check fail hota hai. Doosri baar `+ 1` nahi chalta. Print `dist[3]` phir `dist[1]` hai: `2` aur `1`.
+Shuru mein `dist` ka har slot `-1` (koi raasta nahi) aur `dist[0] = 0` hota hai. `0` nikal kar `1` aur `2` par `1` likhta hai, phir `1` nikal kar `3` par `dist[1] + 1 = 2` likhta hai. Baad mein `2` se `3` milne par `dist[3]` `-1` nahi hota, isliye update nahi hota. Output `2` aur `1` aata hai.
 
 ```java BfsDistance.java run
 import java.util.ArrayDeque;
@@ -88,26 +86,26 @@ public class BfsDistance {
 
 #### 2.1 Dijkstra
 
-Graph directed hai. Loop sirf `g.get(e[0])` mein `{e[1], e[2]}` daalta hai. `e[2]` weight hai. Wapas ka edge nahi banta. `3` se `0` nahi ja sakte. `2` se `0` nahi ja sakte.
+Graph directed hai, isliye loop sirf `g.get(e[0])` mein `{e[1], e[2]}` daalta hai jahan `e[2]` weight hai, aur wapas aane wali koi edge nahi banti—aap `3` se `0` ya `2` se `0` nahi ja sakte.
 
 ```text
 0 --1--> 1 --1--> 3
 0 --4--> 2 --1--> 3
 ```
 
-Priority queue pairs rakhti hai: `{distance, node}`. Comparator `a[0]` ko `b[0]` se compare karta hai. Chhota distance pehle nikalta hai. Yeh min-heap hai, `Integer` ki jagah `int[]` pe. Shuru mein queue mein `{0, 0}` hai.
+Priority queue `{distance, node}` pairs rakhti hai, aur comparator `a[0]` ko `b[0]` se compare karta hai taaki chhota distance pehle nikle. Yeh `Integer` ki jagah `int[]` par min-heap hai, jo `{0, 0}` se shuru hota hai.
 
 #### 2.2 Relax an edge
 
-Pehle `{0, 0}` nikalta hai. `0` se `1` ka naya cost `1` hai. `dist[1] = 1`. `0` se `2` ka naya cost `4` hai. `dist[2] = 4`.
+Sabse pehle `{0, 0}` nikalta hai, jisse `0` se `1` ka `dist[1] = 1` aur `0` se `2` ka `dist[2] = 4` set hota hai.
 
-Phir `{1, 1}` nikalta hai, kyunki `1`, `4` se chhota hai. `1` se `3` ka cost `1 + 1 = 2` hai. `dist[3] = 2`.
+Phir `{1, 1}` nikalta hai kyunki `1`, `4` se chhota hai, aur `1` se `3` ka cost `1 + 1 = 2` hone par `dist[3] = 2` ho jaata hai.
 
-Phir node `3` nikalta hai, kyunki uska distance `2` hai aur node `2` ka `4` abhi bada hai. Node `3` ki koi outgoing edge nahi. Kuch improve nahi hota.
+Agla node `3` nikalta hai kyunki uska distance `2`, node `2` ke `4` se chhota hai; `3` se koi outgoing edge na hone ke kaaran kuch nahi badalta.
 
-Phir `{4, 2}` nikalta hai. `2` se `3` ka candidate `4 + 1 = 5` hai. `5`, `dist[3]` ke `2` se chhota nahi. Update nahi hota.
+Aakhir mein `{4, 2}` nikalta hai, aur `2` se `3` ka candidate `4 + 1 = 5` banta hai, jo `dist[3]` ke `2` se chhota nahi hai isliye koi update nahi hota.
 
-Print `dist[3]` `2` hai. Print `dist[2]` `4` hai. `2` tak is drawing mein ek hi edge hai. Hop se dekho to woh ek hop hai, lekin cost `4` hai.
+`dist[3]` `2` aur `dist[2]` `4` print hota hai. Is graph mein `2` tak ek hi edge hai—hop se dekhein to ek hop, lekin cost `4` hai.
 
 ```java DijkstraDemo.java run
 import java.util.ArrayList;

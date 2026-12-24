@@ -8,27 +8,27 @@ tags: [sorting, bubble, merge]
 
 ## Why it matters
 
-Sorting ka matlab hai numbers ko ek order mein rakhna. Yahan order badhta hua hai. Chhota left mein. Bada right mein. Aap loop aur array jaante ho. Recursion ka base case bhi jaan chuke ho. Sort un teeno ko ek kaam pe lagata hai.
+Sorting ka matlab hai numbers ko ek order mein rakhna—yahan badhte hue order mein, chhota left aur bada right. Aap loops, arrays, aur recursion ka base case pehle hi jaan chuke ho, aur sorting in teeno ko ek kaam par lagati hai.
 
-Is chapter mein teen sawal hain. Bubble sort padosi ko swap karke sorted tail kyun chhod deta hai? Merge sort list ko aadha kyun karta hai, aur do sorted hisse kaise jodta hai? `Arrays.sort` kab likho, aur apna sort kab likho?
+Is chapter mein teen sawal hain: bubble sort padosiyon ko swap karke sorted tail kyun chhodta hai, merge sort list ko aadha kyun todta hai aur do sorted hisse kaise jodta hai, aur `Arrays.sort` kab likhna chahiye jabki apna sort kab.
 
-Teen programs hain. Bubble `{4, 1, 3, 2}` ko `{1, 2, 3, 4}` banata hai. Woh index `0`, `1`, aur `3` print karta hai. Lines `1`, `2`, aur `4` hain. Merge `{5, 1, 4, 2}` sort karke pehla `1` aur aakhri `5` print karta hai. `Arrays.sort` `{9, 2, 7}` pe pehla `2` aur aakhri `9` print karta hai. Beech ke numbers gayab nahi hote. Woh print nahi hote. Poori line paper pe likh ke chalao.
+Teen programs hain: bubble sort `{4, 1, 3, 2}` ko `{1, 2, 3, 4}` banakar index `0`, `1`, aur `3` (`1`, `2`, `4`) print karta hai; merge sort `{5, 1, 4, 2}` sort karke pehla `1` aur aakhri `5` print karta hai; aur `Arrays.sort` `{9, 2, 7}` par `2` aur `9` print karta hai. Beech ke numbers gayab nahi hote, bas print nahi hote, isliye poori line paper par likhkar trace karo.
 
-Chhoti list pe teeno sort ek jaise tez lagenge. Farq bade `n` pe dikhta hai. Bubble nested loops hai. Merge list ko baar baar aadha karta hai. Library tab chuno jab seekhna nahi, kaam khatam karna hai.
+Chhoti list par teeno sort ek jaise tez lagenge, par farq bade `n` par dikhta hai: bubble nested loops chalata hai, merge list ko baar-baar aadha karta hai, aur jab sirf kaam khatam karna ho to library hi best hai.
 
 ## Definition
 
-Sorting values ko order mein rakhta hai. English term sorting hai. Bubble sort padosi ko tab tak swap karta hai jab tak ek pass mein koi naya swap na bache. Merge sort line ko todta hai, halves ko sort karta hai, aur extra buffer se merge karta hai. Quick sort ek pivot chunta hai aur line ko uske around partition karta hai.
+Sorting values ko order mein rakhta hai: bubble sort padosiyon ko tab tak swap karta hai jab tak ek pass mein koi swap na bache, merge sort line ko todkar halves ko sort karta hai aur extra buffer se merge karta hai, aur quick sort ek pivot chunkar line ko uske around partition karta hai.
 
-Chhota example: `{4, 1}` pe bubble `4` aur `1` ko badal ke `{1, 4}` bana deta hai. `Arrays.sort` woh library sort hai jab problem kisi khaas method ko dikhane ko na kahe.
+Chhota example: `{4, 1}` par bubble sort `4` aur `1` ko badalkar `{1, 4}` bana deta hai, jabki `Arrays.sort` woh library sort hai jise tab use karte hain jab problem kisi khaas algorithm ko dikhane ko na kahe.
 
 ## Example
 
-Brute matlab pehla slow tarika. Yahan brute bubble sort hai: baar baar padosi swaps, `O(n²)` comparisons. Better matlab aap steps gino. Merge sort `O(n log n)` time promise karta hai aur buffer pe `O(n)` extra space kharch karta hai. Optimal matlab tight family ka naam, jaise `O(n log n)`. Ordinary Java mein woh choice `Arrays.sort` hai, jab tak interviewer partition ki kahani na maange. Quick sort wahi kahani hai. Average `O(n log n)` hai. Already sorted row pe bura pivot `O(n²)` ki taraf gir sakta hai.
+Brute matlab pehla slow tarika—yahan bubble sort, jisme baar-baar padosi swaps aur `O(n²)` comparisons hote hain. Better matlab steps ginna: merge sort `O(n log n)` time deta hai aur buffer par `O(n)` extra space kharch karta hai. Optimal matlab tight family ka naam bolna, jaise `O(n log n)`, jo aam Java code mein `Arrays.sort` hai jab tak interviewer partition ki kahani na maange. Quick sort wahi kahani hai: iska average `O(n log n)` hai, par pehle se sorted row par bura pivot `O(n²)` ki taraf gir sakta hai.
 
 ### 1. Bubble sort
 
-Bubble ka rule chhota hai. Do padosi dekho. Left wala bada ho to unhe badlo. Baaki list ki chinta is `if` ko nahi hai. Loops yeh rule baar baar chalate hain.
+Bubble sort ka rule chhota hai: do padosi dekho, aur agar left wala bada ho to unhe swap kar do. Is `if` ko baaki list ki chinta nahi hoti—loops bas yeh rule baar-baar chalate hain.
 
 #### 1.1 Swap neighbours
 
@@ -71,7 +71,7 @@ public class BubbleSort {
 
 ### 2. Merge sort
 
-Merge sort padosi ko baar baar nahi khinchta. Woh list ko tab tak todta hai jab tak ek element na bache. Ek element pehle se sorted hai. Phir woh do sorted hisse ko milata hai.
+Merge sort padosiyon ko baar-baar nahi khinchta, balki list ko tab tak todta hai jab tak ek element na bache (jo pehle se sorted hai), aur phir do sorted hisson ko milata hai.
 
 #### 2.2 Merge two halves
 
@@ -117,11 +117,11 @@ public class MergeSortDemo {
 5
 ```
 
-`5, 1, 4, 2` sort hone ke baad `1, 2, 4, 5` hai. Pehli line pehla slot hai. Doosri line aakhri slot hai. `a[1]` hai `2`. `a[2]` hai `4`. Dono output mein nahi hain.
+`5, 1, 4, 2` sort hone ke baad `1, 2, 4, 5` ban jaata hai: pehli line pehla slot (`1`) aur doosri line aakhri slot (`5`) print karti hai, jabki `a[1] = 2` aur `a[2] = 4` output mein nahi dikhte.
 
 ### 3. The library
 
-Apna sort samajhne ke liye hai. Roz ka code library ko bulata hai. Java ke paas `Arrays.sort` hai.
+Apna sort samajhne ke liye hota hai, jabki roz ke code mein library call ki jaati hai—Java mein `Arrays.sort`.
 
 #### 3.1 Arrays.sort
 
@@ -145,7 +145,7 @@ public class BuiltInSort {
 9
 ```
 
-`9, 2, 7` sort hone ke baad `2, 7, 9` hai. Pehli line sabse chhota hai. Doosri line sabse bada hai. Index `1` ki value `7` hai. Use trace mein rakho.
+`9, 2, 7` sort hone ke baad `2, 7, 9` ban jaata hai, isliye pehli line sabse chhota (`2`) aur doosri line sabse bada (`9`) print karti hai, jabki index `1` par `7` aapke trace mein rehta hai.
 
 #### 3.2 When to write your own
 
@@ -206,7 +206,7 @@ public class QuickSortDemo {
 
 ## Dry run
 
-Bubble sort {4, 1, 3, 2} se shuru hota hai. Padosi swaps use {1, 2, 3, 4} bana dete hain. Program index 0, index 1, aur index 3 print karta hai: 1, phir 2, phir 4. Chhupa index 2 hai 3. Arrays.sort {9, 2, 7} pe naye ends 2 aur 9 print karta hai. Quick sort ki pehli line mixed row ke teen slots print karti hai, 1 4 8, phir woh do numbers jo run method lautaata hai, 6 aur 4.
+Bubble sort `{4, 1, 3, 2}` se shuru hota hai aur padosi swaps se `{1, 2, 3, 4}` banakar index `0`, `1`, aur `3` (`1`, `2`, aur `4`) print karta hai jabki index `2` par `3` chhupa rehta hai. `Arrays.sort` `{9, 2, 7}` par naye ends `2` aur `9` print karta hai, aur quick sort mixed row ke teen slots (`1 4 8`) ke saath `run` method se laute comparison counts `6` aur `4` print karta hai.
 
 ## Common mistakes
 
@@ -220,8 +220,8 @@ Bubble sort {4, 1, 3, 2} se shuru hota hai. Padosi swaps use {1, 2, 3, 4} bana d
 - **1. Bubble sort.** Baaki list ki chinta is `if` ko nahi hai.
 - **2. Merge sort.** Merge sort padosi ko baar baar nahi khinchta.
 - **4. Quick sort.** Quick sort ek element ko uski final jagah pe pahunchata hai, aur baaki list ko do hisse mein baant deta hai.
-- bubble padosi swap karta hai aur tail ko chhod deta hai. Merge do sorted hisse jodta hai, isliye `tmp` chahiye. Kaam ke `int` array pe `Arrays.sort` likho.
-- average `O(n log n)` hai jab pivot aadha kaate. Worst `O(n^2)` hai jab pivot har baar kinare pe settle ho, jaise sorted input aur last pivot. Space stack ki gehrai hai, average `O(log n)`, worst `O(n)`.
+- Bubble padosi swap karta hai aur tail ko chhod deta hai, merge do sorted hisse jodta hai isliye `tmp` chahiye, aur kaam ke `int` array par `Arrays.sort` likho.
+- Average `O(n log n)` hai jab pivot aadha kaate, aur worst `O(n^2)` hai jab pivot har baar kinare par settle ho (jaise sorted input aur last pivot). Space stack ki gehrai hai: average `O(log n)`, worst `O(n)`.
 
 ## Practice
 

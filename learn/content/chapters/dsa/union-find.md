@@ -9,71 +9,21 @@ code: java
 
 ## Why it matters
 
-Do items ek group mein hain ya nahi, yeh order ka sawal nahi hai.
-Union-find groups banata hai.
-Woh yeh bhi bata sakta hai ki do items ek hi group mein hain.
-Is lesson mein chaar items hain, number `0`, `1`, `2`, aur `3`.
-Unions `0-1`, `2-3`, aur `1-2` ke baad component `1` hai.
-`0` aur `3` ka root same hai.
-Doosri line `1` hai.
+Do items ek hi group mein hain ya nahi, yeh order ka sawal nahi hai—yahi kaam union-find karta hai. Is lesson mein chaar items (`0`, `1`, `2`, aur `3`) hain: `0-1`, `2-3`, aur `1-2` ko unite karne ke baad sirf `1` component bachta hai, aur `0` tatha `3` ka root same hone se doosri line `1` print hoti hai.
 
-Asli job mein do records ek group mein judte hain.
-Teesra alag rehta hai jab tak koi use na jode.
-Har baar poora graph ghumne ki zaroorat nahi.
+Asli kaam mein do records ek group mein judte hain jabki teesra alag rehta hai jab tak koi use na jode, aur har sawal par poora graph ghoomne ki zaroorat nahi padti.
 
 ## Definition
 
-Union-find items ko groups mein rakhta hai.
-Woh bata sakta hai ki do items ek hi group mein hain.
-English term union-find yahi hai.
-Har item ka parent hota hai.
-Find parent ke peeche chalta hai jab tak item khud apna parent na ho.
-Woh item root hai.
-Unite do roots ko jodta hai.
-Roots alag hon to component ek kam ho jaata hai.
-Roots same hon to count nahi girta.
-Chhota example teen unions ke baad parts `1` hai.
+Union-find items ko groups mein rakhta hai aur batata hai ki do items ek hi group mein hain ya nahi. Har item ka ek parent hota hai, aur `find` tab tak parent ke peeche chalta hai jab tak item khud apna parent na mil jaaye—wahi root hota hai. `unite` do roots ko jodta hai: agar roots alag hon to component count ek ghat jaata hai, aur agar roots same hon to count nahi girta. Chaar items par teen unions ke baad `1` component bachta hai.
 
 ## Example
 
-Brute force har sawal pe poori list scan karta hai.
-Better adjacency list se BFS components gin sakta hai.
-Optimal yahan union-find hai jab sirf judna aur poochna ho.
-Poora graph baar baar ghoomne ki zaroorat nahi.
-Is program mein path compression nahi hai.
-Find seedha parent ke peeche chalta hai.
-Rank bhi nahi hai.
-Naya root hamesha pehle wale root ki taraf jaata hai.
+Brute force har sawal par poori list scan karta hai, jabki better BFS adjacency list se components gin sakta hai. Jab sirf items ko jodna aur connectivity poochna ho, tab union-find optimal hai kyunki poora graph baar-baar ghoomna nahi padta. Is program mein path compression aur rank nahi hain: `find` seedha parent chain par chalta hai, aur doosra root hamesha pehle root ki taraf point karta hai.
 
-Shuru mein parent `[0, 1, 2, 3]` hai.
-Parts `4` hain.
-Har item apna root hai.
+Shuru mein `parent` `[0, 1, 2, 3]` aur parts `4` hain, kyunki har item apna root hai. `0` aur `1` ko unite karne par roots alag milte hain, isliye `1` ka parent `0` banta hai aur parts `3` reh jaate hain. `2` aur `3` ko unite karne par `3` ka parent `2` banta hai aur parts `2` ho jaate hain. Phir `1` aur `2` ko unite karne par `find(1)` `0` aur `find(2)` `2` milta hai, isliye `2` ka parent `0` banta hai aur parts `1` ho jaata hai.
 
-Unite `0` aur `1`.
-Roots alag hain.
-`1` ka parent `0` ho jaata hai.
-Parts `3`.
-
-Unite `2` aur `3`.
-`3` ka parent `2` hota hai.
-Parts `2`.
-
-Unite `1` aur `2`.
-Find `1` parent `0` pe jaata hai.
-Find `2` khud `2` hai.
-Roots alag hain.
-`2` ka parent `0` ho jaata hai.
-Parts `1`.
-
-Find `3` parent `2` se `0` tak jaata hai.
-Find `0` seedha `0` hai.
-Dono roots `0` hain.
-Doosri line `1` hai.
-`0` aur `3` ek group mein hain.
-
-Agar `0-1` doosri baar jodo to parts `1` hi rehte hain.
-Root pehle se same hai.
-Unite `0` return karta hai.
+Ab `find(3)` `2` se `0` tak jaata hai aur `find(0)` bhi `0` hai, isliye doosri line `1` print hoti hai kyunki `0` aur `3` ek hi group mein hain. Agar `0-1` ko dobara unite karein to root pehle se same milta hai, `unite` `0` return karta hai, aur parts `1` hi rehte hain.
 
 ```java UnionCount.java run
 public class UnionCount {
@@ -110,12 +60,7 @@ public class UnionCount {
 1
 ```
 
-`SameRoot` sirf `0` aur `1` ko juda dikhata hai.
-Parent `[0, 0, 2, 3]` hai.
-`2` ab bhi apna root hai.
-`parent[0]` aur `parent[2]` alag hain.
-Print `0` hai.
-Yeh same-root flag hai, time nahi.
+`SameRoot` dikhata hai ki jab sirf `0` aur `1` jude hon to `parent` `[0, 0, 2, 3]` hota hai: `2` ab bhi apna root hai, isliye `parent[0]` aur `parent[2]` alag hain aur output `0` aata hai (yeh same-root flag hai, time nahi).
 
 ```java SameRoot.java run
 public class SameRoot {
@@ -133,26 +78,9 @@ public class SameRoot {
 0
 ```
 
-Path compression is walk ko chhota kar sakti hai.
-Is file mein parent waisa hi rehta hai jaise unite ne likha.
-`3` se `2` se `0` wahi rasta hai.
-Agar `2` ko `3` ka parent bana dete, ulta, to find phir bhi ek root pe milta.
-Array ka trace badal jaata.
-Is file ka trace `3` se `2` se `0` hai.
+Path compression is walk ko chhota kar sakti hai, lekin is file mein `parent` waisa hi rehta hai jaisa `unite` ne likha hai, isliye `3` se rasta `3 -> 2 -> 0` rehta hai. Har unite ke baad parent array aise badalta hai: `0-1` ke baad `[0, 0, 2, 3]`, `2-3` ke baad `[0, 0, 2, 2]`, aur `1-2` ke baad `[0, 0, 0, 2]`. `3` ka slot ab bhi `2` hai, isliye `find(3)` ko `0` tak jaane mein do kadam lagte hain (jabki path compression hota to `3` seedha `0` par likh jaata aur agli baar sirf ek kadam lagta).
 
-Parent array ko har unite ke baad dobara likho.
-`0-1` ke baad array `[0, 0, 2, 3]` hai.
-`2-3` ke baad array `[0, 0, 2, 2]` hai.
-`1-2` ke baad array `[0, 0, 0, 2]` hai.
-`3` ka slot ab bhi `2` hai.
-Find us slot se `0` tak chalta hai.
-Compression hota to `3` seedha `0` pe likh jaata.
-Yahan woh line nahi hai, isliye doosri find bhi wahi do kadam chalti hai.
-`unite` pehle `find` karta hai, phir root compare karta hai.
-Agar aap items ko seedha jod do, bina root ke, to chain toot sakti hai.
-`1` ka parent `0` hai.
-`1` ko `2` ka parent banaoge to `0` us group se kat jaayega.
-Isliye code roots jodta hai, items nahi.
+Yeh bhi dhyan dein ki `unite` pehle `find` call karke roots ko jodta hai, seedha raw items ko nahi. Kyunki `1` ka parent `0` hai, agar aap bina root nikaale `1` ko `2` ka parent bana dein to `0` us group se alag reh jaayega—isliye code hamesha roots ko compare karke jodta hai. Bina path compression aur rank ke lambi chain par `find` `O(n)` tak ja sakta hai, jabki dono optimizations ke saath har operation lagbhag constant time mein ho jaata hai.
 
 ## Dry run
 

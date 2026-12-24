@@ -8,94 +8,39 @@ tags: [backtracking, subsets, permutations]
 
 ## Why it matters
 
-Backtracking tries choices.
-You take one choice.
-You move forward with that choice.
-When that path is finished, you remove the choice.
-After the removal, the next choice starts from a clean state.
+Backtracking tries choices one by one: you pick a choice, move forward with it, and when that path finishes, remove it so the next choice starts from a clean state.
 
-This chapter has two small programs.
-The first builds subsets.
-The second builds permutations.
-You already know recursion.
-Recursion means a method calls itself.
-It calls itself with a smaller job.
-It stops at a base case.
-Backtracking is a habit on top of that recursion.
-After the call returns, you put the shared state back.
+This chapter has two small programs: the first builds subsets, and the second builds permutations. You already know recursion, where a method calls itself on a smaller job until it hits a base case. Backtracking builds on top of recursion by restoring the shared state after each call returns.
 
-`SubsetDemo` prints the subsets of the array `1, 2`.
-The order is skip-first.
-The empty subset shows on the screen as `-`.
-After that comes `2`.
-Then comes `1`.
-Then comes `1,2`.
-`PermDemo` prints the permutations of the letters `A` and `B`.
-First comes `AB`.
-Then comes `BA`.
+`SubsetDemo` prints the subsets of `1, 2` in skip-first order, showing the empty subset as `-`, followed by `2`, `1`, and `1,2`. `PermDemo` prints the permutations of `A` and `B`: first `AB`, then `BA`.
 
-Where you'll see this in a real job: try one letter in a search, and remove it when the path is closed.
+Where you'll see this in a real job: try one character in a search, and remove it when that path closes.
 
 ## Definition
 
-Backtracking tries a choice, and then it undoes that choice.
-The English term is backtracking.
-The undo is the point.
-Subsets either skip the current value or take it.
-Then they move to the next index.
-Permutations mark a value used.
-They go deeper.
-Then they clear the mark.
-The call stack holds the path.
-A tiny example is `{1, 2}`.
-The print is `-|2|1|1,2`.
+Backtracking tries a choice and then undoes it—the undo is the whole point. Subsets either skip or take the current value before moving to the next index, while permutations mark a value as used, recurse deeper, and clear the mark on return. The call stack holds the current path; on `{1, 2}`, the output is `-|2|1|1,2`.
 
 ## Example
 
-Brute force can also be written as nested loops.
-One loop sits on each position.
-That shape works only when the length is fixed and tiny.
+Brute force can also be written as nested loops—one loop per position—but that works only when the length is fixed and tiny.
 
-The better shape is recursive choose, explore, undo.
-Give the three steps names.
-Choose takes one choice.
-Explore moves forward with that choice.
-Undo removes the choice, so the next choice starts clean.
+A better pattern is recursive choose, explore, undo: choose picks an option, explore moves forward with it, and undo removes it so the next option starts clean.
 
-For subsets and permutations, that recursion is the optimal enumeration.
-Each answer is built once.
-A failed branch is not stored.
-The time is still the number of answers times the work to copy one.
-You cannot list all subsets of `n` in fewer than `O(2^n)` outputs.
+For subsets and permutations, that recursion is optimal enumeration: each answer is built once, and failed branches are never stored. The time still equals the number of answers times the work to copy each one, since you cannot list all subsets of `n` in fewer than `O(2^n)` outputs.
 
 #### 1.2 Why undo
 
 > Keep this: choose, explore, undo. Writing `false` on the shared `used` array is the undo. When a new `String` is built, the caller's path stays as it was.
 
-The subset program uses the same three steps.
-There are two calls, skip and take.
-The path moves forward like a copy.
-Remember the order, because the print is built in that order.
+The subset program uses the same three steps with two calls, skip and take, passing the path forward as a copy. Keep this order in mind, because the output is built in that exact sequence.
 
 #### 2.1 Skip then take
 
-On the array `{1, 2}` the tree is this.
-Start at `i = 0` with an empty path.
+On `{1, 2}`, we start at `i = 0` with an empty path. The first call skips `1` (`i` becomes `1`, path still empty), and skipping `2` inside it reaches `i = 2` and prints `-`. Taking `2` instead prints `2`.
 
-The first call is skip.
-`i` becomes `1`, and the path is still empty.
-Inside that, skip again: `i` is `2`, the path is empty, and a dash is printed.
-Then take `2`: the path is `2`, and `2` is printed.
+Back at `i = 0`, taking `1` sets the path to `1`: skipping `2` prints `1`, and taking `2` prints `1,2`.
 
-Back at `i = 0`, the take of `1` runs.
-The path becomes `1`.
-Skip `2`: the path `1` is printed.
-Take `2`: the path `1,2` is printed.
-
-The code below runs that same order.
-`main` builds a `StringBuilder`.
-It gives `go` the array `{1, 2}`.
-The whole `out` prints on one line.
+The code below follows that exact order: `main` creates a `StringBuilder`, passes `{1, 2}` to `go`, and prints `out` on one line.
 
 ```java SubsetDemo.java run
 public class SubsetDemo {
@@ -126,42 +71,15 @@ public class SubsetDemo {
 
 #### 2.2 How to read the print
 
-`-` is the empty subset.
-Both numbers were skipped.
-That is a valid subset.
-Forgetting the empty group is a common mistake.
-The code saves it by showing a dash.
-An empty string printed directly would not be visible.
+`-` represents the empty subset where both numbers were skipped. It is a valid subset, and forgetting the empty group is a common mistake; the code prints a dash because an empty string would be invisible.
 
-`2` is the subset in which `1` was skipped and `2` was taken.
-`1` comes later because the take call for `1` runs after the skip call returns.
-`1,2` is last.
-Both numbers were taken.
-The comma was added when the path was already `"1"`.
+`2` is the subset where `1` was skipped and `2` was taken. `1` appears later because the take call for `1` runs after its skip call returns, and `1,2` comes last with both numbers taken (adding a comma only when the path is already `"1"`).
 
 #### 3.2 Put the choice back
 
-Here is the trace for `A` and `B`.
-At the start both flags are false.
-The path is empty.
+For `A` and `B`, both `used` flags start as `false` with an empty path. First, we take index `0` (`A`), set `used[0] = true`, and build path `A`. Inside the call, `A` is already used so `continue` skips it, leaving `B` free to form `AB`; once full length is reached, `AB` is printed, and on return `used[1]` and `used[0]` are reset to `false`.
 
-First take index `0`, which is `A`.
-`used[0]` becomes true.
-The path is `A`.
-Inside, `A` is used, so `continue` skips that index.
-`B` is free.
-The path becomes `AB`.
-The length is full, so `AB` is printed.
-On the way back, `used[1]` becomes false.
-Then `used[0]` becomes false.
-
-Now take index `1`, which is `B`.
-`used[1]` is true.
-The path is `B`.
-Inside, `A` is free.
-The path `BA` is printed.
-Undo frees `A`.
-Then undo frees `B`.
+Next, we take index `1` (`B`) with `used[1] = true` and path `B`. Now `A` is free, so `BA` is printed, and undoing frees `A` and then `B`.
 
 ```java PermDemo.java run
 public class PermDemo {
@@ -193,13 +111,7 @@ public class PermDemo {
 AB BA
 ```
 
-`continue` skips that index.
-It does not end the method.
-Do not explore a letter that is already used.
-Move to the next index.
-That one may be free.
-
-If you forget `used[i] = false`, `A` stays used, and `BA` never starts.
+`continue` skips that index without ending the method, so you avoid exploring an already-used letter and move on to the next free index. If you forget `used[i] = false`, `A` stays marked as used and `BA` never starts.
 
 ## Dry run
 

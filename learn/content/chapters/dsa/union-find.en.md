@@ -9,71 +9,21 @@ code: java
 
 ## Why it matters
 
-Whether two items are in one group is not an order question.
-Union-find groups items.
-It can also tell whether two items are in the same group.
-This lesson has four items, numbered `0`, `1`, `2`, and `3`.
-After the unions `0-1`, `2-3`, and `1-2`, one component remains.
-`0` and `3` share a root.
-The second line is `1`.
+Checking whether two items belong to the same group is not an ordering problem—that is what union-find is for. This lesson starts with four items numbered `0`, `1`, `2`, and `3`. After uniting `0-1`, `2-3`, and `1-2`, only `1` component remains, and `0` and `3` share the same root, so the second line prints `1`.
 
-Where you'll see this in a real job: two records join one group.
-A third record stays apart until something joins it.
-You do not walk the whole graph on every question.
+Where you'll see this in a real job: two records join the same group while a third stays separate until something connects it, without walking the whole graph on every query.
 
 ## Definition
 
-Union-find groups items.
-It can tell whether two items are in the same group.
-The English term is union-find.
-Each item has a parent.
-Find walks the parent until the item is its own parent.
-That item is the root.
-Unite joins two roots.
-When the roots differ, the component count drops by one.
-When the roots match, the count does not drop.
-A tiny example is three unions, and then the parts are `1`.
+Union-find groups items and checks whether two items share a group. Each item tracks a parent, and `find` follows parents until an item is its own parent—that item is the root. `unite` merges two roots: when the roots differ, the component count drops by one; when they match, the count stays the same. After three unions on four items, `1` component remains.
 
 ## Example
 
-Brute force scans the whole list on every question.
-A better BFS can count components from an adjacency list.
-The optimal choice here is union-find when you only join and ask.
-You do not walk the whole graph again.
-This program has no path compression.
-Find walks straight along the parent.
-There is no rank either.
-The new root always points at the root found first.
+Brute force scans the whole list on every query, while a better BFS can count components from an adjacency list. Union-find is optimal when you only need to join items and query connectivity without re-walking the graph. Note that this program omits path compression and rank: `find` walks straight up the parent chain, and the second root always points to the first.
 
-At the start the parent is `[0, 1, 2, 3]`.
-The parts are `4`.
-Each item is its own root.
+Initially `parent` is `[0, 1, 2, 3]` with `4` components, as every item is its own root. Uniting `0` and `1` sees different roots, sets `parent[1] = 0`, and drops the count to `3`. Uniting `2` and `3` sets `parent[3] = 2` and drops the count to `2`. Next, uniting `1` and `2` finds `0` for `1` and `2` for `2`, sets `parent[2] = 0`, and drops the count to `1`.
 
-Unite `0` and `1`.
-The roots differ.
-The parent of `1` becomes `0`.
-The parts are `3`.
-
-Unite `2` and `3`.
-The parent of `3` becomes `2`.
-The parts are `2`.
-
-Unite `1` and `2`.
-Find on `1` walks to `0`.
-Find on `2` stays at `2`.
-The roots differ.
-The parent of `2` becomes `0`.
-The parts are `1`.
-
-Find on `3` walks from `2` to `0`.
-Find on `0` is `0`.
-Both roots are `0`.
-The second line is `1`.
-`0` and `3` are in one group.
-
-A second unite of `0-1` leaves the parts at `1`.
-The root is already the same.
-Unite returns `0`.
+Now `find` on `3` walks from `2` to `0`, matching `find(0) = 0`, so the second line prints `1` because `0` and `3` are in the same group. A second unite of `0-1` sees the same root, returns `0`, and keeps the count at `1`.
 
 ```java UnionCount.java run
 public class UnionCount {
@@ -110,12 +60,7 @@ public class UnionCount {
 1
 ```
 
-`SameRoot` shows only `0` and `1` joined.
-The parent is `[0, 0, 2, 3]`.
-`2` is still its own root.
-`parent[0]` and `parent[2]` differ.
-The print is `0`.
-That flag means same root, not time.
+`SameRoot` shows the state where only `0` and `1` are joined, so `parent` is `[0, 0, 2, 3]`. Since `2` is still its own root and `0` is its own root, `parent[0]` and `parent[2]` differ and the output is `0`—meaning different roots, not a time value or component count. Checking `parent[0] == parent[2]` works directly here only because both `0` and `2` are already roots; in general, always call `find` on both elements before comparing.
 
 ```java SameRoot.java run
 public class SameRoot {
@@ -133,26 +78,9 @@ public class SameRoot {
 0
 ```
 
-Path compression could shorten the walk.
-In this file the parent stays as unite wrote it.
-The walk is `3` to `2` to `0`.
-If `3` became the parent of `2` instead, find would still meet one root.
-The array trace would change.
-The trace in this file is `3` to `2` to `0`.
+Path compression could shorten the walk, but in this file `parent` stays exactly as `unite` wrote it, so the walk from `3` goes `3 -> 2 -> 0`. Notice how `parent` evolves after each union: `[0, 0, 2, 3]` after `0-1`, `[0, 0, 2, 2]` after `2-3`, and `[0, 0, 0, 2]` after `1-2`. Slot `3` still points to `2`, so `find(3)` takes two steps to reach `0` (whereas path compression would rewrite `3` straight to `0` so a second `find(3)` takes only one step).
 
-Write the parent array after each unite.
-After `0-1` the array is `[0, 0, 2, 3]`.
-After `2-3` the array is `[0, 0, 2, 2]`.
-After `1-2` the array is `[0, 0, 0, 2]`.
-The slot of `3` is still `2`.
-Find walks from that slot to `0`.
-Compression would write `3` straight to `0`.
-This file has no such line, so a second find still takes those two steps.
-`unite` calls `find` first, then compares the roots.
-If you join the items directly, without the roots, the chain can break.
-The parent of `1` is `0`.
-If you make `1` the parent of `2`, `0` falls out of that group.
-That is why the code joins roots, not the raw items.
+Also notice that `unite` calls `find` first and connects the roots rather than the raw items. Since `parent[1]` is `0`, directly setting `parent[2] = 1` without finding roots would break the tree and leave `0` detached from `2`'s side—which is why `unite` always compares and joins roots instead of raw items. In general, without path compression or union by rank, a long chain of unions can make `find` take `O(n)` steps, whereas adding both optimizations keeps each operation nearly constant time. Keeping the array simple here makes every parent update easy to trace by hand.
 
 ## Dry run
 

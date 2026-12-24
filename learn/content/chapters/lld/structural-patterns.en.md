@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-The old till asks for rupees, not paise, and the new caller sends paise. Rewriting the till breaks the old callers that already pass rupees. A wrap is a different question: the price should rise without touching the shirt class. An interviewer asks why the wrap is not a subclass. Where you'll see this in a real job: a small class stands in front of an old API, and the old file stays closed.
+An old till expects rupees while a new caller sends paise, and rewriting the till directly would break every existing caller that still passes rupees. A gift wrap raises a different question: how do you increase the price of a shirt without editing the `PlainShirt` class? Interviewers often ask why a wrap should not simply be a subclass of the shirt. In real production code, a thin wrapper class sits in front of an existing API so the original file stays untouched.
 
 ## Definition
 
-A structural pattern places a new class in front of an object you already have, so the old class is not edited. The English term is structural pattern. An adapter converts between two method shapes. A decorator keeps the same interface and adds extra work.
+A structural pattern places a new class in front of an existing object so you never have to edit the original class. An adapter converts between two incompatible method signatures or units, whereas a decorator keeps the same interface and layers extra behaviour on top.
 
-Tiny example: `250` paise become `rupees 2`. `99` paise become `rupees 0`, because integer division drops the remainder. The shirt is `800`. After the wrap the line is `shirt+wrap 840`.
+As a quick example, `250` paise convert to `rupees 2`, `99` paise convert to `rupees 0` because integer division drops the remainder, and wrapping an `800` shirt prints `shirt+wrap 840`.
 
 ## How it works
 
 ### The adapter changes the unit, not the till
 
-`LegacyTill.collectRupees` returns the rupees it was given. It does not know paise. `PaisePay` is the new interface. `pay` takes paise and returns a string. `TillAdapter` holds the till in a field. `pay` first does `paise / 100`, then calls `till.collectRupees`, then joins `"rupees "`.
+`LegacyTill.collectRupees` simply returns the rupees it receives and knows nothing about paise. `PaisePay` is the new interface whose `pay(int paise)` method accepts paise and returns a string. `TillAdapter` holds a `LegacyTill` reference: inside `pay`, it computes `paise / 100`, passes the result to `till.collectRupees`, and prepends `"rupees "`.
 
-`250 / 100` is `2` in integer division. The remainder `50` is dropped. `99 / 100` is `0`, because `99` is less than `100`. For positive integers Java cuts toward zero. Both values here are positive, so `99` does not become one rupee. Rounding up would add `50` before the division. This file does not do that. The print for `99` is `rupees 0`. The wrong expectation is `rupees 1`.
+In integer division, `250 / 100` evaluates to `2` with the remainder `50` discarded, and `99 / 100` evaluates to `0` because `99` is less than `100`. Because Java truncates positive integers toward zero, `99` paise never rounds up to one rupee (rounding up would require adding `50` before dividing, which this code does not do), so `pay(99)` prints `rupees 0` rather than `rupees 1`.
 
-The adapter exists because the other class has a different contract. The old method is `collectRupees(int rupees)`. The new method is `pay(int paise)`. The caller holds the new interface: `PaisePay pay = new TillAdapter(new LegacyTill())`. The word paise never enters the till file. The new caller does not write `/ 100` at every site. The conversion lives in one class. If you edit the till, old code that calls `collectRupees(2)` suddenly sits on the wrong unit and treats `2` as `2` paise. The adapter keeps the two worlds apart.
+An adapter is necessary here because the two contracts do not match: the legacy method is `collectRupees(int rupees)` while the new one is `pay(int paise)`. Callers code against `PaisePay pay = new TillAdapter(new LegacyTill())`, keeping paise out of the till class and avoiding `/ 100` at every call site. If you edited `LegacyTill` instead, existing callers passing `collectRupees(2)` would suddenly have their `2` treated as `2` paise—so the adapter keeps both contracts safely separated.
 
 ### A decorator is a wrapper, not a subclass
 
-`PricedItem` asks for `price()` and `label()`. `PlainShirt` returns `800` and `shirt`. `WrapFee` holds a `PricedItem` inside. `price` is `inner.price() + 40`. `label` is `inner.label() + "+wrap"`. The number `40` is nowhere in the shirt class. The number `800` is nowhere in the wrap class. `800` comes from the shirt. `40` comes from the wrap.
+`PricedItem` defines `price()` and `label()`, which `PlainShirt` implements by returning `800` and `"shirt"`. `WrapFee` also implements `PricedItem` and wraps an inner `PricedItem`, returning `inner.price() + 40` and `inner.label() + "+wrap"`. Neither class knows about the other's details: `40` appears nowhere in `PlainShirt`, and `800` appears nowhere in `WrapFee`.
 
-`main` first prints the plain shirt: `shirt 800`. Then it prints `new WrapFee(plain)`: `shirt+wrap 840`. `840` is `800 + 40`. The wrap did not replace `800`. It added. The plain variable still shows `800`, because the wrap is a different object. The shirt inside is the same one.
+In `main`, printing the plain shirt first outputs `shirt 800`, and printing `new WrapFee(plain)` outputs `shirt+wrap 840`. The wrap adds `40` on top of `800` rather than replacing it, while the `plain` variable still prints `800` because `WrapFee` is a separate outer object holding the same shirt inside.
 
-This is not a subclass, because a second extra, such as gift and express, would demand a new child of shirt, then a third child for both extras together. The wrapper is the same interface. A second wrap can wrap `new WrapFee` again. This file wraps once. The shape is the same: the outer object asks the inner one, then adds its own part. The shirt does not know it was wrapped.
+Using a subclass here breaks down quickly: adding a second option like express shipping would require another subclass of `PlainShirt`, and supporting both together would require a third combined subclass. Because `WrapFee` implements the same `PricedItem` interface, another decorator can wrap `new WrapFee(plain)` just as easily. Even though this example wraps only once, the pattern scales cleanly—each outer wrapper delegates to the inner item and adds its own layer, while `PlainShirt` remains unaware it was wrapped.
 
 ### Both sit in front, and the jobs differ
 
-An adapter changes the interface the caller sees. `PaisePay` and `LegacyTill` do not share a method. A decorator does not change the caller's interface. The plain shirt and the wrap are both `PricedItem`. The caller calls `price()` and `label()` on both. That difference picks the tool. When the unit or the method name must change, use an adapter. When you add a fee or a word on the same methods, use a decorator.
+An adapter changes the interface the caller uses, because `PaisePay` and `LegacyTill` have different method signatures. A decorator preserves the interface, so both `PlainShirt` and `WrapFee` are `PricedItem` instances exposing `price()` and `label()`. That distinction tells you which pattern to pick: use an adapter when the unit or method signature must change, and use a decorator when the interface stays the same and you want to layer on extra behaviour.
 
-Inside the adapter the conversion is one number, `100`. Inside the decorator the extra is one number, `40`. Both numbers are written in the class, not in the caller. The caller sends `250` and `99`, or holds the shirt. A rule change edits one class.
+In both cases, the rule lives in one dedicated class—`100` inside the adapter and `40` inside the decorator—while callers simply pass `250`, `99`, or the shirt. When a rate or fee changes, only one class opens.
 
 | | Adapter | Decorator |
 | --- | --- | --- |

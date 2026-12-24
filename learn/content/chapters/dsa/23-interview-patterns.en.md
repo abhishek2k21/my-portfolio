@@ -8,43 +8,21 @@ tags: [patterns, interviews]
 
 ## Why it matters
 
-A pattern is the name of a shape you have already solved.
-In an interview a new question often sits on an old shape.
-The first job is not to write a loop.
-The first job is to read the clue.
-Then name the tool for that clue.
-The tool is the chapter where this shape first became code.
+A pattern is the name of a shape you have already solved, and in an interview, a new question often sits on top of an old shape. Your first job is not to write a loop—it is to read the clue and name the tool from the chapter where that shape first became code.
 
-This chapter adds no new data structure.
-One file holds two sketches.
-A second file maps a clue string to a tool name.
-Where you'll see this in a real job: name the old shape before you write the new code.
+This chapter adds no new data structure: one file holds two sketches, and a second file maps a clue string to a tool name. Where you'll see this in a real job: name the old shape before you write the new code.
 
 ## Definition
 
-An interview pattern is the shape of the input.
-It is not a costume from the last problem.
-The English term is pattern.
-A sorted pair means two pointers, a fixed segment means a window, a prefix means a trie, and the fewest hops mean breadth-first search.
-Name the shape, then the cost, then the code.
-A tiny example is sorted `1, 2, 4, 7` with target `6`, stopping at indexes `1` and `2`.
+An interview pattern is the shape of the input, not a costume from the last problem. A sorted pair points to two pointers, a fixed segment points to a sliding window, a prefix points to a trie, and the fewest hops point to breadth-first search. Name the shape first, then the cost, then write the code. For example, on sorted `1, 2, 4, 7` with target `6`, the two pointers stop at indexes `1` and `2`.
 
 ## Example
 
-Brute force tries the pattern you remember and hopes the sample passes.
-The better step restates the clue in one line.
-Sorted, window, prefix, hops, or overlapping subproblems.
-The optimal step is the tool that matches that clue.
-The time and the space should be ones you can defend.
-`PatternPick` and `PatternMap` are that naming, before any longer solution.
+Brute force tries whatever pattern you remember and hopes the sample passes. A better step restates the clue in one line—sorted, window, prefix, hops, or overlapping subproblems—and the optimal step picks the tool that matches that clue with a time and space complexity you can defend. `PatternPick` and `PatternMap` show that naming before writing any longer solution.
 
 #### 2.2 Fixed window
 
-On `{1, 2, 4, 7}` with target `6`, `1+7` is too big, `1+4` is too small, and `2+4` stops at indexes `1` and `2`.
-The print `1+2` is those indexes.
-The values are `2` and `4`.
-The window on `{2, 1, 5, 1, 3}` with width `3` moves `8`, then `7`, then `9`.
-Only the new right value comes in, and the old left value leaves.
+On `{1, 2, 4, 7}` with target `6`, `1+7` is too big and `1+4` is too small, so `2+4` stops at indexes `1` and `2`; the output `1+2` shows those indexes, while the values are `2` and `4`. The sliding window on `{2, 1, 5, 1, 3}` with width `3` moves through sums `8`, `7`, and `9`, adding only the new right value and dropping the old left value.
 
 ```java PatternPick.java run
 public class PatternPick {
@@ -82,13 +60,7 @@ sliding-window 9
 
 #### 3.1 Four clues
 
-`PatternMap` knows four clues.
-The tool for `sorted-pair` is two pointers.
-The tool for `k-window` is a sliding window.
-The tool for `prefix-word` is a trie.
-The tool for `shortest-hops` is bfs.
-On an unknown clue the method returns `restate the clue`.
-`main` prints three clues.
+`PatternMap` knows four clues: `sorted-pair` maps to two pointers, `k-window` to a sliding window, `prefix-word` to a trie, and `shortest-hops` to bfs. On an unknown clue, the method returns `restate the clue`, and `main` prints three of these clues.
 
 ```java PatternMap.java run
 public class PatternMap {
@@ -118,12 +90,7 @@ bfs
 
 #### 3.2 What to do when the clue is new
 
-Name the clue before the tool.
-A sorted pair uses two pointers.
-A fixed `k` uses a window.
-A prefix uses a trie.
-The shortest hops use BFS.
-A repeated smaller answer uses dynamic programming.
+Always name the clue before picking the tool: a sorted pair uses two pointers, a fixed `k` uses a sliding window, a prefix uses a trie, the shortest hops use BFS, and repeated smaller answers use dynamic programming.
 
 ## Dry run
 

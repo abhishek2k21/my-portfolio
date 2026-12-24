@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-The caller holds the parent type and asks `fare` for a number. If the bike returns `20` and the cab returns `60`, the caller can add both as numbers. If the child throws on that same call, the caller's next sum never runs. An interviewer asks for this difference in substitution. Where you'll see this in a real job, a different price is allowed. A child does not break, with an exception, the number the parent returned.
+A caller holding a parent reference asks `fare` for a number. If a bike returns `20` and a cab returns `60`, the caller can safely add or compare both results as numbers; if a subclass throws an exception on that same call, the caller's calculation crashes before it can finish. Interviewers ask about this distinction to test whether you truly understand substitution. In real code, returning a different price is completely valid, whereas breaking the parent's contract with an unexpected exception violates LSP.
 
 ## Definition
 
-A subclass does not surprise a caller who holds the parent type. In English this rule is called Liskov substitution. The parent returns a number from `fare`. A bike and a cab can return different numbers, because both still return a fare. A method that throws where the parent returned a fare is the break. The caller read a number, not an exception.
+A subclass should never surprise a caller that holds the parent type—a rule known as the Liskov Substitution Principle (LSP). Because `Ride.fare` promises to return a number, `Bike` and `Cab` can return different numbers and still honor that contract. By contrast, a subclass that throws an exception where the parent returned a fare breaks substitution, because the caller expected a number, not a crash.
 
-A small example: at four kilometres the bike is `20` and the cab is `60`. The broken child reports `break`.
+As a quick example, at 4 km `Bike` returns `20` and `Cab` returns `60`, while `BrokenCab` triggers `break`.
 
 ## How it works
 
 ### A different fare is allowed
 
-`Ride.fare` returns `10 * km`. At four kilometres the parent returns `40`. `Bike` replaces that method with `5 * km`, so four gives `20`. `Cab` returns `15 * km`, so four gives `60`. The two numbers differ. Both are `int`. The caller's variable type is `Ride`. The real object is `Bike` or `Cab`. The call goes to the object's body. The parent's plain `10 * km` runs only when the object really is a `Ride`.
+`Ride.fare` returns `10 * km`, so at 4 km a plain `Ride` gives `40`. `Bike` overrides it with `5 * km` (`20` at 4 km), and `Cab` overrides it with `15 * km` (`60` at 4 km). Even though the caller's variable is typed as `Ride`, the runtime object is a `Bike` or a `Cab`, so the call dispatches to the child's implementation; the parent's `10 * km` runs only when the object itself is a plain `Ride`.
 
-This is not a surprise. The caller read a promise that `fare` returns a number. The bike returns a number. The cab returns a number. The price formula belongs to the child. Changing the formula does not break the contract, as long as the return type and the meaning stay a fare. The caller can add `20` and `60`, print them, or compare them. The caller should not have to know whether the inside is `5` or `15`. The caller knows a number will arrive.
+None of this surprises the caller. The caller only relies on the promise that `fare` returns an `int`, and both `Bike` and `Cab` fulfill that promise. Each subclass owns its pricing formula, so changing the multiplier leaves the contract intact as long as the return type and meaning remain a fare. The caller can add `20` and `60`, print them, or compare them without ever needing to know whether `5` or `15` sits inside.
 
-`@Override` tells the compiler that the name and the arguments match the parent. A wrong spelling creates a new method, and the parent's body keeps running in hiding. In this sample the spelling is right. The bike does not run the parent's `10 * km`. The cab does not either. Both run their own formula, and the caller receives a number.
+Adding `@Override` tells the compiler to verify that the method name and parameter list match the parent. Without it, a typo silently creates an unrelated method while the parent's `10 * km` keeps running unnoticed. Because `@Override` is present here, both `Bike` and `Cab` reliably run their own formulas and return numbers.
 
 ### A throw is the break
 
-`BrokenCab.fare` throws `IllegalStateException`. The parent `Ride` returns a number on that same signature. A caller who holds `Ride` uses `ride.fare(4)` as a number. The throw breaks that line. The next line, the one that adds the number, never runs. That is the break in substitution. A different price was not the break. The exception is the break.
+`BrokenCab.fare` throws an `IllegalStateException` on the exact same signature where `Ride` returns an `int`. Any caller holding a `Ride` reference expects `ride.fare(4)` to evaluate to a number, so the exception aborts that line and prevents the rest of the caller's logic from running. That is the LSP violation—not the different price, but the unexpected throw.
 
-The sample first runs `fare(4)` on a plain `Ride`. The line is `40`, because `10 * 4` is `40`. Then the variable's type is `Ride` again, and the object is `BrokenCab`. `fare(4)` throws. The `catch` prints `break`. The `catch` is there so the program can show the sample. A real caller, who knows only the parent, does not write this catch for every child. That caller expects a number. The child breaks that expectation with an exception.
+In the example, `plain.fare(4)` runs on a `Ride` and prints `40`, and then `broken.fare(4)` runs on a `BrokenCab` inside a `Ride` variable, throwing so the `catch` block prints `break`. That `try/catch` only exists so the demo can print both outcomes; a real caller that only knows about `Ride` would never wrap every call in a `catch` just in case a subclass misbehaves.
 
-The fix is that the child also returns a number, the way the bike and the cab do. A higher fare is allowed. Null, or a throw, or an empty string in place of the parent's number, is not allowed. Here the return is `int`, so there is no path to a string. The throw is the path that still breaks the caller after the code compiles. A checked exception is not on the parent's signature. `IllegalStateException` is unchecked, so the compiler does not stop the child. The rule sits past the compiler. The contract the caller read is a number.
+The fix is for every subclass to return a valid number, just like `Bike` and `Cab` do. A higher or lower fare is fine, whereas returning `null`, an empty string, or throwing where the parent returns a number is not. Here, `int` already prevents returning a string, so an unchecked `IllegalStateException` is the one path that slips past the compiler—the parent has no `throws` clause, yet the compiler does not stop an unchecked exception. Enforcing LSP therefore goes beyond what the compiler checks: the contract is a number.
 
 | | Different fare | Throw |
 | --- | --- | --- |

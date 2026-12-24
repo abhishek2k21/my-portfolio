@@ -8,7 +8,7 @@ tags: [graph, dfs, bfs]
 
 ## Why it matters
 
-This graph has a cycle. The nodes are `0`, `1`, `2`, and `3`. The undirected edges are `0-1`, `0-2`, `1-3`, and `2-3`. An edge runs both ways. There is no direct edge from `0` to `3`. `3` can be reached through `1` and through `2`.
+This graph has a cycle: the nodes are `0`, `1`, `2`, and `3`, and the undirected edges are `0-1`, `0-2`, `1-3`, and `2-3`. Because each edge runs both ways and there is no direct edge from `0` to `3`, you can reach `3` either through `1` or through `2`.
 
 ```text
 0 —— 1
@@ -18,13 +18,13 @@ This graph has a cycle. The nodes are `0`, `1`, `2`, and `3`. The undirected edg
 
 Three questions sit in this chapter. How does an adjacency list store nodes and edges, and why are the neighbours sorted? Why does DFS go deep on one path, and how does `seen` stop a cycle? Why does BFS write the near nodes first, with a queue?
 
-The line from `DfsDemo` is `0 1 3 2`. The line from `BfsDemo` is `0 1 2 3`. Both build the same graph. Neighbours are sorted so the walk stays the same every time.
+The output from `DfsDemo` is `0 1 3 2`, while `BfsDemo` prints `0 1 2 3`. Both programs build the exact same graph, and the neighbours are sorted so the traversal order stays identical every time.
 
 ## Definition
 
-A graph is vertices plus edges. This chapter stores an undirected graph as an adjacency list. Each vertex has a list of neighbours.
+A graph consists of vertices and edges, and this chapter stores an undirected graph as an adjacency list where each vertex holds a list of its neighbours.
 
-Depth-first search goes as far as it can on one neighbour, then tries the next. The call stack keeps the return. Breadth-first search meets neighbours in the order they were discovered. A queue keeps that order. A visited array stops a cycle from running forever.
+Depth-first search goes as far as it can along one neighbour before trying the next, using the call stack to remember where to return. Breadth-first search visits neighbours in the order they were discovered using a queue, while a visited array stops cycles from running forever.
 
 :::diagram
 title: BFS visits neighbors before it goes deeper
@@ -51,23 +51,23 @@ Brute restarts the search from every vertex with no visited mark. A cycle never 
 3: 1, 2
 ```
 
-The index of the outer list is the node. The inner list is its neighbours. `g.get(0)` holds `1` and `2`. `g.get(3)` holds `1` and `2`. `0` and `3` are not in each other's list. There is no separate node object. The node's number is its identity.
+The index of the outer list represents the node, and the inner list holds its neighbours: `g.get(0)` holds `1` and `2`, and `g.get(3)` holds `1` and `2`, while `0` and `3` are not in each other's list. There is no separate node object because the node's number is its identity.
 
 #### 1.2 Sort the neighbours
 
-An undirected edge is written in both lists. `1` is in the list of `0`, and `0` is in the list of `1`. Write only one side and the path back breaks.
+An undirected edge is written in both lists, so `1` appears in the list of `0` and `0` appears in the list of `1`. If you write only one side, the path back breaks.
 
-`Integer::compareTo` sorts the integers by their own compare. The smaller number comes first. On this edge array the lists are already `1` then `2`, so sort does not change them. Another add order, such as `2` then `0`, would make the list of `0` into `2 1` without sort. Sort turns that into `1 2`. The walk follows that order.
+`Integer::compareTo` sorts the integers in natural order so the smaller number comes first. On this edge array the lists are already `1` then `2`, so sorting does not change them, but another insertion order—such as `2` then `0`—would leave `0`'s list as `2 1` without sorting. Sorting turns it into `1 2`, and the traversal follows that order.
 
 > Remember this: an undirected edge is written in both lists. Neighbours are sorted so the smaller number comes first. The walk follows that order.
 
 #### 2.1 Go deep
 
-DFS starts at `0`. The first branch is `1`, then `3`, then `2`. The line is `0 1 3 2`.
+DFS starts at `0` and takes the first branch `1`, then `3`, then `2`, producing `0 1 3 2`.
 
-`seen` is a `boolean[4]`. The first job is `seen[u] = true`, before the print. The cycle is `0-1-3-2-0`. Without `seen`, the stack keeps growing. The walk ends when every neighbour is seen. A null child is not the end here.
+`seen` is a `boolean[4]` array, and its first job is setting `seen[u] = true` before appending to the output. Because the cycle is `0-1-3-2-0`, omitting `seen` would make the call stack grow forever. The walk ends when every neighbour has been seen rather than at a null child.
 
-If you start at `3`, the line changes. Leave this file starting at `0` and match the output.
+If you start at `3`, the output order changes, so keep this file starting at `0` to match the expected output.
 
 #### 2.2 Mark seen
 

@@ -8,27 +8,27 @@ tags: [strings, anagram, frequency]
 
 ## Why it matters
 
-A string is a line of characters. You already know `length` and `charAt`. The question here is often this. How many times did each letter appear? Do two words hold the same letters? You can sort and compare. On a small alphabet a count array is cheaper. Twenty-six slots. One slot, one letter.
+A string is a line of characters, and you already know `length` and `charAt`. Here the questions are about frequency: how many times did each letter appear, and do two words hold the same letters? You could sort and compare, but on a small alphabet a count array is cheaper—just twenty-six slots, one per letter.
 
-This chapter asks three questions. Why do `a` through `z` become `0` through `25`, and how does one word land in that array? What does anagram mean, and why is plus then minus on one array enough? When do these `26` slots break, and when is a map safer?
+This chapter asks three questions: how `a` through `z` map to indexes `0` through `25` for a single word, why adding one word and subtracting the other on a single array checks anagrams, and when those `26` slots break so a map becomes safer.
 
-There are two programs. The first word is `aabbc`. `a` twice, `b` twice, `c` once. The second accepts `listen` and `silent`, and rejects `rat` and `car`. Both programs assume only lowercase English letters. Do not send a capital yet. That limit is clear at the end.
+There are two programs: the first counts `aabbc` (`a` twice, `b` twice, `c` once), and the second accepts `listen` and `silent` while rejecting `rat` and `car`. Both programs assume lowercase English letters only—do not pass an uppercase letter yet, a limit we will make clear at the end.
 
-This count will later feel close to hashing. You do not need a `HashMap` yet. When the alphabet is fixed, an array is direct and fast. Learn that first.
+This count will later feel close to hashing, though you do not need a `HashMap` yet. When the alphabet is fixed, a plain array is direct and fast, so learn that first.
 
 ## Definition
 
-A string here is a row of characters with indexes, like an array. A frequency table counts how often each letter appears. Two strings are anagrams when they use the same letters the same number of times, in any order.
+Here a string is an indexed row of characters, much like an array, and a frequency table counts how often each letter appears. Two strings are anagrams when they use the same letters the same number of times, in any order.
 
-A tiny example: in `aab`, `a` appears twice and `b` once. `aba` is an anagram. `abc` is not, because `c` is extra. This chapter's table has `26` slots, one per lowercase English letter.
+As a quick example, in `aab`, `a` appears twice and `b` once: `aba` is an anagram, whereas `abc` is not because `c` is extra. This chapter's table has `26` slots, one per lowercase English letter.
 
 ## Example
 
-Brute means the first slow way. Here brute sorts both strings and compares them. That is correct, and it costs a sort. Better means you count the steps. Add one string and subtract the other in a 26-slot table. Optimal means you name the tight family, such as `O(n)` for one pass, when every slot ends at zero. A new sorted copy is the extra space you can skip.
+Brute means the first slow approach—here, sorting both strings and comparing them, which works but pays the cost of a sort. Better means counting the steps by adding one string and subtracting the other in a 26-slot table. Optimal means naming the tight family, `O(n)` for a single pass where every slot ends at zero, skipping the extra space of a sorted copy.
 
 ### 1. A count of letters
 
-Frequency means a count. Forget the order of the letters. Remember only who arrived how many times. Order is not needed later for the anagram either.
+Frequency simply means a count: forget the order of the letters and remember only how many times each one arrived, since order is not needed for an anagram either.
 
 #### 1.1 26 slots
 
@@ -36,15 +36,15 @@ Frequency means a count. Forget the order of the letters. Remember only who arri
 count[letter - 'a']++;
 ```
 
-This `O(1)` breaks when the alphabet is not fixed. The last section will say that. The promise for now is: only `a` through `z`.
+This `O(1)` lookup breaks if the alphabet is not fixed, as the end of the chapter notes, so for now the promise is strictly `a` through `z`.
 
-For `aabbc`, slot `a` holds `2`, slot `b` holds `2`, and slot `c` holds `1`. The other slots stay `0`. Letter order does not enter the count.
+For `aabbc`, slot `a` holds `2`, slot `b` holds `2`, and slot `c` holds `1`, while all other slots stay `0` regardless of letter order.
 
 #### 1.2 Read a word
 
-The word is `aabbc`. The loop runs from `i = 0` up to `length`. `charAt(i)` gives the letter at that place. A string has a `length()` method, not the field that an array has. Forgetting the parentheses is a compile error. That Java core difference is still alive here.
+For the word `aabbc`, the loop runs from `i = 0` up to `length()`, and `charAt(i)` reads the letter at each index. Remember that a string has a `length()` method rather than an array's `length` field, so forgetting the parentheses is a compile error.
 
-Why three separate lines? So you can read each letter's count apart from the others. A string `"2 2 1"` would also be correct, but the style of this course is one value, one line. `println` does that.
+Printing three separate lines lets you read each letter's count on its own; a single string `"2 2 1"` would also work, but this course prints one value per line with `println`.
 
 ```java CharFreq.java run
 public class CharFreq {
@@ -68,30 +68,30 @@ public class CharFreq {
 1
 ```
 
-The word is `aabbc`. `count[0]` is the letter `a`, twice. `count[1]` is the letter `b`, twice. `count[2]` is the letter `c`, once. The other `23` slots are zero. The program does not print them.
+For `aabbc`, `count[0]` holds `2` for `a`, `count[1]` holds `2` for `b`, and `count[2]` holds `1` for `c`, while the other `23` slots remain zero and are not printed.
 
 ### 2. Anagrams
 
-An anagram means two strings hold the same letters, in the same counts, in any order. Places can change. An extra letter cannot arrive. A letter cannot go missing.
+An anagram means two strings hold the same letters in the same counts, regardless of order—positions can change, but no extra letter can arrive and none can go missing.
 
 #### 2.1 Same letters
 
-The same length does not mean an anagram. `rat` and `car` have the same length, and they are still different. Length is only the first sieve. The count inside is the second sieve. You need both.
+Having the same length does not guarantee an anagram: `rat` and `car` have the same length yet are still different. Length is only the first sieve, while the character count inside is the second—you need both.
 
-`listen` and `silent` pass because the letters and the counts match. `rat` and `car` fail. Same length is not enough.
+`listen` and `silent` pass because both their letters and counts match, whereas `rat` and `car` fail despite having the same length.
 
 #### 2.2 Plus then minus
 
-One array handles both words. A letter from the first word does `+1` in its slot. The letter at the same index from the second word does `-1`. A different order does not change the end. Plus and minus look at the total, not the position.
+One array can handle both words: a letter from the first word adds `+1` to its slot, and the letter at the same index in the second word subtracts `-1`. Because addition and subtraction track totals rather than positions, a different letter order does not change the final result.
 
 ```text
 count[a.charAt(i) - 'a']++;
 count[b.charAt(i) - 'a']--;
 ```
 
-After plus and minus on an anagram, every slot is zero. The letters of `listen` each return to zero. Position never enters the slot.
+After plus and minus on an anagram, every slot returns to zero—all letters of `listen` cancel out, and position never enters the slot.
 
-`println` writes a boolean as `true` or `false`, not as `1` or `0`. Those are the words in the output. Do not hunt for quotes as if they were strings. `println` does not add quotes.
+Notice that `println` prints a boolean as `true` or `false` rather than `1` or `0`, without quotes around them because they are boolean values, not strings.
 
 ```java AnagramCheck.java run
 public class AnagramCheck {
@@ -120,11 +120,11 @@ true
 false
 ```
 
-The first line is `listen` and `silent`. Same letters, same counts. It is an anagram. The second line is `rat` and `car`. `t` and `c` do not match. It is not an anagram.
+The first pair, `listen` and `silent`, has the same letters and counts, so it is an anagram (`true`), whereas `rat` and `car` differ at `t` and `c`, so it is not (`false`).
 
 ## Dry run
 
-The word aabbc fills slot 0 twice, slot 1 twice, and slot 2 once, so the program prints 2, then 2, then 1. listen and silent share the same letters, so the first anagram line is true. rat and car do not, so the second line is false. The table never stores the words again. It only stores counts.
+The word `aabbc` increments slot `0` twice, slot `1` twice, and slot `2` once, so the program prints `2`, `2`, and `1`. `listen` and `silent` share the exact same letter counts, so the first anagram check prints `true`, while `rat` and `car` leave non-zero slots and print `false`. Notice that the table never stores the words themselves, only their counts.
 
 ## Common mistakes
 

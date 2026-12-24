@@ -10,39 +10,37 @@ template: concept
 
 ## Why it matters
 
-A cache that drops an arbitrary key will drop the key the caller just read. Least recently used means a get is also a use, not only a put. The order is the design, and the map remembers that order. An interviewer asks which key leaves after a get. Where you'll see this in a real job: a full cache removes the oldest key, and a missing get does not grow the box.
+A cache that evicts an arbitrary key can easily drop the exact item a caller just read. Least Recently Used (LRU) means a `get` counts as a use just as much as a `put`, so the cache must maintain access order rather than insertion order. Interviewers often ask which key gets evicted after a `get`. In real systems, a full cache drops the least recently used key while a cache miss never allocates or grows the map.
 
 ## Definition
 
-An LRU cache is a fixed-capacity box that drops the least recently used key. The English term is least recently used. A `get` that finds a key moves it to the recent end. A `get` that does not find a key says `miss` and does not insert.
+An LRU cache is a fixed-capacity store that evicts the least recently used key when full. A `get` that finds a key promotes it to the most-recent end, whereas a `get` on an absent key returns `miss` without inserting anything.
 
-Tiny example: at capacity `2`, `put 1`, `put 2`, `get 1`, then `put 3` drops key `2`. At capacity `1`, `get 9` is `miss` and the size stays `0`.
+As a quick example, at capacity `2`, `put 1`, `put 2`, `get 1`, and `put 3` evicts key `2`; at capacity `1`, `get 9` returns `miss` and leaves the size at `0`.
 
 ## How it works
 
 ### Access order treats get as a use
 
-`RecentBox` builds a `LinkedHashMap`: `new LinkedHashMap<>(16, 0.75f, true)`. The first number is the starting capacity, not the size limit. `0.75f` is the load factor, for when the map grows. The third argument `true` is access order. The default `false` is insertion order. In access order, `get` and `put` move the entry to the end. The end is most recent. The first key in iteration is least recent.
+`RecentBox` constructs a `LinkedHashMap` with `new LinkedHashMap<>(16, 0.75f, true)`. The `16` is only the initial hash-table bucket capacity (not the cache limit), `0.75f` is the load factor for resizing, and `true` enables access order instead of the default insertion order (`false`). Under access order, every `get` and `put` moves the touched entry to the most-recent tail, leaving the least-recent entry at the head of iteration.
 
-`put` calls `map.put` first. When the size is less than or equal to `cap`, the return is `"put "` plus the key. When the size is greater, `keySet().iterator().next()` is the eldest key. `remove` drops it. The return is `"put "` plus the key plus `" evict "` plus the eldest. The new key was just put, so it is at the end, not the eldest. The check is after put so the new key enters first and the old one leaves. If you evict first, you can drop the key you were about to refresh.
+Inside `put`, the entry is inserted via `map.put` first: if `map.size() <= cap`, it simply returns `"put " + key`; if `map.size()` exceeds `cap`, it grabs the eldest key via `keySet().iterator().next()`, removes it, and returns `"put " + key + " evict " + eldest`. Checking size after `put` guarantees the newly inserted key sits safely at the recent end instead of being evicted before it enters—evicting before `put` could accidentally drop a key you were refreshing.
 
-Capacity is `2`. `put(1, "A")` makes size `1`. `put(2, "B")` makes size `2`. The order is `1` then `2`. `get(1)` returns `A` and moves key `1` to the end. The order is now `2` then `1`. `put(3, "C")` makes size `3`, which is greater than `2`. The eldest is `2`. The line is `put 3 evict 2`. `get(2)` is `miss`. `get(3)` is `C`.
-
-If the third argument were `false`, `get(1)` would not change the order. The order would stay `1` then `2`. `put 3` would drop key `1`, the key that was just read. The sample drops key `2`. That is the proof that get counts as use. Insertion order is not LRU.
+Tracing `LruTrace` at capacity `2`: `put(1, "A")` and `put(2, "B")` put the map in order `1, 2`. Calling `get(1)` returns `"A"` and promotes `1` to the recent end, flipping the order to `2, 1`. When `put(3, "C")` pushes the size to `3`, the eldest key `2` is evicted (`put 3 evict 2`), so `get(2)` returns `miss` while `get(3)` returns `C`. If access order were `false`, `get(1)` would not have moved `1` and `put(3, "C")` would have evicted the hot key `1` instead.
 
 ### A miss does not insert
 
-`get` calls `map.get`. When the value is `null`, it returns `"miss"`. There is no `put` on that branch. The values in this sample are `A` through `E`, not `null`, so `null` means missing, not a stored null. `LruMiss` has capacity `1`. `get(9)` on an empty map is `miss`. The size stays `0`. A typo key does not fill the box.
+Inside `get`, if `map.get(key)` returns `null`, the method immediately returns `"miss"` without calling `map.put`. Because the sample values are `"A"` through `"E"` (never `null`), a `null` lookup unambiguously means the key is absent. In `LruMiss` (capacity `1`), calling `get(9)` on an empty cache returns `miss` and keeps the size at `0`, preventing typos or missing lookups from polluting the cache.
 
-`put(4, "D")` makes size `1`, equal to the cap, so there is no evict. `put(5, "E")` makes size `2`. The eldest is `4`. The line is `put 5 evict 4`. `get(4)` is `miss`. `get(5)` is `E`. Capacity `1` means one key stays alive in the box. The new key removes the old one, even if nobody called get on the old one.
+Next, `put(4, "D")` brings the size to `1` (within `cap`, so no eviction), and `put(5, "E")` pushes the size to `2`, evicting `4` (`put 5 evict 4`). With capacity `1`, only the most recent key survives, so `get(4)` returns `miss` and `get(5)` returns `E`.
 
-The library has a hook named `removeEldestEntry` that drops the eldest when it returns true. This file does not override it. `put` takes `oldest` itself so the return string can contain the evicted number. The hook gives a boolean, not the printed key. This chapter needs that number on the line.
+Notice that Java's `LinkedHashMap` also offers a `removeEldestEntry` hook that automatically deletes the oldest entry when it returns `true`. This implementation avoids overriding that hook and removes `oldest` explicitly inside `put` so the method can include the evicted key id directly in `"put " + key + " evict " + oldest`.
 
 ### An update does not grow the size
 
-A `put` of a key that is already present changes the value and, in access order, moves it to the end. The size does not grow. Evict runs only when the size passes `cap`. The sample inserts only new keys, so every extra put is one eviction. In an interview, say the difference: a new key drops an old one from a full box. A second `put` of an old key only makes it recent.
+Calling `put` with a key that already exists updates its value and promotes it to the recent end without increasing `map.size()`, so eviction only triggers when a brand-new key pushes the size past `cap`. In an interview, state that distinction clearly: inserting a new key into a full cache evicts the eldest key, whereas updating an existing key only refreshes its recency.
 
-`16` and `0.75f` are not the LRU rule. They are the map's growth numbers. The rule is the `cap` field, which is `2` or `1`. An inner capacity of `16` does not mean the box keeps `16` keys. `put` checks the size itself.
+Remember that `16` and `0.75f` are merely `LinkedHashMap` sizing parameters—the actual cache limit is enforced solely by `cap` (`2` or `1`) inside `put`.
 
 | | Access order | Insertion order |
 | --- | --- | --- |

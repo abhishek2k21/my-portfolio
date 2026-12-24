@@ -9,64 +9,25 @@ code: java
 
 ## Why it matters
 
-In a course schedule the earlier course has to come before the later one.
-An edge from `0` to `1` means `0` comes first.
-This lesson has four nodes.
-The edges are `0->1`, `0->2`, `1->3`, and `2->3`.
-Kahn's order is `0 1 2 3`.
-The second line is `4`, which means every node was placed.
+In a course schedule, an earlier course must come before a later one, so an edge from `0` to `1` means `0` comes first. This lesson uses four nodes with edges `0->1`, `0->2`, `1->3`, and `2->3`: Kahn's algorithm produces `0 1 2 3`, and the second output line is `4`, meaning every node was placed.
 
-`3` can arrive only after both `1` and `2` have left the queue.
-`1` and `2` depend only on `0`.
-They do not depend on each other.
-Their order therefore comes from the edge list.
+Node `3` can enter only after both `1` and `2` have left the queue. Since `1` and `2` depend only on `0` and not on each other, their relative order comes directly from the edge list.
 
-Where you'll see this in a real job: a build step with no dependency runs first.
+Where you'll see this in a real job: a build step with no remaining dependencies runs first.
 
 ## Definition
 
-A topological order of a directed graph puts the source of every edge before its target.
-The English term is topological order.
-Kahn counts indegree.
-Indegree means how many edges point at a node.
-A node whose indegree is `0` enters the queue.
-Taking it out decreases the indegree of each outgoing edge.
-A tiny example is these four nodes.
-The print is `0 1 2 3`.
+A topological order of a directed graph places the source of every edge before its target. Kahn's algorithm tracks each node's indegree—the number of incoming edges—and puts any node with indegree `0` into a queue. Removing a node decreases the indegree of each outgoing target, and on these four nodes, the result is `0 1 2 3`.
 
 ## Example
 
-Brute force tries every order and checks the edges.
-On `n` nodes there are `n!` orders.
-A better DFS can build the order from finish times.
-That is also `O(n + e)`.
-The optimal choice here is Kahn, because a node of indegree `0` is safe now.
-The time is `O(n + e)`.
-The extra space is the queue.
+Brute force tries every permutation and checks the edges, which means `n!` orders on `n` nodes. A better DFS builds the order from finish times in `O(n + e)` time. The optimal choice here is Kahn's algorithm, because any node with indegree `0` is immediately safe to place, running in `O(n + e)` time with the queue as extra space.
 
-Build the indegree first.
-No edge points at `0`, so its indegree is `0`.
-One edge from `0` points at `1`, so its indegree is `1`.
-One edge from `0` points at `2`, so its indegree is `1`.
-Edges from `1` and `2` point at `3`, so its indegree is `2`.
-The queue starts with only `0`.
+First, build the indegree array: no edge points at `0` (indegree `0`), one edge from `0` points at `1` (indegree `1`), one edge from `0` points at `2` (indegree `1`), and edges from `1` and `2` point at `3` (indegree `2`), so the queue starts with only `0`.
 
-When `0` leaves, the indegree of `1` and of `2` becomes `0`.
-`0->1` is earlier in the edge list, so `1` enters the queue first.
-Then `2` enters.
-When `1` leaves, the indegree of `3` is still `1`.
-`3` does not enter yet.
-When `2` leaves, the indegree of `3` becomes `0`.
-Then `3` enters the queue.
-`3` leaves, and the queue is done.
-There are four removals.
-The first line is `0 1 2 3`.
-The second line is `4`.
+When `0` leaves, the indegrees of both `1` and `2` drop to `0`; since `0->1` appears earlier in the edge list, `1` enters the queue before `2`. When `1` leaves, `3`'s indegree is still `1`, so `3` waits; when `2` leaves, `3`'s indegree drops to `0` and `3` enters. After `3` leaves, the queue is empty—four removals in total—printing `0 1 2 3` on the first line and `4` on the second.
 
-If `2` entered before `1`, the order would be `0 2 1 3`.
-Both orders are valid.
-This is not a claim that the order is unique.
-It is the order of this edge list.
+If `2` had entered before `1`, the order would be `0 2 1 3`. Both orders are valid, as topological order is not necessarily unique; this is simply the order produced by this edge list.
 
 ```java TopoOrder.java run
 public class TopoOrder {
@@ -104,12 +65,7 @@ public class TopoOrder {
 4
 ```
 
-`CycleSeen` is the cycle `0->1` and `1->0`.
-Both indegrees are `1`.
-No node has indegree `0`.
-The queue stays empty.
-The number of placed nodes is `0`.
-A cycle has no order in which every edge points forward.
+`CycleSeen` demonstrates the cycle `0->1` and `1->0`, where both indegrees are `1` and no node has indegree `0`. Because no node is ready to enter the queue at the start, the queue stays empty and `0` nodes are placed. In any directed graph, a cycle creates a circular dependency where every node in the cycle waits for another node in the same cycle, so no valid topological order exists where every edge points forward.
 
 ```java CycleSeen.java run
 public class CycleSeen {
@@ -129,21 +85,9 @@ public class CycleSeen {
 0
 ```
 
-If you take `3` out while its indegree is still `1`, `3` appears before an edge that still requires it.
-That order is wrong.
-Kahn waits for indegree `0` for this reason.
+If you removed `3` while its indegree were still `1`, `3` would appear before an edge that still requires it, which is why Kahn's algorithm waits for indegree `0`.
 
-Write the indegree array from the start: `0, 1, 1, 2`.
-`tail` grows when a new zero appears.
-`head` grows when a node leaves.
-When `head` and `tail` are equal, the queue is empty.
-`seen` grows on every removal.
-`seen` equal to `4` means four nodes were placed.
-If the edge `2->3` were missing, the starting indegree of `3` would stay `1`.
-`3` would reach zero as soon as `1` leaves.
-An order could still exist, but the dependency would have changed.
-Do not change the edges in this file until you build a new indegree.
-Do not paste the old print onto the new graph.
+Write down the starting indegree array: `0, 1, 1, 2`. `tail` advances whenever a new zero appears, `head` advances whenever a node leaves, and when `head` equals `tail`, the queue is empty. `seen` increments on every removal, so `seen == 4` confirms all four nodes were placed. If `seen` finishes smaller than `n`, at least one cycle blocked the remaining nodes from ever reaching indegree `0`. If the edge `2->3` were missing, `3` would start with indegree `1` and reach zero as soon as `1` leaves—an order would still exist, but with a different dependency. Do not change the edges in this file without recomputing the indegree and expected output.
 
 ## Dry run
 

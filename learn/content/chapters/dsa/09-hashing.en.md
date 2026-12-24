@@ -8,17 +8,17 @@ tags: [hashmap, two-sum, frequency]
 
 ## Why it matters
 
-If you have to find one number in an array, you can walk from the start to the end. That walk is correct. A new question starts the same walk again. A hash replaces that repetition with memory. Make a key from the thing you saw once. Next time, ask for the key. The map says whether the key is there, and it also gives the stored value. In Java, `HashMap` does this work. You do not write the hash function yourself. You use `put`, `get`, and `containsKey`.
+To find a number in an array, you can walk from start to end, yet every new question repeats that same walk. Hashing replaces that repetition with memory: turn what you see into a key, and next time ask the map whether that key is present along with its stored value. In Java, `HashMap` handles this for you—no need to write a hash function yourself, just use `put`, `get`, and `containsKey`.
 
-This chapter asks three questions. In two sum, how do you remember a number by its index, and how do you ask whether the partner has already appeared? After the counts are done, how do you find the first unique character? Why do you spend extra memory for a fast lookup, and why do you not print the map directly?
+This chapter asks three questions: in Two Sum, how do you remember each number's index and check whether its partner has already appeared; after counting frequencies, how do you find the first unique character; and why do you trade extra memory for fast lookup without printing the map directly?
 
 ## Definition
 
-A hash map stores a value under a key. `contains` and `get` answer in expected constant time. Two sum remembers each value's index as it walks. It asks whether `target - current` was already seen.
+A hash map stores a value under a key, and `containsKey` and `get` answer in expected constant time. Two Sum remembers each value's index as it walks, checking whether `target - current` has already been seen.
 
-A collision means two keys land in the same bucket. The chain still finds the right key. The load factor is how full the table is before it grows.
+A collision happens when two keys land in the same bucket, though chaining still finds the right key; the load factor measures how full the table gets before it resizes.
 
-A tiny example: on `{2, 7}` with target `9`, `2` is stored first. When `7` arrives, the need `2` is already there. The indexes are `0,1`.
+As a quick example, on `{2, 7}` with target `9`, `2` is stored first so when `7` arrives the needed `2` is already there, returning indexes `0,1`.
 
 :::diagram
 title: Two keys, one bucket
@@ -31,11 +31,11 @@ lane: bucket 3 empty
 
 ## Example
 
-Brute means the first slow way. Here brute checks every pair for two sum: `O(n²)` time and `O(1)` extra space. Better means you count the steps. Store seen values in a map, so each index does one lookup and one insert. Optimal means you name the tight family, such as expected `O(n)` time. The extra space is `O(n)` for the map. That space is the price of skipping the second loop. First unique character is the same trade. Count in one pass, then scan for the first count of one.
+Brute means the first slow approach—here, checking every pair in Two Sum for `O(n²)` time and `O(1)` extra space. Better means counting the steps by storing seen values in a map so each index does one lookup and one insert. Optimal means naming the tight family: expected `O(n)` time and `O(n)` extra space for the map, which is the price of skipping the second loop. First Unique Character makes the same trade—count in one pass, then scan for the first count of `1`.
 
 ### 1. Remember what you saw
 
-The two-sum question is this: find two different indexes whose numbers add up to the target. There is no promise that the array is sorted. The pointers from both ends will not run straight here. The map remembers the original order.
+The Two Sum problem asks for two different indexes whose numbers add up to the target. Because the array is not guaranteed to be sorted, two pointers from opposite ends will not work directly, whereas a map remembers the original indexes.
 
 #### 1.2 Two sum
 
@@ -103,11 +103,11 @@ public class FirstUnique {
 c
 ```
 
-One character, without quotes. In the string `aabbc`, `a` appears twice, `b` appears twice, and `c` appears once. The first letter from the left whose count is `1` is `c`. The map was not printed. `?` was not printed either, because a unique letter was found.
+The output is a single character without quotes: in `aabbc`, `a` and `b` each appear twice while `c` appears once, so `c` is the first unique letter from the left. The map itself is not printed, and `?` is not printed because a unique letter was found.
 
 ### 3. The trade
 
-A map feels fast because you do not walk the whole list again. That speed costs space. Learn the limit of both space and order, and then choose a hash.
+A map feels fast because you avoid walking the list again, yet that speed costs memory—so understand both space and order limits before choosing a hash.
 
 #### 3.2 Extra memory
 
@@ -151,7 +151,7 @@ public class CollisionDemo {
 
 ## Dry run
 
-On {2, 7, 11, 15} with target 9, index 0 stores 2. At index 1 the need is 2, which is already in the map at index 0, so the program prints 0,1. On {1, 2, 3} with target 7 no need is present, so the second line is none. The collision demo prints the chain length it built, then the index it found, then the capacity. Read those three lines against the inserts in that file, not against a guessed bucket.
+On `{2, 7, 11, 15}` with target `9`, index `0` stores `2`, and at index `1` the needed `2` is already in the map at index `0`, so the program prints `0,1`. On `{1, 2, 3}` with target `7`, no needed partner is found, so the second line prints `none`. The collision demo prints the chain length (`3`), the open-addressing index (`2`), and the resized capacity (`8`)—verify those three lines against the inserts in that file rather than guessing buckets.
 
 ## Common mistakes
 
@@ -166,7 +166,7 @@ On {2, 7, 11, 15} with target 9, index 0 stores 2. At index 1 the need is 2, whi
 - **2. Count then scan.** The unique-character question is different from two sum.
 - **3. The trade.** A map feels fast because you do not walk the whole list again.
 - **4. Collisions, load factor, and resize.** A hash does not promise that every key gets its own bucket.
-- a collision is two keys asking for one bucket. Chaining keeps a list. Open addressing looks for the next free slot, and a delete needs a tombstone. At a load factor of `0.75` the table doubles. Average `O(1)`, worst `O(n)`, and the resize is amortized.
+- A collision is two keys asking for one bucket: chaining keeps a list, open addressing probes for the next free slot (and delete needs a tombstone), and at a load factor of `0.75` the table doubles. Lookup is `O(1)` on average, `O(n)` worst case, and resizing is amortized.
 
 ## Practice
 

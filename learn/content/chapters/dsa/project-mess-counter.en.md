@@ -11,27 +11,25 @@ code: java
 
 Hashing, the sliding window, and two pointers were separate chapters. This counter asks for all three on one line of slips.
 
-The slips are `40, 20, 40, 10`. The three questions are separate. How many times does the slip `40` appear? What is the largest sum of two neighbouring slips? Is there a pair that sums to `60` on the sorted line?
+The slips are `40, 20, 40, 10`, with three separate questions: how many times `40` appears, what the largest sum of two neighbouring slips is, and whether a pair sums to `60` on the sorted line.
 
-`40` appears twice. The best adjacent sum is `60`. The sorted pair is found, and the print is `1`. Those three numbers are three different units. `2` is a count. `60` is a sum. `1` is a flag for whether a pair was found. Do not turn them into one number.
+`40` appears twice, the best adjacent sum is `60`, and the sorted pair is found (`1`). These three numbers have different units—`2` is a count, `60` is a sum, and `1` is a boolean flag—so do not combine them into one number.
 
 ## Definition
 
 This capstone joins three tools on one bill line. A hash count is the count of one value. A sliding window is the sum of two neighbouring slots. Two pointers search a sorted line from the two ends for a target pair.
 
-The first slip is `40`. The second is `20`. The third is `40` again. The last is `10`. The counter counts `40` first. Then it looks at neighbouring sums. Then it looks for a pair on a sorted copy.
+The first slip is `40`, the second is `20`, the third is `40`, and the last is `10`. The counter counts `40` first, then checks neighbouring sums, and finally searches for a target pair on a sorted copy.
 
 ## Example
 
-There are three ways. Brute means the direct way that still gives the right answer, even when it is slow or uses extra memory. Better means a cheaper step toward that same answer. Optimal means the cheapest correct way for this problem.
+Brute force compares every value with every other value using nested loops. A better hash count runs in O(n), the sliding window takes one pass, and the two-pointer pair search takes one pass after sorting. Together, these three passes are optimal here, using extra space only for the hash and sorted copy rather than an O(n²) nested loop that stalls on long inputs.
 
-Brute compares every value with every value, and every pair sits in its own loop. The better count with a hash is O(n). The window is one pass. The sorted pair is one pass after the sort. Optimal is these three passes. The extra space is the hash and the sorted copy. A nested pair search, O(n²), is not required here. On a short line it looks cheap. On a long line that loop stalls.
+On `40, 20, 40, 10`, counting `40` increments at index `0` (`1`) and index `2` (`2`), while `20` and `10` leave it unchanged, printing `2` on the first line.
 
-The slips are `40, 20, 40, 10`. The count is only for `40`. Index `0` makes the count `1`. The `20` at index `1` does not change the count. Index `2` makes the count `2`. The `10` at index `3` does not change the count. The first line is `2`.
+The adjacent sums are `40 + 20 = 60`, `20 + 40 = 60`, and `40 + 10 = 50`, so the best sum stays `60` on the second line.
 
-The adjacent sums are `40 + 20 = 60`, `20 + 40 = 60`, and `40 + 10 = 50`. The best stays `60`. `50` is smaller, so the best does not change. The second line is `60`.
-
-The sorted copy is `10, 20, 40, 40`. Left is on `10`. Right is on the last `40`. `10 + 40 = 50`, which is smaller than `60`, so only left moves forward. Now `20 + 40 = 60`. The pair is found. The print is `1`. Do not run the pointers on the original order. The right end is `10`, which is not the largest number, and the rule breaks. That is why you sort first.
+On the sorted copy `10, 20, 40, 40`, left starts at `10` and right starts at the last `40`. Since `10 + 40 = 50` is less than `60`, left moves forward to `20`, where `20 + 40 = 60` matches and prints `1`. Never run two pointers on the unsorted original array: the right end would be `10` instead of the largest value, breaking the rule—which is why sorting comes first.
 
 ```java MessBoard.java run
 public class MessBoard {

@@ -8,17 +8,17 @@ tags: [heap, priority-queue, top-k]
 
 ## Why it matters
 
-BST mein chhota key left jaata tha aur bada right. Heap ka wada doosra hai. Min-heap mein sabse chhota number root pe rehta hai. Left aur right aapas mein sorted hone zaroori nahi. Aap left-right search nahi likhte.
+BST mein chhota key left jaata tha aur bada right, par heap alag rule follow karta hai: min-heap mein sabse chhota number root par rehta hai, aur left-right children ka sorted hona zaroori nahi hota, isliye left-right search nahi likhna padta.
 
-Do kaam hain. Naya number `add` karo. Sabse chhota `poll` se nikaalo. Java ka `PriorityQueue` integers ke liye yahi min-heap hai, jab tak aap comparator se order na ulta karo.
+Do kaam zaroori hain: `add` se naya number daalna, aur `poll` se sabse chhota nikaalna. Java ka `PriorityQueue` integers ke liye yahi min-heap hai, jab tak aap comparator dekar order ulta na kar dein.
 
-Pehla program `5`, `1`, `3` daalta hai aur do baar poll karta hai. Pehle `1` nikalta hai, phir `3`. `5` andar reh jaata hai. Doosra program `4, 1, 7, 3` mein se top 2 sabse bade nikalta hai. Heap size `2` se aage nahi badhne deta. Ant mein poll `4` deta hai, phir `7`.
+Pehla program `5`, `1`, aur `3` add karke do baar poll karta hai: pehle `1` nikalta hai, phir `3`, aur `5` andar rehta hai. Doosra `4, 1, 7, 3` mein se top 2 sabse bade nikaalta hai bina heap ka size `2` se badhne diye, isliye ant mein `4` aur `7` print hote hain.
 
 ## Definition
 
-Min-heap sabse chhoti value ko upar rakhta hai. Parent apne children se chhota ya barabar hota hai. Isliye root poore heap ka sabse chhota hota hai.
+Min-heap sabse chhoti value ko upar rakhta hai kyunki har parent apne children se chhota ya barabar hota hai, aur isliye root poore heap ka sabse chhota element hota hai.
 
-`offer` aur `poll` O(log n) hain. `peek` O(1) hai. Max-heap sabse badi value upar rakhta hai. `n` values ka top K poori line sort karne ki jagah size K ka heap rakh sakta hai.
+`offer` aur `poll` O(log n) mein chalte hain, jabki `peek` O(1) hai. Max-heap sabse badi value upar rakhta hai. `n` values mein se top K nikaalne ke liye poori list sort karne ki jagah aap size K ka heap rakh sakte hain.
 
 :::diagram
 title: Min-heap: parent kabhi bada nahi
@@ -33,15 +33,15 @@ node: 5 | 5 | 3
 
 Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
 
-Brute poori line sort karta hai, O(n log n). Better aur optimal min-heap, banne ke baad, sabse chhote ko O(log n) mein poll karta hai. `n` values ko baar baar offer karke banana bhi O(n log n) hai, sort jaisa. Heap tab jeetta hai jab thode polls chahiye, ya chalta hua top K. Optimal top K heap size K pe rukta hai. Har nayi value O(log K) hai. Extra space K hai, n nahi.
+Brute poori list ko O(n log n) mein sort karta hai. Better aur optimal min-heap banne ke baad sabse chhote element ko O(log n) mein poll karta hai. `n` values offer karke heap banana bhi O(n log n) hai, lekin heap tab jeetta hai jab sirf kuch polls ya chalta hua top K chahiye. Optimal top K size K par rukta hai, jisse har nayi value O(log K) leti hai aur extra space K rehta hai.
 
 #### 1.1 Smallest comes out first
 
-`PriorityQueue<Integer>` bina comparator ke natural order use karti hai. Integer ka natural order chhota-pehle hai. Isliye yeh min-heap hai. Max-heap ke liye alag comparator chahiye. Is chapter ki dono files comparator nahi detin.
+Bina comparator ke `PriorityQueue<Integer>` natural order (chhota-pehle) use karta hai, isliye yeh min-heap hai. Max-heap ke liye alag comparator chahiye, jo is chapter ki files mein nahi hai.
 
-`5` akela root banta hai. `1` usse chhota hai, isliye root ban jaata hai. `3` child rehta hai. Pehla poll root `1` nikalta hai, arrival order nahi. `1` ke baad bache `5` aur `3`. Naya root `3` hai, kyunki `3 < 5`. Doosra poll `3` hai. `5` teesra hota. Program use nahi nikalta.
+Shuru mein `5` root banta hai, phir `1` chhota hone se root ban jaata hai aur `3` child rehta hai. Pehla poll root `1` nikaalta hai, arrival order nahi. `1` ke baad `5` aur `3` bachte hain, aur `3 < 5` hone se naya root `3` banta hai. Doosra poll `3` deta hai; `5` andar rehta hai kyunki program use nahi nikaalta.
 
-Khali heap pe `poll` `null` deta hai. `println` `null` likh deta hai. Yeh zero nahi hai. Is file mein teen numbers aur do poll hain, isliye null nahi aata.
+Khali heap par `poll` karne se `null` milta hai, jise `println` zero ki jagah `null` print karta hai. Is program mein teen numbers aur do poll hain, isliye `null` nahi aata.
 
 #### 1.2 add and poll
 
@@ -67,23 +67,19 @@ public class MinHeapDemo {
 3
 ```
 
-Pehli line pehla poll hai. Doosri line doosra poll hai. Agar output `1` phir `5` aaye, to poll min-heap nahi padh raha. `5`, `3` se bada hai, isliye `3` pehle nikalna chahiye. Compile `javac MinHeapDemo.java` aur run `java MinHeapDemo`.
+Pehli line pehla poll hai aur doosri line doosra poll. Agar output `1` ke baad `5` aaye, to iska matlab poll min-heap se nahi ho raha, kyunki `5`, `3` se bada hai aur `3` pehle nikalna chahiye. `javac MinHeapDemo.java` se compile karke `java MinHeapDemo` chalayein.
 
 #### 2.1 Keep only K
 
-Kabhi poori sorted list nahi chahiye. Sirf K sabse bade chahiye. Yahan K `2` hai aur list `4, 1, 7, 3` hai. Heap mein K se zyada numbers na rahein. Jo ant tak seats pe bache, wahi top 2 hain. Hataana hota hai us group ke sabse chhote ko. Min-heap us chhote ko root pe rakhta hai, isliye `poll` use phenk deta hai.
+Kabhi-kabhi poori sorted list nahi chahiye hoti, sirf K sabse bade numbers chahiye hote hain. Yahan K `2` hai aur list `4, 1, 7, 3` hai. Agar heap mein K se zyada numbers na rakhein, to ant tak jo bache rehte hain wahi top 2 hote hain. Humein har baar us group ke sabse chhote number ko hataana hota hai, aur min-heap us chhote ko root par rakhta hai, isliye `poll` use seedha phenk deta hai.
 
 #### 2.2 Throw away the current smallest
 
-`4` aata hai. Size `1` hai. Poll nahi hota.
+Sabse pehle `4` aata hai aur size `1` hota hai, isliye poll nahi hota. Phir `1` aata hai aur size `2` hota hai; abhi bhi poll nahi hota kyunki size `2` se bada nahi hua hai, aur heap mein `1` aur `4` rehte hain.
 
-`1` aata hai. Size `2` hai. Poll nahi hota, kyunki size abhi `2` se badi nahi. Heap mein `1` aur `4` hain.
+Jab `7` aata hai to size `3` ho jaati hai, aur poll `1` ko nikaal deta hai, jisse `4` aur `7` bachte hain. Aakhir mein `3` aata hai aur size phir `3` hoti hai, to poll usi iteration mein `3` ko nikaal deta hai aur `4` aur `7` bache rehte hain.
 
-`7` aata hai. Size `3` ho jaati hai. Poll `1` nikal deta hai. Bachta hai `4` aur `7`.
-
-`3` aata hai. Size phir `3` hai. Poll `3` ko nikal deta hai. `3` aaya aur usi iteration mein chala gaya. Bachta hai `4` aur `7`.
-
-Loop khatam. Do poll output ke liye hain. Min-heap pehle `4` deta hai, phir `7`. Top 2 largest `7` aur `4` hain. Print bade se chhote ki taraf nahi karta. Print poll ka order hai, chhota pehle.
+Loop khatam hone ke baad output ke liye do poll hote hain, jismein min-heap pehle `4` aur phir `7` deta hai. Top 2 largest `7` aur `4` hain, lekin print bade se chhote ki taraf nahi balki poll order mein hota hai—chhota pehle.
 
 ```java TopK.java run
 import java.util.PriorityQueue;
@@ -113,7 +109,7 @@ public class TopK {
 
 #### 3.2 The heap is not a sorted print
 
-`PriorityQueue` ka `toString` andar ka layout dikhata hai. `5, 1, 3` ke baad woh `[1, 5, 3]` hai. Root `1` sahi hai. `5` aur `3` sorted row mein nahi hain. Sirf top ordered hai.
+`PriorityQueue` par `toString` andar ka layout dikhata hai, jo `5, 1, 3` ke baad `[1, 5, 3]` hota hai. Root `1` sahi jagah par hai, lekin `5` aur `3` sorted row mein nahi hain kyunki sirf top element hi ordered hota hai.
 
 > Yaad rakho: `PriorityQueue` integers pe min-heap hai. `poll` sabse chhota nikalta hai. Top K largest ke liye size K rakho aur extra aane pe usi sabse chhote ko phenk do. Heap ka seedha print sorted line nahi hota.
 

@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-Board ek map hai, alag if ki lambi chain nahi. Square ya to kisi aur square pe jump karta hai, ya wahi rehta hai. Token roll jodta hai, aakhri square ke paar jaane se mana karta hai, phir board se poochta hai woh square kahan girta hai. Interviewer poochta hai saanp aur seedhi alag class kyun nahi. Asli job mein ek link ka direction stored number hai, alag type nahi.
+Snake and Ladder ka board ek simple map hai, alag-alag `if` statements ki lambi chain nahi. Har square ya to kisi doosre square par jump karta hai ya wahin rehta hai, aur har turn par token roll jodkar check karta hai ki woh aakhri square ke paar na nikal jaaye, phir board se puchta hai ki aage kahan jaana hai. Interviewer aksar poochta hai ki saanp aur seedhi ke liye alag classes kyun nahi banayi gayin. Asli design mein link ki direction us number se decide hoti hai jo map mein store hai, kisi alag class type se nahi.
 
 ## Definition
 
-Board square se uske next square ka map hai. English mein is link ko jump kehte hain. Entry ho to token wahan jaata hai. Entry na ho to token usi square pe rehta hai. Roll aakhri square se aage nikal jaaye to token hilta hi nahi.
+Board ek map hai jo ek square ko uske next square se jodta hai—English mein is link ko jump kehte hain. Agar square ke liye map mein entry hai to token wahan chala jaata hai, warna usi square par rehta hai; aur agar dice roll token ko aakhri square se aage le jaaye, to token bilkul nahi hilta.
 
-Chhota example: `14` ka jump `7` hai. `8` ka koi entry nahi, isliye `8` rehta hai. `18` pe roll `5` total `23` hai, jo `20` se bada hai, isliye token `18` pe rehta hai.
+Chhota example: `14` ka jump `7` par hai, `8` ki koi entry nahi hai isliye woh `8` par hi rehta hai, aur `18` par `5` roll karne se `23` banta hai (jo `20` se bada hai), isliye token `18` par hi ruka rehta hai.
 
 ## How it works
 
 ### Ek map, do dishaayein
 
-`SnakeBoard` `HashMap` rakhta hai, head se tail. `snake(14, 7)` `put` karta hai. `land` `jump.get(square)` karta hai. `null` ho to square khud return hota hai. Entry ho to tail return hota hai. `land(14)` `7` hai. `land(8)` `8` hai. `8` error nahi hai. Bina entry wala square normal land hai.
+`SnakeBoard` ek `HashMap` mein head se tail ke jumps store karta hai: `snake(14, 7)` `put` karta hai, aur `land(square)` `jump.get(square)` call karta hai. Jab `get` `null` deta hai to `land` square khud return karta hai, aur entry milne par tail return karta hai—isliye `land(14)` `7` aur `land(8)` `8` aata hai (`8` koi error nahi, bas ek normal square hai).
 
-Saanp aur seedhi same `put` hain. `14` se `7` neeche hai. `3` se `11` upar hai. Class ke paas sign nahi hai. Disha woh number hai jo aapne store kiya. Do classes, ek snake aur ek ladder, token ko yeh jaanne pe majboor karti hain ki kaun sa type hai. Map token ko sirf next number deta hai. Doosra `put` usi head pe pehli entry ko replace kar deta hai. Sample ek head pe ek hi link rakhta hai.
+Saanp aur seedhi dono bilkul wahi `put` use karte hain: `14` se `7` neeche ki taraf aur `3` se `11` upar ki taraf jaata hai, aur direction sirf stored numbers se pata chalti hai. Alag `Snake` aur `Ladder` classes banane par token ko check karna padta ki woh kis type par gira, jabki map use seedha next number de deta hai. Ek hi square par doosra `put` purani entry ko replace kar deta hai, isliye ek square par ek hi jump rehta hai.
 
-`HashMap` iteration ka order fixed nahi hota. Yeh program map ko poora print nahi karta. Woh `get` se ek square maangta hai. Output deterministic rehta hai. Poora map print karoge to order har run badal sakta hai. Isliye lines `14 -> 7` aur `8 -> 8` hain, map ka dump nahi.
+Kyunki `HashMap` ka iteration order fixed nahi hota, yeh program poora map print nahi karta; balki `get` se ek-ek square puchta hai taaki har run mein output (`14 -> 7` aur `8 -> 8`) bilkul deterministic rahe.
 
 ### End check jump se pehle
 
-`JumpPath.step` pehle `raw = token + roll` karta hai. `raw > 20` ho to method `token` return karta hai. Jump map us branch pe dekha hi nahi jaata. `20` aakhri square hai. `23` board pe hai hi nahi. Agar aap pehle `get(23)` karo, aap us square ka jump lagaoge jahan token pahuncha hi nahi. Check pehle isliye hai.
+`JumpPath.step` sabse pehle `raw = token + roll` nikalta hai. Agar `raw > 20` ho, to woh jump map dekhe bina turant `token` return kar deta hai—kyunki `20` aakhri square hai aur `23` board par hai hi nahi, isliye pehle `get(23)` karne se aise square ka jump lag sakta tha jahan token kabhi pahuncha hi nahi.
 
-`raw > 20` strict hai. `raw == 20` andar jaata hai. `18 + 2` `20` hota aur jump hota agar `20` pe entry ho. Sample yeh roll nahi karta. `18 + 5` `23` hai, isliye `step(18, 5)` `18` return karta hai. Token wahi rehta hai. Roll barbaad hota hai, piche nahi jaata aur aage bhi nahi.
+`raw > 20` check bilkul strict hai: `raw == 20` par token land kar sakta hai (aur agar `20` par entry ho to jump bhi lagega), jabki `18 + 5` `23` hone par `step(18, 5)` `18` return karta hai aur roll waste ho jaata hai—token na aage badhta hai aur na peeche jaata hai.
 
-`10 + 4` `14` hai. `14` `20` se bada nahi. `get(14)` `7` hai. Print `token 7` hai. `1 + 2` `3` hai. `get(3)` `11` hai. Print `token 11` hai. Seedhi aur saanp ek hi `link` method se judte hain. `link(14, 7)` aur `link(3, 11)`.
+Baaki do calls dekhein: `10 + 4` `14` hai jo `20` se kam hai, aur `get(14)` se `7` milta hai (`token 7`); `1 + 2` `3` hai, aur `get(3)` se `11` milta hai (`token 11`). Seedhi (`link(3, 11)`) aur saanp (`link(14, 7)`) dono ek hi `link` method se judte hain.
 
 ### Ek hop, doosra nahi
 
-`land` aur `step` ek baar `get` karte hain. `14` `7` deta hai. Agar `7` pe bhi koi entry hoti, yeh code use follow nahi karta. Return `7` hai, `get(7)` nahi. Chain alag rule hogi. Is file mein ek hop hai. Interview mein bolo: ek lookup, phir rukna. Doosri jump tab hoti jab method apne return pe dubara `land` call kare. Woh call yahan nahi hai.
+`land` aur `step` sirf ek baar `get` call karte hain. Jab `14` par `7` milta hai, to token `7` par hi ruk jaata hai—bhale hi `7` par bhi koi entry kyun na ho, code `get(7)` dubara call nahi karta. Chain jump ke liye loop ya recursion lagana padta, jo yeh file jaan-bujh kar nahi karti; interview mein saaf kaho ki ek lookup ke baad rukna hai.
 
-`SnakeSlide` roll nahi karta. Woh sirf `land` dikhata hai. `TokenMove` roll jodta hai, end check karta hai, phir ek hop. Dono map `HashMap` hain. Pehli file method ka naam `snake` hai. Doosri file ka naam `link` hai, kyunki wahi method seedhi bhi rakhta hai. Kaam `put` hi hai.
+`SnakeSlide` bina dice roll ke sirf `land` dikhata hai, jabki `TokenMove` roll jodkar `20` ki boundary check karta hai aur ek hop leta hai. Dono `HashMap` use karte hain—pehli file mein method ka naam `snake` hai aur doosri mein `link`, kyunki wahi method saanp aur seedhi dono ko `put` karta hai.
 
 | | Jump square | Plain square |
 | --- | --- | --- |

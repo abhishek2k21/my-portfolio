@@ -8,25 +8,25 @@ tags: [recursion, base-case, stack]
 
 ## Why it matters
 
-Recursion ka matlab hai ek method khud ko call kare. Aap methods bana chuke ho. Aapne ek method se doosri method ko bulaya hoga. Yahan dono ka naam same hai. Farq yeh hai ki har call thoda chhota sawal leke jaati hai.
+Recursion ka matlab hai ek method khud ko call kare. Aap methods bana chuke ho aur ek method se doosre method ko bulaya bhi hoga; yahan dono ka naam same hai, bas har call thoda chhota sawal leke aage jaati hai.
 
-Is chapter mein teen sawal hain. Base case ke bina yeh call rukti kyun nahi? Call stack har wait ko kaise yaad rakhti hai? Digit sum aakhri digit aur bache hue number ko alag kyun karta hai? Chhote call pe bharosa kyun karte hain?
+Is chapter mein teen sawal hain: base case ke bina yeh call rukti kyun nahi, call stack har wait ko kaise yaad rakhta hai, aur digit sum aakhri digit ko alag karke chhote call par bharosa kyun karta hai.
 
-Do programs hain. `fact(5)` hai `120`. `fact(1)` hai `1`. `123` ke digits ka sum `6` hai. `9` ka sum `9` hai. Numbers chhote hain, taaki har call paper pe likh sako. Bada input abhi mat lena. Stack ki gehraai bhi ek limit hai. Woh baat beech mein aayegi.
+Do programs hain: `fact(5)` `120` deta hai aur `fact(1)` `1` deta hai, jabki `123` ke digits ka sum `6` aur `9` ka sum `9` aata hai. Numbers chhote rakhe hain taaki har call paper par likh sako—bada input abhi mat lena kyunki stack ki gehraai bhi ek limit hai, jiski baat beech mein aayegi.
 
-Loop se bhi factorial aur digit sum ho sakte hain. Yeh chapter loop ko haraane nahi aaya. Yeh "chhota sawal, phir jodna" sikhata hai. Baad ke trees isi habit pe chalenge. Number pe practice sasti hai. Tree pe wahi galti mehengi padti hai.
+Loop se bhi factorial aur digit sum nikal sakte hain, isliye yeh chapter loop ko replace karne nahi aaya, balki "chhota sawal, phir jodna" ki aadat sikhane aaya hai. Baad mein trees isi aadat par chalenge, aur number par practice sasti hai jabki tree par wahi galti mehengi padti hai.
 
 ## Definition
 
-Recursive method apne aap ko chhote input pe call karti hai. English term recursion hai. Base case pe woh rukti hai. Call stack har waiting call ko tab tak rakhta hai jab tak base case return na kare.
+Recursive method khud ko chhote input par call karta hai aur base case par ruk jaata hai, jabki call stack har waiting call ko tab tak sambhal ke rakhta hai jab tak base case return na kare.
 
-`n` ka factorial `n` guna factorial of `n - 1` hai. `1` ya `0` ka factorial `1` hai. `n` ka digit sum aakhri digit plus `n / 10` ka digit sum hai. `0` ka sum `0` hai.
+`n` ka factorial `n * fact(n - 1)` hota hai (jahan `1` ya `0` par `1` milta hai), aur `n` ka digit sum aakhri digit plus `n / 10` ka digit sum hota hai (jahan `0` ka sum `0` hota hai).
 
-Chhota example: `fact(3)` hai `3 * fact(2)`. `fact(2)` hai `2 * fact(1)`. `fact(1)` seedha `1` hai. Wapas aate hue `2`, phir `6`.
+Chhota example: `fact(3)` hai `3 * fact(2)`, `fact(2)` hai `2 * fact(1)`, aur `fact(1)` seedha `1` hai—wapas aate hue yeh `2` aur phir `6` ban jaata hai.
 
 ## Example
 
-Brute matlab pehla slow tarika. Yahan brute ek loop bhi likh sakta hai, aur aisi recursion bhi jo chhota nahi hoti. Woh kabhi return nahi karti. Better matlab aap steps gino. Pehle base case ka naam lo, phir ek chhoti call. Optimal matlab tight family ka naam. In do problems ke liye woh ek chhoti call hai, jaise `O(n)` calls. Factorial ko har `n` ki list nahi chahiye. Digit sum ko loop plus extra stack nahi chahiye. Memoization baad ka chapter hai. Yahan jeet woh base case hai jise aap dikha sako.
+Brute matlab pehla slow tarika—yahan ya to plain loop, ya aisi recursion jo chhoti hi na ho aur kabhi return na kare. Better matlab steps ginna: pehle base case tay karo, phir ek chhoti call lagao. Optimal matlab tight family ka naam bolna, jo in dono problems ke liye `O(n)` calls hai—factorial ko har `n` ki list nahi chahiye aur digit sum ko extra stack nahi chahiye. Memoization baad ka chapter hai; yahan jeet woh saaf base case hai jise aap dikha sako.
 
 ### 1. Base case
 
@@ -46,7 +46,7 @@ fact(2) = 2 * fact(1)
 fact(1) = 1
 ```
 
-`fact(1)` seedha `1` hai. Doosri line yahi hai. Woh `fact(0)` ko nahi bulata, kyunki `n <= 1` pehle hi pakad leta hai. `fact(0)` bhi isi code mein `1` hota, lekin yeh `main` use bulati nahi. Dono calls jaan bujh ke chhoti hain.
+`fact(1)` seedha `1` return karta hai aur yahi doosri print line hai. Yeh `fact(0)` ko call nahi karta kyunki `n <= 1` pehle hi pakad leta hai (`fact(0)` bhi isi code mein `1` hota, par `main` use call nahi karta).
 
 ```java FactorialDemo.java run
 public class FactorialDemo {
@@ -69,7 +69,7 @@ public class FactorialDemo {
 1
 ```
 
-`fact(5)` hai `120`. `fact(1)` hai `1`, kyunki base case wahi return karta hai. Beech ke `24` aur `6` print nahi hote. Woh stack ke andar ke answers hain. Aap unhe paper pe likh chuke ho.
+`fact(5)` `120` hai aur `fact(1)` `1` hai kyunki base case wahi return karta hai. Beech ke `24` aur `6` print nahi hote—woh stack ke andar ke answers hain jo aap paper par likh chuke ho.
 
 ### 2. The call stack
 
@@ -125,15 +125,15 @@ public class DigitSum {
 9
 ```
 
-`123` ke digits `1 + 2 + 3` hain. Sum `6` hai. `9` ka digit sum `9` hai, kyunki ek hi digit hai aur `sum(0)` zero jodta hai. Beech ke calls print nahi hote. Output sirf `main` ki do lines hain.
+`123` ke digits `1 + 2 + 3` ka sum `6` hai, aur `9` ka digit sum `9` hai kyunki ek hi digit hai aur `sum(0)` zero jodta hai. Beech ke calls print nahi hote, isliye output sirf `main` ki do lines hain.
 
 ## Dry run
 
-fact(5) fact(4) ka wait karta hai, woh fact(3) ka, phir fact(2), phir fact(1). fact(1) 1 lautaata hai. Phir 2 * 1 = 2, 3 * 2 = 6, 4 * 6 = 24, aur 5 * 24 = 120. Yahi pehli line hai. fact(1) 1 print karta hai aur aage call nahi karta. sum(123) 3 + sum(12) jodta hai, phir 2 + sum(1), phir 1 + sum(0). sum(0) 0 hai, isliye wapas aate hue 1, phir 3, phir 6. sum(9) hai 9 + sum(0), jo 9 print karta hai.
+`fact(5)` `fact(4)` ka wait karta hai, phir `fact(3)`, `fact(2)`, aur `fact(1)` tak jaata hai jahan `fact(1)` `1` lautaata hai. Wapas aate hue `2 * 1 = 2`, `3 * 2 = 6`, `4 * 6 = 24`, aur `5 * 24 = 120` milta hai, jabki `fact(1)` seedha `1` print karta hai. `sum(123)` `3 + sum(12)`, `2 + sum(1)`, aur `1 + sum(0)` jodta hai jisse wapas aate hue `1`, `3`, aur `6` banta hai, aur `sum(9)` `9 + sum(0)` se `9` print karta hai.
 
 ## Common mistakes
 
-- Base case na hona, ya aisa base case jise input kabhi chhue hi nahi. Stack tab tak badhti hai jab tak crash na ho.
+- Base case na hona, ya aisa base case jise input kabhi chhue hi nahi—stack tab tak badhta hai jab tak crash na ho.
 - Galat disha mein chhota karna, jaise fact(n) khud fact(n) ya fact(n + 1) ko call kare.
 - Bahut bade n pe bharosa. Factorial ki stack depth n hai, aur int stack se pehle overflow ho jaata hai.
 - Sirf sabse gehri return padhna aur bhoolna ki har caller wapas aate hue multiply karta hai.
@@ -143,7 +143,7 @@ fact(5) fact(4) ka wait karta hai, woh fact(3) ka, phir fact(2), phir fact(1). f
 - **1. Base case.** Base case woh line hai jo dubara call nahi karti.
 - **2. The call stack.** Frame apna `n` yaad rakhta hai, aur yeh bhi yaad rakhta hai ki jawab aane ke baad kya karna hai.
 - **3. Digit sum.** Multiply ki jagah aakhri digit plus bacha hua number.
-- base case ke bina recursion rukti nahi. Har call chhota sawal poochti hai aur stack pe wait karti hai. Digit sum mein aakhri digit `% 10` hai aur baaki `/ 10`.
+- Base case ke bina recursion nahi rukti. Har call chhota sawal poochti hai aur stack par wait karti hai, aur digit sum mein aakhri digit `% 10` hai jabki baaki `/ 10`.
 - Trace dubara padho, khali input aur ek item ka case bhi.
 
 ## Practice

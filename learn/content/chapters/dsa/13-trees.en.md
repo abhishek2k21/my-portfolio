@@ -8,17 +8,17 @@ tags: [tree, traversal, bfs]
 
 ## Why it matters
 
-An array is a line. A queue is a line too. A tree has a different shape. One node sits above, and children sit below it.
+An array is a line and a queue is a line too, whereas a tree branches downward—one node sits on top with children below it.
 
-The tree in this chapter is small so you can trace four nodes. The root value is `1`. The left of `1` is `2` and the right is `3`. The left of `2` is `4`. The right of `2` is empty. `3` has no child. `4` has no child either. There are four nodes and three links. There is no cycle.
+The tree in this chapter is small so you can trace all four nodes: the root is `1`, its left child is `2` and right child is `3`, `2`'s left child is `4` with an empty right, and neither `3` nor `4` has any children—four nodes, three links, and no cycles.
 
-Three questions sit in this chapter. What do root and child mean, and why is null an empty seat? Why do preorder and inorder print in different orders? How does level order read one level from left to right with a queue?
+Three questions sit in this chapter: what root and child mean and why `null` is an empty seat, why preorder and inorder print in different orders, and how level order reads each level left to right using a queue.
 
 ## Definition
 
-A binary tree node has a value, a left child, and a right child. Either child can be `null`. `null` means there is no node. Zero can be a number. Those two are not the same thing.
+A binary tree node holds a value, a left child, and a right child, where either child can be `null` (`null` means no node exists, which is distinct from a node holding the number `0`).
 
-Inorder goes left, then the node, then right. Preorder visits the node first. Postorder visits the node last. Level order takes one depth at a time, with a queue.
+Inorder visits left, then the node, then right; preorder visits the node first; postorder visits the node last; and level order visits one depth at a time using a queue.
 
 :::diagram
 title: Root, then left, then right
@@ -32,9 +32,7 @@ node: 5 | 5 | 2
 
 ## Example
 
-There are three ways. Brute means the direct way that still gives the right answer, even when it is slow or uses extra memory. Better means a cheaper step toward that same answer. Optimal means the cheapest correct way for this problem.
-
-The brute search for a parent scans every node for every node. The better and optimal walks are the three depth-first orders and level order. Each walk meets every node once. The time is O(n). Depth-first recursion uses O(h) stack space. `h` is the height. Level order uses a queue. A wide level can take O(n) space. An extra parent map is a separate cost.
+Brute means the direct approach that gets the right answer even if it is slow or uses extra memory—here, scanning every node to find a parent. Better and optimal are the three depth-first traversals and level order: each visits every node once in `O(n)` time. Depth-first recursion uses `O(h)` stack space (where `h` is height), while level order uses a queue that can take `O(n)` space on a wide level.
 
 #### 1.1 Root and children
 
@@ -56,15 +54,15 @@ Later, a BST, a heap, and a graph also need a signal for "no node here." The sig
 
 #### 2.1 Preorder
 
-Preorder writes the current node first. Then the whole left side. Then the whole right side. On this tree the line is `1 2 4 3`. `4` comes before `3` because the left side finishes first.
+Preorder writes the current node first, then the entire left subtree, and then the entire right subtree—on this tree it produces `1 2 4 3`, with `4` appearing before `3` because the left side finishes first.
 
 #### 2.2 Inorder
 
-Inorder writes the whole left side first. Then the current node. Then the whole right side. `in` calls `in(n.left, sb)` first. The value is appended after that. Then the right side runs. The null check is the first line. Without it the program crashes at the end of the left side. On this tree the line is `4 2 1 3`.
+Inorder writes the entire left subtree first, then the current node, and then the entire right subtree: `in` calls `in(n.left, sb)` first, appends the value, and then walks the right side, with the `null` check on line 1 preventing a crash at the bottom. On this tree it produces `4 2 1 3`.
 
-Postorder writes left, then right, then the node. That method is not in this file. On this tree the line would be `4 2 3 1`. We stop at preorder and inorder, because those are the two methods in the code.
+Postorder writes left, right, then node (which would be `4 2 3 1` here), though this file stops at preorder and inorder since those are the two methods in the code.
 
-`main` builds two separate builders. `pre` and `in` do not touch each other's builder. `pre` runs first, then `in`.
+`main` creates two separate `StringBuilder` instances so `pre` and `in` do not interfere with each other, running `pre` first and then `in`.
 
 ```java TreeWalks.java run
 class TreeNode {
@@ -118,9 +116,9 @@ The first line is preorder. The second line is inorder. After `javac TreeWalks.j
 
 #### 3.2 Left then right
 
-The queue starts with `1`. `1` leaves, and `2` then `3` join at the back. `2` leaves, and `4` joins at the back. The children of `3` are `null`, so nothing new joins. `4` leaves last. The line is `1 2 3 4`.
+The queue starts with `1`: `1` leaves and `2` then `3` join at the back, then `2` leaves and `4` joins at the back, while `3`'s children are `null` so nothing joins and `4` leaves last—producing `1 2 3 4`.
 
-The first value is written with no space. Each later value gets one space before it. The output is one line. A null child is not passed to `addLast`.
+The first value is written without a leading space while each later value gets one space before it, and `null` children are never passed to `addLast`.
 
 ```java LevelOrder.java run
 import java.util.ArrayDeque;
@@ -160,9 +158,9 @@ public class LevelOrder {
 
 ## Dry run
 
-The lesson tree is `1`, with left `2`, right `3`, and the left of `2` equal to `4`. Preorder prints `1 2 4 3`. That is the node, then the whole left side, then the right side. Inorder prints `4 2 1 3`. The left side finishes, then the node is written.
+The lesson tree has root `1`, left `2`, right `3`, and `2`'s left `4`. Preorder prints `1 2 4 3` (node, then left subtree, then right subtree), while inorder prints `4 2 1 3` (left subtree first, then node, then right subtree).
 
-Level order prints `1 2 3 4`. Both children of `1` come before `3` is finished, because they joined the queue first. A null child is not printed, and it is not zero. An empty tree prints nothing. Do not call the method on null.
+Level order prints `1 2 3 4`: both children of `1` enter the queue before `3` is processed, so `2` and `3` come out before `4`. A `null` child is neither printed nor treated as zero, and an empty tree prints nothing—never call the method on `null`.
 
 ## Common mistakes
 

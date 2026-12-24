@@ -8,25 +8,25 @@ tags: [recursion, base-case, stack]
 
 ## Why it matters
 
-Recursion means a method calls itself. You have already built methods, and you have called one method from another. Here the caller and the called method share a name. Each call takes a slightly smaller question with it.
+Recursion means a method calls itself. You have already built methods and called one from another; here the caller and the called method simply share the same name, with each call passing along a slightly smaller problem.
 
-This chapter asks three questions. Why does the call never stop without a base case? How does the call stack remember every wait? Why does a digit sum split off the last digit, and why do we trust the smaller call?
+This chapter asks three questions: why recursion never stops without a base case, how the call stack remembers every waiting frame, and why digit sum peels off the last digit while trusting the smaller call.
 
-There are two programs. `fact(5)` is `120`. `fact(1)` is `1`. The digits of `123` sum to `6`. The sum of `9` is `9`. The numbers are small so you can write every call on paper. Do not take a large input yet. Stack depth is also a limit. That point arrives in the middle.
+There are two small programs: `fact(5)` returns `120` while `fact(1)` returns `1`, and the digits of `123` sum to `6` while `9` sums to `9`. The numbers stay small so you can trace every call on paper—do not pass a huge input yet, since stack depth is also a limit we will discuss in the middle.
 
-A loop can also compute a factorial and a digit sum. This chapter does not replace the loop. It teaches a smaller question, then a combine. Later trees use this habit. Practice on a number is cheap. The same mistake on a tree is expensive.
+A loop can compute a factorial and a digit sum too, so this chapter does not replace loops; instead, it teaches the habit of solving a smaller question and combining on the way back. Trees will rely on this habit later, and practicing on numbers is cheap compared to debugging the same mistake on a tree.
 
 ## Definition
 
-A recursive method calls itself on a smaller input and stops at a base case. The call stack stores each waiting call until the base case returns.
+A recursive method calls itself on a smaller input and stops at a base case, while the call stack stores each waiting call until the base case returns.
 
-Factorial of `n` is `n` times factorial of `n - 1`. Factorial of `1` or `0` is `1`. The digit sum of `n` is the last digit plus the digit sum of `n / 10`. The sum of `0` is `0`.
+The factorial of `n` is `n` times the factorial of `n - 1` (with `1` or `0` returning `1`), and the digit sum of `n` is the last digit plus the digit sum of `n / 10` (with `0` returning `0`).
 
-A tiny example: `fact(3)` is `3 * fact(2)`. `fact(2)` is `2 * fact(1)`. `fact(1)` is directly `1`. On the way back that is `2`, then `6`.
+As a quick example, `fact(3)` is `3 * fact(2)`, `fact(2)` is `2 * fact(1)`, and `fact(1)` is directly `1`, so on the way back the answers become `2` and then `6`.
 
 ## Example
 
-Brute means the first slow way. Here brute can be a loop, or a recursion that forgets to shrink and never returns. Better means you count the steps. Name the base case first, then one smaller call. Optimal means you name the tight family. For these two problems that is one smaller call, such as `O(n)` calls. Factorial does not need a stored list of every `n`. The digit sum does not need a loop plus an extra stack. Memoization is a later chapter. The win here is a base case you can point at.
+Brute means the first slow approach—here, either a plain loop or a recursion that forgets to shrink and never returns. Better means counting the steps by naming the base case first and making one smaller call. Optimal means naming the tight family, which is `O(n)` calls here: factorial does not need a stored list of every `n`, and digit sum does not need a loop plus an extra stack. Memoization comes in a later chapter; the win here is a base case you can point to clearly.
 
 ### 1. Base case
 
@@ -42,7 +42,7 @@ fact(2) = 2 * fact(1)
 fact(1) = 1
 ```
 
-`fact(1)` is directly `1`. The second line is that. It does not call `fact(0)`, because `n <= 1` catches it first. `fact(0)` would also be `1` in this code, but this `main` does not call it. Both calls are deliberately small.
+`fact(1)` returns `1` directly as the second printed line. It never calls `fact(0)` because `n <= 1` catches `1` first (`fact(0)` would also return `1` in this code, though `main` does not call it).
 
 ```java FactorialDemo.java run
 public class FactorialDemo {
@@ -65,7 +65,7 @@ public class FactorialDemo {
 1
 ```
 
-`fact(5)` is `120`. `fact(1)` is `1`, because the base case returns that. The middle `24` and `6` are not printed. They are answers inside the stack. You have already written them on paper.
+`fact(5)` is `120` and `fact(1)` is `1` because the base case returns `1` directly. The middle values `24` and `6` are not printed—they live inside the stack frames you already traced on paper.
 
 ### 2. The call stack
 
@@ -127,11 +127,11 @@ public class DigitSum {
 9
 ```
 
-The digits of `123` are `1 + 2 + 3`. The sum is `6`. The digit sum of `9` is `9`, because there is one digit and `sum(0)` adds zero. The middle calls are not printed. The output is only the two lines from `main`.
+The digits of `123` are `1 + 2 + 3`, which sums to `6`, while `9` sums to `9` because there is only one digit and `sum(0)` adds zero. The intermediate calls are not printed, so the output is only the two lines from `main`.
 
 ## Dry run
 
-fact(5) waits on fact(4), which waits on fact(3), then fact(2), then fact(1). fact(1) returns 1. Then 2 * 1 is 2, 3 * 2 is 6, 4 * 6 is 24, and 5 * 24 is 120. That is the first line. fact(1) prints 1 and makes no further call. sum(123) adds 3 + sum(12), then 2 + sum(1), then 1 + sum(0). sum(0) is 0, so the way back is 1, then 3, then 6. sum(9) is 9 + sum(0), which prints 9.
+`fact(5)` waits on `fact(4)`, which waits on `fact(3)`, `fact(2)`, and `fact(1)` until `fact(1)` returns `1`. On the way back, `2 * 1 = 2`, `3 * 2 = 6`, `4 * 6 = 24`, and `5 * 24 = 120`, giving the first line, while `fact(1)` prints `1` immediately. `sum(123)` computes `3 + sum(12)`, `2 + sum(1)`, and `1 + sum(0)`, returning `1`, `3`, and `6` as the stack unwinds, while `sum(9)` computes `9 + sum(0)` and prints `9`.
 
 ## Common mistakes
 
@@ -145,7 +145,7 @@ fact(5) waits on fact(4), which waits on fact(3), then fact(2), then fact(1). fa
 - **1. Base case.** The base case is the line that does not call again.
 - **2. The call stack.** The frame remembers its own `n`, and it also remembers what to do after the answer arrives.
 - **3. Digit sum.** Digit sum is the same shape, with a different combine.
-- without a base case, recursion does not stop. Each call asks a smaller question and waits on the stack. In a digit sum the last digit is `% 10` and the rest is `/ 10`.
+- Without a base case, recursion does not stop. Each call asks a smaller question and waits on the stack, and in a digit sum the last digit is `% 10` while the rest is `/ 10`.
 - Read the trace again, including the empty input and the one-item case.
 
 ## Practice

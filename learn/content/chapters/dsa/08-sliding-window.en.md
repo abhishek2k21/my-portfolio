@@ -8,15 +8,15 @@ tags: [sliding-window, substring]
 
 ## Why it matters
 
-There is a long line, and you have to look at a small piece of it. The piece is contiguous. You cannot skip a number in the middle and keep the one beside it. That piece is called a window. On an array it is a subarray. On a string it is a substring. Both have edges: one start, one end. The question is how to move the edges without adding the whole line again from the start.
+Given a long line, you often need to inspect a small contiguous piece without skipping elements in the middle. That piece is a window—a subarray on an array or a substring on a string—and the key question is how to slide its start and end edges without re-summing everything from scratch.
 
-This chapter asks three questions. On a fixed window, how is the first sum built, and how does the next sum slide out of the old sum? When no letter may repeat, how does the start jump forward? How do a fixed window and a grow-shrink window differ, and what do you keep in memory?
+This chapter asks three questions: how a fixed window builds its initial sum and slides in constant time, how a no-repeat window jumps its start edge forward, and how fixed and grow-shrink windows differ in what they keep in memory.
 
 ## Definition
 
-A sliding window is a contiguous segment that moves across the row. A fixed window has a constant length `k`. You add the new right value and subtract the value that just fell off the left. A variable window grows on the right and moves the left forward until the segment is valid again. Both are one pass.
+A sliding window is a contiguous segment moving across a row. A fixed window has a constant length `k`, adding the new right value and subtracting the left value that fell off, whereas a variable window expands on the right and shifts the left forward until valid again—both in a single pass.
 
-A tiny example: the sum of `{2, 1, 5}` is `8`. Slide one slot, drop `2`, and take `1`. The new sum is `7`.
+As a quick example, `{2, 1, 5}` sums to `8`; sliding one slot drops `2` and adds `1`, giving `7`.
 
 :::diagram
 title: A window of size 3 slides once
@@ -27,15 +27,15 @@ lane: 2 | [1 5 1] | 3
 
 ## Example
 
-Brute means the first slow way. Here brute adds every window of length `k` from scratch, about `n` times `k` additions. Better means you count the steps. A fixed window keeps a running sum and updates it in `O(1)` per step. Optimal means you name the tight family, such as `O(n)` time and `O(1)` extra space. The unique-character window is that same optimal family. The left edge jumps to just after the previous copy of the current letter. It does not restart at zero.
+Brute means the first slow approach—summing every `k`-length window from scratch for roughly `n * k` additions. Better means counting the steps by keeping a running sum and updating it in `O(1)` per step. Optimal means naming the tight family, `O(n)` time and `O(1)` extra space, and the unique-character window shares that optimal shape by jumping its left edge past the previous copy of a repeated letter rather than restarting at zero.
 
 ### 1. Fixed size
 
-The width of a fixed window is known in advance. In this program the width is `k`, and the value of `k` is `3`. Three numbers are inside. When a new number arrives from the right, an old number leaves from the left. The width stays `3`.
+A fixed window's width `k` is known in advance—here `k = 3`, so three numbers sit inside at a time, and whenever a new number enters on the right an old one leaves on the left.
 
 #### 1.2 Slide
 
-`7` is not larger than `best`. `best` stays at `8`. `best` changes only when the new sum is strictly larger. On an equal sum the old `best` stays. This program does not need an index, only the largest sum, so an equal sum does not change the print.
+Since `7` is not larger than `best` (`8`), `best` stays `8`—it updates only when the new sum is strictly larger, because this program only needs the maximum sum rather than an index.
 
 ```java WindowSum.java run
 public class WindowSum {
@@ -61,19 +61,19 @@ public class WindowSum {
 9
 ```
 
-There is one line, because the question asks for the largest sum, not a list of windows. On the array `2, 1, 5, 1, 3` and window `3` the three sums are `8`, `7`, and `9`. `9` wins. That is the last window `5, 1, 3`. The first window `8` was the start of best. The middle window `7` could not beat it.
+There is only one output line because the question asks for the largest sum, not a list of windows: on `2, 1, 5, 1, 3` with `k = 3`, the three sums are `8`, `7`, and `9`, so the final window `5, 1, 3` wins with `9`.
 
 ### 2. A moving start
 
-Nobody hands the next window a width `k`. The rule is this: no letter may appear twice inside the substring. The end grows by one at every step. The start stays where it is while the rule holds, and it jumps forward when some letter shows up a second time inside the window.
+For the next window, no fixed width `k` is given—instead, no letter may repeat inside the substring. The end grows by one at every step while the start stays put as long as the rule holds, jumping forward whenever a letter appears a second time inside the window.
 
 #### 2.1 No repeat
 
-The `longest` method returns a length, not the substring itself. The answer for `abca` is `3`. You can say `abc` or you can say `bca`. Both have length `3`. The program does not print letters, only that length. The answer for `bbbb` is `1`. Two `b` characters cannot stay in one window, so the longest safe window is one character.
+The `longest` method returns a length rather than the substring itself: for `abca`, both `abc` and `bca` have length `3`, while for `bbbb` two `b` characters cannot coexist so the longest safe window is `1`.
 
 #### 2.2 Last index of a letter
 
-The method keeps an `int` array, size `26`, named `last`. `Arrays.fill` puts `-1` in every slot. `-1` means this letter has not been seen yet. Filling with zero would be wrong, because index `0` is a real place. `a` can sit there. "Not seen" and "seen at index zero" have to be different. `-1` is a place before the string.
+The method uses a `26`-slot `int` array named `last` filled with `-1` via `Arrays.fill`, meaning "not seen yet." Using `0` instead would be wrong because index `0` is a real position where `'a'` can sit, so `-1` keeps "unseen" distinct from "seen at index zero."
 
 ```java UniqueWindow.java run
 import java.util.Arrays;
@@ -116,7 +116,7 @@ Both programs walk one line. In both, the right edge moves forward. The differen
 
 ## Dry run
 
-The row is {2, 1, 5, 1, 3} and k is 3. The first window 2 + 1 + 5 is 8. Drop 2 and add 1, and the sum is 7. Drop 1 and add 3, and the sum is 9. The best is 9, the only printed line. On abca the window grows to abc, length 3, then the second a pulls the start forward. On bbbb every repeat pulls the start onto the current b, so the best length is 1. The program prints 3, then 1.
+The row is `{2, 1, 5, 1, 3}` with `k = 3`: the first window `2 + 1 + 5` is `8`, dropping `2` and adding `1` gives `7`, and dropping `1` and adding `3` gives `9`, so `best` prints `9`. On `abca`, the window grows to `abc` (length `3`) before the second `a` pulls `start` forward, while on `bbbb` every repeat pulls `start` onto the current `b`, leaving `best = 1` and printing `3` then `1`.
 
 ## Common mistakes
 

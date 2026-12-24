@@ -8,19 +8,17 @@ tags: [two-pointers, pair, palindrome]
 
 ## Why it matters
 
-Do numbers ek line mein hain, aur woh line sorted hai. Chhota left pe. Bada right pe. Seedha tarika har number ko har doosre number se jodna hai. Woh kaam karta hai, lekin same region ko baar baar chhuta hai. Two pointers is kaam ko ek walk bana dete hain. Ek index left end pe hai. Doosra right end pe hai. Dono beech ki taraf aate hain. Har step pe ek index chhoot jaata hai.
+Sorted line mein chhote numbers left par aur bade right par hote hain. Har pair ko jodne wala seedha tarika kaam karta hai, par same hisse ko baar-baar check karta hai—jabki two pointers is kaam ko ek single walk bana dete hain jahan `i` left se aur `j` right se beech ki taraf aate hain aur har step par ek index chhoot jaata hai.
 
-Is chapter mein teen sawal hain. Sorted array pe dono ends se pair ka sum kaise check hota hai? Kaun sa pointer hilta hai? Palindrome pe wahi do ends characters pe kaise lagte hain? Yeh sum wala rule kab toot jaata hai, jab data sorted nahi hota?
+Is chapter mein teen sawal hain: sorted array par dono ends se pair sum kaise check hota hai aur kaun sa pointer hilta hai, palindrome mein wahi do ends characters par kaise lagte hain, aur unsorted data hone par yeh sum rule kab toot jaata hai.
 
-Yahan pointer ka matlab memory address nahi hai. Yahan pointer ek index hai. `i` ek jagah dikhata hai. `j` doosri jagah dikhata hai.
+Yahan pointer ka matlab memory address nahi, balki ek index hai—`i` ek jagah dikhata hai aur `j` doosri jagah.
 
 ## Definition
 
-Two pointers do indexes hain. English term two pointers hai. Woh ek sorted row pe hote hain, ya ek string pe. Aksar ulta ends se shuru hote hain aur ek doosre ki taraf badhte hain.
+Two pointers do indexes hote hain jo sorted row ya string ke opposite ends se shuru hokar ek doosre ki taraf badhte hain. Pair sum mein left index tab right jaata hai jab sum chhota ho aur right index tab left aata hai jab sum bada ho, jabki palindrome check dono ends ke characters milata hai.
 
-Pair sum mein left index tab right jaata hai jab sum chhota ho. Right index tab left jaata hai jab sum bada ho. Palindrome pointer un ends ke characters ko milata hai.
-
-Chhota example: `{1, 2, 4, 7}` aur target `6`. `1 + 7` bada hai, right andar aata hai. `1 + 4` chhota hai, left aage badhta hai. `2 + 4` hit hai.
+Chhota example: `{1, 2, 4, 7}` aur target `6` mein `1 + 7` bada hai to right andar aata hai, `1 + 4` chhota hai to left aage badhta hai, aur `2 + 4` hit ho jaata hai.
 
 :::diagram
 title: Dono siron se target 6
@@ -32,11 +30,11 @@ lane: i = 2 | 4 | j = 4
 
 ## Example
 
-Brute matlab pehla slow tarika. Yahan brute har pair check karta hai. Woh nested loop hai, `O(n²)` sums. Better matlab aap steps gino. Sorted order mein har step ek aisa end phenkta hai jo jawab mein nahi ho sakta. Optimal matlab tight family ka naam, jaise `O(n)` time aur `O(1)` extra space. Palindrome check wahi optimal shape hai. `O(n)` character compares, aur koi extra string nahi.
+Brute matlab pehla slow tarika—yahan nested loop se har pair check karna, jo `O(n²)` sums leta hai. Better matlab steps ginna: sorted order mein har step ek aisa end chhod deta hai jo jawab mein nahi ho sakta. Optimal matlab tight family ka naam bolna, jaise `O(n)` time aur `O(1)` extra space—aur palindrome check bhi bina extra string ke isi `O(n)` shape mein chalta hai.
 
 ### 1. Both ends
 
-Pair sum mein dono pointers array ke do ends se shuru hote hain. Beech ke indexes tab tak chhupe rehte hain jab tak koi end unki taraf na aaye.
+Pair sum mein dono pointers array ke opposite ends se shuru hote hain, aur beech ke indexes tab tak chhupe rehte hain jab tak koi end unki taraf na badhe.
 
 #### 1.2 Which side moves
 
@@ -70,17 +68,17 @@ true
 false
 ```
 
-Pehli line target `6` hai, isliye `true`. Doosri line target `10` hai, isliye `false`. Java `boolean` ko quotes ke bina print karta hai. Array `1, 2, 4, 7` mein pair `2 + 4` hai, aur `10` ka koi pair nahi hai. Agar doosri line `true` aa jaye, to ya to target badal gaya hai, ya array ka order sorted nahi raha. Method khud sort nahi karta.
+Pehli line target `6` (`2 + 4`) ke liye `true` aur doosri line target `10` ke liye `false` print karti hai, aur Java `boolean` ko bina quotes ke dikhata hai. Agar doosri line kabhi `true` aa jaaye, to ya to target badla hai ya array sorted nahi raha—yeh method khud sort nahi karta.
 
 ### 2. Palindrome
 
-Palindrome pe bhi do ends hain. Farq yeh hai ki yahan sum nahi banta. Yahan do characters ki jodi match honi chahiye, aur dono pointers hamesha saath chalte hain.
+Palindrome mein bhi do ends hote hain, par yahan koi sum nahi banta—har pair ke characters match hone chahiye aur dono pointers hamesha ek saath chalte hain.
 
 #### 2.1 Compare chars
 
-Palindrome ka matlab hai string aage se padho ya peeche se, characters same order mein aayein. `level` aage se `l`, `e`, `v`, `e`, `l` hai. Peeche se bhi wahi paanch characters hain. `java` aage se `j` se shuru hoti hai aur peeche se `a` se shuru hoti hai. Pehli jodi hi alag hai.
+Palindrome ka matlab hai string aage aur peeche dono taraf se same padha jaaye: `level` dono taraf se `l, e, v, e, l` hai, jabki `java` aage se `j` aur peeche se `a` par pehli hi check mein fail ho jaata hai.
 
-`i` index `0` se chalta hai. `j` `s.length() - 1` se chalta hai. `charAt` us index ka `char` deta hai. `s.charAt(i) != s.charAt(j)` ka matlab hai yeh do jagah same letter nahi hain. Ek mismatch kaafi hai. Method usi waqt `false` return kar deta hai. Baaki string dekhne se woh mismatch theek nahi hota, isliye aage compare karna bekaar hai.
+`i` index `0` se aur `j` `s.length() - 1` se chalta hai, aur `s.charAt(i) != s.charAt(j)` milte hi method turant `false` return kar deta hai kyunki baaki string dekhne se woh mismatch theek nahi ho sakta.
 
 #### 2.2 Meet in the middle
 
@@ -110,11 +108,11 @@ true
 false
 ```
 
-Pehli line `level` hai, isliye `true`. Doosri line `java` hai, isliye `false`. `level` palindrome hai kyunki uske ends `l` se `l` aur phir `e` se `e` milte hain, aur beech ka `v` akela reh jaata hai. `java` palindrome nahi hai kyunki `j` aur `a` pehli hi check pe alag hain. Dono lines `boolean` hain, pair sum wale program ki tarah. Sawal badal gaya hai, print ka type nahi.
+Pehli line `level` ke liye `true` (jahan `l-l` aur `e-e` match hokar `v` beech mein rehta hai) aur doosri `java` ke liye `false` (`j` aur `a` pehli hi check par alag hain) print karti hai—dono `boolean` values hain, pair-sum program ki tarah.
 
 ## Dry run
 
-Row {1, 2, 4, 7} hai. Target 6 shuru mein 1 + 7 = 8 hai, jo bada hai, isliye right index 4 pe aata hai. Phir 1 + 4 = 5 chhota hai, isliye left index 2 pe aata hai. Phir 2 + 4 = 6, aur method true lautaata hai. Target 10 indexes ke milne se pehle equal sum nahi banata, isliye doosri line false hai. level dono ends se match karta hai aur true print karta hai. java pehli compare pe fail hota hai, j aur a, aur false print karta hai.
+Row `{1, 2, 4, 7}` par target `6` ke liye `1 + 7 = 8` bada hai to right index `4` par aata hai, phir `1 + 4 = 5` chhota hai to left index `2` par aata hai, aur `2 + 4 = 6` milne par `true` lautaata hai. Target `10` indexes ke milne se pehle barabar sum nahi banata, isliye `false` aata hai. `level` dono ends se match hokar `true` print karta hai, jabki `java` pehli check (`j` aur `a`) par fail hokar `false` print karta hai.
 
 ## Common mistakes
 
@@ -128,7 +126,7 @@ Row {1, 2, 4, 7} hai. Target 6 shuru mein 1 + 7 = 8 hai, jo bada hai, isliye rig
 - **1. Both ends.** Pair sum mein dono pointers array ke do ends se shuru hote hain.
 - **2. Palindrome.** Yahan do characters ki jodi match honi chahiye, aur dono pointers hamesha saath chalte hain.
 - **3. When this fails.** Dono ends ka sum tab ek honest walk hai jab aap har step pe yeh keh sako: left pe bacha hua sabse chhota hai, right pe bacha hua sabse bada hai.
-- pair sum ke two pointers tab sahi chalte hain jab array sorted ho. Left tab badhta hai jab sum chhota ho, right tab ghatta hai jab sum bada ho. Palindrome pe dono ends ke characters milte hain, aur ek mismatch poori string ko false kar deta hai.
+- Pair sum ke two pointers tab sahi chalte hain jab array sorted ho: left tab badhta hai jab sum chhota ho aur right tab ghatta hai jab sum bada ho. Palindrome par dono ends ke characters milte hain, aur ek mismatch poori string ko `false` kar deta hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
 
 ## Practice

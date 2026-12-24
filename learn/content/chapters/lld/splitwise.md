@@ -10,35 +10,35 @@ template: concept
 
 ## Why it matters
 
-Jo split bacha hua rupaya chhupa de, woh kisi ke paise kam kar deta hai. `100` ko `3` se divide karne pe har koi `33` nahi le sakta bina ek rupaya bache. Interviewer poochta hai `33` teen baar `100` kyun nahi bante, kaun pay karta hai, aur payer khud ko kyun nahi deta. Asli job mein share aur remainder dono line pe hote hain. Integer bill float se settled nahi hota.
+Jo bill split bacha hua ek rupaya chhupa de, woh hisaab galat kar deta hai—kyunki `100` ko `3` mein baantne par har kisi ko `33` dekar poora bill settle nahi ho sakta. Interviewer aksar poochta hai ki teen baar `33` `100` kyun nahi bante, kisne pay kiya, aur payer khud ko kyun nahi deta. Asli systems mein share aur remainder dono saaf dikhaye jaate hain, aur integer bills ko float se settle nahi kiya jaata.
 
 ## Definition
 
-Equal split har insaan ka share aur bacha hua remainder dono batata hai. Yeh chapter integer rakhta hai. English mein bache hue hisse ko remainder kehte hain. Share `total / people` hai. Remainder `total % people` hai. Dono ka jod wapas total hona chahiye.
+Ek equal integer split har insaan ka share aur bacha hua remainder dono batata hai: `share` `total / people` hota hai, `remainder` `total % people` hota hai, aur `share * people + remainder` hamesha wapas original total ke barabar aana chahiye.
 
-Chhota example: `300` aur `3` pe share `100` hai, remainder `0`. `100` aur `3` pe share `33` hai, remainder `1`. `33` teen baar `99` hai, `100` nahi.
+Chhota example: `300` ko `3` logon mein baantne par share `100` aur remainder `0` milta hai, jabki `100` ko `3` mein baantne par share `33` aur remainder `1` milta hai (kyunki teen baar `33` `99` hota hai, `100` nahi).
 
 ## How it works
 
 ### Integer divide fraction nahi banata
 
-`ShareMath.split` pehle `people <= 0` dekhta hai. True ho to `"no people"` return hota hai. Zero se divide exception hai. Method use chalne hi nahi deta. Sample zero log nahi bhejta. Phir `share = total / people` aur `remainder = total % people`. Dono `int` hain. `300 / 3` `100` hai. `300 % 3` `0` hai. `100 / 3` `33` hai. `100 % 3` `1` hai. Java positive integers pe division zero ki taraf kaat-ti hai. Remainder woh hissa hai jo share mein nahi gaya.
+`ShareMath.split` sabse pehle `people <= 0` check karta hai aur zero ya negative log hone par `"no people"` return karke division-by-zero se bachata hai. Uske baad yeh `int` mein `share = total / people` aur `remainder = total % people` nikalta hai: `300` aur `3` ke liye share `100` aur remainder `0`, jabki `100` aur `3` ke liye share `33` aur remainder `1`. Java integer division mein decimal part truncate kar deta hai, isliye bacha hua hissa remainder mein aa jaata hai.
 
-`33 + 33 + 33` `99` hai. Bacha `1` remainder hai. `share * people + remainder` wapas `100` hota hai. Agar aap remainder print se hata do, kitab `99` dikhati hai aur bill `100` tha. Koi ek rupaya chhup jaata hai. Yeh file remainder report karti hai. Woh yeh nahi chunti ki extra rupaya B ko mile ya C ko. Woh faisla alag rule hai. Chhupana us faisle ko gayab kar deta hai.
+Dekho ki `33 + 33 + 33` `99` banta hai aur bacha hua `1` remainder hai, jisse `share * people + remainder` wapas `100` ho jaata hai. Agar aap remainder print na karein, to `100` ke bill ka hisaab `99` dikhega aur ek rupaya gayab ho jaayega. Yeh method remainder report karta hai par yeh decide nahi karta ki extra rupaya B dega ya C—woh tie-breaking rule alag policy hai.
 
-`double` se `100 / 3.0` `33.333...` banta hai. Paise aise settle nahi hote. Round ka rule alag chapter ka kaam hoga. Yahan `int` isliye hai taaki bacha hua hissa ek number bankar dikhe, chhote se fraction bankar na ghoome.
+`double` (`100 / 3.0 = 33.333...`) use karne se paise seedhe settle nahi hote aur alag rounding rule lagana padta hai, jabki `int` arithmetic bache hue hisse ko ek saaf number ke roop mein dikhata hai.
 
 ### Payer khud ko nahi deta
 
-`GroupBill.settle` uneven bill ko `"uneven "` + total se mana karta hai, jab `total % people != 0`. Even bill `"share "` + `total / people` deta hai. `main` `settle(300, 3)` print karta hai. Woh `share 100` hai. Phir teen lines khud likhta hai: `A paid 300`, `B owes A 100`, `C owes A 100`. Yeh teen lines method ne calculate nahi ki. Kahani is `main` mein fixed hai: A ne poora bill diya, log teen hain, share `100` hai.
+`GroupBill.settle` zyada strict policy rakhta hai: agar `total % people != 0` ho to woh `"uneven " + total` kehkar mana kar deta hai, warna `"share " + (total / people)` return karta hai. `main` mein `settle(300, 3)` `share 100` print karta hai, aur uske baad teen fixed lines (`A paid 300`, `B owes A 100`, `C owes A 100`) dikhati hain ki A ne teen logon ke liye poore `300` diye.
 
-A khud ko nahi deta, kyunki A ne `300` pehle hi pay kar diya. Har insaan ka hissa `100` hai. A ka `100` us `300` ke andar hai. B `100` dena hai. C `100` dena hai. `100 + 100` `200` hai, jo A ko wapas milta hai. A ka apna `100` plus yeh `200` wapas `300` hai. Agar A se phir `100` loge, A do baar pay karega. Sample A ko owes line nahi deta.
+A khud ko `100` isliye nahi deta kyunki A ka apna `100` ka hissa us `300` mein pehle se shamil hai jo A ne bhara tha. B aur C dono A ko `100-100` dete hain (kul `200`), jo A ke apne `100` ke saath milkar wapas `300` ho jaata hai—A se dubara `100` lene par A do baar pay kar dega.
 
-`settle(100, 3)` is file mein chalta nahi. Woh `"uneven 100"` return karta, kyunki `100 % 3` `0` nahi. `GroupBill` adha share nahi deta. `ShareMath` wahi numbers pe share aur remainder dono deta hai. Do policies hain. Ek settle tab tak mana karti hai jab tak bill poora divide na ho. Doosri bacha hua rupaya dikhati hai. Interview mein bolo kaun si policy hai. Dono ko ek method mat banao jo kabhi `uneven` kahe aur kabhi remainder chhupa de.
+Agar `settle(100, 3)` call hota to woh adhura share dene ke bajaye `"uneven 100"` return karta, jabki `ShareMath.split(100, 3)` `share 33` aur `remainder 1` dono deta hai. Yeh do alag policies hain—uneven bill ko rokna ya remainder dikhana—isliye interview mein saaf batao ki aap kaun si policy follow kar rahe ho.
 
 ### Log zero hon to divide mat karo
 
-`people <= 0` dono classes mein pehle hai. `3` sample ka count hai. Negative count bhi divide ko todta hai. Return `"no people"` hai, number nahi. Isse caller ko pata chalta hai ki share `0` isliye nahi aaya kyunki bill `0` tha, balki log hi nahi the. `0` bill aur `3` log alag sawal hai: share `0`, remainder `0`. Woh valid split hai. Sample use nahi chalata. Zero log invalid input hai.
+Dono classes mein `people <= 0` sabse pehle check hota hai kyunki zero ya negative logon mein bill divide nahi ho sakta. `0` ke bajaye `"no people"` return karne se caller ko pata chalta hai ki dikkat zero log hone ki hai, na ki `0` rupaye ke bill ko `3` logon mein baantne ki (jahan share `0` aur remainder `0` ek valid split hota hai).
 
 | | Poora divide | Bacha hua hissa |
 | --- | --- | --- |
