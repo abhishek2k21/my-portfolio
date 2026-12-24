@@ -10,25 +10,25 @@ code: java
 
 ## Why it matters
 
-`java -jar` on a laptop is not a deploy. The next machine needs the same Java, the same port, and the same jar. Without a package you cannot say the next machine will run the same program.
+Running `java -jar` on your laptop is not a deployment. Another machine still needs the right Java version, the right port configuration, and the exact same JAR file—without packaging them together, you cannot guarantee the next machine will run the same program.
 
-An interviewer wants the difference between an image and a jar, and the port from the environment. A jar is the file of classes and libraries. An image is the package that holds the jar and a Java runtime.
+Interviewers ask for the difference between a JAR and a Docker image, as well as how port configuration comes from the environment. A JAR bundles your compiled classes and libraries, whereas an image packages that JAR together with its Java runtime.
 
-Where you'll see this in a real job: one process listens on one port, here `8080`. `PortFromEnv` prints `9090` because it set `server.port`. `ImagePort` prints `8080` and `library ready`. The Learn site workflow runs `docker build`. It does not start the container, so there is no log from inside the image on this page.
+Where you'll see this in a real job: each container process listens on a configured port, such as `8080`. Here, `PortFromEnv` prints `9090` by setting `server.port`, while `ImagePort` prints `8080` and `library ready`. Note that the Learn site CI workflow runs `docker build` to verify the image builds, without starting the container.
 
 ## Definition
 
-Docker packages the app so another machine can run the same image. The image holds the app jar and a Java runtime. A container is one running process of that image. This chapter builds the image. It does not start the container.
+Docker packages an application into an image containing both your app JAR and a Java runtime so another machine can run it identically. A container is a running instance of that image (this chapter builds the image without starting a container).
 
-A tiny example: when `server.port` is `9090`, the process listens there and prints `9090`.
+A tiny example: when `server.port` is set to `9090`, the Spring Boot process listens on that port and prints `9090`.
 
 ## How it works
 
 ### The port
 
-Spring reads `server.port`. The environment variable `SERVER_PORT` is that same property, with an underscore. A sample cannot change its own environment later, so `PortFromEnv` sets `server.port` directly and prints `local.server.port` as `9090`. `ImagePort` sets `8080`, the number the Dockerfile stores as `ENV SERVER_PORT=8080`, and then writes `library ready`. Neither program runs inside the image. They show that Boot uses the property the image would set.
+Spring Boot reads `server.port`, which maps directly to the `SERVER_PORT` environment variable. Because a running Java sample cannot alter its own process environment afterward, `PortFromEnv` sets `server.port` to `9090` directly and prints `local.server.port`, while `ImagePort` sets `8080` (matching `ENV SERVER_PORT=8080` in the Dockerfile) and prints `library ready`. Neither program runs inside Docker—they demonstrate that Boot reads the same property the container image sets.
 
-This is the Dockerfile, and it is the file CI builds:
+This is the Dockerfile that CI builds:
 
 ```dockerfile
 FROM eclipse-temurin:21-jre
@@ -39,13 +39,13 @@ EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 ```
 
-`FROM eclipse-temurin:21-jre` is a Java 21 runtime, not a compiler. A runtime runs the program. It does not compile source. `COPY` takes the repackaged Boot jar from `target` after `mvn package`. The file name is `spring-library-jpa-0.0.1-SNAPSHOT.jar`. `EXPOSE 8080` is a note, not a bind. A note tells Docker which port the process intends to listen on. A bind is the process actually listening. `ENTRYPOINT` is `java -jar`. The workflow runs `./mvnw -s .mvn/settings.xml -q -DskipTests package`, then `docker build -t learn-library:chapter .` The context is `learn/projects/spring-library-jpa`. The tag `learn-library:chapter` is the name of that build.
+`FROM eclipse-temurin:21-jre` uses a Java 21 runtime (JRE) rather than a full compiler (JDK), because the container only needs to run the app, not compile source code. `COPY` pulls the repackaged Boot JAR (`spring-library-jpa-0.0.1-SNAPSHOT.jar`) from `target` after `mvn package`. `EXPOSE 8080` is documentation for Docker indicating which port the process intends to use, not an actual port publish. `ENTRYPOINT` runs `java -jar /app/app.jar`. In CI, the workflow runs `./mvnw -s .mvn/settings.xml -q -DskipTests package` followed by `docker build -t learn-library:chapter .` from `learn/projects/spring-library-jpa`.
 
 ### What was verified
 
-Docker was not installed on the machine where this chapter was written. The GitHub Learn site workflow, on ubuntu-24.04, runs `docker build`. That builds the image. It does not run `docker run`. So no container log, and no health call from inside the image, is output on this page. What ran here are the two Java programs, and the Maven package step runs in CI before the image build. If that build step fails, the image was not built. This page does not claim the container printed `library ready`. `ImagePort` is this process, not the image.
+Because Docker was not installed on the authoring machine, the GitHub Learn workflow on `ubuntu-24.04` runs `docker build` (without `docker run`), so no container logs or in-container health checks appear on this page. What actually ran here are the two Java programs alongside the Maven package step in CI—if the package step fails, no image is built. This page does not claim a running container printed `library ready`; `ImagePort` runs in this JVM process, not inside Docker.
 
-A jar runs when the machine has a JDK. A JDK includes a compiler. An image brings its own JRE, so the host does not need a JDK. A JRE is only the runtime that runs the program. The image is larger. The jar is smaller. The code in both is the same Boot app.
+A standalone JAR runs only when the host machine already has a compatible JDK installed, whereas a Docker image brings its own JRE so the host only needs Docker. The image is larger on disk while the JAR is smaller, though both run the exact same Spring Boot code.
 
 | | jar | image |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ A jar runs when the machine has a JDK. A JDK includes a compiler. An image bring
 | Speed or memory | A small file, the host JVM | Larger layers, its own JRE |
 | Common pitfall | Running it on the wrong JDK | Treating `EXPOSE` as a published port |
 
-Which one should you pick? An image for the next machine, so the JRE version stays locked. A jar is enough for a local test. This course's CI builds the image and does not start it. The port contract is `9090` and `8080` in these programs.
+Which one should you pick? Use a Docker image when deploying to another machine so the JRE version stays locked, and use a plain JAR for quick local runs. In these examples, the port contract is `9090` and `8080`.
 
 ## Example
 

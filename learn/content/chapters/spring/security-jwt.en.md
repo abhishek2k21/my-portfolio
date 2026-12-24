@@ -10,37 +10,37 @@ code: java
 
 ## Why it matters
 
-The API is still open. Anyone can POST. A write has to know who you are before it runs, and then whether you may do that write. Without the check, every caller can change a row.
+Right now, the API is completely open so anyone can send a `POST` request. Before modifying data, the server needs to know who you are and whether you are allowed to make that change—otherwise any caller can overwrite any row.
 
-An interviewer separates authentication from authorization, then wants a signed token and a `401` when the token is missing. Authentication asks who you are. Authorization asks whether you may do this action.
+Interviewers expect you to separate authentication from authorization, issue a signed token on login, and return `401` when the token is missing or invalid. Authentication asks who you are, while authorization asks what you are allowed to do.
 
-Where you'll see this in a real job: a login runs first, and the write runs after it. The password and the signing key are not printed. `JwtMiss` returns `401` three times. `JwtPass` returns `401`, then login `200`, then `/desk` `200` and the subject `Meera`.
+Where you'll see this in a real job: a user logs in first and then sends the returned token with every write request, without ever exposing passwords or signing keys in logs. Here, `JwtMiss` returns `401` three times, while `JwtPass` shows an unauthenticated `401`, a `200` login, and a `200` response from `/desk` with the subject `Meera`.
 
 ## Definition
 
-A JWT is a signed token the client sends back so the server knows who they are. Signed means the token carries a signature made with a key. The server checks that signature. It does not store a memory of the login.
+A JWT (JSON Web Token) is a signed token that the client sends back on each request so the server can verify who they are. Because the token carries a cryptographic signature created with a secret key, the server only checks the signature rather than storing login state in memory.
 
-A tiny example: GET `/desk` with no header is `401`. After a real login, that same GET returns the subject `Meera`.
+A tiny example: `GET /desk` with no header returns `401`, whereas after a valid login, that same `GET` returns the subject `Meera`.
 
 ## How it works
 
 ### Two questions
 
-If the login name is `Meera` and the password is `desk-40`, the server builds a token. That is authentication. A wrong password returns `401` and no token. `401` means the caller was not identified. That is the second line of `JwtMiss`. After a token exists, `/desk` runs only when the signature checks. That is authorization: a request with no token does not enter. There is one role here, logged-in. A second role, such as only one user changing a fee, is a later rule. This chapter's contract is the status and the subject.
+When a client logs in with username `Meera` and password `desk-40`, the server issues a token—that step is authentication. A wrong password returns `401` with no token because the caller could not be identified (as shown on the second line of `JwtMiss`). Once a token exists, `/desk` only runs if the token's signature is valid—that step is authorization, ensuring requests without a valid token are blocked. This sample has a single logged-in role; finer rules like allowing only specific users to update fees come later, while this chapter locks down the status codes and the subject.
 
-The `SecurityFilterChain` is a bean. A bean is the object Spring creates. CSRF is off, because this is a JSON API, not a browser form. CSRF is the check that stops another site's form from using your login. The session policy is `STATELESS`. A session means the server remembers the login. `STATELESS` means it does not. Each request carries its own token. `/login` is `permitAll`, so it can run with no token. Everything else is `authenticated`. `oauth2ResourceServer` reads the JWT. The decoder uses the same key as the encoder.
+The `SecurityFilterChain` bean configures these rules. CSRF protection is disabled because this is a stateless JSON API rather than a browser form (CSRF stops another website's form from reusing your browser login). The session policy is `STATELESS`, meaning the server stores no login session and every request must carry its own token. `/login` is marked `permitAll` so callers can authenticate without a token, while all other endpoints require `authenticated`, and `oauth2ResourceServer` decodes incoming JWTs using the same key that signed them.
 
 ### The token
 
-The key is a sample string, long enough for `HmacSHA256`. `HmacSHA256` is the way the key builds the signature. The key is not written to `System.out`. `JwtGateTest` asserts that the login body does not contain the key text, and that the token has two dots. Two dots mean three parts: header, payload, and signature. The header names the type. The payload holds the claims, such as the subject. The signature is the check.
+The signing key is a sample string long enough for `HmacSHA256`, the algorithm used to sign the token, and it is never printed to `System.out`. `JwtGateTest` verifies that the login response body never leaks the key text and that the generated token contains two dots—separating its three parts: header (token type), payload (claims such as the subject), and signature (the verification check).
 
-`JwtPass` does not print the token, because `iat` changes on every run. `iat` is the time the token was built. The program prints the subject. `@AuthenticationPrincipal Jwt` and `getSubject()` return `Meera`, the name the login put in the claim.
+`JwtPass` does not print the raw token because its `iat` (issued-at timestamp) changes on every run. Instead, it prints the subject extracted via `@AuthenticationPrincipal Jwt` and `getSubject()`, which returns `Meera` from the login claim.
 
-With no `Authorization` header, the filter returns `401` before the controller runs. `Bearer not-a-token` is also `401`, because the signature does not verify. `Bearer` is the word that comes before the token in the header. `JwtMiss` prints only the three statuses, not the bodies, so Boot's error text does not become the contract.
+When a request arrives with no `Authorization` header, the security filter returns `401` before the controller ever runs. Sending `Bearer not-a-token` also returns `401` because signature verification fails (`Bearer` is the prefix placed before the token in the header). `JwtMiss` prints only the three status codes without bodies so Spring Boot's default error text does not become part of the contract.
 
-The resource-server starter is on the classpath, so Boot does not invent a random user password and write it to stdout. The sample checks the user itself. The database properties are in this file because this module also has JPA. This chapter does not read a row. The H2 properties let the context start. H2 is a small database in memory.
+Because the resource-server starter is on the classpath and our security configuration handles auth directly, Spring Boot does not generate a random user password in stdout. The H2 database properties remain in this file only because the module includes JPA and needs them to boot the context—no database rows are read in this chapter.
 
-Maven runs `JwtGateTest` on the same two paths: three `401`s, and a signed token whose subject is `Meera`. The test does not print the secret.
+Maven runs `JwtGateTest` over the same two flows: three `401` failures, and a signed token whose subject is `Meera`, without ever printing the secret.
 
 | | Session | JWT |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ Maven runs `JwtGateTest` on the same two paths: three `401`s, and a signed token
 | Speed or memory | A session store for each login | Verify the token, store nothing, but the token is long |
 | Common pitfall | The next machine does not know the session | Printing the key, or locking `iat` in a test |
 
-Which one should you pick? JWT for this API, because the next instance can verify with the same key. A session when one process hands a browser a cookie. The session here is off. The key is a sample, not a production secret. Load a real one from the environment, and do not print it in the chapter.
+Which one should you pick? Use JWT for this API so any server instance can verify tokens with the same key, and use sessions when a single server hands cookies to a browser. Here, sessions are off and the signing key is just a sample—in production, always load the real secret from an environment variable and never print it.
 
 ## Example
 

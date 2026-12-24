@@ -10,35 +10,35 @@ template: concept
 
 ## Why it matters
 
-When order and pay share one process, a stuck pay can stall order as well. A separate app owns its data and talks to the other app over HTTP. Without a timeout that call can hang for a long time. An interviewer asks how a private database, a gateway, and a retry differ. Where you'll see this in a real job, order returns JSON `placed`, pay returns JSON `paid`, and a failure stops the retry after three attempts.
+When the order and pay services share a single process, a slow or stuck payment can stall order creation as well. Splitting them into separate apps lets each own its own data and communicate over HTTP, though without a timeout that HTTP call can hang indefinitely. Interviewers ask how a private database, an API gateway, and a bounded retry work together. Where you'll see this in a real job: the order service returns JSON `placed`, the pay service returns JSON `paid`, and a failing call stops retrying after three attempts.
 
 ## Definition
 
-A microservice is an app that does one job, keeps that job's data itself, and talks to another app over the network. In English it is called a microservice. A monolith is one app in which the order and pay methods live in the same process. Here the shared boundary is the HTTP call. Order does not run SQL on pay's table.
+A microservice is an independent application that handles one focused job, owns that job's data, and communicates with other services over the network. By contrast, a monolith is a single application where order and pay logic run in the same process. Here, the boundary between services is the HTTP call—the order service never runs SQL directly against the pay service's table.
 
-A small example: the order endpoint returns `{"orderId":"order-12","status":"placed"}`. The pay endpoint returns `{"orderId":"order-12","status":"paid"}`.
+A small example: the order endpoint returns `{"orderId":"order-12","status":"placed"}`, while the pay endpoint returns `{"orderId":"order-12","status":"paid"}`.
 
 ## How it works
 
 ### Each service owns its data
 
-In a monolith, order and pay are methods of one process and often share one database. If pay stalls, that same process can stall order. In a microservice the order app keeps only orders. The pay app keeps only charges. The order database holds order rows. The pay database holds charge rows. Neither runs `INSERT` on the other's table.
+In a monolith, order and pay are methods inside one process and usually share a single database, so if pay stalls, the whole process can stall order too. In a microservice architecture, the order app stores only orders in its own database and the pay app stores only charges in its own database—neither ever runs `INSERT` on the other's tables.
 
-A shared database is a poor owner because a column change in pay can break a query in order. Two processes and one owner of the data make the boundary blurry. The network call should remain the shared line. Order writes its own row with `placed`. Pay writes its own row with `paid`. A small JSON body travels between them. No method builds `placed` or `paid` with only `println`. That text is the body of an endpoint.
+Sharing one database across services creates tight coupling because a column change in pay can silently break a query in order. Keeping the network call as the only shared boundary lets order write `placed` to its own row and pay write `paid` to its own row, passing a small JSON payload between them.
 
-An API gateway is one front door. The client does not remember five hosts. It calls the gateway, and the gateway forwards the request to order or to pay. The gateway does not own the order rows. It routes. The data stays with the service that writes it. A second front door leaves the client unsure which door is the real one.
+An API gateway acts as a single front door so clients do not have to track five different hostnames. The client calls the gateway, which routes the request to order or pay; the gateway never owns the data itself, leaving each service responsible for its own rows.
 
 ### Connect timeout and read timeout are different
 
-`SimpleClientHttpRequestFactory` holds both waits. `setConnectTimeout(Duration.ofMillis(200))` is the wait for the socket to open. If pay's host does not accept, the call fails at 200 milliseconds instead of hanging. `setReadTimeout(Duration.ofMillis(500))` is the wait for the response bytes, after the connection. If pay accepts the socket and then sends no body, the call fails at 500 milliseconds. Do not fold them into one number. A connect failure means the peer was never reached. A read failure means the peer was reached and the answer stayed incomplete.
+`SimpleClientHttpRequestFactory` configures both wait limits separately. `setConnectTimeout(Duration.ofMillis(200))` caps how long the client waits for the TCP socket to open—if pay's host does not accept connections, the call fails at 200 ms instead of hanging. `setReadTimeout(Duration.ofMillis(500))` caps how long the client waits for response bytes after connecting—if pay accepts the socket but never sends a body, the call fails at 500 ms. Keeping them separate tells you whether the peer was unreachable (connect failure) or reached but too slow to respond (read failure).
 
-`RestClient.builder()` sets the base URL `http://pay.internal` and `requestFactory(factory)` applies these waits. Order sends the charge with `post().uri("/charges")`. `retrieve().body(String.class)` returns pay's JSON text. Spring Boot 3 keeps this `RestClient` in its web stack. A `FeignClient` can write the same HTTP call. The code in this chapter is `RestClient`, because the timeout sits directly on the factory.
+`RestClient.builder()` sets the base URL `http://pay.internal` and applies `requestFactory(factory)`. Order sends the charge with `post().uri("/charges")` and reads pay's JSON text with `retrieve().body(String.class)`. Spring Boot 3 includes `RestClient` in its web stack; while `FeignClient` can make the same HTTP call, this chapter uses `RestClient` because the timeout configuration sits directly on the factory.
 
 ### A blind while makes the outage worse
 
-If pay is already failing and order calls it again at once from a `while`, every failure drops more load on that same pay. The extra load makes the outage worse. The service that cannot keep up receives still more requests. The loop has no maximum, so a growing number of callers presses pay harder.
+If pay is already failing and order immediately retries inside an unbounded `while` loop, every failure piles even more load onto the struggling service, turning a small hiccup into a full outage as more callers pile up.
 
-The usual practice is a bounded retry with exponential backoff. `RetryConfig.custom().maxAttempts(3)` stops after three tries. The first call counts as an attempt. `intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))` starts the wait at 200 milliseconds and grows it with multiplier 2. The wait sits between tries, unlike an immediate `while`. Jitter shifts that wait a little earlier or later so the retries of many callers do not land on the same instant. Landing together gives pay another spike. Jitter spreads that spike out.
+The standard solution is a bounded retry with exponential backoff. `RetryConfig.custom().maxAttempts(3)` stops after three tries (counting the initial call as attempt one), and `intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))` starts the delay at 200 ms and doubles it on each retry. Adding jitter shifts each wait slightly earlier or later so retries from many callers spread out instead of hitting pay in another synchronized spike.
 
 | | Monolith | Microservice |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ The usual practice is a bounded retry with exponential backoff. `RetryConfig.cus
 | Speed or memory | A call inside the process | Network, timeouts of 200 and 500 ms |
 | Common pitfall | A stuck pay stalls order too | A blind `while` adds load on pay |
 
-Choose a microservice when you need a separate release, because each app owns its data and the call stops at a timeout and at three attempts.
+Choose a microservice when you need independent releases, because each app owns its data and outbound calls are bounded by timeouts and three retry attempts.
 
 This page does not start a server.
 

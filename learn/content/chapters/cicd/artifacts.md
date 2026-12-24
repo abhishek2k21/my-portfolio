@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Archive ke bina agli stage ke paas wahi bytes nahi rehti, aur deploy machine dubara compile karke alag file bana sakti hai. Aap test wali jar aur ship wali jar ko alag kar dete ho. Asli job mein build ek baar hoti hai, phir wahi artifact aage jaata hai. Interviewer archive path, empty match, aur fingerprint poochta hai. Yeh chapter woh saved file sikhata hai. Jenkins yahan start nahi hota.
+Archive ke bina agli stage ke paas wahi bytes nahi rehti, aur deploy machine dubara compile karke alag file bana sakti hai. Isse test wali jar aur deploy hone wali jar alag-alag ho jaati hain. Asli job mein build ek baar hoti hai, aur phir wahi artifact aage jaata hai. Interviewer aksar archive path, empty match, aur fingerprint ke baare mein poochta hai. Yeh chapter usi saved file ke baare mein sikhata hai; Jenkins yahan start nahi hota.
 
 ## Definition
 
-Artifact woh file hai jo pipeline banati hai aur save karti hai, taaki baad wala step ya koi insaan wahi bytes download kar sake. English mein isse artifact kehte hain. Jar, zip, ya test report artifact ho sakte hain. Yeh source code nahi hai. Source git mein rehta hai. Artifact ek build number se juda hota hai.
+Artifact woh file hai jo pipeline banati aur save karti hai, taaki baad wala step ya koi insaan wahi bytes download kar sake. Jar, zip, ya test report artifact ho sakte hain. Yeh source code nahi hai, kyunki source git mein rehta hai; artifact ek specific build number se juda hota hai.
 
-Chhota example `build/app.txt` hai. `sh` pehle directory banata hai aur usme `demo` likhta hai. `archiveArtifacts` us path ko save karta hai, aur `fingerprint: true` file ka checksum record karta hai. Yeh text asli jar nahi hai. Pattern dikhane ke liye hai. Koi customer data is file mein nahi hai.
+Iska chhota example `build/app.txt` hai, jahan `sh` pehle directory banata hai aur usme `demo` likhta hai. `archiveArtifacts` us path ko save karta hai, aur `fingerprint: true` file ka checksum record karta hai. Yeh text file asli jar nahi hai, balki sirf pattern dikhane ke liye hai, aur isme koi customer data nahi hai.
 
 ## How it works
 
 ### Bytes save hoti hain, folder ki kahani nahi
 
-Log yeh nahi kehta ki aapne kaam kar liya. Saved file kehti hai. Pipeline ke end pe koi jar, zip, ya report archive nahi hoti to agli stage ke paas rakhne ko kuch nahi hota. Demo order service mein `app.txt` wahi receipt hai jo aage jayegi. Source ko artifact mat bolo. Source badalta rehta hai. Artifact us build ka product hai. Do builds do alag files ho sakti hain chahe git sha same ho, agar beech mein tool ka version badal gaya ho. Isliye file ko build se jod kar rakho.
+Sirf log dekh kar kaam poora nahi maana jaata; saved file hi asli saboot hoti hai. Agar pipeline ke end pe koi jar, zip, ya report archive nahi hoti, to agli stage ke paas rakhne ko kuch nahi hota. Demo order service mein `app.txt` wahi receipt hai jo aage jayegi. Source ko artifact mat bolo, kyunki source badalta rehta hai, jabki artifact us build ka product hai. Agar beech mein tool ka version badal gaya ho, to same git sha par bhi do builds alag-alag files bana sakti hain, isliye file ko build se jod kar rakho.
 
-Sahi aadat yeh hai: ek baar build karo, artifact save karo, aur deploy wahi file use kare. Production machine pe dubara compile mat karo. Dubara compile karoge to test wali file aur ship wali file alag ho sakti hain. Aap maan loge ki tests ne yahi bytes dekhi thi. Unhone doosri file dekhi. Yeh rule simple hai, aur isse release ka bada bhed rukta hai.
+Sahi aadat yeh hai: ek baar build karo, artifact save karo, aur deploy wahi file use kare. Production machine pe dubara compile mat karo, kyunki dubara compile karne se test wali file aur ship wali file alag ho sakti hain. Aap maan loge ki tests ne yahi bytes check ki thi, jabki tests ne doosri file dekhi thi. Yeh rule simple hai, aur isse release ki badi galtiyan rukti hain.
 
 ### archiveArtifacts path maangta hai
 
-`archiveArtifacts artifacts: 'build/app.txt'` Jenkins ko workspace ke andar woh relative path archive karne ko kehta hai. Galat folder likhoge to step ko file nahi milegi. Default yeh hai ki koi match na ho to build fail ho. Yeh acchi gate hai. Khali pattern ko chup chaap success mat banana. Pattern itna chauda mat rakho ki logs aur keys bhi aa jayein. Ek jar ya ek report kaafi hai. Poora home directory mat archive kar dena.
+`archiveArtifacts artifacts: 'build/app.txt'` Jenkins ko workspace ke andar woh relative path archive karne ko kehta hai. Galat folder likhoge to step ko file nahi milegi, aur default yeh hai ki koi match na ho to build fail ho. Yeh ek accha gate hai, isliye khali pattern ko chup-chaap success mat banana. Pattern itna chauda bhi mat rakho ki logs aur keys bhi aa jayein—ek jar ya ek report kaafi hai, poora home directory kabhi archive mat karna.
 
-`sh 'mkdir -p build && echo demo > build/app.txt'` pehle directory banata hai, phir ek line likhta hai. Yeh demo bytes hain. Echo ke baad archive isliye hai taaki file exist kare. Ulta order archive ko khali chhod deta hai. Dono lines ek hi Package stage mein hain, taaki beech mein koi aur stage file ko na hata de. Path `build/app.txt` dono jagah match hona chahiye.
+`sh 'mkdir -p build && echo demo > build/app.txt'` pehle directory banata hai, phir demo bytes ki ek line likhta hai. Echo ke baad archive isliye hai taaki file exist kare, kyunki ulta order archive ko khali chhod deta hai. Dono lines ek hi Package stage mein hain taaki beech mein koi aur stage file ko na hata de, aur path `build/app.txt` dono jagah match hona chahiye.
 
 ### Fingerprint checksum hai
 
-`fingerprint: true` Jenkins se kehta hai ki file ka checksum record karo. Baad mein yeh dikhta hai ki yeh bytes kis build se aayi. Yeh deploy nahi hai. Yeh identity hai. Bina fingerprint ke bhi archive ho sakta hai, lekin track karna mushkil hota hai. Checksum secret nahi hai. Woh file ke contents ka hash hai, password nahi. Sample file mein sirf shabd `demo` hai. Apni asli jar ka hash bhi build log mein aa sakta hai. Secret us hash mein mat chhupana. Secret file mein hona hi nahi chahiye.
+`fingerprint: true` Jenkins se kehta hai ki file ka checksum record karo, taaki baad mein dikhe ki yeh bytes kis build se aayi. Yeh deploy nahi hai; yeh file ki identity hai. Bina fingerprint ke bhi archive ho sakta hai, lekin track karna mushkil hota hai. Checksum secret nahi hai—woh file ke contents ka hash hai, password nahi. Sample file mein sirf shabd `demo` hai, jabki asli jar ka hash bhi build log mein aa sakta hai, isliye secret file mein hona hi nahi chahiye.
 
 Artifact mein password file, private key, ya customer export mat daalna. Archive aksar team download kar sakti hai. Jo bhi pattern mein aa gaya woh save ho jaata hai. Test report ko rakhna useful hai, kyunki log scroll mein detail kho jaati hai. Report mein bhi sensitive line aa sakti hai agar test ne use print kiya. Pehle tests ko secret print karne se roko, phir report archive karo.
 
@@ -52,7 +52,7 @@ Tested file ko archive karke wahi bytes deploy karo, kyunki doosri compile alag 
 
 Pattern `build/libs/*.jar` jaisa ho sakta hai jab apni repo mein asli jar bane. Jab tak pattern ek bhi file se match na kare, archive step fail hona chahiye. Sample ki `app.txt` chhoti hai taaki idea dikhe. Asli jar badi hogi. Sirf wahi file pattern mein aani chahiye jo deploy karni hai, sources nahi. Storage ka sawal alag hai. Use ignore mat karo, lekin pehle sahi file chuno.
 
-Agar archive fail ho to pehle path check karo. File bani ya nahi, yeh `sh` ki exit se pata chalega. Phir pattern. Fingerprint tab sochna jab archive green ho. Pehle file ka hona zaroori hai. Yeh page ne shell agent pe nahi chalayi. Example output padhne ke liye hai. Account id aur asli bucket name is file mein nahi hain.
+Agar archive fail ho to pehle path check karo—file bani ya nahi, yeh `sh` ke exit se pata chalega—aur phir pattern dekho. Fingerprint tab sochna jab archive green ho, kyunki pehle file ka hona zaroori hai. Is page ne agent par shell nahi chalaya hai, aur example output sirf padhne ke liye hai; account id aur asli bucket name is file mein nahi hain.
 
 ## Example
 

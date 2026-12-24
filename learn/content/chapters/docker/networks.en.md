@@ -10,41 +10,39 @@ template: concept
 
 ## Why it matters
 
-Join two containers through `localhost` and each one asks itself, not the other, and the app fails on the connection. An interviewer asks about a user-defined bridge, publish, and the mistake of copying an IP. Where you'll see this in a real job is the web published on loopback and the database left reachable only by name. Could not resolve host, connection refused, and timeout are three different faults. This chapter is that DNS and that publish.
+If you connect two containers using `localhost`, each container ends up talking to itself instead of the other, and your app fails to connect. In interviews, you will be asked about user-defined bridges, port publishing, and why copying container IPs is a mistake. Where you'll see this in a real job is publishing the web service on loopback while keeping the database reachable only by service name. Knowing the difference between "could not resolve host," "connection refused," and a timeout helps you diagnose three distinct network faults. This chapter explains container DNS and port publishing.
 
 ## Definition
 
-A Docker network places containers on a bridge and gives them addresses. The English term is user-defined bridge when you create it with `docker network create`. On that network the container's `--name` becomes a DNS name. A container named `api` is reached as `http://api:8080` from another container, when both are on the same network. That is not the host port. That is a name between containers.
+A Docker network places containers on a shared virtual bridge and assigns them addresses. The English term is user-defined bridge when you create one with `docker network create`. On that network, each container's `--name` acts as a DNS name, so a container named `api` can be reached at `http://api:8080` from another container on the same network—using the container's internal port, not the host port.
 
-A tiny example: `docker network create demo-net`, then `--network demo-net` on both `docker run` lines. The laptop does not know those names. The laptop needs `-p`.
+For example, you run `docker network create demo-net` and pass `--network demo-net` to both `docker run` commands. Your laptop does not resolve those internal names; your laptop reaches containers through `-p`.
 
 ## How it works
 
 ### The default bridge and a user-defined one
 
-Each container gets its own network namespace by default. Inside it, `localhost` is only that container. Another container is not reached through `localhost`. The old default bridge does not give DNS by name. Old tutorials used `--link`. That is legacy. In new code use a user-defined network. `docker network create demo-net` creates a bridge. Give both containers `--network demo-net`. Then the name `api` works from inside `web`, when `api` is listening. Do not memorize the IP. The IP can change when the container is recreated. The name stays. Do not write an IP in config. Write the name.
+Every container gets its own network namespace by default, where `localhost` refers strictly to that single container rather than any sibling container. The legacy default `bridge` network does not provide automatic DNS resolution by container name (older tutorials used `--link`, which is deprecated), so always create a user-defined network instead. Running `docker network create demo-net` creates a bridge, and attaching both containers with `--network demo-net` lets `web` reach `api` by name whenever `api` is listening. Never hardcode a container's IP in config, because IPs change whenever a container is recreated, whereas the name stays stable.
 
-Without `--name` the DNS name is random, so set a name. The name must be unique on that network. Two containers with the same `--name` error. DNS exists only inside that network. Your laptop does not know the names on `demo-net`, so do not use one URL for both a container and the host. `docker network ls` lists every network. The default named `bridge` is separate from `demo-net`.
+Without `--name`, Docker assigns a random name, so always set an explicit, unique `--name` on that network. Remember that internal DNS works only inside `demo-net`—your laptop cannot resolve `http://api:8080`, so do not share one URL between container-to-container calls and host browser calls. `docker network ls` lists all networks, showing both the default `bridge` and your `demo-net`.
 
-`curl http://localhost:8080` inside `web` asks `web` itself. If `api` is another container, the URL should be `http://api:8080`, on the port `api` listens on inside. That port is not the host side of `-p`. `-p 8080:80` means host `8080` and container `80`. A container calls another container on the inside port. A test from the host, `curl http://127.0.0.1:8080`, uses the published mapping. `docker exec` is the inside test. A curl on the laptop is the outside test. The two fail for different reasons.
+Running `curl http://localhost:8080` inside `web` queries `web` itself; to call `api`, use `http://api:8080` on the port `api` listens on internally, not the host side of `-p` (in `-p 8080:80`, host `8080` maps to container `80`). A host test such as `curl http://127.0.0.1:8080` goes through the published host mapping, whereas `docker exec` tests from inside the network, and the two fail for very different reasons.
 
 ### Publish, host, and none
 
-`-p 8080:80` can open `8080` on many interfaces. Other machines on the laptop's network can arrive if nothing blocks them. `-p 127.0.0.1:8080:80` opens only that machine's loopback. Loopback is safer for a demo. Publish works only when something inside the container is listening on that port. If the process binds `127.0.0.1` inside the container, publish looks broken from outside, because publish arrives on the container's interface, not on its `localhost`. The app should listen on `0.0.0.0` inside the container. That is the same idea as an earlier network chapter, now inside a separate namespace.
+Passing `-p 8080:80` binds port `8080` on all host interfaces (`0.0.0.0`), meaning other machines on your local network could reach it unless blocked. Using `-p 127.0.0.1:8080:80` binds only to your machine's loopback interface, which is much safer for local demos. Publishing only works if the process inside the container listens on `0.0.0.0`—if the app binds to `127.0.0.1` inside the container, external requests arriving via `-p` will fail because they enter through the container's network interface, not its loopback.
 
-`--network host` does not give the container its own IP. It shares the host's ports. `-p` means nothing. Two containers cannot listen on the same port. Isolation is weaker. This is true on the Linux Docker Engine. Docker Desktop can differ, because it runs through a VM. In an interview, say host network only when you mean to drop isolation. `none` is for a container that needs no network, such as a batch job that only reads files.
+With `--network host`, the container shares the host's network stack directly instead of getting its own IP, so `-p` has no effect, two containers cannot bind the same port, and network isolation is dropped (note that on Docker Desktop this behaves differently than on Linux Engine because of the underlying VM). Use `--network host` only when you intentionally want to drop isolation, and use `--network none` for batch jobs that need no network at all.
 
-An internal network does not open to the outside. Put the database there: `api` sees it by name, and the laptop does not. Publish only the web container. Do not put `-p` on the database, unless you need one look from the host. Then publish on `127.0.0.1`, not on `0.0.0.0`. Do not leave a demo password on a public port. This is local safety.
+An internal network keeps the database unexposed to the host: `api` reaches it by name, while your laptop cannot connect directly. Publish only the web container, and avoid putting `-p` on a database unless you temporarily need to inspect it on `127.0.0.1` (never on `0.0.0.0` with a `demo` password).
 
 ### Three errors and an unstable IP
 
-`docker network inspect demo-net` lists the containers. If `api` is missing from the list, it is not on the network. `docker network connect demo-net api` can attach it later. Writing `--network` on the new run is clearer, so a script does not forget. Do not copy an IP from inspect into config.
+`docker network inspect demo-net` lists every container attached to that network. If `api` is missing, you can attach it with `docker network connect demo-net api`, though passing `--network` in your `docker run` script is cleaner. Never copy an IP from `inspect` into your config.
 
-Could not resolve host means the name is not on this network. Connection refused means the name resolved and nothing is listening on that port. A timeout means there is no path, or the network is wrong. Those three messages differ. Write down where the test ran: inside, or on the host.
+Three common errors point to three different causes: "Could not resolve host" means the name is not on this network; "Connection refused" means the name resolved, but nothing is listening on that port; and a timeout means there is no route or the network is misconfigured. Always note whether you ran the test inside a container or on the host.
 
-People copy an IP from inspect into config. On the next start the IP changes and the app breaks. Keep env `API_BASE=http://api:8080`. That name travels with the network. Baking an IP into the image is two mistakes at once: an address in a layer, and an unstable address. Use runtime `-e`. A restart policy can start the container again after a crash. It does not make the IP stable. The name is the stable identifier. The IP is not.
-
-Remove `demo-net` only when no container is attached. Do not remove the default `bridge`. No company subnet is invented here.
+Copying an IP from `inspect` breaks as soon as the container is recreated with a new IP. Instead, pass `API_BASE=http://api:8080` at runtime via `-e`—baking an IP into the image creates two bugs at once (an address in an image layer, and an unstable one). Even a restart policy does not guarantee a stable IP across recreates; the container name is the stable identifier. Remove `demo-net` with `docker network rm` only after all containers are detached, and never remove the default `bridge`.
 
 | | User-defined bridge | Default bridge |
 | --- | --- | --- |

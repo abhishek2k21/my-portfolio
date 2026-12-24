@@ -10,39 +10,39 @@ template: concept
 
 ## Why it matters
 
-Without a pipeline, every laptop runs a different test command, and a failed test does not stop the package step. You cannot put one change through compile, test, and package in a fixed order. Where you'll see this in a real job, a pull request merges only when these checks are green. An interviewer asks why a failed step closes the next step. This chapter teaches that order and that stop.
+Without a pipeline, every laptop runs a different test command, and a failed test does not stop the package step. You cannot put one change through compile, test, and package in a fixed order. Where you'll see this in a real job: a pull request merges only when these checks are green. An interviewer often asks why a failed step stops the next step from running. This chapter teaches that order and that stop.
 
 ## Definition
 
 A pipeline is an automatic path that takes one code change through build, test, and package in a fixed order. The next step starts only when the previous step passes. An artifact is the saved file, such as a jar, that a later step uses without compiling again.
 
-A small example is a demo order service. A commit arrives, the code compiles, and the unit test runs on that same output. If the test fails, the package step does not start, so a broken jar is not saved. A loose list of scripts is not a pipeline when a later step still runs after a failure.
+Take a demo order service as a small example. A commit arrives, the code compiles, and the unit test runs on that same output. If the test fails, the package step does not start, so a broken jar is not saved. A loose list of scripts is not a pipeline if a later step still runs after a failure.
 
 ## How it works
 
 ### Why the order stays fixed
 
-Read the order from top to bottom: change, then build, then test, then package. The order stays fixed because the test must run on the code that just compiled. A test on an old class file lets the new bug slip through. Package comes after the test so a failed test never becomes the artifact. Compile, unit test, package. Until those three names sit in a straight line, the file is not ready.
+Read the order from top to bottom: change, then build, then test, then package. The order stays fixed because the test must run on the code that just compiled. A test on an old class file lets the new bug slip through. Package comes after the test so a failed test never becomes the artifact. First compile, then unit test, then package—until those three steps sit in a straight line, the file is not ready.
 
-Build creates the bytes, the test reads those same bytes, and package saves those same bytes. The three steps do three jobs. If the test command is missing and package is still green, the pipeline checked nothing. A skipped check is not a success. On a demo order service every commit follows this order. The path written in the file is the shared path, not a private sequence on one laptop.
+Build creates the bytes, the test reads those same bytes, and package saves those same bytes. Each of the three steps has its own job. If the test command is missing and package is still green, the pipeline checked nothing, because a skipped check is not a success. On a demo order service every commit follows this order. The path written in the file is the shared path, not a private sequence on one laptop.
 
 ### A failure stops the line
 
 When the unit test fails, the package step does not start. That stop is the useful part of a pipeline. A broken jar never becomes the artifact, so a later deploy cannot pick up that file. If you skip a failed step and move on, the same mistake reaches a customer. Read the failure message, fix the code, and run the whole pipeline again. Until that same step is green, the next step stays closed.
 
-People see a green package and believe the tests passed. The tests never ran. Do not call a skip a pass. The pipeline becomes a list of scripts when a later step still runs after a failure. An optional style check can stay separate. Deploy is not optional.
+People see a green package and believe the tests passed, even though the tests never ran. Do not call a skipped check a pass. The pipeline becomes a loose list of scripts when a later step still runs after a failure. An optional style check can stay separate, but the main test and deploy checks are not optional.
 
 ### CI works through small merges
 
-Continuous Integration, or CI, means you do not hide a long private branch for weeks. Merge a small change and let the pipeline test it. A small diff is easy to read, and a failed test points at that same change. When five people merge on one day, conflicts and hidden bugs arrive together. The responsible change is hard to see. CI catches them a little at a time, every day.
+Continuous Integration, or CI, means you do not hide a long private branch for weeks. Merge a small change and let the pipeline test it. A small diff is easy to read, and a failed test points right at that change. When five people merge on the same day, conflicts and hidden bugs arrive together, making it hard to spot which change caused the failure. CI catches them a little at a time, every day.
 
-A shared command is part of the same idea. The same test command runs on every pull request. A different command on a laptop is not CI, because the path and the JDK can differ on every machine. The command in the file runs on the runner. CI does not deploy. It only makes sure the change passed the shared checks.
+A shared command is part of the same idea, so the same test command runs on every pull request. A different command on a laptop is not CI, because the path and the JDK can differ on every machine. The command in the file runs on the runner. CI does not deploy your code; it only makes sure the change passed the shared checks.
 
 ### Delivery and deployment differ
 
-In Continuous Delivery the pipeline takes the artifact far enough that deploy stays a deliberate click. In Continuous Deployment the pipeline does that click too. People call both of them CD, but the work is different. Delivery keeps a tested file ready. Deployment sends that file to users.
+In Continuous Delivery, the pipeline prepares the artifact so that deploying remains a deliberate manual click. In Continuous Deployment, the pipeline automates that final click too. People call both of them CD, but the work is different: delivery keeps a tested file ready to ship, while deployment sends that file directly to users.
 
-For a beginner the first target is delivery. Tests pass, the artifact is saved, and the deploy button stays separate. Add an automatic deploy when you can bring a failure back quickly. Rollback means putting the old tested file back, not compiling again. Until that plan is clear, every deploy needs a person to say yes. Without that plan, an automatic ship leaves a bad release with users.
+For a beginner, the first target is delivery. Tests pass, the artifact is saved, and the deploy button stays under human control. Add an automatic deploy only when you can roll back a failure quickly. Rollback means putting the old tested file back, not compiling again. Until that plan is clear, every deploy needs a person to say yes; without that plan, an automatic ship leaves a bad release with users.
 
 | | Continuous Integration | Continuous Delivery | Continuous Deployment |
 | --- | --- | --- | --- |

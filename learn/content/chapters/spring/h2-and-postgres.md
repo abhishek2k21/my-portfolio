@@ -10,47 +10,47 @@ code: java
 
 ## Why it matters
 
-Pichhla chapter H2 pe chala, bina yeh kahe ki URL kya hai. Laptop ka test aur shared Postgres alag databases hain. Interviewer H2 memory properties, Postgres URL, aur woh types maangta hai jo alag hain: identity aur text. Asli job mein local run memory use karti hai, aur shared Postgres apna server hai. Yeh sample woh URL print karta hai jo sach mein khulta hai, Meera save karta hai, aur id `1` dikhata hai. Doosra program Postgres ka URL print karta hai aur use kholta nahi. Build mein Postgres installed nahi hai, isliye chalne wala database H2 hai. Image ya server yahan start nahi hua.
+Pichhla chapter H2 par chala tha, bina yeh bataye ki datasource URL ka matlab kya hota hai. Laptop par chalne wala test database aur shared Postgres server dono bilkul alag cheezein hain. Interviewer aapse H2 in-memory properties, Postgres URL, aur un column types ke baare mein poochta hai jo dono mein alag hote hain—khaaskar identity aur text. Asli job mein local run in-memory database use karta hai, jabki shared environment apne alag Postgres server par chalta hai. Yeh sample pehle woh H2 URL print karta hai jo sach mein khulta hai, Meera ko save karta hai, aur id `1` dikhata hai; doosra program Postgres ka URL sirf text ke roop mein print karta hai aur use kholta nahi kyunki is build mein Postgres server installed nahi hai.
 
 ## Definition
 
-H2 lesson ke liye in-memory database hai. Data is process ke andar rehta hai. Process band hote hi data chala jata hai. Postgres asli database hai. Woh apne server pe rehta hai. Process band hone ke baad bhi data wahan rehta hai. Datasource URL Boot ko batata hai kaun sa database khule.
+H2 is lesson ke liye ek in-memory database hai, jiska data isi Java process ke andar rehta hai aur process band hote hi gayab ho jaata hai. Postgres ek asli database hai jo apne alag server par chalta hai, isliye application band hone ke baad bhi data wahan surakshit rehta hai. Datasource URL Spring Boot ko batata hai ki use kaun sa database kholna hai.
 
-Chhota example: chalne wala URL `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` hai, aur pehli id `1` hai.
+Chhota example: yahan chalne wala URL `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` hai, aur pehli generated id `1` hai.
 
 ## How it works
 
 ### H2 is process mein
 
-`H2Url` `spring.datasource.url` ko `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` set karta hai. `mem` ka matlab data JVM ke andar hai. Naam `cards` fixed hai, isliye URL har run wahi hai. `DB_CLOSE_DELAY=-1` database ko zinda rakhta hai jab tak JVM zinda hai, chahe last connection band ho jaye. Bina iske memory database do connections ke beech gayab ho sakta hai. Username `sa` hai aur password khali hai. Yeh is sample ka H2 default hai. Ise production secret mat samajhna. Driver H2 jar se aata hai. Boot URL se driver chunta hai. Aap class ka naam tab likhte ho jab URL se pata na chale. Yahan URL kaafi hai.
+`H2Url` `spring.datasource.url` ko `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` set karta hai. `mem` ka matlab hai ki data JVM ke andar hai, aur `cards` naam fixed hone se har run mein URL wahi rehta hai. `DB_CLOSE_DELAY=-1` database ko tab tak zinda rakhta hai jab tak JVM chal rahi hai, chahe aakhiri connection band bhi ho jaaye—bina iske in-memory database do connections ke beech gayab ho sakta hai. Username `sa` aur khali password is sample ke liye sirf H2 ke defaults hain, inhe production secret mat samajhna. Kyunki H2 jar classpath mein hai, Spring Boot URL se hi driver samajh leta hai; aapko driver class ka naam sirf tab likhna padta hai jab URL se uska pata na chale.
 
-`ddl-auto=create-drop` tables is process ke liye banata hai aur band hone pe gira deta hai. Test ke liye yeh theek hai. Shared server pe yeh data mita deta hai. `web-application-type=none` isliye hai kyunki yahan HTTP nahi hai. `open-in-view=false` view ko session pakde nahi rehne deta. Is program mein view hai hi nahi.
+`ddl-auto=create-drop` process shuru hone par tables banata hai aur band hone par delete kar deta hai, jo test ke liye theek hai par shared server par saara data mita dega. `web-application-type=none` isliye set hai kyunki yahan koi HTTP endpoint nahi hai, aur `open-in-view=false` kisi view ko database session pakde rakhne se rokta hai.
 
-Save ke baad program teen lines print karta hai: URL, id `1`, naam `Meera`. Id `1` isliye hai kyunki yeh pehli insert hai aur strategy `IDENTITY` hai. Doosri insert `2` hoti, yeh program ek hi row likhta hai. Id ko apne haath se `7` mat set karna. Generator us column ka maalik hai.
+Save karne ke baad program teen lines print karta hai: URL, id `1`, aur naam `Meera`. Id `1` isliye hai kyunki `IDENTITY` strategy ke saath yeh pehli insert hai (doosri insert `2` hoti, par yeh program ek hi row likhta hai). Id ko kabhi apne haath se `7` jaisa kuch set mat karo—generator us column ka maalik hota hai.
 
 ### Identity aur text
 
-`@GeneratedValue(strategy = GenerationType.IDENTITY)` H2 pe identity column banata hai. Postgres pe wahi Java annotation identity ya bigserial jaisa number deta hai. Java code nahi badalta. Badalta hai server ka type. Sample sirf number `1` print karta hai, column ka SQL nahi. SQL ka text version ke saath hil sakta hai.
+`@GeneratedValue(strategy = GenerationType.IDENTITY)` H2 par ek identity column banata hai, aur Postgres par yahi same Java annotation identity ya `bigserial` jaise column se auto-generated number maangta hai. Aapka Java code nahi badalta, sirf database server ka column type badalta hai. Yeh sample sirf number `1` print karta hai, column ka SQL nahi, kyunki Hibernate ka SQL text version ke saath badal sakta hai.
 
-Java `String` H2 pe aksar `varchar` banta hai. Postgres pe log `text` rakhte hain, jiski chhoti length limit nahi hoti. Bahut chhota `varchar` lamba naam kaat deta hai ya fail karta hai. Meera chhota naam hai, isliye dono pe fit hota hai. Yeh chapter column type ka SQL print nahi karta. Farq table mein hai, output mein nahi.
+Java ka `String` H2 par aksar `varchar` banta hai, jabki Postgres par log `text` use karte hain jisme koi chhoti length limit nahi hoti. Bahut chhota `varchar` lambe naam ko kaat deta hai ya insert fail kar deta hai, par `"Meera"` chhota naam hai isliye dono mein fit ho jaata hai. Yeh farq database table mein hota hai, program ke output mein nahi.
 
 ### Postgres URL, bina connection ke
 
-`PgUrl` pehli line `jdbc:postgresql://localhost:5432/library` print karta hai. Woh `System.out.println` hai, connection nahi. Phir wahi H2 URL set hota hai, Meera save hoti hai, aur id `1` print hoti hai. Profile `postgres` mein aap `spring.datasource.url` ko us Postgres URL pe rakhoge, aur H2 wali line ko hataoge. Yeh chapter woh profile on nahi karta. Build ke paas Postgres server nahi hai. Agar URL sach mein khulta, to connection refuse hota aur program fail. Isliye pehli line sirf text hai, aur doosri line H2 ka id hai.
+`PgUrl` pehli line mein `System.out.println` se `jdbc:postgresql://localhost:5432/library` print karta hai—yeh sach mein koi connection nahi kholta. Uske baad wahi H2 URL set hota hai, Meera save hoti hai, aur id `1` print hoti hai. Ek asli `postgres` profile mein aap `spring.datasource.url` ko us Postgres URL par set karoge aur H2 wali line hata doge. Yeh chapter woh profile on nahi karta kyunki build ke paas Postgres server nahi hai—agar URL sach mein khulta toh connection refuse ho jaata aur program fail ho jaata. Isliye pehli line sirf text hai, aur doosri line H2 ki id hai.
 
-`localhost:5432` Postgres ka aam port hai. Database ka naam `library` hai. User aur password is print mein nahi hain. Unhe chapter mein mat chhipkana. Secret file ya env se aata hai, page pe nahi.
+`localhost:5432` Postgres ka aam port hai aur `library` database ka naam hai. User aur password is print mein nahi hain—secrets hamesha environment variables mein rakhe jaate hain, chapter ke code mein nahi.
 
 | | H2 memory | Postgres |
 | --- | --- | --- |
-| Kya hai | Database is process ke andar | Database apne server pe |
+| Kya hai | Database is process ke andar | Apne alag server par chalne wala database |
 | Syntax | `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` | `jdbc:postgresql://localhost:5432/library` |
-| Kab use karo | Laptop test, yeh chapter | Shared library, jab server khada ho |
-| Speed ya memory | Process ke saath data jaata hai | Process ke baad data rehta hai |
-| Common pitfall | Ise shared data samajhna | create-drop se us server ka data mitana |
+| Kab use karo | Laptop test, yeh chapter | Shared library, jab server chalu ho |
+| Speed ya memory | Process ke saath data chala jaata hai | Process ke baad bhi data rehta hai |
+| Common pitfall | Ise shared data samajhna | `create-drop` se us server ka data mitana |
 
-Kaun sa chunoon? In samples ke liye H2. Postgres URL tab, jab server sach mein chalu ho, aur `create-drop` us URL pe na ho. Yeh build us URL ko kholta nahi. `H2Url` jo URL print karta hai wahi chalta hai. `PgUrl` ka pehla line chalta nahi.
+Kaun sa chunoon? In local samples ke liye H2 chuno, aur Postgres URL tab use karo jab server sach mein chalu ho—aur dhyan rahe ki us par `create-drop` na laga ho. Yeh build us Postgres URL ko nahi kholta; `H2Url` jo URL print karta hai wahi chalta hai.
 
-Agla chapter do saves ko ek transaction mein rakhega. Kam paise pe dono rows gayab hongi. URL phir H2 hi rahega.
+Agla chapter do saves ko ek transaction mein rakhega, jahan kam paise hone par dono rows rollback ho jaayengi, aur URL phir bhi H2 hi rahega.
 
 ## Example
 

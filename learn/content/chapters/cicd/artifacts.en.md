@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Without an archive the next stage does not have the same bytes, and the deploy machine can compile again and build a different file. You split the jar the tests saw from the jar you ship. Where you'll see this in a real job, the build happens once, and that same artifact moves forward. An interviewer asks about the archive path, an empty match, and a fingerprint. This chapter teaches that saved file.
+Without an archive, the next stage does not have the same bytes, and the deploy machine can compile again and build a different file. That separates the jar the tests verified from the jar you ship. Where you'll see this in a real job: the build happens once, and that same artifact moves forward. An interviewer often asks about the archive path, an empty match, and a fingerprint. This chapter teaches that saved file.
 
 ## Definition
 
-An artifact is the file a pipeline creates and saves, so a later step or a person can download those same bytes. A jar, a zip, or a test report can be an artifact. It is not the source code. Source stays in git. An artifact is tied to a build number.
+An artifact is the file a pipeline creates and saves, so a later step or a person can download those same bytes. A jar, a zip, or a test report can all be artifacts. It is not the source code, which stays in git; an artifact is tied to a specific build number.
 
-A small example is `build/app.txt`. `sh` creates the directory and writes `demo` into it. `archiveArtifacts` saves that path, and `fingerprint: true` records a checksum of the file. This text is not a real jar. It shows the pattern. There is no customer data in the file.
+A small example is `build/app.txt`, where `sh` creates the directory and writes `demo` into it. `archiveArtifacts` saves that path, and `fingerprint: true` records a checksum of the file. This text file is not a real jar; it just shows the pattern, and there is no customer data in it.
 
 ## How it works
 
 ### You save bytes, not a story about a folder
 
-The log does not say the work is done. The saved file does. If the pipeline ends with no archived jar, zip, or report, the next stage has nothing to keep. On a demo order service, `app.txt` is the receipt that moves forward. Do not call source an artifact. Source keeps changing. An artifact is the product of that build. Two builds can produce two different files even with the same git sha, if a tool version changed in between. Tie the file to the build.
+The log does not prove the work is done; the saved file does. If the pipeline ends with no archived jar, zip, or report, the next stage has nothing to keep. On a demo order service, `app.txt` is the receipt that moves forward. Do not call source code an artifact: source keeps changing, whereas an artifact is the output of a specific build. Two builds can produce two different files even with the same git sha if a tool version changed in between, so tie the file to the build.
 
-The right habit is this: build once, save the artifact, and let deploy use that same file. Do not compile again on the production machine. A second compile can make the shipped file different from the tested file. You will believe the tests saw these bytes. They saw a different file. The rule is simple, and it stops a large class of release mistakes.
+The right habit is this: build once, save the artifact, and let deploy use that same file. Do not compile again on the production machine, because a second compile can make the shipped file different from the tested file. You will think the tests verified these bytes, when they actually verified a different file. The rule is simple, and it stops a large class of release mistakes.
 
 ### archiveArtifacts wants a path
 
-`archiveArtifacts artifacts: 'build/app.txt'` tells Jenkins to archive that relative path inside the workspace. A wrong folder means the step finds no file. The default is that the build fails when nothing matches. That is a useful gate. Do not turn an empty pattern into a quiet success. Do not make the pattern so wide that logs and keys come along. One jar or one report is enough. Do not archive an entire home directory.
+`archiveArtifacts artifacts: 'build/app.txt'` tells Jenkins to archive that relative path inside the workspace. A wrong folder means the step finds no file, and by default the build fails when nothing matches. That is a useful gate, so do not turn an empty pattern into a quiet success. At the same time, do not make the pattern so wide that logs and keys come along; archiving one jar or one report is enough, and you should never archive an entire home directory.
 
-`sh 'mkdir -p build && echo demo > build/app.txt'` creates the directory first, then writes one line. Those are demo bytes. Archive comes after echo so the file exists. The reverse order leaves the archive empty. Both lines sit in one Package stage, so no later stage deletes the file in between. The path `build/app.txt` must match in both places.
+`sh 'mkdir -p build && echo demo > build/app.txt'` creates the directory first, then writes one line of demo bytes. Archive comes after echo so the file exists, because the reverse order leaves the archive empty. Both lines sit in one Package stage so no later stage deletes the file in between, and the path `build/app.txt` must match in both places.
 
 ### A fingerprint is a checksum
 
-`fingerprint: true` tells Jenkins to record a checksum of the file. Later you can see which build produced these bytes. This is not a deploy. It is identity. An archive can succeed without a fingerprint, but tracking becomes hard. A checksum is not a secret. It is a hash of the file contents, not a password. The sample file contains only the word `demo`. The hash of a real jar can still appear in the build log. Do not hide a secret inside that hash. A secret should not be in the file at all.
+`fingerprint: true` tells Jenkins to record a checksum of the file so later you can see which build produced these bytes. This is not a deploy; it is file identity. An archive can succeed without a fingerprint, but tracking becomes hard. A checksum is not a secret—it is a hash of the file contents, not a password. The sample file contains only the word `demo`, while the hash of a real jar can still appear in the build log, so a secret should not be in the file at all.
 
 Do not put a password file, a private key, or a customer export into the artifact. The team can often download the archive. Whatever the pattern matches gets saved. Keeping a test report is useful, because detail disappears in a long log scroll. A report can still contain a sensitive line if a test printed it. Stop tests from printing secrets first, then archive the report.
 
@@ -52,7 +52,7 @@ Archive the tested file and deploy those same bytes, because a second compile ca
 
 A pattern such as `build/libs/*.jar` can appear when your own repo builds a real jar. Until the pattern matches at least one file, the archive step should fail. The sample `app.txt` is small so the idea is visible. A real jar will be larger. Only the file you mean to deploy should match, not sources. Storage is a separate question. Do not ignore it, but choose the right file first.
 
-If archive fails, check the path first. Whether the file was created shows up in the exit of `sh`. Then check the pattern. Think about the fingerprint after the archive is green. The file has to exist first. This page did not run a shell on an agent. The example output is for reading. This file has no account id and no real bucket name.
+If archive fails, check the path first—whether the file was created shows up in the exit of `sh`—and then check the pattern. Think about the fingerprint after the archive is green, because the file has to exist first. This page did not run a shell on an agent, and the example output is only for reading; there is no account id or real bucket name in this file.
 
 ## Example
 

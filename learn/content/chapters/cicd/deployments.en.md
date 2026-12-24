@@ -10,13 +10,13 @@ template: concept
 
 ## Why it matters
 
-If deploy compiles again or runs from a feature branch, users see a file the tests never saw. If the token value is in the file, git history keeps it. Where you'll see this in a real job, the deploy stage sends that same artifact from main, after a person says yes. An interviewer asks about input, the branch, and a credential id. This chapter teaches those three rules. This page does not deploy anything.
+If deploy compiles again or runs from a feature branch, users see a file the tests never saw, and if the token value is in the file, git history keeps it. Where you'll see this in a real job: the deploy stage sends that same artifact from main, after a person says yes. An interviewer often asks about `input`, the branch, and a credential id. This chapter teaches those three rules, and this page does not deploy anything.
 
 ## Definition
 
-Deploy is the step that places a tested artifact where a user can reach it. In this file that step runs only on the `main` branch, and `input` asks a person to say yes. The artifact must already exist. The deploy stage does not compile again.
+Deploy is the step that places a tested artifact where a user can reach it. In this file, that step runs only on the `main` branch, and `input` asks a person to say yes. The artifact must already exist, because the deploy stage does not compile again.
 
-A small example binds `DEMO_TOKEN` with `credentials('demo-token-id')`. `demo-token-id` is a placeholder id, not a real secret. The value stays in the store. Echo prints a deploy message, not a real ship. This page did not pause on input.
+A small example binds `DEMO_TOKEN` with `credentials('demo-token-id')`. `demo-token-id` is a placeholder id, not a real secret, and the value stays in the store. The `echo` step prints a deploy message rather than doing a real ship, and this page did not pause on input.
 
 ## How it works
 
@@ -24,7 +24,7 @@ A small example binds `DEMO_TOKEN` with `credentials('demo-token-id')`. `demo-to
 
 The deploy command should pick up the file from the earlier stage, not build again. The sample echo stops after saying that the artifact from the earlier stage will be deployed. There is no real download step here, because Jenkins does not start. The rule is still the same. A new compile on the deploy machine means the bytes the tests saw are not the bytes you ship. On a demo order service one app file must serve both the test and the ship. A second file hides a different release.
 
-The artifact chapter taught the archive. Here you use that file. Do not add a new `sh` build in this stage. Echo is a placeholder. Later, replace it with the command that carries the archived file to a demo environment. Let the command take the token from the environment, not from the file.
+The artifact chapter covered archiving; here you use that archived file. Do not add a new `sh` build in this stage. Echo is a placeholder—later, replace it with the command that carries the archived file to a demo environment, and let the command take the token from the environment rather than from the file.
 
 ### Only main
 
@@ -34,7 +34,7 @@ Do not put input on a pull request. That wait blocks authors, and work like depl
 
 ### input asks a person to say yes
 
-`input message` holds the pipeline until a person proceeds. This is the Continuous Delivery click: the artifact is ready, but the deploy is not automatic. The sample message is about a demo environment. It is not about a live city. This page did not wait. The example output shows the input as an example line. On live Jenkins the pipeline shows paused.
+`input message` holds the pipeline until a person proceeds. This is the Continuous Delivery click: the artifact is ready, but the deploy is not automatic. The sample message refers to a demo environment, not a live production site. This page did not wait, and the example output shows the input as an example line, whereas on live Jenkins the pipeline shows paused.
 
 Without a timeout that wait can last a long time. Keep the message clear at the start. First learn who says yes and which file moves. Then choose a timeout number, which is your decision, not a live metric. Whoever gives the input should appear in the log. The sample does not set a submitter. Give permission only to a deploy role on your team, not to every login. That is Jenkins security. One line in the file does not finish it.
 
@@ -42,7 +42,7 @@ Without a timeout that wait can last a long time. Keep the message clear at the 
 
 `credentials('demo-token-id')` looks up the secret in the store and binds it to `DEMO_TOKEN`. The file contains only the id. Write a real token in place of the id and it lands in git history. When you replace the placeholder, still do not write the value. Write a new id. Do not echo `DEMO_TOKEN`. The log is visible to the team. Masking sometimes misses. Let the command use the env var, and do not print it. The sample echo never touches the token.
 
-`demo-token-id` is not a real id from an account. It is a name for learning. The id you create in your own Jenkins will be different. Run the file at once and you may see credential not found, because that id is not in the store. That error is expected. Create the id in the store first, then write that same id in the file. Do not send the value in chat.
+`demo-token-id` is not a real id from an account; it is a name for learning, and the id you create in your own Jenkins will be different. If you run the file as-is, you may see credential not found because that id is not in your store, which is expected. Create the id in the store first, then write that same id in the file, and never send the value in chat.
 
 | | `input` click | Automatic deploy |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Choose the deploy with `input` first, because the tested artifact is ready and a
 
 ### Read the file from the top
 
-Read the file: `agent any`, `environment` with credentials, then the Deploy stage, `when` on branch main, the input message, then echo. Echo is the deploy placeholder. Input sits inside `steps`, not inside `when`. Those are different blocks. The example output shows the input line and the deploy line, then `Finished: SUCCESS`. This is a reading sample for after yes on the main branch. This page did not show a button and did not inject a token.
+Read the file: `agent any`, `environment` with credentials, then the Deploy stage, `when` on branch main, the input message, then echo. Echo is the deploy placeholder, and `input` sits inside `steps`, not inside `when`, because those are different blocks. The example output shows the input line and the deploy line, then `Finished: SUCCESS`. This is a reading sample showing what happens after approval on the main branch; this page did not show a button or inject a token.
 
 Remove `when` and input, and make the deploy automatic, only when rollback is clear. Rollback means putting the old tested file back. It is not a new compile. This file has no account id and no real token value.
 

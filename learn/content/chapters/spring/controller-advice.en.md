@@ -10,31 +10,31 @@ code: java
 
 ## Why it matters
 
-Status 400 without a stable body forces every caller to parse Boot's error document, and that document includes a clock. A missing card that throws becomes 500. Interviewers want one advice class that maps exceptions to a small JSON body. Where you'll see this in a real job: a blank name answers `{"error":"name"}` with 400, and card 2 answers `{"error":"missing"}` with 404.
+Returning status 400 without a stable response body forces every caller to parse Spring Boot's default error document, which includes a changing timestamp. A missing card that throws an unhandled exception turns into a 500 Internal Server Error. Interviewers expect a single advice class that maps exceptions to a small, predictable JSON body. Where you'll see this in a real job: a blank name returns `{"error":"name"}` with status 400, and requesting missing card 2 returns `{"error":"missing"}` with status 404.
 
 ## Definition
 
-Controller advice is one class that handles errors for many controllers. `@RestControllerAdvice` marks that bean. Its `@ExceptionHandler` methods run when a controller throws, or when validation fails. The method returns the status and the body. The body here is a record `Err` with one field, `error`. No time is stored.
+Controller advice is a single class that handles errors across many controllers. You mark that bean with `@RestControllerAdvice`, and its `@ExceptionHandler` methods run whenever a controller throws an exception or validation fails. Each handler method returns the HTTP status and response body—here, an `Err` record with one `error` field and no timestamp.
 
-Each controller does not write its own sentence. One class keeps the same shape. The field name stays `error`.
+Instead of every controller writing its own error handling, one class keeps the same response shape everywhere and preserves the `error` field name.
 
-Tiny example: a blank name prints 400 and `{"error":"name"}`.
+Tiny example: a blank name returns status 400 and `{"error":"name"}`.
 
 ## How it works
 
 ### Validation becomes a body you wrote
 
-`AdviceCard` posts `{"name":"","fee":40}`. `@Valid` and `@NotBlank` fail, as in the last chapter. That failure is a `MethodArgumentNotValidException`. `CardAdvice` handles it and returns `ResponseEntity.badRequest().body(new Err("name"))`. Jackson writes `{"error":"name"}`. The lines are 400 and that JSON. The field name is fixed in the handler. It does not copy Boot's timestamp. The handler could read the field from the exception. This sample always says name, because the only constraint that fails in the program is the name.
+`AdviceCard` posts `{"name":"","fee":40}`, causing `@Valid` and `@NotBlank` to fail just as in the previous chapter. That failure raises a `MethodArgumentNotValidException`, which `CardAdvice` catches and maps to `ResponseEntity.badRequest().body(new Err("name"))`. Jackson serializes that record as `{"error":"name"}`, so the client receives status 400 and a fixed JSON body without Spring Boot's timestamp. While a handler could inspect the exception to read the exact failing field name, this sample always returns `"name"` because the name constraint is the only one that fails here.
 
-`AdviceMiss` does not use validation. GET `/card/2` throws `MissingCard`, a small `RuntimeException`. `MissAdvice` handles that type and returns 404 with `Err("missing")`. The lines are 404 and `{"error":"missing"}`. Id 1 would return the string Meera and would not throw. The client asks for 2.
+`AdviceMiss` skips validation and instead throws a custom `MissingCard` `RuntimeException` when `GET /card/2` is called. `MissAdvice` catches `MissingCard` and returns status 404 with `Err("missing")`, producing `{"error":"missing"}`. Requesting id `1` would return `"Meera"` without throwing, whereas requesting id `2` triggers the exception.
 
-Throwing is now safe because advice catches it. The previous chapter said not to throw for a missing id, because nothing was catching it. The fix is the advice class, not a silent 500. A controller can still return `ResponseEntity` without throwing. Advice is for the cases many controllers share: bad input, and a missing card. One class. Not a copy in every method.
+Throwing an exception is safe here because controller advice catches it. The previous chapter warned against throwing for a missing id only because nothing was catching it yet. The advice class is the proper fix rather than letting an uncaught exception turn into a silent 500. A controller can still return `ResponseEntity` directly without throwing, while advice handles the failures shared across many controllers—such as bad input or a missing resource—in one central class rather than copying logic into every method.
 
 ### What advice does not do
 
-It does not validate. `@Valid` still does that. It does not build the card. Jackson does. It runs after those, when the outcome is a failure you want to phrase. An exception with no handler is still 500. `MissingCard` has a handler. A random `NullPointerException` does not. Do not use it as a missing card.
+Controller advice does not perform validation itself (`@Valid` still handles that), and it does not serialize the response (Jackson still does that). It only runs afterward when an error occurs and you want to shape the response. Any exception without a matching handler still produces a 500, so while `MissingCard` has a handler, an unexpected `NullPointerException` does not and should never be used to represent a missing card.
 
-The record `Err` has one component. JSON field order is that one name. Same rule as the Jackson chapter. A handler that returns a string instead of `Err` is also stable. The record is used so the body stays a JSON object with one field. Callers that already parse cards can parse this object the same way. They look for `error`. They do not look for a timestamp, a path, or a stack line. Keep the handler plain. The decision was the status, 400 or 404, and the single word that names the problem.
+Because the `Err` record has a single component, its JSON field order is fixed to that one `error` name, following the same rule from the Jackson chapter. Returning a plain string would also be stable, but using a record keeps the error response as a single-field JSON object. Callers that already parse JSON objects for cards can parse errors the exact same way by looking for `error` instead of a timestamp, path, or stack trace. Keep the handler simple: its only job is choosing the status (400 or 404) and the single word that names the problem.
 
 | | advice | ResponseEntity in the method | a raw throw |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ The record `Err` has one component. JSON field order is that one name. Same rule
 | Performance or memory | One bean | No extra hop | A 500 and a stack |
 | Common pitfall | Forgetting the handler, so it is still 500 | Copying the same if in every controller | Printing Boot's timestamp body |
 
-Which one should you pick? Put shared failures in advice, with a record that has no clock. A status that belongs to one method can stay as `ResponseEntity` in that method. Do not throw and hope. The handler is the fix, and these programs print it.
+Which one should you pick? Put shared failures in controller advice using a record without a timestamp, and keep a status that belongs to just one method as a `ResponseEntity` inside that method. Never throw an exception and hope for the best—the `@ExceptionHandler` is what turns it into a clean response.
 
 ## Example
 

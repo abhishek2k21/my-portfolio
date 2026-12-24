@@ -10,13 +10,13 @@ template: concept
 
 ## Why it matters
 
-Controller pe heavy compile chalaoge to UI usi load mein atak jaati hai, aur ek galat test poore Jenkins ko rok sakta hai. Aap schedule aur kaam ko ek process mein mila dete ho. Asli job mein build agent pe chalti hai, controller sirf job dikhata hai aur queue karta hai. Interviewer controller, agent, aur label ka farak poochta hai. Yeh chapter woh do role aur woh tag sikhata hai.
+Agar controller pe heavy compile chalaoge, to UI usi load mein atak jaati hai, aur ek galat test poore Jenkins ko rok sakta hai. Isse scheduling aur build ka kaam ek hi process mein mix ho jaata hai. Asli job mein build agent pe chalta hai, aur controller sirf job dikhata aur queue manage karta hai. Interviewer controller, agent, aur label ka farak poochta hai. Yeh chapter woh do roles aur woh tag sikhata hai.
 
 ## Definition
 
-Jenkins controller woh process hai jo UI dikhata hai, log rakhta hai, aur jobs schedule karta hai. Agent alag machine hai jo steps sach mein chalati hai. English mein inhe controller aur agent kehte hain. Label ek tag hai jo agent register karte waqt lagta hai. Scheduler us tag wali machines mein se ek free agent chunta hai.
+Jenkins controller woh process hai jo UI dikhata hai, log rakhta hai, aur jobs schedule karta hai. Agent ek alag machine hoti hai jo steps sach mein chalati hai. Label ek tag hai jo agent register karte waqt lagaya jaata hai, aur scheduler us tag wali machines mein se ek free agent chunta hai.
 
-Chhota example `agent { label 'linux' }` hai. Sirf woh agents kaam lete hain jinpe `linux` tag laga hai. Yeh operating system ka scan nahi hai. Kisi ne agent ko woh string di. Sample echo `run on a linux agent` print karta hai. Yeh page koi agent start nahi karti.
+Iska chhota example `agent { label 'linux' }` hai, jisme sirf `linux` tag wale agents kaam lete hain. Jenkins operating system scan karke yeh naam nahi banata, balki kisi ne agent ko woh string di hoti hai. Sample echo `run on a linux agent` print karta hai, aur yeh page koi agent start nahi karta.
 
 ## How it works
 
@@ -24,25 +24,25 @@ Chhota example `agent { label 'linux' }` hai. Sirf woh agents kaam lete hain jin
 
 Controller ke paas job ki definition, build history, aur UI hota hai. Agent ke paas workspace hota hai jahan code checkout hota hai aur command chalti hai. Yeh split isliye hai taaki ek bhaari test controller ko kill na kar de. UI alag rehti hai, isliye log pipeline ka button dheere hone se bachta hai. Demo order service ki compile agent pe chalti hai. Controller sirf yeh batata hai ki kaun si job agli hai.
 
-Purane docs mein controller ko doosra naam milta tha. Aaj ka shabd controller hai, aur jo machine kaam karti hai use agent bolo. Interview mein yahi words use karo. Ek schedule karta hai. Doosra steps chalata hai. Dono ko ek machine mat samajhna, chahe practice mein dono ek laptop pe ho sakte hon. Role phir bhi alag rehte hain.
+Purane docs mein controller ko doosra naam milta tha, lekin aaj ka shabd controller hai, aur jo machine kaam karti hai use agent kehte hain. Interview mein yahi words use karo: ek jobs schedule karta hai, aur doosra steps chalata hai. Dono ko ek machine mat samajhna, chahe practice mein dono ek laptop pe hi kyun na hon—tab bhi dono roles alag rehte hain.
 
 ### Controller pe build mat chalao
 
 `agent any` tab bhi controller pe kaam daal sakta hai jab koi agent registered na ho. Yeh aadat kharab hai. Compile, tests, aur package agent pe rakho. Controller sirf orchestration kare. Busy controller pe log page bhi dheere kholta hai, kyunki CPU build aur UI ek hi process mein ladte hain. Echo ka load chhota hai, isliye sample safe hai. Jaise hi `sh` se test aayega, CPU agent pe chahiye.
 
-Busy agent ka ilaaj doosra agent hai, controller pe build nahi. File mein label likhna us future ki taiyari hai. Abhi Gradle yahan start nahi ho raha. Jab agent waiting pe atak jaaye to matlab koi agent us label se free nahi hai. Echo galat nahi hota. Queue padho, controller pe command mat shift karo.
+Busy agent ka ilaaj doosra agent hai, controller pe build chalana nahi. File mein label likhna usi ki taiyari hai. Abhi Gradle yahan start nahi ho raha, lekin agar asli run waiting pe atak jaaye to iska matlab us label se koi agent free nahi hai. Queue check karo, aur command ko controller pe mat shift karo.
 
 ### Label tag hai, scan nahi
 
 `label 'linux'` ka matlab hai sirf woh agents jo `linux` label ke saath registered hain. Jenkins disk ka operating system khud scan karke yeh naam nahi banata. Galat label de doge to job us machine pe ja sakti hai jisme JDK nahi hai. Ek se zyada agents same label rakh sakte hain. Scheduler unme se ek free agent chunta hai. Isliye ek tooti machine poori team ko nahi rokati, jab pool mein doosri machine ho.
 
-Hostname file mein tab likho jab sach mein ek hi machine zaroori ho. Roz ke test ke liye label se pool milta hai. Label secret nahi hai. Woh routing tag hai. Security credentials aur branch protection se aati hai. Yahan label sirf itna kehta hai ki test linux agent pe chale. Password file mein nahi hai.
+Hostname file mein tab likho jab sach mein ek hi specific machine zaroori ho. Roz ke test ke liye label se pool milta hai. Label ek routing tag hai, secret nahi; security credentials aur branch protection se aati hai. Yahan label sirf itna kehta hai ki test linux agent pe chale, aur password file mein nahi hai.
 
 ### any tabhi theek hai jab tools same hon
 
 `agent any` tab theek hai jab har agent pe wahi tools hon. Jaise hi ek agent pe JDK 21 ho aur doosre pe kuch na ho, `any` galat machine chun sakta hai. Label us maze ko band karta hai. Demo order service ke liye `linux` ek saaf filter hai. Dono jagah same string honi chahiye: agent ke register form pe aur Jenkinsfile mein. Sirf file mein naya naam likh dena kaafi nahi jab agent pe purana label ho.
 
-Agent pe git chahiye taaki repo checkout ho, JDK chahiye taaki Java compile ho, aur build tool chahiye taaki tests chalen. Yeh tools sample file khud install nahi karti. Woh machine ki taiyari hai. Laptop pe sab kuch ho aur agent pe na ho to local green run jhoot ka sukoon deti hai. Pipeline wahi machine maanti hai jo label se mili.
+Agent pe git chahiye taaki repo checkout ho, JDK chahiye taaki Java compile ho, aur build tool chahiye taaki tests chalen. Yeh tools sample file khud install nahi karti, kyunki woh machine ki taiyari hai. Agar laptop pe sab kuch ho aur agent pe na ho, to local green run sirf jhootha bharosa deta hai. Pipeline wahi machine maanti hai jo label se mili.
 
 | | `agent any` | `label 'linux'` |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Jab tools alag hon to label choose karo, kyunki `any` us agent ko bhi chun sakta
 
 ### Sample agent start nahi karta
 
-Example output sirf echo line hai. Is page ne koi node provision nahi kiya aur koi label register nahi hua. File padh kar dekho ki agent block stages se bahar hai, stage ke andar nahi. Machine pehle chunti hai, phir kaam shuru hota hai. Ulta likhoge to shape tootega. Braces teen levels pe hain: `pipeline`, `agent`, `stage`, aur `steps`. Label single quotes mein string hai, brace nahi.
+Example output sirf echo line hai. Is page ne koi node provision nahi kiya aur koi label register nahi hua. File padh kar dekho ki agent block stages se bahar hai, stage ke andar nahi: machine pehle chunti hai, phir kaam shuru hota hai. Ulta likhoge to shape tootega. Braces ki nesting dekho: `pipeline`, `agent`, `stage`, aur `steps`. Label single quotes mein ek string hai, brace nahi.
 
 Apni team ka label `linux` na ho to naam badal dena, jaise `jdk21`, lekin pehle samajh lo ki label ek agreement hai. Echo ko baad mein asli test command se replace karna. Us din check karna ki agent pe JDK aur build tool hain. Account id aur asli secret is file mein nahi hain.
 

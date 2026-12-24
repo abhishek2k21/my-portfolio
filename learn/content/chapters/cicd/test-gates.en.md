@@ -10,13 +10,13 @@ template: concept
 
 ## Why it matters
 
-If you only write an XML file and let the command exit zero, the pipeline moves on even when an assertion failed. An empty report can look green too, once you allow an empty result. Where you'll see this in a real job, the test command is the red gate, and junit shows the detail. An interviewer asks how the exit code, unstable, and an empty report differ. This chapter teaches those two signals.
+If you only write an XML file and let the command exit zero, the pipeline moves on even when an assertion failed. An empty report can look green too, once you allow an empty result. Where you'll see this in a real job: the test command is the red gate, and junit shows the detail. An interviewer often asks how the exit code, unstable, and an empty report differ. This chapter teaches those two signals.
 
 ## Definition
 
-A test gate is the check that must pass before anything moves forward. There are two signals. First, the test command itself exits non-zero when an assertion fails, so `sh` turns the build red. Second, the `junit` step publishes the XML report so the log shows which test broke.
+A test gate is the check that must pass before anything moves forward. It relies on two signals: first, the test command itself exits non-zero when an assertion fails so `sh` turns the build red; second, the `junit` step publishes the XML report so the log shows which test broke.
 
-In a small example, echo prints `run unit tests` as a placeholder, and the path is `build/test-results/*.xml`. `allowEmptyResults` is not written, so a missing report fails the build. This page does not run a test suite. Echo does not create XML.
+In a small example, echo prints `run unit tests` as a placeholder, and the path is `build/test-results/*.xml`. `allowEmptyResults` is not written, so a missing report fails the build. This page does not run a real test suite, and echo does not create XML.
 
 ## How it works
 
@@ -40,7 +40,7 @@ If a filter is so strict that zero tests run, do not be happy about green. The g
 
 ### Publish the report after the command
 
-The order is: run the tests, let the XML appear, then publish with `junit`. Publish first and the file does not exist yet. In the sample, echo comes first and junit comes after, so this order is visible. Gradle Surefire often writes XML under `build/test-results`, but your layout can differ. The glob must be where the tool writes. A wrong glob looks like a missing file and fails the build by default. Look at the path in one local run first.
+The order is: run the tests, let the XML appear, then publish with `junit`. If you publish first, the file does not exist yet. In the sample, echo comes first and junit comes after, so this order is visible. Gradle Surefire often writes XML under `build/test-results`, though your layout can differ, so the glob must match where the tool writes. A wrong glob looks like a missing file and fails the build by default, so check the path in one local run first.
 
 Do not put non-report files in the glob. The pattern should cover only report files. The sample path `build/test-results/*.xml` is a common shape, not a private folder name. When you copy it, use your own folder. If the command fails and turns the stage red, and you still want the report, `post` is a later topic. Keep a straight order at the start. Red gate first, then the report.
 
@@ -58,7 +58,7 @@ Keep the exit code as the red gate and junit as the detail, because yellow alone
 
 The file has `agent any`, one Test stage, echo, and a junit glob. There is no `allowEmptyResults`, so fail-on-empty stays. There is no `skipMarkingBuildUnstable` either, so a failure report marks the build unstable. Those three facts come straight from the file. The example output is the sample for when the XML was found. This page did not create XML. A missing report means the path is wrong or the command never wrote the file.
 
-After you copy it, remove echo and write your test command. Match the glob to the folder where XML is created. Do not write `allowEmptyResults true` until you deliberately want an optional report. Do not hang deploy on that optional report. This file has no account id and no token.
+After you copy it, remove echo and write your test command, and match the glob to the folder where XML is created. Do not write `allowEmptyResults true` until you deliberately want an optional report. Never make deploy depend on an optional report, and keep in mind this file has no account id and no token.
 
 ## Example
 

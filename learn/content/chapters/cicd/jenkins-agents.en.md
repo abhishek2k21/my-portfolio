@@ -10,13 +10,13 @@ template: concept
 
 ## Why it matters
 
-A heavy compile on the controller stalls the UI in the same load, and one bad test can stop all of Jenkins. You mix scheduling and the work in one process. Where you'll see this in a real job, the build runs on an agent, and the controller only shows the job and keeps the queue. An interviewer asks how a controller, an agent, and a label differ. This chapter teaches those two roles and that tag.
+A heavy compile on the controller stalls the UI under the same load, and one bad test can stop all of Jenkins. That mixes scheduling and heavy build work in one process. Where you'll see this in a real job: the build runs on an agent, and the controller only shows the job and manages the queue. An interviewer often asks how a controller, an agent, and a label differ. This chapter teaches those two roles and that tag.
 
 ## Definition
 
-The Jenkins controller is the process that shows the UI, keeps the logs, and schedules jobs. An agent is a separate machine that actually runs the steps. A label is a tag applied when the agent is registered. The scheduler picks one free agent among the machines that carry that tag.
+The Jenkins controller is the process that shows the UI, keeps the logs, and schedules jobs. An agent is a separate machine that actually runs the steps. A label is a tag applied when the agent is registered, and the scheduler picks one free agent among the machines that carry that tag.
 
-A small example is `agent { label 'linux' }`. Only agents that carry the `linux` tag take the work. This is not a scan of the operating system. Someone gave the agent that string. The sample echo prints `run on a linux agent`. This page does not start an agent.
+A small example is `agent { label 'linux' }`, so only agents that carry the `linux` tag take the work. Jenkins does not scan the operating system to create that name; someone assigned that string to the agent. The sample echo prints `run on a linux agent`, and this page does not start an agent.
 
 ## How it works
 
@@ -24,19 +24,19 @@ A small example is `agent { label 'linux' }`. Only agents that carry the `linux`
 
 The controller holds the job definition, the build history, and the UI. The agent holds the workspace where the code is checked out and the command runs. The split exists so a heavy test does not kill the controller. The UI stays separate, so people are not stuck waiting on a slow pipeline button. On a demo order service the compile runs on the agent. The controller only says which job is next.
 
-Older docs used another name for the controller. The word today is controller, and the machine that does the work is the agent. Use those words in an interview. One schedules. The other runs the steps. Do not treat them as one machine, even when a practice setup puts both on one laptop. The roles still stay apart.
+Older docs used another name for the controller, but the word today is controller, and the machine that does the work is the agent. Use those words in an interview: one schedules jobs, and the other runs the steps. Do not treat them as one machine, even when a practice setup puts both on one laptop. Even then, the two roles stay separate.
 
 ### Do not build on the controller
 
 `agent any` can still place work on the controller when no agent is registered. That habit is a bad one. Keep compile, tests, and package on an agent. Let the controller only orchestrate. On a busy controller the page itself opens slowly, because the CPU fight is between the build and the UI in one process. Echo is a small load, so the sample is safe. As soon as `sh` runs a test, the CPU belongs on the agent.
 
-The fix for a busy agent is another agent, not a build on the controller. Writing a label in the file prepares for that. Gradle does not start here. If the run sticks on waiting for an agent, no agent with that label is free. The echo is not wrong. Read the queue, and do not move the command onto the controller.
+The fix for a busy agent is another agent, not a build on the controller. Writing a label in the file prepares for that. Gradle does not start here, and if a real run sticks on waiting for an agent, no agent with that label is free. Check the queue instead of moving the command onto the controller.
 
 ### A label is a tag, not a scan
 
 `label 'linux'` means only the agents registered with the `linux` label. Jenkins does not scan the disk and invent this name from the operating system. A wrong label can send the job to a machine that has no JDK. More than one agent can share the same label. The scheduler picks one free agent among them. One broken machine does not stop the whole team when the pool has another machine.
 
-Write a hostname in the file only when one specific machine is truly required. For daily tests a label gives you a pool. A label is not a secret. It is a routing tag. Security comes from credentials and branch protection. Here the label only says that the test runs on a linux agent. There is no password in the file.
+Write a hostname in the file only when one specific machine is truly required. For daily tests, a label gives you a pool. A label is a routing tag, not a secret; security comes from credentials and branch protection. Here the label only says that the test runs on a linux agent, and there is no password in the file.
 
 ### any is fine only when the tools match
 
@@ -56,7 +56,7 @@ When the tools differ, pick a label, because `any` can also choose the agent tha
 
 ### The sample does not start an agent
 
-The example output is only the echo line. This page did not provision a node and did not register a label. Read the file and see that the agent block sits outside stages, not inside a stage. The machine is chosen first, then the work starts. Reverse that and the shape breaks. The braces sit at three levels: `pipeline`, `agent`, `stage`, and `steps`. The label is a string in single quotes, not a brace.
+The example output is only the echo line. This page did not provision a node and did not register a label. Read the file and see that the agent block sits outside stages, not inside a stage: the machine is chosen first, then the work starts. Reverse that and the shape breaks. Notice the nesting levels: `pipeline`, `agent`, `stage`, and `steps`. The label is a string in single quotes, not a brace.
 
 If your team's label is not `linux`, change the name, such as `jdk21`, but first learn that a label is an agreement. Later, replace echo with a real test command. On that day, check that the agent has a JDK and a build tool. This file has no account id and no real secret.
 

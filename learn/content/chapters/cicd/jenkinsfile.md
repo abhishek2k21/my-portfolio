@@ -10,13 +10,13 @@ template: concept
 
 ## Why it matters
 
-Job ka config sirf Jenkins UI mein ho to pull request us command ko nahi dikhati, aur do hafte baad koi nahi batata kaun sa step chala. Aap review ke bina pipeline badal dete ho. Asli job mein jo chalta hai woh repo ki Jenkinsfile mein hota hai, usi change ke saath. Interviewer declarative block, stage, aur post always poochta hai. Yeh chapter woh file padhna sikhata hai, install nahi.
+Agar job ka config sirf Jenkins UI mein ho, to pull request us command ko nahi dikhati, aur do hafte baad koi nahi bata paata ki kaun sa step chala. Aap review ke bina hi pipeline badal dete ho. Asli job mein jo chalta hai woh repo ki Jenkinsfile mein hota hai, aur usi change ke saath aage jaata hai. Interviewer aksar declarative block, stage, aur post always ke baare mein poochta hai. Yeh chapter aapko wahi file padhna sikhata hai, install karna nahi.
 
 ## Definition
 
-Jenkinsfile woh text file hai jisme pipeline code ki tarah repo ke andar rehti hai. English mein isse pipeline as code kehte hain. Declarative form mein bahar `pipeline` block hota hai, aur uske andar `agent`, `stages`, aur `post` ki jagah fixed hoti hai. Ek stage named phase hai. Ek step us phase ke andar ek kaam hai.
+Jenkinsfile woh text file hai jisme pipeline code ki tarah repo ke andar rehti hai; English mein isse pipeline as code kehte hain. Declarative form mein bahar `pipeline` block hota hai, aur uske andar `agent`, `stages`, aur `post` ki jagah fixed hoti hai. Ek stage ek named phase hota hai, aur ek step us phase ke andar ek chhota kaam hota hai.
 
-Chhota example mein Build stage `echo` se ek message print karti hai, Test stage doosra message print karti hai, aur `post` ka `always` har run ke baad ek finished line bolta hai. Echo compile nahi karta. Woh step ki jagah dikhata hai. Scripted Groovy baad ka shape hai. Pehli file declarative rehti hai.
+Ek chhote example mein Build stage `echo` se ek message print karta hai, Test stage doosra message print karta hai, aur `post` ka `always` har run ke baad ek finished line print karta hai. Echo kuch compile nahi karta; woh sirf step ki jagah dikhata hai. Scripted Groovy baad mein seekhne ka shape hai, isliye pehli file declarative hi rakho.
 
 ## How it works
 
@@ -24,9 +24,9 @@ Chhota example mein Build stage `echo` se ek message print karti hai, Test stage
 
 UI mein chhupa hua job config pull request mein diff nahi dikhata. Log bhool jaate hain kaun si command chal rahi hai, kyunki click history git history nahi hoti. Jenkinsfile usi commit ke saath review hoti hai. Jo line badli, woh line dikhti hai. Yeh isliye kaam karta hai kyunki pipeline bhi code hai, alag notebook ki yaad nahi.
 
-Demo order service ki file repo ke root pe `Jenkinsfile` naam se rehti hai. Jenkins us naam ko dhundhta hai jab job pipeline from SCM use karti hai. Naam badloge to job ko naya path dena padega. Pehle standard naam rakho taaki shape saaf rahe. Is page ne koi controller start nahi kiya. Aap text padh rahe ho.
+Demo order service ki file repo ke root pe `Jenkinsfile` naam se rehti hai. Jenkins us naam ko dhundhta hai jab job pipeline from SCM use karti hai. Naam badloge to job ko naya path dena padega. Pehle standard naam rakho taaki shape saaf rahe. Is page ne koi Jenkins controller start nahi kiya hai; aap sirf file ka text padh rahe ho.
 
-Secret is file mein nahi aata. Credential id baad ke deploy chapter ka topic hai. Yahan sirf echo hai, koi token nahi. Account id, asli bucket, ya live number bhi nahi hai. Braces ka hisaab match hona chahiye, warna file padhi hi nahi jaati.
+Secret is file mein nahi aata. Credential id baad ke deploy chapter ka topic hai. Yahan sirf echo hai, koi token nahi, aur isme koi account id, asli bucket, ya live number bhi nahi hai. Braces ka hisaab match hona chahiye, warna file padhi hi nahi jaati.
 
 ### Declarative jagah fixed rakhta hai
 
@@ -38,7 +38,7 @@ Pehli file tab tak declarative rakho jab tak Build aur Test seedhe na dikhen. Sc
 
 ### Stage naam hai, step kaam hai
 
-`stage('Build')` aur `stage('Test')` isliye matter karte hain kyunki log aur UI phase ko usi naam se dikhate hain. Do hafte baad `step1` ya `mystery` kisi ko nahi batata ki phase mein kya hua. Naam chhota rakho aur kaam se jodo. Do stage ka ek hi naam mat rakho, warna fail kaun si phase mein hua, yeh log mein ghul jaata hai.
+`stage('Build')` aur `stage('Test')` isliye matter karte hain kyunki log aur UI phase ko usi naam se dikhate hain. Do hafte baad `step1` ya `mystery` kisi ko nahi batata ki phase mein kya hua. Naam chhota rakho aur kaam se jodo. Do stages ka ek hi naam mat rakho, warna log mein yeh samajhna mushkil ho jaata hai ki kaun sa phase fail hua.
 
 Har stage ke andar `steps` block hota hai. Ek step ek action hai. Sample mein `echo` message print karta hai. `sh` agent pe shell command chalata hai, lekin woh command yahan nahi hai, kyunki yeh page Gradle start nahi karti. Jab `sh` aayega, command agent pe chalegi, aapke laptop pe comment ki tarah nahi. Laptop pe green hone se agent green nahi hota.
 
@@ -46,9 +46,9 @@ Har stage ke andar `steps` block hota hai. Ek step ek action hai. Sample mein `e
 
 ### post always har run ke baad chalta hai
 
-`post` block `stages` ke baad aata hai. `always` ke andar ka step tab bhi chalta hai jab Build ya Test fail ho jaye. Isliye finished message yahin rakhte hain. Cleanup ka idea bhi yahin baithta hai, kyunki beech ka step fail par skip ho sakta hai. Workspace purani files chhod de to agli run unhe fresh test samajh sakti hai. Sample mein delete command nahi hai, sirf finished echo hai.
+`post` block `stages` ke baad aata hai. `always` ke andar ka step tab bhi chalta hai jab Build ya Test fail ho jaye. Isliye finished message yahin rakhte hain. Cleanup ka idea bhi yahin baithta hai, kyunki beech ka step fail par skip ho sakta hai. Agar workspace mein purani files chhoot jayen, to agla run unhe naye test results samajh sakta hai. Sample mein delete command nahi hai, sirf finished echo hai.
 
-`success` sirf green run pe chalta hai. `failure` sirf red run pe chalta hai. Jeet ka message `always` mein daal doge to failed build bhi jeet dikhayegi. Message alag hona chahiye to alag condition use karo. `always` un dono ka substitute nahi hai. Pehle message wala `always` likho. Delete step tab jodna jab workspace ki purani file sach mein result ko jhoot bola de.
+`success` sirf green run pe chalta hai, aur `failure` sirf red run pe chalta hai. Agar success ka message `always` mein daal doge, to failed build bhi pass jaisi dikhegi. Jab outcome ke hisaab se message alag chahiye, to `success` ya `failure` condition use karo, kyunki `always` un dono ka substitute nahi hai. Pehle message wala `always` likho, aur delete step tab jodna jab workspace ki purani file sach mein galat result dikhane lage.
 
 | | Declarative | Scripted |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Pehli file declarative choose karo, kyunki jagah fixed hai aur pull request ka d
 
 Groovy file mein har `{` ka ek `}` hona chahiye, aur parentheses bhi match hone chahiye. Yeh site Jenkins controller start nahi karti. Woh file ko text ki tarah padh kar braces ka balance dekh sakti hai. Aap bhi gin sakte ho: `pipeline`, `stages`, do `stage`, do `steps`, `post`, aur `always`. Single quotes ke andar ka text brace count mein nahi aata, jaise `echo 'compile the demo app'`. Quote phir bhi band hona chahiye.
 
-Balance sahi hone ka matlab yeh nahi ki agent pe tools installed hain. Woh alag sawal hai. Pehle file structurally theek honi chahiye. Ek missing brace se idea sahi ho to bhi file toot jaati hai. Copy karte waqt braces ko akela mat chhodna.
+Balance sahi hone ka matlab yeh nahi ki agent pe tools installed hain. Woh alag sawal hai. Pehle file structurally theek honi chahiye. Agar ek bhi brace missing ho, to logic sahi hone ke baad bhi poori file toot jaati hai. Copy karte waqt dhyan rakho ki har opening brace ka closing brace saath ho.
 
 ## Example
 

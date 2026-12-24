@@ -10,35 +10,35 @@ code: java
 
 ## Why it matters
 
-The library API kept cards in a list that dies with the process. When the process stops, the cards are gone. A job needs a table that can save a card and find it again, without a copied SQL string in every chapter. An interviewer asks for an entity, an id, a repository, a derived query, a relationship, and a page. Where you'll see this in a real job: Meera's fee of 40 is written into a row, and the next request reads that row. This sample uses H2 in memory, so the row is gone when the process stops. The API is the same one the next chapter points at a Postgres URL. The SQL text is not printed, because that text can change with the library version.
+Earlier, the library API kept cards in an in-memory list that disappeared as soon as the process stopped. A real application needs a database table that can save cards and retrieve them later without copying raw SQL strings everywhere. Interviewers expect you to know entities, primary keys, repositories, derived queries, relationships, and pagination. Where you'll see this in a real job: Meera's fee of `40` is saved into a database row, and the next request reads that same row back. This sample uses H2 in memory so the data resets when the process exits, using the exact same JPA API that points to a Postgres URL in the next chapter (SQL text is omitted here because Hibernate's generated SQL can vary by version).
 
 ## Definition
 
-JPA maps a Java class to a database table. Spring Data maps a method name on that class to a query. You do not write the query text. The name on the interface tells Boot which query to build.
+JPA maps a Java class to a database table, while Spring Data maps repository method names to database queries. Instead of writing SQL yourself, you declare a method name on an interface and Spring Boot builds the query from that name.
 
-Each row is one object. The name and the fee are separate columns. You say the method name. Spring Data builds the query from that name.
+Each table row becomes one Java object, with fields like `name` and `fee` mapped to separate columns.
 
-A tiny example: `save` writes Meera. `findByName("Meera")` returns the fee 40.
+A tiny example: `save` writes Meera's row, and `findByName("Meera")` returns her fee of `40`.
 
 ## How it works
 
 ### The row and the id
 
-`SaveRow` is an `@Entity`. Hibernate builds a table from that class. An empty constructor is required, because Hibernate creates the object first and fills the fields after. The `id` has `@Id` and `@GeneratedValue(strategy = GenerationType.IDENTITY)`. The database assigns the number. You do not set the id. `name` and `fee` are columns. `JpaSave` saves one row and reads it with `findByName`. The print is `Meera` and then `40`. The id is not printed, because this program's contract is the name and the fee.
+`SaveRow` is marked with `@Entity`, telling Hibernate to map it to a database table. An empty constructor is required because Hibernate instantiates the object first and populates its fields afterward. The `id` field uses `@Id` and `@GeneratedValue(strategy = GenerationType.IDENTITY)` so the database assigns the primary key automatically rather than you setting it manually, while `name` and `fee` become regular columns. `JpaSave` saves one row and reads it back with `findByName`, printing `Meera` and `40` (skipping the `id`, since this program's contract focuses on the name and fee).
 
-`SaveRepo` extends `JpaRepository<SaveRow, Long>`. Spring Data implements `save`, `findByName`, and the other methods. You do not write the class. The method `findByName(String name)` follows a rule: `findBy` plus the field `name`. A wrong field such as `findByTitle` fails at startup, rather than returning an empty list. That is why the name has to match the field.
+`SaveRepo` extends `JpaRepository<SaveRow, Long>`, and Spring Data generates the implementations for `save`, `findByName`, and other standard methods at runtime so you never write the class yourself. Method names like `findByName(String name)` follow a strict pattern—`findBy` followed by the exact field name—so a typo like `findByTitle` fails at startup instead of silently returning an empty list.
 
-`@SpringBootApplication` sits in the same package, `dev.learn.library`. The scan sees the repository interface. An interface in another package stays hidden until you widen the scan. These samples stay in one package.
+Because `@SpringBootApplication` lives in the same `dev.learn.library` package, Spring's component scan finds the repository interface automatically. An interface placed in a separate package stays hidden unless you explicitly widen the scan, so these samples keep everything in one package.
 
 ### Two tables
 
-`DeskRow` is a desk named `mess`. `SeatRow` is a seat with a holder and a fee. `@ManyToOne` points from the seat to the desk. `@OneToMany(mappedBy = "desk")` points from the desk to the seats. `mappedBy` means the owner is the seat's `desk` field. Set both sides: `seat.setDesk(desk)` and `desk.getSeats().add(seat)`. Leave one side empty and the list can look empty after the save. `cascade = CascadeType.ALL` means the seat is saved when the desk is saved. `JpaPage` saves the desk, reads it back with `findByName("mess")`, and prints the first seat's fee, `40`.
+`DeskRow` represents a desk named `mess`, and `SeatRow` represents a seat with a holder and a fee. `@ManyToOne` points from each seat to its desk, while `@OneToMany(mappedBy = "desk")` points from the desk back to its seats, with `mappedBy` indicating that the `desk` field on `SeatRow` owns the foreign key. Always set both sides of the relationship (`seat.setDesk(desk)` and `desk.getSeats().add(seat)`), because leaving one side empty can make the collection look empty after saving. Setting `cascade = CascadeType.ALL` ensures that saving the desk also saves its seats, so `JpaPage` can save the desk, reload it with `findByName("mess")`, and print the first seat's fee (`40`).
 
-`FetchType.EAGER` loads the seats with the desk. This sample needs that because `open-in-view` is false and the print happens after the call that loaded the desk. The pitfall of EAGER is that asking for the desk name still loads every seat. Day to day, keep LAZY, and keep the read inside the method that opens a transaction. That transaction is a later chapter. EAGER is here only so the fee can be printed.
+`FetchType.EAGER` loads the seats together with the desk. This sample needs eager loading because `open-in-view` is `false` and the print runs outside the repository call that loaded the desk. The downside of `EAGER` is that even asking only for a desk's name loads every single seat, so in day-to-day code you should keep relationships `LAZY` and read them inside a method that opens a transaction (covered in the transactions chapter). `EAGER` is used here strictly so the fee can be printed cleanly.
 
 ### The page
 
-`seats.save(new SeatRow("Asha", 30))` adds a second row. There are now two seats. `PageRequest.of(0, 1, Sort.by("id"))` asks for page zero, size one, sorted by id. `getTotalElements()` is `2`. `getContent().get(0).getHolder()` is `Meera`, because Meera was saved first and has the smaller id. Without `Sort`, the first row is not a promise. `findAll()` as a `List` pulls every row into memory. A `Page` pulls one screen and keeps the total as a separate count. Use a page when there are more cards than one screen. Use `findByName` when you want one name.
+Calling `seats.save(new SeatRow("Asha", 30))` adds a second seat to the table. `PageRequest.of(0, 1, Sort.by("id"))` requests page zero of size one, sorted by `id`, returning `2` from `getTotalElements()` and `Meera` from `getContent().get(0).getHolder()` because Meera was saved first with the smaller id. Without `Sort`, the first row's order is not guaranteed. While `findAll()` as a `List` pulls every row into memory at once, a `Page` fetches only one slice plus a separate total count—use `Page` when there are more cards than fit on a single screen, and `findByName` when you only want one specific record.
 
 | | List | Page |
 | --- | --- | --- |
@@ -48,9 +48,9 @@ A tiny example: `save` writes Meera. `findByName("Meera")` returns the fee 40.
 | Speed or memory | Every row sits in the list | One page in memory, the total is a count |
 | Common pitfall | A growing table loads everything | Without Sort the first row moves |
 
-Which one should you pick? `findByName` for one name. A `Page` with `Sort.by("id")` for a screen. A `List` only when you know the rows fit in one handful.
+Which one should you pick? Use `findByName` for a single record, a `Page` with `Sort.by("id")` for paginated screens, and a `List` only when you know the rows fit in a small handful.
 
-`ddl-auto=create-drop` builds tables for this process and drops them when the process closes. Do not put that on a shared database. `web-application-type=none` is set because this chapter has no HTTP. The URL `jdbc:h2:mem:cards` is memory. The next chapter shows a Postgres URL in that same slot, and the sample still runs on H2. Do not print SQL. Hibernate's SQL text can change. The contract is `Meera`, `40`, a total of `2`, and a first holder of `Meera`.
+`ddl-auto=create-drop` creates the tables when the process starts and drops them when it exits, so never use it on a shared database. `web-application-type=none` disables the web server since this chapter has no HTTP endpoints, and `jdbc:h2:mem:cards` keeps the database in memory. The next chapter swaps in a Postgres URL in that same slot while still running the sample on H2, and we avoid printing raw SQL because Hibernate's SQL output can change across versions. The contract here is simply `Meera`, `40`, a total of `2`, and a first holder of `Meera`.
 
 ## Example
 

@@ -10,35 +10,35 @@ code: java
 
 ## Why it matters
 
-Library API ki list process ke saath mar jaati hai. Process band, cards gayab. Job ek table chahti hai jo save aur find kare, bina har chapter mein SQL copy kiye. Interviewer entity, id, repository, derived query, relationship, aur page maangta hai. Asli job mein Meera ka fee 40 ek row mein rehta hai, aur agla request wahi row padhta hai. Yeh sample H2 memory use karta hai, isliye process band hote hi row jaati hai. API wahi hai jo agla chapter Postgres URL se jodega. SQL ka text yahan print nahi hota, kyunki woh text version ke saath badal sakta hai.
+Pichhle Library API mein cards ek in-memory list mein rehte the, jo process band hote hi gayab ho jaate the. Asli job mein ek aisi database table chahiye hoti hai jo data save kare aur dubara dhoondh kar laaye, bina har jagah raw SQL copy kiye. Interviewer aapse entity, id, repository, derived query, relationship, aur pagination ke baare mein poochta hai. Asli job mein Meera ki fee `40` ek row mein save hoti hai, aur agla request wahi row database se padhta hai. Yeh sample H2 in-memory database use karta hai taaki process band hote hi data reset ho jaaye, aur yahi same JPA API agle chapter mein Postgres URL se judegi (yahan SQL text print nahi hota kyunki woh library version ke saath badal sakta hai).
 
 ## Definition
 
-JPA ek Java class ko database table se map karta hai. Spring Data us class ke method ke naam ko query se jodta hai. Aap query ka text nahi likhte. Interface ka naam Boot ko woh query banane ko kehta hai.
+JPA ek Java class ko database table se map karta hai, aur Spring Data repository interface ke method naam ko database query se jodta hai. Aapko khud SQL likhne ki zaroorat nahi hoti—aap interface par sirf method ka naam likhte ho aur Spring Boot usse query bana deta hai.
 
-Har row ek object hai. Naam aur fee alag columns hain. Aap method ka naam kehte ho. Spring Data us naam se query banata hai.
+Har table row ek Java object ban jaati hai, aur `name` ya `fee` jaise fields uske alag-alag columns hote hain.
 
-Chhota example: `save` Meera ko likhta hai. `findByName("Meera")` fee 40 wapas deta hai.
+Chhota example: `save` Meera ka data likhta hai, aur `findByName("Meera")` uski fee `40` wapas deta hai.
 
 ## How it works
 
 ### Row aur id
 
-`SaveRow` pe `@Entity` hai. Hibernate us class se table banata hai. Khali constructor zaroori hai, kyunki Hibernate pehle object banata hai aur baad mein fields bharta hai. `id` pe `@Id` hai aur `@GeneratedValue(strategy = GenerationType.IDENTITY)`. Database number deti hai. Aap id khud set nahi karte. `name` aur `fee` columns hain. `JpaSave` ek row save karta hai aur `findByName` se padhta hai. Print `Meera` phir `40` hai. Id print nahi hoti, kyunki yeh program sirf naam aur fee ka contract dikhata hai.
+`SaveRow` par `@Entity` laga hai, jisse Hibernate is class se ek table banata hai. Isme ek khali constructor hona zaroori hai kyunki Hibernate pehle object banata hai aur baad mein uske fields bharta hai. `id` par `@Id` aur `@GeneratedValue(strategy = GenerationType.IDENTITY)` laga hai taaki database khud number assign kare aur aapko id set na karni pade, jabki `name` aur `fee` table ke columns bante hain. `JpaSave` ek row save karta hai aur `findByName` se padh kar `Meera` aur `40` print karta hai—yahan id print nahi hoti kyunki is program ka contract sirf naam aur fee dikhana hai.
 
-`SaveRepo` `JpaRepository<SaveRow, Long>` extend karta hai. `save`, `findByName`, aur baaki methods Spring Data implement karta hai. Aap class nahi likhte. Method `findByName(String name)` ka naam rule hai: `findBy` aur field `name`. Galat field `findByTitle` start pe fail hoti hai, khali list nahi. Yahi wajah hai ki naam seedha field se match kare.
+`SaveRepo` `JpaRepository<SaveRow, Long>` ko extend karta hai, aur Spring Data runtime par `save`, `findByName`, aur baaki methods khud implement kar deta hai taaki aapko class na likhni pade. `findByName(String name)` ek strict rule follow karta hai: `findBy` ke saath exact field naam `name`. Agar aap `findByTitle` jaisa galat naam likhoge, toh woh khali list dene ke bajay startup par hi fail ho jaayega.
 
-`@SpringBootApplication` usi package `dev.learn.library` pe hai. Scan repository interface ko dekh leta hai. Doosre package mein interface chup jati hai jab tak aap scan na badho. Yeh samples ek hi package rakhte hain.
+Kyunki `@SpringBootApplication` usi `dev.learn.library` package mein hai, component scan repository interface ko aasani se dhoondh leta hai. Doosre package mein rakha interface chhup jaata hai jab tak aap scan ka scope na badhao, isliye yeh samples ek hi package mein rakhe gaye hain.
 
 ### Do tables
 
-`DeskRow` ek desk hai, naam `mess`. `SeatRow` ek seat hai, holder aur fee. `@ManyToOne` seat se desk ki taraf hai. `@OneToMany(mappedBy = "desk")` desk se seats ki taraf hai. `mappedBy` ka matlab hai owner seat ka field `desk` hai. Dono taraf set karo: `seat.setDesk(desk)` aur `desk.getSeats().add(seat)`. Ek taraf chhod doge to save ke baad list khali dikh sakti hai. `cascade = CascadeType.ALL` ka matlab desk save hone pe seat bhi save hoti hai. `JpaPage` desk save karta hai, phir `findByName("mess")` se desk padhta hai, aur pehli seat ka fee `40` print karta hai.
+`DeskRow` ek desk hai jiska naam `mess` hai, aur `SeatRow` ek seat hai jisme holder aur fee hote hain. `@ManyToOne` seat se desk ki taraf point karta hai, aur `@OneToMany(mappedBy = "desk")` desk se seats ki taraf—`mappedBy` batata hai ki foreign key ka owner `SeatRow` ka `desk` field hai. Relationship dono taraf set karo (`seat.setDesk(desk)` aur `desk.getSeats().add(seat)`), warna ek taraf chhod dene par save ke baad list khali dikh sakti hai. `cascade = CascadeType.ALL` ka matlab hai ki desk save karne par uski seats bhi apne aap save ho jaati hain, isliye `JpaPage` desk save karke `findByName("mess")` se use padhta hai aur pehli seat ki fee `40` print karta hai.
 
-`FetchType.EAGER` seats ko desk ke saath load karta hai. Is sample ko yeh isliye chahiye kyunki `open-in-view` false hai aur print session ke bahar hota hai. EAGER ka pitfall yeh hai ki desk ka naam chahiye ho to bhi saari seats load hoti hain. Roz ke code mein LAZY rakho, aur read us method ke andar rehta hai jo transaction kholta hai. Woh transaction agle chapters mein hai. Yahan EAGER sirf isliye hai taaki fee print ho sake.
+`FetchType.EAGER` seats ko desk ke saath hi load kar leta hai. Is sample ko iski zaroorat isliye hai kyunki `open-in-view` `false` hai aur print us repository call ke baad hota hai jisne desk load kiya tha. `EAGER` ki dikkat yeh hai ki sirf desk ka naam maangne par bhi saari seats load ho jaati hain, isliye rozmarra ke code mein `LAZY` rakho aur data us method ke andar padho jo transaction kholta hai (jo aage ke chapter mein aayega). Yahan `EAGER` sirf fee print karne ke liye lagaya gaya hai.
 
 ### Page
 
-`seats.save(new SeatRow("Asha", 30))` doosri row hai. Ab do seats hain. `PageRequest.of(0, 1, Sort.by("id"))` page zero, size ek, id se sort. `getTotalElements()` `2` hai. `getContent().get(0).getHolder()` `Meera` hai, kyunki Meera pehle save hui aur id chhoti hai. Bina `Sort` ke pehli row ka order vaada nahi. List `findAll()` saari rows memory mein laati hai. Page ek screen laati hai aur total alag count hai. Cards ek screen se zyada hon to page use karo. Ek naam dhoondna ho to `findByName` use karo.
+`seats.save(new SeatRow("Asha", 30))` table mein doosri seat jodta hai. `PageRequest.of(0, 1, Sort.by("id"))` id ke hisaab se sort karke page zero aur size ek maangta hai, jisme `getTotalElements()` `2` deta hai aur `getContent().get(0).getHolder()` `Meera` deta hai kyunki Meera pehle save hui thi aur uski id chhoti hai. Bina `Sort` ke pehli row ka order fixed nahi hota. `findAll()` ek `List` ke roop mein saari rows ek saath memory mein le aata hai, jabki `Page` sirf ek slice laata hai aur total count alag rakhta hai—jab cards ek screen se zyada hon toh `Page` use karo, aur jab sirf ek naam dhoondhna ho toh `findByName`.
 
 | | List | Page |
 | --- | --- | --- |
@@ -48,9 +48,9 @@ Chhota example: `save` Meera ko likhta hai. `findByName("Meera")` fee 40 wapas d
 | Speed ya memory | Har row list mein | Ek page memory mein, total alag count |
 | Common pitfall | Badi table sab load karti hai | Bina Sort pehli row hilti hai |
 
-Kaun sa chunoon? Ek naam ke liye `findByName`. Screen ke liye `Page` aur `Sort.by("id")`. `List` tab, jab aap jaante ho rows ek mutthi hain.
+Kaun sa chunoon? Ek record ke liye `findByName`, paginated screen ke liye `Sort.by("id")` ke saath `Page`, aur `List` sirf tab jab aapko pata ho ki rows bahut kam hain.
 
-`ddl-auto=create-drop` is process ke liye tables banata hai aur band hone pe gira deta hai. Shared database pe yeh mat lagana. `web-application-type=none` isliye hai kyunki is chapter mein HTTP nahi hai. URL `jdbc:h2:mem:cards` memory hai. Agle chapter mein yahi jagah Postgres ka URL dikhega, aur sample phir bhi H2 chalayega. SQL print nahi karte. Hibernate ka SQL text badal sakta hai. Contract `Meera`, `40`, total `2`, aur pehli holder `Meera` hai.
+`ddl-auto=create-drop` process shuru hone par tables banata hai aur band hone par delete kar deta hai, isliye ise shared database par kabhi mat lagana. `web-application-type=none` isliye set hai kyunki is chapter mein koi HTTP endpoint nahi hai, aur `jdbc:h2:mem:cards` database ko memory mein rakhta hai. Agle chapter mein isi jagah Postgres ka URL dikhega jabki sample phir bhi H2 par chalega, aur hum raw SQL print nahi karte kyunki Hibernate ka SQL text versions ke saath badal sakta hai. Yahan ka contract sirf `Meera`, `40`, total `2`, aur pehla holder `Meera` hai.
 
 ## Example
 

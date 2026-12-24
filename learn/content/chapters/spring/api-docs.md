@@ -10,39 +10,39 @@ template: concept
 
 ## Why it matters
 
-Doosri team aapka method tab tak theek se call nahi kar sakti jab tak path, status, aur required field ek contract mein na hon. README ka paragraph insaan padhta hai, aur usme se required gir sakta hai. Interviewer annotation aur yaml ko ek hi contract ke do roop maanta hai. Asli job mein `GET /cards/{id}` card lautata hai, aur `name` query par required nahi hota. Required `name` aur `fee` POST body par rehte hain.
+Doosri team aapke endpoint ko tab tak sahi se call nahi kar sakti jab tak path, status codes, aur required fields ek clear contract mein na likhe hon. Agar sirf README ka paragraph padh kar kaam chalaya jaaye, toh yeh baat easily chhoot sakti hai ki kaun sa field required hai. Interviewer Java annotations aur OpenAPI YAML file ko ek hi contract ke do roop maanta hai. Asli job mein: `GET /cards/{id}` ek card return karta hai jahan query mein `name` required nahi hota, jabki required `name` aur `fee` fields `POST` ki body mein rehte hain.
 
 ## Definition
 
-OpenAPI ek aisa document hai jise machine padh sakti hai. English mein ise OpenAPI contract kehte hain. Usme path, HTTP method, aur fields likhe hote hain. `@Operation` aur `@ApiResponse` wohi facts method ke upar likhte hain. Chhoti yaml file OpenAPI `3.0.3` mein wahi contract dubara likhti hai. Swagger UI us document ko page par dikhata hai.
+OpenAPI ek aisa document hai jise machine padh sakti hai—English mein ise OpenAPI contract kehte hain. Isme aapki API ke paths, HTTP methods, aur fields likhe hote hain. `@Operation` aur `@ApiResponse` annotations wahi details controller method ke upar likhte hain, aur ek chhoti YAML file usi contract ko OpenAPI `3.0.3` format mein likhti hai taaki Swagger UI use page par dikha sake.
 
-Chhota example: `GET /cards/{id}` path ka `id` card ka identifier hai. `POST /cards` ki body mein `name` aur `fee` required hain.
+Chhota example: `GET /cards/{id}` mein path variable `id` card ki pehchan hai, jabki `POST /cards` ki request body mein `name` aur `fee` required hain.
 
 ## How it works
 
-### Path id card ko kehta hai
+### Path id card ki pehchan batata hai
 
-`@GetMapping("/cards/{id}")` GET ko us path se jodta hai. `{id}` path parameter hai. Bina id ke URL banta hi nahi, isliye woh parameter required hai. Method `Card` return karti hai, jaise id `c1`, name `Meera`, fee `40`. `@Operation(summary = "Read one card")` us method ka chhota naam likhta hai. `@ApiResponse(responseCode = "200", description = "The card")` theek jawab likhta hai. Doosra `@ApiResponse` `404` likhta hai, kyunki us id par card na ho to woh bhi sach jawab hai.
+`@GetMapping("/cards/{id}")` GET request ko us path se jodta hai, jahan `{id}` ek required path parameter hai kyunki bina id ke URL ban hi nahi sakta. Yeh method ek `Card` return karta hai, jaise id `c1`, name `Meera`, aur fee `40`. Method ke upar `@Operation(summary = "Read one card")` uska chhota summary likhta hai, `@ApiResponse(responseCode = "200", description = "The card")` success response batata hai, aur doosra `@ApiResponse` `404` likhta hai kyunki card na milna bhi ek valid response hai.
 
-`name` ko `GET /cards` ki required query mat banao. Is chapter mein padhne ka pata path ka `id` hai. Query `?name=` filter ho sakti hai, par woh identifier nahi hai. Required query laga doge to khali list bhi 400 ban jaayegi, aur caller ko card ka id pata hote hue bhi `name` bhejna padega. Identifier URL ke path mein rehta hai. Filter baad ka faisla hai. Yahan GET ek card maangta hai, list nahi.
+`name` ko `GET /cards` par required query parameter mat banao. Yahan read karne ke liye card ka address path ka `id` hai; `?name=` jaisi query baad mein filter ke kaam aa sakti hai, par woh identifier nahi hai. Agar query parameter ko required bana doge toh caller ko card ki id pata hone par bhi `name` bhejna padega, aur khali search bhi 400 error ban jaayegi. Identifier ko URL ke path mein hi rakho kyunki yahan GET ek specific card maang raha hai, list nahi.
 
-`@PathVariable String id` URL ka tukda method tak laata hai. `c1` body mein nahi aata. Body tab aati hai jab client naya data bheje. Isliye read aur create alag method hain. Dono ko ek hi `GET /cards` par required `name` se mat jodo.
+`@PathVariable String id` URL ka woh hissa method ke andar laata hai. `c1` request body mein nahi aata kyunki body tab use hoti hai jab client naya data bhejta hai. Isliye read aur create do alag methods hain—inhe `GET /cards` par required `name` ke saath mat jodo.
 
-### Required fields POST body par hain
+### Required fields POST body mein hote hain
 
-`@PostMapping("/cards")` naya card banata hai. `@RequestBody CardRequest` `name` aur `fee` leta hai. Yeh fields required hain, kyunki bina naam ya bina fee ke row adhoori hai. Path par inhe chipkana galat hai, kyunki create ke waqt id abhi server de sakta hai. Sample id `c1` method ke andar banta hai. Client use path mein nahi bhejta.
+`@PostMapping("/cards")` naya card banata hai aur `@RequestBody CardRequest` se `name` aur `fee` leta hai. Yeh dono fields required hain kyunki bina naam ya fee ke card adhoora hoga. Inhe URL path par bhi nahi chipkana chahiye, kyunki create ke waqt server khud naya id (`c1` is sample mein) assign karta hai, client use path mein nahi bhejta.
 
-Yaml wahi do paths likhti hai. `openapi: "3.0.3"` version hai. `"/cards/{id}"` ke `get` par parameter `id` hai, `in: path`, `required: true`. `POST /cards` ke `requestBody` par `required: true` hai, aur schema ki `required` list `name` aur `fee` hai. Query `name` is file mein hai hi nahi. Machine is file ko padh kar form bana sakti hai. Insaan summary padh sakta hai. Dono ko method se milna chahiye.
+YAML file bhi wahi do paths `openapi: "3.0.3"` format mein likhti hai. `"/cards/{id}"` ke `get` mein parameter `id` par `in: path` aur `required: true` likha hota hai. `/cards` ke `post` mein `requestBody` par `required: true` hota hai aur schema ki `required` list mein `name` aur `fee` aate hain—query parameter `name` is file mein kahin nahi hota. Machine is file ko padh kar forms ya client code bana sakti hai, aur insaan iski summary padh sakta hai, isliye dono ka Java code se match hona zaroori hai.
 
-Swagger UI us yaml ko, ya annotations se bani file ko, page par draw karta hai. Drawing chal rahe method ka proof nahi hai. Annotation badlo aur yaml purani chhod do to page jhoot bolegi. Isliye dono ek hi facts rakhte hain. `200` card hai. `404` missing id hai. `201` create hai. Status code contract ka hissa hai, sirf Java ka return type nahi.
+Swagger UI is YAML ko ya annotations se generate hui spec ko web page par draw karta hai. Par dhyan rahe ki yeh UI chalte hue method ka proof nahi hai: agar aap annotation badal dein aur static YAML ko purana chhod dein, toh page galat jaankari dikhayega. Dono mein facts same rehne chahiye—jaise card milne par `200`, missing id par `404`, aur create par `201`. Status code bhi contract ka hissa hai, sirf Java ka return type nahi.
 
-### Document aur method saath rehte hain
+### Document aur method saath-saath chalte hain
 
-Contract teen cheezein lock karta hai. Path kya hai. Method GET hai ya POST. Kaun sa field required hai, aur woh kahan hai. Path parameter, query, aur body teen jagah hain. Is API mein read ka required piece path `id` hai. Create ka required piece body hai. Query is read par required nahi hai.
+Contract teen cheezein lock karta hai: path kya hai, method GET hai ya POST, aur kaun se fields required hain aur kahan aate hain (path parameter, query, ya body). Is API mein read ke liye path `id` required hai, create ke liye body required hai, aur koi query parameter required nahi hai.
 
-Agar yaml `GET /cards` likhe aur Java `GET /cards/{id}` rakhe, to client galat URL banayega. Woh drift hi sabse aam bug hai. Annotation method ke paas rehti hai, isliye signature badalte hi aankh us par jaati hai. Yaml tab kaam aati hai jab doosri team Java source nahi kholti. Dono likho, aur dono ko ek baar milao.
+Agar YAML mein `GET /cards` likha ho aur Java code `GET /cards/{id}` rakhe, toh client galat URL banayega—aur yahi drift sabse aam API bug hota hai. Annotations method ke bilkul paas rehti hain isliye signature badalte hi woh nazar aa jaati hain, jabki YAML tab kaam aati hai jab doosri team aapka Java source nahi dekhti. Dono ko dhyan se likho aur ek baar match zaroor karo.
 
-`Card` record `id`, `name`, aur `fee` rakhta hai. GET un teeno ko lautata hai, kyunki card mil chuka hai. POST sirf `name` aur `fee` maangta hai, kyunki `id` abhi client ke paas nahi hai. Response `201` naya card lautata hai, jisme server wala `id` jud chuka hota hai. Required list request ki hai, response ki har field required list mein nahi jaati.
+`Card` record mein `id`, `name`, aur `fee` teenon fields hote hain. `GET` yeh teenon lautata hai kyunki card mil chuka hai, jabki `POST` sirf `name` aur `fee` maangta hai kyunki client ke paas abhi `id` nahi hota—aur `201` response mein server apna diya hua `id` jod kar naya card lautata hai. `required` list sirf request fields ke liye hoti hai, response ki har field usme nahi jaati.
 
 | | Path id | POST body |
 | --- | --- | --- |
@@ -52,9 +52,9 @@ Agar yaml `GET /cards` likhe aur Java `GET /cards/{id}` rakhe, to client galat U
 | Speed ya memory | Route path se chunta hai | Body parse hoti hai |
 | Common pitfall | `name` ko required query bana dena | Required fields path par chipka dena |
 
-Ek card padhne ke liye path `id` chuno, aur create ke required fields POST body mein rakho, kyunki id card ko kehti hai aur body woh data hai jo client bhejta hai.
+Ek card padhne ke liye path `id` chuno, aur create ke required fields POST body mein rakho, kyunki id card ki pehchan hoti hai aur body woh data hai jo client bhejta hai.
 
-Yeh page server start nahi karti.
+Yeh page server start nahi karta.
 
 ## Example
 

@@ -10,27 +10,27 @@ template: concept
 
 ## Why it matters
 
-Bina stage ke log mein sirf ek lamba step dikhta hai, aur feature branch bhi deploy chala deti hai. Aap test aur ship ko ek phase mein mila dete ho. Asli job mein Test har branch pe chalti hai, aur Deploy sirf main pe, kyunki `when` branch check karta hai. Interviewer skip aur failure ka farak poochta hai. Yeh chapter woh order aur woh condition sikhata hai. Jenkins yahan start nahi hota.
+Bina stage ke log mein sirf ek lamba step dikhta hai, aur feature branch bhi deploy chala deti hai. Isse test aur deploy ek hi phase mein mix ho jaate hain. Asli job mein Test har branch pe chalta hai, aur Deploy sirf main pe, kyunki `when` branch check karta hai. Interviewer skip aur failure ka farak poochta hai. Yeh chapter wahi order aur condition sikhata hai; Jenkins yahan start nahi hota.
 
 ## Definition
 
-Stage pipeline ka named phase hota hai, jaise Test ya Deploy. English mein isse stage kehte hain. Log aur UI usi naam se phase dikhate hain. `when` block stage ke andar yeh faisla karta hai ki yeh phase is run mein chale ya skip ho. Skip ka matlab file se stage hatna nahi hai. Woh run mein nahi chali.
+Stage pipeline ka ek named phase hota hai, jaise Test ya Deploy, aur log aur UI usi naam se phase dikhate hain. Stage ke andar `when` block yeh faisla karta hai ki yeh phase is run mein chale ya skip ho. Skip ka matlab file se stage hatna nahi hai; iska matlab bas itna hai ki yeh phase is run mein nahi chala.
 
-Chhota example mein Test stage pe `when` nahi hai, isliye har branch pe unit tests chalte hain. Deploy stage pe `when { branch 'main' }` hai, isliye feature branch pe woh phase skip hoti hai. Echo asli deploy nahi hai. Woh step ki jagah dikhata hai. `when` aur `steps` alag blocks hain.
+Ek chhote example mein Test stage pe `when` nahi hai, isliye har branch pe unit tests chalte hain. Deploy stage pe `when { branch 'main' }` hai, isliye feature branch pe woh phase skip hota hai. Echo asli deploy nahi hai; woh sirf step ki jagah dikhata hai, aur `when` aur `steps` alag blocks hain.
 
 ## How it works
 
 ### Pehle Test, phir Deploy
 
-Order file mein jo likha hai wahi run ka order hai: pehle Test, phir Deploy. Deploy ko upar rakhoge to test se pehle ship ho sakta hai, jo is lesson ka ulta hai. Demo order service mein pehle unit tests, phir kahin bhejna. Stage ka naam log ka title hota hai. Test aur Deploy chhote aur saaf hain. Doosra stage bhi Test naam ka mat rakho, warna do titles ek jaise dikhenge aur pata nahi chalega kaun fail hua.
+Order file mein jo likha hai wahi run ka order hai: pehle Test, phir Deploy. Deploy ko upar rakhoge to test se pehle ship ho sakta hai, jo is lesson ka ulta hai. Demo order service mein pehle unit tests chalte hain, aur uske baad hi code aage bheja jaata hai. Stage ka naam log ka title hota hai, aur Test aur Deploy chhote aur saaf naam hain. Doosri stage ka naam bhi Test mat rakho, warna do titles ek jaise dikhenge aur pata nahi chalega kaun sa fail hua.
 
-Test pe `when` isliye nahi hai taaki har pull request pe tests chalen, chahe deploy na ho. Test ko bhi sirf main pe baandh doge to feature branch pe bug chhup jaata hai aur merge ke din phatata hai. Har branch pe check, sirf main pe ship. Yeh do rules ek saath rehte hain. Ek ko doosre ki jagah mat likho.
+Test pe `when` isliye nahi hai taaki har pull request pe tests chalen, chahe deploy na ho. Agar Test ko bhi sirf main pe baandh doge, to feature branch pe bug chhup jaata hai aur merge ke din phatata hai. Har branch pe check, aur sirf main pe ship—yeh do rules ek saath rehte hain, isliye ek ko doosre ki jagah mat likho.
 
 ### Skip failure nahi hota
 
-Jab branch main nahi hoti, Deploy stage skip hoti hai. Log mein skipped dikhna sahi hai, error nahi. Feature branch pe deploy nahi hona chahiye is sample ke hisaab se. Stage file mein rehti hai. Sirf is run ne use chhoda. Agli run main pe ho to wahi stage chalegi. Skip ko delete mat samajhna, aur skip ko green pass bhi mat bolna. Woh phase chali hi nahi.
+Jab branch main nahi hoti, Deploy stage skip hoti hai. Log mein skipped dikhna sahi hai, error nahi, kyunki is sample mein feature branch pe deploy nahi hona chahiye. Stage file mein rehti hai; bas is run ne use chhoda hai, aur jab agla run main pe hoga to wahi stage chalega. Skip ko delete mat samajhna, aur skip ko green pass bhi mat bolna, kyunki woh phase chala hi nahi.
 
-`when { branch 'main' }` declarative syntax hai. Jenkins is run ki branch ko `main` se compare karta hai. Match ho to `steps` chalte hain. Match na ho to stage skip hoti hai aur baaki pipeline aage badh sakti hai. String `main` aapki default branch se match honi chahiye. Kuch repos `master` use karti hain. Naam alag ho to deploy kabhi nahi chalega aur aap sochoge Jenkins toota hai. Pehle branch ka naam check karo.
+`when { branch 'main' }` declarative syntax hai. Jenkins is run ki branch ko `main` se compare karta hai. Match ho to `steps` chalte hain; match na ho to stage skip hoti hai aur baaki pipeline aage badh sakti hai. String `main` aapki default branch se match honi chahiye, kyunki kuch repos `master` use karti hain. Agar naam alag hua, to deploy kabhi nahi chalega aur aapko lagega ki Jenkins kharab hai. Pehle branch ka naam check karo.
 
 ### when git ka lock nahi hai
 
@@ -56,7 +56,7 @@ Test ko bina `when` rakho aur Deploy pe `when branch main` rakho, kyunki har bra
 
 ### Branch string aur order
 
-Copy ke baad echo ki jagah test command aur deploy command tab likhna jab agent pe tools hon. `when` ki string ko apni default branch se match karna. Secret deploy command mein mat likhna. Credential id alag chapter ka topic hai. Deploy ko test se pehle kar doge to yeh file ka sabak khatam ho jaata hai. Copy ke baad order dobara padho. Phir ek feature branch ka naam soch kar bolo: Test chalegi, Deploy skip hogi.
+Copy ke baad echo ki jagah test command aur deploy command tab likhna jab agent pe tools hon. `when` ki string ko apni default branch se match karna, aur secret deploy command mein mat likhna (credential id alag chapter ka topic hai). Agar Deploy ko Test se pehle rakh doge, to is file ka poora maksad khatam ho jaata hai. Copy ke baad order dobara padho, phir ek feature branch ka naam soch kar trace karo: Test chalegi, Deploy skip hogi.
 
 Deploy skip ho to tests pass ho sakte hain, lekin deploy hua nahi. Log mein skipped alag se dikhe. Use pass mat bolo. Account id aur asli token is file mein nahi hain.
 

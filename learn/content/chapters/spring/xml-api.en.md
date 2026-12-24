@@ -10,39 +10,37 @@ template: concept
 
 ## Why it matters
 
-A card body sometimes arrives as tags, and the tag order can change later. A split on `>` keeps the right fee only until a new tag appears in the middle. The same index then reads a different field, and no exception tells you. An interviewer wants both reasons: why a parser, and why a doctype stays off. Where you'll see this in a real job: `<card><name>Meera</name><fee>40</fee></card>` yields Meera and 40, and a missing fee tag yields missing.
+Sometimes a card payload arrives as XML tags whose order can change later. Splitting the raw string on `>` only reads the right fee until a new tag is inserted in the middle—after that, the same array index silently reads the wrong field without throwing any exception. Interviewers want to hear both why you need a real XML parser and why `DOCTYPE` declarations must be disabled. Where you'll see this in a real job: `<card><name>Meera</name><fee>40</fee></card>` extracts `Meera` and `40`, while a missing `<fee>` tag prints `missing`.
 
 ## Definition
 
-XML is a text body built from tags. Each element has a start tag, the text in the middle, and an end tag. The English name for this body is XML. A parser turns that text into a tree. You ask for a field by the tag name, not by the number of a piece.
+XML is a text format built from tags, where each element has a start tag, inner text, and an end tag. An XML parser turns that text into a tree so you can look up fields by tag name rather than by string-split position.
 
-`DocumentBuilder` is the parser this chapter runs. It reads the card and hands back the text of name or fee.
+`DocumentBuilder` is the standard JDK parser used in this chapter to read a card and extract the text of `name` or `fee`.
 
-Tiny example: the name tag yields `Meera`, and the fee tag yields `40`.
+Tiny example: the `<name>` tag yields `Meera`, and the `<fee>` tag yields `40`.
 
 ## How it works
 
 ### Tags are a tree
 
-`<card>` is the start and `</card>` is the end. Between them, name and fee are separate elements. `DocumentBuilderFactory` creates a builder. `DocumentBuilder` reads the text and builds a `Document`. The document's root element is card. `getElementsByTagName("fee")` finds the fee element whether it is first or third. `getTextContent` returns that element's text. On name it is `Meera`. On fee it is `40`.
+`<card>` opens the root element and `</card>` closes it, with `name` and `fee` nested inside. `DocumentBuilderFactory` creates a `DocumentBuilder`, which parses the XML text into a `Document` tree. Calling `getElementsByTagName("fee")` finds the fee element regardless of whether it appears first or third, and `getTextContent()` returns its inner text (`Meera` for `name`, `40` for `fee`).
 
-A split fails because it never asks for a name. Cut the card string on `>` and the pieces stay stuck together, such as `Meera</name`. The fee text is separate only while you remember an index. Insert `<id>7</id>` in the middle and that same index now reads `7`. The parser still returns `40` from the tag named `fee`. In `<fee currency="INR">40</fee>` the text is still `40`, because the attribute belongs to the tag and the text is a separate node. A split shifts when that attribute appears. `&amp;` becomes one character `&` in the parser. A split leaves the letters `amp`. The question is the tag name, not the piece number.
+String-splitting on `>` breaks because it never looks up tag names—pieces like `Meera</name` stay attached, and inserting `<id>7</id>` in the middle shifts the index so your code reads `7` instead of `40`. A parser always finds `40` from the `fee` tag, handles attributes like `<fee currency="INR">40</fee>` cleanly (returning `40` because attributes are separate from the text node), and decodes entities like `&amp;` into `&` instead of leaving `amp` behind.
 
 ### The doctype stays off
 
-A DOCTYPE is a declaration at the start of a document. It can give the parser extra rules, and those rules can name a file outside the document. If the parser reads that file, the file's text can land inside an element. That is why `setFeature` turns `http://apache.org/xml/features/disallow-doctype-decl` to true on the factory. The feature has to be set before the builder exists. Call it after `newDocumentBuilder` and that builder already kept the old setting. Both programs set the feature first, then create the builder.
+A `DOCTYPE` declaration at the top of an XML document can define external rules that point to a file outside the document; if the parser reads that file, its contents can leak into an element. That is why we call `setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)` on the factory *before* calling `newDocumentBuilder()`—setting it afterward has no effect on an already-created builder.
 
-The card in this chapter has no doctype, so the parse reaches name and fee. A body that starts with `<!DOCTYPE` is rejected before name is read. That rejected document is not run here, because the print contract is the card text. The feature is still set in both programs, so the habit stays with the sample.
-
-Inside Spring MVC an XML body can fill an argument through `Jaxb2RootElementHttpMessageConverter`. There is no server here and no Spring import. `DocumentBuilder` reads the text itself. The converter is named so the type is there for an interview. The code that runs is the JDK parser.
+Because the card XML in this chapter has no doctype, parsing reaches `name` and `fee` normally, whereas any payload starting with `<!DOCTYPE` is rejected immediately. In Spring MVC, XML request bodies can be mapped automatically via `Jaxb2RootElementHttpMessageConverter`; there is no HTTP server or Spring import here, so we run the JDK's `DocumentBuilder` directly.
 
 ### A missing tag does not throw
 
-`getElementsByTagName` returns an empty list when the fee element is not there at all. `getLength` is 0. `item(0)` is null. `getTextContent` on null throws `NullPointerException`. Program 2 checks the length first. When it is 0, the program prints `missing` and returns. The name `Meera` is in the document. It is not printed, because the question was the fee.
+When the `<fee>` element is completely absent, `getElementsByTagName("fee")` returns an empty list whose `getLength()` is `0` and `item(0)` is `null`. Calling `getTextContent()` on `null` would throw a `NullPointerException`, so `MissingFee` checks the length first and prints `missing` when it is `0` (ignoring `Meera` since the check is for the fee).
 
-An empty `<fee></fee>` is a different case. The element is present, the length is 1, and the text is an empty string. Program 2 is not that case. That XML has no fee tag at all. Do not treat a missing tag and an empty tag as one result. `getTextContent` on the parent card is also wrong. It joins every text inside, so `Meera40` can become one string. The fee stays separate only when you ask the fee element.
+An empty `<fee></fee>` is a different case: the element exists with length `1` and an empty string as its text, so never confuse a missing tag with an empty tag. Also avoid calling `getTextContent()` on the parent `<card>` element, which concatenates all inner text into `"Meera40"`—query the specific `<fee>` element instead.
 
-JSON is text in braces. The course already returns a body shaped like `{"name":"Meera","fee":40}`. XML writes the same two fields in tags. JSON has no end tag. XML has an end for every start. Both parsers build a tree. Tags take more bytes. The choice is the shape. Run the reader that matches the body you received.
+JSON uses braces (`{"name":"Meera","fee":40}`) whereas XML uses start and end tags for the same two fields. Both parsers build a tree, though XML tags take more bytes; pick the parser that matches the payload format your endpoint receives.
 
 | | XML | JSON |
 | --- | --- | --- |

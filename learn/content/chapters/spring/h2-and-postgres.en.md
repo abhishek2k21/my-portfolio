@@ -10,35 +10,35 @@ code: java
 
 ## Why it matters
 
-The last chapter ran on H2 without saying what the URL means. A laptop test and the shared Postgres are different databases. An interviewer asks for the H2 memory properties, the Postgres URL, and the types that differ: identity and text. Where you'll see this in a real job: a local run uses memory, and the shared Postgres is its own server. This sample prints the URL it actually opens, saves Meera, and shows id `1`. The second program prints the Postgres URL and does not open it. Postgres is not installed for this build, so the database that runs is H2. The image and the server were not started here.
+The previous chapter ran on H2 without explaining what the datasource URL actually means. A local test database on your laptop and a shared Postgres server are very different environments. Interviewers often ask about H2 in-memory properties, the Postgres JDBC URL, and the column types that differ between them—specifically identity columns and text columns. Where you'll see this in a real job: local runs use an in-memory database, while shared environments run on a dedicated Postgres server. Here, the first program prints the H2 URL it actually opens, saves Meera, and prints id `1`; the second prints a Postgres URL as text without opening it, because no Postgres server is running in this build environment.
 
 ## Definition
 
-H2 is an in-memory database for the lesson. The data lives inside this process. When the process stops, the data is gone. Postgres is the real database. It lives on its own server. The data is still there after the process stops. The datasource URL tells Boot which database to open.
+H2 is an in-memory database used for fast local lessons, meaning the data lives inside the Java process and disappears as soon as the process stops. Postgres is a production database that runs on its own server, so your data stays intact after the application stops. The datasource URL tells Spring Boot which database to connect to.
 
-A tiny example: the URL that runs is `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1`, and the first id is `1`.
+A tiny example: the URL that actually runs here is `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1`, and the first generated id is `1`.
 
 ## How it works
 
 ### H2 inside the process
 
-`H2Url` sets `spring.datasource.url` to `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1`. `mem` means the data is inside the JVM. The name `cards` is fixed, so the URL is the same on every run. `DB_CLOSE_DELAY=-1` keeps the database alive while the JVM is alive, even after the last connection closes. Without it, a memory database can disappear between two connections. The username is `sa` and the password is empty. That is the H2 default for this sample. Do not treat it as a production secret. The driver comes from the H2 jar. Boot picks the driver from the URL. You write the driver class name only when the URL does not say it. Here the URL is enough.
+`H2Url` sets `spring.datasource.url` to `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1`. The `mem` part means the database lives inside the JVM, and the fixed name `cards` keeps the URL identical on every run. Adding `DB_CLOSE_DELAY=-1` keeps the in-memory database alive for as long as the JVM is running, even after the last connection closes; without it, the database can vanish between two connections. The username `sa` and empty password are just H2 defaults for this sample—never treat them as production credentials. Because the H2 jar is on the classpath, Spring Boot infers the driver directly from the URL, so you only need to specify a driver class name when the URL does not identify it.
 
-`ddl-auto=create-drop` builds tables for this process and drops them when the process closes. That is right for a test. On a shared server it deletes data. `web-application-type=none` is set because there is no HTTP here. `open-in-view=false` stops a view from holding a session. This program has no view.
+`ddl-auto=create-drop` creates tables when the process starts and drops them on shutdown, which is great for tests but dangerous on a shared server where it would wipe data. `web-application-type=none` disables the web server since there are no HTTP endpoints here, and `open-in-view=false` prevents any view layer from holding a database session open.
 
-After the save, the program prints three lines: the URL, the id `1`, and the name `Meera`. The id is `1` because this is the first insert and the strategy is `IDENTITY`. A second insert would be `2`. This program writes one row. Do not set the id to `7` yourself. The generator owns that column.
+After saving, the program prints three lines: the URL, id `1`, and the name `Meera`. The id is `1` because this is the first insert under the `IDENTITY` strategy (a second insert would be `2`, though this program only writes one row). Never manually set the id to a number like `7`—the generator owns that column.
 
 ### Identity and text
 
-`@GeneratedValue(strategy = GenerationType.IDENTITY)` builds an identity column on H2. On Postgres the same Java annotation still asks the server for a number, through identity or a bigserial-style column. The Java code does not change. The server type does. The sample prints the number `1`, not the column SQL. That SQL text can move with the version.
+`@GeneratedValue(strategy = GenerationType.IDENTITY)` creates an identity column on H2, and on Postgres the exact same Java annotation asks the database for an auto-generated number using an identity or `bigserial`-style column. Your Java entity stays the same while the underlying server type changes. This sample prints only the number `1` rather than the generated SQL, since exact DDL text can vary by Hibernate version.
 
-A Java `String` often becomes `varchar` on H2. On Postgres people use `text`, which has no short length cap. A tiny `varchar` cuts a long name or fails the insert. Meera is a short name, so it fits on both. This chapter does not print the column-type SQL. The difference is in the table, not in the output.
+A Java `String` typically maps to `varchar` on H2, whereas Postgres schemas commonly use `text`, which has no short length cap. A narrow `varchar` will truncate or reject long names, though `"Meera"` is short enough to fit in both. Again, the difference lives in the table schema rather than in the printed output.
 
 ### The Postgres URL, with no connection
 
-`PgUrl` prints `jdbc:postgresql://localhost:5432/library` as the first line. That is `System.out.println`, not a connection. Then the same H2 URL is set, Meera is saved, and the id `1` is printed. In a profile named `postgres` you would set `spring.datasource.url` to that Postgres URL and remove the H2 line. This chapter does not turn that profile on. The build has no Postgres server. If the URL were really opened, the connection would be refused and the program would fail. The first line is only text. The second line is the H2 id.
+`PgUrl` prints `jdbc:postgresql://localhost:5432/library` on its first line using `System.out.println`—it does not actually open a connection. It then configures the same H2 URL, saves Meera, and prints id `1`. In a real `postgres` profile, you would set `spring.datasource.url` to that Postgres URL and remove the H2 configuration. Because this build environment has no running Postgres server, attempting to open that URL would fail with a connection-refused error, so the first line is strictly text and the second line comes from H2.
 
-`localhost:5432` is the usual Postgres port. The database name is `library`. The user and the password are not in this print. Do not paste them into the chapter. A secret comes from the environment, not from the page.
+`localhost:5432` is the standard Postgres port and `library` is the database name. Real usernames and passwords are omitted here—secrets always belong in environment variables, never hardcoded into a chapter.
 
 | | H2 memory | Postgres |
 | --- | --- | --- |
@@ -48,9 +48,9 @@ A Java `String` often becomes `varchar` on H2. On Postgres people use `text`, wh
 | Speed or memory | The data dies with the process | The data stays after the process |
 | Common pitfall | Treating it as the shared data | Pointing create-drop at that server |
 
-Which one should you pick? H2 for these samples. The Postgres URL when a server is actually running, and not with `create-drop` on that URL. This build does not open that URL. The URL `H2Url` prints is the one that runs. The first line of `PgUrl` does not run.
+Which one should you pick? Use H2 for these local samples, and switch to the Postgres URL once an actual server is running—making sure `create-drop` is never enabled against it. In this build, only the URL printed by `H2Url` is opened; the Postgres URL in `PgUrl` is not executed.
 
-The next chapter puts two saves in one transaction. A short payment makes both rows disappear. The URL stays H2.
+The next chapter puts two saves inside a single transaction so that a failed payment rolls back both rows, while keeping the URL on H2.
 
 ## Example
 

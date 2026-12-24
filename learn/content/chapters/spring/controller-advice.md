@@ -10,31 +10,31 @@ code: java
 
 ## Why it matters
 
-Bina stable body ke status 400 har caller ko Boot ka error document parse karne pe majboor karta hai, aur us document mein ghadi hai. Gayab card jo throw kare 500 ban jata hai. Interviewer ek advice class chahta hai jo exceptions ko chhoti JSON body se map kare. Asli job mein: khali naam `{"error":"name"}` 400 ke saath deta hai, aur card 2 `{"error":"missing"}` 404 ke saath.
+Bina stable body ke status 400 har caller ko Spring Boot ka default error document parse karne par majboor karta hai, aur us document mein ek badalta hua timestamp bhi aata hai. Agar missing card par exception throw ho aur koi use handle na kare, toh woh 500 error ban jaata hai. Interviewer ek aisi advice class dekhna chahta hai jo exceptions ko ek chhoti, predictable JSON body se map kare. Asli job mein: khali naam par `{"error":"name"}` 400 status ke saath aata hai, aur missing card 2 ke liye `{"error":"missing"}` 404 status ke saath milta hai.
 
 ## Definition
 
-Controller advice ek class hai jo kai controllers ki errors sambhalti hai. `@RestControllerAdvice` woh bean hai. Uske `@ExceptionHandler` methods tab chalte hain jab controller throw kare, ya validation fail ho. Method status aur body return karti hai. Body yahan record `Err` hai, ek field `error`. Koi time store nahi hota.
+Controller advice ek aisi class hai jo kai saare controllers ke errors ko ek hi jagah handle karti hai. `@RestControllerAdvice` annotation us bean ko mark karta hai, aur uske andar ke `@ExceptionHandler` methods tab chalte hain jab koi controller exception throw kare ya validation fail ho. Har handler method HTTP status aur response body return karta hai—yahan body ek `Err` record hai jisme sirf ek `error` field hai aur koi timestamp nahi hai.
 
-Har controller apna alag vakya nahi likhta. Ek class wahi shape deti hai. Field ka naam `error` rehta hai.
+Har controller ko apni alag error handling nahi likhni padti. Ek hi class poore app mein error ka shape same rakhti hai aur `error` field ka naam fixed rehta hai.
 
-Chhota example: khali naam 400 aur `{"error":"name"}` print karta hai.
+Chhota example: khali naam bhejne par 400 status aur `{"error":"name"}` print hota hai.
 
 ## How it works
 
-### Validation body ban jati hai jo aapne likhi
+### Validation aapki likhi body ban jaati hai
 
-`AdviceCard` `{"name":"","fee":40}` post karta hai. `@Valid` aur `@NotBlank` fail hote hain, pichhle chapter jaisa. Woh failure `MethodArgumentNotValidException` hai. `CardAdvice` use sambhalta hai aur `ResponseEntity.badRequest().body(new Err("name"))` return karta hai. Jackson `{"error":"name"}` likhta hai. Lines 400 aur woh JSON hain. Field ka naam handler mein fixed hai. Woh Boot ka timestamp copy nahi karta. Handler exception se field padh sakta tha. Yeh sample hamesha name kehta hai, kyunki program mein jo constraint fail hota hai woh naam hai.
+`AdviceCard` mein `{"name":"","fee":40}` post hota hai, jisse pichhle chapter ki tarah `@Valid` aur `@NotBlank` fail ho jaate hain. Yeh failure `MethodArgumentNotValidException` raise karta hai, jise `CardAdvice` pakadta hai aur `ResponseEntity.badRequest().body(new Err("name"))` return karta hai. Jackson ise `{"error":"name"}` mein convert karta hai, isliye output mein status 400 aur woh JSON aata hai bina kisi timestamp ke. Handler chahe toh exception se exact failing field ka naam padh sakta hai, par yeh sample hamesha `"name"` return karta hai kyunki is program mein sirf naam wala constraint hi fail hota hai.
 
-`AdviceMiss` validation use nahi karta. GET `/card/2` `MissingCard` throw karta hai, chhota `RuntimeException`. `MissAdvice` us type ko sambhalta hai aur 404 `Err("missing")` ke saath return karta hai. Lines 404 aur `{"error":"missing"}` hain. Id 1 string Meera return karti aur throw nahi karti. Client 2 maangta hai.
+`AdviceMiss` validation use nahi karta, balki `GET /card/2` call hone par `MissingCard` naam ka ek chhota `RuntimeException` throw karta hai. `MissAdvice` us exception type ko catch karta hai aur `Err("missing")` ke saath 404 return karta hai, jisse output mein 404 aur `{"error":"missing"}` milta hai. Agar id `1` maangi jaati toh yeh `"Meera"` return karta aur koi exception throw nahi karta, par client `2` maangta hai.
 
-Throw karna ab safe hai kyunki advice use pakadti hai. Pichhle chapter ne kaha tha gayab id pe throw mat karo, kyunki koi pakad nahi raha tha. Fix advice class hai, chup 500 nahi. Controller bina throw ke `ResponseEntity` phir bhi return kar sakta hai. Advice un cases ke liye hai jo kai controllers share karein: buri input, gayab card. Ek class hai. Har method mein copy nahi hai.
+Ab exception throw karna safe hai kyunki controller advice use catch kar leti hai. Pichhle chapter mein missing id par throw karne se mana kiya gaya tha kyunki tab use koi pakadne wala nahi tha. Asli fix yeh advice class hai, na ki chupchaap 500 error aane dena. Controller ab bhi bina throw kiye seedha `ResponseEntity` return kar sakta hai, jabki advice un common errors ke liye hai jo kai controllers share karte hain—jaise galat input ya missing card. Saara logic ek hi class mein rehta hai, har method mein alag se copy nahi karna padta.
 
 ### Advice kya nahi karti
 
-Woh validate nahi karti. `@Valid` ab bhi karta hai. Woh card nahi banati. Jackson banata hai. Woh unke baad chalti hai, jab result aisi failure ho jise aap bolna chahte ho. Bina handler ki exception ab bhi 500 hai. `MissingCard` ka handler hai. Random `NullPointerException` ka nahi. Use gayab card ki tarah use nahi karna chahiye.
+Controller advice khud validation nahi karti (`@Valid` ab bhi wahi kaam karta hai) aur na hi woh JSON banati hai (woh kaam ab bhi Jackson karta hai). Advice sirf baad mein tab chalti hai jab koi error aaye aur aap uska response khud tay karna chahte ho. Jis exception ka koi handler na ho woh ab bhi 500 hi deti hai, isliye `MissingCard` ka handler hone ke bawajood ek aam `NullPointerException` ka koi handler nahi hai—use kabhi missing card ki tarah use mat karo.
 
-Record `Err` ka ek component hai. JSON field order wahi ek naam hai. Jackson chapter wahi rule hai. Jo handler `Err` ki jagah string return kare woh bhi stable hota hai. Record isliye hai taaki body ek field wala JSON object rahe. Jo callers cards parse karte hain woh is object ko bhi usi tarah parse kar sakte hain. Woh `error` dhoondhte hain. Timestamp, path, ya stack line nahi. Handler seedha rakho. Asli faisla status tha, 400 ya 404, aur woh ek shabd jo problem ka naam le.
+`Err` record mein sirf ek hi component hai, isliye Jackson chapter ke rule ke mutabik JSON field ka order bhi usi ek `error` naam par fixed rehta hai. Handler chahe toh `Err` ki jagah plain string bhi return kar sakta hai, par record use karne se body ek single-field JSON object bani rehti hai. Jo callers pehle se cards ke JSON objects parse karte hain, woh is error object ko bhi bilkul usi tarah parse kar sakte hain—unhe sirf `error` field dekhna hota hai, na ki timestamp, path ya stack trace. Handler ko simple rakho: iska kaam sirf status (400 ya 404) aur problem batane wala ek shabd chunna hai.
 
 | | advice | method mein ResponseEntity | raw throw |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Record `Err` ka ek component hai. JSON field order wahi ek naam hai. Jackson cha
 | Speed ya memory | Ek bean | Koi extra hop nahi | 500 aur stack |
 | Common pitfall | Handler bhoolna, phir bhi 500 | Har controller mein wahi if copy karna | Boot ki timestamp body print karna |
 
-Kaun sa chunoon? Shared failures advice mein rakho, bina ghadi wale record ke saath. Ek method ka alag status `ResponseEntity` mein reh sakta hai. Throw karke ummeed mat rakho. Handler hi fix hai, aur yeh programs use print karti hain.
+Kaun sa chunoon? Shared failures ko controller advice mein rakho aur bina timestamp wala record use karo. Agar kisi ek method ka apna alag status hai, toh woh `ResponseEntity` ke saath usi method mein reh sakta hai. Throw karke bharose par mat chhodo—`@ExceptionHandler` hi woh fix hai jo ise clean response banata hai.
 
 ## Example
 

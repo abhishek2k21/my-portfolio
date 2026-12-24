@@ -10,25 +10,25 @@ code: java
 
 ## Why it matters
 
-Laptop pe `java -jar` chal gaya, yeh deploy nahi hai. Doosri machine pe wahi Java, wahi port, aur wahi jar chahiye. Bina package ke aap yeh nahi keh sakte ki doosri machine wahi program chalayegi.
+Laptop par `java -jar` chal jaana deployment nahi hota. Doosri machine par bhi wahi Java version, wahi port configuration, aur wahi exact JAR file chahiye hoti hai—bina inhe ek package mein bandhe aap yeh guarantee nahi de sakte ki agle server par bhi program bilkul waise hi chalega.
 
-Interviewer image aur jar ka farq maangta hai, aur port environment se. Jar woh file hai jisme classes aur libraries hain. Image woh package hai jisme jar aur Java runtime dono hain.
+Interviewer aapse JAR aur Docker image ke beech ka farq poochta hai, aur yeh bhi ki port environment variable se kaise aata hai. JAR woh file hai jisme aapki compiled classes aur libraries hoti hain, jabki image woh package hai jisme us JAR ke saath Java runtime bhi shamil hota hai.
 
-Asli job mein ek process ek port pe sunti hai, yahan `8080`. `PortFromEnv` `9090` print karta hai, kyunki usne `server.port` set kiya. `ImagePort` `8080` aur `library ready` print karta hai. Learn site ka workflow `docker build` chalata hai. Woh container start nahi karta, isliye image ke andar ka log is page pe nahi hai.
+Asli job mein: har container process ek configured port par listen karta hai, jaise `8080`. Yahan `PortFromEnv` `server.port` set karke `9090` print karta hai, jabki `ImagePort` `8080` aur `library ready` print karta hai. Learn site ka CI workflow sirf `docker build` chalata hai, container start nahi karta, isliye is page par container ke andar ka koi log nahi hai.
 
 ## Definition
 
-Docker app ko is tarah pack karta hai ki doosri machine wahi image chala sake. Image mein app ka jar aur Java runtime dono hote hain. Container us image ko ek baar chalane ka process hai. Is chapter mein image banti hai. Container start nahi hota.
+Docker aapki application ko ek aisi image mein pack karta hai jisme app JAR aur Java runtime dono hote hain, taaki koi bhi doosri machine use bilkul ek jaisa chala sake. Container us image ka ek chalta hua process hota hai (is chapter mein hum sirf image banate hain, container start nahi karte).
 
-Chhota example: `server.port` `9090` hai to process us port pe sunti hai aur `9090` print karti hai.
+Chhota example: jab `server.port` `9090` par set hota hai, toh process usi port par listen karta hai aur `9090` print karta hai.
 
 ## How it works
 
 ### Port
 
-Spring `server.port` padhta hai. Environment variable `SERVER_PORT` usi property ka naam hai, underscore ke saath. Sample apni process ka environment baad mein nahi badal sakta, isliye `PortFromEnv` seedha `server.port` set karta hai aur `local.server.port` `9090` print karta hai. `ImagePort` `8080` set karta hai, wahi number jo Dockerfile `ENV SERVER_PORT=8080` rakhti hai, aur `library ready` likhti hai. Dono programs image ke andar nahi chalte. Woh yeh dikhate hain ki Boot wahi property use karta hai jo image set karegi.
+Spring Boot `server.port` padhta hai, jo environment variable `SERVER_PORT` se seedha map hota hai. Kyunki chalta hua sample program baad mein apna process environment nahi badal sakta, `PortFromEnv` seedha `server.port` ko `9090` set karke `local.server.port` print karta hai, aur `ImagePort` `8080` set karta hai (jo Dockerfile ke `ENV SERVER_PORT=8080` se match karta hai) aur `library ready` print karta hai. Dono programs image ke andar nahi chalte—yeh bas dikhate hain ki Boot wahi property padhta hai jo container image set karti hai.
 
-Dockerfile yeh hai, aur yahi file CI build karti hai:
+CI yahi Dockerfile build karta hai:
 
 ```dockerfile
 FROM eclipse-temurin:21-jre
@@ -39,13 +39,13 @@ EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 ```
 
-`FROM eclipse-temurin:21-jre` Java 21 ka runtime hai, compiler nahi. Runtime ka matlab program chalane wala Java, source compile karne wala nahi. `COPY` Boot ka repackaged jar hai, `mvn package` ke baad `target` mein. File ka naam `spring-library-jpa-0.0.1-SNAPSHOT.jar` hai. `EXPOSE 8080` document hai, bind nahi. Document ka matlab Docker ko batana ki process kis port pe sunne ki neeyat rakhti hai. Bind ka matlab process us port pe sach mein sunna. `ENTRYPOINT` `java -jar` hai. Workflow pehle `./mvnw -s .mvn/settings.xml -q -DskipTests package` chalata hai, phir `docker build -t learn-library:chapter .` Context `learn/projects/spring-library-jpa` hai. Tag `learn-library:chapter` us build ka naam hai.
+`FROM eclipse-temurin:21-jre` Java 21 ka runtime (JRE) leta hai, poora compiler (JDK) nahi, kyunki container ko sirf app chalana hai, code compile nahi karna. `COPY` `mvn package` ke baad `target` folder se repackaged Boot JAR (`spring-library-jpa-0.0.1-SNAPSHOT.jar`) uthata hai. `EXPOSE 8080` sirf Docker ke liye ek note hai jo batata hai ki process kis port par listen karne ke liye bana hai, yeh port ko host par publish nahi karta. `ENTRYPOINT` `java -jar /app/app.jar` chalata hai. CI workflow pehle `./mvnw -s .mvn/settings.xml -q -DskipTests package` chalata hai aur phir `learn/projects/spring-library-jpa` context mein `docker build -t learn-library:chapter .` run karta hai.
 
 ### Kya verify hua
 
-Is machine pe Docker installed nahi tha jab chapter likha gaya. GitHub ka Learn site workflow ubuntu-24.04 pe `docker build` chalata hai. Woh image banata hai. Woh `docker run` nahi karta. Isliye koi container log, koi health call image ke andar se, is page ka output nahi hai. Jo yahan chala, woh do Java programs hain, aur Maven ka package step CI mein image se pehle chalta hai. Agar workflow ka build step fail ho, to image nahi bani. Page yeh claim nahi karta ki container ne `library ready` bola. `ImagePort` yahi process hai, image nahi.
+Chapter likhte waqt local machine par Docker installed nahi tha, isliye GitHub ka Learn workflow `ubuntu-24.04` par `docker build` chalata hai (bina `docker run` ke)—is wajah se is page par koi container log ya container ke andar ka health check output nahi hai. Yahan sirf do Java programs chale hain aur CI mein image build se pehle Maven package step chalta hai; agar package step fail ho jaaye toh image nahi banti. Yeh page yeh daava nahi karta ki kisi running container ne `library ready` print kiya hai—`ImagePort` isi JVM process mein chalta hai, image ke andar nahi.
 
-Jar akeli chalti hai jab machine pe JDK ho. JDK mein compiler bhi hota hai. Image apna JRE laati hai, isliye host pe JDK zaroori nahi. JRE sirf chalane ka runtime hai. Image badi hoti hai. Jar chhoti. Dono ka code wahi Boot app hai.
+Ek akeli JAR tabhi chalti hai jab host machine par pehle se sahi JDK installed ho, jabki Docker image apna khud ka JRE saath laati hai isliye host par sirf Docker hona kaafi hai. Image size mein badi hoti hai aur JAR chhoti, par dono mein chalne wala Spring Boot code ek hi hota hai.
 
 | | jar | image |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Jar akeli chalti hai jab machine pe JDK ho. JDK mein compiler bhi hota hai. Imag
 | Speed ya memory | Chhoti file, host ka JVM | Badi layers, apna JRE |
 | Common pitfall | Galat JDK pe chalana | `EXPOSE` ko published port samajhna |
 
-Kaun sa chunoon? Doosri machine pe image, taaki JRE version lock rahe. Apne test pe jar kaafi hai. Is course ka CI image build karta hai aur use start nahi karta. Port ka contract `9090` aur `8080` in programs mein hai.
+Kaun sa chunoon? Doosri machine par deploy karne ke liye Docker image chuno taaki JRE version lock rahe, aur local testing ke liye plain JAR kaafi hai. In programs mein port ka contract `9090` aur `8080` hai.
 
 ## Example
 

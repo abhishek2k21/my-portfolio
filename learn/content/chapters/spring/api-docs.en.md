@@ -10,39 +10,39 @@ template: concept
 
 ## Why it matters
 
-Another team cannot call your method cleanly until the path, the status, and the required field live in one contract. A person reads a README paragraph, and the word required can fall out of it. An interviewer treats the annotation and the yaml as two shapes of one contract. Where you'll see this in a real job, `GET /cards/{id}` returns a card, and `name` is not required on a query. Required `name` and `fee` live on the POST body.
+Another team cannot call your endpoint cleanly until the path, status codes, and required fields live in one clear contract. When a developer relies only on a README paragraph, details like which fields are required are easy to miss. Interviewers treat Java annotations and the OpenAPI YAML file as two forms of the same contract. Where you'll see this in a real job: `GET /cards/{id}` returns a single card without requiring `name` as a query parameter, while required `name` and `fee` fields live in the `POST` request body.
 
 ## Definition
 
-OpenAPI is a document a machine can read. In English it is called an OpenAPI contract. It writes the path, the HTTP method, and the fields. `@Operation` and `@ApiResponse` write those same facts above the method. A small yaml file writes that contract again in OpenAPI `3.0.3`. Swagger UI draws that document on a page.
+OpenAPI is a machine-readable document—called an OpenAPI contract—that describes your API's paths, HTTP methods, and fields. Annotations like `@Operation` and `@ApiResponse` record those same facts directly above your controller method, while a small YAML file writes the contract in OpenAPI `3.0.3` format so tools like Swagger UI can render it on a page.
 
-A small example: on `GET /cards/{id}` the path `id` is the card's identifier. In the body of `POST /cards`, `name` and `fee` are required.
+A small example: on `GET /cards/{id}`, the path variable `id` identifies the card, while in `POST /cards`, `name` and `fee` are required inside the request body.
 
 ## How it works
 
 ### The path id names the card
 
-`@GetMapping("/cards/{id}")` binds GET to that path. `{id}` is a path parameter. The URL cannot be built without the id, so that parameter is required. The method returns a `Card`, such as id `c1`, name `Meera`, and fee `40`. `@Operation(summary = "Read one card")` writes the short name of that method. `@ApiResponse(responseCode = "200", description = "The card")` writes the successful answer. A second `@ApiResponse` writes `404`, because a missing card for that id is a real answer too.
+`@GetMapping("/cards/{id}")` binds GET requests to that path, where `{id}` is a required path parameter because the URL cannot be formed without it. The method returns a `Card` such as id `c1`, name `Meera`, and fee `40`. Above the method, `@Operation(summary = "Read one card")` sets the short summary, `@ApiResponse(responseCode = "200", description = "The card")` documents the success response, and a second `@ApiResponse` documents `404` because a missing card is also a valid outcome.
 
-Do not make `name` a required query on `GET /cards`. In this chapter the address for a read is the path `id`. A query `?name=` can be a filter, but it is not the identifier. A required query turns an empty list into a 400 as well, and the caller must send `name` even when the card id is already known. The identifier stays in the path of the URL. A filter is a later decision. Here GET asks for one card, not a list.
+Do not make `name` a required query parameter on `GET /cards`. Here, the path `id` is the card's address; a query like `?name=` can work as a filter later, but it is not an identifier. Making a query parameter required forces callers to send `name` even when they already know the card id, and it turns an empty search into a 400 error. Keep the identifier in the URL path since this GET endpoint asks for one specific card, not a filtered list.
 
-`@PathVariable String id` brings that piece of the URL into the method. `c1` does not arrive in the body. A body arrives when the client sends new data. That is why read and create are different methods. Do not join them on one `GET /cards` with a required `name`.
+`@PathVariable String id` pulls that segment out of the URL and passes it into the method. The `c1` id does not arrive in a request body because a body is used when the client sends new data. That is why reading and creating are separate methods rather than combining them into `GET /cards` with a required `name`.
 
 ### Required fields live on the POST body
 
-`@PostMapping("/cards")` creates a card. `@RequestBody CardRequest` takes `name` and `fee`. Those fields are required, because a row without a name or without a fee is incomplete. Sticking them on the path is wrong, because the server can assign the id at create time. The sample id `c1` is built inside the method. The client does not send it in the path.
+`@PostMapping("/cards")` creates a new card using `@RequestBody CardRequest`, which expects `name` and `fee`. Both fields are required because a card without a name or fee is incomplete. You should not put them in the URL path either, because the server generates the id (`c1` in this sample) when the card is created rather than receiving it from the client.
 
-The yaml writes those same two paths. `openapi: "3.0.3"` is the version. On `get` of `"/cards/{id}"` the parameter `id` has `in: path` and `required: true`. On `POST /cards` the `requestBody` has `required: true`, and the schema `required` list is `name` and `fee`. A query named `name` is not in this file. A machine can read the file and build a form. A person can read the summary. Both should match the method.
+The YAML file describes those exact same two endpoints under `openapi: "3.0.3"`. Under `"/cards/{id}"`, the `get` operation defines parameter `id` with `in: path` and `required: true`. Under `/cards`, the `post` operation marks `requestBody` as `required: true` and lists `name` and `fee` in the schema's `required` array, with no `name` query parameter anywhere in the file. A machine can read this YAML to generate forms or clients, while a developer can read its summaries—and both should match the Java code.
 
-Swagger UI draws that yaml, or the file generated from the annotations, on a page. The drawing is not proof of the running method. Change the annotation and leave the yaml old, and the page will lie. That is why both keep the same facts. `200` is the card. `404` is a missing id. `201` is the create. The status code is part of the contract, not only the Java return type.
+Swagger UI renders either this YAML file or the spec generated from your annotations onto a web page. Keep in mind that the UI is only a view of the spec, not proof of how the running method behaves: if you change an annotation and leave a static YAML file outdated, the page will lie. Both must stay in sync, including status codes like `200` for a found card, `404` for a missing id, and `201` for creation—status codes are part of the contract, not just the Java return type.
 
 ### The document and the method stay together
 
-The contract locks three things. What the path is. Whether the method is GET or POST. Which field is required, and where it sits. A path parameter, a query, and a body are three places. In this API the required piece of a read is the path `id`. The required piece of a create is the body. The query is not required on this read.
+The contract locks three things: what the path is, whether the method is GET or POST, and which fields are required and where they sit (path parameter, query, or body). In this API, the required part of a read is the path `id`, the required part of a create is the body, and no query parameter is required.
 
-If the yaml says `GET /cards` and the Java keeps `GET /cards/{id}`, the client builds the wrong URL. That drift is the most common bug. The annotation sits next to the method, so a changed signature is visible there. The yaml matters when another team does not open the Java source. Write both, and match them once.
+If the YAML says `GET /cards` while the Java code expects `GET /cards/{id}`, callers will build the wrong URL—and that kind of drift is the most common API documentation bug. Annotations sit right next to the method so you notice them when changing a signature, whereas a separate YAML file is useful when another team does not read your Java source. Write both carefully and verify they match.
 
-The `Card` record holds `id`, `name`, and `fee`. GET returns all three, because the card has been found. POST asks only for `name` and `fee`, because the client does not have an `id` yet. The `201` response returns the new card, with the server's `id` attached. The required list belongs to the request. Not every response field goes into that list.
+The `Card` record holds `id`, `name`, and `fee`. `GET` returns all three because the card already exists, while `POST` only asks for `name` and `fee` because the client does not have an `id` yet, returning `201` with the server-assigned `id` attached. Only request fields belong in the `required` list, not every field in the response.
 
 | | Path id | POST body |
 | --- | --- | --- |

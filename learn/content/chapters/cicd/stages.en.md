@@ -10,13 +10,13 @@ template: concept
 
 ## Why it matters
 
-Without a stage the log shows one long step, and a feature branch runs deploy too. You mix test and ship in one phase. Where you'll see this in a real job, Test runs on every branch, and Deploy runs only on main, because `when` checks the branch. An interviewer asks how a skip differs from a failure. This chapter teaches that order and that condition. Jenkins does not start here.
+Without stages, the log shows one long step, and a feature branch ends up running deploy too. That mixes testing and shipping in one phase. Where you'll see this in a real job: Test runs on every branch, and Deploy runs only on main, because `when` checks the branch. An interviewer often asks how a skip differs from a failure. This chapter teaches that order and that condition; Jenkins does not start an actual run here.
 
 ## Definition
 
-A stage is a named phase of a pipeline, such as Test or Deploy. The log and the UI show the phase by that name. A `when` block inside the stage decides whether this phase runs or is skipped. A skip does not remove the stage from the file. The phase did not run in this run.
+A stage is a named phase of a pipeline, such as Test or Deploy, and the log and UI show the phase by that name. A `when` block inside the stage decides whether this phase runs or is skipped. A skip does not remove the stage from the file; it only means the phase did not run this time.
 
-In a small example the Test stage has no `when`, so unit tests run on every branch. The Deploy stage has `when { branch 'main' }`, so a feature branch skips that phase. Echo is not a real deploy. It shows where the step sits. `when` and `steps` are different blocks.
+In a small example, the Test stage has no `when`, so unit tests run on every branch. The Deploy stage has `when { branch 'main' }`, so a feature branch skips that phase. The `echo` step is not a real deploy; it just shows where the step sits, and `when` and `steps` are separate blocks.
 
 ## How it works
 
@@ -24,11 +24,11 @@ In a small example the Test stage has no `when`, so unit tests run on every bran
 
 The order in the file is the order of the run: Test, then Deploy. Put Deploy first and the ship can happen before the test, which is the opposite of this lesson. On a demo order service the unit tests come first, then anything is sent. The stage name is the title in the log. Test and Deploy are short and clear. Do not name a second stage Test as well, or two titles look the same and you cannot tell which one failed.
 
-Test has no `when` so tests run on every pull request, even when there is no deploy. Bind the test to main as well and a bug hides on the feature branch until merge day. Check every branch, ship only from main. Those two rules stay together. Do not write one in the place of the other.
+Test has no `when` so tests run on every pull request, even when there is no deploy. If you bind the test to main as well, a bug hides on the feature branch until merge day. Test every branch, and ship only from main. Those two rules work together, so do not swap one for the other.
 
 ### A skip is not a failure
 
-When the branch is not main, the Deploy stage is skipped. Skipped in the log is correct, not an error. A feature branch should not deploy in this sample. The stage stays in the file. This run left it out. The next run on main will run that same stage. Do not treat a skip as a delete, and do not call a skip a green pass. The phase never ran.
+When the branch is not main, the Deploy stage is skipped. Skipped in the log is expected, not an error, because a feature branch should not deploy in this sample. The stage stays in the file; this run simply skipped it, and the next run on main will execute that same stage. Do not treat a skip as a delete, and do not call a skip a green pass, because the phase never ran.
 
 `when { branch 'main' }` is declarative syntax. Jenkins compares this run's branch with `main`. On a match, `steps` run. Without a match, the stage is skipped and the rest of the pipeline can continue. The string `main` must match your default branch. Some repos use `master`. If the name differs, deploy never runs and you will think Jenkins is broken. Check the branch name first.
 
@@ -40,7 +40,7 @@ If the Test stage fails, Deploy should not start, even on main. That is the pipe
 
 ### Parallel comes later
 
-Parallel means two stages run at the same time, such as unit tests and a style check. That is useful when neither one needs the other's result. Do not put Deploy in parallel with the tests, because deploy needs the test result. This sample has no parallel block, on purpose. A serial file is easier to read. When you can read serial order and `when` without a mistake, then think about parallel. That code is not shown here.
+Parallel means two stages run at the same time, such as unit tests and a style check. That is useful when neither one needs the other's result. Do not put Deploy in parallel with the tests, because deploy needs the test result. This sample omits parallel blocks on purpose, because a serial file is easier to read. Once you can read serial order and `when` without a mistake, you can look at parallel. That code is not shown here.
 
 Echo is not a real deploy. It shows that the step sits in `steps`, not inside `when`. The two blocks are separate. On a feature branch the second line should not appear. No live branch check happened here. The example output is the case where the branch is main.
 
@@ -56,7 +56,7 @@ Keep Test without `when` and put `when branch main` on Deploy, because every bra
 
 ### The branch string and the order
 
-After you copy the file, replace echo with a test command and a deploy command only when the agent has the tools. Match the `when` string to your default branch. Do not write a secret in the deploy command. A credential id is a topic for another chapter. Put Deploy before Test and this file's lesson is gone. After a copy, read the order again. Then pick a feature branch name and say it: Test runs, Deploy is skipped.
+After you copy the file, replace echo with a test command and a deploy command only when the agent has the tools. Match the `when` string to your default branch, and do not write a secret in the deploy command (a credential id is a topic for another chapter). If you put Deploy before Test, you lose the whole point of this file. After copying, read the order again, pick a feature branch name, and trace it: Test runs, Deploy is skipped.
 
 A green line where Deploy was skipped can still mean the tests passed, but nothing was deployed. The log shows skipped on its own. Do not call that a pass. This file has no account id and no real token.
 

@@ -10,37 +10,35 @@ template: concept
 
 ## Why it matters
 
-Container turant ruka aur aap `docker rm` kar doge to logs bhi mit jaayenge, aur reason gayab ho jaayega. Interviewer exit `137`, `OOMKilled`, aur `docker exec` kab chalta hai, yeh poochta hai. Asli job mein pehle `ps -a`, phir logs, phir `inspect` ka `State`, aur exec tab jab process ab bhi zinda ho. Restart loop ek hi error baar baar likhta hai aur disk bhi bhar sakta hai. Yeh chapter woh debug order hai, status se lekar fix tak.
+Agar koi container turant crash ho jaaye aur aap bina soche `docker rm` chala dein, to uske saath logs bhi delete ho jaate hain aur failure ki wajah gayab ho jaati hai. Interviews mein exit code `137`, `OOMKilled`, aur `docker exec` kab chalta hai, yeh pucha jaata hai. Asli job mein debugging ka ek clear order hota hai: pehle `ps -a`, phir `logs`, phir `inspect` ka `State`, aur `docker exec` sirf tab jab container ab bhi chal raha ho. Yaad rakhein ki restart loop ek hi error baar-baar likh kar disk bhar sakta hai. Is chapter mein hum isi debug order ko samjhenge—status check se lekar permanent fix tak.
 
 ## Definition
 
-Container rukta hai jab uska main process rukta hai. English mein isko container exit kehte hain. `docker ps -a` status aur exit code dikhata hai. `docker logs` stdout aur stderr dikhata hai. `docker inspect` ke `State` mein `Status`, `ExitCode`, `OOMKilled`, aur `Error` hote hain. `docker exec` tabhi chalta hai jab container running ho. Ruke hue container mein exec nahi hota.
+Container tab rukta hai jab uska main process exit ho jaata hai. English mein isko container exit kehte hain. `docker ps -a` status aur exit code dikhata hai, `docker logs` stdout aur stderr dikhata hai, aur `docker inspect` ke `State` mein `Status`, `ExitCode`, `OOMKilled`, aur `Error` milte hain. `docker exec` sirf chalte hue container par kaam karta hai; ruke hue container par yeh fail ho jaata hai.
 
-Chhota example: exit `137` aur `OOMKilled` false ka matlab `SIGKILL` hai, memory limit nahi. `OOMKilled` true ka matlab cgroup ne memory pe maara. Sirf number se story mat banao.
+Ek chhota example dekhein: exit code `137` ke saath `OOMKilled: false` ka matlab hai ki process ko memory limit ne nahi balki `SIGKILL` ne maara, jabki `OOMKilled: true` ka matlab cgroup ne memory zyada hone par kill kiya. Kabhi bhi sirf number dekh kar kahani mat banaiye.
 
 ## How it works
 
-### Exit code aur restart
+### Exit code aur restart loop
 
-`docker ps` sirf `Up` dikhata hai. Jo crash ho chuka hai woh gayab lagta hai. `ps -a` `Exited (1)` ya `Exited (0)` dikhata hai. Naam confirm karo. Compose project prefix laga sakta hai. Galat container ke logs padhna common hai jab kai purane `Exited` pade hon. `--filter name=web` list chhoti karta hai. Status `Created` ka matlab start hi nahi hua. Roz ka crash `Exited` hai.
+`docker ps` sirf `Up` containers dikhata hai, isliye crash hua container gayab lagta hai; `docker ps -a` chalane par `Exited (1)` ya `Exited (0)` dikhta hai. Sahi container naam confirm karne ke liye `--filter name=web` use karein, khaaskar jab Compose project prefix lagaye ya purane `Exited` containers pade hon (`Created` status ka matlab container kabhi start hi nahi hua).
 
-Exit code `0` ka matlab process bina error ke khatam hui. Woh tab bhi bug ho sakta hai jab aap chahte the ki server chalta rahe. Exit `1` application error hai. Exit `137` aksar `128` plus `9` hota hai, yaani `SIGKILL`. Exit `143` aksar `128` plus `15` hota hai, `SIGTERM`, jab `docker stop` ne use band kiya aur app ne accept kar liya. `143` hamesha bug nahi. Aapne khud stop kiya hoga. `137` bina stop ke OOM ya `kill -9` ho sakta hai. `OOMKilled` flag ke saath padho. Teen cheezein milakar faisla karo: code, flag, aur logs.
+Exit code `0` ka matlab process bina error ke khatam hua, jo tab bhi bug ho sakta hai jab aap server ko foreground mein chalte dekhna chahte the. Exit `1` application error hai, `137` (`128 + 9`) `SIGKILL` hai, aur `143` (`128 + 15`) `SIGTERM` hai—jo aksar tab aata hai jab `docker stop` ne container ko cleanly band kiya ho. Agar aapne stop nahi kiya aur `137` aaya, to `OOMKilled` flag aur logs ko saath padh kar faisla karein ki yeh OOM tha ya `kill -9`.
 
-`--restart unless-stopped` useful hai jab process kabhi kabhi mare aur aap use wapas chahte ho. Woh useful nahi jab config galat ho aur process har second marta ho. Tab logs ek hi error baar baar dikhate hain aur disk bhi bhar sakte hain. `docker update --restart no web` policy hata sakta hai taaki aap ek baar fail dekh sako. Fix image ya env mein karo. Purane container ko andar se edit karke chhod dena agli deploy pe mit jaata hai. `State.RestartingCount` kitni baar batata hai. Count badh raha hai to loop hai. Count ek hai to shayad aapne khud restart kiya. Docker ka status `Restarting` hai. Pod ka detail agle course mein hai.
+`--restart unless-stopped` kabhi-kabaar hone wale crashes ke liye achha hai, lekin agar galat config ki wajah se process har second mar raha ho to yeh disk bhar deta hai. Aise loop ko rokne ke liye `docker update --restart no web` chalayein aur `State.RestartingCount` dekhein (badhta count loop batata hai, jabki `1` aapka apna restart ho sakta hai). Fix hamesha Dockerfile ya env mein karein, chalte container ke andar edit karke mat chhodein.
 
-### Logs stdout pe
+### Logs stdout par hone chahiye
 
-`docker logs --tail 100 web` aakhri 100 lines hai. `-f` follow karta hai. `--timestamps` time lagata hai. Bahut logs host disk bharti hain, isliye demo mein `--tail` kaafi hai. App ko file path pe mat likhwao agar aap `docker logs` dekhna chahte ho. Stdout pe likho. Stderr bhi logs mein aata hai.
+`docker logs --tail 100 web` aakhri 100 lines dikhata hai taaki terminal na bhare (`-f` live follow karta hai aur `--timestamps` time jodta hai). Apne app ke logs container ki file ke bajay stdout aur stderr par likhwayein taaki `docker logs` unhe dikha sake.
 
-Agar logs khali hain aur container `Exited` hai, process ne kuch print kiye bina exit kiya. Java exception stdout pe aani chahiye. Logging framework file appender use kare to aap khali logs dekhoge. Framework ko console appender do. Yeh bug image ka hai, Docker ka nahi. Aap naya container chala dete ho aur purane ke logs dhoondte ho. Naye naam pe naye logs hain. Crash purane ID pe hai. `ps -a` se ID copy karo. Naam reuse ke baad purana naam nahi milta. `rm` logs bhi mita deta hai. Crash ke baad turant `rm` mat karo. Pehle logs padh lo.
+Agar container `Exited` hai aur logs khali hain, to ya to process kuch print kiye bina band ho gaya ya logging framework file appender use kar raha hai (console appender lagayein—yeh image ki galti hai, Docker ki nahi). Crash ke baad purane container ki ID `ps -a` se dekhein aur turant `docker rm` na chalayein warna logs bhi mit jaayenge. Ek second mein hone wala crash aksar galat `ENTRYPOINT`, missing jar, ya missing config file ki exception dikhata hai.
 
-Ek second ka life start command galat hone ka signal hai, OOM ka nahi. Turant exit aksar galat `ENTRYPOINT`, missing jar, ya config file hai. Logs mein exception dikhega.
+### Inspect, exec, aur permanent fix
 
-### Inspect, exec, aur fix kahan likho
+`docker inspect web` ek lamba JSON deta hai, isliye `--format` se sirf `State` nikaalein. Memory limit badhane se pehle logs padhein, warna aap memory leak ko chhupa denge. Chalte container ke andar `docker exec -it web sh` se shell khol kar `ls`, `env`, ya `cat /proc/1/cmdline` check kar sakte hain (taaki confirm ho ki PID 1 `java -jar` hai, `/bin/sh -c` shell form nahi; distroless images mein `sh` nahi hota to wahan logs aur `inspect` hi raaste hain).
 
-`docker inspect web` lamba JSON hai. Format se sirf `State` nikaalo. Limit badhana aur leak dhundhna do alag faisle hain. Pehle log dekho. Sirf limit badha dena leak ko chhupa deta hai. `docker exec -it web sh` andar shell hai. Wahan `ls` aur `env` chal sakte hain. Yeh debug ke liye hai. Is shell mein kiya hua change writable layer mein hai aur agli nayi image pe nahi jaata. Permanent fix Dockerfile ya env mein karo. Script se ek command ho to `-it` hatao, jaise `docker exec web printenv APP_MODE`. Distroless mein `sh` nahi hota. Wahan logs aur inspect hi raaste hain. `cat /proc/1/cmdline` PID 1 dikhata hai. `java -jar` hona chahiye. `/bin/sh -c` dikhe to shell form hai. Signal phir java tak nahi pahunchega.
-
-Debug ka output batata hai kya galat hai. Fix ko usi container ki layer mein mat chhodna. Naya image banao ya env theek karke naya run karo. Team ko exit code, `OOMKilled`, aur log ki aakhri useful line kaafi hai. Poora JSON paste mat karo. Usme env secrets ho sakte hain. Sample inspect mein sirf teen fields hain. Local exit code match kare to bug image mein hai. Sirf ek host pe ho to env ya limit alag hai. Yeh page Docker start nahi karta. Numbers example hain.
+Dhyan rahe ki `docker exec` mein kiya gaya koi bhi change sirf us container ki writable layer mein rehta hai aur agli image mein nahi jaata. Isliye `exec` ko sirf debugging ke liye rakhein, permanent fix Dockerfile ya env mein likhein, aur team ko poora JSON (jisme secrets ho sakte hain) bhejne ke bajay sirf exit code, `OOMKilled`, aur kaam ki log line share karein (yeh page Docker start nahi karta).
 
 | | `docker logs` | `docker inspect` |
 | --- | --- | --- |

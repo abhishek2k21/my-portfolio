@@ -10,37 +10,35 @@ template: concept
 
 ## Why it matters
 
-A container stops at once and if you `docker rm` it, the logs go with it, and the reason disappears. An interviewer asks about exit `137`, `OOMKilled`, and when `docker exec` works. Where you'll see this in a real job is `ps -a` first, then logs, then `State` from `inspect`, and exec only while the process is still alive. A restart loop writes the same error again and again and can fill the disk. This chapter is that debug order, from status through the fix.
+When a container crashes immediately and you run `docker rm`, its logs disappear along with the container and you lose the reason it failed. In interviews, you will be asked about exit code `137`, `OOMKilled`, and when `docker exec` works. Where you'll see this in a real job is following a clear debugging order: `ps -a` first, then `logs`, then `State` from `inspect`, and `docker exec` only while the container is still running. Remember that a crash loop repeats the same error endlessly and can fill up the disk. This chapter walks through that debugging sequence from status check to permanent fix.
 
 ## Definition
 
-A container stops when its main process stops. The English term is container exit. `docker ps -a` shows the status and the exit code. `docker logs` shows stdout and stderr. `State` from `docker inspect` holds `Status`, `ExitCode`, `OOMKilled`, and `Error`. `docker exec` runs only while the container is running. Exec does not work on a stopped container.
+A container stops whenever its main process exits. The English term is container exit. `docker ps -a` shows the container's status and exit code, `docker logs` prints its stdout and stderr, and the `State` object in `docker inspect` records `Status`, `ExitCode`, `OOMKilled`, and `Error`. `docker exec` only works on a running container; it fails on a stopped one.
 
-A tiny example: exit `137` with `OOMKilled` false means `SIGKILL`, not the memory limit. `OOMKilled` true means the cgroup killed it for memory. Do not build the story from the number alone.
+For example, exit code `137` with `OOMKilled: false` means `SIGKILL` killed the process rather than a memory limit, whereas `OOMKilled: true` means the cgroup killed it for exceeding memory. Never guess the cause from the exit number alone.
 
 ## How it works
 
 ### The exit code and a restart
 
-`docker ps` shows only `Up`. A crash looks missing. `ps -a` shows `Exited (1)` or `Exited (0)`. Confirm the name. Compose can add a project prefix. Reading the wrong container's logs is common when several old `Exited` rows are sitting there. `--filter name=web` shortens the list. Status `Created` means it never started. The everyday crash is `Exited`.
+`docker ps` lists only `Up` containers, making a crashed container look like it vanished, so run `docker ps -a` to see `Exited (1)` or `Exited (0)`. Confirm the exact container name—especially when Compose adds a project prefix or old `Exited` rows sit around—using `--filter name=web`. Status `Created` means the container never started, while `Exited` is the normal stopped state.
 
-Exit code `0` means the process finished without an error code. That can still be a bug when you wanted a server to keep running. Exit `1` is an application error. Exit `137` is often `128` plus `9`, which is `SIGKILL`. Exit `143` is often `128` plus `15`, which is `SIGTERM`, when `docker stop` shut it down and the app accepted the signal. `143` is not always a bug. You may have stopped it yourself. `137` without a stop can be OOM or `kill -9`. Read it with the `OOMKilled` flag. Decide from three things together: the code, the flag, and the logs.
+Exit code `0` means the process finished without an error, which is still a bug if you expected a server to stay running in the foreground. Exit `1` indicates an application error, `137` (`128 + 9`) indicates `SIGKILL`, and `143` (`128 + 15`) indicates `SIGTERM`—often normal when `docker stop` shuts down an app cleanly. If you see `137` without having stopped the container yourself, check the `OOMKilled` flag and the logs together before deciding whether it was an out-of-memory kill or an external `kill -9`.
 
-`--restart unless-stopped` is useful when a process dies sometimes and you want it back. It is not useful when the config is wrong and the process dies every second. `docker update --restart no web` can drop the policy so you see one failure. Fix it in the image or in the env. `State.RestartingCount` tells you how many times. A rising count is a loop. A count of one may be a restart you did yourself.
+`--restart unless-stopped` is helpful for recovering from rare crashes, but harmful when bad config kills the process every second. In a crash loop, stop it with `docker update --restart no web` so you can inspect a single failure, and check `State.RestartingCount` to distinguish a one-off restart from a continuous loop. Always put the fix in the Dockerfile or environment variables rather than editing a running container.
 
 ### Logs belong on stdout
 
-`docker logs --tail 100 web` is the last 100 lines. `-f` follows. `--timestamps` adds the time. A lot of logs fill the host disk, so `--tail` is enough for a demo. Do not make the app write to a file path if you want to see `docker logs`. Write to stdout. Stderr arrives in the logs too. Many apps write errors there.
+Use `docker logs --tail 100 web` to read the last 100 lines without flooding your terminal (`-f` follows live output, and `--timestamps` adds timestamps). Always write application logs to stdout and stderr rather than a file inside the container so `docker logs` can capture them without filling container storage.
 
-If the logs are empty and the container is `Exited`, the process exited without printing. A Java exception should reach stdout. If the logging framework uses a file appender, you will see empty logs. Give the framework a console appender. That bug is in the image, not in Docker. You start a new container and then look for the old logs. The new name has new logs. The crash is on the old id. Copy the id from `ps -a`. After the name is reused, the old name is gone. `rm` deletes the logs too. Do not `rm` right after a crash. Read the logs first.
-
-An immediate exit is often a wrong `ENTRYPOINT`, a missing jar, or a missing config file. The logs show an exception.
+If a container is `Exited` with empty logs, the process either exited before printing anything or your logging framework is writing to a file appender instead of a console appender (which is an app configuration issue, not a Docker bug). Make sure you check the crashed container's ID from `ps -a` rather than looking at a newly started container with the same name, and never run `docker rm` immediately after a crash since `rm` deletes the logs. An immediate one-second exit usually points to a wrong `ENTRYPOINT`, missing jar, or missing config file shown in the exception.
 
 ### Inspect, exec, and where the fix is written
 
-`docker inspect web` is a long JSON document. Pull only `State` with a format string. Read the log before you raise a memory limit, or you hide a leak. `docker exec -it web sh` is a shell inside. There you can run `ls` and `env`. That is for debug. A change made in that shell lives in the writable layer and does not enter the next image. The permanent fix goes in the Dockerfile or in the env. `cat /proc/1/cmdline` shows PID 1. It should be `java -jar`. If you see `/bin/sh -c`, the form was shell form. The signal will not reach java.
+`docker inspect web` outputs a large JSON document, so use `--format` to extract only `State`. Read the logs before raising a memory limit, or you risk masking a memory leak. When a container is running, `docker exec -it web sh` opens a shell inside it for inspection (such as running `ls`, `env`, or `cat /proc/1/cmdline` to verify PID 1 is `java -jar` rather than `/bin/sh -c`).
 
-The debug output tells you what is wrong. Do not leave the fix in that container's layer. Build a new image, or fix the env and run again. The exit code, `OOMKilled`, and the last useful log line are enough for a teammate. Do not paste the whole JSON. It can hold env secrets. If the local exit code matches, the bug is in the image. If it happens on only one host, the env or the limit differs.
+Remember that any edit made inside `docker exec` lives only in that container's writable layer and disappears on the next image build or deploy. Treat `exec` strictly as a diagnostic tool, apply the permanent fix in your Dockerfile or environment configuration, and share only the exit code, `OOMKilled` flag, and relevant log line with teammates—never paste the full `inspect` JSON, which may contain secret environment variables.
 
 | | `docker logs` | `docker inspect` |
 | --- | --- | --- |

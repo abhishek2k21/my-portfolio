@@ -10,47 +10,47 @@ code: java
 
 ## Why it matters
 
-Library API ab tak khuli hai. Koi bhi POST kar sakta hai. Likhne se pehle pata hona chahiye kaun hai, aur uske baad kya karne ki ijaazat hai. Bina is check ke har caller row badal sakta hai.
+Abhi tak Library API poori tarah khuli hai, isliye koi bhi `POST` request bhej sakta hai. Data badalne se pehle server ko pata hona chahiye ki aap kaun ho aur aapko yeh badlav karne ki ijaazat hai ya nahi—warna koi bhi caller kisi bhi row ko badal sakta hai.
 
-Interviewer authentication aur authorization alag maangta hai, phir ek signed token, aur missing token pe `401`. Authentication ka matlab kaun ho. Authorization ka matlab yeh kaam kar sakte ho ya nahi.
+Interviewer authentication aur authorization ke beech ka farq poochta hai, aur yeh expect karta hai ki login par signed token mile aur token na hone par `401` aaye. Authentication ka matlab hai aap kaun ho, aur authorization ka matlab hai aap yeh kaam kar sakte ho ya nahi.
 
-Asli job mein pehle login hota hai, phir likhne wali call chalti hai. Password aur signing key page pe print nahi hote. `JwtMiss` teen baar `401` deta hai. `JwtPass` pehle `401`, phir login `200`, phir `/desk` `200` aur subject `Meera`.
+Asli job mein: pehle login hota hai aur phir uske baad milne wale token ke saath likhne wali calls chalti hain, bina password ya signing key ko logs mein print kiye. Yahan `JwtMiss` teen baar `401` deta hai, jabki `JwtPass` pehle bina login ke `401`, phir login par `200`, aur phir `/desk` par `200` ke saath subject `Meera` deta hai.
 
 ## Definition
 
-JWT woh signed token hai jo client wapas bhejta hai, taaki server jaan sake ki yeh kaun hai. Signed ka matlab token pe ek signature hai jo key se banta hai. Server us signature ko check karta hai. Woh login ki yaad apne paas nahi rakhta.
+JWT (JSON Web Token) ek signed token hai jo client har request ke saath wapas bhejta hai taaki server yeh verify kar sake ki request kisne bheji hai. Kyunki token par secret key se bana ek cryptographic signature hota hai, server sirf signature check karta hai aur login ki yaad apni memory mein store nahi karta.
 
-Chhota example: bina header ke GET `/desk` `401` hai. Sahi login ke baad wahi GET subject `Meera` lautata hai.
+Chhota example: bina header ke `GET /desk` par `401` aata hai, jabki sahi login ke baad wahi `GET` subject `Meera` lautata hai.
 
 ## How it works
 
 ### Do sawal
 
-Login pe naam `Meera` aur password `desk-40` milte hain to server token banata hai. Yeh authentication hai. Galat password pe method `401` deti hai aur token nahi banta. `401` ka matlab pehchaan nahi bani. `JwtMiss` ki doosri line yahi hai. Token milne ke baad `/desk` tabhi chalta hai jab signature sahi ho. Yeh authorization hai: bina token wali request andar nahi aati. Role abhi ek hi hai, logged-in. Alag role, jaise sirf ek user fee badle, baad ka rule hai. Is chapter ka contract status aur subject hai.
+Jab login par naam `Meera` aur password `desk-40` milte hain, toh server ek token banata hai—yahi authentication hai. Galat password par `401` milta hai aur koi token nahi banta kyunki caller ki pehchan verify nahi hui (`JwtMiss` ki doosri line yahi hai). Token milne ke baad `/desk` tabhi chalta hai jab token ka signature sahi ho—yahi authorization hai, jo bina valid token wali requests ko rokta hai. Yahan sirf ek hi logged-in role hai; alag roles jaise sirf kisi khaas user ko fee badalne dena aage ke rules hain, jabki yeh chapter status codes aur subject ko lock karta hai.
 
-`SecurityFilterChain` bean hai. Bean woh object hai jo Spring banata hai. CSRF band hai, kyunki yeh browser form nahi hai, JSON API hai. CSRF woh check hai jo doosri site ke form ko aapke login se rokta hai. Session `STATELESS` hai. Session ka matlab server login ke baad yaad rakhe. `STATELESS` ka matlab woh yaad nahi rakhta. Har request apna token laati hai. `/login` `permitAll` hai, matlab bina token ke chal sakta hai. Baaki `authenticated` hain. `oauth2ResourceServer` JWT ko padhta hai. Decoder wahi key use karta hai jo encoder use karta hai.
+`SecurityFilterChain` bean yeh saare rules set karta hai. CSRF band rakha gaya hai kyunki yeh ek stateless JSON API hai, browser form nahi (CSRF doosri site ke form ko aapke browser login ka galat istemal karne se rokta hai). Session policy `STATELESS` hai, matlab server koi login session yaad nahi rakhta aur har request ko apna token khud laana padta hai. `/login` par `permitAll` hai taaki bina token ke login ho sake, baaki sab endpoints `authenticated` hain, aur `oauth2ResourceServer` usi key se JWT decode karta hai jis se use sign kiya gaya tha.
 
 ### Token
 
-Key sample string hai, `HmacSHA256` ke liye kaafi lambi. `HmacSHA256` woh tarika hai jis se key signature banati hai. Key `System.out` pe nahi jaati. `JwtGateTest` assert karta hai ki login body mein key ka text nahi hai, aur token mein do dots hain. Do dots ka matlab teen hisse: header, payload, signature. Header type batata hai. Payload claims rakhta hai, jaise subject. Signature check hai.
+Signing key ek sample string hai jo `HmacSHA256` algorithm ke liye kaafi lambi hai, aur ise kabhi `System.out` par print nahi kiya jaata. `JwtGateTest` verify karta hai ki login response body mein key ka text leak nahi ho raha aur token mein do dots (.) hain—jo iske teen hisse alag karte hain: header (token type), payload (claims jaise subject), aur signature (verification check).
 
-`JwtPass` token print nahi karta, kyunki `iat` har run badalta hai. `iat` woh time hai jab token bana. Woh subject print karta hai. `@AuthenticationPrincipal Jwt` se `getSubject()` `Meera` hai, wahi naam jo login ne claim mein rakha.
+`JwtPass` poora token print nahi karta kyunki usme `iat` (token banne ka timestamp) har run par badalta hai. Iske bajay woh `@AuthenticationPrincipal Jwt` ke `getSubject()` se subject print karta hai, jo login claim se `Meera` lautata hai.
 
-Bina `Authorization` ke filter `401` deta hai, controller chalne se pehle. `Bearer not-a-token` bhi `401` hai, kyunki signature verify nahi hoti. `Bearer` woh shabd hai jo header mein token se pehle aata hai. `JwtMiss` teeno cases status print karta hai, body nahi, taaki Boot ka error text contract na bane.
+Bina `Authorization` header ke security filter controller chalne se pehle hi `401` return kar deta hai. `Bearer not-a-token` bhejne par bhi `401` aata hai kyunki signature verify nahi hota (`Bearer` header mein token se pehle lagne wala shabd hai). `JwtMiss` sirf teenon status codes print karta hai, bodies nahi, taaki Spring Boot ka default error text contract na ban jaaye.
 
-Resource-server starter classpath pe hai, isliye Boot khud ek random user password generate karke stdout pe nahi likhta. Sample khud user check karta hai. Database is file mein isliye hai kyunki yahi module JPA rakhta hai. Is chapter ki koi row nahi padhi jaati. H2 properties context ko start karne deti hain. H2 memory ka chhota database hai.
+Kyunki resource-server starter classpath par hai aur hamari config khud auth handle karti hai, Spring Boot stdout par koi random user password generate nahi karta. H2 database properties is file mein sirf isliye hain kyunki is module mein JPA shamil hai aur context start karne ke liye unki zaroorat hai—is chapter mein koi table row nahi padhi jaati.
 
-Maven `JwtGateTest` yahi do raste chalata hai: teen `401`, aur signed token se subject `Meera`. Test secret print nahi karta.
+Maven `JwtGateTest` ko inhi do flows par chalata hai: teen `401` failures, aur ek signed token jiska subject `Meera` hai, bina kabhi secret print kiye.
 
 | | Session | JWT |
 | --- | --- | --- |
-| Kya hai | Server ke paas login ki yaad | Signed text jo client rakhata hai |
+| Kya hai | Server login ko session mein yaad rakhta hai | Signed text jo client rakhta hai |
 | Syntax | Cookie, `HttpSession` | `Authorization: Bearer` aur `JwtEncoder` |
 | Kab use karo | Ek hi server, browser form | Kai instances, mobile aur API |
 | Speed ya memory | Session store har login | Token verify, store nahi, lekin token lamba hai |
 | Common pitfall | Doosri machine pe session nahi milta | Key print kar dena, ya `iat` ko test mein lock karna |
 
-Kaun sa chunoon? Is API ke liye JWT, kyunki agla instance bhi wahi key se verify kar sakta hai. Session tab, jab ek hi process browser ko cookie de. Yahan session band hai. Key sample hai, production secret nahi. Use env se lao, chapter mein mat chhapo.
+Kaun sa chunoon? Is API ke liye JWT chuno taaki koi bhi server instance usi key se token verify kar sake, aur session tab use karo jab ek hi server browser ko cookie de. Yahan session band hai aur signing key sirf ek sample hai—production mein asli secret hamesha environment variable se lo aur use kabhi print mat karo.
 
 ## Example
 

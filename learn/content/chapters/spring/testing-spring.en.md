@@ -10,31 +10,31 @@ code: java
 
 ## Why it matters
 
-The CRUD API ran once, on a laptop. The next edit can break that `201` and you will not see it. Without a test the result belongs to that one run, not to the next build.
+Even if your CRUD API worked once on your laptop, the very next edit can quietly break that `201` response without you noticing. Without automated tests, your confidence only applies to that one manual run, not to future builds.
 
-An interviewer asks for JUnit, Mockito, `@WebMvcTest`, and `@SpringBootTest`. JUnit runs a test method and compares a result. Mockito gives you an empty object whose answer you write.
+Interviewers expect you to know JUnit, Mockito, `@WebMvcTest`, and `@SpringBootTest`. JUnit runs test methods and asserts expected outcomes, while Mockito creates stub objects whose return values you control.
 
-Where you'll see this in a real job: the fee `40` is an assertion that runs on every build. `StubFee` prints `40` without a database. `BootFee` opens the full context and returns `200` then `40`. Maven runs `FeeMathTest`, `FeeDeskTest`, and `JpaLibraryTests`. The slice test does not open a database. The full test does.
+Where you'll see this in a real job: checking that the fee is `40` becomes an assertion that runs on every build. Here, `StubFee` prints `40` with no database at all, `BootFee` boots the full Spring context to return `200` and `40`, and Maven runs `FeeMathTest`, `FeeDeskTest` (a web slice without a database), and `JpaLibraryTests` (a full-context test).
 
 ## Definition
 
-A test is a small program that locks one result. A failure means that result did not come back. You write the expected value, the code returns the actual value, and the test fails when the two differ.
+A test is a small program that locks in one expected behavior so a regression fails loudly. You specify the expected value, run the code under test, and fail the build whenever the actual value differs.
 
-A tiny example: the stub prints `40`. The full context prints `200` and `40`. Both `40` values are one contract.
+A tiny example: the mocked stub prints `40`, and the full Spring context prints `200` and `40`—both verifying the same `40` fee contract at different levels.
 
 ## How it works
 
 ### Four tools
 
-JUnit puts `@Test` on a method and `assertEquals` matches the expected value to the actual one. `FeeMathTest` demands `40` from a mock. If the stub returns `30`, the test fails. It does not open a database.
+JUnit marks test methods with `@Test` and uses `assertEquals` to compare the expected value against the actual result. `FeeMathTest` expects `40` from a mock repository; if the stub returns `30` instead, the test fails immediately without ever opening a database.
 
-Mockito `mock` gives an empty object whose methods you set. `when(...).thenReturn(...)` is the answer for the next call. `StubFee` mocks a local `Price` and prints `40` from `fee()`. A real repository is not created. That is why this test is fast and does not depend on H2. H2 is a small database that lives in memory.
+Mockito's `mock()` creates a lightweight stand-in object whose behavior you define using `when(...).thenReturn(...)`. `StubFee` mocks a local `Price` interface so `fee()` returns `40` without creating a real repository, making the test fast and completely independent of H2 (the in-memory database).
 
-`@WebMvcTest(FeeDesk.class)` opens only the web layer. The web layer means the controller and the HTTP mapping, not the whole application. `FeeDeskTest` calls GET `/fee` through `MockMvc`. `MockMvc` sends the request without starting a server. `@MockitoBean` puts a stub in place of `CardRepo`. A stub is the answer you wrote, in place of the real object. `status().isOk()` is `200`. `content().string("40")` is the body. The database, JPA, and security do not wake up in this slice. A slice is a small part of the test, not the full context. Use it when the check is the route and the body.
+`@WebMvcTest(FeeDesk.class)` loads only the web layer—the controller and its HTTP mappings—rather than the entire application. `FeeDeskTest` uses `MockMvc` to send a `GET /fee` request without starting an HTTP server, and `@MockitoBean` swaps in a stub for `CardRepo` so `status().isOk()` checks `200` and `content().string("40")` checks the body. Because JPA, H2, and security never boot in this slice, use `@WebMvcTest` whenever you only need to verify routes and HTTP responses.
 
-`@SpringBootTest` opens the whole context. The context is the set of beans Boot starts. `JpaLibraryTests` asserts that the `Fee` bean `price()` is `40`. Use it when the check is wiring, the database, or several beans together. Do not open the full context for every route. That is slow. `BootFee` shows the same idea in a main: save a row, GET `/fee`, print `200` and `40`.
+`@SpringBootTest` boots the full Spring application context (all beans wired together). `JpaLibraryTests` uses it to verify that the `Fee` bean's `price()` returns `40`. Save `@SpringBootTest` for checking bean wiring, database integration, or multiple layers together, because booting the full context for every route is slow. `BootFee` demonstrates the same full-context flow in a `main` method by saving a row, calling `GET /fee`, and printing `200` and `40`.
 
-Maven `mvn test` runs these three test classes, in addition to the chapter mains. The mains exist so the page can show the output. The tests exist so the build can fail without the page.
+Running `mvn test` executes all three test classes alongside the chapter's `main` programs—the `main` classes let this page show runnable output, while the test classes let your build fail automatically when something breaks.
 
 ```java FeeMathTest.java
 package dev.learn.library;

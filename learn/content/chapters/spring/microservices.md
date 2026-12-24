@@ -10,35 +10,35 @@ template: concept
 
 ## Why it matters
 
-Order aur pay ek hi process mein hon to pay ka atakna order ko bhi rok sakta hai. Alag app apna data rakhti hai aur doosri app se HTTP par baat karti hai. Bina timeout ke woh call der tak latki rehti hai. Interviewer apna database, gateway, aur retry ka farak poochta hai. Asli job mein order JSON `placed` lautata hai, pay JSON `paid` lautata hai, aur fail par retry teen attempts par rukta hai.
+Agar order aur pay ek hi process mein hon, toh pay ke atakne par order bhi ruk sakta hai. Alag app apna data khud rakhta hai aur doosri app se HTTP ke zariye baat karta hai, par bina timeout ke woh call der tak latki reh sakti hai. Interviewer aapse private database, API gateway, aur bounded retry ke beech ka farq poochta hai. Asli job mein: order endpoint JSON `placed` lautata hai, pay endpoint JSON `paid` lautata hai, aur failure par retry teen attempts ke baad ruk jaata hai.
 
 ## Definition
 
-Microservice ek app hai jo ek kaam karti hai, us kaam ka data khud rakhti hai, aur doosri app se network par baat karti hai. English mein ise microservice kehte hain. Monolith ek app hai jisme order aur pay dono methods ek hi process mein rehte hain. Yahan saajhi boundary HTTP call hai. Order pay ki table par SQL nahi chalata.
+Microservice ek aisi independent application hai jo sirf ek kaam karti hai, us kaam ka data khud rakhti hai, aur doosri apps se network par baat karti hai. Iske ulta monolith ek hi app hota hai jisme order aur pay dono ek hi process ke andar chalte hain. Yahan services ke beech ki boundary HTTP call hai—order kabhi pay ki database table par seedha SQL nahi chalata.
 
-Chhota example: order endpoint `{"orderId":"order-12","status":"placed"}` lautata hai. Pay endpoint `{"orderId":"order-12","status":"paid"}` lautata hai.
+Chhota example: order endpoint `{"orderId":"order-12","status":"placed"}` lautata hai, jabki pay endpoint `{"orderId":"order-12","status":"paid"}` lautata hai.
 
 ## How it works
 
 ### Har service apna data rakhti hai
 
-Monolith mein order aur pay ek process ke methods hain aur aksar ek hi database hai. Pay ruk jaaye to wahi process order ko bhi rok sakti hai. Microservice mein order app sirf orders rakhti hai. Pay app sirf charges rakhti hai. Order ka database order ki rows rakhta hai. Pay ka database charge ki rows rakhta hai. Koi doosre ki table par `INSERT` nahi karta.
+Monolith mein order aur pay ek hi process ke methods hote hain aur aksar ek hi database share karte hain, isliye pay atakne par order bhi ruk sakta hai. Microservice architecture mein order app sirf orders apni database mein rakhta hai aur pay app sirf charges apni database mein rakhta hai—koi bhi doosre ki table par `INSERT` nahi chalata.
 
-Saajha database isliye bura maalik hai kyunki pay ek column badle to order ki query toot sakti hai. Do processes hon aur data ka ek hi owner ho to boundary dhundhli ho jaati hai. Network call hi saajhi rekha rehni chahiye. Order apni row `placed` ke saath likhta hai. Pay apni row `paid` ke saath likhta hai. Beech mein chhota JSON jaata hai. Koi method `placed` ya `paid` ko sirf `println` se nahi banata. Woh text endpoint ki body hai.
+Shared database rakhna isliye kharab hai kyunki agar pay mein ek column badla toh order ki query chupchaap toot sakti hai. Network call ko hi saajhi boundary rakhne se order apni row `placed` ke saath likhta hai aur pay apni row `paid` ke saath, aur dono ke beech sirf ek chhota JSON payload jaata hai.
 
-API gateway ek front door hai. Client paanch hosts yaad nahi rakhta. Woh gateway ko call karta hai, aur gateway order ya pay tak request ko aage bhejta hai. Gateway order ki rows ka maalik nahi hai. Woh route karta hai. Data us service ke paas rehta hai jo use likhti hai. Doosra front door bana doge to client ko pata nahi chalega kaun si door sach hai.
+API gateway ek main darwaze (front door) ki tarah kaam karta hai taaki client ko paanch alag-alag hosts yaad na rakhne padein. Client sirf gateway ko call karta hai aur gateway request ko order ya pay tak route kar deta hai; gateway khud kisi data ka maalik nahi hota, data hamesha usi service ke paas rehta hai jo use likhti hai.
 
-### Timeout connect aur read alag hain
+### Connect timeout aur read timeout alag hain
 
-`SimpleClientHttpRequestFactory` dono waits rakhti hai. `setConnectTimeout(Duration.ofMillis(200))` socket khulne ka wait hai. Pay ka host accept na kare to call 200 milliseconds par fail ho jaati hai, der tak latakne ki jagah. `setReadTimeout(Duration.ofMillis(500))` response ke bytes ka wait hai, connection ke baad. Pay socket accept kar le aur phir body na bheje to call 500 milliseconds par fail ho jaati hai. Dono ko ek number mat banao. Connect fail ka matlab peer mila hi nahi. Read fail ka matlab peer mila aur jawab adhoora raha.
+`SimpleClientHttpRequestFactory` dono wait limits alag-alag rakhta hai. `setConnectTimeout(Duration.ofMillis(200))` socket khulne ka wait limit karta hai—agar pay ka host connection accept na kare toh call latakne ke bajay 200 ms mein fail ho jaati hai. `setReadTimeout(Duration.ofMillis(500))` connection banne ke baad response bytes aane ka wait limit karta hai—agar pay socket accept kar le par koi body na bheje toh call 500 ms mein fail ho jaati hai. Dono ko ek number mat banao, kyunki connect failure batata hai ki peer mila hi nahi, jabki read failure batata hai ki peer mila par jawab poora nahi aaya.
 
-`RestClient.builder()` base URL `http://pay.internal` lagata hai aur `requestFactory(factory)` yahi waits lagata hai. Order `post().uri("/charges")` se charge bhejta hai. `retrieve().body(String.class)` pay ka JSON text lautata hai. Spring Boot 3 yeh `RestClient` apne web stack mein rakhta hai. `FeignClient` bhi wahi HTTP call likh sakta hai. Is chapter ka code `RestClient` hai, kyunki timeout factory par seedha dikhta hai.
+`RestClient.builder()` base URL `http://pay.internal` set karta hai aur `requestFactory(factory)` se yeh timeouts lagata hai. Order `post().uri("/charges")` se charge bhejta hai aur `retrieve().body(String.class)` se pay ka JSON text padhta hai. Spring Boot 3 apne web stack mein yeh `RestClient` deta hai; `FeignClient` se bhi wahi HTTP call ho sakti hai, par is chapter mein `RestClient` use hua hai kyunki timeout seedha factory par dikhta hai.
 
 ### Andha while outage ko aur bura banata hai
 
-Pay pehle se fail ho raha ho aur order `while` se turant dubara call kare, to har fail par aur load usi pay par girta hai. Woh extra load outage ko aur bura bana deta hai. Jo service sanbhal nahi pa rahi, use aur requests milti hain. Loop ka koi max nahi hota, isliye callers ki sankhya badhte hi pay aur dabta hai.
+Agar pay pehle se fail ho raha ho aur order ek bina limit wale `while` loop se turant dubara call karne lage, toh har failure usi pareshaan service par aur load daalta hai, jisse chhoti dikkat ek bade outage mein badal jaati hai.
 
-Usual practice bounded retry hai, exponential backoff ke saath. `RetryConfig.custom().maxAttempts(3)` teen tries ke baad rukta hai. Pehli call bhi attempt mein ginti hai. `intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))` wait ko 200 milliseconds se shuru karta hai aur multiplier 2 se badhata hai. Beech ka wait agle try se pehle hota hai, turant ke `while` ki tarah nahi. Jitter us wait ko thoda aage peeche karta hai taaki kai callers ki retries ek hi pal par na giren. Ek saath girne se pay ko phir se ek jhatka milta hai. Jitter us jhatke ko failata hai.
+Iska sahi tarika exponential backoff ke saath bounded retry hai. `RetryConfig.custom().maxAttempts(3)` teen tries ke baad ruk jaata hai (pehli call bhi attempt 1 ginti hai), aur `intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))` wait ko 200 ms se shuru karke har retry par dugna karta hai. Isme jitter jodne se har caller ka wait thoda aage-peeche ho jaata hai taaki sabki retries ek hi pal par pay par na girein.
 
 | | Monolith | Microservice |
 | --- | --- | --- |
@@ -48,9 +48,9 @@ Usual practice bounded retry hai, exponential backoff ke saath. `RetryConfig.cus
 | Speed ya memory | Call process ke andar | Network, timeout 200 aur 500 ms |
 | Common pitfall | Pay ruke to order bhi ruke | Andha `while` pay par aur load daale |
 
-Alag release chahiye ho to microservice chuno, kyunki har app apna data rakhti hai aur call timeout aur teen attempts par rukti hai.
+Alag release chahiye ho toh microservice chuno, kyunki har app apna data khud rakhta hai aur outbound calls timeout tatha teen retry attempts par rukti hain.
 
-Yeh page server start nahi karti.
+Yeh page server start nahi karta.
 
 ## Example
 

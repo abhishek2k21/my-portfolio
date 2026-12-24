@@ -10,31 +10,31 @@ code: java
 
 ## Why it matters
 
-CRUD ek baar chal gaya, aapke laptop pe. Agli badlav us `201` ko tod sakti hai aur aap dekhoge nahi. Bina test ke result sirf us run pe hai, agle build pe nahi.
+Maan lijiye aapka CRUD API laptop par ek baar chal gaya, par agle hi code change mein woh `201` response chupchaap toot sakta hai aur aapko pata bhi nahi chalega. Bina automated test ke aapka bharosa sirf us ek manual run tak seemit rehta hai, agle build par nahi.
 
-Interviewer JUnit, Mockito, `@WebMvcTest`, aur `@SpringBootTest` maangta hai. JUnit test method chalata hai aur result compare karta hai. Mockito ek khali object deta hai jiska jawab aap likhte ho.
+Interviewer aapse JUnit, Mockito, `@WebMvcTest`, aur `@SpringBootTest` ke baare mein poochta hai. JUnit test methods chalata hai aur expected result compare karta hai, jabki Mockito aapko ek nakli (stub) object deta hai jiska jawab aap khud tay karte ho.
 
-Asli job mein fee `40` ek assert hai jo har build pe chalti hai. `StubFee` database ke bina `40` print karta hai. `BootFee` poora context kholta hai aur `200` phir `40` deta hai. Maven `FeeMathTest`, `FeeDeskTest`, aur `JpaLibraryTests` chalata hai. Slice test database nahi kholta. Poora test kholta hai.
+Asli job mein: fee `40` check karna ek assertion ban jaata hai jo har build par chalta hai. Yahan `StubFee` bina kisi database ke `40` print karta hai, `BootFee` poora Spring context khol kar `200` aur `40` deta hai, aur Maven `FeeMathTest`, `FeeDeskTest` (bina database wala web slice test), aur `JpaLibraryTests` (full-context test) chalata hai.
 
 ## Definition
 
-Test ek chhota program hai jo ek result lock karta hai. Fail ka matlab woh result nahi aaya. Aap expected value likhte ho, code actual value deta hai, aur dono alag hon to test fail hota hai.
+Test ek chhota program hai jo kisi ek expected behavior ko lock karta hai taaki koi naya badlav use chupchaap na tod sake. Aap expected value likhte ho, code actual value deta hai, aur dono alag hone par test fail ho jaata hai.
 
-Chhota example: stub `40` print karta hai. Poora context `200` aur `40` print karta hai. Dono `40` ek hi contract hai.
+Chhota example: stub `40` print karta hai, aur poora Spring context `200` aur `40` print karta hai—dono alag level par ek hi `40` fee contract ko verify karte hain.
 
 ## How it works
 
 ### Char tools
 
-JUnit method pe `@Test` lagata hai aur `assertEquals` expected ko actual se milata hai. `FeeMathTest` mock se `40` maangta hai. Agar stub `30` de, test fail. Yeh database nahi kholta.
+JUnit method par `@Test` lagata hai aur `assertEquals` se expected value ko actual result se milata hai. `FeeMathTest` ek mock repository se `40` expect karta hai; agar stub `30` return kare toh test bina database khole hi fail ho jaata hai.
 
-Mockito `mock` ek khali object deta hai jiske methods aap set karte ho. `when(...).thenReturn(...)` agle call ka jawab hai. `StubFee` ek local `Price` mock karta hai aur `fee()` se `40` print karta hai. Asli repository nahi banti. Isliye yeh test tez hai aur H2 pe depend nahi karta. H2 woh chhota database hai jo memory mein chalta hai.
+Mockito ka `mock()` ek khali object banata hai jiska behavior aap `when(...).thenReturn(...)` se set karte ho. `StubFee` ek local `Price` interface ko mock karta hai aur bina kisi asli repository ya H2 in-memory database par depend kiye `fee()` se `40` print karta hai, jisse yeh test bahut tez chalta hai.
 
-`@WebMvcTest(FeeDesk.class)` sirf web layer kholta hai. Web layer ka matlab controller aur HTTP mapping, poori application nahi. `FeeDeskTest` `MockMvc` se GET `/fee` karta hai. `MockMvc` server start kiye bina request bhejta hai. `@MockitoBean` `CardRepo` ki jagah stub lagata hai. Stub ka matlab asal object ki jagah woh jawab jo aapne likha. `status().isOk()` `200` hai. `content().string("40")` body hai. Database, JPA, aur security is slice mein nahi jaagte. Slice ka matlab test ka chhota hissa, poora context nahi. Isliye yeh test tab use karo jab sirf route aur body check karni ho.
+`@WebMvcTest(FeeDesk.class)` sirf web layer—yaani controller aur HTTP mappings—ko load karta hai, poori application ko nahi. `FeeDeskTest` bina server start kiye `MockMvc` se `GET /fee` bhejta hai aur `@MockitoBean` se `CardRepo` ki jagah ek stub lagata hai, jisse `status().isOk()` `200` aur `content().string("40")` body `40` check karta hai. Kyunki is slice mein database, JPA, aur security nahi jaagte, ise tab use karo jab aapko sirf route aur HTTP response check karna ho.
 
-`@SpringBootTest` poora context kholta hai. Context ka matlab saari beans jo Boot start karta hai. `JpaLibraryTests` `Fee` bean se `price()` `40` assert karta hai. Yeh tab use karo jab wiring, database, ya ek saath kai beans check karne hon. Har route pe poora context mat kholo. Woh dheema hai. `BootFee` wahi idea ek main mein dikhata hai: row save, GET `/fee`, print `200` aur `40`.
+`@SpringBootTest` poora Spring application context (saare beans ek saath) start karta hai. `JpaLibraryTests` isse verify karta hai ki `Fee` bean ka `price()` `40` return karta hai. Ise tab use karo jab aapko bean wiring, database, ya kai layers ko ek saath test karna ho, kyunki har route ke liye poora context kholna kaafi slow hota hai. `BootFee` yahi idea ek `main` method mein dikhata hai: ek row save karna, `GET /fee` call karna, aur `200` tatha `40` print karna.
 
-Maven `mvn test` in teen test classes ko chalata hai, chapter ke mains ke alawa. Mains isliye hain taaki page ka output dikhe. Tests isliye hain taaki build bina page ke fail ho sake.
+`mvn test` chapter ke `main` programs ke alawa in teenon test classes ko chalata hai—`main` classes isliye hain taaki yeh page runnable output dikha sake, aur test classes isliye taaki kuch tootne par build apne aap fail ho jaaye.
 
 ```java FeeMathTest.java
 package dev.learn.library;

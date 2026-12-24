@@ -10,13 +10,13 @@ template: concept
 
 ## Why it matters
 
-Deploy dubara compile kare ya feature branch se chale to users woh file dekhte hain jise tests ne nahi dekha. Token ki value file mein ho to git history use pakad leti hai. Asli job mein deploy stage main pe, insaan ki haan ke baad, wahi artifact bhejti hai. Interviewer input, branch, aur credential id poochta hai. Yeh chapter woh teen rules sikhata hai. Yeh page koi deploy nahi karti.
+Agar deploy dubara compile kare ya feature branch se chale, to users woh file dekhte hain jise tests ne kabhi nahi dekha. Aur agar token ki value file mein ho, to git history use pakad leti hai. Asli job mein deploy stage main branch par, kisi insaan ki haan ke baad, wahi artifact bhejti hai. Interviewer input, branch, aur credential id ke baare mein poochta hai. Yeh chapter wahi teen rules sikhata hai; yeh page koi asli deploy nahi karta.
 
 ## Definition
 
-Deploy woh step hai jo tested artifact ko wahan rakhta hai jahan user us tak pahunch sake. English mein isse deployment kehte hain. Is file mein woh step sirf `main` branch pe chalta hai, aur `input` ek insaan se haan maangta hai. Artifact pehle se bana hua hona chahiye. Deploy stage dubara compile nahi karti.
+Deploy woh step hai jo tested artifact ko wahan rakhta hai jahan user us tak pahunch sake. Is file mein woh step sirf `main` branch pe chalta hai, aur `input` ek insaan se haan maangta hai. Artifact pehle se bana hona chahiye, kyunki deploy stage dubara compile nahi karti.
 
-Chhota example `credentials('demo-token-id')` se `DEMO_TOKEN` bind karta hai. `demo-token-id` placeholder id hai, asli secret nahi. Value store mein rehti hai. Echo deploy ka message print karta hai, asli ship nahi. Yeh page ne input pause nahi kiya.
+Chhota example `credentials('demo-token-id')` se `DEMO_TOKEN` bind karta hai. `demo-token-id` ek placeholder id hai, asli secret nahi, aur asli value store mein rehti hai. Echo sirf deploy ka message print karta hai, asli ship nahi, aur is page ne input pause nahi kiya.
 
 ## How it works
 
@@ -28,15 +28,15 @@ Artifact chapter ne archive seekhaya. Yahan us file ko use karna hai. Naya `sh` 
 
 ### Sirf main
 
-`when { branch 'main' }` deploy stage ko feature branch se rokta hai. Yeh pipeline rule hai. Git ki branch protection alag se chahiye, warna koi seedha main pe push kar sakta hai agar repo allow kare. Dono layers bolo. Branch string galat ho to stage hamesha skip hogi aur aapko lagega deploy toota hai. Pehle naam match karo. Sample `main` assume karta hai. Default branch alag ho to string badalna, secret nahi.
+`when { branch 'main' }` deploy stage ko feature branch se rokta hai. Yeh pipeline rule hai, lekin git ki branch protection alag se chahiye, warna koi seedha main pe push kar sakta hai agar repo allow kare. Interview mein dono layers bolo. Agar branch string galat hui, to stage hamesha skip hogi aur aapko lagega ki deploy kharab hai, isliye pehle naam match karo. Sample `main` assume karta hai; agar default branch alag ho to string badalna, secret nahi.
 
 Pull request pe input mat lagana. Woh wait authors ko atka deta hai, aur deploy jaisa kaam pull request pe hona hi nahi chahiye. Input sirf main wali deploy stage mein hai. Feature branch is file mein us stage tak pahunchti hi nahi, kyunki `when` pehle skip kar deta hai.
 
 ### input insaan se haan maangta hai
 
-`input message` pipeline ko tab tak rokta hai jab tak koi insaan proceed na kare. Yeh Continuous Delivery ka click hai: artifact ready hai, lekin deploy automatic nahi. Sample ka message demo environment ke baare mein hai. Kisi live city ke baare mein nahi. Is page ne wait nahi kiya. Example output mein input ko example line ki tarah dikhaya gaya hai. Live Jenkins pe pipeline paused dikhegi.
+`input message` pipeline ko tab tak rokta hai jab tak koi insaan proceed na kare. Yeh Continuous Delivery ka click hai: artifact ready hai, lekin deploy automatic nahi. Sample ka message demo environment ke baare mein hai, kisi live production site ke baare mein nahi. Is page ne wait nahi kiya; example output mein input ko example line ki tarah dikhaya gaya hai, jabki live Jenkins pe pipeline paused dikhegi.
 
-Timeout na ho to woh wait bahut der tak reh sakta hai. Shuruat mein message saaf rakho. Pehle yeh samajh lo ki kaun haan dega aur kaun si file jayegi. Phir timeout ki number choose karna, jo aapka faisla hoga, koi live metric nahi. Jo bhi input de, uska naam log mein aana chahiye. Sample mein submitter set nahi hai. Apni team mein sirf deploy role ko permission dena, har login ko nahi. Yeh Jenkins ki security hai. File ki ek line se poori nahi hoti.
+Timeout na ho to woh wait bahut der tak reh sakta hai. Shuruat mein message saaf rakho—pehle yeh samajh lo ki kaun haan dega aur kaun si file jayegi, phir timeout ka number choose karna, jo aapka faisla hoga, koi live metric nahi. Jo bhi input de, uska naam log mein aana chahiye. Sample mein submitter set nahi hai, lekin apni team mein sirf deploy role ko permission dena, har login ko nahi. Yeh Jenkins ki security hai; sirf file ki ek line se security poori nahi hoti.
 
 ### Token id hai, value nahi
 

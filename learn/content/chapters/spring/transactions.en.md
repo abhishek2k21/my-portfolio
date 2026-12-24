@@ -10,41 +10,41 @@ code: java
 
 ## Why it matters
 
-One `save` can stay in the database when the next `save` fails. The first row is left behind. You want both writes to stay, or both to go. Without a transaction you cannot keep that group together.
+Without a transaction, one `save` can remain in the database even after the next `save` fails, leaving behind a half-finished update. You need both writes to succeed together or disappear together.
 
-An interviewer asks about `@Transactional`, rollback, and self-invocation. A rollback removes the writes from the group. Self-invocation means the class calls the method on `this`.
+Interviewers commonly ask about `@Transactional`, rollback behavior, and self-invocation—where a class calls its own method via `this`.
 
-Where you'll see this in a real job: a payment row and a stock row belong in one group. If one stays and the other does not, the stored numbers do not match. `TxRoll` writes two rows, throws `IllegalStateException`, and the count is `0`. `TxSelf` first leaves a count of `2` through `this.both()`, then a count of `0` through the bean. The database is H2 in memory. H2 is a small database that lives in this process.
+Where you'll see this in a real job: a payment row and a stock row belong in the same unit of work, because if one persists without the other, your numbers no longer match. In this chapter, `TxRoll` writes two rows, throws an `IllegalStateException`, and ends with a count of `0`, while `TxSelf` demonstrates how calling `this.both()` leaves a count of `2` before fixing it with a bean call that brings the count back to `0` (running against H2 in memory).
 
 ## Definition
 
-A transaction here is a group of database writes that commit or roll back together. A commit keeps the writes in the database. A rollback removes them, as if the method had not written them before the throw.
+A transaction is a group of database writes that either commit together or roll back together. A commit permanently saves the writes, whereas a rollback undoes all of them as if the method had never written anything before throwing.
 
-A tiny example: two `save` calls and one throw. The count is `0` when the call goes through the Spring bean. A bean is the object Spring creates and hands back from `getBean`.
+A tiny example: two `save` calls followed by a thrown exception leave a count of `0` when invoked through the Spring bean (the managed object Spring creates and returns from `getBean`).
 
 ## How it works
 
 ### The proxy
 
-`@Transactional` belongs on the service method, not on the controller. A proxy is a wrapper. Spring puts that wrapper around the bean. The annotation runs when the call enters through the wrapper. A call on `this` skips the wrapper, so the annotation does not run.
+`@Transactional` belongs on the service method rather than the controller. Spring wraps that service bean in a proxy, and the transaction logic only runs when a call enters through the proxy wrapper; calling a method directly on `this` bypasses the wrapper, so `@Transactional` never activates.
 
-`TxRoll` takes the bean from `getBean(RollBook.class)` and calls `bean.both()`. That call hits the proxy. `both` saves Meera and Asha, then throws `IllegalStateException`. A runtime exception is an exception you do not have to list with `throws` on the method. It rolls the group back by default. The catch exists so the program can print the count. The rollback has already finished before the catch. `count()` is `0`. Both rows are gone.
+`TxRoll` fetches the `RollBook` bean from `getBean(RollBook.class)` and calls `bean.both()`, which goes through the proxy. `both` saves Meera and Asha and then throws `IllegalStateException`. Because `IllegalStateException` is a runtime (unchecked) exception—one you do not have to declare with `throws`—Spring rolls the entire transaction back by default. The `try/catch` block in `main` is only there so the program can print the final count; the rollback has already completed before `catch` runs, leaving `count()` at `0`.
 
-A checked exception is one the method must declare with `throws`. It does not roll back by default unless you set `rollbackFor`. These samples do not throw a checked exception. `IllegalStateException` is a runtime exception, so the rule is direct.
+Checked exceptions (those a method must declare with `throws`) do not trigger a rollback by default unless you configure `rollbackFor`. These samples use `IllegalStateException`, so the default rollback rule applies directly.
 
-`save` on the repository is its own small transaction when no larger transaction is open. The proxied `both` opens one larger transaction, so the saves inside it stay in that group. The throw takes them all.
+On its own, each repository `save` runs in a tiny individual transaction when no outer transaction is open. When the proxied `both()` starts a larger transaction, both `save` calls join that single group, so the exception rolls them both back together.
 
 ### this.both()
 
-`TxSelf.self()` calls `this.both()`. `this` is not the proxy. It is the same object inside the class. The annotation does not run. Each `save` commits its own small transaction before the throw. After the catch, the count is `2`. Meera and Asha both remain. That is the mistake. Writing the annotation on the method is not enough when the call comes from inside the same class.
+`TxSelf.self()` calls `this.both()` from inside the same class. Because `this` is the raw object rather than the Spring proxy, the `@Transactional` annotation does not run, and each `save` commits its own small transaction before the exception is thrown. After catching the exception, `count()` is `2`—both Meera and Asha remain in the database. That is the classic self-invocation bug: putting `@Transactional` on a method is not enough if you call it from inside the same class.
 
-`through` calls `deleteAll` first, so the earlier count is cleared. Then it calls `bean.both()`. `bean` is the proxy from `getBean`. The annotation runs. The throw rolls the group back. The count is `0`. The fix is to keep the work in a method that is called through the proxy. Do not expect a rollback from `this.method()`.
+`through()` clears the earlier rows with `deleteAll()`, then calls `bean.both()` using the proxy returned by `getBean`. This time the proxy activates `@Transactional`, the exception rolls back both writes, and `count()` returns `0`. Always route transactional calls through the Spring bean rather than expecting `this.method()` to roll back.
 
 ### readOnly
 
-`@Transactional(readOnly = true)` tells Hibernate this method will not write. Hibernate is the library that connects a Java object to a table row. A dirty check looks for an object that changed. A flush sends the pending writes to the database. A read-only method can skip both. Put it on a method that only calls `find`. `find` reads a row. It does not write one.
+`@Transactional(readOnly = true)` signals to Hibernate (the library mapping Java objects to database rows) that the method will not modify data. This allows Hibernate to skip dirty checking (scanning objects for changes) and flushing pending writes to the database. Put `readOnly = true` on methods that only query data with `find`, never on methods that write.
 
-`TxRoll` and `TxSelf` write, then throw, so they use the default annotation, not readOnly. A `save` inside readOnly is a mistake. Whether the write fails depends on the database. These programs do not take that path.
+Because `TxRoll` and `TxSelf` write rows before throwing, they use the default `@Transactional` rather than `readOnly`. Putting a `save` inside a `readOnly` transaction is a mistake whose exact failure mode depends on the database, so these samples avoid it.
 
 | | default | readOnly |
 | --- | --- | --- |
@@ -54,9 +54,9 @@ A checked exception is one the method must declare with `throws`. It does not ro
 | Speed or memory | The write transaction lasts until the method returns | Dirty checking can be skipped |
 | Common pitfall | `this.method()` skips the proxy | A save inside readOnly |
 
-Which one should you pick? The default, when two saves and a throw must stay one group. readOnly, when the method only reads. These programs use the default, because they write. `TxRoll` prints `0`. `TxSelf` prints `2` and then `0`.
+Which one should you pick? Use the default `@Transactional` when multiple writes must succeed or roll back together, and `readOnly = true` when a method only reads data. These programs use the default because they write rows: `TxRoll` prints `0`, and `TxSelf` prints `2` followed by `0`.
 
-`web-application-type` is `none`, so no HTTP server starts. H2 is memory, and `create-drop` is on. `create-drop` means the tables exist for this process and disappear when the process stops. The proof of the transaction is the count, not the SQL text. The SQL text is not printed.
+`web-application-type` is set to `none` so no HTTP server starts, and H2 runs in memory with `create-drop` enabled so tables exist only for the lifetime of this process. The row count—rather than printed SQL text—is what proves the transaction rolled back.
 
 ## Example
 

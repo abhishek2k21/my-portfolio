@@ -10,39 +10,37 @@ template: concept
 
 ## Why it matters
 
-Card ki body kabhi tags mein aati hai, aur tag ka order kal badal sakta hai. `>` pe split tab tak sahi fee deta hai jab tak beech mein naya tag na aa jaaye. Naya tag aate hi wahi index doosri field padh leta hai, bina kisi exception ke. Interviewer parser kyun hai, aur doctype band kyun hai, yeh dono sunna chahta hai. Asli job mein `<card><name>Meera</name><fee>40</fee></card>` se Meera aur 40 aate hain, aur fee tag na ho to missing aata hai.
+Kabhi-kabhi card ka data XML tags mein aata hai, jinka order aage chal kar badal sakta hai. Agar aap raw string ko `>` par split karoge, toh sahi fee tabhi tak milegi jab tak beech mein koi naya tag na aa jaaye—naya tag aate hi wahi index bina kisi exception ke koi aur field padh lega. Interviewer yeh dono cheezein sunna chahta hai: parser kyun zaroori hai aur `DOCTYPE` kyun band rakha jaata hai. Asli job mein: `<card><name>Meera</name><fee>40</fee></card>` se `Meera` aur `40` milte hain, aur `<fee>` tag na hone par `missing` print hota hai.
 
 ## Definition
 
-XML text ki woh body hai jo tags se banti hai. Har element ka ek start tag, beech ka text, aur ek end tag hota hai. English mein is body ko XML kehte hain. Parser us text ko tree banata hai. Aap field tag ke naam se maangte ho, tukde ke number se nahi.
+XML tags se bana ek text format hai, jisme har element ka ek start tag, beech ka text, aur ek end tag hota hai. XML parser us text ko ek tree mein badal deta hai taaki aap kisi field ko string-split ke index ke bajay uske tag ke naam se maang sakein.
 
-`DocumentBuilder` woh parser hai jo is chapter mein chalta hai. Woh card padhta hai aur name ya fee ka text wapas deta hai.
+`DocumentBuilder` is chapter mein chalne wala standard JDK parser hai jo card padh kar `name` ya `fee` ka text wapas deta hai.
 
-Chhota example: name tag `Meera` deta hai, aur fee tag `40` deta hai.
+Chhota example: `<name>` tag `Meera` deta hai, aur `<fee>` tag `40` deta hai.
 
 ## How it works
 
 ### Tags ek tree hain
 
-`<card>` start hai aur `</card>` end hai. Beech mein name aur fee alag elements hain. `DocumentBuilderFactory` ek builder banata hai. `DocumentBuilder` text padh kar `Document` banata hai. Document ka root element card hai. `getElementsByTagName("fee")` fee element dhoondhta hai, chahe woh pehla ho ya teesra. `getTextContent` us element ka text deta hai. Name pe yeh `Meera` hai. Fee pe yeh `40` hai.
+`<card>` root element ko shuru karta hai aur `</card>` use band karta hai, jiske andar `name` aur `fee` alag elements hain. `DocumentBuilderFactory` ek `DocumentBuilder` banata hai, jo XML text ko padh kar ek `Document` tree banata hai. `getElementsByTagName("fee")` `fee` element ko dhoondh leta hai chahe woh pehle aaye ya teesre number par, aur `getTextContent()` uska andar ka text (`name` par `Meera` aur `fee` par `40`) lautata hai.
 
-Split isliye toot-ta hai kyunki woh naam nahi poochta. Card ki string ko `>` pe kaato to tukde chipak kar reh jaate hain, jaise `Meera</name`. Fee ka text alag tabhi milta hai jab aap index yaad rakho. Beech mein `<id>7</id>` daal do to wahi index ab `7` padhta hai. Parser ab bhi tag naam `fee` se `40` nikalta hai. Attribute `<fee currency="INR">40</fee>` mein text ab bhi `40` hai, kyunki attribute tag ka hissa hai aur text alag node hai. Split us attribute se hil jaata hai. `&amp;` parser mein ek character `&` ban jaata hai. Split letters `amp` chhod deta hai. Sawal tag ka naam hai, tukde ka number nahi.
+`>` par split karna isliye fail hota hai kyunki woh tag ka naam nahi poochta—`Meera</name` jaise tukde chipke reh jaate hain, aur beech mein `<id>7</id>` aate hi wahi index `40` ke bajay `7` padhne lagta hai. Parser hamesha `fee` tag ke naam se `40` nikalta hai, `<fee currency="INR">40</fee>` jaise attributes ko alag rakh kar text `40` hi deta hai, aur `&amp;` jaise entities ko `&` mein badal deta hai jabki split mein `amp` reh jaata hai.
 
 ### Doctype band hai
 
-DOCTYPE document ke shuru ka declaration hai. Woh parser ko extra rule de sakta hai, aur un rules mein bahar ki file ka pata ho sakta hai. Parser agar woh file padhe to uska text element ke andar aa sakta hai. Isliye factory pe `setFeature` se `http://apache.org/xml/features/disallow-doctype-decl` true hota hai. Feature builder banne se pehle lagta hai. `newDocumentBuilder` ke baad set karo to woh builder purani setting le chuka hota hai. Dono programs pehle feature set karte hain, phir builder banate hain.
+XML document ke shuru mein `DOCTYPE` declaration aisi external rules de sakta hai jo kisi baahari file ka pata batayein; agar parser us file ko padh le toh uska text element ke andar leak ho sakta hai. Isliye hum `newDocumentBuilder()` call karne se *pehle* factory par `setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)` lagate hain—builder banne ke baad lagane ka koi asar nahi hota.
 
-Is chapter ke card mein doctype nahi hai, isliye parse name aur fee tak pahunchta hai. Jo body `<!DOCTYPE` se shuru ho, woh name padhne se pehle reject hoti hai. Woh reject wala document yahan run nahi hota, kyunki print ka contract card ka text hai. Feature phir bhi dono programs mein laga hai, taaki aadat sample ke saath rahe.
+Kyunki is chapter ke card XML mein koi doctype nahi hai, parse aaram se `name` aur `fee` tak pahunchta hai, jabki `<!DOCTYPE` se shuru hone wala koi bhi payload turant reject ho jaata hai. Spring MVC mein XML request body `Jaxb2RootElementHttpMessageConverter` se map ho sakti hai; yahan koi HTTP server ya Spring import nahi hai, isliye hum seedha JDK ka `DocumentBuilder` chala rahe hain.
 
-Spring MVC mein XML body `Jaxb2RootElementHttpMessageConverter` se argument mein bhar sakti hai. Yahan koi server nahi hai aur koi Spring import nahi hai. `DocumentBuilder` text khud padhta hai. Converter ka naam isliye hai taaki interview mein woh type yaad rahe. Chalane wala code JDK ka parser hai.
+### Missing tag exception throw nahi karta
 
-### Gayab tag throw nahi karti
+Jab `<fee>` element bilkul gayab ho, toh `getElementsByTagName("fee")` ek khali list deta hai jiski `getLength()` `0` aur `item(0)` `null` hoti hai. `null` par `getTextContent()` call karne se `NullPointerException` aata hai, isliye `MissingFee` pehle length check karta hai aur `0` hone par `missing` print karke return kar jaata hai (`Meera` print nahi hota kyunki sawal fee ka tha).
 
-`getElementsByTagName` khali list deti hai jab fee element ho hi nahi. `getLength` 0 hai. `item(0)` null hai. Null pe `getTextContent` `NullPointerException` throw karti hai. Program 2 length pehle check karta hai. 0 ho to `missing` print karta hai aur return kar jaata hai. Name `Meera` document mein maujood hai. Woh print nahi hota, kyunki sawal fee ka tha.
+Khali `<fee></fee>` ek alag case hai: wahan element maujood hota hai, length `1` hoti hai, aur text khali string hoti hai—isliye missing tag aur khali tag ko ek mat samajhna. Parent `<card>` par `getTextContent()` lagana bhi galat hai kyunki woh andar ka saara text jod kar `"Meera40"` bana deta hai; fee alag tabhi milti hai jab aap seedha `<fee>` element se poocho.
 
-Khali `<fee></fee>` alag case hai. Element maujood hai, length 1 hai, text khali string hai. Program 2 woh case nahi hai. Us XML mein fee tag hai hi nahi. Gayab tag aur khali tag ko ek result mat samajhna. Parent card pe `getTextContent` bhi galat hai. Woh andar ke saare text jod deta hai, isliye `Meera40` ek hi string ban sakti hai. Fee tabhi alag milti hai jab aap fee element se poocho.
-
-JSON braces wala text hai. Course pehle se `{"name":"Meera","fee":40}` jaisi body return karta hai. XML wahi do fields tags mein likhta hai. JSON mein end tag nahi hota. XML mein har start ka end hota hai. Dono parsers tree banate hain. Tags zyada bytes lete hain. Faisla shape ka hai. Jo body aaye, usi ka reader chalao.
+JSON braces (`{"name":"Meera","fee":40}`) use karta hai jabki XML unhi do fields ke liye start aur end tags use karta hai. Dono parsers tree banate hain, par XML tags zyada bytes lete hain—aapko jo format mile, usi ke hisaab se reader chalao.
 
 | | XML | JSON |
 | --- | --- | --- |

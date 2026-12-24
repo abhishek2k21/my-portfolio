@@ -10,37 +10,37 @@ code: java
 
 ## Why it matters
 
-Something outside the process has to know whether the service can answer, without opening the card list. Without one small URL you turn the whole API into the probe.
+An external system—like a load balancer or monitoring check—needs to know whether your service is healthy without calling your business endpoints like the card list. Without a dedicated health URL, you end up treating your entire API as a health probe.
 
-An interviewer separates health, info, and metrics, and also wants those endpoints closed unless you mean to open them. An endpoint is a URL a client can call.
+Interviewers expect you to distinguish between `health`, `info`, and `metrics` endpoints, and to keep sensitive actuator endpoints locked down unless you intentionally expose them.
 
-Where you'll see this in a real job: a load balancer reads only health. A load balancer sends traffic to a process that can answer. `HealthLock` returns `200`, the body status is `UP`, and `/actuator/info` and `/actuator/metrics` are `404`. `DeskLog` writes `desk` for one request, the body is `Meera`, and the counter is `1`. The log line has no clock, so the output stays stable.
+Where you'll see this in a real job: a load balancer polls only `/actuator/health` to decide which server instances can receive traffic. Here, `HealthLock` gets `200` with status `UP` on `/actuator/health` while `/actuator/info` and `/actuator/metrics` return `404`, and `DeskLog` logs `desk` for a single request, returns `Meera`, and increments the counter to `1` (with timestamps omitted from the log pattern so output stays deterministic).
 
 ## Definition
 
-Actuator exposes health and metrics endpoints. Health says the process can answer. Metrics are numbers, such as how many requests arrived. A log is a line that records one piece of work.
+Spring Boot Actuator exposes operational endpoints such as `health` (whether the process can answer requests) and `metrics` (numeric counters like request totals), while a log line records a discrete event during execution.
 
-A tiny example: GET `/actuator/health` is `200`, and the JSON contains `"status":"UP"`. Info and metrics are `404` in this chapter.
+A tiny example: `GET /actuator/health` returns `200` with `"status":"UP"` in the JSON, while `info` and `metrics` return `404` in this chapter.
 
 ## How it works
 
 ### Health only
 
-`management.endpoints.web.exposure.include=health` means only health is on HTTP. The include list is the set of names that open as URLs. Info and metrics can sit on the classpath and the URL is still `404`. `404` means that path is not mapped. `show-details=never` hides the inner list, and Boot 4.2 still puts groups in the body. `HealthLock` prints the whole body, because this version returns this text:
+Setting `management.endpoints.web.exposure.include=health` exposes only the `health` endpoint over HTTP. Even though `info` and `metrics` exist on the classpath, they are excluded from the web exposure list and return `404`. Setting `show-details=never` hides internal component details, though Spring Boot 4.2 still includes the probe groups in the body, so `HealthLock` prints:
 
 `{"groups":["liveness","readiness"],"status":"UP"}`
 
-`liveness` means the process is alive. `readiness` means it can take traffic now. Both are UP in this sample, so the top status is `UP`. `HealthUpTest` locks that string, and it asserts that info and metrics are both `404`. Heap, env, and beans are not on the include list. Opening them is wrong, because they show the inside of the process, such as passwords or bean names.
+Here, `liveness` indicates the process is alive and `readiness` indicates it is ready to accept traffic; since both are `UP`, the top-level status is `UP`. `HealthUpTest` asserts both that exact JSON string and that `info` and `metrics` return `404`. Sensitive endpoints like `heapdump`, `env`, and `beans` stay excluded because exposing them publicly would leak internal details such as environment variables, passwords, and bean names.
 
-The path is `/actuator/health`. Another path, such as `/health`, is not mapped in this sample. Give the balancer this path, and leave it public. Keep the rest of actuator closed.
+The exposed path is `/actuator/health` (not `/health`), which is the path you give to a load balancer while keeping the rest of Actuator closed.
 
 ### Log level
 
-`DeskLog` sets the root level to `OFF`, so Boot's startup lines do not appear. The package `dev.learn.library` is `INFO`. A level says how much detail to write. The pattern is `%msg%n`, so the time and the thread name do not reach stdout. `log.info("desk")` writes one line, `desk`. The method then returns `Meera`, and `hits()` is `1`. One request, one line, one count. A second request would make the count `2`. This program calls it once.
+`DeskLog` sets the root log level to `OFF` to suppress Spring Boot's startup noise, while setting `dev.learn.library` to `INFO`. Using the pattern `%msg%n` omits timestamps and thread names from stdout, so `log.info("desk")` prints just `desk`, the endpoint returns `Meera`, and `hits()` prints `1` (a second request would increment it to `2`).
 
-DEBUG writes every SQL statement and every header. In production keep INFO or WARN. Turn DEBUG on only while you are looking at one bug, then turn it off. ERROR is for a failed action. In this sample the info line is the contract, because it has no clock.
+`DEBUG` logs verbose details such as every SQL statement and HTTP header, so production systems stick to `INFO` or `WARN` and enable `DEBUG` only temporarily when diagnosing a bug, while `ERROR` marks failed operations. Here, the timestamp-free `INFO` line is part of the expected output contract.
 
-The H2 properties are in `HealthLock` because the actuator classpath also brings JPA. Health does not read those rows. `DeskLog` does not open a database. It is only the web layer and the log. The counter lives in memory and disappears with the process. It is not an uptime store. The next process starts its counter at zero.
+`HealthLock` includes H2 properties only because the module's classpath also brings in JPA; the health check does not query those tables, and `DeskLog` opens no database at all—its counter lives purely in memory and resets to zero on the next process start.
 
 | | health | info | metrics |
 | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ The H2 properties are in `HealthLock` because the actuator classpath also brings
 | Speed or memory | A small JSON body | A small JSON body | More series, and it can get expensive |
 | Common pitfall | Opening details always | Treating it as health | Showing heap and threads in public |
 
-Which one should you pick? Health for the balancer. Info and metrics are `404` in this chapter, on purpose. Open them when something in front of them checks the caller, such as a token. The include list here is only health.
+Which one should you pick? Expose `health` for your load balancer, and keep `info` and `metrics` closed (`404` here) until they are protected behind authentication or an internal network.
 
 ## Example
 

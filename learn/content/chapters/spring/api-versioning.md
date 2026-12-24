@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-Purana phone app tab bana tha jab card sirf fee dikhata tha. Naya app tax bhi padhta hai. Ek hi body mein tax jod doge to purana app toot sakta hai, ya fee ko hi total maan sakta hai. Version purani shape ko zinda rakhta hai jab tak koi client use call kare. Interviewer path, header, aur query teeno poochta hai. Asli job mein `/v1/cards/{id}` sirf fee deta hai, `/v2/cards/{id}` fee aur tax deta hai, aur `/v9/cards/{id}` par koi method mapped nahi hai.
+Purana mobile app tab bana tha jab card sirf `fee` dikhata tha, jabki naya app `tax` bhi padhta hai. Agar aap usi response body mein `tax` jod doge, toh purana app crash ho sakta hai ya `fee` ko hi poora total maan sakta hai. API versioning purani shape ko zinda rakhti hai jab tak koi purana client use call kar raha ho. Interviewer aksar path, header, aur query versioning ke baare mein poochta hai. Asli job mein: `/v1/cards/{id}` sirf `fee` deta hai, `/v2/cards/{id}` `fee` aur `tax` dono deta hai, aur `/v9/cards/{id}` par koi method mapped nahi hota.
 
 ## Definition
 
-Version ek naam hai jo response ki shape lock karta hai. English mein ise API version kehte hain. Purana client purani shape padhta rehta hai. Naya client naya field padhta hai. v1 woh shape hai jisme sirf fee hai. v2 woh shape hai jisme fee aur tax dono hain. Dono mappings ek saath reh sakti hain, kyunki unke path alag hain.
+API version ek label hai jo response ki shape ko lock karta hai taaki purana client purani structure padhta rahe aur naya client naye fields le sake. Yahan `v1` woh shape hai jisme sirf `fee` hai, aur `v2` woh shape hai jisme `fee` aur `tax` dono hain. Dono mappings ek saath reh sakti hain kyunki unke URL paths alag hain.
 
-Chhota example: v1 `{"fee":40}` lautata hai. v2 `{"fee":40,"tax":4}` lautata hai.
+Chhota example: `v1` `{"fee":40}` lautata hai, jabki `v2` `{"fee":40,"tax":4}` lautata hai.
 
 ## How it works
 
 ### Purani shape aur naya field
 
-v1 ki body mein sirf `fee` hai. Tax ka naam us JSON mein hai hi nahi. Purana client wahi number padhta hai aur fee `40` dikhata hai. v2 ki body mein `fee` aur `tax` dono hain. Naya client tax `4` padh kar total bana sakta hai. Dono ek hi card ki baat karte hain. Farq yeh hai ki naya field purani body mein ghusaya nahi gaya.
+`v1` ki body mein sirf `fee` hai aur `tax` ka naam us JSON mein kahin nahi hai, isliye purana client wahi number padh kar fee `40` dikhata hai. `v2` ki body mein `fee` aur `tax` dono hain, jisse naya client tax `4` padh kar poora total bana sakta hai. Dono endpoints ek hi card ki baat karte hain—bas naya field purane contract mein zabardasti nahi daala gaya hai.
 
-Tax ko v1 mein daalna isliye risk hai kyunki aap nahi jaante purana app unknown field ignore karta hai ya use reject karta hai. Ignore kare to woh tax ke bina total dikha sakta hai. Reject kare to screen fail ho jaati hai. Version andaaza hata deta hai. Purana client `/v1/cards/{id}` call karta hai. Naya client `/v2/cards/{id}` call karta hai. Dono ko wohi text milta hai jiske liye woh bane the.
+`tax` ko `v1` mein daalna isliye risky hai kyunki aapko nahi pata hota ki purana app unknown field ko ignore karega ya reject. Agar ignore kare toh woh bina tax ka total dikha sakta hai, aur agar reject kare toh screen hi fail ho jaayegi. Versioning yeh andaaza hata deti hai: purana client `/v1/cards/{id}` call karta hai aur naya client `/v2/cards/{id}`, jisse dono ko wahi JSON milta hai jiske liye woh bane the.
 
-`@GetMapping("/v1/cards/{id}")` method `FeeOnly` return karti hai. Record mein sirf `fee` hai. `@GetMapping("/v2/cards/{id}")` method `FeeTax` return karti hai. Record mein `fee` aur `tax` hain. Path ka `{id}` dono mein card ko kehta hai. Id body mein nahi hai, isliye v1 sach mein sirf fee hai. Jackson record ke fields ko JSON ke names banata hai. Extra field method mein likhe bina JSON mein nahi aata.
+`@GetMapping("/v1/cards/{id}")` ek `FeeOnly` record return karta hai jisme sirf `fee` hai, jabki `@GetMapping("/v2/cards/{id}")` ek `FeeTax` record return karta hai jisme `fee` aur `tax` dono hain. Path ka `{id}` dono endpoints mein card ki pehchan batata hai aur body mein nahi aata, isliye `v1` sach mein sirf fee return karta hai. Jackson record ke fields ko JSON keys mein badalta hai, toh jab tak record mein koi extra field na likha ho, woh JSON mein nahi aata.
 
 ### Jo version mapped nahi, uska status 404 hai
 
-`/v9/cards/c1` ke liye koi `@GetMapping` nahi hai. Spring us path par method nahi chunta. Sample status `404` hai. Yeh kisi method ka return nahi hai. Koi `v9` method `404` return karke version ko jhootha naam nahi deta. Mapping ki kami hi jawab hai. Client ko pata chal jaata hai ki yeh version is API par hai hi nahi.
+`/v9/cards/c1` ke liye koi `@GetMapping` nahi hai, isliye Spring us path ke liye koi method nahi chunta aur status `404` milta hai. Yeh `404` kisi `v9` method ka return value nahi hai—mapping ka na hona hi jawab hai, jo client ko batata hai ki yeh version is API par maujood nahi hai.
 
-v1 tab hatao jab koi client use call na kare. Tab tak dono methods rehte hain. Naya field chahiye ho to purani mapping mat todo. Nayi mapping jodo. Purani mapping ka source band rehta hai, aur naya record naya field rakhta hai. Isliye v1 ka `FeeOnly` v2 ke `tax` se nahi badalta.
+Jab koi client `v1` ko call karna band kar de tab aap use hata sakte hain, par tab tak dono methods saath rehte hain. Jab bhi naya field ya bada badlav chahiye ho, purani mapping todne ke bajay ek nayi mapping jodo. Purane code ko chhode rakhne se `v1` ka `FeeOnly` kabhi galti se `v2` ke `tax` se nahi badalta.
 
 ### Path, header, aur query
 
-Path version URL mein likhta hai. `/v1/cards/{id}` log, bookmark, aur mapping teeno mein dikhta hai. `@GetMapping` seedha us path par baithta hai. Fresher use padh leta hai. Galat version `v9` mapped nahi hota, isliye `404` milta hai. Koi chhupa default nahi hai.
+Path versioning mein version seedha URL mein likha hota hai, jaise `/v1/cards/{id}`, jo logs, bookmarks, aur `@GetMapping` annotations mein saaf dikhta hai. Koi bhi fresher ise aasani se padh sakta hai, aur `v9` jaisa galat version mapped na hone ke kaaran bina kisi chhupe default ke `404` deta hai.
 
-Header version URL ko same rakhta hai. Client `Api-Version: 1` bhejta hai, aur path `/cards/{id}` rehta hai. Har call par header jaana chahiye. Header bhool jaaye to server ko default chahiye, aur default chhupi version ban jaati hai. Cache bhi header ko key mein bhool sakti hai, isliye purani body naye client ko mil sakti hai. Yeh powerful hai jab URL badalna mana ho. Fresher API ke liye yeh pehli choice nahi hai.
+Header versioning URL ko `/cards/{id}` par same rakhta hai aur client har request mein `Api-Version: 1` jaisa header bhejta hai. Agar caller header bhejna bhool jaaye toh server ko ek chhupa default version rakhna padta hai, aur cache bhi agar apni key mein header shamil karna bhool jaaye toh naye client ko purana response bhej sakta hai. Jab URL badalna mana ho tab yeh kaam aata hai, par fresher API ke liye yeh pehli pasand nahi hai.
 
-Query version `?version=1` path ke baad lagta hai. Link share karte waqt query gir sakti hai. Cache query ko kaate to phir se galat shape mil sakti hai. Missing query ko bhi default chahiye. Default phir se chhupi version hai. Test mein query dikhti hai, par production link mein log use chhod dete hain.
+Query versioning mein path ke aage `?version=1` lagta hai. Link share karte waqt query parameter aasani se chhoot sakta hai ya cache use hata sakta hai, aur missing query par phir se ek chhupa default lagana padta hai. Test mein query saaf dikhti hai, par production links mein aksar log use gawa dete hain.
 
 | | Path | Header | Query |
 | --- | --- | --- | --- |
@@ -50,9 +50,9 @@ Query version `?version=1` path ke baad lagta hai. Link share karte waqt query g
 | Speed ya memory | Seedha mapping | Har call par header padhna | Query string parse hoti hai |
 | Common pitfall | Purana path jaldi hata dena | Header bhool kar chhupa default | Query kat jaaye aur shape badal jaaye |
 
-Fresher API ke liye path chuno, kyunki version URL mein dikhta hai aur `@GetMapping` seedha us path par rehti hai.
+Fresher API ke liye path versioning chuno, kyunki version URL mein saaf dikhta hai aur `@GetMapping` seedha us path par rehta hai.
 
-Yeh page server start nahi karti.
+Yeh page server start nahi karta.
 
 ## Example
 

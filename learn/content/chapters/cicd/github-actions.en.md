@@ -10,19 +10,19 @@ template: concept
 
 ## Why it matters
 
-Without a workflow every pull request runs a different command, and a test that is green on a laptop goes red here when the runner has no JDK. You forget checkout. Where you'll see this in a real job, the file under `.github/workflows` runs the same steps on every push and pull request. An interviewer asks about the trigger, permissions, and `uses` versus `run`. This chapter teaches you to read that YAML.
+Without a workflow, every pull request runs a different command, and a test that is green on a laptop goes red here when the runner has no JDK, or you might forget checkout altogether. Where you'll see this in a real job: the file under `.github/workflows` runs the same steps on every push and pull request. An interviewer often asks about the trigger, permissions, and `uses` versus `run`. This chapter teaches you how to read that YAML.
 
 ## Definition
 
-In GitHub Actions a workflow is a YAML file that lives in the repo under `.github/workflows`. A trigger says when it runs. A job is a group of steps. A runner is the machine that runs the steps. A runner is like a Jenkins agent: GitHub does the scheduling, and the work happens on the runner.
+In GitHub Actions, a workflow is a YAML file that lives in the repo under `.github/workflows`. A trigger says when it runs, a job is a group of steps, and a runner is the machine that executes those steps. A runner is like a Jenkins agent: GitHub does the scheduling, and the work happens on the runner.
 
-A small example is `order-service-ci`. It runs on `push` and `pull_request` for `main`. Permissions stop at `contents: read`. The steps are checkout, JDK 21, and an echo test. Echo is a placeholder. This site does not start Actions.
+A small example is `order-service-ci`, which runs on `push` and `pull_request` for `main` with permissions limited to `contents: read`. The steps are checkout, JDK 21, and an echo test. Echo is just a placeholder, and this site does not start Actions.
 
 ## How it works
 
 ### Do not mix the three names
 
-The workflow file is named `order-service-ci`. Inside it there is one job, `build`. The job has a list of steps. Those three layers are separate. In Jenkins you had a pipeline, a stage, and a step. Here you have a workflow, a job, and a step. The names differ, and the idea is close. One job runs on one runner. A second job can run in parallel, but this sample has only one so the list stays straight.
+The workflow file is named `order-service-ci`. Inside it there is one job, `build`, and the job has a list of steps. Those three layers are separate: in Jenkins you had a pipeline, a stage, and a step, while here you have a workflow, a job, and a step. The names differ, though the idea is very close. One job runs on one runner; a second job can run in parallel, but this sample has only one so the list stays straight.
 
 A step either calls an action with `uses`, or runs a shell command with `run`. The sample has both kinds. `uses` calls an action someone else wrote, with a version. `run` is your command. Do not merge the two into one line. Take an action when the work is common, such as checkout. Write a command when the test is yours.
 
@@ -36,7 +36,7 @@ A failed step stops the next step, as in Jenkins. Echo always exits zero, so the
 
 Under `on` you have both `push` and `pull_request`, and both branch lists contain only `main`. Push means a branch update. A pull request means a review event. Tests should run on both. Keep tests only on push and a bug hides on the pull request. A feature-branch pull request that targets `main` is caught by this filter. This is not a full substitute for Jenkins `when`. Here the trigger itself decides that the workflow starts. Deploy is not in this sample, so a pull request does not ship.
 
-`permissions: contents: read` means the default token can read the repo and cannot write it. Read is enough for checkout and tests. Give extra write only when you deliberately create a release. A small permission does less damage at the start. Do not print the token in the log. There is no password in the YAML. If a step needs a secret, use the GitHub secret store, and do not write the value in the file. This sample has no such step.
+`permissions: contents: read` means the default token can read the repo and cannot write it. Read access is enough for checkout and tests; grant write access only when you deliberately create a release. A small permission does less damage at the start. Do not print the token in the log, and notice there is no password in the YAML. If a step needs a secret, use the GitHub secret store rather than writing the value in the file; this sample has no such step.
 
 ### checkout and setup-java
 
@@ -56,7 +56,7 @@ Choose `uses` for checkout and the JDK, and `run` for the test, because the suit
 
 ### The idea next to Jenkins
 
-Both tools share one idea: a fixed order, a stop on failure, a secret kept out of the file, and the same tests on every change. A Jenkins agent is the Actions runner. A Jenkins stage is an Actions job and step. In an interview, change the tool name and keep the gate the same. This course did not start Jenkins or Actions. You have been reading files. When you have the tool, run a hello workflow on a small repo and then replace echo with a real test. Do not put a password in the YAML before that.
+Both tools share one idea: a fixed order, a stop on failure, a secret kept out of the file, and the same tests on every change. A Jenkins agent corresponds to the Actions runner, and a Jenkins stage corresponds to an Actions job and step. In an interview, change the tool name and keep the gate the same. This course did not start Jenkins or Actions; you have been reading the configuration files. When you have the tool, run a hello workflow on a small repo and then replace echo with a real test, without putting a password in the YAML before that.
 
 The example output shows three lines: checkout, JDK 21, and unit tests passed. That is the order of the steps. A live log adds timestamps and download lines. Match the order, not every extra line.
 

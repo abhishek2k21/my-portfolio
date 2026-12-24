@@ -10,37 +10,37 @@ code: java
 
 ## Why it matters
 
-Entity ko seedha response mein bhejoge to id, aur baad mein koi naya column, caller ke contract mein aa jaata hai. Caller ko naam aur fee chahiye. Database ka number uska kaam nahi. Bina alag object ke aap wire ka shape aur table ka shape ek hi rakhte ho.
+Agar aap database entity ko seedha controller se return kar doge, toh uski internal `id`—aur aage judne wala har naya column—caller ke API contract mein aa jaayega. Caller ko sirf naam aur fee chahiye, database ka internal number nahi. Bina alag DTO object ke aapka HTTP response format aur database table ka structure ek hi cheez se bandh jaate hain.
 
-Interviewer request DTO, response DTO, aur haath se mapping maangta hai. Mapping ka matlab fields ko ek object se doosre object mein copy karna hai.
+Interviewer aapse request DTO, response DTO, aur haath se ki gayi field mapping (ek object se doosre object mein fields copy karna) ke baare mein poochta hai.
 
-Asli job mein screen pe naam aur fee dikhte hain. Table ki id us screen ka contract nahi hai. `DtoGet` `200` aur `{"name":"Meera","fee":40}` deta hai. `DtoPost` `201` aur wahi text deta hai. Mapping library nahi hai. Do lines kaafi hain.
+Asli job mein screen par sirf naam aur fee dikhte hain, aur table ki `id` us screen ke contract ka hissa nahi hoti. Yahan `DtoGet` `200` ke saath `{"name":"Meera","fee":40}` deta hai, aur `DtoPost` `201` ke saath wahi JSON deta hai—bina kisi mapping library ke, sirf do lines ki manual mapping se.
 
 ## Definition
 
-DTO woh chhota object hai jo aap API ke paar bhejte ho. Yeh database ki entity nahi hai. Entity woh Java class hai jo table ki row se judi rehti hai, id ke saath. DTO mein sirf woh fields hain jo caller ko chahiye.
+DTO (Data Transfer Object) ek chhota object hai jo aap API ke paar bhejte ho, aur yeh database entity se alag hota hai. Entity woh Java class hai jo database table ki row se judi rehti hai aur usme `id` hota hai, jabki DTO mein sirf wahi fields rakhe jaate hain jo caller ko chahiye.
 
-Chhota example: GET body `{"name":"Meera","fee":40}` hai. Id us text mein nahi hai, kyunki DTO pe id hai hi nahi.
+Chhota example: GET ki response body `{"name":"Meera","fee":40}` hai, jisme `id` kahin nahi hai kyunki DTO mein `id` field hai hi nahi.
 
 ## How it works
 
 ### Response
 
-`CardView` ek record hai. Record ek chhota type hai jiske components likhe hote hain. Yahan components `name` phir `fee` hain. Jackson woh library hai jo record ko JSON text mein likhta hai, aur JSON text ko wapas record banata hai. Jackson components ke order mein likhta hai. Id component nahi hai, isliye JSON mein id nahi aati.
+`CardView` ek Java record hai jiske components ek fixed order mein likhe hain: pehle `name`, phir `fee`. Jackson library isi component order mein record ko JSON text mein likhti hai (aur JSON ko wapas record banati hai); kyunki isme koi `id` component nahi hai, JSON mein `id` nahi aati.
 
-`ViewRow` entity hai. Uske paas `id`, `name`, aur `fee` hain. `ViewService.one` row save karta hai aur `new CardView(row.getName(), row.getFee())` return karta hai. Controller `CardView` return karta hai, entity nahi. `DtoGet` GET `/card` pe status `200` aur body wahi JSON print karta hai.
+`ViewRow` database entity hai jisme `id`, `name`, aur `fee` teenon hain. `ViewService.one()` row ko save karta hai aur `new CardView(row.getName(), row.getFee())` return karta hai, isliye controller entity ke bajay `CardView` return karta hai. `DtoGet` `GET /card` ke liye status `200` aur yahi JSON body print karta hai.
 
-Agar controller `ViewRow` return karta, to body mein id bhi hoti, jaise `1`. Yeh chapter woh contract nahi chahta. Id database ki hai. Agle request pe woh number badal sakta hai jab table khali shuru ho. Name aur fee stable hain. Isliye view mein wahi do fields hain.
+Agar controller seedha `ViewRow` return karta toh body mein `id` (jaise `1`) bhi aa jaati, jo database ki apni cheez hai aur table khali shuru hone par badal sakti hai. `CardView` mein sirf `name` aur `fee` rakhne se API contract stable rehta hai.
 
 ### Request
 
-`CardForm` woh record hai jo POST body se banta hai. `CardOut` woh record hai jo wapas jaata hai. Dono pe `name` aur `fee` hain, id nahi. `FormService.take` form se `FormRow` banata hai, save karta hai, aur `CardOut` return karta hai. Copy haath se hai: `form.name()`, `form.fee()`, phir row ke getters. Koi mapper library classpath pe nahi hai. Library tab jodna jab uske tests is project mein chalain. Yeh chapter nahi jodta.
+`CardForm` woh record hai jo POST body se banta hai, aur `CardOut` woh record hai jo response mein wapas jaata hai—dono mein `name` aur `fee` hain, `id` nahi. `FormService.take()` `CardForm` se `FormRow` entity banata hai, use save karta hai, aur row ke getters se `CardOut` return karta hai. Yahan saari mapping haath se ki gayi hai aur classpath par koi mapper library nahi hai.
 
-`DtoPost` `Content-Type: application/json` ke saath `{"name":"Meera","fee":40}` bhejta hai. Content-Type batata hai ki body ka text kis shape mein hai. Bina is header ke Boot bytes ko JSON nahi maanta, aur record nahi banta. Status `201` hai, kyunki `ResponseEntity.status(201)` hai. `ResponseEntity` status aur body ko ek saath bhejta hai. Body wahi JSON hai. Entity bahar nahi gayi.
+`DtoPost` `Content-Type: application/json` header ke saath `{"name":"Meera","fee":40}` bhejta hai, jisse Spring Boot samajh jaata hai ki request bytes ko JSON maan kar `CardForm` mein badalna hai. Yeh `ResponseEntity.status(201)` se status `201` aur `CardOut` JSON body bhejta hai, aur entity kabhi bahar nahi jaati.
 
-`server.port=0` random port hai. `web-application-type=none` yahan nahi hai, kyunki HTTP chahiye. H2 memory hai. `create-drop` hai, matlab tables is process ke liye banenge. Banner aur log band hain, taaki status aur body ke alawa kuch na chhupe.
+Yahan `server.port=0` ek random port chunta hai, HTTP isliye chalu hai kyunki yeh chapter asli endpoints test karta hai, H2 memory mein `create-drop` ke saath chalta hai, aur banner tatha logs band rakhe gaye hain taaki sirf status aur body saaf dikhein.
 
-`CardForm` aur `CardOut` ke fields ek jaise hain, phir bhi do types hain. Request kal `note` le sakti hai jab response use na dikhaye. Ek hi record dono kaam ke liye rakhoge to woh alag hona band ho jaata hai. Copy ki jagah entity return karna chhota lagta hai, aur id contract mein aa jaati hai. `DtoGet` view banane se pehle row save karta hai, isliye table mein id hai. Print us id ko nahi chhuta. `row.getId()` ko log mein mat daalna. Pehli run pe `1` ho sakta hai, doosri shape pe nahi. Yeh chapter woh number lock nahi karta. Lock naam aur fee hai.
+Bhale hi `CardForm` aur `CardOut` ke fields abhi ek jaise hon, dono ko alag types rakhna zaroori hai: kal ko request mein ek `note` field aa sakta hai jo response mein nahi dikhana ho, aur agar ek hi record dono kaam karega toh woh alag nahi reh paayega. Dhyan dein ki `DtoGet` view banane se pehle row save karta hai isliye table mein `id` banti hai, par printed output kabhi `row.getId()` ko nahi chhoota kyunki yeh contract sirf `name` aur `fee` ko lock karta hai.
 
 | | entity | DTO |
 | --- | --- | --- |
@@ -50,9 +50,9 @@ Agar controller `ViewRow` return karta, to body mein id bhi hoti, jaise `1`. Yeh
 | Speed ya memory | Persistence object | Chhota record |
 | Common pitfall | Controller se return kar dena | Field copy karna bhoolna |
 
-Kaun sa chunoon? Service ke andar entity. Controller ke kinare DTO. `DtoGet` aur `DtoPost` dono `{"name":"Meera","fee":40}` print karte hain. Id un lines mein nahi hai.
+Kaun sa chunoon? Service aur repository ke andar entity rakho, aur controller ke edge par DTO use karo. `DtoGet` aur `DtoPost` dono `{"name":"Meera","fee":40}` print karte hain, aur `id` un lines mein nahi aati.
 
-Agla chapter in pieces ko ek CRUD API mein jodega: validation, advice, aur ek transactional method. Security abhi nahi. Validation ka matlab galat input ko method se pehle rokna hai. Advice ka matlab exception ko ek status aur ek JSON mein badalna hai.
+Agla chapter in sab cheezon ko ek complete CRUD API mein jodega: validation, controller advice, aur ek transactional method (security se pehle).
 
 ## Example
 

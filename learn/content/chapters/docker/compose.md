@@ -10,39 +10,39 @@ template: concept
 
 ## Why it matters
 
-Teen `docker run` lines alag network aur bhoola hua volume chhod deti hain, aur agli baar stack adhoora start hota hai. Interviewer `depends_on` ko ready kyun nahi kehte, yeh poochta hai. Asli job mein ek `compose.yaml` web, api, aur database ko ek project ki tarah uthati hai aur `down` unhe saath hatati hai. `service_started` sirf process start hai, aur healthy alag check hai. Yeh chapter woh file aur woh order hai.
+Teen alag-alag `docker run` commands chalane se aksar alag network ya bhoola hua volume reh jaata hai, aur agli baar aadha stack hi start hota hai. Interviews mein pucha jaata hai ki `depends_on` ko ready kyun nahi maante. Asli job mein ek `compose.yaml` web, api, aur database ko ek project ki tarah ek saath start karti hai aur `down` unhe saaf tarah hata deta hai. Yaad rakhein ki `service_started` sirf process start hone ko batata hai, jabki healthy hone ke liye alag check chahiye. Is chapter mein hum isi file aur uske startup order ko samjhenge.
 
 ## Definition
 
-Compose ek YAML file hai jo kai containers ko ek project ki tarah chalati hai. English mein isko Compose kehte hain. Har service ek image ya build hai, uske ports, env, volumes, aur networks ke saath. `docker compose up` file padh kar network, volume, aur containers banata hai. `docker compose down` containers aur file wala network hatata hai. Purana command `docker-compose` hyphen ke saath v1 tool tha. Aaj ka command `docker compose` hai, Docker CLI ka plugin.
+Compose ek YAML file hai jo kai containers ko ek single project ke roop mein chalati hai. English mein isko Compose kehte hain. Har service mein image ya build context ke saath uske ports, env, volumes, aur networks define hote hain. `docker compose up` is file ko padh kar network, volume, aur containers banata hai, aur `docker compose down` containers aur file wala network hata deta hai (purana `docker-compose` hyphen ke saath v1 tool tha, jabki aaj `docker compose` Docker CLI ka built-in plugin hai).
 
-Chhota example: service `web` pe `image: nginx:1.27` aur `ports` mein `"127.0.0.1:8080:80"`. Yeh ek host ka stack hai. Kai machines ka scheduler nahi.
+Ek chhota example dekhein: `web` service mein `image: nginx:1.27` aur `ports` ke neeche `"127.0.0.1:8080:80"`. Yeh ek single host ka stack hai, kai machines ka scheduler nahi.
 
 ## How it works
 
 ### Services, naam, aur project
 
-`services` ke neeche `web` aur `api` keys hain. Compose in naam se containers banata hai, project prefix ke saath. Same project ke network pe woh naam resolve hote hain. `api` ke andar se `web` naam chalta hai. `image: nginx:1.27` pull karega agar local na ho. `build: .` tab use karo jab Dockerfile us folder mein ho. Ek service mein image aur build dono ho sakte hain. Sample `api` pe `image: demo-api:1` hai, isliye pehle se build maani gayi hai. File khud compiler nahi chalati. Yeh page `up` nahi chalati.
+`services` ke neeche `web` aur `api` service names hote hain, jinse Compose project prefix laga kar containers banata hai. Us project ke network par yeh naam DNS se resolve hote hain, isliye `api` ke andar se `web` naam seedha kaam karta hai. `image: nginx:1.27` local na hone par image pull karta hai, jabki `build: .` us folder ke Dockerfile se build karta hai (ek service mein image aur build dono ho sakte hain). Is example mein `api` par `image: demo-api:1` hai, yani image pehle se built maani gayi hai—YAML file khud compiler nahi chalati, aur yeh page `up` nahi chalata.
 
-`ports` host mapping hai. Quote mein `"127.0.0.1:8080:80"` likha hai taaki colon safe rahe aur demo loopback pe rahe. `environment` runtime env hai. Ise image `ENV` se override samjho. `APP_MODE: demo` secret nahi hai. Asli password is file mein mat rakho. `.env` passwords ke liye ho sakti hai aur use gitignore karo. Top-level `networks: shop` network declare karta hai. Compose use project ke saath banata hai. Aap alag se `docker network create` na bhi karo, `up` kar degi. File ko git mein rakho. Image ko nahi.
+`ports` host mapping set karta hai, aur `"127.0.0.1:8080:80"` ko quotes mein rakhne se colon parsing safe rehti hai aur demo loopback par rehta hai. `environment` runtime env variables deta hai jo image ke `ENV` ko override karte hain; `APP_MODE: demo` secret nahi hai, aur asli passwords ko is file mein rakhne ke bajay gitignored `.env` file mein rakhein. Top-level `networks: shop` network declare karta hai jise Compose `up` ke waqt khud bana deta hai, isliye aapko alag se `docker network create` nahi chalana padta. Compose file ko Git mein rakhein, image ko nahi.
 
-Compose resources ko project name se prefix karta hai. Do folders same project naam pe ek doosre ko overwrite kar sakte hain. `-p demo` prefix set karta hai. Local pe folder naam aksar kaafi hota hai. `docker ps` mein woh prefix dikhega. Sample output simplified hai. Aapka exact suffix version pe alag ho sakta hai.
+Compose har resource ke aage project name ka prefix lagata hai, jo default mein folder ka naam hota hai—isliye ek hi naam ke do folders ek doosre ke containers overwrite kar sakte hain. Zaroorat ho to `-p demo` se alag prefix set karein, aur yahi prefix aapko `docker ps` mein dikhega.
 
-### depends_on ready kyun nahi
+### depends_on ready kyun nahi hota
 
-`depends_on` start order hai, health nahi. `condition: service_started` ka matlab hai doosra container start ho chuka hai. Process port sun raha hai ya nahi, yeh alag sawal hai. Database ke liye `healthcheck` likho: test command, interval, retries. Phir `condition: service_healthy`. Bina test ke healthy kabhi nahi banta. Test ka exit `0` healthy hai. Kai retries tak non-zero unhealthy hai. Image mein woh test command honi chahiye. Bahut si apps ko phir bhi connection retry chahiye, kyunki ready ke baad bhi ek chhota gap ho sakta hai. Compose ko apni readiness ka pura replacement mat banao. Healthcheck ek signal hai. App ka retry doosra hai.
+`depends_on` startup order set karta hai, service ki readiness nahi. `condition: service_started` sirf itna dekhta hai ki doosra container start ho gaya, yeh nahi ki uske andar ka process port par listen kar raha hai ya nahi. Database jaisi services ke liye `healthcheck` (test command, interval, retries) likhein aur `condition: service_healthy` use karein. Test command ka exit `0` healthy maana jaata hai aur lagataar non-zero exits unhealthy; bina test command ke `service_healthy` kabhi poora nahi hota. Healthcheck ke baad bhi apps mein apna connection retry logic hona chahiye taaki chhote startup gaps handle ho sakein.
 
-Cycle mat banao: `web` `api` pe depend kare aur `api` `web` pe. Start atak sakta hai. Order ek taraf ka hona chahiye. Agar dono ko ek doosre ki zaroorat hai, to retry se kaam chalao, cycle se nahi. Sample mein `api` `web` pe depend karta hai sirf order dikhane ke liye. Asli app mein `api` aksar database pe depend karta hai, web pe nahi. File ko apne graph jaisa likho. Tight interval CPU khata hai. Pehle manual curl se port confirm karo, phir healthcheck.
+Kabhi bhi dependency cycle na banayein jahan `web` `api` par aur `api` `web` par depend kare, warna startup atak sakta hai—order ek taraf hona chahiye, aur agar dono ko ek doosre ki zaroorat ho to retry use karein. (Sample mein `api` `web` par sirf order dikhane ke liye depend karta hai; asli app mein `api` aksar database par depend karta hai.) Healthcheck lagane se pehle manual `curl` se port confirm karein, aur bahut tight interval rakh kar CPU waste na karein.
 
-`docker compose config` up se pehle resolved YAML dikhata hai. `-f` ka order override decide karta hai. Dev file ports local rakh sakti hai. Base file se secret hatao. Jo YAML `config` dikhaye, wahi plan hai. Sample ne `${}` avoid kiya hai taaki file seedha parse ho.
+`docker compose config` `up` chalane se pehle resolved YAML dikhata hai, aur `-f` flags ka order decide karta hai ki kaun si override file jeetegi. Dev file ports ko local rakh sakti hai aur base file se secrets alag rakh sakti hai (sample mein `${}` avoid kiya gaya hai taaki YAML seedha parse ho).
 
 ### up, down, aur ek host
 
-`docker compose up` bina `-d` ke logs terminal mein dikhata hai aur Ctrl-C stop kar deta hai. `-d` background mein chhodta hai. Phir `docker compose ps` status dikhata hai. `docker compose logs api` sirf `api` ki logs hai. `-f` follow karta hai. Follow ka Ctrl-C container nahi rokta. `down` containers rok kar hatata hai aur file wala network hatata hai. Volume tab tak rehta hai jab tak `-v` na ho. `up` dubara chalana existing containers ko reuse karta hai agar config same ho. Config badli ho to recreate hota hai.
+Bina `-d` ke `docker compose up` logs terminal mein dikhata hai aur Ctrl-C se stack ruk jaata hai, jabki `docker compose up -d` use background mein chalaata hai. Uske baad `docker compose ps` status dikhata hai, `docker compose logs api` sirf `api` ke logs dikhata hai, aur `-f` live follow karta hai (follow par Ctrl-C dabane se container nahi rukta). `down` containers aur network hata deta hai, par volume tab tak bana rehta hai jab tak `-v` na lagayein. Dubara `up` chalane par agar config same hai to purane containers reuse hote hain, aur config badalne par recreate hote hain.
 
-`docker compose pull` images update karta hai, chal rahe containers ko nahi. Phir `up -d` naye image se recreate kar sakta hai. Sirf pull se process nahi badalta. Yeh wahi rule hai: naya image, naya container. `compose run` ek one-off container hai. Roz ka start `up` hai, `run` nahi. `run` tab jab ek command ek baar chahiye, jaise migration.
+`docker compose pull` nayi images fetch karta hai, lekin chal rahe containers ko nahi badalta—unhe nayi image par recreate karne ke liye baad mein `up -d` chalana padta hai. Migration jaise one-off commands ke liye `up` ke bajay `docker compose run` use karein.
 
-Port busy ho to doosra project same mapping le raha hai. `ps` se dekho. Compose ek Docker host pe chalata hai. Rolling update aur kai machines ka scheduler yahan nahi hain. Production bolo to pehle poocho ek node hai ya kai. Single host ke liye yeh file theek hai. Pod aur node agle course ka topic hai. Yahan unka code nahi hai.
+Agar port busy dikhe to koi doosra project same mapping use kar raha hai, jise aap `ps` se dekh sakte hain. Compose ek single Docker host par chalta hai, isliye isme rolling updates ya multi-machine scheduling nahi hoti; agar koi production ki baat kare to pehle poochein ki ek node hai ya kai (pods aur nodes agle course Kubernetes mein aayenge).
 
 | | `service_started` | `service_healthy` |
 | --- | --- | --- |

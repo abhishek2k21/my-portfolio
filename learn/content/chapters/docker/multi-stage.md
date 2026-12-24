@@ -10,41 +10,39 @@ template: concept
 
 ## Why it matters
 
-JDK wali single image compiler, source, aur Maven cache ko production container mein chhod deti hai, isliye size badhti hai aur extra tools reh jaate hain. Interviewer do `FROM` aur `COPY --from` poochta hai. Asli job mein build stage compile karti hai aur final stage sirf jar chalati hai. `docker history` final pe `mvn` nahi dikhna chahiye, kyunki compiler runtime pe nahi chahiye. Yeh chapter woh do alag image stacks hai.
+Ek single-stage JDK image compiler, source code, aur Maven cache ko production container mein chhod deti hai, jisse image ka size badhta hai aur extra tools andar reh jaate hain. Interviews mein do `FROM` instructions aur `COPY --from` ke baare mein pucha jaata hai. Asli job mein build stage app ko compile karti hai aur final stage sirf jar chalati hai. Final image ki `docker history` mein `mvn` nahi dikhna chahiye, kyunki compiler runtime par nahi chahiye hota. Is chapter mein hum in do alag image stacks ko samjhenge.
 
 ## Definition
 
-Multi-stage Dockerfile mein ek se zyada `FROM` hote hain. English mein isko multi-stage build kehte hain. Pehla stage build karta hai. Usme JDK, Maven, aur source ho sakte hain. Aakhri `FROM` nayi image shuru karta hai, aksar sirf JRE. `COPY --from=build` purane stage se sirf jar nikalta hai. Jo aap copy nahi karte, woh final image mein nahi jaata. Stage ka naam `AS build` se milta hai.
+Multi-stage Dockerfile mein ek se zyada `FROM` instructions hoti hain. English mein isko multi-stage build kehte hain. Pehla stage build karta hai aur usme JDK, Maven, aur source code ho sakte hain, jabki aakhri `FROM` ek nayi image shuru karta hai jisme aksar sirf JRE hota hai. `COPY --from=build` purane stage se sirf jar copy karta hai, isliye jo aap copy nahi karte woh final image mein nahi jaata (stage ka naam `AS build` se milta hai).
 
-Chhota example: pehla `FROM eclipse-temurin:21-jdk AS build`, doosra `FROM eclipse-temurin:21-jre`, phir `COPY --from=build /src/target/app.jar app.jar`. Doosra `FROM` pehle ke upar stack nahi hai. Woh naya stack hai.
+Ek chhota example dekhein: pehle `FROM eclipse-temurin:21-jdk AS build`, phir `FROM eclipse-temurin:21-jre`, aur phir `COPY --from=build /src/target/app.jar app.jar`. Doosra `FROM` pehle ke upar layer nahi jodta, balki ek naya stack shuru karta hai.
 
 ## How it works
 
-### Do FROM, do images
+### Do FROM, do alag images
 
-`FROM eclipse-temurin:21-jdk AS build` pehli image hai. Uske baad ki `COPY` aur `RUN` isi stage mein hain, jab tak agla `FROM` na aa jaaye. Dusra `FROM eclipse-temurin:21-jre` nayi khaali image hai. Purani stage ki files apne aap nahi aati. Sirf `COPY --from` unhe laata hai. Log bhool kar sochte hain doosra `FROM` pehle ke upar layers jodta hai. Nahi. History mein Maven final image pe nahi dikhna chahiye. Agar dikhe, to aapne use final stage mein install kar diya, ya galat stage copy ki.
+`FROM eclipse-temurin:21-jdk AS build` pehli image shuru karta hai, aur iske baad ki `COPY` aur `RUN` isi stage ka hissa hoti hain jab tak agla `FROM` na aa jaaye. Doosra `FROM eclipse-temurin:21-jre` ek nayi khaali image shuru karta hai—purani stage ki files apne aap nahi aatin, sirf `COPY --from` unhe laata hai. Log aksar sochte hain ki doosra `FROM` pehle ke upar layers jodta hai, jo galat hai; agar final image ki history mein Maven dikhe, to aapne use final stage mein install kiya hai ya galat stage copy ki hai.
 
-`docker build --target build` sirf build stage tak rukta hai. Debug ke liye yeh useful hai jab aap dekhna chahte ho jar bani ya nahi. Final tag `--target` ke bina aakhri stage hai. `--target build` ko production tag mat do. Warna aap JDK wali badi image chala doge. Tag `demo-api:1` sirf final pe lagao. Build stage ka tag alag rakho agar debug chahiye, jaise `demo-api:build`. Bina naam ke stage number use ho sakta hai, `0` pehla. Naam padhne mein saaf hai.
+`docker build --target build` sirf build stage par ruk jaata hai, jo yeh check karne ke liye kaam aata hai ki jar bani ya nahi. Bina `--target` ke build aakhri stage ko tag karta hai. `--target build` ko kabhi production tag `demo-api:1` mat dijiye, warna aap JDK wali badi image chala denge; debug ke liye alag tag rakhein jaise `demo-api:build`. Bina naam ke stage number bhi use ho sakta hai (`0` pehla stage), par naam padhne mein saaf rehta hai.
 
-`COPY --from=build /src/target/app.jar app.jar` build stage ke output se final `/app` mein jar lata hai. Path galat ho to build fail, no such file. Maven ka default output tabhi `app.jar` hai jab artifact name `app` ho. Apne `pom` ke `finalName` ko dekho. Source tree, tests, aur `.m2` cache copy mat karo. Fat jar ek file hai. Thin jar alag libs maangta hai. Sample fat jar maanta hai. `COPY --from=build /src /app` poora source le aayega. Sirf jar ka path likho.
+`COPY --from=build /src/target/app.jar app.jar` build stage ke output se final `/app` mein jar laata hai. Agar path galat ho to build "no such file" error ke saath fail hoti hai—Maven ka output tabhi `app.jar` hota hai jab `pom.xml` mein `finalName` `app` set ho. Sirf fat jar ka path copy karein, source tree, tests, ya `.m2` cache nahi (`COPY --from=build /src /app` poora source folder le aayega).
 
-### Cache stage ke andar bhi hai
+### Cache stage ke andar bhi chalti hai
 
-Multi-stage cache ko khatam nahi karta. Build stage ke andar wahi order hai: pehle `pom.xml`, phir dependency goal, phir source. Source edit Maven download ko nahi chalti. Final stage ki `COPY --from` tab tut-ti hai jab jar badle, jo sahi hai. Agar aap build stage mein `COPY . .` pehle kar dete ho, to har edit poori dependency layer todti hai. Multi-stage us galti ko nahi bachata. Dono ideas saath chahiye: stage se tools hatao, aur stage ke andar cache order rakho.
+Multi-stage builds layer caching ko khatam nahi karte. Build stage ke andar wahi order rakhein: pehle `pom.xml`, phir dependency download, aur aakhir mein `src`, taaki source edit par Maven download dubara na chale. Final stage ki `COPY --from` tab invalidate hoti hai jab jar badle, jo bilkul sahi hai. Agar aap build stage mein `COPY . .` pehle likh dein to har edit poori dependency layer tod dega—multi-stage sirf tools hataata hai, galat cache order ko nahi bachata.
 
-Aakhri stage build stage pe depend karti hai, isliye jar ke baad hi copy hoti hai. Final image tabhi start hoti hai jab build stage ka output maujood ho. Fail build stage pe ho to final `COPY` tak pahunchta hi nahi. Interview mein parallel ko magic mat banao. Dependency graph bolo.
+Kyunki final stage build stage par depend karti hai, isliye jar banne ke baad hi copy chalti hai; agar build stage fail ho jaaye to final `COPY` tak baat pahunchti hi nahi. Isse magic parallelism ke bajay ek dependency graph ki tarah samjhein.
 
-Final stage mein `useradd` aur `chown` tab chalte hain jab jar aa chuki ho. `USER appuser` uske baad. Build stage root reh sakta hai, kyunki woh sirf compile karta hai aur run nahi hota. Final stage non-root hona chahiye. `mvnw` project ke andar pinned wrapper hai to seedha hai. Internet se script kheench kar Maven lena alag risk hai. Sample wrapper use karta hai. `EXPOSE 8080` document hai. `ENTRYPOINT` exec form hai, taaki Java PID 1 bane.
+Final stage mein `useradd` aur `chown` jar copy hone ke baad chalte hain, aur uske baad `USER appuser` aata hai. Build stage root reh sakta hai kyunki woh sirf compile karta hai, jabki final stage non-root hona chahiye. Project ke andar pinned `./mvnw` wrapper use karna seedha aur safe hai, `EXPOSE 8080` port document karta hai, aur exec-form `ENTRYPOINT` Java ko PID 1 banata hai.
 
-### Kya copy na karo
+### Kya copy nahi karna chahiye
 
-Build stage tests chala sakti hai. Final image mein test classes ka koi kaam nahi. Unhe copy mat karo. Sample `-DskipTests` dikhata hai taaki shape chhoti rahe. Yeh production pipeline ka rule nahi. Interview mein bolo tests chalte hain, lekin final artifact mein nahi jaate. Artifact woh hai jo aap chalate ho. `.m2` folder Maven ki downloaded jars hai. Woh build stage ke cache ke liye useful hai aur final ke liye nahi. Use `COPY` mat karo. Galat copy se image bina extra feature ke bahut badi ho jaati hai. History mein badi layer ka reason yahi hota hai.
+Build stage tests chala sakti hai, lekin final image mein test classes ka koi kaam nahi hota isliye unhe copy mat karein. (Is example mein `-DskipTests` sirf snippet ko chhota rakhne ke liye hai, production pipeline ka rule nahi—interview mein batayein ki tests build ya CI mein chalte hain aur final artifact mein nahi jaate.) Isi tarah `.m2` folder mein Maven ke downloaded jars hote hain, jo build stage ke cache ke liye useful hain par final image mein bekaar size badhate hain.
 
-Private repo ka password `ARG` se Dockerfile mein likhna history mein chhod sakta hai. Sample public dependencies maanta hai. Token file mein mat likho. Final stage ka `ENV` sirf `APP_MODE` jaisa non-secret ho. Runtime password `docker run -e` se aaye. Multi-stage is rule ko automatically nahi bachata. Aap final stage mein galat `ENV` likh sakte ho. Review mein final stage alag se padho. Dono stages do images hain.
+Private repo ka password `ARG` se Dockerfile mein likhna history mein leak chhod sakta hai, isliye sample public dependencies maanta hai aur token file mein nahi rakhta. Final stage ka `ENV` sirf `APP_MODE` jaisa non-secret rakhein aur runtime password `docker run -e` se pass karein—multi-stage galat `ENV` ko apne aap nahi hataata kyunki dono stages alag images hain.
 
-`docker history demo-api:1` final layers dikhata hai. Aapko `COPY app.jar` aur `USER` dikhna chahiye, `mvn` nahi. Size zero nahi hogi. JRE khud badi hoti hai. Exact megabyte kisi team ka metric nahi. Idea yeh hai ki compiler gayab hai. `jlink` ya distroless aur chhota kar sakte hain. Distroless mein shell nahi hota, isliye `docker exec sh` kaam nahi karta. Pehle normal JRE se chalao. Alpine pe Java musl ki wajah se ajeeb fail kar sakta hai. Jab tak test na ho, Temurin debian-based rakho. Stage sirf yeh hai ki compiler final mein na ho.
-
-Agar jar missing hai to `COPY` fail karega. Pehle `--target build` karke path confirm karo. `docker run --rm --entrypoint ls demo-api:build target` build image ke andar list dikha sakta hai. Production run mein woh override mat chhodna. Sample final `ENTRYPOINT` java hai. Yeh page `docker build` nahi karti.
+`docker history demo-api:1` mein aapko `COPY app.jar` aur `USER` dikhna chahiye, `mvn` nahi. Size zero nahi hogi kyunki JRE khud badi hoti hai, lekin compiler ab gayab hai; jab tak aapne chhoti base test na ki ho, Debian-based Temurin hi rakhein (distroless mein shell nahi hota aur Alpine par musl ki wajah se Java kabhi-kabhi ajeeb fail kar sakta hai). Agar jar missing hai to `COPY` fail karega, isliye pehle `--target build` se path confirm karein aur production run par entrypoint override na chhodein (yeh page `docker build` nahi chalata).
 
 | | Single-stage JDK | Multi-stage final |
 | --- | --- | --- |

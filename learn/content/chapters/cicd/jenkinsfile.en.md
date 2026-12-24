@@ -10,13 +10,13 @@ template: concept
 
 ## Why it matters
 
-If the job config lives only in the Jenkins UI, a pull request does not show the command, and two weeks later nobody can say which step ran. You change the pipeline without a review. Where you'll see this in a real job, what runs is the Jenkinsfile in the repo, travelling with the change. An interviewer asks about the declarative block, a stage, and post always. This chapter teaches you to read that file.
+If the job config lives only in the Jenkins UI, a pull request does not show the command, and two weeks later nobody can say which step ran. You end up changing the pipeline without a review. Where you'll see this in a real job: what runs is the Jenkinsfile in the repo, travelling with the change. An interviewer often asks about the declarative pipeline block, what a stage does, and why `post always` is used. This chapter teaches you how to read that file.
 
 ## Definition
 
-A Jenkinsfile is the text file that keeps the pipeline in the repo as code. In the declarative form the outer block is `pipeline`, and inside it the places for `agent`, `stages`, and `post` are fixed. A stage is a named phase. A step is one action inside that phase.
+A Jenkinsfile is the text file that keeps the pipeline in the repo as code. In the declarative form, the outer block is `pipeline`, and inside it the places for `agent`, `stages`, and `post` are fixed. A stage is a named phase, and a step is a single action inside that phase.
 
-In a small example the Build stage prints one message with `echo`, the Test stage prints a second message, and `post` `always` prints a finished line after every run. Echo does not compile. It shows where a step sits. Scripted Groovy is a later shape. The first file stays declarative.
+In a small example, the Build stage prints one message with `echo`, the Test stage prints a second message, and `post always` prints a finished line after every run. The `echo` step does not compile anything; it just shows where a step sits. Scripted Groovy is a more advanced shape for later, so your first file should stay declarative.
 
 ## How it works
 
@@ -26,7 +26,7 @@ A job config hidden in the UI does not show a diff in a pull request. People for
 
 On a demo order service the file sits at the repo root with the name `Jenkinsfile`. Jenkins looks for that name when the job uses pipeline from SCM. If you rename it, the job needs the new path. Keep the standard name at first so the shape stays clear. This page did not start a controller.
 
-A secret does not belong in this file. A credential id is a topic for the later deploy chapter. Here there is only echo, and no token. There is no account id, no real bucket, and no live number. The braces have to balance, or the file cannot be read.
+A secret does not belong in this file. A credential id is a topic for the later deploy chapter. Here there is only echo and no token, and there is no account id, real bucket, or live number. Still, the braces have to balance, or Jenkins cannot read the file.
 
 ### Declarative keeps the places fixed
 
@@ -34,7 +34,7 @@ In a declarative pipeline you know where `agent` is written, where a `stage` goe
 
 `agent any` means the scheduler may give the work to any free agent. That is fine at the start because the machine choice does not weigh the file down. The limit is that the agent must have the tool the step needs. A linux label is the topic of the next chapter. For now, do not hide `any` inside a stage. The agent block stays directly inside `pipeline`.
 
-Keep the first file declarative until Build and Test look straight. The scripted form is for later, when the fixed shape blocks one step.
+Keep your first file declarative until Build and Test look straightforward. Save the scripted form for later, when the fixed structure actually gets in the way of a step.
 
 ### A stage is a name, a step is the work
 
@@ -48,7 +48,7 @@ Read `echo` as a placeholder. In your repo, replace it with a test command that 
 
 The `post` block comes after `stages`. A step inside `always` still runs when Build or Test fails. That is why a finished message sits here. The idea of cleanup sits here too, because a middle step can be skipped on failure. If the workspace leaves old files behind, the next run can treat them as fresh tests. The sample has no delete command, only a finished echo.
 
-`success` runs only on a green run. `failure` runs only on a red run. Put a victory message in `always` and a failed build looks like a win too. When the message should differ, use a different condition. `always` is not a substitute for those two. Write the message form of `always` first. Add a delete step only when an old workspace file is actually lying about the result.
+`success` runs only on a green run, and `failure` runs only on a red run. If you put a victory message in `always`, a failed build looks like a win too. When the message should differ based on the outcome, use `success` or `failure` instead of `always`. Start by writing the message form of `always`, and add a delete step only when leftover workspace files start causing false test results.
 
 | | Declarative | Scripted |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Choose declarative for the first file, because the places are fixed and the pull
 
 In the Groovy file every `{` needs a `}`, and parentheses need to match too. This site does not start a Jenkins controller. It can read the file as text and check that the braces balance. You can count them too: `pipeline`, `stages`, two `stage` blocks, two `steps` blocks, `post`, and `always`. Text inside single quotes is not part of the brace count, such as `echo 'compile the demo app'`. The quote still has to close.
 
-Balanced braces do not mean the tools are installed on the agent. The file has to be structurally sound first. One missing brace breaks the file even when the idea is right. When you copy it, do not leave a brace alone.
+Balanced braces do not mean the tools are installed on the agent. The file has to be structurally sound first, because one missing brace breaks the whole file even when the logic is right. When you copy it, make sure every opening brace has its closing partner.
 
 ## Example
 

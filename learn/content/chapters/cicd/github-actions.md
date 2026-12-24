@@ -10,19 +10,19 @@ template: concept
 
 ## Why it matters
 
-Bina workflow ke har pull request pe alag command chalti hai, aur runner pe JDK hai hi nahi to test laptop pe green reh kar yahan red ho jaati hai. Aap checkout bhool jaate ho. Asli job mein `.github/workflows` ki file har push aur pull request pe wahi steps chalati hai. Interviewer trigger, permissions, aur `uses` versus `run` poochta hai. Yeh chapter woh YAML padhna sikhata hai. Yeh site Actions start nahi karti.
+Bina workflow ke har pull request pe alag command chalti hai, aur agar runner pe JDK na ho to jo test laptop pe green tha woh yahan red ho jaata hai—ya phir aap checkout step hi bhool jaate ho. Asli job mein `.github/workflows` ki file har push aur pull request pe wahi steps chalati hai. Interviewer aksar trigger, permissions, aur `uses` versus `run` ke baare mein poochta hai. Yeh chapter wahi YAML padhna sikhata hai; yeh site Actions start nahi karti hai.
 
 ## Definition
 
-GitHub Actions mein workflow ek YAML file hai jo repo ke `.github/workflows` folder mein rehti hai. English mein isse workflow kehte hain. Trigger batata hai kab chale. Job steps ka group hai. Runner woh machine hai jo steps chalati hai. Runner Jenkins agent jaisa hai: schedule GitHub karta hai, kaam runner pe hota hai.
+GitHub Actions mein workflow ek YAML file hoti hai jo repo ke `.github/workflows` folder mein rehti hai. Trigger batata hai ki workflow kab chale, job steps ka ek group hai, aur runner woh machine hai jo un steps ko chalati hai. Runner Jenkins agent jaisa hai: schedule GitHub karta hai, aur kaam runner pe hota hai.
 
-Chhota example `order-service-ci` hai. Woh `push` aur `pull_request` pe `main` ke liye chalti hai. Permissions `contents: read` tak hain. Steps checkout, JDK 21, aur ek echo test hain. Echo placeholder hai. Yeh site Actions start nahi karti.
+Chhota example `order-service-ci` hai, jo `main` par `push` aur `pull_request` ke liye chalta hai aur permissions ko `contents: read` tak rakhta hai. Steps mein checkout, JDK 21, aur ek echo test hain. Echo sirf placeholder hai, aur yeh site Actions start nahi karti.
 
 ## How it works
 
 ### Teen naam mix mat karo
 
-Workflow file ka name `order-service-ci` hai. Uske andar ek hi job `build` hai. Job ke steps list hain. Yeh teen layers alag hain. Jenkins mein pipeline, stage, aur step the. Yahan workflow, job, aur step hain. Naam alag hain, idea paas hai. Ek job ek runner pe chalti hai. Doosri job parallel ho sakti hai, lekin is sample mein ek hi hai taaki list seedhi dikhe.
+Workflow file ka naam `order-service-ci` hai, uske andar ek hi job `build` hai, aur job ke andar steps ki list hai. Yeh teen layers alag hain: Jenkins mein pipeline, stage, aur step the, jabki yahan workflow, job, aur step hain. Naam alag hain, lekin idea lagbhag wahi hai. Ek job ek runner pe chalti hai; doosri job parallel chal sakti hai, lekin is sample mein ek hi hai taaki list seedhi dikhe.
 
 Step ya to `uses` se ek action bulata hai, ya `run` se ek shell command. Sample mein dono tarah ke steps hain. `uses` kisi aur ki likhi hui action ko version ke saath bulata hai. `run` aapka command hai. Dono ko ek line mein mat mila dena. Action tab lo jab kaam common ho, jaise checkout. Command tab likho jab test aapka ho.
 
@@ -30,7 +30,7 @@ Step ya to `uses` se ek action bulata hai, ya `run` se ek shell command. Sample 
 
 `runs-on: ubuntu-latest` GitHub-hosted runner maangta hai. Jo command yahan chalegi woh us fresh machine pe chalegi, aapke installed tools pe nahi. Isliye JDK step alag se hai. Laptop pe Java hona kaafi nahi. `ubuntu-latest` ek moving label hai. GitHub use ek current Ubuntu image se jodta hai, aur image time ke saath badalti hai. Shuruat ke liye yeh theek hai. Baad mein pinned image tab sochna jab ek update ne build todi ho. Abhi label padhna kaafi hai.
 
-Fail hua step agla step rok deta hai, Jenkins ki tarah. Echo hamesha zero exit deta hai, isliye aakhri step gate nahi ban sakta. Apni repo mein yahan wahi command likho jo fail pe non-zero de. Zero exit job ko green karta hai. Non-zero job ko red karta hai. Hamesha green echo se yeh mat maano ki suite pass hai.
+Fail hua step agla step rok deta hai, bilkul Jenkins ki tarah. Echo hamesha zero exit deta hai, isliye aakhri step gate nahi ban sakta. Apni repo mein yahan wahi command likho jo fail pe non-zero de: zero exit job ko green karta hai, aur non-zero exit job ko red karta hai. Hamesha green rehne wale echo se yeh mat maan lena ki poora test suite pass ho gaya.
 
 ### Trigger aur permissions
 
@@ -54,7 +54,7 @@ YAML mein tabs nahi hone chahiye. Indent do spaces ka hai. Site ka parser yahi s
 
 Checkout aur JDK ke liye `uses` choose karo, aur test ke liye `run`, kyunki suite aapki command hai aur echo gate nahi ban sakta.
 
-### Jenkins ke paas ka idea
+### Jenkins se milta-julta idea
 
 Dono tools ka idea ek hai: fixed order, fail par rukna, secret file se bahar, aur wahi tests har change pe. Jenkins agent hai, Actions runner hai. Jenkins stage hai, Actions job aur step hai. Interview mein tool ka naam badal kar bhi gate same rakho. Is course ne Jenkins ya Actions start nahi kiye. Aapne files padhi hain. Jab tool ho, ek chhoti repo pe hello workflow chalao aur phir echo ko asli test se badlo. Usse pehle password YAML mein mat daalna.
 

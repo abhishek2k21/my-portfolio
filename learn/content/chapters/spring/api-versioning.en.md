@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-The old phone app was built when the card showed only the fee. The new app also reads the tax. Add tax to the same body and the old app can break, or it can treat the fee as the whole total. A version keeps the old shape alive while any client still calls it. An interviewer asks about path, header, and query. Where you'll see this in a real job, `/v1/cards/{id}` returns only the fee, `/v2/cards/{id}` returns the fee and the tax, and no method is mapped on `/v9/cards/{id}`.
+An older mobile app was built when a card only returned its `fee`, whereas the newer app also reads `tax`. If you add `tax` directly to the same response body, the older app may crash or treat `fee` as the entire total. Versioning keeps the old response shape working for existing clients while newer clients adopt the updated shape. Interviewers commonly ask about path, header, and query versioning. Where you'll see this in a real job: `/v1/cards/{id}` returns only `fee`, `/v2/cards/{id}` returns both `fee` and `tax`, and `/v9/cards/{id}` has no mapped method at all.
 
 ## Definition
 
-A version is a name that locks the shape of the response. In English it is called an API version. The old client keeps reading the old shape. The new client reads the new field. v1 is the shape that holds only the fee. v2 is the shape that holds both the fee and the tax. Both mappings can live together, because their paths differ.
+An API version is a label that locks the shape of a request and response so older clients keep reading the old structure while newer clients read new fields. Here, `v1` is the shape containing only `fee`, and `v2` is the shape containing both `fee` and `tax`. Both mappings can live side by side because their URL paths are different.
 
-A small example: v1 returns `{"fee":40}`. v2 returns `{"fee":40,"tax":4}`.
+A small example: `v1` returns `{"fee":40}`, while `v2` returns `{"fee":40,"tax":4}`.
 
 ## How it works
 
 ### The old shape and the new field
 
-The v1 body holds only `fee`. The name tax is not in that JSON. The old client reads that number and shows fee `40`. The v2 body holds both `fee` and `tax`. The new client can read tax `4` and build a total. Both talk about the same card. The difference is that the new field was not pushed into the old body.
+The `v1` response body contains only `fee`, with no `tax` field anywhere in the JSON, so the old client reads that number and displays `40`. The `v2` response body includes both `fee` and `tax`, allowing the new client to read tax `4` and compute a total. Both endpoints describe the same card—the new field simply wasn't pushed into the old contract.
 
-Putting tax into v1 is a risk because you do not know whether the old app ignores an unknown field or rejects it. If it ignores the field, it can show a total without the tax. If it rejects the field, the screen fails. The version removes that guess. The old client calls `/v1/cards/{id}`. The new client calls `/v2/cards/{id}`. Each receives the text it was built for.
+Adding `tax` into `v1` is risky because you never know whether an old app ignores unknown fields or rejects them. If it ignores `tax`, it may display a total without tax; if it rejects unknown fields, the screen breaks. Versioning removes that guesswork: the old client calls `/v1/cards/{id}` and the new client calls `/v2/cards/{id}`, so each receives the exact JSON it was built for.
 
-`@GetMapping("/v1/cards/{id}")` returns `FeeOnly`. The record holds only `fee`. `@GetMapping("/v2/cards/{id}")` returns `FeeTax`. The record holds `fee` and `tax`. The path `{id}` names the card in both. The id is not in the body, so v1 really is only the fee. Jackson turns the record fields into JSON names. An extra field does not appear in the JSON unless the method writes it.
+`@GetMapping("/v1/cards/{id}")` returns a `FeeOnly` record holding only `fee`, while `@GetMapping("/v2/cards/{id}")` returns a `FeeTax` record holding `fee` and `tax`. In both methods, `{id}` in the path identifies the card and is omitted from the body, so `v1` truly contains only the fee. Jackson turns the record components into JSON keys, so an extra field never appears unless the record defines it.
 
 ### A version that is not mapped has status 404
 
-There is no `@GetMapping` for `/v9/cards/c1`. Spring does not pick a method for that path. The sample status is `404`. This is not a method's return value. No `v9` method returns `404` and pretends the version has a name. The missing mapping is the answer. The client learns that this version is not on this API.
+Because there is no `@GetMapping` for `/v9/cards/c1`, Spring finds no handler method for that path and returns status `404`. This `404` is not a custom return value from a `v9` method—the missing mapping itself is the response, telling the client that this version does not exist on the API.
 
-Remove v1 when no client calls it. Until then both methods stay. When you need a new field, do not break the old mapping. Add a new mapping. The old mapping's source stays closed, and the new record holds the new field. That is why `FeeOnly` on v1 does not grow v2's `tax`.
+You can remove `v1` once no clients call it anymore, but until then both methods remain active. Whenever you need to add a breaking or structural change, add a new mapping instead of altering the old one. Keeping `v1` untouched ensures `FeeOnly` never accidentally picks up `v2`'s `tax` field.
 
 ### Path, header, and query
 
-A path version is written in the URL. `/v1/cards/{id}` shows up in the log, in a bookmark, and in the mapping. `@GetMapping` sits directly on that path. A fresher can read it. A wrong version such as `v9` is not mapped, so the status is `404`. There is no hidden default.
+Path versioning puts the version right in the URL, such as `/v1/cards/{id}`, which makes it immediately visible in logs, bookmarks, and `@GetMapping` annotations. Any developer can read it at a glance, and an unmapped version like `v9` naturally returns `404` with no hidden default.
 
-A header version keeps the URL the same. The client sends `Api-Version: 1`, and the path stays `/cards/{id}`. The header must go on every call. Forget the header and the server needs a default, and the default becomes a hidden version. A cache can also forget the header in its key, so an old body can reach a new client. This is useful when the URL must not change. It is not the first choice for a fresher API.
+Header versioning keeps the URL unchanged at `/cards/{id}` while the client sends a header like `Api-Version: 1` on every request. If a caller forgets the header, the server has to fall back to a hidden default version, and caches can accidentally serve an old response to a new client if they omit the header from their cache key. It works well when URLs cannot change, though it is rarely the first choice for a beginner-friendly API.
 
-A query version hangs `?version=1` after the path. The query can fall off when someone shares a link. If a cache strips the query, the wrong shape comes back again. A missing query also needs a default. The default is a hidden version again. The query is visible in a test, and people drop it from a production link.
+Query versioning appends `?version=1` after the path. Query parameters are easily dropped when links are shared or stripped by caches, and a missing query parameter again forces a hidden default. While easy to spot in tests, query versions are often lost in production links.
 
 | | Path | Header | Query |
 | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ A query version hangs `?version=1` after the path. The query can fall off when s
 | Speed or memory | A direct mapping | The header is read on every call | The query string is parsed |
 | Common pitfall | Deleting the old path too early | A forgotten header and a hidden default | The query is stripped and the shape changes |
 
-Choose the path for a fresher API, because the version is visible in the URL and `@GetMapping` sits directly on that path.
+Choose path versioning for a fresher API, because the version is obvious in the URL and `@GetMapping` maps directly to it.
 
 This page does not start a server.
 

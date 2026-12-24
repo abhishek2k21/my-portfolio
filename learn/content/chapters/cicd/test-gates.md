@@ -10,13 +10,13 @@ template: concept
 
 ## Why it matters
 
-Sirf XML file bana kar command ko zero exit de doge to pipeline aage badh jaati hai, chahe assertion fail ho. Khali report bhi green dikh sakti hai jab aap empty result allow kar do. Asli job mein test command hi red gate hai, aur junit detail dikhata hai. Interviewer exit code, unstable, aur empty report ka farak poochta hai. Yeh chapter woh do signals sikhata hai. Yeh page koi suite nahi chalati.
+Sirf XML file bana kar command ko zero exit de doge, to pipeline aage badh jaati hai chahe assertion fail ho. Khali report bhi green dikh sakti hai jab aap empty result allow kar do. Asli job mein test command hi red gate hai, aur junit detail dikhata hai. Interviewer exit code, unstable, aur empty report ka farak poochta hai. Yeh chapter wahi do signals sikhata hai; yeh page koi test suite nahi chalata.
 
 ## Definition
 
-Test gate woh check hai jiske bina aage badhna mana hai. English mein isse test gate kehte hain. Do signals hain. Pehla, test command khud non-zero exit deti hai jab assertion fail ho, taaki `sh` build ko red kare. Doosra, `junit` step XML report publish karta hai taaki log mein dikhe kaun sa test toota.
+Test gate woh check hai jiske bina aage badhna mana hai. Isme do signals hote hain: pehla, jab assertion fail ho to test command khud non-zero exit deti hai taaki `sh` build ko red kare; doosra, `junit` step XML report publish karta hai taaki log mein dikhe ki kaun sa test toota.
 
-Chhota example mein echo `run unit tests` placeholder hai, aur path `build/test-results/*.xml` hai. `allowEmptyResults` likha nahi hai, isliye missing report pe build fail hoti hai. Yeh page koi test suite nahi chalati. Echo XML nahi banata.
+Chhote example mein echo `run unit tests` ek placeholder hai, aur path `build/test-results/*.xml` hai. `allowEmptyResults` likha nahi hai, isliye missing report pe build fail hoti hai. Yeh page koi test suite nahi chalata, aur echo XML nahi banata.
 
 ## How it works
 
@@ -30,7 +30,7 @@ Laptop pe green hone se pipeline green nahi hoti. Agent pe wahi command chalti h
 
 `junit 'build/test-results/*.xml'` report ko Jenkins UI mein laata hai. Report mein ek bhi failure ho to default build unstable hoti hai, jab tak `skipMarkingBuildUnstable` na laga ho. Sample mein woh option nahi hai. Unstable ka matlab yellow hai: publish hua, lekin result saaf nahi. Ise red exit code ka replacement mat samajhna. Dono signals ek saath rakho. Command red kare, junit detail dikhaye. Sirf unstable pe depend karoge to koi baad ka step yellow ko success ki tarah aage badha sakta hai.
 
-Yellow ko green success mat bolo. Interview mein teen line kaafi hain: exit code red gate hai, junit detail aur unstable signal hai, empty report default pe fail hai. Unstable ka matlab build ruki nahi, lekin result saaf bhi nahi. Deploy ko yellow pe mat chalne do. Shuruat mein default chhod do aur command ka exit code tight rakho.
+Yellow ko green success mat bolo. Interview mein teen line kaafi hain: exit code red gate hai, junit detail aur unstable signal hai, aur empty report default pe fail hoti hai. Unstable ka matlab build ruki nahi, lekin result saaf bhi nahi. Deploy ko yellow pe mat chalne do; shuruat mein default setting rehne do aur command ka exit code strict rakho.
 
 ### Khali report pass nahi hai
 
@@ -40,7 +40,7 @@ Agar filter itna sakht ho ki zero tests chalen, to green dekh kar khush mat hona
 
 ### Report command ke baad publish hoti hai
 
-Order yeh hai: tests chalao, XML banne do, phir `junit` se publish karo. Publish ko pehle rakhoge to file abhi hai hi nahi. Sample mein echo pehle hai aur junit baad mein, taaki yeh order dikhe. Gradle surefire aksar `build/test-results` ke neeche XML likhta hai, lekin aapka layout alag ho sakta hai. Glob wahi honi chahiye jahan tool likhta hai. Galat glob missing file jaisa dikhta hai aur default pe build fail hoti hai. Pehle ek local run mein path dekh lo.
+Order yeh hai: tests chalao, XML banne do, phir `junit` se publish karo. Agar publish ko pehle rakhoge, to us waqt file bani hi nahi hogi. Sample mein echo pehle hai aur junit baad mein, taaki yeh order dikhe. Gradle surefire aksar `build/test-results` ke neeche XML likhta hai, lekin aapka layout alag ho sakta hai, isliye glob wahi honi chahiye jahan tool likhta hai. Galat glob missing file jaisa dikhta hai aur default pe build fail hoti hai, isliye pehle ek local run mein path dekh lo.
 
 Glob mein non-report files mat daalna. Pattern sirf report files pe ho. Sample path `build/test-results/*.xml` ek common shape hai, kisi private folder ka naam nahi. Copy karte waqt apna folder lagana. Command fail ho kar stage red kar de, phir bhi report chahiye ho to `post` baad ka topic hai. Shuruat mein seedha order rakho. Pehle red gate, phir report.
 
@@ -56,9 +56,9 @@ Exit code ko red gate rakho aur junit ko detail rakho, kyunki yellow akela deplo
 
 ### Sample kya sach mein karta hai
 
-File mein `agent any`, ek Test stage, echo, aur junit glob hai. `allowEmptyResults` nahi hai, isliye fail-on-empty rehta hai. `skipMarkingBuildUnstable` bhi nahi hai, isliye failure report unstable mark karti hai. Yeh teen facts file se seedhe nikalte hain. Example output tab ka sample hai jab XML mil gayi ho. Is page ne XML banayi nahi. Missing report aaye to path galat hai ya command ne file likhi hi nahi.
+File mein `agent any`, ek Test stage, echo, aur junit glob hai. `allowEmptyResults` nahi hai, isliye fail-on-empty rehta hai. `skipMarkingBuildUnstable` bhi nahi hai, isliye failure report unstable mark karti hai. Yeh teen facts file se seedhe nikalte hain. Example output tab ka sample hai jab XML mil gayi ho; is page ne XML nahi banayi hai. Missing report aaye to path galat hai ya command ne file likhi hi nahi.
 
-Copy ke baad echo hata kar apni test command likho. Glob ko us folder se match karo jahan XML banti hai. `allowEmptyResults true` tab tak mat likho jab tak aap jaan boojh kar optional report na bana rahe ho. Deploy ko us optional report pe mat taalo. Account id aur token is file mein nahi hain.
+Copy ke baad echo hata kar apni test command likho, aur glob ko us folder se match karo jahan XML banti hai. `allowEmptyResults true` tab tak mat likho jab tak aap jaan boojh kar optional report na bana rahe ho. Deploy ko us optional report par depend mat karo. Account id aur token is file mein nahi hain.
 
 ## Example
 

@@ -10,37 +10,37 @@ code: java
 
 ## Why it matters
 
-Service chal rahi hai ya nahi, yeh bahar se pata chalna chahiye, bina cards ki list khole. Bina ek chhote URL ke aap poori API ko probe bana dete ho.
+Service chal rahi hai ya nahi, yeh bahar ke kisi system ko pata chalna chahiye, bina cards list jaise business endpoints ko khole. Agar ek chhota health URL na ho, toh aapko poori API ko hi health check ke liye use karna padta hai.
 
-Interviewer health, info, aur metrics alag maangta hai, aur yeh bhi ki har endpoint khula na ho. Endpoint woh URL hai jise client call karta hai.
+Interviewer aapse `health`, `info`, aur `metrics` endpoints ke beech ka farq poochta hai, aur yeh bhi expect karta hai ki aap bina zaroorat ke baaki endpoints band rakho.
 
-Asli job mein load balancer sirf health padhta hai. Load balancer woh machine hai jo traffic us process ko bhejti hai jo jawab de sake. `HealthLock` `200` deta hai, body mein status `UP` hai, aur `/actuator/info` aur `/actuator/metrics` `404` hain. `DeskLog` ek request pe `desk` likhta hai, body `Meera` hai, aur counter `1` hai. Log line mein ghadi nahi hai, isliye output stable hai.
+Asli job mein: load balancer sirf `/actuator/health` padhta hai taaki woh traffic usi server instance ko bheje jo jawab de sakta hai. Yahan `HealthLock` `/actuator/health` par `200` aur status `UP` deta hai jabki `/actuator/info` aur `/actuator/metrics` `404` dete hain, aur `DeskLog` ek request par `desk` log karta hai, `Meera` return karta hai, aur counter ko `1` kar deta hai (log pattern mein timestamp nahi hai taaki output stable rahe).
 
 ## Definition
 
-Actuator health aur metrics ke endpoints kholta hai. Health batata hai ki process jawab de sakta hai. Metrics numbers hain, jaise kitni requests aayi. Log ek line hai jo yaad rakhti hai ki ek kaam hua.
+Spring Boot Actuator operational endpoints expose karta hai, jaise `health` (process requests ka jawab de sakta hai ya nahi) aur `metrics` (numbers jaise total requests), jabki log ek line hoti hai jo kisi kaam ke hone ka record rakhti hai.
 
-Chhota example: GET `/actuator/health` `200` hai aur JSON mein `"status":"UP"` hai. Info aur metrics is chapter mein `404` hain.
+Chhota example: `GET /actuator/health` par `200` aur JSON mein `"status":"UP"` aata hai, jabki is chapter mein `info` aur `metrics` `404` dete hain.
 
 ## How it works
 
 ### Sirf health
 
-`management.endpoints.web.exposure.include=health` ka matlab sirf health HTTP pe hai. Include list woh naam hain jo URL pe khulte hain. Info aur metrics classpath pe ho sakte hain, phir bhi URL `404` hai. `404` ka matlab woh path mapped nahi hai. `show-details=never` andar ki list chhupata hai, lekin Boot 4.2 ki body phir bhi groups rakhti hai. `HealthLock` poori body print karta hai, kyunki yeh version yeh text deta hai:
+`management.endpoints.web.exposure.include=health` ka matlab hai ki HTTP par sirf `health` endpoint khula hai. Bhale hi `info` aur `metrics` classpath par maujood hon, include list mein na hone ke kaaran unka URL `404` deta hai. `show-details=never` andar ki details chhupata hai, par Spring Boot 4.2 phir bhi body mein probe groups dikhata hai, isliye `HealthLock` yeh text print karta hai:
 
 `{"groups":["liveness","readiness"],"status":"UP"}`
 
-`liveness` ka matlab process zinda hai. `readiness` ka matlab process ab traffic le sakti hai. Dono is sample mein UP hain, isliye top status `UP` hai. Test `HealthUpTest` isi string ko lock karta hai, aur info aur metrics dono `404` assert karta hai. Heap, env, aur beans is include list mein nahi hain. Unhe kholna galat hai, kyunki woh process ka andar dikhate hain, jaise passwords ya bean names.
+Yahan `liveness` batata hai ki process zinda hai aur `readiness` batata hai ki process ab traffic le sakta hai; kyunki dono `UP` hain, top status `UP` aata hai. `HealthUpTest` isi exact string ko lock karta hai aur assert karta hai ki `info` aur `metrics` dono `404` hain. `heapdump`, `env`, aur `beans` jaise endpoints ko is list se bahar rakha jaata hai kyunki unhe public kholne se passwords, env variables, ya bean names leak ho sakte hain.
 
-Path `/actuator/health` hai. Koi aur path, jaise `/health`, is sample mein mapped nahi hai. Balancer ko yahi path do, aur use public rakho. Baaki actuator ko band rakho.
+Yahan khula hua path `/actuator/health` hai (`/health` nahi), isliye load balancer ko yahi path dein aur baaki Actuator endpoints ko band rakhein.
 
 ### Log level
 
-`DeskLog` root level `OFF` karta hai, taaki Boot ki shuruat ki lines na aayein. Package `dev.learn.library` `INFO` hai. Level batata hai ki kitni detail likhni hai. Pattern `%msg%n` hai, isliye time aur thread name stdout pe nahi aate. `log.info("desk")` ek line `desk` likhta hai. Phir method `Meera` return karti hai, aur `hits()` `1` hai. Ek request, ek line, ek count. Doosri request hoti to count `2` hota. Yeh program ek baar bulata hai.
+`DeskLog` root log level ko `OFF` kar deta hai taaki Spring Boot ki startup lines na aayein, aur `dev.learn.library` package ko `INFO` par rakhta hai. Pattern `%msg%n` hone ki wajah se timestamp aur thread ka naam stdout par nahi aate, isliye `log.info("desk")` sirf `desk` print karta hai, method `Meera` return karta hai, aur `hits()` `1` dikhata hai (doosri request par counter `2` ho jaata).
 
-DEBUG har SQL aur har header likh deta hai. Production pe INFO ya WARN rakho. DEBUG tab chalu karo jab ek bug dekh rahe ho, phir wapas band karo. ERROR tab jab kaam fail ho. Is sample mein info line hi contract hai, kyunki woh clock nahi rakhti.
+`DEBUG` level har SQL statement aur har header likh deta hai, isliye production mein `INFO` ya `WARN` rakho aur `DEBUG` sirf kisi bug ko pakadne ke liye thodi der ke liye chalu karo, jabki `ERROR` fail hue kaam ke liye hota hai. Is sample mein bina timestamp wali `INFO` line hi expected output contract hai.
 
-H2 properties `HealthLock` mein isliye hain kyunki actuator wala classpath JPA bhi laata hai. Health un rows ko nahi padhta. `DeskLog` database nahi kholta. Woh sirf web aur log hai. Counter memory mein hai, process ke saath mit jaata hai. Yeh uptime ka store nahi hai. Doosri process apna counter zero se shuru karti hai.
+`HealthLock` mein H2 properties sirf isliye hain kyunki is module ka classpath JPA bhi laata hai; health check un tables ko nahi padhta, aur `DeskLog` toh database kholta hi nahi—uska counter sirf memory mein rehta hai aur agle process start par phir se zero se shuru hota hai.
 
 | | health | info | metrics |
 | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ H2 properties `HealthLock` mein isliye hain kyunki actuator wala classpath JPA b
 | Speed ya memory | Chhota JSON | Chhota JSON | Zyada series, mehnga ho sakta hai |
 | Common pitfall | Details always pe khol dena | Ise health samajh lena | Public pe heap aur threads dikha dena |
 
-Kaun sa chunoon? Balancer ke liye health. Info aur metrics is chapter mein `404` hain, jaan bujh kar. Unhe tab kholo jab koi check unke aage ho, jaise token. Yahan include list sirf health hai.
+Kaun sa chunoon? Load balancer ke liye `health` kholo, aur `info` tatha `metrics` ko tab tak band (`404`) rakho jab tak unke aage authentication ya internal network ki suraksha na ho.
 
 ## Example
 
