@@ -9,29 +9,29 @@ template: concept
 
 ## Why it matters
 
-An `int` cannot be null, so a missing mark and a mark of 0 look the same. A fee service that must say "no amount yet" needs an object. `Integer` is that object. The trap is `==`. Two variables that both hold 127 can be the same object. Two that both hold 128 are not. No exception is thrown. Interviewers want the cache, autoboxing, `parseInt` versus `valueOf`, and the null that crashes when you unbox it. Where you'll see this in a real job: a mark that is absent is stored as null. It is then added as if it were a number.
+A primitive `int` cannot be `null`, so a missing mark and a mark of `0` look identical. Whenever a fee service needs to represent "no amount yet," it needs an object, and `Integer` fills that role. The trap is comparing two `Integer` variables with `==`: two variables holding `127` point to the same cached object, while two holding `128` do not, and Java throws no exception to warn you. Interviewers ask about the cache, autoboxing, `parseInt` versus `valueOf`, and what happens when you unbox a `null`. Where you'll see this in a real job: an absent mark is stored as `null` and later added as if it were a number, crashing the request.
 
 ## Definition
 
-A wrapper is an object that holds one primitive. `Integer` holds an `int`. That object is called a wrapper. Autoboxing is the compiler turning a bare `int` into an `Integer`. Unboxing is the reverse. An `Integer` can be null. An `int` cannot.
+A wrapper is an object that holds one primitive value, such as `Integer` holding an `int`. Autoboxing is the compiler automatically converting a bare `int` into an `Integer`, and unboxing is converting it back. Unlike an `int`, an `Integer` can be `null`.
 
-Tiny example: `Integer a = 127` and `Integer b = 127` make `a == b` true. The same lines with 128 make it false.
+Tiny example: with `Integer a = 127` and `Integer b = 127`, `a == b` is `true`, whereas the exact same code with `128` gives `false`.
 
 ## How it works
 
 ### Boxing and the cache
 
-`Integer a = 127` is not a primitive slot. The compiler writes `Integer.valueOf(127)`. `valueOf` does not always allocate. For values from -128 through 127 inclusive, it returns a cached object. Every `valueOf(127)` in the program is the same object, so `==` is true. `valueOf(128)` allocates a new object each time. Two variables that both hold 128 are two objects, so `==` is false. The numbers are equal either way. `equals` walks the value and is true for both pairs.
+Writing `Integer a = 127` does not store a primitive; the compiler turns it into `Integer.valueOf(127)`. For values from `-128` through `127` inclusive, `valueOf` returns a pre-cached object instead of allocating a new one, so every `valueOf(127)` points to the same instance and `==` is `true`. Once you pass `128`, `valueOf(128)` allocates a fresh object each time, making `==` `false` even though `equals` is `true` for both pairs.
 
-The cache exists so tiny numbers, the ones programs use constantly, are not a new object on every line. It is a performance choice. It is not a promise that `==` compares numbers. The range is part of the language for `Integer`. Do not depend on it. A future reader who changes 127 to 128 will see a test flip from true to false. There is no stack trace.
+This cache exists purely as a performance optimization so tiny, frequently used numbers do not allocate objects on every line. It is not a guarantee that `==` compares numeric values. Never rely on the cache range in your logic, because changing a test value from `127` to `128` will silently flip a `==` check from `true` to `false` with no stack trace.
 
-Unboxing is the other direction. `int sum = a + 1` takes the number out of the object, adds 1, and stores a primitive. `a` was 127, so `sum` is 128. If `a` is null, that throws `NullPointerException`. That program is not run here. The fix is to test `a == null` before the arithmetic. Or keep a primitive when absence is impossible. `null == null` is true and does not throw. The throw is the unbox, not the null check.
+Unboxing works in the opposite direction: `int sum = a + 1` pulls the `int` out of the `Integer` object, adds `1`, and stores a primitive. If `a` is `null`, unboxing throws `NullPointerException` (not run here). To prevent that crash, check `a == null` before doing arithmetic, or stick to a primitive `int` whenever absence is impossible. Note that `null == null` is `true` and never throws—the crash happens during unboxing, not during the null check.
 
 ### parseInt and valueOf
 
-`Integer.parseInt("86")` returns the primitive `86`. It does not box. `Integer.valueOf("86")` returns an `Integer`. 86 is inside the cache, so it is a cached object. Use `parseInt` when you need an `int` for arithmetic and the text must be present. Use `valueOf` when you need the object. Both throw `NumberFormatException` on `"8a"`. That failure is unchecked. This chapter does not run the bad text. Catch it when the text comes from a person. That is the exceptions chapter.
+`Integer.parseInt("86")` returns the primitive `86` without boxing, while `Integer.valueOf("86")` returns an `Integer` (cached here since `86` is within `-128` to `127`). Use `parseInt` when you need an `int` for math and the text is required, and use `valueOf` when you need an object. Both throw `NumberFormatException` on invalid text like `"8a"`, which is an unchecked failure that you should catch whenever the input comes from a user, as covered in the exceptions chapter.
 
-`equals` on the objects compares the numbers. `==` compares the objects. A check on two marks must use `equals`. That is the same lesson as `String`, for a different reason. The cache makes `==` look right until the number leaves -128 to 127.
+On wrapper objects, `equals` compares the underlying numbers while `==` compares object references. Always compare two marks with `equals`—the same lesson as `String`, except here the cache tricks you into thinking `==` works until a number leaves `-128` to `127`.
 
 | | int | Integer |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Unboxing is the other direction. `int sum = a + 1` takes the number out of the o
 | Performance or memory | The bits, no object | An object, cached from -128 to 127 |
 | Common pitfall | Cannot represent "missing" | `==` is true for 127 and false for 128 |
 
-Which one should you pick? Use `int` unless you need null or an object. When you do hold an `Integer`, compare with `equals`. Do not use `==` to ask whether the numbers match.
+Which one should you pick? Use `int` unless you need `null` or an object type, and whenever you hold an `Integer`, compare numbers with `equals` instead of `==`.
 
 | | parseInt | valueOf |
 | --- | --- | --- |
@@ -51,9 +51,9 @@ Which one should you pick? Use `int` unless you need null or an object. When you
 | Performance or memory | No object | Cached inside -128 to 127 |
 | Common pitfall | Unboxing a missing value later if you box the result yourself | `==` on the result outside the cache |
 
-Which one should you pick? `parseInt` for a number you will add. `valueOf` when the next holder is an `Integer`. Neither accepts a null string. Check that before you call.
+Which one should you pick? Choose `parseInt` for a number you plan to add or compare as a primitive, and `valueOf` when the target variable is an `Integer`. Neither method accepts a `null` string, so check for `null` before calling them.
 
-Other wrappers follow the same shape: `Long`, `Double`, `Boolean`. `Double` has no small-integer cache that makes `==` safe. Prefer `equals` for every wrapper. The programs stay on `Integer` because that is the cache people are asked about.
+Other wrapper classes such as `Long`, `Double`, and `Boolean` follow the same pattern, though `Double` has no small-value cache that makes `==` appear to work. Prefer `equals` for every wrapper type; our examples focus on `Integer` because its cache is the one interviewers ask about most.
 
 ## Example
 

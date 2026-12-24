@@ -9,33 +9,33 @@ template: concept
 
 ## Why it matters
 
-An open interface can grow a new implementation in another file. A switch that thought it knew every kind can be wrong without a compiler error. `sealed` names the permitted types. The switch that lists them is checked. Interviewers want `permits`. They want why the set is closed. They want a pattern arm `case Student student`. Where you'll see this in a real job: a pass is a student named Meera or a staff desk called gate. A fee is 40 or 0. No third kind is hiding in the code.
+An open interface can gain a new implementation in another file at any time, which means a `switch` that thought it handled every case can silently go wrong without a compiler error. A `sealed` type explicitly lists its permitted subtypes, so the compiler can verify that your `switch` covers all of them. Interviewers often ask about `permits`, why closing a hierarchy is useful, and how a pattern arm like `case Student student` works. Where you'll see this in a real job: modeling a pass that can only be a `Student` (fee `40`) or `Staff` (fee `0`), with no third hidden type sneaking into the codebase.
 
 ## Definition
 
-A sealed type uses `permits` to list the types that may extend or implement it. Each permitted type is `final`, `sealed`, or `non-sealed`. A record that implements a sealed interface is already final. A switch on a sealed type can name every permitted type. It does not demand `default`. The arm `case Student student` tests the type and binds the value.
+A sealed type uses `permits` to declare the exact types allowed to extend or implement it, and each permitted type must be marked `final`, `sealed`, or `non-sealed` (a `record` is already implicitly `final`). When you `switch` on a sealed type, you can cover every permitted subtype without needing a `default` branch, and a pattern arm like `case Student student` both tests the type and binds the variable.
 
-Tiny example: a `Student` named Meera prints Meera. A `Staff` desk named gate prints gate.
+Tiny example: a `Student` named `"Meera"` prints `Meera`, and a `Staff` desk named `"gate"` prints `gate`.
 
 ## How it works
 
 ### The permitted set
 
-`sealed interface Pass permits Student, Staff {}` says those two types, and no others, may implement `Pass`. `record Student(String name) implements Pass {}` is allowed because its name is in the list. `record Staff(String desk) implements Pass {}` is allowed too. A third record in this file that says `implements Pass` does not compile. The set is that list. The records are the records from the records chapter. `name()` and `desk()` are the accessors. The components are final.
+Writing `sealed interface Pass permits Student, Staff {}` tells the compiler that only `Student` and `Staff` may implement `Pass`. Both `record Student(String name) implements Pass {}` and `record Staff(String desk) implements Pass {}` are allowed because they appear in `permits`, whereas adding a third record in this file that implements `Pass` will fail to compile.
 
-A permitted class that is not a record must say `final`, `sealed`, or `non-sealed`. `final` means no further subclass. `sealed` means it has its own `permits` list. `non-sealed` opens that branch again. These programs use records. Records are final. The word `final` is not repeated on the record. The interface is the sealed part.
+Any permitted class that is not a `record` must declare itself `final` (no further subclasses), `sealed` (with its own `permits` list), or `non-sealed` (reopening that branch). Because records are already `final`, you do not repeat `final` on them.
 
-The types in `permits` must be types the compiler can see. In one file, as here, they are the records under the interface. Across packages they must be public and named. One file is enough to see the rule.
+Every type listed in `permits` must be visible to the compiler—either in the same file as the sealed interface (as shown here) or `public` and named across packages.
 
 ### A switch that is complete
 
-`label` takes a `Pass` and switches on it. `case Student student -> student.name()` runs when the value is a `Student`. `student` is that value. `name()` is Meera. `case Staff staff -> staff.desk()` prints gate. There is no `default`. The compiler knows the permitted set is those two records. Delete the staff arm and the switch does not compile. That is the same exhaustiveness as the enum switch. Here it applies to types.
+The `label` method switches on a `Pass`. When the value is a `Student`, `case Student student -> student.name()` matches, binds `student`, and returns `"Meera"`; when it is `Staff`, `case Staff staff -> staff.desk()` returns `"gate"`. Notice there is no `default` branch, because the compiler knows `Student` and `Staff` are the entire permitted set—just like an `enum` switch, deleting either arm causes a compile error.
 
-This pattern arm is new here. The switch chapter used `case TUE -> "dal"` on a constant. It did not bind a variable from a type. The arrow still does not fall through. Each arm is one result. `label` returns that result. The first call prints Meera. The second call prints gate.
+Unlike the `case TUE -> "dal"` constant match in the switch-expressions chapter, `case Student student` is a pattern arm that tests the runtime type and binds a typed variable. The arrow syntax still prevents fall-through, so each arm produces one result.
 
-A fee method can use the same switch and ignore the name. A student is 40. Staff is 0. The second program prints 40, then 0. A pattern variable is in scope only in its arm. `student` is not in the staff arm. You do not cast. The arm already tested the type.
+The `fee` method uses the same exhaustive switch while ignoring the name and desk, returning `40` for `Student` and `0` for `Staff`. Each pattern variable is only in scope inside its own arm—you cannot use `student` inside the `Staff` arm, and you never need a manual cast.
 
-An open interface needs `default`, because a new implementation can appear. A default hides that new type. Sealing turns a new type into a compile error in every switch that used to be complete. That is why you seal a small hierarchy instead of leaving it open.
+With an open interface, you need a `default` arm because new implementations could appear later, and that `default` can accidentally hide a newly added subtype. Sealing a small hierarchy turns a new subtype into a compile error in every switch until you handle it.
 
 | | sealed | open interface | pattern arm |
 | --- | --- | --- | --- |

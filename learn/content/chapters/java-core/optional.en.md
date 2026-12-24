@@ -9,29 +9,29 @@ template: concept
 
 ## Why it matters
 
-A missing name used to be `null`. The next line called a method on it. The crash arrived far from the place that lost the name. `Optional` makes the absence a value you have to open. Interviewers ask why `get` is a bad habit, and why `orElseGet` waits. Where you'll see this in a real job: a student name is missing, and the print must say guest instead of throwing.
+Traditionally, a missing name was represented as `null`, and the next line that called a method on it crashed far away from where the value was lost. `Optional` makes that absence explicit as a wrapper you have to unwrap safely. Interviewers frequently ask why calling `get()` directly is a bad habit and why `orElseGet()` delays work until it is actually needed. Where you'll see this in a real job: handling a missing student name by printing `"guest"` instead of crashing with a `NullPointerException`.
 
 ## Definition
 
-An `Optional<T>` may hold one value, or the value may be absent. You must handle the empty case before you use what is inside. `Optional.of` refuses null. `Optional.empty` is the missing case. You read it with `orElse` or `orElseGet`. This holder is called an Optional. Tiny example: `Optional.of("Meera").orElse("guest")` prints Meera. An empty optional prints guest.
+An `Optional<T>` is a container that either holds a single non-null value or is empty. You must handle the empty case before using the value inside, using methods like `orElse` or `orElseGet`. `Optional.of` rejects `null` immediately, while `Optional.empty` represents a missing value. Tiny example: `Optional.of("Meera").orElse("guest")` returns `"Meera"`, while an empty `Optional` returns `"guest"`.
 
 ## How it works
 
 ### Present and missing
 
-`Optional.of("Meera")` holds Meera. `orElse("guest")` sees a value and returns it. The fallback string is still built. You passed it as an argument before `orElse` ran. For a word that is cheap, that is fine. For a database lookup, it is waste. The next method fixes that.
+`Optional.of("Meera")` wraps `"Meera"`, so `orElse("guest")` sees the value and returns `"Meera"`. However, notice that `"guest"` is still evaluated and passed as an argument before `orElse` runs. That is fine for a cheap string literal, but wasteful if the fallback is a database lookup—which is what `orElseGet` solves.
 
-`Optional.empty()` holds nothing. `orElse("guest")` returns the fallback. `orElseGet(() -> "guest")` calls the supplier only when the box is empty. A present value never runs the lambda. The supplier is the `Supplier` from the functional-interfaces chapter. Here both paths print guest. This box is empty.
+`Optional.empty()` holds nothing, so `orElse("guest")` returns `"guest"`, and `orElseGet(() -> "guest")` invokes the `Supplier` lambda only because the box is empty. When a value is present, `orElseGet` never runs the lambda at all.
 
-`get` on an empty optional throws `NoSuchElementException`. The sample does not call `get`. If you already checked `isPresent`, `get` works. You have written the null check again with extra steps. Prefer `orElse` when the fallback is a value. Prefer `orElseGet` when the fallback is work.
+Calling `get()` on an empty `Optional` throws `NoSuchElementException`, so our examples avoid it. Even if you check `isPresent()` before `get()`, you are just rewriting a manual null check with extra steps. Prefer `orElse` for a simple constant fallback and `orElseGet` when computing the fallback does real work.
 
 ### What Optional is not
 
-`Optional` is a return type for "maybe a name." It is a poor field. Every class then carries a box. A null field can still sneak in. It is a poor method argument. The caller can pass null instead of `Optional.empty`. You then have two ways to say missing. Return it. Do not store it. Do not take it unless a library forces you.
+`Optional` is designed as a method return type for "this might be missing," not as a class field or a method parameter. If a field or parameter has type `Optional`, someone can still pass or store `null`, giving you two different ways to represent "missing." Return an `Optional` from lookups, rather than storing it in fields or accepting it as an argument unless a library requires it.
 
-`Optional.of(null)` throws `NullPointerException` immediately. That is useful. The bug is at the call, not ten lines later. `Optional.ofNullable(null)` becomes empty. Use `of` when null is a bug. Use `ofNullable` when null is a real missing value from older code. The sample uses `of` for a known name. It uses `empty` for a known gap.
+`Optional.of(null)` throws `NullPointerException` right away, catching the bug at the source instead of ten lines later. `Optional.ofNullable(null)` safely turns `null` into `Optional.empty()`, which is useful when wrapping legacy code that still returns `null`.
 
-An optional of an optional is a mess. Flatten at the boundary. A stream's `findFirst` returns `Optional`. That belongs with streams. This chapter is the box itself. Do not print a stream's optional and then call `get` in a test that might be empty.
+Avoid nesting `Optional<Optional<String>>`—flatten it at the boundary. Stream operations like `findFirst()` also return an `Optional` (covered in the streams chapter), and the same rule applies: handle the empty case instead of calling `get()` blindly.
 
 | | orElse | orElseGet | get |
 | --- | --- | --- | --- |

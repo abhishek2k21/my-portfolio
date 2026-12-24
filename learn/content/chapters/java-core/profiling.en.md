@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-On a slow page any method can be the one you change, and often that method was not even on the stack. A profiler looks at a running process from time to time and records which method was on the stack. You read the method that is wide in the samples. Without a sample you are guessing. Where you'll see this in a real job: `jps` gives you the process id first, then `jcmd` and `asprof` attach to that `<pid>`. This page does not invent an id.
+When an application is slow, guessing which method to optimize often leads to changing a method that was not even on the call stack. A profiler inspects a running process periodically and records which methods are actively executing, letting you focus on the frames that appear widest in the samples instead of guessing. Where you'll see this in a real job: you run `jps` to find the Java process ID first, then attach `jcmd` or `asprof` to that `<pid>` without guessing or inventing an ID.
 
 ## Definition
 
-A profiler stops a running program from time to time and records which method was on the stack. The English name is profiler. A frame that appears in more samples is wide on a flame graph. A heap dump is a snapshot of the objects that are still reachable, which means they are retained. Tiny example: `jps` lists processes, and the later commands use the `<pid>` you copied from that list. The number is not written on this page.
+A profiler is a diagnostic tool that periodically pauses or samples a running program to record which methods are on the call stack. A frame that appears in more samples renders wider on a flame graph. A heap dump is a snapshot of all objects that are still reachable from GC roots—meaning they are retained in memory and cannot be garbage collected. Tiny example: `jps` lists running Java processes, and subsequent profiling commands use the `<pid>` you copy from that output.
 
 ## How it works
 
 ### jps gives the id, and jcmd talks to that id
 
-`jps` writes the Java processes on this machine and their ids. You copy that number. In the later commands, `<pid>` stands in for that number. This page does not write a number such as `4242`, because that would be a measurement that never happened here. `jcmd <pid> Thread.print` writes the stacks of that process, in the style of `jstack`. Each thread name arrives, then the frames from top to bottom. The frame on top is the method that was running. The frame below it is the method that called it.
+`jps` prints the running Java processes on the machine along with their process IDs, and you copy the target number into `<pid>` for the commands that follow. (This page uses `<pid>` instead of a made-up number like `4242` because no live process is attached here.) Running `jcmd <pid> Thread.print` dumps the thread stacks of that process in the style of `jstack`: each thread name appears first, followed by its stack frames from top to bottom, where the top frame is the currently running method and the frame below it is its caller.
 
-`jcmd <pid> GC.heap_info` gives a short summary of the heap regions. It does not write every object's name. It says which region holds the heap's accounting. Retained objects need a dump. `jcmd <pid> GC.heap_dump filename=lesson.hprof` writes that file. An object stays in the dump when some reference can reach it from a GC root. A root is a thread, a static field, or a hold of that kind. An object that no root can reach is not retained, and it is not the dump's question. The chain shows which object holds which, so the collector cannot free it.
+`jcmd <pid> GC.heap_info` prints a brief summary of the heap regions without listing individual objects. To see which objects are actually retained in memory, you take a heap dump with `jcmd <pid> GC.heap_dump filename=lesson.hprof`. An object appears in the dump if a reference chain can reach it from a GC root (such as a live thread or a `static` field), showing why the garbage collector cannot free it.
 
 ### JFR and asprof take samples
 
-`jcmd <pid> JFR.start duration=30s filename=lesson.jfr` writes a thirty-second recording into `lesson.jfr`. Java Flight Recorder can keep both events and stacks. The file opens later in JDK Mission Control. `asprof -d 30 -f flame.html <pid>` is async-profiler. `-d 30` is a thirty-second sample. `-f flame.html` writes an HTML flame graph. Both commands attach to the same `<pid>` that `jps` gave you. The duration is not part of the file name. It says how long to record.
+`jcmd <pid> JFR.start duration=30s filename=lesson.jfr` records a 30-second Java Flight Recorder session into `lesson.jfr`, capturing both events and stack traces that you can inspect later in JDK Mission Control. Similarly, `asprof -d 30 -f flame.html <pid>` runs async-profiler for 30 seconds (`-d 30`) and writes an interactive HTML flame graph (`-f flame.html`). Both tools attach to the same `<pid>` from `jps`, and the duration flag controls how long they record.
 
-A sampling profiler is asleep between two samples. A method that starts and finishes between those two samples does not appear in the report. A very short method can be missed. A miss does not mean the method never ran. It means the sample was not on the stack at that moment. A method that runs a thousand times has many chances to be seen. A method that runs once can stay hidden.
+Because a sampling profiler sleeps between samples, a very short method that starts and finishes between two samples will not appear in the report. Missing a method does not mean it never ran—only that it was not on the stack at the exact moment a sample was taken. Methods called thousands of times have many chances to be sampled, while a method called once can easily be missed.
 
 ### A wide frame is more samples
 
-On a flame graph each row is one level of the stack. The bottom is often the thread's root. Above a caller sits the callee. Left to right is not a clock. Width is the count of samples for that frame. A wide frame was on the stack in more samples. A narrow frame was in fewer samples. A method can be wide because it ran many times, not because one call was long. Do not read color as a verdict. async-profiler uses color to show the kind of frame, such as Java, native, or kernel. Red does not mean a mistake. Read the width.
+On a flame graph, each horizontal bar represents a stack frame, with the thread root near the bottom and callees stacked above their callers. The left-to-right axis is not a timeline—width represents how many samples included that frame. A wide frame was on the stack in many samples (either from one slow call or many fast calls), whereas a narrow frame appeared in fewer samples. Do not interpret colors as errors: async-profiler uses colors to distinguish frame types such as Java, native, or kernel code, so red does not mean a bug.
 
-The two frames in the sample are `Fee.add` and `Card.load`. `Fee.add` is on top, so it was running at the moment of the sample. `Card.load` is below it, so it called `Fee.add`. This is the shape of one sample. It is not a percentage this page measured. Do not turn these two names into `80` and `20`. The real count comes from the run you attached to.
+In the sample output below, `Fee.add` sits above `Card.load`, meaning `Card.load` called `Fee.add` and `Fee.add` was running when the sample was captured. This snippet only illustrates stack shape—it is not a measured percentage like 80/20, because real percentages come from the live process you profile.
 
-A heap dump is the opposite question from a flame graph. A flame graph is a sample of time, on method names. A dump is a snapshot of memory, on object references. You want both when the page is slow and memory is also full. Do not change only the wide method when the dump says the retained objects are somewhere else. Do not read only the dump when the CPU sample is stuck on one method.
+A heap dump answers the opposite question from a flame graph: a flame graph samples CPU time across methods, while a heap dump snapshots memory and object references. When an app is both slow and running out of memory, you need both—optimizing a wide CPU frame will not fix a memory leak if the heap dump shows retained objects piling up elsewhere.
 
 | | Flame graph | Heap dump |
 | --- | --- | --- |

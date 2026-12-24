@@ -9,29 +9,29 @@ template: concept
 
 ## Why it matters
 
-You can write a sort by hand. When the list is already there and the elements know their order, do not write it by hand. `Collections.sort` sorts a `List` of strings. `binarySearch` then finds Meera without a walk from the start. That search is right only while the list is still sorted. A search on a reversed list returns a negative number. People do not read that number as "missing". An interviewer wants the sort. They want the sorted-list rule. They want `min` and `max`. They want the difference between this class and `Arrays`. Where you'll see this in a real job: a fee list you sort once, before the names on the receipt.
+You can write a sorting loop by hand, but when a list already exists and its elements know their order, there is no reason to do it manually. `Collections.sort` sorts a `List` of strings in one call, and `binarySearch` can then find `"Meera"` without walking from the start. However, `binarySearch` is reliable only while the list stays sorted—running it on a reversed list returns a negative number that many beginners misread as "missing." In interviews, expect questions on sorting, the sorted-list rule for `binarySearch`, `min` and `max`, and how `Collections` differs from `Arrays`. Where you'll see this in a real job: sorting a fee list once before printing names on a receipt.
 
 ## Definition
 
-`Collections` is a class of static methods. Static means you call the method on the class name, with no object. These methods run on lists and on other collections. `Collections` is not itself a list. `sort`, `reverse`, `min`, `max`, `frequency`, and `binarySearch` are the methods a fresher is asked to use.
+`Collections` is a utility class made up of static methods—meaning you call them directly on the class name without creating an object. These methods operate on lists and other collections, even though `Collections` is not a list itself. The main methods a fresher is expected to know are `sort`, `reverse`, `min`, `max`, `frequency`, and `binarySearch`.
 
-Tiny example: Rahul, Aman, and Meera become `[Aman, Meera, Rahul]` after the sort. `binarySearch` for Meera returns `1`.
+Tiny example: `Rahul`, `Aman`, and `Meera` become `[Aman, Meera, Rahul]` after sorting, and `binarySearch` for `"Meera"` returns `1`.
 
 ## How it works
 
 ### Sort, then search
 
-`Collections.sort(names)` sorts the list in the same place. The same list object changes. Strings sort by their letters. `TreeSet` used this same order. You do not write the comparisons. A custom card needs `Comparable` or `Comparator`. Those are the next chapters. This chapter sorts strings and `Integer`. They already compare.
+`Collections.sort(names)` sorts the list in place, modifying the same list object you passed in. Strings are sorted alphabetically by their characters, just like `TreeSet` does, so you do not have to write the comparisons yourself. A custom class like `Card` needs `Comparable` or `Comparator` (covered in the next chapter), whereas `String` and `Integer` already know how to compare themselves.
 
-`binarySearch` assumes the list is sorted in that same order. When the value is present, it returns the index. After Aman, Meera, Rahul, Meera is at index 1. When the value is missing, the result is negative. That negative number says where the value would be inserted. Do not treat a negative result as an index. Do not call `binarySearch` on a list you just reversed. The search is wrong even when nothing is thrown. Sort, then search. Do not break the order in between.
+`binarySearch` assumes the list is already sorted in that same ascending order. When the value is present, it returns its index—for example, in `[Aman, Meera, Rahul]`, `"Meera"` is at index `1`. When the value is missing, it returns a negative number indicating where the value would be inserted. Never treat a negative result as a list index, and never call `binarySearch` on a list you just reversed—the search will return a wrong result even though no exception is thrown. Always sort first, then search, and do not break the order in between.
 
-`reverse` flips the list in the same place. Aman, Meera, Rahul become Rahul, Meera, Aman. `min` and `max` do not need a sort first. They walk the list. `frequency` counts how many elements are `equals` to the sample. `shuffle` changes the order at random, so these programs do not run it. A test cannot expect one shuffled line.
+`reverse` flips the list order in place, turning `[Aman, Meera, Rahul]` into `[Rahul, Meera, Aman]`. Unlike `binarySearch`, `min` and `max` do not require a sorted list because they simply walk through every element. `frequency` counts how many elements match the target using `equals`. Note that `shuffle` randomizes the list order, so our example programs avoid it because a test cannot assert a single predictable output.
 
 ### Not Arrays, and not a new list
 
-`Arrays.sort` sorts an array. `Collections.sort` sorts a `List`. Call the method that matches the holder. `Arrays.asList` was the bridge between an array and a list. `Collections` does not grow the list. It does not choose between `ArrayList` and `LinkedList`. It edits or reads the list you pass.
+Use the utility class that matches your container: `Arrays.sort` is for arrays, while `Collections.sort` is for a `List`. Earlier we saw `Arrays.asList` as a bridge between an array and a list, whereas `Collections` never resizes a list or chooses between `ArrayList` and `LinkedList`—it simply reads or modifies the list you hand it.
 
-`unmodifiableList` returns a view that refuses `add`. A view means the same list, through another door. The list underneath can still change if you keep the original reference and add there. The view is a lock on one door, not a copy. These programs do not need the view. The name is here so you do not think `Collections` only sorts.
+`unmodifiableList` returns a read-only view that rejects `add` calls. A view is just another window into the same underlying list, not a separate copy, so the list can still change if someone holds the original reference and modifies it there. We do not need `unmodifiableList` in the examples below, but it is worth knowing so you do not think `Collections` is only for sorting.
 
 | | Collections.sort | Arrays.sort |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Tiny example: Rahul, Aman, and Meera become `[Aman, Meera, Rahul]` after the sor
 
 Which one should you pick? When the variable is a `List`, use `Collections`. When it is an array, use `Arrays`. Do not copy into the other type only to sort, unless you already needed that type.
 
-`min` on an empty list throws. Do not call it on a list you have not filled. When the list might be empty, check `isEmpty` first. The programs below are not empty.
+Calling `min` on an empty list throws an exception, so always check `isEmpty()` first if the list might have no elements. The example programs below use non-empty lists.
 
 ## Example
 

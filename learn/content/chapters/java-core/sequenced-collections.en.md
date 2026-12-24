@@ -10,27 +10,27 @@ template: concept
 
 ## Why it matters
 
-`get(0)` asks for the first element, but `0` does not say that you wanted the first. `get(size() - 1)` asks for the last, and on an empty list `size() - 1` becomes minus one. Java 21 gave both ends a name, and `reversed` shows the opposite order through a view. Where you'll see this in a real job: a name list starts at Meera and ends at Asha, and the first, the last, and the reversed first are three direct calls.
+Calling `get(0)` fetches the first element, but the number `0` does not immediately communicate that you meant "first." Similarly, `get(size() - 1)` fetches the last element, and on an empty list `size() - 1` evaluates to `-1`. Java 21 gave both ends explicit method names and added `reversed()` to view a collection in reverse order without copying it. Where you'll see this in a real job: a list of names starts with Meera and ends with Asha, and reading the first, the last, and the first of the reversed view becomes three clear, direct calls.
 
 ## Definition
 
-A sequenced collection is a collection whose first element, last element, and reversed order come through one shared way. The English name is sequenced collection. `List` extends this interface, and it is a final tool in Java 21. On an empty list, `getFirst` throws, and it does not return null. Tiny example: the list holds `Meera` first and then `Asha`. `getFirst` returns `Meera`, `getLast` returns `Asha`, and `reversed().getFirst()` returns `Asha` as well.
+A sequenced collection is a collection that provides one consistent way to access its first element, its last element, and a reversed view of its elements. The English term is sequenced collection. `List` extends this `SequencedCollection` interface, which became final in Java 21. On an empty list, `getFirst()` throws an exception rather than returning `null`. Tiny example: when a list holds `Meera` followed by `Asha`, `getFirst()` returns `Meera`, `getLast()` returns `Asha`, and `reversed().getFirst()` also returns `Asha`.
 
 ## How it works
 
 ### The name is more direct than the index
 
-`get(0)` is the first element on an ArrayList, because indexes start at zero. The reader has to remember that zero means first. `getFirst` asks for that same element and the name says first. `getLast` asks for the last element. `get(size() - 1)` returns that element when the list is not empty. On an empty list `size() - 1` is `-1`, and `get(-1)` throws `IndexOutOfBoundsException`. `getFirst` and `getLast` throw `NoSuchElementException` on an empty list. Both fail. The difference is that the sequenced name does not write an empty list as an out-of-range index. It says the element is not there.
+On an `ArrayList`, `get(0)` returns the first element because indexes start at zero, so the reader has to translate `0` as "first." `getFirst()` asks for that same element directly by name, and `getLast()` asks for the last element without manual arithmetic. With `get(size() - 1)`, an empty list produces `-1`, so `get(-1)` throws `IndexOutOfBoundsException`. By contrast, `getFirst()` and `getLast()` throw `NoSuchElementException` on an empty list, signaling that no element exists instead of reporting an out-of-range index.
 
-The list on this page is not empty. It holds `Meera`, then `Asha`. The first line is `Meera`. The second line is `Asha`. The third line is `Asha` too, because that is the first element of the reversed view. The original list's order did not change. The view reads it from the back.
+The list in our example is not empty—it holds `Meera` and then `Asha`. The first printed line is `Meera`, the second is `Asha`, and the third is also `Asha` because it is the first element of the reversed view. The original list's order does not change; the view simply reads it from the back.
 
 ### reversed is not a copy
 
-`reversed` does not build a new list that copies the elements. It is a view. The first of the view is the last of the original, so `Asha` comes back. The last of the view is the first of the original, so the second program prints `Meera`. The original list is still `Meera` then `Asha`. The view shows the same elements backwards.
+`reversed()` does not allocate a new list or copy elements; it returns a view backed by the original list. The first element of that view is the last element of the original list (`Asha`), and the last element of the view is the first element of the original (`Meera`), which is what the second program prints. The original list remains `Meera` followed by `Asha`.
 
-A write through the view changes the original list, because the elements are the same ones. An `add` on the view lands on the other end of the original. That is the pitfall. The programs on this page do not write through the view. They only read, so the three lines stay `Meera`, `Asha`, and `Asha`, and the second program stays `Meera`.
+Because it is a view, writing through it modifies the original list—for example, calling `add` on the reversed view inserts at the opposite end of the original list. That is a common pitfall to watch for. The programs on this page only read from the view, so the outputs remain `Meera`, `Asha`, and `Asha` in the first program and `Meera` in the second.
 
-On an ArrayList, `getFirst` is a direct index zero and `getLast` is a direct last index. Both are one step. `reversed` does not copy, so it does not spend the memory of a second list. A loop that fills a new list copies every element. On a LinkedList, `get(size() - 1)` walks to the last element, while `getLast` uses the tail. The sequenced name lets the list use the cheap end it already has. The cheap end here is against a walk of indexes, not against some other method call. The program uses an ArrayList, so both ends are direct.
+On an `ArrayList`, `getFirst()` reads index `0` directly and `getLast()` reads the last index directly in one step, while `reversed()` avoids allocating a second list in memory (unlike a loop that copies every element into a new list). On a `LinkedList`, `get(size() - 1)` has to walk from the start or end, whereas `getLast()` can jump straight to the tail node. Having a named method lets each list implementation use its fastest access path. Our example uses `ArrayList`, so both ends are direct index lookups.
 
 | | `getFirst`, `getLast`, `reversed` | `get(0)`, `get(size() - 1)`, a copy |
 | --- | --- | --- |

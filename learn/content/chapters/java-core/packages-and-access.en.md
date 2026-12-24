@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-If every field is open, the desk, the receipt printer, and a stray helper can all write the balance. `private` stopped that inside one file. A real program is many files. The folder is the next boundary. A type in `campus` should not read a package-only field that lives in `library`. A subclass in another folder may still need one protected hook. Interviewers want the four levels. They also want the rule that the package name is the folder. Where you'll see this in a real job: a card type that other packages may construct. The note count stays inside its own package.
+If every field is left open, the desk, the receipt printer, and any stray helper can overwrite the balance. Marking fields `private` stopped that inside a single file, but a real program spans many files and folders. A package is that next boundary: a class in `campus` should not read a package-only field that lives in `library`, even if a subclass in another folder still needs one `protected` hook. Interviewers will ask you for all four access levels and the rule that the package name must match the folder path. Where you'll see this in a real job: a card class that other packages are allowed to construct, while its internal note count stays hidden inside its own package.
 
 ## Definition
 
-A package is the folder a type lives in. The name is written with dots. Access modifiers decide which other types may use a field or a method. There are four levels: `public`, `protected`, no modifier, or `private`.
+A package is the folder a type lives in, with subfolders separated by dots. Access modifiers decide which other types are allowed to use a field or method. Java has four access levels: `public`, `protected`, no modifier (package-private), and `private`.
 
-Tiny example: in package `campus`, another class in that same package prints `card.balance` as `80`. Only `Wallet` itself can read `secret`.
+Tiny example: inside package `campus`, another class in that same package can print `card.balance` as `80`, whereas only `Wallet` itself can read `secret`.
 
 ## How it works
 
 ### The name is the folder
 
-The first line `package campus;` means the file sits in a folder named `campus`. The full name of the public type is `campus.AccessDesk`. A deeper name `package campus.library;` means the folders `campus/library`. The dots are folders, not a decoration. If the file is in the wrong folder, it does not compile. The class that is `public` must match the file name. You already follow that. Other classes in the same file have no `public`. They are visible only inside the package.
+Writing `package campus;` on the first line means the file sits inside a folder named `campus`, so the full name of the public type is `campus.AccessDesk`. A nested name like `package campus.library;` maps directly to the folder path `campus/library`. Those dots represent actual directories, not decoration, and if the file is placed in the wrong folder, the code will not compile. As you already know, the `public` class must match the file name, while any other classes in that same file omit `public` and stay visible only inside the package.
 
-You have been in the unnamed package until now. Those are the files with no `package` line. That is a real package, the one with no name. It is a poor place for a big program, because every type shares it. Name the folder once the type is meant to be found.
+Every example you wrote before this chapter lived in the unnamed package, which is where files with no `package` line end up. It is still a real package—just one without a name—and it is a poor place for a large program because every type shares it. Once a type is meant to be organized and found, give its folder a clear package name.
 
 ### Four doors
 
-`private` is the class only. `Staff` extends `Wallet` and still cannot read `secret`. A public method on `Wallet` can. It returns the text. That is the encapsulation chapter, now stated as one of four levels.
+`private` restricts access to the declaring class alone. Even though `Staff` extends `Wallet`, it still cannot read `secret`, so a `public` method on `Wallet` must return the text instead. That is the same rule from the encapsulation chapter, now placed as the strictest of the four levels.
 
-No modifier is package access. People also call it default access. There is no keyword `default` for this. You simply write `int balance;`. Every type in `campus` can read it, including `AccessDesk` and `Staff`. A type in another package cannot. This chapter's runnable proof is the same package, because each program is one file and one package. The other-package use does not compile. Do not "fix" that by making the field public. The fix, when another package truly needs the number, is a public method.
+Leaving off a modifier gives package access, which people also call default access—though there is no `default` keyword to write. You simply declare `int balance;`, and every type in `campus` (including `AccessDesk` and `Staff`) can read it, while types in other packages cannot. Because each runnable example on this page is a single file in one package, we prove same-package access here; trying to read `balance` from another package would fail to compile. Never "fix" that error by making the field `public`; when another package truly needs the number, expose a `public` method instead.
 
-`protected` is package access plus subclasses. `Staff` reads `marks` through `marksFromChild` even though `marks` is declared on `Wallet`. A subclass in another package could also read `marks`. A class in another package that does not extend `Wallet` could not. In the same package, the sibling `AccessDesk` could read `marks` too, because protected includes the package. Do not hear "protected means subclasses only". It also means the package.
+`protected` grants package access plus access to subclasses. `Staff` can read `marks` inside `marksFromChild` because it extends `Wallet`, and a subclass sitting in a different package could read `marks` as well. A class in another package that does not extend `Wallet` cannot touch it, yet the sibling `AccessDesk` in the same package can read `marks` because `protected` includes the package. Do not confuse `protected` with "subclasses only"—it always opens the door to the entire current package too.
 
-`public` is every package. `label` and the constructors used here are public so any caller who can see the type can call them. A public class is the type other packages may name. A class with no modifier is visible only in its package. Another package cannot mention `Wallet` at all, even to call a public method on it. The class level and the member level are two checks. Both must be open.
+`public` opens access to every package. Both `label` and the constructors here are `public` so any caller that can see the type can call them. Keep in mind that the class itself has an access check too: a `public` class can be named by other packages, whereas a class with no modifier is visible only inside its own package. Another package cannot mention `Wallet` at all, even to call a `public` method on it, because both the class level and the member level must be open.
 
 | | public | protected | no modifier | private |
 | --- | --- | --- | --- | --- |
@@ -43,9 +43,9 @@ No modifier is package access. People also call it default access. There is no k
 | Performance or memory | No extra cost | No extra cost | No extra cost | No extra cost |
 | Common pitfall | Making the field public so a far class can cheat | Believing a non-subclass outside the package can read it | Expecting another folder to see it | Expecting a subclass to see it |
 
-Which one should you pick? The field that holds the notes or the secret is `private`. The action another package calls is `public` on a `public` type. Package access is for types that already share the folder. `protected` is the rare hook for a child, not a softer public.
+Which one should you pick? Keep fields holding balances or secrets `private`, and make the actions other packages call `public` on a `public` class. Use package access for helpers that already share a folder, and save `protected` for the rare hook meant for a subclass rather than treating it as a softer `public`.
 
-The library card's fields were private. The methods had no modifier. That meant "this package". That was enough while every class sat in one unnamed file. The moment a second package prints the slip, `slip` must be public and the card's class must be public. `titles` stays private.
+In the library card example, the fields were `private` and the methods had no modifier, meaning "this package only." That worked fine while every class sat in one unnamed file, but the moment a second package needs to print the slip, both `slip` and the card class itself must become `public`, while `titles` stays `private`.
 
 ## Example
 

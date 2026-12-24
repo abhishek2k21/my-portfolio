@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-A long type name on a local can hide the value you care about. `var` lets the compiler write that type from the right-hand side. It does not make the variable dynamic. A field cannot use `var`. Interviewers want two facts. It is local only. The type is still fixed. Where you'll see this in a real job: `var name = "Meera"` is a `String`. `var names = new ArrayList<String>()` is still a list of strings.
+A long type name on a local variable can clutter a line and hide the value you actually care about. `var` lets the compiler infer that type from the right-hand side, without making the variable dynamic. Interviewers focus on two rules: `var` works only for local variables, and the inferred type stays fixed forever. Where you'll see this in a real job: writing `var name = "Meera"` (which is still a `String`) or `var names = new ArrayList<String>()` (which is still a list of strings).
 
 ## Definition
 
-`var` is a local-variable declaration. It asks the compiler to read the type from the first value. The type is still fixed. Assigning a different type does not compile. There is no `var` for a field. There is no `var` for a parameter. There is no `var` for a method's return type.
+`var` is a local-variable declaration that asks the compiler to infer the variable's type from its first value. Once inferred, the type is fixed—assigning a different type later will not compile—and `var` cannot be used for class fields, method parameters, or return types.
 
-Tiny example: `var name = "Meera"` prints Meera. `var marks = 86` prints 86. One is a `String`. One is an `int`.
+Tiny example: `var name = "Meera"` is a `String` that prints `Meera`, and `var marks = 86` is an `int` that prints `86`.
 
 ## How it works
 
 ### The compiler writes the type
 
-`var name = "Meera"` is the same as `String name = "Meera"` once the file compiles. `var marks = 86` is an `int`. It is an `int` because the literal 86 is an `int`. It is not an `Integer`. The print is the value. `var` does not change `toString`. `var` does not change `equals`. A later `name = 86` does not compile. `name` is a `String`. The sample does not try that assignment.
+Once compiled, `var name = "Meera"` is identical to `String name = "Meera"`, and `var marks = 86` is a primitive `int` (not an `Integer`) because `86` is an `int` literal. Using `var` does not change `toString` or `equals`, and trying to assign `name = 86` later fails to compile because `name` is strictly a `String`.
 
-`var` needs an initializer. `var name;` has nothing to read. It does not compile. `var n = null;` also fails. Null has no type. Give the variable a value on the same line.
+`var` always needs an initializer on the same line: `var name;` has nothing to infer from, and `var n = null;` also fails because `null` has no type.
 
-The diamond and the generic still matter. `var names = new ArrayList<String>()` infers `ArrayList<String>`. `names.add("Meera")` is legal. `names.add(86)` is not legal. The element type is `String`. `get(0)` prints Meera. If you write `new ArrayList<>()` with `var`, the compiler may infer a list of `Object`. The add of a string still works. The later `get` is an `Object`. Write the type argument. `var` does not remove generics. The generics chapter still applies.
+Generics and the diamond operator still matter. Writing `var names = new ArrayList<String>()` infers `ArrayList<String>`, so `names.add("Meera")` works and `names.add(86)` is rejected. If you leave the diamond empty as `new ArrayList<>()`, the compiler infers a list of `Object`, so always keep the type argument on the right.
 
 ### Where var is illegal
 
-A field cannot be `var`. The class file needs the field's type. It needs that type without looking at a constructor that might not have run. A parameter cannot be `var`. The caller needs a type. A return type cannot be `var`. The caller of the method needs a type. This chapter's programs use `var` only inside `main`.
+You cannot use `var` for class fields, method parameters, or return types, because callers and the class file need those types explicitly without looking at a constructor or method body. In our examples, `var` is used only inside `main`.
 
-`var` is not JavaScript `var`. It is not a dynamic language. The type is fixed at compile time. There is no runtime lookup of "whatever this happens to be." Refactoring tools still see a `String`.
+Java's `var` is not like JavaScript's `var`: Java is still statically typed, the type is locked at compile time, and refactoring tools still see `String` or `int`.
 
-A lambda parameter can use `var` in later Java. This chapter does not need that form. The locals in the sample are enough. Do not put `var` on the left of a method call when you do not want to name the return type. If that line is the only documentation, write the type. `var card = new Card("Meera", 86)` is fine. `Card` is on the right. `var x = helper()` is harder to read. Prefer the explicit type when the right-hand side is not obvious.
+While newer Java versions allow `var` on lambda parameters, we do not need that here. Also avoid `var` when the right-hand side is a vague method call like `var x = helper()`, because it hides the type from the reader—use `var` when the type is obvious on the right, like `var card = new Card("Meera", 86)`.
 
 | | var local | explicit local | field |
 | --- | --- | --- | --- |

@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-Local pe lamba type ka naam us value ko chhupa sakta hai. Aapko value chahiye. Type ka lamba naam beech mein aa jata hai. `var` compiler ko right-hand side se woh type likhne deta hai. Yeh variable ko dynamic nahi banata. Field pe `var` allowed nahi hai. Interviewer do baatein sunta hai. `var` sirf local hai. Type phir bhi fixed hai. Asli job mein: `var name = "Meera"` `String` hai. `var names = new ArrayList<String>()` phir bhi strings ki list hai.
+Local variable par bahut lamba type likhne se line bhari lagti hai aur asli value chhup jati hai. `var` compiler ko right-hand side dekh kar woh type khud likhne deta hai, bina variable ko dynamic banaye. Interview mein do baatein zaroor poochhi jaati hain: `var` sirf local variables ke liye hai, aur ek baar tay hone ke baad type fixed rehta hai. Asli job mein aap `var name = "Meera"` (jo ab bhi `String` hai) ya `var names = new ArrayList<String>()` (jo ab bhi strings ki list hai) likhte ho.
 
 ## Definition
 
-`var` local variable ka elan hai. Compiler pehli value se type padhta hai. Type uske baad fixed rehta hai. Alag type assign karna compile nahi hota. Fields ke liye `var` nahi hai. Parameters ke liye bhi nahi. Method ke return type ke liye bhi nahi.
+`var` ek local-variable declaration hai jo compiler se pehli value dekh kar type samajhne ko kehta hai. Ek baar type tay ho jaye to woh fixed rehta hai—baad mein koi alag type assign karne par code compile nahi hoga—aur `var` ko class fields, method parameters, ya return types ke liye use nahi kar sakte.
 
-Chhota example: `var name = "Meera"` Meera print karta hai. `var marks = 86` 86 print karta hai. Ek `String` hai. Ek `int` hai.
+Chhota example: `var name = "Meera"` ek `String` hai jo `Meera` print karta hai, aur `var marks = 86` ek `int` hai jo `86` print karta hai.
 
 ## How it works
 
 ### Compiler type likhta hai
 
-`var name = "Meera"` compile hone ke baad `String name = "Meera"` jaisa hi hai. `var marks = 86` `int` hai. Yeh `Integer` nahi hai. Literal 86 `int` hai. Print value hai. `var` `toString` ko nahi badalta. `var` `equals` ko bhi nahi badalta. Baad mein `name = 86` compile nahi hota. `name` `String` hai. Sample woh assignment try nahi karta.
+Compile hone ke baad `var name = "Meera"` bilkul `String name = "Meera"` jaisa hi hota hai, aur `var marks = 86` ek primitive `int` hai (`Integer` nahi) kyunki `86` ek `int` literal hai. `var` lagane se `toString` ya `equals` nahi badalta, aur baad mein `name = 86` likhna compile nahi hoga kyunki `name` pakka `String` hai.
 
-`var` ko initializer chahiye. `var name;` ke paas padhne ko koi value nahi hai. Isliye woh compile nahi hota. `var n = null;` bhi fail hota hai. Null ka type nahi hota. Variable ko usi line pe value do.
+`var` ke saath usi line par value dena zaroori hai: `var name;` mein padhne ke liye kuch nahi hai aur `var n = null;` bhi fail hota hai kyunki `null` ka koi type nahi hota.
 
-Diamond aur generic ab bhi maayne rakhte hain. `var names = new ArrayList<String>()` `ArrayList<String>` infer karta hai. `names.add("Meera")` legal hai. `names.add(86)` legal nahi hai. Element type `String` hai. `get(0)` Meera print karta hai. `var` ke saath `new ArrayList<>()` likho to compiler `Object` ki list infer kar sakta hai. String ka add chalta hai. Baad ka `get` `Object` hota hai. Type argument likho. `var` generics nahi hataata. Generics chapter ab bhi lagta hai.
+Generics aur diamond operator ab bhi utne hi zaroori hain. `var names = new ArrayList<String>()` se compiler `ArrayList<String>` samajhta hai, isliye `names.add("Meera")` chalta hai aur `names.add(86)` mana ho jata hai. Agar aap `new ArrayList<>()` mein type na likhein, to compiler `Object` ki list maan lega—isliye right side par type argument zaroor likho.
 
 ### var kahan illegal hai
 
-Field `var` nahi ho sakti. Class file ko field ka type chahiye. Woh type us constructor ko dekhe bina milna chahiye. Woh constructor shayad chala hi na ho. Parameter `var` nahi ho sakta. Caller ko type chahiye. Return type `var` nahi ho sakta. Method ke caller ko type chahiye. Is chapter ke programs `var` sirf `main` ke andar use karte hain.
+Class fields, method parameters, aur return types par `var` illegal hai, kyunki callers aur class file ko inke types bina constructor ya method body dekhe pata hone chahiye. Is chapter ke programs mein `var` sirf `main` ke andar use hua hai.
 
-`var` JavaScript wala `var` nahi hai. Yeh dynamic language nahi hai. Type compile time pe fixed hai. Runtime pe "jo bhi yeh ho" dhundha nahi jata. Refactoring tools phir bhi `String` dekhte hain.
+Java ka `var` JavaScript ke `var` jaisa dynamic nahi hai—yahan type compile time par hi lock ho jata hai, aur refactoring tools ko bhi woh `String` ya `int` hi dikhta hai.
 
-Lambda ka parameter baad ke Java mein `var` use kar sakta hai. Is chapter ko woh form nahi chahiye. Sample ke locals kaafi hain. Method call ka return type saaf na ho to left pe `var` mat rakho. Woh line hi akeli documentation ho to type likho. `var card = new Card("Meera", 86)` theek hai. `Card` right pe likha hai. `var x = helper()` padhna mushkil hai. Right-hand side saaf na ho to explicit type lo.
+Naye Java versions mein lambda parameters par `var` chal sakta hai, par yahan uski zaroorat nahi hai. Jab right-hand side par koi aisi method call ho jiska return type naam se saaf na ho—jaise `var x = helper()`—tab `var` ke bajaye explicit type likhna zyada readable hota hai; jabki `var card = new Card("Meera", 86)` bilkul saaf hai kyunki `Card` right side par dikh raha hai.
 
 | | var local | explicit local | field |
 | --- | --- | --- | --- |

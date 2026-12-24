@@ -9,29 +9,31 @@ template: concept
 
 ## Why it matters
 
-`java.util.Date` calendar day ko millisecond instant aur time zone se milata tha. Uske zyada tar methods deprecated hain. `java.time` ideas ko alag karta hai. Term ki tareekh `LocalDate` hai. Lab ka waqt `LocalTime` hai. Do tareekhon ke beech ka gap `Period` hai. Interviewer test mein `of` chahta hai, `now` nahi. Asli job mein attendance ki tareekh 9 December 2026 hai, aur lab 09:30 pe khulta hai, har machine pe, wahi printed lines.
+Purani `java.util.Date` class calendar ki tareekh, millisecond instant, aur time zone sab ko ek saath mila deti thi, isliye uske zyada tar methods ab deprecated hain. `java.time` package in sab ko alag-alag rakhta hai: term ki tareekh `LocalDate` hai, lab khulne ka waqt `LocalTime` hai, aur do tareekhon ke beech ka gap `Period` hai. Interview mein aapse test ke andar `now()` ke bajaye `of(...)` use karne ki ummeed ki jaati hai. Asli job mein attendance ki tareekh 9 December 2026 aur lab khulne ka waqt 09:30 har machine par bilkul same output deta hai.
 
 ## Definition
 
-`LocalDate` saal, mahina, aur din hai, bina ghadi aur bina zone ke. `LocalTime` ghanta aur minute hai, bina tareekh ke. `Period` saal, mahine, aur dino mein lambai hai. Aap inhe `of` ya `between` se banate ho. Sample ke andar computer ki ghadi nahi padhte, kyunki har run pe wahi text chahiye. English mein yeh `java.time` types hain. Chhota example: `LocalDate.of(2026, 12, 9)` `2026-12-09` print karta hai. Uska day of week `WEDNESDAY` hai.
+`LocalDate` saal, mahine, aur din ko rakhta hai—bina ghadi aur bina time zone ke. `LocalTime` sirf ghante aur minute rakhta hai, bina tareekh ke, jabki `Period` saal, mahino, aur dino ki calendar lambai dikhata hai. Fixed values aap `of` ya `between` se banate hain, aur aise sample mein kabhi computer ki ghadi nahi padhte jahan har run par wahi exact output chahiye ho. English mein inhe `java.time` types kehte hain.
+
+Chhota example: `LocalDate.of(2026, 12, 9)` `2026-12-09` print karta hai, aur iska day of week `WEDNESDAY` hota hai.
 
 ## How it works
 
 ### Ek fixed din
 
-`LocalDate.of(2026, 12, 9)` 9 December 2026 hai. Mahina 12 hai, 11 nahi. `java.time` ke mahine 1 se 12 hain. Purane `Calendar` ke mahine 0 se 11 the. Woh off-by-one `Calendar` ko chhodne ki wajah hai. `LocalDate` ka `toString` ISO-8601 hai. Saal, mahina, din, dashes ke saath. Woh string stable hai. Aap use print kar sakte ho.
+`LocalDate.of(2026, 12, 9)` ka matlab 9 December 2026 hai—yahan December `12` hai, `11` nahi. Purane `Calendar` mein mahine `0` se `11` tak ginte the, jabki `java.time` mein `1` se `12` tak hote hain, jisse off-by-one galti khatam ho jaati hai. `LocalDate` par `toString()` chalane se ISO-8601 format (`YYYY-MM-DD`) milta hai, jo bilkul stable rehta hai aur seedha print kiya ja sakta hai.
 
-`getDayOfWeek()` `java.time.DayOfWeek` ka enum return karta hai. Print `WEDNESDAY` deta hai. Woh enum platform ka hai. Enums chapter ka `Day` nahi. Dono enums hain. Naam alag types hain. Jahan `DayOfWeek` chahiye wahan apna `Day.TUE` mat bhejo.
+`getDayOfWeek()` `java.time.DayOfWeek` enum ki value return karta hai, jo yahan `WEDNESDAY` print hoti hai. Dhyaan rahe ki yeh Java ka built-in enum hai, woh `Day` enum nahi jo aapne enums chapter mein banaya tha—dono enums hain, lekin unke types alag hain, isliye jahan `DayOfWeek` chahiye wahan apna `Day.TUE` pass nahi kar sakte.
 
-`LocalTime.of(9, 30)` saade nau hai. `toString` `09:30` hai. Koi tareekh judi nahi. Tareekh jodna `LocalDateTime` hota. Is sample ko woh nahi chahiye. Zone, jaise Asia/Kolkata, `ZonedDateTime` hota. Jo test server ke zone pe na tike, woh `LocalDate` aur `LocalTime` pe rehta hai.
+`LocalTime.of(9, 30)` subah 9:30 dikhata hai aur `09:30` print hota hai, bina kisi tareekh ke. Agar aapko tareekh aur waqt dono saath chahiye toh `LocalDateTime` hota hai, aur agar `Asia/Kolkata` jaisa time zone bhi chahiye toh `ZonedDateTime` hota hai. Jo tests server ke time zone par depend nahi karne chahiye, woh `LocalDate` aur `LocalTime` par hi rehte hain.
 
 ### Ek gap
 
-`Period.between(start, end)` start tareekh se end tareekh tak calendar gap ginta hai. 1 January 2026 se 1 March 2026 tak `getMonths()` 2 hai. Days field 0 hai. Dono tareekhein mahine ki pehli hain. `getMonths()` total months nahi hai agar saal beech mein hon. 1 January 2025 se 1 March 2026 tak period 1 saal aur 2 mahine hai. `getMonths()` phir bhi 2 hai. `toTotalMonths()` woh number hai jab saal ginen. Yeh sample ek saal ke andar rehta hai. Isliye `getMonths()` 2 hai, aur wahi poora gap hai.
+`Period.between(start, end)` start tareekh se end tareekh tak ka calendar gap ginta hai. 1 January 2026 se 1 March 2026 tak `getMonths()` `2` deta hai aur days field `0` rehta hai kyunki dono tareekhein mahine ki pehli tareekh hain. Agar beech mein saal badal jaaye toh savdhan rahein: 1 January 2025 se 1 March 2026 tak ka period 1 saal aur 2 mahine hota hai, jisme `getMonths()` phir bhi `2` hi dega—total mahine jaanne ke liye `toTotalMonths()` call karna hota hai. Yeh example ek hi saal ke andar hai, isliye `getMonths()` poora gap batata hai.
 
-`Period` stopwatch nahi hai. Stopwatch seconds aur nanos ka `Duration` hai. Lab ke do ghante `Duration` hain. Term ke do mahine `Period` hain. Inhe milana type error hai. Do types hone ka yahi matlab hai.
+`Period` koi stopwatch nahi hai; seconds aur nanoseconds mein waqt naapne ke liye `Duration` hota hai. Lab ke do ghante `Duration` hain, jabki term ke do mahine `Period` hain, aur inhe aapas mein milana type error hai.
 
-Is site ke program mein `LocalDate.now()`, `LocalTime.now()`, ya `Instant.now()` call mat karo. Output har din badlega. Build exact text compare karti hai. Value `of` se banao. Production mein `now(clock)` ek clock ke saath, jise test mein set kar sako, wahi idea ka bada roop hai. Yeh chapter sirf `of` dikhata hai.
+Is site par chalne wale kisi bhi program mein `LocalDate.now()`, `LocalTime.now()`, ya `Instant.now()` call mat karein, kyunki uska output har din badal jayega aur build exact text match nahi kar payega. Values hamesha `of` se banayein; production code mein `now(clock)` use kiya jata hai taaki tests mein ek fixed clock pass ki ja sake.
 
 | | LocalDate | LocalTime | Period |
 | --- | --- | --- | --- |
@@ -41,9 +43,9 @@ Is site ke program mein `LocalDate.now()`, `LocalTime.now()`, ya `Instant.now()`
 | Speed ya memory | Chhoti immutable value | Chhoti immutable value | Saal, mahine, aur din alag store |
 | Common pitfall | Month 0, jaise purana Calendar | Test mein now() call karna | getMonths() saal ko chhod dena |
 
-Calendar ka din `LocalDate` hai. Bina din ki ghadi `LocalTime` hai. Mahino ki ginti `Period.between` hai. `Date` aur `Calendar` us code ke liye chhodo jo aap padh rahe ho. Jo aap likh rahe ho, uske liye nahi.
+Calendar ke din ke liye `LocalDate`, bina tareekh wale waqt ke liye `LocalTime`, aur mahino ka gap ginne ke liye `Period.between` chunein. `Date` aur `Calendar` ko sirf purane code ko samajhne ke liye chhod dein, naye code mein mat likhein.
 
-Yeh classes immutable hain. `plusDays` nayi tareekh return karta hai. Purani ko nahi badalta. Sample ko `plusDays` nahi chahiye. Jo tareekh aapne banayi woh 9 December rehti hai.
+Yeh saari `java.time` classes immutable hoti hain, yani `plusDays` ek naya `LocalDate` object return karta hai aur purane `term` object ko nahi badalta—woh 9 December hi rehta hai.
 
 ## Example
 

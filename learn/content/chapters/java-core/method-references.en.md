@@ -9,29 +9,29 @@ template: concept
 
 ## Why it matters
 
-`text -> text.length()` names a parameter only to call a method that already exists. `String::length` says the same thing. The reader sees which method runs. A tiny lambda is not wrapped around it. Interviewers want the four forms. Static, bound instance, unbound instance, and constructor. Where you'll see this in a real job: `names.forEach(System.out::println)` instead of a lambda that only prints its argument.
+Writing `text -> text.length()` names a parameter only to immediately call a method that already exists. `String::length` expresses the exact same thing, making it clear at a glance which method runs without wrapping it in a tiny lambda. Interviewers commonly ask for all four forms: static, bound instance, unbound instance, and constructor references. Where you'll see this in a real job: writing `names.forEach(System.out::println)` instead of a lambda that just forwards its argument to `println`.
 
 ## Definition
 
-A method reference is a lambda that calls one existing method and does nothing else. `::` separates the owner from the method. The target type is still a functional interface. This form is called a method reference. Tiny example: `Function<String, Integer> len = String::length`, then `apply("Meera")`, is 5.
+A method reference is shorthand for a lambda that does nothing except call one existing method. The `::` operator separates the owner (a class or object) from the method name, and the target type is still a functional interface. Tiny example: `Function<String, Integer> len = String::length`, followed by `len.apply("Meera")`, returns `5`.
 
 ## How it works
 
 ### The four forms
 
-An unbound instance reference is `String::length`. The string arrives as the argument. `len.apply("Meera")` calls `"Meera".length()`. A bound instance reference is `System.out::println`. The object is already chosen. `names.forEach(System.out::println)` calls `println` on `System.out` for each name. A static reference is `Integer::compare` or `Integer::sum`. A constructor reference is `Card::new`. It matches a functional interface whose method returns a `Card`. This chapter's program uses the unbound form and the bound form. The constructor form is the same `::` with `new`.
+An unbound instance reference like `String::length` receives the target object as an argument when called, so `len.apply("Meera")` runs `"Meera".length()`. A bound instance reference like `System.out::println` already has the object chosen (`System.out`), so `names.forEach(System.out::println)` calls `println` on `System.out` for each name. A static reference points to a static method such as `Integer::compare` or `Integer::sum`, and a constructor reference like `Card::new` matches a functional interface that returns a `Card`. This chapter's examples demonstrate the unbound, bound, and static forms.
 
-The reference must match the single abstract method. `forEach` wants a `Consumer`. `System.out::println` accepts a string and returns nothing. That is why it fits. `String::length` returns an int. That is why it fits a `Function`. It does not fit a `Consumer`.
+The referenced method's signature must match the functional interface's single abstract method. `forEach` expects a `Consumer`, and `System.out::println` fits because it takes a string and returns `void`. `String::length` returns an `int`, so it fits `Function<String, Integer>`, not `Consumer`.
 
-Use a reference when the lambda would only call one method. If you add a word, a null check, or a second call, write the lambda. `name -> name.length() + 1` is not `String::length`.
+Use a method reference only when the lambda would do nothing but call that single method. If you need to add a null check, append a word, or make a second call—like `name -> name.length() + 1`—write a lambda instead.
 
 ### Not a string of code
 
-`String::length` is not the text `"length"` that you look up later. The compiler checks that `length` exists and that the types match. A typo does not compile. That is safer than a name passed as a string. `String::lenght` fails at compile time. A method name stored in a string and looked up later is a different failure.
+`String::length` is not a string `"length"` looked up at runtime. The compiler verifies at compile time that `length` exists on `String` and that its types match, so a typo like `String::lenght` fails immediately during compilation.
 
-The list is not copied. `forEach` walks the names you added, in list order. Aman then Meera is the order of `add`. That is why the print is stable. A `HashSet` forEach does not promise that order. This program uses an `ArrayList`.
+Calling `forEach` does not copy the list; it simply walks the elements in order. Because our example uses an `ArrayList`, adding `"Aman"` then `"Meera"` guarantees `"Aman"` prints first and `"Meera"` second, whereas a `HashSet` would not guarantee that order.
 
-The name is already a `String`, and you only want its length. `String::length` names that method and nothing else. If you must append the word "letters", or turn a blank name into guest, write the lambda. A reference has no place to hold the extra word. `Integer::sum` is the static reference the streams chapter will use to add two lengths. Do not bring that pipeline in here. These two forms, unbound and bound, are the ones the output shows.
+When you only want a string's length, `String::length` says it cleanly; if you needed to append `"letters"` or replace a blank name with `"guest"`, a lambda gives you room for that logic. Later in the streams chapter, `Integer::sum` will be used to add numbers in a pipeline, without needing to bring streams in here.
 
 | | method reference | lambda |
 | --- | --- | --- |

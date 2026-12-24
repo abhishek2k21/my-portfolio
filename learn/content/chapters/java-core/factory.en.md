@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-If the caller writes `new VegThali`, every new thali changes that caller. When egg arrives, `new EggThali` has to be pasted in every place. A factory keeps that `new` in one method and hands the caller a ready object. The caller only sends the word `veg` or `egg`. Where you'll see this in a real job: an order screen does not write the concrete class name, and one factory method builds the plate.
+If callers write `new VegThali()` directly, adding a new thali type forces you to update every caller in the codebase. When `EggThali` arrives, `new EggThali()` has to be added everywhere, and any missed caller keeps creating the old class. A factory centralizes `new` inside a single method and hands callers a ready-made object based on a word like `"veg"` or `"egg"`. Where you'll see this in a real job: an order screen never names the concrete plate class—it asks one factory method to build the plate.
 
 ## Definition
 
-A factory method is a method that hides `new` of the concrete class and returns a ready object to the caller. The English name is the factory method. It is not a library. The caller holds the interface and does not write the class name at `new`. Both plates stay a `Thali`, so the caller calls `kind` on them. Tiny example: `ThaliFactory.make("veg")` returns a veg plate, and `make("egg")` returns an egg plate. `main` does not write `new VegThali`.
+A factory method is a method that hides the `new` call for concrete classes and returns a ready object through a shared interface. The English name is factory method, and it is a design pattern rather than a library. Callers hold the `Thali` interface without naming concrete classes, and call `kind()` on whatever plate they receive. Tiny example: `ThaliFactory.make("veg")` returns a veg plate, and `ThaliFactory.make("egg")` returns an egg plate—`main` never writes `new VegThali()`.
 
 ## How it works
 
 ### new teaches the caller the class name
 
-`new VegThali()` tells the caller which class the plate is. That is fine today, because there is one plate. When an egg plate arrives tomorrow, every caller needs a second line pasted in. A caller that was forgotten keeps constructing the old class. The factory keeps that list in one method. A new class changes `make`. It does not change `serve`. That is the reason to take the class name off the call site.
+Writing `new VegThali()` couples the caller to that exact concrete class. That feels harmless when there is only one class, but as soon as `EggThali` is added, every caller has to be updated with branching logic. A factory keeps that selection logic in one method: adding a new class only updates `make()`, leaving callers like `serve()` untouched.
 
-The `Thali` interface says `kind`. `VegThali` returns the word `veg`. `EggThali` returns the word `egg`. `make` takes a `String`. When the name is `egg`, it does `new EggThali`. For every other name it does `new VegThali`. The `if` is inside the factory, not inside the caller. The caller calls `kind` and prints the word.
+Here, the `Thali` interface defines `kind()`. `VegThali` returns `"veg"`, `EggThali` returns `"egg"`, and `ThaliFactory.make(String name)` checks the input: if `name` equals `"egg"`, it returns `new EggThali()`, and otherwise it returns `new VegThali()`. The `if` lives inside the factory, not in the caller.
 
 ### The caller's type is Thali
 
-The variable in `main` is a `Thali`. It can call `kind`. It does not ask for a private detail of `VegThali`, because it does not have that type. There is no cast on this page. A cast pulls the caller back onto the concrete class, and the factory's hiding ends. The second program has `serve`. `serve` only calls `make` and `kind`. `VegThali` is not written in that method. When the word `egg` comes first, the first line is `egg`. When the word `veg` comes later, the second line is `veg`. The order belongs to the caller. The `new` of the class belongs to the factory.
+The variable in `main` is typed as `Thali`, so it can call `kind()` without knowing or casting to `VegThali` or `EggThali`. Casting back to the concrete class would defeat the whole point of hiding construction. In the second program, `serve(String name)` only calls `ThaliFactory.make(name).kind()` and never mentions `VegThali`, so passing `"egg"` first prints `egg` and passing `"veg"` second prints `veg`.
 
-Strategy, in the previous chapter, swapped a rule, and the caller already held the object. A factory creates the object. The two shapes are not the same. Here the caller does not swap a rule. It sends a word and receives a plate.
+Unlike Strategy from the previous chapter—where the caller already holds an object and swaps a behavior rule—a factory creates and returns the object itself.
 
 ### A typo becomes veg
 
-Any name that is not `egg` becomes a veg plate. `make("vegg")` also returns a `VegThali`, because `equals` is true only for `egg`. That choice keeps this page on two words. A stricter factory can throw on a bad name. This one does not, so a typo quietly becomes veg. That is the common pitfall. A factory can hand back the wrong object when the branch is too loose.
+Because `make` only checks `"egg".equals(name)` and defaults everything else to `new VegThali()`, a typo like `make("vegg")` silently returns a `VegThali`. This keeps our two-case example simple, though in production code a strict factory should throw an exception on unknown names so typos do not hide bugs.
 
-Both paths allocate one plate. The factory is one extra method call. It is not faster than `new`, and it is not cheaper. The reason is that the caller does not write the concrete class name. `new VegThali` and `new EggThali` appear in one place, inside the factory.
+Both approaches allocate one plate object; the factory just adds one extra method call. It is not faster or cheaper than calling `new` directly—its benefit is keeping concrete class names out of callers.
 
 | | Factory method | `new` at the caller |
 | --- | --- | --- |

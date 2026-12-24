@@ -10,29 +10,29 @@ template: concept
 
 ## Why it matters
 
-Purana `instanceof` type test karta hai, aur uske baad alag cast wahi type dobara likhta hai. Test aur cast alag ho jayein to cast `ClassCastException` phenk sakti hai. Pattern ek hi step mein test karta hai aur naam bind karta hai. Java 17 ki job yeh Java 16 wala feature maangti hai, kyunki 17 us release ke baad ka LTS hai. Asli job mein ek `Object` field kabhi `String` hoti hai aur kabhi nahi, aur naam sirf safal test ke andar milta hai.
+Purane `instanceof` mein aap pehle type check karte ho aur phir agle step mein wahi type dobara cast mein likhte ho. Agar test aur cast alag ho jayein, to runtime par `ClassCastException` aa sakti hai. Pattern matching ek hi step mein type check karta hai aur variable bind kar deta hai. Java 17 wali jobs mein yeh Java 16 ka feature expect kiya jaata hai, kyunki 17 uske baad aaya LTS version hai. Asli job mein ek `Object` field kabhi `String` hoti hai aur kabhi nahi, aur aap chahte ho ki typed variable sirf tabhi mile jab check pass ho.
 
 ## Definition
 
-Pattern `instanceof` type test karta hai aur safal test pe variable bind karta hai. English mein is feature ko pattern matching for `instanceof` kehte hain. Yeh Java 16, March 2021, mein final hua. Java 17, September 2021, LTS hai aur is feature ko include karta hai. Feature Java 17 mein paida nahi hua. Chhota example: value `"Meera"` ho to `instanceof String name` `name` bind karta hai aur print `Meera` hai.
+Pattern `instanceof` object ka type check karta hai aur check pass hone par ek local variable bind kar deta hai. English mein is feature ko pattern matching for `instanceof` kehte hain. Yeh Java 16 (March 2021) mein final hua tha aur Java 17 (September 2021 LTS) mein shaamil hai—matlab yeh Java 16 mein aaya tha, 17 mein nahi bana tha. Chhota example: agar `value` `"Meera"` hai, to `value instanceof String name` `name` ko bind karta hai aur `Meera` print hota hai.
 
 ## How it works
 
 ### Test aur cast ek step hain
 
-Purana code pehle `instanceof String` likhta hai aur phir `(String) value` se cast karta hai. Cast type ko doosri baar likhta hai. Agar test `Integer` kahe aur cast `String` rahe, to program compile ho sakta hai aur run pe `ClassCastException` aati hai. Pattern `instanceof String name` test aur binding ek saath karta hai. Test safal ho to `name` us `String` ka naam hai. Test fail ho to `if` ki body chalti hi nahi. Doosri cast hai hi nahi, isliye test aur cast ka jhagda khatam ho jaata hai.
+Purana code pehle `instanceof String` likhta hai aur phir `(String) value` se cast karta hai, yani type do baar likhna padta hai. Agar galti se test mein `Integer` aur cast mein `String` likh diya jaye, to program compile ho jaata hai aur run time par `ClassCastException` de deta hai. Pattern `instanceof String name` test aur binding dono ek saath karta hai: check pass ho to `name` apne aap `String` ban jaata hai, aur fail ho to `if` block chalta hi nahi. Kyunki alag se cast likhni hi nahi padti, test aur cast ke beech mismatch ka chance khatam ho jaata hai.
 
-Pehla program value `"Meera"` rakhta hai. Woh `String` hai, isliye `name` bind hota hai aur print `Meera` hai. Doosra program `Integer.valueOf(4)` rakhta hai. Woh `String` nahi hai, isliye `else` chalta hai aur print `other` hai. `name` us `else` mein scope mein nahi hai. Compiler use wahan reject karta hai, kyunki test ne `String` prove nahi kiya. Scope hi binding ko safe banata hai. Aap aisa naam use nahi kar sakte jise test ne na diya ho.
+Neeche ke pehle program mein `value` `"Meera"` hai. Kyunki woh ek `String` hai, `name` bind hota hai aur `Meera` print hota hai. Doosre program mein `value` `Integer.valueOf(4)` hai, jo `String` nahi hai, isliye `else` block chalta hai aur `other` print hota hai. `else` block mein `name` scope mein nahi hota—compiler use wahan allow nahi karta kyunki check ne yeh prove nahi kiya ki `value` ek `String` hai. Isi scoping se binding safe rehti hai.
 
 ### null bind nahi hota
 
-`null instanceof String name` false hai. Test `NullPointerException` nahi phenkta. Binding hoti hi nahi, isliye `name` pe call nahi pahunchti. Purane cast mein `null` ko `String` maan lena alag sawal hai, kyunki cast `null` ko allow karti hai aur baad ki call girti hai. Pattern pe null seedha fail branch hai. Is page ka doosra program null nahi hai. Woh `Integer` hai, taaki `other` ek asal object se aaye.
+`null instanceof String name` bina `NullPointerException` diye `false` deta hai, aur binding hoti hi nahi. Purane manual cast mein `(String) null` allow ho jaata hai aur baad mein method call karne par error aati hai, jabki pattern mein `null` seedha fail branch mein chala jaata hai. Is page ke doosre program mein `value` `null` nahi balki ek `Integer` object hai, isliye `other` print hota hai.
 
-Yeh type test wahi test hai jo purana `instanceof` karta tha. Pattern use tez nahi karta aur sasta bhi nahi karta. Woh doosri cast hata deta hai, jo test se alag ho sakti thi. Wajah safety hai, speed nahi. `Integer` ko `String` naam dena galat hota. `else` wahi galat binding rokta hai.
+Andar se yeh wahi type check hai jo purana `instanceof` karta tha. Pattern ise tez ya sasta nahi banata; iska asli fayda safety hai, kyunki yeh us alag cast ko hata deta hai jo test se match na karne par bug la sakti thi.
 
-Purane cast ko pattern se badalte waqt test wahi type hona chahiye jo cast tha. Agar purana code `Integer` check karta tha aur phir `String` cast karta tha, to woh bug tha. Pattern us doosri cast ko likhne deta hi nahi, isliye jhagda compile pe ruk jaata hai. Naya code `else` mein doosri binding laga sakta hai. Is page ka doosra program seedha `other` print karta hai, taaki fail branch ka farak dikhe bina doosre naam ke. Number `4` us branch mein print nahi hota.
+Purane cast ko pattern se badalte waqt pattern ka type wahi hona chahiye jo cast mein tha. Agar purana code `Integer` check karke `String` mein cast kar raha tha, to woh pehle se ek bug tha, aur pattern us galti ko compile time par hi rok deta hai. `else` branch mein aap chaho to koi aur type check karke naya variable bind kar sakte ho, halanki hamare doosre program mein seedha `other` print kiya gaya hai taaki fail branch saaf dikhe.
 
-Java 17 ki job is syntax ko pehchanti hai kyunki Java 17 mein Java 16 ke final tools maujood hain. Interview mein date Java 16 bolo. Java 17 ko is feature ki janm date mat bolo. Java 17 LTS hai, isliye job us JDK pe yeh code chalati hai.
+Java 17 ki jobs mein yeh syntax isliye poocha jaata hai kyunki Java 17 mein Java 16 ke final features maujood hain. Interview mein saaf batayein ki yeh feature Java 16 mein final hua tha aur Java 17 LTS mein carry forward hua.
 
 | | Pattern `instanceof` | `instanceof` aur alag cast |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Java 17 ki job is syntax ko pehchanti hai kyunki Java 17 mein Java 16 ke final t
 | Speed ya memory | Wahi type test. Tez ya sasta nahi. Doosri cast nahi | Wahi type test, aur ek cast jo test se alag ho sakti hai |
 | Common pitfall | `else` mein `name` use karna | Test `Integer` ho aur cast `String` ho |
 
-Kaun sa chunoon? Naya code pattern chuno, kyunki naam tabhi milta hai jab test safal ho. Purani cast tab chhodo jab test aur cast alag ho sakte hon.
+Kaun sa use karein? Naye code mein pattern `instanceof` chuno, kyunki isme variable tabhi milta hai jab test pass ho. Purana cast sirf legacy code mein dikhta hai jahan abhi pattern syntax nahi lagaya gaya hai.
 
 ## Example
 

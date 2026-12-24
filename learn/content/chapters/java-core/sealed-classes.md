@@ -9,33 +9,33 @@ template: concept
 
 ## Why it matters
 
-Open interface doosri file mein naya implementation badha sakta hai. Jo switch soche ki use har kind pata hai, woh compiler error ke bina galat ho sakta hai. `sealed` permitted types ka naam leta hai. Jo switch unhe likhe, woh check hota hai. Interviewer `permits` chahta hai. Set band kyun hai, yeh chahta hai. Aur pattern arm `case Student student` chahta hai. Asli job mein: pass Meera naam ka student hai, ya gate naam ki staff desk. Fee 40 hai ya 0. Code mein teesri kind chhupi nahi hai.
+Ek open interface ko koi bhi doosri file implement kar sakti hai, jiski wajah se koi `switch` jo samajhta tha ki woh har case jaanta hai, bina compile error ke galat ho sakta hai. `sealed` type pehle hi bata deta hai ki kaun se subtypes allowed hain, taaki compiler `switch` ki completeness check kar sake. Interview mein `permits`, hierarchy ko band rakhne ka fayda, aur `case Student student` jaise pattern arm ke baare mein poocha jata hai. Asli job mein aap pass ko model karte ho jo sirf `Student` (fee `40`) ya `Staff` (fee `0`) ho sakta hai, aur koi teesra hidden type code mein nahi ghus sakta.
 
 ## Definition
 
-Sealed type `permits` se un types ki list deta hai jo use extend ya implement kar saken. English term sealed type hai. Har permitted type `final`, `sealed`, ya `non-sealed` hota hai. Jo record sealed interface implement kare woh pehle se final hai. Sealed type pe switch har permitted type ka naam le sakta hai. `default` zaroori nahi hota. Arm `case Student student` type test karti hai aur value bind karti hai.
+Sealed type `permits` keyword ke saath un types ki list deta hai jo use extend ya implement kar sakte hain, aur har permitted type ko `final`, `sealed`, ya `non-sealed` hona padta hai (`record` pehle se `final` hota hai). Sealed type par `switch` har permitted type ko handle karke `default` ke bina bhi complete ho sakta hai, aur `case Student student` jaisa pattern arm type test karne ke saath value ko variable mein bind bhi karta hai.
 
-Chhota example: Meera naam ka `Student` Meera print karta hai. gate naam ki `Staff` desk gate print karti hai.
+Chhota example: `"Meera"` naam ka `Student` `Meera` print karta hai, aur `"gate"` naam ki `Staff` desk `gate` print karti hai.
 
 ## How it works
 
 ### Permitted set
 
-`sealed interface Pass permits Student, Staff {}` kehta hai woh do types, aur koi nahi, `Pass` implement kar sakte hain. `record Student(String name) implements Pass {}` allowed hai kyunki uska naam list mein hai. `record Staff(String desk) implements Pass {}` bhi allowed hai. Is file mein teesra record jo `implements Pass` kahe compile nahi hota. Set woh list hai. Records records chapter wale hain. `name()` aur `desk()` accessors hain. Components final hain.
+`sealed interface Pass permits Student, Staff {}` ka matlab hai ki sirf `Student` aur `Staff` hi `Pass` ko implement kar sakte hain. `record Student(String name) implements Pass {}` aur `record Staff(String desk) implements Pass {}` dono valid hain kyunki unka naam list mein hai, jabki is file mein koi teesra record `implements Pass` likhe to compile nahi hoga.
 
-Jo permitted class record na ho, use `final`, `sealed`, ya `non-sealed` kehna padta hai. `final` ka matlab aur subclass nahi. `sealed` ka matlab uski apni `permits` list hai. `non-sealed` us branch ko phir khol deta hai. Yeh programs records use karte hain. Records final hote hain. Isliye record pe `final` shabd dohraya nahi jata. Interface sealed hissa hai.
+Jo permitted class `record` nahi hai, use `final` (aage koi subclass nahi), `sealed` (apni khud ki `permits` list ke saath), ya `non-sealed` (us branch ko dubara kholne ke liye) likhna zaroori hai. Kyunki records pehle se `final` hote hain, unpar `final` dubara nahi likhna padta.
 
-`permits` ke types aise hone chahiye jo compiler dekh sake. Ek file mein, jaise yahan, woh interface ke neeche records hain. Packages ke paar unhe public aur named hona padta hai. Ek file rule dekhne ke liye kaafi hai.
+`permits` mein likhe gaye types compiler ko dikhne chahiye—ya to isi file mein (jaisa yahan hai) ya alag packages mein `public` hokar.
 
 ### Switch jo complete ho
 
-`label` `Pass` leta hai aur uspe switch karta hai. `case Student student -> student.name()` tab chalta hai jab value `Student` ho. `student` woh value hai. Isliye `name()` Meera hai. `case Staff staff -> staff.desk()` gate print karta hai. `default` nahi hai. Compiler jaanta hai permitted set woh do records hain. Staff arm hatao to switch compile nahi hota. Yeh wahi exhaustiveness hai jo enum switch ki thi. Yahan woh types pe hai.
+`label` method `Pass` par switch karta hai: jab value `Student` ho to `case Student student -> student.name()` chalta hai aur `"Meera"` return karta hai, aur jab `Staff` ho to `case Staff staff -> staff.desk()` `"gate"` return karta hai. Yahan koi `default` nahi hai kyunki compiler jaanta hai ki `Student` aur `Staff` hi poora permitted set hain—bilkul `enum` switch ki tarah, ek bhi arm hatane par compile error aa jayega.
 
-Yeh pattern arm yahan nayi hai. Switch chapter ne constant pe `case TUE -> "dal"` use kiya. Usne type se variable bind nahi kiya. Arrow phir bhi fall through nahi karta. Har arm ek result hai. `label` woh result return karta hai. Pehli call Meera print karti hai. Doosri call gate print karti hai.
+Switch-expressions chapter ke `case TUE -> "dal"` se alag, yahan `case Student student` ek pattern arm hai jo runtime type check karke variable bind karta hai. Arrow (`->`) ki wajah se fall-through ab bhi nahi hota, isliye har arm sirf ek result deta hai.
 
-Fee method wahi switch use kar sakti hai aur naam chhod sakti hai. Student 40 hai. Staff 0 hai. Doosra program 40 print karta hai, phir 0. Pattern variable sirf apni arm mein scope mein hai. `student` staff arm mein nahi hai. Aap cast nahi karte. Arm pehle hi type check kar chuki hai.
+`fee` method wahi exhaustive switch use karke naam aur desk ko ignore karta hai, aur `Student` ke liye `40` aur `Staff` ke liye `0` return karta hai. Pattern variable sirf apni arm ke scope mein rehta hai—`student` ko `Staff` arm mein use nahi kar sakte, aur aapko manual cast bhi nahi karna padta.
 
-Open interface ko `default` chahiye. Naya implementation aa sakta hai. Default us naye type ko chhupa deta hai. Seal karna naye type ko har us switch mein compile error bana deta hai jo pehle complete tha. Chhoti hierarchy ko khula chhodne ki jagah seal karne ki yahi wajah hai.
+Ek open interface mein `default` likhna padta hai kyunki baad mein naya implementation aa sakta hai, aur woh `default` naye type ko chhupa deta hai. Hierarchy ko seal karne se naya type jodte hi har switch mein compile error aata hai jab tak aap naya case handle na karein.
 
 | | sealed | open interface | pattern arm |
 | --- | --- | --- | --- |

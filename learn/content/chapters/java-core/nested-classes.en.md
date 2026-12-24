@@ -9,29 +9,31 @@ template: concept
 
 ## Why it matters
 
-A counter only makes sense on one desk. It does not need its own file. A separate class in the same package can be built with no desk, and the cup count is gone. An inner class is tied to one outer object. An anonymous class is the one-off behaviour you will write as a lambda in the next chapter. Interviewers ask for the difference between inner and static nested. They also ask why the anonymous form still creates a class. Where you'll see this in a real job: a helper reads the desk's private cups, and the rest of the code does not name that type.
+A counter only makes sense when it belongs to a desk, so it does not need its own separate file. If you wrote it as a top-level class in the same package, someone could construct a counter without a desk and the cup count would be lost. An inner class solves that by tying itself to one outer object, while an anonymous class lets you write one-off behaviour inline—the exact shape you will shorten into a lambda in the next chapter. Interviewers frequently ask for the difference between inner and static nested classes, and why an anonymous class still compiles down to a real class file. Where you'll see this in a real job: a small helper reads a desk's private `cups` field without exposing that helper type to the rest of the codebase.
 
 ## Definition
 
-A nested class is a class declared inside another class. An inner class is the non-static form, and it holds a hidden reference to one outer object. A static nested class does not hold that reference. An anonymous class is an inner class with no name, written at the `new`. These three are called nested classes. Tiny example: a desk built with 3 cups, and `counter().value()` prints 3.
+A nested class is any class declared inside another class. A non-static nested class is called an inner class, and each instance holds a hidden reference to one outer object. A `static` nested class has no outer reference. An anonymous class is an unnamed inner class written right at the `new` expression. Together, these three are known as nested classes.
+
+Tiny example: a `Desk` built with 3 cups returns a `Counter` whose `counter().value()` prints `3`.
 
 ## How it works
 
 ### Inner
 
-`class Counter` inside `Desk` is an inner class when it is not `static`. `value` returns `cups`. `cups` is private on `Desk`. The inner class may read it. That is the point. The inner object is created with `desk.new` in the long form. Or it is created from a method on the desk. `counter()` does that. There is no `Counter` without a `Desk`. The compiler inserts the outer reference. That is why an inner object can outlive a method and still see the desk. It also keeps the desk from being collected. The desk stays in memory while the counter stays.
+Declaring `class Counter` inside `Desk` without `static` makes it an inner class. Its `value` method can return `cups` even though `cups` is `private` on `Desk`, because that direct access is the whole point of nesting it. You can create an inner object from outside using `desk.new Counter()`, or more cleanly from a method on the desk like `counter()`. There is no `Counter` without a `Desk`: the compiler silently inserts the outer reference, which lets the inner object outlive a method call and still read the desk—though it also keeps that `Desk` in memory as long as the counter stays alive.
 
-Use an inner class when the helper is meaningless alone. Do not use it for a type that other packages should construct on their own.
+Use an inner class only when the helper is meaningless on its own. Avoid it for types that other packages should construct independently.
 
 ### Static nested
 
-`static class Slip` inside `Desk` has no outer reference. `new Desk.Slip("Meera")` works with no `Desk` instance. It cannot read `cups` unless you pass a desk in. Use this when the nested type is only a name. The name is grouped under `Desk`. It does not belong to one desk. A static nested class is a class with a longer name. The rest of the rules are the rules of an ordinary class.
+`static class Slip` inside `Desk` carries no hidden outer reference. Calling `new Desk.Slip("Meera")` works with no `Desk` instance at all, which also means `Slip` cannot read `cups` unless you pass a desk in explicitly. Use a static nested class when the nested type only needs its name grouped under `Desk` and does not belong to any single desk object. Aside from its longer name, it follows all the rules of an ordinary top-level class.
 
 ### Anonymous
 
-`new Greeting() { public String hello(String name) { ... } }` creates one object. It also creates one unnamed class. The methods you write are the body. You cannot construct a second `Greeting` with that same body unless you paste it. The variable type is `Greeting`. That is the interface. A lambda will shorten this shape. An anonymous class can use a local variable only when that variable is never assigned again. The lambda chapter names that rule effectively final. This sample does not capture a local.
+Writing `new Greeting() { public String hello(String name) { ... } }` creates one object along with one unnamed class. The methods inside the braces form the class body, and you cannot construct a second instance of that exact anonymous class elsewhere without duplicating the block. The variable's type is the `Greeting` interface, and in the next chapter a lambda will shorten this syntax. Just like a lambda, an anonymous class can only capture a local variable if that variable is never reassigned—a rule called effectively final—though this example does not capture any locals.
 
-An anonymous class is a tool. It is not the default. A named class is easier to test. Use anonymous when the behaviour is one expression at one call.
+An anonymous class is a convenience tool, not a default habit. A named class is always easier to test, so save anonymous classes for short, one-off behaviour at a single call site.
 
 | | inner | static nested | anonymous |
 | --- | --- | --- | --- |
@@ -41,7 +43,7 @@ An anonymous class is a tool. It is not the default. A named class is easier to 
 | Performance or memory | Hidden reference to the outer object | No hidden reference | A class the compiler still generates |
 | Common pitfall | Constructing it with no desk | Expecting it to see `cups` | A long body that should be a named class |
 
-If it needs the desk, use inner. If it is only a name under the desk, use static nested. If it is one method at one spot, use anonymous. The next chapter will make that a lambda.
+If the helper needs the desk, choose an inner class. If it only borrows the desk's name for grouping, choose static nested. If it is one short method at one call site, choose an anonymous class—which the next chapter will turn into a lambda.
 
 ## Example
 

@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-Ab tak har lambda ke liye file mein interface likhna padta tha. Library ke paas woh chaar shapes hain jo aap baar baar banate ho. Test, conversion, action, aur value ka supplier. Unka naam hone se method `Predicate<Integer>` keh sakti hai. Koi bhi caller `marks -> marks >= 40` de sakta hai. Interviewer woh chaar chahta hai. Woh ek abstract method chahta hai, mota interface nahi. Asli job mein filter jo baad ki stream ko mile, aaj predicate ki tarah likha jaata hai.
+Ab tak har lambda ke liye aapko file mein ek alag interface likhna padta tha, jabki Java library ke paas woh chaar common shapes pehle se maujood hain: ek test, ek conversion, ek action, aur ek value dene wala supplier. In standard interfaces ki wajah se koi method seedha `Predicate<Integer>` maang sakta hai, aur caller `marks -> marks >= 40` pass kar sakta hai. Interview mein in chaaron ke naam aur single-abstract-method rule ke baare mein poocha jata hai. Asli job mein aap jo filter aaj predicate ke roop mein likhte ho, wahi aage streams mein pass hota hai.
 
 ## Definition
 
-Functional interface ki exactly ek abstract method hoti hai. `Predicate<T>` value test karta hai aur `boolean` deta hai. `Function<T, R>` `T` ko `R` banata hai. `Consumer<T>` value leta hai aur kuch return nahi karta. `Supplier<T>` value deta hai aur kuch nahi leta. English mein inko functional interfaces kehte hain. Chhota example: `marks -> marks >= 40` 86 pe true hai, aur 30 pe false.
+Functional interface woh interface hai jisme sirf ek abstract method hoti hai. `Predicate<T>` ek value test karke `boolean` deta hai, `Function<T, R>` `T` ko `R` mein badalta hai, `Consumer<T>` ek value lekar kuch return nahi karta, aur `Supplier<T>` bina kuch liye ek value return karta hai. Chhota example: `marks -> marks >= 40` ko `86` par test karne par `true` aur `30` par `false` milta hai.
 
 ## How it works
 
-### Chaar
+### Chaar interfaces
 
-`Predicate<Integer> pass = marks -> marks >= 40` method `boolean test(T)` se milta hai. `pass.test(86)` true hai. `pass.test(30)` false hai. Type argument input hai. Output ka type argument nahi hai. Output hamesha `boolean` hota hai.
+`Predicate<Integer> pass = marks -> marks >= 40` `boolean test(T)` se match karta hai, jahan `pass.test(86)` `true` aur `pass.test(30)` `false` deta hai. Isme sirf ek type argument input ka hota hai, kyunki output hamesha `boolean` hota hai.
 
-`Function<String, Integer> len = text -> text.length()` method `R apply(T)` se milta hai. Pehla type argument input hai. Doosra result hai. `len.apply("Meera")` 5 hai. Jo function wahi type return kare, woh phir bhi `Function` hai. Koi khaas naam zaroori nahi.
+`Function<String, Integer> len = text -> text.length()` `R apply(T)` se match karta hai, jisme pehla type argument input aur doosra result hota hai—isliye `len.apply("Meera")` `5` deta hai. Agar koi function wahi type return kare jo usne liya tha, tab bhi woh `Function` hi kehlata hai.
 
-`Consumer<String> say = text -> System.out.println(text)` method `void accept(T)` se milta hai. Yeh action hai. Sample ise guest naam print karne ke liye use karta hai. Consumer jo sirf print kare, theek hai. Consumer jo fee bhi return kare, galat type hai. Woh `Function` hai.
+`Consumer<String> say = text -> System.out.println(text)` `void accept(T)` se match karta hai aur ek action chalata hai. Sample mein yeh sirf guest ka naam print karta hai; agar yeh koi fee bhi return karta, to woh `Consumer` nahi balki `Function` hota.
 
-`Supplier<String> guest = () -> "guest"` method `T get()` se milta hai. Input nahi hai. `Optional` ka `orElseGet` supplier lega optional chapter mein. Fallback tab nahi banta jab value maujood ho. Yahan `guest.get()` sirf word return karta hai.
+`Supplier<String> guest = () -> "guest"` `T get()` se match karta hai aur koi input nahi leta. `Optional` chapter mein `orElseGet` ek `Supplier` lega taaki value maujood hone par fallback na bane; yahan `guest.get()` seedha `"guest"` return karta hai.
 
-Yeh chaar `java.util.function` mein rehte hain. Aap interfaces nahi likhte. Aap lambdas likhte ho. Interface pe default method, jaise `Predicate.and`, doosri abstract method nahi hoti. Single abstract method lambda ko legal banati hai. `and` dono tests ko jodta hai. `test` hi abstract method rehti hai. Compiler default method ko dusri abstract method nahi maanta. Isliye lambda ab bhi legal hai.
+Yeh chaaron `java.util.function` package mein rehte hain, isliye aapko sirf lambdas likhne hote hain, interfaces nahi. Interface par maujood `default` methods (jaise `Predicate.and`) ko compiler doosra abstract method nahi maanta, isliye `test` akela abstract method rehta hai aur lambda bilkul legal rehta hai.
 
-In chaar mein se ek method pass karna hai. Poori class likhne ki zaroorat nahi. Jo shape in chaar mein se nahi hai, jaise do numbers lekar teesra number, woh aapka apna interface hai. Use `Function` ke naam se mat chhupao. Naam se pata chalna chahiye ki call kya karti hai.
+Agar aapko koi aisa shape chahiye jo in chaaron mein fit na ho—jaise do numbers lekar teesra number return karna—to apna interface khud banao, use zabardasti `Function` ke neeche mat chhupao.
 
 ### Ek baar ke liye paanchva mat banao
 
-Agar shape test, convert, accept, ya supply hai, yeh chaar use karo. Domain ka naam maayne rakhe to lambda chapter ka `Greeting` ab bhi sahi hai. `hello` us call site pe zyada kehta hai jahan logon ko greet karte ho. `Function<String, String>` itna nahi kehta. Library types behaviour pass karne ke liye hain. Aapke types program ke nouns hain.
+Jab bhi kaam test, convert, accept, ya supply ka ho, inhi chaaron ko use karo. Lekin jab domain ka naam zaroori ho, to lambda chapter ka `Greeting` ab bhi behtar hai—logon ko greet karte waqt `hello` call karna `Function<String, String>` se zyada saaf lagta hai. Library types behaviour pass karne ke liye hain, jabki aapke apne types program ke nouns dikhate hain.
 
 | | Predicate | Function | Consumer | Supplier |
 | --- | --- | --- | --- | --- |

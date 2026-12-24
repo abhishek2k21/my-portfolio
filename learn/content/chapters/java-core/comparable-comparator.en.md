@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-`Collections.sort` worked on strings because `String` knows its own order. `Card` does not. Sort it and the program fails until you say what "smaller" means. The id is the natural order. Natural order means the type's own sort. Marks are a second order for one screen. That screen does not rewrite `Card`. An interviewer wants `compareTo` to agree with `equals`. They want a `Comparator` to leave the class alone. Where you'll see this in a real job: a member list sorts by id, and the same cards sort by marks on the rank page.
+`Collections.sort` worked on strings because `String` already knows its own order, whereas a custom `Card` class does not. If you try to sort a list of cards, the program will fail until you define what "smaller" means. The `id` is the natural order—meaning the type's own default sort order—while `marks` might be a second order needed for just one screen, without rewriting `Card`. In interviews, you are expected to know that `compareTo` should agree with `equals`, and that a `Comparator` lets you add extra sort rules without touching the original class. Where you'll see this in a real job: sorting a member list by `id` by default, while sorting the same cards by `marks` on a rank page.
 
 ## Definition
 
-`Comparable` is a type's own order. `compareTo` returns a negative number, zero, or a positive number. A `Comparator` is a separate object. It compares two values by some other rule, and it does not change the class.
+`Comparable` defines a type's own natural order through its `compareTo` method, which returns a negative number, zero, or a positive number. A `Comparator` is a separate object that compares two values using a different rule, without changing the class itself.
 
-Tiny example: cards `L20` then `L18` sort into `L18` then `L20`.
+Tiny example: cards `L20` and `L18` sort into `L18` then `L20`.
 
 ## How it works
 
 ### compareTo
 
-`class Card implements Comparable<Card>` is the promise of `compareTo(Card)`. The angle brackets are the next chapter's topic. Here they mean "I compare cards with cards". Return `id.compareTo(other.id)`. Negative means this card comes first. Zero means the order treats them as equal. Positive means the other card comes first.
+Writing `class Card implements Comparable<Card>` is a promise that `Card` provides `compareTo(Card)`. The angle brackets are covered in the next chapter, but here they simply mean "I compare cards with other cards." Returning `id.compareTo(other.id)` gives a negative number when this card comes first, zero when the order treats them as equal, and a positive number when the other card comes first.
 
-`Collections.sort` uses that method. The list is edited in the same place. The Collections chapter showed this. After the sort, index 0 is the smallest id.
+`Collections.sort` calls `compareTo` automatically and sorts the list in place, as shown in the Collections chapter, putting the smallest `id` at index `0`.
 
-`compareTo` must agree with `equals`. When `equals` is true, `compareTo` must return 0. When `compareTo` returns 0, a `TreeSet` treats the values as duplicates. An id order that returns 0 only when the ids match agrees with an `equals` that uses the id. Do not sort by marks inside `compareTo` when `equals` uses the id. Two cards with the same marks and different ids look equal to the tree. A hash set keeps them apart.
+`compareTo` should agree with `equals`: whenever `equals` returns `true`, `compareTo` must return `0`. A `TreeSet` relies on `compareTo` returning `0` to detect duplicates, so an `id`-based `compareTo` matches an `id`-based `equals`. Do not sort by `marks` inside `compareTo` if `equals` uses `id`, because two cards with the same marks and different IDs would look like duplicates to a `TreeSet` while a `HashSet` would keep both.
 
-`Integer.compare(a, b)` is the safe way to compare two ints. `a - b` can overflow. Overflow means the number leaves the int range and the sign flips. The ids are strings, so `String.compareTo` is enough for the natural order.
+To compare two `int` values safely, use `Integer.compare(a, b)` instead of `a - b`. Subtracting two ints can overflow past the `int` range and flip the sign. Since our IDs are strings, `String.compareTo` handles the natural order safely.
 
 ### Comparator
 
-`Comparator<Card>` has `compare(Card a, Card b)`. It does not live inside `Card`. `ByMarks` reads `marks()` and uses `Integer.compare`. `cards.sort(new ByMarks())` orders by marks. `compareTo` stays on the id. The class is not edited. That is the point. Tomorrow's screen can bring another comparator.
+`Comparator<Card>` defines `compare(Card a, Card b)` in its own class rather than inside `Card`. In our example, `ByMarks` reads `marks()` and calls `Integer.compare`, so `cards.sort(new ByMarks())` sorts by marks while `compareTo` stays on `id`. Leaving `Card` untouched is the whole point, because tomorrow another screen can easily bring its own comparator.
 
-`TreeSet` uses the natural order unless you pass a comparator to the constructor. This chapter sorts lists. The sets chapter sorted strings, which are `Comparable`.
+`TreeSet` also uses natural order by default unless you pass a comparator to its constructor. This chapter focuses on sorting lists, while the sets chapter sorted strings (which already implement `Comparable`).
 
 | | Comparable | Comparator |
 | --- | --- | --- |

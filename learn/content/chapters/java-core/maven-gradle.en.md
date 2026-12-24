@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-`javac` on one file is enough for that file. The moment a second library arrives, the jar path, the version, and the test command have to be written by hand on every machine. A build tool reads a file you commit, downloads the library, compiles the code, and can run tests. You do not paste jars by hand. Where you'll see this in a real job: a new laptop arrives without the old jar folder, and the committed `pom.xml` or `build.gradle` fetches the same library from the same coordinate.
+Running `javac` on a single file works fine when there are no external libraries. As soon as your project needs a library, managing jar paths, versions, and test commands by hand on every machine quickly breaks down. A build tool reads a configuration file you commit to Git, downloads the exact libraries, compiles your code, and runs your tests consistently. Where you'll see this in a real job: a teammate sets up a brand-new laptop with no local jar folder, and the committed `pom.xml` or `build.gradle` automatically fetches the exact same libraries from the same coordinates.
 
 ## Definition
 
-A build tool reads a file you commit. The English term is build tool. That file says which library you need, which version it is, and which plugin runs the tests. The file is the build, not a line a program prints. The tool downloads the library from a store, compiles `src/main/java`, and can run tests in the test phase. Tiny example: `com.example`, `desk`, and `1.0` are one coordinate, and `mvn -B test` runs that project's lifecycle through the tests.
+A build tool is a program that automates compiling, dependency management, and testing by reading a committed build file. That file declares which libraries your project needs, which versions to use, and which plugin runs the tests. The tool downloads libraries from a repository, compiles `src/main/java`, and runs tests during the test step. Tiny example: `com.example`, `desk`, and `1.0` form one dependency coordinate, and `mvn -B test` runs that project's build lifecycle through the test phase.
 
 ## How it works
 
 ### A coordinate is three names
 
-A library address has three parts. `groupId` is the owner name, such as `com.example`. `artifactId` is the library name, such as `desk`. `version` is which edition, such as `1.0`. People also write them as one line, `com.example:desk:1.0`. The version lives in the file so the next run knows which edition it was. A version that stays in a chat and never enters the file lets the next machine pick a different edition.
+Every library in a repository has a three-part address called a coordinate. `groupId` identifies the organization or owner (such as `com.example`), `artifactId` identifies the library name (such as `desk`), and `version` specifies the release (such as `1.0`), often written together as `com.example:desk:1.0`. Keeping the version inside the build file ensures every machine resolves the exact same edition, rather than guessing or picking a different version.
 
-The test library has its own coordinate. `org.junit.jupiter:junit-jupiter:5.11.4` is the JUnit 5 bundle. A `scope` of `test` means the jar is on the test classpath and is not packed into the application jar. Production code can run without this jar. Test code does not compile without it. The scope is written in the file so the tool makes that choice the same way on every machine.
+Test libraries have their own coordinates—for example, `org.junit.jupiter:junit-jupiter:5.11.4` for JUnit 5. Setting its `scope` to `test` places the jar on the test classpath only, keeping it out of the final application jar. Production code runs without it, while test code relies on it to compile and run, and writing the scope in the build file guarantees every machine applies that rule identically.
 
-A jar pasted by hand has no version in the commit, and the next laptop arrives without that file. The tool keeps the jar in a cache, and the next run uses that copy until the version changes.
+Unlike a jar pasted manually into a folder, a build tool downloads each dependency once into a local cache and reuses that cached copy on future runs until the version changes.
 
 ### The Maven lifecycle has fixed names
 
-Maven's file is `pom.xml`. `modelVersion` is `4.0.0`. Convention over configuration means a normal project does not invent its folders. Code lives in `src/main/java`. Tests live in `src/test/java`. `mvn -B test` is the same step on every such project. `-B` is batch mode. Maven does not ask questions and does not send color control characters into the log. The lifecycle is the same one `mvn test` uses.
+Maven uses `pom.xml` (with `modelVersion` `4.0.0`) and follows convention over configuration, meaning standard projects keep source code in `src/main/java` and tests in `src/test/java` without extra setup. Running `mvn -B test` executes the same steps on every Maven project; `-B` enables batch mode so Maven never pauses for interactive input or writes color escape codes into logs.
 
-The phases have an order. `compile` compiles the main code. `test` compiles the tests and runs them. `package` builds the jar after that. The order exists because a test cannot run without compiled classes, and a jar after a failed test should not be the one you ship. `mvn -B test` runs the lifecycle through `test` and stops. It does not `package`. `mvn -B package` also runs the tests, because `package` comes after `test`.
+Maven's lifecycle phases run in a fixed order: `compile` compiles the main code, `test` compiles and runs the tests, and `package` builds the final jar afterward. This order ensures tests cannot run without compiled classes and prevents packaging a jar after failing tests. `mvn -B test` stops right after the `test` phase without building the jar, whereas `mvn -B package` runs `compile`, `test`, and then `package`.
 
-Surefire is the plugin that finds and runs tests during the test phase. This pom pins version `3.5.2`. The pin exists because an old Maven default plugin can skip JUnit 5. The pin fetches the same plugin on every machine. `maven.compiler.release` set to `21` gives the compiler the JDK 21 release, so the class files match this course. Maven Central is already in the super POM, so this `pom.xml` does not repeat the repository.
+Surefire is the Maven plugin that discovers and executes tests during the `test` phase. Pinning version `3.5.2` in `pom.xml` ensures every machine uses a modern plugin that supports JUnit 5, rather than falling back to an older default. Setting `maven.compiler.release` to `21` targets JDK 21 bytecode, and because Maven Central is already configured in Maven's super POM, `pom.xml` does not need to declare it again.
 
 ### Gradle is a task graph
 
-Gradle's file is `build.gradle`. `plugins { id "java" }` applies the Java plugin. The plugin adds the `compileJava`, `test`, and `jar` tasks. A task is one piece of work. The task graph is the set of tasks and the edges that say which task runs first. `gradle test` runs the test task, and also the tasks that must happen before test. A task that no edge reaches does not run. Writing a task does not by itself connect it to the graph.
+Gradle uses `build.gradle`, where `plugins { id "java" }` applies the Java plugin and adds tasks such as `compileJava`, `test`, and `jar`. Each task is a unit of work, and Gradle organizes them into a task graph that defines which tasks must run before others. Running `gradle test` executes `test` along with all prerequisite tasks, while any standalone task not connected to that graph will not run automatically.
 
-`repositories { mavenCentral() }` tells Gradle about that public store. Gradle does not assume Central the way Maven does. Without this block the dependency does not resolve. `testImplementation` puts `junit-jupiter` `5.11.4` on the test classpath. `test { useJUnitPlatform() }` gives the test task the JUnit Platform. Without that line, Gradle's older test worker looks for JUnit 4 and never sees Jupiter `@Test` methods. The line exists because a library on the classpath is not enough. The runner has to be told about the platform.
+Unlike Maven, Gradle does not assume Maven Central by default, so `repositories { mavenCentral() }` is required to resolve dependencies from Central. `testImplementation` places `junit-jupiter` `5.11.4` on the test classpath, and `test { useJUnitPlatform() }` tells Gradle's test task to use the JUnit Platform—without that line, Gradle's older test runner looks for JUnit 4 and skips JUnit 5 `@Test` methods.
 
-Both can use `src/main/java` and `src/test/java`. Maven runs fixed phase names. Gradle runs the graph the plugin connected, and it can skip a task whose inputs did not change. That is a speed difference. Maven runs the phase whose name you give.
+Both tools support the same `src/main/java` and `src/test/java` layout. Maven executes fixed lifecycle phases in order, while Gradle executes its task graph and can skip tasks whose inputs have not changed, which often makes incremental builds faster.
 
 | | Maven | Gradle |
 | --- | --- | --- |

@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-Har field khula ho to desk, receipt, aur koi bhi helper balance likh sakte hain. `private` ne yeh ek file ke andar roka. Asli program kai files hota hai. Folder agla boundary hai. `campus` ki type `library` ke package-only field ko nahi padhe. Doosre folder ki subclass ko ek protected hook chahiye ho sakta hai. Interviewer chaar level chahta hai. Woh yeh rule bhi chahta hai ki package ka naam folder hai. Asli job mein card type ko doosre packages construct kar sakein. Note count apne package ke andar rahe.
+Agar har field khula chhod diya jaaye, toh desk, receipt printer, aur koi bhi helper balance ko badal sakta hai. `private` ne yeh dikkat ek file ke andar rok di, lekin ek asli program kai files aur folders mein faila hota hai. Package uske baad ki boundary hoti hai: `campus` package ki kisi class ko `library` package ke package-only field ko padhne ki permission nahi honi chahiye, jabki doosre folder ki subclass ko ek `protected` hook ki zaroorat pad sakti hai. Interview mein aapse yeh chaaron access levels pooche jaate hain, aur yeh rule bhi ki package ka naam hi uske folder ka path hota hai. Asli job mein aap aisi card class banayenge jise doosre packages construct kar sakein, lekin uska internal note count apne hi package ke andar secure rahe.
 
 ## Definition
 
-Package woh folder hai jisme type rehti hai. Naam dots se likha hota hai. Access modifiers faisla karte hain kaun si doosri types field ya method use kar sakti hain. Chaar level hain: `public`, `protected`, koi modifier nahi, ya `private`.
+Package woh folder hota hai jisme aapki class ya type rakhi hoti hai, aur iska naam dots ke saath likha jata hai. Access modifiers yeh decide karte hain ki kaun si doosri types kisi field ya method ko use kar sakti hain. Java mein chaar access levels hote hain: `public`, `protected`, koi modifier nahi (package-private), aur `private`.
 
-Chhota example: package `campus` mein usi package ki doosri class `card.balance` ko `80` print karti hai. `secret` sirf `Wallet` padh sakta hai.
+Chhota example: `campus` package ke andar usi package ki doosri class `card.balance` ko `80` print kar sakti hai, lekin `secret` sirf `Wallet` khud padh sakta hai.
 
 ## How it works
 
 ### Naam hi folder hai
 
-Pehli line `package campus;` ka matlab file `campus` naam ke folder mein hai. Public type ka poora naam `campus.AccessDesk` hai. Gehra naam `package campus.library;` folders `campus/library` hai. Dots folders hain, sajaawat nahi. File galat folder mein ho to compile nahi hoti. Jo class `public` hai, uska naam file se milna chahiye. Yeh aap pehle se karte ho. Usi file ki baaki classes `public` nahi hoti. Woh sirf package ke andar dikhti hain.
+Pehli line `package campus;` ka matlab hai ki yeh file `campus` naam ke folder mein rakhi hai, aur is public type ka poora naam `campus.AccessDesk` hai. Isi tarah `package campus.library;` ka matlab `campus/library` folders hote hain—yeh dots sirf sajaawat ke liye nahi hote, balki har dot ek subfolder batata hai. Agar file galat folder mein rakhi ho, toh code compile nahi hota. Jo class `public` hai, uska naam file ke naam se milna zaroori hai, aur usi file ki baaki classes bina `public` ke likhi jaati hain taaki woh sirf usi package ke andar dikhein.
 
-Ab tak aap unnamed package mein the. Woh files jinki `package` line nahi. Woh bhi asli package hai, bina naam ka. Bade program ke liye yeh buri jagah hai, kyunki har type use share karti hai. Folder ka naam do jab type dhoondhi jaani ho.
+Ab tak aap unnamed package mein kaam kar rahe the, jahan woh files jaati hain jinke upar koi `package` line nahi hoti. Woh bhi ek asli package hai, bas bina naam ka, lekin bade program ke liye yeh acchi jagah nahi hai kyunki har type use share karti hai. Jab aapki class ko alag-alag jagah se dhoondha jana ho, toh use ek sahi package folder mein rakhein.
 
 ### Chaar darwaze
 
-`private` sirf class hai. `Staff` `Wallet` ko extend karti hai aur phir bhi `secret` nahi padh sakti. `Wallet` ki public method padh sakti hai. Woh text return karti hai. Yahi encapsulation wala chapter hai, ab chaar level mein se ek.
+`private` ka matlab hai sirf wahi class. `Staff` class `Wallet` ko extend karti hai, phir bhi woh `secret` nahi padh sakti, isliye `Wallet` ka ek `public` method hi us text ko return karta hai. Yahi baat humne encapsulation chapter mein padhi thi, jo ab in chaar levels mein sabse strict level hai.
 
-Koi modifier nahi, package access hai. Log ise default access bhi kehte hain. Iske liye keyword `default` nahi hai. Aap sirf `int balance;` likhte ho. `campus` ki har type ise padh sakti hai, `AccessDesk` aur `Staff` samet. Doosre package ki type nahi padh sakti. Is chapter ka chaltaa hua proof same package hai, kyunki har program ek file aur ek package hai. Doosre package wala use compile nahi hota. Use "theek" karne ke liye field public mat banao. Jab doosre package ko number sach mein chahiye, fix public method hai.
+Koi modifier na lagana package access kehlata hai, jise log default access bhi kehte hain—halanki iske liye `default` keyword nahi likha jata. Aap bas `int balance;` likhte hain, aur `campus` package ki har type (`AccessDesk` aur `Staff` samet) ise padh sakti hai, jabki doosre package ki class nahi padh sakti. Is chapter ke runnable programs ek hi file aur ek hi package mein hain isliye yeh proof same package ka hai; doosre package se `balance` padhne ki koshish compile nahi hogi. Is error ko "theek" karne ke liye field ko kabhi `public` mat banaiye—agar doosre package ko sach mein woh number chahiye, toh ek `public` method banaiye.
 
-`protected` package access hai aur subclasses. `Staff` `marks` ko `marksFromChild` se padhti hai chahe `marks` `Wallet` pe declare ho. Doosre package ki subclass bhi `marks` padh sakti. Doosre package ki woh class jo `Wallet` extend na kare, nahi padh sakti. Same package mein sibling `AccessDesk` bhi `marks` padh sakti hai, kyunki protected mein package shamil hai. Yeh mat suno ki "protected ka matlab sirf subclasses". Package bhi hai.
+`protected` ka matlab hai package access aur saath mein subclasses. `Staff` `marksFromChild` ke zariye `marks` ko padh sakti hai kyunki woh `Wallet` ki subclass hai, aur agar koi subclass doosre package mein hoti toh woh bhi `marks` padh sakti thi. Doosre package ki aisi class jo `Wallet` ko extend na kare, ise nahi padh sakti, lekin usi package ki sibling class `AccessDesk` `marks` padh sakti hai kyunki `protected` mein poora current package shamil hota hai. Yeh galti mat kariyega ki "`protected` ka matlab sirf subclasses hota hai"—isme apna package bhi aata hai.
 
-`public` har package hai. `label` aur yahan ke constructors public hain taaki jo caller type ko dekh sake, call kar sake. Public class woh type hai jise doosre packages naam le sakein. Bina modifier wali class sirf apne package mein dikhti hai. Doosra package `Wallet` ka naam hi nahi le sakta, chahe uspe public method ho. Class ka level aur member ka level do check hain. Dono khule hone chahiye.
+`public` ka darwaza har package ke liye khula hota hai. Yahan `label` aur constructors `public` hain taaki jo bhi caller class ko dekh sake, woh inhe call kar sake. Dhyaan rakhein ki class ka apna level aur member ka level do alag checks hote hain: `public` class ko doosre packages naam le kar use kar sakte hain, jabki bina modifier wali class sirf apne package mein dikhti hai. Agar `Wallet` `public` na ho, toh doosra package `Wallet` ka naam hi nahi le sakta, chahe uske andar ka method `public` hi kyun na ho.
 
 | | public | protected | koi modifier nahi | private |
 | --- | --- | --- | --- | --- |
@@ -43,9 +43,9 @@ Koi modifier nahi, package access hai. Log ise default access bhi kehte hain. Is
 | Speed ya memory | Extra cost nahi | Extra cost nahi | Extra cost nahi | Extra cost nahi |
 | Common pitfall | Field public karke door ki class ko cheat dena | Sochna ki package ke bahar non-subclass padh lega | Doosre folder se dikhne ki ummeed | Subclass se dikhne ki ummeed |
 
-Aap kaun sa chuno? Notes ya secret wala field `private` hai. Action jo doosra package call kare, `public` type pe `public` hai. Package access un types ke liye hai jo folder pehle se share karti hon. `protected` child ke liye rare hook hai, naram public nahi.
+Aapko kaun sa chunna chahiye? Notes ya secret rakhne wale fields ko `private` rakhein, aur jo actions doosre packages ko call karne hon unhe ek `public` class par `public` banayein. Package access un helper classes ke liye rakhein jo ek hi folder mein kaam karti hain, aur `protected` ko sirf kisi subclass ke liye rare hook ki tarah use karein, na ki naram `public` samajh kar.
 
-Library card ke fields private the. Methods pe koi modifier nahi tha. Matlab "yeh package". Woh kaafi tha jab har class ek unnamed file mein thi. Jaise hi doosra package slip print kare, `slip` public honi chahiye aur card ki class public. `titles` private rehta hai.
+Library card ke example mein fields `private` the aur methods par koi modifier nahi tha, yani woh sirf usi package ke liye the. Jab tak sab kuch ek unnamed file mein tha, tab tak yeh kaafi tha, lekin jaise hi doosra package slip print karega, `slip` method aur card class dono ko `public` banana hoga, jabki `titles` `private` hi rahega.
 
 ## Example
 

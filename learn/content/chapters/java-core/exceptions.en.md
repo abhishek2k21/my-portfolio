@@ -9,23 +9,23 @@ template: concept
 
 ## Why it matters
 
-A fee method that returns `-1` for a bad amount forces every caller to remember the magic number. One caller will add that `-1` into a total. A thrown failure cannot be added by accident. The caller either handles it, or the program stops at a named point. Interviewers want checked versus unchecked. They want `throw` and `throws`, a small type of your own, and `finally` or try-with-resources so a resource still closes. Where you'll see this in a real job: a payment call refuses a negative amount with a named failure. It does not use a sentinel the next line might sum.
+A fee method that returns `-1` for a bad amount forces every caller to remember that magic number, and sooner or later someone will accidentally add `-1` into a total. A thrown failure cannot be added into a sum by mistake: the caller must either handle it explicitly, or the program stops at a named point. Interviewers expect you to know checked versus unchecked exceptions, `throw` and `throws`, custom exception classes, and `finally` or try-with-resources so resources still close. Where you'll see this in a real job: a payment method rejects a negative amount with a named failure instead of returning a sentinel value that the next line might sum.
 
 ## Definition
 
-An exception is an object that says this operation failed. That is the English name for this object. `throw` sends it. `try` watches a block. `catch` handles one type. `finally` runs after, whether the try succeeded or the catch ran.
+An exception is an object that signals an operation failed. `throw` sends that object, `try` watches a block of code, `catch` handles a specific exception type, and `finally` runs afterward whether the `try` succeeded or the `catch` ran.
 
-Tiny example: `pay(-5)` throws `BadFee`. The catch prints `negative`. `finally` prints `done`.
+Tiny example: `pay(-5)` throws `BadFee`, the `catch` block prints `negative`, and `finally` prints `done`.
 
 ## How it works
 
 ### throw and the two families
 
-`throw new BadFee("negative")` creates the object and leaves the method immediately. Later lines in that method do not run. `BadFee extends Exception`, so it is checked. The method must say `throws BadFee`. The caller must catch it or declare `throws` too. The compiler enforces that. Forgetting it does not compile. That is the point of checked: a failure the caller is not allowed to ignore by silence.
+Executing `throw new BadFee("negative")` creates the exception object and exits the method immediately, skipping any remaining lines in that method. Because `BadFee extends Exception`, it is a checked exception: `pay` must declare `throws BadFee`, and every caller must either catch it or declare `throws` too. The compiler enforces that rule and refuses to compile if you forget it, because a checked exception represents a failure the caller is not allowed to ignore silently.
 
-`BadSlot extends RuntimeException`, so it is unchecked. `at` does not say `throws`. The caller may catch it. The compiler does not force the catch. Unchecked is for a broken use of your own method, such as an index past the end. The bug should be fixed there, not handled on every line. Checked is for a failure a careful caller must face, such as a negative fee. That is bad input, not a bug in the loop.
+`BadSlot extends RuntimeException`, making it an unchecked exception. The `at` method does not need `throws`, and while a caller may still catch it, the compiler does not force a `catch`. Unchecked exceptions are meant for broken calls in your own code—such as passing an index past the end—where you should fix the bug rather than wrapping every line in `try`. Checked exceptions are meant for recoverable failures that a careful caller must handle, like bad input such as a negative fee.
 
-Do not catch `Exception` and do nothing. An empty catch swallows the reason. The program continues as if the fee were fine. The programs print `getMessage()`. That is the smallest honest handler. A real desk might record the message. It does not throw the message away.
+Never catch `Exception` and leave the block empty. An empty `catch` swallows the reason for the failure and lets the program continue as if the fee were valid. Our examples print `getMessage()` as the smallest honest handler, while a real service would log or report that message instead of throwing it away.
 
 | | checked | unchecked |
 | --- | --- | --- |
@@ -35,15 +35,15 @@ Do not catch `Exception` and do nothing. An empty catch swallows the reason. The
 | Performance or memory | An object, only on the failure path | An object, only on the failure path |
 | Common pitfall | Declaring `throws Exception` on everything | An empty catch that hides it |
 
-Which one should you pick? A negative fee is checked, because the caller must decide. An index past the shelf is unchecked, because the caller should not have asked. Do not use a checked exception for a programming mistake. Do not use a return code once you have `throw`.
+Which one should you pick? Use a checked exception for a negative fee because the caller must decide how to respond, and use an unchecked exception for an out-of-bounds index because the caller should never have asked for it. Do not use checked exceptions for programming mistakes, and stop using magic return codes once you have `throw`.
 
 ### finally and close
 
-`finally` runs after the try. It also runs after the catch, if a catch ran. `FeeCheck` prints `negative` and then `done`. Use it for a step that must happen either way. Do not use it to return a second answer. A `return` inside `finally` hides the real result. These programs do not return from `finally`.
+The `finally` block runs after `try` completes, and it also runs after `catch` if an exception was caught. In `FeeCheck`, it prints `negative` and then `done`. Use `finally` for cleanup or logging that must happen either way, never to return a second value—putting `return` inside `finally` silently overwrites the real result from `try` or `catch`.
 
-Try-with-resources is the form for a value that must close. `try (Gate gate = new Gate())` calls `gate.close()` when the block ends. That includes when the block throws. `Gate implements AutoCloseable`. That is the interface from the interfaces chapter. `close` prints `closed`. You do not write a `finally` that only calls `close`. The language does. `close` on `AutoCloseable` is allowed to throw a checked exception. This `close` does not, so the try needs no catch. A later file chapter will close real files this way. This chapter closes a gate so the idea is visible without a disk.
+Try-with-resources is the cleaner form for any resource that must be closed. Writing `try (Gate gate = new Gate())` automatically calls `gate.close()` when the block ends, even if the block throws an exception. `Gate` implements `AutoCloseable` (from the interfaces chapter), so Java handles closing it without you writing a `finally` block just for `close()`. While `AutoCloseable.close()` is allowed to throw a checked exception, this `Gate.close()` does not, so the `try` needs no `catch`. The file I/O chapter will close real files the exact same way; here we close a `Gate` so you can see the mechanism without touching a disk.
 
-The library card returned `false` for a full shelf. That is still a fair choice when no is an ordinary answer. Use `throw` when continuing would be a lie, such as paying a negative fee. Do not wrap every `if` in try. A false return that the caller checks is not a swallowed exception. An empty catch is.
+Remember that the library card returned `false` when a shelf was full, which is still the right choice when "no" is an ordinary answer. Use `throw` when continuing would be a lie—such as accepting a negative fee—and do not wrap every `if` in a `try` block. Returning `false` for a normal check is honest; swallowing an exception in an empty `catch` is not.
 
 ## Example
 

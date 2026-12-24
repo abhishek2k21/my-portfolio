@@ -9,33 +9,33 @@ template: concept
 
 ## Why it matters
 
-A query written with `\n` and escaped quotes is hard to read. It is also easy to miscount. A text block is a string that keeps the line breaks you can see. Interviewers want the three quotes. They want which indent is removed. They want why the block is not a slot for the user's name. Where you'll see this in a real job: a two-line select prints `select name` and `from card`, with no leading spaces.
+Writing a multi-line query with `\n` and escaped quotes is hard to read and easy to miscount. A text block lets you write a multi-line `String` with the exact line breaks visible in your source code. Interviewers often ask about the triple-quote syntax, how incidental indentation is stripped, and why a text block is not an interpolation template for user input. Where you'll see this in a real job: writing a two-line SQL query (`select name` and `from card`) cleanly without leading spaces.
 
 ## Definition
 
-A text block starts with `"""` and a newline. It ends at `"""`. The content is a `String`. The indent shared by every content line is removed. When the closing delimiter sits on that same indent, the shared indent is incidental. A runtime value is still joined from outside. The block is not a format string. It is not a query builder.
+A text block starts with `"""` followed by a newline and ends with `"""`, producing an ordinary `String`. Any indentation shared by every content line and the closing `"""` is incidental and removed automatically, while runtime values must still be joined from outside because a text block is not a template or format string.
 
-Tiny example: the content lines are `select name` and `from card`. `print` shows those two lines.
+Tiny example: a block with `select name` and `from card` prints those two lines cleanly when passed to `print`.
 
 ## How it works
 
 ### The margin that goes away
 
-The opening `"""` must be followed by a line break. Content starts on the next line. In the sample both content lines are indented by the same spaces. The closing `"""` sits on that same indent. That is the indent of the method body. The shared indent is incidental. It is removed. The printed lines have no leading spaces. The call is `System.out.print`. It is not `println`. The only trailing newline is the one the block itself ends with. The expected output is two lines. There is no extra blank line from a second println.
+The opening `"""` must be followed by a line break, with the content starting on the next line. In our example, both content lines and the closing `"""` sit at the same indentation inside `main`, so that shared incidental margin is stripped and the printed lines have no leading spaces. Notice the code uses `System.out.print` instead of `println`, because the block already ends with a trailing newline before the closing `"""`.
 
-A line indented past the closing delimiter keeps the extra spaces. If `from card` sat four spaces to the right of `select name`, those four would remain. The sample lines both lines up with the closing quotes. Both lose the same margin. Do not mix tabs and spaces in that margin. The count will not match. A space will remain.
+Any line indented further to the right than the closing delimiter keeps its extra spaces—if `from card` sat four spaces past `select name`, those four spaces would remain. Keep spaces consistent and never mix tabs and spaces in that margin.
 
-The result is an ordinary `String`. You can pass it to a method that takes a `String`. `length` counts the characters that remain, including the newline between the lines. The sample prints the text. It does not print the length. The lines are what you need to see.
+The result is a regular `String`, so `length()` counts the remaining characters including the newline between lines.
 
 ### Not a template
 
-A text block does not interpolate. `$name` is characters. `{name}` is characters. Neither one is Meera's name. When you need a value, concatenate it from outside. Or use a method you already trust. Do not paste a name the student typed into the block to build SQL. A quote inside the name changes the query. The sample query has no input. It is a fixed string.
+Text blocks do not interpolate variables: `$name` and `{name}` are treated as literal characters, not Meera's name. If you need a runtime value, concatenate or pass it from outside—and never paste raw user input into an SQL text block, because a quote in the input can break or alter the query.
 
-Escape sequences still apply. `\"` is a quote. A line that ends in `\` continues. You need these less often when the point of the block is to escape less. The JSON object `{"name":"Meera"}` fits on one content line. `print` shows that object, plus the block's own trailing newline. There is no extra indent.
+Standard escape sequences like `\"` or line-continuation `\` still work when needed, though you rarely need them. In `JsonBlock`, `{"name":"Meera"}` fits cleanly on one line without escaping the inner quotes.
 
-A text block is not a file. The file chapter writes bytes to disk. A block is source code that becomes a string when the class loads. Changing the query means changing the program. A note the user saves belongs in `Files.writeString`. It is not a new text block for every note.
+A text block is source code compiled into a `String`, not a file on disk. Changing it requires recompiling, whereas user notes that need to be saved belong in `Files.writeString`.
 
-The position of the opening delimiter does not set the margin. The closing delimiter does, together with the least-indented content line. Put the closing `"""` on the indent you want removed. Put it in column 0 and the body indent stays in the string. That is a common surprise. The samples put the closer at the same indent as the content.
+Finally, remember that the closing `"""` (along with the least-indented content line) determines how much indentation is stripped. If you place the closing `"""` at column 0, the method body's indentation stays inside the string—which is why our samples align the closing `"""` with the content.
 
 | | text block | escaped string | file |
 | --- | --- | --- | --- |

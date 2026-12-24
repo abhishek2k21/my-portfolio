@@ -10,29 +10,29 @@ template: concept
 
 ## Why it matters
 
-`get(0)` pehla element maangta hai, par `0` yeh nahi kehta ki aap pehla chahte ho. `get(size() - 1)` aakhri maangta hai, aur khali list pe `size() - 1` minus one ban jaata hai. Java 21 ne in dono siron ka naam diya, aur `reversed` ulta order ek view se dikhata hai. Asli job mein naam ki list Meera se shuru hoti hai aur Asha pe khatam hoti hai, aur pehla, aakhri, aur ulta pehla teen seedhe calls hain.
+`get(0)` se pehla element milta hai, par `0` dekh kar turant yeh nahi samajh aata ki aap pehla element chahte ho. Isi tarah `get(size() - 1)` aakhri element maangta hai, aur khaali list par `size() - 1` `-1` ban jaata hai. Java 21 ne dono siron ko saaf naam diye, aur `reversed()` diya jo bina copy banaye ulta order ek view ke zariye dikhata hai. Asli job mein agar naam ki list Meera se shuru ho kar Asha par khatam hoti hai, to pehla, aakhri, aur reversed ka pehla element teen seedhi calls se mil jaate hain.
 
 ## Definition
 
-Sequenced collection woh collection hai jiska pehla element, aakhri element, aur ulta order ek shared tarike se milta hai. English mein ise sequenced collection kehte hain. `List` is interface ko extend karti hai, aur yeh Java 21 ka final tool hai. Khali list pe `getFirst` exception deta hai, `null` nahi. Chhota example: list pehle `Meera` rakhti hai aur phir `Asha`. `getFirst` `Meera` deta hai, `getLast` `Asha` deta hai, aur `reversed().getFirst()` bhi `Asha` deta hai.
+Sequenced collection aisa collection hai jisme pehla element, aakhri element, aur ulta order paane ka ek common tarika milta hai. English mein ise sequenced collection kehte hain. `List` is interface ko extend karta hai, aur yeh Java 21 mein final hua. Khaali list par `getFirst()` `null` return karne ke bajay exception throw karta hai. Chhota example: agar list mein pehle `Meera` aur phir `Asha` hai, to `getFirst()` `Meera` deta hai, `getLast()` `Asha` deta hai, aur `reversed().getFirst()` bhi `Asha` deta hai.
 
 ## How it works
 
-### Naam index se seedha hai
+### Naam index se zyada seedha hai
 
-`get(0)` ArrayList pe pehla element hai, kyunki index zero se shuru hota hai. Padhne wale ko yaad rakhna padta hai ki zero pehla hai. `getFirst` wahi element maangta hai aur naam mein pehla likha hai. `getLast` aakhri element maangta hai. `get(size() - 1)` wahi element tab deta hai jab list khali na ho. Khali list pe `size() - 1` `-1` hai, aur `get(-1)` `IndexOutOfBoundsException` phenkta hai. `getFirst` aur `getLast` khali list pe `NoSuchElementException` phenkte hain. Dono girte hain. Farq yeh hai ki sequenced naam khali list ko out-of-range index ki tarah nahi likhta. Woh kehta hai ki element hai hi nahi.
+`ArrayList` par `get(0)` pehla element deta hai kyunki index zero se shuru hota hai, isliye padhne wale ko yaad rakhna padta hai ki `0` ka matlab pehla hai. `getFirst()` wahi element seedha naam se maangta hai, aur `getLast()` bina kisi index calculation ke aakhri element deta hai. `get(size() - 1)` likhne par khaali list mein index `-1` ban jaata hai, jisse `IndexOutOfBoundsException` aati hai, jabki `getFirst()` aur `getLast()` khaali list par `NoSuchElementException` dete hain—yani yeh batate hain ki element maujood hi nahi hai.
 
-`get(0)` aur `getFirst` ArrayList pe ek hi element dete hain jab list mein naam ho. Farak padhne wale ke liye hai aur khali list ki exception ka hai. `size() - 1` likhne mein ek off-by-one chhup sakta hai, kyunki aakhri index length se ek kam hota hai. `getLast` woh hisaab method ke andar rakhta hai. Aap length khud nahi ghatate. `reversed` ke saath `getFirst` aakhri element ka naam ban jaata hai, bina index ke. Yahi teen lines ka reason hai.
+Jab list mein elements hon to `get(0)` aur `getFirst()` `ArrayList` par ek hi result dete hain, par `size() - 1` likhte waqt off-by-one galti hone ka chance rehta hai kyunki aakhri index size se ek kam hota hai. `getLast()` woh calculation method ke andar hi sambhal leta hai, aur `reversed().getFirst()` bina index likhe aakhri element padhne ka saaf tarika ban jaata hai.
 
-Is page ki list khali nahi hai. Usme `Meera` hai, phir `Asha`. Pehli line `Meera` hai. Doosri line `Asha` hai. Teesri line bhi `Asha` hai, kyunki woh reversed view ka pehla element hai. Original list ka order nahi badla. View use peeche se padhta hai.
+Is page ki list khaali nahi hai; usme pehle `Meera` aur phir `Asha` hai. Pehli line `Meera` print hoti hai, doosri `Asha`, aur teesri bhi `Asha` kyunki woh reversed view ka pehla element hai. Original list ka order nahi badalta—view bas use peeche se padhta hai.
 
 ### reversed copy nahi hai
 
-`reversed` naya list nahi banata jisme elements copy hon. Woh view hai. View ka pehla original ka aakhri hai, isliye `Asha` aata hai. View ka aakhri original ka pehla hai, isliye doosra program `Meera` print karta hai. Original list ab bhi `Meera` phir `Asha` hai. View usi elements ko ulta dikhata hai.
+`reversed()` elements ko copy karke nayi list nahi banata, balki ek view return karta hai. View ka pehla element original ka aakhri element (`Asha`) hota hai, aur view ka aakhri element original ka pehla element (`Meera`) hota hai, jo doosra program print karta hai. Original list ab bhi `Meera` aur phir `Asha` hi rehti hai.
 
-View mein likhoge to original list badalti hai, kyunki elements wahi hain. `add` view pe original ke doosre sir pe lagta hai. Yeh pitfall hai. Is page ke programs view mein likhte nahi. Woh sirf padhte hain, taaki teen lines `Meera`, `Asha`, aur `Asha` rahein aur doosra program `Meera` rahe.
+Kyunki yeh ek view hai, iske zariye koi change karne par original list bhi badal jaati hai—jaise view par `add()` call karne se element original list ke doosre end par jud jaata hai. Yeh ek common pitfall hai jiska dhyan rakhna chahiye. Is page ke programs view mein kuch likhte nahi, sirf padhte hain, isliye pehle program ka output `Meera`, `Asha`, `Asha` aur doosre ka `Meera` rehta hai.
 
-ArrayList pe `getFirst` seedha index zero hai aur `getLast` seedha aakhri index hai. Dono ek step hain. `reversed` copy nahi karta, isliye doosri list ki memory nahi lagti. Ek loop jo naya list bhare har element copy karta hai. LinkedList pe `get(size() - 1)` aakhri tak chalta hai, jabki `getLast` tail use karta hai. Sequenced naam list ko woh sasta sira use karne deta hai jo uske paas pehle se hai. Yahan "sasta" index ki walk ke against hai, kisi method call ke against nahi. Program ArrayList use karta hai, isliye dono sire seedhe hain.
+`ArrayList` par `getFirst()` seedha index `0` aur `getLast()` seedha aakhri index ek step mein padhta hai, aur `reversed()` nayi list ki memory kharch nahi karta. `LinkedList` par `get(size() - 1)` ko list mein traverse karna padta hai, jabki `getLast()` seedha tail node ka use karta hai. Named methods hone se har list implementation apna sabse tez tarika use kar sakti hai. Hamare example mein `ArrayList` hai, isliye dono ends par access seedha hota hai.
 
 | | `getFirst`, `getLast`, `reversed` | `get(0)`, `get(size() - 1)`, copy |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ ArrayList pe `getFirst` seedha index zero hai aur `getLast` seedha aakhri index 
 | Speed ya memory | ArrayList pe dono sire seedhe. View copy nahi karta. LinkedList ka `getLast` tail hai | `size() - 1` LinkedList pe walk hai. Copy doosri list hai |
 | Common pitfall | Khali list pe `NoSuchElementException`, ya view mein likh kar original badalna | Khali list pe `get(-1)`, ya copy ko view samajhna |
 
-Kaun sa chunoon? Java 21 pe sequenced naam chuno, kyunki pehla aur aakhri index ka hisaab nahi maangte aur `reversed` copy nahi karta. Purana JDK ho to index chuno, kyunki `getFirst` usme hai hi nahi.
+Kaun sa use karein? Java 21 par sequenced methods chuno, kyunki `getFirst()` aur `getLast()` mein index calculation nahi karni padti aur `reversed()` copy nahi banata. Purane JDK par index hi use karna hoga, kyunki wahan `getFirst()` maujood nahi hai.
 
 ## Example
 

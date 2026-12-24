@@ -9,31 +9,33 @@ template: concept
 
 ## Why it matters
 
-A note that lives only in a variable dies when the program ends. A log has to sit on disk so the next run can read it. `java.nio.file` is the current way. A `Path` names the file, and `Files` reads and writes it. Interviewers want `Path` and `Files` for a short text file, not a hand-built `FileInputStream`. They want the reader closed. Where you'll see this in a real job: a one-line slip written to `note.txt`, then two student names read back one line at a time.
+Data that lives only in a variable disappears the moment the program ends, whereas a log stored on disk stays available for the next run. `java.nio.file` is the modern way to work with files in Java: a `Path` names the location, and `Files` reads and writes the data. Interviewers expect you to reach for `Path` and `Files` for small text files—rather than hand-building a `FileInputStream`—and to make sure every reader is closed properly. Where you'll see this in a real job: writing a short slip to `note.txt` and reading a list of student names back one line at a time.
 
 ## Definition
 
-A `Path` is a name for a file or a directory. It is not the file's bytes. `Files.writeString` and `Files.readString` copy a whole small text in one call. `Files.newBufferedReader` opens a `BufferedReader` that returns one line per `readLine`. The reader goes in try-with-resources so `close` runs when the block ends. This is file I/O. Tiny example: write `hello` to `note.txt` and read it back. The print is `hello`.
+A `Path` is a reference to a file or directory location, not the bytes inside it. `Files.writeString` and `Files.readString` write or read an entire small text file in a single call, while `Files.newBufferedReader` opens a `BufferedReader` that returns one line per `readLine` call. Wrapping that reader in try-with-resources ensures `close` runs automatically when the block finishes. Together, these operations are file I/O.
+
+Tiny example: write `hello` to `note.txt` and read it back, printing `hello`.
 
 ## How it works
 
 ### A path and the whole text
 
-`Path.of("note.txt")` is a path relative to the working directory. The site runs each program in its own temp directory. This file is created there. It does not touch your project. `Files.writeString(note, "hello")` creates the file if it is missing. It replaces the contents if the file exists. `Files.readString(note)` returns the whole text. Printing it prints `hello`. There is no extra newline in that string. The line you see is exactly the word you wrote.
+`Path.of("note.txt")` creates a path relative to the current working directory. Because this site runs each program in its own temporary folder, the file is created there without touching your project. Calling `Files.writeString(note, "hello")` creates the file if it does not exist or overwrites its contents if it does, and `Files.readString(note)` returns that exact text with no extra newline added.
 
-These methods throw `IOException`. It is checked. `main` declares `throws Exception`. That is allowed here because the sample's job is the file, not a new catch. A real service would catch and record the failure. The exceptions chapter already taught `throw`, `throws`, and try-with-resources.
+These `Files` methods throw `IOException`, which is a checked exception. In our examples, `main` declares `throws Exception` so we can focus on the file operations rather than adding a `try-catch` block, whereas a real service would catch and log the failure. You already saw how `throw`, `throws`, and try-with-resources work in the exceptions chapter.
 
-`Path` is not `java.io.File`. `File` is the older type. New code uses `Path`. A path can be absolute. This sample stays relative so the temp directory is the only place that changes. Do not hard-code a machine-specific folder in a program whose output must match.
+Keep in mind that `Path` replaces the older `java.io.File` class for new code. A `Path` can be absolute or relative, and our samples stick to relative paths so they work inside any temporary directory without hard-coding a machine-specific folder.
 
 ### One line at a time
 
-`Files.writeString` with `"Meera\nRahul\n"` stores two lines. `Files.newBufferedReader(note)` opens a reader for that path. Inside `try (BufferedReader reader = ...)`, `readLine` returns the text of one line without the newline. The first call is Meera. The second is Rahul. A third call returns null. That means no more lines. The sample stops at two. It does not print null.
+Calling `Files.writeString` with `"Meera\nRahul\n"` writes two lines to disk, and `Files.newBufferedReader(note)` opens a reader for that path. Inside `try (BufferedReader reader = ...)`, each `readLine()` call returns one line without its trailing newline: the first call returns `"Meera"`, the second returns `"Rahul"`, and a third call would return `null` to signal the end of the file. Our sample stops after two calls so it never prints `null`.
 
-The try-with-resources form is the one from the exceptions chapter. When the block ends, `close` runs. You do not write a `finally` that only closes. `BufferedReader` implements `AutoCloseable`. Closing also closes the file channel under it. Leaving a reader open in a loop that runs all day is how a service runs out of handles.
+The try-with-resources block comes straight from the exceptions chapter: `BufferedReader` implements `AutoCloseable`, so `close()` runs automatically when the block exits and closes the underlying file handle—no manual `finally` block required. Forgetting to close readers inside a long-running loop is a classic way for a service to run out of file handles.
 
-`readLine` is not `Files.readString`. The whole-string call is right for a short note. The reader is right when the file may be long, or when you want to stop after a few lines. `Files.lines` returns a stream of lines. Streams already have a chapter. This chapter uses the reader so the close is visible in the code you read.
+Choose between `readString` and `BufferedReader` based on the file size and how you process it: `readString` is ideal for a short note, while `BufferedReader` fits long logs or cases where you want to stop after a few lines. `Files.lines` also returns a stream of lines (covered in the streams chapter), but we use `BufferedReader` here so the resource closing is explicit.
 
-Do not read and write the same path in a way that depends on a half-written line. This sample writes first, then reads. The write method returns when the bytes are handed to the file. For a teaching program that is enough. A production log would also think about flush, and about two processes writing at once. That is beyond this chapter.
+Avoid reading and writing the same file in a way that depends on half-written lines. Here we finish writing first and then read, which is plenty for a teaching program; production logs also think about flushing and concurrent writers, which are beyond this chapter.
 
 | | Path | writeString / readString | BufferedReader |
 | --- | --- | --- | --- |
@@ -43,9 +45,9 @@ Do not read and write the same path in a way that depends on a half-written line
 | Performance or memory | Tiny, just the name | The whole file in one string | A buffer, one line at a time |
 | Common pitfall | Thinking the Path holds the bytes | Using it for a huge log | Forgetting to close, or printing the null after the last line |
 
-Name the file with `Path`. A short slip is `writeString` and `readString`. A line-oriented list is a `BufferedReader` in try-with-resources.
+Name the file with `Path`, use `writeString` and `readString` for short slips, and use a `BufferedReader` inside try-with-resources for line-by-line reading.
 
-The charset defaults to UTF-8 for these `Files` methods. The sample uses plain English names, so the bytes and the text match. You do not pass a charset until you must read a file that is not UTF-8.
+By default, these `Files` methods use UTF-8 encoding, which matches plain English text cleanly without needing an explicit charset argument.
 
 ## Example
 

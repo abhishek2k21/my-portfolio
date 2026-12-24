@@ -9,29 +9,29 @@ template: concept
 
 ## Why it matters
 
-`int` null nahi ho sakta, isliye gayab marks aur 0 ek jaise dikhte hain. Fee service ko "abhi amount nahi" kehna ho to object chahiye. `Integer` wahi object hai. Phanda `==` hai. Do variables jo 127 rakhein wahi object ho sakte hain. Jo 128 rakhein, woh nahi. Koi exception nahi aati. Interviewer cache, autoboxing, `parseInt` versus `valueOf`, aur woh null chahta hai jo unbox pe crash kare. Asli job mein marks gayab hota hai. Null store hota hai. Phir use number ki tarah jod diya jata hai.
+`int` kabhi `null` nahi ho sakta, isliye gayab marks aur `0` marks ek jaise dikhte hain. Agar kisi fee service ko batana ho ki "abhi amount nahi hai," toh use ek object chahiye aur `Integer` wahi kaam karta hai. Yahan sabse bada phanda `==` hai: `127` rakhne wale do variables ek hi cached object ho sakte hain, lekin `128` rakhne wale do alag objects hote hain, aur Java koi exception bhi nahi deta. Interview mein aapse cache, autoboxing, `parseInt` versus `valueOf`, aur `null` ko unbox karne par aane wale crash ke baare mein poocha jata hai. Asli job mein agar kisi student ka mark gayab ho aur woh `null` store ho jaaye, toh baad mein use number samajh kar jodne par program crash ho jata hai.
 
 ## Definition
 
-Wrapper woh object hai jo ek primitive rakhta hai. `Integer` ek `int` rakhta hai. Is object ka English naam wrapper hai. Autoboxing compiler ka `int` ko `Integer` banana hai. Unboxing ulta hai. `Integer` null ho sakta hai. `int` null nahi ho sakta.
+Wrapper ek aisa object hota hai jo apne andar ek primitive value rakhta hai, jaise `Integer` ek `int` rakhta hai. English mein is object ko wrapper kehte hain. Jab compiler khud `int` ko `Integer` mein badal deta hai toh use autoboxing kehte hain, aur wapas `int` nikalne ko unboxing kehte hain. `Integer` `null` ho sakta hai, jabki `int` nahi ho sakta.
 
-Chhota example: `Integer a = 127` aur `Integer b = 127` pe `a == b` true hai. Wahi lines 128 pe false hain.
+Chhota example: `Integer a = 127` aur `Integer b = 127` par `a == b` `true` aata hai, lekin wahi lines `128` ke saath `false` deti hain.
 
 ## How it works
 
 ### Boxing aur cache
 
-`Integer a = 127` primitive slot nahi hai. Compiler `Integer.valueOf(127)` likhta hai. `valueOf` hamesha naya object nahi banata. -128 se 127 tak, dono simit, woh cached object deta hai. Program mein har `valueOf(127)` wahi object hai, isliye `==` true hai. `valueOf(128)` har baar naya object banata hai. Do variables jo 128 rakhein do objects hain, isliye `==` false hai. Numbers dono taraf barabar hain. `equals` value pe chalta hai aur dono jodon pe true hai.
+`Integer a = 127` koi primitive slot nahi hai; compiler ise `Integer.valueOf(127)` mein badal deta hai. `-128` se `127` tak (dono shamil), `valueOf` naya object banane ke bajaye ek cached object return karta hai, isliye har `valueOf(127)` ek hi object hota hai aur `==` `true` deta hai. Lekin `valueOf(128)` har baar ek naya object banata hai, isliye `128` wale do variables par `==` `false` ho jata hai, bhale hi dono ki value barabar ho aur `equals` dono mein `true` de.
 
-Cache isliye hai taaki chhote numbers, jo programs baar baar use karte hain, har line pe naya object na hon. Yeh speed ka chunav hai. Yeh vaada nahi ki `==` numbers compare karta hai. Range `Integer` ke liye language ka hissa hai. Ispe bharosa mat karo. Jo reader 127 ko 128 kar de, test true se false ho jaayega. Stack trace nahi aayegi.
+Yeh cache sirf speed aur memory bachane ke liye hai taaki baar-baar use hone wale chhote numbers har line par naya object na banayein. Yeh is baat ki guarantee nahi hai ki `==` numbers compare karta hai. Is cache range par kabhi bharosa mat kariye, kyunki agar koi test `127` se `128` kar de toh `==` wala check bina kisi error ke `true` se `false` ho jayega.
 
-Unboxing doosri disha hai. `int sum = a + 1` object se number nikalta hai, 1 jodta hai, aur primitive rakhta hai. `a` 127 tha, to `sum` 128 hai. Agar `a` null ho, yeh `NullPointerException` throw karta hai. Woh program yahan nahi chalta. Fix arithmetic se pehle `a == null` check karna hai. Ya primitive rakhna jab gayab hona mumkin na ho. `null == null` true hai aur throw nahi karta. Throw unbox hai, null check nahi.
+Unboxing iska ulta hai: `int sum = a + 1` object se number bahar nikalta hai, usme `1` jodta hai, aur ek primitive `int` mein store karta hai. Agar `a` `null` ho, toh yeh line `NullPointerException` throw karti hai (woh program yahan nahi chalaya gaya hai). Iska sahi fix yeh hai ki calculation se pehle `a == null` check karein, ya jab value gayab hona mumkin hi na ho toh `int` hi rakhein. Dhyaan rahe, `null == null` `true` hota hai aur crash nahi karta—crash hamesha unboxing ke waqt hota hai, null check par nahi.
 
 ### parseInt aur valueOf
 
-`Integer.parseInt("86")` primitive `86` return karta hai. Woh box nahi karta. `Integer.valueOf("86")` `Integer` return karta hai. 86 cache ke andar hai, isliye cached object hai. `parseInt` tab jab `int` chahiye hisaab ke liye aur text hona hi chahiye. `valueOf` tab jab object chahiye. Dono `"8a"` pe `NumberFormatException` throw karte hain. Woh failure unchecked hai. Yeh chapter galat text nahi chalata. Jab text insaan se aaye, use pakdo. Woh exceptions wala chapter hai.
+`Integer.parseInt("86")` seedha primitive `86` return karta hai aur koi object nahi banata, jabki `Integer.valueOf("86")` ek `Integer` object return karta hai (jo `86` hone ki wajah se cache se milta hai). Jab aapko hisaab-kitaab ke liye `int` chahiye aur text hona hi chahiye, tab `parseInt` use karein; aur jab aapko object chahiye ho, tab `valueOf` lein. Dono hi `"8a"` jaise galat text par `NumberFormatException` throw karte hain—yeh ek unchecked failure hai jise user ke input par catch karna chahiye, jaisa exceptions chapter mein padha tha.
 
-Objects pe `equals` numbers compare karta hai. `==` objects compare karta hai. Do marks ka check `equals` hona chahiye. `String` wala hi lesson, alag wajah se. Cache `==` ko sahi dikhata hai jab tak number -128 se 127 ke bahar na nikal jaaye.
+Objects par `equals` numbers ko compare karta hai, jabki `==` object references ko. Do marks compare karne ke liye hamesha `equals` use karein—yeh `String` jaisa hi sabak hai, bas yahan cache ki wajah se `-128` se `127` ke beech `==` sahi lagta hai aur uske bahar jaate hi toot jata hai.
 
 | | int | Integer |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Objects pe `equals` numbers compare karta hai. `==` objects compare karta hai. D
 | Speed ya memory | Bits, object nahi | Object, -128 se 127 cache |
 | Common pitfall | "Gayab" nahi dikha sakta | `==` 127 pe true, 128 pe false |
 
-Aap kaun sa chuno? `int` use karo jab tak null ya object na chahiye. Jab `Integer` ho, `equals` se compare karo. Numbers milte hain ya nahi, yeh `==` se mat poochho.
+Aapko kaun sa chunna chahiye? Jab tak `null` ya object ki zaroorat na ho, `int` hi use karein. Jab `Integer` rakhein, toh numbers ko `equals` se compare karein, `==` se nahi.
 
 | | parseInt | valueOf |
 | --- | --- | --- |
@@ -51,9 +51,9 @@ Aap kaun sa chuno? `int` use karo jab tak null ya object na chahiye. Jab `Intege
 | Speed ya memory | Object nahi | -128 se 127 ke andar cache |
 | Common pitfall | Baad mein gayab value unbox karna | Cache ke bahar result pe `==` |
 
-Aap kaun sa chuno? `parseInt` us number ke liye jo jodoge. `valueOf` jab agla holder `Integer` ho. Dono null string nahi lete. Call se pehle check karo.
+Aapko kaun sa chunna chahiye? Jis number ko jodna ya calculate karna ho uske liye `parseInt` lein, aur jab agla variable `Integer` ho tab `valueOf` chunein. Dono mein se koi bhi `null` string nahi leta, isliye call karne se pehle check zaroor karein.
 
-Doosre wrappers yahi shape hain: `Long`, `Double`, `Boolean`. `Double` pe chhote integer wala cache nahi jo `==` ko safe banaye. Har wrapper pe `equals` behtar hai. Programs `Integer` pe rehte hain kyunki wahi cache hai jo poocha jata hai.
+Baaki wrappers jaise `Long`, `Double`, aur `Boolean` bhi aise hi kaam karte hain, bas `Double` mein chhote numbers wala cache nahi hota jahan `==` dhokha de sake. Har wrapper ke liye `equals` hi behtar hai; humne examples `Integer` par rakhe hain kyunki interviews mein isi cache par sabse zyada sawaal aate hain.
 
 ## Example
 

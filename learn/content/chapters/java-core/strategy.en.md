@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-If the discount sits inside one method, a new rule means you open that whole method. The caller cannot swap the rule, because the rule and the price are stuck in one place. Strategy keeps the rule in its own object, so the call stays `apply` and only the reference changes. In an interview, two people can point at this shape without a library. Where you'll see this in a real job: checkout keeps one price call and the discount object changes.
+When discount logic lives inside one method, adding a new rule forces you to open and edit that method every time. Callers cannot swap rules independently because the calculation and the dispatch are tangled together. Strategy puts each rule in its own object behind one interface, so the caller keeps calling `apply` and only the reference changes. Where you'll see this in a real job: a checkout service keeps a single price calculation call while the discount object passed into it changes.
 
 ## Definition
 
-Strategy is a shape where the rule lives in its own class and the caller only calls a method on an interface. The English name is the Strategy pattern. It is not a library, and it is not a new keyword. You already know class, interface, and method. The pattern only says how those pieces sit, so two people can point at one shape with one name.
+Strategy is a design pattern where each interchangeable rule lives in its own class and the caller invokes it through a shared interface. It is not a library or a new keyword—it simply organizes classes, interfaces, and methods so teammates can name the structure clearly.
 
-Tiny example: the price is `100`. `FlatDiscount` subtracts `15` and returns `85`. `NoDiscount` returns the same `100`. The caller holds a `Discount` and calls `apply`. Change the reference. Do not change the method.
+Tiny example: given a price of `100`, `FlatDiscount` subtracts `15` and returns `85`, while `NoDiscount` returns `100` unchanged. The caller holds a `Discount` reference and calls `apply`: you swap the reference without editing the calling method.
 
 ## How it works
 
 ### The rule and the call stay stuck together
 
-If the price method holds an `if` chain, every new discount edits that same method. A flat rule subtracts `15`. No rule returns the price. A third rule puts a third `if` in the same body. The caller has to read the whole body, because the rule and the call are written in one place. A swap means cutting the old line and pasting a new one. The next person who reads the caller finds every rule's history in that method. Strategy keeps the rule in a separate object so that cutting stops. A new rule is a new class. The old class stays where it is.
+If a price method uses an `if` chain, every new discount forces you to edit that same method—one branch for a flat rule, one for no discount, and another for each new promotion. Over time, the caller becomes a history of every rule ever added, and swapping behavior means cutting and pasting inside that method. Strategy isolates each rule in its own class so adding a new rule means creating a new class without touching existing ones.
 
-The `Discount` interface says `apply`. `apply` takes an `int` and returns an `int`. `FlatDiscount` subtracts `15` from the price. `NoDiscount` returns the same price. `main` holds a `Discount` reference. The concrete class shows up only on the `new` line. After that, every call stays `apply`. Change the reference. Do not change the method. Both programs send the same price `100`, so the difference is the object and not the number.
+Here, the `Discount` interface declares `apply(int price)`. `FlatDiscount` returns `price - 15`, while `NoDiscount` returns `price`. In `main`, the concrete class name appears only on the `new` line; every call afterward uses `apply` on the `Discount` reference. Both programs pass `100` so the difference in output comes purely from the swapped object.
 
 ### The compiler sees the slot, and the object picks the body
 
-The interface exists because if `main` is stuck on the type `FlatDiscount`, the program stops compiling the moment you pass a `NoDiscount`. The compiler uses the variable's type to know that an `apply` call is allowed. It does not pick the body. The body comes from the object's class when the program runs. If the object is a `FlatDiscount`, `100 - 15` runs. If the object is a `NoDiscount`, the price comes back. This is an ordinary method call. An `if` chain can be short and easy to read. Do not call this call faster than an `if` chain. Do not call it cheaper either. The reason is not speed. The reason is that a new rule does not open the caller's line.
+If `main` declared its variable as `FlatDiscount`, assigning a `NoDiscount` to it would fail to compile. Typing the variable as the `Discount` interface tells the compiler that `apply` is valid, while the JVM picks which `apply` implementation runs at runtime based on the actual object.
 
-Each rule is a small object. Two rules mean two objects. That extra object is the cost of the swap, not a prize. You write Strategy when the rule is going to change. One fixed calculation is enough as a direct `if`, because a new class only sticks on a name and there is no swap left to do.
+This is ordinary method dispatch, not faster or cheaper than an `if` chain. Each rule requires a small object, which is a trade-off for flexibility rather than a performance win. Use Strategy when rules are expected to change; for a single fixed calculation, a plain `if` is simpler because a separate class adds no value.
 
 ### The minus stays outside the caller
 
-There is no minus inside `main`. The minus lives inside `FlatDiscount.apply`. You can read the caller without opening every rule's body. The first object returns `85`. The second object returns `100`. The price is the same `100`. The rule is different. If an `if` chain appears again inside one class, the name can stay Strategy and the work becomes the old work again. A rule class should hold one rule. The caller writes a concrete name only when it uses `new`. The rest of the code stays on the interface, so the second object can sit in the same variable.
+`main` never writes `price - 15`—that subtraction lives inside `FlatDiscount.apply`, so you can read the caller without inspecting every rule's implementation. Keep each rule in its own class rather than stuffing an `if` chain inside one `Discount` class, which would bring back the original problem.
 
-The second program uses one variable twice. First it holds a `FlatDiscount`. `apply` returns `85`. Then the same variable holds a `NoDiscount`. The `apply` line stays the same and returns `100`. The method was not edited. The reference changed. That is the whole shape.
+In the second program, a single `Discount rule` variable first holds a `FlatDiscount` (printing `85`) and is then reassigned to a `NoDiscount` (printing `100`). The `apply(100)` line never changes—only the object behind the reference changes.
 
 | | Strategy | `if` chain inside the method |
 | --- | --- | --- |

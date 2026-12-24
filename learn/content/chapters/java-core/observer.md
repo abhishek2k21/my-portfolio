@@ -10,31 +10,29 @@ template: concept
 
 ## Why it matters
 
-`drop` agar `mail` aur `sms` ko naam se call kare, to teesra box aate hi wahi method khulna padta hai. Source ko har box ka naam pehle se pata hona chahiye. Observer boxes ki list rakhta hai aur drop unhe batata hai jo join kar chuke hain. Interview mein list aur seedhi calls ka farak poochte hain. Asli job mein ek event do channels ko jaata hai, aur naya channel source ki body nahi kholta.
+Agar `drop()` `mail()` aur `sms()` ko seedha naam se call kare, to teesra channel aane par aapko har baar `drop()` method khol kar edit karna padega. Source ko pehle se har subscriber ka naam jaanna padega. Observer subscribers ki ek list rakhta hai aur event aane par un sab ko notify karta hai jo `join` ho chuke hain. Interview mein list aur direct calls ka farak poochha jaata hai. Asli job mein ek event kai channels ko jaata hai, aur naya channel jodne ke liye event source ko edit nahi karna padta.
 
 ## Definition
 
-Observer woh shape hai jisme source subscribers ki list rakhta hai aur value badalne pe unhe call karta hai. English mein is shape ko Observer kehte hain. Yeh library nahi hai. Source box ka word nahi jaanta. Interface `onDrop` kehta hai, aur source uske alawa kuch nahi maangta. Box khud apna word print karta hai. Chhota example: ek drop pehle `mail` print karta hai aur phir `sms`, kyunki dono boxes usi order mein join hue.
+Observer ek aisa design pattern hai jisme ek source subscribers ki list rakhta hai aur event hone par ek shared interface ke zariye sab ko call karta hai. English mein ise Observer kehte hain, aur yeh koi library nahi hai. Source sirf `Subscriber` interface aur uske `onDrop()` method ko jaanta hai, jabki har subscriber apna kaam khud karta hai. Chhota example: ek `drop()` pehle `mail` aur phir `sms` print karta hai kyunki dono isi order mein join hue the.
 
 ## How it works
 
-### drop list pe chalta hai
+### drop list par chalta hai
 
-`Desk` ek list rakhta hai. `join` us list mein box add karta hai. `drop` list pe loop chalata hai aur har box pe `onDrop` call karta hai. `MailBox` `mail` print karta hai. `SmsBox` `sms` print karta hai. Woh do words `drop` ke andar likhe hi nahi hain. Source sirf itna jaanta hai ki subscriber `onDrop` deta hai. Naya box nayi class hai aur ek `join` hai. `drop` ki body nahi badalti.
+`Desk` ek `List<Subscriber>` rakhta hai, `join(Subscriber box)` us list mein subscriber add karta hai, aur `drop()` list par loop chala kar har subscriber par `onDrop()` call karta hai. `MailBox` `"mail"` print karta hai aur `SmsBox` `"sms"` print karta hai—`drop()` ke andar yeh words likhe hi nahi hain, kyunki use sirf itna pata hai ki har subscriber `onDrop()` implement karta hai. Naya channel jodne ke liye bas ek nayi class aur ek `join()` call chahiye, `drop()` bilkul nahi badalta.
 
-Agar `drop` seedha `mail()` aur `sms()` call kare, to teesra box us method mein teesri line maangta hai. Bhooli hui line ka matlab hai woh box kabhi sunta hi nahi. List woh line hatati hai. Jo box join nahi karta, use drop nahi milta. Source andaza nahi lagata. List hi batati hai kaun sa box juda hai. Aap `join` likho, tabhi naam list mein aata hai.
+Agar `drop()` seedha `mail()` aur `sms()` call karta, to har naye subscriber ke liye `drop()` mein nayi line likhni padti. List hone se sirf wahi subscribers event paate hain jinhone `join()` call kiya hai.
 
 ### Order join ka order hai
 
-Pehla program pehle mail box jodta hai aur phir sms box. Print `mail` hai, phir `sms`. Doosra program ulta jodta hai. Print `sms` hai, phir `mail`. `drop` order nahi chunta. Loop list ke order mein chalta hai, aur list us order mein bharti hai jisme `join` hua. Yahi wajah hai doosre program ki. Agar source words ko andar se fixed kare, to join ka order print nahi badal sakta.
+Pehle program mein `MailBox` pehle join hota hai aur `SmsBox` baad mein, isliye output `mail` aur phir `sms` aata hai. Doosre program mein `SmsBox` pehle join hota hai aur `MailBox` baad mein, isliye output `sms` aur phir `mail` aata hai. `drop()` order decide nahi karta—loop bas list ko usi order mein chalata hai jis order mein `join()` call hua tha.
 
-Call ordinary method call hai. `if` ki chain `drop` ke andar bhi likhi ja sakti hai. Is call ko us chain se tez mat kaho. Sasta bhi mat kaho. Wajah yeh hai ki naya box `drop` ko nahi kholta. Do chhote objects aur ek chhoti list swap ki tarah ek keemat hai. Keemat inaam nahi hai.
+`onDrop()` ek normal method call hai, yeh `if` chain ya direct calls se tez ya sasta nahi hota. Chhoti list aur subscriber objects rakhna extensibility ki cost hai, taaki naya subscriber aane par `drop()` ko edit na karna pade.
 
 ### Exception baad ke boxes ko rok sakti hai
 
-Loop ordinary Java hai. Agar pehla box `onDrop` mein exception phenke, to loop wahin se bahar aa jaata hai aur baad ka box us drop ko sunta nahi. Source apne aap agla box nahi pakadta, jab tak aap catch na likho. Is page ke boxes exception nahi phenkte, isliye dono lines aati hain. Yeh pitfall tab dikhta hai jab ek box ka kaam doosre ka khabar rok de.
-
-Khali list pe `drop` kuch print nahi karta. Koi box join nahi hua, isliye loop zero baar chalta hai. Yeh bug tab hai jab aap `join` bhool jao aur phir maan lo ki source ko pata hona chahiye tha. Source ko pata nahi hota. List hi pata hai.
+Kyunki loop normal Java hai, agar pehla subscriber `onDrop()` mein exception throw kar de, to loop wahin ruk jayega aur baad ke subscribers ko notification nahi milegi jab tak aap `try-catch` na lagayein. Is page ke subscribers exception throw nahi karte, isliye dono lines print hoti hain. Agar koi bhi `join()` na kare to list khaali rehti hai aur `drop()` zero baar chal kar kuch print nahi karta.
 
 | | Subscriber list | `drop` ke andar seedhi calls |
 | --- | --- | --- |
@@ -44,7 +42,7 @@ Khali list pe `drop` kuch print nahi karta. Koi box join nahi hua, isliye loop z
 | Speed ya memory | Do ordinary calls aur ek chhoti list. Chain se tez ya sasta nahi | Koi list nahi. Naya box method kholta hai |
 | Common pitfall | `join` bhoolna, ya ek exception baad ke boxes ko rok de | Teesra box aate hi `drop` kholna |
 
-Kaun sa chunoon? Boxes badalte hon to list chuno, kyunki `drop` unhe naam se nahi jaanta. Boxes do fixed hon to seedhi calls chuno, kyunki khali list ka koi kaam nahi.
+Kaun sa use karein? Jab subscribers badalte rehte hon to list wala Observer chuno, kyunki `drop()` unhe naam se nahi jaanta. Jab sirf do fixed channels hon jo kabhi na badlein, tab seedhi calls kaafi hoti hain.
 
 ## Example
 

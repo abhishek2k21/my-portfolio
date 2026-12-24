@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-If two tests want separate objects, a field that the first test changes should not show up in the second test. An eager singleton creates one object and every call returns that reference. Test A writes the label `desk`. Test B reads the same object. Where you'll see this in a real job: a shared desk is useful only when the problem really asks for one instance, and the tests know how to reset that state.
+When two tests expect independent objects, a field modified by the first test should never leak into the second test. An eager singleton creates a single shared object and returns that same reference on every call, so if Test A sets the label to `desk`, Test B reads that same `desk`. Where you'll see this in a real job: a shared singleton makes sense only when the domain genuinely requires one instance and your tests know how to reset its state cleanly.
 
 ## Definition
 
-An eager singleton is a shared object that is created as soon as the class is initialized. The English name is eager singleton. It is a `static` field whose `new` runs when the class loads. `get` later returns that same object. It does not call `new` again. The constructor stays private, so another class does not create a second object. Tiny example: two calls read `id` and both lines are `desk`, because there is one object.
+An eager singleton is a single shared object created as soon as its class is initialized. The English name is eager singleton. It uses a `static` field that calls `new` when the class loads, and a `get()` method that always returns that same instance without calling `new` again. Its constructor is `private` so external code cannot create a second instance. Tiny example: two calls to `id()` both return `desk` because both calls hit the same object.
 
 ## How it works
 
 ### The field calls new when the class loads
 
-The JVM initializes a class the first time the program uses it. At that moment the `static` field initializer runs, before `get` returns. That is what eager means. The object is not created inside the method while it waits for the first call. It already exists as part of preparing the class. On this page the field is `private static final Desk ONE = new Desk()`. `get` only returns `ONE`.
+The JVM initializes a class the first time the program uses it, and at that moment the `static` field initializer runs before `get()` ever returns. That is what "eager" means: the object is created during class initialization rather than waiting inside `get()` for the first call. Here, the field is `private static final Desk ONE = new Desk()`, and `get()` simply returns `ONE`.
 
-If the program never mentions `Desk`, the class is not initialized. The moment any test touches `Desk`, that one object stays for the rest of that JVM process. Later tests see it. A lazy form, which would call `new` inside the first `get`, is not on this page. Here the initializer creates the object.
+If the program never references `Desk`, the class is not initialized. As soon as any test touches `Desk`, that single instance stays alive for the rest of the JVM process and every later test sees it. (A lazy singleton, which creates the object inside `get()` on first call, is a different variant not shown here.)
 
 ### A private constructor blocks a second new
 
-The constructor is `private`, so another class cannot write `new Desk()`. Without that lock, any `new` makes a second object, and the promise of the `static` field breaks. `get` is the only door. Both programs come through that door. The first program writes a label and the next call reads it. The second program reads `id` twice.
+Making the constructor `private` prevents any other class from writing `new Desk()`, which would create a second object and break the single-instance guarantee. Because `get()` is the only entry point, both programs on this page go through it: the first program writes a label and reads it back, while the second reads `id()` twice.
 
-`id` always returns the word `desk`. The two lines are `desk`. This word is not an identity hash. A hash changes every run, so it is not printed here. The word is fixed, so the output fence stays the same. The proof of sharing is in the first program: the first call does `setLabel("desk")`, the second call reads `label`, and the print is `desk`. A separate object would read an empty string, because a new object arrives with its own empty field.
+`id()` always returns the fixed word `"desk"` rather than an identity hash, because an identity hash changes on every run while `"desk"` keeps the output predictable. The real proof of sharing is in the first program: calling `Desk.get().setLabel("desk")` and then `Desk.get().label()` prints `desk`, whereas a separate object would have returned an empty string.
 
 ### Tests share state
 
-A hidden global means any method can touch this object without a parameter. Test A changes the field. Test B reads the same field, even if it never asked for a label. The two tests are not independent. An object passed as a parameter is direct, because each test brings its own `Desk` and does not see the other field. Pick an eager singleton when the problem really asks for one instance and the tests know how to reset it. A big name is not the reason.
+A hidden global instance means any method can modify the object without taking it as a parameter. If Test A changes a field, Test B sees that change even if Test B never set it, breaking test isolation. Passing a `Desk` instance as a parameter is cleaner because each test brings its own object. Use an eager singleton only when one shared instance is genuinely required and tests reset it—never just because the pattern name sounds impressive.
 
-One object uses less memory than many copies. That saving is not the reason. `get` does not become faster because the object is already there. Speed is not the question here. The question is shared state. In new code, pass the object when each test needs its own label.
+While one object uses less memory than multiple copies, that saving is not a reason to choose a singleton, nor does `get()` become faster just because the object already exists. The real trade-off is shared mutable state, so in new code, pass objects as parameters whenever tests need isolated state.
 
 | | Eager singleton | A new object per caller |
 | --- | --- | --- |

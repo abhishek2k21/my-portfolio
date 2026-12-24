@@ -9,27 +9,27 @@ template: concept
 
 ## Why it matters
 
-`AnonGreet` spent several lines to say hello. The class existed only to hold `hello`. A lambda is that method, written as a small function you can pass. The interface stays, so the caller still has a type. Interviewers want the single-method rule and effectively final locals. Where you'll see this in a real job: a fee line `extra -> fee + extra` passed into a method, instead of a class named `AddFee` that nobody will reuse.
+Earlier, `AnonGreet` needed several lines of boilerplate just to say hello, because the whole anonymous class existed only to hold `hello`. A lambda lets you write that single method as a small function you can pass around, while keeping the interface so the caller still has a clear type. Interviewers commonly ask about the single-abstract-method rule and why captured local variables must be effectively final. Where you'll see this in a real job: passing a short fee rule like `extra -> fee + extra` directly into a method, instead of creating a one-off `AddFee` class that nobody will reuse.
 
 ## Definition
 
-A lambda is a small function you can pass around. It is the body of one abstract method, written without a class. The parameters sit before `->`. The expression or the block after `->` is the method body. This form is called a lambda. Tiny example: `name -> "Hello, " + name`, then `hello("Meera")`, prints `Hello, Meera`.
+A lambda is a small function you can pass around—essentially the body of a single abstract method written without a surrounding class. The parameters sit before `->`, and the expression or block after `->` is the method body. Tiny example: `name -> "Hello, " + name`, when called with `hello("Meera")`, prints `Hello, Meera`.
 
 ## How it works
 
 ### One method
 
-The target type is an interface with one abstract method. `Greeting` has `hello`. The lambda's parameter list must match. `name -> "Hello, " + name` is `hello`. The compiler writes the class. You do not name it. If the interface has two abstract methods, a lambda does not fit. Write a class. The functional-interfaces chapter will name the library interfaces. They are `Predicate`, `Function`, `Consumer`, and `Supplier`. This chapter uses two interfaces. You can see both in the file.
+A lambda's target type must be an interface with exactly one abstract method. Because `Greeting` has only `hello`, the lambda's parameter list matches it and `name -> "Hello, " + name` becomes the implementation of `hello`. The compiler generates the underlying class for you, so you do not have to name it. If an interface has two abstract methods, a lambda will not fit and you must write a class instead. The next chapter on functional interfaces introduces standard library interfaces like `Predicate`, `Function`, `Consumer`, and `Supplier`, while this chapter uses two simple custom interfaces in the examples.
 
-A block body uses braces and `return`. An expression body has no `return`. It has no braces either. Keep the expression when the body is one value. Do not use a lambda for a long story. A named method is easier to test.
+A block body uses curly braces `{}` and an explicit `return` statement, whereas a single-expression body needs neither braces nor `return`. Prefer the expression form when the body is one value, and avoid writing long multi-line stories inside a lambda—a named method is much easier to read and test.
 
 ### Effectively final
 
-A lambda may read a local variable only if that variable is never assigned again. `int fee = 40` and `extra -> fee + extra` is legal. `fee = fee + 1` after the lambda is not legal. It is also not legal between the declaration and the lambda. The variable does not have to be marked `final`. It must simply not change. That is effectively final. The reason is the same hidden copy the anonymous class made. If `fee` could change, the lambda would not know which value to keep.
+A lambda can read a local variable only if that variable is never reassigned. Writing `int fee = 40` and `extra -> fee + extra` is legal, but reassigning `fee = fee + 1` either before or after the lambda is not. The variable does not need the `final` keyword; it just must not change, which is what "effectively final" means. This happens for the same reason anonymous classes worked that way: the lambda keeps a hidden copy of the value, so if `fee` could change later, it would be unclear which value to use.
 
-Fields of the surrounding object are different. A lambda in an instance method can read and write fields. The sample methods are `static`. So the captured values are locals. Do not capture a field you then treat as a counter from several threads. Threads come later. Here the rule is about the local.
+Fields on a surrounding object behave differently, because a lambda inside an instance method can both read and write fields. Since our sample methods are `static`, all captured values here are local variables. Still, avoid capturing a shared field to use as a counter across multiple threads (threads are covered later).
 
-Lambdas are not a replacement for every method. `withdraw` on an ATM stays a named method. A lambda is the behaviour you pass. If you name it, call it, and test it, write a method.
+Lambdas are not meant to replace every method in your codebase. Operations like `withdraw` on an ATM belong in a named method, while a lambda is for small behavior you pass into another method. If you need to name it, call it directly, and unit-test it, write a regular method.
 
 | | lambda | anonymous class | named method |
 | --- | --- | --- | --- |

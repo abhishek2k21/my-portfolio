@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Do tests agar alag object maangen, to pehla test jo field badalta hai woh doosre test ko nahi dikhna chahiye. Eager Singleton ek hi object banata hai aur har call wahi reference deti hai. Test A label `desk` likhta hai. Test B wahi object padhta hai. Asli job mein shared desk tab kaam aati hai jab problem sach mein ek instance maange, aur tests us state ko reset karna jaante hon.
+Agar do tests ko alag-alag objects chahiye, to pehle test ka badla hua data doosre test ko nahi dikhna chahiye. Eager Singleton ek hi shared object banata hai aur har call par wahi reference return karta hai, isliye agar Test A label `desk` set karta hai, to Test B ko bhi wahi `desk` dikhta hai. Asli job mein shared singleton tabhi kaam aata hai jab problem sach mein sirf ek instance maangti ho aur tests us state ko cleanly reset karna jaante hon.
 
 ## Definition
 
-Eager Singleton ek shared object hai jo class initialize hote hi ban jaata hai. English mein is shape ko eager singleton kehte hain. Yeh ek `static` field hai jisme `new` class ke load pe likha hota hai. `get` baad mein wahi object return karta hai. Woh dobara `new` nahi karta. Constructor private rehta hai, taaki doosra object bahar se na bane. Chhota example: do calls `id` padhti hain aur dono lines `desk` hain, kyunki object ek hai.
+Eager Singleton ek aisa shared object hai jo class initialize hote hi turant ban jaata hai. English mein ise eager singleton kehte hain. Isme ek `static` field class load hote waqt `new` chalati hai, aur `get()` method baad mein hamesha wahi ek object return karta hai bina dobara `new` kiye. Constructor `private` rakha jaata hai taaki bahar se koi doosra object na bana sake. Chhota example: `id()` ko do baar call karne par dono lines `desk` aati hain kyunki object ek hi hai.
 
 ## How it works
 
-### Class load pe field new karti hai
+### Class load par field new karti hai
 
-JVM class ko pehli baar use karte waqt initialize karta hai. Us waqt `static` field ka initializer chalta hai, `get` return karne se pehle. Eager ka matlab yahi hai. Object pehli call ka intezaar karke method ke andar nahi banta. Woh class ki taiyari mein ban chuka hota hai. Is page pe field `private static final Desk ONE = new Desk()` hai. `get` sirf `ONE` return karta hai.
+JVM kisi class ko tab initialize karta hai jab program use pehli baar use karta hai, aur usi waqt `get()` return karne se pehle `static` field ka initializer chal jaata hai. Eager ka matlab yahi hai: object pehli call ka intezaar karke method ke andar nahi banta, balki class load hone ke dauran hi ban chuka hota hai. Is page par field `private static final Desk ONE = new Desk()` hai, aur `get()` sirf `ONE` return karta hai.
 
-Agar program `Desk` ka naam kabhi na le, to class initialize nahi hoti. Jis pal koi test `Desk` ko chhuta hai, us pal se woh ek object us JVM process mein rehta hai. Baad ke tests usi ko dekhte hain. Lazy form, jo pehli `get` ke andar `new` kare, is page pe nahi hai. Yahan initializer hi object banata hai.
+Agar program `Desk` ko kabhi use hi na kare, to class initialize nahi hoti. Lekin jaise hi koi test `Desk` ko touch karta hai, woh ek object poore JVM process ke liye ban jaata hai aur aage ke sabhi tests usi ko dekhte hain. (Lazy singleton, jo pehli `get()` call ke andar `new` karta hai, is page par nahi dikhaya gaya hai.)
 
 ### Private constructor doosra new rokta hai
 
-Constructor `private` hai, isliye doosri class `new Desk()` nahi likh sakti. Bina us lock ke koi bhi `new` doosra object bana deta, aur `static` field ka wada toot jaata hai. `get` hi ek darwaza hai. Dono programs usi darwaze se aate hain. Pehla program label likhta hai aur agli call use padhti hai. Doosra program `id` do baar padhta hai.
+Constructor `private` hone ki wajah se koi doosri class `new Desk()` nahi likh sakti. Agar yeh lock na ho, to koi bhi `new` karke doosra object bana dega aur single instance ki guarantee toot jayegi. Kyunki `get()` hi akela rasta hai, dono programs usi se object lete hain: pehla program label set karke padhta hai, aur doosra `id()` ko do baar padhta hai.
 
-`id` method hamesha word `desk` return karti hai. Do lines `desk` hain. Yeh word identity hash nahi hai. Hash har run badalta hai, isliye yahan print nahi hota. Word fixed hai, taaki output fence same rahe. Shared hone ka saboot pehle program mein hai: pehli call `setLabel("desk")` karti hai, doosri call `label` padhti hai, aur print `desk` hai. Alag object hota to doosri call khali string padhti, kyunki naya object apni field khali lekar aata.
+`id()` hamesha fixed word `"desk"` return karta hai, koi identity hash nahi, kyunki hash har run par badalta hai jabki `"desk"` output ko predictable rakhta hai. Sharing ka asli saboot pehle program mein hai: pehli call `setLabel("desk")` karti hai aur doosri call `label()` padh kar `desk` print karti hai—jabki alag object hota to usme khaali string milti.
 
 ### Tests state share karte hain
 
-Hidden global ka matlab hai koi bhi method is object ko bina parameter ke chhoo sakta hai. Test A field badalta hai. Test B wahi field padhta hai, chahe usne label maanga na ho. Dono tests independent nahi rehte. Parameter wala object isliye seedha hai kyunki har test apna `Desk` lekar aata hai aur doosre ki field nahi dekhta. Eager Singleton tab lo jab problem sach mein ek instance maange aur tests reset jaante hon. Naam bada hai, yeh wajah nahi.
+Hidden global ka matlab hai ki koi bhi method bina parameter ke is object ko badal sakta hai. Agar Test A field badalta hai, to Test B bhi wahi badli hui value padhta hai bhale hi usne kuch set na kiya ho, jisse tests independent nahi rehte. Parameter ke zariye object pass karna zyada saaf hota hai kyunki har test apna khud ka `Desk` laata hai. Eager Singleton sirf tab use karein jab sach mein ek hi instance chahiye ho aur tests reset karna jaante hon—sirf bada naam dekh kar ise use na karein.
 
-Ek object kai copies se kam memory leta hai. Yeh saving wajah nahi hai. `get` tez nahi ho jaata isliye ki object pehle se pada hai. Speed yahan sawal nahi. Sawal shared state hai. Naye code mein object pass karo jab har test ko alag label chahiye.
+Ek object kai copies ke muqable kam memory leta hai, lekin yeh singleton chunne ki wajah nahi hai, aur na hi `get()` isse zyada tez ho jaata hai. Asli mudda shared state ka hai, isliye naye code mein jab har test ko alag state chahiye ho to object ko parameter ki tarah pass karein.
 
 | | Eager Singleton | Har caller ka naya object |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Ek object kai copies se kam memory leta hai. Yeh saving wajah nahi hai. `get` te
 | Speed ya memory | Ek object kam memory leta hai. Yeh wajah nahi. `get` tez nahi ho jaata | Ek object per test. State alag rehti hai |
 | Common pitfall | Test A ki field Test B ko dikh jaaye | Bhool kar static field chhod dena |
 
-Kaun sa chunoon? Alag test state chahiye to har caller ko naya object do, kyunki shared field doosre test mein leak karti hai. Eager Singleton tab chuno jab ek instance sach mein maanga ho aur reset likha ho.
+Kaun sa use karein? Jab tests ko alag state chahiye ho, to har caller ko naya object pass karein kyunki shared field doosre test mein leak hoti hai. Eager Singleton sirf tab chuno jab sach mein ek hi instance chahiye ho aur state reset karne ka tarika likha ho.
 
 ## Example
 

@@ -9,27 +9,27 @@ template: concept
 
 ## Why it matters
 
-`AnonGreet` ne hello kehne mein kai lines kharch ki. Class sirf `hello` rakhne ke liye thi. Lambda wahi method hai, chhoti function ki tarah. Interface rehta hai, isliye caller ke paas type hai. Interviewer single-method rule aur effectively final locals chahta hai. Asli job mein fee line `extra -> fee + extra` method ko milti hai. `AddFee` naam ki class ki jagah, jise koi dubara use nahi karega.
+`AnonGreet` ko sirf hello kehne ke liye kai lines likhni padi thin, kyunki poori class sirf `hello` method rakhne ke liye banayi gayi thi. Lambda usi method ko ek chhote function ki tarah likhne deta hai jise aap pass kar sakte ho, jabki interface apni jagah rehta hai taaki caller ke paas type bana rahe. Interview mein aksar single-method rule aur effectively final local variables ke baare mein poocha jata hai. Asli job mein aap `AddFee` naam ki alag class banane ke bajaye seedha `extra -> fee + extra` jaisi line method ko pass kar dete ho.
 
 ## Definition
 
-Lambda ek chhoti function hai jise aap pass kar sakte ho. Woh ek abstract method ki body hai, class likhe bina. Parameters `->` se pehle hain. Expression ya block `->` ke baad method ki body hai. English mein isko lambda kehte hain. Chhota example: `name -> "Hello, " + name`, phir `hello("Meera")`, `Hello, Meera` print karta hai.
+Lambda ek chhota function hai jise aap pass kar sakte ho—yani kisi ek abstract method ki body, bina poori class likhe. Parameters `->` se pehle aate hain, aur `->` ke baad ki expression ya block us method ki body hoti hai. Chhota example: `name -> "Hello, " + name` likhkar `hello("Meera")` call karne par `Hello, Meera` print hota hai.
 
 ## How it works
 
 ### Ek method
 
-Target type woh interface hai jiski ek abstract method ho. `Greeting` ke paas `hello` hai. Lambda ki parameter list milni chahiye. `name -> "Hello, " + name` wahi `hello` hai. Compiler class likhta hai. Aap use naam nahi dete. Interface ki do abstract methods hon to lambda fit nahi hota. Tab class likho. Functional-interfaces wala chapter library ke interfaces ka naam lega. Woh `Predicate`, `Function`, `Consumer`, aur `Supplier` hain. Yeh chapter do interfaces use karta hai. Dono file mein dikhte hain.
+Lambda ka target type hamesha ek aisa interface hota hai jisme sirf ek abstract method ho. `Greeting` mein sirf `hello` hai, isliye lambda ki parameter list usse match karti hai aur `name -> "Hello, " + name` uska `hello` ban jata hai. Compiler peeche khud class bana deta hai, aapko use naam dene ki zaroorat nahi hoti. Agar interface mein do abstract methods hon to lambda fit nahi hoga aur aapko normal class likhni padegi. Agle functional-interfaces chapter mein hum library ke `Predicate`, `Function`, `Consumer`, aur `Supplier` interfaces dekhenge; abhi is chapter mein do simple interfaces use kiye gaye hain.
 
-Block body braces aur `return` use karti hai. Expression body mein `return` nahi hota. Braces bhi nahi hote. Jab body ek value ho, expression rakho. Lambi kahani ke liye lambda mat use karo. Named method test karna aasaan hai.
+Block body mein curly braces `{}` aur `return` likhna padta hai, jabki single-expression body mein na braces hote hain aur na `return`. Jab body sirf ek value ho to expression form rakho, aur lambi logic ke liye lambda mat likho—ek named method test aur read karne mein zyada aasaan hota hai.
 
 ### Effectively final
 
-Lambda local variable tab padh sakta hai jab woh variable dubara assign na ho. `int fee = 40` aur `extra -> fee + extra` legal hai. Lambda ke baad `fee = fee + 1` legal nahi. Declaration aur lambda ke beech bhi legal nahi. Variable pe `final` likhna zaroori nahi. Woh bas badle nahi. Yahi effectively final hai. Wajah wahi chhupi copy hai jo anonymous class banati thi. Agar `fee` badal sake, lambda ko nahi pata kaun si value pakadni hai.
+Lambda kisi local variable ko tabhi padh sakta hai jab woh variable dubara assign na kiya gaya ho. `int fee = 40` ke saath `extra -> fee + extra` bilkul sahi hai, lekin lambda ke pehle ya baad `fee = fee + 1` likhna illegal hai. Variable par `final` likhna zaroori nahi hai, bas uski value badalni nahi chahiye—isi ko effectively final kehte hain. Iski wajah wahi hidden copy hai jo anonymous class banati thi: agar `fee` badal sakta, to lambda ko pata nahi chalta ki kaun si value rakhni hai.
 
-Aas paas ke object ke fields alag hain. Instance method ka lambda fields padh aur likh sakta hai. Sample methods `static` hain. Isliye captured values locals hain. Aisa field capture mat karo jise kai threads counter maan lein. Threads baad mein hain. Yahan rule local pe hai.
+Object ke fields ka hisaab alag hota hai, kyunki instance method ke andar bana lambda fields ko padh aur likh sakta hai. Kyunki humare sample methods `static` hain, isliye yahan saare captured variables locals hi hain. Phir bhi aisa field capture mat karo jise kai threads counter ki tarah badal rahe hon (threads aage aayenge).
 
-Lambdas har method ki jagah nahi. ATM ka `withdraw` named method rehta hai. Lambda woh behaviour hai jo aap pass karte ho. Agar use naam do, call karo, aur test karo, to method likho.
+Lambdas har method ko replace karne ke liye nahi hain. ATM ka `withdraw` ek named method hi rahega; lambda sirf us chhote behaviour ke liye hai jise aap pass karte ho. Agar kisi kaam ko naam dekar baar-baar call aur test karna hai, to normal method hi likho.
 
 | | lambda | anonymous class | named method |
 | --- | --- | --- | --- |

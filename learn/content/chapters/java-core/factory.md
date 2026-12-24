@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Caller agar `new VegThali` likhe, to har nayi thali us caller ko badalti hai. Egg aaya to har jagah `new EggThali` chipkana padta hai. Factory ek method mein woh `new` rakhta hai aur caller ko ready object de deta hai. Caller sirf word `veg` ya `egg` bhejta hai. Interview mein sawal yahi hota hai ki class ka naam kahan chhupa hai. Asli job mein order screen concrete class ka naam nahi likhti, aur ek factory method plate banata hai.
+Agar caller code mein seedha `new VegThali()` likha jaye, to har nayi thali aane par har caller ko badalna padta hai. Jab `EggThali` aati hai, to har jagah `new EggThali()` add karna padta hai, aur agar koi jagah chhoot jaye to wahan purani class hi banti rehti hai. Factory `new` ko ek hi method mein rakhti hai aur caller ko `"veg"` ya `"egg"` ke hisaab se ready object de deti hai. Interview mein aksar poochha jaata hai ki concrete class ka naam kahan chhupa hai. Asli job mein order screen concrete class ka naam nahi likhti, balki ek factory method plate banata hai.
 
 ## Definition
 
-Factory method woh method hai jo concrete class ka `new` chhupata hai aur caller ko ready object deta hai. English mein is shape ko Factory method kehte hain. Yeh library nahi hai. Caller interface pakadta hai aur class ka naam `new` pe nahi likhta. Dono plates `Thali` rehti hain, isliye caller unpe `kind` call karta hai. Chhota example: `ThaliFactory.make("veg")` veg plate deta hai, aur `make("egg")` egg plate deta hai. `main` `new VegThali` nahi likhta.
+Factory method ek aisa method hai jo concrete classes ke `new` ko chhupata hai aur caller ko ek shared interface ke through ready object return karta hai. English mein ise factory method kehte hain, aur yeh koi library nahi balki ek design pattern hai. Caller sirf `Thali` interface rakhta hai, concrete class ka naam nahi likhta, aur mili hui plate par `kind()` call karta hai. Chhota example: `ThaliFactory.make("veg")` veg plate deta hai aur `make("egg")` egg plate deta hai—`main` mein `new VegThali()` kabhi nahi likha jaata.
 
 ## How it works
 
 ### new caller ko class ka naam sikhata hai
 
-`new VegThali()` caller ko bata deta hai ki plate ki class kaun si hai. Aaj woh theek hai, kyunki plate ek hai. Kal egg plate aayi to har caller mein doosri line chipkani padti hai. Jo caller bhool gaya, woh purani class banata rehta hai. Factory us list ko ek method mein rakhta hai. Nayi class aaye to `make` badalta hai. `serve` nahi badalta. Yahi wajah hai class ka naam call site se hatane ki.
+`new VegThali()` likhne se caller concrete class se jud jaata hai. Jab tak ek hi plate hai tab tak yeh theek lagta hai, lekin kal `EggThali` aane par har caller mein `if-else` jodni padegi. Factory is selection logic ko ek hi method mein rakhti hai: nayi class aane par sirf `make()` badalta hai, aur `serve()` jaise callers bilkul nahi badalte.
 
-`Thali` interface `kind` kehta hai. `VegThali` word `veg` deta hai. `EggThali` word `egg` deta hai. `make` `String` leta hai. Naam `egg` ho to woh `new EggThali` karta hai. Baaki har naam pe woh `new VegThali` karta hai. `if` factory ke andar hai, caller ke andar nahi. Caller `kind` call karta hai aur word print karta hai.
+Yahan `Thali` interface mein `kind()` method hai. `VegThali` `"veg"` deta hai aur `EggThali` `"egg"` deta hai. `ThaliFactory.make(String name)` input check karta hai: agar naam `"egg"` ho to `new EggThali()` return karta hai, aur baaki har case mein `new VegThali()` return karta hai. `if` check factory ke andar rehta hai, caller ke andar nahi.
 
 ### Caller type Thali hai
 
-`main` ka variable `Thali` hai. Woh `kind` call kar sakta hai. Woh `VegThali` ke private detail nahi maangta, kyunki uske paas woh type hai hi nahi. Is page pe cast nahi hai. Cast caller ko wapas concrete class pe le aati hai, aur factory ka chhupana khatam ho jaata hai. Doosra program `serve` rakhta hai. `serve` sirf `make` aur `kind` call karta hai. `VegThali` us method mein likha hi nahi hai. Word `egg` pehle aaye to pehli line `egg` hai. Word `veg` baad mein aaye to doosri line `veg` hai. Order caller ka hai. Class ka `new` factory ka hai.
+`main` mein variable ka type `Thali` hai, isliye woh `kind()` call kar sakta hai aur use `VegThali` ya `EggThali` mein cast karne ki zaroorat nahi padti. Agar aap bahar cast karoge to concrete class phir se expose ho jayegi aur factory ka fayda khatam ho jayega. Doosre program mein `serve(String name)` sirf `ThaliFactory.make(name).kind()` call karta hai aur kahin bhi `VegThali` nahi likhta—pehle `"egg"` bhejne par `egg` aur phir `"veg"` bhejne par `veg` print hota hai.
 
-Strategy pichhle chapter mein rule swap karta tha, aur caller ke paas object pehle se tha. Factory object banata hai. Dono shapes ek jaise nahi hain. Yahan caller rule nahi badalta. Woh word bhejta hai aur plate leta hai.
+Pichhle chapter ke Strategy pattern mein caller ke paas object pehle se hota tha aur woh rule swap karta tha, jabki Factory naya object khud banati hai.
 
-### Typo veg ban jaati hai
+### Typo veg ban jaata hai
 
-Jo naam `egg` nahi hai, woh veg plate ban jaata hai. `make("vegg")` bhi `VegThali` deta hai, kyunki `equals` sirf `egg` pe true hai. Yeh faisla is page ka hai, taaki do hi words hon. Sachchi factory galat naam pe exception phenk sakti hai. Yahan woh nahi phenkti, isliye typo chup chaap veg ban jaati hai. Wahi common pitfall hai. Factory galat object de sakti hai jab branch bahut dhili ho.
+Kyunki `make` sirf `"egg".equals(name)` check karta hai aur baaki sab ko `VegThali` maan leta hai, isliye `make("vegg")` jaisa typo bhi chupchaap `VegThali` return kar dega. Yeh hamare do-word example ko simple rakhne ke liye hai, lekin real projects mein strict factory galat naam par exception throw karti hai taaki typo bug na chhupaye.
 
-Dono raaste ek plate allocate karte hain. Factory ek extra method call hai. Woh `new` se tez nahi hai aur sasti bhi nahi hai. Wajah yeh hai ki caller concrete class ka naam nahi likhta. Ek hi jagah `new VegThali` aur `new EggThali` dikhte hain, factory ke andar.
+Dono tarikon mein memory mein ek hi plate banti hai; factory bas ek extra method call jodti hai. Yeh seedhe `new` se tez ya sasta nahi hota—iska asli fayda concrete class ka naam callers se chhupana hai.
 
 | | Factory method | Caller pe `new` |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Dono raaste ek plate allocate karte hain. Factory ek extra method call hai. Woh 
 | Speed ya memory | Ek plate, aur ek extra call. `new` se tez ya sasta nahi | Ek plate. Koi extra method nahi |
 | Common pitfall | `egg` ke alawa har naam veg ban jaaye | Har caller mein naya `new` chipkana |
 
-Kaun sa chunoon? Class ka naam callers se chhupana ho to factory chuno, kyunki `new` ek method mein rehta hai. Class ek hi ho to seedha `new` chuno, kyunki beech ki call ka koi kaam nahi.
+Kaun sa use karein? Jab concrete class ka naam callers se chhupana ho to Factory chuno, kyunki `new` ek hi method mein rehta hai. Jab sirf ek hi class ho to seedha `new` use karo, kyunki extra method call ki zaroorat nahi hoti.
 
 ## Example
 

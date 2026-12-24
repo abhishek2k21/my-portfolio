@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Discount agar ek hi method ke andar likha ho, to naya rule aate hi poora method kholna padta hai. Caller us rule ko swap nahi kar sakta, kyunki rule aur price ek hi jagah atke hote hain. Strategy rule ko alag object mein rakhta hai, isliye call `apply` rehti hai aur sirf reference badalta hai. Interview mein do log isi shape pe point karte hain, bina kisi library ke. Asli job mein checkout ek price call rakhta hai aur discount object badalta hai.
+Agar discount ka logic ek hi method ke andar likha ho, to har naya rule aane par aapko poora method khol kar edit karna padta hai. Caller rule ko alag se swap nahi kar sakta kyunki calculation aur dispatch ek hi jagah uljhe hote hain. Strategy har rule ko ek interface ke peeche alag object mein rakhti hai, isliye caller sirf `apply` call karta rehta hai aur sirf reference badalta hai. Asli job mein checkout service ek hi price call rakhti hai aur usme pass hone wala discount object badalta rehta hai.
 
 ## Definition
 
-Strategy ek aisa shape hai jisme rule apni class mein rehta hai aur caller sirf interface pe method call karta hai. English mein is idea ko Strategy pattern kehte hain. Yeh library nahi hai, aur yeh koi naya keyword bhi nahi hai. Class, interface, aur method aap pehle se jaante ho. Pattern sirf yeh batata hai ki woh pieces kis tarah baithe hain, taaki do log ek hi naam se ek hi shape pe point kar saken.
+Strategy ek aisa design pattern hai jisme har badalne wala rule apni alag class mein rehta hai aur caller ek shared interface ke through use call karta hai. English mein ise Strategy pattern kehte hain—yeh koi library ya naya keyword nahi hai, balki classes, interfaces, aur methods ko organize karne ka ek tarika hai taaki team ke log is structure ko ek naam se pehchaan sakein.
 
-Chhota example: price `100` hai. `FlatDiscount` usme se `15` ghataata hai aur `85` deta hai. `NoDiscount` wahi `100` wapas karta hai. Caller `Discount` pakadta hai aur `apply` call karta hai. Reference badal do. Method ko mat badlo.
+Chhota example: `100` price par `FlatDiscount` `15` ghata kar `85` deta hai, jabki `NoDiscount` `100` wapas karta hai. Caller `Discount` reference pakadta hai aur `apply` call karta hai—aap reference badal dete ho, method ko nahi chhedte.
 
 ## How it works
 
 ### Rule aur call ek jagah atke rehte hain
 
-Price method ke andar `if` ki chain ho, to har naya discount usi method ko badalta hai. Flat rule ho to `15` ghatao. Koi rule na ho to price wapas do. Teesra rule aaya to teesra `if` usi body mein jaata hai. Caller ko poori body padhni padti hai, kyunki rule aur call ek jagah likhe hote hain. Swap ka matlab purani line kaatna aur nayi line chipkana hai. Kal jo insaan caller padhega, use har rule ki history usi method mein milegi. Strategy rule ko alag object mein rakhta hai, taaki woh kaatna band ho. Naya rule nayi class hai. Purani class apni jagah rehti hai.
+Agar price method ke andar `if-else` ki chain ho, to har naya discount usi method ko badalne par majboor karta hai—ek branch flat discount ke liye, ek no-discount ke liye, aur har naye offer ke liye ek aur `if`. Waqt ke saath caller purane rules ki history ban jaata hai. Strategy har rule ko apni alag class mein rakhti hai taaki naya rule aane par bas ek nayi class bane aur purana code bilkul na chhedna pade.
 
-`Discount` interface `apply` kehta hai. `apply` ek `int` leta hai aur `int` deta hai. `FlatDiscount` price mein se `15` ghataata hai. `NoDiscount` wahi price lautata hai. `main` ke paas `Discount` ka reference hota hai. Concrete class sirf `new` wali line pe dikhti hai. Uske baad har call `apply` rehti hai. Reference badal do. Method ko mat badlo. Dono programs ek hi price `100` bhejte hain, taaki farak number ka na ho aur object ka dikhe.
+Yahan `Discount` interface mein `apply(int price)` method hai. `FlatDiscount` `price - 15` deta hai aur `NoDiscount` wahi `price` lautata hai. `main` mein concrete class ka naam sirf `new` wali line par aata hai, aur uske baad har jagah `Discount` reference par `apply` call hota hai. Dono programs `100` bhejte hain taaki output ka farak sirf object badalne se dikhe.
 
 ### Compiler slot dekhta hai, object body chunta hai
 
-Interface isliye hai kyunki `main` agar `FlatDiscount` ke type pe atka rahe, to `NoDiscount` pass karte hi compile ruk jaaye. Compiler variable ke type se yeh jaanta hai ki `apply` call karna jaayaz hai. Woh body nahi chunta. Body object ke class se aati hai, jab program chalta hai. Object `FlatDiscount` ho to `100 - 15` chalta hai. Object `NoDiscount` ho to price wapas aata hai. Yeh ordinary method call hai. `if` chain bhi chhoti ho sakti hai aur seedhi padh sakti hai. Is call ko `if` chain se tez mat kaho. Is call ko `if` chain se sasta bhi mat kaho. Wajah speed nahi hai. Wajah yeh hai ki naya rule caller ki line nahi kholta.
+Agar `main` mein variable ka type `FlatDiscount` rakha jaye, to usme `NoDiscount` assign karne par code compile hi nahi hoga. Variable ka type `Discount` interface rakhne se compiler ko pata chalta hai ki `apply` call karna valid hai, aur runtime par JVM actual object ke hisaab se sahi `apply` implementation chalata hai.
 
-Har rule ek chhota object hai. Do rules ka matlab do objects hai. Woh extra object swap ki keemat hai, inaam nahi. Aap Strategy tab likhte ho jab rule badalne wala ho. Ek hi fixed hisaab ho to seedha `if` kaafi hota hai, kyunki nayi class sirf ek naam chipka deti hai aur swap ka koi kaam nahi bachta.
+Yeh ek normal method call hai—`if` chain se tez ya sasta nahi hota. Har rule ke liye ek chhota object banana flexibility ki cost hai, koi speed optimization nahi. Strategy tab use karein jab rules badalne wale hon; agar ek hi fixed calculation ho, to seedha `if` zyada simple rehta hai.
 
 ### Minus caller ke bahar rehta hai
 
-`main` ke andar minus nahi hai. Minus `FlatDiscount.apply` ke andar hai. Isliye aap caller ko padh sakte ho bina har rule ki body khole. Pehla object `85` deta hai. Doosra object `100` deta hai. Price wahi `100` hai. Rule alag hai. Agar ek hi class ke andar phir se `if` ki chain aa jaaye, to naam Strategy reh jaata hai aur kaam wahi purana ho jaata hai. Rule ki class mein ek hi rule hona chahiye. Caller concrete naam tabhi likhta hai jab woh `new` karta hai. Baaki code interface pe rehta hai, isliye doosra object usi variable mein baith jaata hai.
+`main` mein kahin `price - 15` nahi likha hai—woh ghatane ka kaam `FlatDiscount.apply` ke andar rehta hai, isliye aap caller ko bina har rule ki detail padhe samajh sakte ho. Har rule class mein ek hi rule hona chahiye; agar aap ek hi class mein phir se `if` chain bhar doge, to purani problem wapas aa jayegi.
 
-Doosra program wahi variable do baar use karta hai. Pehle usme `FlatDiscount` hai. `apply` `85` deta hai. Phir usi variable mein `NoDiscount` aa jaata hai. `apply` ki line wahi rehti hai aur `100` deti hai. Method edit nahi hua. Reference badla. Yahi poora shape hai.
+Doosre program mein ek hi `Discount rule` variable pehle `FlatDiscount` rakhta hai (`85` print hota hai) aur phir usi mein `NoDiscount` assign kar diya jaata hai (`100` print hota hai). `apply(100)` wali line bilkul nahi badalti—sirf reference badalta hai.
 
 | | Strategy | `if` chain method ke andar |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ Doosra program wahi variable do baar use karta hai. Pehle usme `FlatDiscount` ha
 | Speed ya memory | Ek chhota object har rule pe. Call ordinary hai, chain se tez ya sasti nahi | Koi extra object nahi. Faisla speed se nahi hota |
 | Common pitfall | Variable ko concrete class pe atka dena | Naya rule aate hi wahi method kholna |
 
-Kaun sa chunoon? Rule badalta ho to Strategy chuno, kyunki reference swap hota hai aur `apply` rehti hai. Ek fixed rule ho to `if` chuno, kyunki alag class sirf naam badhati hai.
+Kaun sa use karein? Jab rules badalne wale hon to Strategy chuno, kyunki isme reference swap hota hai aur `apply` call wahi rehti hai. Jab ek hi fixed rule ho to seedha `if` chuno, kyunki alag class sirf extra code badhati hai.
 
 ## Example
 

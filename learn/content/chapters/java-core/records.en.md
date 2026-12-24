@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-A class that only carries a name and marks still needs a constructor. It still needs accessors. It still needs `equals`, `hashCode`, and `toString`. It is easy to forget one of them. A record writes them from the header. Interviewers want the canonical constructor. They want the accessor name. They want why a record is not a bean with setters. Where you'll see this in a real job: two cards for Meera with 86 print the same text. They compare equal.
+Even a simple class that only holds a name and marks still needs a constructor, accessors, `equals`, `hashCode`, and `toString`, and it is easy to forget one of them. A `record` generates all of those automatically from a single header line. Interviewers often ask about the canonical constructor, accessor naming (`name()` instead of `getName()`), and why a record is not a mutable JavaBean with setters. Where you'll see this in a real job: two `Card` records for `"Meera"` with `86` marks print the same text and compare equal without extra boilerplate.
 
 ## Definition
 
-A record is a class whose state is the list of components in the header. The fields are fixed after construction. `equals` compares the values. The compiler writes the constructor. It writes an accessor for each component. It writes `hashCode` and `toString`. You do not write setters.
+A `record` is a compact class whose state is declared by the components in its header, with fields that stay fixed after construction and an `equals` method that compares values. The compiler automatically generates the constructor, an accessor for each component, `hashCode`, and `toString`, with no setters.
 
-Tiny example: `new Card("Meera", 86)` prints Meera. Then it prints `Card[name=Meera, marks=86]`. `equals` against a second card with the same values is true.
+Tiny example: `new Card("Meera", 86)` returns `"Meera"` from `name()`, prints `Card[name=Meera, marks=86]`, and returns `true` when compared with `equals` to another card with the same values.
 
 ## How it works
 
 ### What the header buys
 
-`record Card(String name, int marks) {}` declares two components. `new Card("Meera", 86)` calls the canonical constructor. `name()` returns Meera. The accessor is `name()`. It is not `getName()`. The `toString` form is `Card[name=Meera, marks=86]`. That text is stable. You can print it. `equals` compares the components. A second `new Card("Meera", 86)` is equal. `hashCode` agrees with `equals`. That is the contract from the object chapter. A `HashSet` of cards keeps one of two equal cards. This sample prints `equals` instead of using a set. The line is simply true.
+Declaring `record Card(String name, int marks) {}` defines two components, and `new Card("Meera", 86)` calls the generated canonical constructor. Notice that the accessor is `name()`, not `getName()`, and `toString()` formats it cleanly as `Card[name=Meera, marks=86]`. Because `equals` compares all components by value and `hashCode` agrees with `equals`, a `HashSet` will treat two `new Card("Meera", 86)` instances as equal and keep only one.
 
-The components are final. There is no `name(String)` setter. When the marks change, build a new `Card`. This is the same idea as `String`. `LocalDate` also returns a new value instead of editing the old one. A record can have extra methods. A compact constructor can check a value. This chapter's programs use the header as it stands. There is no extra check. 86 is stored as it was given.
+All components in a record are `final`, so there are no setters—if marks change, you build a new `Card`, much like `String` or `LocalDate` return new values instead of mutating old ones. A record can still define extra methods or a compact constructor for validation, though our examples keep the header simple.
 
-A record can implement an interface. It cannot extend another class you wrote. It already extends `java.lang.Record`. An enum has the same shape. An enum already extends `Enum`. The sealed chapter can make a record a permitted type. This chapter only builds the card.
+A record can implement interfaces, but it cannot extend another class because it already extends `java.lang.Record` (just like an `enum` already extends `Enum`). Later, in the sealed-classes chapter, you will see how a record can also be a permitted subtype.
 
 ### Not a JavaBean
 
-A bean has a no-arg constructor. It has `get` and `set` methods. The fields are often mutable. A record has no setters. It has no no-arg constructor unless you write extra constructors. Those extra constructors must end at the canonical one. A framework that demands setters wants a class. A carrier you put in a list, compare, and print wants a record. Do not add setters to force a bean. You will fight the type.
+A traditional JavaBean has a no-argument constructor, `get` and `set` methods, and mutable fields. A record has no setters and no no-arg constructor unless you add extra constructors (which must delegate to the canonical one). If a framework requires setters, use a regular class; if you need an immutable data carrier to put in a list, compare, and print, use a record instead of fighting the type with setters.
 
-`equals` uses the components. It does not use identity. Two cards built apart, both Meera and 86, are equal. A card with Meera and 70 is not equal to a card with Meera and 86. The second program prints false. Then `marks()` prints 86. Different marks are different cards, even when the name matches. This is the opposite of comparing with `==`. `==` is false for two different objects even when the values match. Use `equals` for values. The object chapter already drew that line.
+Because `equals` compares component values rather than object identity, two separate `new Card("Meera", 86)` objects are equal, whereas `Meera` with `70` is not equal to `Meera` with `86`. Meanwhile, `==` still checks reference identity and returns `false` for two separate allocations, so always use `equals` for value comparison.
 
-A record is still a class. It can be the element type of an `ArrayList`. It can be a `var` local. `var card = new Card("Meera", 86)` infers `Card`. The sample writes `Card` so the type is on the page. Static fields are allowed. Instance fields besides the components are not. The state is the header.
+A record is still a class: it can sit inside an `ArrayList`, work with `var`, and declare static fields. However, it cannot declare extra mutable instance fields outside the header, because the header is the entire state.
 
 | | record | class you write | JavaBean |
 | --- | --- | --- | --- |

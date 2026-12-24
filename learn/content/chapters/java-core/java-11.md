@@ -10,29 +10,29 @@ template: concept
 
 ## Why it matters
 
-Form mein do spaces dikhte hain, aur `isEmpty` unhe bhara hua maanta hai kyunki length `2` hai. User ne koi letter nahi likha. `isBlank` wahi string pe true hai, kyunki har character whitespace hai. Bina is farak ke aap khaali naam ko valid maan lete ho. Interview mein dono methods ka farak poochte hain. Asli job mein naam ki field pe `isBlank` chalta hai, aur `isEmpty` sirf tab chalta hai jab length ka sawal ho.
+Form mein do spaces dikhne par lagta hai ki kuch likha hai, aur `isEmpty` unhe bhara hua maanta hai kyunki string ki length `2` hai. Lekin user ne ek bhi letter type nahi kiya hai. Wahi `isBlank` us string par `true` deta hai, kyunki uske saare characters whitespace hain. Is farak ko samjhe bina aap ek khaali naam ko bhi valid maan sakte ho. Interview mein aksar dono methods ka farak poochha jaata hai. Asli job mein naam wali field par `isBlank` lagaya jaata hai, aur `isEmpty` sirf tab use hota hai jab aapko sirf zero length check karni ho.
 
 ## Definition
 
-Blank aur empty ek sawal nahi hain. English mein empty ka matlab length `0` hai, aur blank ka matlab hai string khaali ho ya usme sirf whitespace ho. `isEmpty` purana method hai. `isBlank` Java 11, September 2018, ka method hai, aur Java 11 LTS hai. `strip` aur `lines` usi release ke string tools hain. Chhota example: `"  ".isBlank()` true hai aur `"  ".isEmpty()` false hai. Do spaces blank hain aur empty nahi.
+Blank aur empty ek hi cheez nahi hain. Empty ka matlab hai ki string ki length `0` hai, jabki blank ka matlab hai ki string ya to khaali hai ya usme sirf whitespace characters hain. `isEmpty` purana method hai, jabki `isBlank`, `strip`, aur `lines` Java 11 (September 2018 LTS release) mein aaye the. Chhota example: `"  ".isBlank()` `true` deta hai aur `"  ".isEmpty()` `false` deta hai, kyunki do spaces blank hain, empty nahi.
 
 ## How it works
 
 ### Length aur whitespace alag sawal hain
 
-`isEmpty` sirf length dekhta hai. Length `0` ho to true hai. Ek space bhi ho to false hai, kyunki length `1` hai. Do spaces ki length `2` hai, isliye `isEmpty` false hai. Yeh method Java 11 se pehle ka hai. Woh characters padhta hi nahi. Isliye spaces uske liye bhi content hain.
+`isEmpty` sirf string ki length check karta hai aur tabhi `true` deta hai jab length `0` ho. Agar string mein ek space bhi ho to length `1` ho jaati hai aur `isEmpty` `false` deta hai; do spaces par length `2` hone se bhi yeh `false` hi rahega. Yeh method Java 11 se pehle ka hai aur characters ko check nahi karta, isliye spaces bhi uske liye content hain.
 
-`isBlank` empty string pe true hai, aur us string pe bhi true hai jiske saare characters whitespace hon. Do spaces blank hain. `"hi"` blank nahi hai, kyunki letters hain. Form ka naam agar sirf spaces ho to user ne kuch nahi likha, chahe length zero na ho. `isEmpty` woh sawal poochta hi nahi. `isBlank` poochta hai. Dono methods isliye ek saath rehte hain. Ek ko doosre ka naam mat do.
+`isBlank` empty string par `true` deta hai, aur us string par bhi `true` deta hai jiske saare characters whitespace hon. Do spaces blank hain, jabki `"hi"` blank nahi hai kyunki usme letters hain. Agar user form ke naam mein sirf spaces daal de, to usne koi asli text nahi likha hai, bhale hi length zero na ho. `isEmpty` is baat ko nahi pakad paata, jabki `isBlank` isi kaam ke liye bana hai. Dono methods alag-alag sawal poochhte hain, isliye dono saath mein maujood hain.
 
-Naam ki field pe `isEmpty` true tabhi hai jab user ne kuch type hi na kiya ho. Spaces type ho chuki hoti hain, isliye length badal chuki hoti hai. Validation ko letter chahiye, length nahi. Isliye blank alag method hai aur empty ka naya spelling nahi. `isEmpty` length field padh kar ruk jaata hai. `isBlank` characters dekh sakta hai aur pehla non-whitespace milte hi ruk sakta hai. Do spaces pe dono chhote hain. Tez wala chunav yahan nahi hai. Sawal yeh hai ki spaces ko khaali maanna hai ya nahi.
+Naam wali field par `isEmpty` tabhi `true` hota hai jab user ne kuch bhi type na kiya ho. Spaces type karne se length badal jaati hai, jabki validation ko letters chahiye hote hain, sirf length nahi. `isEmpty` length dekh kar turant return kar deta hai, aur `isBlank` characters check karta hai aur pehla non-whitespace character milte hi ruk jaata hai. Do spaces jaise chhote input par dono hi kaafi fast hain, isliye yahan speed ka koi farak nahi hai—asli sawal yeh hai ki spaces ko khaali maanna hai ya nahi.
 
 ### strip spaces hatata hai, lines todti hai
 
-Java 11 ne `strip` aur `lines` bhi diye. `strip` aage aur peeche ka whitespace hatata hai. `"  meera  "` ka result `meera` hai. Beech ka letter nahi hatta. Purana `trim` sirf un characters ko space maanta hai jinka code point `U+0020` ya usse chhota ho. `strip` `Character.isWhitespace` use karta hai. Ordinary space pe dono ek jaise hain. Em space, `U+2003`, `trim` ke baad reh jaata hai aur `strip` use hata deta hai. Isliye naya code `strip` likhta hai jab saari whitespace hatani ho.
+Java 11 mein `strip` aur `lines` bhi aaye. `strip` string ke aage aur peeche ka saara whitespace hata deta hai, isliye `"  meera  ".strip()` ka result `meera` aata hai aur beech ke letters waise hi rehte hain. Purana `trim` sirf un characters ko space maanta hai jinka code point `U+0020` ya usse chhota ho, jabki `strip` `Character.isWhitespace` use karta hai. Ordinary space par dono ek jaisa kaam karte hain, lekin em space (`U+2003`) `trim` ke baad bhi reh jaata hai jabki `strip` use hata deta hai. Isliye naye code mein saari whitespace hatane ke liye `strip` likha jaata hai.
 
-`lines` string ko lines mein todta hai. Split `\n`, `\r`, aur `\r\n` pe hota hai. Line ka terminator result mein nahi aata. `"a\nb"` ki do lines hain, `a` aur `b`, isliye `count` `2` hai. `"a\n"` ki count `1` hai. Aakhri newline khaali extra line nahi banati. Yeh `split` se alag hai, kyunki `split` aakhri khaali tukda chhod sakta hai. `lines` stream deti hai aur `count` us stream ki lines ginta hai. Yahan print `2` hai.
+`lines` string ko `\n`, `\r`, aur `\r\n` par alag-alag lines mein tod deta hai, aur line terminator ko result mein nahi rakhta. `"a\nb"` mein do lines (`a` aur `b`) hain, isliye `count` `2` aata hai. Wahin `"a\n"` ka `count` `1` hi rehta hai, kyunki aakhri newline ek extra khaali line nahi banati—yeh `split` se alag hai, jo aakhri khaali string chhod sakta hai. `lines` ek stream deta hai aur `count` us stream ki lines ginta hai.
 
-var, records, text blocks, sealed classes, aur switch expressions pehle ke chapters mein hain, isliye yeh page unhe dobara nahi sikhata. Is page ka sawal sirf itna hai ki blank empty nahi hota, aur Java 11 ke string tools woh farak dikhate hain.
+`var`, records, text blocks, sealed classes, aur switch expressions pehle ke chapters mein cover ho chuke hain, isliye yeh page unhe dobara nahi padhata. Is chapter mein hum sirf yeh samjhte hain ki blank aur empty mein kya farak hai, aur Java 11 ke string tools kaise kaam karte hain.
 
 | | `isBlank` | `isEmpty` |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ var, records, text blocks, sealed classes, aur switch expressions pehle ke chapt
 | Speed ya memory | Characters dekh sakta hai, pehle text pe ruk sakta hai | Length padh kar rukta hai. Dono chhote input pe chhote hain |
 | Common pitfall | Ise `isEmpty` ka naya naam samajhna | Do spaces ko khaali maan lena |
 
-Kaun sa chunoon? Spaces ko khaali maanna ho to `isBlank` chuno, kyunki length `2` phir bhi blank hai. Sirf zero length chahiye to `isEmpty` chuno, kyunki woh characters nahi poochta.
+Kaun sa use karein? Spaces ko khaali maanna ho to `isBlank` chuno, kyunki length `2` hone ke baad bhi string blank ho sakti hai. Sirf zero length check karni ho to `isEmpty` chuno, kyunki woh characters inspect nahi karta.
 
 ## Example
 

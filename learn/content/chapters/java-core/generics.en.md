@@ -9,35 +9,35 @@ template: concept
 
 ## Why it matters
 
-`ArrayList<String>` already refuses a wrong `add`. That check is generics. Without it, a list of names can hide an integer until a cast breaks at the desk. `Box<String>` cannot hold 86. An interviewer wants the compiler check. They want erasure. Erasure means the type argument is removed after compile. They want a simple bound, such as `T extends Comparable<T>`. A bound is a condition on the type. Where you'll see this in a real job: one method returns the smaller of two marks or two names, with no separate copy for each type.
+`ArrayList<String>` already rejects a wrong `add` at compile time, and that type check comes from generics. Without generics, a list of names could quietly hide an integer until a cast crashes at runtime. With generics, `Box<String>` cannot hold `86`. Interviewers test whether you understand compile-time type checking, type erasure—where the type argument is removed after compilation—and simple type bounds like `T extends Comparable<T>`. Where you'll see this in a real job: writing one reusable method that returns the smaller of two marks or two names without duplicating the code for every type.
 
 ## Definition
 
-A generic type has a type parameter. `Box<T>` means the box holds one `T`. `Box<String>` is a box of strings only. The compiler rejects a use that treats the value as the wrong type.
+A generic type declares a type parameter, written in angle brackets. `Box<T>` means the box holds one value of type `T`, so `Box<String>` holds strings only and the compiler rejects any code that treats it as another type.
 
-Tiny example: after `new Box<String>("Meera")`, `get` prints `Meera`.
+Tiny example: after `new Box<String>("Meera")`, calling `get()` prints `Meera`.
 
 ## How it works
 
 ### The parameter
 
-`class Box<T>` introduces `T`. The field is `T value`. `get` returns `T`. `Box<String> box = new Box<String>("Meera")` fixes `T` as `String` for this variable. `box.get()` is a `String`. There is no cast. `ArrayList<String>` and `HashMap<String, Integer>` are the same mechanism you have already used. This chapter names it.
+Declaring `class Box<T>` introduces the type parameter `T`, which is then used for the field `T value` and the return type of `get()`. When you write `Box<String> box = new Box<String>("Meera")`, `T` is fixed to `String` for that variable, so `box.get()` returns a `String` with no cast required. You have already used this exact mechanism with `ArrayList<String>` and `HashMap<String, Integer>`; this chapter simply gives it its name and shows how to write your own.
 
-A raw `Box` with no argument turns the check off. `get` comes back as `Object`. A wrong value waits until the cast. Do not write a raw type. The lists chapter said the same thing about an `ArrayList` with no brackets. The fix is the argument.
+Using a raw `Box` with no type argument turns the compiler check off, so `get()` falls back to returning `Object` and a wrong value hides until a cast fails. Never write raw types—the lists chapter gave the same rule for an `ArrayList` without angle brackets, and the fix is always to provide the type argument.
 
-`Comparable<Card>` from the previous chapter is this idea. `compareTo` takes a `Card`, not an `Object` you must cast. The interface is generic so the method can be specific.
+`Comparable<Card>` from the previous chapter uses the same idea: `compareTo` takes a `Card` rather than an `Object` you would have to cast, because the interface itself is generic.
 
 ### Erasure
 
-At run time `T` is gone. `Box<String>` and `Box<Integer>` are both `Box` in the bytecode. Bytecode is the form the compiler builds from the file and the JVM runs. The check happened when the file compiled. That is erasure. You cannot write `box instanceof Box<String>`. The runtime does not keep the argument. You cannot write `new T()`. There is no class of `T` to construct. Pass the value in through the constructor, which is what `NameBox` does.
+At run time, `T` is gone: both `Box<String>` and `Box<Integer>` become plain `Box` in the compiled bytecode (the instructions the compiler builds and the JVM executes). Because the type check already finished at compile time, Java removes the type argument—a process called erasure. As a result, you cannot write `box instanceof Box<String>` because the runtime does not track `<String>`, and you cannot write `new T()` because there is no `T` class object to instantiate. Instead, pass the value into the constructor from outside, just as `NameBox` does.
 
-Erasure also means two methods that differ only by the type argument are not a real overload. After erasure they are one method. Keep one `get`. The compiler stops the wrong call in the source, before the program runs.
+Erasure also means two methods that differ only by a generic type parameter are not valid overloads, because after erasure they have the exact same signature. Keep a single `get()` and let the compiler catch mismatched calls in the source code before the program ever runs.
 
 ### A bound
 
-`static <T extends Comparable<T>> T smaller(T a, T b)` means this method has its own `T`. That `T` must have `compareTo`. `Integer` and `String` both have it. `smaller(80, 55)` is 55. `smaller("Meera", "Aman")` is `Aman`, because `A` comes before `M`. A class with no `compareTo` cannot be the argument. The bound is the promise. It is not the parent of the whole program.
+Writing `static <T extends Comparable<T>> T smaller(T a, T b)` gives the method its own type parameter `T` with a condition—a bound—requiring that `T` implements `Comparable<T>` and therefore has `compareTo`. Both `Integer` and `String` satisfy that bound, so `smaller(80, 55)` returns `55` and `smaller("Meera", "Aman")` returns `Aman` (since `A` comes before `M`), while any class without `compareTo` is rejected by the compiler.
 
-Leave wildcards for later. `?` is the next reading in generics. This chapter uses a named `T` and one bound.
+Leave wildcards like `?` for later reading; this chapter focuses on a named `T` and a single bound.
 
 | | generic | raw |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Leave wildcards for later. `?` is the next reading in generics. This chapter use
 | Performance or memory | The check is compile time. Run time is one Box | A cast, and a crash if the guess is wrong |
 | Common pitfall | `new T()`, which erasure cannot do | An Integer hiding in a list of names |
 
-Which one should you pick? Write the type argument. A raw box is an old mistake, not a short style.
+Which one should you pick? Always write the type argument—a raw box is an outdated mistake, not a shortcut.
 
 ## Example
 

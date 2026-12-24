@@ -10,29 +10,29 @@ template: concept
 
 ## Why it matters
 
-Two spaces in a form look filled, and `isEmpty` treats them as filled because the length is `2`. The user typed no letter. `isBlank` is true on that same string, because every character is whitespace. Without this difference you accept an empty name as valid. An interview asks for the difference between the two methods. Where you'll see this in a real job: a name field uses `isBlank`, and `isEmpty` runs only when the question is the length.
+Two spaces in a form look like filled text, and `isEmpty` treats them as non-empty because the string length is `2`. Even though the user typed no letters, `isBlank` returns `true` on that same string because every character is whitespace. Without understanding this difference, your validation can accidentally accept an empty name as valid. Interviewers often ask for the exact difference between these two methods. Where you'll see this in a real job: form validation on a name field uses `isBlank`, while `isEmpty` is used only when you strictly need to check whether the length is zero.
 
 ## Definition
 
-Blank and empty are not the same question. In English, empty means the length is `0`, and blank means the string is empty or holds only whitespace. `isEmpty` is the older method. `strip` and `lines` are string tools from that same release. `isBlank` is a Java 11 method, from September 2018, and Java 11 is an LTS. Tiny example: `"  ".isBlank()` is true and `"  ".isEmpty()` is false. Two spaces are blank and they are not empty.
+Blank and empty do not ask the same question. Empty means the string has a length of `0`, whereas blank means the string is either empty or contains only whitespace characters. `isEmpty` is the older method, while `isBlank`, `strip`, and `lines` were added in Java 11 (the September 2018 LTS release). Tiny example: `"  ".isBlank()` is `true`, whereas `"  ".isEmpty()` is `false` because two spaces are blank, not empty.
 
 ## How it works
 
 ### Length and whitespace are different questions
 
-`isEmpty` only looks at the length. It is true when the length is `0`. One space makes it false, because the length is `1`. Two spaces have length `2`, so `isEmpty` is false. This method is older than Java 11. It does not read the characters. Spaces count as content for it.
+`isEmpty` only checks the length of the string and returns `true` when the length is `0`. Even a single space makes `isEmpty` return `false` because the length becomes `1`, and two spaces give a length of `2`. This method existed before Java 11 and does not inspect individual characters, so spaces count as content.
 
-`isBlank` is true for an empty string, and it is also true for a string whose every character is whitespace. Two spaces are blank. `"hi"` is not blank, because it has letters. If a form name is only spaces, the user typed nothing, even when the length is not zero. `isEmpty` does not ask that question. `isBlank` does. The two methods stay side by side for that reason. Do not give one the other's name.
+`isBlank` returns `true` for an empty string and also for any string whose characters are all whitespace. Two spaces are blank, while `"hi"` is not blank because it contains letters. If a user types only spaces into a name field, they have not entered any real text even though the length is non-zero. `isEmpty` cannot catch that case, whereas `isBlank` is designed specifically for it. Both methods exist side by side because they answer different questions.
 
-`isEmpty` reads the length and stops. `isBlank` can look at characters and can stop at the first character that is not whitespace. On two spaces both are small. There is no faster choice here. The question is whether spaces should count as no text.
+`isEmpty` simply reads the length and returns immediately. `isBlank` inspects the characters and stops as soon as it finds the first non-whitespace character. On a short string like two spaces, both are equally fast, so the choice is never about speed—it is about whether spaces should count as missing text.
 
 ### strip removes spaces, and lines splits
 
-Java 11 also added `strip` and `lines`. `strip` removes whitespace from the front and the back. The result of `"  meera  "` is `meera`. It does not remove the letters in the middle. The older `trim` treats a character as space only when its code point is `U+0020` or smaller. `strip` uses `Character.isWhitespace`. On an ordinary space they agree. An em space, `U+2003`, stays after `trim` and `strip` removes it. New code writes `strip` when all whitespace should go.
+Java 11 also introduced `strip` and `lines`. `strip` removes whitespace from both the front and the back of a string, so `"  meera  ".strip()` returns `meera` without touching the characters in the middle. The older `trim` method only treats characters with code point `U+0020` or smaller as whitespace, while `strip` uses `Character.isWhitespace`. They behave identically on ordinary spaces, but an em space (`U+2003`) is left behind by `trim` and removed by `strip`, so new code prefers `strip` when all Unicode whitespace should go.
 
-`lines` splits a string into lines. The split is on `\n`, `\r`, and `\r\n`. The line terminator is not part of the result. `"a\nb"` has two lines, `a` and `b`, so `count` is `2`. The count of `"a\n"` is `1`. A trailing newline does not create an extra empty line. This differs from `split`, which can leave a trailing empty piece. `lines` returns a stream and `count` counts those lines. The print here is `2`.
+`lines` splits a string into a stream of lines on `\n`, `\r`, and `\r\n`, without keeping the line terminator in the result. `"a\nb"` has two lines (`a` and `b`), so `count` is `2`. By contrast, `"a\n"` has a `count` of `1` because a trailing newline does not create an extra empty line—unlike `split`, which can leave a trailing empty element. `lines` returns a stream, and `count` counts the lines in that stream.
 
-`var`, records, text blocks, sealed classes, and switch expressions already have earlier chapters, so this page does not teach them again. The question on this page is only that blank is not empty, and the Java 11 string tools show that difference.
+`var`, records, text blocks, sealed classes, and switch expressions are covered in their own chapters, so this page focuses strictly on how Java 11 string methods distinguish blank from empty and handle whitespace and lines.
 
 | | `isBlank` | `isEmpty` |
 | --- | --- | --- |

@@ -9,33 +9,33 @@ template: concept
 
 ## Why it matters
 
-`\n` aur escaped quotes se likhi query padhna mushkil hai. Lines ginna bhi aasaan nahi. Text block woh string hai jo woh line breaks rakhti hai jo aap dekhte ho. Interviewer teen quotes chahta hai. Kaun si indent hatt-ti hai, yeh chahta hai. Aur yeh chahta hai ki block user ke naam ki jagah kyun nahi hai. Asli job mein: do line ka select `select name` aur `from card` print hota hai. Leading spaces ke bina.
+`\n` aur escaped quotes ke saath likhi gayi query padhna mushkil hota hai aur usme galti karna bahut aasaan hai. Text block aapko multi-line `String` ko bilkul waise hi likhne deta hai jaise woh dikhti hai. Interview mein triple-quote syntax, kaun si indentation hatt-ti hai, aur yeh poochha jata hai ki text block user ke naam ke liye template kyun nahi hai. Asli job mein aap do line ki SQL query (`select name` aur `from card`) bina kisi extra leading space ke saaf-saaf likh aur print kar sakte ho.
 
 ## Definition
 
-Text block `"""` se shuru hota hai. Uske baad newline aati hai. `"""` pe khatam hota hai. English term text block hai. Content `String` hai. Jo indent har content line share karti hai, woh hatt jaati hai. Closing delimiter bhi usi indent pe ho to woh shared indent incidental hai. Runtime value ab bhi bahar se jodi jaati hai. Block format string nahi hai. Query builder bhi nahi hai.
+Text block `"""` aur ek newline se shuru hota hai aur `"""` par khatam hota hai, aur isse ek normal `String` banti hai. Jo indentation har content line aur closing `"""` mein common hoti hai (incidental indent), woh apne aap hatt jaati hai, jabki runtime values ab bhi bahar se jodni padti hain kyunki yeh koi format string ya template nahi hai.
 
-Chhota example: content lines `select name` aur `from card` hon. `print` woh do lines deta hai.
+Chhota example: agar content lines `select name` aur `from card` hon, to `print` karne par yahi do lines bina extra spaces ke dikhti hain.
 
 ## How it works
 
 ### Jo margin chala jata hai
 
-Opening `"""` ke baad line break hona chahiye. Content agli line se shuru hota hai. Sample mein dono content lines utne hi spaces se indent hain. Closing `"""` bhi utni hi indent pe hai. Yeh method body ki indent hai. Woh shared indent incidental hai. Woh hatt jaati hai. Printed lines mein leading spaces nahi hoti. `System.out.print` use hota hai. `println` nahi. Akeli trailing newline woh hai jispe block khud khatam hota hai. Expected output do lines hain. Doosre println se extra khaali line nahi hai.
+Opening `"""` ke turant baad line break hona zaroori hai, aur content agli line se shuru hota hai. Sample mein dono content lines aur closing `"""` method body ki ek hi indent par hain, isliye woh common margin hatt jata hai aur output mein koi leading space nahi aata. Dhyaan rahe ki code `println` ke bajaye `System.out.print` use karta hai, kyunki block ke end mein closing `"""` se pehle ek newline pehle se maujood hai.
 
-Jo line closing delimiter se zyada indent ho, woh extra spaces rakhti hai. `from card` `select name` se chaar spaces dayein hota to woh chaar rehte. Sample dono lines closing quotes se milata hai. Dono wahi margin khote hain. Us margin mein tabs aur spaces mat milao. Ginti nahi milegi. Space bachega.
+Agar koi line closing delimiter se zyada aage indented ho, to uske extra spaces bache rahenge—jaise agar `from card` `select name` se chaar spaces aage hota, to woh chaar spaces output mein dikhte. Is margin mein tabs aur spaces ko kabhi mix mat karo.
 
-Result ordinary `String` hai. Aap use us method ko de sakte ho jo `String` le. `length` bache characters ginti hai. Lines ke beech ki newline bhi. Sample text print karta hai. Length nahi. Lines woh hain jo aapko dekhni hain.
+Iska result ek aam `String` hi hota hai, isliye `length()` bache hue saare characters (beech ki newline samet) ginta hai.
 
 ### Template nahi
 
-Text block interpolate nahi karta. `$name` characters hain. `{name}` bhi characters hain. Yeh Meera ka naam nahi hai. Value chahiye to bahar se concatenate karo. Ya woh method use karo jise aap pehle se bharosa karte ho. Student ke type kiye naam ko block mein mat jodo SQL banane ke liye. Naam mein quote query badal deta hai. Sample ki query mein koi input nahi hai. Woh fixed string hai.
+Text block apne aap variables interpolate nahi karta: `$name` ya `{name}` sirf plain characters hain, Meera ka naam nahi. Agar aapko runtime value chahiye, to use bahar se concatenate karo ya kisi safe method se pass karo—aur student ka type kiya hua naam kabhi seedha SQL text block mein mat jodo, kyunki naam mein aaya ek quote poori query badal sakta hai.
 
-Escape sequences phir bhi lagti hain. `\"` quote hai. Jo line `\` pe khatam ho woh aage jaati hai. Block ka maqsad escapes se bachna ho to inki kam zaroorat padti hai. JSON object `{"name":"Meera"}` ek content line pe fit hota hai. `print` se line woh object hai. Block ki apni trailing newline bhi hai. Extra indent nahi.
+`\"` ya line-continuation `\` jaise escape sequences ab bhi kaam karte hain, par text block mein inki zaroorat bahut kam padti hai. `JsonBlock` mein `{"name":"Meera"}` bina kisi quote ko escape kiye ek line mein aa jata hai.
 
-Text block file nahi hai. File chapter bytes disk pe likhta hai. Block source code hai. Class load hone pe woh string banta hai. Query badalna program badalna hai. Jo note user save kare woh `Files.writeString` mein hai. Har note ke liye naya text block nahi.
+Text block disk par rakhi koi file nahi hai, balki source code hai jo class load hone par `String` banta hai. Agar user ka note save karna hai to uske liye `Files.writeString` use karo, har note ke liye naya text block nahi.
 
-Opening delimiter ki position margin set nahi karti. Closing delimiter karti hai. Sabse kam indent wali content line ke saath. Closing `"""` us indent pe rakho jo aap hatwana chahte ho. Use column 0 pe rakho to body ki indent string mein rehti hai. Yeh aam hairani hai. Samples closer ko content jitni indent pe rakhte hain.
+Aakhri baat: margin kitna hatega yeh opening `"""` nahi, balki closing `"""` (aur sabse kam indented line) tay karta hai. Agar aap closing `"""` ko column 0 par rakh doge, to method body ki poori indent string ke andar reh jayegi—isliye humare samples closing `"""` ko content ke barabar rakhte hain.
 
 | | text block | escaped string | file |
 | --- | --- | --- | --- |

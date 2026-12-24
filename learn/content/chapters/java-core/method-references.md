@@ -9,29 +9,29 @@ template: concept
 
 ## Why it matters
 
-`text -> text.length()` parameter ko sirf isliye naam deta hai taaki pehle se maujood method call ho. `String::length` wahi baat kehta hai. Reader dekhta hai kaun si method chalti hai. Uske ird gird chhota lambda nahi dikhta. Interviewer chaar forms chahta hai. Static, bound instance, unbound instance, aur constructor. Asli job mein `names.forEach(System.out::println)` us lambda ki jagah hota hai jo sirf apna argument print kare.
+`text -> text.length()` likhne mein aap ek parameter ka naam sirf isliye rakhte ho taaki pehle se maujood method ko call kar sako. `String::length` bilkul wahi kaam karta hai, aur padhne wale ko seedha dikh jata hai ki kaun sa method chal raha hai bina kisi extra lambda wrapper ke. Interview mein iske chaar forms poochhe jaate hain: static, bound instance, unbound instance, aur constructor. Asli job mein aap `x -> System.out.println(x)` likhne ke bajaye seedha `names.forEach(System.out::println)` likhte ho.
 
 ## Definition
 
-Method reference woh lambda hai jo ek maujood method call kare aur kuch aur na kare. `::` owner ko method se alag karta hai. Target type phir bhi functional interface hai. English mein isko method reference kehte hain. Chhota example: `Function<String, Integer> len = String::length`, phir `apply("Meera")`, 5 hai.
+Method reference ek aise lambda ka chhota roop hai jo sirf ek pehle se maujood method ko call karta hai aur kuch nahi karta. `::` owner ko method ke naam se alag karta hai, aur iska target type ab bhi ek functional interface hi hota hai. Chhota example: `Function<String, Integer> len = String::length` likhkar `len.apply("Meera")` chalane par `5` milta hai.
 
 ## How it works
 
 ### Chaar forms
 
-Unbound instance reference `String::length` hai. String argument ban kar aati hai. `len.apply("Meera")` `"Meera".length()` call karta hai. Bound instance reference `System.out::println` hai. Object pehle se chuna hai. `names.forEach(System.out::println)` har naam pe `System.out` ka `println` call karta hai. Static reference `Integer::compare` ya `Integer::sum` hota hai. Constructor reference `Card::new` hai. Woh us functional interface se milta hai jiski method `Card` return kare. Is chapter ka program unbound aur bound forms use karta hai. Constructor form wahi `::` hai, `new` ke saath.
+Unbound instance reference jaise `String::length` mein target object call ke waqt argument ban kar aata hai, isliye `len.apply("Meera")` asal mein `"Meera".length()` chalata hai. Bound instance reference jaise `System.out::println` mein object pehle se tay hota hai (`System.out`), isliye `names.forEach(System.out::println)` har naam ke liye `System.out` par `println` call karta hai. Static reference kisi static method ko point karta hai jaise `Integer::compare` ya `Integer::sum`, aur constructor reference (`Card::new`) us functional interface se match karta hai jo `Card` return kare. Is chapter ke examples unbound, bound, aur static forms dikhate hain.
 
-Reference single abstract method se milna chahiye. `forEach` `Consumer` chahta hai. `System.out::println` string leta hai aur kuch return nahi karta. Isliye fit hai. `String::length` int return karta hai. Isliye `Function` pe fit hai. `Consumer` pe nahi.
+Method reference ka signature functional interface ke single abstract method se match karna zaroori hai. `forEach` ko `Consumer` chahiye aur `System.out::println` string lekar kuch return nahi karta, isliye yeh fit baithta hai; wahin `String::length` ek `int` return karta hai, isliye yeh `Function` mein fit hota hai, `Consumer` mein nahi.
 
-Reference tab use karo jab lambda sirf ek method call kare. Agar aap shabd, null check, ya doosri call jodte ho, lambda likho. `name -> name.length() + 1` `String::length` nahi hai.
+Method reference tabhi use karo jab lambda sirf us ek method ko call kar raha ho. Agar aapko null check lagana hai, koi word jodna hai, ya doosri call karni hai—jaise `name -> name.length() + 1`—to lambda likho.
 
 ### Code ki string nahi
 
-`String::length` woh text `"length"` nahi hai jise aap baad mein dhoondo. Compiler check karta hai ki `length` hai aur types milte hain. Typo compile nahi hota. Yeh string se zyada safe hai. `String::lenght` compile time pe fail hota hai. Runtime pe dhoondhi gayi string alag cheez hai.
+`String::length` koi `"length"` naam ki string nahi hai jise runtime par dhoondha jaye. Compiler compile time par hi check kar leta hai ki `String` par `length` hai aur types match karte hain, isliye `String::lenght` jaisi spelling mistake turant compile error degi.
 
-List copy nahi hoti. `forEach` un naam ko chalta hai jo aapne add kiye, list ke order mein. Aman phir Meera `add` ka order hai. Isliye print stable hai. `HashSet` ka forEach woh order vaada nahi karta. Yeh program `ArrayList` use karta hai.
+`forEach` list ki copy nahi banata, balki usi order mein elements par chalta hai. Kyunki humara example `ArrayList` use karta hai, isliye `"Aman"` aur phir `"Meera"` add karne par output hamesha isi order mein aayega, jabki `HashSet` kisi fixed order ka vaada nahi karta.
 
-Naam pehle se `String` hai, aur aap sirf uski length chahte ho. `String::length` seedha method ka naam hai. Agar length ke saath "letters" jodna ho, ya khali naam ko guest banana ho, to lambda likho. Reference ke paas extra shabd rakhne ki jagah nahi hai. `Integer::sum` agle streams chapter mein do lengths jodne ka static reference hoga. Yahan pipeline mat ghusao. Pehle yeh do forms, unbound aur bound, output mein dikhne chahiye.
+Jab aapko sirf `String` ki length chahiye, to `String::length` bilkul saaf hai; lekin agar length ke saath `"letters"` jodna ho ya khali naam ko `"guest"` banana ho, to uske liye lambda likhna padega. Agle streams chapter mein `Integer::sum` ka use numbers jodne ke liye hoga—abhi yahan stream pipeline laane ki zaroorat nahi hai.
 
 | | method reference | lambda |
 | --- | --- | --- |

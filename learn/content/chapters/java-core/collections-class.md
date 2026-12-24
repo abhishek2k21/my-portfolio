@@ -9,29 +9,29 @@ template: concept
 
 ## Why it matters
 
-Sort aap haath se likh sakte ho. List maujood ho aur elements apna order jaante hon, to haath se mat likho. `Collections.sort` strings ki `List` sort karta hai. `binarySearch` phir Meera ko shuru se walk kiye bina dhoondhta hai. Yeh tabhi sahi hai jab list ab bhi sorted ho. Reversed list par search negative number deta hai. Log use "gayab" ki tarah nahi padhte. Interviewer sort chahta hai. Woh sorted-list ka rule chahta hai. Woh `min` aur `max` chahta hai. Woh is class aur `Arrays` ka farak chahta hai. Asli job mein fee list ek baar sort hoti hai, receipt ke naam se pehle.
+Sorting ka code aap khud haath se bhi likh sakte ho, lekin jab list pehle se maujood ho aur elements apna order jaante hon, to khud likhne ki zaroorat nahi hai. `Collections.sort` strings ki `List` ko sort kar deta hai, aur uske baad `binarySearch` shuru se end tak loop chalaye bina `"Meera"` ko dhoondh leta hai. Lekin yeh tabhi sahi kaam karta hai jab list ab bhi sorted ho—agar aapne list reverse kar di aur phir search kiya, to woh ek negative number dega jise kai log galti se valid index ya sirf "gayab" maan lete hain. Interview mein aapse sorting, `binarySearch` ke sorted-list rule, `min` aur `max`, aur `Collections` vs `Arrays` ke farak ke baare mein poocha jata hai. Asli job mein fee list ek baar sort hoti hai, taaki receipt par naam sahi order mein aayein.
 
 ## Definition
 
-`Collections` static methods ki class hai. Static ka matlab method object banaye bina class ke naam se chalti hai. Yeh methods lists aur doosri collections par chalti hain. `Collections` khud list nahi hai. `sort`, `reverse`, `min`, `max`, `frequency`, aur `binarySearch` woh methods hain jo fresher se poochhe jaate hain.
+`Collections` static methods ki ek utility class hai, jiska matlab hai ki aap iske methods ko object banaye bina seedha class ke naam se call karte ho. Yeh methods lists aur doosri collections par kaam karte hain, par `Collections` khud koi list nahi hai. Freshers se aksar `sort`, `reverse`, `min`, `max`, `frequency`, aur `binarySearch` jaise methods poochhe jaate hain.
 
-Chhota example: Rahul, Aman, Meera sort ke baad `[Aman, Meera, Rahul]` ban jaate hain. Meera ka `binarySearch` `1` deta hai.
+Chhota example: `Rahul`, `Aman`, aur `Meera` sort hone ke baad `[Aman, Meera, Rahul]` ban jaate hain, aur `"Meera"` ke liye `binarySearch` `1` return karta hai.
 
 ## How it works
 
 ### Pehle sort, phir search
 
-`Collections.sort(names)` list ko usi jagah sort karta hai. Wahi list object badalta hai. Strings letters se sort hoti hain. `TreeSet` bhi yahi order use karta tha. Aap comparisons nahi likhte. Custom card ko `Comparable` ya `Comparator` chahiye. Woh agle chapters hain. Yeh chapter strings aur `Integer` sort karta hai. Woh pehle se compare karte hain.
+`Collections.sort(names)` list ko usi jagah (in place) sort karta hai, yani wahi purana list object badal jata hai. Strings apne letters ke alphabetical order se sort hoti hain, bilkul waise hi jaise `TreeSet` karta tha, isliye aapko comparison khud nahi likhna padta. Agar aapke paas custom `Card` class hai, to uske liye `Comparable` ya `Comparator` chahiye hoga jo hum agle chapters mein padhenge—is chapter mein hum sirf `String` aur `Integer` sort kar rahe hain kyunki yeh pehle se compare karna jaante hain.
 
-`binarySearch` maanta hai list usi order mein sorted hai. Value maujood ho to index return karta hai. Aman, Meera, Rahul ke baad Meera index 1 par hai. Value gayab ho to result negative hai. Woh negative number batata hai value kahan insert hoti. Negative result ko index mat samjho. Jo list abhi reverse ho chuki ho, us par `binarySearch` mat call karo. Search galat hai chahe throw na ho. Sort karo, phir search karo. Beech mein order mat bigaado.
+`binarySearch` maan kar chalta hai ki list usi ascending order mein sorted hai. Agar value list mein hai to woh uska index return karta hai, jaise `[Aman, Meera, Rahul]` mein `"Meera"` index `1` par hai. Agar value nahi milti hai, to ek negative number aata hai jo batata hai ki nayi value kis jagah insert hoti. Negative result ko kabhi index mat samjho, aur jis list ko aapne abhi `reverse` kiya hai us par `binarySearch` mat chalao—koi error throw na hone par bhi search galat result dega. Hamesha pehle sort karo, phir search karo, aur beech mein order mat bigaado.
 
-`reverse` list ko usi jagah palat deta hai. Aman, Meera, Rahul, Rahul, Meera, Aman ban jaate hain. `min` aur `max` ko pehle sort nahi chahiye. Woh list chalte hain. `frequency` ginti hai kitne elements sample ke `equals` hain. `shuffle` order random badalta hai, isliye yeh programs use nahi chalate. Test ek shuffled line expect nahi kar sakta.
+`reverse` list ke order ko usi jagah palat deta hai, jisse `Aman, Meera, Rahul` ban jaate hain `Rahul, Meera, Aman`. `min` aur `max` ko pehle se sorted list nahi chahiye kyunki woh poori list mein ek-ek element check karte hain. `frequency` yeh ginti hai ki kitne elements diye gaye sample ke `equals` hain. `shuffle` list ka order random kar deta hai, isliye humare programs use nahi chalate kyunki test kisi random output ko expect nahi kar sakta.
 
 ### Arrays nahi, aur nayi list nahi
 
-`Arrays.sort` array sort karta hai. `Collections.sort` `List` sort karta hai. Jo method holder se mile, use call karo. `Arrays.asList` array aur list ke beech pul thi. `Collections` list nahi badhati. Yeh `ArrayList` aur `LinkedList` ke beech chunav nahi karti. Yeh us list ko edit ya padhti hai jo aap dete ho.
+Hamesha apne container ke hisaab se sahi class use karo: `Arrays.sort` array ko sort karta hai, jabki `Collections.sort` ek `List` ko sort karta hai. `Arrays.asList` array aur list ke beech ek bridge tha, lekin `Collections` na to list ka size badhata hai aur na hi `ArrayList` ya `LinkedList` ke beech chunta hai—woh bas aapki di hui list ko padhta ya edit karta hai.
 
-`unmodifiableList` woh view deta hai jo `add` mana kare. View ka matlab wahi list, doosre darwaze se. Neeche ki list phir bhi badal sakti hai agar original reference rakho aur wahan add karo. View ek darwaze ka taala hai, copy nahi. In programs ko view nahi chahiye. Naam yahan hai taaki yeh na samjho ki `Collections` sirf sort karta hai.
+`unmodifiableList` ek aisa read-only view deta hai jo `add` karne se mana kar deta hai. View ka matlab hai wahi list ek naye darwaze se dikhna, koi alag copy nahi—isliye agar aapke paas original list ka reference hai aur aap usme kuch add karte ho, to neeche ki list phir bhi badal jayegi. In programs mein humein is view ki zaroorat nahi hai, par naam jaanna zaroori hai taaki aapko yeh na lage ki `Collections` sirf sorting karta hai.
 
 | | Collections.sort | Arrays.sort |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Chhota example: Rahul, Aman, Meera sort ke baad `[Aman, Meera, Rahul]` ban jaate
 
 Kaun sa chunoon? Variable `List` ho to `Collections`. Array ho to `Arrays`. Sirf sort ke liye doosre type mein copy mat karo, jab tak woh type pehle se chahiye na ho.
 
-Khali list ka `min` throw karta hai. Jis list ko bhara na ho, us par call mat karo. List khali ho sake to pehle `isEmpty` check karo. Neeche ke programs khali nahi hain.
+Khali list par `min` call karne se exception throw hota hai, isliye agar list khali hone ka chance ho to pehle `isEmpty()` check kar lo. Neeche ke programs mein lists khali nahi hain.
 
 ## Example
 

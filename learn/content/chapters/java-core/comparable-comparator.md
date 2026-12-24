@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-Strings par `Collections.sort` isliye chala kyunki `String` apna order jaanta hai. `Card` nahi jaanta. Use sort karo aur program tab tak fail hota hai jab tak aap "chhota" ka matlab na batao. Id natural order hai. Natural order ka matlab type ka apna sort hai. Marks ek screen ka doosra order hain. Woh screen `Card` ko dubara nahi likhti. Interviewer chahta hai `compareTo` `equals` se mile. Woh chahta hai `Comparator` class ko akela chhode. Asli job mein member list id se sort hoti hai. Wahi cards rank page par marks se sort hote hain.
+Strings par `Collections.sort` isliye chal gaya kyunki `String` apna order pehle se jaanta hai, lekin ek custom `Card` class nahi jaanti. Agar aap cards ki list sort karne ki koshish karoge, to program tab tak fail hoga jab tak aap yeh nahi batate ki ek card doosre se "chhota" kab hai. Yahan `id` natural order hai—yani type ka apna default sort—aur `marks` ek screen ke liye doosra order hai, jiske liye `Card` ko dubara likhne ki zaroorat nahi hai. Interviewer yeh sunna chahta hai ki `compareTo` `equals` ke saath match karna chahiye, aur `Comparator` original class ko bina chhede naya order deta hai. Asli job mein member list default roop se `id` se sort hoti hai, aur wahi cards rank page par `marks` se sort hote hain.
 
 ## Definition
 
-`Comparable` type ka apna order hai. `compareTo` negative number, zero, ya positive number deta hai. `Comparator` alag object hai. Woh do values ko kisi aur rule se compare karta hai, aur class ko nahi badalta.
+`Comparable` kisi type ka apna natural order hota hai, jisme `compareTo` ek negative number, zero, ya positive number return karta hai. `Comparator` ek alag object hota hai jo kisi doosre rule se do values ko compare karta hai, aur iske liye original class ko badalna nahi padta.
 
-Chhota example: cards `L20` phir `L18` sort hoke `L18` phir `L20` ban jaate hain.
+Chhota example: `L20` aur `L18` cards sort hokar `L18` phir `L20` ban jaate hain.
 
 ## How it works
 
 ### compareTo
 
-`class Card implements Comparable<Card>` likhne ka matlab yeh hai ki `compareTo(Card)` milega. Angle brackets agle chapter ka topic hain. Yahan unka matlab "main cards ko cards se compare karta hoon". `id.compareTo(other.id)` return karo. Negative ka matlab yeh card pehle aata hai. Zero ka matlab order unhe barabar maanta hai. Positive ka matlab doosra card pehle aata hai.
+`class Card implements Comparable<Card>` likhne ka matlab hai ki yeh class `compareTo(Card)` method zaroor degi. Angle brackets (`<>`) agle chapter ka topic hain; yahan inka seedha matlab hai "main cards ko cards se compare karta hoon." Isme `id.compareTo(other.id)` return karo—negative ka matlab yeh card pehle aayega, zero ka matlab dono order mein barabar hain, aur positive ka matlab doosra card pehle aayega.
 
-`Collections.sort` wahi method use karta hai. List usi jagah edit hoti hai. Collections wale chapter ne yeh dikhaya tha. Sort ke baad index 0 sabse chhoti id hai.
+`Collections.sort` isi method ko call karta hai aur list ko usi jagah (in place) sort kar deta hai, jaisa Collections chapter mein dekha tha. Sort ke baad index `0` par sabse chhoti `id` aa jati hai.
 
-`compareTo` `equals` se milna chahiye. `equals` true ho to `compareTo` 0 de. `compareTo` 0 de to `TreeSet` values ko duplicate maanta hai. Id order jo sirf ids milne par 0 de, us `equals` se milta hai jo id use kare. `compareTo` ke andar marks se sort mat karo agar `equals` id use kare. Same marks aur alag id wale do card tree ko barabar dikhenge. Hash set unhe alag rakhega.
+`compareTo` ka `equals` se milna bahut zaroori hai: jab `equals` `true` de, to `compareTo` ko `0` dena chahiye. Jab `compareTo` `0` deta hai to `TreeSet` un values ko duplicate maan leta hai, isliye `id` par based `compareTo` aur `id` par based `equals` aapas mein bilkul sahi baithte hain. Agar `equals` `id` check karta hai, to `compareTo` ke andar `marks` se sort mat karo, warna same marks aur alag `id` wale do cards `TreeSet` ko ek jaise lagenge jabki `HashSet` unhe alag rakhega.
 
-`Integer.compare(a, b)` do ints compare karne ka safe tareeka hai. `a - b` overflow kar sakta hai. Overflow ka matlab number int ki limit se bahar nikal kar sign ulta kar de. Ids strings hain, isliye natural order ke liye `String.compareTo` kaafi hai.
+Do `int` values ko safely compare karne ke liye `Integer.compare(a, b)` use karo. `a - b` likhne par integer overflow ho sakta hai, yani number `int` ki limit se bahar nikal kar apna sign ulta kar sakta hai. Kyunki humari IDs strings hain, isliye natural order ke liye `String.compareTo` kaafi hai.
 
 ### Comparator
 
-`Comparator<Card>` ke paas `compare(Card a, Card b)` hai. Woh `Card` ke andar nahi. `ByMarks` `marks()` padhta hai aur `Integer.compare` use karta hai. `cards.sort(new ByMarks())` marks se order karta hai. `compareTo` id par rehta hai. Class edit nahi hoti. Yahi point hai. Kal ki screen doosra comparator la sakti hai.
+`Comparator<Card>` ke paas `compare(Card a, Card b)` method hota hai, jo `Card` class ke andar nahi rehta. `ByMarks` `marks()` padh kar `Integer.compare` se comparison karta hai, isliye `cards.sort(new ByMarks())` marks ke hisaab se sort kar deta hai jabki `compareTo` `id` par hi rehta hai. Class ko bina edit kiye alag order dena hi iska asli fayda hai—kal koi nayi screen aaye to woh apna alag comparator la sakti hai.
 
-`TreeSet` natural order use karta hai jab tak aap constructor ko comparator na do. Yeh chapter lists sort karta hai. Set wale chapter ne strings sort ki thin, jo `Comparable` hain.
+`TreeSet` bhi default roop se natural order use karta hai jab tak aap constructor ko koi comparator pass na karo. Yeh chapter lists sort karta hai, jabki sets wale chapter ne strings sort ki thin jo pehle se `Comparable` hoti hain.
 
 | | Comparable | Comparator |
 | --- | --- | --- |

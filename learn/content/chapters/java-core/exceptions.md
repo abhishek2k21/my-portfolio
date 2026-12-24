@@ -9,23 +9,23 @@ template: concept
 
 ## Why it matters
 
-Fee method jo bure amount pe `-1` return kare, har caller ko woh magic number yaad rakhna padta hai. Ek caller us `-1` ko total mein jod dega. Throw hui failure galti se jud nahi sakti. Caller use sambhale, ya program ek naam wali jagah pe ruke. Interviewer checked aur unchecked chahta hai. Woh `throw` aur `throws` chahta hai, apni chhoti type, aur `finally` ya try-with-resources taaki resource phir bhi band ho. Asli job mein payment call negative amount ko naam wali failure se mana karti hai. Aise sentinel se nahi jise agli line jod le.
+Agar koi fee method galat amount par `-1` return kare, toh har caller ko woh magic number yaad rakhna padta hai, aur kabhi na kabhi koi galti se us `-1` ko total mein jod dega. Lekin throw ki gayi failure galti se kabhi kisi total mein nahi judti: caller ko ya toh use handle karna padta hai, ya program ek tay jagah par ruk jata hai. Interview mein checked aur unchecked exceptions, `throw` aur `throws`, apni custom exception class, aur `finally` ya try-with-resources ke baare mein poocha jata hai taaki resources sahi se band hon. Asli job mein payment call negative amount ko ek naam wali failure ke saath mana karti hai, na ki aise sentinel number se jise agli line jod le.
 
 ## Definition
 
-Exception woh object hai jo kehta hai ki yeh operation fail hua. Is object ka English naam exception hai. `throw` use bhejta hai. `try` block dekhta hai. `catch` ek type sambhalta hai. `finally` baad mein chalta hai, chahe try safal ho ya catch chala ho.
+Exception ek aisa object hota hai jo batata hai ki koi operation fail ho gaya hai. English mein bhi ise exception hi kehte hain. `throw` use bhejta hai, `try` code ke block par nazar rakhta hai, `catch` ek type ki failure ko sambhalta hai, aur `finally` baad mein zaroor chalta hai—chahe `try` safal hua ho ya `catch` chala ho.
 
-Chhota example: `pay(-5)` `BadFee` throw karti hai. Catch `negative` print karta hai. `finally` `done` print karta hai.
+Chhota example: `pay(-5)` `BadFee` throw karta hai, `catch` block `negative` print karta hai, aur `finally` `done` print karta hai.
 
 ## How it works
 
 ### throw aur do parivaar
 
-`throw new BadFee("negative")` object banata hai aur method turant chhod deta hai. Us method ki baad ki lines nahi chalti. `BadFee extends Exception`, isliye yeh checked hai. Method ko `throws BadFee` likhna padta hai. Caller ko catch karna padta hai ya `throws` declare karna padta hai. Compiler yeh zabardasti karta hai. Bhool jao to compile nahi hota. Checked ka point yahi hai: failure jise caller chup rehkar ignore na kar sake.
+`throw new BadFee("negative")` likhte hi object banta hai aur method turant wahin ruk kar bahar aa jata hai—uske neeche ki lines nahi chaltin. Kyunki `BadFee extends Exception`, yeh ek checked exception hai: `pay` method ko `throws BadFee` likhna zaroori hai, aur caller ko ya toh ise catch karna hoga ya khud `throws` declare karna hoga. Compiler yeh rule zabardasti check karta hai aur bhoolne par code compile nahi hota, kyunki checked exception aisi failure hoti hai jise caller chupchaap ignore nahi kar sakta.
 
-`BadSlot extends RuntimeException`, isliye yeh unchecked hai. `at` `throws` nahi kehti. Caller catch kar sakta hai. Compiler catch pe majboor nahi karta. Unchecked us toote hue use ke liye hai, jaise end ke baad ka index. Wahan bug theek hona chahiye, har line pe handle nahi. Checked us failure ke liye hai jise sambhalne wale caller ko saamna karna hai, jaise negative fee. Woh galat input hai, loop ka bug nahi.
+`BadSlot extends RuntimeException`, isliye yeh ek unchecked exception hai. `at` method ko `throws` likhne ki zaroorat nahi hai; caller chahe toh catch kar sakta hai, lekin compiler majboor nahi karta. Unchecked exceptions code ki apni galtiyon (bugs) ke liye hoti hain, jaise array ya shelf ke end ke baad ka index pass kar dena—wahan har line par `try-catch` lagane ke bajaye call karne wale bug ko theek karna chahiye. Checked exceptions un failures ke liye hoti hain jinka saamna ek zimmedar caller ko karna padta hai, jaise negative fee jaisa galat input.
 
-`Exception` catch karke kuch na karna mat. Khali catch wajah nigal jata hai. Program aise chalta hai jaise fee theek ho. Programs `getMessage()` print karte hain. Yahi sabse chhota imaan daar handler hai. Asli desk message likh sakti hai. Woh message fenkti nahi.
+Kabhi bhi `Exception` catch karke block ko khaali mat chhodiye. Khaali `catch` failure ki asli wajah ko nigal jata hai aur program aise aage badhta hai jaise sab theek ho. Hamare programs sabse chhote imaan daar handler ke roop mein `getMessage()` print karte hain; asli service us message ko record ya log karti hai, fenkti nahi.
 
 | | checked | unchecked |
 | --- | --- | --- |
@@ -35,15 +35,15 @@ Chhota example: `pay(-5)` `BadFee` throw karti hai. Catch `negative` print karta
 | Speed ya memory | Object, sirf failure pe | Object, sirf failure pe |
 | Common pitfall | Har method pe `throws Exception` | Khali catch jo use chhupa de |
 
-Aap kaun sa chuno? Negative fee checked hai, kyunki caller ko faisla karna hai. Shelf ke baad ka index unchecked hai, kyunki caller poochta hi nahi. Programming mistake pe checked mat use karo. Jab `throw` hai to return code mat use karo.
+Aapko kaun sa chunna chahiye? Negative fee ke liye checked exception lein kyunki caller ko faisla karna hoga, aur shelf ke baad wale index ke liye unchecked lein kyunki caller ko woh puchhna hi nahi chahiye tha. Programming ki galti ke liye checked exception mat banaiye, aur jab `throw` maujood ho toh magic return codes ka istemal band karein.
 
 ### finally aur close
 
-`finally` try ke baad chalta hai. Catch ke baad bhi, agar catch chala ho. `FeeCheck` `negative` print karta hai phir `done`. Use us step ke liye jo dono taraf hona chahiye. Doosra jawab return karne ke liye mat use karo. `finally` ke andar `return` asli result chhupa deta hai. Yeh programs `finally` se return nahi karte.
+`finally` block `try` ke baad chalta hai, aur agar `catch` chala ho toh uske baad bhi chalta hai. `FeeCheck` mein yeh `negative` ke baad `done` print karta hai. Ise aise kaam ke liye rakhein jo har haal mein hona chahiye, lekin iske andar se kabhi `return` mat karein—`finally` ka `return` `try` ya `catch` ke asli result ko chhupa deta hai.
 
-Try-with-resources us value ke liye hai jise band hona hi hai. `try (Gate gate = new Gate())` block khatam hone pe `gate.close()` call karta hai. Tab bhi jab block throw kare. `Gate implements AutoCloseable`. Woh interfaces wale chapter ka interface hai. `close` `closed` print karta hai. Aap sirf `close` ke liye `finally` nahi likhte. Language karti hai. `AutoCloseable` ka `close` checked exception throw kar sakta hai. Yeh `close` nahi karta, isliye try ko catch nahi chahiye. Baad ka file chapter asli files aise band karega. Yeh chapter ek gate band karta hai taaki idea dikhe, disk ke bina.
+Aisi cheezon ke liye jinhe band karna zaroori hai, try-with-resources sabse saaf tareeka hai. `try (Gate gate = new Gate())` likhne par block khatam hote hi `gate.close()` khud call ho jata hai, chahe block mein exception hi kyun na aaya ho. `Gate` `AutoCloseable` interface ko implement karta hai (jo humne interfaces chapter mein padha tha), isliye aapko sirf `close()` chalane ke liye alag se `finally` nahi likhna padta. Halanki `AutoCloseable` ka `close()` checked exception throw kar sakta hai, yahan wala `close()` aisa nahi karta, isliye `try` ko `catch` ki zaroorat nahi padti. Aage ke file chapter mein asli files isi tarah band hongi; yahan humne `Gate` liya hai taaki bina disk ke yeh mechanism saaf dikhe.
 
-Library card bhari shelf pe `false` return karti thi. Woh theek chunav hai jab na ek aam jawab ho. `throw` tab use karo jab aage badhna jhoot ho, jaise negative fee dena. Har `if` ko try mein mat lapeto. False return jise caller check kare, nigla hua exception nahi. Khali catch hai.
+Yaad rahe ki library card bhari shelf par `false` return karta tha, jo tab bilkul sahi hai jab "nahi" ek normal jawab ho. `throw` tab use karein jab aage badhna jhoot ho—jaise negative fee accept kar lena—aur har `if` ko `try` mein mat lapetiye. Normal check par `false` return karna imaan daari hai, jabki khaali `catch` mein exception nigalna galti hai.
 
 ## Example
 

@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-Every lambda so far needed an interface written in the file. The library already has the four shapes you keep writing again. A test, a conversion, an action, and a supplier of a value. A method can say `Predicate<Integer>`, and any caller can pass `marks -> marks >= 40`. Interviewers want those four. They want one abstract method, not a fat interface. Where you'll see this in a real job: a filter you pass into a later stream, written as a predicate today.
+So far, every lambda needed its own custom interface written in the file, even though the standard library already provides the four common shapes you keep reinventing: a test, a conversion, an action, and a value supplier. Using those standard types lets a method accept `Predicate<Integer>`, so any caller can pass `marks -> marks >= 40`. Interviewers expect you to know these four interfaces and the rule that a functional interface has only one abstract method rather than a large list of methods. Where you'll see this in a real job: writing a filter predicate today that can be passed directly into a stream tomorrow.
 
 ## Definition
 
-A functional interface has exactly one abstract method. `Predicate<T>` tests a value and returns `boolean`. `Function<T, R>` turns a `T` into an `R`. `Consumer<T>` accepts a value and returns nothing. `Supplier<T>` returns a value and takes nothing. These four are called functional interfaces. Tiny example: `marks -> marks >= 40` tested with 86 is true, and with 30 is false.
+A functional interface is an interface with exactly one abstract method. `Predicate<T>` tests a value and returns a `boolean`, `Function<T, R>` converts a `T` into an `R`, `Consumer<T>` accepts a value and returns nothing, and `Supplier<T>` takes no input and returns a value. Tiny example: `marks -> marks >= 40` tested with `86` returns `true`, and with `30` returns `false`.
 
 ## How it works
 
 ### The four
 
-`Predicate<Integer> pass = marks -> marks >= 40` matches `boolean test(T)`. `pass.test(86)` is true. `pass.test(30)` is false. The type argument is the input. There is no output type argument. The output is always `boolean`.
+`Predicate<Integer> pass = marks -> marks >= 40` matches `boolean test(T)`, where `pass.test(86)` is `true` and `pass.test(30)` is `false`. The single type argument is the input type, because the return type is always `boolean`.
 
-`Function<String, Integer> len = text -> text.length()` matches `R apply(T)`. The first type argument is the input. The second is the result. `len.apply("Meera")` is 5. A function that returns the same type is still a `Function`. You do not need a special name for that case.
+`Function<String, Integer> len = text -> text.length()` matches `R apply(T)`, where the first type argument is the input and the second is the result, so `len.apply("Meera")` returns `5`. Even if a function returns the same type it takes, it is still a `Function`—you do not need a separate name for that case.
 
-`Consumer<String> say = text -> System.out.println(text)` matches `void accept(T)`. It is an action. The sample uses it to print the guest name. A consumer that only prints is a fair use. A consumer that also returns a fee is the wrong type. That is a `Function`.
+`Consumer<String> say = text -> System.out.println(text)` matches `void accept(T)` and represents an action with no return value. In our sample, it simply prints the guest name; if it also needed to return a fee, it would be a `Function`, not a `Consumer`.
 
-`Supplier<String> guest = () -> "guest"` matches `T get()`. There is no input. `orElseGet` on `Optional` will take a supplier in the optional chapter. The fallback is not built when the value is present. Here `guest.get()` just returns the word.
+`Supplier<String> guest = () -> "guest"` matches `T get()` and takes no input. In the `Optional` chapter, `orElseGet` will take a `Supplier` so a fallback value is not built unless the value is missing; here, `guest.get()` just returns `"guest"`.
 
-These four live in `java.util.function`. You do not write the interfaces. You write the lambdas. A default method on the interface, such as `Predicate.and`, is not a second abstract method. The single abstract method is what makes the lambda legal. `and` joins both tests. `test` is still the abstract method. The compiler does not count the default method as a second abstract method. The lambda stays legal.
+All four interfaces live in `java.util.function`, so you only write the lambdas, not the interfaces. A `default` method on an interface—such as `Predicate.and`—does not count as a second abstract method, so the single abstract method (`test`) still makes the lambda legal.
 
-You pass one method. You do not write a whole class. A shape that is not one of these four, such as two numbers becoming a third number, is your own interface. Do not hide it under the name `Function`. The name should show what the call does.
+If your lambda needs a shape that does not fit these four—such as taking two numbers and returning a third—define your own interface instead of forcing it under `Function`.
 
 ### Do not invent a fifth for a one-off
 
-If the shape is test, convert, accept, or supply, use these four. If the domain name matters, `Greeting` from the lambda chapter is still right. `hello` says more than `Function<String, String>` at a call site that greets people. The library types are for passing behaviour. Your types are for the program's nouns.
+Use these four whenever the shape is simply test, convert, accept, or supply. When a domain-specific name makes the code clearer, keep your own interface—`Greeting.hello` from the lambda chapter communicates intent at a call site much better than `Function<String, String>`. Library types are great for passing generic behavior, while your own interfaces express your program's nouns.
 
 | | Predicate | Function | Consumer | Supplier |
 | --- | --- | --- | --- | --- |

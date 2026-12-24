@@ -10,35 +10,33 @@ template: concept
 
 ## Why it matters
 
-Constructor `size` aur `cheese` ek saath leta hai, aur do `String` arguments ke saath call pe sirf position dikhti hai. Ulti position compile ho jaati hai, kyunki dono ka type ek hai, aur print `cheese medium` ban jaata hai. Builder har field ka method rakhta hai, isliye call padhte hi pata chalta hai kaun sa word size hai. Asli job mein label ke fields ek ek karke bharte hain, aur adhoora result tab tak bahar nahi nikalta jab tak `build` na ho.
+Constructor `size` aur `cheese` ko ek saath leta hai, isliye jab dono arguments `String` hon to call par sirf unki position dikhti hai. Agar dono values ulta-pulta ho jayein to bhi code compile ho jaata hai kyunki dono ka type same hai, aur output `cheese medium` ban jaata hai. Builder har field ke liye ek alag named method deta hai, taaki call padhte hi saaf pata chale ki kaun si value `size` hai aur kaun si `cheese`. Asli job mein label ya config object ke fields ek-ek karke bhare jaate hain, aur `build()` call hone tak adhoora object bahar nahi nikalta.
 
 ## Definition
 
-Builder woh object hai jo fields ko naam wale methods mein store karta hai aur aakhir mein finished value deta hai. English mein is shape ko Builder kehte hain. Yeh library nahi hai. Har method `this` return karta hai, taaki agla call usi object pe lage. `build` tab tak result nahi deta jab tak aap use call na karo.
+Builder ek aisa object hai jo fields ko naam wale methods ke zariye store karta hai aur aakhir mein `build()` call par final value return karta hai. English mein ise Builder kehte hain, aur yeh koi library nahi balki ek design pattern hai. Har method `this` return karta hai taaki agla method call usi object par chain ho sake, aur `build()` tab tak final result nahi deta jab tak aap use call na karein.
 
-Chhota example: `size("medium")` word `medium` store karta hai. `cheese("cheese")` word `cheese` store karta hai. `build` unhe ek space se jodta hai aur `medium cheese` deta hai. Jab tak `build` na ho, haath mein builder hai, label nahi.
+Chhota example: `size("medium")` `"medium"` store karta hai, `cheese("cheese")` `"cheese"` store karta hai, aur `build()` dono ko ek space se jod kar `medium cheese` return karta hai. Jab tak `build()` nahi chalta, aapke paas builder hota hai, finished label nahi.
 
 ## How it works
 
 ### Lamba constructor position dikhata hai
 
-`Label(String size, String cheese)` dono values ek saath leta hai. Do fields pe `new Label("medium", "cheese")` abhi padhna aasan hai. Teesra aur chautha field aate hi call site pe sirf position bachti hai. Aapko yaad rakhna padta hai kaun sa argument size hai. Dono arguments `String` hain, isliye unhe ulta likhoge to compiler nahi rukta. Program `cheese medium` bana deta hai, aur galti type se nahi pakdi jaati. Naam call pe isliye chahiye kyunki position bhool jaati hai aur naam nahi bhoolta.
+`Label(String size, String cheese)` dono values ek hi call mein leta hai. Do fields ke liye `new Label("medium", "cheese")` padhna phir bhi aasan hai, lekin jaise hi teesra ya chautha field aata hai, call site par sirf positions bachti hain. Dono parameters `String` hone ki wajah se agar aap order ulta kar dein, to compiler nahi rokta aur program `cheese medium` bana deta hai. Call par field ke naam likhne se yeh galti ruk jaati hai kyunki naam position ke muqable bhoolna mushkil hota hai.
 
-Constructor khud galat nahi hai. Woh tab seedha hai jab arguments kam hon aur unke types alag hon, jaise ek `String` aur ek `int`. Do `String` fields pe naam ki keemat shuru hoti hai. Builder us naam ko method bana deta hai.
+Constructor khud galat nahi hai—woh tab bilkul sahi hai jab arguments kam hon aur unke types alag hon, jaise ek `String` aur ek `int`. Lekin jab ek se zyada `String` fields hon, to Builder ke named methods kaafi kaam aate hain.
 
 ### Method field store karta hai aur this deta hai
 
-`size` parameter ko field mein rakhta hai aur builder wapas deta hai. `cheese` wahi karta hai. Agla call usi object pe lagta hai, kyunki return `this` hai. `build` `size`, ek space, aur `cheese` jodta hai. Jab tak `build` na ho, expression ka type `LabelBuilder` hai, `String` nahi. Adhoora result call site se bahar nahi nikalta. Jo method `String` maange, use builder pass karoge to compile ruk jaata hai. Woh rukna kaam ka hai, kyunki aapne finished label maanga hi nahi tha.
+`size("medium")` call karne par parameter `size` field mein store hota hai aur method `this` (wahi `LabelBuilder` object) return karta hai, aur `cheese("cheese")` bhi bilkul wahi karta hai. Kyunki return value `this` hai, agla call usi object par chain ho jaata hai. Jab tak `build()` call nahi hota, expression ka type `LabelBuilder` rehta hai, `String` nahi—isliye agar koi method `String` maang raha ho, to adhoora builder pass karne par code compile hi nahi hoga.
 
-`this.size = size` field ko parameter se bharta hai. `this` wala chapter pehle aa chuka hai. Yahan woh setter ko chain karne deta hai. Bina `this` ke parameter field ko chhupa deta, aur assignment apne aap ko likhta. Isliye naam same ho to `this` zaroori hai.
+Har setter ke andar `this.size = size` likha hota hai taaki parameter ki value instance field mein jaye; bina `this.` ke parameter field ko hide kar deta aur khud ko hi assign kar deta.
 
 ### Call ka order join ka order nahi hai
 
-`cheese` pehle ho aur `size` baad mein, tab bhi `build` pehle size likhta hai. Fields store ho chuki hoti hain. Chain ka order woh order hai jisme aap values bharte ho. Join ka order `build` ke andar likha hota hai. Builder khud print nahi hota. `line` woh `String` hai jo `build` ne diya.
+Agar `cheese("cheese")` pehle call kiya jaye aur `size("medium")` baad mein, tab bhi `build()` pehle `size` aur phir `cheese` jod kar `medium cheese` hi banata hai. Aisa isliye kyunki values fields mein store hoti hain aur unhe jodne ka order `build()` ke andar fixed rehta hai. Builder khud print nahi hota—`line` woh `String` hai jo `build()` return karta hai.
 
-Agar `size` kabhi set na ho, to field `null` rehti hai aur `build` `null cheese` jod deta hai. Yeh kamzori hai. Builder aapko yaad nahi dilata ki kaun sa setter chhoot gaya, jab tak aap `build` ke andar check na likho. Is page ka `build` seedha jodta hai, taaki do programs ka output `medium cheese` rahe. Bhoola hua setter alag bug hai, alag string nahi jo yahan chhupi ho.
-
-Ek field pe builder likhna sirf naam chipkaana hai. Do fields pe naam call pe dikhta hai, aur wahi wajah hai. Do fields ka constructor bhi chal sakta hai jab call chhoti ho. Builder tab lo jab har field ka naam call pe dikhna ho aur ulti `String` compile se bachni ho.
+Agar koi setter (jaise `size`) call karna bhool jayein, to woh field `null` rehti hai aur `build()` `"null cheese"` jod dega, jab tak aap `build()` ke andar validation check na lagayein. Hamare dono examples mein dono fields set ki gayi hain, isliye dono `medium cheese` print karte hain. Sirf ek field ke liye builder likhna bekaar ka code badhata hai, lekin kai `String` fields hone par builder code ko saaf aur safe banata hai.
 
 | | Builder | Lamba constructor |
 | --- | --- | --- |
@@ -48,7 +46,7 @@ Ek field pe builder likhna sirf naam chipkaana hai. Do fields pe naam call pe di
 | Speed ya memory | Ek chhota extra object, `build` ke baad chhoot sakta hai. Result `String` wahi hai | Sirf result. Extra builder nahi |
 | Common pitfall | `build` bhoolna, ya setter chhootne pe `null` jodna | Do `String` ulti position pe bhi compile ho jaana |
 
-Kaun sa chunoon? Naam call pe chahiye to Builder chuno, kyunki ulti `String` compile se nahi rukti. Arguments kam aur types alag hon to constructor chuno, kyunki extra object ka koi kaam nahi.
+Kaun sa use karein? Jab call site par har field ka naam dikhna zaroori ho aur ulta-pulta `String` pass hone ka risk ho, tab Builder chuno. Jab arguments kam hon aur unke types alag hon, tab normal constructor chuno kyunki extra builder object ki zaroorat nahi hoti.
 
 ## Example
 

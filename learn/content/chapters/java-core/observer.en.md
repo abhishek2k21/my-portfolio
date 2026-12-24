@@ -10,31 +10,29 @@ template: concept
 
 ## Why it matters
 
-If `drop` calls `mail` and `sms` by name, a third box means that same method has to open. The source would need every box's name in advance. An observer keeps a list of boxes and the drop tells the ones that have joined. An interview asks how the list differs from direct calls. Where you'll see this in a real job: one event goes to two channels, and a new channel does not open the source's body.
+If `drop()` calls `mail()` and `sms()` directly by name, adding a third notification channel forces you to open and modify `drop()` every time. The event source would have to know every subscriber in advance. Observer keeps a list of subscribers and notifies whichever ones have joined, so new channels can subscribe without touching the source. Where you'll see this in a real job: one domain event notifies multiple channels, and adding a new channel never requires editing the event source.
 
 ## Definition
 
-Observer is the shape where a source keeps a list of subscribers and calls them when a value changes. The English name is Observer. It is not a library. The source does not know the box's word. The interface says `onDrop`, and the source asks for nothing else. The box prints its own word. Tiny example: one drop prints `mail` and then `sms`, because the two boxes joined in that order.
+Observer is a design pattern where a source maintains a list of subscribers and notifies them through a shared interface when an event happens. It is not a library—the source only knows the `Subscriber` interface with its `onDrop()` method, while each subscriber handles its own action. Tiny example: one `drop()` call prints `mail` and then `sms` because those two subscribers joined in that order.
 
 ## How it works
 
 ### drop walks the list
 
-`Desk` keeps a list. `join` adds a box to that list. `drop` loops over the list and calls `onDrop` on each box. `MailBox` prints `mail`. `SmsBox` prints `sms`. Those two words are not written inside `drop`. The source only knows that a subscriber provides `onDrop`. A new box is a new class and one `join`. The body of `drop` does not change.
+`Desk` holds a `List<Subscriber>`, `join(Subscriber box)` adds a subscriber to that list, and `drop()` loops through the list calling `onDrop()` on each one. `MailBox` prints `"mail"` and `SmsBox` prints `"sms"`, so `drop()` never mentions those words—it only knows every subscriber implements `onDrop()`. Adding a third channel means writing a new class and calling `join()`, without editing `drop()`.
 
-If `drop` calls `mail()` and `sms()` directly, a third box asks for a third line in that method. A forgotten line means that box never hears anything. The list removes that line. A box that does not join does not get the drop. The source does not guess who wanted to hear it. You write `join`, and only then does the name enter the list.
+If `drop()` called `mail()` and `sms()` directly, any new subscriber would require editing `drop()`, and forgetting to add it would leave that subscriber silent. With a list, only subscribers that call `join()` receive the event.
 
 ### The order is the join order
 
-The first program joins the mail box and then the sms box. The print is `mail`, then `sms`. The second program joins them the other way. The print is `sms`, then `mail`. `drop` does not pick the order. The loop walks the list in its order, and the list fills in the order of `join`. That is why the second program exists. If the source fixed the words from the inside, the join order could not change the print.
+In the first program, `MailBox` joins first and `SmsBox` second, so `drop()` prints `mail` then `sms`. In the second program, `SmsBox` joins first and `MailBox` second, so `drop()` prints `sms` then `mail`. `drop()` does not hardcode the order—the loop simply iterates the list in the order `join()` populated it.
 
-The call is an ordinary method call. An `if` chain can also be written inside `drop`. Do not call this call faster than that chain. Do not call it cheaper either. The reason is that a new box does not open `drop`. Two small objects and a small list are a cost, the way a swap is a cost. The cost is not a prize.
+Using `onDrop()` is an ordinary method call, not faster or cheaper than direct calls or an `if` chain. Keeping a small list and subscriber objects is the trade-off for extensibility, so adding a new subscriber never forces edits to `drop()`.
 
 ### An exception can stop the later boxes
 
-The loop is ordinary Java. If the first box throws from `onDrop`, the loop leaves at that point and a later box does not hear that drop. The source does not catch the next box on its own, unless you write a catch. The boxes on this page do not throw, so both lines arrive. The pitfall shows up when one box's work stops the news for the next box.
-
-On an empty list, `drop` prints nothing. No box joined, so the loop runs zero times. That is a bug when you forget `join` and then expect the source to have known. The source does not know. The list is what it knows.
+Because the loop is plain Java, if the first subscriber throws an exception inside `onDrop()`, the loop aborts immediately and later subscribers never receive that drop unless you wrap each call in a `try-catch`. The subscribers on this page do not throw, so both lines always print. On an empty list (if nothing called `join()`), `drop()` loops zero times and prints nothing.
 
 | | Subscriber list | Direct calls inside `drop` |
 | --- | --- | --- |

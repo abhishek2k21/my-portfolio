@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-Jo class sirf naam aur marks uthaye, use phir bhi constructor chahiye. Accessors chahiye. `equals`, `hashCode`, aur `toString` bhi chahiye. Inmein se ek bhoolna aasaan hai. Record unhe header se likhta hai. Interviewer canonical constructor chahta hai. Accessor ka naam chahta hai. Aur yeh chahta hai ki record setters wala bean kyun nahi hai. Asli job mein: Meera ki 86 wali do cards wahi text print karti hain. Dono equal compare hoti hain.
+Jo class sirf naam aur marks rakhne ke liye ho, usme bhi aapko constructor, accessors, `equals`, `hashCode`, aur `toString` likhne padte hain—aur inmein se koi ek bhoolna bahut aasaan hai. Record yeh sab sirf ek header line se khud likh deta hai. Interview mein canonical constructor, accessor ke naam (`name()`, na ki `getName()`), aur yeh poochha jata hai ki record setters wala JavaBean kyun nahi hai. Asli job mein Meera aur 86 wali do cards wahi text print karti hain aur `equals` mein barabar aati hain.
 
 ## Definition
 
-Record woh class hai jiska state header ki components ki list hai. English term record hai. Fields construction ke baad fixed rehte hain. `equals` values compare karta hai. Compiler constructor likhta hai. Har component ka accessor likhta hai. `hashCode` aur `toString` bhi likhta hai. Aap setters nahi likhte.
+`record` ek aisi class hai jiska poora state uske header ke components se banta hai, jiske fields banne ke baad fixed rehte hain, aur jiska `equals` values compare karta hai. Compiler iska constructor, har component ka accessor, `hashCode`, aur `toString` khud likhta hai, aur isme setters nahi hote.
 
-Chhota example: `new Card("Meera", 86)` Meera print karta hai. Phir `Card[name=Meera, marks=86]` print hota hai. Wahi values wali doosri card se `equals` true hai.
+Chhota example: `new Card("Meera", 86)` par `name()` se `Meera` milta hai, print karne par `Card[name=Meera, marks=86]` aata hai, aur wahi values wale doosre card se `equals` `true` deta hai.
 
 ## How it works
 
 ### Header kya deta hai
 
-`record Card(String name, int marks) {}` do components declare karta hai. `new Card("Meera", 86)` canonical constructor call karta hai. `name()` Meera return karta hai. Accessor `name()` hai. Yeh `getName()` nahi hai. `toString` ka form `Card[name=Meera, marks=86]` hai. Woh text stable hai. Aap use print kar sakte ho. `equals` components compare karta hai. Doosra `new Card("Meera", 86)` equal hai. `hashCode` `equals` se milta hai. Yeh object chapter ka contract hai. Cards ka `HashSet` do equal cards mein se ek rakhta hai. Yeh sample set ki jagah `equals` print karta hai. Isliye line seedha true hai.
+`record Card(String name, int marks) {}` do components declare karta hai, aur `new Card("Meera", 86)` iska generated canonical constructor call karta hai. Dhyaan rahe ki accessor ka naam `name()` hai, `getName()` nahi, aur `toString()` ka format `Card[name=Meera, marks=86]` hota hai. Kyunki `equals` dono components ki value compare karta hai aur `hashCode` usse match karta hai, isliye ek `HashSet` do barabar cards mein se sirf ek ko rakhega.
 
-Components final hain. `name(String)` setter nahi hai. Marks badalne hon to naya `Card` banao. Yeh wahi idea hai jo `String` ka hai. `LocalDate` bhi purani value edit nahi karta. Record ke extra methods ho sakte hain. Compact constructor value check kar sakta hai. Is chapter ke programs header ko jaisa hai waisa use karte hain. Extra check nahi hai. Isliye 86 waisa hi store hota hai.
+Record ke components `final` hote hain, isliye koi setter nahi hota—agar marks badalne hon to naya `Card` banana padta hai, bilkul `String` aur `LocalDate` ki tarah. Record mein extra methods ya validation ke liye compact constructor ho sakta hai, par is chapter ke programs header ko simple rakhte hain.
 
-Record interface implement kar sakta hai. Woh aapki doosri class extend nahi kar sakta. Woh pehle se `java.lang.Record` extend karta hai. Enum ki shape bhi aisi hai. Enum pehle se `Enum` extend karta hai. Sealed chapter record ko permitted type bana sakta hai. Yeh chapter sirf card banata hai.
+Record koi interface implement kar sakta hai, lekin kisi doosri class ko extend nahi kar sakta kyunki yeh pehle se `java.lang.Record` ko extend karta hai (bilkul `enum` ki tarah). Aage sealed-classes chapter mein aap dekhenge ki record ek permitted subtype bhi ban sakta hai.
 
 ### JavaBean nahi
 
-Bean ke paas no-arg constructor hoti hai. `get` aur `set` methods hoti hain. Fields aksar mutable hote hain. Record ke paas setters nahi hain. No-arg constructor bhi nahi hai, jab tak aap extra constructors na likho. Woh extra constructors canonical pe khatam hone chahiye. Jo framework setters maange, woh class chahta hai. Jo carrier aap list mein daalo, compare karo, aur print karo, woh record chahta hai. Setters mat jodo. Aap type se ladoge.
+Ek traditional JavaBean mein no-arg constructor, `get`/`set` methods, aur mutable fields hote hain. Record mein na setters hote hain aur na no-arg constructor (jab tak aap extra constructor na likhein jo canonical constructor ko call kare). Agar koi framework setters maangta hai to normal class likho; agar aapko immutable data carrier chahiye jise list mein rakhna, compare karna, aur print karna hai, to record use karo.
 
-`equals` components use karta hai. Identity nahi. Alag se bane do cards Meera aur 86 ke saath equal hain. Meera aur 70 wali card Meera aur 86 wali se equal nahi hai. Doosra program false print karta hai. Phir `marks()` se 86. Alag marks alag cards hain. Naam mile tab bhi. Yeh `==` ka ulta hai. `==` do alag objects pe false hota hai, tab bhi jab values milen. Values ke liye `equals` use karo. Object chapter yeh line pehle se keh chuka hai.
+Kyunki `equals` object ki identity ke bajaye component values compare karta hai, alag-alag banaye gaye do `new Card("Meera", 86)` equal hote hain, jabki `70` marks wala card `86` marks wale card ke equal nahi hota. Wahin `==` ab bhi reference identity check karta hai aur do alag objects par `false` deta hai, isliye values ke liye hamesha `equals` use karo.
 
-Record phir bhi class hai. Woh `ArrayList` ka element type ho sakta hai. Woh `var` local ho sakta hai. `var card = new Card("Meera", 86)` `Card` infer karta hai. Sample `Card` likhta hai taaki type page pe ho. Static fields allowed hain. Components ke alawa instance fields nahi hain. State header hai.
+Record phir bhi ek class hai: yeh `ArrayList` mein ja sakta hai, `var` ke saath use ho sakta hai, aur isme static fields ho sakte hain. Bas aap header ke bahar extra mutable instance fields nahi jod sakte, kyunki header hi iska poora state hai.
 
 | | record | class jo aap likho | JavaBean |
 | --- | --- | --- | --- |

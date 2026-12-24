@@ -9,27 +9,29 @@ template: concept
 
 ## Why it matters
 
-A meal stored as the string `"lunch"` still compiles when someone types `"Lunch"` or `"lnch"`. An `int` code such as 1 or 2 has no name in the log. An enum is a closed list, so only `LUNCH` and `DINNER` compile. Interviewers ask for `valueOf`, `ordinal`, and a field on the constant. Where you'll see this in a real job: the meal on a card is one of the names you listed.
+If you store a meal as the string `"lunch"`, the program still compiles when someone accidentally types `"Lunch"` or `"lnch"`. Using an `int` code like `1` or `2` is no better because logs only show raw numbers with no readable name. An enum gives you a closed list so that only `LUNCH` and `DINNER` compile. Interviewers commonly ask about `valueOf`, `ordinal`, and attaching fields to enum constants. Where you'll see this in a real job: the meal stored on a card is restricted to one of the exact names you defined.
 
 ## Definition
 
-An enum is a class whose set of objects is fixed before the program runs. You write the names, Java creates one object for each name, and you cannot add another object with `new`. This type is called an enum. Tiny example: `Day.TUE` prints `TUE`, and `ordinal` is 1 because `MON` is 0.
+An enum is a class whose full set of objects is fixed before the program runs. You declare the constant names, Java creates exactly one object for each name, and no one can add another object with `new`. This type is called an enum.
+
+Tiny example: `Day.TUE` prints `TUE`, and its `ordinal` is `1` because `MON` sits at `0`.
 
 ## How it works
 
 ### The names are the objects
 
-`enum Day { MON, TUE }` creates two objects. `Day today = Day.TUE` is one of those objects. `println` prints the name. The enum's `toString` is that name. `ordinal` is the position in the list. Counting starts at 0. `valueOf("MON")` turns the exact name back into the constant. `"mon"` throws `IllegalArgumentException`. That call is not in the program. Do not save `ordinal` as an id. A new constant at the front changes every later ordinal. The number you stored in a file then means a different day. Store the name. Or store a field you set yourself.
+Declaring `enum Day { MON, TUE }` creates two fixed objects. When you write `Day today = Day.TUE`, `today` points to that single constant, and `println` prints its name because the enum's `toString` returns the constant name. `ordinal()` returns the zero-based position in the declaration list, and `valueOf("MON")` converts an exact matching string back into the constant—whereas `"mon"` throws `IllegalArgumentException` (that failing call is not run here). Never save `ordinal` as a database ID, because inserting a new constant at the front shifts every later ordinal and silently changes the meaning of old stored numbers. Always store the name, or a dedicated field that you control.
 
-`==` is safe on enums. There is only one `TUE`. `equals` also works. Prefer `==` here. For strings and for cards, `equals` was the safer choice. Here the objects are the constants. You do not call `new` twice.
+Using `==` is completely safe on enums because only one `TUE` object exists in memory. While `equals` also works, prefer `==` for enums—unlike strings or custom cards where you call `new` multiple times and need `equals`.
 
 ### A field on each name
 
-`enum Meal { LUNCH(40), DINNER(50); ... }` passes a number into a constructor. The constructor is not for `main`. You cannot write `new Meal`. The field `price` is `final`. `Meal.LUNCH.price()` returns 40. This is how the constant carries its own data. You do not need a second array. A second array can fall out of date.
+Writing `enum Meal { LUNCH(40), DINNER(50); ... }` passes a price into a private constructor. That constructor is only for the enum constants themselves; `main` cannot call `new Meal`. The `price` field is `final`, so `Meal.LUNCH.price()` reliably returns `40`, letting each constant carry its own data without a separate parallel array that could fall out of sync.
 
-A `switch` on an enum can use the classic form from the conditionals chapter. The arrow form that returns a value belongs in a later chapter. Do not use it yet. In the classic form, `break` still matters. The programs below print the constant and the price. They do not use `switch`. There is no fall-through to get wrong.
+You can `switch` on an enum using the classic `switch` statement from the conditionals chapter, where `break` still matters to prevent fall-through. The arrow form of `switch` that returns a value belongs to a later chapter, so do not use it yet. Our examples below simply print the constant and its price without a `switch`.
 
-Enums can implement an interface. They cannot extend another class. They already extend `Enum`. That parent is why `name` and `ordinal` exist. You do not write `extends Enum` yourself. `name()` returns the same text that `print` shows. Keep that text in the log. Do not use the position as a database key. A new constant later changes what the old key meant.
+Enums can implement interfaces, but they cannot extend another class because they already extend `java.lang.Enum` implicitly. That parent class is where `name()` and `ordinal()` come from, though you never write `extends Enum` yourself. Because `name()` returns the exact text printed to logs, store that name or your own ID field rather than the ordinal position.
 
 | | enum | int code | String |
 | --- | --- | --- | --- |
@@ -39,7 +41,7 @@ Enums can implement an interface. They cannot extend another class. They already
 | Performance or memory | One object per constant | A primitive | A string that can be misspelled |
 | Common pitfall | Saving `ordinal` as the id | No name in the log | `"Lunch"` is not `"lunch"` |
 
-Pick an enum for a closed list. A person's name stays a string. An int code is what you convert at a boundary. Do not pass that number around the program.
+Pick an enum whenever you have a closed list of options. Keep a person's name as a `String`, and if you receive an `int` code from an external system, convert it to an enum at the boundary instead of passing raw numbers around your program.
 
 ## Example
 

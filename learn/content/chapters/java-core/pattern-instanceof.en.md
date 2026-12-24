@@ -10,29 +10,29 @@ template: concept
 
 ## Why it matters
 
-The old `instanceof` tests the type, and a separate cast writes that type again. If the test and the cast disagree, the cast can throw `ClassCastException`. A pattern tests and binds the name in one step. A Java 17 job expects this Java 16 feature, because 17 is the LTS after that release. Where you'll see this in a real job: an `Object` field is sometimes a `String` and sometimes not, and the name exists only inside the successful test.
+With the older `instanceof`, you test the type on one line and write a separate cast on the next. If the test and the cast ever disagree, the cast can throw `ClassCastException` at runtime. Pattern matching tests the type and binds the variable in a single step, eliminating that mismatch. Java 17 jobs expect you to know this Java 16 feature because 17 is the LTS release that followed it. Where you'll see this in a real job: an `Object` field may or may not hold a `String`, and you want the typed variable to exist only inside the branch where the check succeeds.
 
 ## Definition
 
-A pattern `instanceof` tests the type and binds a variable when the test succeeds. The English name is pattern matching for `instanceof`. It became final in Java 16, March 2021. Java 17, September 2021, is an LTS and includes this feature. The feature was not born in Java 17. The binding is the new part of the old test. Tiny example: when the value is `"Meera"`, `instanceof String name` binds `name` and the print is `Meera`.
+A pattern `instanceof` checks an object's type and binds a local variable if the check succeeds. The official English name is pattern matching for `instanceof`. It became final in Java 16 (March 2021) and is included in Java 17 (September 2021), which is an LTS release—so it originated in 16, not 17. Tiny example: when `value` is `"Meera"`, `value instanceof String name` binds `name` and prints `Meera`.
 
 ## How it works
 
 ### The test and the cast are one step
 
-Old code writes `instanceof String` first and then casts with `(String) value`. The cast writes the type a second time. If the test says `Integer` and the cast stays `String`, the program can compile and throw `ClassCastException` at run time. The pattern `instanceof String name` does the test and the binding together. When the test succeeds, `name` is that `String`. When the test fails, the `if` body does not run. There is no second cast, so the fight between the test and the cast ends.
+Older code writes `instanceof String` first and then casts with `(String) value`, repeating the type name a second time. If someone accidentally checks for `Integer` and still casts to `String`, the code compiles but throws `ClassCastException` at runtime. The pattern `instanceof String name` performs the type check and the binding together: when the check succeeds, `name` is already typed as `String`, and when it fails, the `if` body does not run. Because there is no second cast, the test and the cast can never disagree.
 
-The first program holds the value `"Meera"`. That is a `String`, so `name` is bound and the print is `Meera`. The second program holds `Integer.valueOf(4)`. That is not a `String`, so `else` runs and the print is `other`. `name` is not in scope in that `else`. The compiler rejects it there, because the test did not prove a `String`. Scope is what makes the binding safe. You cannot use a name the test did not give you.
+In the first program below, `value` holds `"Meera"`. Because that is a `String`, `name` is bound and `Meera` is printed. In the second program, `value` holds `Integer.valueOf(4)`, which is not a `String`, so the `else` branch runs and prints `other`. `name` is not in scope inside that `else` block—the compiler rejects it there because the test did not prove `value` is a `String`. Scoping keeps the binding safe so you cannot use a variable the check never produced.
 
 ### null does not bind
 
-`null instanceof String name` is false. The test does not throw `NullPointerException`. The binding never happens, so a call on `name` is never reached. In the old cast, treating `null` as a `String` is a different question, because a cast allows `null` and a later call falls over. On the pattern, null is a straight failure branch. The second program on this page is not null. It is an `Integer`, so `other` comes from a real object.
+`null instanceof String name` evaluates to `false` without throwing `NullPointerException`, and the binding never happens. With a manual cast, `(String) null` succeeds and can cause a `NullPointerException` on a later method call, whereas with a pattern, `null` simply takes the failure branch. In the second program on this page, `value` is an `Integer` rather than `null`, so `other` comes from a real non-String object.
 
-This type test is the same test the old `instanceof` did. The pattern does not make it faster, and it does not make it cheaper. It removes the second cast, which could disagree with the test. The reason is safety, not speed. Giving an `Integer` a `String` name would be wrong. `else` blocks that wrong binding.
+Under the hood, this performs the exact same type check as the older `instanceof`. The pattern does not make the check faster or cheaper; its benefit is safety, because it removes the manual cast that could drift out of sync with the test.
 
-When you replace an old cast with a pattern, the test has to be the type the cast was. If old code checked for `Integer` and then cast to `String`, that was a bug. The pattern does not let you write that second cast, so the disagreement stops at compile time. New code can bind a different name in the `else`. The second program on this page prints `other` directly, so the failed branch shows up without a second name. The number `4` does not print in that branch.
+When refactoring an old cast to a pattern, the type in the pattern must match what the cast expected. If old code checked `Integer` and cast to `String`, that was already a bug, and the pattern prevents that mistake at compile time. In the `else` branch, you can test and bind a different type if needed, though our second program simply prints `other` so the failed branch is easy to see.
 
-A Java 17 job recognizes this syntax because Java 17 contains the final tools from Java 16. In an interview, say the date Java 16. Do not call Java 17 the birth date of this feature. Java 17 is the LTS, so a job on that JDK runs this code.
+Java 17 teams expect this syntax because Java 17 includes all features finalized in Java 16. In an interview, state clearly that it was finalized in Java 16 and carried forward into the Java 17 LTS.
 
 | | Pattern `instanceof` | `instanceof` plus a separate cast |
 | --- | --- | --- |
