@@ -10,29 +10,29 @@ code: java
 
 ## Why it matters
 
-Har class pe `@Component` yeh chhupa deta hai ki rule kahan hai, kaun students se baat karta hai, aur cards kaun yaad rakhta hai. Jo desk ab bhi fee ke liye `new` karti hai woh us context ko chhod deti hai jo aapne abhi start kiya. Interviewer teen naam chahta hai, aur container se constructor injection. Asli job mein ek desk service fee bean se charge karti hai, aur ek store student ka naam Meera return karta hai. Dono classes `new` nahi karti.
+Har class par `@Component` laga dene se yeh chhup jaata hai ki business rule kahan hai, student data kaun laata hai, aur cards kaun store karta hai—aur jo desk abhi bhi fee ke liye `new` call karti hai, woh aapke start kiye hue context ko bypass kar deti hai. Interview mein teeno stereotypes ke naam aur container se constructor injection ke baare mein poocha jaata hai. Asli job mein ek desk service fee bean se charge karti hai aur ek store student ka naam Meera return karta hai, aur dono mein se koi bhi class `new` nahi karti.
 
 ## Definition
 
-Annotation class ya method pe ek marker hai. Framework use padhta hai. Stereotype woh annotation hai jo framework ko batati hai ki class ka role kya hai. `@Component`, `@Service`, aur `@Repository` ek hi request hain: is class ko banao aur rakho. Bean wohi ek object hai jise framework sambhalta hai. Naam padhne wale ke liye hai. `@Service` rule hai. `@Repository` store hai. `@Component` bacha hua hai jab dono shabd fit na hon. Context constructor parameters ko doosre beans se bharta hai.
+Annotation class ya method par laga ek marker hai jise framework padhta hai. Stereotype woh annotation hai jo framework ko batati hai ki class ka role kya hai: `@Component`, `@Service`, aur `@Repository` teeno container se ek hi kaam karwate hain—is class ka bean banao aur manage karo—bas padhne wale ko layer saaf dikhti hai (`@Service` rule ke liye, `@Repository` store ke liye, aur `@Component` general helper ke liye jab dono shabd fit na hon). Phir context constructor parameters ko doosre beans se khud bhar deta hai.
 
-Chhota example: ek `@Service` jiska constructor fee bean leta hai, 40 print karti hai. `main` fee pass nahi karti. Context karta hai.
+Chhota example: ek `@Service` jiska constructor fee bean leta hai, 40 print karti hai—`main` fee pass nahi karti, balki context deta hai.
 
 ## How it works
 
 ### Teen stickers, ek scan
 
-`@SpringBootApplication` ki scan teeno annotations ko dekhti hai. `@Service` ek `@Component` hai jiska naam saaf hai. `@Repository` bhi. Spring repository pe thoda behavior baad mein jodta hai. Kuch data errors ka anuvad, matlab exception ko doosre type mein badalna. Is chapter mein database nahi hai. Shabd ab chunne ki wajah layer hai. Layer ka matlab program ka hissa: rule, store, ya helper. Jo padhne wala `DeskService` pe `@Service` dekhe woh samajh jaata hai fee ka rule wahan hai. Jo `CardStore` pe `@Repository` dekhe woh samajh jaata hai naam Meera wahan se aata hai. Store abhi ek method hai jo string return karti hai. Asli table JPA ke saath aayegi. Naam abhi bhi sahi hai, kyunki class stored value deti hai.
+`@SpringBootApplication` ki scan teeno annotations ko dekhti hai, isliye `@Service` aur `@Repository` bas saaf naam wale `@Component` hi hain (Spring baad mein `@Repository` par database errors ko Spring exceptions mein badalne ka behavior jodta hai, par is chapter mein database nahi hai). Sahi shabd chunne se program ki layer saaf hoti hai—rule, store, ya helper. Jo developer `DeskService` par `@Service` dekhta hai, woh turant samajh jaata hai ki fee rule yahan hai, aur `CardStore` par `@Repository` dekhkar pata chalta hai ki Meera naam storage se aa raha hai (abhi store sirf ek string return karta hai, asli table JPA ke saath aayegi).
 
-`LayerBoot` sirf `DeskService` maangta hai. Woh fee pe `getBean` nahi karta. `DeskService` constructor mein `FeeBean` declare karti hai aur use `final` field mein rakhti hai. `final` ka matlab field ek baar set hoti hai. `run` ke dauran context woh constructor dekhta hai. Pehle `FeeBean` banata hai, uske `@Component` ki wajah se. Phir `DeskService` banata hai aur fee pass karta hai. Yahi `TwoDesks` hai, `new` container ke andar. `charge()` `fee.price()` return karta hai, jo 40 hai.
+`LayerBoot` context se sirf `DeskService` maangta hai aur fee par kabhi `getBean` call nahi karta. `DeskService` apne constructor mein `FeeBean` maangti hai aur use `final` field mein rakhti hai (jo ek baar set hota hai). `run` ke dauran context woh constructor dekhkar pehle `@Component` wala `FeeBean` banata hai, phir `DeskService` banakar usme fee pass kar deta hai—bilkul `TwoDesks` ki tarah, bas `new` container ke andar hota hai, aur `charge()` `fee.price()` (40) return karta hai.
 
-Agar aap fee ko `DeskService` ke andar `new FeeBean()` se banao, context ki fee chhoot jaati hai. Woh `HiddenNew` hai, class pe annotation ke saath. Fix woh constructor hai jo program mein dikhta hai. Parameter hatao to class tabhi compile hoti hai jab koi aur constructor ho. Is class ka ek constructor hai. Context ko fee deni hi hai, warna start fail. Start pe fail pehle caller pe galat price se saaf hai. Aapko pata chal jaata hai ki wiring tooti hai.
+Agar aap `DeskService` ke andar `new FeeBean()` likh dein, to context ka banaya fee bean bekaar pada rehta hai aur class par annotation hone ke baad bhi `HiddenNew` wala bug wapas aa jaata hai. Iska fix wahi constructor hai: sirf ek constructor hone par context ko fee deni hi padti hai, warna app start hote hi fail ho jaati hai—jo pehle caller ko galat price dikhane se kahin behtar hai.
 
 ### Store bhi usi tarah ka bean hai
 
-`StoreBoot` `CardStore` load karta hai. Class `@Repository` se marked hai. `find()` Meera print karta hai. Is program mein koi service store ko inject nahi karti. `main` phir bhi `getBean` use karta hai kyunki woh kinaara hai, pichhle chapter jaisa. Store `new` nahi karta. Uske abhi helpers nahi. Jab service ko store chahiye, aap `CardStore` service ke constructor mein jodte ho. Aap service ke andar `getBean` nahi karte. Teen naam ka yahi point hai. Har layer agli layer ko constructor se paati hai.
+`StoreBoot` `CardStore` load karta hai jis par `@Repository` laga hai, aur `find()` Meera print karta hai. Is chhote program mein koi service store ko inject nahi karti, isliye `main` kinaare par pichhle chapter ki tarah `getBean` use karta hai. Store `new` call nahi karta aur uske abhi koi helpers nahi hain; jab kisi service ko store ki zaroorat hogi, tab aap `CardStore` ko service ke constructor mein jodenge, service ke andar `getBean` nahi karenge—teen alag naamon ka yahi matlab hai.
 
-Ek class ke liye chautha sticker mat ghado. `@Component` us helper ko cover karta hai jo na rule hai na store, jaise fee. Fee service nahi hai. Woh faisla nahi karti. Woh number deti hai. Number ko `@Service` kehna padhne wale ko gumrah karta hai.
+Kisi ek helper ke liye chautha sticker mat banao. `@Component` un helpers ke liye hai jo na rule hain na store, jaise `FeeBean`—fee sirf ek number deti hai, koi faisla nahi leti, isliye use `@Service` kehna padhne wale ko galat layer par bhej dega.
 
 | | @Component | @Service | @Repository |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Ek class ke liye chautha sticker mat ghado. `@Component` us helper ko cover kart
 | Speed ya memory | Default ek instance | Default ek instance | Default ek instance |
 | Common pitfall | Har layer pe use karna | Andar fee ke liye `new` | Andar `getBean` |
 
-Kaun sa chunoon? Layer ka naam do. Agli layer constructor se do. `getBean` `main` mein chhod do. Context pehle se dikha chuka hai ki woh fee bana kar de sakta hai. Wahi rasta use karo.
+Kaun sa chunoon? Layer ka sahi naam do, agli layer constructor se pass karo, aur `getBean` ko `main` mein hi chhod do. Context pehle hi dikha chuka hai ki woh fee banakar de sakta hai, isliye wahi rasta use karo.
 
 ## Example
 

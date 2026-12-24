@@ -10,37 +10,35 @@ template: concept
 
 ## Why it matters
 
-Copy the same Deployment and Service into three environments and every file needs its own tag and count edits. Helm keeps templates in one chart and fills them from values. Miss the split and you will mix a release name with a chart version. An interviewer asks about the chart, the release, and upgrade. Where you'll see this in a real job is `helm template` showing local text first, with no cluster, and you reading the rendered YAML before you apply.
+Copying the same Deployment and Service manifests across three environments forces you to edit image tags and replica counts in every file by hand. Helm keeps your templates in a single chart and fills in environment-specific values automatically. Without understanding this split, it is easy to confuse a release name with a chart version. Interviewers ask about charts, releases, and `helm upgrade`. In a real job, you run `helm template` locally without touching a cluster first so you can inspect the rendered YAML before applying anything.
 
 ## Definition
 
-Helm is the package tool that generates Kubernetes objects. A chart is the bundle of templates and default values. That bundle's English name is chart. A release is one installed name of that chart, such as `demo`. Two releases of the same chart can use different values. Helm does not replace Kubernetes. It builds YAML. The cluster still runs a Deployment and a Service.
+**Helm** is a package manager that generates Kubernetes manifests from reusable templates. A **chart** is the bundle of templates and default values, while a **release** is one installed instance of that chart (such as `demo`), allowing multiple releases of the same chart to run with different configurations. Helm does not replace Kubernetes—it simply builds YAML so the cluster can run standard Deployments and Services.
 
-A tiny example: `helm install demo ./demo-web` creates the release `demo`. `replicaCount: 2` comes from values. This is a sample chart. It is not a company's private chart.
+As a small example, running `helm install demo ./demo-web` creates a release named `demo` with `replicaCount: 2` read from its values file. This is a sample chart rather than a company's private chart.
 
 ## How it works
 
 ### The parts of a chart
 
-`Chart.yaml` holds the name and the version. `version` is the chart version. `appVersion` is a note of the app tag. Helm does not change the image from that field unless a template reads it. The `templates/` folder holds the Deployment and the Service, with placeholders. `values.yaml` fills those placeholders with defaults. Before render, a template is not always valid YAML. This site's parser wants plain YAML, so the sample is `values.yaml`, not a full `{{ }}` template.
+A chart directory contains `Chart.yaml` (storing the chart name and `version`), `values.yaml` (holding default values), and a `templates/` folder containing parameterized Deployment and Service files. Notice that `appVersion` in `Chart.yaml` is only metadata about the application version—Helm will not change the container image from it unless a template explicitly reads it. Because raw templates with `{{ }}` placeholders are not always valid YAML before rendering, our example focuses on `values.yaml` so the parser stays happy.
 
-`helm template ./demo-web` renders locally. It does not need a cluster. The output is text. Read it: name, image tag, replica count, Service port. A bad indent shows up here, before apply. `helm install` creates the objects the first time. The second time the same release name can error, because the release already exists.
+Running `helm template ./demo-web` renders the manifests locally without needing a cluster, outputting plain text where you can verify names, image tags, replica counts, and Service ports—catching indentation errors before you ever touch a cluster. `helm install` creates the release the first time, whereas running `install` a second time with the same release name errors out because that release already exists.
 
 ### Release and values
 
-The release name often lands in object names, so two installs do not overwrite each other. `demo` and `demo-test` are two releases of one chart. Their values can differ: `replicaCount: 2` on one and `1` on the other. The namespace can differ too. The sample namespace is `default`. Do not invent a company namespace.
+Helm typically includes the release name in generated object names so two installs never overwrite each other. For example, `demo` and `demo-test` can be two separate releases of the same chart running with `replicaCount: 2` and `1` respectively, even in different namespaces (our sample uses `default`).
 
-`-f values-dev.yaml` overrides default values. A key in that file wins. A key that is absent keeps the chart default. `--set image.tag=1.27` on the command line is also an override. `--set` is for a small change. Keep a larger file with `-f` so git shows the diff. Do not put more than the sample word in a secret values file. Do not commit a real token in the chart.
+Passing `-f values-dev.yaml` overrides the chart's default values—any key present in that file wins, while omitted keys fall back to `values.yaml`. You can also pass `--set image.tag=1.27` on the command line for quick one-off overrides, though keeping changes in `-f` files is better because git tracks the diff. Never commit real secrets in a values file; our sample uses no real tokens.
 
 ### Upgrade, rollback, and public charts
 
-`helm upgrade demo ./demo-web` updates that same release from new values or new templates. `helm upgrade --install demo ./demo-web` does both jobs: install when the release is missing, upgrade when it exists. Keep that as the daily command so the first and second runs are not two different plans. Upgrade changes objects in the cluster. `helm template` only shows text.
+`helm upgrade demo ./demo-web` updates an existing release with new values or template changes, while `helm upgrade --install demo ./demo-web` installs the release if it is missing or upgrades it if it already exists—making it the best daily command so your first and second runs use the exact same workflow. Unlike `helm template`, `upgrade` modifies live objects in the cluster.
 
-`helm rollback demo 1` returns to revision `1`. Helm's revision list is separate from a Deployment rollout revision. Rollback moves objects back to the older rendered YAML. Read the history, then pick the number. The wrong revision can bring an old bug back.
+If a change breaks, `helm rollback demo 1` reverts the release to revision `1`. Helm maintains its own revision history separate from a Deployment's rollout history, and rolling back reapplies the older rendered YAML—so always inspect the history first to avoid reintroducing an old bug.
 
-Do not install a public chart without a review. Read the templates, read the default values, then read the `helm template` output. A chart does not replace Kubernetes. Cluster permissions stay the same. A bad chart can create cluster-wide objects. The sample is the local folder `./demo-web`, not a chart from the internet.
-
-Values have three layers. The chart folder name is not the release name. You write the release name in the command. The chart `values.yaml` is the bottom. `-f` wins above it. `--set` wins above both. That is why `--set` is only a small emergency and a change you want to keep belongs in a file. `helm status demo` shows the revision and notes. `helm list` shows every release. Both talk to a cluster. Helm is not running in this sample.
+Never install a public chart without reviewing its templates, default values, and `helm template` output first, because a chart runs with your cluster permissions and could create unexpected cluster-wide resources. Remember the three layers of values precedence: the chart's `values.yaml` is the base, `-f` overrides it, and `--set` overrides both. Commands like `helm status demo` and `helm list` talk directly to the cluster (Helm is not running live in this sample).
 
 | | Chart | Release |
 | --- | --- | --- |

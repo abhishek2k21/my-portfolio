@@ -10,33 +10,29 @@ code: java
 
 ## Why it matters
 
-A card with an empty name should not be saved. If the method runs anyway, the store keeps a blank, and the bug shows up later. Interviewers want `@Valid`, `@NotBlank`, and status 400. Where you'll see this in a real job: a blank name is rejected with 400, and Meera with fee 40 is accepted with 200, before any custom error text.
+A card with an empty name should not be saved—if the method runs anyway, the store keeps a blank entry and the bug surfaces later. Interviewers ask about `@Valid`, `@NotBlank`, and status `400`. Where you'll see this in a real job: a blank name is rejected with `400`, while `Meera` with fee `40` is accepted with `200`, even before you add any custom error message.
 
 ## Definition
 
-Validation checks fields before the method runs. `@NotBlank` means the string is not null and not only spaces. `@Valid` on the argument tells Boot to run those checks. Failure is status 400. Success is your method, and the status is 200.
+Validation checks fields after Jackson builds the object and before your controller method runs: `@NotBlank` requires a string to be non-null and contain at least one non-space character, and `@Valid` on the parameter tells Boot to run those checks. If validation fails, Boot returns status `400` without calling your method; if it passes, your method runs and returns `200`.
 
-The check is not inside the method. The object already exists. Then the rule runs. If the rule fails, the method is not called.
-
-Tiny example: JSON `{"name":"","fee":40}` is 400. `{"name":"Meera","fee":40}` is 200.
+Tiny example: JSON `{"name":"","fee":40}` gets status `400`, while `{"name":"Meera","fee":40}` gets status `200`.
 
 ## How it works
 
 ### The check is outside the method
 
-`Card` is a record. `@NotBlank` sits on `name`. `fee` is an int with no rule in this sample. `@PostMapping` takes `@Valid @RequestBody Card`. `@RequestBody` is Jackson, from the last chapter. `@Valid` is the new part. Boot builds the record, then runs the blank check. If the name is `""`, `card()` does not run. The status is 400. `ValidCard` prints that status, then posts Meera and prints 200. It does not print the error body. Boot's default body includes a timestamp, so a test cannot lock the text. The next chapter replaces that body. This chapter only locks the status.
+`Card` is a record with `@NotBlank` on `name` (and no rule on `fee` in this sample). `@PostMapping` takes `@Valid @RequestBody Card`: Jackson parses the JSON into a `Card`, and then `@Valid` runs the blank check before entering `card()`. When the name is `""`, `card()` never runs and Boot replies with `400`. `ValidCard` prints that `400`, then posts `Meera` and prints `200`—omitting the error body because Boot's default error JSON includes a timestamp that cannot be locked in a test (the next chapter replaces that body).
 
-`GoodCard` posts only the valid JSON and prints the status and the name. The method returns `card.name()`, which is Meera. The lines are 200 and Meera. That is the path the check lets through.
+`GoodCard` posts only the valid JSON and prints both the status and the returned name: `200` and `Meera`.
 
-A missing `@Valid` is the mistake. The annotation on the record does nothing until something asks for it. Without `@Valid`, a blank name enters the method and can be stored. The fix is the parameter you see: `@Valid @RequestBody`. Both programs have it.
-
-`@Min` on a number is the same idea for a fee that must be at least 1. The sample does not send a zero fee, so the output does not depend on it. The name is the check that runs.
+Forgetting `@Valid` is the classic mistake: constraint annotations on a record do nothing unless `@Valid` asks Boot to check them, so a bare `@RequestBody Card` lets a blank name walk straight into your method. Also remember the string distinction interviewers love: `@NotNull` allows `""`, `@NotEmpty` allows `"   "` (spaces only), whereas `@NotBlank` rejects `null`, `""`, and whitespace-only strings. `@Min(1)` on a numeric field works the exact same way when a fee must be at least 1 (not needed here since the sample sends `40`).
 
 ### What you do not print
 
-The default 400 body looks like a JSON error with a time. Do not assert it. Do not log it into the sample output. Status 400 is the contract of this chapter. The words `{"error":"name"}` belong to the advice chapter. Showing them here would use `@RestControllerAdvice` before that lesson.
+Boot's default `400` body is a JSON error object containing a timestamp, so do not assert it or print it in your sample output. Status `400` is the contract for this chapter; custom error payloads like `{"error":"name"}` belong to the advice chapter (`@RestControllerAdvice`), which comes next.
 
-The content type is `application/json` because the body is a record. The path is `/card`. Port 0 is set, logs are off, same as the REST chapters.
+The request uses `Content-Type: application/json` because the body is a record on `/card`, with port `0` and logging off just like the previous REST chapters.
 
 | | @NotBlank | @Min | no @Valid |
 | --- | --- | --- | --- |
@@ -46,7 +42,7 @@ The content type is `application/json` because the body is a record. The path is
 | Performance or memory | One check before the method | One check before the method | The method runs on bad input |
 | Common pitfall | Forgetting @Valid | A fee of 0 that you meant to reject | Storing a blank name |
 
-Which one should you pick? Put `@NotBlank` on the name, put `@Valid` on the argument, and read the status. Leave the error sentence to the advice chapter. Do not write the blank check again with `if` inside the method. Do not forget the annotation. One place.
+Which one should you pick? Put `@NotBlank` on `name`, put `@Valid` on the controller argument, and check the status code—leaving custom error JSON to the advice chapter instead of duplicating the blank check with an `if` inside your method.
 
 ## Example
 

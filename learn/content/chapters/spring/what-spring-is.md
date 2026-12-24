@@ -10,37 +10,37 @@ code: java
 
 ## Why it matters
 
-`Gate` ke andar `new Fee()` likha ho to asli price us class tak pahunchti nahi. Test ke liye doosri price chahiye ho to aapko `Gate` kholni padti hai. Har naya rule phir usi file mein jaata hai. Interviewer yahi problem sunna chahta hai, kyunki Spring isi ko bahar nikalne ke liye bana. Asli job mein ek desk class 40 bhi le sakti hai aur 0 bhi, kyunki price us class ke bahar se aati hai.
+Agar `Gate` ke andar `new Fee()` likha ho, to asli price us class tak pahunchti hi nahi. Test ke liye doosri price chahiye ho to aapko `Gate` kholni padti hai, aur har naya rule usi file mein aata jaata hai. Interviewer yahi problem poochta hai, kyunki Spring isi jhanjhat ko class se bahar nikalne ke liye bana hai. Asli job mein ek hi desk class 40 bhi charge kar sakti hai aur 0 bhi, kyunki price us class ke bahar se aati hai.
 
 ## Definition
 
-Spring ek framework hai. Framework ka matlab ek library hai jo aapke program ka ek fixed kaam khud karti hai. Yahan woh kaam objects banana hai. Aap class likhte ho. Spring us class ka object banata hai. Phir woh object ko woh doosra object de deta hai jo use chahiye. Is de dene ka naam dependency injection hai. Class woh object paati hai. Woh use khud `new` se nahi banati.
+Spring ek framework hai—matlab ek aisi library jo aapke program ka ek fixed kaam khud sambhalti hai, aur yahan woh kaam objects banana hai. Aap class likhte ho, aur Spring uska object banakar use woh helper de deta hai jo use chahiye. Is tarah helper bahar se dene ko dependency injection kehte hain: class apna helper bahar se paati hai, khud `new` se nahi banati.
 
-Spring Boot us framework ko start karne wala launcher hai. Boot kuch choices pehle se le kar aata hai. Web maango to server bhi saath start hota hai. Server woh program hai jo request ka intezaar karta hai aur jawab bhejta hai.
+Spring Boot us framework ko start karne wala launcher hai jo pehle se kuch sensible choices lekar aata hai. Web starter maango to Boot saath mein server bhi start kar deta hai—server woh program hai jo request ka intezaar karta hai aur jawab bhejta hai.
 
-Chhota example: `new Gate(new Fee(40))` 40 print karta hai. Gate ne 40 nahi chuna. `main` ne `Fee` banayi aur gate ko de di.
+Chhota example: `new Gate(new Fee(40))` 40 print karta hai kyunki `Gate` ne 40 nahi chuna, balki `main` ne `Fee` banayi aur gate ko de di.
 
 ## How it works
 
 ### `new` jo ganth baandhta hai
 
-Java Core mein aap `new` se object bana chuke ho. Constructor mein doosra object dena bhi aap kar chuke ho. Yahi dependency injection hai. Naam Spring se purana hai. Injection ka matlab helper bahar se aata hai. `Gate` yeh decide nahi karti ki kaun si `Fee` maujood hai.
+Java Core mein aap `new` se object banana aur constructor mein doosra object pass karna seekh chuke ho. Yahi dependency injection hai, aur yeh naam Spring se bhi purana hai. Injection ka matlab bas itna hai ki helper bahar se aata hai, isliye `Gate` yeh decide nahi karti ki kaun si `Fee` maujood hai.
 
-Problem tab hoti hai jab class helper khud bana le. `int charge() { return new Fee().price(); }` `Fee` ko class ke andar chhupa deta hai. Test 40 pass nahi kar sakta. Doosri desk wahi fee share nahi kar sakti. Price badalne ka matlab `Fee` edit karna hai. Jo bhi gate `new Fee()` karti hai, woh nayi price utha leti hai, chahe use chahiye ya nahi.
+Problem tab shuru hoti hai jab class apna helper khud bana leti hai. `int charge() { return new Fee().price(); }` `Fee` ko class ke andar chhupa deta hai, jisse na test 40 pass kar sakta hai aur na doosri desk wahi fee share kar sakti hai. Price badalne ka matlab `Fee` edit karna padta hai, aur phir jo bhi gate `new Fee()` karti hai woh nayi price utha leti hai, chahe use chahiye ya nahi.
 
-`HiddenNew` 50 print karta hai. Gate khud `Fee` banati hai, aur us `Fee` ki `price` method 50 return karti hai. `main` ke paas 40 dene ka koi rasta nahi hai. Program compile hota hai. Print phir bhi galat hai, kyunki asli price method tak aayi hi nahi.
+`HiddenNew` 50 print karta hai kyunki gate khud `Fee` banati hai aur uski `price()` method 50 return karti hai. `main` ke paas 40 dene ka koi rasta nahi hai; program compile to hota hai, par output phir bhi galat hai kyunki asli price method tak pahunchi hi nahi.
 
-`HandWire` wahi desk hai, helper bahar se. `main` ek `Fee(40)` banati hai. Phir `new Gate(fee)` us object ko gate ke constructor mein deta hai. `charge()` usi fee se `price()` poochta hai. Print 40 hai. Price 45 karni ho to aap `main` ki call badalte ho. Gate ki file wahi rehti hai. Do gates ek hi `Fee` object rakh sakti hain. Sharing ka yahi matlab hai. Ek jagah decide karti hai kitni fees hain. Baaki sab unhe paate hain.
+`HandWire` wahi desk hai, bas helper bahar se diya gaya hai. `main` ek `Fee(40)` banati hai aur `new Gate(fee)` se us object ko gate ke constructor mein deti hai, jisse `charge()` usi fee se `price()` poochkar 40 print karta hai. Price 45 karni ho to aap sirf `main` ki call badalte ho aur `Gate` ki file waisi hi rehti hai. Do gates ek hi `Fee` object hold kar sakti hain—yahi sharing hai: ek jagah decide hota hai ki kitni fees banengi, aur baaki sab classes wahi object reuse karti hain.
 
 ### Container kya jodta hai
 
-Haath se yeh tab tak theek hai jab classes kam hon. Library program mein desk, fee, store, clock, aur web adapter hota hai. `main` `new` ki lambi line ban jaati hai. Order maayne rakhta hai. Desk se pehle fee banani padti hai, kyunki desk ke constructor ko fee chahiye. Container constructors padhta hai. Pehle fee banata hai. Phir desk banata hai. Objects ko rok kar rakhta hai, taaki agli call unhe dobara use kare.
+Haath se wiring karna tab tak aasaan rehta hai jab tak classes kam hon. Jab library program mein desk, fee, store, clock, aur web adapter sab jud jaate hain, tab `main` `new` ki lambi line ban jaati hai jahan order maayne rakhta hai—desk se pehle fee banani padti hai, kyunki desk ke constructor ko fee chahiye. Container constructors padhkar pehle fee banata hai, phir desk banata hai, aur objects ko sambhal kar rakhta hai taaki agli call unhe dobara use kar sake.
 
-Is ulat pher ka naam inversion of control hai. Aap objects khud construct nahi karte. Framework unhe banata hai aur aapko de deta hai. Aap classes phir bhi likhte ho. Wiring, matlab kaun kise deta hai, aap har `main` mein haath se nahi likhte.
+Is ulte control ko inversion of control kehte hain: aap objects khud construct nahi karte, balki framework unhe banakar aapko de deta hai. Classes aap hi likhte ho, bas har `main` mein haath se wiring ki list likhna band kar dete ho.
 
-Spring wahi container hai. Spring Boot alag language nahi hai. Boot Spring hai, aur saath mein ek launcher. Boot application ki ek `main` method container start karti hai. Ek file starters ki list rakhti hai. Aapki classes aur settings alag folders mein rehti hain. Starter jars ka bundle hai. Web starter server laata hai. Aap server ka socket khud nahi likhte. Boot ki choice default hoti hai. Jab default aapki price na ho, aap us choice ko badal dete ho.
+Spring wahi container hai, aur Spring Boot uske upar ek launcher hai (Boot koi alag language nahi hai). Boot application ki ek `main` method container start karti hai, ek build file starters ki list rakhti hai, aur aapki classes aur settings apne-apne folders mein rehti hain. Starter jars ka ek bundle hai—web starter server le aata hai taaki aapko server socket khud na likhna pade. Boot ki choice default hoti hai, aur jab default aapke kaam ka na ho to aap use badal dete ho.
 
-Yeh chapter `@Component` aur `@SpringBootApplication` nahi dikhata. Woh agle chapters hain, project ke folders ke baad. Yahan ke programs plain Java hain, wahi Java jo aapne Java Core mein khatam ki. Annotations baad mein isi wiring ka naam hongi. Wiring aap abhi haath se kar sakte ho. Isliye annotation ka matlab pehle se clear hona chahiye.
+Yeh chapter `@Component` aur `@SpringBootApplication` nahi dikhata, kyunki woh agle chapters mein project folders ke baad aate hain. Yahan ke programs plain Java hain—wahi Java jo aapne Java Core mein padhi—kyunki annotations baad mein isi wiring ka naam hongi, aur unka matlab tabhi samajh aata hai jab aap haath ki wiring dekh chuke hon.
 
 | | class ke andar `new` | constructor injection | container, baad mein |
 | --- | --- | --- | --- |
@@ -50,9 +50,9 @@ Yeh chapter `@Component` aur `@SpringBootApplication` nahi dikhata. Woh agle cha
 | Speed ya memory | Har call pe naya helper | Ek helper, wahi object pass karo to reuse | Ek shared helper jab tak aap zyada na maango |
 | Common pitfall | Hardcoded keemat jo caller badal nahi sakta | Helper pass karna bhoolna, compile nahi hota | Classes ka naam diye bina container ki ummeed |
 
-Kaun sa chunoon? Helper us class ko do jo use karti hai. Jo class use karti hai, uske method ke andar helper mat banao. Jab classes badhen, container us `main` ki wiring sambhal lega. Container wahi faisla hai jo aap aaj `main` mein likh rahe ho, ek jagah rakha hua.
+Kaun sa chunoon? Helper us class ko bahar se do jo use karti hai, aur business methods ke andar collaborator ke liye `new` mat likho. Jab classes badhen, container wahi wiring sambhal lega jo aaj `main` kar rahi hai—bas woh faisla ek jagah rakha hoga.
 
-Spring ki history isi problem ki hai. Purane Java web apps objects servlet ke andar banate the. Servlet woh class hai jo request aane pe chalti hai. Test ke liye server chahiye hota tha. Spring 2004 mein aaya aur wiring ko class ke bahar le aaya. Boot 2014 mein aaya. Boot pehli request se pehle har jar aur har server setting likhwana band karta hai. Annotation se pehle yeh idea chahiye. Idea ke bina annotation usi chhipe hue `new` par ek label hai.
+Spring ki history bhi isi problem se nikli hai. Purane Java web apps objects ko servlet ke andar banate the—servlet woh class hai jo request aane par chalti hai—isliye ek chhote test ke liye bhi server chahiye hota tha. Spring 2004 mein aaya aur wiring ko class se bahar le aaya, phir Boot 2014 mein aaya taaki aapko pehli request se pehle har jar aur har server setting khud na likhni pade. Annotation se pehle yeh idea samajhna zaroori hai, kyunki idea ke bina annotation chhipe hue `new` par bas ek label reh jaata hai.
 
 ## Example
 

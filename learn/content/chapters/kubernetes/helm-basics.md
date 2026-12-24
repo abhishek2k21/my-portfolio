@@ -10,37 +10,35 @@ template: concept
 
 ## Why it matters
 
-Wahi Deployment aur Service teen environments mein copy karoge to har file ka tag aur count alag se edit hoga. Helm ek chart mein templates rakhta hai aur values se unhe bharta hai. Bina is farq ke aap release ka naam aur chart ka version mix kar doge. Interviewer chart, release, aur upgrade poochta hai. Asli job mein `helm template` pehle local text dikhata hai, cluster ke bina, aur aap rendered YAML padh kar apply sochte ho.
+Agar aap wahi Deployment aur Service teen environments mein copy karoge, to har file mein image tag aur replica count alag se edit karna padega. Helm templates ko ek chart mein rakhta hai aur values file se unhe bhar deta hai. Is farq ko na samajhne par aap release ka naam aur chart ka version aapas mein mix kar doge. Interviewer aksar chart, release, aur `helm upgrade` ke baare mein poochta hai. Asli job mein aap pehle bina cluster ke `helm template` chala kar local text dekhte ho aur rendered YAML padhne ke baad hi apply karte ho.
 
 ## Definition
 
-Helm Kubernetes objects generate karne ka package tool hai. Chart templates aur default values ka bundle hai. English mein us bundle ko chart kehte hain. Release us chart ka ek installed naam hai, jaise `demo`. Same chart ki do releases alag values ke saath ho sakti hain. Helm Kubernetes ki jagah nahi hai. Yeh YAML banata hai. Cluster phir bhi Deployment aur Service hi chalata hai.
+**Helm** ek package manager hai jo reusable templates se Kubernetes manifests generate karta hai. **Chart** un templates aur default values ka bundle hai, jabki **release** us chart ka ek installed instance hai (jaise `demo`), jisse ek hi chart ki do releases alag-alag values ke saath chal sakti hain. Helm Kubernetes ki jagah nahi leta—woh sirf YAML banata hai, aur cluster ab bhi normal Deployment aur Service hi chalata hai.
 
-Chhota example: `helm install demo ./demo-web` release `demo` banata hai. `replicaCount: 2` values se aata hai. Yeh sample chart hai. Yeh kisi company ka private chart nahi hai.
+Ek chhota example dekho: `helm install demo ./demo-web` chalane par `demo` naam ki release banti hai jisme `replicaCount: 2` values file se aata hai. Yeh sirf ek sample chart hai, kisi company ka private chart nahi.
 
 ## How it works
 
 ### Chart ke hisse
 
-`Chart.yaml` naam aur version rakhta hai. `version` chart ka version hai. `appVersion` app ka tag note hai, Helm usse image apne aap nahi badalta jab tak template use na padhe. `templates/` folder mein Deployment aur Service hote hain, placeholders ke saath. `values.yaml` un placeholders ko default se bharta hai. Render se pehle template hamesha valid YAML nahi hota. Is site ka parser seedha YAML maangta hai, isliye sample `values.yaml` hai, poora `{{ }}` template nahi.
+Ek chart folder mein `Chart.yaml` (jisme chart ka naam aur `version` hota hai), `values.yaml` (default values), aur `templates/` folder (placeholders ke saath Deployment aur Service) hote hain. `Chart.yaml` mein `appVersion` sirf app version ki ek jankari hai—Helm isse container image nahi badalta jab tak koi template ise explicitly na padhe. Render hone se pehle `{{ }}` placeholders wale templates valid YAML nahi hote, isliye hamare sample mein seedha `values.yaml` dikhaya gaya hai.
 
-`helm template ./demo-web` local render karta hai. Cluster ki zaroorat nahi. Output text hai. Use aankhon se padho: naam, image tag, replica count, Service port. Galat indent yahin dikhta hai, apply se pehle. `helm install` pehli baar objects banata hai. Doosri baar same release naam error de sakta hai, kyunki release pehle se hai.
+`helm template ./demo-web` bina kisi cluster ke locally YAML render karke text dikhata hai, jahan aap naam, image tag, replica count, aur Service port check karke galat indentation apply se pehle hi pakad sakte ho. `helm install` pehli baar objects banata hai, lekin doosri baar wahi release naam dene par error aata hai kyunki release pehle se maujood hoti hai.
 
 ### Release aur values
 
-Release ka naam objects ke naam mein aksar aa jaata hai, taaki do installs ek doosre ko overwrite na karen. `demo` aur `demo-test` do releases hain, ek hi chart se. Unki values alag ho sakti hain: ek pe `replicaCount: 2`, doosre pe `1`. Namespace bhi alag ho sakta hai. Sample namespace `default` hai. Company ka namespace invent mat karo.
+Helm aksar generated objects ke naam mein release ka naam jod deta hai taaki do installs ek-doosre ko overwrite na karein. Is tarah `demo` aur `demo-test` ek hi chart ki do alag releases ho sakti hain—ek mein `replicaCount: 2` aur doosri mein `1`, aur chaho to alag namespaces mein bhi (sample mein `default` hai).
 
-`-f values-dev.yaml` default values ko override karti hai. Jo key file mein hai woh jeetti hai. Jo key nahi hai, chart ka default rehta hai. Command line pe `--set image.tag=1.27` bhi override hai. `--set` chhoti change ke liye hai. Badi file `-f` se rakho, taaki git mein diff dikhe. Secret values file mein `demo` se zyada mat rakho. Asli token chart mein commit mat karo.
+`-f values-dev.yaml` dene par default values override ho jaati hain: jo key is file mein hai woh jeetti hai, aur jo missing hai usme `values.yaml` ka default rehta hai. Chhote badlav ke liye command line pe `--set image.tag=1.27` bhi chal jaata hai, lekin permanent changes `-f` files mein rakho taaki git mein diff dikhe. Values file mein kabhi asli tokens commit mat karo.
 
 ### Upgrade, rollback, aur public charts
 
-`helm upgrade demo ./demo-web` usi release ko naye values ya naye templates se update karta hai. `helm upgrade --install demo ./demo-web` dono kaam karta hai: release na ho to install, ho to upgrade. Roz ki command yahi rakho, taaki pehli aur doosri baar alag na sochna pade. Upgrade cluster ke objects badalta hai. `helm template` sirf text dikhata hai.
+`helm upgrade demo ./demo-web` maujooda release ko nayi values ya template changes se update karta hai, jabki `helm upgrade --install demo ./demo-web` release na hone par install aur hone par upgrade dono kar deta hai—roz ke kaam mein yahi command sabse sahi hai. `helm template` sirf text dikhata hai, jabki `upgrade` cluster mein live objects badalta hai.
 
-`helm rollback demo 1` revision `1` pe wapas le jaata hai. Helm ki revision Deployment ki rollout revision se alag list hai. Rollback bhi objects ko purani rendered YAML pe le jaata hai. History padh kar number choose karo. Galat revision purana bug wapas la sakti hai.
+Kuch tootne par `helm rollback demo 1` release ko revision `1` par wapas le jaata hai. Helm ki revision list Deployment ke rollout history se alag hoti hai aur yeh purane rendered YAML ko wapas apply karti hai, isliye rollback se pehle history zaroor padho taaki koi purana bug wapas na aa jaaye.
 
-Public chart review ke bina install mat karo. Templates padho, values ke defaults padho, phir `helm template` ka output padho. Chart Kubernetes ko replace nahi karta. Cluster permissions wahi hain. Galat chart cluster-wide objects bana sakta hai. Sample local folder `./demo-web` hai, internet ka chart nahi.
-
-Values ki teen layers hain. Chart folder ka naam release ka naam nahi hota. Release naam command mein likhte ho. Chart ki `values.yaml` sabse neeche hai. `-f` uske upar jeetta hai. `--set` sabse upar hai. Isliye `--set` sirf chhoti emergency hai aur jo rehne wali ho woh file mein likho. `helm status demo` revision aur notes dikhata hai. `helm list` saari releases dikhata hai. Dono cluster se baat karte hain. Is sample mein helm nahi chal raha.
+Kisi bhi public chart ko bina review kiye install mat karo—pehle uske templates, default values, aur `helm template` output padho kyunki chart aapki cluster permissions ke saath cluster-wide objects bhi bana sakta hai. Values mein teen layers hoti hain: sabse neeche chart ki `values.yaml`, uske upar `-f`, aur sabse upar `--set` jeetta hai. `helm status demo` aur `helm list` cluster se baat karte hain (`helm` is sample mein live nahi chal raha).
 
 | | Chart | Release |
 | --- | --- | --- |

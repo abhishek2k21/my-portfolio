@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-When two locks are taken in opposite orders, both threads wait for each other and `join` never returns. A build sticks on that program, so the opposite order does not run here. An interviewer asks for the circle, the lock order, and the difference from livelock. Where you'll see this in a real job, two services lock each other's accounts, and every request takes the locks in one order so the queue does not stop for good.
+When two threads acquire two locks in opposite orders, they can end up waiting on each other forever so `join()` never returns. A build would hang on that code, which is why the reversed order is explained here rather than executed. Interviewers ask you to name the cycle, explain lock ordering, and contrast deadlock with livelock. Where you'll see this in a real job: two services lock pairs of accounts during transfers, so every request must acquire account locks in one consistent order to keep the queue from freezing permanently.
 
 ## Definition
 
-A deadlock is a circle of waits. Each thread holds the lock the next thread wants, and no `unlock` runs because each one is stuck inside the call that wants the next lock. In English this circle is a circular wait. One fixed order, always `first` then `second`, breaks the circle. No thread waits for an earlier lock while holding a later one. Tiny sample: both threads use that order, add `50` twice, and the line after `join` is `100`.
+A **deadlock** is a cycle of waits where each thread holds a lock the next thread needs, and no `unlock` can run because each thread is blocked waiting for the next lock—in English, a **circular wait**. Enforcing one fixed acquisition order—always locking `first` before `second`—breaks that cycle because no thread ever waits on an earlier lock while holding a later one. For example, when both threads follow that order and each adds `50`, `main` prints `100` after both `join()` calls.
 
 ## How it works
 
 ### The circle appears when the order is reversed
 
-Thread A holds `first` and waits for `second`. Thread B holds `second` and waits for `first`. Both are inside `synchronized`. The outer block never ends, so the first lock is never released. `join` keeps waiting on both. The JDK does not invent an order for the two objects you created with `new`. You choose the order, and every method follows it. `SameLockOrder` locks `first` and then `second` from both threads. If one thread already took `first`, the other waits on `first`. The first thread also takes `second`, adds `50`, the blocks end, the locks release, and the other thread enters. Both joins happen before the print. The total is `100`.
+Suppose Thread A holds `first` and waits for `second`, while Thread B holds `second` and waits for `first`. Because both are stuck inside their outer `synchronized` blocks, neither thread can finish and release its first lock, and `join()` waits forever. The JDK does not automatically impose an order on two objects you created with `new`—you must define that order and follow it everywhere. In `SameLockOrder`, both threads lock `first` and then `second`: if one thread already holds `first`, the other waits on `first` until the first thread acquires `second`, adds `50`, exits both blocks, and releases both locks.
 
-The reversed nest, `first` inside `second` in one place, is not in this file. That program would deadlock and would not finish. The lesson keeps it in words. It does not run it.
+The reversed nesting (`second` outside `first`) is intentionally omitted from the runnable code because it would deadlock and hang the build.
 
 ### Four conditions, one practical break
 
-Three more conditions sit with the circle. Mutual exclusion: one thread at a time holds the lock. Hold and wait: a thread holds one lock and waits for another. No preemption: nobody outside can take its lock away. Circular wait: each thread wants the next thread's resource. When all four hold, a deadlock is possible. Lock order breaks circular wait, because no thread waits for an earlier lock while holding a later one. `tryLock` can break hold-and-wait: if the second lock is not available, release the first. If both threads keep releasing, that can become a livelock. This chapter does not run that `tryLock` loop, because its end can depend on a clock.
+Four conditions must all hold for a deadlock to occur: **mutual exclusion** (one thread holds a lock at a time), **hold and wait** (a thread holds one lock while waiting for another), **no preemption** (no outside thread can forcibly take the lock away), and **circular wait** (each thread waits for a lock held by the next). Taking locks in a single global order breaks circular wait because no thread ever holds a later lock while waiting for an earlier one. Using `tryLock()` can break hold-and-wait by releasing the first lock if the second is unavailable—though if two threads keep backing off and retrying in sync, that turns into a livelock (not run here because its termination depends on timing).
 
-Nested `synchronized` releases in reverse at the end. `second` is released first, then `first`. Both threads do that release from the same order too. Reentrancy does not build the circle here. The same thread can take `first` again. The circle belongs to two threads.
+Nested `synchronized` blocks always release in reverse order when exiting: `second` is released first, then `first`, and both threads follow that same exit order. Reentrancy does not create a deadlock here because the same thread can re-acquire `first`; a deadlock cycle requires at least two threads.
 
 ### Livelock keeps moving and does not move forward
 
-In livelock the threads are not parked. Each one steps aside because the other stepped aside. The core stays busy and the shared step never happens. `PoliteOnce` is a picture on one thread. Both flags start true, one aside is counted, `aYields` becomes false, and the next line is `done`. If `aYields` stayed true and this check kept repeating, the aside count would grow and `done` would never arrive. The file does not loop. The lesson has to finish.
+In a **livelock**, threads are not parked or blocked—they keep running and stepping aside in response to each other, keeping the CPU core busy while the shared work never progresses. `PoliteOnce` models this on a single thread: both yield flags start `true`, one step aside is counted, `aYields` is flipped to `false`, and execution reaches `done`. If `aYields` stayed `true` inside a loop, the aside count would climb forever and `done` would never print.
 
-Starvation is a third story. A thread stays runnable or waiting, and other threads keep taking the lock first. A fair `ReentrantLock` reduces that hunger. This chapter does not run that schedule. Deadlock is waiting. Livelock is motion without progress. Starvation is one thread left behind while the others move.
+**Starvation** is a third failure mode, where a thread stays runnable or waiting while other threads repeatedly grab the lock ahead of it; a fair `ReentrantLock` helps reduce starvation. Put simply: deadlock is waiting forever, livelock is motion without progress, and starvation is one thread being left behind while others move forward.
 
 | | Deadlock | Livelock |
 | --- | --- | --- |

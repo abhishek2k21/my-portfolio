@@ -10,31 +10,31 @@ code: java
 
 ## Why it matters
 
-Jo method hamesha 200 return kare, woh caller ko nahi bata sakti ki card bana ya id kabhi thi hi nahi. Caller ko body se andaza lagana padta hai. Interviewer `ResponseEntity` aur aam status codes chahta hai. Asli job mein: naam Meera post karna 201 deta hai, aur card 2 poochna 404 deta hai, shabd missing ke saath.
+Jo method hamesha `200` return kare, woh caller ko yeh nahi bata sakti ki card naya bana ya woh ID kabhi maujood hi nahi thi, jisse caller ko body text se andaza lagana padta hai. Interview mein `ResponseEntity` aur aam HTTP status codes poochhe jaate hain. Asli job mein naam `Meera` post karne par `201` milta hai, aur card `2` maangne par `404` ke saath shabd `missing` milta hai.
 
 ## Definition
 
-`ResponseEntity` status aur body ko ek jawab mein rakhta hai. `status(201)` ka matlab hai card bana. `status(404)` ka matlab hai id nahi mili. `@RequestBody` posted text ko `String` mein padhta hai. In jawabon ki body abhi text hai. JSON nahi hai.
+`ResponseEntity` ek hi jawab mein HTTP status code aur response body dono rakhta hai: `status(201)` ka matlab hai card ban gaya, aur `status(404)` ka matlab hai ID nahi mili. `@RequestBody` post kiye gaye text ko `String` mein padhta hai, isliye in jawabon ki body abhi bhi plain text hai, JSON nahi.
 
-Status number batata hai kya hua. Body woh text hai jo caller padhta hai. Gayab card pe 200 likhna galat hai, kyunki 200 ka matlab mila hota hai, aur id mili hi nahi.
+Status number batata hai ki kya hua aur body woh text hai jise caller padhta hai, isliye gayab card par `200` bhejna galat hai kyunki `200` ka matlab "mil gaya" hota hai.
 
-Chhota example: text Meera POST karo. Lines 201 aur Meera hain.
+Chhota example: text `Meera` POST karne par `201` aur `Meera` print hota hai.
 
 ## How it works
 
 ### Aap status chunte ho
 
-Aam return 200 hai. Woh pichhla chapter tha. `MakeCard` `ResponseEntity.status(201).body(name)` return karta hai. Client status print karta hai, phir body. Lines 201 aur Meera hain. Posted text request ki body hai. `@RequestBody String name` use padhti hai. Yeh path variable nahi hai. Yeh query param bhi nahi hai. Yeh headers ke baad ke bytes hain. Client unhe `POST` aur `BodyPublishers.ofString("Meera")` se bhejta hai. Raw string ke liye content type zaroori nahi. JSON ko content type chahiye. Woh agla chapter hai.
+Aam return value hamesha `200` bhejti hai, jaisa aapne pichhle chapter mein dekha. `MakeCard` iske bajay `ResponseEntity.status(201).body(name)` return karta hai, jisse client `201` aur phir `Meera` print karta hai. Post kiya gaya text request ki body (headers ke baad ke bytes) mein aata hai, jise `@RequestBody String name` padhta hai—yeh na path variable hai aur na query parameter. Client ise `POST` aur `BodyPublishers.ofString("Meera")` se bhejta hai, aur raw string ke liye `Content-Type` header zaroori nahi hota (JSON ko woh agle chapter mein chahiye hoga).
 
-`MissCard` id dhoondhta hai. Id 1, 200 aur Meera return karta. Client 2 maangta hai. 2, 1 nahi hai. Method `ResponseEntity.status(404).body("missing")` return karti hai. Lines 404 aur missing hain. Method throw nahi karti. Woh jawab deti hai. Throw hui exception 500 ban jati hai, Boot ki error JSON ke saath. Us JSON mein timestamp hota hai. Yeh programs throw nahi karti. Isliye body woh shabd hai jo aapne likha.
+`MissCard` ek ID dhoondhta hai jahan `1` par `200` aur `Meera` milta, par client `2` maangta hai. Kyunki `2`, `1` nahi hai, method `ResponseEntity.status(404).body("missing")` return karti hai aur `404` phir `missing` print hota hai. Method exception throw karne ke bajay saaf jawab deti hai—exception throw karne par Boot `500` aur timestamp wali error JSON bhej deta hai, jabki `ResponseEntity` wahi shabd bhejta hai jo aapne likha.
 
 ### Jo codes aap sach mein use karoge
 
-200 ka matlab GET ne dhoondh liya. 201 ka matlab POST ne banaya. 204 ka matlab safalta bina body hai. Is chapter ko woh nahi chahiye. 400 ka matlab caller ne buri request bheji. 404 ka matlab id wahan nahi hai. 500 ka matlab server toota. Aap yahan 201 aur 404 chunte ho. Aap 500 nahi chunte. 500 dikhe to method ne throw kiya. Sample galat hai.
+`200` ka matlab hai GET ko resource mil gaya, `201` ka matlab hai POST ne resource banaya, aur `204` ka matlab hai bina body ke safalta (yahan use nahi hua). `400` ka matlab caller ne galat request bheji, `404` ka matlab ID nahi mili, aur `500` ka matlab server toot gaya—yahan aap `201` aur `404` chunte ho, `500` kabhi nahi (agar `500` dikhe to samjho method ne exception throw ki hai).
 
-`@PostMapping("/card")` `@GetMapping` ka POST joda hai. Path doosri method ke GET jaisa text ho sakta hai. Yeh do programs alag processes hain. Isliye path share nahi karti. Baad ki class dono rakh sakti hai.
+`@PostMapping("/card")` `@GetMapping` ka POST joda hai. Ek hi controller mein alag methods par GET aur POST same path rakh sakti hain; yahan dono programs alag processes mein hain aur baad ki class dono ko saath rakhegi.
 
-`String` request body poora post hai. Aap usse fee naam ka field nahi maang sakte. Woh parse Jackson karta hai. Tab tak raw text pe raho.
+`String` `@RequestBody` poora post kiya gaya text hota hai—aap usse `fee` jaise field nahi maang sakte jab tak agle chapter mein Jackson na aa jaaye, isliye abhi raw text par raho.
 
 | | 200 | 201 | 404 |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Aam return 200 hai. Woh pichhla chapter tha. `MakeCard` `ResponseEntity.status(2
 | Speed ya memory | Woh body jo aap return karo | Woh body jo aap return karo | Chhota shabd, stack trace nahi |
 | Common pitfall | Naye card ke liye 200 | Read ke liye 201 | Throw karna, jo 500 banta hai |
 
-Kaun sa chunoon? Jo POST naya naam le, woh 201 aur naam return kare. Jo GET id na dhoondhe, woh 404 aur missing return kare. Gayab id pe throw mat karo. Jawab dena hi fix hai.
+Kaun sa chunoon? Naya naam lene wala POST `201` aur naam return kare, aur ID na milne par GET exception throw karne ke bajay `404` aur `missing` return kare.
 
 ## Example
 

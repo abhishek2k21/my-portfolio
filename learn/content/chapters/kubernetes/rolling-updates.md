@@ -10,41 +10,41 @@ template: concept
 
 ## Why it matters
 
-Image tag badalte hi saare purane pods ek saath maar doge to beech mein zero pods bachenge. Rolling update naye pods laata hai aur purane tab hataata hai jab naye Ready hon. Bina in bounds ke aap ya to downtime lete ho, ya node pe itne extra pods rakhte ho ki schedule Pending ho jaaye. Interviewer `maxSurge`, `maxUnavailable`, aur undo poochta hai. Asli job mein readiness fail pe rollout rukta hai aur purane pods traffic lete rehte hain.
+Agar aap image tag badalte hi saare purane pods ek saath band kar doge, to beech mein aapke paas zero pods bachenge. Rolling update naye pods dheere-dheere laata hai aur purane pods tabhi hatata hai jab naye pods `Ready` ho jayein. Bina in bounds ke aap ya to downtime jhelte ho, ya itne extra pods bana dete ho ki nodes pe jagah kam pad jaaye aur pods `Pending` reh jayein. Interviewer aksar `maxSurge`, `maxUnavailable`, aur `rollout undo` ke baare mein poochta hai. Asli job mein aap dekhoge ki readiness fail hone par rollout safely ruk jaata hai aur purane pods traffic sambhalte rehte hain.
 
 ## Definition
 
-Rolling update naye template ke pods dheere laata hai aur purane hataata hai. English mein is strategy ko RollingUpdate kehte hain. `maxSurge` kitne extra pods desired count se upar ban sakte hain. `maxUnavailable` kitne pods ek saath gayab ho sakte hain. Naya pod Ready hone ke baad hi controller aage badhta hai. Ready na ho to rollout atak jaata hai. Purane pods tab bhi kaam karte hain.
+**Rolling update** (strategy `RollingUpdate`) purane template ke pods ko dheere-dheere naye template ke pods se replace karta hai. `maxSurge` batata hai ki desired `replicas` count se upar kitne extra pods ban sakte hain, jabki `maxUnavailable` batata hai ki ek saath kitne pods unavailable reh sakte hain. Controller tabhi aage badhta hai jab naya pod `Ready` ho jaaye—agar readiness fail ho to rollout ruk jaata hai aur purane pods traffic chalate rehte hain.
 
-Chhota example: `replicas: 3`, `maxUnavailable: 1`, `maxSurge: 1`. Total `4` tak ja sakta hai, ya `2` tak gir sakta hai. Yeh company ki release speed nahi hai. Yeh file ke numbers hain.
+Ek chhota example dekho: `replicas: 3`, `maxUnavailable: 1`, aur `maxSurge: 1` hone par update ke dauran total pods `4` tak ja sakte hain ya `2` tak gir sakte hain. Yeh kisi company ki release speed nahi, bas file ke sample numbers hain.
 
 ## How it works
 
 ### Surge aur unavailable
 
-`replicas: 3` hai. `maxSurge: 1` ek extra naya pod allow karta hai, total `4`. Woh Ready ho to ek purana hat ta hai, total wapas `3`. `maxUnavailable: 1` ek purana pehle hatane deta hai, total `2`, phir naya aata hai. Controller in bounds ke andar rehta hai. Dono `0` nahi ho sakte, warna na extra pod banega na purana hatega, aur progress ruk jayegi.
+`replicas: 3` ke saath `maxSurge: 1` ek extra naya pod start karne deta hai (jisse total `4` ho jaata hai), aur jaise hi woh pod `Ready` hota hai, ek purana pod hata diya jaata hai aur total wapas `3` ho jaata hai. Isi tarah `maxUnavailable: 1` pehle ek purane pod ko jaane deta hai (total `2`) aur phir naya pod aata hai. Dono ko ek saath `0` kabhi mat rakho, warna na naya pod ban payega na purana hat payega, aur rollout wahin atak jayega.
 
-Percent bhi likh sakte ho, jaise `25%`. Sample integers rakhta hai taaki hisaab seedha ho. Chhote cluster pe surge ke liye node pe jagah na ho to naya pod Pending rehta hai. Rollout bhi atak jaata hai. `describe` event mein cpu ya memory fit nahi hui, yeh dikhta hai. Image pull fail ho to naya pod Ready kabhi nahi hota.
+Aap numbers ki jagah percentage (jaise `25%`) bhi likh sakte ho, lekin sample mein hisaab seedha rakhne ke liye integers use kiye hain. Dhyan rakho ki chhote cluster mein agar node pe jagah na ho, to surge pod `Pending` reh jaata hai aur `kubectl describe` CPU ya memory kam hone ka event dikhata hai, jisse rollout ruk jaata hai.
 
 ### Readiness gate
 
-Naya pod tabhi aage badhne deta hai jab Ready ho. Readiness probe fail karti rahe to rollout rukta hai. Purane pods endpoints mein rehte hain aur traffic lete hain. Yeh safety hai. Galat image poori tarah live nahi hoti. `kubectl rollout status deployment demo-web` tab tak wait karta hai jab tak available count poora na ho. Status line mein kitne new replicas update hue, yeh dikhta hai.
+Controller tabhi aage badhta hai jab naya pod `Ready` report kare. Agar readiness probe baar-baar fail hoti rahe, to rollout ruk jaata hai aur purane pods Service endpoints mein rehkar traffic lete rehte hain—yahi safety net galat image ko poori app down karne se bachata hai. `kubectl rollout status deployment demo-web` tab tak wait karta hai jab tak saare replicas update aur available na ho jayein.
 
-`progressDeadlineSeconds` itni der mein progress na ho to Deployment progress fail mark karti hai. Sample ise chhodta hai. Default seconds version pe depend karte hain. Atka rollout success nahi hai. `READY 2/3` dekh kar assume mat karo release khatam ho gayi. Naye pods ka template hash alag hota hai. `kubectl get rs` do ReplicaSets dikha sakta hai: purana aur naya.
+`progressDeadlineSeconds` ek time limit hai jiske andar progress na hone par Deployment ko failed mark kar diya jaata hai (sample mein yeh cluster default par chhoda gaya hai). `READY 2/3` dekh kar yeh mat maano ki release poori ho gayi; `kubectl get rs` aapko do ReplicaSets dikhayega—purana aur naya (alag template hash ke saath).
 
 ### History aur undo
 
-`kubectl rollout history deployment demo-web` revision numbers dikhati hai. Har template change ek revision hai. `kubectl rollout undo deployment demo-web` pichhli revision pe wapas le jaata hai. Undo bhi ek naya rollout hai. Woh purani pods ko magic se wapas nahi chipkata. Woh purana template scale up karta hai aur naya scale down, wahi surge aur unavailable ke bounds mein.
+`kubectl rollout history deployment demo-web` revision numbers dikhata hai, jahan har pod template change ek naya revision banata hai. Agar koi dikkat aaye, to `kubectl rollout undo deployment demo-web` pichhle revision par wapas le jaata hai. Yaad rakho ki `undo` khud bhi ek naya rolling update hai: yeh purane pods ko jaadu se wapas nahi laata, balki purane ReplicaSet ko scale up aur naye ko scale down karta hai, wahi `maxSurge` aur `maxUnavailable` bounds ke andar.
 
-Image tag change se naya ReplicaSet banta hai. `nginx:1.27` se `nginx:1.28` sample change hai, kisi company ka release nahi. Pause se beech mein ruk sakte ho. Sample pause nahi karta. Pehle status aur undo seekho. Galat revision pe undo karne se purani image wapas aati hai, jo bug bhi wapas la sakti hai. History padh kar undo karo.
+`undo` chalane se pehle hamesha history check karo, kyunki galat revision par wapas jaane se koi purana bug bhi wapas aa sakta hai. (Yahan `nginx:1.27` se `nginx:1.28` sirf ek sample change hai, aur `kubectl` live nahi chal raha.)
 
 ### Recreate
 
-`strategy.type: Recreate` pehle saare purane pods hata deti hai, phir naye start karti hai. Beech mein count zero ho sakta hai. Downtime hota hai. Yeh tab use karo jab do versions ek saath nahi chal sakte, jaise ek aisa process jo do copy allow nahi karta. Roz ke stateless API ke liye RollingUpdate rakho. Sample wahi hai.
+`strategy.type: Recreate` pehle saare purane pods ko hata deta hai aur uske baad naye pods start karta hai, jisse beech mein zero pods rehne par downtime aata hai. `Recreate` sirf tab chuno jab aapki app ke do versions bilkul ek saath nahi chal sakte; rozmarra ke stateless APIs ke liye hamesha `RollingUpdate` hi rakho.
 
-Naya pod Pending ho to uski surge jagah pakdi hui hai, aur purane Ready pods tab tak rehte hain jab tak unavailable ek ko jaane de. Beech mein haath se pod delete mat karo. Extra delete available count ko bound se neeche le ja sakta hai. `rollout status` ko khatam hone do, ya undo karo.
+Agar naya pod `Pending` mein atka hai, to woh surge slot pakad kar rakhta hai jabki purane `Ready` pods tab tak chalte rehte hain jab tak `maxUnavailable` ek ko jaane na de. Rollout ke beech mein haath se pods delete mat karo, warna available count bound se neeche gir sakta hai—`rollout status` ko poora hone do ya `undo` chalao.
 
-kubectl is sample mein nahi chal raha. Neeche ka output example hai. Company cluster pe yeh file apply mat karna.
+(`kubectl` is sample mein nahi chal raha; neeche ka output sirf ek example hai, aur is file ko kisi company cluster pe apply mat karna.)
 
 | | RollingUpdate | Recreate |
 | --- | --- | --- |

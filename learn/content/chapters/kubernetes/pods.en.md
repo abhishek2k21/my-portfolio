@@ -10,45 +10,45 @@ template: concept
 
 ## Why it matters
 
-You cannot start an app process on a cluster without a pod. A node is the machine that runs pods, and a pod is the unit the scheduler places on that machine. Miss the split and you will SSH to a node, start a container, and lose it on the next restart. An interviewer asks about the shared IP, labels, and `kubectl apply`. Where you'll see this in a real job is a short manifest you hand over, a node the scheduler picks, and a pod IP you never put in client config.
+You cannot start an application process on a Kubernetes cluster without a pod. A node is the machine that runs your workloads, and a pod is the smallest unit the scheduler places onto that machine. If you miss this distinction and SSH into a node to start a container directly, Kubernetes will not track or restore it on the next restart. In interviews, you will often be asked about the shared IP inside a pod, how labels work, and how `kubectl apply` behaves. In a real job, you write a short manifest, let the scheduler pick a node, and never hardcode a pod IP into client configuration.
 
 ## Definition
 
-A pod is the smallest thing Kubernetes runs. The English term is Pod. One pod is a group of one or more containers. Those containers share one network namespace, so they have one IP, and they can share the same volumes. A pod is not another name for a Docker container. Most pods hold one container, but the boundary is still the pod. The container is the process. The pod is the unit of scheduling.
+A pod (the English term is **Pod**) is the smallest deployable unit that Kubernetes runs. One pod wraps one or more containers that share a single network namespace—meaning they share one IP address—and can also share the same storage volumes. A pod is not just another name for a Docker container: the container is the running process, while the pod is the scheduling unit around it. Even though most pods hold only a single container, Kubernetes still manages the pod as the boundary.
 
-A tiny example: `kind` Pod, name `demo-web`, image `nginx:1.27`. `containerPort: 80` is only a note. It does not publish traffic by itself. `demo-web` is a sample name. It is not a company cluster.
+As a small example, a manifest with `kind: Pod`, `name: demo-web`, and `image: nginx:1.27` defines one web container. Setting `containerPort: 80` is only informational and does not publish traffic by itself. Here, `demo-web` is just a sample name rather than a real company cluster.
 
 ## How it works
 
 ### One IP and a shared port table
 
-Two containers in the same pod talk on `localhost` because the network namespace is one. In separate Docker containers, `localhost` does not reach the other container. The port table is also one, so two processes cannot bind the same port. The YAML can be valid and the start can still crash. Add a second container only when it needs the same IP and the same files. The everyday app is one container per pod. The pod is the scheduling unit. The container is the process inside it.
+Two containers inside the same pod can talk to each other over `localhost` because they share one network namespace, whereas separate Docker containers cannot reach each other via `localhost`. Because they also share a single port table, two processes in the same pod cannot bind to the same port—the YAML can be completely valid and the second container will still crash at startup. You should only add a second container to a pod when it genuinely needs the same IP address and shared files; for everyday apps, stick to one container per pod.
 
-A pod is ephemeral. It can die, and a new pod gets a new IP. After a node reboot the pod can land on another machine. The manifest stays the same. Desired state lives in the file. Actual state lives in the cluster. `kubectl apply` brings the two together. Put the pod IP in client config and the next crash breaks the client. A stable name is the job of a Service. You will learn that in a later chapter. The IP belongs to the life of the pod, not to the file.
+A pod is ephemeral: when it dies, its replacement gets a brand-new IP address, and after a node reboot the pod can land on a different machine altogether. While the manifest stays the same as your desired state in a file, the actual state lives in the cluster, and `kubectl apply` reconciles the two. If you hardcode a pod IP into client configuration, the next crash will break the client. Giving clients a stable network name is the job of a Service, which you will learn in a later chapter, because an IP belongs only to the lifetime of a single pod.
 
 ### The manifest
 
-`apiVersion` is the schema. A Pod is in the core group, so the value is `v1`. `kind` here is `Pod`. `metadata.name` is unique inside the namespace. The default namespace is named `default`. The name is a lowercase DNS subdomain. Do not use a space or an underscore. `demo-web` is fine. `Demo_Web` can be rejected.
+The `apiVersion` field defines the API schema, and because `Pod` belongs to the core group, its value is `v1`. `kind` specifies the object type (`Pod`), and `metadata.name` must be unique within its namespace (the default namespace is `default`). Pod names must follow lowercase DNS subdomain rules without spaces or underscores, so `demo-web` is valid while `Demo_Web` will be rejected.
 
-`spec.containers` is a list. `name` belongs to the container, not to the pod. Pin `image`, such as `nginx:1.27`. Do not write `latest`, because the registry can serve a different digest tomorrow. `containerPort` is a note, like Docker `EXPOSE`. It does not open a port and it does not create a Service.
+Inside `spec.containers`, each entry is a container definition where `name` identifies the container itself rather than the pod. Always pin a specific image tag such as `nginx:1.27` instead of using `latest`, because a registry can serve a different image digest tomorrow. `containerPort` acts like Docker's `EXPOSE`: it documents which port the app listens on, without opening a firewall port or creating a Service.
 
-A label is for selection, such as `app: demo-web`. An annotation is a note, such as a build id, and it is not part of a query. The name is identity. The label is a group. Two pods can carry the same label. `kubectl get pods -l app=demo-web` is a filter. A wrong label returns an empty list, not an error. Keep YAML at two spaces. Do not use a tab or an anchor. A bad indent stops the parser, and the file never reaches the cluster.
+Labels such as `app: demo-web` are key-value pairs used to select and group objects, while annotations hold non-queryable metadata like a build ID. A name gives a pod its unique identity, whereas a label lets multiple pods belong to the same group. You can filter by label with `kubectl get pods -l app=demo-web`, and a mistyped label simply returns an empty list rather than an error. Keep your YAML indentation at two spaces without tabs or anchors, because a syntax error stops the parser before the file ever reaches the cluster.
 
 ### apply, get, and describe
 
-`kubectl apply -f pod.yaml` sends desired state and, on the second run, updates the object to match the file. `kubectl create` can return AlreadyExists the second time, because the name is already there. Use `apply` daily. The command fails when no cluster is reachable. kubectl is not running in this sample.
+Running `kubectl apply -f pod.yaml` sends your desired state to the cluster and updates the existing object on subsequent runs, whereas `kubectl create` returns an `AlreadyExists` error the second time you run it. Use `apply` for your daily workflow, keeping in mind that these commands fail when no cluster is reachable (and `kubectl` is not running in this static sample).
 
-`get pods` shows READY and STATUS. `1/1` means the one requested container is ready. Pending means no node was found, or the pull is unfinished. ImagePullBackOff means the image was missing. CrashLoopBackOff means the process started and died. The status word is not the reason. The first warning in `describe` often is.
+`kubectl get pods` displays the `READY` and `STATUS` columns, where `1/1` means the single requested container is ready. `Pending` means no node has been assigned yet or the image is still downloading, `ImagePullBackOff` means the image could not be fetched, and `CrashLoopBackOff` means the process started and exited repeatedly. Because the status word alone rarely tells the full story, check the first warning in `kubectl describe` to find the actual cause.
 
-`-o wide` shows the IP. Do not bookmark it. `-o yaml` is a long live file, with fields the cluster filled in. Do not commit it back. Copy status fields into `spec` and the next `apply` can conflict. Your file should stay a short desired state.
+Adding `-o wide` prints the pod's IP address, which you should inspect for debugging rather than bookmarking. Running `-o yaml` outputs the full live object including cluster-populated status fields—do not commit that output back into git, because pasting status fields into your manifest can cause conflicts on the next `apply`. Keep your source file focused on the short desired state.
 
-`kubectl delete -f pod.yaml` removes the object. A bare pod does not come back, because no controller restores the count. The object that brings the count back is a Deployment. That is the next chapter. A naked Pod is fine for learning because there are no extra objects.
+`kubectl delete -f pod.yaml` removes the pod permanently, and because no controller manages a bare pod, Kubernetes will not recreate it to restore the count. Maintaining a target pod count is the job of a Deployment, covered in the next chapter. A standalone pod is still great for learning because there are no extra controller objects to distract you.
 
 ### The node and the context
 
-`kubectl get nodes` shows machines, not apps. Ready means the node can take new pods. NotReady means the kubelet or the network has a problem. The daily deploy does not use SSH. `worker-1` is a sample shape, not your cluster and not a company node name.
+`kubectl get nodes` lists the worker machines in the cluster rather than your apps. A `Ready` status means the node can accept new pods, while `NotReady` points to a problem with the kubelet or node networking. In daily Kubernetes work, you deploy via manifests instead of SSHing into nodes (`worker-1` in our sample is just a placeholder name, not a real cluster or company node).
 
-`spec.nodeName` bypasses the scheduler. Skip it unless you must pin the pod to one machine. You ask for a pod, and the cluster picks the node. If no node is Ready, the pod stays Pending. `kubectl config current-context` prints the cluster you are talking to. A wrong context creates the object in the wrong place. Do not experiment on a company cluster. Use your local cluster, or your own namespace.
+Setting `spec.nodeName` bypasses the scheduler, so avoid it unless you truly need to pin a pod to one specific machine. Normally you simply request a pod and let the cluster pick an available node; if no node is `Ready`, the pod remains `Pending`. Always check `kubectl config current-context` before applying manifests so you do not accidentally create objects in the wrong cluster, and do your experiments in a local cluster or your own dedicated namespace rather than a shared company cluster.
 
 | | Pod | Node |
 | --- | --- | --- |

@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Do locks jab ulta order lete hain, dono threads ek doosre ka wait karti hain aur `join` return nahi hota. Build us program pe atak jati hai, isliye ulta order yahan chalta nahi. Interviewer circle, lock order, aur livelock ka farak poochta hai. Asli job mein do services ek doosre ka account lock karti hain, aur har request usi order se lock leti hai taaki queue hamesha ke liye na ruke.
+Jab do threads do locks ko ulte order mein leti hain, to dono ek doosre ka intezaar karti reh jaati hain aur `join()` kabhi return nahi hota. Build aise program par atak jaayega, isliye ulta order yahan run nahi kiya gaya hai. Interviewer aksar is cycle, lock ordering, aur deadlock vs livelock ka farak poochta hai. Asli job mein do services transfer ke dauran accounts lock karti hain, aur har request locks ko ek hi fixed order mein leti hai taaki poori queue hamesha ke liye jam na ho.
 
 ## Definition
 
-Deadlock waits ka circle hai. Har thread woh lock hold karti hai jo agli thread chahti hai, aur koi `unlock` chalta nahi kyunki har ek agli lock ki call ke andar atki hai. English mein is circle ko circular wait kehte hain. Ek fixed order, hamesha `first` phir `second`, circle todta hai. Koi thread baad wala lock pakad kar pehle wale ka wait nahi karti. Chhota sample: dono threads wahi order use karti hain, `50` do baar jodti hain, aur `join` ke baad line `100` hai.
+**Deadlock** waits ka ek aisa circle hai jisme har thread woh lock hold karti hai jo agli thread ko chahiye, aur koi bhi `unlock` nahi chal paata kyunki har thread agle lock ki call par ruki hai—English mein ise **circular wait** kehte hain. Ek fixed order (hamesha pehle `first`, phir `second`) is circle ko tod deta hai kyunki koi bhi thread baad wala lock pakad kar pehle wale lock ka intezaar nahi karti. Chhota example: dono threads yahi order follow karke `50` jodti hain, aur `join()` ke baad `100` print hota hai.
 
 ## How it works
 
 ### Circle tab banta hai jab order ulta ho
 
-Thread A `first` hold kare aur `second` ka wait kare. Thread B `second` hold kare aur `first` ka wait kare. Dono `synchronized` ke andar hain. Bahar wala block khatam nahi hota, isliye pehla lock chhoot-ta nahi. `join` dono pe wait karta rehta hai. JDK un do objects ka order nahi banata jo aapne `new` kiye. Order aap chunte ho, aur har method usi order ko maane. `SameLockOrder` dono threads se pehle `first` lock karta hai, phir `second`. Ek thread `first` le chuki ho to doosri `first` pe wait karti hai. Pehli `second` le kar `50` jodti hai, blocks khatam hote hain, locks chhoot-te hain, phir doosri andar aati hai. Dono `join` print se pehle hain. Total `100` hai.
+Maan lo Thread A ne `first` hold kiya hai aur `second` ka wait kar rahi hai, jabki Thread B ne `second` hold kiya hai aur `first` ka wait kar rahi hai. Dono apne bahar wale `synchronized` block ke andar atki hain, isliye pehla lock kabhi release nahi hota aur `join()` dono par wait karta rehta hai. JDK aapke `new` se banaye do objects ka koi order khud tay nahi karta—order aapko khud chunn-na hota hai aur har jagah usi ko follow karna hota hai. `SameLockOrder` mein dono threads pehle `first` aur phir `second` lock karti hain: agar ek thread `first` le chuki hai, to doosri `first` par wait karti hai jab tak pehli `second` lekar `50` jode aur dono blocks se bahar aa kar locks release na kar de.
 
-Ulta nest, ek jagah `second` ke andar `first`, is file mein hai hi nahi. Woh program deadlock hota aur khatam nahi hota. Lesson use shabdon mein rakhta hai. Run nahi karta.
+Ulta nest (ek jagah `second` ke andar `first`) is runnable file mein nahi rakha gaya hai kyunki woh deadlock hokar build ko rok dega.
 
-### Chaar sharatein, ek practical tod
+### Chaar shartein, ek practical tod
 
-Circle ke saath teen aur sharatein hoti hain. Mutual exclusion: lock ek waqt pe ek thread. Hold and wait: thread ek lock pakad kar doosri ka wait kare. No preemption: bahar se koi uska lock chheen na sake. Circular wait: har thread agli ka resource chahe. Charon ek saath hon to deadlock ho sakta hai. Lock order circular wait todta hai, kyunki koi thread badi lock pakad kar chhoti lock ka wait nahi karti. `tryLock` hold-and-wait tod sakta hai: doosri lock na mile to pehli chhod do. Dono threads baar-baar chhod dein to yeh livelock ban sakta hai. Yeh chapter woh `tryLock` loop nahi chalata, kyunki uska end clock pe tik sakta hai.
+Deadlock tabhi ho sakta hai jab chaar shartein ek saath poori hon: **mutual exclusion** (ek waqt par ek thread lock rakhe), **hold and wait** (ek lock pakad kar doosre ka wait kare), **no preemption** (koi bahar se lock chheen na sake), aur **circular wait** (har thread agli thread ka lock chahe). Sabhi threads mein ek hi lock order rakhne se circular wait toot jaata hai. `tryLock()` se hold-and-wait toda ja sakta hai—doosra lock na mile to pehla chhod do—lekin agar dono threads ek saath baar-baar lock chhod kar retry karein to woh livelock ban sakta hai (yeh loop yahan run nahi kiya gaya kyunki iska khatam hona timing par depend karta hai).
 
-Nested `synchronized` ant pe ulta release hota hai. Pehle `second` chhoot-ti hai, phir `first`. Dono threads yeh release bhi same order se karti hain. Reentrancy yahan circle nahi banati. Same thread `first` dubara le sakti hai. Circle do threads ka hai.
+Nested `synchronized` blocks ant mein ulte order mein release hote hain: pehle `second` chhoot-ta hai, phir `first`, aur dono threads isi order mein release karti hain. Reentrancy yahan deadlock nahi banati kyunki wahi thread `first` dubara le sakti hai; deadlock ka circle do threads ke beech banta hai.
 
 ### Livelock chalta rehta hai, aage nahi badhta
 
-Livelock mein threads park nahi hoti. Har ek isliye hat jati hai kyunki doosri hati. Core vyast rehti hai aur shared step hota nahi. `PoliteOnce` ek thread ki picture hai. Dono flags true hain, ek aside gina jata hai, `aYields` false ho jata hai, phir line `done` hai. Agar `aYields` hamesha true rehta aur yahi check ghumta rehta, aside badhta rehta aur `done` aata hi nahi. File woh loop nahi karti. Lesson ko khatam hona hai.
+**Livelock** mein threads park ya block nahi hotin, balki ek doosre ko rasta dene ke chakkar mein lagataar side hatt-ti rehti hain—CPU core busy rehta hai par kaam aage nahi badhta. `PoliteOnce` is situation ko ek thread par dikhata hai: dono flags `true` se shuru hote hain, ek baar side hatna count hota hai, `aYields` `false` ho jaata hai, aur program `done` print kar deta hai. Agar `aYields` loop mein `true` hi rehta, to count badhta rehta aur `done` kabhi nahi aata.
 
-Starvation teesri kahani hai. Thread runnable ya waiting rehti hai, aur doosri threads lock baar-baar pehle le leti hain. Fair `ReentrantLock` is bhook ko kam karta hai. Yeh chapter woh schedule nahi chalata. Deadlock wait hai. Livelock motion hai bina progress ke. Starvation ek thread ka peechhe rehna hai jab baaki log aage badhte hain.
+**Starvation** teesri problem hai, jahan ek thread runnable ya waiting rehti hai jabki baaki threads baar-baar usse pehle lock le leti hain; fair `ReentrantLock` is starvation ko kam karne mein madad karta hai. Seedhe shabdon mein: deadlock hamesha ka wait hai, livelock bina progress ke hilna-dulna hai, aur starvation ek thread ka peechhe chhoot jaana hai jabki baaki aage badh rahi hon.
 
 | | Deadlock | Livelock |
 | --- | --- | --- |

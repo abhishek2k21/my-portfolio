@@ -10,29 +10,29 @@ code: java
 
 ## Why it matters
 
-`@Component` on every class hides which one is the rule, which one talks to students, and which one remembers cards. A desk that still calls `new` for the fee walks past the context you just started. An interviewer wants the three names, and constructor injection from the container. Where you'll see this in a real job: a desk service charges through the fee bean, and a store returns the student name Meera. Neither class calls `new`.
+Putting `@Component` on every class hides which class holds the business rule, which one talks to students, and which one stores cards—and a desk that still calls `new` for the fee bypasses the context you just started. Interviewers ask for the three stereotype names and how constructor injection works from the container. Where you'll see this in a real job: a desk service charges through the fee bean, and a store returns the student name Meera, without either class calling `new`.
 
 ## Definition
 
-An annotation is a marker on a class or a method. The framework reads it. A stereotype is an annotation that tells the framework what role a class has. `@Component`, `@Service`, and `@Repository` are the same request: build this class and keep it. A bean is one object the framework manages. The name is for the reader. `@Service` is the rule. `@Repository` is the store. `@Component` is the leftover when neither word fits. The context fills constructor parameters with other beans.
+An annotation is a marker on a class or method that the framework reads. A stereotype is an annotation that tells the framework what role a class plays: `@Component`, `@Service`, and `@Repository` all ask the container to build and manage one bean, while giving the reader a clear layer name—`@Service` for business rules, `@Repository` for data storage, and `@Component` for general helpers when neither word fits. The context then fills constructor parameters with those other beans automatically.
 
-Tiny example: a `@Service` whose constructor takes a fee bean prints 40. `main` does not pass the fee. The context does.
+Tiny example: a `@Service` whose constructor takes a fee bean prints 40—`main` does not pass the fee, because the context supplies it.
 
 ## How it works
 
 ### Three stickers, one scan
 
-The scan from `@SpringBootApplication` looks for all three annotations. A `@Service` is a `@Component` with a clearer name. A `@Repository` is too. Spring adds a little behavior to a repository later, for translating some data errors. Translating means turning one exception type into another. This chapter has no database. The reason to pick the word now is the layer. A layer is a part of the program: the rule, the store, or a helper. A reader who sees `@Service` on `DeskService` sees that the fee rule lives there. A reader who sees `@Repository` on `CardStore` sees that the name Meera comes from there. The store is still a method that returns a string. The real table comes with JPA. The name is already honest, because the class returns a stored value.
+The component scan started by `@SpringBootApplication` looks for all three annotations, so `@Service` and `@Repository` are simply `@Component` with clearer names (Spring later adds exception translation to `@Repository`, converting low-level database errors into Spring data exceptions, though this chapter has no database). Choosing the right word clarifies the layer—the part of the program responsible for a rule, a store, or a helper. A reader who sees `@Service` on `DeskService` knows the fee rule lives there, and someone who sees `@Repository` on `CardStore` knows the name Meera comes from storage, even though the store here is just a method returning a string before JPA tables arrive later.
 
-`LayerBoot` asks only for `DeskService`. It never calls `getBean` on the fee. `DeskService` declares `FeeBean` in its constructor and saves it in a `final` field. `final` means the field is set once. During `run`, the context sees that constructor. It builds `FeeBean` first, because of `@Component`. It then builds `DeskService` and passes the fee. That is `TwoDesks`, with `new` inside the container. `charge()` returns `fee.price()`, which is 40.
+`LayerBoot` asks the context only for `DeskService` and never calls `getBean` on the fee. `DeskService` declares `FeeBean` in its constructor and saves it in a `final` field (set once). During `run`, the context sees that constructor, builds `FeeBean` first because of `@Component`, and then builds `DeskService` by passing the fee in—just like `TwoDesks`, except the container calls `new`, and `charge()` returns `fee.price()` (40).
 
-If you construct the fee inside `DeskService` with `new FeeBean()`, the context's fee is left unused. That is `HiddenNew` again, with an annotation on the class. The fix is the constructor you see in the program. Removing the parameter leaves the class compiling only when some other constructor exists. This class has one constructor. The context must supply the fee, or the start fails. Failure at start is a clear signal. The wiring is broken before the first caller sees a wrong price.
+If you instead construct the fee inside `DeskService` with `new FeeBean()`, the context's fee bean sits unused, bringing back `HiddenNew` even with an annotation on the class. The fix is the constructor shown in the program: with only that constructor present, the context must supply the fee or startup fails immediately, which is a much clearer signal than silently serving the wrong price to the first caller.
 
 ### The store is the same kind of bean
 
-`StoreBoot` loads `CardStore`. The class is marked `@Repository`. `find()` prints Meera. Nothing injects the store into a service in this program. `main` still uses `getBean` because it is the edge, the same place as the last chapter. The store does not call `new`. It has no helpers yet. When a service needs the store, you add `CardStore` to the service constructor. You do not call `getBean` inside the service. That rule is the point of the three names. Each layer receives the next layer through a constructor.
+`StoreBoot` loads `CardStore`, marked `@Repository`, where `find()` prints Meera. Nothing injects the store into a service in this short program, so `main` still uses `getBean` at the edge just like the last chapter. The store does not call `new` and has no helpers yet; once a service needs the store, you add `CardStore` to the service constructor rather than calling `getBean` inside the service, which is the whole point of layered constructor injection.
 
-Leave a fourth sticker unwritten for a single class. `@Component` covers a helper that is neither rule nor store, such as the fee. The fee is a number, and a number does not decide. Calling that number a `@Service` sends the reader to the wrong layer.
+Do not invent a fourth stereotype for a plain helper. `@Component` covers any helper that is neither a business rule nor a store, such as `FeeBean`—a fee just holds a number rather than making a decision, so calling it `@Service` would point the reader to the wrong layer.
 
 | | @Component | @Service | @Repository |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Leave a fourth sticker unwritten for a single class. `@Component` covers a helpe
 | Performance or memory | One instance by default | One instance by default | One instance by default |
 | Common pitfall | Using it for every layer | Calling `new` for the fee inside it | Calling `getBean` inside it |
 
-Which one should you pick? Name the layer. Pass the next layer through the constructor. Leave `getBean` in `main`. The context already showed it can build a fee and hand it over. Use that path.
+Which one should you pick? Name the layer honestly, pass the next layer through the constructor, and leave `getBean` in `main`. The context already showed it can build a fee and hand it over, so rely on that path.
 
 ## Example
 

@@ -10,45 +10,45 @@ template: concept
 
 ## Why it matters
 
-Pod ke bina aap cluster pe app process start nahi kar sakte. Node woh machine hai jo pods chalati hai, aur pod us machine pe schedule hone wali unit hai. Bina is farq ke aap node pe SSH karke container chala doge, aur agla restart us process ko wapas nahi layega. Interviewer shared IP, labels, aur `kubectl apply` poochta hai. Asli job mein aap manifest dete ho, scheduler node chunta hai, aur pod ka IP client config mein nahi likhte.
+Pod ke bina aap Kubernetes cluster pe apni app process start nahi kar sakte. Node woh machine hai jo pods chalati hai, aur pod woh unit hai jise scheduler us machine pe rakhta hai. Agar aap is farq ko samjhe bina node pe SSH karke seedha container chala doge, to agle restart pe Kubernetes use wapas nahi layega. Interviewer aksar shared IP, labels, aur `kubectl apply` ke baare mein poochta hai. Asli job mein aap ek chhota manifest dete ho, scheduler khud node chunta hai, aur aap pod ka IP kabhi client config mein nahi likhte.
 
 ## Definition
 
-Pod sabse chhoti cheez hai jo Kubernetes chalata hai. English mein is unit ko Pod kehte hain. Ek pod ek ya zyada containers ka group hai. Woh containers ek hi network namespace share karte hain, isliye unka ek IP hota hai, aur woh same volumes bhi share kar sakte hain. Pod Docker container ka doosra naam nahi hai. Aksar andar ek hi container hota hai, lekin boundary pod hai. Container process hai. Pod schedule ki unit hai.
+Pod (English mein **Pod**) sabse chhoti unit hai jo Kubernetes chalata hai. Ek pod ke andar ek ya zyada containers hote hain jo ek hi network namespace share karte hain—yani unka ek hi IP hota hai—aur woh same storage volumes bhi share kar sakte hain. Pod Docker container ka doosra naam nahi hai: container andar chalne wala process hai, jabki pod uske upar schedule hone wali unit hai. Aksar ek pod mein ek hi container hota hai, lekin Kubernetes boundary pod ko hi maanta hai.
 
-Chhota example: `kind` Pod, naam `demo-web`, image `nginx:1.27`. `containerPort: 80` sirf document hai. Yeh traffic khud publish nahi karta. `demo-web` sample naam hai. Yeh kisi company ka cluster nahi hai.
+Ek chhota example dekho: `kind: Pod`, naam `demo-web`, aur `image: nginx:1.27`. Isme `containerPort: 80` sirf ek jankari hai, yeh khud se traffic publish nahi karta. Yahan `demo-web` sirf ek sample naam hai, kisi company ka cluster nahi.
 
 ## How it works
 
 ### Ek IP aur shared ports
 
-Do containers same pod mein `localhost` se baat karte hain, kyunki network namespace ek hai. Alag Docker containers mein `localhost` doosre tak nahi jaata. Port space bhi ek hai, isliye do processes same port pe bind nahi kar sakte. YAML valid ho sakti hai aur start pe crash ho sakta hai. Doosra container tabhi rakho jab use same IP aur same files chahiye. Roz ka app ek container per pod hai. Pod schedule ki unit hai. Container uske andar ka process hai.
+Ek hi pod ke andar do containers `localhost` pe baat kar sakte hain kyunki unka network namespace ek hota hai, jabki alag Docker containers mein `localhost` doosre container tak nahi jaata. Kyunki port table bhi ek hi hai, isliye do processes same port pe bind nahi ho sakte—YAML bilkul valid hogi, phir bhi start pe container crash ho jayega. Doosra container tabhi add karo jab use sach mein same IP aur same files chahiye hon; rozmarra ke apps mein ek pod mein ek hi container rakho.
 
-Pod ephemeral hai. Woh mar sakta hai, aur naya pod naya IP leta hai. Node reboot pe pod doosri machine pe ja sakta hai. Manifest same rehta hai. Desired state file mein hai. Actual state cluster mein hai. `kubectl apply` dono ko milata hai. Pod IP client config mein likhoge to agla crash client tod dega. Stable naam Service ka kaam hai. Woh baad ke chapter mein aayega. IP pod ki life ka hai, file ka nahi.
+Pod ephemeral hota hai: jab woh marta hai to naya pod naya IP leta hai, aur node reboot ke baad pod kisi doosri machine pe bhi ja sakta hai. Aapki desired state file (manifest) wahi rehti hai, actual state cluster mein hoti hai, aur `kubectl apply` dono ko milata hai. Agar aap pod IP ko client config mein hardcode karoge, to agle crash pe client toot jayega. Clients ko ek stable naam dena Service ka kaam hai jo aap aage ke chapter mein seekhoge, kyunki IP sirf ek pod ki life tak rehta hai.
 
 ### Manifest
 
-`apiVersion` schema hai. Pod core group mein hai, isliye `v1`. `kind` yahan `Pod` hai. `metadata.name` namespace ke andar unique hota hai. Default namespace ka naam `default` hai. Naam lowercase DNS subdomain hai. Space aur underscore mat do. `demo-web` theek hai. `Demo_Web` reject ho sakta hai.
+`apiVersion` API schema batata hai, aur kyunki Pod core group mein hai, iski value `v1` hoti hai. `kind` yahan `Pod` hai, aur `metadata.name` apne namespace ke andar unique hona chahiye (default namespace ka naam `default` hai). Pod ka naam lowercase DNS subdomain rules follow karta hai, isliye space ya underscore mat lagao—`demo-web` sahi hai, jabki `Demo_Web` reject ho sakta hai.
 
-`spec.containers` list hai. `name` container ka hai, pod ka nahi. `image` pin karo, jaise `nginx:1.27`. `latest` mat likho, kyunki registry kal alag digest de sakti hai. Tag bhi move ho sakta hai. Sample ke liye pinned tag kaafi hai. `containerPort` document hai, Docker ke `EXPOSE` jaisa. Yeh port nahi kholta aur Service nahi banata.
+`spec.containers` ek list hai jisme `name` container ka hota hai, pod ka nahi. Image ka tag hamesha pin karo, jaise `nginx:1.27`; `latest` mat likho kyunki kal registry alag digest de sakti hai. `containerPort` Docker ke `EXPOSE` jaisa sirf ek note hai—yeh koi port nahi kholta aur na hi Service banata hai.
 
-Label select ke liye hai, jaise `app: demo-web`. Annotation note hai, jaise build id, aur query ka hissa nahi. Naam identity hai. Label group hai. Do pods same label rakh sakte hain. `kubectl get pods -l app=demo-web` filter hai. Galat label empty list deta hai, error nahi. YAML do spaces pe rakho. Tab aur anchor mat likho. Galat indent parser pe rukta hai, aur file cluster tak nahi jaati.
+Label (`app: demo-web`) objects ko select aur group karne ke liye hota hai, jabki annotation sirf ek note hai (jaise build ID) jo query mein kaam nahi aata. Naam pod ki pehchan (identity) hai, jabki label ek group ko dikhata hai, aur kai pods pe same label ho sakta hai. `kubectl get pods -l app=demo-web` ek filter hai jisme galat label error nahi balki empty list deta hai. YAML mein indentation do spaces pe rakho aur tab ya anchor mat use karo, kyunki galat indent pe parser ruk jaata hai aur file cluster tak nahi jaati.
 
 ### apply, get, aur describe
 
-`kubectl apply -f pod.yaml` desired state deta hai aur doosri baar object ko file se update karta hai. `kubectl create` doosri baar AlreadyExists de sakta hai, kyunki naam pehle se hota hai. Roz `apply` use karo. Bina cluster ke command fail hoti hai. Is sample mein kubectl nahi chal raha.
+`kubectl apply -f pod.yaml` aapki desired state cluster ko bhejta hai aur doosri baar chalane par maujood object ko file ke hisaab se update karta hai, jabki `kubectl create` doosri baar mein `AlreadyExists` error de sakta hai. Roz ke kaam mein `apply` use karo, aur dhyan rakho ki bina cluster ke yeh commands fail hoti hain (is sample page mein `kubectl` nahi chal raha).
 
-`get pods` READY aur STATUS dikhata hai. `1/1` ka matlab ek container ready hai. Pending ka matlab node nahi mila, ya pull adhuri hai. ImagePullBackOff ka matlab image nahi mili. CrashLoopBackOff ka matlab process start hoke mar gaya. Status word reason nahi hai. `describe` ka pehla warning aksar reason hota hai.
+`kubectl get pods` mein `READY` aur `STATUS` columns dikhte hain, jahan `1/1` ka matlab hai ki manga gaya ek container ready hai. `Pending` ka matlab hai node abhi assign nahi hua ya image pull chal raha hai, `ImagePullBackOff` ka matlab hai image nahi mili, aur `CrashLoopBackOff` ka matlab hai process start hoke baar-baar mar raha hai. Sirf status word se asli wajah nahi dikhti, isliye `kubectl describe` ke events mein pehla warning padho.
 
-`-o wide` IP dikhata hai. Use bookmark mat banao. `-o yaml` lambi live file hai, cluster ki bhari hui fields ke saath. Use wapas commit mat karo. Status ke fields `spec` mein copy karoge to agli `apply` conflict de sakti hai. Aapki file chhoti desired state rehni chahiye.
+`-o wide` pod ka IP dikhata hai jise sirf debugging ke liye dekho, bookmark mat banao. `-o yaml` poora live object dikhata hai jisme cluster ki bhari hui status fields bhi hoti hain—ise wapas git mein commit mat karo, warna status fields `spec` ke saath agli `apply` mein conflict kar sakti hain. Apni file ko chhoti desired state tak hi rakho.
 
-`kubectl delete -f pod.yaml` object hata deta hai. Akela pod wapas nahi aata, kyunki koi controller count restore nahi karta. Jo count wapas banaye, woh Deployment hai. Agle chapter mein woh aayega. Seekhne ke liye nanga Pod isliye theek hai kyunki extra objects nahi hain.
+`kubectl delete -f pod.yaml` pod ko hata deta hai, aur kyunki bare pod ke peeche koi controller nahi hota, woh khud wapas nahi aata. Count ko wapas lana Deployment ka kaam hai jo agle chapter mein aayega. Seekhne ke liye ek akela Pod isliye achha hai kyunki usme extra objects nahi hote.
 
 ### Node aur context
 
-`kubectl get nodes` machines dikhata hai, apps nahi. Ready ka matlab node naye pods le sakta hai. NotReady ka matlab kubelet ya network mein problem hai. Roz ka deploy SSH se nahi hota. App manifest se start hoti hai. `worker-1` sample shape hai. Woh aapka cluster nahi hai, aur kisi company ka node naam nahi hai. Laptop pe kind ya minikube alag naam dikhata hai.
+`kubectl get nodes` apps nahi balki cluster ki worker machines dikhata hai. `Ready` ka matlab hai ki node naye pods le sakta hai, jabki `NotReady` kubelet ya network mein dikkat batata hai. Roz ke deploy SSH se nahi balki manifest se hote hain (`worker-1` yahan sirf ek sample naam hai, aapka cluster ya kisi company ka node nahi).
 
-`spec.nodeName` scheduler ko bypass karta hai. Jab tak pod ek machine pe pin na karna ho, yeh field mat likho. Scheduler CPU, memory, taints, aur affinity dekhta hai. Aap pod maangte ho, cluster node chunta hai. Koi node Ready na ho to pod Pending rehta hai. `kubectl config current-context` batata hai aap kis cluster se baat kar rahe ho. Galat context pe `apply` galat jagah object bana deta hai. Company cluster pe experiment mat karo. Apna local cluster, ya apna namespace, use karo.
+`spec.nodeName` scheduler ko bypass kar deta hai, isliye jab tak pod ko ek hi machine pe pin karna zaroori na ho, ise mat likho. Aap bas pod maangte ho aur scheduler CPU, memory, taints, aur affinity dekh kar node chunta hai; agar koi node `Ready` na ho to pod `Pending` rehta hai. `kubectl config current-context` se hamesha check karo ki aap kis cluster se baat kar rahe ho, aur experiments company cluster pe nahi balki local cluster ya apne namespace mein karo.
 
 | | Pod | Node |
 | --- | --- | --- |

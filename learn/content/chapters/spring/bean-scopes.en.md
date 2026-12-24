@@ -10,31 +10,31 @@ code: java
 
 ## Why it matters
 
-A fee rule must be one object, because two desks should read the same price. A ticket that gives a new number on every ask must be a new object each time. The default in the context is one object. An interviewer wants singleton versus prototype, and proof that is a stable number. Where you'll see this in a real job: the fee is built once, and a ticket counts 1 then 2 because each ask builds another.
+A fee rule should be a single shared object so two desks read the same price, whereas a ticket that hands out a new number on every ask needs a fresh object each time. By default, the Spring context creates one object per bean. Interviewers expect you to compare singleton versus prototype and prove the difference using a stable number. Where you'll see this in a real job: the fee is built once, while a ticket counter prints 1 then 2 because each request creates another instance.
 
 ## Definition
 
-Scope is how many instances the context makes. An instance is one object of a class. A bean is one object the framework manages. Singleton is the default. It builds one object and keeps it. Prototype builds a new object each time you ask. A constructor that increments a counter shows which happened. The counter is a number you chose. It is separate from the object's address.
+Scope controls how many instances—objects of a class—the context creates for a bean. Singleton is the default: the context builds one object and keeps returning it. Prototype builds a brand-new object every time you ask for it. Incrementing a counter inside the constructor shows which one happened, using a number you chose rather than an unstable object address.
 
-Tiny example: two `getBean` calls on a singleton print 1 and then 1. The constructor ran once.
+Tiny example: two `getBean` calls on a singleton print 1 and then 1, because the constructor ran only once.
 
 ## How it works
 
 ### The default is one
 
-`Counter` has a `static int made`. Static means the field belongs to the class, with one copy for the process. The constructor does `made += 1`. `made()` returns that number. `SingleBoot` asks for the bean twice and prints `made()` each time. The lines are 1 and 1. The second ask did not run the constructor. The context returned the instance it already had. That is the sharing from `SameBean`. The container does it now, with no `put`.
+`Counter` has a `static int made` field, meaning it belongs to the class with one copy shared across the process, and its constructor runs `made += 1`. When `SingleBoot` asks for the bean twice and prints `made()`, the output is 1 and 1 because the second `getBean` did not run the constructor—the context returned the instance it already held. That is the same sharing you saw in `SameBean`, now handled by the container without `put`.
 
-Static state is a teaching dial here. A real fee does not need a static counter. The counter exists so the print is stable. Leave `System.identityHashCode` out of the print. That number changes every run, and the site would reject the chapter.
+Here, the static counter is just a teaching dial so the output stays deterministic across runs (a real fee does not need one). Leave `System.identityHashCode` out of your prints, because that number changes on every run and would break exact-output checks.
 
-`@Component` with no scope annotation is singleton. You write `@Scope("singleton")` only when you want the word visible on the class. The program leaves it off so the default is what you see. The default is visible in the missing annotation. A missing scope annotation means singleton.
+Any `@Component` without a scope annotation defaults to singleton. You only write `@Scope("singleton")` when you want the word visible on the class; leaving it off makes the default behavior obvious.
 
 ### Prototype builds again
 
-`Ticket` is `@Component` and `@Scope("prototype")`. The same counter lives in the constructor. `ProtoBoot` asks twice. The lines are 1 and then 2. Each `getBean` ran the constructor. The context does not store a prototype the way it stores a singleton. The next ask is a new object, and the static counter moves. The two programs do not share that field. Each is its own process, so the counter starts at 0 on every run.
+`Ticket` is marked `@Component` and `@Scope("prototype")`, with the same counter in its constructor. When `ProtoBoot` asks twice, it prints 1 and then 2 because each `getBean` call runs the constructor—the context does not cache a prototype the way it caches a singleton. Note that the two sample programs do not share that static field because each runs in its own JVM process, starting `made` at 0.
 
-A prototype injected into a singleton is a trap. This chapter names it and does not code it. The singleton's constructor runs once, so it receives one prototype and keeps that field. Asking the singleton later does not build a new ticket. The fix is to ask for the ticket at the moment you need it. That is an advanced hook. A fee does not need it. A fee is a singleton. A ticket that must be new every time is the rare case. It stays at the edge where `getBean` is called.
+Injecting a prototype into a singleton is a common trap (named here, not coded): the singleton's constructor runs once, receives one prototype at startup, and holds onto it forever, so later calls on the singleton never create a new ticket. The fix is to request a fresh ticket at the moment you need it, which is an advanced hook a fee does not need—fees belong in singletons, while tickets that must be new every time stay at the edge where `getBean` is called.
 
-Request scope and session scope exist for web apps. They mean one bean per HTTP request, or one per browser session. An HTTP request is the call a client sends to a server. This chapter does not serve HTTP, so those scopes are names only. You will learn the request in the controller chapter. Leave `@Scope("request")` off a bean in a program whose web type is `none`. There is no request, and the start fails.
+Web apps also have request scope (one bean per HTTP request) and session scope (one per browser session). Because this chapter sets `web-application-type` to `none` and does not serve HTTP, those scopes are names only until the controller chapter—putting `@Scope("request")` on a bean here would fail at startup since no request exists.
 
 | | singleton | prototype | request scope |
 | --- | --- | --- | --- |
@@ -44,9 +44,9 @@ Request scope and session scope exist for web apps. They mean one bean per HTTP 
 | Performance or memory | One object | An object per `getBean` | Tied to the request, then dropped |
 | Common pitfall | Mutable fields shared by every caller | Expecting the context to hold it | Using it when no request exists |
 
-Which one should you pick? Leave the fee and the desk as singletons. Reach for prototype only when each ask must run the constructor. Prototype spends a new object on every ask. It is a correctness choice for the case where sharing would be wrong. Leave the static counter out of production code. The counter is the lesson's measuring number.
+Which one should you pick? Keep fees and desks as singletons, and reach for prototype only when each request genuinely needs its own constructor run—it costs a new object per ask, making it a correctness choice for cases where sharing would be wrong. Leave the static counter out of production code, since it is only the lesson's measuring tool.
 
-The quiet properties are the same as the context chapter. They are separate from the scope. Delete them and the numbers would still be 1 and 1, buried under a banner. Keep them so the output is only the counter.
+The four quiet properties are identical to the context chapter and have nothing to do with scope; deleting them would still produce 1 and 1, just buried under a startup banner.
 
 ## Example
 

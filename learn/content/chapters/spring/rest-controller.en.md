@@ -10,31 +10,31 @@ code: java
 
 ## Why it matters
 
-A method that only runs inside `main` cannot answer a browser or another program. The library desk has to listen. An interviewer wants `@RestController`, `@GetMapping`, and the difference between the status and the body. Where you'll see this in a real job: a GET to `/desk` returns the name Meera with status 200, and a GET to `/hours` returns open. Both are still text.
+A method that runs only inside `main` cannot answer a browser or another program—the library desk has to listen for requests over HTTP. Interviewers ask about `@RestController`, `@GetMapping`, and the difference between the status code and the response body. Where you'll see this in a real job: a GET to `/desk` returns the name Meera with status 200, and a GET to `/hours` returns `open`, both as plain text.
 
 ## Definition
 
-HTTP is the request a client sends to a server. GET is one method of that request, a read. A path is the address of the request, such as `/desk`. A controller is a bean whose methods answer HTTP. A bean is one object the framework manages. `@RestController` marks the class. `@GetMapping` marks the method that runs for a GET on that path. The method's return value is the body. The body is the text the caller reads. The status is a number. When you leave it unset, the status is 200. 200 means the method finished in the normal way.
+HTTP is the request a client sends to a server, and GET is the method used to read from a path such as `/desk`. A controller is a managed bean whose methods answer HTTP requests: `@RestController` marks the class, and `@GetMapping` marks the method that runs for a GET on that path. The method's return value becomes the response body (the text the caller reads), while the status defaults to `200`, meaning the method finished normally.
 
-Tiny example: GET `/desk` prints status 200 and body Meera.
+Tiny example: GET `/desk` prints status 200 and body `Meera`.
 
 ## How it works
 
 ### The method is the answer
 
-`HelloDesk` is `@SpringBootApplication` and `@RestController`. Boot starts an embedded server because this program leaves the web type off `none`. Embedded means the server runs inside this process. `server.port` is `0`, so the server picks a free port. A port is the number the server listens on. `0` asks the operating system for a free number. `local.server.port` is that port after `run` returns. `HttpClient` calls `http://127.0.0.1` on that port. `127.0.0.1` is this machine. The call stays on this machine. The sample does not depend on a port you chose in advance, so two programs do not fight over 8080.
+`HelloDesk` is marked with both `@SpringBootApplication` and `@RestController`. Because `web-application-type` is not set to `none`, Boot starts an embedded server inside this process. Setting `server.port` to `0` asks the operating system for any free port, which you can read from `local.server.port` after `run` returns, so `HttpClient` can call `http://127.0.0.1` (this machine) on that port without two programs fighting over 8080.
 
-`@GetMapping("/desk")` runs `desk()` for GET `/desk`. The method returns the string Meera. Because the class is a `@RestController`, that string is the body. It is separate from a view name. A view is a page template the server looks up when it builds HTML. The client prints the status, then the body. The lines are 200 and Meera.
+`@GetMapping("/desk")` runs `desk()` for GET `/desk` and returns `"Meera"`. Because the class is a `@RestController`, that string goes straight into the HTTP body rather than being treated as a view name (a page template for building HTML). The client prints the status and then the body: `200` and `Meera`.
 
-`OpenDesk` is the same shape on `/hours`. The method returns open. The lines are 200 and open. Two mappings are two methods. The path is the choice. A second class is a second process, so the two servers do not share a port and do not collide. `/desk` and `/desk/` are different paths. The mapping must be the path the client calls.
+`OpenDesk` uses the same shape on `/hours`, returning `"open"` so the client prints `200` and `open`. Two mappings are simply two methods chosen by path, and running each sample in its own process ensures the servers never collide on a port. Note that `/desk` and `/desk/` are distinct paths, so the mapping must match what the client calls.
 
-The quiet properties leave the banner and the logs off. They leave the web type off `none`. Setting `none` would remove the port, and the client would fail. Logging off does not hide a 500 in these programs, because the client prints the status. A 500 would show up as 500, and the build would miss 200. 500 means an error inside the method. 404 means no method on that path. These programs do not call a 404.
+The quiet properties turn off the banner and logs while leaving the web server enabled—setting `web-application-type` to `none` here would remove the port and cause the client to fail. Turning logging off also does not hide a `500` (an error inside your method) or a `404` (no method on that path), because the client prints the status code directly.
 
 ### Not JSON yet
 
-The body is a Java `String`. The next chapters add a path variable, a request parameter, and a status you choose. A path variable is a piece of the path, such as a name. A request parameter is a value after `?` in the URL. JSON, a record turned into text with braces, is its own chapter. JSON is text that writes an object with braces and names. If this method returned a record, Boot would write JSON. You would be using a library you have not studied. Return text until that chapter. The output stays a word.
+Here, the body is a plain Java `String`. The next chapters add path variables (pieces of the path such as a name), request parameters (values after `?` in the URL), and custom status codes. JSON—text representing an object with braces and field names—gets its own chapter; returning a record here would make Boot serialize JSON using a library you have not studied yet, so stick to `String` until then.
 
-`@Controller` without `Rest` looks for a page template. `@RestController` writes the return value into the response. A response is the reply the server sends. This course writes the value. HTML built on the server is a different stack. A stack is another set of tools.
+A plain `@Controller` without `Rest` looks up a page template, whereas `@RestController` writes the return value directly into the response. Server-rendered HTML is a different stack; this course writes values directly.
 
 | | @RestController | @Controller | a main print |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ The body is a Java `String`. The next chapters add a path variable, a request pa
 | Performance or memory | One server, one port | One server, plus templates | No socket |
 | Common pitfall | Returning a record before you mean JSON | Expecting the string to be the body | Thinking a print is an HTTP response |
 
-Which one should you pick? For this course, `@RestController` and a `String`. The client in `main` shows the status and the body with no browser. A real caller is the same HTTP, from another machine. The port is fixed, from config, in place of `0`. The sample uses `0` so the output stays the status and the body.
+Which one should you pick? For this course, use `@RestController` and return a `String`. The client in `main` displays the status and body with no browser needed, just like a real caller over HTTP—except a deployed service uses a fixed port from config instead of `0`.
 
 ## Example
 

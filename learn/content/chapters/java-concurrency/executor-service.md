@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Har request pe `new Thread` naya stack banata hai, aur bhoola hua non-daemon worker process ko upar rakhta hai. Pool workers ka maalik hai. Aap task submit karte ho, result `Future` se lete ho, aur pool ko shut down karte ho. Interviewer `shutdown` aur `shutdownNow` ka farak, aur `get` ki exception poochta hai. Asli job mein ek server kai requests ek chhoti worker list pe chalata hai, na ki har click pe naya thread.
+Har request par `new Thread` banane se har baar naya stack allocate hota hai, aur agar koi non-daemon worker band karna bhool jaao to woh JVM process ko chalu rakhta hai. Thread pool workers ko khud manage aur reuse karta hai: aap task submit karte ho, `Future` se result lete ho, aur kaam khatam hone par pool ko shut down kar dete ho. Interviewer aksar `shutdown()` aur `shutdownNow()` ka farak, aur `get()` mein aane wali exception ke baare mein poochta hai. Asli job mein ek server har click par naya thread banane ke bajaye ek chhoti worker pool par hazaaron requests chalata hai.
 
 ## Definition
 
-`ExecutorService` tasks ki queue hai aur un workers ka set hai jo queue chalati hai. English mein ise pool kehte hain. `submit` task ko queue mein rakhta hai aur `Future` lautata hai. `Future.get` caller ko tab tak rokta hai jab tak task ka result na aa jaye. `shutdown` naye task reject karta hai aur jo pehle se queue mein hain unhe khatam karne deta hai. Chhota example: `40 + 60` submit karo, `get` `100` dega, `finally` pool ko shut down karega.
+`ExecutorService` tasks ki ek queue aur un workers ka set hai jo us queue se tasks utha kar chalate hain—English mein ise **thread pool** kehte hain. `submit()` task ko queue mein daal kar ek `Future` deta hai, aur `Future.get()` caller ko tab tak rokta hai jab tak task ka result na aa jaye. `shutdown()` naye tasks lena band karta hai aur pehle se queue mein pade tasks ko poora hone deta hai. Chhota example: `40 + 60` submit karo, `get()` `100` lautaata hai, aur `finally` pool ko shut down kar deta hai.
 
 ## How it works
 
 ### Worker aapke haath mein nahi hota
 
-`Executors.newSingleThreadExecutor()` ek worker banata hai. Woh thread daemon nahi hai. `main` return ke baad bhi woh process ko zinda rakh sakta hai, jab tak `shutdown` na ho. `PoolResult` `get` ke baad `finally` mein `shutdown` karta hai, chahe `get` throw kare. `shutdown` naye `submit` ko reject karta hai. Jo tasks pehle se submit ho chuke hain, woh chalte hain. `shutdownNow` chal rahe task ko interrupt karne ki koshish karta hai aur jo tasks start nahi hue unki list lautata hai. Yeh files `shutdown` use karti hain, `shutdownNow` nahi, kyunki dono tasks ko khatam hona hai. Bina `shutdown` wala hang yahan nahi chalta. Build us process ka intezaar karti rehti.
+`Executors.newSingleThreadExecutor()` ek single non-daemon worker thread banata hai. Kyunki woh daemon nahi hai, `main` return hone ke baad bhi woh JVM ko zinda rakhta hai jab tak `shutdown()` call na ho. `PoolResult` `get()` ke baad `finally` mein `shutdown()` call karta hai taaki `get()` throw kare tab bhi pool band ho jaye. `shutdown()` aage ke `submit()` reject karta hai lekin pehle se submitted tasks ko poora hone deta hai; iske ulta, `shutdownNow()` chal rahe task ko interrupt karne ki koshish karta hai aur jo tasks shuru nahi hue unki list lautaata hai. Yeh examples `shutdown()` use karte hain kyunki yahan har submitted task ko poora hona hai.
 
-`newFixedThreadPool` kai workers banata hai. Do workers submission order ka promise nahi dete. Doosra task pehle worker pe chal sakta hai jab pehla task abhi busy ho. Isliye `first` phir `second` wali line ek worker se aati hai. Do workers wala program yahan nahi hai, kyunki uski print order har run pe wahi nahi rehti.
+`newFixedThreadPool` kai workers banata hai, jahan submission order ki guarantee nahi hoti: doosra task kisi free worker par chal sakta hai jabki pehla task abhi busy ho. Isi liye `PoolOrder` single-thread executor use karta hai taaki har run par `first` pehle aur `second` baad mein print ho.
 
 ### Future result ka wait hai
 
-`submit` ek `Callable` le sakta hai, jo value return kare. `PoolResult` ka task `40 + 60` return karta hai. `get` us `100` ka wait karta hai aur use `main` ko deta hai. Task exception throw kare to `get` `ExecutionException` throw karta hai, aur task ka exception `getCause()` mein hota hai. Sample throw nahi karta, isliye line seedha `100` hai. `get` task ko caller pe nahi chalata. Worker chalata hai. Caller sirf wait karta hai.
+`submit()` ek `Callable` le sakta hai jo koi value return kare—`PoolResult` mein task `40 + 60` return karta hai aur `get()` `100` aane tak wait karke use `main` ko deta hai. Agar task ke andar exception aaye, to `get()` use `ExecutionException` mein wrap karke throw karta hai jiska asli cause `getCause()` se milta hai. Dhyan rahe ki `get()` task ko caller par nahi chalata; task pool ka worker hi chalata hai, aur caller sirf result ka wait karta hai.
 
-Side effect wale task ka result printed word hai. `PoolOrder` do prints submit karta hai, phir dono `Future` pe `get` karta hai. Ek worker pehla task poora karke hi doosra shuru karta hai. Pehli line `first` hai, doosri `second`. `get` is order ko banata nahi. Ek worker ki queue banati hai. `get` `main` ko tab tak rokta hai jab tak woh print ho chuki na ho, aur `shutdown` uske baad worker ko jaane deta hai. Timeout wala wait yahan nahi hai. Output clock pe tikta nahi.
+Side-effect wale task ka result uska printed output hota hai. `PoolOrder` do prints submit karta hai aur phir dono `Future` par `get()` call karta hai. Ek akela worker pehla task return hone ke baad hi doosra shuru karta hai, isliye pehle `first` aur phir `second` print hota hai—yeh order queue banati hai, jabki `get()` `main` ko prints poore hone tak rokta hai aur `shutdown()` worker ko exit hone deta hai. Yahan timeout wala wait nahi hai taaki output clock par depend na kare.
 
-`Runnable` wala `submit` bhi `Future` deta hai. Uska `get` `null` return karta hai, kyunki koi value nahi bani. Sample us `null` ko print nahi karta. Woh `get` sirf wait ke liye hai.
+`Runnable` ko `submit()` karne par bhi ek `Future` milta hai, jiska `get()` kaam poora hone par `null` deta hai kyunki `Runnable` koi value return nahi karta. `PoolOrder` us `null` ko ignore karta hai aur `get()` ko sirf wait karne ke liye use karta hai.
 
 ### start se pehle wali baat yahan bhi hai
 
-`submit` se pehle caller ne jo likha, task use dekh sakti hai. Task ki likhai `get` ke return se pehle happen-before hoti hai. Yeh `join` wala hi order hai, jab `Thread` object aapke paas na ho. Shared field ko `get` se pehle padhna wahi race hai jo `join` se pehle padhna tha. `PoolResult` shared field use nahi karta. Result return value hai, aur `get` use laata hai.
+`submit()` se pehle caller ne jo kuch likha hai woh task ko dikhta hai, aur task ki likhai `get()` return hone se pehle happen-before hoti hai—bilkul `join()` jaisa memory-visibility order, bas bina `Thread` object pakde. `get()` se pehle kisi shared field ko padhna wahi race hai jo `join()` se pehle padhne mein thi; `PoolResult` shared field ke bajaye seedha return value `get()` se laata hai.
 
-Pool `Thread` ki jagah nahi leti jahan ek hi chhota kaam ho aur aap `join` khud karte ho. Pool tab hai jab tasks kai hon aur workers reuse hone chahiye. Har task pe naya `Thread` stack bar-bar banata hai. Ek worker kai tasks ek ke baad ek chalata hai.
+Pool `Thread` ki jagah tab nahi leta jab sirf ek chhota kaam ho jise aap khud `join()` kar sako. Pool tab kaam aata hai jab tasks kai hon aur aap har baar naya stack banane ke bajaye workers ko reuse karna chahte ho.
 
 | | new Thread | ExecutorService |
 | --- | --- | --- |

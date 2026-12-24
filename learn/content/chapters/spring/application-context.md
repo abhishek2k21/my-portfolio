@@ -10,31 +10,31 @@ code: java
 
 ## Why it matters
 
-`TinyBox` fee tabhi store karta tha jab `main` `put` call karti. Asli app har `put` yaad nahi rakh sakti. Context un objects ko banata hai jinhe banne ka nishaan diya gaya, phir unhe type se de deta hai. Interviewer `ApplicationContext`, `getBean`, aur woh `main` chahta hai jo Boot start karti hai. Asli job mein library process start hoti hai, context 40 ki ek fee rok kar rakhta hai, aur desk usi fee ko padhti hai.
+`TinyBox` mein fee tabhi store hoti thi jab `main` `put` call karti, par ek asli app har object ke liye `put` yaad nahi rakh sakti. Context un objects ko khud banata hai jin par marker laga hota hai, aur phir maangne par unhe type ke hisaab se de deta hai. Interview mein `ApplicationContext`, `getBean`, aur Boot start karne wale `main` ke baare mein poocha jaata hai. Asli job mein library process start hoti hai, context 40 ki ek fee sambhal kar rakhta hai, aur desk wahi fee padhti hai.
 
 ## Definition
 
-`ApplicationContext` container ka box hai. Bean ek object hai jise framework sambhalta hai. Framework use banata hai, store karta hai, aur maangne pe de deta hai. `@SpringBootApplication` us class pe nishaan hai jiska package scan hota hai. Scan ka matlab framework us package ki classes padhta hai aur jinpe nishaan ho unhe banata hai. `SpringApplication.run` context banata hai. `getBean` stored object return karta hai.
+`ApplicationContext` container ka box hai, aur bean woh object hai jise framework manage karta hai—use banata hai, store karta hai, aur maangne par wapas deta hai. `@SpringBootApplication` us starting class par lagta hai jiska package scan hota hai, matlab framework us package ki classes padhkar unhe banata hai jin par marker laga ho. `SpringApplication.run` context banata hai, aur `getBean` stored object return karta hai.
 
-Chhota example: context `FeeBean` banata hai, aur `price()` 40 print karta hai. `main` `new FeeBean()` nahi karti. Context karta hai.
+Chhota example: context ek `FeeBean` banata hai aur `price()` 40 print karta hai—`main` `new FeeBean()` call nahi karti, balki context khud banata hai.
 
 ## How it works
 
 ### Start
 
-`GateBoot` `public` class hai jisme `main` hai, package `dev.learn.library` mein. Woh package Maven chapter ke folder rule se milta hai. Class pe `@SpringBootApplication` teen kaam ek saath karti hai. Woh is class ko start maanti hai. Is package ki scan chalu karti hai. Boot ke defaults chalu karti hai. Scan `FeeBean` dhoondhti hai kyunki woh class isi file aur isi package mein hai, aur uspe `@Component` hai. `@Component` ka matlab hai: is class ka ek object banao. Context constructor call karta hai. Aap `new` nahi likhte.
+`GateBoot` ek `public` class hai jisme `main` hai, aur yeh `dev.learn.library` package mein rehti hai (Maven chapter ke folder rule ke hisaab se). Class par laga `@SpringBootApplication` teen kaam ek saath karta hai: is class ko entry point maanta hai, is package ki scan chalu karta hai, aur Boot ke defaults on karta hai. Scan ko `FeeBean` mil jaata hai kyunki woh isi file aur isi package mein hai aur us par `@Component` laga hai—`@Component` ka matlab hai ki is class ka ek object banao, isliye context khud constructor call karta hai aur aapko `new` nahi likhna padta.
 
-Chaar `System.setProperty` lines isliye hain taaki sample ki print sirf price ho. Banner, startup line, aur logs warna `40` ke saath mil jaate. Expected output Boot versions ke beech badal jaata. Jo service students ke liye chale use log karna chahiye. Jo lesson exact output check kare woh shor band karti hai. `spring.main.web-application-type` `none` hai kyunki yeh program port pe nahi sunta. Web starter pom se classpath pe hai. Is property ke bina Boot aisa server start karta jise aap abhi use nahi kar rahe.
+Chaar `System.setProperty` lines isliye hain taaki sample ka output sirf price tak seemit rahe. Warna banner, startup line, aur logs `40` ke saath aa jaate, aur Boot versions ke beech woh output badal sakta hai. Asli service ko log karna chahiye, par exact output check karne wala lesson shor band rakhta hai. `spring.main.web-application-type` ko `none` isliye rakha gaya hai kyunki yeh program port par listen nahi karta—pom se web starter classpath par hai, isliye is property ke bina Boot aisa server start kar deta jise aap abhi use nahi kar rahe.
 
-`SpringApplication.run` context return karta hai. Woh try-with-resources se band hota hai, wahi form jo aapne Java Core mein files ke liye use kiya. Band karna process ko saaf rokta hai. Block ke andar `getBean(FeeBean.class)` type se poochta hai. Us type ka ek component hai, isliye call use return karti hai. `price()` ordinary method hai. Print 40 hai, kyunki method body 40 return karti hai. `main` ne yeh number pass nahi kiya.
+`SpringApplication.run` context return karta hai, jise try-with-resources se band kiya jaata hai (wahi pattern jo Java Core mein files ke liye use kiya tha) taaki process saaf tarah se ruke. Block ke andar `getBean(FeeBean.class)` type se bean maangta hai; us type ka ek hi component hai isliye call use return karti hai, aur `price()` 40 print karta hai kyunki method body 40 return karti hai (yeh number `main` ne pass nahi kiya).
 
 ### Ek bean, ek type
 
-`DeskBoot` wahi start hai, alag component ke saath. `DeskBean.name()` `mess` return karta hai. Yahi shabd print hota hai. Context scan use usi tarah dhoondhti hai. Aap phir bhi `new` nahi karte. Agar do components ka type ek hota, `getBean` yeh nahi jaanta kaun sa dena hai, aur start fail hota hai. Yeh chapter ek type, ek class rakhta hai. Beans ka naam dena aur unme se chunna baad ka kaam hai.
+`DeskBoot` mein wahi startup ek alag component ke saath hai: `DeskBean.name()` `mess` return karta hai aur wahi print hota hai. Context scan use usi tarah dhoondh leta hai, aur aapko `new` nahi likhna padta. Agar ek hi type ke do components hote, to `getBean` chun nahi paata aur startup fail ho jaata, isliye yeh chapter ek type ke liye ek hi class rakhta hai (beans ko naam dena aur unme se chunna baad mein aayega).
 
-`getBean` `TinyBox` ka typed `get` hai. Cast gayab hai kyunki aapne class pass ki. Storage wahi idea hai: context instance rok kar rakhta hai. Usi run mein doosra `getBean` wohi instance deta. Scope chapter woh case dikhayega jahan har pooch naya object banati hai. Object ki identity mat print karo. Price ya naam print karo. Woh values aapne chuni hain aur woh thehri rehti hain.
+`getBean` `TinyBox` ke `get` ka typed roop hai: class pass karne ki wajah se cast ki zaroorat nahi padti, jabki storage ka idea wahi hai—context instance ko sambhal kar rakhta hai, isliye usi run mein doosri `getBean` call bhi wahi instance deti hai. Scope chapter woh case dikhayega jahan har request par naya object banta hai. Print mein object ki identity mat daalo, balki price ya naam print karo kyunki woh values har run mein stable rehti hain.
 
-Context woh objects bhi banata hai jo aapne nahi likhe, jaise Boot ke apne tukde. Aap unhe list nahi karte. Parent pom aur web starter ne kiya. Aapka kaam fee aur desk hai. Unka kaam scanned package mein milna hai. Doosre package ki class is scan ko dikhai nahi deti, jab tak aap scan badal na do. Yeh chapter scan nahi badalta. Sample classes ko application class ke paas rakho.
+Context woh objects bhi banata hai jo aapne nahi likhe, jaise Boot ke apne internal hisse jo parent pom aur web starter laate hain. Aapka kaam scanned package mein fee aur desk likhna hai; doosre package ki class is scan ko dikhai nahi deti jab tak aap scan widen na karo, isliye abhi sample classes ko application class ke paas hi rakho.
 
 | | TinyBox | ApplicationContext | main mein `new` |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Context woh objects bhi banata hai jo aapne nahi likhe, jaise Boot ke apne tukde
 | Speed ya memory | Ek map, objects jo aapne banaye | Process ke liye ek context | Har call pe object agar aap aise likho |
 | Common pitfall | `put` bhoolna | Ek type ke do beans | Class phir bhi helpers chhupati hai |
 
-Kaun sa chunoon? Application code mein context se poocho. Context woh box hai jo constructors bhi call karta hai. `TinyBox` tasveer thi, haath se bhari hui. `getBean` asli call hai. Jaldi aap apni classes mein `getBean` karna band karoge. Helper constructor parameter banega. Context use pass karega. Yeh chapter `getBean` ek baar `main` mein call karta hai, taaki aap object ko wapas aate dekh sako.
+Kaun sa chunoon? Application code mein context par bharosa karo—yeh woh box hai jo constructors bhi khud call karta hai, jabki `TinyBox` sirf haath se bhara ek picture tha. Is chapter mein `main` ke andar `getBean` ek baar call kiya gaya hai taaki aap object ko wapas aate dekh sakein, par jaldi hi aap apni classes mein `getBean` call karna band kar denge aur helpers ko constructor parameters ke roop mein paayenge.
 
 ## Example
 

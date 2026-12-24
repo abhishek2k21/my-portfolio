@@ -10,33 +10,33 @@ code: java
 
 ## Why it matters
 
-`.java` files ka folder teammate ko yeh nahi batata ki kaun se jars chahiye. Woh yeh bhi nahi batata ki kaun si class process start karti hai. Boot app ka pehla din isi dhoondh mein nikal jaata hai. Interviewer pom chahta hai, teen source folders, aur starter ka matlab. Asli job mein library program ki build file web starter maangti hai, isliye server compile ke saath aata hai.
+Sirf `.java` files ka folder dekhkar teammate ko yeh pata nahi chalta ki kaun se jars chahiye ya kaun si class process start karti hai, isliye Boot app ka pehla din isi dhoondh mein nikal jaata hai. Interview mein aapse `pom.xml`, teenon source folders, aur starter ka matlab poocha jaata hai. Asli job mein library program ki build file web starter maangti hai, isliye server compile ke saath hi aa jaata hai.
 
 ## Definition
 
-Maven build tool hai. Build tool woh program hai jo aapka code compile karta hai aur libraries laata hai. Uski `pom.xml` project ka naam rakhti hai aur libraries ki list. Starter ek dependency hai. Dependency ka matlab woh library hai jo aapka project maangta hai. Starter apne saath jars ka poora set le aati hai. Layout ek convention hai, matlab folders ka fixed rule. Production code `src/main/java` mein rehta hai. Settings `src/main/resources` mein. Tests `src/test/java` mein.
+Maven ek build tool hai jo aapka code compile karta hai aur zaroori libraries download karta hai; iski `pom.xml` file project ka naam aur libraries ki list rakhti hai. Starter ek dependency hai—dependency matlab woh library jo aapka project maangta hai—aur ek starter apne saath jars ka poora set le aata hai. Project layout ek fixed folder convention hai: production code `src/main/java` mein, settings `src/main/resources` mein, aur tests `src/test/java` mein rehte hain.
 
-Chhota example: is course ki entry class `library ready` print karti hai. Aap use Boot ke start se pehle chala sakte ho, kyunki uske paas seedhi `main` method hai.
+Chhota example: is course ki entry class `library ready` print karti hai, aur aap use Boot ke start se pehle chala sakte ho kyunki uske paas seedhi `main` method hai.
 
 ## How it works
 
 ### Pom
 
-Project `learn/projects/spring-library` woh build hai jiske against yeh course compile hota hai. Iska parent `spring-boot-starter-parent` version `4.2.0` hai. Parent plugin versions chunta hai aur Java release ki settings. Child `java.version` 21 set karta hai. Yahi JDK yeh site chalati hai. Group `dev.learn` hai. Artifact `spring-library` hai. Yeh do naam, version ke saath, coordinates hain. Coordinates ka matlab woh pata hai jis se doosra project is library ko maang sake. Aap doosri naming scheme nahi ghadte. Ek project, ek group, ek artifact.
+Project `learn/projects/spring-library` woh build hai jiske against yeh course compile hota hai, aur iska parent `spring-boot-starter-parent` version `4.2.0` hai. Parent plugin versions aur Java release ki settings chunta hai, jabki child `java.version` 21 set karta hai—yahi JDK yeh site chalati hai. Group `dev.learn` aur artifact `spring-library` hai; version ke saath yeh dono naam coordinates kehlate hain, matlab woh pata jisse doosra project is library ko maang sake, isliye ek project ka ek hi group aur ek hi artifact rakha jaata hai.
 
-Do starters declare hain. `spring-boot-starter-webmvc` embedded server laata hai. Embedded ka matlab server aapki process ke andar chalta hai, alag install ki tarah nahi. Yahi starter woh annotations laata hai jo path ko method se milati hain. `spring-boot-starter-validation` woh checks laata hai jo aap request body pe rakhenge. Request body woh text hai jo caller bhejta hai. Test starter `spring-boot-starter-webmvc-test` ki scope `test` hai. Scope batati hai ki jar kab classpath pe hai. Yeh jar test ke time hai. Chalti hui service ke andar yeh nahi jaati. Service yahan woh program hai jo start hoke requests leti hai. Production mein ship hua test jar extra wazan hai, aur kabhi kabhi ek extra darwaza.
+Is pom mein do starters declare hain. `spring-boot-starter-webmvc` embedded server laata hai—embedded ka matlab server aapki process ke andar chalta hai, alag se install nahi karna padta—aur saath hi woh annotations bhi laata hai jo URL path ko method se jodti hain. `spring-boot-starter-validation` woh checks laata hai jo aap request body (caller ke bheje hue text) par lagayenge. Teesri dependency `spring-boot-starter-webmvc-test` ki scope `test` hai: scope batati hai ki jar kab classpath par rahegi, isliye yeh jar sirf test run ke time rehti hai aur chalti hui service mein nahi jaati, kyunki production mein test jar bhejna faltu ka wazan aur kabhi-kabhi ek extra security risk hai.
 
-Maven woh jars Maven Central se download karta hai. Central woh public store hai jahan Java libraries rehti hain. Is project ka wrapper Central ke Google mirror se set hai. Mirror wahi files ki doosri copy hai. Food-order build bhi yahi mirror use karti hai, kyunki Apache wala host classrooms aur CI ko rate-limit karta hai. Aap jars commit nahi karte. Aap pom commit karte ho. Agli machine wrapper chalati hai aur wahi versions paati hai, kyunki parent unhe pin karta hai. Pin ka matlab version file mein likha hai, har machine apna version nahi chunti.
+Maven yeh jars Maven Central se download karta hai, jo Java libraries ka public store hai. Is project ka wrapper Central ke Google mirror par set hai (mirror unhi files ki doosri copy hoti hai), aur food-order build bhi yahi mirror use karti hai kyunki Apache host classrooms aur CI ko rate-limit karta hai. Aap jars commit nahi karte, sirf `pom.xml` commit karte ho; agli machine wrapper chalati hai aur wahi versions paati hai kyunki parent unhe file mein pin kar deta hai taaki har machine apna alag version na chune.
 
-`LibraryMain` Boot application nahi hai. Woh entry point ki shape hai. `public` class, `main` method, ek stable line. Boot ki class aisi hi dikhegi, aur ek annotation jo container chapter jodta hai. Annotation yahan rakhna aisa shabd use karna hai jo aapne abhi seekha nahi. Line `library ready` yeh dikhati hai ki class chalti hai.
+`LibraryMain` abhi Boot application nahi hai, balki entry point ki wahi shape hai: ek `public` class jisme `main` method ek stable line print karti hai. Boot ki class bhi aisi hi dikhegi, bas uspar ek annotation lagti hai jo container chapter mein aayegi—abhi woh annotation rakhne ka matlab aisa shabd use karna hota jo aapne seekha nahi hai, jabki `library ready` print hona yeh dikhata hai ki class chalti hai.
 
 ### Folders
 
-`src/main/java` packages rakhta hai. Package class ka folder-naam hai, dot se likha. Yeh project `dev.learn.library` use karta hai. Disk ka folder isi naam se milna chahiye: `src/main/java/dev/learn/library`. `LibraryApplication` wahan rehti hai. Boot isi class ko start karega. Aap use agle container chapter mein khologe. `src/main/resources` `application.properties` rakhta hai. Woh file Java nahi hai. Boot use tab padhta hai jab process start hoti hai. Is project ki copy banner band karti hai aur logging band karti hai. Isliye sample programs ek number print kar sakte hain, logs ke beech dab kar nahi. Asli service log karti hai. Yahan ki khamoshi lesson ke liye hai.
+`src/main/java` packages rakhta hai, jahan package class ka folder-naam hota hai dot ke saath likha hua. Yeh project `dev.learn.library` use karta hai, isliye disk par folder bhi `src/main/java/dev/learn/library` hona chahiye, jahan `LibraryApplication` rehti hai aur jise Boot agle container chapter mein start karega. `src/main/resources` mein `application.properties` rehti hai, jo Java file nahi hai; Boot use startup par padhta hai, aur is project ki copy banner aur logging band rakhti hai taaki sample programs logs ke beech dabe bina ek saaf number print kar sakein (asli service log karti hai, yahan ki khamoshi sirf lesson ke liye hai).
 
-`src/test/java` `LibraryApplicationTests` rakhta hai. Woh test container start karta hai aur check karta hai ki fee 40 hai. Aapne `@SpringBootTest` abhi nahi padha. Test isliye pada hai taaki site ki build fail ho agar project boot na ho. Aap tests baad ke chapter mein likhoge. Tab tak folder yaad rakho, aur yeh yaad rakho ki `mvn test` use chalata hai.
+`src/test/java` mein `LibraryApplicationTests` rehti hai, jo container start karke check karti hai ki fee 40 hai. Aapne `@SpringBootTest` abhi nahi padha hai, par yeh test isliye rakha hai taaki project boot na ho to site ki build fail ho jaaye; tests likhna aap baad ke chapter mein seekhoge, tab tak folder aur `mvn test` yaad rakho.
 
-`StarterList` is course ke do starter names print karti hai, ek line pe ek. Woh yaaddasht hai, library class nahi. Pom asli list hai. Pom mein starter jodo aur dimaag se bhool jao, to pom jeetegi. Maven wahi file padhta hai.
+`StarterList` is course ke do starter names har line par print karti hai, jo sirf yaaddasht ke liye hai, koi library class nahi. Asli list `pom.xml` hi hai: agar aap pom mein starter jodo aur dimaag se bhool jao, to pom hi jeetegi kyunki Maven wahi file padhta hai.
 
 | | pom.xml | src/main/java | src/main/resources | src/test/java |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Maven woh jars Maven Central se download karta hai. Central woh public store hai
 | Speed ya memory | Jars ek baar download hote hain aur cache hote hain | Jar mein compile | Startup pe load | Chalti service ke andar nahi |
 | Common pitfall | Pom ki jagah jars commit karna | Folder jo package se na mile | File mein likha hua secret | Test jise aap haath se server chalao |
 
-Kaun sa chunoon? Library chahiye to pom badlo. Class `src/main/java` mein rakho. Setting `src/main/resources` mein rakho. Repo mein jar mat chipkao. Wrapper aur pom hi poori setup hain. start.spring.io woh website hai jo yeh pom aapke liye likhti hai. Is course ne ek pehle se likh di hai, isliye pehle din aap form pe click karne ki jagah file padh sakte ho. Form wahi sawal poochti hai: Boot version, Java version, aur starters.
+Kaun sa chunoon? Library chahiye to pom badlo, classes `src/main/java` mein rakho, settings `src/main/resources` mein rakho, aur repo mein jars mat daalo—wrapper aur pom hi poora setup hai. `start.spring.io` woh website hai jo yeh pom aur folders aapke liye bana deti hai (is course ne pehle se ek likh rakhi hai taaki pehle din aap form click karne ki jagah seedhe file padh sakein), aur wahan form bhi wahi sawal poochta hai: Boot version, Java version, aur starters.
 
 ## Example
 

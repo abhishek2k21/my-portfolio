@@ -10,31 +10,31 @@ code: java
 
 ## Why it matters
 
-Fee rule ek object honi chahiye, kyunki do desks wahi price padhein. Jo ticket har pooch pe naya number de, woh har baar naya object hona chahiye. Context ka default ek object hai. Interviewer singleton aur prototype chahta hai, aur aisa saboot jo har run badalne wala address na ho. Asli job mein fee ek baar banti hai, aur ticket 1 phir 2 ginta hai kyunki har pooch doosra object banati hai.
+Fee rule ek hi shared object honi chahiye taaki dono desks ek hi price padhein, jabki har baar naya number dene wala ticket har maang par naya object hona chahiye. Context ka default ek object per bean hai. Interview mein aapse singleton aur prototype ka farak poocha jaata hai, aur uska saboot ek stable number se dikhana hota hai (har run badalne wale address se nahi). Asli job mein fee ek baar banti hai, jabki ticket 1 aur phir 2 ginta hai kyunki har request par naya object banta hai.
 
 ## Definition
 
-Scope yeh hai ki context kitne instances banata hai. Instance ka matlab class ka ek object. Bean woh ek object hai jise framework sambhalta hai. Singleton default hai. Woh ek object banata hai aur use rok kar rakhta hai. Prototype har baar ek naya object banata hai jab aap poochte ho. Jo constructor counter badhaye woh dikhata hai kaun sa hua. Counter woh number hai jo aapne chuna. Woh object ka address nahi hai.
+Scope batata hai ki context kisi bean ke kitne instances (matlab class ke objects) banata hai. Singleton default hai—yeh ek object banata hai aur usi ko sambhal kar baar-baar deta hai—jabki prototype har baar maangne par ek naya object banata hai. Constructor ke andar ek counter badhakar aap dekh sakte ho ki kaun sa scope chala, bina object ke unstable address par depend kiye.
 
-Chhota example: singleton pe do `getBean` calls 1 print karti hain, phir 1. Constructor ek baar chala.
+Chhota example: singleton par do `getBean` calls 1 aur phir 1 print karti hain, kyunki constructor sirf ek baar chala.
 
 ## How it works
 
 ### Default ek hai
 
-`Counter` ke paas `static int made` hai. Static ka matlab field class ki hai, har object ki alag copy nahi. Constructor `made += 1` karta hai. `made()` woh number return karta hai. `SingleBoot` bean ko do baar maangta hai aur har baar `made()` print karta hai. Lines 1 aur 1 hain. Doosri pooch ne constructor nahi chalaya. Context ne woh instance diya jo uske paas pehle se tha. Yahi sharing hai jo `SameBean` se thi. Ab container yeh karta hai, bina `put` ke.
+`Counter` mein `static int made` field hai, matlab yeh poori class aur process ki ek hi copy hai, aur iska constructor `made += 1` karta hai. Jab `SingleBoot` bean ko do baar maangkar `made()` print karta hai, to output 1 aur 1 aata hai kyunki doosri `getBean` call ne constructor nahi chalaya—context ne wahi instance wapas de diya jo uske paas pehle se tha. Yahi sharing `SameBean` mein thi, bas ab container ise bina `put` ke karta hai.
 
-Static state yahan padhane wala dial hai. Asli fee ko static counter nahi chahiye. Counter isliye hai taaki print stable ho. `System.identityHashCode` mat print karo. Woh number har run badalta hai, aur site chapter reject karti hai.
+Yahan static state sirf padhane ka ek tareeqa hai taaki output har run mein ek jaisa rahe (asli fee ko static counter ki zaroorat nahi hoti). Print mein `System.identityHashCode` mat daalo, kyunki woh number har run mein badalta hai aur exact-output check fail kar dega.
 
-`@Component` bina scope annotation singleton hai. Aap `@Scope("singleton")` nahi likhte jab tak shabd class pe dikhana na ho. Program use chhod deta hai taaki default wahi ho jo aap dekho. Default chhupa nahi hai. Woh annotation ki kami hai, aur kami ka matlab singleton hai.
+Bina kisi scope annotation wala `@Component` apne-aap singleton hota hai. Aap `@Scope("singleton")` tabhi likhte ho jab shabd ko class par saaf dikhana ho; ise na likhne se hi default behavior dikhta hai.
 
 ### Prototype phir se banata hai
 
-`Ticket` `@Component` hai aur `@Scope("prototype")`. Wahi counter constructor mein rehta hai. `ProtoBoot` do baar poochta hai. Lines 1 phir 2 hain. Har `getBean` ne constructor chalaya. Context prototype ko us tarah store nahi karta jaise singleton ko. Agli pooch naya object hai, aur static counter badhta hai. Do programs woh field share nahi karte. Har ek apni process hai, isliye counter har run 0 se shuru hota hai.
+`Ticket` par `@Component` aur `@Scope("prototype")` dono lage hain, aur constructor mein wahi counter hai. Jab `ProtoBoot` do baar maangta hai, to 1 aur phir 2 print hota hai kyunki har `getBean` call constructor chalati hai—context prototype ko singleton ki tarah store karke nahi rakhta. Dono programs yeh static field share nahi karte kyunki har program apni alag JVM process mein chalta hai jahan counter 0 se shuru hota hai.
 
-Singleton mein inject kiya prototype ek jaal hai. Yeh chapter uska naam leta hai aur code nahi karta. Singleton ka constructor ek baar chalta hai, isliye use ek prototype milta hai aur woh use field mein rok kar rakhta hai. Baad mein singleton se poochna naya ticket nahi banata. Fix yeh hai ki ticket us pal maango jab use chahiye. Woh advanced hook hai. Fee ke liye yeh nahi chahiye. Fee singleton hai. Jo ticket har baar naya hona chahiye woh rare case hai. Woh kinaare pe rehta hai jahan `getBean` call hota hai.
+Singleton ke andar prototype inject karna ek aam jaal hai (jiska zikr yahan hai, code nahi). Singleton ka constructor ek hi baar chalta hai, isliye use startup par ek prototype milta hai aur woh usi ko pakad kar baith jaata hai—baad ki calls naya ticket nahi banati. Iska fix yeh hai ki jab zaroorat ho tabhi naya ticket maango, jo ek advanced hook hai jiski fee ko zaroorat nahi—fee singleton hoti hai, aur har baar naya banne wala ticket kinaare par rehta hai jahan `getBean` call hota hai.
 
-Request scope aur session scope web apps ke liye hain. Unka matlab ek bean per HTTP request, ya per browser session. HTTP request woh call hai jo client server ko bhejta hai. Yeh chapter HTTP serve nahi karta, isliye woh scopes sirf naam hain. Request aap controller chapter mein seekhoge. `none` web type wale program mein `@Scope("request")` mat rakho. Request hai hi nahi, aur start fail hota hai.
+Web apps ke liye request scope (har HTTP request par ek bean) aur session scope (har browser session par ek) bhi hote hain. Yeh chapter `web-application-type` ko `none` rakhkar HTTP serve nahi karta, isliye controller chapter tak yeh sirf naam hain—yahan `@Scope("request")` lagane par app start hote hi fail ho jaayegi kyunki koi request maujood nahi hai.
 
 | | singleton | prototype | request scope |
 | --- | --- | --- | --- |
@@ -44,9 +44,9 @@ Request scope aur session scope web apps ke liye hain. Unka matlab ek bean per H
 | Speed ya memory | Ek object | Har `getBean` pe object | Request se juda, phir chhoot jata hai |
 | Common pitfall | Mutable fields jo har caller share kare | Yeh ummeed ki context use rok kar rakhe | Jab request na ho tab use karna |
 
-Kaun sa chunoon? Fee aur desk ko singleton chhod do. Prototype tab lo jab har pooch ko constructor chalana hi ho. Prototype har pooch pe naya object kharch karta hai. Woh speed ki trick nahi hai. Woh sahi hone ka faisla hai, jab sharing galat ho. Production code mein scope ki nakaal ke liye static counter mat rakho. Counter lesson ka naapne wala number hai.
+Kaun sa chunoon? Fee aur desk ko singleton hi rakho, aur prototype tabhi lo jab har request par sach mein constructor chalana zaroori ho—har baar naya object banana correctness ka faisla hai jab sharing galat ho, koi speed trick nahi. Production code mein static counter mat chhodo, kyunki woh sirf is lesson ka naapne wala tool hai.
 
-Khamosh properties context chapter jaisi hain. Woh scope nahi hain. Unhe hatao to numbers phir bhi 1 aur 1 hote, banner ke neeche dab kar. Unhe rakho taaki output sirf counter ho.
+Chaar khamosh properties context chapter jaisi hi hain aur scope se alag hain; unhe hatane par bhi numbers 1 aur 1 hi aayenge, bas banner ke neeche dabe hue.
 
 ## Example
 

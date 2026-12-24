@@ -10,37 +10,35 @@ template: concept
 
 ## Why it matters
 
-Log level aur token image ke andar bake karoge to har change pe naya image chahiye. ConfigMap plain config image ke bahar rakhta hai. Secret sensitive bytes rakhta hai. Bina is farq ke aap token ko git mein plain text chhod doge, ya base64 ko chhupa hua password samajh loge. Interviewer env, volume, aur base64 poochta hai. Asli job mein config badalne ke baad aksar naya pod chahiye, kyunki env start pe set ho chuka hota hai.
+Agar aap log level aur token ko container image ke andar hi bake kar doge, to har chhote change ke liye naya image build karna padega. ConfigMap plain config ko image ke bahar rakhta hai, jabki Secret sensitive bytes ko sambhalta hai. Is farq ko na samajhne par aap token ko git mein plain text chhod doge ya base64 ko chhupa hua password maan loge. Interviewer aksar env, volume mount, aur base64 ke baare mein poochta hai. Asli job mein config badalne ke baad naya pod chahiye hota hai kyunki env start hote waqt hi set ho chuka hota hai.
 
 ## Definition
 
-Config image ke bahar ka data hai jo pod env ya file ki tarah padhta hai. Plain keys ke liye English term ConfigMap hai. Sensitive bytes ke liye English term Secret hai. Dono ka idea ek hai: image mein value mat daalo. Farq sensitivity ka hai. Secret ki `data` field base64 mein hoti hai. Base64 encoding hai, encryption nahi. Jo Secret `get` kar sake, woh decode kar sakta hai.
+**ConfigMap** image ke bahar plain configuration keys rakhne ke liye hai, aur **Secret** sensitive bytes (jaise tokens ya passwords) ke liye. Pod inhe env variables ya files ke roop mein padhta hai taaki aapko values image mein na daalni padein. Dhyan rakho ki Secret ka `data` field base64 mein hota hai—jo sirf encoding hai, encryption nahi—isliye jo bhi user Secret ko `get` kar sakta hai, woh use aasani se decode bhi kar sakta hai.
 
-Chhota example: ConfigMap mein `LOG_LEVEL` ki value `info`. Secret mein `TOKEN` ki value `demo`. `ZGVtbw==` usi shabd ka base64 hai. Yeh kisi company ka token nahi hai.
+Ek chhota example dekho: ConfigMap mein `LOG_LEVEL` ki value `info` hai, aur Secret mein `TOKEN` ki value `demo` hai (jiska base64 `ZGVtbw==` hota hai). Yeh sirf ek sample hai, kisi company ka asli token nahi.
 
 ## How it works
 
 ### Keys pod tak kaise jaati hain
 
-ConfigMap ka naam `app-config` hai. `data` ke neeche plain keys hain. Pod `envFrom` aur `configMapRef` se saari keys env bana leta hai. Ek key ke liye `valueFrom` aur `configMapKeyRef` kaafi hai. Naam exact hona chahiye. Key missing ho to pod start nahi hota. Status CreateContainerConfigError hota hai. `describe` event mein key not found likha hota hai.
+Sample mein ConfigMap ka naam `app-config` hai aur plain keys `data` ke neeche rakhi hain. Pod `envFrom` aur `configMapRef` se saari keys ko env vars bana leta hai, jabki ek akeli key ke liye `valueFrom` aur `configMapKeyRef` use hota hai. Naam bilkul exact hona chahiye—agar koi key missing ho to pod start hi nahi hota aur `CreateContainerConfigError` ke saath `kubectl describe` mein key not found dikhta hai.
 
-`optional: true` missing key pe start hone deta hai. App ko khali value mil sakti hai, aur bug baad mein dikhta hai. Sample optional nahi rakhta. Zaroori config loudly fail honi chahiye. Secret ke liye `secretKeyRef` wahi pattern hai. Key `TOKEN` na ho to wahi CreateContainerConfigError aata hai.
+`optional: true` lagane par key missing hone par bhi container start ho jaata hai, jisse app ko khaali value mil sakti hai aur bug baad mein pakad mein aata hai. Isliye sample mein `optional` nahi rakha hai kyunki zaroori config loudly fail honi chahiye. Secret ke liye bhi `secretKeyRef` ke saath yahi pattern chalta hai, aur `TOKEN` missing hone par wahi `CreateContainerConfigError` aata hai.
 
 ### Env freeze, file baad mein badal sakti hai
 
-Env var container start pe set hota hai. Baad mein ConfigMap ki value badlo to chal rahe process ka env apne aap nahi badalta. Process ko naya env tab milta hai jab naya container start ho. Isliye config change ke baad aksar rollout ya pod replace chahiye. Sirf object edit karke purana process purani value pe reh jaata hai.
+Env variable container start hote waqt set hota hai, isliye baad mein ConfigMap edit karne par chal rahe process ka env apne aap nahi badalta. Process ko nayi value tabhi milti hai jab naya container start ho, isliye config change ke baad aksar pod restart ya rollout karna padta hai.
 
-Volume mount file ki tarah key dikhata hai. kubelet sync se file baad mein update ho sakti hai. App us file ko dubara padhe, yeh zaroori nahi. Jo app sirf start pe file padhta hai, use bhi naya pod chahiye. Jo app file watch karta hai, woh nayi value bina restart le sakta hai. Sample env use karta hai, taaki freeze saaf dikhe. Probe se restart agle chapter ka topic hai. Yahan restart isliye hai kyunki naya process nayi config padhe.
+Volume mount mein har key ek file ki tarah dikhti hai, aur kubelet baad ke sync mein us file ko update kar sakta hai. Lekin app ko bhi woh file dubara padhni padti hai—jo app sirf start pe file padhti hai use naya pod chahiye, jabki jo app file ko watch karti hai woh bina restart ke nayi value le leti hai. Sample env use karta hai taaki yeh freeze saaf dikhe; probes se restart agle chapter mein aayega.
 
-### Base64 chhupata nahi
+### Base64 value ko chhupata nahi
 
-`stringData` mein aap plain `TOKEN: demo` likhte ho. API use store karte waqt base64 bana kar `data` mein rakhti hai. `kubectl get secret app-token -o yaml` mein `stringData` nahi dikhta. `data.TOKEN` mein `ZGVtbw==` dikhta hai. Yeh surprise nahi, design hai. Decode karke wapas `demo` milta hai. Isliye base64 ko password ki tarah mat samajhna.
+`stringData` mein aap plain `TOKEN: demo` likhte ho, aur API server use store karte waqt base64 mein badal kar `data` mein rakhta hai. `kubectl get secret app-token -o yaml` chalane par `stringData` nahi dikhta balki `data.TOKEN: ZGVtbw==` dikhta hai—yeh design hai, aur ise decode karne par wapas `demo` mil jaata hai, isliye base64 ko kabhi password mat samjho.
 
-etcd encryption at rest ek cluster feature hai. Har cluster pe on nahi hota. Isliye Secret ko locked box mat samajhna. Asli control RBAC hai: jise `get` secret ki permission nahi, woh value nahi padh sakta. `describe` bhi data chhupa kar dikha sakta hai, lekin `get -o yaml` value laata hai. Logs aur chat mein woh yaml mat chipkao.
+etcd mein encryption at rest ek cluster feature hai jo har cluster pe on nahi hota, isliye Secret ko locked box mat maano. Asli security RBAC se aati hai: jiske paas secrets `get` karne ki permission nahi hai, woh value nahi padh sakta. `kubectl describe` data chhupa deta hai lekin `get -o yaml` sab dikha deta hai, isliye us YAML ko kabhi logs ya chat mein mat daalo.
 
-Git mein asli `data` ya `stringData` mat daalo. Sample ka `demo` isliye hai taaki shape dikhe. Production value ek alag secret store se aani chahiye, is chapter ke file se nahi. Company ka token yahan invent nahi karna. Namespace `default` sample hai.
-
-Volume ka path aap dete ho, jaise `/etc/config`. Har key ek file banti hai, aur file ka naam key hota hai. Sample simple keys rakhta hai, slash wala nested path nahi. Env naam ka rule alag hai. `APP_MODE` theek hai. Hyphen wala naam env mein kabhi reject hota hai, file mount pe reh sakta hai. Badi file volume pe rakho. Chhoti flags env pe rakho. Dono ek saath chal sakte hain. Secret volume bhi file banata hai. File mode tight rakho taaki container user ke alawa koi na padhe. Default mode aksar `0644` hota hai. Sample mode nahi likhta.
+Asli `data` ya `stringData` values kabhi git mein commit mat karo; sample mein `demo` sirf format dikhane ke liye hai, jabki production secrets ek alag secret store se aani chahiye. Volume mount (jaise `/etc/config`) mein har key ek file naam ban jaati hai—hyphen wale naam env mein reject ho sakte hain par file mount mein chal jaate hain. Badi config files volume pe rakho, chhote flags env mein, aur Secret files ka permission mode tight rakho (default `0644` pe mat chhodo).
 
 | | ConfigMap | Secret |
 | --- | --- | --- |

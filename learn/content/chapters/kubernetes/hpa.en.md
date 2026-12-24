@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-A fixed `replicas` can be too small in the evening and leave pods idle at night. The Horizontal Pod Autoscaler changes the count from a metric. Without a request there is no base for a CPU percent, and the HPA cannot compute it. An interviewer asks about request versus limit. Where you'll see this in a real job is unknown TARGETS when metrics-server is missing, and min and max as bounds in the file, not a company traffic capacity.
+A fixed `replicas` count can be too small during evening traffic peaks and leave pods sitting idle overnight. The Horizontal Pod Autoscaler adjusts your replica count automatically based on a metric. Without a CPU request defined, there is no baseline for calculating CPU percentage, so the HPA cannot compute it. Interviewers frequently ask about CPU request versus limit. In a real job, you will see `<unknown>` under `TARGETS` when `metrics-server` is missing, and you treat `minReplicas` and `maxReplicas` as guardrails in the file rather than a company capacity plan.
 
 ## Definition
 
-The Horizontal Pod Autoscaler changes a Deployment replica count from a metric. The short English name is HPA. CPU utilization is the percent of its CPU request that a pod is using. The limit is not the base of that percent. If the request is missing, the percent cannot be calculated. `minReplicas` and `maxReplicas` are the lower and upper walls.
+The **Horizontal Pod Autoscaler** (**HPA**) automatically scales a Deployment's replica count up or down based on an observed metric. CPU utilization is measured as the percentage of a pod's CPU **request** that it is currently using—never its limit, and if the request is missing, the percentage cannot be calculated. `minReplicas` and `maxReplicas` set the lower and upper bounds for how far the HPA can scale.
 
-A tiny example: request `100m`, `averageUtilization: 70`. `100m` means `0.1` CPU, so `70` percent is about `70m`. min `2` and max `6` are sample numbers. They are not a company capacity plan.
+As a small example, a CPU request of `100m` (`0.1` CPU) with `averageUtilization: 70` sets a target of roughly `70m` per pod, bounded by `minReplicas: 2` and `maxReplicas: 6`. These are sample numbers rather than a real company capacity plan.
 
 ## How it works
 
 ### The percent is built from the request
 
-Write `resources.requests.cpu: 100m` on the pod template. The HPA compares average use with that request. When average use sits near `70m`, desired replicas stay near the current count. When use is `140m`, the HPA raises the count so the average can fall back near the target. A limit of `500m` does not change the percent. People treat the limit as the base and compute the wrong target. Say this sentence in an interview: the CPU percent is of the request, not of the limit.
+Define `resources.requests.cpu: 100m` on your pod template so the HPA has a baseline to compare against average CPU usage. When average usage sits near `70m`, the desired replica count stays steady; when usage climbs to `140m`, the HPA increases replicas so the average drops back toward the target. Even if you set `limits.cpu: 500m`, the percentage is still calculated against the request—a classic interview point to state clearly: CPU percent is based on the request, not the limit.
 
-With no request, the HPA skips the CPU metric. A Deployment could run earlier without a request. If you want autoscaling, the request is required. The request also tells the scheduler how to fit the pod. A huge request makes Pending pods on a small node, and the HPA can ask for a pod that will not schedule. A tiny request makes the percent look falsely high, because a little use already sits near `100` percent.
+Without a CPU request, the HPA skips the CPU metric altogether, even though a Deployment can run fine without requests on its own. Keep your request realistic: an overly large request can leave new pods `Pending` on smaller nodes, while a tiny request makes normal usage look artificially close to `100` percent.
 
 ### min, max, and metrics-server
 
-`minReplicas: 2` and `maxReplicas: 6` are bounds. The HPA does not go outside them. min `0` is only for a metric that can signal when zero pods exist. CPU alone needs at least one pod to measure. The sample keeps min `2` so one pod remains if another dies. That is a small sample of availability, not a company SLO.
+`minReplicas: 2` and `maxReplicas: 6` act as hard bounds that the HPA will not cross. Only set `minReplicas: 0` when using a custom or event-driven metric that still fires at zero pods, because CPU metrics require at least one running pod to measure. Our sample keeps a minimum of `2` so one pod remains available if another dies.
 
-A metrics-server, or some metrics source, has to supply the number. Without it, the status says it failed to get cpu utilization. `kubectl get hpa` shows `<unknown>` under TARGETS. Unknown means the HPA did not see a number, not that the pods are fine. Check metrics-server first, then the request. No cluster is running in this sample. The output is an example.
+A metrics provider such as `metrics-server` must supply usage numbers to the HPA. Without it, the HPA reports that it failed to get CPU utilization and `kubectl get hpa` shows `<unknown>` under `TARGETS`—which means no metric arrived, not that the pods are healthy. Check `metrics-server` first, then verify your pod's CPU request (`kubectl` is not running in this sample, so the output is an example).
 
-`scaleTargetRef` says which Deployment will scale. `apiVersion: apps/v1`, `kind: Deployment`, `name: demo-web`. A wrong name makes the HPA look for another object, and the count does not change. The HPA does not create pods itself. It writes `replicas` on the Deployment, and the Deployment controller creates the pods.
+`scaleTargetRef` points the HPA to the target Deployment (`apiVersion: apps/v1`, `kind: Deployment`, `name: demo-web`). A typo in the name leaves the count unchanged because the HPA cannot find the target. Remember that the HPA never creates pods directly—it updates `replicas` on the Deployment, and the Deployment controller creates or removes the pods.
 
 ### Up quickly, down slowly
 
-Scale up is quick so pods join under load. Scale down is slow so the count does not flap. A `behavior` block sets those delays. The sample leaves the defaults. Defaults do not mean the same seconds on every cluster version. For an interview this is enough: up fast, down slow, to stop flap.
+By default, the HPA scales up quickly so new pods handle traffic spikes, and scales down slowly so the replica count does not flap up and down. You can tune those delays with a `behavior` block, though our sample uses the cluster defaults (which vary slightly across Kubernetes versions). For interviews, remember the core idea: scale up fast, scale down slow to prevent flapping.
 
-If the file says `replicas: 2` and the HPA has set `4`, the next `kubectl apply` can bring back the file's `2`. Keep the source of truth clear. When autoscale is on, do not let the file fight the HPA. The next chapter changes the image with a rolling update. This chapter is only the count. Splitting traffic across two versions is not this file's topic.
+If your Deployment YAML specifies `replicas: 2` while the HPA has scaled it to `4`, running `kubectl apply` on that file again can reset the count back to `2`. When autoscaling is enabled, keep ownership clear so your YAML file does not fight the HPA.
 
-The HPA uses the average across pods. One pod at `100` percent and another at `40` can leave the average near `70`. One noisy pod does not double the whole Deployment until that average stays above the target. The metric covers a short window, not a one-second spike. The sample leaves `behavior` at the default, so scale down is not instant. This is not a company traffic graph.
+The HPA averages metrics across all pods in the Deployment over a short window rather than reacting to a one-second spike. If one pod sits at `100` percent and another at `40`, the average stays near `70` percent, so a single noisy pod will not double the Deployment unless the overall average stays above target. (Rolling out a new image version is covered in the next chapter; this chapter focuses purely on scaling the count.)
 
 | | CPU request | CPU limit |
 | --- | --- | --- |

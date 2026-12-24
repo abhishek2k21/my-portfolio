@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-Pod IP har nayi life pe badal jaata hai, isliye client us address pe tik nahi sakta. Service ek naam aur ek virtual IP deti hai, aur labels se ready pods chunti hai. Bina Service ke aap har naye pod ka IP config mein likhte rahoge. Interviewer `port`, `targetPort`, aur ClusterIP poochta hai. Asli job mein same namespace ka short naam kaafi hota hai, aur pod IP bookmark nahi banta.
+Pod ka IP har naye pod ke saath badal jaata hai, isliye client us address par bharosa nahi kar sakta. Service pods ko ek stable naam aur ek virtual IP deti hai, aur labels ke hisaab se ready pods chunti hai. Bina Service ke aapko har naye pod ka IP baar-baar config mein update karna padega. Interviewer aksar `port`, `targetPort`, aur `ClusterIP` ke baare mein poochta hai. Asli job mein same namespace ke andar Service ka short naam hi kaafi hota hai, aur koi bhi pod IP bookmark nahi karta.
 
 ## Definition
 
-Service pods ke saamne ek stable naam aur ek virtual IP hai. English mein is object ko Service kehte hain. Selector, jaise `app: demo-web`, un pods ko chunta hai jinpe woh label hai. Sirf ready pods endpoints mein aate hain. Client Service ke port pe baat karta hai. Woh traffic container ke `targetPort` pe jaata hai. Pod IP badalta rehta hai. Service ka naam aur ClusterIP rehte hain.
+Service (English mein **Service**) pods ke aage lagne wala ek stable naam aur virtual IP hai. `app: demo-web` jaisa selector un pods ko chunta hai jinpe woh label laga ho, aur sirf ready pods hi endpoints mein shaamil hote hain. Client Service ke `port` pe request bhejta hai aur traffic container ke `targetPort` pe jaata hai—is tarah pod IP badalte rehne par bhi Service ka naam aur ClusterIP wahi rehte hain.
 
-Chhota example: naam `demo-web`, `port: 80`, `targetPort: 8080`, selector `app: demo-web`. Client `http://demo-web` use karta hai. Pod IP config mein nahi likhta. Yeh sample hai. Yeh kisi company ka load balancer nahi hai.
+Ek chhota example dekho: naam `demo-web`, `port: 80`, `targetPort: 8080`, aur selector `app: demo-web` hone par client `http://demo-web` use karta hai aur pod IP config mein nahi likhta. Yeh sirf ek sample hai, kisi company ka load balancer nahi.
 
 ## How it works
 
 ### Port aur targetPort
 
-App container `8080` sunti hai. Service `80` dikhati hai, taaki client ko container ka port yaad na rahe. Dono same bhi ho sakte hain. Alag rakhna isliye useful hai kyunki container port badal sakta hai, client URL nahi. `port` Service ka port hai. `targetPort` container ka port hai. `targetPort` number ya named port ho sakta hai. Sample number hai.
+Maan lo app container `8080` pe listen karta hai, aur Service `80` expose karti hai taaki client ko container ka internal port yaad na rakhna pade. Dono numbers same bhi ho sakte hain, lekin alag rakhne ka fayda yeh hai ki container port badalne par bhi client ka URL nahi badalta. Yahan `port` Service ka port hai aur `targetPort` container ka port hai (yeh number ya named port ho sakta hai; sample mein number hai).
 
-Galat `targetPort` pe Service mil jaati hai, lekin pod pe koi nahi sunta. Client ko connection refused jaisa result milta hai. Pehle endpoints dekho, phir app ka listen port. `containerPort` ab bhi document hai. Asli mapping Service ke ports se banti hai. kube-proxy, ya uski jagah ka dataplane, node pe rules lagata hai taaki virtual address ready pod IPs tak pahunche.
+Agar `targetPort` galat ho to client ko Service to mil jaati hai, lekin pod pe koi us port pe sun nahi raha hota aur connection refused milta hai. Aise mein pehle endpoints dekho, phir app ka listen port check karo. `containerPort` ab bhi sirf ek note hai—asli routing Service ports se hoti hai, jahan `kube-proxy` (ya uski jagah ka dataplane) node pe rules lagata hai taaki virtual IP ready pod IPs tak pahunche.
 
 ### Endpoints aur DNS
 
-`kubectl get endpoints demo-web` ready pod IPs dikhata hai, port ke saath. Naye clusters mein EndpointSlice bhi hota hai. Idea same hai: ready addresses ki list. Pod NotReady ho to list se hat jaata hai. Traffic uspe nahi jaata. Readiness probe is list ko baad ke chapter mein control karegi. Abhi yaad rakho: Service load ready pods pe bhejti hai, saare pods pe nahi. Ek hi pod ready ho to saara traffic usi pe jaata hai. Zero ready ho to connection fail hota hai. `replicas: 3` ka matlab endpoints `3` nahi, jab tak teeno ready na hon.
+`kubectl get endpoints demo-web` ready pod IPs aur unke ports dikhata hai (naye clusters mein yahi list `EndpointSlice` mein bhi hoti hai). Jaise hi koi pod `NotReady` hota hai, woh list se hat jaata hai taaki uspe traffic na jaaye—aage ke chapter mein readiness probe is list ko control karegi. Agar sirf ek pod ready hai to saara traffic usi pe jaata hai, aur agar zero ready hain to connection fail hota hai; `replicas: 3` ka matlab tab tak teen endpoints nahi hota jab tak teeno pods ready na ho jayein.
 
-Same namespace mein short naam `demo-web` kaafi hai. Poora naam `demo-web.default.svc.cluster.local` hai. Doosre namespace se short naam nahi milta. Wahan poora naam, ya `demo-web.default`, likho. Yeh DNS cluster ke andar hai. Aapka laptop is naam ko nahi jaanta. `kubectl port-forward` local tunnel hai, production path nahi. Woh debug chapter mein aayega.
+Same namespace mein sirf short naam `demo-web` kaafi hai, jabki poora DNS naam `demo-web.default.svc.cluster.local` hota hai. Doosre namespace se short naam nahi milta, isliye wahan `demo-web.default` ya poora naam likhna padta hai. Dhyan rakho ki yeh DNS sirf cluster ke andar chalta hai—aapka laptop is naam ko resolve nahi kar sakta, aur `kubectl port-forward` production path nahi balki ek local debug tunnel hai (jise hum debug chapter mein dekhenge).
 
-`publishNotReadyAddresses: true` NotReady pods ko bhi list mein rakhta hai. Sample ise nahi likhta. Roz ke HTTP app ko sirf ready pods chahiye. Galat selector empty endpoints deta hai. Yeh Service ke missing hone jaisa nahi. Object maujood hai, backends nahi. Label `app: demo-web` Deployment template se match hona chahiye.
+`publishNotReadyAddresses: true` set karne par `NotReady` pods bhi list mein rehte hain, lekin sample mein yeh nahi hai kyunki aam HTTP apps ko sirf ready pods pe traffic chahiye. Agar selector mein typo ho to Service object to ban jaata hai, par endpoints khaali rehte hain kyunki `app: demo-web` Deployment ke template labels se match hona zaroori hai.
 
 ### ClusterIP, NodePort, aur LoadBalancer
 
-`type` na likho to ClusterIP banta hai. ClusterIP sirf cluster ke andar ka virtual address hai. Pods isi se ek doosre ko bulati hain. Sample yahi rakhta hai. External IP invent mat karo. `kubectl get svc` jo CLUSTER-IP dikhata hai, woh cluster ne diya hua sample shape hai, kisi company ka public address nahi.
+Agar aap `type` na likho to default `ClusterIP` banta hai, jo sirf cluster ke andar pod-to-pod baat karne ke liye virtual IP deta hai. Sample yahi type use karta hai, aur `kubectl get svc` mein dikhne wala `CLUSTER-IP` cluster ka diya hua ek sample address hai, kisi company ka public IP nahi.
 
-NodePort har node pe ek high port kholta hai, range aksar `30000` se `32767`. Andar ek ClusterIP bhi rehta hai. `nodePort: 30080` pin hai. Field chhodo to cluster port chunta hai. Yeh lab ke liye hai, jab aap node ka IP aur woh port browser se kholna chaaho. Production mein har node pe extra port kholna aksar galat hota hai. Jo service private rehni chahiye, use NodePort mat do.
+`NodePort` har node pe ek high port (aksar `30000` se `32767` ke beech) kholta hai, aur uske peeche ek `ClusterIP` bhi rehta hai. Aap `nodePort: 30080` se port pin kar sakte ho ya field chhod kar cluster ko chunne de sakte ho. Yeh lab mein browser se node IP aur port kholne ke liye kaam aata hai, lekin production mein private services pe har node pe extra port kholna galat hota hai.
 
-LoadBalancer cloud se bahar ka address maangta hai. Laptop pe provider na ho to EXTERNAL-IP Pending rehta hai. Woh error ki tarah mat padho jab cloud controller hai hi nahi. Headless Service `clusterIP: None` likhti hai. Virtual IP nahi milta. DNS seedha pod IPs deta hai. Kuch stateful apps yeh chahti hain. Sample ClusterIP hai, kyunki `demo-web` ko ek address chahiye. `None` jaan bujh kar likho, typo se nahi.
+`LoadBalancer` cloud provider se cluster ke bahar ka address maangta hai, isliye bina cloud controller wale laptop pe `EXTERNAL-IP` `Pending` rehta hai—ise error mat samjho. Headless Service mein `clusterIP: None` likha jaata hai jisse virtual IP nahi banta aur DNS seedha pod IPs deta hai, jiski zaroorat kuch stateful apps ko hoti hai. Sample mein `ClusterIP` hai kyunki `demo-web` ko ek stable address chahiye.
 
 | | ClusterIP | NodePort |
 | --- | --- | --- |

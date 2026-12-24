@@ -10,35 +10,35 @@ template: concept
 
 ## Why it matters
 
-In Java Core, `run` printed the caller's name and `start` printed the new thread's name. Here that same split is a boolean, so the line does not depend on a generated name. The task and the worker are different objects. A direct `run` does not build a schedule. Without `join`, the next line races the worker's write. An interviewer wants `start`, `run`, and `join` as three separate calls. Where you'll see this in a real job, the request's work sits in a task object, and the thread that runs it can change later.
+In Java Core, `run()` printed the caller's name and `start()` printed the new thread's name. Here that same split produces a boolean so the output does not depend on a generated thread name. The task and the worker are separate objects: calling `run()` directly does not schedule a thread, and without `join()` the next line races against the worker's write. Interviewers expect you to explain `start()`, `run()`, and `join()` as three distinct calls. Where you'll see this in a real job: a request's work lives inside a task object, so you can change which thread or pool runs it later without rewriting the task.
 
 ## Definition
 
-A `Runnable` is the work. It has a `run` method and no result. A `Thread` is the worker that can run that work. In English those are the task and the worker. `new Thread(task)` only builds an object. The work does not run yet. `worker.run()` calls the task on the same thread that wrote `run`. `worker.start()` asks the scheduler for a new thread and runs that task there. `worker.join()` holds the caller until the worker has finished. Tiny example: the first call records `true` on the caller, and the call after `start` records `false`.
+A `Runnable` represents the work—it has a `run()` method and returns no value—while a `Thread` is the worker that executes that work. In English, these two roles are the **task** and the **worker**. Calling `new Thread(task)` only constructs an object; nothing runs yet. Calling `worker.run()` executes the task on the same thread that made the call, whereas `worker.start()` asks the scheduler for a new thread and runs the task there. Calling `worker.join()` pauses the caller until the worker finishes. For example, `worker.run()` records `true` for running on the caller thread, while `worker.start()` records `false`.
 
 ## How it works
 
 ### The object comes first, the schedule comes after
 
-The `Thread` constructor stores the task. The state stays `NEW`. In that state the task has not run. `start` moves the state forward and asks the runtime for a thread. A second `start` throws `IllegalThreadStateException`, because a thread is started once. After it finishes, the state is `TERMINATED`. That same object cannot start again. A second run needs a new `Thread`. These samples do not call `start` twice, so the exception is not printed here.
+The `Thread` constructor stores the task and leaves the thread in the `NEW` state, meaning nothing has run yet. Calling `start()` advances the state and asks the runtime for a new thread. A second call to `start()` throws `IllegalThreadStateException` because a `Thread` can only be started once; once it finishes, it enters `TERMINATED` and cannot be restarted, so running the task again requires a new `Thread` object.
 
-`Thread` itself implements `Runnable`. That is why a `Thread` has a `run` method. That method calls the task stored inside. If you call `run` yourself, it is an ordinary method call. The call stack stays the caller's stack. No new thread appears. In Java Core the name was `main` for that reason. Here `Thread.currentThread() == caller` is `true`. After `start` the same comparison is `false`, because the task ran on the other thread. The samples do not print the name. The comparison is the same on every run.
+Because `Thread` itself implements `Runnable`, it has a `run()` method that delegates to the stored task. If you call `run()` directly, it behaves like an ordinary method call on the caller's stack and no new thread is created. That is why `Thread.currentThread() == caller` evaluates to `true` after `worker.run()`, and `false` after `worker.start()` runs the lambda on the new thread. Comparing thread references instead of printing thread names keeps the output identical on every run.
 
-Writes the caller made before `start` happen-before the new thread's first action. A task can see fields that were set before `start`. The scheduler does not promise the instant the thread will run. Do not assume, in the next line after `start`, that the task has already written.
+Any writes the caller performs before `start()` happen-before the new thread's first action, so the task can safely read fields initialized before `start()`. However, the scheduler does not guarantee the exact moment the new thread will begin running, so never assume on the very next line after `start()` that the task has already written its result.
 
 ### join is the wait that keeps the print stable
 
-`join` returns when the worker's `run` has returned, or the worker has died from an exception. Every action in the worker happens-before that return. `JoinSequence` depends on this. The worker appends `saved`. `main` appends ` sent` only after `join`. `StringBuilder` is not safe for overlapping calls. Here the two appends do not overlap, because the second append is after `join`. Move that append above `join` and the promise of `saved sent` can break. Sometimes `sent` could land first, and sometimes the builder could break in the middle. The sample does not run that order.
+`join()` returns only after the worker's `run()` method returns or the worker terminates with an exception, and every action inside the worker happens-before `join()` returns. `JoinSequence` relies on this guarantee: the worker appends `"saved"`, and `main` appends `" sent"` only after `join()` completes. Because `StringBuilder` is not safe for concurrent calls, moving that second append above `join()` would break the guarantee of `"saved sent"`—sometimes `"sent"` could arrive first, or the builder could corrupt mid-write.
 
-`join()` waits with no time limit. The form with a timeout asks for milliseconds. This chapter does not use it, because the output must not depend on a clock. The worker finishes, then the line is built. `join` can throw `InterruptedException`. `main` says `throws Exception`, so the sample does not catch it.
+A bare `join()` waits without a time limit, while the overload with a timeout takes milliseconds (avoided here so output never depends on a clock). Because `join()` can throw `InterruptedException`, `main` declares `throws Exception` to keep the example concise.
 
-An exception inside the task does not arrive on `main` as an ordinary throw. The worker thread ends. `join` still returns. The exception object is not in the caller's hands. A result that comes back with its exception is the pool's `Future`. That belongs to a later chapter. Here `join` is the wait for the end, not a box for the result.
+An uncaught exception inside the worker's task does not propagate to `main` as a normal throw: the worker thread ends, `join()` still returns, and the caller does not receive the exception object. Returning a result together with any thrown exception is what `Future` does in a thread pool, which you will see in a later chapter.
 
 ### A daemon does not keep the process alive
 
-`setDaemon(true)` is called before `start`. A daemon thread does not keep the JVM alive. When only daemon threads remain, the process can exit, even if their `run` is in the middle. A non-daemon thread holds the process until it finishes. These samples are not daemons. They are joined, so `main` does not move on before the work is done. A daemon fits a hidden logger, not the answer to a request. The worker for a request should stay non-daemon, or you should take its answer with `join`.
+Calling `setDaemon(true)` before `start()` marks a thread as a daemon, which means it will not keep the JVM alive on its own. When only daemon threads remain, the process can exit immediately even if those threads are halfway through `run()`. Non-daemon threads keep the JVM running until they finish. The workers in these examples are non-daemon and joined so `main` waits for their work; a daemon fits background tasks like a silent logger, not a request worker whose answer you need.
 
-Do not subclass `Thread` when the work is only `run`. A `Runnable` is a separate object. Later you can hand that same task to another worker. The worker changes, the work's code does not. A lambda is a `Runnable` when there is one method. `run` is that method. The first program uses a lambda for that reason.
+Avoid subclassing `Thread` when all you need is to define `run()`. Keeping `Runnable` as a separate task object lets you pass the same work to a different worker or pool later without touching the task's code. Because `Runnable` has a single abstract method (`run`), a lambda works directly as a `Runnable`, which is why the first example uses one.
 
 | | run | start | join |
 | --- | --- | --- | --- |

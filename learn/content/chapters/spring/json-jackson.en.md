@@ -10,31 +10,29 @@ code: java
 
 ## Why it matters
 
-A posted string Meera has no fee. The caller needs the name and the fee, and the caller is not going to send Java. Interviewers want a record, `Content-Type: application/json`, and the exact text Jackson writes. Where you'll see this in a real job: GET `/card` returns `{"name":"Meera","fee":40}`, and a POST of that same text comes back unchanged.
+A posted string like `Meera` carries no fee—the caller needs both the name and the fee, and it is not going to send raw Java objects over the wire. Interviewers expect you to know records, `Content-Type: application/json`, and the exact JSON text Jackson produces. Where you'll see this in a real job: GET `/card` returns `{"name":"Meera","fee":40}`, and POSTing that same JSON comes back unchanged.
 
 ## Definition
 
-JSON is text that stores objects and lists. An object sits in curly braces, with a name and a value. A list sits in square brackets. Jackson is the library that turns JSON into Java objects and back. Boot uses Jackson to write a record as that text. The record's component order is the field order. A timestamp is not added unless you put one on the type.
+JSON is a text format for objects and lists: an object sits in curly braces with quoted field names and values, while a list sits in square brackets. Jackson is the library Boot uses to convert between Java objects and JSON text, writing a record's fields in the exact order of its components without adding any timestamp unless you put one on the type.
 
-JSON is not the student. It is text. The Java object is separate. Jackson converts between the two.
-
-Tiny example: `new Card("Meera", 40)` as a GET body is `{"name":"Meera","fee":40}`.
+Tiny example: returning `new Card("Meera", 40)` from a GET produces the body `{"name":"Meera","fee":40}`.
 
 ## How it works
 
 ### Out and back
 
-`Card` is a record with `name` and `fee`. `CardJson` returns `new Card("Meera", 40)` from `@GetMapping("/card")`. The class is a `@RestController`. Boot does not write the word Card. It asks Jackson. Jackson writes the components in order. Names go in quotes. Numbers stay bare. The body is exactly `{"name":"Meera","fee":40}`. The sample does not depend on a space Jackson does not write. This Boot version writes no extra spaces.
+`Card` is a record with `name` and `fee`, and `CardJson` returns `new Card("Meera", 40)` from `@GetMapping("/card")`. Because the class is a `@RestController`, Boot hands the record to Jackson, which writes the components in order with quoted names and bare numbers—producing `{"name":"Meera","fee":40}` with no extra spaces.
 
-`CardEcho` accepts `@RequestBody Card` on POST. The client sends that same JSON and sets `Content-Type` to `application/json`. Without that header, Boot does not treat the bytes as JSON. Jackson builds a `Card`. The method returns the record. The body is the same text. The round trip is the proof the names match. A field spelled `Name` in the JSON does not fill `name`. The sample uses the record's names.
+`CardEcho` accepts `@RequestBody Card` on POST, where the client sends that same JSON with `Content-Type` set to `application/json`. Without that header, Boot does not treat the incoming bytes as JSON. Jackson builds a `Card` and the method returns it, producing the exact same text on the way out—proving the field names match (whereas a field spelled `Name` in the JSON would not populate `name`).
 
-Unknown properties are ignored by Boot's Jackson default. A JSON object with an extra `"note":"x"` still becomes a card. That is convenient. It is also how a typo hides. This chapter's programs send only the two fields. The output does not depend on that default. Failing on unknown fields later is a setting. It is not this lesson.
+By default in Boot, Jackson ignores unknown JSON properties, so an object with an extra `"note":"x"` still builds a `Card`. While convenient, that default can hide typos; these samples send only the two expected fields, and failing on unknown fields is a setting you can enable later.
 
 ### Not a Map
 
-A `Map` would also become JSON. The key order is not a promise you should lock a test to. A record's order is the order of the components. That is why the sample uses a record. It is the same record idea you met in Java Core. Do not add a `createdAt` field. The clock changes every run.
+A `Map` can also serialize to JSON, but its key order is not guaranteed—so locking a test to a `Map`'s string output is fragile. A record's field order matches its component declaration (using the same record feature you learned in Java Core), and leaving out a `createdAt` field keeps the output deterministic across runs.
 
-The status is still 200, because these methods return the record normally. `ResponseEntity` can wrap a record when you need 201. The capstone will. This chapter prints the body only. The lesson is the text.
+The status remains `200` because these methods return the record directly (`ResponseEntity` can wrap a record when you need `201`, which the capstone will do).
 
 | | record | Map | raw String |
 | --- | --- | --- | --- |
@@ -44,7 +42,7 @@ The status is still 200, because these methods return the record normally. `Resp
 | Performance or memory | One small object | One map, order not a contract | No parse |
 | Common pitfall | A timestamp field | Printing the map and expecting key order | Calling it JSON when it has no braces |
 
-Which one should you pick? A card is a record. Send `application/json`. Read the body back as the same record. Leave a map for a case with no stable shape. Leave a raw string for the chapters you already finished.
+Which one should you pick? Model a card as a record, send `Content-Type: application/json`, and read the body back into the same record—saving `Map` for unstructured bags and raw `String` for plain-text responses.
 
 ## Example
 

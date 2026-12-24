@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-If the pod is Pending and you jump to `exec`, the command fails, because the container does not exist yet. The debug order is short: context, `get`, `describe`, logs, then previous logs. Skip the order and you read an empty current log and miss the crash line from the last instance. An interviewer asks about events, `--previous`, and RBAC. Where you'll see this in a real job is Forbidden meaning a missing permission, not the wrong cluster by itself, and a Secret YAML that never goes into chat.
+If a pod is stuck in `Pending` and you jump straight to `kubectl exec`, the command fails because the container does not even exist yet. Effective debugging follows a short, fixed order: context, `get`, `describe`, `logs`, and then `logs --previous`. Skipping that order often leaves you staring at an empty current log while missing the crash line from the previous container instance. Interviewers ask about `describe` events, `--previous`, and RBAC. In a real job, `Forbidden` points to a missing permission rather than just the wrong cluster, and you never paste Secret YAML into chat.
 
 ## Definition
 
-kubectl debugging is a fixed order that shows why a pod is not serving. These commands are the English name of that debug. First `current-context` and the namespace. Then the status word from `get pods`. Then events from `describe`. Then `logs`, and `logs --previous` on CrashLoop. `exec` only when the pod is Running. `port-forward` is a local tunnel. `auth can-i` when the API says Forbidden.
+**`kubectl` debugging** is a step-by-step workflow for finding out why a pod is not serving traffic. First verify `current-context` and the namespace, then check the status in `get pods`, inspect events in `describe`, and read `logs` (or `logs --previous` for a crash loop). Only use `exec` when the pod is `Running`, use `port-forward` as a temporary local tunnel, and run `auth can-i` whenever the API returns `Forbidden`.
 
-A tiny example: the first warning in `kubectl describe pod demo-web` events is the reason. The sample pod is `demo-web`. This is not a company incident dump.
+As a small example, the first warning in `kubectl describe pod demo-web` events usually reveals the root cause (`demo-web` here is just a sample pod, not a real company incident).
 
 ## How it works
 
 ### Context, then the status word
 
-`kubectl config current-context` prints the cluster in one line. On the wrong cluster you think the pod is missing, and it is somewhere else. `kubectl config set-context --current --namespace=default` sets the room so you do not pass `-n` on every command. A wrong default namespace also hides pods. `get ns` shows the list. Do not guess a company namespace. The sample is `default`.
+`kubectl config current-context` prints your active cluster in one line—on the wrong cluster, you might think a pod was deleted when it is simply elsewhere. Running `kubectl config set-context --current --namespace=default` sets your active namespace so you do not have to pass `-n` on every command (you can list namespaces with `get ns`, and our sample uses `default`).
 
-`kubectl get pods` gives the status word. Pending means scheduling or resources. ContainerCreating means pull or start. ImagePullBackOff means the image was not found. CrashLoopBackOff means the process starts and dies. Running with READY `0/1` is a probe. Running `1/1` with a failing client means look next at the Service or the Ingress. The next command depends on the status. Do not run `exec` on all of them.
+`kubectl get pods` gives you the status word that decides your next step: `Pending` points to scheduling or resource room, `ContainerCreating` means image pull or startup is in progress, `ImagePullBackOff` means the image could not be fetched, and `CrashLoopBackOff` means the process starts and exits repeatedly. Seeing `Running` with `READY 0/1` points to a readiness probe failure, while `1/1` with a failing client points to the Service or Ingress. Pick your next command based on the status instead of running `exec` on everything.
 
 ### Events, logs, and previous
 
-`describe` writes events at the bottom: FailedScheduling, Failed, Pulled, Started. Read them in time order. The first warning is often the real reason, not always the last line. `insufficient cpu` means the request did not fit on a node. Under ImagePullBackOff you see the registry or the tag. `get` only says the status word. The reason is in the events.
+`kubectl describe` lists events at the bottom (`FailedScheduling`, `Failed`, `Pulled`, `Started`) in chronological order, and the first warning is often the real root cause rather than the last line. For example, `insufficient cpu` means the pod's request did not fit on any node, while under `ImagePullBackOff` you will see the exact registry or tag error that `get pods` hides.
 
-`kubectl logs deploy/demo-web` is the current container stdout. The Deployment name can pick the latest pod. In CrashLoop the current log can be short or empty, because the new container just started and the old one already died. `kubectl logs POD --previous` is the stdout of the previous container instance. That is where the crash line is. `--previous` fails when there has been no restart. Read the RESTARTS column first.
+`kubectl logs deploy/demo-web` prints the current container's stdout (targeting the Deployment picks one of its pods). During a `CrashLoopBackOff`, the current log is often empty or tiny because the new container just started while the crashed one already died—use `kubectl logs POD --previous` to read stdout from the last dead instance where the crash message lives. Always check the `RESTARTS` column first, because `--previous` fails when restarts are `0`.
 
-`exec` works when the container is Running. During CrashLoop, exec often fails. `kubectl exec -it POD -- sh` asks for a shell. If the image has no `sh`, the command is missing. One command is enough for debug. A full shell is not required. Do not print Secret env from `exec`.
+`kubectl exec -it POD -- sh` only works while the container is `Running` and fails during a crash loop. If the image has no `sh`, run a single specific command instead—a full interactive shell is not required, and never print Secret environment variables via `exec`.
 
 ### port-forward and RBAC
 
-`kubectl port-forward svc/demo-web 8080:80` joins laptop port `8080` to the Service port `80`. This is not an Ingress. It is your local tunnel. When you stop it, the URL dies. A production client does not arrive on this path. The tunnel is useful when cluster DNS is not on the laptop and you want to see `/ready`.
+`kubectl port-forward svc/demo-web 8080:80` forwards your laptop's port `8080` to the Service's port `80`. This is a temporary local tunnel rather than an Ingress—as soon as you stop it, the URL disappears, and production clients never use this path. It is mainly useful when cluster DNS is unreachable from your laptop and you want to test `/ready`.
 
-`kubectl auth can-i get pods` returns `yes` or `no`. When the API says Forbidden, run this first. `no` means the role does not have that verb. The wrong context can feel like Forbidden too, so read the context first. The sample Role `pod-reader` allows only `get` and `list`, on pods and `pods/log`. `delete` is not in this role. This is not a company policy.
+When the API returns `Forbidden`, run `kubectl auth can-i get pods` first to see `yes` or `no` (`no` means your role lacks that verb, though you should still verify `current-context` first). In our sample, the `pod-reader` Role allows only `get` and `list` on `pods` and `pods/log`, so `delete` is not permitted.
 
-Do not run `get secret -o yaml` while debugging. `describe` can hide the data, and `get -o yaml` returns the base64 value. Do not hunt for a token in logs or send it to chat. kubectl is not running in this sample. The output is an example.
+Never run `kubectl get secret -o yaml` while debugging: unlike `describe`, `get -o yaml` prints the raw base64 values, which you should never hunt for in logs or paste into chat (`kubectl` is not running live in this sample, so the outputs below are examples).
 
 | | logs | logs --previous |
 | --- | --- | --- |

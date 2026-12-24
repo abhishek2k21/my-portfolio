@@ -10,29 +10,29 @@ code: java
 
 ## Why it matters
 
-A fee hardcoded as 40 is wrong the day the lab price is 50. Recompiling to change a number is how a small library ships the wrong price. An interviewer wants profiles, and wants the environment to override a file. Where you'll see this in a real job: the same desk class charges 40 under the profile named mess and 50 under the profile named lab, with one class.
+A fee hardcoded as 40 breaks the day the lab starts charging 50, and recompiling just to change a number is how a small library ships the wrong price. Interviewers ask about profiles and expect you to know that environment settings override files. Where you'll see this in a real job: the exact same desk class charges 40 under the `mess` profile and 50 under the `lab` profile, with one compiled jar.
 
 ## Definition
 
-A profile is a named set of beans or settings. `spring.profiles.active` chooses the set. `@Profile("mess")` marks a bean that exists only when mess is active. A bean is one object the framework manages. A properties file holds values Boot reads at startup. An environment value can override the file. Override means the later value replaces the earlier one.
+A profile is a named set of beans or settings that `spring.profiles.active` turns on, so `@Profile("mess")` marks a bean that exists only when `mess` is active. A properties file holds values Boot reads at startup, and an environment value can override it—meaning the later value replaces the earlier one.
 
-Tiny example: with mess active, the price bean answers 40. With lab active, it answers 50.
+Tiny example: with `mess` active, the price bean answers 40; with `lab` active, it answers 50.
 
 ## How it works
 
 ### One class, two beans
 
-`Price` is a plain class with a final rupee field. It carries no `@Component`. A component marker would ask the scan to build a `Price`, and the profile methods would build more. `getBean(Price.class)` would see more than one, and the call would fail. The `Price` constructor needs an `int`, so a no-argument component could not be built either. `PriceConfig` is a `@Configuration`. A configuration class is a class where you declare beans from methods. It holds two `@Bean` methods. `@Bean` means the method returns an object and the context stores it. `mess()` is `@Profile("mess")` and returns `new Price(40)`. `lab()` is `@Profile("lab")` and returns `new Price(50)`. Only the method whose profile is active runs. The other method is skipped. One `Price` exists.
+`Price` is a plain class with a `final` rupee field and no `@Component` annotation. Adding `@Component` would ask the component scan to build a `Price` on its own while the profile methods also build one, leaving `getBean(Price.class)` with more than one match and failing startup; besides, `Price`'s constructor requires an `int`, so a no-argument component could not be built anyway. Instead, `PriceConfig` is marked `@Configuration`—a class where you declare beans using `@Bean` methods whose return values the context stores. `mess()` is marked `@Profile("mess")` and returns `new Price(40)`, while `lab()` is marked `@Profile("lab")` and returns `new Price(50)`. Only the method matching the active profile runs and the other is skipped, so only one `Price` exists.
 
-`MessFee` sets `spring.profiles.active` to `mess` before `run`. The context builds the mess bean. `getBean(Price.class).rupees()` prints 40. `LabFee` sets the profile to `lab` and prints 50. The quiet properties are the same ones from the context chapter, so the banner stays off the number. `web-application-type` is `none` because this chapter does not listen on a port.
+`MessFee` sets `spring.profiles.active` to `mess` before `run`, so the context builds the mess bean and `getBean(Price.class).rupees()` prints 40; `LabFee` sets it to `lab` and prints 50. The quiet properties match the context chapter so the banner stays off the number, and `web-application-type` stays `none` because this chapter does not listen on a port.
 
-The profile is a setting. You can also put `spring.profiles.active=mess` in `application.properties`. A system property, which is how these programs set it with `System.setProperty`, overrides the file. An environment variable of the same name overrides both. An environment variable is a setting outside the process, on the machine. That order is the point of config. The jar stays the same. The machine decides mess or lab. Leave a password out of the file you commit. The sample prices are teaching numbers. A database password belongs in the environment.
+Because a profile is just a configuration setting, you can also put `spring.profiles.active=mess` in `application.properties`. A system property (set here with `System.setProperty`) overrides that file, and an environment variable—a setting on the machine outside the process—overrides both. That precedence order is the whole point of external config: the jar stays identical while the machine decides `mess` or `lab`. Keep real secrets like database passwords in the environment rather than committing them to files (the sample prices here are just teaching numbers).
 
 ### Properties and YAML
 
-`application.properties` is lines of `key=value`. `application.yml` is the same map. A map is a name paired with a value. Properties use dots. YAML uses indentation, the spaces at the start of a line. `fee.rupees=40` in properties is `fee:` then `rupees: 40` in YAML. Boot binds either file. Bind means it connects a value in the file to a setting in the program. This course's project file only turns the banner and the logs off. The prices in the programs live in `@Bean` methods so the profile difference is visible in Java. A number hidden in a file is easy to skip. A later service can move 40 into `application-mess.properties` as `fee.rupees=40` and read it with `@Value("${fee.rupees}")`. That annotation is the same idea as the constructor. The number arrives from outside. This chapter shows the profile switch. That is the part that decides which bean exists.
+`application.properties` uses lines of `key=value` with dots, whereas `application.yml` writes the same key-value map using indentation (spaces at the start of a line)—so `fee.rupees=40` in properties becomes `fee:` followed by `rupees: 40` in YAML. Boot binds either format by connecting file values to settings in your program. Here, the course's project file only turns off the banner and logs, while the prices live in `@Bean` methods so the profile switch is obvious in Java rather than hidden in a file. Later services can move 40 into `application-mess.properties` as `fee.rupees=40` and read it with `@Value("${fee.rupees}")`, which follows the same idea of passing values in from outside.
 
-`@Profile` on a `@Configuration` class turns the whole class off when the profile does not match. `@Profile` on one `@Bean` method is narrower. Only that method is skipped. The programs use the method form so both prices sit in one class and you can see the pair. Activating both profiles creates both beans. `getBean(Price.class)` then has two matches, and the lookup fails. These programs activate one.
+Placing `@Profile` on a `@Configuration` class disables the entire class when the profile does not match, whereas placing it on a single `@Bean` method is narrower and skips only that method. These programs use the method form so both prices sit side by side in one class. Activating both profiles at once would create both beans and cause `getBean(Price.class)` to fail with two matches, so each program activates only one.
 
 | | application.properties | application.yml | profile |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ The profile is a setting. You can also put `spring.profiles.active=mess` in `app
 | Performance or memory | Read once at startup | Read once at startup | Beans that do not match are not created |
 | Common pitfall | A secret committed in the file | A tab where a space was required | Two beans of one type both active |
 
-Which one should you pick? Keep the shape of the setting in properties or YAML, whichever the team already reads. Use a profile when a whole bean should exist or not. Put anything you would leave out of a lesson print into the environment, above the file. Keep one `Price` class for the lab. Change the active profile.
+Which one should you pick? Keep your settings in properties or YAML—whichever format your team already uses—and use `@Profile` whenever an entire bean should exist only in one environment. Put secrets in environment variables above the file, and keep one `Price` class while switching only the active profile.
 
 ## Example
 

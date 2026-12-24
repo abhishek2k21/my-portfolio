@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-`synchronized` poora block ek thread ko deta hai. Kabhi kaam sirf ek number ka update hota hai, aur uske liye monitor bhaari padta hai. `AtomicInteger` wahi read, add, aur write ek step mein karta hai. Interviewer `volatile` ko isse mix karta hai, kyunki dono latest value ki baat karte hain. Asli job mein do requests ek counter badhti hain, aur `volatile` wala `++` ek request ki likhai kho sakta hai.
+`synchronized` poora block ek waqt par ek thread ko deta hai, jo sirf ek number update karne ke liye zaroorat se zyada bhaari pad sakta hai. `AtomicInteger` wahi read, add, aur write bina monitor lock ke ek atomic step mein karta hai. Interviewer aksar isko `volatile` se mix karke poochta hai kyunki dono latest value dikhane ki baat karte hain. Asli job mein jab do requests ek shared counter badhati hain, to `volatile` par likha `++` ek request ka update kho sakta hai.
 
 ## Definition
 
-Atomic update ka matlab hai ek variable ka naya value ya to poora lag jaye, ya lage hi nahi. Beech ka aadha update kisi ko na dikhe. English mein is step ko compare-and-set kehte hain. `AtomicInteger` ek `int` rakhta hai aur use isi step se badalta hai. `addAndGet(50)` tab tak try karta hai jab tak dekhi hui value us value plus `50` se replace na ho. Chhota example: value `100` ho chuki ho aur agli call `0` expect kare, to call `false` deti hai aur `100` wahi rehta hai.
+**Atomic update** ka matlab hai kisi variable ki nayi value ya to poori tarah update ho jaye, ya bilkul na ho—beech ka aadha-adhoora state kabhi dikhai na de. English mein is step ko **compare-and-set (CAS)** kehte hain. `AtomicInteger` ek `int` rakhta hai aur use isi step se badalta hai: `addAndGet(50)` tab tak retry karta hai jab tak woh dekhi hui value ko `value + 50` se replace na kar de. Chhota example: agar value pehle se `100` ho aur `compareAndSet(0, 50)` abhi bhi `0` expect kare, to call `false` return karti hai aur `100` waisa hi rehta hai.
 
 ## How it works
 
 ### addAndGet andar loop hai
 
-`addAndGet` aapko ek call dikhta hai. Andar woh current value padhta hai, usme delta jodta hai, aur `compareAndSet` se purani value ko nayi se badalne ki koshish karta hai. `compareAndSet` tabhi likhta hai jab slot ab bhi wahi ho jo abhi padha tha. Do threads dono `0` dekhen to sirf ek swap `50` likhta hai. Doosra swap fail hota hai, nayi value `50` padhta hai, aur `100` likh kar jeet jata hai. Isliye `AtomicAdds` ka total order pe depend nahi karta. Dono `join` print se pehle hain, isliye `get()` `100` dekhta hai. Bina `join` ke print `0` ya `50` dekh sakta hai, chahe atomic call khud sahi ho.
+`addAndGet()` bahar se ek call dikhta hai, lekin andar ek loop chalata hai: woh current value padhta hai, usme delta jodta hai, aur `compareAndSet` se purani value ko nayi se badalne ki koshish karta hai. `compareAndSet` tabhi likhta hai jab slot mein abhi bhi wahi value ho jo abhi padhi gayi thi. Agar do threads dono `0` dekhein, to sirf ek swap `50` likh paayega; doosra swap fail hoga, nayi value `50` padhega, aur retry mein `100` likh kar jeet jaayega. Isi liye `AtomicAdds` ka total thread order par depend nahi karta, halanki `main` ko phir bhi dono `join()` ke baad hi `get()` print karna hota hai taaki print jaldi chalkar `0` ya `50` na dekh le.
 
-Fail hona crash nahi hai. `false` ka matlab kisi aur ne value badal di, aur aapki nayi value store nahi hui. Retry nayi value padh kar dubara try karta hai. `addAndGet` yeh retry khud karta hai. `CasScore` retry nahi karta. Woh fail dikhata hai: pehli call `0` ko `100` banati hai aur `true` deti hai. Doosri call phir `0` expect karti hai, slot `100` hai, `false` aata hai, aur `get()` `100` hi deta hai. Failed call ne `50` nahi likha.
+`compareAndSet` se `false` aana koi error ya crash nahi hai—iska matlab bas itna hai ki kisi aur ne beech mein value badal di, isliye aapki nayi value store nahi hui. `addAndGet` yeh retry khud sambhalta hai, jabki `CasScore` retry nahi karta taaki failure saaf dikhe: pehli call `0` ko `100` bana kar `true` deti hai, aur doosri call phir `0` expect karti hai jabki slot `100` ho chuka hai, isliye `false` aata hai aur `get()` `100` hi rehta hai (failed call `50` nahi likhti).
 
 ### volatile latest value dikhata hai, increment nahi bachata
 
-`volatile` likhai usi variable ki baad wali `volatile` padhai se pehle happen-before hoti hai. Writer `ready = true` kare, reader baad mein `ready` padhe, to use `true` dikhe, aur us likhai se pehle ki writes bhi dikhein jab reader ne volatile read ke baad unhe padha. Yeh publication hai. Yeh compound increment nahi hai.
+Ek `volatile` write usi variable ki baad wali `volatile` read se pehle happen-before hoti hai. Agar writer `ready = true` set kare aur reader baad mein `ready` padhe, to reader ko `true` dikhega aur us `volatile` write se pehle ki saari writes bhi visible ho jaayengi. Yeh visibility (publication) ki guarantee hai, compound increment ki nahi.
 
-`volatile int score; score++` phir bhi load, add, aur store hai. Do threads dono `0` load kar sakti hain aur dono `1` store kar sakti hain. `volatile` store ko phatne se nahi bachata, aur do stores ko ek kahani bhi nahi banata. Atomic class isi compound step ke liye hai. Flag jo sirf ek thread likhe aur doosri padhe, `volatile` uske liye kaafi ho sakta hai. Counter jo kai threads badlen, `AtomicInteger` chahiye.
+`volatile int score; score++` ab bhi load, add, aur store teen steps mein hi toot-ta hai. Do threads ek saath `0` load karke dono `1` store kar sakti hain, aur `volatile` ek store ko doosre se overwrite hone se nahi bachata. Isliye aisa flag jise ek thread likhe aur baaki padhein `volatile` ho sakta hai, lekin agar kai threads ek counter ko badhati hain to `AtomicInteger` chahiye.
 
 ### Ek variable, ek kahani
 
-Do alag `AtomicInteger` mil kar ek atomic action nahi bante. Price badal kar phir quantity badalna beech mein dikh sakta hai. Dono ko ek saath badalna ho to ek object banao jisme dono numbers hon, aur us object ka reference ek `AtomicReference` se swap karo. Yeh chapter woh doosra class chalaata nahi. Yahan yaad itna hai ki atomic boundary ek variable hai.
+Do alag `AtomicInteger` objects mil kar ek atomic transaction nahi bante: pehle price aur phir quantity badalne ke beech ka state doosri thread ko dikh sakta hai. Agar dono numbers ko ek saath atomic roop se badalna ho, to dono ko ek object mein rakh kar uska reference ek `AtomicReference` se swap karna padta hai (yeh chapter us class ko run nahi karta; yahan mukhya baat yeh hai ki atomic boundary ek single variable par hoti hai).
 
-`get()` latest value deta hai. `addAndGet` nayi value return bhi karta hai. Sample return ko chhod kar `join` ke baad `get` print karta hai, taaki dono threads ki likhai shamil ho. Ek thread ka return sirf uski increment hai, total nahi. `compareAndSet(expect, update)` expect match pe `true` aur update store karta hai. Match na ho to `false`, aur slot nahi badalta.
+`get()` latest value deta hai, aur `addAndGet()` us thread ke increment ke baad ki nayi value return karta hai. Sample har thread ke return ko ignore karke dono `join()` ke baad `get()` print karta hai taaki dono updates jud kar `100` dikhein. `compareAndSet(expect, update)` tab `true` dekar `update` store karta hai jab current value `expect` se match kare; match na hone par `false` deta hai aur slot waisa hi rehta hai.
 
 | | volatile | AtomicInteger |
 | --- | --- | --- |

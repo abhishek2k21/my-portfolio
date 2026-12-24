@@ -10,33 +10,29 @@ code: java
 
 ## Why it matters
 
-Khali naam wala card save nahi hona chahiye. Method phir bhi chale to store khali rakh leti hai, aur bug baad mein dikhta hai. Interviewer `@Valid`, `@NotBlank`, aur status 400 chahta hai. Asli job mein: khali naam 400 se reject hota hai, aur Meera fee 40 ke saath 200 se accept hoti hai, kisi custom error text se pehle.
+Khali naam wala card save nahi hona chahiye—agar method phir bhi chal jaaye to store khali entry rakh leta hai aur bug baad mein saamne aata hai. Interview mein `@Valid`, `@NotBlank`, aur status `400` ke baare mein poocha jaata hai. Asli job mein khali naam `400` se reject hota hai, jabki `Meera` fee `40` ke saath `200` se accept hoti hai, kisi custom error text ke bina bhi.
 
 ## Definition
 
-Validation fields ko method chalne se pehle check karti hai. `@NotBlank` ka matlab string null nahi aur sirf spaces nahi. Argument pe `@Valid` Boot ko woh checks chalane ko kehta hai. Failure status 400 hai. Safalta aapki method hai, status 200.
+Validation Jackson ke object banane ke baad aur aapki controller method chalne se pehle fields ko check karti hai: `@NotBlank` ka matlab hai ki string null nahi honi chahiye aur usme kam se kam ek non-space character hona chahiye, aur parameter par laga `@Valid` Boot ko woh checks chalane ke liye kehta hai. Fail hone par Boot method ko call kiye bina status `400` bhejta hai, aur pass hone par method chalkar `200` deti hai.
 
-Check method ke andar nahi hota. Object ban chuka hota hai. Phir rule chalta hai. Rule fail ho to method call hoti hi nahi.
-
-Chhota example: JSON `{"name":"","fee":40}` 400 hai. `{"name":"Meera","fee":40}` 200 hai.
+Chhota example: JSON `{"name":"","fee":40}` par status `400` milta hai, jabki `{"name":"Meera","fee":40}` par `200`.
 
 ## How it works
 
 ### Check method ke bahar hai
 
-`Card` record hai. `@NotBlank` `name` pe baithta hai. `fee` int hai, is sample mein bina rule ke. `@PostMapping` `@Valid @RequestBody Card` leta hai. `@RequestBody` Jackson hai, pichhle chapter se. `@Valid` naya hissa hai. Boot record banata hai, phir blank check chalata hai. Naam `""` ho to `card()` nahi chalti. Status 400 hai. `ValidCard` woh status print karti hai, phir Meera post karti hai aur 200 print karti hai. Woh error body print nahi karti. Boot ki default body mein timestamp hota hai, isliye test text lock nahi kar sakta. Agla chapter us body ko badalta hai. Yeh chapter sirf status lock karta hai.
+`Card` ek record hai jisme `name` par `@NotBlank` laga hai (aur is sample mein `fee` par koi rule nahi hai). `@PostMapping` `@Valid @RequestBody Card` leta hai: Jackson JSON ko `Card` mein parse karta hai, aur phir `@Valid` `card()` mein jaane se pehle blank check chalata hai. Jab naam `""` hota hai to `card()` chalti hi nahi aur Boot `400` bhej deta hai. `ValidCard` pehle woh `400` print karta hai, phir `Meera` post karke `200` print karta hai—error body print nahi karta kyunki Boot ki default error JSON mein timestamp hota hai jise test mein lock nahi kiya ja sakta (agla chapter us body ko replace karega).
 
-`GoodCard` sirf valid JSON post karta hai aur status aur naam print karta hai. Method `card.name()` return karti hai, jo Meera hai. Lines 200 aur Meera hain. Yahi woh raasta hai jise check jaane deta hai.
+`GoodCard` sirf valid JSON post karta hai aur status aur returned naam dono print karta hai: `200` aur `Meera`.
 
-Gayab `@Valid` galti hai. Record pe annotation tab tak kuch nahi karta jab tak koi use na maange. `@Valid` ke bina khali naam method mein ghus sakta hai aur store ho sakta hai. Fix woh parameter hai jo aap dekhte ho: `@Valid @RequestBody`. Dono programs mein woh hai.
-
-Number pe `@Min` wahi idea hai fee ke liye jo kam se kam 1 ho. Sample zero fee nahi bhejta, isliye output uspe nahi tikta. Naam woh check hai jo chalta hai.
+`@Valid` lagana bhoolna sabse aam galti hai: record par lage constraint annotations tab tak kuch nahi karte jab tak `@Valid` Boot ko unhe chalane ke liye na kahe, isliye akela `@RequestBody Card` khali naam ko seedhe method ke andar jaane deta hai. Number field par `@Min(1)` bhi bilkul isi tarah kaam karta hai jab fee kam se kam 1 honi chahiye (yahan uski zaroorat nahi kyunki sample `40` bhejta hai).
 
 ### Jo aap print nahi karte
 
-Default 400 body time wali JSON error jaisi dikhti hai. Use assert mat karo. Use sample output mein log mat karo. Status 400 is chapter ka contract hai. Shabd `{"error":"name"}` advice chapter ke hain. Unhe yahan dikhana `@RestControllerAdvice` use karna hai, us lesson se pehle.
+Boot ki default `400` body ek time-stamped JSON error hoti hai, isliye use assert ya sample output mein print mat karo. Is chapter ka contract sirf status `400` hai; `{"error":"name"}` jaise custom error payloads agle advice chapter (`@RestControllerAdvice`) mein aayenge.
 
-Content type `application/json` hai kyunki body record hai. Path `/card` hai. Port 0 hai, logs band hain, REST chapters jaisa.
+Request `/card` par `Content-Type: application/json` bhejti hai kyunki body ek record hai, aur baaki REST chapters ki tarah port `0` aur logs band rakhe gaye hain.
 
 | | @NotBlank | @Min | bina @Valid |
 | --- | --- | --- | --- |
@@ -46,7 +42,7 @@ Content type `application/json` hai kyunki body record hai. Path `/card` hai. Po
 | Speed ya memory | Method se pehle ek check | Method se pehle ek check | Method buri input pe chalti hai |
 | Common pitfall | @Valid bhoolna | Fee 0 jise aap reject karna chahte the | Khali naam store karna |
 
-Kaun sa chunoon? Naam pe `@NotBlank` rakho, argument pe `@Valid` rakho, aur status padho. Error ka vakya advice chapter pe chhod do. Method ke andar `if` se blank check dubara mat likho. Annotation mat bhoolna. Ek jagah.
+Kaun sa chunoon? `name` par `@NotBlank` lagao, controller argument par `@Valid` lagao, aur status code padho—custom error JSON ko advice chapter par chhod do aur method ke andar `if` se blank check dubara mat likho.
 
 ## Example
 

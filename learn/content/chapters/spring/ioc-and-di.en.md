@@ -10,29 +10,29 @@ code: java
 
 ## Why it matters
 
-Passing a fee into a gate is dependency injection, and you can already do it. The missing piece is who keeps the fee. When every desk calls `new`, you get two objects. When one box stores the fee and hands the same object out, both desks charge 40. An interviewer wants those two names kept apart. Where you'll see this in a real job: two desks share one fee rule, and a change to 40 is made once.
+Passing a fee into a gate is dependency injection, and you can already do that by hand. The missing piece is who holds onto the fee: when every desk calls `new`, you end up with two separate objects, whereas when one box stores the fee and hands out the same object, both desks charge 40. Interviewers expect you to keep those two terms—injection and inversion—separate. Where you'll see this in a real job: two desks share a single fee rule, so changing the price to 40 happens in one place.
 
 ## Definition
 
-Dependency injection means a class receives the object it needs instead of building it. Inversion of control means this: instead of you constructing objects, the framework creates them and hands them over. The class does not decide when it runs. A box stores the objects and returns them when asked. Your class works on what it was given.
+Dependency injection means a class receives the object it needs instead of building it itself. Inversion of control means that instead of you constructing objects, the framework creates them, stores them in a box, and hands them over—and your class does not decide when it runs, because something outside calls it with the helpers it was given.
 
-Tiny example: one `Fee(40)` put into a box, then read back, prints 40. A second read is the same object, so `==` is true.
+Tiny example: one `Fee(40)` placed into a box and read back prints 40, and a second read returns the exact same object so `==` is true.
 
 ## How it works
 
 ### Injection is the parameter
 
-`Gate` in the first chapter took a `Fee` in its constructor. That is injection. The dependency is `Fee`, the object the gate needs in order to work. The injection point is the constructor, the place where the object comes in. A setter can also inject. A setter can be forgotten. You can call `charge` before `setFee`. The gate then has nothing to read. A constructor cannot be forgotten. The object does not exist until the fee exists. Put a required helper in the constructor. Use a setter when the helper truly changes later. A fee for one term does not change halfway through.
+`Gate` in the first chapter took a `Fee` in its constructor, which is injection. The dependency is `Fee`—the object the gate needs in order to work—and the injection point is the constructor, where that object enters. While a setter can also inject a helper, a setter can easily be forgotten, allowing someone to call `charge()` before `setFee()` when the gate has nothing to read. A constructor cannot be skipped because the object does not exist until the fee exists, so put required helpers in the constructor and save setters for helpers that genuinely change later (a fee for one term does not change mid-request).
 
-`TwoDesks` builds one fee and passes it to two gates. Both prints are 40. There is one `new Fee`, and a second `new Fee` is absent. That is the sharing you want. Copying the number 40 into two classes is a second copy, and the next edit will miss one of them. The two desks then show two prices.
+`TwoDesks` builds one fee and passes it to two gates, so both print 40. There is only one `new Fee` call and no second copy. That is the sharing you want: copying the number 40 into two separate classes creates a second copy, and the next edit will miss one of them and leave the two desks showing different prices.
 
 ### The box is the inversion
 
-`TinyBox` is a few lines that store objects by name. `put` saves the fee under `"fee"`. `get` returns it. The gate's code does not call `new`. The box does not know what a fee is. It holds `Object`. The caller casts. A cast tells the compiler that this object is a `Fee`. That cast is the clumsy part. Spring removes it. This chapter keeps the cast so you can see the box with no framework.
+`TinyBox` uses a few lines to store objects by name: `put` saves the fee under `"fee"`, and `get` returns it without the gate ever calling `new`. Because the box does not know what a fee is and holds `Object`, the caller has to cast—telling the compiler that the returned object is a `Fee`. That cast is the clumsy part that Spring removes, and this chapter keeps it visible so you can see the box without a framework.
 
-`SameBean` gets the fee twice. `first == second` is true. The box did not copy the object. Both variables point at the one fee `main` stored. A container's default is this: one instance, many askers. A later chapter will name that the singleton scope. That chapter will also show the other scope, where each ask builds a new object. Leave identity hashes out of the print. An identity hash changes every run. `==` on the two references is a stable true or false.
+`SameBean` fetches the fee twice, and `first == second` evaluates to `true` because the box did not copy the object; both variables point to the same fee that `main` stored. A container's default works the same way—one instance shared across many callers—which a later chapter will name the singleton scope (alongside the scope where each request builds a new object). Leave identity hashes out of your output since they change every run, whereas `==` on two references gives a stable `true` or `false`.
 
-Inversion is the direction of the call. Your code does not reach out and build the world. Something outside starts, stores, and hands over. In a web app the outside is the request. You do not call your controller. The server calls it. The controller already holds the desk it was given. `TinyBox` is the storage half of that idea. It is small enough to read in one screen.
+Inversion describes the direction of the call: your code does not reach out and build the world, because something outside starts, stores, and hands over the pieces. In a web app, that outside caller is the incoming request—you do not call your controller, the server calls it, and the controller already holds the desk it was given. `TinyBox` is the storage half of that idea, kept small enough to read on one screen.
 
 | | constructor injection | setter injection | a storage box |
 | --- | --- | --- | --- |
@@ -42,9 +42,9 @@ Inversion is the direction of the call. Your code does not reach out and build t
 | Performance or memory | One field, set once | A window where the field is still empty | One object, many `get` calls |
 | Common pitfall | A long parameter list you should split | Calling the work before the setter | Casting `Object` and getting the name wrong |
 
-Which one should you pick? Required helpers go in the constructor. A box, and later the container, is how those constructors get called from one place. A setter is the wrong place to hide a required fee. The first call crashes on an empty field, because the fee has not arrived.
+Which one should you pick? Required helpers go in the constructor, and a box (and later the container) is how those constructors get called from one central place. A setter is the wrong place to hide a required fee, because the first call crashes on an empty field when the fee has not arrived yet.
 
-Spring's container is this box plus the ability to call the constructors itself. It gains that ability by reading them. `TinyBox` still needs `main` to `put` the fee. The next chapter's context builds the fee because a marker on the class asks it to. The marker belongs to that chapter. Here you watch the direction of control.
+Spring's container is this box combined with the ability to read and call constructors itself. While `TinyBox` still needs `main` to `put` the fee, the next chapter's context builds the fee automatically because a marker on the class asks it to. That marker belongs to the next chapter; here, focus on the direction of control.
 
 ## Example
 

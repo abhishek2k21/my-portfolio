@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-`synchronized` gives a whole block to one thread. Sometimes the work is only an update of one number, and a monitor is more than that update needs. `AtomicInteger` does that read, add, and write as one step. An interviewer mixes this up with `volatile`, because both talk about a latest value. Where you'll see this in a real job, two requests increment one counter, and a `volatile` `++` can drop one request's write.
+`synchronized` hands an entire block to one thread at a time, which can be heavier than necessary when the only job is updating a single number. `AtomicInteger` performs that read, add, and write as one indivisible operation without a monitor lock. Interviewers often test the difference between `AtomicInteger` and `volatile`, because both deal with seeing the latest value. Where you'll see this in a real job: multiple requests increment a shared counter, and using `++` on a `volatile` field silently drops updates.
 
 ## Definition
 
-An atomic update means the new value of one variable either lands completely or does not land at all. A half-finished update is not visible. In English this step is a compare-and-set. An `AtomicInteger` holds an `int` and changes it with that step. `addAndGet(50)` keeps trying until it replaces the value it saw with that value plus `50`. Tiny example: once the value is already `100`, a later call that still expects `0` returns `false` and leaves `100` in place.
+An **atomic update** means a variable's new value either lands completely or does not land at all—a half-finished update is never visible. In English, the underlying hardware operation is called **compare-and-set (CAS)**. `AtomicInteger` wraps an `int` and updates it with CAS: calling `addAndGet(50)` keeps retrying until it replaces the value it just read with that value plus `50`. For example, if the value is already `100`, a call to `compareAndSet(0, 50)` that still expects `0` returns `false` and leaves `100` untouched.
 
 ## How it works
 
 ### addAndGet is a loop inside
 
-`addAndGet` looks like one call. Inside, it reads the current value, adds the delta, and tries `compareAndSet` to replace the old value with the new one. `compareAndSet` writes only when the slot is still the value just read. If two threads both see `0`, only one swap writes `50`. The other swap fails, reads `50`, and wins by writing `100`. That is why the total in `AtomicAdds` does not depend on order. Both joins happen before the print, so `get()` sees `100`. Without `join`, the print can see `0` or `50`, even when the atomic call itself is correct.
+`addAndGet()` looks like a single call, but internally it loops: it reads the current value, computes `current + delta`, and calls `compareAndSet` to swap the old value for the new one. `compareAndSet` succeeds only if the slot still holds the exact value that was just read. If two threads both read `0`, only one swap writes `50`; the other swap fails, re-reads `50`, and wins on its retry by writing `100`. That is why `AtomicAdds` reaches `100` regardless of thread order, though `main` still needs both `join()` calls before `get()` so the print never runs early and sees `0` or `50`.
 
-A failure is not a crash. `false` means someone else changed the value, and your new value was not stored. A retry reads the new value and tries again. `addAndGet` does that retry itself. `CasScore` does not retry. It shows the failure: the first call turns `0` into `100` and returns `true`. The second call expects `0` again, the slot is `100`, `false` comes back, and `get()` still returns `100`. The failed call did not write `50`.
+A `false` return from `compareAndSet` is not an error—it simply means another thread changed the value first, so your update was not stored. `addAndGet` handles that retry loop for you automatically, whereas `CasScore` calls `compareAndSet` directly to show what failure looks like: the first call swaps `0` to `100` and returns `true`, while the second call still expects `0`, sees `100`, returns `false`, and leaves `100` in place without writing `50`.
 
 ### volatile shows the latest value, it does not save an increment
 
-A `volatile` write happens-before a later `volatile` read of that same variable. If a writer sets `ready = true` and a reader later reads `ready`, the reader sees `true`, and the writes from before that volatile write are visible once the reader has done the volatile read. That is publication. It is not a compound increment.
+A `volatile` write happens-before any later `volatile` read of that same variable. When a writer sets `ready = true` on a `volatile` flag and a reader later reads `true`, every write the writer made before setting `ready` becomes visible to the reader. That gives you safe visibility (publication), not a compound increment.
 
-`volatile int score; score++` is still a load, an add, and a store. Two threads can both load `0` and both store `1`. `volatile` does not stop a store from being replaced, and it does not make two stores one story. The atomic class is for that compound step. A flag that one thread writes and another reads can be `volatile`. A counter that many threads update needs an `AtomicInteger`.
+Writing `volatile int score; score++` still compiles to a load, an add, and a store. Two threads can both load `0` and both store `1`, so `volatile` does not prevent one store from overwriting the other. Use `volatile` for a status flag that one thread writes and others read, and use `AtomicInteger` when multiple threads update a shared counter.
 
 ### One variable, one story
 
-Two separate `AtomicInteger` objects do not become one atomic action. Changing a price and then a quantity can be seen in between. When both must change together, build one object that holds both numbers and swap that object's reference with one `AtomicReference`. This chapter does not run that second class. The point here is that the atomic boundary is one variable.
+Two separate `AtomicInteger` objects do not form a single atomic transaction: updating a price and then a quantity can still be observed halfway in between. When two values must change together as one unit, bundle them into an immutable object and swap its reference using `AtomicReference` (not run in this chapter, since the key lesson here is that each atomic class guards a single variable).
 
-`get()` returns the latest value. `addAndGet` also returns the new value. The sample ignores that return and prints `get` after `join`, so both threads' writes are included. One thread's return is only the value after its own increment, not the final total. `compareAndSet(expect, update)` returns `true` and stores the update when the expect matches. When it does not match, the call returns `false` and the slot stays as it was.
+`get()` reads the latest value, while `addAndGet()` returns the updated value after that thread's own increment. `AtomicAdds` ignores the individual return values and calls `get()` after both `join()` calls so it prints the combined total of `100`. `compareAndSet(expect, update)` returns `true` and stores `update` when the current value matches `expect`, or returns `false` and leaves the slot unchanged when it does not.
 
 | | volatile | AtomicInteger |
 | --- | --- | --- |

@@ -10,35 +10,35 @@ template: concept
 
 ## Why it matters
 
-Without a check, a crashed process keeps taking traffic, or a healthy slow start gets killed too soon. A probe is a repeated check from the kubelet. A failed liveness check restarts the container. A failed readiness check removes the pod from the Service and does not restart it. An interviewer asks for the three probes and what each one does. Where you'll see this in a real job is a liveness path that looks only at this process, not the database, so one dependency outage does not restart every pod.
+Without health checks, a crashed or deadlocked process keeps receiving traffic, while a healthy but slow-starting app gets killed too early. A probe is a periodic check run by the kubelet: a failed liveness check restarts the container, whereas a failed readiness check removes the pod from the Service without restarting it. Interviewers ask about all three probes and how each one behaves. In a real job, your liveness path checks only the process itself—never the database—so a single dependency outage does not restart every pod at once.
 
 ## Definition
 
-A probe is a check the kubelet runs against the container again and again. That is the English term. The three results differ. A failed liveness check means the process is stuck, so the kubelet restarts the container. A failed readiness check means do not send traffic yet, so the pod leaves the endpoints and the process stays up. A startup probe gives a slow boot time to become ready. Until startup succeeds, liveness and readiness wait.
+A **probe** is a repeated health check that the kubelet runs against a container. Each of the three probe types leads to a different action: a failed **liveness** probe means the process is stuck, so the kubelet restarts the container; a failed **readiness** probe means the pod should not take traffic yet, so it is removed from Service endpoints while the process stays running; and a **startup** probe gives a slow-booting container time to initialize by holding off liveness and readiness until startup succeeds.
 
-A tiny example: `httpGet` on path `/health` and port `8080`. `200` is success. `500` or a timeout is failure. This path is a sample, not a company health URL.
+As a small example, an `httpGet` probe on path `/health` and port `8080` treats HTTP `200` as success and `500` or a timeout as failure. This path is just a sample, not a real company health URL.
 
 ## How it works
 
 ### Liveness is only for a stuck process
 
-Use liveness when the process is deadlocked and will not exit on its own. HTTP `200` is success. `500` or a timeout is failure. `failureThreshold` is how many failures in a row cause the action. `periodSeconds` is the gap between checks. `timeoutSeconds` is how long one check may take to answer. `initialDelaySeconds` waits after start before the first check. Do not treat these numbers as a company SLO. They are kubelet timers.
+Use a liveness probe to catch a process that is deadlocked and will not exit on its own. An HTTP `200` counts as success, while `500` or a timeout counts as failure. Several timers control how the kubelet runs it: `initialDelaySeconds` waits after container start before the first check, `periodSeconds` sets the interval between checks, `timeoutSeconds` limits how long each check can wait, and `failureThreshold` sets how many consecutive failures trigger a restart. Treat these numbers as kubelet timers rather than company SLOs.
 
-Do not put a dependency on liveness. If the database is down, restarting the process does not fix the database. If every pod restarts together, the outage gets larger. `/health` should only say that this process can answer. Use readiness for a dependency. A wrong liveness check creates CrashLoopBackOff while the app is fine. Run without liveness first, then add it.
+Never check an external dependency inside your liveness probe. If the database goes down, restarting your app container will not fix the database—and restarting every pod together will only make the outage worse. Keep `/health` focused strictly on whether the process itself can respond, and use readiness for dependencies. A misconfigured liveness probe can trigger `CrashLoopBackOff` even when the app is fine, so run without liveness first and add it carefully.
 
 ### Readiness is the gate for traffic
 
-A failed readiness check does not restart the container. The pod leaves the Service endpoints. The READY column shows `0/1`, STATUS can stay Running, and RESTARTS do not rise. The process is fine and not ready for requests yet. A cache may still be loading, or a dependency may be down. When the check passes, the pod returns to the list.
+When a readiness probe fails, the kubelet does not restart the container; instead, it removes the pod from the Service's endpoints. In `kubectl get pods`, `READY` shows `0/1` while `STATUS` stays `Running` and `RESTARTS` does not increase. This signals that the process is healthy but not ready for requests—perhaps a cache is still warming up or a dependency is temporarily down—and once the check passes again, the pod rejoins the endpoints.
 
-Do not use liveness for "not ready yet." That builds a restart loop. Remove the pod from traffic and let the process live. `periodSeconds: 5` and `failureThreshold: 3` mean the pod leaves after about fifteen seconds of failure. Until then the old endpoint can still take traffic. Smaller numbers flap. Larger numbers leave a bad pod on the list for longer.
+Never use liveness for a "not ready yet" condition, because that creates an endless restart loop. With `periodSeconds: 5` and `failureThreshold: 3`, the pod is removed from traffic after roughly fifteen seconds of failures (until then, the endpoint can still receive requests). Smaller numbers risk flapping, while larger numbers keep an unready pod in rotation longer.
 
 ### Startup, HTTP, TCP, and a command
 
-A startup probe protects a slow boot. Until it succeeds, liveness and readiness do not start. `failureThreshold: 30` and `periodSeconds: 2` give about one minute. That is not a company boot budget. It is a sample for a slow start. Without startup, a slow app dies on the first liveness check, because `/health` is not listening yet.
+A startup probe protects slow-booting apps by pausing liveness and readiness checks until startup succeeds. For instance, `failureThreshold: 30` with `periodSeconds: 2` gives the container about one minute to boot (a sample budget for slow startup, not a company rule). Without a startup probe, a slow app gets killed by its first liveness check before `/health` even starts listening.
 
-`httpGet` takes a path and a port. The port is the container port, not the Service port `80`. The sample uses `8080`. `tcpSocket` only checks that the port is open. It does not catch an HTTP `500`. `exec` runs a command in the container. Exit `0` is success, and any other code is failure. The HTTP sample exists because the paths can ask different questions: `/health` means alive, `/ready` means able to take traffic. Keep those paths apart.
+`httpGet` checks an HTTP path on the container port (such as `8080` in our sample, not the Service port `80`). `tcpSocket` only verifies that a TCP port is open, so it cannot catch an HTTP `500` error, while `exec` runs a command inside the container and treats exit code `0` as success. Using HTTP lets `/health` and `/ready` answer two separate questions cleanly.
 
-`successThreshold` is how many successes in a row count as a pass. Readiness sometimes uses more than `1`, so one lucky `200` does not open traffic at once. Liveness keeps that number at `1`, because one success after a restart is enough. The sample leaves the default. `timeoutSeconds` is the time for one check. Do not make it longer than the period, or the next check overlaps. A wrong port shows a timeout, not status `500`.
+`successThreshold` defines how many consecutive successes are needed to pass: readiness sometimes uses more than `1` so a single lucky `200` does not immediately open traffic, while liveness always stays at `1`. Also keep `timeoutSeconds` shorter than `periodSeconds` so checks never overlap, and remember that pointing a probe at the wrong port produces a timeout rather than an HTTP `500`.
 
 | | Liveness | Readiness |
 | --- | --- | --- |

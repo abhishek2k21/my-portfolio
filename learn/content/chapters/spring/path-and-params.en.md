@@ -10,31 +10,27 @@ code: java
 
 ## Why it matters
 
-A method that always returns Meera cannot answer for Rahul. The name has to arrive with the request. A path variable is a piece of the URL that names one item. A query param is a key after the question mark. Interviewers want `@PathVariable` and `@RequestParam`, with the name written in the annotation. Where you'll see this in a real job: GET `/desk/Meera` returns Meera, and GET `/fee?rupees=40` returns 40.
+A method that always returns `Meera` cannot answer for `Rahul`, because the name has to arrive with the request. A path variable pulls an item's name straight out of the URL, while a query parameter reads a key after the question mark. Interviewers expect you to know `@PathVariable` and `@RequestParam`, including writing the parameter name explicitly inside the annotation. Where you'll see this in a real job: GET `/desk/Meera` returns `Meera`, and GET `/fee?rupees=40` returns `40`.
 
 ## Definition
 
-A path variable is a piece of the URL that names one item. In `/desk/Meera` that piece is Meera. It names the desk. A query param is a key after the question mark. In `/fee?rupees=40` the key is `rupees` and the value is 40. `@PathVariable("name")` binds the path piece to the method argument. `@RequestParam("rupees")` binds the query key. The string inside the annotation is the name. It is not optional on this build, because the compiler is not asked to keep parameter names.
+A path variable is a segment of the URL that identifies one item—in `/desk/Meera`, that segment is `Meera`, naming the desk. A query parameter is a key-value pair after the question mark—in `/fee?rupees=40`, the key is `rupees` and the value is `40`. `@PathVariable("name")` binds the path segment to a method argument, and `@RequestParam("rupees")` binds the query key. On this build, the quoted name inside the annotation is required because the compiler is not told to keep parameter names in the class file.
 
-Both values arrive on the request. Neither one is a fixed return written inside the method.
-
-Tiny example: the path Meera comes back as the body Meera. The query 40 comes back as the body 40.
+Tiny example: the path `/desk/Meera` comes back as the body `Meera`, and the query `?rupees=40` comes back as the body `40`.
 
 ## How it works
 
 ### The name is in the annotation
 
-`@GetMapping("/desk/{name}")` declares a slot called name. `@PathVariable("name")` fills the method argument from that slot. The quotes matter. Without `"name"`, Boot asks the class file for the argument's name. This site's `javac` does not pass `-parameters`. The name is not in the class file. The request fails with 500. Writing the name in the annotation is the fix. `DeskPath` does that. The client calls `/desk/Meera`. The body is Meera.
+`@GetMapping("/desk/{name}")` declares a slot named `name`, and `@PathVariable("name")` fills the method argument from that slot. The quotes matter: without `"name"`, Boot asks the compiled class file for the argument's name, and because this site's `javac` does not pass `-parameters`, the name is missing and the request fails with status 500. Writing the name inside the annotation fixes that, as `DeskPath` does when the client calls `/desk/Meera` and gets `Meera` back.
 
-`FeeParam` uses `@RequestParam("rupees")` on `/fee`. The client calls `/fee?rupees=40`. The argument is an `int`. Boot converts the text 40. The body is the string `"40"`. It prints as 40. A missing `rupees` is a 400 from Boot. The error body includes a timestamp. These programs always send the parameter. The output is only the number. Do not print the default error body. It changes shape. When you want a stand-in for a missing value, the fix is `defaultValue` on the annotation. The sample does not need a default. 40 is the question.
+`FeeParam` uses `@RequestParam("rupees")` on `/fee` so `/fee?rupees=40` binds `40` into an `int` argument, which Boot parses from text and returns as `"40"`. A missing `rupees` parameter causes Boot to return a 400 error whose default body includes a timestamp. These samples always send the parameter so the output stays a clean `40`—if you ever want a fallback for a missing parameter, add `defaultValue` on the annotation instead of printing Boot's timestamped error body.
 
-A path variable names one item. That item is which desk, or which card. A query param is a key after the question mark. It carries a modifier, such as how many rupees, or which page. Putting the fee in the path is legal. The fee is not the item's name, so the path is a poor place for it. Putting the student's name only in a query is legal too. The programs pick the split interviewers expect.
+A path variable identifies one item (which desk or which card), while a query parameter carries a modifier or filter after the question mark (how many rupees, or which page). Putting the fee in the path or the student's name in a query is technically legal, but keeping identity in the path and filters in the query is the clean REST split interviewers look for.
 
 ### Two programs, two processes
 
-Each program starts its own server on port 0. It closes the context after one call. They do not share memory. `DeskPath` does not know about rupees. `FeeParam` does not know about Meera. That is fine. A later capstone puts both on one controller. Here the lesson is the binding.
-
-The return type is still `String`. Status stays 200. `ResponseEntity` is the next chapter, when you need 201 or 404. JSON is later still. Do not return a record from these methods.
+Each sample starts its own server on port `0` and closes the context after one call, so they do not share memory: `DeskPath` knows nothing about `rupees`, and `FeeParam` knows nothing about `Meera`. A later capstone puts both on one controller; here, the lesson focuses on binding. The return type remains `String` and the status remains `200`, while `ResponseEntity` (for 201 or 404) and JSON arrive in the next chapters.
 
 | | path variable | request parameter | hardcoded return |
 | --- | --- | --- | --- |
@@ -44,7 +40,7 @@ The return type is still `String`. Status stays 200. `ResponseEntity` is the nex
 | Performance or memory | One string from the URL | One conversion from text | No parsing |
 | Common pitfall | Omitting the name in the annotation | Printing Boot's error body, which has a timestamp | A method that cannot answer for Rahul |
 
-Which one should you pick? A path variable names one item, so identity goes in the path. A query param is a key after the question mark, so a number that narrows the question goes in the query. Always write the name in the annotation on this course. The compiler flag is not on. The explicit name is easier to read.
+Which one should you pick? Put item identity in a path variable and filtering or numeric options in a query parameter, and always write the name explicitly inside the annotation so the code works even without `-parameters`.
 
 ## Example
 

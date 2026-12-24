@@ -10,31 +10,31 @@ code: java
 
 ## Why it matters
 
-`TinyBox` stored a fee only because `main` called `put`. A real app cannot remember every `put`. The context builds the objects that carry a marker, then hands them out by type. An interviewer wants `ApplicationContext`, `getBean`, and the `main` that starts Boot. Where you'll see this in a real job: the library process starts, the context holds one fee of 40, and a desk reads that fee.
+`TinyBox` stored a fee only because `main` called `put`, and a real app cannot remember every `put` by hand. The context builds the objects that carry a marker and then hands them out by type. Interviewers ask about `ApplicationContext`, `getBean`, and the `main` method that starts Boot. Where you'll see this in a real job: the library process starts, the context holds one fee of 40, and a desk reads that fee.
 
 ## Definition
 
-An `ApplicationContext` is the container's box. A bean is one object the framework manages. The framework creates it, stores it, and returns it when asked. `@SpringBootApplication` marks the class whose package is scanned. A scan means the framework reads the classes in that package and builds the ones that carry a marker. `SpringApplication.run` builds the context. `getBean` returns the stored object.
+An `ApplicationContext` is the container's box, and a bean is any object the framework manages—creating it, storing it, and returning it when asked. `@SpringBootApplication` marks the starting class whose package gets scanned, meaning the framework reads the classes in that package and builds the ones carrying a marker. `SpringApplication.run` builds the context, and `getBean` returns the stored object.
 
-Tiny example: the context builds a `FeeBean`, and `price()` prints 40. `main` does not call `new FeeBean()`. The context does.
+Tiny example: the context builds a `FeeBean` and `price()` prints 40—`main` never calls `new FeeBean()`, because the context does.
 
 ## How it works
 
 ### The start
 
-`GateBoot` is a `public` class with `main`, in the package `dev.learn.library`. That package matches the folder rule from the Maven chapter. `@SpringBootApplication` on the class does three jobs together. It marks this class as the start. It turns on the scan of this package. It turns on Boot's defaults. The scan finds `FeeBean` because that class sits in the same file and the same package, and it carries `@Component`. `@Component` means: build one object of this class. The context calls the constructor. You do not write `new`.
+`GateBoot` is a `public` class with `main` in the package `dev.learn.library`, matching the folder rule from the Maven chapter. `@SpringBootApplication` on the class does three jobs together: it marks this class as the entry point, turns on scanning for this package, and enables Boot's defaults. The scan finds `FeeBean` because that class sits in the same file and package and carries `@Component`, which tells the container to build one object of that class by calling its constructor without you writing `new`.
 
-The four `System.setProperty` lines keep the sample's print to the price alone. The banner, the startup line, and the logs would otherwise sit next to `40`. The expected output would change between Boot versions. A service you run for students should log. A lesson that checks exact output turns the noise off. `spring.main.web-application-type` is `none` because this program does not listen on a port. The web starter is on the classpath from the pom. Without this property Boot would start a server you are not using yet.
+The four `System.setProperty` lines keep the sample's output down to the price alone. Otherwise, the banner, startup line, and logs would sit next to `40`, and that extra output can change between Boot versions. A real service you run for students should log, whereas a lesson checking exact output turns the noise off. `spring.main.web-application-type` is set to `none` because this program does not listen on a port—the web starter is already on the classpath from the pom, so without this property Boot would start a server you are not using yet.
 
-`SpringApplication.run` returns the context. It is closed with try-with-resources, the same form you used for files in Java Core. Closing it stops the process cleanly. Inside the block, `getBean(FeeBean.class)` asks by type. One component of that type exists, so the call returns it. `price()` is an ordinary method. The print is 40, because the method body returns 40. `main` did not pass that number.
+`SpringApplication.run` returns the context, which is closed with try-with-resources (the same form you used for files in Java Core) so the process stops cleanly. Inside the block, `getBean(FeeBean.class)` asks by type; since one component of that type exists, the call returns it, and `price()` prints 40 because the method body returns 40 rather than `main` passing it.
 
 ### One bean, one type
 
-`DeskBoot` is the same start with a different component. `DeskBean.name()` returns `mess`. That word is the print. The context scan finds it the same way. You still do not call `new`. If two components had the same type, `getBean` would have no way to choose, and the start would fail. This chapter keeps one type, one class. Naming beans and choosing among them waits.
+`DeskBoot` uses the same startup with a different component: `DeskBean.name()` returns `mess`, so that word is printed. The context scan finds it the same way without you calling `new`. If two components shared the same type, `getBean` would have no way to choose and startup would fail, so this chapter keeps one class per type (naming beans and choosing among them comes later).
 
-`getBean` is the typed `get` from `TinyBox`. The cast is gone because you passed the class. The storage is the same idea: the context holds the instance. A second `getBean` in the same run returns that instance. The scope chapter will show the case where each ask builds a new object. Leave the object's identity out of the print. Print the price or the name. You chose those values, and they stay still.
+`getBean` is the typed version of `get` from `TinyBox`: the cast is gone because you passed the class, while the storage idea is the same—the context holds the instance, so a second `getBean` in the same run returns that same instance. The scope chapter will show the case where each request builds a new object. Leave the object's identity out of the print and print the price or name instead, since those values stay stable across runs.
 
-The context also builds objects you did not write, such as the pieces of Boot itself. You do not list them. The parent pom and the web starter did. Your job is the fee and the desk. Their job is to be found in the scanned package. A class in another package stays invisible to this scan until you widen the scan. This chapter leaves the scan as it is. Keep the sample classes next to the application class.
+The context also builds objects you did not write, such as Boot's own internal pieces brought in by the parent pom and web starter. Your job is writing the fee and desk in the scanned package; a class in another package stays invisible to this scan until you widen it, so keep sample classes next to the application class for now.
 
 | | TinyBox | ApplicationContext | `new` in main |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ The context also builds objects you did not write, such as the pieces of Boot it
 | Performance or memory | One map, objects you created | One context for the process | An object per call if you write it that way |
 | Common pitfall | Forgetting `put` | Two beans of one type | The class still hides its helpers |
 
-Which one should you pick? In application code, ask the context. The context is the box that also calls the constructors. `TinyBox` was the picture, filled by hand. `getBean` is the real call. You will soon stop calling `getBean` in your own classes. The helper will be a constructor parameter. The context will pass it. This chapter calls `getBean` once, in `main`, so you can see the object come back.
+Which one should you pick? In application code, rely on the context—it is the box that also calls constructors, whereas `TinyBox` was just a hand-filled picture. While this chapter calls `getBean` once in `main` so you can see the object come back, you will soon stop calling `getBean` in your own classes and instead receive helpers as constructor parameters passed by the context.
 
 ## Example
 

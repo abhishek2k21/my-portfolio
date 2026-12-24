@@ -10,31 +10,31 @@ code: java
 
 ## Why it matters
 
-A method that always returns 200 cannot tell a caller that the card was created, or that the id was never there. The caller then has to guess from the body. Interviewers want `ResponseEntity` and the common status codes. Where you'll see this in a real job: posting the name Meera answers 201, and asking for card 2 answers 404 with the word missing.
+A method that always returns `200` cannot tell a caller whether a card was created or the ID never existed, forcing the caller to guess from the body text. Interviewers ask about `ResponseEntity` and the standard HTTP status codes. Where you'll see this in a real job: posting the name `Meera` answers `201`, and requesting card `2` answers `404` with the word `missing`.
 
 ## Definition
 
-`ResponseEntity` holds the status and the body in one answer. `status(201)` means the card was created. `status(404)` means the id was not found. `@RequestBody` reads the posted text into a `String`. The body of these answers is still text. It is not JSON.
+`ResponseEntity` pairs an HTTP status code and a response body in a single return value: `status(201)` means the card was created, while `status(404)` means the ID was not found. `@RequestBody` reads the posted text into a `String`, so the bodies in these answers are still plain text rather than JSON.
 
-The status number says what happened. The body is the text the caller reads. Writing 200 for a missing card is wrong, because 200 means found, and this id was not found.
+The status number says what happened while the body carries the text the caller reads, so returning `200` for a missing card is wrong because `200` means found.
 
-Tiny example: POST the text Meera. The lines are 201 and Meera.
+Tiny example: POSTing the text `Meera` prints `201` and `Meera`.
 
 ## How it works
 
 ### You choose the status
 
-A normal return is 200. That was the last chapter. `MakeCard` returns `ResponseEntity.status(201).body(name)`. The client prints the status, then the body. The lines are 201 and Meera. The posted text is the body of the request. `@RequestBody String name` reads it. It is not a path variable. It is not a query param. It is the bytes after the headers. The client sends them with `POST` and `BodyPublishers.ofString("Meera")`. No content type is required for a raw string. JSON needs a content type. That is the next chapter.
+A plain return value always sends `200`, as you saw in the last chapter. `MakeCard` instead returns `ResponseEntity.status(201).body(name)`, so the client prints `201` and then `Meera`. The posted text arrives in the request body (the bytes after the headers), which `@RequestBody String name` reads—it is neither a path variable nor a query parameter. The client sends it with `POST` and `BodyPublishers.ofString("Meera")`, and no `Content-Type` header is required for a raw string (JSON requires one in the next chapter).
 
-`MissCard` looks up an id. Id 1 would return 200 and Meera. The client asks for 2. 2 is not 1. The method returns `ResponseEntity.status(404).body("missing")`. The lines are 404 and missing. The method does not throw. It answers. A thrown exception becomes a 500 with Boot's error JSON. That JSON contains a timestamp. These programs do not throw. The body is the word you wrote.
+`MissCard` looks up an ID where `1` would return `200` and `Meera`, while the client asks for `2`. Because `2` is not `1`, the method returns `ResponseEntity.status(404).body("missing")` and prints `404` then `missing`. Notice that the method returns an answer instead of throwing an exception—an uncaught exception turns into a `500` with Boot's error JSON containing a timestamp, whereas returning `ResponseEntity` gives the exact word you wrote.
 
 ### Codes you will actually use
 
-200 means the GET found it. 201 means the POST created it. 204 means success with no body. This chapter does not need that. 400 means the caller sent a bad request. 404 means the id is not there. 500 means the server broke. You choose 201 and 404 here. You do not choose 500. If you see 500, the method threw. The sample is wrong.
+`200` means a GET found the resource, `201` means a POST created it, and `204` means success with no body (unused in this chapter). `400` means the caller sent a bad request, `404` means the ID is not there, and `500` means the server broke—here you choose `201` and `404`, never `500` (if you see `500`, the method threw an exception).
 
-`@PostMapping("/card")` is the POST pair of `@GetMapping`. The path can be the same text as a GET on another method. These two programs are separate processes. They do not share a path. A later class can hold both.
+`@PostMapping("/card")` is the POST counterpart to `@GetMapping`. A POST and a GET can share the same path string on different methods in one controller; here the two programs run in separate processes, and a later class combines both.
 
-The request body as a `String` is the whole post. You cannot ask it for a field named fee. That parse is Jackson. Stay with the raw text until then.
+A `String` `@RequestBody` holds the entire posted text—you cannot ask it for a field like `fee` until Jackson arrives in the next chapter, so stick with raw text for now.
 
 | | 200 | 201 | 404 |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ The request body as a `String` is the whole post. You cannot ask it for a field 
 | Performance or memory | The body you return | The body you return | A short word, not a stack trace |
 | Common pitfall | Using 200 for a brand new card | Using 201 for a read | Throwing, which becomes 500 |
 
-Which one should you pick? A POST that accepts a new name returns 201 and the name. A GET that does not find the id returns 404 and missing. Do not throw for a missing id. Answering is the fix.
+Which one should you pick? A POST that accepts a new name should return `201` with the name, and a GET that cannot find the ID should return `404` with `missing` rather than throwing an exception.
 
 ## Example
 

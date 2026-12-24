@@ -10,41 +10,41 @@ template: concept
 
 ## Why it matters
 
-Kill every old pod the moment the image tag changes and you can be left with zero pods in the middle. A rolling update brings new pods and removes old ones only when the new ones are Ready. Without these bounds you either take downtime or place so many extra pods that scheduling goes Pending. An interviewer asks about `maxSurge`, `maxUnavailable`, and undo. Where you'll see this in a real job is a rollout that stops on a readiness failure while the old pods keep taking traffic.
+If you kill every old pod the moment an image tag changes, your application can drop to zero running pods in the middle of a release. A rolling update starts new pods gradually and removes old ones only after the new pods pass their readiness checks. Without proper bounds, you either suffer downtime or schedule so many extra pods that nodes run out of room and pods stay `Pending`. Interviewers frequently ask about `maxSurge`, `maxUnavailable`, and `rollout undo`. In a real job, you will see a rollout pause safely on a readiness failure while the old pods continue serving traffic.
 
 ## Definition
 
-A rolling update brings pods from the new template gradually and removes the old ones. The English name of this strategy is RollingUpdate. `maxSurge` is how many extra pods may exist above the desired count. `maxUnavailable` is how many pods may be missing at once. The controller moves forward only after a new pod is Ready. If it never becomes Ready, the rollout stops. The old pods keep working during that wait.
+A **rolling update** (strategy `RollingUpdate`) gradually replaces pods from an old template with pods from a new template. `maxSurge` controls how many extra pods can exist above your desired `replicas` count, while `maxUnavailable` controls how many pods can be unavailable at once. The controller only moves forward after each new pod becomes `Ready`—if a new pod fails readiness, the rollout pauses and the old pods keep serving traffic.
 
-A tiny example: `replicas: 3`, `maxUnavailable: 1`, `maxSurge: 1`. The total can rise to `4` or fall to `2`. This is not a company release speed. These are numbers in the file.
+As a small example, with `replicas: 3`, `maxUnavailable: 1`, and `maxSurge: 1`, the total pod count can rise to `4` or dip to `2` during the update. These are just sample numbers in the file, not a company release speed.
 
 ## How it works
 
 ### Surge and unavailable
 
-`replicas` is `3`. `maxSurge: 1` allows one extra new pod, total `4`. When that pod is Ready, one old pod goes away and the total returns to `3`. `maxUnavailable: 1` allows one old pod to leave first, total `2`, then the new one arrives. The controller stays inside those bounds. Both cannot be `0`, or no extra pod can start and no old pod can leave, and progress stops.
+With `replicas: 3`, `maxSurge: 1` allows one extra new pod to start (bringing the total to `4`), and once that new pod is `Ready`, one old pod is terminated so the count returns to `3`. Similarly, `maxUnavailable: 1` allows one old pod to leave first (dropping the total to `2`) before a new one replaces it. Never set both `maxSurge` and `maxUnavailable` to `0`, because then no new pod can start and no old pod can leave, halting all progress.
 
-You can also write a percent, such as `25%`. The sample uses integers so the count is direct. On a small cluster, surge with no room on a node leaves the new pod Pending. The rollout stops too. The `describe` event says the CPU or memory did not fit. If the image pull fails, the new pod never becomes Ready.
+You can also use percentages such as `25%`, though our sample uses integers to keep the math direct. Keep cluster capacity in mind: on a small cluster with no room on nodes, a surge pod stays `Pending` and `kubectl describe` will report insufficient CPU or memory, stalling the rollout just like a failing image pull.
 
 ### The readiness gate
 
-A new pod lets the controller continue only when it is Ready. If the readiness probe keeps failing, the rollout stops. The old pods stay in the endpoints and keep the traffic. That is the safety. A bad image does not go fully live. `kubectl rollout status deployment demo-web` waits until the available count is complete. The status line says how many new replicas have been updated.
+The Deployment controller advances only when a new pod reports `Ready`. If its readiness probe keeps failing, the rollout stops automatically while the old pods remain in Service endpoints and continue handling traffic—this safety net prevents a broken image from taking down your entire app. Running `kubectl rollout status deployment demo-web` waits until all replicas are updated and available.
 
-`progressDeadlineSeconds` marks the Deployment progress as failed when there is no progress in that time. The sample leaves it unset. The default seconds depend on the version. A stuck rollout is not a success. Do not see `READY 2/3` and assume the release is finished. New pods have a different template hash. `kubectl get rs` can show two ReplicaSets: the old one and the new one.
+`progressDeadlineSeconds` marks a Deployment as failed if a rollout makes no progress within that window (our sample leaves it at the cluster default). Never see `READY 2/3` and assume a release is done; `kubectl get rs` will show two ReplicaSets—the old one and the new one with a different template hash.
 
 ### History and undo
 
-`kubectl rollout history deployment demo-web` shows revision numbers. Each template change is a revision. `kubectl rollout undo deployment demo-web` goes back to the previous revision. Undo is itself a new rollout. It does not paste the old pods back in place. It scales the old template up and the new one down, inside the same surge and unavailable bounds.
+`kubectl rollout history deployment demo-web` lists revision numbers, where each pod template change creates a new revision. If something goes wrong, `kubectl rollout undo deployment demo-web` reverts to the previous revision. Keep in mind that an undo is itself a new rolling update: it does not magically paste old pods back in place, but scales the previous ReplicaSet up and the new one down within the same `maxSurge` and `maxUnavailable` bounds.
 
-An image tag change creates a new ReplicaSet. `nginx:1.27` to `nginx:1.28` is a sample change, not a company release. You can pause in the middle. The sample does not pause. Learn status and undo first. Undo to the wrong revision brings the old image back, and that can bring a bug back too. Read the history, then undo.
+Always check the rollout history before running `undo`, because rolling back to the wrong revision can reintroduce an older bug. (In this static chapter, `nginx:1.27` to `nginx:1.28` is just an example change, and `kubectl` is not running live.)
 
 ### Recreate
 
-`strategy.type: Recreate` removes all old pods first, then starts the new ones. The count can be zero in the middle. That is downtime. Use it when two versions cannot run together, such as a process that does not allow two copies. For an everyday stateless API, keep RollingUpdate. The sample does.
+Setting `strategy.type: Recreate` terminates all old pods first and only then starts the new ones, which causes downtime in the middle when zero pods are running. Only choose `Recreate` when two versions of an application genuinely cannot run side by side; for everyday stateless APIs, stick with `RollingUpdate`.
 
-If the new pod is Pending, it is holding the surge slot, and the old Ready pods stay until unavailable lets one leave. Do not delete pods by hand in the middle. An extra delete can push the available count below the bound. Let `rollout status` finish, or undo.
+If a new pod is stuck in `Pending`, it occupies a surge slot while the old `Ready` pods stay up until `maxUnavailable` allows one to leave. Avoid deleting pods manually mid-rollout, as that can push available replicas below your bound—let `rollout status` finish or run `undo`.
 
-kubectl is not running in this sample. The output below is an example. Do not apply this file to a company cluster.
+(`kubectl` is not running in this sample; the output below is an example, and you should not apply this file to a company cluster.)
 
 | | RollingUpdate | Recreate |
 | --- | --- | --- |

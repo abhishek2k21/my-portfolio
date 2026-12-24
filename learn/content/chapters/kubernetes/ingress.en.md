@@ -10,39 +10,39 @@ template: concept
 
 ## Why it matters
 
-Inside the cluster, a Service name is enough. From outside, a client needs a host and a path, such as `shop.example.com/api`. An Ingress is the HTTP rule that gives that request the right Service name. Without it you open a separate public port for every app. An interviewer asks about the host, the path, and the controller. Where you'll see this in a real job is one host with many paths going to different Services, while the Service still chooses the pods.
+Inside the cluster, a Service name is enough, but from outside, a client needs a host and a path such as `shop.example.com/api`. An Ingress is the HTTP routing rule that maps that incoming request to the right Service name. Without it, you would have to expose a separate public port for every app. Interviewers ask about host rules, path matching, and how the ingress controller works. In a real job, you use one host with multiple paths pointing to different Services, while each Service still selects the underlying pods.
 
 ## Definition
 
-An Ingress is the object that sends HTTP and HTTPS, by host and path, to a Service. That is the English term. It does not replace the Service. The Service still chooses pods by label. The Ingress only says: a request for this host and this path goes to this Service port. Without an ingress controller the object sits in the cluster and no traffic arrives.
+An Ingress (the English term is **Ingress**) is the Kubernetes object that routes external HTTP and HTTPS requests to a Service by host and path. It does not replace the Service: the Service still selects pods by label, while the Ingress simply says which Service port should receive traffic for a given host and path. Without an ingress controller running in the cluster, the Ingress object sits idle and no traffic arrives.
 
-A tiny example: host `shop.example.com`, path `/api`, Prefix, backend Service `demo-web` port `80`. `example.com` is a documentation domain. It is not a company site.
+As a small example, a rule for host `shop.example.com` and path `/api` with `pathType: Prefix` forwards traffic to backend Service `demo-web` on port `80`. Here, `example.com` is a standard documentation domain, not a real company site.
 
 ## How it works
 
 ### Host, path, and pathType
 
-A rule has a `host` and `http.paths`. The sample keeps one host and one path. Prefix on `/api` matches paths that start with `/api`, such as `/api/orders`. Exact matches only that path, not `/api/orders`. ImplementationSpecific leaves the match to the controller, so the sample uses Prefix. When both Exact and Prefix exist, it is safe to think of Exact first, but the real order depends on the controller.
+Each rule defines a `host` and a list of `http.paths` (our sample keeps one host and one path for clarity). With `pathType: Prefix`, `/api` matches any path starting with `/api`, including `/api/orders`, whereas `Exact` matches only `/api` itself. Because `ImplementationSpecific` delegates matching behavior to whichever controller is installed, our sample uses `Prefix`. If both `Exact` and `Prefix` rules exist, `Exact` is typically checked first, though the exact precedence depends on the controller.
 
-Leave the host empty and many controllers accept any Host header. Write the host in a demo so you know which site it is. One Ingress can hold many rules. `/api` can go to an API Service and `/` to another. The sample keeps one rule so the mapping stays clear.
+If you leave `host` empty, many controllers accept any `Host` header, so it is better to specify the host explicitly in demos. One Ingress can hold multiple rules—for instance, sending `/api` to an API Service and `/` to a frontend Service—though our sample uses one rule so the mapping stays clear.
 
-`backend.service.name` is the Service name, not a pod name. `backend.service.port.number` is the Service `port`, not the container `targetPort`. If the Service listens on `80` and the container listens on `8080`, write `80` in the Ingress. Write `8080` and the proxy goes to the wrong port. The mapping from the Service chapter is what you use here.
+Notice that `backend.service.name` is the Service name rather than a pod name, and `backend.service.port.number` is the Service `port` rather than the container `targetPort`. If the Service listens on `80` and forwards to `8080`, write `80` in the Ingress; writing `8080` sends the proxy to the wrong port.
 
 ### No controller means no traffic
 
-Ingress YAML is the desired rule. A controller is the program that reads the object and builds its proxy config. The controller itself runs as a pod, such as an nginx controller or a cloud controller. The sample does not assume one product. Without a controller, `kubectl get ingress` can show the object while ADDRESS stays empty. The rule is in the file. No proxy is applying it.
+An Ingress YAML file only declares the desired routing rule; an **ingress controller** (running as a pod, such as nginx or a cloud controller) is the program that reads that object and builds the actual proxy configuration. Without a controller, `kubectl get ingress` will still list the object, but `ADDRESS` stays empty because no proxy is applying the rule.
 
-When several controllers exist, `ingressClassName` says which one takes this object. With no class, a default controller may take it, and the default depends on the cluster. Check the class before a demo. The wrong class can ignore the rule quietly. The address outside the cluster belongs to the controller's Service or LoadBalancer. The Ingress object does not create a public IP by itself.
+When multiple controllers are installed in a cluster, `ingressClassName` specifies which one should handle the object. If you omit it, a default controller may pick it up depending on cluster setup, so check the class before a demo—the wrong class will cause the rule to be ignored silently. Remember that the external IP comes from the controller's Service or LoadBalancer, not from the Ingress object itself.
 
-A TLS certificate lives in a Secret. Secrets are the next chapter. This file has no TLS block, so the certificate shape is not taught here. The HTTP sample is enough. Do not treat a real certificate as this chapter's demo.
+TLS certificates are stored in a Secret (covered in the next chapter). We omit the TLS block here so you can focus purely on the HTTP routing shape first.
 
 ### The Service is still in the middle
 
-The client opens `shop.example.com/api`. The controller sends the request to Service `demo-web` on port `80`. The Service chooses ready pods and reaches `targetPort`. The Ingress does not select pods by label. The selector stays on the Service. Empty endpoints can still produce a `502` even when the Ingress looks right. Check the Service and the endpoints first, then the Ingress rule.
+When a client opens `shop.example.com/api`, the controller forwards the request to Service `demo-web` on port `80`, and the Service routes it to ready pods on `targetPort`. Because the Ingress never selects pods by label directly, empty Service endpoints can still cause a `502` error even when your Ingress rule is completely valid. Always check the Service and its endpoints first, then check the Ingress rule.
 
-A wrong path can make the controller return `404`, and the request never reaches the app. A wrong host does not match the rule. `describe ingress` shows the backend name and port. Events can also say whether the controller accepted the rule. kubectl is not running in this sample. The output is an example.
+A wrong path usually causes the controller to return `404` before the request ever reaches your app, and a wrong host fails to match the rule. `kubectl describe ingress` shows the backend name, port, and events indicating whether the controller accepted the rule (`kubectl` is not running in this sample, so the output shown is an example).
 
-Two apps on one host are fine when the paths differ. Do not give the same path to two backends, or the controller picks one and the other stays quiet. A new path is a new rule. A new host is a new rule. Do not write a pod IP in the Ingress.
+Putting multiple apps under one host works well as long as their paths differ, but never assign the same path to two different backends or the controller will only route to one of them. Every new path or host gets its own rule, and you should never put a pod IP directly in an Ingress.
 
 | | Ingress | Service |
 | --- | --- | --- |

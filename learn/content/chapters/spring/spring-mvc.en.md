@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-One request asks for a page, and another asks for the card object. Treat the view name as the body and the caller receives the text `home`, not the card. Treat the card object as a view name and that object cannot become the name of a page. An interviewer asks for the difference between a view name and a body. Where you'll see this in a real job, `/home` returns the view name `home` and puts `Meera` on the Model, and `/cards/{id}` writes the card object into the body.
+One request asks for an HTML page, while another asks for a card object. If you treat a view name as the response body, the caller receives the plain text `home` instead of a page; if you treat a card object as a view name, Spring cannot turn that object into the name of a page. Interviewers ask for the difference between a view name and a response body. Where you'll see this in a real job: `/home` returns the view name `home` and puts `Meera` on the `Model`, while `/cards/{id}` writes the card object directly into the body.
 
 ## Definition
 
-Spring MVC carries a request to one method. The front object that takes every request first and picks the method is named DispatcherServlet. The method returns either a view name or a body. In English the view name is the string used to find the page. The body is the object the caller reads directly. `@Controller` gives the view name. `@RestController` writes the return value into the body.
+Spring MVC routes an incoming HTTP request to one handler method. The front object that receives every request first and picks the matching method is called `DispatcherServlet`. Depending on the controller annotation, the method returns either a view name (a string used to look up a page template) or a body (the object or text the caller reads directly): `@Controller` returns a view name, while `@RestController` writes the return value into the body.
 
-A small example: `/home` returns the string `home` and puts the name `Meera` on the Model. `/cards/c1` returns the card object.
+A small example: `/home` returns the string `home` and puts the name `Meera` on the `Model`, while `/cards/c1` returns the card object.
 
 ## How it works
 
 ### The view name is the name of the page
 
-A `@Controller` class takes the request that wants a page. `@GetMapping("/home")` binds GET `/home` to the method `home`. The method takes a `Model`. `model.addAttribute("name", "Meera")` puts `name` into the page's data. The return `"home"` is the view name. It is not the text of the body. When the page is built, that name is looked up, and the attribute `Meera` sits on that page. The caller receives HTML, not the string `home`.
+A `@Controller` class handles requests that expect a rendered page. `@GetMapping("/home")` binds GET `/home` to the `home` method, which accepts a `Model` and calls `model.addAttribute("name", "Meera")` to place `name` into the page's data. Returning `"home"` supplies the view name rather than the response body—when the page is rendered, Spring looks up that template name and places `Meera` on it, so the caller receives HTML instead of the word `home`.
 
-If you write the return value straight into the response, the caller has the word `home`, not a page. The annotation tells that difference. The string itself does not say whether it is a name or text. `@Controller` treats it as a name. That is why the method returns a `String` and the body is still not `home`.
+Writing the return value straight into the response would hand the caller the word `home` instead of a page, and the annotation is what tells Spring the difference. The string itself does not say whether it is a template name or body text; `@Controller` treats it as a name, which is why the method returns a `String` without sending `"home"` as the body.
 
-The Model is not the method's return value. It is the bag the page's data goes into. `Meera` is not joined into the return string. It sits on the attribute `name`. The page template reads that attribute. Writing the whole template is not this chapter's job. The difference here is that the name is `home` and the data is `Meera`.
+The `Model` is not the method's return value—it is the container that holds the page's data. `Meera` is not concatenated into the return string; it sits on the `name` attribute for the page template to read. Writing the full template is outside this chapter's scope; the key distinction here is that the view name is `home` and the data is `Meera`.
 
 ### The body is the card object
 
-A `@RestController` class writes the object directly. `@GetMapping("/cards/{id}")` binds GET to the path. The method returns a `Card`, the id from the path, holder `Meera`, fee `40`. That object becomes the body. The caller reads the JSON `{"id":"c1","holder":"Meera","fee":40}`. No view name is looked up. `Card` is not the name of a page.
+A `@RestController` class writes its return value directly into the response body. `@GetMapping("/cards/{id}")` binds GET to that path, and the method returns a `Card` with the `id` from the path, holder `Meera`, and fee `40`. That object becomes the body, so the caller reads the JSON `{"id":"c1","holder":"Meera","fee":40}` without any view lookup.
 
-If this same method sits on `@Controller` and returns a `Card`, the return value cannot become a view name. A page looks up a string name. An object cannot stand in for that name. That is why the card API uses `@RestController`. The request that wants a page uses `@Controller`. Do not join both on one annotation.
+If that same method sat on `@Controller` and returned a `Card`, Spring could not use an object as a view name because a page lookup requires a string. That is why the card API uses `@RestController` while page requests use `@Controller`—do not mix both behaviors under one annotation.
 
-Under `@RestController` a string becomes the body too. If the method returns `"home"`, the caller receives the text `home`, not a page. That is why the page method stays on `@Controller`. The annotation changes the meaning of the return value. The name of the class does not change that meaning.
+Under `@RestController`, a plain string becomes the body as well: if a method returns `"home"`, the caller receives the text `home`, not a rendered page. The annotation—not the class name—controls what the return value means.
 
 ### One front object picks the method
 
-Every request passes through that one front object. It reads the path and the HTTP method, such as GET and `/home`, or GET and `/cards/c1`. Then it looks at the methods that have a mapping. The method that matches both the path and the HTTP method is the one that is picked. You do not build a new servlet for every path. One object does the picking. The card's rule is not written inside it. The rule lives in the method.
+Every request passes through `DispatcherServlet`, which reads the path and HTTP method (such as GET `/home` or GET `/cards/c1`) and picks the method whose mapping matches both. You do not write a separate servlet for each path; one front object handles the dispatch, while the business rule lives inside the chosen method.
 
-On `/home`, `home` is picked, with view name `home` and `Meera` on the Model. On `/cards/c1`, `card` is picked, with the card object as the body. On `/missing` there is no mapping. A separate sample of that path is not this chapter's topic. The difference between the two mapped paths is enough here: a name, and a body.
+On `/home`, `home` is selected with view name `home` and `Meera` on the `Model`. On `/cards/c1`, `card` is selected with the card object as the body. A request to `/missing` has no mapping (covered separately); here, contrasting a view name with a response body is enough.
 
 | | @Controller | @RestController |
 | --- | --- | --- |

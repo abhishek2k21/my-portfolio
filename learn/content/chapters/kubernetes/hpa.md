@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-Fixed `replicas` shaam ko kam pad sakta hai aur raat ko pods khaali chhod sakta hai. Horizontal Pod Autoscaler count ko metric se badalta hai. Bina request ke CPU percent ka base hi nahi banta, aur HPA compute nahi kar paata. Interviewer request versus limit poochta hai. Asli job mein metrics-server ke bina TARGETS unknown rehte hain, aur min aur max file ke bounds hain, kisi company ki traffic capacity nahi.
+Fixed `replicas` shaam ke traffic peak pe kam pad sakta hai aur raat ko pods khaali chhod sakta hai. Horizontal Pod Autoscaler kisi metric ke hisaab se replica count khud badalta hai. Bina CPU request ke CPU percent ka base hi nahi banta, isliye HPA use compute nahi kar paata. Interviewer aksar request aur limit ka farq poochta hai. Asli job mein `metrics-server` na hone par `TARGETS` `<unknown>` dikhta hai, aur `minReplicas` aur `maxReplicas` file ke guardrails hain, kisi company ka capacity plan nahi.
 
 ## Definition
 
-Horizontal Pod Autoscaler Deployment ke replica count ko metric ke hisaab se badalta hai. English short naam HPA hai. CPU utilization us percent ko kehte hain jitna pod apni CPU request use kar raha hai. Limit is percent ka base nahi hai. Request missing ho to percent calculate nahi hota. `minReplicas` aur `maxReplicas` neeche aur upar ki deewar hain.
+**Horizontal Pod Autoscaler** (**HPA**) Deployment ke replica count ko kisi metric ke hisaab se upar ya neeche karta hai. CPU utilization ka matlab hai ki pod apni CPU **request** ka kitna percent use kar raha hai—limit is percent ka base nahi hoti, aur agar request missing ho to percent calculate nahi hota. `minReplicas` aur `maxReplicas` neeche aur upar ki limits set karte hain.
 
-Chhota example: request `100m`, `averageUtilization: 70`. `100m` ka matlab `0.1` CPU hai, isliye `70` percent lagbhag `70m` hai. min `2` aur max `6` sample numbers hain. Yeh kisi company ka capacity plan nahi hai.
+Ek chhota example dekho: `100m` (`0.1` CPU) ki request aur `averageUtilization: 70` ka matlab hai lagbhag `70m` target per pod, jisme `minReplicas: 2` aur `maxReplicas: 6` bounds hain. Yeh sirf sample numbers hain, kisi company ka capacity plan nahi.
 
 ## How it works
 
 ### Percent request se banta hai
 
-Pod template mein `resources.requests.cpu: 100m` likho. HPA average use ko is request se compare karta hai. Average `70m` ke aas paas ho to desired replicas usi ke aas paas rehte hain. Use `140m` ho to HPA count badhata hai, taaki average wapas target ke paas aaye. Limit `500m` ho to bhi percent request se hai. Log limit ko base maan lete hain aur galat target nikalte hain. Interview mein yahi sentence bolo: CPU percent request ka hai, limit ka nahi.
+Pod template mein `resources.requests.cpu: 100m` likho taaki HPA average CPU usage ko usse compare kar sake. Jab average usage `70m` ke aas-paas hota hai to replica count steady rehta hai, aur jab usage `140m` tak jaata hai to HPA replicas badhata hai taaki average wapas target ke paas aa sake. Bhale hi aapne `limits.cpu: 500m` rakha ho, percent hamesha request se hi nikalta hai—interview mein yeh baat saaf bolo ki CPU percent request ka hota hai, limit ka nahi.
 
-Bina request ke HPA CPU metric skip karta hai. Deployment pehle request ke bina chal sakta tha. Autoscaling chahiye to request zaroori hai. Request scheduler ko bhi fit batati hai. Bahut badi request chhote node pe Pending pods banati hai, aur HPA naya pod chahe kar bhi schedule nahi kara pata. Chhoti request percent ko jhootha bada dikhati hai, kyunki thoda sa use bhi `100` percent ke paas pahunch jaata hai.
+Bina CPU request ke HPA CPU metric ko skip kar deta hai, bhale hi aapka Deployment pehle bina request ke chal raha ho. Request realistic rakho: bahut badi request chhote nodes pe pods ko `Pending` chhod sakti hai, jabki bahut chhoti request thode se usage ko bhi `100` percent ke paas dikha deti hai.
 
 ### min, max, aur metrics-server
 
-`minReplicas: 2` aur `maxReplicas: 6` bounds hain. HPA inke bahar nahi jaata. min `0` sirf tab jab koi metric ho jo zero pods pe bhi signal de. Sirf CPU pe measure karne ke liye kam se kam ek pod chahiye. Sample min `2` rakhta hai taaki ek pod ki death pe doosra bacha rahe. Yeh availability ka chhota sample hai, company SLO nahi.
+`minReplicas: 2` aur `maxReplicas: 6` aise bounds hain jinke bahar HPA nahi jaata. `minReplicas: 0` sirf tab rakhte hain jab koi aisa metric ho jo zero pods pe bhi signal de sake, kyunki CPU measure karne ke liye kam se kam ek pod chalna zaroori hai. Sample mein min `2` rakha hai taaki ek pod marne par doosra available rahe.
 
-Metric laane ke liye metrics-server, ya koi metrics source, chahiye. Bina uske status mein failed to get cpu utilization aata hai. `kubectl get hpa` TARGETS mein `<unknown>` dikhta hai. Unknown ka matlab HPA ne number nahi dekha, pods theek hain yeh nahi. Pehle metrics-server check karo, phir request. Cluster is sample mein nahi chal raha. Output example hai.
+Metrics dene ke liye cluster mein `metrics-server` (ya koi metrics source) hona zaroori hai. Bina uske status mein `failed to get cpu utilization` aata hai aur `kubectl get hpa` mein `TARGETS` `<unknown>` dikhta hai—iska matlab hai metric nahi mila, yeh nahi ki pods bilkul theek hain. Pehle `metrics-server` check karo, phir pod ki CPU request (`kubectl` is sample mein nahi chal raha, isliye output sirf ek example hai).
 
-`scaleTargetRef` batata hai kaun sa Deployment scale hoga. `apiVersion: apps/v1`, `kind: Deployment`, `name: demo-web`. Galat naam pe HPA kisi aur object ko dhundhta hai aur count nahi badalta. HPA khud pods nahi banata. Woh Deployment ka `replicas` likhta hai, aur Deployment ka controller pods banata hai.
+`scaleTargetRef` batata hai ki kaun sa Deployment scale hoga (`apiVersion: apps/v1`, `kind: Deployment`, `name: demo-web`). Naam galat hone par HPA object dhundh nahi paata aur count nahi badalta. Yaad rakho ki HPA khud pods nahi banata—woh sirf Deployment ka `replicas` field badalta hai, aur Deployment controller pods banata ya hatata hai.
 
 ### Upar jaldi, neeche dheere
 
-Scale up jaldi hota hai taaki load pe pods jud jayein. Scale down dheere hota hai taaki count idhar udhar flap na kare. `behavior` block in delays ko set karta hai. Sample default chhodta hai. Default ka matlab har cluster version pe same seconds nahi. Interview mein itna kaafi hai: up fast, down slow, flap rokne ke liye.
+Default roop se HPA scale up jaldi karta hai taaki load badhne par naye pods turant jud jayein, aur scale down dheere karta hai taaki count baar-baar upar-neeche flap na kare. Aap `behavior` block se yeh delays badal sakte ho, par sample cluster defaults chhodta hai. Interview ke liye itna yaad rakho: up fast, down slow, taaki flapping na ho.
 
-File mein `replicas: 2` likha ho aur HPA use `4` kar de, to agli `kubectl apply` file ka `2` wapas le sakti hai. Source of truth clear rakho. Autoscale on ho to file ko HPA se ladne mat do. Rolling update agle chapter mein image badlega. Yahan sirf count hai. Do versions ka traffic split is file ka topic nahi.
+Agar aapki YAML file mein `replicas: 2` likha hai aur HPA ne use `4` kar diya hai, to agli baar `kubectl apply` chalane par file wapas `2` set kar sakti hai. Isliye autoscale on hone par ownership saaf rakho taaki aapki file HPA se na lade.
 
-HPA pods ka average leta hai. Ek pod `100` percent pe ho aur doosra `40` pe, to average `70` ke paas reh sakta hai. Ek noisy pod tab tak poora Deployment double nahi karta jab tak average target ke upar na rahe. Metric thodi der ki hoti hai, ek second ka spike nahi. Sample `behavior` default chhodta hai, isliye scale down turant nahi hota. Yeh company ka traffic graph nahi hai.
+HPA ek second ke spike ke bajay thodi der ke window mein sabhi pods ka average leta hai. Agar ek pod `100` percent pe ho aur doosra `40` pe, to average `70` ke aas-paas rehta hai—isliye ek akela noisy pod tab tak poora Deployment double nahi karta jab tak overall average target se upar na rahe. (Nayi image rollout karna agle chapter mein aayega; yahan hum sirf count scale kar rahe hain.)
 
 | | CPU request | CPU limit |
 | --- | --- | --- |

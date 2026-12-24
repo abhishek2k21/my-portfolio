@@ -10,33 +10,33 @@ code: java
 
 ## Why it matters
 
-A folder of `.java` files does not tell a teammate which jars you need. It also does not say which class starts the process. The first day on a Boot app goes into that search. An interviewer wants the pom, the three source folders, and the meaning of a starter. Where you'll see this in a real job: the library program's build file asks for the web starter, so the server arrives with the compile.
+A plain folder of `.java` files does not tell a teammate which jars your code needs or which class starts the process, so the first day on an unfamiliar Boot app often goes into hunting for that setup. Interviewers ask about the `pom.xml`, the three source folders, and what a starter actually does. Where you'll see this in a real job: the library program's build file asks for the web starter, so the server arrives automatically when you compile.
 
 ## Definition
 
-Maven is the build tool. A build tool is the program that compiles your code and fetches libraries. Its `pom.xml` names the project and lists the libraries. A starter is one dependency. A dependency is a library your project asks for. A starter brings a whole set of jars with it. The layout is a convention, a fixed rule for folders. Production code lives in `src/main/java`. Settings live in `src/main/resources`. Tests live in `src/test/java`.
+Maven is the build tool that compiles your code and fetches its libraries, using a `pom.xml` file to name the project and list its dependencies. A dependency is any library your project asks for, and a starter is a single dependency that brings an entire set of matching jars with it. The project layout is a fixed folder convention: production code lives in `src/main/java`, settings live in `src/main/resources`, and tests live in `src/test/java`.
 
-Tiny example: the entry class in this course prints `library ready`. You can run it before Boot takes over the start, because it has a plain `main` method.
+Tiny example: the entry class in this course prints `library ready`. You can run it before Boot takes over startup because it has a plain `main` method.
 
 ## How it works
 
 ### The pom
 
-The project `learn/projects/spring-library` is the build this course compiles against. Its parent is `spring-boot-starter-parent` version `4.2.0`. The parent chooses plugin versions and the Java release settings. The child sets `java.version` to 21. That is the JDK this site runs. The group is `dev.learn`. The artifact is `spring-library`. Those two names, plus the version, are the coordinates. Coordinates are the address another project uses when it asks for this library. You keep one group and one artifact for this project.
+The project `learn/projects/spring-library` is the build this course compiles against, and its parent is `spring-boot-starter-parent` version `4.2.0`. The parent chooses plugin versions and Java release settings, while the child sets `java.version` to 21—the JDK this site runs. The group is `dev.learn` and the artifact is `spring-library`; together with the version, those names form the coordinates that another project uses to refer to this library, so you keep one group and one artifact per project.
 
-Two starters are declared. `spring-boot-starter-webmvc` brings the embedded server. Embedded means the server runs inside your process, as part of the program. That starter also brings the annotations that map a path to a method. `spring-boot-starter-validation` brings the checks you will put on a request body. A request body is the text a caller sends. The test starter `spring-boot-starter-webmvc-test` has scope `test`. Scope says when the jar is on the classpath. This jar is present for the test run. It stays out of the running service. A service here is the program that starts and answers requests. A test jar shipped to production is extra weight, and sometimes an extra door.
+Two starters are declared in that pom. `spring-boot-starter-webmvc` brings the embedded server—meaning the server runs inside your process as part of the program—along with the annotations that map a URL path to a method. `spring-boot-starter-validation` brings the checks you will put on a request body (the text a caller sends). A third dependency, `spring-boot-starter-webmvc-test`, has scope `test`, which controls when the jar sits on the classpath: it is present during test runs and stays out of the running service, because shipping a test jar to production adds extra weight and sometimes an extra security door.
 
-Maven downloads those jars from Maven Central. Central is the public store where Java libraries live. This project's wrapper is set to the Google mirror of Central. A mirror is another copy of the same files. The food-order build uses this mirror too, because the Apache host rate-limits classrooms and CI. You commit the pom. The jars stay out of the repo. The next machine runs the wrapper and gets the same versions, because the parent pins them. A pin means the version is written in the file, so each machine does not pick its own.
+Maven downloads these jars from Maven Central, the public store where Java libraries live. This project's wrapper points to the Google mirror of Central—a mirror is another copy of the same files—and the food-order build uses this mirror too because the Apache host rate-limits classrooms and CI. You commit the `pom.xml` and leave the jars out of the repo; when the next machine runs the wrapper, it gets the exact same versions because the parent pins them in the file rather than letting each machine pick its own.
 
-`LibraryMain` is a plain entry point, the shape Boot will use. It is a `public` class with `main`, printing one stable line. Boot's class will look like that, plus an annotation the container chapter adds. Putting the annotation here would use a word you have not learned. The line `library ready` shows that the class runs.
+`LibraryMain` is a plain entry point in the shape Boot will use: a `public` class with `main` that prints one stable line. Boot's class will look just like it, plus an annotation that the container chapter adds—putting that annotation here would use a word you have not learned yet, whereas printing `library ready` shows that the class runs.
 
 ### The folders
 
-`src/main/java` holds packages. A package is the folder name of a class, written with dots. This project uses `dev.learn.library`. The folder on disk must match: `src/main/java/dev/learn/library`. `LibraryApplication` lives there. Boot will start that class. You will open it in the next container chapter. `src/main/resources` holds `application.properties`. That file is not Java. Boot reads it when the process starts. This project's copy turns the banner off and turns logging off. The sample programs can then print a single number, clear of log lines. A real service logs. The silence here is for the lesson.
+`src/main/java` holds packages, where a package is the folder name of a class written with dots. This project uses `dev.learn.library`, so the folder on disk must match at `src/main/java/dev/learn/library`, which is where `LibraryApplication` lives. Boot will start that class when you open it in the container chapter. Meanwhile, `src/main/resources` holds `application.properties`, which is not Java; Boot reads it at startup, and this project's copy turns off the banner and logging so sample programs can print a single clean number without log lines in the way (a real service logs, and the silence here is just for the lesson).
 
-`src/test/java` holds `LibraryApplicationTests`. That test starts the container and checks that the fee is 40. You have not studied `@SpringBootTest` yet. The test is there so the site build fails when the project does not boot. You will write tests in a later chapter. Until then, remember the folder, and remember that `mvn test` runs it.
+`src/test/java` holds `LibraryApplicationTests`, a test that starts the container and checks that the fee is 40. Even though you have not studied `@SpringBootTest` yet, the test sits there so the site build fails if the project stops booting. You will write tests in a later chapter; until then, remember the folder and remember that `mvn test` runs it.
 
-`StarterList` prints the two starter names this course relies on, one per line. That is a memory aid, not a library class. The pom is the real list. Add a starter in the pom and forget it in your head, and the pom wins. Maven reads that file.
+`StarterList` prints the two starter names this course relies on, one per line, purely as a memory aid rather than a library class. The pom is the real list: if you add a starter in the pom and forget it in your head, the pom wins because Maven reads that file.
 
 | | pom.xml | src/main/java | src/main/resources | src/test/java |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Maven downloads those jars from Maven Central. Central is the public store where
 | Performance or memory | Jars download once and cache | Compiled into the jar | Loaded at startup | Not inside the running service |
 | Common pitfall | Committing jars instead of the pom | A folder that does not match the package | A secret written in the file | A test that needs a server you start by hand |
 
-Which one should you pick? Change the pom when you need a library. Put a class in `src/main/java`. Put a setting in `src/main/resources`. Leave jars out of the repo. The wrapper plus the pom is the whole setup. start.spring.io is the website that writes this pom for you. This course already wrote one, so on day one you read the file. The form asks the same questions: Boot version, Java version, and the starters.
+Which one should you pick? Change the pom when you need a library, put classes in `src/main/java`, put settings in `src/main/resources`, and leave jars out of the repo. The wrapper plus the pom is the entire setup. `start.spring.io` is the website that generates this pom and folder structure for you—this course already wrote one so you can read the file on day one—and its form asks the same questions: Boot version, Java version, and the starters you want.
 
 ## Example
 

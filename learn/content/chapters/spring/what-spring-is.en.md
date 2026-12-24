@@ -10,37 +10,37 @@ code: java
 
 ## Why it matters
 
-A `Gate` that calls `new Fee()` inside itself never receives the real price. A test price means opening that class again. Every new rule lands in the same file. An interviewer wants this problem, because Spring was built to move that work outside your class. Where you'll see this in a real job: one desk class can charge 40 or 0, because the price arrives from outside the class.
+When a `Gate` calls `new Fee()` inside itself, the real price never reaches that class. Testing with a different price forces you to open `Gate` and edit it, so every new rule ends up in the same file. Interviewers ask about this problem because Spring was built to move object creation outside your business classes. Where you'll see this in a real job: one desk class can charge 40 or 0 depending on the caller, because the price arrives from outside the class.
 
 ## Definition
 
-Spring is a framework. A framework is a library that does a fixed job for your program. Here the job is creating objects. You write the class. Spring creates the object and hands it the other object it needs. That hand-over has a name: dependency injection. The class receives the object it needs. It does no `new` for that helper.
+Spring is a framework—a library that takes over a fixed job for your program, which here is creating and wiring objects. You write the class, and Spring creates the object and hands it the helpers it needs. This hand-over is called dependency injection: the class receives its helper from outside instead of calling `new` for it.
 
-Spring Boot is the launcher that starts this framework. Boot already picked some choices. Ask for the web part, and Boot also starts a server. A server is a program that waits for a request and sends a reply.
+Spring Boot is the launcher that starts the Spring framework with sensible defaults already chosen. When you ask for the web starter, Boot also starts an embedded server—a program that waits for incoming requests and sends back replies.
 
-Tiny example: `new Gate(new Fee(40))` prints 40. The gate did not choose 40. `main` built the `Fee` and passed it in.
+Tiny example: `new Gate(new Fee(40))` prints 40 because `main` built the `Fee` and passed it in, rather than letting `Gate` choose 40 on its own.
 
 ## How it works
 
 ### The knot `new` ties
 
-Java Core already taught you to build an object with `new` and to pass another object through a constructor. That passing is dependency injection. The name is older than Spring. Injection means the helper arrives from outside. The `Gate` does not decide which `Fee` exists.
+In Java Core, you already learned how to build an object with `new` and pass another object into a constructor. That passing is dependency injection, and the name is older than Spring itself. Injection simply means the helper arrives from outside, so `Gate` does not decide which `Fee` exists.
 
-The problem starts when the class builds the helper itself. `int charge() { return new Fee().price(); }` hides `Fee` inside the class. A test cannot pass 40. A second desk cannot share one fee. Changing the price means editing `Fee`. Every gate that calls `new Fee()` picks up the new price, whether that gate should or not.
+The problem starts when a class builds its own helper: `int charge() { return new Fee().price(); }` hides `Fee` inside `Gate`. With that design, a test cannot pass 40, a second desk cannot share the same fee, and changing the price means editing `Fee` directly—which forces every gate calling `new Fee()` to pick up the new price whether it should or not.
 
-`HiddenNew` prints 50. The gate builds its own `Fee`, and that `Fee` returns 50 from `price`. Nothing in `main` can hand in 40. The program compiles. The print is still wrong, because the real price never reached the method.
+`HiddenNew` prints 50 because the gate builds its own `Fee`, and that `Fee` returns 50 from `price()`. Nothing in `main` can hand in 40; the program compiles cleanly, yet the output is wrong because the real price never reached the method.
 
-`HandWire` is the same desk with the helper passed in. `main` builds one `Fee(40)`. `new Gate(fee)` gives that object to the gate constructor. `charge()` asks that fee for `price()`. The print is 40. When the price must be 45, you change the call in `main`. The gate file stays as it is. Two gates can hold one `Fee` object. That is sharing. One place decides how many fees exist. Everyone else receives them.
+`HandWire` is the same desk, except the helper is passed in from outside. Here `main` builds one `Fee(40)` and passes it into `new Gate(fee)`, so `charge()` asks that fee for `price()` and prints 40. When the price needs to be 45, you change the call in `main` while leaving the `Gate` file untouched. Two gates can also hold the same `Fee` object, which is how sharing works: one place decides how many fees exist, and every other class simply receives them.
 
 ### What the container adds
 
-Doing this by hand stays clear while the classes are few. A library program has a desk, a fee, a store, a clock, and a web adapter. `main` becomes a long line of `new`. Order matters. You build the fee before the desk, because the desk constructor needs the fee. A container reads the constructors. It builds the fee first. It builds the desk next. It keeps the objects so the next call reuses them.
+Wiring objects by hand stays clear while you only have a few classes. Once a library program grows to include a desk, a fee, a store, a clock, and a web adapter, `main` turns into a long chain of `new` calls where order matters—you must build the fee before the desk, because the desk constructor needs the fee. A container reads those constructors, builds the fee first, builds the desk next, and keeps the objects around so the next caller reuses them.
 
-That reversal has a name: inversion of control. You stop constructing the objects. The framework creates them and hands them over. You still write the classes. You stop writing the wiring, the list of who receives whom, by hand in every `main`.
+That reversal is called inversion of control: you stop constructing objects yourself, and the framework creates them and hands them over. You still write the classes, but you stop writing the manual wiring list in every `main` method.
 
-Spring is that container. Spring Boot is the launcher on top of Spring. A Boot application has a `main` method that starts the container. It has a file that lists starters. Your classes and your settings live in their own folders. A starter is a bundle of jars. The web starter brings the server. You do not write the server socket. Boot's choice is the default. When the default is the wrong price, you replace that choice.
+Spring is that container, and Spring Boot is the launcher on top of it. A Boot application has a `main` method that starts the container, a build file that lists starters, and dedicated folders for your classes and settings. A starter is a bundle of jars—for example, the web starter brings the server so you never write a server socket yourself. Boot's choices act as defaults, and whenever a default does not fit, you override it.
 
-This chapter does not show `@Component` or `@SpringBootApplication`. Those come in later chapters, after the project folders. The programs here are plain Java, the same Java you finished in Java Core. The later annotations will name this wiring. You can already do the wiring by hand. The annotation means something once you have seen that.
+This chapter does not show `@Component` or `@SpringBootApplication`, which arrive in later chapters after the project folders. The programs here are plain Java—the same Java you finished in Java Core—because annotations only label this wiring, and they make real sense only after you have seen how manual wiring works.
 
 | | `new` inside the class | constructor injection | container, later |
 | --- | --- | --- | --- |
@@ -50,9 +50,9 @@ This chapter does not show `@Component` or `@SpringBootApplication`. Those come 
 | Performance or memory | A new helper on every call | One helper, reused if you pass the same object | One shared helper unless you ask for more |
 | Common pitfall | A hardcoded price no caller can change | Forgetting to pass the helper, so the code does not compile | Expecting the container before you have named the classes |
 
-Which one should you pick? Pass the helper into the class that uses it. Leave the helper out of the method that uses it. When the classes grow, a container takes over the wiring that `main` does today. The container is that same decision, kept in one place.
+Which one should you pick? Pass the helper into the class that uses it, and keep `new` for collaborators out of your business methods. As your classes grow, a container takes over the exact same wiring decision that `main` makes today, keeping it in one place.
 
-Spring's history is this problem. Early Java web apps built objects inside a servlet. A servlet is a class that runs when a request arrives. A test then needed a server. Spring arrived in 2004 and moved the wiring out of the class. Boot arrived in 2014. Boot stops making you list every jar and every server setting before the first request. You want the idea before the annotation. An annotation on a hidden `new` is only a label.
+Spring's history grew out of this exact problem. Early Java web apps built objects inside a servlet—a class that runs when a request arrives—so even a simple test needed a running server. Spring arrived in 2004 and moved that wiring out of the class, and Boot arrived in 2014 so you no longer have to list every jar and server setting before handling your first request. You want to grasp the idea before the annotation, because an annotation on top of a hidden `new` is just a label.
 
 ## Example
 

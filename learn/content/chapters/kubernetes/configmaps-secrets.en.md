@@ -10,37 +10,35 @@ template: concept
 
 ## Why it matters
 
-Bake the log level and the token into the image and every change needs a new image. A ConfigMap keeps plain config outside the image. A Secret keeps sensitive bytes. Miss the split and you will leave a token in git as plain text, or treat base64 as a hidden password. An interviewer asks about env, a volume, and base64. Where you'll see this in a real job is a new pod after a config change, because the env was already set at start.
+If you bake log levels and API tokens directly into a container image, every small config change forces you to rebuild and push a new image. A ConfigMap keeps plain configuration outside the image, while a Secret holds sensitive bytes. Missing this split leads to leaving plain-text tokens in git or mistakenly treating base64 as encryption. Interviewers regularly ask about environment variables, volume mounts, and base64 encoding. In a real job, you replace or roll out pods after changing a ConfigMap because environment variables are frozen when a container starts.
 
 ## Definition
 
-This kind of config is data outside the image that a pod reads as env or as a file. The English term for plain keys is ConfigMap. The English term for sensitive bytes is Secret. The idea is one: do not put the value in the image. The difference is sensitivity. The Secret `data` field is base64. Base64 is encoding, not encryption. Anyone who can `get` the Secret can decode it.
+A **ConfigMap** holds plain configuration keys outside the container image, and a **Secret** holds sensitive bytes such as tokens or passwords. Pods read both as environment variables or as mounted files so you never hardcode values into the image itself. Remember that a Secret stores its `data` in base64—which is encoding, not encryption—so anyone with permission to `get` the Secret can easily decode it.
 
-A tiny example: ConfigMap key `LOG_LEVEL` with value `info`. Secret key `TOKEN` with value `demo`. `ZGVtbw==` is the base64 of that word. It is not a company token.
+As a small example, a ConfigMap can hold key `LOG_LEVEL` with value `info`, and a Secret can hold key `TOKEN` with value `demo` (whose base64 representation is `ZGVtbw==`). This is just a sample value, not a real company token.
 
 ## How it works
 
 ### How keys reach the pod
 
-The ConfigMap name is `app-config`. Plain keys sit under `data`. A pod with `envFrom` and `configMapRef` turns every key into an env var. One key uses `valueFrom` and `configMapKeyRef`. The name must be exact. A missing key stops the pod from starting. The status is CreateContainerConfigError. The `describe` event says the key was not found.
+In our sample, the ConfigMap is named `app-config` with plain keys under `data`. A pod using `envFrom` with `configMapRef` turns every key in that ConfigMap into an environment variable, while `valueFrom` with `configMapKeyRef` pulls in a single specific key. The names must match exactly—if a referenced key is missing, the pod fails to start with `CreateContainerConfigError`, and `kubectl describe` reports that the key was not found.
 
-`optional: true` lets the start continue when the key is missing. The app can see an empty value, and the bug shows up later. The sample does not set optional. Required config should fail loudly. A Secret uses the same pattern with `secretKeyRef`. If the key `TOKEN` is missing, you get the same CreateContainerConfigError.
+Setting `optional: true` allows the container to start even when the key is missing, which can leave your app running with an empty value and surface as a bug much later. Our sample omits `optional` because required configuration should fail loudly. Secrets follow the exact same pattern using `secretKeyRef`, and a missing `TOKEN` triggers the same `CreateContainerConfigError`.
 
 ### Env is frozen, a file can change later
 
-An env var is set when the container starts. Change the ConfigMap later and the running process does not pick up a new env by itself. The process sees the new env when a new container starts. That is why a config change often needs a rollout or a pod replace. Edit only the object and the old process keeps the old value.
+Environment variables are injected once when the container starts, so editing a ConfigMap afterward will not update the running process's environment. The process only sees the new values when a new container starts, which is why config updates usually require a pod restart or a rollout.
 
-A volume mount shows the key as a file. The kubelet can update that file on a later sync. The app still has to read the file again. An app that reads only at start needs a new pod too. An app that watches the file can take the new value without a new process. The sample uses env so the freeze is obvious. A restart from a probe is the next chapter. Here a new process is how new config gets read.
+When you mount a ConfigMap or Secret as a volume, each key appears as a file inside the pod, and the kubelet updates those files on subsequent syncs. However, your application still has to re-read the file—an app that only reads config at startup still needs a new pod, whereas an app that watches the file can pick up changes live. Our sample uses environment variables to make this startup freeze clear; restarting containers automatically via probes is covered in the next chapter.
 
 ### Base64 does not hide the value
 
-In `stringData` you write plain `TOKEN: demo`. When the API stores it, it writes base64 under `data`. `kubectl get secret app-token -o yaml` does not show `stringData`. `data.TOKEN` shows `ZGVtbw==`. That is the design, not a surprise. Decode it and you get `demo` again. Do not treat base64 as a password.
+In a Secret manifest, you can write plain text like `TOKEN: demo` under `stringData`, and the API server converts it to base64 under `data` when storing it. Running `kubectl get secret app-token -o yaml` hides `stringData` and shows `data.TOKEN: ZGVtbw==`, which is by design—decoding `ZGVtbw==` gives `demo` right back, so never treat base64 as a password.
 
-Encryption at rest in etcd is a cluster feature. It is not on for every cluster. Do not treat a Secret as a locked box. The real control is RBAC: without permission to `get` secrets, you cannot read the value. `describe` can hide the data, but `get -o yaml` returns it. Do not paste that YAML into logs or chat.
+Encryption at rest in `etcd` is a cluster-level feature that is not enabled everywhere, so never treat a Secret as a locked vault on its own. The real protection is RBAC: users without permission to `get` secrets cannot read the value. While `kubectl describe` hides Secret contents, `get -o yaml` prints them, so never paste that output into logs or chat.
 
-Do not commit a real `data` or `stringData` value to git. The sample word `demo` exists so you can see the shape. A production value should come from a separate secret store, not from this chapter's file. Do not invent a company token here. The namespace `default` is a sample.
-
-You choose the volume path, such as `/etc/config`. Each key becomes a file, and the file name is the key. The sample keeps simple keys and does not use a slash as a nested path. Env names follow a different rule. `APP_MODE` is fine. A hyphenated name can be rejected as env and still work as a file. Put a large file on a volume. Put small flags in env. Both can be used together. A Secret volume is also files. Keep the file mode tight so only the container user can read it. The default mode is often `0644`. The sample does not set a mode.
+Never commit real `data` or `stringData` values to git; our sample uses `demo` purely to show the YAML structure, while production secrets belong in a dedicated secret store. When mounting keys as a volume (for example at `/etc/config`), each key becomes a file name—simple keys work well, and hyphenated names that might be rejected as env vars work fine as files. Use volumes for large config files and env vars for small flags, and keep Secret volume file permissions tight rather than relying on the default `0644` mode.
 
 | | ConfigMap | Secret |
 | --- | --- | --- |

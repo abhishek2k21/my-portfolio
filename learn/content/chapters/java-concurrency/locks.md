@@ -10,35 +10,35 @@ template: concept
 
 ## Why it matters
 
-`synchronized` block khatam hote hi monitor chhod deta hai, exception pe bhi. `ReentrantLock` khud nahi chhodta. Aap `lock` call karte ho, aur `unlock` likhna padta hai, warna agli har thread usi lock pe ruk jati hai. Interviewer `finally`, hold count, aur fair flag poochta hai. Asli job mein ek method doosre method ko call karti hai jo wahi lock leti hai, aur ek bhoola hua `unlock` poori queue ko rok deta hai.
+`synchronized` block khatam hote hi monitor apne aap chhod deta hai, chahe andar exception hi kyun na aa jaye. Lekin `ReentrantLock` khud release nahi hota: aapko `lock()` call karne ke baad khud `unlock()` likhna padta hai, warna baaki saari threads usi lock par hamesha ke liye atak jaati hain. Interviewer aksar `finally`, hold count, aur fair flag ke baare mein poochta hai. Asli job mein ek method doosre method ko call karti hai jo wahi lock leti hai, aur ek bhoola hua `unlock()` poori queue ko rok deta hai.
 
 ## Definition
 
-`ReentrantLock` ek lock hai jo aap `lock` se lete ho aur `unlock` se chhodte ho. English mein ise explicit lock kehte hain. Wahi thread use dubara le sakti hai. Har `lock` hold count badhata hai, aur har `unlock` use ghatata hai. Count zero pe lock free hota hai. Doosri thread tab tak `lock()` pe ruki rehti hai. Chhota example: do baar `lock`, ek baar `unlock`, count `2` se `1` pe aata hai. Ek `unlock` use zero nahi karta.
+`ReentrantLock` ek lock hai jise aap `lock()` se acquire karte ho aur `unlock()` se release karte ho—English mein ise **explicit lock** kehte hain. Ek hi thread ise kai baar le sakti hai: har `lock()` hold count badhata hai aur har `unlock()` use ghatata hai, aur jab count zero hota hai tab lock doosri thread ke liye free hota hai. Chhota example: do baar `lock()` aur ek baar `unlock()` karne par hold count `2` se `1` par aata hai, yani lock abhi bhi held hai.
 
 ## How it works
 
 ### lock, try, finally, unlock
 
-Aam shape yeh hai. `lock.lock()` call karo. `try` mein shared field badlo. `finally` mein `unlock`. `finally` isliye hai kyunki body throw kare to bhi `unlock` chale. Bina `finally` ke exception lock ko pakda chhod jati hai. Agli `lock()` return hi nahi karti. Yeh chapter woh hang nahi chalata. `LockAdds` dono threads ko `finally` deta hai, dono ko `join` karta hai, phir `100` aur `isLocked()` ka `false` print karta hai. `false` ka matlab kisi thread ke paas hold nahi hai.
+Iska standard pattern yeh hai: `lock.lock()` call karo, `try` block ke andar shared field update karo, aur `finally` block mein `lock.unlock()` call karo. `finally` isliye zaroori hai taaki agar `try` ke andar exception aa jaye to bhi `unlock()` zaroor chale—bina `finally` ke exception aane par lock pakda reh jaayega aur agla `lock()` call kabhi return nahi karega. `LockAdds` dono threads mein `finally` lagata hai, dono ko `join()` karta hai, aur phir `100` ke saath `isLocked()` se `false` print karta hai taaki pakka ho ki ab kisi ke paas lock nahi hai.
 
-`unlock` us thread se aana chahiye jo lock hold karti ho. Begani thread ka `unlock` `IllegalMonitorStateException` deta hai. Count jitni baar `lock` hua, utni baar `unlock` chahiye. Ek kam `unlock` count `1` pe chhod deta hai. Lock free nahi hota.
+`unlock()` sirf wahi thread call kar sakti hai jiske paas lock hai; kisi doosri thread se `unlock()` call karne par `IllegalMonitorStateException` aata hai. Jitni baar `lock()` call hua hai, utni hi baar `unlock()` bhi chahiye—ek bhi `unlock()` chhoot gaya to hold count `1` par reh jaayega aur lock free nahi hoga.
 
-Unlock agle `lock` se pehle happen-before hota hai, usi lock pe. Pehli thread ki likhai doosri thread ko `lock()` return ke baad dikhti hai. Yeh wahi order hai jo monitor deta tha. `+=` poora `try` ke andar hai, taaki read aur write ek hi hold mein hon.
+Ek `unlock()` usi `ReentrantLock` ke agle `lock()` se pehle happen-before hota hai, isliye pehli thread ne jo likha hai woh doosri thread ko `lock()` return hote hi dikh jaata hai. Poora `+=` operation `try` ke andar rakhne se read aur write ek hi lock hold mein poore hote hain.
 
 ### Hold count aur reentrancy
 
-`getHoldCount()` current thread ke holds ginta hai. Doosri thread ka count nahi batata. `HoldCount` main pe do baar `lock` karta hai. Pehli print `2` hai. Ek `unlock` ke baad `1` hai. Doosra `unlock` `0` chhodta hai. Doosra thread is file mein hai hi nahi, isliye koi wait nahi hai. Same thread do baar isliye le sakti hai taaki ek method, jo lock hold karti ho, doosre method ko call kar sake jo wahi `ReentrantLock` pe `lock` kare. Bina reentrancy ke woh call apne hi lock pe atak jati. Bahar wala method jitni baar lock le, utni baar unlock kare, andar wale unlock ke alawa.
+`getHoldCount()` current thread ke holds ginta hai (yeh doosri thread ka count nahi batata). `HoldCount` mein `main` do baar `lock()` call karta hai to `2` print hota hai, ek `unlock()` ke baad `1`, aur doosre `unlock()` ke baad `0`. Reentrancy ka faayda yeh hai ki ek method, jiske paas pehle se lock hai, kisi doosre method ko call kar sakti hai jo usi `ReentrantLock` par `lock()` maangta ho—bina reentrancy ke woh call apne hi lock par atak jaati, jabki ab har method apna `lock()` aur `unlock()` pair sambhalta hai.
 
-`isLocked()` kisi bhi thread ka hold batata hai. `isHeldByCurrentThread()` sirf caller ka. Sample khatam hone pe `isLocked()` false hai, kyunki dono `finally` chal chuke hain.
+`isLocked()` batata hai ki *koi bhi* thread lock hold kar rahi hai ya nahi, jabki `isHeldByCurrentThread()` sirf caller thread ke baare mein batata hai. Sample ke ant mein `isLocked()` `false` hota hai kyunki dono `finally` blocks chal chuke hote hain.
 
 ### Fair, tryLock, aur Condition
 
-`new ReentrantLock()` unfair lock banata hai. Unfair ka matlab hai koi thread line mein khadi thread se pehle lock le sakti hai, jab lock chhoote hi woh mauke pe ho. Constructor ko `true` do to fair lock banta hai. Fair lock sabse purane waiter ko pehle deta hai, aur us hisaab se slow pad sakta hai. Yeh files default rakhti hain. Fairness yahan print nahi badalti, kyunki dono adds ka total order pe depend nahi karta.
+`new ReentrantLock()` default roop se ek unfair lock banata hai, matlab koi nayi aayi thread line mein khadi threads se pehle lock le sakti hai agar lock chhoot-te hi woh turant maujood ho. Constructor mein `true` pass karne par fair lock banta hai jo sabse purane waiter ko pehle mauka deta hai, halanki is bookkeeping ki wajah se woh thoda slow ho sakta hai. Yeh examples default unfair mode rakhte hain kyunki dono adds ka total order par depend nahi karta.
 
-`lock()` intezaar ke dauran interrupt nahi maanta. `lockInterruptibly()` interrupt pe `InterruptedException` deta hai. `tryLock()` wait karta hi nahi. true aaye to lock mil gaya. false aaye to koi aur hold karta hai, aur aap doosra kaam kar sakte ho. Do threads ke beech `tryLock` ka false clock pe tik sakta hai. Yeh chapter woh race print nahi karta.
+Aam `lock()` intezaar ke dauran interrupt ko ignore karta hai, jabki `lockInterruptibly()` interrupt hone par `InterruptedException` throw karta hai. `tryLock()` bilkul wait nahi karta: agar lock turant mil jaye to `true` deta hai, warna `false` deta hai taaki aap koi aur kaam kar sako. Do threads ke beech `tryLock()` ka `false` aana runtime timing par depend karta hai, isliye yeh chapter us race ko print nahi karta.
 
-`newCondition()` ek `Condition` deta hai. `await` `wait` ki tarah lock chhod kar sota hai. `signal` `notify` ki tarah jagata hai. Flag aur `while` yahan bhi chahiye. Yeh samples `Condition` nahi chalate. Unka output `lock` aur `unlock` se nikalta hai, kisi signal ke intezaar se nahi.
+`newCondition()` ek `Condition` object deta hai jiske `await()` aur `signal()` bilkul `wait()` aur `notify()` ki tarah kaam karte hain (flag aur `while` loop ke saath). Yeh samples `Condition` chalane ke bajaye sirf `lock()` aur `unlock()` par dhyan dete hain taaki output signal ki timing par na tike.
 
 | | synchronized | ReentrantLock |
 | --- | --- | --- |

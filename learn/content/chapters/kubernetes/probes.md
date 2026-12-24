@@ -10,35 +10,35 @@ template: concept
 
 ## Why it matters
 
-Bina check ke crash hua process traffic leta rehta hai, ya slow start wala theek process jaldi mar jaata hai. Probe kubelet ka repeated check hai. Liveness fail pe container restart hota hai. Readiness fail pe pod Service se hat ta hai, restart nahi. Interviewer teen probes aur unka asar poochta hai. Asli job mein liveness sirf apni process dekhti hai, database nahi, warna saare pods saath restart ho kar outage bada kar dete hain.
+Bina health check ke crash ya hang hua process traffic leta rehta hai, ya phir slow start hone wali theek app jaldi maar di jaati hai. Probe kubelet ka ek repeated check hai: liveness fail hone par container restart hota hai, jabki readiness fail hone par pod Service se hat jaata hai bina restart hue. Interviewer teeno probes aur unke asar ke baare mein poochta hai. Asli job mein aapka liveness path sirf apni process ko check karta hai, database ko nahi, taaki ek dependency down hone par saare pods ek saath restart na ho jayein.
 
 ## Definition
 
-Probe ek check hai jo kubelet container pe baar baar chalata hai. English mein is check ko probe kehte hain. Teen results alag hain. Liveness fail ka matlab process atki hai, isliye kubelet container restart karta hai. Readiness fail ka matlab abhi traffic mat bhejo, isliye pod endpoints se hat ta hai aur process zinda rehta hai. Startup dheere boot ko time deti hai. Jab tak startup success na ho, liveness aur readiness wait karti hain.
+**Probe** ek health check hai jo kubelet container ke upar baar-baar chalata hai. Teeno probes ke alag kaam hain: **liveness** fail hone ka matlab hai process atak gayi hai, isliye kubelet container restart karta hai; **readiness** fail hone ka matlab hai abhi traffic mat bhejo, isliye pod Service endpoints se hat jaata hai aur process chalta rehta hai; aur **startup** probe slow boot hone wali app ko time deta hai aur tab tak liveness aur readiness ko rok kar rakhta hai.
 
-Chhota example: `httpGet` path `/health`, port `8080`. `200` success hai. `500` ya timeout fail hai. Yeh sample path hai, kisi company ka health URL nahi.
+Ek chhota example dekho: `httpGet` path `/health` aur port `8080` pe `200` ko success aur `500` ya timeout ko fail maanta hai. Yeh sirf ek sample path hai, kisi company ka health URL nahi.
 
 ## How it works
 
 ### Liveness sirf atki process ke liye
 
-Liveness tab hai jab process deadlock mein ho aur khud exit na kare. HTTP `200` success hai. `500` ya timeout fail hai. `failureThreshold` kitni lagatar fails ke baad action hoga. `periodSeconds` do checks ke beech ka gap hai. `timeoutSeconds` ek check kitni der mein jawab de. `initialDelaySeconds` start ke baad pehli check tak ka wait hai. In numbers ko company SLO mat samajhna. Yeh kubelet ke timer hain.
+Liveness probe tab use hota hai jab process deadlock mein phans jaaye aur khud exit na kare. HTTP `200` success hai aur `500` ya timeout fail hai. Ise kubelet ke timers control karte hain: `initialDelaySeconds` start ke baad pehle check ka wait hai, `periodSeconds` do checks ke beech ka gap hai, `timeoutSeconds` ek check ka time limit hai, aur `failureThreshold` batata hai ki lagatar kitne fails ke baad restart hoga. Inhe company ka SLO mat samjho, yeh sirf kubelet timers hain.
 
-Liveness ko dependency pe mat rakho. Database down ho to process restart se database nahi theek hota. Saare pods ek saath restart hon to outage aur bada ho jaata hai. `/health` sirf yeh bole: process jawab de sakti hai. Dependency ke liye readiness use karo. Galat liveness CrashLoopBackOff banati hai jabki app theek hoti. Pehle bina liveness ke chalao, phir add karo.
+Liveness probe mein kabhi database jaisi external dependency check mat karo. Agar database down ho to app container restart karne se database theek nahi hoga, ulta saare pods ek saath restart hoke outage aur bada kar denge. `/health` sirf yeh bataye ki yeh process khud response de sakti hai, aur dependencies ke liye readiness use karo. Galat liveness check `CrashLoopBackOff` bana deta hai bhale hi app theek ho, isliye pehle bina liveness ke chalao aur phir dhyan se add karo.
 
 ### Readiness traffic ka gate hai
 
-Readiness fail pe kubelet container restart nahi karta. Pod Service endpoints se hat jaata hai. READY column `0/1` dikhta hai, STATUS Running reh sakta hai, RESTARTS nahi badhte. Process theek hai, abhi request lene layak nahi. Jaise cache abhi load ho raha ho, ya dependency down ho. Check pass hote hi pod list mein wapas aata hai.
+Readiness fail hone par kubelet container ko restart nahi karta, balki pod ko Service ke endpoints se hata deta hai. `kubectl get pods` mein `READY` `0/1` dikhta hai jabki `STATUS` `Running` rehta hai aur `RESTARTS` nahi badhte. Iska matlab process theek hai par abhi requests lene ke liye ready nahi hai—jaise cache load ho raha ho ya koi dependency down ho—aur check pass hote hi pod wapas endpoints mein aa jaata hai.
 
-Liveness ko "abhi ready nahi" ke liye mat use karo. Woh restart loop bana deti hai. Readiness hatao, process ko jeene do. `periodSeconds: 5` aur `failureThreshold: 3` ka matlab lagbhag pandrah second ke fail ke baad pod hat ta hai. Utne time tak purana endpoint traffic le sakta hai. Numbers chhote karoge to flap hoga. Bade karoge to kharab pod der tak list mein rahega.
+"Abhi ready nahi" wali condition ke liye kabhi liveness mat lagao, warna restart loop ban jayega. `periodSeconds: 5` aur `failureThreshold: 3` ka matlab hai ki lagbhag pandrah second fail hone ke baad pod traffic se hat jaata hai (tab tak purane endpoint pe traffic aa sakta hai). Bahut chhote numbers se pod flap karega aur bade numbers se kharab pod der tak list mein rahega.
 
 ### Startup, HTTP, TCP, aur command
 
-Startup probe slow boot ko bachati hai. Jab tak yeh success na ho, liveness aur readiness start nahi hoti. `failureThreshold: 30` aur `periodSeconds: 2` lagbhag ek minute dete hain. Yeh kisi company ka boot budget nahi hai. Yeh slow start ka sample hai. Startup ke bina slow app pehli liveness pe mar jaata hai, kyunki `/health` abhi listen nahi kar raha.
+Startup probe slow boot hone wali app ko bachata hai aur jab tak yeh pass na ho, liveness aur readiness start nahi hote. `failureThreshold: 30` aur `periodSeconds: 2` lagbhag ek minute ka boot time dete hain (yeh slow start ka ek sample hai, kisi company ka budget nahi). Startup probe ke bina slow app pehle hi liveness check pe mar jaati hai kyunki `/health` tab tak listen nahi kar raha hota.
 
-`httpGet` path aur port leta hai. Port container ka hai, Service ka `80` nahi. Sample `8080` hai. `tcpSocket` sirf yeh dekhta hai port open hai. Path ka `500` yeh nahi pakadta. `exec` container mein command chalata hai. Exit `0` success hai, koi aur code fail. HTTP sample isliye hai kyunki path alag sawal pooch sakta hai: `/health` zinda hai, `/ready` traffic le sakta hai. Dono path alag rakho.
+`httpGet` container ke port (sample mein `8080`, Service ke `80` par nahi) pe path check karta hai. `tcpSocket` sirf yeh dekhta hai ki port open hai ya nahi, isliye HTTP `500` nahi pakad paata, jabki `exec` container ke andar command chalata hai aur exit code `0` ko success maanta hai. HTTP sample isliye achha hai kyunki `/health` aur `/ready` do alag sawal pooch sakte hain.
 
-`successThreshold` kitni lagatar success ke baad probe pass maani jaaye. Readiness pe kabhi `1` se zyada rakha jaata hai, taaki ek lucky `200` turant traffic na khol de. Liveness ka yeh number `1` hi rehta hai, kyunki restart ke baad ek success kaafi hai. Sample default chhodta hai. `timeoutSeconds` ek check ki der hai. Use period se lamba mat rakho, warna agla check overlap karta hai. Galat port pe status `500` nahi aata, timeout aata hai.
+`successThreshold` batata hai ki lagatar kitni baar pass hone par probe success maani jaaye: readiness mein kabhi-kabhi `1` se zyada rakhte hain taaki ek lucky `200` turant traffic na khol de, jabki liveness mein yeh `1` rehta hai. `timeoutSeconds` ko hamesha `periodSeconds` se chhota rakho taaki checks overlap na hon, aur yaad rakho ki galat port dene par `500` nahi balki timeout aata hai.
 
 | | Liveness | Readiness |
 | --- | --- | --- |

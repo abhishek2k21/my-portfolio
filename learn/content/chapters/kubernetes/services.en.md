@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-A pod IP changes with every new life, so a client cannot keep that address. A Service gives one name and one virtual IP, and it chooses ready pods by label. Without a Service you would copy each new pod IP into config. An interviewer asks about `port`, `targetPort`, and ClusterIP. Where you'll see this in a real job is a short name inside the same namespace, and a pod IP that nobody bookmarks.
+Because a pod IP changes with every new pod lifecycle, a client cannot rely on that address. A Service provides one stable name and one virtual IP, and it routes traffic to ready pods selected by label. Without a Service, you would have to update client config with every new pod IP. Interviewers commonly ask about `port`, `targetPort`, and `ClusterIP`. In a real job, you call another app by a short Service name inside the same namespace, and nobody bookmarks a pod IP.
 
 ## Definition
 
-A Service is a stable name and a virtual IP in front of pods. That is the English term. A selector, such as `app: demo-web`, chooses pods that carry that label. Only ready pods join the endpoints. The client talks to the Service port. That traffic goes to the container `targetPort`. The pod IP keeps changing. The Service name and the ClusterIP stay.
+A Service (the English term is **Service**) is a stable network name and virtual IP placed in front of a set of pods. A selector such as `app: demo-web` matches pods carrying that label, and only ready pods are added to the Service's endpoints. Clients connect to the Service `port`, and traffic is forwarded to the container's `targetPort`—so even as pod IPs churn, the Service name and ClusterIP remain constant.
 
-A tiny example: name `demo-web`, `port: 80`, `targetPort: 8080`, selector `app: demo-web`. The client uses `http://demo-web`. It does not put the pod IP in config. This is a sample. It is not a company load balancer.
+As a small example, a Service named `demo-web` with `port: 80`, `targetPort: 8080`, and selector `app: demo-web` lets clients call `http://demo-web` instead of putting pod IPs in config. This is just a sample rather than a company load balancer.
 
 ## How it works
 
 ### Port and targetPort
 
-The app container listens on `8080`. The Service shows `80`, so the client does not have to remember the container port. The two numbers can match. Keeping them apart helps because the container port can change while the client URL stays. `port` belongs to the Service. `targetPort` belongs to the container. `targetPort` can be a number or a named port. The sample uses a number.
+Suppose your app container listens on `8080`, while the Service exposes `80` so clients do not need to know the internal container port. Both numbers can be the same, but keeping them separate lets you change the container port without breaking the client URL. Here, `port` belongs to the Service and `targetPort` belongs to the container (which can be a port number or a named port; our sample uses a number).
 
-A wrong `targetPort` still finds the Service, but nothing on the pod is listening. The client sees a refused connection. Read endpoints first, then the port the app listens on. `containerPort` is still only a note. The real mapping comes from the Service ports. kube-proxy, or the dataplane that replaces it, installs rules on the node so the virtual address reaches ready pod IPs.
+If `targetPort` is wrong, clients still find the Service, but nothing on the pod is listening there and the connection is refused. Check the Service endpoints first, then verify the port the app actually listens on. Remember that `containerPort` on a Pod is still just documentation—the real routing comes from the Service ports, where `kube-proxy` (or its replacement dataplane) installs node rules so the virtual IP reaches ready pod IPs.
 
 ### Endpoints and DNS
 
-`kubectl get endpoints demo-web` shows ready pod IPs, with the port. Newer clusters also have an EndpointSlice. The idea is the same: a list of ready addresses. A NotReady pod leaves the list. Traffic does not go there. A readiness probe will control this list in a later chapter. For now, the Service sends load to ready pods, not to every pod. If only one pod is ready, all traffic goes there. If zero are ready, the connection fails. `replicas: 3` does not mean three endpoints until all three are ready.
+`kubectl get endpoints demo-web` lists the ready pod IPs and their ports (newer clusters also use `EndpointSlice` for the same list of ready addresses). Whenever a pod becomes `NotReady`, it is removed from the list so traffic stops going to it—in a later chapter, you will see how readiness probes control this list. If only one pod is ready, all traffic goes there; if zero pods are ready, connections fail, because `replicas: 3` does not produce three endpoints until all three pods are ready.
 
-Inside the same namespace the short name `demo-web` is enough. The full name is `demo-web.default.svc.cluster.local`. From another namespace the short name does not find this Service. Write the full name, or `demo-web.default`. This DNS lives inside the cluster. Your laptop does not know the name. `kubectl port-forward` is a local tunnel, not the production path. That belongs to the debug chapter.
+Inside the same namespace, the short name `demo-web` is enough, while the full DNS name is `demo-web.default.svc.cluster.local`. From a different namespace, the short name will not find this Service, so you must use `demo-web.default` or the full name. Keep in mind that cluster DNS only works inside the cluster—your laptop cannot resolve it, and `kubectl port-forward` is a local debug tunnel rather than a production path (covered in the debugging chapter).
 
-`publishNotReadyAddresses: true` keeps NotReady pods on the list. The sample does not set it. An everyday HTTP app wants only ready pods. A wrong selector leaves endpoints empty. That is not the same as a missing Service. The object exists, the backends do not. The label `app: demo-web` must match the Deployment template.
+Setting `publishNotReadyAddresses: true` keeps `NotReady` pods in the endpoints list, though our sample omits it because everyday HTTP apps should only receive traffic when ready. If your selector has a typo, the Service object still exists, but its endpoints remain empty because `app: demo-web` must match the Deployment's pod template labels.
 
 ### ClusterIP, NodePort, and LoadBalancer
 
-Omit `type` and you get ClusterIP. A ClusterIP is a virtual address only inside the cluster. Pods call each other with it. The sample uses this type. Do not invent an external IP. The CLUSTER-IP from `kubectl get svc` is a sample shape the cluster assigned, not a company public address.
+If you omit `type`, Kubernetes defaults to `ClusterIP`, which is a virtual IP reachable only inside the cluster for pod-to-pod communication. Our sample uses `ClusterIP`, and the address shown in `kubectl get svc` is simply a cluster-assigned sample rather than a public company IP.
 
-NodePort opens a high port on every node, usually in the range `30000` to `32767`. A ClusterIP still exists behind it. `nodePort: 30080` pins the port. Omit the field and the cluster picks one. This is for a lab, when you open a node IP and that port in a browser. Opening an extra port on every node is usually wrong in production. Do not put NodePort on a service that should stay private.
+`NodePort` opens a high port on every node—usually in the `30000`–`32767` range—with a `ClusterIP` still sitting behind it. You can pin a specific port like `nodePort: 30080` or omit it to let the cluster choose one. This is handy in a lab when you want to reach an app via a node IP and port in a browser, but opening an extra port on every node is usually undesirable in production for private services.
 
-LoadBalancer asks a cloud provider for an address outside the cluster. On a laptop with no provider, EXTERNAL-IP stays Pending. Do not read that as a failure when no cloud controller exists. A headless Service sets `clusterIP: None`. There is no virtual IP. DNS returns pod IPs directly. Some stateful apps want that. The sample is ClusterIP, because `demo-web` needs one address. Write `None` on purpose, not as a typo.
+`LoadBalancer` requests an external address from a cloud provider, so on a laptop with no cloud controller, `EXTERNAL-IP` stays `Pending`—that is expected rather than an error. A headless Service sets `clusterIP: None` so there is no virtual IP and DNS returns pod IPs directly, which some stateful apps need. Our sample uses `ClusterIP` because `demo-web` needs a single stable address.
 
 | | ClusterIP | NodePort |
 | --- | --- | --- |

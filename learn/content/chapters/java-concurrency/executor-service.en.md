@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-`new Thread` on every request builds a new stack, and a forgotten non-daemon worker keeps the process up. A pool owns the workers. You submit a task, take the result from a `Future`, and shut the pool down. An interviewer asks for the split between `shutdown` and `shutdownNow`, and for the exception from `get`. Where you'll see this in a real job, one server runs many requests on a small list of workers, instead of a new thread for every click.
+Creating `new Thread` for every request allocates a fresh stack each time, and a forgotten non-daemon thread keeps the JVM alive. A thread pool owns and reuses a fixed set of workers: you submit a task, read its result from a `Future`, and shut the pool down when you are done. Interviewers ask about the difference between `shutdown()` and `shutdownNow()`, and how `Future.get()` wraps task exceptions. Where you'll see this in a real job: a web server handles thousands of requests on a small pool of worker threads instead of spawning a new thread per click.
 
 ## Definition
 
-An `ExecutorService` is a queue of tasks and the set of workers that run that queue. In English it is a pool. `submit` places a task on the queue and returns a `Future`. `Future.get` holds the caller until the task's result arrives. `shutdown` rejects new tasks and lets the tasks already queued finish. The worker that runs the task is not the caller. The pool can reuse that worker for the next task. Tiny example: submit `40 + 60`, `get` returns `100`, and `finally` shuts the pool down.
+An `ExecutorService` pairs a task queue with a set of worker threads that pull tasks from that queue—in English, a **thread pool**. Calling `submit()` places a task on the queue and returns a `Future`, while `Future.get()` blocks the caller until the task's result arrives. Calling `shutdown()` stops accepting new tasks and lets already-queued tasks finish so the pool's workers can exit. For example, submitting `40 + 60` lets `get()` return `100`, and `finally` shuts the pool down cleanly.
 
 ## How it works
 
 ### The worker is not in your hands
 
-`Executors.newSingleThreadExecutor()` builds one worker. That thread is not a daemon. After `main` returns it can keep the process alive until `shutdown`. `PoolResult` calls `shutdown` in `finally` after `get`, even if `get` throws. `shutdown` rejects a later `submit`. Tasks that were already submitted still run. `shutdownNow` tries to interrupt the running task and returns the list of tasks that never started. These files use `shutdown`, not `shutdownNow`, because both tasks should finish. The hang with no `shutdown` does not run here. A build would keep waiting on that process.
+`Executors.newSingleThreadExecutor()` creates a pool with one non-daemon worker thread. Because it is non-daemon, that worker can keep the JVM alive even after `main` returns unless you call `shutdown()`. `PoolResult` puts `shutdown()` inside `finally` right after `get()`, so the pool still closes if `get()` throws. Calling `shutdown()` rejects any later `submit()` calls while letting already-submitted tasks finish; by contrast, `shutdownNow()` attempts to interrupt running tasks and returns the list of queued tasks that never started. Both examples use `shutdown()` because every submitted task should complete.
 
-`newFixedThreadPool` builds several workers. Two workers do not promise submission order. The second task can run on a free worker while the first task is still busy. That is why the line `first` then `second` comes from one worker. A two-worker program is not here, because its print order is not the same on every run.
+`newFixedThreadPool(n)` creates multiple workers, which means tasks do not guarantee submission-order completion: a second task can finish on a free worker while the first task is still busy. That is why `PoolOrder` uses a single-thread executor to guarantee `first` prints before `second` on every run.
 
 ### A Future is the wait for the result
 
-`submit` can take a `Callable`, which returns a value. The task in `PoolResult` returns `40 + 60`. `get` waits for that `100` and gives it to `main`. If the task throws, `get` throws `ExecutionException`, and the task's exception is `getCause()`. The sample does not throw, so the line is simply `100`. `get` does not run the task on the caller. The worker runs it. The caller only waits.
+`submit()` accepts a `Callable`, which returns a value—in `PoolResult`, the task computes `40 + 60` and `get()` waits for `100` before handing it to `main`. If the task throws an exception, `get()` wraps and throws it as an `ExecutionException`, with the original exception available via `getCause()`. Remember that `get()` does not execute the task on the caller; the pool's worker runs it, and the caller simply waits for the result.
 
-The result of a side-effect task is the printed word. `PoolOrder` submits two prints, then calls `get` on both futures. One worker starts the second task only after the first task has returned. The first line is `first`. The second line is `second`. `get` does not create that order. The single worker's queue does. `get` holds `main` until those prints have happened, and `shutdown` then lets the worker leave. There is no timed wait here. The output does not depend on a clock.
+When a task performs a side effect like printing, its result is the printed output. `PoolOrder` submits two print tasks and calls `get()` on both futures. The single worker starts the second task only after the first has returned, so `first` always prints before `second`—the queue enforces that order, while `get()` pauses `main` until both prints are done and `shutdown()` lets the worker exit.
 
-`submit` of a `Runnable` also returns a `Future`. Its `get` returns `null`, because no value was produced. The sample does not print that `null`. That `get` is only the wait.
+Submitting a `Runnable` also returns a `Future`, whose `get()` returns `null` upon completion because a `Runnable` produces no value. `PoolOrder` ignores that `null` and calls `get()` purely to wait for completion.
 
 ### The rule from before start still holds
 
-A task can see what the caller wrote before `submit`. The task's writes happen-before `get` returns. That is the same order as `join`, for the case where you do not hold the `Thread` object. Reading a shared field before `get` is the same race as reading it before `join`. `PoolResult` does not use a shared field. The result is the return value, and `get` brings it back.
+Anything the caller writes before calling `submit()` is visible to the task, and the task's writes happen-before `get()` returns—giving you the same memory-visibility guarantee as `join()` without holding the `Thread` object directly. Reading a shared field before `get()` returns is the same race as reading it before `join()`. `PoolResult` avoids shared fields altogether by returning the value directly through `Future.get()`.
 
-A pool does not replace `Thread` when there is one small job and you `join` it yourself. A pool is for many tasks whose workers should be reused. A new `Thread` per task builds a stack again and again. One worker runs many tasks one after another.
+A pool is not a replacement for `Thread` when you have one small one-off job that you `join()` yourself. Pools pay off when you have many tasks and want to reuse existing worker threads instead of allocating a fresh stack on every task.
 
 | | new Thread | ExecutorService |
 | --- | --- | --- |

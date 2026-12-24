@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-`HashMap` do threads ke `put` ke liye bana hi nahi hai. Entries kho sakti hain, aur JDK ek saaf exception ka promise nahi karta. `ConcurrentHashMap` concurrent `put`, `get`, aur `merge` ke liye hai. Woh poori table har call pe lock nahi karti. Interviewer check-then-act aur null value poochta hai. Asli job mein do requests ek hi subject ka score jodti hain, aur `containsKey` ke baad wala `put` ek score ko doosre se mita sakta hai.
+`HashMap` do threads ke ek saath `put()` karne ke liye bana hi nahi hai: entries chupchaap gayab ho sakti hain, aur koi saaf exception milega iski bhi guarantee nahi hoti. `ConcurrentHashMap` concurrent `put()`, `get()`, aur `merge()` ke liye bana hai aur har call par poori table ko lock nahi karta. Interviewer aksar check-then-act aur `null` values ke baare mein poochta hai. Asli job mein jab do requests ek hi subject ka score badhati hain, to `containsKey()` ke baad alag se `put()` karne par ek request doosri ka score mita sakti hai.
 
 ## Definition
 
-`ConcurrentHashMap` aisi map hai jisme kai threads ek saath padh aur likh sakte hain, bina poori map lock kiye. English mein retrieval ko weakly consistent kehte hain: ek key ki padhai us key ka latest completed update dikhati hai. `merge` ek key pe insert aur update ko ek atomic step banata hai. Chhota example: key `math` pe `50` do baar merge ho to `get` `100` deta hai, aur `null` value `NullPointerException` deti hai.
+`ConcurrentHashMap` ek aisa map hai jisme kai threads ek saath padh aur likh sakti hain, bina poore map ko lock kiye. English mein iski reads ko **weakly consistent** kehte hain, yani kisi key ko padhne par us key ka latest completed update dikhta hai. `merge()` ek key par lookup, insert, aur update ko ek single atomic step bana deta hai. Chhota example: key `"math"` par `50` ko do baar merge karne par `get()` `100` deta hai, jabki `null` value daalne par `NullPointerException` aata hai.
 
 ## How it works
 
 ### merge ek key pe atomic hai
 
-`merge(key, value, remapping)` key absent ho to `value` insert karta hai. Key present ho to purani value aur nayi value function ko deta hai, aur result se replace karta hai. `Integer::sum` dono numbers jodta hai. `MergeScores` do threads se `math` pe `50` merge karta hai. Pehla call key nahi dhoondhta aur `50` rakhta hai. Doosra `50` dhoondhta hai aur `100` rakhta hai. Yeh combination ek key ke liye atomic hai, isliye dono `0` jaisa lost update nahi hota. Dono `join` `get` se pehle hain. Kaun pehle merge kare, line `100` rehti hai.
+`merge(key, value, remapping)` tab `value` insert karta hai jab key absent ho; agar key pehle se present ho, to woh purani aur nayi value ko remapping function mein dekar uske result ko store karta hai. `Integer::sum` dono numbers ko jod deta hai. `MergeScores` mein do threads `"math"` par `50` merge karti hain: pehli call ko key nahi milti to woh `50` rakh deti hai, aur doosri ko `50` milta hai to woh `100` rakh deti hai. Kyunki ek key ke liye yeh poora step atomic hai, lost update nahi hota aur dono `join()` ke baad `get("math")` `100` print karta hai.
 
-Do keys ki kahani atomic nahi hoti. `math` update ho chuka ho aur `lab` abhi purana ho, yeh beech dikh sakta hai. Dono keys ek saath chahiye hon to ek aisi structure chahiye jo dono numbers ek swap mein badle. Yeh chapter woh doosri key usi step mein nahi badalta. Yahan boundary ek key hai.
+Dhyan rahe ki yeh atomicity ek key tak seemit hai, do keys par ek saath nahi: aisa ho sakta hai ki `"math"` update ho chuka ho aur `"lab"` abhi purana ho. Agar do keys ko ek saath atomic roop se badalna ho, to dono numbers ko ek object mein rakhna padta hai; is chapter mein focus ek key ki atomicity par hai.
 
 ### putIfAbsent aur null
 
-`putIfAbsent(key, value)` tab store karta hai jab key absent ho. Return purani value hai, ya `null` jab pehle kuch nahi tha. `PutIfAbsent` pehli call pe `null` print karta hai, kyunki `String.valueOf` us `null` ko word `null` banata hai. Doosri call `100` return karti hai aur `50` ko chhod deti hai. Slot `100` rehta hai. `map.put("lab", null)` `NullPointerException` throw karta hai. `HashMap` ek null key aur null values maan leta hai. `ConcurrentHashMap` dono mana karta hai, kyunki `null` ka matlab yahan "pehle value nahi thi" bhi hai. Catch `null rejected` print karta hai. `math` phir bhi `100` hai.
+`putIfAbsent(key, value)` tabhi store karta hai jab key pehle se maujood na ho, aur return mein purani value (ya kuch na hone par `null`) deta hai. `PutIfAbsent` mein pehli call `null` print karti hai (`String.valueOf` ke zariye) aur `100` store karti hai, jabki doosri call pehle se rakha `100` lauta kar `50` ko chhod deti hai. `marks.put("lab", null)` call karne par `NullPointerException` aata hai: `HashMap` ek `null` key aur `null` values maan leta hai, lekin `ConcurrentHashMap` dono reject karta hai kyunki yahan `null` ka matlab "pehle koi value nahi thi" bhi hota hai.
 
-`containsKey` ke baad `put` check-then-act hai. Do threads dono key ko absent dekh sakti hain. Dono `put` kar sakti hain. Doosra `put` pehle ko mita deta hai. Map concurrent hone se yeh pair safe nahi hota. `putIfAbsent` ek winner rakhta hai. `compute` bhi poora function ek key pe atomic chalata hai. Sample `putIfAbsent` dikhata hai, kyunki return value yeh batati hai ki pehle se kya pada tha.
+`containsKey()` ke baad `put()` karna ek **check-then-act** race hai: dono threads ek saath key ko absent dekh kar `put()` kar sakti hain, jisse doosra `put()` pehle ko mita dega. Sirf map ka concurrent hona in do alag calls ko atomic nahi banata—isliye `putIfAbsent()`, `merge()`, ya `compute()` use karo taaki check aur write ek hi call mein hon.
 
 ### Iterator snapshot nahi hai
 
-Is map ka iterator `ConcurrentModificationException` nahi phekta, `HashMap` ke iterator ki tarah. Iteration ke dauran ka update dikhe ya na dikhe. Ise weakly consistent kehte hain. Use snapshot mat kaho. `size()` bhi tab hi program ka faisla nahi hona chahiye jab doosri threads likh rahi hon. Docs kehte hain ki `size` beech ki state ho sakti hai, monitoring ke liye theek, control ke liye nahi. Sample `size` print nahi karta. Woh `get` karta hai, `join` ke baad, ek key pe.
+`ConcurrentHashMap` ka iterator `HashMap` ke iterator ki tarah `ConcurrentModificationException` nahi phekta. Yeh **weakly consistent** hota hai, yani iteration ke dauran hue updates dikh bhi sakte hain aur nahi bhi—isliye ise snapshot mat samjho. Isi tarah, jab doosri threads likh rahi hon to `size()` par program ka koi decision nahi tikna chahiye; docs ke mutabik `size()` ek transient state dikha sakta hai jo monitoring ke liye theek hai, control flow ke liye nahi.
 
-`Collections.synchronizedMap` poori map ek lock se wrap karta hai. Har call lock leti hai, aur iteration ko aapko khud usi lock pe rakhna padta hai. `ConcurrentHashMap` alag buckets pe likhai ko zyada saath chalane deta hai. Ek key ka atomic method phir bhi chahiye. Wrapper `merge` jaisa step nahi de deta.
+`Collections.synchronizedMap` poore map ko ek single lock mein band kar deta hai, jisse har call wahi lock leti hai aur iteration ke waqt bhi aapko khud lock pakadna padta hai. `ConcurrentHashMap` alag-alag buckets par writes ko saath chalne deta hai aur `merge()` ya `putIfAbsent()` jaise atomic methods deta hai jo synchronized wrapper mein nahi milte.
 
 | | HashMap | ConcurrentHashMap |
 | --- | --- | --- |

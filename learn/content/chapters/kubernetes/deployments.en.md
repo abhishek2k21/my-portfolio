@@ -10,45 +10,45 @@ template: concept
 
 ## Why it matters
 
-Three separate Pod files fall apart as soon as one delete drops the count. A Deployment keeps one template and one number, and it fills that number itself. Without this object you recreate pods by hand after every crash. An interviewer asks about replicas, the selector, and the ReplicaSet. Where you'll see this in a real job is a count in the file, a cluster that keeps that count alive, and generated pod names you never write in the manifest.
+Managing three separate Pod files falls apart as soon as a single deletion drops your running count. A Deployment keeps one pod template and one target number, and it maintains that count automatically so you do not have to recreate pods by hand after every crash. Interviewers frequently ask about replicas, how selectors work, and the role of the ReplicaSet. Where you'll see this in a real job is a single replica count in your manifest, a cluster that keeps that count alive, and generated pod names that you never write yourself.
 
 ## Definition
 
-A Deployment is the object that keeps a fixed count alive from one pod template. That is the English term. `replicas: 3` means three pods, not three separate Pod files. Every pod comes from the same template: the same image and the same labels. If one pod dies, the controller creates a new pod. This self-heal restores the count. It does not fix a bug in the image.
+A Deployment (the English term is **Deployment**) is the Kubernetes object that keeps a fixed number of pods alive from a single pod template. Setting `replicas: 3` gives you three pods from one template with the same image and labels, instead of maintaining three separate Pod files. Whenever one pod dies, the controller creates a replacement to restore the count—this is self-healing for availability, though it does not fix a bug inside your container image.
 
-A tiny example: name `demo-web`, replicas `3`, label `app: demo-web`, image `nginx:1.27`. The cluster creates the pod name, such as `demo-web-7d9f8b6c4-aaaaa`. That shape is a sample. It is not a company cluster.
+As a small example, a Deployment named `demo-web` with `replicas: 3`, label `app: demo-web`, and image `nginx:1.27` lets the cluster generate pod names like `demo-web-7d9f8b6c4-aaaaa`. That naming pattern is just a sample shape, not a real company cluster.
 
 ## How it works
 
 ### Template and count
 
-You name a bare pod yourself. A Deployment names its pods. You do not write those names in the manifest. The template labels land on every replica. A Service can later select all three together. You will learn the Service in the next chapter. Keep the image pinned. `latest` can mean a different digest tomorrow.
+While you name a bare pod yourself, a Deployment generates names for its pods automatically so you never write individual pod names in the manifest. The template's labels are applied to every replica, which allows a Service (covered in the next chapter) to select all of them together. Always keep the image tag pinned, because `latest` can resolve to a different digest tomorrow.
 
-`replicas: 1` is enough while you learn. The sample uses `3` so two pods remain if one dies. That number is not a company traffic capacity. It is a number in the file. The controller compares the desired count with the running pods. It creates a pod when the count is short. It removes a pod when the count is high. You do not write that loop.
+`replicas: 1` is enough while learning, whereas our sample uses `3` so two pods remain available if one dies—this is simply a number in the file, not a company traffic capacity. The controller continuously compares the desired count against the running pods, creating pods when the count is short and removing extras when the count is too high, without you writing any loop.
 
-The pod template holds the same container fields as a bare pod: `name`, `image`, and `ports`. A CPU request tells the scheduler how much room the pod needs. A limit is a ceiling, and past it the container can be throttled. The sample omits resources so the file stays short. `100m` means `0.1` CPU, and `Mi` is the memory unit. An autoscaler uses these units later. For now, remember the names.
+Inside `spec.template`, you define the same container fields as in a bare pod: `name`, `image`, and `ports`. You can also set CPU and memory requests (how much room the scheduler reserves) and limits (the ceiling where a container gets throttled). Our sample omits resources to keep the YAML short, though it helps to recognize units like `100m` (`0.1` CPU) and `Mi` (mebibytes) when you work with an autoscaler later.
 
 ### The selector must match
 
-`selector.matchLabels` is how the controller recognizes its pods. `template.metadata.labels` must be the same. If they differ, the API rejects the object. The error says the selector does not match the template labels. The guard stops you from counting another app's pods. A renamed label with a forgotten selector fails the create.
+`selector.matchLabels` tells the controller which pods it owns, so it must match `template.metadata.labels`. If they differ, the API server rejects the object with an error saying the selector does not match the template labels—this guard prevents a Deployment from accidentally counting another app's pods.
 
-The selector is immutable in apps/v1. You cannot patch `app: demo-web` into `app: other` later. A new label means a new Deployment. Deleting the old one and creating the new one can leave a gap. Set the label correctly on day one. Keep the name stable.
+In `apps/v1`, the selector is immutable, meaning you cannot patch `app: demo-web` into `app: other` later. Changing a selector requires creating a new Deployment, and deleting the old one first can cause a brief gap in availability, so set your labels carefully on day one.
 
-Make the label specific. `app: demo-web` is right. `app: web` is risky when several web apps share the namespace, because the selector can pick extra pods. The selector works inside one namespace. Two namespaces can use the same label without a clash. `get` in the wrong namespace looks empty. Check both context and namespace.
+Keep labels specific: `app: demo-web` is safe, whereas a generic `app: web` is risky when multiple web apps share a namespace and could get picked up by the wrong selector. Selectors are scoped to a single namespace, so two namespaces can reuse the same label without colliding; if `kubectl get` looks empty, double-check both your active context and your namespace.
 
 ### ReplicaSet and self-heal
 
-A Deployment does not own pods directly. It creates a ReplicaSet, and the ReplicaSet creates pods. You do not create the ReplicaSet by hand. `kubectl get rs` shows DESIRED and CURRENT. The name starts with the Deployment and ends with a hash of the template. That hash is a fingerprint. A template change makes a new hash and a new ReplicaSet. The old ReplicaSet scales down. The slow image rollout is a later chapter. This chapter is the count and the self-heal.
+A Deployment does not manage pods directly: it creates a ReplicaSet, and that ReplicaSet creates and manages the pods. You never create a ReplicaSet by hand. Running `kubectl get rs` shows `DESIRED` and `CURRENT` counts, with a name built from the Deployment name plus a hash of the pod template. That hash acts as a fingerprint—changing the template creates a new ReplicaSet with a new hash and scales the old one down, which is the foundation for rolling updates in a later chapter.
 
-`kubectl delete pod demo-web-7d9f8b6c4-aaaaa` removes one replica. A new pod appears soon, with a new name and a new IP. `replicas` is still `3`. That is self-heal. You did not fix a bug. You restored the count. If the pod is in CrashLoop, the new pod crashes from the same image. Deleting pods in a loop does not help. Read the logs, fix the image, then change the template.
+If you run `kubectl delete pod demo-web-7d9f8b6c4-aaaaa`, one replica is removed and a new pod soon appears with a new name and IP, keeping `replicas` at `3`. This self-healing restores the desired count, not the application code: if the pod is stuck in `CrashLoopBackOff`, the replacement pod will crash from the same broken image. Deleting pods in a loop will not fix it—read the logs, fix the image, and update the template.
 
-Do not delete the ReplicaSet yourself. The Deployment may create another, or you lose the owner of the pods. A rollback scales an older ReplicaSet back up. That detail belongs to the rolling chapter. Remember the link: one Deployment, one current ReplicaSet, N pods.
+Never delete the ReplicaSet manually, because the Deployment will either recreate it or you risk orphaning the pods. Rollbacks work by scaling an older ReplicaSet back up (covered in the rolling updates chapter). For now, remember the hierarchy: one Deployment owns one active ReplicaSet, which owns N pods.
 
 ### The file is the source of truth
 
-`kubectl scale deployment demo-web --replicas=4` changes the count without the file. The next `apply` brings back `3` if the file still says `3`. Keep the file as the source of truth. Update the file after a scale, or treat scale as an emergency only. The file is in git. The actual count is in the cluster. When they drift, the next apply surprises you.
+Running `kubectl scale deployment demo-web --replicas=4` changes the live count in the cluster without touching your YAML file. If the file still says `replicas: 3`, the next `kubectl apply` will bring the count right back down to `3`. Treat your YAML file in git as the source of truth, and update it whenever you scale so the cluster and your repository never drift apart.
 
-`kubectl get deploy` shows READY, such as `3/3`. `2/3` means one pod is not ready yet. Read `describe` events for the reason: image pull, crash, or no room on a node. These commands fail without a cluster. kubectl is not running in this sample. The output is an example.
+`kubectl get deploy` shows the `READY` column, such as `3/3`; seeing `2/3` means one pod is not ready yet, and `kubectl describe` events will tell you whether it is an image pull, a crash, or insufficient node capacity. Remember that these commands fail when no cluster is reachable, and `kubectl` is not running in this sample.
 
 | | Deployment | ReplicaSet |
 | --- | --- | --- |

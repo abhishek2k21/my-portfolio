@@ -10,31 +10,31 @@ code: java
 
 ## Why it matters
 
-Jo method sirf `main` ke andar chale woh browser ya doosri program ka jawab nahi de sakti. Library desk ko sunna padta hai. Interviewer `@RestController`, `@GetMapping`, aur status aur body ka farak chahta hai. Asli job mein `/desk` pe GET naam Meera status 200 ke saath deta hai, aur `/hours` pe GET open deta hai. Dono abhi text hain.
+Jo method sirf `main` ke andar chalti hai, woh kisi browser ya doosre program ka jawab nahi de sakti—library desk ko HTTP requests sunni padti hain. Interview mein `@RestController`, `@GetMapping`, aur status aur body ka farak poocha jaata hai. Asli job mein `/desk` par GET karne se status 200 ke saath `Meera` milta hai, aur `/hours` par GET karne se `open`—dono abhi plain text hain.
 
 ## Definition
 
-HTTP woh request hai jo client server ko bhejta hai. GET us request ka ek method hai, matlab padho. Path request ka pata hai, jaise `/desk`. Controller woh bean hai jiske methods HTTP ka jawab dete hain. Bean woh ek object hai jise framework sambhalta hai. `@RestController` class pe nishaan hai. `@GetMapping` us method pe nishaan hai jo us path pe GET pe chalti hai. Method ki return value body hai. Body woh text hai jo caller padhta hai. Status number hai. Jab aap use set na karo, status 200 hota hai. 200 ka matlab method aam taur pe khatam hui.
+HTTP woh request hai jo client server ko bhejta hai, aur GET uska read method hai jo `/desk` jaise path par jaata hai. Controller ek managed bean hai jiske methods HTTP ka jawab dete hain: `@RestController` class par lagta hai, aur `@GetMapping` us method par jo us path ke GET par chalti hai. Method ki return value response body (caller ko milne wala text) banti hai, aur status default mein `200` rehta hai, jiska matlab method sahi tarah poori hui.
 
-Chhota example: GET `/desk` status 200 aur body Meera print karta hai.
+Chhota example: GET `/desk` status 200 aur body `Meera` print karta hai.
 
 ## How it works
 
 ### Method jawab hai
 
-`HelloDesk` `@SpringBootApplication` hai aur `@RestController`. Boot embedded server start karta hai kyunki yeh program web type `none` set nahi karta. Embedded ka matlab server isi process ke andar chalta hai. `server.port` `0` hai, isliye server khali port chunta hai. Port woh number hai jis pe server sunta hai. `0` operating system se khaali number maangta hai. `local.server.port` woh port hai jab `run` return kare. `HttpClient` us port pe `http://127.0.0.1` call karta hai. `127.0.0.1` isi machine ka pata hai. Call isi machine pe rehti hai. Sample pehle se chune hue port pe nahi tikta, isliye do programs 8080 pe nahi ladte.
+`HelloDesk` par `@SpringBootApplication` aur `@RestController` dono lage hain. Kyunki yahan `web-application-type` ko `none` nahi rakha gaya, Boot is process ke andar hi embedded server start kar deta hai. `server.port` ko `0` set karne se operating system koi bhi khali port de deta hai, jise `run` ke baad `local.server.port` se padhkar `HttpClient` `http://127.0.0.1` (isi machine) par call karta hai—isliye do programs 8080 par nahi ladte.
 
-`@GetMapping("/desk")` GET `/desk` pe `desk()` chalata hai. Method string Meera return karti hai. Class `@RestController` hai, isliye woh string body hai. View ka naam nahi. View woh page template hai jo server HTML banane ke liye dhoondhta hai. Client status print karta hai, phir body. Lines 200 aur Meera hain.
+`@GetMapping("/desk")` GET `/desk` par `desk()` chalata hai aur `"Meera"` return karta hai. Kyunki class `@RestController` hai, yeh string seedhe HTTP body banti hai, view name (HTML banane wala page template) nahi. Client pehle status `200` aur phir body `Meera` print karta hai.
 
-`OpenDesk` wahi shape `/hours` pe hai. Method open return karti hai. Lines 200 aur open hain. Do mappings do methods hain. Path hi chunav hai. Doosri class doosri process hai, isliye do servers port share nahi karte aur takrate nahi. `/desk` aur `/desk/` alag path hain. Client jis path ko call kare, mapping wahi honi chahiye.
+`OpenDesk` wahi pattern `/hours` par chalata hai aur `"open"` return karta hai, jisse `200` aur `open` print hota hai. Do mappings ka matlab path ke hisaab se do methods hain, aur har sample alag process mein chalne se ports nahi takrate. Dhyan rahe ki `/desk` aur `/desk/` alag paths hain, isliye mapping client ke URL se milni chahiye.
 
-Khamosh properties banner aur logs band rakhti hain. Woh web type none set nahi karti. Karti to port na hota aur client fail hota. Logging band karna in programs mein 500 aap se nahi chhupata, kyunki client status print karta hai. 500 print hota to build 200 se nahi milta. 500 ka matlab method ke andar error aaya. 404 ka matlab us path pe koi method nahi. Yeh programs 404 call nahi karti.
+Khamosh properties banner aur logs band rakhti hain par web server chalu rehne deti hain—agar yahan `web-application-type` ko `none` kar dein to port hi nahi milega aur client fail ho jaayega. Logging band karne se `500` (method ke andar ka error) ya `404` (us path par koi method nahi) chhupta nahi, kyunki client status code seedhe print karta hai.
 
 ### Abhi JSON nahi
 
-Body Java `String` hai. Agle chapters path variable, request parameter, aur status jo aap chuno jodenge. Path variable path ka tukda hai, jaise naam. Request parameter URL ke `?` ke baad ki value hai. JSON, record jo braces wale text mein badle, apna chapter hai. JSON text hai jo ek object ko braces aur names se likhta hai. Agar yeh method record return kare, Boot JSON likhega. Aap aisi library use karoge jo aapne padhi nahi. Us chapter tak text return karo. Output shabd rahega, braces nahi.
+Yahan body ek plain Java `String` hai. Agle chapters mein path variable (path ka hissa, jaise naam), request parameter (URL mein `?` ke baad ki value), aur apna status code aayenge. JSON—braces aur field names ke saath object ko text mein likhna—apna alag chapter hai; abhi record return karne par Boot JSON likh dega jis library ko aapne abhi padha nahi hai, isliye tab tak `String` hi return karein.
 
-`@Controller` bina `Rest` page template dhoondhta hai. `@RestController` return value response mein likhta hai. Response woh jawab hai jo server bhejta hai. Yeh course value likhta hai. Server pe bana HTML page alag stack hai. Stack ka matlab tools ka doosra set.
+Bina `Rest` wala `@Controller` page template dhoondhta hai, jabki `@RestController` return value ko seedhe response mein likhta hai. Server par HTML banana ek alag stack hai; yeh course seedhe values likhta hai.
 
 | | @RestController | @Controller | main ka print |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Body Java `String` hai. Agle chapters path variable, request parameter, aur stat
 | Speed ya memory | Ek server, ek port | Ek server, aur templates | Koi socket nahi |
 | Common pitfall | Record return karna jab JSON abhi nahi | Yeh ummeed ki string body hai | Print ko HTTP response maan lena |
 
-Kaun sa chunoon? Is course ke liye `@RestController` aur `String`. `main` ka client sample ko status aur body dikhata hai, browser ke bina. Asli caller wahi HTTP hai, doosri machine se. Port fixed hota hai, config mein, `0` ki jagah. Sample `0` isliye use karta hai taaki output sirf status aur body rahe.
+Kaun sa chunoon? Is course ke liye `@RestController` aur `String` chuno. `main` ka client bina browser ke status aur body dikhata hai, bilkul kisi asli HTTP caller ki tarah—bas deployed service mein `0` ki jagah config se ek fixed port hota hai.
 
 ## Example
 

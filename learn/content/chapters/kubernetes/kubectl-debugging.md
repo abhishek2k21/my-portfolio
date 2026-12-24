@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-Pod Pending ho aur aap seedha `exec` chala do to command fail hoti hai, kyunki container abhi hai hi nahi. Debug ka order chhota hai: context, `get`, `describe`, logs, phir previous logs. Bina is order ke aap khali current log padhte ho aur crash ki purani line miss kar dete ho. Interviewer events, `--previous`, aur RBAC poochta hai. Asli job mein Forbidden ka matlab galat cluster nahi, permission hai, aur Secret ki yaml chat mein nahi jaati.
+Agar pod `Pending` mein ho aur aap seedha `kubectl exec` chala do, to command fail ho jaati hai kyunki container abhi bana hi nahi hota. Debugging ka ek chhota aur fixed order hota hai: context, `get`, `describe`, `logs`, aur phir `logs --previous`. Is order ko chhodne par aap khaali current log padhte rehte ho aur pichhle crash ki asli line miss kar dete ho. Interviewer aksar events, `--previous`, aur RBAC ke baare mein poochta hai. Asli job mein `Forbidden` ka matlab aksar missing permission hota hai (sirf galat cluster nahi), aur Secret ka YAML kabhi chat mein nahi bheja jaata.
 
 ## Definition
 
-kubectl debugging ek fixed order hai jis se pata chalta hai pod serve kyun nahi kar raha. English mein yahi commands debug kehte hain. Pehle `current-context` aur namespace. Phir `get pods` ka status word. Phir `describe` ke events. Phir `logs`, aur CrashLoop pe `logs --previous`. `exec` tab jab pod Running ho. `port-forward` local tunnel hai. `auth can-i` tab jab API Forbidden kahe.
+**`kubectl` debugging** ek step-by-step tareeka hai jisse pata chalta hai ki pod traffic serve kyun nahi kar raha. Sabse pehle `current-context` aur namespace check karo, phir `get pods` ka status dekho, phir `describe` ke events padho, aur phir `logs` (ya CrashLoop hone par `logs --previous`) dekho. `exec` sirf tab chalao jab pod `Running` ho, `port-forward` ko ek local tunnel ki tarah use karo, aur API `Forbidden` bole to `auth can-i` chalao.
 
-Chhota example: `kubectl describe pod demo-web` ke events mein pehli warning reason hoti hai. Sample pod `demo-web` hai. Yeh kisi company ka incident dump nahi hai.
+Ek chhota example dekho: `kubectl describe pod demo-web` ke events mein pehli warning aksar asli wajah hoti hai (`demo-web` yahan sirf ek sample pod hai, kisi company ka incident nahi).
 
 ## How it works
 
 ### Context, phir status word
 
-`kubectl config current-context` ek line mein cluster batata hai. Galat cluster pe aap sochte ho pod nahi hai, woh doosri jagah hai. `kubectl config set-context --current --namespace=default` room set karta hai taaki har command pe `-n` na likhna pade. Galat default namespace bhi pods gayab dikhata hai. `get ns` list dikhata hai. Company ka namespace guess mat karo. Sample `default` hai.
+`kubectl config current-context` ek line mein aapka active cluster dikhata hai—galat cluster par hone par aapko lag sakta hai ki pod delete ho gaya hai, jabki woh kahin aur chal raha hota hai. `kubectl config set-context --current --namespace=default` chalane se default namespace set ho jaata hai taaki har command mein `-n` na likhna pade (`get ns` se namespaces ki list dikhti hai, aur sample mein `default` use kiya hai).
 
-`kubectl get pods` status word deta hai. Pending ka matlab schedule ya resources. ContainerCreating ka matlab pull ya start. ImagePullBackOff ka matlab image nahi mili. CrashLoopBackOff ka matlab process start hoke mar raha hai. Running aur READY `0/1` probe hai. Running `1/1` aur client fail ho to Service ya Ingress aage dekho. Har status ka agla command alag hai. Sab pe `exec` mat chalao.
+`kubectl get pods` jo status word dikhata hai, usse agla command decide hota hai: `Pending` ka matlab hai scheduling ya resource ki kami, `ContainerCreating` ka matlab image pull ya start chal raha hai, `ImagePullBackOff` ka matlab image nahi mili, aur `CrashLoopBackOff` ka matlab process start hoke baar-baar mar raha hai. Agar `Running` ke saath `READY 0/1` dikhe to readiness probe fail ho rahi hai, aur `1/1` ke baad bhi client fail ho to Service ya Ingress check karo—har case mein `exec` mat chalao.
 
 ### Events, logs, aur previous
 
-`describe` neeche events likhta hai: FailedScheduling, Failed, Pulled, Started. Time order mein padho. Pehli warning aksar asli reason hoti hai, aakhri line hamesha nahi. `insufficient cpu` ka matlab request node pe fit nahi hui. ImagePullBackOff ke neeche registry ya tag hota hai. `get` sirf status word kehta hai. Reason events mein hota hai.
+`kubectl describe` neeche time ke order mein events dikhata hai (`FailedScheduling`, `Failed`, `Pulled`, `Started`), aur aksar aakhri line ke bajay pehli warning hi asli wajah hoti hai. Jaise `insufficient cpu` ka matlab hai ki pod ki request kisi node pe fit nahi hui, aur `ImagePullBackOff` ke neeche registry ya tag ki asli galti dikhti hai jo `get pods` mein nahi aati.
 
-`kubectl logs deploy/demo-web` current container ka stdout hai. Deployment naam se latest pod chun sakte ho. CrashLoop mein current log chhota ya khali ho sakta hai, kyunki naya container abhi start hua aur purana mar chuka. `kubectl logs POD --previous` pichhli container instance ka stdout hai. Wahi crash ki line hoti hai. `--previous` tab fail hota hai jab restart hua hi na ho. Pehle RESTARTS column dekho.
+`kubectl logs deploy/demo-web` chal rahe container ka stdout dikhata hai (Deployment naam dene se uska ek pod select ho jaata hai). CrashLoop mein current log aksar khaali ya chhota hota hai kyunki naya container abhi start hua hai jabki purana mar chuka hai—aisi haalat mein `kubectl logs POD --previous` pichhle mare hue container ka stdout aur crash line dikhata hai. Pehle `RESTARTS` column zaroor dekho, kyunki restarts `0` hone par `--previous` fail hota hai.
 
-`exec` tab chalta hai jab container Running ho. CrashLoop ke beech exec often fail hota hai. `kubectl exec -it POD -- sh` shell maangta hai. Image mein `sh` na ho to command nahi milti. Debug ke liye ek command kaafi hai, poora shell zaroori nahi. Secret ka env `exec` se print mat karo.
+`kubectl exec -it POD -- sh` tabhi chalta hai jab container `Running` ho, aur CrashLoop mein fail ho jaata hai. Agar image mein `sh` na ho to seedha ek specific command chalao—poora shell zaroori nahi hai, aur `exec` se kabhi Secret env vars print mat karo.
 
 ### port-forward aur RBAC
 
-`kubectl port-forward svc/demo-web 8080:80` laptop ke `8080` ko Service ke `80` se jodta hai. Yeh Ingress nahi hai. Yeh aapka local tunnel hai. Band karte hi URL mar jaata hai. Production client is path se nahi aata. Tunnel tab useful hai jab cluster DNS laptop pe nahi hai aur aap `/ready` dekhna chahte ho.
+`kubectl port-forward svc/demo-web 8080:80` aapke laptop ke port `8080` ko Service ke port `80` se jodta hai. Yeh Ingress nahi balki ek temporary local tunnel hai—band karte hi yeh local URL kaam karna band kar deta hai, aur production traffic is raste se nahi aata. Yeh tab kaam aata hai jab cluster DNS laptop par na ho aur aap `/ready` test karna chaaho.
 
-`kubectl auth can-i get pods` `yes` ya `no` deta hai. API Forbidden de to pehle yahi chalao. `no` ka matlab role mein verb nahi hai. Galat context bhi Forbidden jaisa mehsoos ho sakta hai, isliye context pehle dekho. Sample Role `pod-reader` sirf `get` aur `list` deta hai, pods aur `pods/log` pe. `delete` is role mein nahi hai. Yeh kisi company ki policy nahi hai.
+Jab API `Forbidden` kahe, to sabse pehle `kubectl auth can-i get pods` chala kar `yes` ya `no` dekho (`no` ka matlab hai ki aapke role mein woh permission nahi hai, halanki pehle `current-context` bhi verify kar lena chahiye). Hamare sample mein `pod-reader` Role sirf `pods` aur `pods/log` par `get` aur `list` allow karta hai, `delete` nahi.
 
-Secret debug mein `get secret -o yaml` mat chalao. `describe` data chhupa sakta hai, `get -o yaml` base64 value laata hai. Logs mein token mat dhundo aur chat mein mat bhejo. kubectl is sample mein nahi chal raha. Output example hai.
+Debugging ke dauran kabhi `kubectl get secret -o yaml` mat chalao, kyunki `describe` jahan data chhupa deta hai wahin `get -o yaml` base64 value dikha deta hai—na to logs mein token dhundho aur na hi use chat mein bhejo (`kubectl` is sample mein live nahi chal raha, isliye neeche ke outputs sirf examples hain).
 
 | | logs | logs --previous |
 | --- | --- | --- |

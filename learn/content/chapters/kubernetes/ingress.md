@@ -10,39 +10,39 @@ template: concept
 
 ## Why it matters
 
-Cluster ke andar Service ka naam kaafi hai. Bahar se client ko host aur path chahiye, jaise `shop.example.com/api`. Ingress wahi HTTP rule hai jo request ko sahi Service ka naam deta hai. Bina is object ke har app ke liye alag public port kholna padta hai. Interviewer host, path, aur controller poochta hai. Asli job mein ek host pe kai paths alag Services pe jaate hain, aur pods ab bhi Service choose karti hai.
+Cluster ke andar Service ka naam kaafi hota hai, lekin bahar se client ko ek host aur path chahiye hota hai, jaise `shop.example.com/api`. Ingress wahi HTTP rule hai jo us request ko sahi Service tak pahunchata hai. Bina Ingress ke aapko har app ke liye alag public port kholna padega. Interviewer aksar host, path, aur controller ke baare mein poochta hai. Asli job mein ek hi host ke kai paths alag-alag Services pe jaate hain, jabki pods ko select karne ka kaam ab bhi Service hi karti hai.
 
 ## Definition
 
-Ingress woh object hai jo HTTP aur HTTPS ko host aur path se ek Service tak bhejta hai. English mein is object ko Ingress kehte hain. Yeh Service ki jagah nahi hai. Service ab bhi labels se pods chunti hai. Ingress sirf yeh kehta hai: is host ke is path ki request is Service ke is port pe jaaye. Bina ingress controller ke object cluster mein pada rehta hai aur koi traffic nahi aata.
+Ingress (English mein **Ingress**) woh Kubernetes object hai jo bahar se aane wale HTTP aur HTTPS traffic ko host aur path ke hisaab se ek Service tak bhejta hai. Yeh Service ki jagah nahi leta: Service ab bhi labels se pods chunti hai, aur Ingress bas yeh batata hai ki kis host aur path ki request kis Service port pe jaani chahiye. Agar cluster mein koi ingress controller nahi chal raha, to Ingress object bas pada rehta hai aur koi traffic nahi aata.
 
-Chhota example: host `shop.example.com`, path `/api`, Prefix, backend Service `demo-web` port `80`. `example.com` documentation domain hai. Yeh kisi company ki site nahi hai.
+Ek chhota example dekho: host `shop.example.com` aur path `/api` (`pathType: Prefix`) ke saath request backend Service `demo-web` ke port `80` pe bheji jaati hai. Yahan `example.com` sirf ek documentation domain hai, kisi company ki site nahi.
 
 ## How it works
 
 ### Host, path, aur pathType
 
-Ek rule mein `host` aur `http.paths` hote hain. Sample ek host aur ek path rakhta hai. `/api` Prefix un paths ko match karta hai jo `/api` se shuru hote hain, jaise `/api/orders`. Exact sirf wahi path match karta hai, `/api/orders` nahi. ImplementationSpecific controller pe chhodta hai, isliye sample Prefix rakhta hai. Exact aur Prefix dono hon to Exact ko pehle sochna safe hai, lekin asli order controller pe depend karta hai.
+Har rule mein ek `host` aur `http.paths` ki list hoti hai (sample ko aasan rakhne ke liye humne ek host aur ek path rakha hai). `/api` pe `Prefix` lagane se woh saare paths match hote hain jo `/api` se shuru hote hain, jaise `/api/orders`, jabki `Exact` sirf `/api` ko hi match karta hai. Kyunki `ImplementationSpecific` matching controller pe chhod deta hai, sample mein `Prefix` use kiya hai; agar `Exact` aur `Prefix` dono hon to aam taur par `Exact` pehle check hota hai, par final order controller pe depend karta hai.
 
-Host khali chhodoge to kai controllers kisi bhi Host header ko le lete hain. Demo mein host likho, taaki pata ho kaun si site hai. Ek Ingress mein kai rules ho sakte hain. `/api` API Service pe ja sakta hai aur `/` doosri Service pe. Sample ek rule rakhta hai taaki mapping saaf rahe.
+Agar aap `host` khaali chhod do to kai controllers kisi bhi `Host` header ko accept kar lete hain, isliye demo mein host likhna behtar rehta hai. Ek hi Ingress mein kai rules ho sakte hain—jaise `/api` ko API Service pe aur `/` ko frontend Service pe bhejna—par humne ek hi rule rakha hai taaki mapping saaf rahe.
 
-`backend.service.name` Service ka naam hai, pod ka naam nahi. `backend.service.port.number` Service ka `port` hai, container ka `targetPort` nahi. Service `80` sunti hai aur container `8080` sunta hai to Ingress mein `80` likho. `8080` likhoge to proxy galat port pe jayega. Service chapter ka mapping yahin kaam aata hai.
+Dhyan rakho ki `backend.service.name` Service ka naam hai, pod ka nahi, aur `backend.service.port.number` Service ka `port` hai, container ka `targetPort` nahi. Agar Service `80` pe listen karti hai aur container `8080` pe, to Ingress mein `80` likho; `8080` likhne par proxy galat port pe chali jayegi.
 
 ### Controller warna koi traffic nahi
 
-Ingress YAML desired rule hai. Controller woh program hai jo object padh kar apna proxy config banata hai. Woh khud ek pod hota hai, jaise nginx wala controller ya cloud ka controller. Sample kisi ek product ko assume nahi karta. Bina controller ke `kubectl get ingress` object dikha sakta hai aur ADDRESS khaali rehta hai. Rule file mein hai. Koi proxy use apply nahi kar raha.
+Ingress YAML sirf aapka desired rule hai; ek **ingress controller** (jo khud ek pod ke roop mein chalta hai, jaise nginx ya cloud controller) us object ko padh kar proxy config banata hai. Bina controller ke `kubectl get ingress` object to dikha dega, lekin `ADDRESS` khaali rahega kyunki koi proxy rule ko apply nahi kar rahi.
 
-Kai controllers hon to `ingressClassName` batata hai kaun sa controller yeh object lega. Class na ho to default controller le sakta hai, aur default cluster pe depend karta hai. Demo se pehle class check karo. Galat class pe rule chup chap ignore ho sakta hai. Controller ka Service ya LoadBalancer hi bahar ka address hota hai. Ingress object khud public IP nahi banata.
+Jab ek cluster mein kai controllers hon, to `ingressClassName` batata hai ki kaun sa controller is object ko handle karega. Agar class na likho to cluster ki setting ke hisaab se default controller ise le sakta hai, par galat class hone par rule chupchap ignore ho jaata hai. Bahar ka public IP bhi controller ki Service ya LoadBalancer se aata hai, Ingress khud koi public IP nahi banata.
 
-TLS certificate ek Secret mein rehta hai. Secret agle chapter ka topic hai. Is file mein TLS block nahi hai, taaki certificate ka shape yahan na sikhe. HTTP sample kaafi hai. Asli certificate ko is chapter ka demo mat samajhna.
+TLS certificates Secret mein rakhe jaate hain (jo agle chapter ka topic hai). Is file mein TLS block nahi rakha hai taaki pehle HTTP routing ka structure saaf samajh aaye.
 
 ### Service ab bhi beech mein hai
 
-Client `shop.example.com/api` kholta hai. Controller request ko Service `demo-web` ke port `80` pe bhejta hai. Service ready pods chunti hai aur `targetPort` pe pahunchati hai. Ingress pods ko label se select nahi karti. Selector Service pe rehta hai. Isliye endpoints khaali hon to Ingress theek ho kar bhi `502` jaisa result de sakta hai. Pehle Service aur endpoints dekho, phir Ingress rule.
+Jab client `shop.example.com/api` kholta hai, to controller request ko Service `demo-web` ke port `80` pe bhejta hai, aur Service use ready pods ke `targetPort` tak pahunchati hai. Kyunki Ingress pods ko label se select nahi karta, agar Service ke endpoints khaali hon to Ingress rule bilkul sahi hone par bhi `502` error aa sakta hai. Isliye pehle Service aur endpoints check karo, phir Ingress rule dekho.
 
-Path galat ho to controller `404` de sakta hai, app tak request jaati hi nahi. Host galat ho to rule match nahi hota. `describe ingress` backend ka naam aur port dikhata hai. Events mein controller ne rule accept kiya ya nahi, yeh bhi ho sakta hai. kubectl is sample mein nahi chal raha. Output example hai.
+Galat path hone par controller `404` de deta hai aur request app tak pahunchti hi nahi, aur galat host rule se match nahi hota. `kubectl describe ingress` backend ka naam, port, aur controller ke events dikhata hai (`kubectl` is sample mein nahi chal raha, isliye output sirf ek example hai).
 
-Do apps ko ek host pe rakhna tabhi theek hai jab paths alag hon. Same path do backends pe mat do, warna controller ek ko chunega aur doosra chup rahega. Naya path naya rule hai. Naya host naya rule hai. Pod IP Ingress mein mat likho.
+Ek hi host pe kai apps chalana bilkul theek hai jab tak unke paths alag hon, lekin kabhi bhi ek hi path do alag backends ko mat do warna controller kisi ek ko hi chunega. Har naye path ya host ke liye naya rule likho, aur Ingress mein kabhi pod IP mat dalo.
 
 | | Ingress | Service |
 | --- | --- | --- |

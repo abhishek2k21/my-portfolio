@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-Ek request kabhi page maangti hai aur kabhi card ka object. View name ko body samajh lo to caller ko `home` text milta hai, card nahi. Card object ko view name samajh lo to page ka naam card nahi ban sakta. Interviewer view name aur body ka farak poochta hai. Asli job mein `/home` view name `home` deta hai aur Model par `Meera` rakhta hai, aur `/cards/{id}` card object ko body mein likhta hai.
+Ek request kabhi HTML page maangti hai aur kabhi card object. Agar aap view name ko body samajh lein to caller ko page ki jagah plain text `home` milta hai, aur agar card object ko view name samajh lein to Spring us object ko page ka naam nahi bana sakta. Interview mein view name aur response body ka farak poocha jaata hai. Asli job mein `/home` view name `home` return karta hai aur `Model` par `Meera` rakhta hai, jabki `/cards/{id}` card object ko seedhe body mein likhta hai.
 
 ## Definition
 
-Spring MVC ek request ko ek method tak le jaata hai. Jo front object har request pehle leta hai aur method chunta hai, uska naam DispatcherServlet hai. Method ya to view ka naam return karti hai, ya body. English mein view name woh string hai jis se page dhoondha jaata hai. Body woh object hai jo caller seedha padhta hai. `@Controller` view name deta hai. `@RestController` return value ko body mein likhta hai.
+Spring MVC har request ko sahi handler method tak le jaata hai. Jo front object har request sabse pehle lekar matching method chunta hai, uska naam `DispatcherServlet` hai. Controller annotation ke hisaab se method ya to view name (woh string jisse page template dhoondha jaata hai) return karti hai, ya body (woh object ya text jise caller seedhe padhta hai): `@Controller` view name deta hai, aur `@RestController` return value ko body mein likhta hai.
 
-Chhota example: `/home` string `home` return karta hai aur Model par name `Meera` rakhta hai. `/cards/c1` card object return karta hai.
+Chhota example: `/home` string `home` return karta hai aur `Model` par `name` `"Meera"` rakhta hai, jabki `/cards/c1` card object return karta hai.
 
 ## How it works
 
 ### View name page ka naam hai
 
-`@Controller` class page wali request leti hai. `@GetMapping("/home")` GET `/home` ko method `home` se jodta hai. Method `Model` leti hai. `model.addAttribute("name", "Meera")` page ke data mein `name` rakhta hai. Return `"home"` view ka naam hai. Yeh body ka text nahi hai. Page banate waqt yeh naam dhoondha jaata hai, aur attribute `Meera` us page par baithta hai. Caller ko HTML milta hai, string `home` nahi.
+`@Controller` class un requests ko handle karti hai jinhe HTML page chahiye. `@GetMapping("/home")` GET `/home` ko `home` method se jodta hai, jo `Model` lekar `model.addAttribute("name", "Meera")` ke zariye page ke data mein `name` rakhti hai. `"home"` return karne ka matlab view name dena hai, body ka text nahi—page render hote waqt woh template dhoondha jaata hai aur us par `Meera` dikhaya jaata hai, isliye caller ko HTML milta hai, shabd `home` nahi.
 
-Agar aap return value ko seedha response mein likh doge to caller ke paas page nahi, shabd `home` hoga. Annotation yeh farak batati hai. String khud nahi batati ki woh naam hai ya text. `@Controller` use naam maanta hai. Isliye method `String` return karti hai aur phir bhi body `home` nahi hoti.
+Agar aap return value ko seedhe response mein likh dein, to caller ko page ki jagah bas `home` text milega—yahi farak annotation batati hai. String khud nahi batati ki woh naam hai ya text; `@Controller` use template ka naam maanta hai, isliye method `String` return karti hai aur phir bhi body `home` nahi hoti.
 
-Model method ka return nahi hai. Woh bag hai jisme page ka data jaata hai. `Meera` return string mein nahi judi. Woh attribute `name` par hai. Page template us attribute ko padhti hai. Template ka poora likhna is chapter ka kaam nahi hai. Yahan farak itna hai ki naam `home` hai aur data `Meera` hai.
+`Model` method ki return value nahi hai, balki woh bag hai jisme page ka data rakha jaata hai. `Meera` ko return string mein joda nahi jaata, balki woh `name` attribute par rehti hai jise page template padhta hai. Poora template likhna is chapter ka kaam nahi hai; yahan bas itna samajhna hai ki view name `home` hai aur data `Meera` hai.
 
 ### Body card object hai
 
-`@RestController` class seedha object likhti hai. `@GetMapping("/cards/{id}")` GET ko path se jodta hai. Method `Card` return karti hai, id path se, holder `Meera`, fee `40`. Woh object body ban jaata hai. JSON `{"id":"c1","holder":"Meera","fee":40}` caller padhta hai. Koi view name nahi dhoondha jaata. `Card` page ka naam nahi hai.
+`@RestController` class apni return value ko seedhe response body mein likhti hai. `@GetMapping("/cards/{id}")` GET ko us path se jodta hai, aur method path se `id`, holder `Meera`, aur fee `40` ke saath ek `Card` return karti hai. Woh object seedhe body ban jaata hai, isliye caller ko JSON `{"id":"c1","holder":"Meera","fee":40}` milta hai aur koi view name nahi dhoondha jaata.
 
-Agar yahi method `@Controller` par ho aur `Card` return kare, to return value view ka naam nahi ban sakti. Page ek string naam dhoondhti hai. Object us naam ki jagah nahi aa sakta. Isliye card wali API `@RestController` use karti hai. Page wali request `@Controller` use karti hai. Dono ko ek annotation par mat jodo.
+Agar yahi method `@Controller` par hoti aur `Card` return karti, to Spring ek object ko view name nahi bana sakta kyunki page lookup ek string maangta hai. Isliye card API `@RestController` use karti hai aur page requests `@Controller`—dono kaam ek hi annotation par mat milao.
 
-`@RestController` ke neeche string bhi body ban jaati hai. Method `"home"` return kare to caller ko text `home` milta hai, page nahi. Yahi wajah hai ki page wala method `@Controller` par rehta hai. Annotation return value ka matlab badalti hai. Class ka naam us matlab ko nahi badalta.
+`@RestController` ke neeche ek plain string bhi body ban jaati hai: agar method `"home"` return kare to caller ko page ki jagah text `home` milta hai. Return value ka matlab class ka naam nahi, balki annotation tay karti hai.
 
 ### Ek front object method chunta hai
 
-Har request usi ek front object se guzarti hai. Woh path aur HTTP method padhta hai, jaise GET aur `/home`, ya GET aur `/cards/c1`. Phir woh un methods ko dekhta hai jin par mapping likhi hai. Jo method path aur HTTP method dono se mile, wahi chuna jaata hai. Aap har path ke liye naya servlet nahi banate. Ek object chunta hai. Card ka rule uske andar nahi likha hota. Rule method mein hota hai.
+Har request `DispatcherServlet` se guzarti hai, jo path aur HTTP method (jaise GET `/home` ya GET `/cards/c1`) padhkar matching mapping wali method chunta hai. Aapko har path ke liye alag servlet nahi banana padta; ek hi front object dispatch karta hai, jabki business rule chuni hui method ke andar rehta hai.
 
-`/home` par `home` chuna jaata hai, view name `home` aur Model par `Meera`. `/cards/c1` par `card` chuna jaata hai, body card object. `/missing` par koi mapping nahi hoti. Us path ka alag sample is chapter ka topic nahi hai. Yahan do mapped paths ka farak kaafi hai: naam aur body.
+`/home` par `home` method chalti hai (view name `home` aur `Model` par `Meera` ke saath), aur `/cards/c1` par `card` method chalti hai (card object body ke saath). `/missing` par koi mapping nahi hai (woh alag topic hai); yahan view name aur body ka farak hi kaafi hai.
 
 | | @Controller | @RestController |
 | --- | --- | --- |

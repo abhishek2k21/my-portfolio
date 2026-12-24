@@ -10,45 +10,45 @@ template: concept
 
 ## Why it matters
 
-Teen pods chahiye hon to teen alag Pod files jaldi toot jaati hain, kyunki ek delete pe count gir jaata hai. Deployment ek template aur ek number rakhta hai, aur wahi number khud bharata hai. Bina is object ke aap crash ke baad pod haath se banate rahoge. Interviewer replicas, selector, aur ReplicaSet poochta hai. Asli job mein count file mein hota hai, cluster us count ko zinda rakhta hai, aur generated pod naam manifest mein nahi likhte.
+Agar aapko teen pods chahiye hon to teen alag Pod files banana jaldi toot jaata hai, kyunki ek pod delete hote hi count gir jaata hai. Deployment ek template aur ek target number rakhta hai, aur us count ko khud poora rakhta hai. Bina is object ke aap har crash ke baad pods haath se banate rahoge. Interviewer aksar replicas, selector, aur ReplicaSet ke baare mein poochta hai. Asli job mein aap file mein count likhte ho, cluster us count ko zinda rakhta hai, aur generated pod names aap manifest mein kabhi nahi likhte.
 
 ## Definition
 
-Deployment woh object hai jo ek pod template se fixed count zinda rakhta hai. English mein is object ko Deployment kehte hain. `replicas: 3` ka matlab teen pods hain, teen alag Pod files nahi. Har pod same template se banta hai: same image, same labels. Ek pod mar jaaye to controller naya pod bana deta hai. Yeh self-heal count ka hai. Yeh image ke bug ko theek nahi karta.
+Deployment (English mein **Deployment**) woh Kubernetes object hai jo ek hi pod template se fixed number of pods zinda rakhta hai. `replicas: 3` likhne ka matlab hai ki ek hi template—same image aur same labels—se teen pods chalenge, teen alag Pod files nahi banani padengi. Agar ek pod mar jaaye to controller turant naya pod bana deta hai; yeh count ka self-heal hai, image ke andar ka bug theek nahi karta.
 
-Chhota example: naam `demo-web`, replicas `3`, label `app: demo-web`, image `nginx:1.27`. Pod ka naam cluster banata hai, jaise `demo-web-7d9f8b6c4-aaaaa`. Yeh sample shape hai. Yeh kisi company ka cluster nahi hai.
+Ek chhota example dekho: naam `demo-web`, `replicas: 3`, label `app: demo-web`, aur image `nginx:1.27`. Isme pod ka naam cluster khud banata hai, jaise `demo-web-7d9f8b6c4-aaaaa`. Yeh sirf ek sample pattern hai, kisi company ka cluster nahi.
 
 ## How it works
 
 ### Template aur count
 
-Bare pod ka naam aap dete ho. Deployment pods ke naam khud banati hai. Aap un naam ko manifest mein nahi likhte. Template ke labels har replica pe lagte hain. Isliye baad mein ek Service un teeno ko ek saath choose kar sakti hai. Service agle chapter mein aayegi. Image ko pin karke rakho. `latest` kal alag digest de sakti hai.
+Bare pod ka naam aap khud likhte ho, jabki Deployment apne pods ke naam khud banata hai—aap unhe manifest mein nahi likhte. Template ke labels har replica pe lagte hain, taaki baad mein ek Service (agla chapter) un teeno pods ko ek saath select kar sake. Image ka tag hamesha pin karke rakho, kyunki `latest` kal koi alag digest de sakti hai.
 
-`replicas: 1` seekhne ke liye kaafi hai. `3` isliye sample mein hai taaki ek pod ke marne pe do bachain. Yeh kisi company ki traffic capacity nahi hai. Yeh file ka number hai. Controller desired count aur chal rahe pods ko compare karta hai. Kam pods hon to naya banata hai. Zyada hon to extra hataata hai. Aap loop nahi chalate.
+Seekhne ke liye `replicas: 1` kaafi hai; sample mein `3` isliye rakha hai taaki ek pod ke marne par bhi do chalte rahein (yeh kisi company ki traffic capacity nahi, sirf file ka ek number hai). Controller lagatar desired count aur chal rahe pods ko compare karta hai—kam hon to naya banata hai, zyada hon to extra hata deta hai, bina aapko koi loop likhe.
 
-Pod template ke andar wahi container fields hain jo bare pod mein thin: `name`, `image`, `ports`. CPU request scheduler ko batati hai kitni jagah chahiye. Limit ceiling hai, uske upar container throttle ho sakta hai. Sample mein resources nahi hain, taaki file chhoti rahe. `100m` ka matlab `0.1` CPU hai, aur `Mi` memory ki unit hai. In units ko baad mein autoscaler use karega. Yahan sirf naam yaad rakho.
+Pod template ke andar wahi container fields hoti hain jo bare pod mein thin: `name`, `image`, aur `ports`. CPU request scheduler ko batati hai ki pod ko kitni jagah chahiye, aur limit woh ceiling hai jiske upar container throttle ho sakta hai. File chhoti rakhne ke liye sample mein resources nahi dale hain, lekin `100m` (`0.1` CPU) aur `Mi` (mebibytes) jaise units yaad rakho kyunki aage autoscaler inhe use karega.
 
 ### Selector match
 
-`selector.matchLabels` woh labels hain jin se controller apne pods pehchanta hai. `template.metadata.labels` wahi hone chahiye. Match na ho to API object reject karti hai. Error aksar kehta hai selector template labels se match nahi karta. Yeh guard hai, taaki aap doosre app ke pods na gin lo. Koi label rename kare aur selector bhool jaaye to create fail hota hai.
+`selector.matchLabels` controller ko batata hai ki kaun se pods uske hain, isliye yeh `template.metadata.labels` se bilkul match hona chahiye. Agar dono alag hon to API server object ko reject kar deta hai, taaki galti se kisi doosre app ke pods na gine jayein.
 
-Selector apps/v1 mein immutable hai. Baad mein `app: demo-web` ko `app: other` karna patch se nahi hota. Naya label naya Deployment hai. Purane ko delete karke naya banana beech mein gap la sakta hai. Pehle din label sahi rakho. Naam stable rakho.
+`apps/v1` mein selector immutable hota hai, yani aap baad mein `app: demo-web` ko patch karke `app: other` nahi kar sakte. Naya label lagane ke liye naya Deployment banana padta hai aur purane ko delete karne par beech mein downtime aa sakta hai, isliye pehle din se hi sahi label aur stable naam rakho.
 
-Label specific rakho. `app: demo-web` theek hai. Sirf `app: web` tab kharab hai jab namespace mein kai web apps hon, kyunki selector zyada pods utha leta hai. Selector namespace ke andar kaam karta hai. Do namespaces same label rakh sakte hain, crash nahi hota. Galat namespace mein `get` empty dikhta hai. Context aur namespace dono check karo.
+Label hamesha specific rakho: `app: demo-web` sahi hai, jabki sirf `app: web` likhna risky hai agar ek hi namespace mein kai web apps chal rahi hon. Selector ek namespace ke andar kaam karta hai, isliye do alag namespaces bina clash ke same label rakh sakte hain; agar `kubectl get` empty dikhe to context aur namespace dono check karo.
 
 ### ReplicaSet aur self-heal
 
-Deployment seedha pods ka malik nahi banta. Woh ek ReplicaSet banata hai, aur ReplicaSet pods banata hai. Roz aap ReplicaSet ko haath se create nahi karte. `kubectl get rs` DESIRED aur CURRENT dikhata hai. Naam mein deployment ka prefix hota hai aur template ka hash. Hash template ka fingerprint hai. Template badla to naya hash aur naya ReplicaSet banta hai. Purana ReplicaSet scale down hota hai. Image badalne ka dheere wala rollout baad ke chapter mein hai. Yahan count aur self-heal hai.
+Deployment seedha pods ka malik nahi banta: woh ek ReplicaSet banata hai, aur ReplicaSet pods banata hai. Aap roz ke kaam mein ReplicaSet haath se nahi banate. `kubectl get rs` `DESIRED` aur `CURRENT` count dikhata hai, aur iske naam mein Deployment ke naam ke baad template ka hash juda hota hai. Yeh hash template ka fingerprint hai—template badalne par naya ReplicaSet banta hai aur purana scale down hota hai, jise hum rolling updates chapter mein detail se dekhenge.
 
-`kubectl delete pod demo-web-7d9f8b6c4-aaaaa` ek replica hatata hai. Thodi der mein naya pod dikhta hai, naya naam, naya IP. Deployment ka `replicas` ab bhi `3` hai. Yeh self-heal hai. Aapne bug fix nahi kiya. Aapne count restore kiya. Pod CrashLoop mein hai to naya pod bhi wahi image se crash karega. Sirf delete karte rehna loop hai. Logs padho, image theek karo, phir template badlo.
+`kubectl delete pod demo-web-7d9f8b6c4-aaaaa` chalane par ek replica hat jaata hai aur thodi der mein naya pod naye naam aur naye IP ke saath aa jaata hai, jisse `replicas` `3` hi rehta hai. Yeh self-heal sirf count restore karta hai, bug fix nahi karta—agar pod `CrashLoopBackOff` mein hai to naya pod bhi usi image se crash karega. Baar-baar pod delete karne ke bajay logs padho, image theek karo, aur phir template update karo.
 
-ReplicaSet ko khud delete mat karo. Deployment naya bana sakti hai, ya aap pods ka malik kho doge. Rollback purane ReplicaSet ko scale up karke karta hai. Woh detail rolling chapter ki hai. Abhi relation yaad rakho: ek Deployment, ek current ReplicaSet, N pods.
+ReplicaSet ko khud delete mat karo, warna Deployment naya bana dega ya pods ka malik toot jayega. Rollback purane ReplicaSet ko wapas scale up karke hota hai (rolling chapter mein). Abhi bas yeh rishta yaad rakho: ek Deployment, ek current ReplicaSet, aur N pods.
 
 ### File source of truth
 
-`kubectl scale deployment demo-web --replicas=4` count badalta hai bina file ke. Agli `apply` purani file ka `3` wapas le aati hai, agar file mein `3` hai. Isliye source of truth file rakho. Scale ke baad file update karo, ya scale ko sirf emergency maano. Git mein file hai. Cluster mein actual hai. Dono alag ho jayein to agli apply surprise karti hai.
+`kubectl scale deployment demo-web --replicas=4` file ko chhue bina cluster mein count badal deta hai. Lekin agar file mein abhi bhi `replicas: 3` likha hai, to agli `kubectl apply` chalate hi count wapas `3` ho jayega. Apni git file ko hi source of truth rakho aur scale karne ke baad file ko bhi update karo, warna git aur cluster alag hone par agli apply aapko surprise kar degi.
 
-`kubectl get deploy` READY column dikhata hai, jaise `3/3`. `2/3` ka matlab ek pod abhi ready nahi. `describe` events se reason nikalo: image pull, crash, ya node pe jagah nahi. Bina cluster ke yeh commands fail hoti hain. Is sample mein kubectl nahi chal raha. Output example hai.
+`kubectl get deploy` mein `READY` column `3/3` dikhata hai; `2/3` ka matlab hai ki ek pod abhi ready nahi hai, jiska reason (`ImagePullBackOff`, crash, ya node pe jagah ki kami) aap `kubectl describe` events se dekh sakte ho. Bina cluster ke yeh commands fail hoti hain aur is sample page mein `kubectl` nahi chal raha.
 
 | | Deployment | ReplicaSet |
 | --- | --- | --- |
