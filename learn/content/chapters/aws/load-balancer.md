@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-User seedha ek instance IP pe aaye to woh ek machine ke down hone pe ruk jaata hai. Health path hamesha 200 de de to tooti app bhi healthy dikhti hai. Asli job mein users ek balancer ke DNS se baat karte hain, aur `/health` sach bolta hai. Interviewer target group, health check, aur threshold poochta hai. Yeh chapter woh front door sikhata hai. Yeh page AWS call nahi karti.
+Agar users seedha ek instance ke IP par hit karein, to us machine ke down hote hi saara traffic ruk jaata hai—aur agar `/health` endpoint hamesha `200` return kare, to tooti hui app bhi healthy dikhti rehti hai. Production mein users ek load balancer ke DNS naam par aate hain aur `/health` sach bolta hai. Interviewer aksar target group, health check, aur thresholds ke baare mein poochta hai.
 
 ## Definition
 
-Load balancer traffic ko kai targets tak bhejta hai aur jo target healthy nahi hai use hata deta hai. English mein isse load balancer kehte hain. User ek DNS naam se baat karta hai, ek instance ke private IP se nahi. Target group woh set hai jisme targets register hote hain.
+**Load balancer** incoming traffic ko multiple targets mein distribute karta hai aur kisi bhi unhealthy target ko automatically rotation se hata deta hai. Ek instance ke private IP ki jagah users ek single DNS endpoint se baat karte hain, jiske peeche ek **target group** mein instances registered hote hain.
 
-Chhota example ka naam `demo-orders-tg` placeholder hai. Protocol HTTP hai, port `80`. Health check `/health` pe HTTP `200` maangta hai. `HealthyThresholdCount` `2` aur `UnhealthyThresholdCount` `2` lesson choices hain, measured fleet nahi. Account id aur balancer ARN is file mein nahi hain.
+Neeche diye gaye chhote example mein `Name` `demo-orders-tg` placeholder hai, `Protocol` `HTTP` aur `Port` `80` hai, aur health check `/health` par HTTP `200` expect karta hai. `HealthyThresholdCount` (`2`) aur `UnhealthyThresholdCount` (`2`) seekhne ke defaults hain, aur balancer ARN ya subnet IDs is file mein nahi rakhe gaye hain.
 
 ## How it works
 
 ### Ek front door
 
-Agar user seedha ek EC2 IP pe aaye to ek machine down hone pe traffic ruk jaata hai. Balancer beech mein hota hai. Demo order service mein `/health` tabhi kaam karega jab app woh path sach mein serve kare. Sample mein instance id nahi hai. Target register baad ka step hai. Sample `i-` se koi id nahi rakhta. Pehle group ka shape samjho: protocol, port, health check. Docs [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html) pe field naam check karo.
+Ek akela EC2 IP single point of failure hota hai, isliye load balancer beech mein ek single DNS entry point ki tarah baith-ta hai. `/health` check tabhi pass hoga jab aapki app sach mein us path ko serve kare. Kyunki instance IDs (`i-...`) aapke account mein machine boot hone par banti hain, isliye targets register karne ka step group banane ke baad aata hai. Saare API fields aap [Elastic Load Balancing docs](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html) mein dekh sakte ho.
 
-Protocol HTTP aur port `80` sample choices hain. HTTPS baad mein certificate ke saath aata hai. Certificate ARN account id maangta hai, isliye yahan nahi hai. `demo-orders-tg` kisi company ka group nahi hai. Apna naam rakho jab banao.
+Is sample mein JSON ko simple rakhne ke liye HTTP aur port `80` rakha gaya hai; production mein aap ACM certificate ke saath HTTPS listener lagate ho aur `demo-orders-tg` ko apni service ke naam se badalte ho.
 
 ### 200 ka matlab up
 
-Balancer `/health` ko call karta hai. `Matcher` `200` kehta hai ki yeh code healthy hai. App ko yeh path dena hoga, warna saare targets unhealthy dikhenge aur traffic nahi milega. Yeh measured uptime nahi hai. Do healthy checks ke baad target in service maana jaata hai, is sample ki choice se. Do fail ke baad bahar. Yeh numbers aap badal sakte ho. Inhe kisi live dashboard ka average mat samajhna. Yahan koi balancer chal nahi raha.
+Load balancer lagatar `/health` ko call karta hai aur `Matcher` `200` ko healthy maanta hai. Dono thresholds `2` hone ka matlab hai ki do lagatar `200` responses par target in-service maana jaata hai aur do lagatar failures par traffic se bahar ho jaata hai—aap apni app ki zaroorat ke hisaab se yeh numbers tune kar sakte ho.
 
-Unhealthy target ko traffic dena band karna hi balancer ka fayda hai. Agar check hamesha `200` return kare, chahe app tooti ho, to check jhoot bolti hai. Health path ko asli dependency dekhni chahiye, jaise app process up hai. Database down ho to health ko fail karna ya na karna aapka design hai. Sample us faisle ko nahi maapta. Woh sirf HTTP `200` on `/health` likhta hai.
+Health check ka asli maksad kharab backend ko traffic bhejna rokna hai. Agar `/health` bina kuch check kiye hamesha `200` bhej de, to woh jhooth bol raha hai. Aapko yeh design khud decide karna hota hai ki `/health` sirf app process zinda hai ya nahi dekhe, ya database jaisi dependencies bhi check kare.
 
-### ARN aur subnet jaan boojh kar gayab
+### ARN aur subnets kyun missing hain
 
-Load balancer ARN mein account id hoti hai. Isliye sample target group tak rukta hai aur ARN nahi likhta. Aap console mein apna ARN dekho ge. Use is course mein paste mat karna. Subnet ids bhi gayab hain. Balancer ko subnets chahiye hote hain, aur woh ids account ke andar banti hain. Pehle VPC, phir subnets, phir balancer. Order yaad rakho.
+Load balancer ARN aur subnet IDs aapke AWS account aur VPC se judi hoti hain, isliye yeh sample sirf portable target-group shape dikhata hai. Setup ka order yaad rakho: pehle VPC, phir subnets, aur phir load balancer.
 
-Sticky session ek user ko ek target pe chipkata hai. Kabhi kabhi zaroorat hoti hai, aksar nahi. Sample ise on nahi karta. Pehle stateless health seekho. Koi session count yahan measured nahi hai. Idle timeout bhi aapka choice hoga. Default docs mein hai. Use tab badalna jab app lambi request sach mein rakhti ho.
+Sticky sessions (ek user ko ek hi target par pin karna) aur custom idle timeout yahan default par chhode gaye hain; shuruat mein service ko stateless rakhna best rehta hai aur stickiness tabhi on karo jab sach mein zaroorat ho.
 
 | | Instance IP | Load balancer |
 | --- | --- | --- |
@@ -50,9 +50,7 @@ Users ko balancer do, ek instance IP nahi, kyunki unhealthy target ko traffic ba
 
 ### App ka contract
 
-Balancer tabhi useful hai jab `/health` sach ho. Hamesha `200` mat likh dena. Local pe path check karke dekho, phir group banao. Yeh page woh call nahi karti. Unhealthy targets ka count yahan nahi diya gaya kyunki koi fleet nahi hai. Jab chalaoge tab console number dikhayega. Us number ko is lesson ka hissa mat bana dena. Pehli cheez jo badlegi woh `Name` hai. Path tab badlega jab app `/health` na bolti ho. Counts tab badalna jab aapke paas apna reason ho.
-
-Local pe `/health` ko pehle check karo, phir target group banao. Path galat ho to saare targets unhealthy dikhte hain aur traffic ruk jaata hai. Yeh page woh call nahi karti. HTTPS aur certificate baad ka step hai, kyunki certificate ARN mein account id hoti hai. Sticky session tab sochna jab app sach mein ek target pe state rakhti ho. Shuruat mein stateless health kaafi hai. Console ka unhealthy count is lesson ka fact nahi banega. Instance id yahan nahi hai, kyunki target register baad ka step hai aur woh `i-` id account ke andar banti hai. Users DNS se aate hain, ek private IP se nahi. Yahin rukna kaafi hai.
+Load balancer tabhi kaam ka hai jab `/health` sach bole. Target group banane se pehle `/health` ko local par zaroor test karo—agar path ya port galat hua to saare targets unhealthy dikhenge aur saara traffic ruk jayega. Template use karte waqt `Name` update karo, zaroorat ho to `HealthCheckPath` badlo, aur domain ready hone par ACM certificate ke saath HTTPS add karo.
 
 ## Example
 

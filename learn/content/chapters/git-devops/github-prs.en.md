@@ -10,37 +10,38 @@ template: concept
 
 ## Why it matters
 
-`git push` sends objects and refs. It does not open a review. Miss that split and you will search `git log` for a pull request number, and you will treat the host merge button as a hidden Git command. An interviewer asks whether a pull request is an object, and how a squash changes history. Where you'll see this in a real job is when a protected branch rejects a direct push until an approval and a green check are present. This chapter is that record on the host.
+`git push` sends objects and branch refs, not a code review. If you miss that boundary, you end up searching `git log` for a pull request number or treating the host's merge button as a hidden Git command. Interviewers ask whether a pull request is a Git object and how squashing alters history. In production, protected branches reject direct pushes until approvals and green CI checks are in place—this chapter explains that host-side workflow.
 
 ## Definition
 
-A pull request, called a merge request on GitLab, is a review record on the host. You ask to compare a head branch with a base branch, after people have looked. It is not a blob, a tree, or a commit. Comments, approvals, and checks live in the host database. Commits live in the repo. The request number shows up in the log only when someone wrote it into a message.
+A *pull request* (called a *merge request* on GitLab) is a review record stored on the hosting platform asking to compare and integrate a head branch into a base branch. It is not a Git blob, tree, or commit: comments, approvals, and CI checks live in the host's database while commits live in the repository, so a PR number only appears in `git log` if someone includes it in a commit message.
 
-A tiny example: `feature/menu` is already pushed. `gh pr create --base main --head feature/menu` creates the record on the host. No new type appears in `.git/objects`.
+For example, once `feature/menu` is pushed, `gh pr create --base main --head feature/menu` creates the review record on the host without adding any new object type to `.git/objects`.
 
 ## How it works
 
 ### A push is separate from the request
 
-`git remote -v` shows the URL of origin. The URL can be SSH or HTTPS. Both are transport. A push sends objects and the branch ref. The request appears when you give the host API or the website a head name and a base name. `gh pr create` makes that call. The button in the browser creates the same record. Do not say in an interview that a pull request is a commit type.
+`git remote -v` shows your `origin` URL over SSH or HTTPS (both are transport layers). Pushing sends objects and updates the branch ref, whereas creating the pull request is a separate API or web action pairing a head branch with a base branch via `gh pr create` or the browser UI—never call a pull request a Git commit type.
 
-A fork is your separate copy on the host. Push a branch there and open the request toward upstream when you cannot push directly. A branch in the same repo is enough when you already have write access. The commits stay ordinary either way.
+When you lack direct write access to a repo, you push your branch to a *fork* (your separate copy on the host) and open the pull request toward upstream; when you have write access, a branch in the same repo works directly, and the commits behave identically either way.
 
-`git push -u origin feature/menu` creates the remote branch the first time and sets the upstream. The next time `git push` is enough. Tracking can show a count of commits you are ahead or behind. That count is not a business metric. If someone else already pushed, your push can be rejected. Fetch first, then rebase or merge, then push. Force only a personal branch, and use a lease. The base is often `main`. The head is your `feature/menu`. The diff is often three-dot: from the merge base to the head, without showing the old history of the base again. One topic, one branch, one request. Two topics let one wrong piece stop the whole request.
+`git push -u origin feature/menu` creates the remote branch and sets upstream tracking so future pushes only need `git push`. If someone else pushed first, your push is rejected—fetch, rebase or merge, and then push (only force-push personal branches, and use `--force-with-lease`). Most PRs target `main` from a focused branch like `feature/menu`, showing a three-dot diff from the merge base to the head so unrelated `main` history stays out. Keep one topic per branch and PR so one issue never blocks unrelated work.
 
 ### A person, a check, and protection
 
-The description says what the problem was, what changed, and how it was tested. It stays on the host. The commit message does not replace it. A reviewer comments on a line. You push a new commit. An old comment can become outdated. The host tracks that. `git commit` does not mark the comment resolved. An approval is a person saying yes. How many approvals are required is policy, not a universal number. Blocking means the merge waits until that line is fixed.
+The PR description explains the problem, the change, and how it was tested—it lives on the host and complements rather than replaces commit messages. Reviewers leave inline comments; pushing new commits updates or outdates those threads on the host, while `git commit` itself never resolves a comment. Approvals represent human sign-off, and how many are required is a team policy.
 
-CI means a script runs on each push or request. Green means the script passed. That is not proof the product is right, only that the commands in the job passed. A weak test can still be green. Review is still required. Branch protection is a setting on the host. It can stop a direct push to `main`, a force push, and the merge button until approvals and checks are present. A local commit can still be created. The push will be rejected. Do not try to break protection with `--force`. The sample workflow only runs `echo demo`. This site does not start that job.
+CI runs automated checks on every push or PR update. A green check means the configured script passed, not that the software is bug-free—weak tests can still pass, so human review remains essential. Branch protection rules on the host block direct pushes, force pushes, and merges to `main` until required approvals and checks pass (you can still commit locally, though pushing directly to `main` will be rejected). Never try to bypass protection with `--force`. The sample workflow below simply runs `echo demo`, and this site does not execute CI jobs.
 
 ### Three styles and the next branch
 
-The host button can offer three styles. A merge commit is the same Git merge, with two parents. The feature line stays visible. A squash joins every commit in the request into one new commit on the base. The small feature ids do not land on the base. A rebase merge replays the feature commits onto the tip of the base, with new ids, and writes no merge commit. The files often match in all three. The shape of history differs. A team picks one style.
+The host merge button usually offers three strategies that produce the same final files with different commit histories:
+A *merge commit* creates a standard two-parent commit keeping the feature branch visible; a *squash* combines all PR commits into one new commit on `main` without keeping the small feature IDs; and a *rebase merge* replays each feature commit onto `main` with new IDs and no merge commit.
 
-After a squash, the local feature cannot fast-forward onto the base, because its commits are not on the base. Delete the branch. More work on that same branch can bring duplicate commits. Start the next branch from the updated base. After a rebase merge the ids differ too, so reset or delete the local branch. In the merge commit style the local branch can often be deleted with `-d`. The style matters because the next branch depends on it.
+Your choice dictates how you clean up locally. After a squash or rebase merge, your local feature branch's commit IDs are not on `main`, so continuing work on that old branch causes duplicate commits—delete it and start your next branch from an updated `main`. After a merge commit, `git branch -d` deletes the local branch cleanly.
 
-Do not put a token, a password, or a private URL in the request body. The description stays like a log, and an edit does not always erase an old copy. A draft flag, also only on the host, says not to merge yet. After the merge, fetch, update local `main`, delete the old feature, and start the next branch from that base. If review asks for changes, push on the same branch. GitLab calls this record a merge request. The idea is the same on another host.
+Never paste tokens, passwords, or private URLs into a PR description, since edits do not always erase email notifications or host logs. Use a draft PR when work is not ready to merge, and after merging, fetch, update local `main`, delete the old feature branch, and branch fresh from `main`. On GitLab the same workflow is called a merge request, and the concept is identical across hosts.
 
 | | Merge commit | Squash | Rebase merge |
 | --- | --- | --- | --- |

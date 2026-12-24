@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-Do programs ko ek tai contract chahiye: resource ka naam aur ek clear status code. Sirf verbs ka dher kaafi nahi hai. Resource ka naam noun hota hai aur HTTP method kaam batata hai. `GET` padhta hai. `2xx` kehta hai call chali. `4xx` kehta hai client ne woh bheja jo server accept nahi karega. `5xx` kehta hai server fail hua. Client isi status class se decide karta hai ki retry kare ya ruk jaaye. `400` ko retry karna wahi galti phir bhejta hai. `500` ya `503` ko bounded retry aur exponential backoff ke saath dubara bhejna safe ho sakta hai. Asli production systems mein yeh farq client SDK ke retry policy aur outage blast radius mein dikhta hai.
+Do programs ke beech ek clear contract hona zaroori hai: sahi resource name aur ek standard status code. Sirf verbs ka dher laga dena kaafi nahi hota. Resource ka naam ek noun hota hai aur HTTP method action batata hai—`GET` data padhta hai, `2xx` batata hai ki call successful rahi, `4xx` ka matlab hai client ne kuch galat bheja hai jise server accept nahi karega, aur `5xx` server ki failure dikhata hai. Client isi status class ko dekh kar decide karta hai ki retry karna hai ya rukna hai. `400` ko retry karne ka matlab wahi galti dubara bhejna hai, jabki `500` ya `503` ko bounded limit aur exponential backoff ke saath retry karne se transient error recover ho sakta hai. Asli production systems mein yeh farq client SDK ki retry policy aur outage ke blast radius ko control karne mein dikhta hai.
 
 ## Definition
 
-API woh tai hua contract hai jisse ek program doosre program se data ya action maangta hai.
+API woh formal contract hai jiske zariye ek program doosre program se data ya koi action request karta hai.
 
-Resource ka naam noun rakho, jaise `/orders` ya `/orders/12`. Method kaam batata hai. `GET` sirf padhta hai; `GET` ko kabhi payment charge ya record create nahi karna chahiye, kyunki read ka retry naya side effect nahi karta. `POST` naya resource create karta hai. `POST` ko bina idempotency key ke repeat karna unsafe hai, kyunki network timeout par retry karne se duplicate order ban sakta hai.
+Resource ka naam hamesha noun rakho, jaise `/orders` ya `/orders/12`, aur kaam HTTP method se batao. `GET` sirf read karne ke liye hota hai; isse kabhi payment charge ya record create nahi hona chahiye, kyunki read retry karne par koi side effect nahi aana chahiye. `POST` naya resource create karta hai, isliye bina idempotency key ke `POST` ko repeat karna unsafe hai—network timeout ke baad retry karne se duplicate order ban sakta hai.
 
-Path mein id tab rakho jab URL ek single resource ka naam ho, jaise `/orders/12` ya `/orders/12/items`. Collection endpoints jaise `/orders` ya `/health` ko nakli id nahi chahiye. Status codes ko teen clear classes mein baanto: `2xx` (`200 OK`, `201 Created`) safalta ke liye, `4xx` (`400 Bad Request`, `404 Not Found`, `429 Too Many Requests`) client ki galti ya rate limit ke liye, aur `5xx` (`500 Internal Server Error`, `503 Service Unavailable`) server failure ke liye.
+Jab URL kisi single resource ko point kare, tab path mein ID rakho, jaise `/orders/12` ya `/orders/12/items`. `/orders` ya `/health` jaise collection endpoints ko fake ID ki zaroorat nahi hoti. Status codes ko teen clear classes mein baanto: `2xx` (`200 OK`, `201 Created`) success ke liye, `4xx` (`400 Bad Request`, `404 Not Found`, `429 Too Many Requests`) client error ya rate limit ke liye, aur `5xx` (`500 Internal Server Error`, `503 Service Unavailable`) server failure ke liye.
 
-Requirement yeh hai: client safalta ko apni galti se alag kare, aur apni galti ko server outage se alag kare. Isse retry storm rukta hai aur debugging tez hoti hai.
+Asli requirement bilkul simple hai: client ko success, apni khud ki galti, aur server outage ke beech farq samajh aana chahiye. Isse retry storms rukte hain aur debugging tez hoti hai.
 
 ## Example
 

@@ -10,39 +10,37 @@ template: concept
 
 ## Why it matters
 
-Without a partition key you cannot say which node holds the events for `user42`. Clustering columns write the order of the rows inside that partition onto disk, so a read does not need a separate sort. An interviewer asks for those two pieces apart, and also asks how ONE differs from QUORUM. Where you'll see this in a real job, one user's timeline comes from the node the partition key picks, and with DESC the newest event is the first row.
+Without a partition key, you cannot tell which node holds the events for `user42`. Clustering columns write the sort order of rows inside that partition straight to disk, so reads do not need a separate sort step. Interviewers ask you to separate those two concepts and often follow up on how `ONE` differs from `QUORUM`. In production, a user's timeline comes from the node picked by the partition key, and `DESC` ordering puts the newest event in the first row.
 
 ## Definition
 
-Cassandra is a wide-column database. In English, the partition key is the column that picks the node for a row. Clustering columns order the rows inside that same partition. They do not order cells, and they do not order the list of columns. One row is one event. Two events are two rows under the same `user_id`.
+Cassandra is a wide-column database. The partition key is the column (or columns) that decides which node stores a row, while clustering columns define the sort order of rows inside that same partition. Clustering does not order cells or columns within a row; instead, each row represents an event, so two events become two rows under the same `user_id`.
 
-A small example: the login row for `user42` and the later logout row live in one partition. `event_time DESC` keeps the logout on top, because the later time is the larger value.
+For example, if `user42` has a login row and a later logout row in the same partition, `event_time DESC` keeps the logout row on top because the later timestamp is larger.
 
 ## How it works
 
 ### The partition key picks the node
 
-The inner parentheses of the primary key are the partition key. In `PRIMARY KEY ((user_id), event_time)` the column `user_id` is the whole partition key. Cassandra turns that value into a token, and the token ring gives that token to one node. You do not write an IP address in the query. The key itself picks the owner node. Every row for `user42` goes to that same owner. The token for `user99` can differ, so that user can land on another node. Your `INSERT` does not decide to park two users on one machine. The ring decides.
+The inner parentheses of the primary key define the partition key. In `PRIMARY KEY ((user_id), event_time)`, `user_id` is the entire partition key. Cassandra hashes that value into a token, and the token ring assigns that token to an owner node—you never write an IP address in your query because the key itself routes to the owner. Every row for `user42` lands on that same node, whereas `user99` can hash to a different token and live on another machine. Your `INSERT` does not choose where users sit; the ring does.
 
-The extra parentheses matter when the partition key has more than one column. In `((user_id, day), event_time)` the pair `user_id` and `day` together pick the node. Without the inner parentheses the first column stays the partition key and the rest become clustering columns. In this table `user_id` is the whole partition key, so the parentheses wrap that one column. The wrong parentheses break the query, because the choice of node changes.
+Those inner parentheses become essential when the partition key spans multiple columns. In `((user_id, day), event_time)`, the pair `user_id` and `day` together pick the node; without the inner parentheses, only the first column stays the partition key and the rest become clustering columns. Because `user_id` alone is the partition key here, wrapping it in parentheses makes that intent explicit, and getting those parentheses wrong changes which node owns the data.
 
-The replication factor says how many copies of one partition the cluster keeps. The lesson keyspace uses `SimpleStrategy` and factor `1`, because the sample talks about one copy. A real cluster often uses factor three. Then a copy remains somewhere else when one node is down. The factor counts copies. It does not count order. Order is the clustering column's job.
+The replication factor controls how many copies of each partition the cluster maintains. The lesson keyspace uses `SimpleStrategy` with factor `1` since the sample focuses on a single copy, whereas production clusters typically use factor `3` so a copy survives if one node goes down. Replication factor counts copies—it has nothing to do with row order, which is handled by clustering columns.
 
 ### Clustering orders the rows
 
-`event_time` is the clustering column. It does not pick a node. It lays out the rows for `user42` on disk by `event_time`. `CLUSTERING ORDER BY (event_time DESC)` keeps the larger time first. Login is at `10:00`. Logout is at `11:05`. Logout happens later, so DESC writes that row on top and login underneath. Insert order is not result order. Writing login first does not keep login on top. The store sorts as it writes. A `SELECT` returns that stored order.
+`event_time` is the clustering column. Rather than picking a node, it lays out the rows for `user42` on disk sorted by `event_time`. With `CLUSTERING ORDER BY (event_time DESC)`, larger timestamps come first: since login happened at `10:00` and logout at `11:05`, `DESC` places logout on top and login underneath. Insert order does not dictate result order—even though login was inserted first, Cassandra sorts on write and `SELECT` returns that stored order.
 
-This is not an order of cells. Inside one row, `action` is one column. `login` and `logout` are the `action` values of two rows. Clustering lays those two rows out. A picture of a name cell and a city cell in one line is not the rule of this table. The question here is which event row comes first. `event_time` answers it.
+This ordering applies to rows, not cells. Inside a single row, `action` is just a column, so `login` and `logout` are the `action` values of two separate rows that clustering arranges. It is not about arranging a name cell and a city cell on one line; the question here is which event row comes first, and `event_time` answers that.
 
-A range works because of that same sort. Once `user_id` is fixed, `event_time > 10:30` can pick only the later rows inside that partition. The node reads a slice of sorted rows. The same range without `user_id` asks every node. The table is built from the query you will run every day. The daily read is the timeline for `user42`, so `user_id` is the partition key and time is the clustering column. If the daily read were only `action = login`, this table would not answer that question directly. A second table appears when a second query is a daily one.
+Range queries work efficiently because of this on-disk sort. Once `user_id` is fixed, `event_time > 10:30` reads only a contiguous slice of sorted rows inside that partition, whereas running the same range without `user_id` forces Cassandra to ask every node. You design the table around your daily read: since you read `user42`'s timeline every day, `user_id` is the partition key and `event_time` is the clustering column. If your daily query were `action = login` instead, this table could not answer it directly—you would create a second table for that second daily query.
 
-A hot partition appears when one key grows huge. Crores of events on one `user_id` load one node. Keep the key as narrow as the query that reads it. Do not put a whole country's events on one key. A partition is a short timeline, not the whole cluster.
+A hot partition forms when one partition key grows too large, such as putting crores of events under a single `user_id` and overloading one node. Keep your partition key as narrow as the query that reads it—a partition should hold a bounded timeline, not an entire country's traffic.
 
-ONE returns when a single replica answers. The read is fast, and that one replica can hand back an old row.
+For reads, consistency level `ONE` returns as soon as a single replica responds, which is fast but can return stale data. `QUORUM` waits for a majority of replicas before answering, trading extra latency for fresher data.
 
-QUORUM waits for a majority of the replicas, so the newly written data usually comes back. The wait is longer, because one replica's answer is not enough.
-
-A delete does not wipe the row off disk at that moment. It writes a tombstone, and that marker stays until compaction so an old copy does not come back.
+Finally, a delete does not immediately erase a row from disk. It writes a marker called a tombstone, which remains until compaction so an older replica cannot resurrect the deleted row.
 
 | | Partition key | Clustering column |
 | --- | --- | --- |

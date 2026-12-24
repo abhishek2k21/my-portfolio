@@ -10,37 +10,35 @@ template: concept
 
 ## Why it matters
 
-Give action star and resource star together and both delete and data open up. An access key in the file is kept by git. Where you'll see this in a real job, a policy allows only the action the work needs. An interviewer asks about least privilege, a user, and a role. This chapter teaches that permission. A user ARN is absent from the sample, because an ARN is created inside an account. This page does not call AWS.
+Granting both `"Action": "*"` and `"Resource": "*"` opens up data deletion and full account takeover, and committing an access key to Git exposes it permanently. In real-world IAM policies, you grant only the exact permissions a workload needs. Interviewers frequently ask about least privilege, IAM users versus roles, and why long-lived keys are risky.
 
 ## Definition
 
-IAM, Identity and Access Management, is the service that decides which principal may call which API action on which resource. A principal is who, an action is what, and a resource is which thing. Allow means the call can happen. Deny means it cannot.
+**IAM (Identity and Access Management)** is the AWS service that controls who (principal) can call which API action on which resource. An explicit `Allow` permits a call (unless overridden by an explicit `Deny`), while anything not explicitly allowed is denied by default.
 
-A small example allows only `s3:ListAllMyBuckets`, on `Resource` `*`. That list action is account-wide. Object read is not allowed. `GetObject` is not in this file. There is no account id in this file, so no user ARN is shown. This is the shape of an identity policy.
+In the sample identity policy below, `Action` allows only `s3:ListAllMyBuckets` on `Resource` `*`. Listing all buckets is an account-wide call, so object reads (`s3:GetObject`) are still denied, and no account ID or user ARN appears in the JSON.
 
 ## How it works
 
-### Three words: who, what, on which
+### Three questions: who, what, on which resource
 
-A policy statement joins a principal, an action, and a resource. In this JSON `Effect` is `Allow` and `Action` is one string. Turn the action into a star and many calls open up. The principal is not in this JSON, because this is an identity policy attached to a user or a role. A resource policy, such as an S3 bucket policy, writes the principal inside. Do not mix the two. Check names in the [IAM introduction](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html).
+Every IAM policy statement connects a principal, an action, and a resource. Here `Effect` is `Allow` and `Action` contains a single string; replacing it with `*` would open up every S3 API call. Because this is an **identity policy** attached directly to a user or role, the `Principal` field is omitted—whereas a **resource policy** (such as an S3 bucket policy) specifies `Principal` inside the statement. See the [IAM introduction](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) for policy types.
 
-Least privilege means you give only the action the work needs. `s3:ListAllMyBuckets` is enough to list buckets. Do not add `GetObject` until reading an object is required. Do not build an admin policy, action star and resource star, for learning. It opens the bill, delete, and data. Give a demo user a small policy.
+**Least privilege** means granting only the actions required for the task: `s3:ListAllMyBuckets` lets a caller list buckets without reading or deleting objects. Never attach `*:*` admin policies during learning or development, because a leaked credential would expose your entire AWS account and bill.
 
-### Resource star is not admin here
+### Why Resource `*` is not full S3 admin here
 
-`s3:ListAllMyBuckets` asks for `Resource` `*` because it is not about one bucket. It is the list of buckets in the account. The star here is not full S3 admin. The action is limited. The policies page is [access policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html). If the star worries you, read the Action array. It has one string. `GetObject`, `PutObject`, and `DeleteBucket` are not there. `Sid` `ListBucketsOnly` says the same thing. The name should not lie.
+`s3:ListAllMyBuckets` requires `Resource: "*"` because it lists every bucket in the account rather than targeting a single bucket. Even with `*` as the resource, the `Action` array contains only `s3:ListAllMyBuckets`, so `s3:GetObject`, `s3:PutObject`, and `s3:DeleteBucket` remain blocked. Naming the `Sid` `ListBucketsOnly` keeps the policy's intent obvious to anyone reviewing it, and you can test real evaluations in the [IAM access policies guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html) using the IAM Policy Simulator in your own account.
 
-The example output writes the allowed action name and says `GetObject absent`. That is not a live result from the policy simulator. When you run the simulator, test with your own user. There is no user here.
+### User ARNs and temporary credentials
 
-### User ARNs come from your account
+A user or role ARN requires your 12-digit AWS account ID, so this sample omits it. When you create an IAM user in your own account, attach the policy there and never commit access keys to Git—an access key secret is shown only once at creation and belongs in a password manager.
 
-A user or role ARN is not complete without an account id. That is why the sample does not write a user name next to a fake account. You will create a user in your own account and attach the policy. Do not paste that id here. Do not write an access key in the policy file. A key is a secret. After you create an IAM user, the key is shown once. Keep it in a password manager, not in git. The sample has no `AccessKey` field at all.
-
-A person gets an IAM user. EC2 or Lambda gets a role, which gives temporary credentials. Sticking a long-lived access key on a machine is a bad habit. The sample policy can sit on a role too. With a group you attach one policy to many users. Do not keep a separate copy on every user, or you forget the update. This is an organization idea, not a private chart from a company.
+Human operators use IAM users (or SSO/federated roles) for console and CLI access, while compute services like EC2 and Lambda should always use an **IAM role**. Roles issue short-lived temporary credentials automatically instead of baking long-lived access keys onto servers. For teams, attach policies to IAM groups rather than copying inline policies onto individual users.
 
 ### Keep root away from daily work
 
-The root user owns the whole account. Do not use it for a daily deploy. Turn on MFA and keep it aside. Do daily work with a small user or a role. The root password is not in this lesson. MFA means a password plus another factor, such as an app code. The sample JSON does not enable MFA. That is a separate console step. No user is created from here.
+The AWS **root user** has unrestricted access to the entire account, including billing and account closure. Enable MFA on the root account, lock its credentials away, and use a scoped IAM user or role for all daily deployments and CLI work.
 
 | | IAM user | IAM role |
 | --- | --- | --- |
@@ -54,7 +52,7 @@ Choose a role for a machine, because temporary credentials leak less than a long
 
 ### What you add later
 
-If you later need to read an object, write `s3:GetObject` in a separate statement and tighten the resource to that bucket ARN. Do not open the list statement. Leave the bucket name as a placeholder until you have your own bucket. `Version` `2012-10-17` is the date of the policy language. This sample has no condition. The file has no account id, no password, and no real bucket name.
+To allow reading objects later, add `s3:GetObject` in a separate statement scoped to that specific bucket's ARN (`arn:aws:s3:::your-bucket/*`) rather than loosening the list statement. `Version` `2012-10-17` specifies the IAM policy language version, and sensitive fields like account IDs and real bucket names stay out of the template.
 
 ## Example
 

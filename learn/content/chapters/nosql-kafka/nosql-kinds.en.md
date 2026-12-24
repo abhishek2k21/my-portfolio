@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Not every fact fits in tables and joins. A session comes back from one key. A menu lives in one record. A friendship walks edges. The wrong shape makes you read the whole list. The right shape makes the same question direct. An interviewer asks for the four names and for one bad question. Where you'll see this in a real job, a new screen picks the shape first, and the product name comes after that.
+Not every dataset fits cleanly into relational tables and joins. A login session is fetched from a single key, a restaurant menu lives inside one self-contained record, and a social graph walks connected edges. Picking the wrong shape forces you to scan entire lists, whereas picking the right shape makes the daily query direct. Interviewers ask for the four NoSQL shapes and an example of a mismatch, and in production you choose the data shape first and the product name second.
 
 ## Definition
 
-NoSQL means a question does not have to be a table join. There are four common shapes. In English they are document, key-value, wide-column, and graph. A document is a JSON record, such as a menu name and a price together. Key-value is one key to one value, such as a session id to a user id. Wide-column keeps rows under a partition key. A graph is nodes and edges.
+NoSQL covers data models designed for access patterns that do not center on relational table joins. The four common shapes are *document*, *key-value*, *wide-column*, and *graph*: a document holds a JSON-like record such as a menu with its prices, key-value maps one key directly to one value like a session ID to a user ID, wide-column stores ordered rows under a partition key, and a graph models nodes and edges.
 
-A small example: the menu `{ "name": "thali", "price": 180 }` is a document. `session:s1` to `user42` is key-value. They are not the same shape.
+For example, `{ "name": "thali", "price": 180 }` fits a document store, while `session:s1` mapping to `user42` fits a key-value store.
 
 ## How it works
 
 ### A document is one record
 
-A document database keeps collections. A collection is a list of documents. One document can hold fields and arrays. Annapurna's menu, idli and dosa, can sit in that one document, because the menu belongs to that restaurant and it is small. `findOne` brings the whole record in one read. You do not need a join when the screen wants that one record.
+A document database organizes data into collections of documents, where a single document can hold nested fields and arrays. Annapurna's menu of idli and dosa fits in one document because it is small and belongs only to that restaurant, letting `findOne` fetch the whole record in a single read with no join.
 
-A document hurts when many documents change one shared fact. If you copy the city name into a hundred restaurants, a rename writes a hundred places. Keep that shared fact in another collection and point at it with an id. That question is the next chapter. Here, take a document when one screen reads one record.
+Documents become painful when many records duplicate a shared fact: copying a city name into a hundred restaurants turns a rename into a hundred writes. Instead, keep shared data in another collection and reference it by ID (covered in the next chapter)—use a document when one screen reads one self-contained record.
 
 ### Key-value is one slot
 
-A key-value store joins one key to one value. Sessions, caches, and counters live in this shape. `GET session:s1` returns `user42` directly. You do not ask for fields in the middle. The value can be a string, and you can put structure inside that string. The store does not understand the structure. It keeps bytes.
+A key-value store maps one key directly to one value, making it ideal for sessions, caches, and counters. Calling `GET session:s1` returns `user42` straight away without querying nested fields. Even if you serialize structured text into that value, the store treats it purely as opaque bytes.
 
-Key-value is the wrong tool when you want every key where `city = Pune`. The store goes from key to value. A search inside the value is not its job. A range, a join, and a report want another shape.
+Key-value is the wrong fit when you want to search across values, such as finding every key where `city = Pune`. Because the store only looks up by key, range queries, joins, and analytical reports belong in a different shape.
 
 ### Wide-column and graph
 
-A wide-column store uses the partition key to choose a node, and clustering columns order the rows in that partition. Time series and a large number of events sit well here. Joins are weak. If the question joins many tables, this shape is hard from the start. Cassandra is a product in this family. Its CQL comes in a later chapter. Remember the shape here.
+A wide-column store uses a partition key to pick a node and clustering columns to order rows within that partition, making it great for time-series data and high-volume event streams. Joins are not its strength, so avoid it when queries must join many tables; Cassandra belongs to this family and we cover its CQL syntax later.
 
-A graph keeps nodes and edges. The question is who is connected to whom. `MATCH (a)-[:ORDERED]->(b)` is that question in the graph language. The same question becomes several joins in a table. Take a graph when the relationships are the data. Do not open a graph for a menu price.
+A graph database stores nodes and edges to answer who connects to whom. A query like `MATCH (a)-[:ORDERED]->(b)` traverses relationships directly instead of chaining multiple table joins, so choose a graph when relationships are the core data—not for looking up a menu price.
 
 | | Document | Key-value | Wide-column | Graph |
 | --- | --- | --- | --- | --- |
@@ -47,6 +47,8 @@ A graph keeps nodes and edges. The question is who is connected to whom. `MATCH 
 | Common pitfall | Copying a shared fact | Searching inside the value | Asking for a join | Turning a menu into a graph |
 
 Which one should you pick? Take the shape of the question you ask every day. The product name comes after that shape.
+
+In practice, most applications start with one primary store—often a relational database or a document store—and add a second shape like Redis only when a clear bottleneck appears, such as session lookups or rate limiting. Avoid introducing wide-column or graph databases on day one unless your daily queries genuinely require time-ordered partition scans or multi-hop edge traversals, because every extra store adds operational overhead, backups, and failure modes to monitor.
 
 ## Example
 

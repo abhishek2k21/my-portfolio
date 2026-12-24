@@ -10,41 +10,41 @@ template: concept
 
 ## Why it matters
 
-History is not a notebook where only the last line matters. Git stores commits as a directed graph, and you always walk from now back into the past. Remembering only `git log --oneline` leaves the author and the committer, two dots and three dots, and the reflog half answered. Where you'll see this in a real job is when someone says old code vanished, and the first step is the reflog on that machine. This chapter is how you read that graph.
+Git history is not a plain notebook where only the last line matters—it is a directed graph of commits that you always traverse from the present backward into the past. Knowing only `git log --oneline` leaves you stuck when asked about author versus committer, two dots versus three dots, or why the reflog matters. In production, when someone says old code vanished, the very first place you check is the local reflog on that machine. This chapter teaches you how to read that graph.
 
 ## Definition
 
-Commit history is a directed graph. Each commit points at its parent commits, so a walk always goes from the present toward the past. `git log` walks that graph. On a linear line each commit has one parent. A merge commit has two parents, so the graph joins two lines at that node.
+Commit history is a directed acyclic graph where each commit points backward to its parent commits, so `git log` always walks from the present toward the past. On a linear branch each commit has one parent, whereas a merge commit has two parents where two lines of development join.
 
-A tiny example: `HEAD~2` is the first parent of the first parent. `HEAD^2` exists only when the current commit is a merge, and it is the second parent. The two spellings look alike and do different work.
+For example, `HEAD~2` walks back two first-parent steps, while `HEAD^2` exists only on a merge commit and points to its second parent—similar spellings that do very different things.
 
 ## How it works
 
 ### What is written inside a commit
 
-`git cat-file -p HEAD` shows the commit as text. The first line is `tree`, then `parent` lines, then author and committer with name, email, and timestamp. The message comes after a blank line. That is the pretty view. On disk the object stays compressed. The first commit has no parent line. A third parent is possible, as in an octopus merge, but two parents are enough for ordinary work.
+`git cat-file -p HEAD` prints the raw commit text: a `tree` pointer, `parent` lines, author and committer lines (name, email, and timestamp), a blank line, and the commit message. On disk this object is compressed. The root commit has no `parent` line, and while octopus merges can have three or more parents, everyday work uses one or two.
 
-A useful message says why. The diff already shows what. The reason is what you forget later, so keep the subject short enough that `log` does not cut it. A ticket id can sit in the body when the team uses one. Do not put private customer data in the message. The message is part of the commit object, so a reword changes the id.
+Write messages that explain *why* a change happened—the diff already shows *what* changed, and *why* is what you forget months later. Keep the subject line short so `git log` doesn't truncate it, reference a ticket ID in the body if your team uses them, and never put private customer data in commit messages. Because the message is part of the commit hash, rewording it creates a new commit ID.
 
-On most commits the author and the committer are the same person. When someone else records that object again, the author can stay the same and the committer becomes the new person. The author date and the committer date can differ too. `git log` shows the author date by default, which is why the order sometimes looks odd. `git log --pretty=fuller` shows both dates. The email comes from `user.name` and `user.email`. A wrong email is inside the object, so it stays until a rewrite. In a sample, use `dev@example.com`. `example.com` is a documentation domain.
+Usually the author and committer are the same person, but when someone replays or cherry-picks a commit, the original author stays while the committer becomes the person recording the new object—and their timestamps can differ too. `git log` displays the author date by default (which can make replayed history look out of order), while `git log --pretty=fuller` reveals both dates. Author email comes from `user.name` and `user.email` (here `dev@example.com`), and fixing a wrong email requires rewriting history.
 
 ### Log, show, and blame
 
-`git log --oneline --graph --decorate -5` shows five commits in a short form. `--oneline` is one line. `--graph` draws the parent relation in ASCII. `--decorate` sticks HEAD, branch, and tag names on the commit. `-5` is a count, not a date. `git log -p` shows the full diff. `git log -- path` shows only commits that touched that path. `--follow` is a separate flag for a rename, or the old name can fall out of the list.
+`git log --oneline --graph --decorate -5` gives a compact view of the last five commits, drawing parent links in ASCII (`--graph`) and attaching `HEAD`, branch, and tag labels (`--decorate`). Use `git log -p` for full diffs, `git log -- path` to filter to one file, and add `--follow` so renames do not hide older history.
 
-`git show HEAD` shows the message and the diff. `git show HEAD:path` reads the file from that commit's tree without changing the working tree. `git show --stat --oneline -1` first says which files were touched. `--name-only` is enough for a review checklist. These counts are Git's diff numbers, not a product metric. On a merge commit, `git show` can show a combined diff. `git show -m` shows a separate diff against each parent.
+`git show HEAD` displays the commit message and diff, while `git show HEAD:path` reads a file straight from that commit's tree without touching your working directory. For quick review summaries, `git show --stat --oneline -1` lists modified files and `--name-only` prints just the paths; on merge commits, pass `-m` to see separate diffs against each parent.
 
-`git blame path` shows the last commit beside each line. It does not say who first thought of the idea. It only says which commit last touched the line. Blame can be incomplete across a move or a copy. `git log -S 'functionName'` is the pickaxe: commits where the count of that string changed. `-G` searches the patch with a regex. Keep this order: graph, then stat, then patch, then blame when you need one line.
+`git blame path` annotates each line with the commit that last touched it (not necessarily who first invented the idea, and moves or copies can obscure history). To search history for when a string's count changed, use the pickaxe `git log -S 'functionName'`, or `-G` for a regex match across patches. A clean debugging sequence is graph first, then stat, then patch, and finally blame for a single line.
 
 ### Range, tilde, and the reflog
 
-`git diff A B` and `git diff A..B` are a straight patch from the tree of A to the tree of B. The journey between them does not matter. `git diff A...B` with three dots first finds `merge-base(A, B)`, the most recent commit that is an ancestor of both, then diffs from that base to B. A review diff is often this: the feature work, without showing the old history of the target again. `git merge-base A B` prints that base. One extra dot changes the meaning.
+`git diff A B` and `git diff A..B` both compute a direct diff between the final tree of `A` and the final tree of `B`, ignoring how they diverged. By contrast, `git diff A...B` (three dots) first finds `merge-base(A, B)`—the most recent common ancestor—and diffs from that base to `B`. Pull request reviews rely on three-dot diffs so you see only the feature's changes without pulling in unrelated updates from `main`; `git merge-base A B` prints that ancestor ID.
 
-`HEAD~1` and `HEAD^1` are the first parent, so they match. Tilde walks the first-parent chain. `HEAD^2` is the second parent, and on a normal commit Git errors because that parent does not exist. `git log --first-parent` hides the small commits of a side branch and shows the release line. `git log A..B` is the commits reachable from B and not from A. That is a set, not a tree diff. Both commands show dots, and the work differs.
+`HEAD~1` and `HEAD^1` both mean the first parent, since tilde walks the first-parent chain, whereas `HEAD^2` asks for the second parent and errors on non-merge commits. Similarly, `git log --first-parent` hides side-branch commits to show only the main release line, while `git log A..B` lists commits reachable from `B` but not `A`—a commit set rather than a tree diff.
 
-`git reflog` shows moves of HEAD: commit, switch, reset. `HEAD@{1}` is the previous position. After a wrong reset, `git switch -c rescue HEAD@{1}` creates a branch at that point. This diary is local. `git clone` does not copy the reflog. The other laptop will not have the same lines. Old entries expire, often after weeks or months, and then an unreachable commit can disappear in `gc`. Do not treat the number as a law.
+`git reflog` is your local diary of every `HEAD` movement (`commit`, `switch`, `reset`). After an accidental reset, `git switch -c rescue HEAD@{1}` recovers the previous position—but remember that the reflog is strictly local to that machine (`git clone` never copies it) and old entries eventually expire before `git gc` cleans up unreachable commits.
 
-`git reset --soft` moves only the branch pointer, and the index and files stay staged. The default mixed mode moves the pointer and the index to that commit and leaves the working tree. `--hard` makes all three match that commit. Work that was never committed can be overwritten by a hard reset, and the reflog does not save that unsaved edit. For an ordinary file undo, `git restore -- path` does not move the pointer.
+Finally, `git reset --soft` moves only the branch pointer while keeping the index and working tree staged; default `--mixed` moves the pointer and resets the index while leaving your files intact; and `--hard` resets all three, overwriting any uncommitted work that even the reflog cannot restore. For a simple file undo without moving the branch pointer, use `git restore -- path`.
 
 | | Two dots `A..B` | Three dots `A...B` |
 | --- | --- | --- |

@@ -10,41 +10,41 @@ template: concept
 
 ## Why it matters
 
-History last line ki notebook nahi hai. Git commits ka directed graph hai, aur aap hamesha ab se peeche ki taraf chalte ho. Sirf `git log --oneline` yaad ho to author aur committer, do dots aur teen dots, aur reflog ka jawab adhoora rehta hai. Asli job mein koi kahega ki purana code gayab ho gaya, aur pehla step us machine ka reflog dekhna hai. Yeh chapter wahi graph padhna sikhata hai.
+Git history koi aam notebook nahi hai jahan sirf aakhri line matter karti hai—yeh commits ka ek directed graph hai jisme aap hamesha present se past ki taraf peeche chalte hain. Sirf `git log --oneline` yaad rakhne se author aur committer, do dots aur teen dots, aur reflog jaise sawal adhoore reh jaate hain. Asli kaam mein jab koi kahe ki purana code gayab ho gaya, to sabse pehla step us machine ka local reflog dekhna hota hai. Yeh chapter aapko wahi graph padhna sikhata hai.
 
 ## Definition
 
-Commit history ek directed graph hai. Har commit apni parent commits ko point karti hai, isliye walk hamesha present se past ki taraf jaata hai. `git log` us graph ko chalta hai. Linear line mein har commit ka ek parent hota hai. Merge commit ke do parents hote hain, isliye graph wahan do lines ko ek node pe milata hai.
+Commit history ek directed graph hai jahan har commit apne parent commits ko point karta hai, isliye `git log` hamesha present se past ki taraf chalta hai. Linear branch mein har commit ka ek parent hota hai, jabki merge commit ke do parents hote hain jahan do lines aapas mein judti hain.
 
-Chhota example: `HEAD~2` pehli parent ki pehli parent hai. `HEAD^2` sirf tab maujood hai jab current commit merge ho, aur woh doosri parent hai. Dono likhne mein milte hain, kaam alag hai.
+Chhote example se samjhein: `HEAD~2` pehle parent ke pehle parent par jaata hai, jabki `HEAD^2` sirf merge commit par hota hai aur uske doosre parent ko dikhata hai—dono dikhne mein ek jaise lagte hain par kaam bilkul alag hai.
 
 ## How it works
 
 ### Commit ke andar kya likha hai
 
-`git cat-file -p HEAD` commit ko text ki tarah dikhata hai. Pehli line `tree` hoti hai, phir `parent` lines, phir author aur committer naam, email, aur timestamp ke saath. Khali line ke baad message aata hai. Yeh pretty view hai. Disk pe object compressed rehta hai. Pehli commit mein parent line hoti hi nahi. Teesra parent bhi possible hai, jaise octopus merge, lekin roz ki life mein do parents kaafi hain.
+`git cat-file -p HEAD` commit ko text roop mein dikhata hai: sabse pehle `tree`, phir `parent` lines, phir author aur committer (naam, email, aur timestamp), ek khali line, aur phir commit message. Disk par yeh object compressed rehta hai. Pehle commit ka koi parent nahi hota, aur aam kaam mein ek ya do parents hi hote hain.
 
-Achha message batata hai kyun. Kya to diff khud dikha deta hai. Kyun baad mein yaad nahi rehta, isliye subject chhota rakho, taaki `log` mein kata na dikhe. Body mein ticket id ho sakti hai jab team use karti hai. Private customer data message mein mat likho. Message commit object ka hissa hai, isliye reword se id badal jaati hai.
+Message mein hamesha *kyun* likhein—diff pehle hi dikha deta hai ki *kya* badla, par *kyun* baad mein bhool jaata hai. Subject chhota rakhein taaki `git log` use kaate nahi, zaroorat ho to body mein ticket ID daalein, aur kabhi private customer data na likhein. Kyunki message commit hash ka hissa hota hai, reword karne par commit ID badal jaati hai.
 
-Zyada tar commits mein author aur committer same insaan hote hain. Jab koi aur us object ko dubara record kare, author purana reh sakta hai aur committer naya ban jaata hai. Author date aur committer date bhi alag ho sakti hain. `git log` default author date dikhata hai, isliye order kabhi ajeeb lagta hai. `git log --pretty=fuller` dono dates dikhata hai. Email `user.name` aur `user.email` se aata hai. Galat email object ke andar hai, isliye rewrite ke bina theek nahi hoti. Sample mein `dev@example.com` use karo. `example.com` documentation domain hai.
+Aksar author aur committer ek hi insaan hote hain, par jab koi commit ko replay ya cherry-pick karta hai to original author wahi rehta hai aur naya object record karne wala committer ban jaata hai—dono ki dates bhi alag ho sakti hain. `git log` default mein author date dikhata hai jabki `git log --pretty=fuller` dono dates dikhata hai; email `user.name` aur `user.email` (jaise `dev@example.com`) se aata hai aur galat email badalne ke liye history rewrite karni padti hai.
 
 ### Log, show, aur blame
 
-`git log --oneline --graph --decorate -5` paanch commits ko chhota dikhata hai. `--oneline` ek line hai. `--graph` parent relation ASCII se dikhata hai. `--decorate` HEAD, branch, aur tag ke naam chipkata hai. `-5` count hai, date nahi. `git log -p` poora diff dikhata hai. `git log -- path` sirf us path ko chhune wali commits dikhata hai. Rename ke liye `--follow` alag flag hai, warna purana naam us list se gir sakta hai.
+`git log --oneline --graph --decorate -5` paanch commits ko chhote roop mein dikhata hai, jahan `--graph` parent relation ko ASCII mein draw karta hai aur `--decorate` `HEAD`, branch, aur tag labels chipkata hai. Full diff ke liye `git log -p`, kisi ek file ke liye `git log -- path`, aur renames ke paar purani history dekhne ke liye `--follow` lagayein.
 
-`git show HEAD` message aur diff dikhata hai. `git show HEAD:path` us commit ki tree se file nikalta hai, working tree ko badle bina. `git show --stat --oneline -1` pehle yeh batata hai kaun si files chhui hain. `--name-only` review checklist ke liye kaafi hota hai. Yeh counts Git ke diff numbers hain, kisi product ka metric nahi. Merge commit pe `git show` combined diff dikha sakta hai. `git show -m` har parent ke against alag diff dikhata hai.
+`git show HEAD` message aur diff dikhata hai, jabki `git show HEAD:path` working tree ko chhue bina us commit ki tree se file padhta hai. Review checklist ke liye `git show --stat --oneline -1` aur `--name-only` badhiya hain; merge commit par har parent ke against alag diff dekhne ke liye `git show -m` chalayein.
 
-`git blame path` har line ke saath last commit dikhata hai. Woh yeh nahi kehta ki idea pehli baar kisne socha. Woh sirf yeh kehta hai ki line last kis commit ne chhui. Move aur copy pe blame adhoora ho sakta hai. `git log -S 'functionName'` pickaxe hai: woh commits jisme us string ke count badla. `-G` regex se patch search karta hai. Order yeh rakho: pehle graph, phir stat, phir patch, phir blame jab ek line chahiye.
+`git blame path` har line ke saamne woh commit dikhata hai jisne us line ko aakhri baar chhua tha (yeh zaroori nahi ki idea usi ne socha ho, aur move/copy par blame adhoora ho sakta hai). Kisi string ka count kab badla yeh dhoondhne ke liye `git log -S 'functionName'` (pickaxe) ya regex ke liye `-G` use karein. Debugging mein pehle graph, phir stat, phir patch, aur aakhir mein ek line ke liye blame dekhein.
 
 ### Range, tilde, aur reflog
 
-`git diff A B` aur `git diff A..B` seedha A ki tree se B ki tree tak ka patch hain. Beech ki journey matter nahi karti. `git diff A...B` teen dots pehle `merge-base(A, B)` nikalta hai, woh sabse recent commit jo dono ki ancestor hai, phir base se B tak diff karta hai. Review ka diff aksar yahi hota hai: target ki purani history dobara dikhaye bina feature ka kaam. `git merge-base A B` woh base print karta hai. Ek extra dot matlab badal deta hai.
+`git diff A B` aur `git diff A..B` dono `A` ki tree se `B` ki tree tak ka seedha diff nikalte hain. Wahin `git diff A...B` (teen dots) pehle `merge-base(A, B)`—yaani sabse recent common ancestor—dhundhta hai aur us base se `B` tak diff karta hai. Review diffs mein teen dots use hote hain taaki `main` ki purani history dikhaye bina sirf feature ka kaam dikhe; `git merge-base A B` us ancestor ki ID print karta hai.
 
-`HEAD~1` aur `HEAD^1` pehli parent hain, isliye same hain. Tilde first-parent chain pe chalti hai. `HEAD^2` doosri parent hai, aur normal commit pe Git error deta hai kyunki doosri parent hai hi nahi. `git log --first-parent` side branch ki chhoti commits chhupa kar release line dikhata hai. `git log A..B` woh commits hain jo B se reachable hain aur A se nahi. Yeh set hai, tree diff nahi. Dono commands mein dots dikhte hain, kaam alag hai.
+`HEAD~1` aur `HEAD^1` dono pehle parent ko dikhate hain kyunki tilde first-parent chain par chalta hai, jabki `HEAD^2` doosre parent ko maangta hai aur normal commit par error deta hai. Isi tarah `git log --first-parent` side branch ke chhote commits chhupa kar sirf main release line dikhata hai, jabki `git log A..B` un commits ka set deta hai jo `B` se reachable hain par `A` se nahi.
 
-`git reflog` HEAD ke moves dikhata hai: commit, switch, reset. `HEAD@{1}` pichhli position hai. Galat reset ke baad `git switch -c rescue HEAD@{1}` us point pe branch bana deta hai. Yeh diary local hai. `git clone` reflog copy nahi karta. Doosre laptop pe wahi lines nahi milengi. Purani entries expire hoti hain, aksar kuch hafte ya mahine, phir unreachable commit `gc` se hat sakti hai. Number ko law mat banao.
+`git reflog` aapke `HEAD` ke har move (`commit`, `switch`, `reset`) ki local diary hai. Galat reset ke baad `git switch -c rescue HEAD@{1}` se aap wapas us point par branch bana sakte hain—bas yaad rakhein ki reflog sirf usi machine par rehta hai (`git clone` ise copy nahi karta) aur purani entries kuch waqt baad expire ho kar `git gc` mein hat sakti hain.
 
-`git reset --soft` sirf branch pointer move karta hai, index aur files staged rehte hain. Default mixed pointer aur index ko us commit pe le jaata hai, working tree chhod deta hai. `--hard` teeno ko us commit jaisa bana deta hai. Jo kaam kabhi commit hi nahi hua, hard reset use overwrite kar sakta hai, aur reflog us unsaved edit ko nahi bachata. Roz ki file undo ke liye `git restore -- path` pointer ko move nahi karta.
+`git reset --soft` sirf branch pointer hilata hai aur files staged rehti hain; default `--mixed` pointer aur index ko move kar ke working tree chhod deta hai; jabki `--hard` teeno ko reset kar deta hai aur uncommitted kaam ko overwrite kar sakta hai jise reflog bhi nahi bacha sakta. Sirf file undo karne ke liye `git restore -- path` chalayein.
 
 | | Do dots `A..B` | Teen dots `A...B` |
 | --- | --- | --- |

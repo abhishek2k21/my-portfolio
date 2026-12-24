@@ -10,33 +10,31 @@ template: concept
 
 ## Why it matters
 
-If one instance dies and nothing starts a new one, users are left without that machine. Write a huge max and a mistake can open many machines. Where you'll see this in a real job, a group keeps the count near desired, min is the floor, and max is the ceiling. An interviewer asks about the three numbers, ELB health, and scale in. This chapter teaches that count. This page does not call AWS.
+If an instance crashes and nothing replaces it, users lose access to that service. On the other hand, setting a huge `MaxSize` can accidentally spin up dozens of machines after a small misconfiguration or traffic spike. In production, an Auto Scaling group keeps your fleet near a desired count, using `MinSize` as a floor and `MaxSize` as a safety ceiling. Interviewers ask about those three capacity numbers, ELB health checks, and scale-in behavior to see if you understand how availability and cost control work together.
 
 ## Definition
 
-An Auto Scaling group, or ASG, keeps the count of instances near a desired number. If an instance dies, the group can start a new one. This is different from a load balancer. The balancer sends traffic. The ASG keeps the count.
+An **Auto Scaling group (ASG)** is an AWS construct that maintains a fleet of EC2 instances around a target count, automatically replacing unhealthy or terminated machines. Unlike a load balancer—which routes incoming traffic to healthy targets—an ASG manages the number of running instances behind it.
 
-A small example sets `MinSize` to `1`, `MaxSize` to `2`, and `DesiredCapacity` to `1`. These are lesson choices, not a measurement of a rush. `HealthCheckType` is `ELB`. A subnet id, a launch template id, and an account id are not in this JSON. The name `demo-orders-asg` is a placeholder.
+In the sample configuration below, `MinSize` is `1`, `MaxSize` is `2`, and `DesiredCapacity` is `1`. These values are conservative lesson defaults rather than production load-test numbers. `HealthCheckType` is set to `ELB`, the name `demo-orders-asg` is a placeholder, and account-specific fields such as subnet IDs, a launch template ID, and an account ID are intentionally omitted.
 
 ## How it works
 
 ### The order of the three numbers
 
-`MinSize` is the floor, and the count should not go below it. `DesiredCapacity` is the target. `MaxSize` is the ceiling. In the sample the floor is `1`, the target is `1`, and the ceiling is `2`, so this lesson does not go past two machines. This is not the result of a load test. Write desired above max and the group does not accept the set. The order is: min less than or equal to desired, desired less than or equal to max. The sample follows that order. Check field names in [EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html).
+`MinSize` acts as the floor so the instance count never drops below it, `DesiredCapacity` is the target count the group tries to maintain, and `MaxSize` is the ceiling. Here the floor is `1`, the target is `1`, and the ceiling is `2`, keeping the lesson bounded to at most two machines. The group rejects any configuration that violates the ordering rule `MinSize <= DesiredCapacity <= MaxSize`. You can verify the exact API field names in the [EC2 Auto Scaling guide](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html).
 
-A scaling policy can be based on CPU or request count. The sample has no policy, only sizes. The sample omits a CPU percent, because a threshold depends on measured traffic. When you add a policy, the threshold is your decision. Do not copy a number from a blog and treat it as production. Understand the desired count by hand first. Then an automatic policy.
+In real deployments, scaling policies adjust `DesiredCapacity` automatically based on CPU utilization or request count per target. This sample omits a scaling policy and CPU threshold because those thresholds depend on your measured traffic profile rather than a generic blog number. Master the manual capacity bounds first, and then layer automatic scaling policies on top.
 
-### Health and replace
+### Health checks and instance replacement
 
-`HealthCheckType` `ELB` means the group trusts the load balancer's health. If a target is unhealthy, the group can replace it. EC2 health is a different check. The sample writes ELB because the previous chapter was the balancer. Replace means a new instance should come from the launch, not a hand fix over SSH. That is why a launch template is needed later. A template id starts with `lt-`. It is not in the sample.
+Setting `HealthCheckType` to `ELB` tells the Auto Scaling group to trust the load balancer's health check rather than relying solely on EC2 status checks. When a target fails its load balancer health check, the ASG terminates it and launches a replacement from a launch template (`lt-...`) instead of expecting someone to SSH in and patch the broken machine.
 
-Scale out adds a new instance when load rises. Scale in removes an instance when load falls. This is not automatic in the sample, because there is no policy. Learn the names first. There is no request-per-second number here. During scale in a user may still be on that instance. The balancer should take it out first, then terminate. That is the idea of connection draining. The sample does not write draining seconds. Read the default from the docs.
+**Scale out** adds instances when load rises, while **scale in** removes instances when load drops. Because this sample has no scaling policy, neither happens automatically here, but the terminology matters in interviews. During scale-in, active users may still have open requests on an instance, so the load balancer should drain existing connections before the ASG terminates the machine (check the docs for the default connection-draining timeout).
 
-### Subnet and template come later
+### Subnets and launch templates
 
-An ASG needs subnets so an instance can boot in a network. The sample leaves out `VPCZoneIdentifier`. Add your own subnet ids when you have a VPC. The name `demo-orders-asg` is a placeholder. A launch template gathers the AMI, the type, and user data. The AMI should still come from the catalog, not from a placeholder on this page. You can keep the template in a file separate from the ASG. Here there is one JSON, for the sizes.
-
-`MaxSize` `2` is small so a mistake does not open a hundred machines. In production, max is your budget cap. Do not write `100` without knowing it. This page does not start an instance, so no bill comes from here. Desired `1` is enough for practice. Set it to `2` and two machines will run when the group is actually created. The sample does not create one.
+An ASG needs subnets (`VPCZoneIdentifier`) so it knows which Availability Zones and networks can host new instances, along with a launch template that bundles the AMI, instance type, and user data. The sample omits those IDs—and keeps `MaxSize` at `2` as a budget guardrail—because subnet and template IDs belong to your own AWS account and should never be copied from static examples. Remember that `DesiredCapacity: 1` boots one billable machine as soon as you create a real group, though nothing on this page provisions live AWS resources.
 
 | | Load balancer | Auto Scaling group |
 | --- | --- | --- |
@@ -50,7 +48,7 @@ You want both, but the work differs: the balancer sends traffic, and the ASG kee
 
 ### The order of learning
 
-First a VPC, then an instance, then a balancer, then an ASG. An ASG alone cannot boot without a subnet. The sample leaves ids out so you do not forget that order. The example output calls the sizes lesson choices. It is not live activity. When you create a group, the console will show instances. Do not bring their ids here. This file has no account id.
+Build your AWS stack in order: first a VPC, then an EC2 instance, then a load balancer, and finally an Auto Scaling group. An ASG cannot boot instances without subnets, which is why the sample omits account-specific IDs while keeping the capacity structure clear.
 
 ## Example
 

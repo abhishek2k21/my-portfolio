@@ -10,39 +10,37 @@ template: concept
 
 ## Why it matters
 
-A conflict does not mean Git broke. It means both branches changed the same region in different ways, and Git will not choose the final text alone. If the markers stay in the commit, that text can reach production, because Git treats those characters as a valid file. Where you'll see this in a real job is when two people touch one file, and the review moves on only when the final text keeps the meaning of both changes. This chapter is that stop and the way forward.
+A conflict does not mean Git broke—it means both branches edited the same region differently, and Git refuses to guess the final text. If you commit leftover conflict markers, Git treats them as ordinary text and ships them straight to production. In production, two developers edit the same file and code review only moves forward once the resolved file preserves the intent of both changes—this chapter explains how that pause and resolution work.
 
 ## Definition
 
-A conflict happens when Git cannot join two diffs without guessing. It leaves three markers in the file and keeps that path in three stages in the index. `<<<<<<<` starts the first side, `=======` is the middle, and `>>>>>>>` ends the second side. Those three lines must not remain in the final file. `git add` brings the resolved file back to a normal stage. Saving the file is not enough.
+A *merge conflict* occurs when Git cannot combine two diffs automatically without guessing, leaving three marker lines in the working file and three temporary stages in the index. `<<<<<<<` begins the current side, `=======` separates the two versions, and `>>>>>>>` ends the incoming side; you must edit the file to remove all markers and run `git add` (saving alone is not enough) to mark the path resolved.
 
-A tiny example: `main` has `rice` and `feature/menu` changed that same line to `dal`. Git shows both texts. You keep `rice`, `dal`, or both, remove the markers, then add.
+For example, if `main` has `rice` and `feature/menu` changed that line to `dal`, Git shows both in the file so you can choose `rice`, `dal`, or both, remove the markers, and run `git add`.
 
 ## How it works
 
 ### Markers and the index stages
 
-A block starts with `<<<<<<< HEAD` or a branch name. Then comes the text of the current side, then `=======`, then the other side, then `>>>>>>> feature/menu`. HEAD changes meaning with the operation, so read the label. One file can hold several blocks. Each block is resolved on its own. Editor buttons show current, incoming, and both. Read the code before the button, because the right answer can be a mix.
+Each conflict block starts with `<<<<<<< HEAD` (or a branch label), followed by the current side's lines, `=======`, the other side's lines, and `>>>>>>> feature/menu`. Because `HEAD` changes depending on whether you are merging or rebasing, always read the labels carefully. A single file can have multiple conflict blocks, and while editor buttons offer "Accept Current", "Incoming", or "Both", read the code first because the right answer is often a manual blend.
 
-Leaving the markers in as comments is a common bug. `git diff --check` reports leftover markers. Run it before you commit. Git does not stop you from committing the markers. That commit is a valid object. Tests and your eyes catch the markers, not the commit command. The product rule says whether `rice` and `dal` both stay or one stays. Git only joins text.
+Leaving markers behind as comments is a common mistake. Git will happily commit a file full of `<<<<<<<` lines because they are valid bytes—run `git diff --check` before committing to catch any leftover markers.
 
-During a conflict the index does not keep that path as one normal entry. Stage 1 is the base, stage 2 is ours, and stage 3 is theirs. `git ls-files -u` shows the unmerged entries. The file with markers in the working tree is there for you to read. Write the final text and `git add`. Git makes it a normal entry at stage 0 and drops the higher stages. That is what resolved means. `git show :1:menu.txt` is the base, `:2:` is ours, and `:3:` is theirs. The base tells you whether a line was added or deleted.
-
-`git checkout --ours -- menu.txt` fills the working tree from stage 2. `--theirs` fills it from stage 3. You still need `git add` after that. This is fine when the whole file should be one side, such as a generated file. Source usually needs a mix, so do not throw the whole file away.
+During a conflict, the index holds three stages instead of one normal entry: stage `1` is the common base, stage `2` is *ours*, and stage `3` is *theirs* (visible via `git ls-files -u` or `git show :1:menu.txt`, `:2:`, `:3:`). Once you write the final text and run `git add`, Git collapses those three stages back into a normal stage `0` entry—that is what marks the path resolved. `git checkout --ours -- menu.txt` or `--theirs` pulls stage `2` or `3` into your working tree (useful for generated files), though you still need `git add` afterward and should avoid blindly overwriting source files.
 
 ### Ours is direct in a merge and flipped in a rebase
 
-After `git switch main`, you run `git merge feature/menu`. In that merge HEAD is `main`. The text above the middle marker is `main`, and the text below is the feature. `--ours` keeps `main`. `--theirs` keeps the feature. If you stand on the feature and merge `main`, ours becomes the feature, and the first parent does too. People often assume ours is always `main`. That is wrong. Ours is the current checkout, for this operation. Keep the team rule that the feature merges into `main`, so the conflict happens on `main`.
+When you run `git switch main` followed by `git merge feature/menu`, `HEAD` is `main`: the top block is `main` (`--ours`) and the bottom block is the feature (`--theirs`). Never assume `--ours` always means `main`—if you stand on the feature branch and merge `main`, then `--ours` becomes the feature. Always merge features into `main` so `main` remains `--ours` and the first parent.
 
-Run `git rebase origin/main` on the feature branch. Git checks out the onto branch internally and cherry-picks each of your commits. In a cherry-pick the current side is the one the patch is applied onto. So `--ours` is `origin/main` and `--theirs` is your commit. If you run `--ours` because you think it is your branch, you throw your work away. Read the labels. The `feature/menu` side is yours, even when the command calls it theirs. Open the source file, read both blocks, and write the final text.
+During `git rebase origin/main` from your feature branch, those roles flip. Git internally checks out `origin/main` and cherry-picks each of your feature commits onto it, making `origin/main` `--ours` and your own commit `--theirs`. Running `--ours` thinking it means your feature branch will throw away your work—always read the labels and edit the file directly.
 
 ### Continue, and conflicts that are not line edits
 
-`git status` names the operation. If it says merging, use `git merge --continue` or `git commit`, once no unmerged path remains. The merge commit still has two parents. If it says rebasing, use `git rebase --continue`, which applies the next patch. The wrong continue fails. A bare `git commit` in the middle of a rebase can create an extra commit. If the resolution is to delete the file, use `git rm path`. A modify/delete conflict means one side changed the file and the other removed it. Status can say `deleted by us` or `deleted by them`. Us and them are the same ours and theirs.
+`git status` tells you which operation is paused: if merging, finish with `git merge --continue` (or `git commit`) once no unmerged paths remain; if rebasing, run `git rebase --continue` to apply the next commit (never run a bare `git commit` mid-rebase). To delete a conflicted file, use `git rm path`.
 
-A binary file has no lines, so no markers appear. Git leaves the whole file unmerged. You choose one side and add. In a rename/rename both sides gave different names. You choose the name. A directory conflict happens when one side made a folder and the other made a file of the same name. A mode change is a conflict too, because the executable bit lives in the tree entry. Resolution always means bringing the index back to stage 0. Do not decide there is no conflict only because `<<<<<<<` is missing.
+Not every conflict produces `<<<<<<<` markers. A *modify/delete* conflict (one side edited a file, the other deleted it) shows `deleted by us` or `deleted by them`; binary files have no line markers and must be chosen whole; and rename/rename, file/directory, or executable-mode conflicts all leave the index unmerged until you resolve them back to stage `0`.
 
-After the resolution, run `git diff --check`, then a test or a careful read, then `git status`. No unmerged path should remain. `git merge --abort` or `git rebase --abort` returns the state from the start. Copy the resolved text first if it took work. Do not run two operations at once. A long branch that stays far from the base raises the chance that the same files change. A small difference is easier to resolve. One giant file invites conflicts.
+After resolving, run `git diff --check`, run your tests, and confirm `git status` shows no unmerged paths. Use `git merge --abort` or `git rebase --abort` to return to the pre-operation state (back up any complex manual edits first), and keep branches short-lived to minimize overlapping edits.
 
 | | Merge on `main` | Rebase onto `origin/main` |
 | --- | --- | --- |

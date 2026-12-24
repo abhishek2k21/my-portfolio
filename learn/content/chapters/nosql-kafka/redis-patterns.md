@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Card ki fee database mein hai. Har request wahi row padhe to database thak jaata hai. Cache pehli miss ke baad copy rakhta hai. Do requests ek saath card likhein to ek update kho sakta hai. Lock ek ko andar aane deta hai. Login har second sau baar aaye to rate limit rukta hai. Interviewer miss, NX, aur window maangta hai. Asli job mein yeh teen patterns session ke bagal mein chalte hain.
+Card ki fee database mein rehti hai, aur har request par wahi row padhne se database par load badh jaata hai—isliye cache pehli miss ke baad uski copy rakh leta hai. Agar do requests ek saath card update karein to ek update doosre ko overwrite kar sakti hai, jabki distributed lock ek waqt mein ek ko hi andar aane deta hai. Aur agar login har second sau baar aaye, to rate limit us burst ko rokta hai. Interviews mein cache miss, `NX`, aur rate window ke baare mein poocha jaata hai, aur asli kaam mein yeh teenon patterns session storage ke saath chalte hain.
 
 ## Definition
 
-Cache-aside ka matlab hai pehle cache padho, miss ho to database padho, phir cache bharo. Lock ka matlab hai ek key jo sirf tab set hoti hai jab woh pehle se na ho. Rate limit ka matlab hai ek window mein kitni calls allow hain. English mein inhe cache-aside, lock, aur rate limit kehte hain.
+*Cache-aside* mein aap pehle cache check karte hain, miss hone par database se padhte hain, aur phir cache ko bhar dete hain. *Lock* ek aisi key hai jo sirf tab set hoti hai jab woh pehle se maujood na ho. *Rate limit* yeh tay karta hai ki ek time window mein kitni calls allow hain.
 
-Chhota example: `GET card:1` nil hai. Database Meera aur 40 deta hai. `SET card:1 Meera|40 EX 30` copy rakhta hai. Doosri GET wahi copy laati hai.
+Chhote example se samjhein: `GET card:1` `nil` deta hai, database `Meera` aur `40` laata hai, `SET card:1 Meera|40 EX 30` us copy ko save karta hai, aur doosri `GET` wahi cached copy lauta deti hai.
 
 ## How it works
 
 ### Miss, phir copy
 
-Pehli `GET card:1` nil laati hai. Nil ka matlab key nahi hai. Aap database se row padhte ho. Phir `SET card:1 Meera|40 EX 30` likhte ho. `EX 30` copy ko 30 second deta hai. Doosri GET database ko nahi chhuti. Time khatam hone par key gayab hoti hai aur agli read phir miss hoti hai. Yeh jaan boojh kar hai. Purani fee hamesha cache mein mat rakho.
+Pehli `GET card:1` `nil` laati hai (cache miss), isliye aap database se row padh kar `SET card:1 Meera|40 EX 30` chalate hain. `EX 30` copy ko 30 second ka TTL deta hai taaki agli `GET` database ko na chhue, aur 30 second baad key expire ho jaati hai taaki purani fee hamesha cache mein na atki rahe.
 
-Cache source nahi hai. Database source hai. Fee badlo to cache ki key `DEL` karo, ya chhota `EX` rakho taaki purani copy jaldi mare. Dono na karo to screen purani fee dikhati hai.
+Yaad rakhein ki database source of truth hai, cache nahi. Jab bhi fee badle to cache key ko `DEL` karein ya `EX` chhota rakhein, warna screen purani fee dikhati rahegi.
 
 ### Lock NX PX
 
-`SET lock:card:1 token NX PX 5000` tabhi OK deta hai jab key na ho. `NX` not exists hai. `PX 5000` 5000 millisecond ka jeewan hai. Doosri request wahi command chalati hai aur nil sunti hai, kyunki key pehle se hai. Nil ka matlab busy hai. Pehli request kaam karke `DEL lock:card:1` karti hai, lekin sirf tab jab value ab bhi uska token ho. Time khatam ho jaye to lock khud khul jaata hai, taaki crash ke baad key hamesha na atke.
+`SET lock:card:1 token NX PX 5000` tabhi `OK` deta hai jab key pehle se na ho (`NX`) aur use 5000 milliseconds ke liye set karta hai (`PX 5000`). Doosri request wahi command chalane par `nil` paati hai, matlab lock busy hai. Kaam poora hone par pehli request apna token verify kar ke `DEL lock:card:1` karti hai, aur agar woh crash ho jaaye to `PX` timeout ke baad lock khud khul jaata hai.
 
-Yeh ek hi Redis key hai. Do app processes isi key ko dekhte hain. Local variable doosri process ko nahi dikhta.
+Kyunki yeh ek shared Redis key hai, alag-alag app processes ise dekh sakte hain, jabki local variable doosre process ko nahi dikhta.
 
 ### Rate window
 
-`INCR rate:user:7` ginti badhata hai. Pehli call par `EXPIRE rate:user:7 60` window shuru karta hai. Ginti 2 se zyada ho to request rukti hai. 60 second baad key marta hai aur window nayi hoti hai. Yeh fixed window hai. Sliding window is chapter mein nahi hai. Fixed window do minutes ke beech mein do guna allow kar sakti hai. Shuruat ke liye yahi kaafi hai.
+`INCR rate:user:7` ginti badhata hai, aur pehli call par `EXPIRE rate:user:7 60` 60-second ki window shuru karta hai. Ginti `2` se upar jaate hi request rok di jaati hai, aur 60 second baad key expire hote hi nayi window shuru hoti hai. Yeh fixed window hai (jo minute ke boundary par thoda burst allow kar sakti hai, par shuruat ke liye kaafi hai).
 
-Jedis yahi commands Java se bhejta hai. `setex` `SET` aur `EX` hai. `get` `GET` hai. CLI aur client ek hi server se baat karte hain.
+Java se Jedis yahi commands bhejta hai: `setex` `SET` aur `EX` ka kaam karta hai, aur `get` `GET` chalata hai.
 
 | | Cache-aside | Lock | Rate limit |
 | --- | --- | --- | --- |
@@ -46,9 +46,9 @@ Jedis yahi commands Java se bhejta hai. `setex` `SET` aur `EX` hai. `get` `GET` 
 | Speed ya memory | Doosri read sasti | Ek key | Ek counter |
 | Common pitfall | Purani fee chhod dena | Token check bhoolna | EXPIRE har INCR par |
 
-Kaun sa chunoon? Read ke liye cache-aside, ek writer ke liye lock, had ke liye rate limit.
+Kaun sa chunein? Reads ke liye cache-aside, ek writer ke liye lock, aur burst rokne ke liye rate limit.
 
-Teenon ek hi Redis par chal sakte hain, alag keys par. `card:1` cache hai. `lock:card:1` lock hai. `rate:user:7` counter hai. Naam mix mat karo. Cache ki value `Meera|40` ek string hai, kyunki is pattern ko sirf poori copy chahiye. Profile ke fields badalne hon to hash lo, yeh pichhla chapter tha. Lock ki value token honi chahiye, `1` nahi, taaki `DEL` se pehle aap apni value check kar sako. Rate key user ke hisaab se honi chahiye. Ek global key sab users ko ek window mein band kar deti hai. Login ka had user par lagao, poori duniya par nahi. Ek shared counter sabko ek saath rok deta hai. User key alag rakho, warna ek bura client sabka login band kar deta hai.
+Teenon patterns alag key prefixes ke saath ek hi Redis par chal sakte hain: `card:1` cache ke liye, `lock:card:1` lock ke liye, aur `rate:user:7` counter ke liye. Jab poori value ek saath padhni ho to `Meera|40` string theek hai, jabki profile ke ek-ek field badalne ke liye hash chunein (jaisa pichhle chapter mein tha). Lock ki value `1` ke bajay ek unique token rakhein taaki aap sirf apna lock delete karein, aur rate-limit key har user ke hisaab se alag rakhein taaki ek bura client sabka login band na kar de. Production mein lock release karte waqt token check aur `DEL` ko ek Lua script mein run karte hain taaki beech mein lock expire hone par kisi aur ka lock na delete ho.
 
 ## Example
 

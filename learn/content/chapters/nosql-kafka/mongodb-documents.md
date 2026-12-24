@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Ek restaurant screen naam, menu, aur price ek saath dikhati hai. Agar menu alag collection mein ho, to screen do reads karti hai. Agar shehar ka naam har restaurant mein copy ho, to rename sau documents badalta hai. Embed aur reference ka faisla isi dukh se hota hai. Interviewer yeh poochta hai ki array kab andar rahe aur id kab bahar jaye. Asli job mein menu usi document mein rehta hai jab woh chhota ho aur sirf usi restaurant ka ho.
+Restaurant screen ko naam, menu, aur prices ek saath chahiye hote hain. Agar menu kisi alag collection mein ho to screen ko do reads karni padengi, aur agar shehar ka naam har restaurant mein copy kar dein to city rename karne par sau documents badalne padenge. Embed aur reference ka faisla isi trade-off ko solve karta hai. Interviews mein poocha jaata hai ki array kab document ke andar rahe aur ID kab bahar jaaye, aur asli kaam mein chhota menu usi restaurant document ke andar rehta hai jab woh sirf usi restaurant ka ho.
 
 ## Definition
 
-Embed ka matlab hai chhota fact usi document ke andar rakhna. Reference ka matlab hai shared fact ko alag document mein rakhna aur id se point karna. English mein pehle ko embed aur doosre ko reference kehte hain. Annapurna ka menu, idli 40 aur dosa 70, embed hai. Shehar `pune` ek id hai, kyunki kai restaurants ek shehar share karte hain.
+*Embed* ka matlab hai related data ko usi document ke andar rakhna, jabki *reference* ka matlab hai shared data ko alag document mein rakh kar ID se point karna. Annapurna ka menu (idli 40 aur dosa 70) embedded hai kyunki woh sirf usi restaurant ka hai, jabki shehar `pune` ek ID se referenced hai kyunki kai restaurants ek hi shehar share karte hain.
 
-Chhota example: `menu` array document ke andar hai. `cityId` sirf `"pune"` hai. Shehar ka poora record `cities` collection mein hai.
+Chhote example se samjhein: `menu` array restaurant document ke andar rehta hai, jabki `cityId` sirf `"pune"` rakhta hai aur shehar ka poora record `cities` collection mein hota hai.
 
 ## How it works
 
 ### Ek document, ek screen
 
-`mongosh` collection `restaurants` par kaam karta hai. `insertOne` ek document likhta hai. `_id` aap khud de sakte ho, yahan `"r1"`. `name` string hai. `menu` array hai. Har element ka `name` aur `price` hai. `findOne({ _id: "r1" })` wahi document lautata hai. Screen ko doosri query nahi chahiye, kyunki dosa ki price usi array mein hai.
+`mongosh` mein `restaurants` collection par `insertOne` ek document likhta hai jahan aap khud `_id: "r1"`, string `name`, aur `{ name, price }` objects wala `menu` array de sakte hain. `findOne({ _id: "r1" })` poora document ek hi read mein laata hai, isliye screen ko dosa ki price ke liye doosri query nahi karni padti.
 
-Embed tab theek hai jab array chhota ho, usi parent ka ho, aur aap use hamesha parent ke saath padhte ho. Menu aisa hi hai. Aap idli bina Annapurna ke nahi bechte. Array lambi ho jaye, jaise har order ka pura history, to document mota ho jaata hai aur har read woh mota record uthati hai.
+Embed tab sabse sahi rehta hai jab array chhota ho, sirf usi parent ka ho, aur aap use hamesha parent ke saath hi padhte hon—jaise idli bina Annapurna ke nahi bikti. Agar array lagatar badhta rahe, jaise har order ki poori history, to document bahut bhari ho jaata hai aur har read par poora bhari payload uthana padta hai.
 
 ### Shared fact id se judta hai
 
-Shehar ka naam kai restaurants ka hai. Use har document mein copy karoge to `Pune` ko `Pune City` karna sau likhai hai. `cityId: "pune"` sirf id rakhta hai. `cities` collection mein `{ _id: "pune", name: "Pune" }` ek baar rehta hai. Rename ek document badalta hai. Restaurant padhte waqt aap doosri read se naam laate ho, jab screen ko naam chahiye.
+Shehar ka naam kai restaurants share karte hain. Use har document mein copy karenge to `Pune` ko `Pune City` karne mein sau updates lagenge, jabki `cityId: "pune"` rakhne par `cities` collection mein `{ _id: "pune", name: "Pune" }` ek hi baar rehta hai aur rename sirf ek document badalta hai. Jab screen ko shehar ka naam dikhana ho tab doosri read use le aati hai.
 
-Reference tab dukhta hai jab har screen ko woh doosri read chahiye aur id kabhi change nahi hoti. Menu ke liye yeh dukh zyada hai, shehar ke liye kam. Isliye menu embed hai aur city reference hai. Dono faisle ek hi rule se aate hain: jo fact sirf isi parent ka hai, use andar rakho. Jo fact kai parents ka hai, use id se jodo.
+Reference sirf tab khalta hai jab har screen ko woh doosri read chahiye ho aur ID kabhi na badle—menu ke liye yeh kharch zyada hai, par shehar ke liye kam. Dono faisle ek hi niyam se aate hain: jo data sirf ek parent ka hai use andar embed karein, aur jo kai parents mein shared hai use ID se reference karein.
 
 ### Array ki had
 
-MongoDB document ki size ki had hoti hai, 16 MB. Chhota menu us had ke kareeb bhi nahi hai. Had tab matter karti hai jab aap har click ko usi document mein push karte ho. Events ki lambi list wide-column ya alag collection maangti hai. Yahan menu do items hai, isliye embed seedha hai.
+MongoDB document ki size limit `16 MB` hoti hai. Do items wala chhota menu is had ke aas-paas bhi nahi aata, par agar aap har user click ko usi document mein push karne lagein to limit bhar sakti hai—lambi event lists ke liye wide-column ya alag collection behtar hai. Yahan do items ka menu aasani se embed hota hai.
 
-`findOne` ka doosra argument projection hai. `{ "menu.price": 1, name: 1 }` sirf woh fields laata hai. Projection agle chapter ka poora sawal hai. Yahan itna hai ki embed ke baad aap array ke andar ki price ek hi read mein dekh sakte ho.
+`findOne` ka doosra argument projection hota hai, jaise `{ "menu.price": 1, name: 1 }` sirf wahi fields laata hai—jise hum agle chapter mein detail mein dekhenge. Menu embed hone ke baad aap ek hi read mein uski prices nikaal sakte hain.
 
 | | Embed | Reference |
 | --- | --- | --- |
@@ -46,9 +46,9 @@ MongoDB document ki size ki had hoti hai, 16 MB. Chhota menu us had ke kareeb bh
 | Speed ya memory | Ek read, document mota ho sakta hai | Do reads, ek jagah update |
 | Common pitfall | Lambi history push karna | Menu ko id bana dena |
 
-Kaun sa chunoon? Menu embed karo, kyunki woh chhota hai aur isi restaurant ka hai. City ko id se jodo, kyunki kai restaurants use share karte hain.
+Kaun sa chunein? Menu ko embed karein kyunki woh chhota hai aur sirf isi restaurant ka hai, aur city ko ID se reference karein kyunki kai restaurants use share karte hain.
 
-Screen ka code bhi isi faisle ko follow karta hai. Restaurant page `findOne` ek baar chalti hai aur menu array ko list mein dikhati hai. Shehar ka naam tabhi doosri query se aata hai jab header mein city chahiye. Agar header mein sirf id dikhani ho to doosri query mat chalao. Extra read tab hi lo jab user ko naam dikhe. Order history ko is document mein mat ghumao. Har naya order alag document hai, restaurant ki id usme reference hai. Menu ingredients ki lambi recipe ho to woh bhi alag document ho sakti hai, kyunki screen use har baar nahi padhti. Chhota price array andar rakho. Lambi recipe bahar rakho.
+Screen ka code bhi isi split ko follow karta hai: restaurant page ek baar `findOne` chala kar menu array dikhata hai, aur shehar ke naam ke liye doosri query tabhi chalata hai jab header mein naam dikhana ho. Order history ko is document mein na rakhein—har naya order ek alag document hota hai jisme restaurant ID ka reference hota hai, aur lambi ingredients recipe bhi bahar hi rakhein taaki har read bhari na ho.
 
 ## Example
 

@@ -10,35 +10,35 @@ code: none
 
 ## Why it matters
 
-Network katne pe aap ek choice pehle hi dekh chuke ho. Shaant ghante mein bhi aap doosri copy ka wait karte ho, ya local copy se jawab de dete ho. Yeh wait caller ko mehsoos hota hai. Yeh jawab purana ho sakta hai. Interviewer in naam ko ek hi lafz se mila deta hai. Aap unhe alag rakho. Asli job mein paise ek database ke andar ek niyam maangte hain, aur kai copies wala store shaant ghante mein bhi ek extra wait maang sakta hai. Yeh lesson assumption hai: consistent path 1 extra copy ka wait karta hai, aur tez path 0 extra wait karta hai. Yeh 1 aur 0 milliseconds nahi hain. Yeh wait counts hain, kisi company ka chart nahi.
+Network split hone par jo choice hoti hai, woh aap pehle hi dekh chuke ho. Lekin normal traffic wale shaant time mein bhi aapko decide karna padta hai ki aap doosri copy ka wait karoge ya local copy se hi jawab de doge. Yeh wait caller ko directly mehsoos hota hai, jabki local copy se aaya jawab purana ho sakta hai. Interviews mein log aksar in saare terms ko ek hi word mein mila dete hain, isliye inhe alag rakhna zaroori hai. Real jobs mein ek database ke andar paise move karne ke liye strict rules chahiye hote hain, jabki kai replicas wale store mein shaant ghante mein bhi ek extra wait lag sakta hai. Is lesson mein hum assume karte hain ki consistent path 1 extra copy ka wait karta hai aur fast path 0 extra copies ka—yeh 1 aur 0 wait counts hain, milliseconds ya kisi company ka chart nahi.
 
 ## Definition
 
-PACELC yeh kehta hai ki partition ho to availability aur consistency mein se ek chuno, aur partition na ho to latency aur consistency mein se ek chuno. Partition woh katna hai jab do taraf baat nahi kar sakte. Latency woh wait hai jo caller mehsoos karta hai. Naya hissa else hai. Network theek ho, tab bhi sauda baaki hai.
+PACELC kehta hai ki agar network partition ho to availability aur consistency mein se ek chuno, aur agar partition na ho (else) to latency aur consistency mein se ek chuno. Partition woh split hai jab dono sides aapas mein baat nahi kar paatin, aur latency woh delay hai jo caller ko feel hota hai. Yahan naya hissa "else" branch hai: network bilkul theek ho, tab bhi yeh trade-off baaki rehta hai.
 
-ACID ek database ke andar ek transaction ka wada hai. BASE woh style hai jismein copies thodi der alag reh sakti hain, phir milti hain. CAP sirf partition wala hissa hai. Us ka program is chapter mein dobara nahi chalega.
+ACID ek database ke andar ek single transaction ka promise hai, jabki BASE ek aisa approach hai jismein copies thodi der ke liye alag ho sakti hain aur baad mein converge karti hain. CAP sirf partition wala hissa cover karta hai, isliye uska poora flow is chapter mein dobara nahi chalega.
 
-Yahan consistency ke do matlab hain. ACID mein yeh niyam hai, jaise balance negative na ho. PACELC mein yeh hai ki copies ek value dikhayein. Chhota example: consistent path 1 extra copy ka wait karta hai. Tez path 0 extra wait karta hai.
+Yahan consistency ke do alag matlab hain. ACID mein yeh data rules ko enforce karna hai, jaise account balance negative na ho. PACELC mein iska matlab hai ki saari copies ek hi value dikhayein. Ek chhota example: consistent path 1 extra copy ka wait karta hai, jabki fast path 0 extra copies ka wait karta hai.
 
 ## How it works
 
 ### Do alag consistency
 
-ACID ki consistency constraints hai. Balance negative nahi ho sakta. Foreign key toot nahi sakti. Yeh ek database ke andar ka niyam hai. CAP aur PACELC ki consistency ka matlab hai ki copies ek hi value dikhayein. Dono ke liye ek hi lafz hai, kaam alag hai. Aap bole "consistent" aur yeh na kaho ki niyam ki baat hai ya copies ki, to sunne wala galat branch pe chala jaata hai.
+ACID ki consistency constraints ke baare mein hai—jaise balance negative nahi ho sakta ya foreign key toot nahi sakti. Yeh ek single database ke andar ke rules hain. CAP aur PACELC ki consistency ka matlab hai ki alag-alag copies ek hi value dikhayein. Dono ke liye word ek hi hai, lekin kaam bilkul alag hai. Agar aap sirf "consistent" bolkar yeh clear nahi karte ki aap database rule ki baat kar rahe ho ya copies ke agreement ki, to sunne wala galat direction mein chala jaata hai.
 
-Ek database, ek transaction: ACID. Kai copies, ek network: PACELC. Ek local ACID database poori system ko ACID nahi bana deta. Do databases pe ek hi lock apne aap nahi jaata. Local lafz ko network pe mat kheenchon.
+Isko aise samjho: ek database aur ek transaction matlab ACID; kai copies aur ek network matlab PACELC. Ek local ACID database poore distributed system ko ACID nahi bana deta, kyunki ek database ka lock apne aap doosre database tak nahi jaata. Local word ko poore network par mat apply karo.
 
 ### ACID, BASE, aur CAP, chhote mein
 
-ACID atomic hai, niyam pakde rehte hain, saath chalti transactions ek doosre ka aadha kaam nahi dekhtin, aur commit crash ke baad bhi rehta hai. Yeh ek database ka ilaaka hai. BASE ka matlab basically available, soft state, eventual hai. Read up rehti hai. Value bina nayi likhai ke badal sakti hai kyunki copy pakad rahi hai. Ant mein copies milti hain. Eventual ka matlab kabhi nahi, yeh mat samajhna. Matlab der se. BASE is chapter ka naya idea nahi hai. Yeh table mein isliye hai taaki naam alag rahein.
+ACID ka matlab hai ki transaction atomic hai, rules hold karte hain, saath chalne wali transactions ek doosre ka aadha-adhoora kaam nahi dekhtin, aur commit crash ke baad bhi safe rehta hai—yeh sab ek database ka scope hai. BASE ka matlab basically available, soft state, aur eventual consistency hai: reads chalti rehti hain, bina naye write ke bhi value badal sakti hai kyunki copy catch up kar rahi hoti hai, aur end mein saari copies mil jaati hain. "Eventual" ka matlab baad mein hota hai, kabhi nahi nahi. BASE is chapter ka naya idea nahi hai; woh table mein isliye hai taaki saare terms alag rahein.
 
-CAP partition ke dauran ka choice hai, aur PACELC ka P wahi hai. Program yahan mat dohrao. CAP wala refuse-writes loop is sawal ka jawab nahi hai.
+CAP partition ke time ki choice hai, aur PACELC ka P wahi branch hai. Yahan CAP wala refuse-writes loop dohrane ki zaroorat nahi hai, kyunki hamara focus healthy network par hai.
 
 ### Else branch
 
-Partition nahi hai. Link up hai. Phir bhi aap chunte ho. Consistent path is lesson mein 1 extra copy ka wait karta hai. Dono copies ke paas likhai ho, tab caller ko success sunai deti hai. Caller us ek extra copy ka wait karta hai. Tez path 0 extra wait karta hai. Local copy ke baad return ho jaata hai. Doosri copy pe ab bhi purani value ho sakti hai. Koi split nahi hua. Yeh dheemapan PACELC ka else hai, CAP ka poster nahi.
+Maan lo koi partition nahi hai aur network link bilkul up hai, phir bhi aapko choose karna padta hai. Is lesson mein consistent path 1 extra copy ka wait karta hai—jab us extra copy ke paas bhi write pahunch jaata hai, tab caller ko success milti hai, aur caller ko utna wait feel hota hai. Fast path 0 extra copies ka wait karta hai aur local write ke baad turant return kar deta hai, jisse doosri copy par tab tak purani value reh sakti hai jab tak woh catch up na kare. Koi split nahi hua, phir bhi yeh delay aaya—yahi PACELC ka else branch hai, CAP ka poster nahi.
 
-1 aur 0 lesson ke wait counts hain. Inhe milliseconds mat kehna, aur kisi company ka replication mode mat kehna. Aap do extra copies maango to wait 2 ho jaata hai. Theorem nahi badla. Input badla. Jo 1 aapne yaad kiya tha, woh is naye input pe galat wait hai.
+Yaad rakho ki 1 aur 0 is lesson ke wait counts hain, inhe milliseconds ya kisi company ka replication mode mat samajhna. Agar aap 2 extra copies ka wait maangoge to wait count 2 ho jayega. Theorem nahi badla, sirf input badla hai, isliye naye input par purana 1 yaad rakhna galat hoga.
 
 | | ACID | BASE | CAP | PACELC |
 | --- | --- | --- | --- | --- |

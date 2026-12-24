@@ -10,37 +10,35 @@ template: concept
 
 ## Why it matters
 
-Leave an instance running and the bill continues, even when you are not using it. Copy an AMI id from this page and the wrong image can boot. Where you'll see this in a real job, you choose an image, a size, and a name tag, and you do not write an account id in the file. An interviewer asks about an AMI, an instance type, and stop versus terminate. This chapter teaches that virtual machine. This page does not call AWS.
+Leaving an EC2 instance running continues to generate charges even when it sits completely idle, and copying a stale AMI ID from a tutorial can boot the wrong operating system image. In a real workflow, you pick a region-specific AMI, an instance type, and a descriptive name tag while keeping account IDs and secrets out of your config files. Interviewers ask about AMIs, instance types, and the difference between stopping and terminating an instance to check your operational fundamentals.
 
 ## Definition
 
-EC2 is a virtual machine you start in the cloud. You do not buy the hardware. You choose an image, you choose a size, and the instance starts. An AMI, an Amazon Machine Image, is a disk template that can hold an operating system.
+**Amazon EC2 (Elastic Compute Cloud)** provides resizable virtual machines (instances) in the AWS cloud so you can run workloads without buying physical hardware. You choose an operating system image, select a compute and memory size, and launch the instance. An **AMI (Amazon Machine Image)** is the prepackaged disk template containing the OS and initial software used to boot that machine.
 
-A small example sets `ImageId` to `ami-placeholder`. That is not a real AMI id. `InstanceType` `t3.micro` is a lesson choice, not a measured load. `MinCount` and `MaxCount` are both 1. The name tag is `demo-web`. The account id, a security group id, and a private key are not in this JSON.
+In the sample request below, `ImageId` is set to `ami-placeholder` as a non-functional stand-in, `InstanceType` is `t3.micro` for lightweight testing, `MinCount` and `MaxCount` are both `1`, and the `Name` tag is `demo-web`. Account-specific values such as a security group ID, key pair, and AWS account ID are intentionally omitted.
 
 ## How it works
 
 ### Image, type, and count
 
-`ImageId` says which disk the instance boots from. An AMI id changes when the region changes, so take the id from the catalog, and do not run a copy from this page. Real ids start with `ami-`. `ami-placeholder` is not one of them. It is written this way so nobody starts the wrong image from this page. `t3.micro` is a real type name, but that does not mean you take it in production. A small type is enough for a small test. No load was measured here.
+`ImageId` tells EC2 which disk image to boot from. Because AMI IDs vary by AWS region, you should always look up a valid `ami-...` ID from the current region's catalog rather than copying a placeholder from an example. `t3.micro` is a real instance type suitable for small experiments, though production sizing should be driven by actual CPU and memory measurements.
 
-`MinCount` and `MaxCount` are 1 because the lesson talks about one demo machine. This is not a fleet count. Raising the count is not the goal of this chapter. One instance is a single point of failure. A load balancer and autoscaling come later for users. Do not treat one machine as the whole world for now. Check field names on [EC2 concepts](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html).
+`MinCount` and `MaxCount` are both `1` because this example focuses on launching a single demo machine. A single EC2 instance is still a single point of failure, so production workloads typically place multiple instances behind a load balancer and an Auto Scaling group. You can check the full parameter list in the [EC2 concepts guide](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html).
 
-### A name tag is not security
+### Name tags are labels, not security
 
-`TagSpecifications` puts the name `demo-web` on the instance so you can find it in the console. `demo-web` is not a machine name from a company. When you create your own instance, change the name, but learn the JSON shape first. Tags are labels. A wrong security group or a public IP is a separate thought. This sample has no security group id on purpose, because that id is created inside an account and The sample does not include one.
+`TagSpecifications` attaches `Name: demo-web` so you can easily identify the instance in the AWS Console. Tags are purely organizational metadata—they do not control network access, which is handled separately by security groups and subnets. Region values and 12-digit account IDs are also kept out of the sample JSON so the template stays portable and account-agnostic.
 
-A region, a place name, is not an account id. This JSON has no region field either, because many calls take the region from the URL. The catalog belongs to the region where you are working. Do not tie the sample to one region as you read it. A 12-digit account id is not written here. If a sample ever shows such a number, that is a mistake outside this lesson.
+### Keys and secrets stay out of the config
 
-### A key does not go in the file
+An SSH key pair lets you log in to an instance, but you should never embed a private key in a launch config or commit it to Git. This sample omits `KeyName` to avoid fake key references, and if you add a user data startup script later, keep secrets out of it as well since user data can appear in instance logs.
 
-An SSH key pair is for login, but the private key is not in this JSON. Once the private key is downloaded, it stays with you. Do not commit it to git. The sample has no `KeyName` field, so a fake key name does not look official. Do not make a password the daily way to log in to EC2. The key is not written in the file either. If you write a user data script later, do not put a secret in it. User data can show up in a log.
-
-JSON is strict: double quotes, and no trailing comma. The first field you will change is `ImageId`, and it will come from the catalog. Then `InstanceType`. The tag `Value` will change too. Leave `MinCount` at 1 while you are learning one machine. The example output only says the shape is valid. It has no instance id, because the sample has no id that starts with `i-`. When you run the CLI, an id will appear. Do not paste it back onto this page.
+When adapting this JSON for your own account, keep valid JSON syntax (double quotes, no trailing commas) and update `ImageId` from the catalog, `InstanceType` for your workload, and the `Name` tag value while leaving `MinCount` at `1` during initial testing.
 
 ### Stop and terminate are different
 
-While an instance is running it costs money, even when you are not using it. This course does not save your bill, because no instance starts from here. When you try it yourself, stop or terminate after practice. Forgetting is the common bill. Stop turns the machine off and the disk often remains. Terminate removes the instance. The sample JSON does neither. It is only the shape of a start request. Turning it off is a different API call.
+A running instance costs money whether or not it serves traffic, so remember to stop or terminate practice instances as soon as you finish. **Stopping** an instance shuts down the compute layer while keeping the attached EBS root volume (which still incurs storage charges), whereas **terminating** permanently deletes the instance and, by default, its root volume. Both actions are separate API calls from launching an instance.
 
 | | Stop | Terminate |
 | --- | --- | --- |
@@ -54,7 +52,7 @@ After practice, choose stop when you still need the disk, and terminate when the
 
 ### What the file leaves out
 
-The account id, a password, a real bucket name, and a security group id are absent on purpose. The placeholders `ami-placeholder` and `demo-web` are names for learning. Do not treat them as production. Read the JSON from the top: image, type, counts, then the tag. The example output says `shape accepted`. It is not the response of a live create. It is only an example for learning.
+Account IDs, passwords, real bucket names, and security group IDs are omitted so the template stays safe and reusable. Read the JSON from top to bottom—image, type, counts, and tag—and remember that the `shape accepted` output below only illustrates a valid request structure rather than a live AWS response.
 
 ## Example
 

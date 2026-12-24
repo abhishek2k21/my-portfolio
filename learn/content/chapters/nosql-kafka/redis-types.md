@@ -10,29 +10,29 @@ template: concept
 
 ## Why it matters
 
-Redis ek key-value store hai, lekin value ki shape command badal deti hai. Counter `INCR` maangta hai. User ka naam aur city `HSET` maangte hain. Queue `LPUSH` maangti hai. Score `ZADD` maangta hai. Galat command error deti hai, jaise list par `GET`. Interviewer paanch types aur unki ek command maangta hai. Asli job mein session string hai, profile hash hai, aur leaderboard sorted set hai.
+Redis ek key-value store hai, par value ki shape tay karti hai ki kaun si command chalegi. Counter `INCR` maangta hai, user ka naam aur city `HSET` maangte hain, queue `LPUSH` maangti hai, aur leaderboard score `ZADD` maangta hai—agar aapne list par `GET` chala diya to error aayega. Interviews mein paanchon types aur unki ek-ek command poochi jaati hai, aur asli kaam mein session string hota hai, profile hash hota hai, aur leaderboard sorted set hota hai.
 
 ## Definition
 
-Redis type woh shape hai jo ek key ki value rakhti hai. English mein string, hash, list, set, aur sorted set kehte hain. String ek hi value hai, jaise `visits` ki ginti. Hash fields ka chhota map hai, jaise `user:7` ka name aur city. List dono ends se push aur pop karti hai. Sorted set member ko score se order karta hai.
+Redis type batata hai ki ek key ke neeche value kis structure mein rakhi hai: *string*, *hash*, *list*, *set*, ya *sorted set*. String ek akeli value rakhta hai jaise `visits` counter, hash `user:7` ke `name` aur `city` jaise fields ka map hai, list dono ends se push aur pop karti hai, aur sorted set members ko score ke hisaab se sort karta hai.
 
-Chhota example: `INCR visits` 1 se 2 karta hai. `HGETALL user:7` name aur city dono laata hai. Dono ek type nahi hain.
+Chhote example se samjhein: `INCR visits` `1` ko `2` karta hai, jabki `HGETALL user:7` `name` aur `city` dono laata hai—dono alag types hain.
 
 ## How it works
 
 ### String counter aur expiry
 
-`SET visits 1` key banata hai. `INCR visits` use 2 karta hai. `INCR` atomic hai, matlab do clients ek saath call karen to ginti ek ek badhti hai, ek update nahi khota. `GET visits` wahi number string ke roop mein laata hai. Redis numbers ko bhi string ki tarah rakhta hai, aur `INCR` unhe number ki tarah padhta hai.
+`SET visits 1` key banata hai aur `INCR visits` use `2` kar deta hai. `INCR` atomic hai, isliye do clients ek saath call karein tab bhi ginti bina update khoye ek-ek badhti hai, aur `GET visits` wahi number string ke roop mein laata hai.
 
-`EXPIRE visits 60` key ko 60 second ka jeewan deta hai. `TTL visits` bacha hua time dikhata hai. Time khatam hone par key gayab ho jaati hai. Session isi tarah marta hai. Bina `EXPIRE` ke key tab tak rehti hai jab tak aap `DEL` na karo, ya memory ki policy use na hata de.
+`EXPIRE visits 60` key ko 60 second ka TTL deta hai aur `TTL visits` bacha hua time dikhata hai; time poora hote hi key gayab ho jaati hai, aur sessions isi tarah expire hote hain. Bina `EXPIRE` ke key tab tak rehti hai jab tak aap `DEL` na karein ya memory policy use hata na de.
 
 ### Hash, list, aur sorted set
 
-`HSET user:7 name Asha city Pune` do fields likhta hai. `HGET user:7 name` sirf Asha laata hai. `HGETALL` dono fields laata hai. Hash tab lo jab ek key ke neeche kuch fields hon aur aap ek field badalna chahte ho. Poori string dubara `SET` karna us ek field ke liye mehnga hai.
+`HSET user:7 name Asha city Pune` ek key mein do fields likhta hai, `HGET user:7 name` sirf `Asha` laata hai, aur `HGETALL` dono fields dikhata hai. Hash tab chunein jab ek key mein kuch fields hon aur aapko poori JSON string dubara `SET` karne ke bajay sirf ek field update karna ho.
 
-`LPUSH queue:orders fee` list ke left mein daalta hai. `LPOP` left se nikalta hai. Queue ka pop item ko mita deta hai. Do clients ek item do baar nahi padhte, kyunki pop use hata chuka hai. Yeh log nahi hai. Log agle chapter ke baad aata hai, Kafka mein, jahan padhne se message nahi mit-ta.
+`LPUSH queue:orders fee` list ke left mein daalta hai aur `LPOP` left se nikaal kar item ko mita deta hai. Kyunki pop item ko hata deta hai, do consumers ek hi item nahi padh sakte—yeh Kafka log (jo aage aayega) se alag hai jahan padhne par message bana rehta hai.
 
-`ZADD scores 86 Meera` member Meera ko score 86 deta hai. `ZRANGE scores 0 -1 WITHSCORES` sab members score ke order mein laata hai. `0` pehla hai, `-1` aakhri hai. Leaderboard isi command se banta hai. Set bina score ke sirf unique members rakhta hai. Sorted set tab lo jab order score se aata hai.
+`ZADD scores 86 Meera` member `Meera` ko score `86` deta hai, aur `ZRANGE scores 0 -1 WITHSCORES` sabhi members ko score ke order mein laata hai (`0` se `-1` poori list hai). Bina score wala set sirf unique members rakhta hai, jabki leaderboard ke liye sorted set chahiye.
 
 | | String | Hash | List | Sorted set |
 | --- | --- | --- | --- | --- |
@@ -42,9 +42,9 @@ Chhota example: `INCR visits` 1 se 2 karta hai. `HGETALL user:7` name aur city d
 | Speed ya memory | Ek key | Ek field ka update | Ends par sasta | Score se order |
 | Common pitfall | List par `GET` | Poori string SET | Pop ko log samajhna | Score bhoolna |
 
-Kaun sa chunoon? Counter ke liye string, profile ke liye hash, queue ke liye list, leaderboard ke liye sorted set.
+Kaun sa chunein? Counter ke liye string, profile ke liye hash, queue ke liye list, aur leaderboard ke liye sorted set—aur `TYPE key` se kisi bhi key ka exact type check kiya ja sakta hai.
 
-Key ka naam type bata sakta hai, jaise `visits` string hai, `user:7` hash hai, `queue:orders` list hai, aur `scores` sorted set hai. Yeh aapki convention hai. Redis key ke naam se type force nahi karta. Galat command phir bhi error deti hai. Ek key par pehle `SET` karoge aur baad mein `LPUSH`, to type badal nahi sakti jab tak aap `DEL` na karo. Isliye naam soch kar rakho. Streams aur bitmap bhi hain. Unhe tab lo jab sawal events ki ordered log ya bits ka ho. Is chapter ke chaar types roz ke screen ke liye kaafi hain. Memory ki policy, `maxmemory`, tab keys nikaalti hai jab RAM khatam ho. `EXPIRE` usse alag hai. Expire time se marta hai. Policy dabav se marti hai. Dono ko ek hi kaam mat samjho. Session ke liye EXPIRE lagao. Cache pressure ke liye policy alag se padho.
+`visits`, `user:7`, `queue:orders`, aur `scores` jaise naam sirf aapki convention hain taaki type pehchana ja sake—Redis naam se type force nahi karta, aur agar aapne `SET` ki hui key par `LPUSH` chalaya to `DEL` karne tak wrong-type error aayega. Streams aur bitmaps bhi ordered logs aur bit arrays ke liye exist karte hain, par roz ki screens ke liye yeh chaar types kaafi hain. Yaad rakhein ki `EXPIRE` time poora hone par key hatata hai, jabki `maxmemory` eviction policy RAM bharne par keys hatati hai—isliye sessions ke liye `EXPIRE` lagayein aur cache pressure ke liye eviction policy ko alag se configure karein taaki zaroori keys achanak gayab na hon. Production mein keys dhoondhne ke liye `KEYS *` ki jagah `SCAN` use karein kyunki `KEYS *` poore single-threaded Redis server ko block kar sakta hai aur baaki requests ko rok deta hai.
 
 ## Example
 

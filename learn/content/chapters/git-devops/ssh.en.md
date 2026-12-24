@@ -10,39 +10,37 @@ template: concept
 
 ## Why it matters
 
-A password travels to the server on every login. In a key login the server never receives the private key. Miss that split and you will paste the private file into a chat, or a key at mode `644` will be ignored by the tool with no login. An interviewer asks about public and private, `700` and `600`, and a jump host. Where you'll see this in a real job is when you reach the final host through a bastion, and the private key stays on the laptop. This chapter is that session.
+With password login, your secret travels to the server on every connection; with key login, the private key never leaves your laptop. Missing that distinction leads to pasting a private key into chat or leaving it at mode `644`, which causes SSH to reject it silently. Interviewers ask about public versus private keys, `700` versus `600`, and jump hosts. In production, you reach private servers through a bastion while keeping your private key strictly on your own machine—this chapter walks through that session.
 
 ## Definition
 
-SSH is an encrypted remote shell. The client proves that the private key is the pair of the public key the server keeps in `authorized_keys`. The private key stays on your machine. The public key is one line that goes to the server. The default port is `22`. The first time, the server host key is saved in `known_hosts`. If the key changes later, SSH stops.
+*SSH* is an encrypted remote shell where the client proves possession of a *private key* that pairs with a *public key* stored in the server's `authorized_keys`. Your private key stays on your local machine, while the one-line public key goes to the server (default port `22`). On the first connection, the server's host key is saved in `known_hosts`, and SSH aborts if that host key ever changes unexpectedly.
 
-A tiny example: `ssh dev@203.0.113.10` asks to log in as user `dev` on that host. `203.0.113.10` is an address from a documentation range, not a live company server.
+For example, `ssh dev@203.0.113.10` logs in as user `dev` on that host (`203.0.113.10` is a documentation IP range, not a real server).
 
 ## How it works
 
 ### Session, host key, and password
 
-If you omit the user, the local user name is used, and that name does not have to exist on the server. Always write the user. To change the port, use `ssh -p 2222 user@host`. The SSH flag is a lowercase `-p`. `exit` or Ctrl-D closes the session. A remote command is a process on that machine, not on your laptop.
+Omitting the username defaults to your local username, which may not exist on the server—so always specify `user@host`, and use lowercase `-p 2222` when connecting to a non-default port (`exit` or Ctrl-D closes the session). Any command you run executes on the remote machine, not your laptop.
 
-On the first connection SSH shows a fingerprint and saves it in `known_hosts` after you say yes. The next time it must match. A changed host identification means the saved key and today's key differ. The server may have been rebuilt, or someone may be in the middle. Confirm the new fingerprint with an admin before you delete the line. A connection to the demo address will fail.
+On first connection, SSH displays the server's fingerprint and saves it to `known_hosts` once you confirm. If a future connection warns that the host identification changed, either the server was rebuilt or someone is intercepting the connection—verify the new fingerprint with an admin before deleting that line.
 
-A password reaches the server inside the encrypted channel, and the server checks it. In key authentication the server keeps only the public key, and the client proves identity with the private key. Do not commit that private file. The `.pub` file is public. A passphrase locks the key file, not the server account. Without it, anyone who can read the file can log in. The demo uses an empty passphrase so the command does not ask. Put a passphrase on a real key, and keep the file in `~/demo`.
+Unlike password auth, key auth never sends your private key over the wire. Always protect real private keys with a passphrase (so reading the file alone isn't enough to log in), never commit private keys to Git, and use an empty passphrase (`-N ""`) only for local `~/demo` exercises.
 
 ### Key files and the mode
 
-`ssh-keygen -t ed25519 -C "you@example.com" -f ~/demo/demo_key -N ""` creates a pair. `-C` is a comment. `-f` is the path. `-N` is the passphrase. An empty `-N` is only for the demo. Two files appear: `demo_key` and `demo_key.pub`. The pub file is one line that starts with `ssh-ed25519`. That same line is appended to `~/.ssh/authorized_keys` on the server. The whole private file is never appended. If the private file was pasted, treat it as a leak, remove the key, and create a new pair.
+`ssh-keygen -t ed25519 -C "you@example.com" -f ~/demo/demo_key -N ""` generates a key pair: `demo_key` (private) and `demo_key.pub` (one public line starting with `ssh-ed25519`). Append only the `.pub` line to `~/.ssh/authorized_keys` on the server—never the private key starting with `-----BEGIN`, which if pasted anywhere must be treated as leaked and replaced.
 
-Keep a new key as ed25519 when the server accepts it. Add the public line first, test a new session, keep the old session open, then remove the old key. A wrong `authorized_keys` locks you out. The file belongs in that user's home, such as `/home/dev/.ssh/authorized_keys`. A private key starts with `-----BEGIN` and must not be pasted there. `Permission denied (publickey)` means the key was not accepted.
+When rotating keys, append the new public key first, test a second login while keeping your old session open, and only then remove the old key. `Permission denied (publickey)` means the server rejected the offered key.
 
-SSH ignores a private key when group or other can read it. The warning is UNPROTECTED PRIVATE KEY FILE. Apply `chmod 600` to the key, make `~/.ssh` `700`, and keep `authorized_keys` at `600`. Home must not be writable by others. `644` is fine on the public key and wrong on the private key. `umask 022` creates files at `644`, and `cp` can leave that mode, so read `ls -l` after a copy.
+SSH refuses any private key readable by group or others (`UNPROTECTED PRIVATE KEY FILE`), so set `chmod 600` on private keys and `authorized_keys`, `700` on `~/.ssh`, and keep your home directory non-writable by others. `644` is right for `.pub` files and wrong for private keys—always check `ls -l` after `cp`, since `umask 022` defaults new files to `644`.
 
 ### Config and a jump host
 
-`~/.ssh/config` holds an alias. Under `Host demo` you write `HostName`, `User`, `IdentityFile`, and `Port`. Then `ssh demo` is enough. Put specific `Host` blocks first, and `Host *` later. SSH uses the first match. The sample writes a file in `~/demo` and does not overwrite the real config. With a wrong `IdentityFile`, SSH tries other keys. `ssh -v` says which key was offered and why auth failed. A verbose log must not contain the private key. If it does, do not share it.
+`~/.ssh/config` stores host aliases (`Host demo` with `HostName`, `User`, `IdentityFile`, and `Port`) so you can just run `ssh demo`. Put specific `Host` blocks above `Host *` because SSH applies the first matching setting; use `ssh -v` to see which keys were tried and why auth failed (never share verbose logs if they expose sensitive details).
 
-On many networks the private address of an app server does not open directly. A bastion, or jump host, is a machine your network can reach. `ssh -J bastion dev@10.0.0.8` connects to the bastion first, then to the final host. `ProxyJump` in the config does the same work. You authenticate in both places. The encryption of the final session goes to the final host. Do not give the private key to the bastion. The key stays on the laptop. `10.0.0.8` is an example from a private range, not a real company IP. `203.0.113.10` is a documentation range. Do not turn these numbers into a scan target.
-
-ProxyJump fails when the bastion login fails, or when port `22` from the bastion to the final host is closed. Test the bastion, then the final host, then add `-J`. Do not make `ssh -A` the default. Agent forwarding lets the remote host use your local keys. Keep the private key and the passphrase out of logs. The public key is fine.
+Because app servers often lack public IPs, you connect through a *bastion* (jump host) using `ssh -J bastion dev@10.0.0.8` or `ProxyJump` in `~/.ssh/config`. You authenticate at both hops while end-to-end encryption reaches the final host—keeping your private key on your laptop rather than copying it to the bastion (`10.0.0.8` is an example private IP). Prefer `ProxyJump` over agent forwarding (`ssh -A`) so the remote host cannot use your local agent.
 
 | | Password | Key pair |
 | --- | --- | --- |

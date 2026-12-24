@@ -10,39 +10,39 @@ template: concept
 
 ## Why it matters
 
-An app can look down when the port or the address is wrong, and you will kill a process that was running fine. A passing ping does not prove the HTTP port is open. An interviewer asks how connection refused differs from a timeout, and how curl's exit code differs from the HTTP status. Where you'll see this in a real job is when local health listens on `127.0.0.1` and the same address does not open from another machine. This chapter is those two numbers and three tools.
+An app can look down when only the port or listen address is wrong, tempting you to kill a healthy process. Likewise, a passing `ping` never proves an HTTP port is open. Interviewers ask how connection refused differs from a timeout, and how `curl`'s exit code differs from the HTTP status code. In production, a health endpoint often binds to `127.0.0.1` so it works locally yet fails from every other machine—this chapter covers those two numbers and three core tools.
 
 ## Definition
 
-Two numbers matter on the network. The address says which machine, or which interface on that machine. The port says which program is listening on that address. Together they make a socket. `127.0.0.1` is loopback, only inside this machine. A listen address of `0.0.0.0` means all local IPv4 interfaces. DNS turns a name into an address.
+Two numbers define a network endpoint: the *address* picks the machine or network interface, and the *port* picks which program is listening on it—together forming a socket. `127.0.0.1` is loopback (reachable only inside the same machine), `0.0.0.0` listens on all local IPv4 interfaces, and DNS translates hostnames into IP addresses.
 
-A tiny example: `http://127.0.0.1:8080/health` asks this machine, on port `8080`, for the path `/health`. Another laptop cannot open your app through `127.0.0.1`. That is its own loopback.
+For example, `http://127.0.0.1:8080/health` asks this machine on port `8080` for `/health`, whereas another laptop cannot reach your app at `127.0.0.1` because that address is its own loopback.
 
 ## How it works
 
 ### Address, port, and what the error means
 
-When a browser is given a name, the name is resolved first, then a connection goes to the port on that address, then the path goes in the request. There are three steps. A wrong name means you never reach a server. A wrong address means another machine. A wrong port means nobody is listening on the right machine, or a different program is listening. Connection refused means the packet arrived and that port has no listener. A timeout means no answer came back. A firewall or the path ate it. The two errors differ.
+When you request a URL by hostname, three steps happen: DNS resolves the name, TCP connects to the port on that IP address, and HTTP sends the path. A wrong hostname fails DNS, a wrong IP hits the wrong machine, and a wrong port hits no listener (or the wrong service). *Connection refused* means your packet reached the machine and nothing is listening on that port, whereas a *timeout* means no reply ever came back—usually dropped by a firewall or routing path.
 
-`localhost` often goes to both `127.0.0.1` and sometimes `::1`. `::` is all IPv6 interfaces. Do not decide the app is down from only the IPv4 line. The program may be listening on the other protocol. One port has one listener for that address. If another program binds the same `127.0.0.1:8080`, you get address already in use. Another port is fine, or stop the old process. Confirm the PID first. `8080` and `4242` are demos, not a live company port.
+`localhost` often resolves to both `127.0.0.1` and IPv6 `::1` (`::` listens on all IPv6 interfaces), so never assume a service is down from the IPv4 line alone—it might be listening on IPv6. Only one process can bind a given address and port at a time; binding twice triggers "address already in use", so confirm the existing PID before stopping it (`8080` and `4242` here are demo ports).
 
-A socket is an endpoint. A program binds, then listens, then accepts. LISTEN is waiting. ESTAB is an established connection. On a listen socket the peer is often `0.0.0.0:*`, because there is no client yet. Recv-Q and Send-Q are queues. The kernel formula is not required in an interview. LISTEN and ESTAB differ, and that is enough.
+A socket moves through bind, listen, and accept: `LISTEN` means waiting for connections (with peer `0.0.0.0:*`), while `ESTAB` means an active established connection.
 
 ### ss and the process
 
-`ss -lntp` is the everyday command. `-l` is listening. `-n` is numeric, so DNS does not delay it. `-t` is TCP. `-p` is the process, and it often needs extra permission. Without permission the socket still shows and the process column can stay empty. Use `-u` for UDP. `netstat` is the older command. On a new Linux, learn `ss`. Remember State and Local Address:Port. Spacing can change with the version.
+`ss -lntp` is your everyday socket command: `-l` shows listening sockets, `-n` skips slow DNS lookups, `-t` filters to TCP, and `-p` shows the owning process (which may require elevated permissions; `-u` shows UDP). `ss` replaces the older `netstat` on modern Linux.
 
-`ss -lnt sport = :8080` can narrow to one port. Look at the list without a filter first. If you want established connections, drop `-l`, or you will see only listeners and think there is no client. When a port is busy, take the process from `ss -lntp`, confirm CMD with `ps -p`, then `kill -15`. Then run `ss` again. IPv6 can be a separate line. Removing only the `127.0.0.1` line can leave the `::` line. `lsof -i :8080` can also show the process where the tool exists. Do not turn permission denied into a mystery. It is hiding the process column.
+Use `ss -lnt sport = :8080` to filter to one port after checking the full list, and drop `-l` when you want to see `ESTAB` client connections instead of just listeners. When a port is busy, find the PID with `ss -lntp` (or `lsof -i :8080`), confirm the command with `ps -p`, send `kill -15`, and re-run `ss`—checking IPv6 lines too so a `::` listener doesn't stay behind.
 
 ### curl, ping, and the order of debug
 
-`curl` fetches a body. `-s` turns the progress meter off. `-S` still shows errors. `-o /dev/null` throws the body away. `-w "%{http_code}"` prints the status number. Without `--fail` the exit code can be `0` when the server sent `404`, because the bytes arrived. `--fail` treats HTTP 400 and above as its own failure and exits `22`. In a script, `set -e` stops on an HTTP error only when `-f` is present. `200` means a response was built. `404` means the path is missing. `500` means the server failed. That is the code for this URL, not business success.
+`curl` fetches HTTP responses: `-s` hides progress bars, `-S` keeps errors visible, `-o /dev/null` discards the body, and `-w "%{http_code}"` prints the status code. Crucially, without `--fail` (`-f`), `curl` exits `0` even on a `404` or `500` because the HTTP transfer completed; `--fail` makes HTTP `400+` exit `22` so `set -e` scripts stop properly.
 
-`-I` asks only for headers. If the server does not support HEAD, you can get `405`. `-L` follows redirects. Without `-L` you stop on `301`. `-v` shows the request. A header can contain a token, so do not share a verbose log. `http://` assumes port `80`. `https://` assumes port `443`. An explicit port comes after the colon. Local HTTPS can fail the certificate check. `-k` turns the check off. Use it only on your own demo, and do not make it a habit.
+`-I` requests headers only (some servers return `405` if `HEAD` is disabled), `-L` follows redirects like `301`, and `-v` prints full request/response details (never share `-v` logs containing auth tokens). `http://` defaults to port `80`, `https://` to `443`, and `-k` skips TLS certificate checks for local demos only.
 
-`ping -c 2 example.com` sends two ICMP packets. Without `-c`, ping keeps going. The time is the RTT of that packet, not the average of your users. Many hosts block ICMP and still serve HTTPS. Ping can fail while curl returns `200`. The reverse happens too: ping passes and the port is closed. A health check hits the port and the path where the app listens. `example.com` is a documentation domain.
+`ping -c 2 example.com` sends two ICMP echo packets (without `-c`, it runs forever). Because many servers block ICMP while serving HTTPS—and vice versa—`ping` passing or failing never proves a TCP port is open.
 
-Keep this debug order. Use `ss -lnt` to see which address the port listens on. If it is only `127.0.0.1`, it will not open from another machine. Then take the status with curl. If it is `200`, the network reaches that URL. If it is `500`, the app is running and the request is failing. Connection refused means no listener. A timeout means the path or a firewall. Ping is last on this list. `curl: (6) Could not resolve host` is a name failure. `getent hosts example.com` uses the resolver. If an address comes back and curl fails, the problem is the port or HTTP, not the name.
+Follow this debugging order: first check `ss -lnt` to verify the listen address (if it is `127.0.0.1`, remote clients cannot connect), next check the HTTP status with `curl` (`200` means reachable, `500` means the app is failing, connection refused means no listener, timeout means firewall/network, and exit `(6)` means DNS failed—verify with `getent hosts example.com`), and run `ping` last.
 
 | | `ss` | `curl` | `ping` |
 | --- | --- | --- | --- |

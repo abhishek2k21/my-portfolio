@@ -10,27 +10,27 @@ template: concept
 
 ## Why it matters
 
-The consumer writes the payment, then commits the offset. If the commit happens first and the process crashes, the message is lost. If the work happens first and the crash is before the commit, the message can repeat. The second time, `pay-12` must not take the money again. An interviewer asks for at most once, at least once, and an idempotent effect. Where you'll see this in a real job, the producer uses `acks=all` and the consumer calls `commitSync` after the work.
+A consumer reads a message, writes the payment, and then commits its offset. If the commit happens first and the process crashes before the write, the message is lost; if the write happens first and the crash hits before the commit, the message arrives again and `pay-12` must not charge the customer twice. Interviewers routinely ask about at-most-once, at-least-once, and idempotent processing, and in production you pair `acks=all` on the producer with calling `commitSync` only after the work succeeds.
 
 ## Definition
 
-Delivery means how many times the effect of a message happens. At most once means the commit is first, so a crash can lose the message and does not repeat it. At least once means the work is first, so the message can repeat and is not lost. An idempotent effect means the second delivery does no new work. In English the three are at most once, at least once, and idempotent.
+Delivery semantics describe how many times a message's side effect takes place. *At-most-once* commits the offset before processing, so a crash can drop a message without ever repeating it; *at-least-once* processes first and commits afterward, so a message is never lost though it may repeat; and an *idempotent* effect ensures a duplicate delivery performs no extra work.
 
-A small example: the first delivery writes `pay-12`. The second time that id is already in the set and is ignored.
+For example, the first delivery writes `pay-12`, while a second delivery finds that ID already recorded and ignores it.
 
 ## How it works
 
 ### The order of the commit
 
-`enable.auto.commit=true` commits the offset after poll, before the work finishes. A crash in that window loses the message. That behaves like at most once. `enable.auto.commit=false` turns auto commit off. You write the payment, then call `commitSync`. If the crash is before the commit, the broker sends that offset again. The message can repeat. It is not lost. That is at least once.
+Setting `enable.auto.commit=true` commits offsets automatically after `poll`, often before your processing finishes, so a crash in that window loses the message—giving you at-most-once behavior. Setting `enable.auto.commit=false` disables auto-commit so you can record the payment first and then call `commitSync`. If the process crashes before `commitSync`, the broker redelivers that offset on restart, giving you at-least-once delivery where messages can repeat but are not lost.
 
-`acks=all` holds the producer until the replicas have written the message. `acks=0` lets the producer go immediately, and the message can be lost before it reaches the broker. On a money topic, keep `all`.
+On the producer side, `acks=all` waits until the leader and all in-sync replicas have written the message. By contrast, `acks=0` returns immediately and risks losing messages before they even reach the broker, so keep `acks=all` on any topic handling money.
 
 ### Ignore the second time
 
-At least once brings duplicates. The consumer remembers `pay-12` in a set, or as a primary key in a table. On the second delivery the key is found and the effect does not run. The first time the money moves. The second time the method returns. That is the idempotent effect. A broker promise of exactly once is still tied to your database commit. A Kafka setting alone does not stop the database from writing twice.
+Because at-least-once delivery can send duplicates, the consumer tracks processed IDs such as `pay-12` in a set or a database primary key. When a duplicate arrives, the lookup finds the existing ID and skips the side effect—the first delivery charges the account, and the second returns immediately. That is idempotency. Even a broker's "exactly-once" setting is still tied to your database commit; a Kafka flag alone cannot prevent your database from writing twice.
 
-Spring's properties are these two flags. `enable-auto-commit: false` and `acks: all`. The Java consumer calls `commitSync` after the database write.
+In Spring Boot, those two safeguards are `enable-auto-commit: false` and `acks: all`, paired with a Java consumer that calls `commitSync` only after the database write succeeds.
 
 | | At most once | At least once | Idempotent effect |
 | --- | --- | --- | --- |
@@ -40,9 +40,9 @@ Spring's properties are these two flags. `enable-auto-commit: false` and `acks: 
 | Speed or memory | Less waiting | A duplicate is possible | A store for one key |
 | Common pitfall | Losing a payment | Charging twice | Trusting only the Kafka setting |
 
-Which one should you pick? For a payment, use at least once and ignore the second time by id.
+Which one should you pick? For payments, use at-least-once delivery and deduplicate retries by payment ID.
 
-`commitSync` once per batch is fine when every record in that batch has been written. A commit on every record adds extra writes on the broker, and the crash window gets smaller. For a start, one commit per batch is enough. The `poll` timeout of 200 milliseconds is only this sample. In production that number comes from the load. Do not copy it as a rule. Replace `seen` with a unique key in the database. A second insert into `payments(id primary key)` fails, and that failure is the ignore. Joining a Kafka transaction and a database transaction is a separate design. The promise in this chapter is smaller: work first, commit after, and stop the second time with the key.
+Calling `commitSync` once per batch is fine as long as every record in that batch has been written; committing after every single record adds broker overhead, though it shrinks the crash window. The `200` ms `poll` timeout here is just for the sample—in production you tune it to your load. Replace the in-memory `seen` set with a unique constraint in your database, such as `payments(id primary key)`, so a duplicate insert fails safely and acts as the ignore guard. Coordinating a Kafka transaction with a database transaction is a heavier design; the guarantee in this chapter is simpler and practical: do the work first, commit second, and block duplicates with a key. Also keep batch processing time well below `max.poll.interval.ms` so the group does not trigger a rebalance and redeliver in-flight records.
 
 ## Example
 

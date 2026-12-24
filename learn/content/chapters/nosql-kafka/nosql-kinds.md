@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Har data tables aur joins ki ek hi shakal mein nahi baithta. Session ek key se milta hai. Menu ek record mein rehta hai. Dost ka rishta edges se chalta hai. Galat shape par aap poori list padhte ho. Sahi shape par wahi sawal seedha milta hai. Interviewer chaar naam aur ek galat sawal maangta hai. Asli job mein naya screen pehle shape choose karta hai, aur product ka naam uske baad aata hai.
+Har tarah ka data relational tables aur joins mein aasani se nahi baithta. Login session ek key se milta hai, restaurant menu ek hi record mein rehta hai, aur dosti ya connections edges ke zariye chalte hain. Galat shape chunne par aapko poori list scan karni padti hai, jabki sahi shape par wahi query seedhi aur tez ho jaati hai. Interviews mein chaaron NoSQL shapes aur ek galat use-case ke baare mein poocha jaata hai, aur asli kaam mein naye feature ke liye pehle data shape chuna jaata hai aur product ka naam uske baad aata hai.
 
 ## Definition
 
-NoSQL ka matlab yeh hai ki har sawal table join nahi maangta. Chaar common shapes hain. English mein inhe document, key-value, wide-column, aur graph kehte hain. Document ek JSON record hai, jaise menu ka naam aur price ek saath. Key-value ek key se ek value hai, jaise session id se user id. Wide-column ek partition key ke neeche rows rakhta hai. Graph nodes aur edges hai.
+NoSQL ka matlab hai aise data models jo har sawal ko table join mein baandhne ke bajay access pattern ke hisaab se data rakhte hain. Iske chaar common shapes hain: *document*, *key-value*, *wide-column*, aur *graph*. Document ek JSON jaisa record hai (jaise menu aur uski prices), key-value ek key ko ek value se jodta hai (jaise session ID se user ID), wide-column ek partition key ke neeche ordered rows rakhta hai, aur graph nodes aur edges ko store karta hai.
 
-Chhota example: menu `{ "name": "thali", "price": 180 }` ek document hai. `session:s1` se `user42` ek key-value hai. Dono ek shape nahi hain.
+Chhote example se samjhein: `{ "name": "thali", "price": 180 }` ek document hai, jabki `session:s1` se `user42` ek key-value entry hai.
 
 ## How it works
 
 ### Document ek record hai
 
-Document database collection rakhta hai. Collection documents ki list hai. Ek document fields aur arrays rakh sakta hai. Annapurna ka menu idli aur dosa ek hi document mein baith sakta hai, kyunki woh menu usi restaurant ka hai aur chhota hai. Aap `findOne` se poora record ek read mein laate ho. Join ki zaroorat tab nahi padti jab screen ko wahi ek record chahiye.
+Document database collections mein documents rakhta hai, jahan ek hi document ke andar nested fields aur arrays aa sakte hain. Annapurna ka idli-dosa menu ek hi document mein fit ho jaata hai kyunki woh chhota hai aur sirf usi restaurant ka hai—isliye `findOne` bina kisi join ke ek hi read mein poora record le aata hai.
 
-Document tab dukhta hai jab kai documents ek shared fact badalte hain. Shehar ka naam sau restaurants mein copy ho, to rename sau jagah likhna padta hai. Us shared fact ko alag collection mein rakho aur id se point karo. Yeh agle chapter ka sawal hai. Yahan itna hai ki document tab lo jab ek screen ek record padhti hai.
+Document tab dikkat deta hai jab kai documents ek hi shared fact ko duplicate karte hain: agar aap shehar ka naam sau restaurants mein copy kar dein, to rename karne par sau jagah likhna padega. Isliye shared data ko alag collection mein rakh kar ID se point karein (jo agle chapter mein hai), aur document tab chunein jab ek screen ek poora record padhti ho.
 
 ### Key-value ek slot hai
 
-Key-value store ek key ko ek value se jodta hai. Session, cache, aur counter isi shape mein rehte hain. `GET session:s1` seedha `user42` laata hai. Aap beech ki fields nahi maangte. Value ek string ho sakti hai, aur us string ke andar aap khud structure rakh sakte ho. Store us structure ko nahi samajhta. Woh sirf bytes rakhta hai.
+Key-value store ek key ko seedha ek value se jodta hai, isliye sessions, caches, aur counters yahan sabse tez chalte hain. `GET session:s1` seedha `user42` laata hai bina beech ke fields query kiye. Aap value ke andar apna structure rakh sakte hain, par store use sirf bytes ki tarah rakhta hai aur andar ka structure nahi samajhta.
 
-Key-value tab galat hai jab aap `city = Pune` se saari keys dhoondhna chahte ho. Store key se value tak jaata hai. Value ke andar search uska kaam nahi hai. Range, join, aur report doosri shape maangte hain. Aap har key padhoge, aur woh padhai session ke `GET` se lambi hai.
+Key-value tab galat choice hai jab aapko `city = Pune` jaisi condition par keys dhoondhni hon. Yeh store sirf key se value tak jaata hai—value ke andar search, range queries, joins, ya reports ke liye doosra shape chahiye.
 
 ### Wide-column aur graph
 
-Wide-column store partition key se node chunta hai, aur clustering columns us partition ki rows ko order karti hain. Time series aur bahut saare events yahan baithte hain. Join kamzor hota hai. Agar sawal kai tables ko jodna hai, yeh shape shuru se mushkil hai. Cassandra isi family ka product hai. Uska CQL agle chapters mein aayega. Yahan sirf shape yaad rakho.
+Wide-column store partition key se node chunta hai aur clustering columns se us partition ki rows ko order karta hai, jo time-series aur bade event streams ke liye best hai. Ismein joins kamzor hote hain, isliye agar aapka sawal kai tables ko jodna hai to yeh sahi nahi hai; Cassandra isi family ka hissa hai jiska CQL aage aayega.
 
-Graph nodes aur edges rakhta hai. Sawal yeh hai ki kaun kis se juda hai. `MATCH (a)-[:ORDERED]->(b)` aisa sawal graph ki bhasha hai. Table mein yahi sawal kai joins ban jaata hai. Graph tab lo jab rishte hi data hain. Menu ki price ke liye graph mat kholo.
+Graph database relationships dikhane ke liye nodes aur edges rakhta hai—sawal yeh hota hai ki kaun kis se juda hai. `MATCH (a)-[:ORDERED]->(b)` seedha connections par chalta hai jabki table mein yahi sawal kai joins maangta hai, isliye graph tabhi lein jab relationships hi main data hon, na ki menu ki price ke liye.
 
 | | Document | Key-value | Wide-column | Graph |
 | --- | --- | --- | --- | --- |

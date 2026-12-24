@@ -10,39 +10,39 @@ template: concept
 
 ## Why it matters
 
-Kafka message ko log par chhodta hai, isliye doosra group use dubara padh sakta hai. Billing ka `fee` ek queue ko chahiye, aur kaam ke baad delivery acknowledge honi chahiye. Process `basicAck` se pehle gir jaaye to broker us message ko dubara de sakta hai. Interviewer exchange, binding, aur ack alag poochta hai. Asli job mein direct exchange routing key `billing` ko ek queue deta hai, aur `basicAck` us delivery ko acknowledge karta hai.
+Kafka messages ko log mein rakhta hai taaki doosra group unhe dubara padh sake. Wahin billing ka `fee` message ek queue ko milna chahiye aur kaam poora hone ke baad acknowledge hona chahiye—agar worker `basicAck` se pehle crash ho jaaye, to broker us message ko kisi aur ko dubara bhej sakta hai. Interviews mein exchange, binding, aur ack ko alag-alag samjhana hota hai, aur asli kaam mein `direct` exchange `billing` routing key ko queue tak bhejta hai jabki `basicAck` kaam poora hone ki confirmation deta hai.
 
 ## Definition
 
-RabbitMQ ek message broker hai. Producer exchange par publish karta hai. Binding batati hai kaun si routing key kis queue mein jaayegi. Consumer `basicConsume` se message leta hai. `autoAck` false ho to delivered message `basicAck` tak unacknowledged rehta hai. English mein in naam ko exchange, binding, queue, aur acknowledgement kehte hain.
+RabbitMQ ek message broker hai jahan producer *exchange* par publish karta hai, *binding* routing key ke hisaab se message ko *queue* mein bhejti hai, aur consumer `basicConsume` se padhta hai. Jab `autoAck` `false` ho, to deliver hua message `basicAck` call hone tak unacknowledged rehta hai.
 
-Chhota example: exchange `desk` type `direct` hai. Queue `billing.q` routing key `billing` se bandi hai. Body `fee` us queue mein jaati hai. `basicAck(deliveryTag, false)` usi ek delivery ko acknowledge karta hai.
+Chhote example se samjhein: `direct` exchange `desk` par `billing.q` queue routing key `billing` se judi hai, isliye `fee` us queue mein jaata hai aur `basicAck(deliveryTag, false)` us ek delivery ko acknowledge karta hai.
 
 ## How it works
 
 ### Exchange route karta hai, queue message rakhti hai
 
-Producer queue ka naam khud address ki tarah publish nahi karta. Woh exchange ka naam aur routing key deta hai. `exchangeDeclare("desk", "direct")` exchange `desk` ko direct type se banata hai. Direct ka matlab hai routing key binding key ke barabar honi chahiye. `queueDeclare("billing.q", true, false, false, null)` queue banata hai. Pehla `true` durable hai, isliye broker restart ke baad queue ka naam rehta hai. Doosra `false` exclusive hai, isliye queue sirf is connection ki nahi hai. Teesra `false` auto-delete hai, isliye aakhri consumer ke jaate hi queue gayab nahi hoti. `queueBind("billing.q", "desk", "billing")` binding likhta hai. Key `billing` hi is queue tak jaayegi.
+Producer kabhi seedhe queue ke naam se publish nahi karta, balki exchange ka naam aur routing key deta hai. `exchangeDeclare("desk", "direct")` ek direct exchange banata hai jahan routing key binding key se bilkul match honi chahiye. `queueDeclare("billing.q", true, false, false, null)` queue banata hai: pehla `true` durable hai taaki restart par queue rahe, doosra `false` non-exclusive hai taaki aur connections use kar sakein, aur teesra `false` auto-delete band karta hai taaki consumer hatne par queue gayab na ho. `queueBind("billing.q", "desk", "billing")` se sirf `billing` key wale messages is queue mein aate hain.
 
-`basicPublish("desk", "billing", null, body)` body ko exchange `desk` par key `billing` ke saath bhejta hai. Direct exchange bound queues dekhta hai. Jis binding ki key `billing` hai, us queue ko message milta hai. Key `tax` is binding se nahi milti, isliye `billing.q` use nahi leti. Koi binding match na kare to message unroutable hota hai aur default par drop ho jaata hai. Isliye bind publish se pehle hona chahiye. Body `fee` kaam hai. Key route hai. Dono ko ek shabd mat samjho.
+`basicPublish("desk", "billing", null, body)` message ko `desk` par key `billing` ke saath bhejta hai, aur direct exchange use `billing.q` mein daal deta hai. Agar key `tax` ho to woh match nahi karegi, aur agar koi binding match na ho to broker message ko drop kar deta hai—isliye bind hamesha publish se pehle hona chahiye. Dhyan rakhein ki `fee` message body hai aur `billing` routing key.
 
-Queue message tab tak rakhti hai jab tak koi consumer use le. Do consumers ek hi queue par hon to har message unmein se ek ko jaata hai. Dono ko copy nahi milti. Yeh fanout nahi hai. Fanout exchange ka kaam hai. Queue ka kaam ek delivery hai.
+Queue message ko tab tak rakhti hai jab tak koi consumer use utha na le. Agar ek queue par do consumers hon, to har message kisi ek ko hi jaata hai, dono ko copy nahi milti—broadcast karna fanout exchange ka kaam hai, queue ka kaam single delivery hai.
 
 ### basicAck tak message unacknowledged rehta hai
 
-`basicConsume("billing.q", false, callback)` mein doosra argument `autoAck` hai. `false` ka matlab broker delivery par khud acknowledge nahi karta. Message consumer ke paas pahunch chuka hota hai, phir bhi woh unacked set mein rehta hai. Callback `delivery.getEnvelope().getDeliveryTag()` padhta hai. Woh tag is channel par is delivery ka number hai. `basicAck(deliveryTag, false)` usi tag ko acknowledge karta hai. Doosra `false` multiple band karta hai, isliye us tag se pehle ke saare unacked messages ek saath acknowledge nahi hote. Ek message, ek ack.
+`basicConsume("billing.q", false, callback)` mein doosra argument `false` (`autoAck`) broker ko batata hai ki message pahunchte hi khud ack na kare; consumer ke paas aane ke baad bhi message unacked rehta hai. Callback `delivery.getEnvelope().getDeliveryTag()` se us delivery ka tag padhta hai, aur `basicAck(deliveryTag, false)` sirf usi ek tag ko confirm karta hai (`multiple = false` rakhne se pichhle saare unacked messages ek saath ack nahi hote).
 
-Kaam pehle chalta hai, ack baad mein. Ack pehle bhej doge aur process uske baad gir jaaye to broker message ko hata chuka hota hai aur kaam adhoora reh jaata hai. Ack ko kaam ke baad rakho. `fee` likh lo, phir `basicAck` call karo.
+Hamesha pehle kaam poora karein aur ack baad mein bhejein. Agar aapne pehle `basicAck` bhej diya aur process crash ho gaya, to broker message hata chuka hoga aur kaam adhoora reh jayega—isliye pehle `fee` process karein, phir `basicAck` call karein.
 
-Process `basicAck` se pehle crash ho jaaye to message unacknowledged rehta hai. Connection band hote hi broker use dubara de sakta hai. Doosra consumer wahi `fee` phir se paata hai. Yeh `poll()` nahi hai. Local queue se ek item nikaal kar gayab kar dena aur broker ka redelivery alag kaam hain. Broker message ko tab tak apne paas maanta hai jab tak ack na aaye.
+Agar worker `basicAck` se pehle crash ho jaaye, to channel band hote hi broker us unacked message ko kisi doosre consumer ko dubara de sakta hai. Yeh local list se `poll()` karne jaisa nahi hai; jab tak ack nahi aata, broker message ko apni zimmedari mein rakhta hai.
 
 ### Fanout, direct, aur topic
 
-Fanout har bound queue ko copy deta hai. Routing key ignore hoti hai. Ek publish `billing.q` aur `audit.q` dono ko `fee` de sakti hai, chahe key kuch bhi ho. Do queues do copies hain. Har copy ka apna ack hota hai. Ek queue ka ack doosri copy ko nahi hataata.
+`fanout` exchange routing key ko ignore kar ke har bound queue ko copy bhejta hai—ek hi publish `billing.q` aur `audit.q` dono ko `fee` de sakta hai, aur har queue ka apna alag ack hota hai.
 
-Direct barabar maangta hai. Key `billing` sirf un queues ko jaati hai jin ki binding `billing` hai. `billing.fee` match nahi karta, kyunki extra word hai. Typo ho to message drop ho sakta hai. Is chapter ka billing path isi type par hai, kyunki key ek shabd hai aur ek queue use leti hai.
+`direct` exchange exact match maangta hai: `billing` key sirf `billing` binding par jaayegi, `billing.fee` match nahi karegi aur ek typo message drop kar sakta hai. Yahan billing path `direct` use karta hai kyunki ek exact key ek queue par jaati hai.
 
-Topic binding ko pattern maanta hai. `*` ek word hai. `#` zero ya zyada words hain. `billing.fee` pattern `billing.*` se milta hai. `tax.*` se nahi milta. Yeh Kafka topic nahi hai. Kafka mein topic log ka naam hai. RabbitMQ mein topic exchange ka type hai. Naam milta hai, object nahi milta. Pattern galat ho to message unroutable reh jaata hai, jaise direct mein galat key.
+`topic` exchange bindings ko pattern ki tarah dekhta hai jahan `*` ek word aur `#` zero ya zyada words match karta hai—jaise `billing.fee`, `billing.*` se match hota hai par `tax.*` se nahi. Naam ek hone ke bawajood RabbitMQ ka `topic` ek exchange type hai, Kafka ka append-only log nahi, aur galat pattern par message drop ho jaata hai.
 
 | | Fanout | Direct | Topic |
 | --- | --- | --- | --- |
@@ -52,9 +52,9 @@ Topic binding ko pattern maanta hai. `*` ek word hai. `#` zero ya zyada words ha
 | Speed ya memory | Ek publish, kai copies | Match hui queues ko ek-ek copy | Pattern check, phir match ko copy |
 | Common pitfall | Key ka asar maan lena | Typo par message drop | Ise Kafka topic samajh lena |
 
-Billing ke liye direct chuno, kyunki routing key `billing` usi binding se milti hai aur fanout ya topic yahan extra copy ya pattern maangte hain.
+Billing ke liye `direct` chunein kyunki routing key `billing` is binding se exact match karti hai, jabki `fanout` copies bhejta hai aur `topic` pattern matching ke liye hota hai.
 
-Yeh page broker start nahi karti.
+Is page par broker start nahi hota.
 
 ## Example
 

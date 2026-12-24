@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Collection mein sau orders hain. Screen ko sirf Pune ke orders chahiye, aur unmein se sirf naam aur price. Poora document laoge to chef ka naam aur spice bhi client tak chale jaate hain. Galat filter galat total banata hai. Index ke bina wahi filter har document padhta hai. Interviewer filter, projection, aur explain maangta hai. Asli job mein list screen isi `find` se banti hai.
+Maan lijiye collection mein sau orders hain aur screen ko sirf `Pune` ke orders chahiye, aur unmein se bhi sirf `name` aur `price`. Poora document bhejne par chef ka naam aur spice jaisi faltu details client tak chali jaati hain, galat filter se total galat banta hai, aur bina index ke query har document ko scan karti hai. Interviews mein filter, projection, aur `explain` ke baare mein poocha jaata hai, aur asli kaam mein har list screen isi `find` pattern par chalti hai.
 
 ## Definition
 
-Filter woh object hai jo batata hai kaun se documents chahiye. Projection woh object hai jo batata hai kaun se fields chahiye. English mein pehle ko filter aur doosre ko projection kehte hain. `{ city: "Pune" }` filter hai. `{ name: 1, price: 1, _id: 0 }` projection hai. Index us field par ek seedhi list hai, taaki filter har document na padhe.
+*Filter* woh query object hai jo batata hai ki kaun se documents chahiye, jabki *projection* yeh tay karta hai ki un documents ke kaun se fields laane hain. Jaise `{ city: "Pune" }` ek filter hai aur `{ name: 1, price: 1, _id: 0 }` ek projection hai. *Index* kisi field par bani ek ordered list hoti hai taaki filter ko poori collection scan na karni pade.
 
-Chhota example: Pune ke orders mein se naam aur price aate hain. Chef nahi aata. `_id` bhi nahi aata, kyunki projection ne use 0 kiya.
+Chhote example se samjhein: Pune ke orders mein sirf `name` aur `price` wapas aate hain, jabki `chef` aur `_id` (kyunki projection ne `_id: 0` kiya hai) nahi aate.
 
 ## How it works
 
 ### Filter pehle kaam karta hai
 
-`find` ka pehla argument filter hai. `{ city: "Pune" }` sirf woh documents laata hai jinka `city` bilkul `"Pune"` hai. Kabir ka order nahi aata. Asha ke do orders aate hain. Filter object hai. Aap user ki string ko query ke text mein mat jodo. Driver object ko alag bhejta hai, isliye `Pune` ek value rehti hai, command nahi banti.
+`find` ka pehla argument filter hota hai: `{ city: "Pune" }` sirf wahi documents laata hai jahan `city` bilkul `"Pune"` ho, isliye Kabir ka Delhi order bahar rehta hai aur Asha ke orders wapas aate hain. Filter ko hamesha structured object ke roop mein pass karein, user string ko query text mein jodne ki galti na karein taaki driver `"Pune"` ko sirf ek value maane.
 
-`find` ka doosra argument projection hai. `1` field ko rakhta hai. `0` field ko hataata hai. `_id` default mein aata hai, isliye use `0` se band karte hain jab client ko id nahi chahiye. `name` aur `price` rehte hain. `chef` aur `spice` nahi jaate. Projection network aur screen dono ko chhota rakhti hai.
+`find` ka doosra argument projection hota hai, jahan `1` field ko rakhta hai aur `0` use hata deta hai. Kyunki `_id` default mein aata hai, jab client ko ID nahi chahiye ho to `_id: 0` likhna padta hai—isse `name` aur `price` aate hain aur `chef` ya `spice` network par nahi jaate.
 
 ### Index aur explain
 
-`createIndex({ city: 1 })` city par index banata hai. `1` ascending hai. Bina index ke `find` collection scan karta hai, matlab har document padhta hai. Index ke saath plan city se seedha un documents tak jaata hai. `explain("executionStats")` woh plan dikhata hai. `totalDocsExamined` batata hai kitne documents padhe gaye. Index ke baad yeh number Pune ke orders ke kareeb hota hai, poori collection ke kareeb nahi.
+`createIndex({ city: 1 })` `city` field par ascending index banata hai. Bina index ke `find` poori collection scan (`COLLSCAN`) karta hai, matlab har document padhta hai. Index ke saath query plan (`IXSCAN`) seedha matching documents par jaata hai, aur `explain("executionStats")` mein `totalDocsExamined` dikhata hai ki poori collection ke bajay sirf Pune ke documents padhe gaye.
 
-Explain ko production traffic mat samjho. Yeh us query ka plan hai jo aap abhi chala rahe ho. Stage ka naam `IXSCAN` index use karta hai. `COLLSCAN` poori collection padhta hai. Interview mein yahi do naam kaafi hain.
+Dhyan rakhein ki `explain` us query ka execution plan dikhata hai na ki live production traffic, aur interview mein `IXSCAN` aur `COLLSCAN` ka farak samjhana aksar kaafi hota hai.
 
 ### Aggregate tab jab total chahiye
 
-`aggregate` pipeline hai. Pehla stage `$match` filter hai. Doosra `$group` total banata hai. Pune ke prices ka `$sum` 250 ho sakta hai jab Asha ke orders 180 aur 70 hon. `$group` ka `_id` group ki key hai, yahan `"$city"`. Find projection fields kaat-ti hai. Aggregate hisaab karti hai. List screen find use karti hai. Total aggregate use karti hai.
+`aggregate` ek multi-stage pipeline chalata hai: pehla stage `$match` documents ko filter karta hai aur `$group` total nikalta hai—Pune ke `40` aur `70` wale rows ka `$sum` `110` (ya alag dataset par 250) aata hai, jahan `_id: "$city"` grouping key hoti hai. `find` projection se fields chhaant-ta hai, jabki `aggregate` hisaab-kitaab karta hai.
 
 | | Filter | Projection | Index |
 | --- | --- | --- | --- |
@@ -44,9 +44,9 @@ Explain ko production traffic mat samjho. Yeh us query ka plan hai jo aap abhi c
 | Speed ya memory | Kam documents | Kam bytes | Kam padhai |
 | Common pitfall | String jodna | `_id` bhool kar chhod dena | Bin index COLLSCAN |
 
-Kaun sa chunoon? Filter se documents kaato, projection se fields kaato, aur roz wale filter par index lagao.
+Kaun sa chunein? Filter se documents chhaantein, projection se fields kam karein, aur roz chalne wale filter par index lagayein.
 
-Roz ki list screen yahi teen cheezein karti hai. Pehle `city` filter, taaki Delhi na aaye. Phir projection, taaki chef ka naam JSON mein na ho. Phir index, taaki sau documents ki collection mein se sirf Pune ki do rows padhi jaayen. `explain` ko har release se pehle ek baar chalao. `COLLSCAN` dikhe to index missing hai ya filter us field par nahi hai. `$match` aggregate mein bhi wahi filter hai, isliye index us pipeline ko bhi milta hai jab `$match` pehla stage ho. `$group` ko beech mein rakhoge to index uske baad kaam nahi karta. Isliye filter pehle likho. Client ko extra field debug ke liye mat bhejo. Woh field baad mein secret ban sakti hai. Projection ko test mein lock karo, taaki koi naya field chupke se response mein na aa jaye. Test expected keys ki list rakhe, sirf status code nahi.
+Roz ki list screen yahi teen kaam karti hai: pehle `city` filter taaki Delhi bahar rahe, phir projection taaki `chef` jaisa internal field JSON mein na jaaye, aur phir index taaki sau documents mein se sirf matching Pune rows padhi jaayein. Har release se pehle `explain("executionStats")` chalayein—agar `COLLSCAN` dikhe to index missing hai ya filter uska use nahi kar raha. `aggregate` pipeline mein bhi `$match` ko sabse pehle rakhein taaki use index ka fayda mile; `$group` ko aage rakhne par index kaam nahi karta. Saath hi tests mein sirf status code nahi balki expected keys ki list lock karein taaki koi extra debug ya sensitive field galti se client tak na pahunche. Agar aap `city` ke saath `price` par sort bhi karte hain, to `{ city: 1, price: 1 }` jaisa compound index filter aur sort dono ko ek saath fast kar deta hai aur alag in-memory sort se bachata hai.
 
 ## Example
 

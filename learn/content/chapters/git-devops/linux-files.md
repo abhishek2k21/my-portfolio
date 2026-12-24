@@ -10,41 +10,41 @@ template: concept
 
 ## Why it matters
 
-Server pe galat path galat file kholti hai, aur `rm` trash mein nahi bhejta. Bina iske aap relative path se doosri directory mein file bana doge, ya khali variable se root chhu jaoge. Interviewer absolute aur relative, `find` aur `grep`, aur hard link aur symlink ka farq poochta hai. Asli job mein log aur config ka path pehle `pwd` se confirm hota hai, assume nahi. Yeh chapter disk ka tree hai, Git ka object nahi.
+Server par galat path dene se galat file khul jaati hai, aur `rm` kuch bhi trash bin mein nahi bhejta. Agar yeh clear na ho, to relative path doosri directory mein file bana dega ya khali variable root `/` ko chhu lega. Interviews mein absolute aur relative path, `find` aur `grep`, aur hard link aur symlink ka farq poocha jaata hai. Asli kaam mein kisi log ya config path ko maan lene ke bajay pehle `pwd` aur `ls` se confirm kiya jaata hai—yeh chapter disk ke filesystems ko samjhata hai.
 
 ## Definition
 
-Path folders ki list hai jo ek file ya directory tak le jaati hai. Absolute path `/` se shuru hota hai aur hamesha same jagah dikhata hai. Relative path current directory se shuru hota hai. Naam directory ki entry hai. Asli metadata inode mein hai: mode, owner, size, timestamps, aur data blocks ke pointers. Do naam ek hi inode ko point kar sakte hain.
+*Path* folders ki woh list hai jo kisi file ya directory tak jaati hai: *absolute path* `/` se shuru hota hai aur hamesha ek hi jagah dikhata hai, jabki *relative path* aapki current directory se shuru hota hai. File ka naam directory ki ek entry hota hai, jabki asli metadata—mode, owner, size, timestamps, aur data blocks ke pointers—*inode* mein rehta hai, jisse ek hi inode par do naam point kar sakte hain.
 
-Chhota example: `~/demo/menu.txt` home ke andar ek file hai. `menu.txt` sirf tab wahi file hai jab aap `~/demo` mein khade ho. `cd` ke baad wahi relative naam doosri jagah dikha sakta hai.
+Chhote example se samjhein: `~/demo/menu.txt` home directory ki file dikhata hai, jabki `menu.txt` sirf tab wahi file hai jab aap `~/demo` ke andar khade hon; `cd` karne ke baad wahi relative naam kisi aur jagah ko point karega.
 
 ## How it works
 
 ### Absolute, relative, dot, aur tilde
 
-`pwd` current directory ka absolute path print karta hai. `cd` us directory mein le jaata hai. Bina argument ke `cd` home pe jaata hai. `cd -` pichhli directory pe lautata hai. `.` yahi folder hai aur `..` parent. Path ke beech `/` separator hai. Space wale naam ko quotes mein rakho, jaise `"my notes"`. Bina quotes ke shell do arguments bana deti hai.
+`pwd` current directory ka absolute path print karta hai, aur `cd` directory badalta hai (bina argument ke `cd` home par jaata hai, aur `cd -` pichhli directory par lautata hai). `.` current folder hai, `..` parent folder hai, aur `/` separator hai; space wale naamon ko hamesha `"my notes"` jaise quotes mein rakhein taaki shell unhein do arguments na bana de.
 
-`/etc` config rakhta hai, `/var` badalne wala data aur logs, `/tmp` temporary files, `/home` users, aur `/usr` shared programs. Yeh Filesystem Hierarchy Standard ka idea hai, kisi ek project ka private map nahi. App `/opt` ya home ke niche bhi ho sakti hai. Har log file `/var/log/app.log` pe hi hoti hai, yeh mat kaho. Pehle `pwd` aur `ls` dekho.
+Linux mein `/etc` config rakhta hai, `/var` logs aur badalne wala data, `/tmp` temporary files, `/home` users, aur `/usr` shared programs. Yeh standard layout hai, par har project alag ho sakta hai isliye pehle `pwd` aur `ls` dekhein.
 
-Hidden file ka naam dot se shuru hota hai, jaise `.gitignore`. `ls` use nahi dikhata. `ls -la` dikhata hai. `-l` owner, size, aur time dikhata hai. `-a` hidden samet. Dot se shuru hone se file secret nahi hoti. Mode agle chapter ka topic hai. `~` shell expand karti hai. Cron ya koi program jo shell se nahi chalta, tilde nahi kholta. Script mein `$HOME` likho. Relative path `cd` ke baad badal jaati hai. Script ke andar pehle `cd` karo ya absolute path likho, warna do directories se wahi script do jagah file bana deti hai.
+Dot se shuru hone wali hidden files (jaise `.gitignore`) `ls` mein nahi dikhtin, par `ls -la` mein dikhti hain (`-l` metadata aur `-a` hidden files ke liye)—dot sirf listing se chhupata hai, file ko secret nahi banata. Shell `~` ko expand karta hai par `cron` jaise non-shell programs nahi karte, isliye scripts mein `$HOME` likhein aur `cd` ya absolute path use karein.
 
 ### Copy, move, aur remove
 
-`cp` nayi copy banata hai, alag inode, jab tak aap hard link na banao. `cp -r` directory ko recursive copy karta hai. `mv` same filesystem pe aksar sirf naam badalta hai, data copy nahi karta. Doosre filesystem pe `mv` copy karke purana naam hata deta hai. Badi file ka `mv` same disk pe sasta isliye hai. `mkdir -p ~/demo/notes` beech ke folders bana deta hai aur pehle se hon to error nahi deta. Bina `-p` ke missing parent pe `mkdir` fail hota hai.
+`cp` ek nayi copy aur alag inode banata hai (jab tak hard link na ho), aur `cp -r` directory ko recursively copy karta hai. Ek hi filesystem par `mv` sirf naam badalta hai aur data copy nahi karta, isliye badi file move karna tez hota hai; alag filesystem par `mv` copy kar ke purana naam hatata hai. `mkdir -p ~/demo/notes` beech ke missing folders khud bana deta hai aur pehle se hone par error nahi deta.
 
-`cp` aur `mv` destination replace kar sakte hain. `-i` poochta hai. Aapki laptop pe alias `-i` laga ho sakta hai, server pe nahi. Destination directory honi chahiye to existing directory do. Galat dest file ko us naam ki file bana deta hai, folder ke andar nahi.
+`cp` aur `mv` destination ko overwrite kar sakte hain (`-i` poochta hai, jo laptop alias mein ho sakta hai par server par nahi). File ko folder ke andar rakhne ke liye ensure karein ki destination directory pehle se maujood ho.
 
-`rm` naam unlink karta hai. Link count zero ho aur koi process file open na rakhe, to blocks free ho sakte hain. Server pe recycle bin nahi hota. `rm -r` tree hatata hai. `rm -f` missing file pe error nahi deta. `rm -rf` dono jodta hai. Classic bug: variable khali hai aur aap `rm -rf "$dir/"` chala dete ho. Khali value plus slash `/` ban jaata hai, yaani root. Pehle path print karo. `~/demo` ka poora path likho. Root pe practice mat karo. `sudo rm` root ke rights se chalta hai, isliye aur khatarnak hai. Busy file ka naam hat sakta hai, lekin disk tab tak free nahi jab tak process band na ho.
+`rm` file ka naam unlink karta hai, aur disk blocks tabhi free hote hain jab link count zero ho jaaye aur koi process us file ko open na rakhe—server par recycle bin nahi hota. `rm -r` tree hatata hai, `rm -f` missing file par error nahi deta, aur `rm -rf` dono milata hai. Classic galti tab hoti hai jab `$dir` khali ho aur `rm -rf "$dir/"` chal kar `rm -rf /` ban jaaye—isliye hamesha pehle path print karein, sirf `~/demo` mein practice karein, aur `sudo rm` par extra dhyan dein. Busy file ka naam hat sakta hai par disk space tabhi khali hoti hai jab process band ho.
 
 ### Padhna, dhundhna, aur inode
 
-`cat` chhoti file stdout pe likhta hai. Lambi log pe `less` use karo. Space aage badhta hai, `q` quit. `head -n 20` pehli lines, `tail -n 20` aakhri. `tail -f` likhi ja rahi file ko follow karta hai. Ctrl-C use rokta hai. Binary ko `cat` mat karo. `file` pehle batati hai text hai ya binary. `>` stdout replace karta hai aur file kaat deta hai. `>>` append karta hai. `2>` errors alag bhejta hai. Redirect shell karti hai. Galat `>` config mita sakta hai.
+`cat` chhoti file stdout par dikhata hai, jabki lambi logs ke liye `less` aur live stream ke liye `tail -f` (Ctrl-C se rokne ke liye) use karein—binary file ko kabhi `cat` na karein. Redirection mein `>` file ko overwrite karta hai, `>>` append karta hai, aur `2>` errors alag bhejta hai.
 
-`find ~/demo -name '*.txt'` tree mein txt files dhundhta hai. Quotes isliye hain taaki shell star pehle expand na kare. `-type f` sirf files. `grep -R -n 'dal' ~/demo` files ke andar text dhundhta hai aur line number dikhata hai. `find` path choose karta hai. `grep` content choose karta hai. `ls` ko script mein parse mat karo. Naam mein space ho sakta hai. `locate` purana index use karta hai. `updatedb` ke bina aaj ki file nahi dikhti.
+`find ~/demo -name '*.txt'` tree mein paths dhoondhta hai (quotes `*` ko shell se bachate hain aur `-type f` sirf files chunta hai), jabki `grep -R -n 'dal' ~/demo` files ke andar text dhoondh kar line numbers dikhata hai. `find` path chunta hai aur `grep` content; scripts mein `ls` parse na karein kyunki naamon mein space ho sakta hai.
 
-`ls -i` inode number dikhata hai. `ln existing newlink` hard link banata hai. Dono naam equal hain. Koi original nahi. `rm` ek naam hatata hai aur count kam karta hai. Data tab jaata hai jab count zero ho aur koi open handle na bache. Hard link same filesystem ke andar hi banta hai, kyunki inode number us filesystem ka hai. Directory pe normally hard link allowed nahi, cycles se bachne ke liye. Same disk pe `mv` inode wahi rakhta hai. Alag disk pe naya inode banta hai.
+`ls -i` inode number dikhata hai. `ln existing newlink` ek *hard link* banata hai—same inode par ek aur equal naam—isliye `rm` sirf ek naam hatata hai aur data tab jaata hai jab aakhri link hate aur koi handle open na ho. Hard link sirf same filesystem par banta hai aur directories par allow nahi hota (`mv` bhi same disk par inode wahi rakhta hai aur doosri disk par naya inode banata hai).
 
-`ln -s target link` symlink banata hai. Inode alag hota hai. Uske data mein target path ka text hota hai. Target delete ho to link toot jaati hai. Relative symlink us directory ke hisaab se resolve hoti hai jahan link khud baitha hai, aapke current directory ke hisaab se nahi. Link ko move karoge to relative target toot sakta hai. Absolute symlink tab tak stable hai jab tak target ka absolute path na badle. `cp -a` links aur modes jitna ho sake preserve karta hai. Bina soche `cp` target ki copy bana sakta hai, link ki nahi.
+Wahin `ln -s target link` ek *symlink* banata hai jiska apna alag inode hota hai aur woh target path ko text ke roop mein rakhta hai. Target delete hone par symlink toot jaata hai; relative symlink us directory se resolve hota hai jahan link rakha hai, jabki absolute symlink tab tak chalta hai jab tak target ka path na badle. Links aur modes bachane ke liye `cp -a` use karein.
 
 | | Hard link | Symlink |
 | --- | --- | --- |

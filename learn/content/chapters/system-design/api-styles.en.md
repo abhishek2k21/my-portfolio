@@ -10,35 +10,35 @@ code: none
 
 ## Why it matters
 
-After REST, people jump to GraphQL or gRPC. They do not say who the client is. An interviewer wants to hear that a browser, a phone, and an internal service ask for different contracts. Where you'll see this in a real job is a public desk that returns JSON. Every client can read it. A small binary call between two services can be cheaper. This chapter does not assume a company's traffic. The lesson assumption is this. One user card is 400 bytes of JSON. The phone needs 80 bytes of that. The other 320 bytes are waste on that screen.
+Right after mentioning REST, people often jump straight to GraphQL or gRPC without specifying who the client is. An interviewer wants to hear that a browser, a mobile phone, and an internal microservice each ask for a different kind of contract. In a real job, a public endpoint returns JSON so any external client can read it easily, whereas a compact binary call between two internal services can be much cheaper and faster. Rather than assuming a specific company's traffic, this chapter uses a simple lesson assumption: a single user card is 400 bytes of JSON, the mobile screen only needs 80 bytes of it, and the remaining 320 bytes are wasted over the wire.
 
 ## Definition
 
-An API style is the choice of who writes the shape of the bytes. REST is a resource and a verb. gRPC is a typed call to one method. GraphQL is a query in which the client picks the fields.
+Choosing an API style means deciding who controls the shape of the bytes sent over the wire: REST exposes a resource and an HTTP verb, gRPC provides a typed call to a specific method, and GraphQL lets the client send a query picking the exact fields it wants.
 
-The three are different answers to the same question. Who is the client. A public client wants a URL, a status, and JSON. Two services you own can share the name of one method. Many screens cut the same data into different fields.
+All three styles answer the same underlying question: who is the client? A public client expects a standard URL, an HTTP status code, and JSON, whereas two services owned by your team can share a generated method name, and multiple UI screens often slice the same underlying data into different subsets of fields.
 
-Here is the small arithmetic. Of a 400 byte card, 80 bytes are the useful part. REST sends 400. GraphQL can send 80. The difference is 320 bytes on one call. This is a lesson assumption. Change the card size and the difference changes.
+Consider the basic arithmetic in our model. Out of a 400-byte card, only 80 bytes are useful for the mobile view: REST sends all 400 bytes, while GraphQL can send just 80 bytes, saving 320 bytes per call. This is a lesson assumption, so changing the card size changes the savings.
 
 ## How it works
 
 ### REST on the outside
 
-The public path `/cards/1` returns JSON. The status code says separately whether the card was found. A browser, curl, and a new client can read it without generated code. A cache and a proxy understand the call by looking at the URL. This is not cheap when the response is fat.
+A public endpoint like `/cards/1` returns JSON along with a standard HTTP status code indicating whether the card was found. Browsers, `curl`, and third-party clients can all read it immediately without any generated client code, and caches or proxies understand the request just by inspecting the URL. The downside is payload bloat when responses grow large.
 
-The lesson card is 400 bytes. If the screen shows only the name and the fee, 80 bytes are enough. 320 bytes are wasted on every request. On one hundred such screens that is 32000 extra bytes. 100 times 320 is 32000. This is not a live graph. It is an assumption so you can change the size and multiply again.
+In our lesson model, the full card is 400 bytes. If a mobile screen only displays the name and the fee, 80 bytes would be enough, meaning 320 bytes are wasted on every request. Across 100 such requests, that adds up to 32,000 extra bytes (`100 × 320 = 32,000`). Again, this is not a live benchmark—it is a baseline assumption so you can swap in your own numbers and recalculate.
 
-REST is the right fit when the resource is stable and the clients differ. The version travels in the path or in a header. A new field does not break an old client if that client ignores an extra field. A new required field does break an old client.
+REST fits best when the resource model is stable and clients are diverse. Versioning is handled through the URL path or headers, and adding a new optional field does not break older clients as long as they ignore unknown fields—though adding a new required field will break them.
 
 ### gRPC on the inside
 
-Two services you write yourself can share one method. `GetCard(id)`. Code is generated from a contract file. The payload is binary. It is smaller than JSON. A browser does not speak it directly. The timeout and the retry sit on this same call. Do not open gRPC on the public internet until a gateway turns it into JSON. Inside, where you own the code on both sides, a typed call catches a wrong field early.
+Two internal services that you own can share a strongly typed method such as `GetCard(id)`, with client and server code generated from a contract file. Because the payload is binary, it is much more compact than JSON, and timeouts or retries sit cleanly on the RPC call itself. However, browsers do not speak raw gRPC directly, so you should not expose it to the public internet without a gateway translating it to JSON. Internally, where you control both sides, typed contracts catch mismatched fields early at compile time.
 
-An internal service can still be REST. If the calls are few and reading JSON is cheap while you debug. gRPC wins when the calls are many and the contract is generated on both sides. This chapter does not lock the inside to gRPC. That choice depends on the load and the team. The public edge can still be REST, or JSON on a gateway.
+An internal service can certainly still use REST if call volume is low and human-readable JSON makes debugging easier. gRPC shines when call volume is high and both sides share generated contracts. This chapter does not force every internal call onto gRPC—the right choice depends on your traffic and team—and your public edge can still serve REST or JSON via a gateway.
 
 ### GraphQL when the shape belongs to the client
 
-The phone and the web cut the same card differently. GraphQL takes a query on one endpoint and returns those fields. Sending 80 out of 400 is the gain in this lesson. The cost is that a cache does not key off the URL. Each query can differ. A deep query can touch the database in many places. That is why you need a depth limit and a time limit. Without them one client can write a query that tires the origin.
+When mobile and web clients need different slices of the same card, GraphQL accepts a query on a single endpoint and returns only the requested fields. Sending 80 bytes instead of 400 is the core win in our example. The trade-off is that HTTP caches can no longer key simply off the URL because every query can look different, and a deeply nested query can hit the database in many places at once. To protect your origin, you must enforce query depth limits and execution timeouts.
 
 | | REST | gRPC | GraphQL |
 | --- | --- | --- | --- |

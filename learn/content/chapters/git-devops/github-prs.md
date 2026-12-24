@@ -10,39 +10,37 @@ template: concept
 
 ## Why it matters
 
-`git push` objects aur refs bhejta hai. Woh review nahi kholta. Bina is farq ke aap `git log` mein pull request number dhoondoge, aur host ka merge button Git ka hi koi chhupa command maan loge. Interviewer poochta hai ki pull request object hai ya nahi, aur squash history ko kaise badalta hai. Asli job mein protected branch seedha push reject karti hai jab tak approval aur green check na ho. Yeh chapter wahi host ka record hai.
+`git push` sirf objects aur refs bhejta hai, woh code review nahi kholta. Agar yeh farq clear na ho, to aap `git log` mein pull request number dhoondhenge ya host ke merge button ko Git ka koi chhupa command samajh baithenge. Interviews mein poocha jaata hai ki pull request ek Git object hai ya nahi, aur squash history ko kaise badalta hai. Asli kaam mein protected branch tab tak direct push reject karti hai jab tak approval aur green CI check na mile—yeh chapter usi host-side workflow ko samjhata hai.
 
 ## Definition
 
-Pull request, GitLab pe merge request, host pe ek review record hai. Aap kehte ho ki head branch ko base branch se compare karo, pehle log dekh lein. Yeh blob, tree, ya commit nahi hai. Comments, approvals, aur checks host ke database mein rehte hain. Commits repo ke andar rehte hain. Isliye log mein request number tabhi dikhta hai jab kisi ne use message mein likha ho.
+*Pull request* (GitLab par *merge request*) hosting platform par bana ek review record hai jisme aap head branch ko base branch mein merge karne ke liye review maangte hain. Yeh koi Git blob, tree, ya commit nahi hai: comments, approvals, aur CI checks host ke database mein rehte hain jabki commits repo mein rehte hain, isliye PR number `git log` mein tabhi dikhta hai jab kisi ne use commit message mein likha ho.
 
-Chhota example: `feature/menu` push ho chuki hai. `gh pr create --base main --head feature/menu` host pe record banata hai. `.git/objects` mein naya type nahi banta.
+Chhote example se samjhein: `feature/menu` push hone ke baad `gh pr create --base main --head feature/menu` host par review record banata hai, bina `.git/objects` mein koi naya object banaye.
 
 ## How it works
 
 ### Push alag hai, request alag
 
-`git remote -v` origin ka URL dikhata hai. URL SSH ho sakta hai ya HTTPS. Dono transport hain. Push objects aur branch ref bhejta hai. Request tab banti hai jab aap host ki API ya website pe head aur base naam do. `gh pr create` woh call karta hai. Browser ka button wahi record banata hai. Interview mein yeh mat bolo ki pull request ek commit type hai.
+`git remote -v` `origin` ka SSH ya HTTPS URL dikhata hai, jo sirf transport layer hai. Push objects aur branch ref bhejta hai, jabki pull request host ki API ya web UI par head aur base branch de kar alag se banayi jaati hai—interview mein kabhi na kahein ki pull request ek commit type hai.
 
-Fork host pe aapki alag copy hai, kisi repo se start hui. Woh bhi ek normal repo hai. Aap fork pe branch banate ho, push karte ho, aur upstream ki taraf request kholte ho. Same repo ke andar ki branch pe request tab common hai jab aapke paas write access ho. Fork tab zaroori hai jab seedha push ka right na ho. Dono flows mein commits normal commits hain. Farq permission ka hai.
+Agar aapke paas repo mein direct write access nahi hai, to aap apni branch ko apne *fork* (host par aapki apni copy) par push kar ke upstream ke liye request kholte hain; write access hone par same repo ki branch se hi kaam chal jaata hai, aur dono mein commits bilkul normal rehte hain.
 
-`git push -u origin feature/menu` pehli baar remote branch banata hai aur upstream set karta hai. Agli baar `git push` kaafi hai. Tracking se status aage ya peeche hone ka commit count dikha sakta hai. Woh business metric nahi. Remote pe koi aur push kar chuka ho to aapka push reject ho sakta hai. Pehle fetch, phir rebase ya merge, phir push. Force sirf personal branch pe, lease ke saath. Base aksar `main` hoti hai. Head aapka `feature/menu` hai. Diff aksar three-dot hota hai: merge-base se head tak, base ki purani history dobara dikhaye bina. Ek topic, ek branch, ek request. Do topics ek galat hissa poori request ko rok dete hain.
+`git push -u origin feature/menu` pehli baar remote branch bana kar upstream set karta hai taaki agli baar sirf `git push` kaafi ho. Agar kisi aur ne pehle push kar diya ho to aapka push reject ho jaata hai—pehle fetch karein, rebase ya merge karein, aur phir push karein (force-push sirf personal branch par aur `--force-with-lease` ke saath karein). PR aksar `main` par jaata hai aur three-dot diff dikhata hai taaki `main` ki purani history ke bajay sirf feature ka kaam dikhe; ek topic ke liye ek branch aur ek hi PR rakhein.
 
 ### Insaan, check, aur protection
 
-Description batati hai problem kya thi, kya badla, aur test kaise hua. Woh host pe rehti hai. Commit message use replace nahi karti. Reviewer line pe comment karta hai. Aap naya commit push karte ho. Purana comment outdated ho sakta hai. Host yeh track karta hai. `git commit` comment ko resolved nahi karta. Approval ek insaan ka haan hai. Kitni approvals chahiye, yeh policy hai. Koi universal number nahi. Author khud approve kare ya na kare, yeh bhi policy hai. Line galat ho sakti hai. Blocking ka matlab merge nahi hona chahiye jab tak woh line theek na ho.
+PR description batati hai ki problem kya thi, kya badla, aur test kaise hua—yeh host par rehti hai aur commit message ki jagah nahi leti. Reviewer kisi line par comment karta hai to naya commit push karne par purana comment outdated ho sakta hai, par `git commit` khud comment resolve nahi karta. Approval kisi insaan ki taraf se yes hota hai, aur kitne approvals chahiye yeh team ki policy par depend karta hai.
 
-CI ka matlab hai har push ya request pe ek script chalna. Green ka matlab script pass hui. Yeh product sahi hone ka proof nahi, sirf itna ki job ki commands pass ho gayi. Kamzor test bhi green ho sakta hai. Review phir bhi chahiye. Branch protection host ki setting hai. Woh `main` pe seedha push, force push, aur merge button ko tab tak rok sakti hai jab tak approval aur checks na hon. Local commit phir bhi ban sakta hai. Push reject hoga. Protection ko `--force` se todne ki koshish mat karo. Sample workflow sirf `echo demo` chalata hai. Yeh site us job ko start nahi karti.
+CI har push ya PR update par automated script chalata hai. Green check ka matlab sirf itna hai ki job ki commands pass ho gayin, yeh product ke bug-free hone ka saboot nahi hai—isliye human review phir bhi zaroori hai. Branch protection host ki setting hai jo `main` par direct push, force push, aur merge ko tab tak rokti hai jab tak approvals aur checks poore na hon (local commit ban sakta hai par push reject hoga). Protection ko `--force` se todne ki koshish na karein; sample workflow sirf `echo demo` chalata hai aur is page par yeh job start nahi hoti.
 
 ### Teen styles aur agli branch
 
-Host ka button teen styles de sakta hai. Merge commit wahi Git merge hai, do parents ke saath. Feature ki alag line dikhti hai. Squash saari request commits ko ek nayi commit mein jod kar base pe rakhta hai. Feature ki chhoti ids base pe nahi aati. Rebase merge feature commits ko base ki tip pe replay karta hai, nayi ids ke saath, bina merge commit ke. Teenon ka file result aksar same hota hai. History ka shape alag hota hai. Team ek style choose karti hai.
+Host ka merge button teen styles deta hai jinmein files aksar same rehti hain par history alag banti hai: *merge commit* do parents wala commit banata hai jisme feature line dikhti rehti hai; *squash* PR ki saari commits ko jod kar `main` par ek naya commit likhta hai (purani feature IDs nahi aatin); aur *rebase merge* feature commits ko naye IDs ke saath `main` ki tip par replay karta hai, bina merge commit ke.
 
-Squash ke baad local feature ko base se fast-forward nahi kiya ja sakta, kyunki uski commits base pe nahi hain. Branch delete kar do. Usi branch pe aur kaam duplicate commits la sakta hai. Nayi branch updated base se nikalo. Rebase merge ke baad bhi ids alag hoti hain, isliye local branch ko reset ya delete karo. Merge commit style mein local branch aksar `-d` se delete ho jaati hai. Style isliye zaroori hai kyunki agli branch kaise banegi, yeh style pe depend karta hai.
+Squash ya rebase merge ke baad aapki local feature branch ki commit IDs `main` par nahi hotin, isliye usi purani branch par aur kaam karne se duplicate commits aa sakte hain—behtar hai use delete karein aur updated `main` se nayi branch banayein. Merge commit style mein local branch `-d` se aasani se delete ho jaati hai.
 
-Request body mein token, password, ya private URL mat daalna. Description logs ki tarah reh jaati hai. Edit purani email copy hamesha nahi mitati. Draft flag kehta hai ki abhi merge mat karo. Woh bhi host ka flag hai, Git ka nahi. Merge ke baad `git fetch` karo, local `main` ko update karo, purani feature delete karo, aur agla kaam nayi branch pe shuru karo. Review changes maange to wahi branch pe commit karke push karo. Nayi request tab kholo jab topic hi badal jaaye.
-
-GitHub ke bina objects phir bhi Git mein rehte hain. Patch mail se bheja ja sakta hai, `git format-patch` aur `git am`, lekin comment thread aur checks nahi milte. GitLab is record ko merge request kehta hai. Bitbucket pull request kehta hai. `gh` GitHub CLI hai. Doosre host ki apni CLI hoti hai. Idea CLI se bandha nahi.
+PR body mein kabhi token, password, ya private URL na daalein kyunki edit karne se bhi purane emails ya logs nahi mitte. Kaam adhoora ho to draft PR use karein, aur merge ke baad `git fetch` kar ke local `main` update karein, purani feature branch hatayein, aur nayi branch `main` se shuru karein. GitLab ise merge request kehta hai, par concept har host par ek hi hai.
 
 | | Merge commit | Squash | Rebase merge |
 | --- | --- | --- | --- |

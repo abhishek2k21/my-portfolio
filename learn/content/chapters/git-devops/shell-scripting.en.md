@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-A short script still hands `rm` or `cp` the wrong target when a variable is empty or a space splits it. Without strict mode the next line keeps running and the first failure stays hidden. An interviewer asks about `set -euo pipefail`, quotes, and the exit status. Where you'll see this in a real job is when a deploy script deletes quietly on an empty path. This chapter is how to run that text file safely.
+Even a short shell script can hand `rm` or `cp` the wrong target when a variable is empty or contains a space that splits into two arguments. Without strict mode, the script keeps running past a failed command and hides the root cause. Interviewers ask about `set -euo pipefail`, quoting, and exit statuses. In production, an unquoted empty variable in a deploy script can silently wipe the wrong path—this chapter teaches you how to run shell scripts safely.
 
 ## Definition
 
-A shell script is a text file that the shell runs line by line. The first line can be a shebang, such as `#!/usr/bin/env bash`. From that line the kernel knows to read the file with bash. Every command leaves an exit status. `0` is success. Non-zero is failure. `set -euo pipefail` turns on three separate stop rules together. Quotes keep a variable as one argument.
+A *shell script* is a plain text file executed line by line by a shell. Starting the first line with a *shebang* like `#!/usr/bin/env bash` tells the kernel which interpreter to launch, and every command exits with a status code (`0` for success, non-zero for failure). Enabling `set -euo pipefail` activates three strict safety checks, while double quotes keep a variable's value together as a single argument.
 
-A tiny example: after `name="dal fry"`, `echo $name` can become two arguments. `echo "$name"` is one argument. A file name with a space reaches the wrong `cp` through that split.
+For example, after `name="dal fry"`, unquoted `echo $name` splits into two arguments, whereas `echo "$name"` stays one—preventing filenames with spaces from breaking `cp`.
 
 ## How it works
 
 ### Shebang and strict mode
 
-The shebang must be the very first line of the file, with no space before it. Otherwise the kernel does not treat it as a shebang. `env bash` finds bash on PATH, so it breaks less often than a hard-coded path. `#!/bin/sh` is dash on many systems, not bash. Arrays and `[[ ]]` are safe when the interpreter is bash. The extension `.sh` is for a person. The kernel does not look at the extension. `chmod +x` is required when you run `./script.sh`. `bash script.sh` calls the interpreter directly, so `x` is not required in that case.
+The shebang must sit on line 1 with no leading spaces or blank lines above it, or the kernel ignores it. Using `#!/usr/bin/env bash` locates `bash` via `PATH` (more portable than a fixed path), whereas `#!/bin/sh` points to `dash` on many Linux systems and lacks `bash` features like arrays and `[[ ]]`. The `.sh` extension is only for humans; run `./script.sh` with `chmod +x`, or invoke `bash script.sh` directly.
 
-`set -e` stops on a non-zero status. Without `-e` the next line runs and you do not learn that the first command failed. `set -u` turns an unset variable into an error. An empty string is set, it is only empty. Unset means the variable was never created. `set -o pipefail` treats the pipeline as failed when any part fails, not only the last command. `false | true` is success without pipefail, because `true` is success. With pipefail the pipeline fails. Writing all three as `set -euo pipefail` is a common habit.
+Strict mode combines three flags: `set -e` exits on a non-zero status so failures don't cascade silently; `set -u` treats unset variables as errors (distinguishing an empty string `""` from an undefined variable); and `set -o pipefail` fails a pipeline if *any* stage fails rather than only the last (`false | true` exits `0` without `pipefail`, and `1` with it).
 
-`set -e` does not stop on every failure. Failure inside the condition of `if`, `while`, or `until` is expected. In `cmd1 && cmd2`, a failure of `cmd1` does not end the script, because `&&` is handling that failure. Do not say in an interview that `-e` always exits on every error. Inside a pipe, `-e` without pipefail looks at the last command. Keep both flags. The two sides of a pipe can be separate processes. An assignment inside a loop can vanish after a pipe, because it happens in a subshell.
+Note that `set -e` does not abort inside `if`, `while`, or `until` conditions or on the left side of `&&` (since those test for failure intentionally). Also remember that pipes run each side in a subshell, so variable assignments inside a piped loop vanish when the pipe finishes.
 
 ### Quotes, arguments, and status
 
-Always write `"$var"` unless you mean to split. Inside single quotes `$name` does not expand. That is useful when a dollar sign should stay text. A glob can also apply to an unquoted value. `"$name_file"` looks up a variable named `name_file`. `"${name}_file"` joins `_file` after the value of `name`. `${1:-demo}` uses `demo` when the first argument is unset or empty. `${1-demo}` defaults only when it is unset, not when the string is empty.
+Always quote variables as `"$var"` unless you intentionally want word splitting and globbing; use single quotes when `$name` must stay literal text. Use braces like `"${name}_file"` so Bash doesn't look for a variable named `name_file`, and use `${1:-demo}` to fall back to `demo` when `$1` is unset or empty (whereas `${1-demo}` only falls back when unset).
 
-`$0` is the path of the script. `$1` is the first argument. `$#` is the count. `"$@"` passes every argument with its boundaries. `"$*"` joins them into one string. In a wrapper, write `tool "$@"`. `shift` removes the first argument. A wrong shift turns data into a flag. Write usage on stderr, `echo ... >&2`, and `exit 2`. `2` is the convention for bad usage. `0` is success, and `1` is a general failure. Save `$?` at once, `status=$?`, because the next command overwrites it. After `echo`, `$?` is often `0`.
+Special variables track arguments and status: `$0` is the script path, `$1` is the first argument, `$#` is the argument count, `"$@"` preserves each argument's boundaries (always use `tool "$@"` in wrappers), and `"$*"` joins them into one string. Use `shift` carefully, print usage errors to stderr (`echo ... >&2`) with `exit 2`, and capture `$?` immediately (`status=$?`) before the next command like `echo` overwrites it.
 
-`[[ -z "$name" ]]` is true when the string is empty. `-n` is non-empty, `-f` is a file, and `-d` is a directory. `[[ ]]` is a bash builtin. `[` is a command and needs spaces inside it. `>` truncates a file. `>>` appends. `2>&1` sends stderr where stdout is going now. Order matters: point stdout at the file first, then `2>&1`. Do not run `cp` or `rm` on an empty destination. Write a guard such as `[[ -n "$dest" ]]`, then the command.
+For tests, `[[ -z "$name" ]]` checks empty strings (`-n` non-empty, `-f` file, `-d` directory) using Bash's safer `[[ ]]` builtin. Redirections follow order: `> file 2>&1` sends stdout to the file first and then points stderr there too (`>>` appends). Always guard destructive commands with `[[ -n "$dest" ]]` before running `cp` or `rm`.
 
 ### The loop
 
-`for file in *.txt; do echo "$file"; done` walks the matches. The quotes belong on the echo. The glob in the `for` list is unquoted because you want the expansion. If no txt file exists, bash by default loops once on the literal `*.txt`. `shopt -s nullglob` turns an empty match into an empty list. On a long tree, use `find`. `while IFS= read -r line; do ...; done < file` reads line by line and keeps a leading space. Feeding `while` from a pipe can create a subshell, so a count inside the loop shows as zero outside. The redirect `< file` does not have that bug. Avoid `ls | while read`.
+`for file in *.txt; do echo "$file"; done` lets the unquoted glob expand while quoting `"$file"` inside the loop (`shopt -s nullglob` avoids looping over literal `*.txt` when no files match, and `find` handles deep trees). To read lines cleanly without subshell variable bugs or losing leading spaces, use `while IFS= read -r line; do ...; done < file` instead of piping `ls | while read`.
 
-A function is `name() { ... }`. Without the `local` keyword a variable stays global. The status of a function is its last command. `return` gives a number, not text. Echo text on stdout and debug on stderr. Keep this order: shebang, strict mode, argument check, then the real work. At the end the status of the last command becomes the status of the script, unless you write `exit 0`.
+Functions use `name() { ... }`—declare variables with `local` so they don't leak globally, and note that `return` passes a numeric status while text output goes to stdout. Structure scripts cleanly: shebang, strict mode, argument validation, then main logic.
 
 | | `"$var"` | Unquoted `$var` |
 | --- | --- | --- |

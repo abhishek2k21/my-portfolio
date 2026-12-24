@@ -10,37 +10,35 @@ template: concept
 
 ## Why it matters
 
-Action star aur Resource star ek saath de doge to delete aur data dono khul jaate hain. Access key file mein ho to git use pakad leti hai. Asli job mein policy sirf woh action allow karti hai jo kaam ke liye chahiye. Interviewer least privilege, user, aur role poochta hai. Yeh chapter woh permission sikhata hai. Sample mein user ARN nahi hai, kyunki ARN account ke andar banta hai. Root roz nahi chalta. Yeh page AWS call nahi karti.
+Agar aap `"Action": "*"` aur `"Resource": "*"` ek saath de do, to data delete karne se lekar poore account par control tak sab khul jaata hai—aur agar access key Git mein commit ho jaaye to woh leak ho jaati hai. Real projects mein IAM policy sirf wahi actions allow karti hai jo kaam ke liye zaroori hon. Interviewer aksar least privilege, IAM user vs role, aur root account security ke baare mein poochta hai.
 
 ## Definition
 
-IAM, yaani Identity and Access Management, woh service hai jo decide karti hai kaun sa principal kaun si API action kis resource pe call kar sakta hai. English mein principal kaun hai, action kya hai, aur resource kaun si cheez hai. Allow ka matlab yeh call ho sakti hai. Deny ka matlab nahi.
+**IAM (Identity and Access Management)** AWS ki woh service hai jo decide karti hai ki kaun (principal) kis resource par kaun si API action chala sakta hai. Explicit `Allow` call ko permit karta hai (jab tak koi explicit `Deny` na ho), aur jo action explicitly allowed nahi hai woh by default deny rehti hai.
 
-Chhota example sirf `s3:ListAllMyBuckets` allow karta hai, `Resource` `*` pe. Yeh list action account-wide hoti hai. Object read allow nahi hai. `GetObject` is file mein nahi hai. Account id is file mein nahi hai, isliye sample mein user ARN bhi nahi hai. Yeh identity policy ka shape hai.
+Neeche diye gaye chhote example mein sirf `s3:ListAllMyBuckets` ko `Resource: "*"` par allow kiya gaya hai. Yeh list call account-wide hoti hai, isliye `s3:GetObject` jaise object reads abhi bhi blocked hain. Account ID aur user ARN is sample JSON mein jaan-boojh kar nahi rakhe gaye hain.
 
 ## How it works
 
-### Teen shabd: kaun, kya, kis pe
+### Teen sawaal: kaun, kya, aur kis resource par
 
-Policy statement principal, action, aur resource ko jodti hai. Is JSON mein `Effect` `Allow` hai aur `Action` ek hi string hai. Action ko star kar doge to bahut si calls khul jayengi. Principal is JSON mein nahi hai, kyunki yeh identity policy hai jo user ya role pe attach hoti hai. Resource policy, jaise S3 bucket policy, principal andar likhti hai. Dono ko mix mat karna. Docs [IAM introduction](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) pe naam check karo.
+Har IAM policy statement ek principal, action, aur resource ko jodti hai. Yahan `Effect` `Allow` hai aur `Action` mein sirf ek string hai; agar ise `*` kar doge to saari S3 calls khul jayengi. Kyunki yeh ek **identity policy** hai jo seedha user ya role par attach hoti hai, isliye isme `Principal` field nahi hota—jabki **resource policy** (jaise S3 bucket policy) mein `Principal` andar likha jaata hai. Policy types aap [IAM introduction docs](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) mein dekh sakte ho.
 
-Least privilege ka matlab hai sirf woh action do jo kaam ke liye chahiye. List buckets ke liye `s3:ListAllMyBuckets` kaafi hai. `GetObject` mat jodna jab tak object padhna zaroori na ho. Admin policy, Action star aur Resource star, seekhne ke liye mat banwana. Woh bill, delete, aur data sab khol deti hai. Demo user ko chhoti policy do.
+**Least privilege** ka matlab hai sirf utni hi permission dena jitni kaam ke liye zaroori ho. Buckets list karne ke liye `s3:ListAllMyBuckets` kaafi hai; jab tak object padhna zaroori na ho `GetObject` mat jodo, aur practice ke liye kabhi `*:*` admin policy mat banao.
 
-### Resource star yahan admin nahi hai
+### Resource `*` yahan full S3 admin kyun nahi hai
 
-`s3:ListAllMyBuckets` `Resource` `*` maangta hai kyunki woh kisi ek bucket ka nahi, account ke buckets ki list hai. Star yahan poora S3 admin nahi hai. Action limited hai. Policies ka page [access policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html) hai. Agar star dekh kar ghabrao to Action array padho. Usme ek string hai. `GetObject`, `PutObject`, aur `DeleteBucket` nahi hain. `Sid` `ListBucketsOnly` wahi baat kehta hai. Naam jhoot nahi bolna chahiye.
+`s3:ListAllMyBuckets` ko `Resource: "*"` isliye chahiye kyunki yeh kisi ek bucket ka nahi, balki account ke saare buckets ki list maangta hai. Lekin `Action` array mein sirf `s3:ListAllMyBuckets` hai, isliye `GetObject`, `PutObject`, aur `DeleteBucket` abhi bhi blocked hain. `Sid` ko `ListBucketsOnly` rakhne se policy padhne wale ko turant samajh aa jaata hai ki yeh policy kya karti hai; policy behavior aap [access policies guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html) aur IAM Policy Simulator se verify kar sakte ho.
 
-Example output allowed action ka naam likhta hai aur `GetObject absent` likhta hai. Yeh simulator ka live result nahi hai. Jab policy simulator chalao tab apne user se test karna. Yahan koi user nahi hai.
+### User ARNs aur temporary credentials
 
-### User ARN account mein banta hai
+User ya role ARN mein 12-digit account ID hoti hai, isliye sample mein koi fake ARN nahi diya gaya hai. Jab aap apne account mein IAM user banao, to access key ko password manager mein safe rakho aur kabhi Git mein commit mat karo.
 
-User ya role ka ARN account id ke bina poora nahi banta. Isliye sample mein user ka naam fake account ke saath nahi likha. Aap apne account mein user banaoge aur policy attach karoge. Woh id yahan paste mat karna. Access key ko policy file mein mat likhna. Key secret hai. IAM user banane ke baad key sirf ek baar dikhti hai. Use password manager mein rakho, git mein nahi. Sample mein `AccessKey` field hai hi nahi.
+Insaanon (console ya CLI chalane) ke liye IAM users hote hain, jabki EC2 ya Lambda jaisi services ko hamesha **IAM role** dena chahiye. Role temporary credentials deta hai jo automatically rotate hote hain, isliye server par long-lived keys nahi chhodni padti. Teams ke liye har user par alag policy chipkaane ki jagah IAM groups use karo.
 
-Insaan ke liye IAM user hota hai. EC2 ya Lambda ke liye role temporary credentials deta hai. Lambi access key machine pe chipkana buri aadat hai. Sample policy role pe bhi lag sakti hai. Group se aap ek policy kai users pe laga sakte ho. Har user pe alag copy mat rakho, warna update bhool jaate ho. Yeh organization ka idea hai, kisi company ka private chart nahi.
+### Root account roz ke kaam se door rakho
 
-### Root roz ke kaam se door
-
-Root user poore account ka malik hota hai. Use roz ke deploy ke liye mat use karo. MFA laga ke use alag rakho. Roz ka kaam chhote user ya role se karo. Root password is lesson mein nahi hai. MFA ka matlab hai password ke saath ek aur factor, jaise ek app code. Sample JSON MFA enable nahi karta. Woh console ka alag step hai. Yahan se koi user create nahi hota.
+Root user poore AWS account ka malik hota hai, isliye use roz ke deployments ya CLI kaam ke liye bilkul use mat karo. Root par MFA on karke use safe rakho aur daily kaam ke liye ek scoped IAM user ya role use karo.
 
 | | IAM user | IAM role |
 | --- | --- | --- |
@@ -54,9 +52,7 @@ Machine ke liye role choose karo, kyunki temporary credentials lambi access key 
 
 ### Baad mein kya jodoge
 
-Agar object padhna ho to alag statement mein `s3:GetObject` likho, resource ko us bucket ke ARN pe tight karo. List wali statement ko mat khol dena. Bucket naam placeholder rahe jab tak aapka bucket na ho. `Version` `2012-10-17` policy language ki date hai. Condition is sample mein nahi hai. Account id, password, aur asli bucket name file mein nahi hain.
-
-Policy simulator tab chalana jab apna user ho. Yahan koi user nahi hai, isliye example output live allow nahi dikhata. Group ek policy ko kai logon pe lagata hai. Har user pe alag JSON copy rakhoge to ek update chhoot jayega. Machine pe lambi key ki jagah role lagao. Key rotate karna bhoolna common leak hai. Root ko MFA ke saath alag rakho, roz ke CLI se nahi.
+Agar baad mein objects padhne ki zaroorat pade, to list statement ko kholne ki jagah ek alag statement mein `s3:GetObject` likho aur `Resource` ko us specific bucket ke ARN (`arn:aws:s3:::your-bucket/*`) tak limit rakho. `Version` `2012-10-17` IAM policy language ka version batata hai, aur account IDs ya real bucket names template se bahar hi rakhe jaate hain.
 
 ## Example
 

@@ -10,33 +10,27 @@ template: concept
 
 ## Why it matters
 
-Do networks ka range overlap ho to baad mein unhe jodna mushkil hota hai, aur SSH ko `0.0.0.0/0` de doge to poori internet try kar sakti hai. Asli job mein database private subnet mein rehta hai, web sirf tab public hota hai jab bahar se traffic chahiye. Interviewer CIDR, subnet, aur security group poochta hai. Yeh chapter woh private network sikhata hai. Is sample mein subnet id nahi hai, kyunki woh account ke andar banti hai. Yeh page AWS call nahi karti.
+Agar do VPCs ke CIDR ranges overlap kar jayein to baad mein unhe connect (peer) karna mushkil ho jaata hai, aur SSH (`22`) ko `0.0.0.0/0` par kholne se poora internet aapke server par brute-force kar sakta hai. Production mein databases private subnets mein rehte hain aur sirf load balancers ya web tier public subnets mein hote hain. Interviewer aksar CIDR, public vs private subnets, aur security groups ke baare mein poochta hai.
 
 ## Definition
 
-VPC, yaani Virtual Private Cloud, woh private network hai jo aap AWS ke andar define karte ho. English mein isse VPC kehte hain. Uske andar subnets hote hain, alag address ranges. CIDR ek range likhne ka tarika hai. Sample `10.0.0.0/16` private address ka example hai.
+**VPC (Virtual Private Cloud)** AWS ke andar aapka logically isolated private network hai. Ek VPC ke andar aap chhote IP address ranges banate ho jinhe **subnets** kehte hain, aur inhe **CIDR** notation (jaise private block `10.0.0.0/16`) mein likha jaata hai.
 
-Chhota example sirf VPC ka CIDR aur naam `demo-vpc` rakhta hai. Subnet id, security group id, aur account id is JSON mein nahi hain. Yeh kisi company ka asal network nahi hai. Create ke baad VPC id `vpc-` se shuru hoti hai aur woh account ke andar banti hai.
+Neeche diye gaye sample request mein sirf `CidrBlock` (`10.0.0.0/16`) aur placeholder `Name` tag (`demo-vpc`) diya gaya hai. Account mein banne wali IDs (`vpc-...`, `subnet-...`, `sg-...`) is JSON mein shamil nahi hain.
 
 ## How it works
 
 ### CIDR ek range hai
 
-`10.0.0.0/16` private block hai jo docs aur courses mein example ki tarah chalta hai. Aap apne VPC ka range alag rakh sakte ho. Yahan se koi network create nahi hota. Do VPC ka range overlap ho to baad mein unhe jodna mushkil hota hai. Isliye example ko copy karke do projects mein same mat chhod dena jab tak jaan boojh kar na chaho. Pehle ek VPC seekho. Docs [What is Amazon VPC](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html) pe field naam check karo.
-
-Tag ka `ResourceType` `vpc` hai, instance nahi. Galat type se tag lagta nahi. Yeh chhoti galti hai. Naam `demo-vpc` placeholder hai. JSON strict hai. Trailing comma mat chhodna.
+`10.0.0.0/16` ek standard private IPv4 block hai jisme 65,536 addresses milte hain. Agar aap do VPCs ko baad mein peer karne ka plan rakhte ho, to shuruat se hi alag, non-overlapping CIDR ranges rakho. Dhyaan rakho ki `ResourceType` `vpc` set hai taaki `Name` tag VPC par lage, aur JSON mein trailing comma na ho. Saare API fields aap [What is Amazon VPC](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html) mein dekh sakte ho.
 
 ### Public subnet aur private subnet
 
-Subnet VPC ka tukda hai. Public subnet ki route table mein internet gateway ki taraf route hota hai. Private subnet mein woh route nahi hota. Database ko private mein rakho. Web ko public mein sirf tab rakho jab sach mein bahar se traffic chahiye. Sample JSON subnet create nahi karta. Sirf VPC ka CIDR hai. Subnet id `subnet-` se shuru hoti hai aur account ke andar banti hai, isliye sample mein koi placeholder id nahi hai.
-
-Internet gateway VPC ko internet se jodta hai. Bina route ke gateway akela kaam nahi karta. Private subnet mein yeh route mat daalna. Sample JSON gateway create nahi karta, taaki pehle CIDR clear ho. NAT gateway private subnet ko bahar nikalne deta hai bina andar aane diye. Uske paise lagte hain. Yeh page NAT start nahi karti aur koi price number live tariff ki tarah nahi deti. Cost docs se padhna.
+Subnet VPC ke andar ek chhota CIDR hissa hota hai (usually ek Availability Zone mein). **Public subnet** ki route table mein `0.0.0.0/0` ka route **Internet Gateway (IGW)** ki taraf hota hai, jabki **private subnet** mein IGW ka direct route nahi hota. Databases ko hamesha private subnet mein rakho aur sirf internet-facing entry points (jaise load balancers) ko public subnet mein daalo; agar private subnet ko updates ke liye outbound internet chahiye, to public subnet mein ek billable **NAT Gateway** lagaya jaata hai.
 
 ### Security group aur network ACL
 
-Security group ek virtual firewall hai jo instance ya database pe lagta hai. Aap kehte ho kaun sa port, kis source se. Source ko `0.0.0.0/0` mat do jab tak poori internet chahiye na ho. SSH ko duniya ke liye kholna common galti hai. Is chapter ki JSON mein security group nahi hai. Group id `sg-` se shuru hoti hai. Use invent karna account id invent karne jaisa hai. Jab banao, apni id use karna, yahan paste nahi.
-
-Network ACL subnet pe ek aur filter hai. Beginner pehle security group seekhe, kyunki woh zyada use hota hai. Network ACL stateless hota hai, matlab return traffic alag se allow karna pad sakta hai. Yeh detail yahin poori nahi. Sample mein network ACL id nahi hai. Default ACL ko chhedne se pehle route table samajh lo. Galat rule poore subnet ko band kar deta hai. Practice VPC ko demo naam do.
+**Security group** ek stateful virtual firewall hai jo instance ya database par lagta hai—aap port aur source CIDR ke hisaab se allow rules likhte ho (SSH ya database ke liye kabhi `0.0.0.0/0` mat do), aur return traffic apne aap allow ho jaata hai. **Network ACL (NACL)** subnet level par ek stateless filter hai jahan inbound aur outbound dono rules alag se likhne padte hain; rozmarra ke port rules ke liye pehle security groups seekho aur default NACL ko bina samjhe mat chhedo.
 
 | | Security group | Network ACL |
 | --- | --- | --- |
@@ -50,9 +44,7 @@ Pehle security group choose karo, kyunki roz ka port rule usi pe likha jaata hai
 
 ### Jo ids gayab hain
 
-Create hone ke baad VPC id aati hai. Sample use predict nahi karta. Example output mein sirf CIDR accepted hai. Jab aapki id aaye, use is lesson mein mat likhna. Agle steps aap khud likhoge jab account ho: do subnets, ek route table, ek security group jo sirf app port khole. SSH ko duniya ke liye mat kholna. Ids yahan se mat uthao. Account id is file mein nahi hai.
-
-Route table bina gateway ke private rehti hai. Public subnet mein sirf woh route daalo jo bahar se traffic sach mein maangta hai. Database ka security group sirf app ke private address se port khole, poori internet se nahi. Practice VPC ko demo naam do, taaki baad mein delete karte waqt real network se mix na ho. Overlap wale do CIDR ko jodna mushkil hota hai, isliye doosra project naya range le. Account id is file mein nahi hai.
+AWS mein network create karne par VPC ID (`vpc-...`) milti hai, jiske baad aap subnets, route tables, aur sirf zaroori app ports kholne wale security groups banate ho. Production setups mein high availability ke liye kam se kam do alag Availability Zones mein public aur private subnets banaye jaate hain. Yeh sample sirf VPC CIDR par rukta hai taaki core network boundary clear rahe.
 
 ## Example
 

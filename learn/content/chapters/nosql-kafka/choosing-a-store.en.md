@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-One order holds a balance, a menu, a session, and events. Put all four in one database and either the join hurts or reading again breaks. Different questions want different shapes. An interviewer does not ask for four stores because you named four facts. They ask which fact is direct with which command. Where you'll see this in a real job, the bill comes from a table, the screen from a document, login from a key, and the paid event from a log.
+A single order touches a balance, a menu, a session, and events. Forcing all four into one database means either complex joins slow you down or replaying events breaks. Different access patterns need different shapes. An interviewer does not ask for four stores just because you memorized four names—they ask which fact maps cleanly to which command. In production, the bill comes from a table, the screen from a document, login from a key, and the `paid` event from a log.
 
 ## Definition
 
-Choosing a store means writing the command for the daily question first, and the product name after. A balance update is a row. A menu is a JSON document. A session is a key. Events are an append-only log. In English this choice is a data model choice. One id, such as `o1`, can appear in several shapes. There should be one source.
+Choosing a store means writing the command for your daily question first, and picking the product name second. In data modeling, a balance update belongs in a row, a menu in a JSON document, a session in a key, and events in an append-only log. Even if one ID like `o1` appears across several shapes, there should be only one source of truth for each fact.
 
-A small example: `SELECT balance FROM accounts WHERE id = 7` is the bill. `findOne` is the menu. `GET session:s1` is login. The consumer reads `paid`.
+For example, `SELECT balance FROM accounts WHERE id = 7` fetches the bill, `findOne` loads the menu, `GET session:s1` checks login, and a consumer reads `paid`.
 
 ## How it works
 
 ### Four questions
 
-A balance must not be wrong. If two updates lose one of them, the money is wrong. A table and a transaction are what save it. A Redis key is loss here, because eviction can delete the copy. A shared balance on a document also risks a lost update. So the balance stays in a relational table.
+A balance must never be wrong—if two concurrent updates overwrite each other, the money is off. A relational table with transactions protects that invariant. Keeping a balance in a Redis key is risky because eviction can drop it, and a shared balance inside a document risks lost updates, so the balance stays in a relational table.
 
-A menu asks for a name and prices together on one screen. `findOne` returns that document. In a table the same menu can become several joins. A document fits when the menu is small and belongs to this restaurant. If the city is shared, point at it with an id. That is the rule from the earlier chapter.
+A menu needs its item names and prices together on one screen, which `findOne` returns in a single document read instead of scattering across multiple table joins. A document fits well when the menu is compact and belongs to that restaurant; if data like a city is shared across records, reference it by ID as covered in the earlier chapter.
 
-A session asks for one user id from one key. `GET session:s1` is direct. Keep it in a table and every request reads a row with a short life. Put `EX` on the key and the session dies by itself.
+A session only needs a user ID for a given key, making `GET session:s1` direct. Storing short-lived sessions in a table forces every request to query a row, whereas setting `EX` on a Redis key lets the session expire automatically.
 
-Events have to be read again. Billing and analytics both want `paid`. `LPOP` gives it to one and deletes it. A topic keeps the message when you read it. So events live in a log.
+Events often need to be read by more than one consumer—both billing and analytics want `paid`. `LPOP` hands a message to one reader and deletes it, whereas a topic keeps the message after reading, so events belong in a log.
 
 ### One id, one source
 
-`o1` can be a balance in a table and a menu in a document. Do not read the bill from both. The menu price is for the screen. The firm balance is the table. Two sources become two truths. A cache can be a copy. It is not the source. A log is a record of events, not a place for the balance.
+`o1` can have a balance in a table and a menu in a document, but you must never read the bill from both. The menu price is for display; the authoritative balance lives in the table. Having two sources creates two conflicting truths—a cache can hold a copy, never the source of truth, and a log records events rather than storing current balances.
 
-When a new feature arrives, write the question first. "Will I read this again?" If yes, it is a log. "Is this one key?" If yes, it is Redis. "Is this one screen's record?" If yes, it is a document. "Is a wrong update damage?" If yes, it is a table.
+Whenever a new feature arrives, write the question first: "Will multiple consumers read this again?" means a log; "Is this a single-key lookup?" points to Redis; "Is this one screen's self-contained record?" fits a document; and "Would a lost update cause real damage?" calls for a table.
 
 | | Table | Document | Key | Log |
 | --- | --- | --- | --- | --- |
@@ -44,9 +44,9 @@ When a new feature arrives, write the question first. "Will I read this again?" 
 | Speed or memory | The update stays right | One read | Direct | Two readers |
 | Common pitfall | Five joins for a menu | Copying the balance | A city search | Treating the log as a queue |
 
-Which one should you pick? Write a separate question for each fact. One database is not a requirement for all four.
+Which one should you pick? Write a separate question for each fact—there is no rule that one database must hold all four.
 
-A small app often needs two stores: a table and Redis. Add a document and a log when the menu gets fat or two consumers need the events. Do not open four products on day one. Each new store brings a backup, a password, and an on-call. Write the question first. If `SELECT` and `GET` are enough, stop. Cassandra arrives when many ordered rows sit under one key and you do not need a join. The next chapter is that partition key and clustering. Do not memorize the product name here until the question is a long timeline of events. A graph arrives when the daily question is who is connected to whom. A menu and a balance are not that question.
+A small app often needs just two stores: a relational table and Redis. Add a document store or a log only when menus grow complex or multiple consumers need the same events, rather than spinning up four products on day one. Every extra store adds backups, credentials, and on-call overhead. If `SELECT` and `GET` cover your needs, stop there. Cassandra enters the picture when many ordered rows sit under one key without joins (covered in the next chapter), and a graph database fits when your daily query is who connects to whom—neither of which applies to a simple menu and balance.
 
 ## Example
 

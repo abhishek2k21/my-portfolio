@@ -10,29 +10,29 @@ code: none
 
 ## Why it matters
 
-The origin can still fall over after you add a cache, if everyone misses at once. You need the pattern's name and the name of that rush. Where you'll see this in a real job: a menu list lives in the cache, and when the time limit ends many tabs ask the origin together. This lesson uses 50 callers, one miss, and 50 origin calls. With a lock the origin runs once and 49 wait. Those counts are lesson inputs you can change.
+Even after you add a cache, the origin can still fall over if every caller misses at the same time. Knowing both the caching pattern's name and the name of that thundering-herd rush is essential in system design. In a real job, a menu list often lives in the cache, and the moment its time limit expires, dozens of open tabs query the origin together. In this lesson, we model 50 callers hitting a single miss and generating 50 origin calls—whereas with a lock, the origin runs once and the other 49 callers wait. These numbers are lesson inputs that you can adjust to see how the trade-off scales.
 
 ## Definition
 
-A cache pattern says when a read and a write touch the cache. Cache-aside means the app fills the cache when a read misses. Write-through means every write updates the cache and the origin together. Write-back means the write lands on the cache first and the origin later.
+A cache pattern defines when reads and writes interact with the cache versus the origin. With cache-aside, the application populates the cache lazily when a read misses. With write-through, every write updates both the cache and the origin synchronously. With write-back, writes land on the cache first and are flushed to the origin asynchronously later.
 
-A tiny example is one miss and 50 callers. With no coordination the origin runs 50 times. With a lock one caller fills the cache and the other 49 wait. 50 minus 1 is 49 calls that the lock removes.
+Consider a simple example with one cache miss and 50 concurrent callers: without coordination, the origin runs 50 times, whereas with a lock, one caller populates the cache and the other 49 wait. That saves 49 origin calls (`50 - 1 = 49`).
 
 ## How it works
 
 ### Aside, through, and back
 
-In cache-aside the app looks at the cache first. On a miss it reads the origin and puts the value in the cache. The write goes to the origin. You then delete or update the cache as a separate step. Forget that step and the old value stays until the time limit ends. People call that time limit a TTL. TTL means the key expires by the clock, even if nobody wrote a new value. Cache-aside is the common pattern because a down cache still leaves the origin as the source of truth. The read is slower on a miss, and the answer is still the origin's answer.
+In cache-aside, the application checks the cache first. On a miss, it reads from the origin and writes the value into the cache. Updates go directly to the origin, followed by a separate step to delete or update the cache entry; if you forget that step, the stale value stays cached until its TTL (time-to-live) expires by the clock, even if no new writes occurred. Cache-aside is the most common pattern because if the cache goes down, the origin remains the source of truth—misses are slower, yet the response is always accurate.
 
-Write-through writes the cache and the origin on every save. A later read can stay on the cache, because the write already filled it. The loss is that every write is 2 places. If the origin is slow, the write is slow. A value such as a fee fits here when reads are many and writes are few, and an old fee would be wrong. The 2 is a count of places, not a count of callers.
+Write-through updates both the cache and the origin on every save, so subsequent reads hit the cache directly because the write already populated it. The trade-off is that every write hits 2 places, meaning a slow origin makes every write slow. Values like a fee or price fit write-through well when reads are frequent, writes are rare, and serving a stale value would be unacceptable. Here, 2 refers to the number of storage targets, not the number of callers.
 
-Write-back writes the cache first and sends the origin a batch later. The write returns quickly. A crash can drop that write when the cache is only in memory. A seat count or a fee does not belong on write-back. A poster count that can be a little old is the kind of value this pattern can hold. The speed is the gain. The possible loss of the write is the cost.
+Write-back writes to the cache first and flushes updates to the origin in a batch later, allowing writes to return immediately. However, a crash can lose un-flushed writes if the cache lives only in memory. Seat counts or fees do not belong on write-back; a view or poster count where slight staleness is tolerable is a much safer fit. You gain write speed at the risk of losing recent writes.
 
 ### The stampede
 
-A stampede starts when one key misses and many callers walk to the origin together. The TTL can end for everyone at the same moment, or the key can simply be absent. In this lesson 50 callers make 50 origin calls. One call would have been enough to fill the key. One caller reads the origin, and the other 49 wait for that result. The origin count then stays at 1. 50 minus 1 is 49. Those 49 are extra origin calls, and they are a lesson number. Change the callers and the gap changes. If there are 10 callers and no lock, the origin runs 10 times, and the gap against one filler is 9.
+A cache stampede happens when a single key misses and many callers rush to the origin at once, often because the TTL expired for everyone simultaneously or the key was never populated. In our lesson scenario, 50 callers trigger 50 origin calls when 1 call would have sufficed to populate the key. With coordination, one caller reads from the origin while the other 49 wait for that result, keeping the origin call count at 1 and eliminating 49 redundant calls (`50 - 1 = 49`). If you change the input to 10 callers without a lock, the origin runs 10 times and a lock saves 9 calls.
 
-Eviction, invalidation, and TTL are three different decisions. Eviction drops some old key when memory runs out. Invalidation deletes a key on purpose after a write. A TTL deletes by time. You want the write to invalidate, and you want a TTL so a forgotten key does not live forever. With only a TTL, the old value still shows in the moments after a write. With only eviction, a hot key may never leave, and an old value may never clear.
+Eviction, invalidation, and TTL are three separate mechanisms. Eviction drops older keys automatically when memory fills up, invalidation explicitly deletes a key after a write, and TTL expires keys after a set duration. Ideally, you invalidate on writes and set a TTL as a safety net so forgotten keys do not linger forever. Relying on TTL alone leaves stale values visible right after a write, while relying on eviction alone means a hot key might never be cleared.
 
 :::diagram
 title: One miss should not fan out

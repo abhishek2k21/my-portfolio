@@ -10,29 +10,29 @@ code: none
 
 ## Why it matters
 
-Cache lagane ke baad bhi origin gir sakta hai, agar sab ek saath miss karen. Pattern ka naam chahiye, aur us bheed ka naam bhi. Asli job mein menu ki list cache mein rehti hai, aur time limit khatam hote hi kai tabs origin ko saath poochte hain. Is lesson mein 50 callers hain, ek miss hai, aur 50 origin calls hain. Lock ho to origin 1 baar chalta hai aur 49 wait karte hain. Yeh counts lesson inputs hain. Inhe badla ja sakta hai.
+Cache lagane ke baad bhi origin crash ho sakta hai, agar saare callers ek saath cache miss kar dein. Isliye aapko caching pattern ka naam aur us sudden rush (stampede) ka naam dono pata hone chahiye. Real jobs mein menu ki list cache mein rehti hai, aur TTL khatam hote hi kai tabs ek saath origin ko query kar deti hain. Is lesson mein hum 50 callers ka example lete hain jo ek miss par 50 origin calls karte hain—jabki lock lagane par origin sirf 1 baar chalta hai aur baaki 49 callers wait karte hain. Yeh numbers lesson inputs hain jinhe aap badal kar dekh sakte ho.
 
 ## Definition
 
-Cache pattern yeh batata hai ki read aur write cache ko kab chhute hain. Cache-aside ka matlab yeh hai ki app miss pe cache bharta hai. Write-through ka matlab yeh hai ki har write cache aur origin dono ko update karti hai. Write-back ka matlab yeh hai ki write pehle cache pe girti hai aur origin baad mein.
+Cache pattern yeh decide karta hai ki read aur write operations cache aur origin ko kab aur kaise touch karte hain. Cache-aside mein app read miss hone par khud cache fill karta hai. Write-through mein har write cache aur origin dono ko saath update karta hai. Write-back mein write pehle cache par land hota hai aur origin ko baad mein flush kiya jaata hai.
 
-Chhota example ek miss aur 50 callers ka hai. Bina coordination origin 50 baar chalta hai. Lock ke saath ek caller cache bharta hai aur baaki 49 wait karte hain. 50 minus 1 se 49 calls hain jo lock hata deta hai.
+Ek chhota example dekho: ek cache miss aur 50 callers. Bina coordination ke origin 50 baar chalega, jabki lock lagane par sirf ek caller cache bharega aur baaki 49 wait karenge—yani lock 49 extra calls (`50 - 1 = 49`) bacha leta hai.
 
 ## How it works
 
 ### Aside, through, back
 
-Cache-aside mein app pehle cache dekhta hai. Miss pe origin padhta hai aur value cache mein daalta hai. Likhai origin pe hoti hai. Uske baad cache ko delete ya update alag step mein karna hota hai. Woh step bhool gaye to purani value tab tak rehti hai jab tak time limit khatam na ho. Us time limit ko TTL kehte hain. TTL ka matlab yeh hai ki key ghadi se expire hoti hai, chahe kisi ne nayi value likhi ho ya nahi. Cache-aside common pattern hai kyunki cache down ho to origin phir bhi sach ka source rehta hai. Miss pe read dheemi hoti hai, aur jawab origin ka hi hota hai.
+Cache-aside mein app pehle cache check karta hai. Miss hone par woh origin se padhta hai aur value ko cache mein daal deta hai. Writes seedhe origin par jaate hain, aur uske baad aapko ek alag step mein cache ko delete ya update karna hota hai; agar yeh step bhool gaye to purani value tab tak cache mein rahegi jab tak uska TTL (time-to-live) expire na ho jaaye. TTL ka matlab hai ki key clock ke hisaab se expire hoti hai, chahe kisi ne naya write kiya ho ya nahi. Cache-aside sabse common pattern hai kyunki cache down hone par bhi origin source of truth bana rehta hai—miss par read thoda slow hota hai, lekin jawab hamesha origin ka accurate data hota hai.
 
-Write-through har save pe cache aur origin dono likhta hai. Baad ki read cache pe ruk sakti hai, kyunki write ne use pehle hi bhar diya. Nuksan yeh hai ki har write 2 jagah hai. Origin slow ho to write bhi slow hoti hai. Fee jaisi value yahan fit hai jab reads bahut hon, writes kam hon, aur purani fee galat ho. Yeh 2 jagah ki ginti hai, callers ki ginti nahi.
+Write-through har save par cache aur origin dono ko update karta hai, isliye aane wali reads seedhe cache par hit hoti hain kyunki write ne use pehle hi populate kar diya hai. Iska downside yeh hai ki har write 2 jagah jaata hai, isliye agar origin slow hai to write bhi slow hoga. Fee ya price jaisi values yahan fit hoti hain jahan reads bahut zyada hon, writes kam hon, aur purani value dikhana galat hoga. Yahan 2 jagah ka count hai, callers ka nahi.
 
-Write-back pehle cache likhta hai aur origin ko batch baad mein bhejta hai. Write jaldi laut ti hai. Crash us likhai ko gira sakta hai jab cache sirf memory mein ho. Seat count ya fee write-back pe nahi honi chahiye. Poster ka count jo thoda purana chal sake, wahi value is pattern pe reh sakti hai. Speed fayda hai. Likhai ka kho jaana keemat hai.
+Write-back pehle cache mein likhta hai aur origin ko baad mein batch mein bhejta hai, jisse write turant return ho jaati hai. Lekin agar cache sirf memory mein ho aur crash ho jaaye, to woh write lose ho sakta hai. Seat count ya fee ko write-back par nahi rakhna chahiye; poster count jaisi value jismein thodi staleness chal sakti hai, is pattern par safe hai. Yahan speed fayda hai, aur crash par data loss ka risk keemat hai.
 
 ### Stampede
 
-Stampede tab shuru hota hai jab ek key miss ho aur kai callers saath origin pe jaayein. TTL sab ke liye ek hi pal khatam ho sakta hai, ya key bas gayab ho sakti hai. Is lesson mein 50 callers 50 origin calls karte hain. Key bharne ke liye 1 call kaafi thi. Ek caller origin padhta hai, aur baaki 49 us result ka wait karte hain. Tab origin count 1 pe rehta hai. 50 minus 1 se 49 banta hai. Woh 49 extra origin calls hain, aur yeh lesson number hai. Callers badlo to farq badlega. 10 callers hon aur lock na ho, to origin 10 baar chalta hai, aur ek filler ke against farq 9 hai.
+Cache stampede tab shuru hota hai jab ek key miss ho aur kai callers ek saath origin par toot padein—aksar tab jab sabke liye TTL ek hi pal expire ho ya key absent ho. Is lesson mein 50 callers 50 origin calls karte hain, jabki key fill karne ke liye sirf 1 call kaafi thi. Lock ke saath ek caller origin padhta hai aur baaki 49 us result ka wait karte hain, jisse origin call count 1 par rehta hai aur 49 extra calls (`50 - 1 = 49`) bach jaati hain. Agar aap input badal kar 10 callers kar dein bina lock ke, to origin 10 baar chalega aur lock 9 calls bachayega.
 
-Eviction, invalidation, aur TTL teen alag faisle hain. Eviction tab hoti hai jab memory khatam ho aur koi purani key nikle. Invalidation tab hoti hai jab write ke baad jaan kar key mitao. TTL waqt se mitata hai. Write ko invalidate karna chahiye, aur TTL bhi chahiye taaki bhuli hui key hamesha na rahe. Sirf TTL ho to write ke turant baad bhi purani value dikhti hai. Sirf eviction ho to garam key kabhi na nikle, aur purani value na mite.
+Eviction, invalidation, aur TTL teen alag-alag decisions hain. Eviction tab hota hai jab memory bharne par koi purani key nikali jaaye, invalidation ka matlab hai write ke baad jaan-boojh kar key delete karna, aur TTL time ke hisaab se key expire karta hai. Best practice yeh hai ki writes par invalidate karo aur TTL bhi lagao taaki koi bhooli hui key hamesha memory mein na padi rahe. Sirf TTL rakhne par write ke turant baad bhi purani value dikhti rahegi, aur sirf eviction rakhne par koi hot key kabhi clear hi nahi hogi.
 
 :::diagram
 title: One miss should not fan out

@@ -10,31 +10,31 @@ template: concept
 
 ## Why it matters
 
-Ek order mein balance, menu, session, aur events chaaron hain. Charon ko ek database mein daaloge to ya to join dukhega ya dubara padhna tootega. Sawaal alag hai to shape alag hai. Interviewer chaar facts sun kar chaar stores nahi maangta. Woh poochta hai kaun sa fact kis command se seedha hai. Asli job mein bill table se aata hai, screen document se, login key se, aur paid event log se.
+Ek hi order mein balance, menu, session, aur events chaaron cheezein aati hain. Agar aap chaaron ko ek hi database mein daal denge, to ya to joins slow ho jayenge ya events ko dubara padhna toot jayega. Alag-alag sawalon ke liye alag data shapes chahiye hoti hain. Interviewer chaar facts sun kar chaar stores nahi maangta, woh yeh dekhta hai ki kaun sa fact kis command se seedha nikalta hai. Asli kaam mein bill table se aata hai, screen ka data document se, login session key se, aur `paid` event log se.
 
 ## Definition
 
-Store chunna ka matlab hai roz wale sawal ki command pehle likhna, product ka naam baad mein. Balance update ek row hai. Menu ek JSON document hai. Session ek key hai. Events ek append-only log hain. English mein is faisle ko data model choice kehte hain. Ek id, jaise `o1`, kai shapes mein ho sakti hai. Source ek hona chahiye.
+Store chunne ka sahi tareeka hai ki roz chalne wale sawal ki command pehle likhein aur product ka naam baad mein sochein. Data modeling mein balance update ek row hai, menu ek JSON document hai, session ek key hai, aur events ek append-only log hain. Ek hi ID jaise `o1` alag-alag shapes mein ho sakti hai, par har fact ka source of truth ek hi hona chahiye.
 
-Chhota example: `SELECT balance FROM accounts WHERE id = 7` bill hai. `findOne` menu hai. `GET session:s1` login hai. Consumer `paid` padhta hai.
+Chhote example se samjhein: `SELECT balance FROM accounts WHERE id = 7` bill nikalta hai, `findOne` menu laata hai, `GET session:s1` login check karta hai, aur consumer `paid` event padhta hai.
 
 ## How it works
 
 ### Char sawaal
 
-Balance galat nahi ho sakta. Do updates ek ko kho dein to paise galat hain. Table aur transaction yahi bachate hain. Redis ki key yahan loss hai, kyunki eviction copy mita sakti hai. Document par shared balance bhi lost update ka risk hai. Isliye balance relational table mein rehta hai.
+Balance kabhi galat nahi hona chahiye—agar do updates mein se ek kho gaya to paise ka hisaab bigad jayega, isliye table aur transaction hi ise bachate hain. Redis key yahan risky hai kyunki eviction use mita sakti hai, aur document par shared balance mein bhi lost update ka khatra rehta hai, isliye balance relational table mein hi rehta hai.
 
-Menu ek screen par naam aur prices ek saath maangta hai. `findOne` woh document laata hai. Table mein yahi menu kai joins ban sakta hai. Document tab theek hai jab menu chhota ho aur isi restaurant ka ho. Shehar shared ho to id se jodo. Yeh pehle chapter ka rule hai.
+Menu ko ek screen par naam aur prices ek saath chahiye hote hain, jo `findOne` ek document mein de deta hai, jabki table mein wahi menu kai joins bana sakta hai. Document tab fit baithta hai jab menu chhota ho aur usi restaurant ka ho; agar city jaisa data shared ho to use ID se reference karein, jaisa pichhle chapter mein dekha tha.
 
-Session ek key se ek user id maangta hai. `GET session:s1` seedha hai. Ise table mein rakhoge to har request ek row padhegi jiski zindagi chhoti hai. Key par `EX` laga do to session khud marta hai.
+Session ek key se ek user ID maangta hai, jiske liye `GET session:s1` bilkul seedha hai. Ise table mein rakhenge to har request par ek chhoti-umr wali row query karni padegi, jabki Redis key par `EX` laga dene se session khud expire ho jaata hai.
 
-Events dubara padhne hote hain. Billing aur analytics dono `paid` chahte hain. `LPOP` ek ko dekar mita deta hai. Topic padhne par message rakhta hai. Isliye events log mein hain.
+Events ko aksar ek se zyada consumers ko padhna hota hai—billing aur analytics dono `paid` chahte hain. `LPOP` message ek ko dekar mita deta hai, jabki topic padhne ke baad bhi message ko rakhta hai, isliye events log mein rehte hain.
 
 ### Ek id, ek source
 
-`o1` table mein balance ho sakta hai aur document mein menu. Dono par bill mat padho. Menu ki price screen ke liye hai. Pakka balance table ka hai. Do sources do sach ban jaate hain. Cache copy ho sakti hai, source nahi. Log event ka record hai, balance ki jagah nahi.
+`o1` ka balance table mein ho sakta hai aur menu document mein, par bill dono jagah se mat padhein. Menu ki price sirf screen par dikhane ke liye hai; pakka balance table mein hi rehta hai. Do sources banane se do alag sach ban jaate hain—cache sirf ek copy ho sakti hai, source nahi, aur log events ka record hai, balance rakhne ki jagah nahi.
 
-Naya feature aaye to pehle sawaal likho. "Kya main yeh dubara padhunga?" Haan ho to log. "Kya yeh ek key hai?" Haan ho to Redis. "Kya yeh ek screen ka record hai?" Haan ho to document. "Kya galat update nuksan hai?" Haan ho to table.
+Jab bhi koi naya feature aaye, pehle apna sawal likhein: "Kya ise ek se zyada consumers dubara padhenge?" matlab log; "Kya yeh ek key lookup hai?" matlab Redis; "Kya yeh ek screen ka record hai?" matlab document; aur "Kya galat update se bada nuksan hoga?" matlab table.
 
 | | Table | Document | Key | Log |
 | --- | --- | --- | --- | --- |
@@ -44,9 +44,9 @@ Naya feature aaye to pehle sawaal likho. "Kya main yeh dubara padhunga?" Haan ho
 | Speed ya memory | Update pakka | Ek read | Seedha | Do readers |
 | Common pitfall | Menu ke liye paanch joins | Balance copy | City search | Log ko queue samajhna |
 
-Kaun sa chunoon? Har fact ka sawaal alag likho. Ek database charon ke liye majboori nahi hai.
+Kaun sa chunein? Har fact ka sawal alag likhein—ek hi database mein chaaron rakhne ki koi majboori nahi hai.
 
-Ek chhote app mein do stores kaafi hain: table aur Redis. Document aur log tab jodo jab menu mota ho ya do consumers events maangein. Chaar products day one par mat kholna. Har naya store backup, password, aur on-call laata hai. Pehle sawaal likho. Agar `SELECT` aur `GET` se kaam chalta hai to ruk jao. Cassandra tab aata hai jab ek key ke neeche bahut saari ordered rows hon aur join ki zaroorat na ho. Agle chapter mein wahi partition key aur clustering hai. Yahan uska naam mat yaad karo jab tak sawaal events ki lambi timeline na ho. Graph tab aata hai jab sawaal `kaun kis se juda hai` roz chale. Menu aur balance us sawaal mein nahi hain. Jab team naya store maange, unse command likhwao. Command na bane to store ki zaroorat nahi. Yeh ek line interview mein bhi kaam karti hai, kyunki aap product ka naam ratta nahi maarte. Sawaal likhe bina Redis ya Kafka bolna adhoora jawab hai. Pehle yeh likho: main yeh fact kaise padhunga. Phir command likho. Naam uske baad aayega. Command ke bina naam yaad rakhna interview mein kamzor padta hai, kyunki sawaal tool ka nahi, fact ka hota hai. Fact ka naam lo, phir uski command likho.
+Ek chhote app mein aksar do stores kaafi hote hain: ek relational table aur Redis. Document store ya log tabhi jodein jab menu bada ho jaaye ya do consumers ko wahi events chahiye hon; day one par chaar products kholne se har store ka backup, password, aur on-call badhta hai. Agar `SELECT` aur `GET` se kaam chal raha hai to wahin ruk jaayein. Cassandra tab aata hai jab ek key ke neeche bahut saari ordered rows hon aur joins ki zaroorat na ho (jise agle chapter mein padhenge), aur graph tab jab roz ka sawal ho ki kaun kis se juda hai—menu aur balance us sawal mein nahi aate. Jab team naya store maange to unse pehle uski command likhwa kar dekhein; agar command na bane to naye store ki zaroorat nahi hai. Interview mein bhi bina sawal likhe Redis ya Kafka bolna adhoora jawab hai—pehle yeh bataein ki fact kaise padhenge, uske baad command aur store ka naam lein.
 
 ## Example
 

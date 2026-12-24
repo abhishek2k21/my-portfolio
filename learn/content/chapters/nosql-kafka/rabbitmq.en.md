@@ -10,39 +10,39 @@ template: concept
 
 ## Why it matters
 
-Kafka leaves a message on a log, so another group can read it again. The billing `fee` belongs to one queue, and the delivery should be acknowledged after the work. If the process dies before `basicAck`, the broker can hand that message out again. An interviewer asks for the exchange, the binding, and the ack as separate ideas. Where you'll see this in a real job, a direct exchange gives the routing key `billing` to one queue, and `basicAck` acknowledges that delivery.
+Kafka keeps messages on a log so another consumer group can replay them later. By contrast, a billing message like `fee` belongs in a queue where one worker processes it and acknowledges delivery afterward—if the worker crashes before calling `basicAck`, the broker can redeliver the message to someone else. Interviewers ask you to separate exchanges, bindings, and acknowledgments, and in production a `direct` exchange routes the `billing` key to a queue while `basicAck` confirms completion.
 
 ## Definition
 
-RabbitMQ is a message broker. A producer publishes to an exchange. A binding says which routing key enters which queue. A consumer takes the message with `basicConsume`. When `autoAck` is false, a delivered message stays unacknowledged until `basicAck`. In English those names are exchange, binding, queue, and acknowledgement.
+RabbitMQ is a message broker where producers publish to an *exchange*, *bindings* route messages by routing key into *queues*, and consumers read via `basicConsume`. When `autoAck` is `false`, a delivered message stays unacknowledged until the consumer calls `basicAck`.
 
-A small example: the exchange `desk` is type `direct`. The queue `billing.q` is bound with the routing key `billing`. The body `fee` enters that queue. `basicAck(deliveryTag, false)` acknowledges that one delivery.
+For example, if a `direct` exchange `desk` has a queue `billing.q` bound with the routing key `billing`, publishing `fee` with that key routes it into `billing.q`, and `basicAck(deliveryTag, false)` acknowledges that single delivery.
 
 ## How it works
 
 ### The exchange routes, and the queue holds the message
 
-A producer does not publish with the queue name as the only address. It gives the exchange name and a routing key. `exchangeDeclare("desk", "direct")` creates the exchange `desk` with type direct. Direct means the routing key must equal the binding key. `queueDeclare("billing.q", true, false, false, null)` creates the queue. The first `true` is durable, so the queue name remains after a broker restart. The second `false` is exclusive, so the queue is not private to this connection. The third `false` is auto-delete, so the queue does not vanish the moment the last consumer leaves. `queueBind("billing.q", "desk", "billing")` writes the binding. Only the key `billing` reaches this queue.
+A producer never publishes straight to a queue by name alone; instead, it specifies an exchange and a routing key. Calling `exchangeDeclare("desk", "direct")` creates a direct exchange where the routing key must match the binding key exactly. Calling `queueDeclare("billing.q", true, false, false, null)` creates the queue: `true` makes it durable across broker restarts, the first `false` marks it non-exclusive so other connections can share it, and the second `false` disables auto-delete so it stays alive after the last consumer disconnects. `queueBind("billing.q", "desk", "billing")` links the queue so only messages with key `billing` arrive.
 
-`basicPublish("desk", "billing", null, body)` sends the body to the exchange `desk` with the key `billing`. The direct exchange looks at the bound queues. The queue whose binding key is `billing` receives the message. The key `tax` does not equal that binding, so `billing.q` does not take it. If no binding matches, the message is unroutable and is dropped by default. That is why the bind should exist before the publish. The body `fee` is the work. The key is the route. Do not treat them as one word.
+`basicPublish("desk", "billing", null, body)` sends the payload to `desk` with routing key `billing`, and the direct exchange forwards it to `billing.q`. A message published with key `tax` does not match that binding, so `billing.q` ignores it—and if no binding matches at all, the broker drops the message by default, which is why bindings must exist before publishing. Keep in mind that `fee` is the message body while `billing` is the routing key.
 
-A queue holds a message until some consumer takes it. When two consumers sit on one queue, each message goes to one of them. They do not both get a copy. That is not fanout. Fanout is an exchange's job. The queue's job is one delivery.
+A queue holds messages until a consumer claims them. If two consumers listen on the same queue, each message goes to only one of them rather than both—broadcasting copies is a fanout exchange's job, while a queue's job is single-consumer delivery.
 
 ### The message stays unacknowledged until basicAck
 
-In `basicConsume("billing.q", false, callback)` the second argument is `autoAck`. `false` means the broker does not acknowledge the delivery by itself. The message has already reached the consumer, and it still sits in the unacked set. The callback reads `delivery.getEnvelope().getDeliveryTag()`. That tag is the number of this delivery on this channel. `basicAck(deliveryTag, false)` acknowledges that tag. The second `false` turns multiple off, so every unacked message before that tag is not acknowledged together. One message, one ack.
+In `basicConsume("billing.q", false, callback)`, passing `false` for `autoAck` tells the broker not to mark messages acknowledged on delivery; even after reaching the consumer, the message remains in the broker's unacknowledged set. Inside the callback, `delivery.getEnvelope().getDeliveryTag()` reads the channel's delivery tag, and `basicAck(deliveryTag, false)` confirms that single message (passing `false` for `multiple` ensures earlier unacked tags are not acknowledged in bulk).
 
-The work runs first, and the ack runs after. If you send the ack first and the process dies after that, the broker has already removed the message and the work is left half done. Keep the ack after the work. Write the `fee`, then call `basicAck`.
+Always do the work first and send the ack afterward. If you acknowledge before processing and the worker crashes mid-job, the broker has already removed the message and the work is lost. Process `fee` first, then call `basicAck`.
 
-If the process crashes before `basicAck`, the message stays unacknowledged. When the connection closes, the broker can deliver it again. Another consumer receives the same `fee`. That is not `poll()`. Removing an item from a local queue and the broker's redelivery are different jobs. The broker still owns the message until the ack arrives.
+If the worker crashes before calling `basicAck`, the message stays unacknowledged and the broker redelivers it to another consumer once the channel closes. Unlike `poll()` popping from a local in-memory list, the broker retains ownership of the message until your ack arrives.
 
 ### Fanout, direct, and topic
 
-Fanout gives a copy to every bound queue. The routing key is ignored. One publish can give `fee` to both `billing.q` and `audit.q`, whatever the key is. Two queues are two copies. Each copy has its own ack. An ack on one queue does not remove the other copy.
+A `fanout` exchange ignores routing keys and sends a copy to every bound queue—so a single publish can deliver `fee` to both `billing.q` and `audit.q`, each with its own independent ack.
 
-Direct demands an equal key. The key `billing` goes only to queues whose binding is `billing`. `billing.fee` does not match, because of the extra word. A typo can drop the message. The billing path in this chapter uses this type, because the key is one word and one queue takes it.
+A `direct` exchange requires an exact key match: `billing` reaches queues bound with `billing`, while `billing.fee` does not match and a typo silently drops the message. Billing uses `direct` here because one exact key maps to one queue.
 
-Topic treats the binding as a pattern. `*` is one word. `#` is zero or more words. `billing.fee` matches the pattern `billing.*`. It does not match `tax.*`. This is not a Kafka topic. In Kafka a topic is the name of a log. In RabbitMQ topic is a type of exchange. The name matches, and the object does not. A wrong pattern leaves the message unroutable, the same way a wrong key does for direct.
+A `topic` exchange matches routing keys against wildcard patterns, where `*` matches one word and `#` matches zero or more words—so `billing.fee` matches `billing.*` but not `tax.*`. Despite sharing the word "topic", this is an exchange type in RabbitMQ, not a Kafka append-only log, and an unmatched pattern drops the message just like a mismatched direct key.
 
 | | Fanout | Direct | Topic |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ Topic treats the binding as a pattern. `*` is one word. `#` is zero or more word
 | Speed or memory | One publish, many copies | One copy for each matching queue | A pattern check, then a copy per match |
 | Common pitfall | Assuming the key still matters | A typo drops the message | Calling it a Kafka topic |
 
-Pick direct for billing, because the routing key `billing` equals that binding, while fanout and topic ask for an extra copy or a pattern here.
+Pick `direct` for billing because the exact routing key `billing` matches that binding, whereas `fanout` broadcasts copies and `topic` is for pattern matching.
 
 This page does not start a broker.
 

@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Keep an EC2 running for every small call and the bill continues even when no event arrives. A short timeout cuts a long call in the middle. Where you'll see this in a real job, the function runs on an event, and the role's permission stays at logs until more work is required. An interviewer asks about the handler, the timeout, and the role. This chapter teaches that function. This page does not call AWS.
+Running an EC2 instance around the clock for occasional background hooks wastes money when no events arrive, while setting a Lambda timeout too low cuts off legitimate work mid-flight. In production, a Lambda function executes in response to an event with an execution role scoped down to logs and only the specific APIs it needs. Interviewers ask about the handler, timeout, memory-to-CPU scaling, and IAM roles to test your serverless fundamentals.
 
 ## Definition
 
-Lambda is a function that runs when an event arrives. It is called serverless because you do not provision the server. AWS provides the runtime. You write the handler. The handler is the code that runs as soon as the event arrives.
+**AWS Lambda** is an event-driven, serverless compute service that runs your code without requiring you to provision or patch servers. AWS manages the underlying runtime environment, and you supply the **handler**—the entry-point function invoked whenever an event arrives.
 
-In a small example the name `demo-order-hook` is a placeholder. The runtime is `nodejs20.x`. The handler is `index.handler`, which means the file `index` and the function `handler`. Timeout `10` seconds and memory `256` MB are lesson choices, not a measured latency. A role ARN is not in this file, because it contains an account id.
+In the sample configuration below, `FunctionName` is `demo-order-hook`, `Runtime` is `nodejs20.x`, and `Handler` is `index.handler` (meaning the `handler` export inside `index.js`). `Timeout` (`10` seconds) and `MemorySize` (`256` MB) are conservative lesson defaults, and the `Role` ARN is omitted because it depends on your AWS account ID.
 
 ## How it works
 
 ### An event arrives, the handler runs
 
-The handler runs when an event arrives, such as an HTTP call or a queue message. The sample does not show the event JSON, so the function config and the event payload stay apart. The payload will be your app's later. `index.handler` is a naming habit. `index` is the file, and `handler` is the export. You can change the name, but the config and the code must match. No JS file runs here, because this chapter does not start AWS. Check field names in the [Lambda guide](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html).
+Lambda invokes your handler whenever a trigger fires—such as an API Gateway HTTP request, an SQS queue message, or an S3 event. Keeping the event payload separate from the function configuration lets the same deployment handle different triggers. As long as your exported file and function name match `Handler` (`index.handler`), AWS knows where execution starts. See the [Lambda developer guide](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html) for supported runtimes and fields.
 
-You do not SSH to the machine the way you do with EC2. You choose the runtime version, such as `nodejs20.x`. An old runtime is removed later, so keep checking the version in the docs. The sample shows one runtime name, not a guarantee date. A cold start means the first call can be slow while a new environment is created. The exact millisecond number depends on the package and runtime environment. Keep the package small.
+Unlike EC2, you never SSH into a Lambda execution environment, and AWS periodically deprecates older runtimes like `nodejs20.x`, so you should check lifecycle dates in the docs. When a new execution environment spins up for the first time, the request experiences a **cold start**; keeping your deployment package small helps reduce that initialization delay.
 
-### Timeout and memory are lesson choices
+### Timeout, memory, and idempotency
 
-Timeout `10` means the function gets no more than `10` seconds in this sample. That is short for a long job. `MemorySize` `256` MB is also a small lesson choice. On Lambda, CPU changes with memory, but an exact CPU percent is not written here. Do not turn these numbers into an average of production latency. When you run your own function, the logs show a duration. Do not write that number back onto this page as if it were a course fact.
+`Timeout: 10` caps each invocation at 10 seconds, while `MemorySize: 256` allocates 256 MB of RAM—and on AWS Lambda, vCPU power scales proportionally with memory. These sample numbers are starting bounds rather than production benchmarks; once you deploy your own function, CloudWatch Logs will report the actual billed duration.
 
-Some triggers send the event again if the function returns an error. The handler should be safe the second time. Do not charge the same order id twice. This idea is called idempotent: the same input does no harm on a second run. The sample code does not show it, only the idea. There is no payment call here. Leave the demo name as it is.
+Because asynchronous triggers and queues can deliver the same event more than once after a transient error or retry, your handler should be **idempotent**—processing the same `orderId` twice should never charge a customer twice.
 
-### The role field is absent
+### The role field and secrets
 
-Lambda needs an IAM role so it can write logs or call another API. A role ARN contains an account id. The sample leaves out the `Role` field. Create a role, then attach your own ARN, and do not copy one from here. Give the role least privilege. Basic execution for logs is enough until the function does more. Add S3 read when an object is truly required. Do not give action star.
+Every Lambda function requires an execution **IAM role** to write CloudWatch Logs or call other AWS services. Because role ARNs embed your 12-digit account ID, this sample omits `Role`; in your own account, start with basic log-writing permissions and add S3 or database access only when needed.
 
-You can keep a non-secret such as `stage=demo` in environment variables. Do not keep a token value there. The sample JSON has no `Environment` block, so even a placeholder secret does not appear. Use a secret manager or a parameter store. Do not print the whole event in logs if it holds personal data. Keep a fake id in a demo event. Do not practice with a real customer id. This page sends no event.
+Non-sensitive config such as `stage=demo` can live in environment variables, while API tokens and database passwords belong in Secrets Manager or SSM Parameter Store. Avoid logging entire raw event payloads if they may contain personal customer data.
 
 | | Lambda | EC2 |
 | --- | --- | --- |
@@ -50,9 +50,7 @@ Choose Lambda for a small event call, because you do not patch a server, and you
 
 ### Five fields, three missing
 
-The fields are `FunctionName`, `Runtime`, `Handler`, `Timeout`, and `MemorySize`. There is no role, no VPC config, and no environment. It is this small so you see the function as an event plus limits. The example output says `role absent` and calls the numbers lesson choices. There is no request id, because a request id is created at invoke time. The sample does not include one.
-
-Write a small handler first that logs an order id from the event, not a secret. Then attach a role that has only logs. Then a trigger. Put Lambda inside a VPC when it needs a private database, not on the first day. VPC config is not here. This file has no account id.
+The sample config includes `FunctionName`, `Runtime`, `Handler`, `Timeout`, and `MemorySize`, while leaving out `Role`, VPC config, and `Environment` so you can focus on the core event-and-limits model. When building for real, start with a minimal handler that logs an order ID, attach a logs-only execution role, wire up your trigger, and add VPC networking only when the function needs access to a private database.
 
 ## Example
 

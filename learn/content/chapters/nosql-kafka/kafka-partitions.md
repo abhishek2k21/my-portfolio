@@ -10,29 +10,29 @@ template: concept
 
 ## Why it matters
 
-Ek topic kai machines par likh sake, isliye uske kai ordered tukde hote hain. Sirf offset 0 kehna adhoora hai jab do tukde hon, kyunki dono ka 0 alag message hai. Order tab toot-ta hai jab ek order ki events alag tukdon par chale jaayein. Interviewer key aur partition maangta hai. Asli job mein order id ek hi partition chunti hai, taaki created hamesha paid se pehle usi list mein rahe.
+Ek topic kai machines par chal sake, isliye use kai ordered hisson mein baanta jaata hai. Jab do hisse hon to sirf "offset 0" bolna adhoora hai, kyunki har hisse ka apna offset 0 hota hai. Agar ek hi order ke events alag-alag hisson mein chale jaayein to order toot jaata hai. Interviews mein key aur partition ke baare mein poocha jaata hai, aur asli kaam mein order ID ko key banaya jaata hai taaki `created` hamesha `paid` se pehle usi partition mein rahe.
 
 ## Definition
 
-Partition topic ka ek ordered tukda hai. Har partition ka apna offset hota hai, 0 se shuru. Key record ka naam hai jisse producer partition chunta hai. Same key same partition par rehti hai. English mein tukde ko partition aur position ko offset kehte hain. Kafka ka default partitioner `String.hashCode` nahi hai. Woh key ke bytes se partition chunta hai, aur wahi key wahi partition deti hai.
+Partition ek topic ka ordered hissa hai, aur har partition ka apna offset `0` se shuru hota hai. Key record par lagaya gaya woh naam hai jisse producer partition chunta hai taaki ek hi key ke saare records ek hi partition par rahein. Kafka ka default partitioner key ke bytes ko hash karta hai (Java ke `String.hashCode` se nahi) aur wahi key hamesha usi partition par jaati hai.
 
-Chhota example: `order-12:created` aur `order-12:paid` ek hi partition par hain. `order-9:created` doosre par ho sakta hai.
+Chhote example se samjhein: `order-12:created` aur `order-12:paid` ek hi partition par rehte hain, jabki `order-9:created` doosre par ja sakta hai.
 
 ## How it works
 
 ### Do tukde, do offsets
 
-`--partitions 2` topic ko do ordered lists deta hai. Partition 0 ka pehla message offset 0 hai. Partition 1 ka pehla message bhi offset 0 hai. Address partition number aur offset dono se banta hai. Sirf offset bolna galat list khol sakta hai.
+`--partitions 2` topic ko do alag ordered lists deta hai: partition 0 ka pehla message offset `0` hota hai, aur partition 1 ka pehla message bhi offset `0` hota hai. Isliye kisi message ka poora address partition number aur offset dono se banta hai—sirf offset batane se galat list khul sakti hai.
 
-Har partition ke andar order pakka hai. Partition 0 mein jo pehle likha, woh pehle padha jaata hai. Do partitions ke beech order ka wada nahi hai. `order-12` ka `paid` aur `order-9` ka `created` alag lists mein hon to aap unhe ek global time nahi maan sakte.
+Ek partition ke andar order bilkul pakka hota hai—jo pehle likha gaya woh pehle padha jaata hai—lekin do partitions ke beech order ki koi guarantee nahi hoti. Agar `order-12` ka `paid` aur `order-9` ka `created` alag partitions par hon, to aap unka global time compare nahi kar sakte.
 
 ### Key partition chunti hai
 
-Console producer `--property parse.key=true` aur `key.separator=:` se key aur value alag karta hai. Line `order-12:created` ki key `order-12` hai aur value `created` hai. Java mein `new ProducerRecord<>("orders", "order-12", "created")` wahi kaam hai. Doosra argument key hai.
+Console producer `--property parse.key=true` aur `key.separator=:` se key aur value alag karta hai, jaise `order-12:created` mein key `order-12` hai aur value `created`. Java mein `new ProducerRecord<>("orders", "order-12", "created")` wahi kaam karta hai, jahan doosra argument key hai.
 
-Default partitioner key ke bytes ka hash leta hai aur partition count se mod karta hai. Yeh `String.hashCode` nahi hai. Java ka `hashCode` aur Kafka ka murmur2 alag numbers de sakte hain. Isliye `Math.abs(key.hashCode()) % 2` ko broker ka rule mat kaho. Rule yeh hai: same key, same partition, jab tak partition count na badle. Count badloge to purani keys naye tukde par ja sakti hain.
+Default partitioner key ke bytes ka murmur2 hash le kar partition count se mod karta hai, jo Java ke `String.hashCode` se alag number de sakta hai. Isliye `Math.abs(key.hashCode()) % 2` ko broker ka niyam mat maanein; asli rule yeh hai ki jab tak partition count na badle, same key hamesha same partition par jayegi. Count badalne par purani keys naye partitions par shift ho sakti hain.
 
-Bina key ke producer round-robin jaisa batch bhej sakta hai. Tab `created` aur `paid` alag partitions par ja sakte hain, aur paid pehle dikh sakta hai. Order ke events par key lagao.
+Bina key ke producer batches ko alag-alag partitions par baant deta hai, jisse `created` aur `paid` alag partitions par ja sakte hain aur `paid` pehle dikh sakta hai. Isliye jin events ka sequence zaroori ho un par hamesha key lagayein.
 
 | | With a key | Without a key |
 | --- | --- | --- |
@@ -42,9 +42,9 @@ Bina key ke producer round-robin jaisa batch bhej sakta hai. Tab `created` aur `
 | Speed ya memory | Ek partition par likhai | Kai partitions par failaav |
 | Common pitfall | `hashCode` ko broker samajhna | created aur paid alag tukde |
 
-Kaun sa chunoon? Order id ko key banao, taaki us order ke events ek hi partition par rahein.
+Kaun sa chunein? Order ID ko key banayein taaki us order ke saare events ek hi partition par rahein.
 
-Partition count shuru mein soch kar rakho. Do se bees tak ek chhote order topic ke liye kaafi hota hai jab tak aap measure na kar lo. Count badalna purani keys ko hila sakta hai, isliye yeh roz ka kaam nahi hai. Consumer group agle chapter mein in tukdon ko members mein baantega. Yahan writer ka faisla hai. Key stable honi chahiye. User ka naam key mat banao, kyunki naam badalta hai aur events do partitions par bikhar jaate hain. Order id nahi badalti. Null key tab theek hai jab message ek doosre se independent hon, jaise alag alag email bhejne ke kaam. Sequence wale facts par null key mat chhodna. Replication factor 1 is sample mein hai taaki ek machine par command chale. Production mein factor 3 hota hai, taaki ek disk ke marne par copy bache. Factor order nahi badalta. Order key aur partition se aata hai. Ek partition ke andar producer ki do `send` calls order rakhti hain jab aap ek hi thread se bhejte ho aur key same hai. Kai threads bina lock ke same key bhejein to aap khud order tod sakte ho, broker nahi. Ek thread, ek key, ek partition. Yahi wada yaad rakho.
+Partition count shuru mein hi soch kar rakhein—chhote order topic ke liye 2 se 20 tak kaafi hote hain, aur count badalne se purani keys hil sakti hain isliye yeh roz karne wala kaam nahi hai. Agle chapter mein consumer group in partitions ko readers mein baantega, jabki yahan producer routing tay karta hai. Key hamesha stable rakhein: user ka naam badal sakta hai isliye use key na banayein, jabki order ID nahi badalti; `null` key sirf independent messages jaise alag-alag emails ke liye theek hai. Sample mein replication factor `1` hai taaki ek machine par chale, jabki production mein `3` rakha jaata hai taaki ek disk kharab hone par bhi copy bachi rahe—factor order nahi badalta. Dhyan rahe ki ek hi key par bhi agar kai threads bina lock ke `send` chalayein to woh khud order bigaad sakte hain, isliye sequence wale sends ek hi thread se rakhein taaki `created` hamesha `paid` se pehle aaye aur downstream readers ko sahi order mile.
 
 ## Example
 

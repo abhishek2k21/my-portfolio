@@ -10,29 +10,27 @@ template: concept
 
 ## Why it matters
 
-Redis ki list `LPOP` par item mita deti hai. Order ka event do consumers ko chahiye: billing aur analytics. Ek pop doosre ko bhuka chhod deta hai. Kafka ka topic message ko rakhta hai. Padhne se woh nahi mit-ta. Interviewer append, offset, aur replay maangta hai. Asli job mein `created` phir `paid` isi log mein rehte hain, aur naya consumer shuru se padh sakta hai.
+Redis ki list `LPOP` karne par item ko mita deti hai, isliye jab billing aur analytics dono ko order ka wahi event chahiye ho to ek ke pop karte hi doosre ko kuch nahi milta. Kafka topic padhne par bhi message ko rakh leta hai, jisse kai readers wahi stream dubara padh sakte hain. Interviews mein append-only log, offset, aur replay ke baare mein poocha jaata hai, aur asli kaam mein `created` aur `paid` isi log mein rehte hain taaki koi bhi naya consumer shuru se padh sake.
 
 ## Definition
 
-Topic ek naam wali log hai. Log ka matlab hai messages sirf aage judte hain. Beech mein update nahi hota. Offset us message ki position hai, 0 se shuru. English mein is structure ko append-only log kehte hain. Pehla message offset 0 hai. Doosra offset 1 hai. Consumer offset yaad rakhta hai aur aage badhta hai.
+Topic ek naam wala append-only log hai jahan naye messages sirf end mein judte hain aur beech ki kisi entry ko edit nahi kiya jaata. Har message ko `0` se shuru hone wali ek sequential position milti hai jise offset kehte hain, aur consumer apna offset yaad rakh kar aage badhta hai.
 
-Chhota example: producer `created` phir `paid` bhejta hai. Naya consumer `--from-beginning` se dono padhta hai, pehle created, phir paid.
+Chhote example se samjhein: agar producer `created` aur phir `paid` bhejta hai, to `--from-beginning` ke saath naya consumer offset `0` par `created` aur offset `1` par `paid` padhta hai.
 
 ## How it works
 
 ### Topic banana aur likhna
 
-`kafka-topics.sh --create` topic banata hai. `--topic orders` naam hai. `--partitions 1` is chapter mein ek tukda hai, taaki offset seedha dikhe. `--replication-factor 1` ek copy hai. Copy ka poora sawal yahan nahi hai. `--bootstrap-server localhost:9092` broker ka address hai.
+`kafka-topics.sh --create` command `--bootstrap-server localhost:9092` par `--topic orders` naam ka topic banati hai. Yahan `--partitions 1` ek akela slice rakhta hai taaki offsets aasani se samajh aayein, aur `--replication-factor 1` local testing ke liye ek copy rakhta hai—multi-partition scaling aur replication agle chapters mein aate hain.
 
-Producer message aage jodta hai. `kafka-console-producer.sh` har line ek message banati hai. Pehli line `created` offset 0 leti hai. Doosri line `paid` offset 1 leti hai. Aap beech ki line ko edit nahi karte. Galat message ko naya message se theek karte ho, purani line ko nahi.
+Producer sirf aage jodta hai: `kafka-console-producer.sh` mein likhi har line ek naya message banti hai, jisme `created` offset `0` aur `paid` offset `1` leta hai. Log ke beech ki kisi line ko edit nahi kiya jaata; kisi galti ko sudharne ke liye aap ek naya event append karte hain.
 
 ### Padhna aur dubara padhna
 
-`kafka-console-consumer.sh --from-beginning` offset 0 se padhta hai. Output mein `created` phir `paid` aata hai. Consumer message ko nahi mitaata. Doosra consumer wahi topic `--from-beginning` se phir padh sakta hai. List ka `LPOP` yeh nahi kar sakta, kyunki pop item mita chuka hota hai.
+`kafka-console-consumer.sh --from-beginning` offset `0` se padh kar `created` aur `paid` dikhata hai aur unhe mitaata nahi hai, isliye doosra consumer bhi `--from-beginning` chala kar wahi messages dubara padh sakta hai. Redis list ka `LPOP` yeh nahi kar sakta kyunki pop item ko hata deta hai.
 
-Java client wahi kaam karta hai. `KafkaProducer.send` ek `ProducerRecord` bhejta hai. `KafkaConsumer` `assign` ya `subscribe` ke baad `poll` se records laata hai. `seek` offset 0 par le jaata hai jab aap shuru se padhna chahte ho. `poll` broker se padhta hai. Woh local list ka `get` nahi hai.
-
-Durability broker ka kaam hai. Producer `acks=all` tab tak wait karta hai jab tak broker message likh na le. Is chapter ka sample ek partition aur ek copy dikhata hai. Disk aur replication agle chapters mein partitions aur delivery ke saath aate hain.
+Java client bhi isi tarah kaam karta hai: `KafkaProducer.send` ek `ProducerRecord` bhejta hai, aur `assign` ya `subscribe` ke baad `KafkaConsumer.poll` broker se records laata hai (yeh local list ka `get` nahi hai), jabki `seek` aapko wapas offset `0` par le jaa sakta hai. Durability broker ki zimmedari hai—`acks=all` ke saath producer tab tak wait karta hai jab tak broker message likh na le.
 
 | | Kafka topic | Redis list |
 | --- | --- | --- |
@@ -42,9 +40,13 @@ Durability broker ka kaam hai. Producer `acks=all` tab tak wait karta hai jab ta
 | Speed ya memory | Log aage badhti hai | Item nikalte hi gayab |
 | Common pitfall | Log ko queue samajhna | Dubara padhne ki ummeed |
 
-Kaun sa chunoon? Jab do services wahi events padhein, topic lo. Jab ek worker item le kar mita de, list lo.
+Kaun sa chunein? Jab do services ko wahi events padhne hon to topic lein, aur jab ek worker ko item utha kar khatam karna ho to list lein.
 
-Offset consumer ke group ke saath yaad rehta hai. Naya process bina group ke `--from-beginning` se 0 padhta hai. Group ke saath woh committed offset se aage badhta hai. Is chapter mein group ka detail agla tukda hai. Yahan itna hai ki log khud message nahi mitati. Retention alag setting hai. `retention.ms` purane messages ko time se hata sakta hai. Sample mein woh setting nahi hai, isliye `created` tab tak rehta hai jab tak aap topic na mitao. Producer `flush` ya close par buffer khali karta hai. Console producer har line par bhejta hai. Java producer batch bana kar bhej sakta hai, lekin order ek partition ke andar wahi rehta hai. Key agle chapter mein partition chunti hai. Is chapter ki ek list mein key ki zaroorat nahi, kyunki tukda ek hai. Phir bhi value ko meaningful rakho. `created` aur `paid` plain strings hain taaki sample padhna aasaan ho. Production mein value JSON hoti hai, jaise order id aur amount. JSON ko log mein isliye rakhte hain kyunki consumer alag language mein ho sakta hai. Java producer aur Python consumer dono wahi bytes padhte hain. Schema baad ka faisla hai. Is chapter mein string kaafi hai, kyunki sawal offset ka hai, field ka nahi. Broker message ko bytes maanta hai. Woh JSON validate nahi karta. Galat JSON tab pakdega jab consumer parse karega. Isliye producer par test rakho, broker par ummeed mat rakho. Sample ki do strings is test ka sabse chhota roop hain. Production JSON unhi offsets par jayegi, 0 phir 1. Consumer pehla record offset 0 se padhta hai aur doosra record offset 1 se. Beech mein koi number nahi chhoot-ta, jab tak aap compaction na chalao. Compaction is chapter ka topic nahi hai. Yahan dono messages rehte hain.
+Bina group wale consumer ko `--from-beginning` dene par woh `0` se shuru karta hai, jabki group wala consumer apne committed offset se aage badhta hai (jise Consumer groups chapter mein dekhenge). Padhne se log messages nahi mitaata—purane messages sirf retention settings jaise `retention.ms` se time poora hone par hat-te hain, jo is sample mein nahi hai isliye `created` topic delete hone tak bana rehta hai.
+
+Producer `flush()` ya `close()` par apna buffer khali karta hai; console producer har line turant bhejta hai jabki Java producer throughput ke liye batches banata hai aur ek partition ke andar order banaye rakhta hai. Agle chapter mein key partition chunti hai, par yahan ek hi partition hone se saare records usi ek slice mein aate hain.
+
+Sample mein `created` aur `paid` plain strings hain taaki offsets saaf dikhein, lekin production mein aksar order ID aur amount wala JSON payload bheja jaata hai taaki Java producer aur Python consumer wahi bytes padh sakein. Dhyan rakhein ki broker message ko sirf raw bytes maanta hai aur JSON validate nahi karta—galat JSON tabhi pakda jaata hai jab consumer use parse karta hai, isliye producer ko khud test karein. Is log mein `created` offset `0` par aur `paid` offset `1` par bina kisi gap ke rehta hai jab tak compaction na chalaya jaaye, aur har consumer jo offset `0` se padhta hai use wahi records usi order mein milte hain bina kisi doosri service ke liye delete hue. Aap retention window ke andar poora topic jitni baar chahein dubara replay kar sakte hain, jisse nayi services bina producer ko roke purani state ko aasani se rebuild kar paati hain.
 
 ## Example
 

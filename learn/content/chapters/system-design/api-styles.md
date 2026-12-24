@@ -10,35 +10,35 @@ code: none
 
 ## Why it matters
 
-REST ke baad log turant GraphQL ya gRPC bol dete hain. Bina yeh kahe ki client kaun hai. Interviewer yeh sunna chahta hai ki browser, phone, aur andar ki service alag contract maangte hain. Asli job mein public desk JSON deti hai. Kyunki har client use padh sakta hai. Do services ke beech chhota binary call sasta ho sakta hai. Yeh chapter company ka traffic nahi maanta. Lesson assumption yeh hai. Ek user card 400 bytes JSON hai. Phone ko usme se 80 bytes chahiye. Baaki 320 bytes us screen pe waste hain.
+REST ke baad log turant GraphQL ya gRPC bol dete hain, bina yeh bataye ki client kaun hai. Interviewer yeh sunna chahta hai ki browser, mobile phone, aur ek internal service alag-alag contract maangte hain. Asli job mein public API JSON return karti hai taaki har client use aasaani se padh sake, jabki do internal services ke beech chhota binary call kaafi sasta aur fast ho sakta hai. Yeh chapter kisi company ka real traffic assume nahi karta—lesson assumption yeh hai ki ek user card 400 bytes ka JSON hai, phone ko usmein se sirf 80 bytes chahiye, aur baaki 320 bytes us screen par waste hain.
 
 ## Definition
 
-API style yeh faisla hai ki bytes ka shape kaun likhta hai. REST resource aur verb hai. gRPC ek method ka typed call hai. GraphQL ek query hai jisme client fields chunta hai.
+API style choose karne ka matlab yeh decide karna hai ki wire par jaane wale bytes ka shape kaun control karega: REST mein resource aur verb hota hai, gRPC mein kisi ek method ka typed call hota hai, aur GraphQL mein client khud query bhejkar apne pasand ke fields chunta hai.
 
-Teenon ek hi sawal ka alag jawab hain. Kaun client hai. Public client ko URL, status, aur JSON chahiye. Andar ki do services ek method ka naam share kar sakti hain. Kai screens ek hi data ko alag fields mein kaatti hain.
+Yeh teenon ek hi sawal ke alag jawab hain: client kaun hai? Public client ko URL, status code, aur JSON chahiye hota hai, jabki aapki hi do internal services ek method ka naam share kar sakti hain, aur alag-alag UI screens ek hi data ko alag fields mein slice karti hain.
 
-Chhota hisaab yeh hai. 400 byte card mein se 80 byte kaam ke hain. REST 400 bhejta hai. GraphQL 80 bhej sakta hai. Farq 320 bytes ek call pe hai. Yeh lesson assumption hai. Card ka size badlo to farq badlega.
+Chhota sa hisaab dekho: 400-byte card mein se sirf 80 bytes kaam ke hain. REST poore 400 bytes bhejta hai, jabki GraphQL sirf 80 bytes bhej sakta hai—yani ek call par 320 bytes ka farq. Yeh ek lesson assumption hai; card ka size badloge to yeh farq bhi badal jayega.
 
 ## How it works
 
 ### REST bahar
 
-Public path `/cards/1` JSON deta hai. Status code alag se batata hai ki card mila ya nahi. Browser, curl, aur ek naya client bina code generate kiye padh sakte hain. Cache aur proxy URL dekh kar samajh jaate hain. Yeh sasta nahi hai jab response mota ho.
+Public path `/cards/1` JSON return karta hai aur status code alag se batata hai ki card mila ya nahi. Browser, `curl`, aur koi bhi naya client bina code generate kiye ise padh sakta hai, aur cache ya proxy sirf URL dekh kar request ko samajh lete hain. Iska downside tab dikhta hai jab response payload kaafi bada ho jaaye.
 
-Lesson card 400 bytes hai. Agar screen sirf naam aur fee dikhati hai, 80 bytes kaafi hain. 320 bytes har request pe bekaar jaate hain. Sau aisi screens pe 32000 extra bytes hain. 100 guna 320 hai 32000. Yeh live graph nahi hai. Yeh assumption hai taaki aap size badal kar phir guna kar sako.
+Hamare lesson model mein card 400 bytes ka hai. Agar screen ko sirf naam aur fee dikhani hai to 80 bytes kaafi hain, matlab har request par 320 bytes waste ho rahe hain. 100 aisi requests par yeh 32,000 extra bytes ban jaate hain (`100 × 320 = 32,000`). Yeh koi live benchmark nahi hai, balki ek assumption hai taaki aap size badal kar khud calculate kar sako.
 
-REST tab theek hai jab resource stable ho aur clients alag hon. Version path ya header se chalti hai. Ek naya field purane client ko nahi todta agar woh extra field ignore kare. Ek naya required field purane client ko tod deta hai.
+REST tab sabse sahi rehta hai jab resource stable ho aur clients alag-alag hon. Versioning path ya header se handle hoti hai, aur ek naya optional field purane client ko nahi todta jab tak woh extra fields ko ignore kare—lekin naya required field purane client ko tod sakta hai.
 
 ### gRPC andar
 
-Do services jo aap khud likhte ho ek method share kar sakti hain. `GetCard(id)`. Contract file se code banta hai. Payload binary hota hai. JSON se chhota. Browser use seedha nahi bolta. Timeout aur retry yahi call pe lagte hain. Public internet pe gRPC tab tak mat kholo jab tak ek gateway use JSON mein na badle. Andar, jahan dono taraf ka code aapke paas hai, typed call galat field jaldi pakadta hai.
+Do internal services jo aap khud likhte ho, ek method share kar sakti hain jaise `GetCard(id)`, jismein contract file se dono taraf ka code generate hota hai. Kyunki payload binary hota hai, woh JSON se kaafi chhota hota hai, aur timeout ya retry seedhe isi RPC call par lagte hain. Browser gRPC ko seedha nahi samajhta, isliye public internet par gRPC tab tak mat kholo jab tak ek gateway use JSON mein convert na kare. Andar, jahan dono sides ka code aapke paas hai, typed call galat field ko compile time par hi jaldi pakad leta hai.
 
-Andar ki service REST bhi ho sakti hai. Agar calls kam hon aur JSON padhna debug mein sasta ho. gRPC tab jeetta hai jab calls bahut hon aur contract dono taraf generate ho. Yeh chapter andar ko gRPC ke liye rokta nahi. Woh choice load aur team pe hai. Public edge phir bhi REST ya gateway pe JSON reh sakta hai.
+Internal service REST bhi reh sakti hai agar calls kam hon aur debugging ke liye JSON padhna aasaan lage. gRPC tab jeetta hai jab call volume bahut zyada ho aur dono taraf contract generate ho raha ho. Yeh chapter andar ki har service ko gRPC par lock nahi karta—yeh choice load aur team par depend karti hai—aur public edge par ab bhi REST ya gateway ke zariye JSON reh sakta hai.
 
 ### GraphQL jab shape client ki hai
 
-Phone aur web ek hi card ko alag kaatte hain. GraphQL ek endpoint pe query leta hai aur wahi fields lautata hai. 400 mein se 80 bhejna is lesson ka fayda hai. Nuksan yeh hai ki cache URL se nahi banti. Kyunki har query alag ho sakti hai. Ek gehri query database ko kai jagah chhoo sakti hai. Isliye depth limit aur time limit chahiye. Bina unke ek client aisi query likh sakta hai jo origin ko thaka de.
+Phone aur web ek hi card ko alag-alag tarike se cut karte hain. GraphQL ek hi endpoint par query leta hai aur sirf maange gaye fields return karta hai. 400 mein se 80 bytes bhejna is lesson ka main fayda hai. Iska cost yeh hai ki cache ab URL ke basis par key nahi kar sakta kyunki har query alag ho sakti hai, aur ek deep query database ko kai jagah hit kar sakti hai. Isliye aapko depth limit aur time limit lagani padti hai, warna ek hi client aisi query bhej sakta hai jo origin ko overload kar de.
 
 | | REST | gRPC | GraphQL |
 | --- | --- | --- | --- |

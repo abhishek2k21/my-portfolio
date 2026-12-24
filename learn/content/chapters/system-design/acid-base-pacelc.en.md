@@ -10,35 +10,35 @@ code: none
 
 ## Why it matters
 
-You have already seen the choice when the network is cut. On a quiet afternoon you still either wait for the other copy or answer from the local copy. That wait is what the caller feels. That answer can be old. An interviewer folds these names into one word. Keep them apart. Where you'll see this in a real job: money inside one database wants a rule, and a store with many copies can still want one extra wait on a quiet hour. This lesson assumes the consistent path waits for 1 extra copy, and the fast path waits for 0 extra copies. That 1 and that 0 are not milliseconds. They are wait counts, not a company's chart.
+You have already seen the trade-off that happens when a network is split, yet even on a quiet afternoon with healthy links you still have to choose between waiting for another copy or answering from the local one. Waiting adds latency that the caller feels directly, while answering locally risks returning stale data. Interviewers often fold these related terms into one word, so keeping them distinct is essential. In real systems, moving money inside a single database requires strict transactional rules, whereas a distributed store with multiple replicas may still pay an extra round-trip wait during normal traffic. Throughout this lesson, we assume the consistent path waits for 1 extra copy and the fast path waits for 0 extra copies—these numbers are wait counts for our model, not milliseconds or a specific vendor's chart.
 
 ## Definition
 
-PACELC says that if there is a partition you choose between availability and consistency, and if there is no partition you choose between latency and consistency. A partition is the cut where the two sides cannot talk. Latency is the wait the caller feels. The new part is the else. The network can be fine, and the trade is still there.
+PACELC states that if there is a network partition, you choose between availability and consistency; otherwise (else), when there is no partition, you choose between latency and consistency. A partition is a network split where two sides cannot communicate, and latency is the delay the caller experiences. The key addition here is the "else" branch: even when the network is completely healthy, the trade-off still exists.
 
-ACID is a promise about one transaction inside one database. BASE is a style where copies can disagree for a while and then meet. CAP is only the partition part. Its program does not run again in this chapter.
+ACID is a set of guarantees for a single transaction inside one database, while BASE describes an approach where replicas can temporarily disagree before eventually converging. CAP only covers the partition case, so we will not rehash its full mechanics in this chapter.
 
-Consistency has two meanings here. In ACID it is a rule, such as a balance that must not go negative. In PACELC it is whether the copies show one value. A tiny example: the consistent path waits for 1 extra copy. The fast path waits for 0 extra copies.
+Notice that "consistency" carries two different meanings here. In ACID, it refers to enforcing data rules—such as ensuring an account balance never goes negative. In PACELC, it means all replicas return the same value. For example, in our model the consistent path waits for 1 extra copy before responding, whereas the fast path waits for 0 extra copies.
 
 ## How it works
 
 ### Two different meanings of consistency
 
-ACID consistency is constraints. A balance must not go negative. A foreign key must not break. That is a rule inside one database. CAP and PACELC consistency means the copies show one value. The word is the same. The job is not. If you say "consistent" and do not say whether you mean a rule or the copies, the listener walks down the wrong branch.
+ACID consistency is all about constraints inside a single database, such as ensuring a balance never drops below zero or a foreign key reference never breaks. In contrast, CAP and PACELC consistency means that different copies of the data agree on the same value. Although both use the same word, they solve completely different problems. If you say "consistent" without clarifying whether you mean a database rule or replica agreement, an interviewer or teammate can easily follow the wrong mental model.
 
-One database, one transaction: ACID. Many copies, one network: PACELC. One local ACID database does not make the whole system ACID. One lock does not travel to two databases on its own. Do not stretch the local word onto the network.
+Think of the boundary this way: one database handling one transaction is ACID, while multiple copies communicating over a network is PACELC. Having a local ACID database does not make an entire distributed system ACID, because a single-node lock does not automatically span across two separate databases. Avoid stretching a single-node guarantee across the network.
 
 ### ACID, BASE, and CAP, kept short
 
-ACID is atomic, the rules hold, transactions that run together do not see each other's half-finished work, and a commit remains after a crash. That is the area of one database. BASE means basically available, soft state, and eventual. The read stays up. The value can change with no new write because a copy is catching up. In the end the copies meet. Do not hear eventual as never. It means later. BASE is not the new idea of this chapter. It sits in the table so the names stay apart.
+ACID guarantees that a transaction is atomic, preserves all defined rules, isolates concurrent work from half-finished changes, and remains durable after a crash—all within the scope of one database. BASE stands for basically available, soft state, and eventual consistency: reads stay available, values can change without new writes as replicas catch up, and all copies converge over time. "Eventual" means later, not never. BASE is included in the comparison table below so you can keep the terminology separated without turning this chapter into a deep dive on it.
 
-CAP is the choice during a partition, and the P in PACELC is that same choice. Do not rerun the program here. The CAP loop that refuses writes is not the answer to this question.
+CAP captures the choice you make during a partition, which corresponds directly to the P branch of PACELC. Rather than repeating the CAP partition loop that refuses writes, we focus here on what happens when the network is healthy.
 
 ### The else branch
 
-There is no partition. The link is up. You still choose. The consistent path in this lesson waits for 1 extra copy. The caller hears success when that extra copy also has the write. The caller waits for that one extra copy. The fast path waits for 0 extra copies. It returns after the local copy. The other copy can still hold the old value. No split happened. That slowness is the else of PACELC, not the CAP poster.
+Even when there is no partition and every network link is up, you still have to make a choice. In this lesson's model, the consistent path waits for 1 extra copy and only reports success to the caller once that replica also has the write, which means the caller feels that extra wait. The fast path waits for 0 extra copies and returns immediately after writing locally, leaving the other copy with the old value until it catches up. No network split occurred, yet you still had to trade latency against consistency—that delay is the "else" branch of PACELC, not a CAP failure.
 
-1 and 0 are lesson wait counts. Do not call them milliseconds, and do not call them a company's replication mode. If you ask for 2 extra copies, the wait becomes 2. The theorem did not change. The input did. The 1 you remembered is the wrong wait for the new input.
+Remember that 1 and 0 are simply wait counts for this lesson, not millisecond timings or a specific vendor's replication mode. If you configure your system to wait for 2 extra copies, the wait count becomes 2. The underlying theorem has not changed, only the input parameter has, so blindly repeating "1" for a 2-copy requirement would be wrong.
 
 | | ACID | BASE | CAP | PACELC |
 | --- | --- | --- | --- | --- |

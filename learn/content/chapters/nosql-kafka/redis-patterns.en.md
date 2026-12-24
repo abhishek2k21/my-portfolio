@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-The card fee lives in the database. If every request reads that row, the database gets tired. A cache keeps a copy after the first miss. If two requests write the card together, one update can be lost. A lock lets one of them in. If login arrives a hundred times a second, a rate limit stops it. An interviewer asks for the miss, NX, and the window. Where you'll see this in a real job, these three patterns sit next to the session.
+Card fees live in the database, and hitting that row on every request quickly overloads it—so a cache holds a copy after the first miss. When two requests update the same card concurrently, one write can overwrite the other unless a distributed lock lets only one proceed at a time. And when login requests spike to a hundred per second, a rate limit caps the burst. Interviewers ask about cache misses, `NX`, and rate windows, and in production these three patterns sit right beside session storage.
 
 ## Definition
 
-Cache-aside means you read the cache first, read the database on a miss, then fill the cache. A lock is a key that is set only when it does not already exist. A rate limit is how many calls are allowed in one window. In English these are cache-aside, a lock, and a rate limit.
+*Cache-aside* reads the cache first, queries the database on a miss, and populates the cache for subsequent reads. A *lock* is a key set only when it does not already exist, ensuring mutual exclusion across processes. A *rate limit* caps how many requests are allowed within a time window.
 
-A small example: `GET card:1` is nil. The database returns Meera and 40. `SET card:1 Meera|40 EX 30` keeps the copy. The second GET returns that copy.
+For example, `GET card:1` returns `nil`, the database returns `Meera` and `40`, `SET card:1 Meera|40 EX 30` caches the entry, and the second `GET` serves that cached copy.
 
 ## How it works
 
 ### Miss, then a copy
 
-The first `GET card:1` returns nil. Nil means the key is absent. You read the row from the database. Then you write `SET card:1 Meera|40 EX 30`. `EX 30` gives the copy 30 seconds. The second GET does not touch the database. When the time ends, the key is gone and the next read is a miss again. That is on purpose. Do not keep an old fee in the cache forever.
+The first `GET card:1` returns `nil` (a cache miss), so you read the row from the database and store it with `SET card:1 Meera|40 EX 30`. Setting `EX 30` gives the cached copy a 30-second TTL so the next `GET` skips the database, and once those 30 seconds pass, the key expires so stale fees never linger indefinitely.
 
-The cache is not the source. The database is the source. When the fee changes, `DEL` the key, or keep `EX` short so the old copy dies soon. Do neither, and the screen shows the old fee.
+Remember that the database is the source of truth, not the cache. Whenever the fee changes, either `DEL` the key or keep `EX` short; otherwise, users continue seeing the old fee.
 
 ### A lock with NX and PX
 
-`SET lock:card:1 token NX PX 5000` returns OK only when the key is absent. `NX` means not exists. `PX 5000` is a life of 5000 milliseconds. The second request runs the same command and hears nil, because the key is already there. Nil means busy. The first request does the work and then `DEL lock:card:1`, but only when the value is still its token. When the time ends, the lock opens by itself, so a crash does not leave the key stuck.
+Running `SET lock:card:1 token NX PX 5000` succeeds with `OK` only if the key does not already exist (`NX`) and sets a 5000-millisecond expiry (`PX 5000`). A competing request running the same command gets `nil`, meaning the lock is busy. Once the first request finishes, it calls `DEL lock:card:1`—only after verifying its own token—and if it crashes, the `PX` timeout releases the lock automatically so it never stays stuck forever.
 
-This is one Redis key. Two app processes see that same key. A local variable is invisible to the other process.
+Because this lives in a shared Redis key, multiple app instances coordinate through it, whereas a local in-memory variable is invisible across processes.
 
 ### A rate window
 
-`INCR rate:user:7` grows the count. On the first call, `EXPIRE rate:user:7 60` starts the window. When the count passes 2, the request stops. After 60 seconds the key dies and the window is new. This is a fixed window. A sliding window is not in this chapter. A fixed window can allow twice as much across the boundary of two minutes. For a start, this is enough.
+`INCR rate:user:7` increments the request counter, and on the first call `EXPIRE rate:user:7 60` starts a 60-second window. Once the counter exceeds `2`, further requests are rejected until the key expires after 60 seconds and a fresh window begins. This is a fixed window (unlike a sliding window, it can allow bursts across a minute boundary), which is plenty to start with.
 
-Jedis sends these same commands from Java. `setex` is `SET` plus `EX`. `get` is `GET`. The CLI and the client talk to one server.
+From Java, Jedis sends these exact same commands—`setex` combines `SET` and `EX`, and `get` runs `GET` against the same Redis server.
 
 | | Cache-aside | Lock | Rate limit |
 | --- | --- | --- | --- |
@@ -46,9 +46,9 @@ Jedis sends these same commands from Java. `setex` is `SET` plus `EX`. `get` is 
 | Speed or memory | The second read is cheap | One key | One counter |
 | Common pitfall | Leaving an old fee | Forgetting the token check | EXPIRE on every INCR |
 
-Which one should you pick? Cache-aside for a read, a lock for one writer, and a rate limit for a cap.
+Which one should you pick? Use cache-aside for frequent reads, a lock for coordinating a single writer, and a rate limit for capping request bursts.
 
-All three can run on one Redis, on different keys. `card:1` is the cache. `lock:card:1` is the lock. `rate:user:7` is the counter. Do not mix the names. The cache value `Meera|40` is one string, because this pattern only needs the whole copy. When profile fields change one at a time, use a hash. That was the previous chapter. The lock value should be a token, not `1`, so you can check your own value before `DEL`. The rate key should be per user. One global key closes every user in one window. Put the login cap on the user, not on the whole world.
+All three patterns can share one Redis instance under distinct key prefixes—`card:1` for cache, `lock:card:1` for the lock, and `rate:user:7` for the counter—without colliding. Storing `Meera|40` as a string works when you always read the whole value, whereas updating individual profile fields calls for a hash (covered in the previous chapter). Always use a unique token rather than `1` as the lock value so you only delete your own lock, and scope rate-limit keys per user rather than globally so one noisy client cannot lock out everyone else.
 
 ## Example
 

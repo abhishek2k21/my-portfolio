@@ -10,39 +10,31 @@ template: concept
 
 ## Why it matters
 
-Database ko internet pe khol doge to koi bhi port try kar sakta hai, aur password JSON mein ho to git use pakad leti hai. Asli job mein aap SQL likhte ho, host ka patch AWS karta hai, aur master password file se bahar rehta hai. Interviewer engine, public flag, aur Secrets Manager poochta hai. Yeh chapter woh managed database sikhata hai. Sample mein endpoint nahi hai, kyunki woh instance create hone par banta hai. Yeh page AWS call nahi karti.
+Database ko public internet par khol dene se koi bhi port scan aur brute-force attack try kar sakta hai, aur master password ko JSON mein likhne se woh Git history mein leak ho jaata hai. Production mein aap schema aur SQL likhte ho, jabki OS patching AWS sambhalta hai aur master password Secrets Manager mein safe rehta hai. Interviewer aksar database engine, `PubliclyAccessible` flag, aur Secrets Manager ke baare mein poochta hai.
 
 ## Definition
 
-RDS ek managed relational database hai. English mein isse managed database kehte hain. Aap engine chunte ho, jaise postgres, aur AWS us host ko patch karta hai. Aap schema aur SQL likhte ho. Yeh EC2 jaisa machine nahi hai jisme aap khud operating system update karte ho.
+**Amazon RDS (Relational Database Service)** ek managed relational database service hai jahan aap PostgreSQL ya MySQL jaisa engine chunte ho aur AWS host provisioning, OS patching, aur automated backups handle karta hai, jabki aap schema design aur SQL queries par focus karte ho.
 
-Chhota example ka identifier `demo-orders-db` hai, jo placeholder hai. `MasterUsername` `demo_admin` username hai, password nahi. `ManageMasterUserPassword` true ka matlab password is JSON mein nahi likha. `PubliclyAccessible` false hai. `20` storage lesson choice hai. Account id aur endpoint yahan nahi hain.
+Neeche diye gaye chhote example mein `DBInstanceIdentifier` `demo-orders-db` hai, `MasterUsername` `demo_admin` hai, `ManageMasterUserPassword` `true` hai (taaki password JSON mein na likhna pade), `PubliclyAccessible` `false` hai, aur `AllocatedStorage` `20` GiB rakha gaya hai. Account ID aur generated endpoint is file mein nahi hain.
 
 ## How it works
 
 ### Aap SQL likhte ho, host AWS sambhalta hai
 
-Engine `postgres` is sample mein hai. MySQL bhi choose ho sakta hai, lekin ek lesson mein ek engine kaafi hai. Version baad mein pin karna. Abhi itna hai ki SQL aapka kaam hai aur operating system ka patch aapka roz ka SSH kaam nahi hai. Endpoint hostname tab banta hai jab instance create hota hai, isliye sample mein koi fake host name nahi hai. Jab apna instance banao tab console woh host dikhayega. Use is page pe wapas mat likhna. Docs [RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html) pe field naam check karo.
+Is sample mein `postgres` engine aur chhota `db.t3.micro` instance class `20` GiB storage ke saath liya gaya hai—yeh sirf seekhne ke liye safe defaults hain, production sizing aapke data aur traffic par depend karti hai. Kyunki running RDS instance ka bill banta rehta hai, practice ke baad use band ya delete karna mat bhoolna. Connection endpoint instance create hone par console mein dikhta hai, aur saare API fields aap [RDS user guide](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html) mein dekh sakte ho.
 
-`DBInstanceClass` `db.t3.micro` chhota class hai, test ke liye. `AllocatedStorage` `20` ka matlab 20 gibibyte lesson ke hisaab se hai, kisi database ka measured size nahi. Production size apne data se aayegi. Chhota class practice ke baad band ya delete karna zaroori hai, kyunki RDS running rehne pe bill banata hai. Yeh page instance create nahi karti. Example output shape dikhata hai, live endpoint nahi.
+### Password file se bahar rakho
 
-### Password file mein nahi
+Config mein `MasterUserPassword` likhne ki jagah `ManageMasterUserPassword: true` set karne se RDS master password ko AWS Secrets Manager mein generate aur manage karta hai. Database passwords ya connection strings kabhi Git mein commit mat karo aur na hi logs mein print karo; agar aapke account mein yeh feature available na ho to password console mein interactively enter karo.
 
-`MasterUserPassword` field is sample mein hai hi nahi. `ManageMasterUserPassword` true us feature ko kehta hai jo password Secrets Manager mein rakhta hai. JSON mein password likhoge to woh git mein chala jayega. Aisa mat karna. `demo_admin` placeholder username hai. Apna username alag rakhna, lekin password phir bhi file mein mat likhna. Logs mein password print mat karna. Connection string ko public repo mein mat commit karna.
+### Public flag false rakho
 
-Agar account woh feature na dikhaye to password console mein daalna, repo mein nahi. Field ka naam docs se match karna. Maine yeh flag isliye chuna kyunki woh password ko file se bahar rakhta hai. Example output `password field absent` kehta hai. Woh live create ka response nahi hai.
-
-### Public flag false rehta hai
-
-`PubliclyAccessible` false ka matlab database ko internet pe direct mat kholo. App ko network ke andar se jodna. Security group id yahan nahi hai, kyunki woh account ke andar banti hai aur yahan woh id nahi hai. Port `5432` postgres ka common port hai, lekin sample JSON mein port field nahi hai. Default pe rely karna seekhne ke baad explicit likh sakte ho. Abhi public flag aur password ka idea zyada zaroori hai.
-
-Laptop se seedha connect karne ke liye flag ko true mat kar dena. Woh easy lagta hai aur database ko internet pe khol deta hai. Bastion ya andar ki app usse safe rehti hai. VPC ka detail agle chapters mein aata hai. Yahan sirf itna hai ki public false rehna chahiye.
+`PubliclyAccessible: false` ka matlab hai database ko koi public IP nahi milega aur sirf aapke VPC ke andar se (jaise app servers ya bastion host se) hi connection aayega. Sirf laptop se direct connect karne ki suvidha ke liye ise `true` mat karna; database ko private subnets mein rakho aur security group (PostgreSQL ke liye port `5432`) sirf app tier tak restrict rakho.
 
 ### Backup aur delete
 
-RDS automated backup rakh sakta hai. Sample mein backup retention likhi nahi, taaki aap default ko docs se padho, na ki koi banaya hua number yaad karo. Backup ka hona aur restore ko khud try karna alag hain. Kisi company ka restore time is page pe nahi hai. Is page pe koi database hai hi nahi.
-
-`demo-orders-db` ko production naam mat samajhna. Delete karne pe data chala jaata hai agar final snapshot na lo. Practice instance ko clearly demo naam do taaki koi use real samajh kar delete na kare, ya ulta real ko practice samajh kar delete na kare.
+RDS automated backups aur snapshots support karta hai, jahan backup retention period aap apne recovery target ke hisaab se set karte ho. Production workloads mein high availability ke liye **Multi-AZ** deployment bhi enable kiya jaata hai taaki ek Availability Zone down hone par RDS automatically standby replica par failover kar sake. Dhyaan rakho ki delete karte waqt agar aap final snapshot na lo to saara data permanently chala jaata hai, isliye practice instances ko hamesha clear demo naam do taaki galti se koi real database delete na ho jaaye.
 
 | | RDS | Database on your own EC2 |
 | --- | --- | --- |
@@ -56,9 +48,7 @@ RDS choose karo jab aap SQL likhna chahte ho aur host ka patch roz ka kaam nahi 
 
 ### JSON mein kya hai aur kya nahi
 
-Fields hain: identifier, engine, class, storage, username, public flag, aur `ManageMasterUserPassword`. Password field nahi hai. Account id nahi hai. Endpoint nahi hai. Yeh teen missing cheezein jaan boojh kar hain. Pehle identifier badalna. Class tab badalna jab test ke liye aur chhota ya bada chahiye. Public flag ko true mat karna. Numbers lesson choices hain, live metric nahi.
-
-Practice ke baad chhote class ko band ya delete karna, kyunki running RDS bill banata rehta hai. Delete se pehle snapshot lo, warna demo data bhi chala jaata hai. Endpoint console mein aayega. Use git mein mat commit karna, aur password us string ke saath mat chipkana. Port field baad mein explicit likh sakte ho. Abhi public false aur password ka bahar rehna zyada zaroori hai.
+Is template mein identifier, engine, class, storage, username, `PubliclyAccessible`, aur `ManageMasterUserPassword` shamil hain, jabki password, account ID, aur endpoint bahar rakhe gaye hain. Apne test ke hisaab se identifier aur class badlo, `PubliclyAccessible` ko `false` hi rakho, aur practice ke baad instance ko stop ya delete karna mat bhoolna.
 
 ## Example
 

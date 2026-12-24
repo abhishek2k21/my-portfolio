@@ -10,39 +10,37 @@ template: concept
 
 ## Why it matters
 
-File ka mode galat ho to doosra user secret padh leta hai, ya aap khud script chala nahi paate. Sirf `chmod 777` yaad ho to aap world-writable script chhod doge. Interviewer `644`, `755`, aur directory ke `x` ka matlab poochta hai. Asli job mein private key loose mode pe tool se reject ho jaati hai, aur shared folder bina sticky bit ke doosre ka naam hata deta hai. Yeh chapter kernel ka woh check hai.
+Galat file mode rakhne se koi aur user aapka secret padh sakta hai, ya aap khud apni script nahi chala paate. Agar aap sirf `chmod 777` use karte hain, to script world-writable ho jaati hai aur koi bhi use badal sakta hai. Interviews mein `644`, `755`, aur directory par `x` ka matlab poocha jaata hai. Asli kaam mein loose permissions par SSH private key reject ho jaati hai, aur bina sticky bit wale shared folder mein koi bhi doosre ki file delete kar sakta hai—yeh chapter kernel ke usi check ko samjhata hai.
 
 ## Definition
 
-Mode batata hai kaun read, write, ya execute kar sakta hai. Teen slots hain: user, group, aur other. User owner hai. Group woh group hai jo file pe likha hai, aapke saare groups nahi. Other baaki log hain. Har slot mein `r`, `w`, aur `x` hain. `ls -l` pehle type dikhata hai, phir yeh nau bits. Sirf ek slot choose hota hai, teeno mix nahi hote.
+File ka *mode* batata hai ki *user* (owner), *group* (file ka assigned group), aur *other* (baaki sab) mein se kaun read (`r`), write (`w`), ya execute (`x`) kar sakta hai. `ls -l` pehle file type dikhata hai aur phir yeh nau bits, jisme kernel teeno ko milane ke bajay sirf ek matching slot check karta hai.
 
-Chhota example: `-rw-r--r--` regular file hai. Owner read aur write kar sakta hai. Group aur other sirf read. Isi ko `644` kehte hain, kyunki `r` 4 hai, `w` 2, aur `x` 1.
+Chhote example se samjhein: `-rw-r--r--` ek regular file hai jahan owner read-write (`4+2=6`) kar sakta hai, aur group wa other sirf read (`4`), isliye iska mode `644` hai.
 
 ## How it works
 
 ### Numbers aur ek slot
 
-`r` 4 hai, `w` 2, `x` 1. Slot ka number inka sum hai. `7` `rwx` hai, `6` `rw-`, `5` `r-x`, `4` `r--`, `0` kuch nahi. `644` owner ko read write deta hai, group aur other ko read. `755` owner ko execute bhi deta hai, baaki ko read aur execute. `600` sirf owner ko read write deta hai. Private file isi ke kareeb honi chahiye. `chmod 644 file` teeno slots ek saath set karta hai. `chmod u+x file` sirf owner ka execute jodta hai. `u` user hai, `g` group, `o` other, `a` all. Plus jodta hai, minus hatata hai, equals exact set karta hai.
+Har permission ka ek number hota hai: `r` = `4`, `w` = `2`, aur `x` = `1`, jinhein jod kar `7` (`rwx`), `6` (`rw-`), `5` (`r-x`), `4` (`r--`), aur `0` (`---`) banta hai. `644` owner ko read-write aur baaki sab ko read deta hai, `755` sab ko execute bhi deta hai, aur `600` sirf owner ko access deta hai—secrets ke liye yahi sahi hai. `chmod 644 file` teeno slots ek saath set karta hai, jabki `chmod u+x file` sirf owner ke liye execute jodta hai (`u` user, `g` group, `o` other, `a` all).
 
-`ls -l` ki pehli string type se shuru hoti hai. Minus regular file hai, `d` directory, `l` symlink. Uske baad user, group, other. String ko left se padho. Process ka user file ke owner se match kare to user slot lagta hai. Nahi, to process ke groups mein file ka group hai ya nahi. Hai to group slot. Nahi to other. Sirf ek slot. Agar other ke paas read hai aur owner ke paas nahi, to owner read nahi kar payega. Aisa mode roz nahi rakhte. Root kai checks bypass kar sakta hai. Extra security modules aur rules jod sakte hain.
-
-`chmod -R` har cheez badal deta hai. Galat recursive change saari tree ko world-readable bana sakta hai. Pehle ek file pe try karo, `ls -l` se padho. Fourth digit special bits hain: setuid, setgid, aur sticky. Pehle teen digit pakka karo.
+`ls -l` ka pehla character type batata hai (`-` regular file, `d` directory, `l` symlink). Kernel left se right check karta hai aur pehle match par ruk jaata hai: agar aap owner hain to sirf user slot lagega; nahi to group match hone par group slot; warna other slot. Isliye agar owner ke paas `r` na ho aur other ke paas ho, tab bhi owner file nahi padh sakta (`root` is check se upar hota hai). `chmod -R` chalane se pehle ek file par test karein aur pehle in teen digits ko pakka karein.
 
 ### Directory ka x, aur file ka x
 
-Directory naam ki table hai. `r` ka matlab `ls` kar sakte ho. `x` ka matlab path ka hissa bana sakte ho, yaani `cd` ya known file open. `w` ka matlab table mein naam jod ya hata sakte ho. Sirf `r` ho aur `x` na ho, to names dikhte hain aur files open nahi hoti. Sirf `x` ho aur `r` na ho, to known name se file khul sakti hai aur `ls` nahi chalta. File ka `x` program chalane ke liye hai. Directory ka `x` gate hai.
+Directory naamon ki ek table hai: `r` se aap `ls` kar sakte hain, `x` se aap directory ke andar aa sakte hain (`cd` ya known file open), aur `w` se naam jod ya hata sakte hain. Sirf `r` hone par naam dikhte hain par file nahi khulti; sirf `x` hone par known file khul jaati hai par `ls` nahi chalta. File par `x` program chalane ke liye hai, jabki directory par `x` andar jaane ka gate hai.
 
-Directory pe write hone se aap andar ki file ka naam hata sakte ho, chahe file aapki na ho. Delete bytes ko write karna nahi, naam hatana hai. Sticky bit is power ko limit karta hai. `/tmp` aksar `drwxrwxrwt` dikhata hai. Aakhri `t` sticky hai. Us directory mein aap apna naam hata sakte ho, doosre user ka nahi, owner aur root ke alawa. Bina sticky ke shared folder mein koi member doosri file unlink kar sakta hai.
+Directory par `w` hone se aap kisi doosre ki file ka naam bhi delete kar sakte hain. *Sticky bit* (`t`, jaise `/tmp` par `drwxrwxrwt`) is par rok lagata hai taaki sirf file owner, directory owner, ya `root` hi naam hata sake.
 
-`chmod u+x ~/demo/deploy.sh` owner ko execute deta hai. `./deploy.sh` tab chalta hai jab kernel use program maane. `bash deploy.sh` kabhi `x` ke bina bhi chal jaata hai, kyunki bash file padh kar interpret karta hai. Shebang, jaise `#!/bin/sh`, kernel ko batati hai kaun sa program file padhe. Galat shebang permission theek hone pe bhi fail karti hai. PATH current directory ko nahi dhundhti. Isliye `./deploy.sh` likhte ho, sirf `deploy.sh` nahi. Yeh isliye hai taaki local file system command ka naam na chura le.
+`chmod u+x ~/demo/deploy.sh` ke baad kernel shebang (`#!/bin/sh`) ke zariye `./deploy.sh` chala sakta hai, jabki `bash deploy.sh` bina `x` ke bhi chal jaata hai kyunki bash file ko padhta hai. `./deploy.sh` isliye likhte hain kyunki `PATH` current directory ko nahi dhoondhta taaki local file kisi system command ki jagah na le le.
 
 ### Owner aur umask
 
-`chown dev:dev file` owner aur group dono set karta hai. Sirf group `chown :dev` se badalta hai. Normal user owner ko doosre user pe set nahi kar sakta. Woh root ka kaam hai. `id` apna user aur groups dikhata hai. `ls -l` file ka owner. Dono match karo, phir mode padho. `chown` ownership hai. `chmod` mode hai.
+`chown dev:dev file` owner aur group dono set karta hai (`chown :dev` sirf group), aur owner badalne ka haq sirf `root` ke paas hota hai. Permissions debug karte waqt `id` ko `ls -l` se milayein.
 
-Program aksar file `666` se banane ko kehta hai aur directory `777` se. Kernel umask hata kar final mode rakhta hai. `umask 022` group aur other ki write bit hatata hai. `666` se woh write hate to `644` banta hai. `777` se `755`. Nayi file mein execute khud nahi aata, kyunki base `666` mein `x` hai hi nahi. `chmod +x` alag se chahiye. `umask 077` files ko `600` aur directories ko `700` banata hai. `umask` process ka property hai, file ka nahi. Doosri shell purani value rakhti hai. Cron ka umask alag ho sakta hai. Script mein umask explicitly set karo jab mode matter kare. Exact mode ke liye baad mein `chmod` karo.
+Jab programs nayi file banate hain to woh base mode `666` (aur directory `777`) maangte hain, jisme se kernel `umask` ghata deta hai: `umask 022` group aur other ki write bit hata kar files ko `644` aur directories ko `755` banata hai (nayi file mein `x` khud nahi aata), jabki `umask 077` `600` aur `700` deta hai. Kyunki `umask` har process ki apni setting hai aur `cron` mein alag ho sakti hai, isliye scripts mein `umask` set karein ya baad mein `chmod` chalayein.
 
-`644` data file ke liye common hai. `755` program ke liye, taaki log chala sakein aur likh na sakein. `600` secret ke liye. `777` copy-paste mat karo. World-writable script koi aur badal kar aapke naam se chala sakta hai. Directory `755` naam list karne deti hai. Private folder `700` rakho. Secret ka naam bhi information hai. Galat mode ka fix `chmod` hai, `rm` nahi. Production server pe experiment mat karo. `~/demo` pe `644` se `754` tak jao aur bits khud padho.
+Data files ke liye `644`, programs ke liye `755`, aur secrets ke liye `600` rakhein—kabhi `777` na lagayein, aur galat mode ko `rm` ke bajay `chmod` se theek karein.
 
 | | File | Directory |
 | --- | --- | --- |

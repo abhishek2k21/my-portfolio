@@ -10,39 +10,39 @@ template: concept
 
 ## Why it matters
 
-Do workers ek queue par hon to `fee` unmein se ek ko milna chahiye, warna bill do baar ban sakta hai. `open` har us consumer ko chahiye jo send se pehle subscribe kar chuka ho. Interviewer queue aur topic ko alag poochta hai, aur naam aksar JMS bolta hai. Asli job mein `desk.billing` ek message ek consumer ko deti hai, aur `desk.status` har connected subscriber ko `open` ki copy deti hai.
+Agar ek hi queue par do workers lage hon, to `fee` message unmein se sirf ek ko milna chahiye, warna bill do baar ban sakta hai. Wahin `open` jaisa message har us consumer ko milna chahiye jo send se pehle subscribe kar chuka ho. Interviews mein queue aur topic ke beech ka farak aksar JMS ke naam se poocha jaata hai. Asli kaam mein `desk.billing` har message ek worker ko deta hai, jabki `desk.status` har connected subscriber ko `open` ki ek copy bhejta hai.
 
 ## Definition
 
-ActiveMQ ek JMS broker hai. Queue har message ek consumer ko deta hai. Topic har message un consumers ko deta hai jo pehle se subscribe kar chuke hain. English mein queue ko point-to-point kehte hain aur topic ko publish-subscribe kehte hain. Interview ab bhi JMS kehta hai. Naya package naam Jakarta Messaging hai. Is chapter ka client classic `javax.jms` calls dikhata hai.
+ActiveMQ ek JMS message broker hai. Queue har message ko sirf ek consumer tak pahunchata hai (point-to-point), jabki topic har message ki copy un sabhi consumers ko deta hai jo pehle se subscribe kar chuke hain (publish-subscribe). Interviews mein ab bhi JMS bola jaata hai, halanki naya package naam Jakarta Messaging hai; is chapter ka client classic `javax.jms` calls dikhata hai.
 
-Chhota example: queue `desk.billing` par body `fee` ek consumer tak jaati hai. Topic `desk.status` par body `open` do pehle se jude consumers dono ko milti hai.
+Chhote example se samjhein: queue `desk.billing` par bheja gaya `fee` sirf ek consumer tak jaata hai, jabki topic `desk.status` par bheja gaya `open` pehle se jude dono consumers ko milta hai.
 
 ## How it works
 
 ### Connection, session, aur destination
 
-`ActiveMQConnectionFactory` broker ka URL leti hai. `tcp://localhost:61616` classic OpenWire port hai. `createConnection` connection banata hai. `connection.start()` delivery shuru karta hai. Start ke bina consumer `receive` par wait karta rehta hai, chahe producer message bhej chuka ho. Start isliye producer se pehle ya receive se pehle hona chahiye. Is sample mein start session se pehle hai.
+`ActiveMQConnectionFactory` broker ka URL leta hai, jahan `tcp://localhost:61616` classic OpenWire port hai. `createConnection` se connection banta hai aur `connection.start()` delivery shuru karta hai. Agar aap `start` call nahi karenge, to consumer `receive` par atka rahega chahe producer message bhej chuka ho—isliye `start` receive se pehle hona zaroori hai, aur is sample mein yeh session banane se pehle hai.
 
-`createSession(false, Session.AUTO_ACKNOWLEDGE)` do cheezein set karta hai. `false` ka matlab session transacted nahi hai, isliye har send apna message turant broker ko deta hai. `AUTO_ACKNOWLEDGE` ka matlab `receive` safal hote hi session us delivery ko acknowledge kar deta hai. Aap yahan `basicAck` khud nahi likhte. RabbitMQ wala manual ack pichhle chapter ka rule hai. Yahan session mode ack ka kaam karta hai.
+`createSession(false, Session.AUTO_ACKNOWLEDGE)` do cheezein set karta hai. `false` ka matlab hai ki session transacted nahi hai, isliye har `send` apna message turant broker ko de deta hai. `AUTO_ACKNOWLEDGE` ka matlab hai ki `receive` safal hote hi session delivery ko khud acknowledge kar deta hai. RabbitMQ ki tarah yahan aapko `basicAck` alag se nahi likhna padta; yeh kaam session mode khud kar deta hai.
 
-Destination do tarah ki hoti hai. `createQueue("desk.billing")` queue banata hai. `createTopic("desk.status")` topic banata hai. Producer `createProducer` se us destination par banta hai. `createTextMessage("fee")` body ko text message banata hai. `send` use broker tak pahunchata hai. Consumer `createConsumer` se usi destination par lagta hai. `receive(1000)` ek second tak message ka wait karta hai. Time khatam ho aur message na ho to `null` aata hai.
+Destination do tarah ki hoti hai: `createQueue("desk.billing")` queue banata hai aur `createTopic("desk.status")` topic banata hai. Producer `createProducer` se judta hai, `createTextMessage("fee")` se text message banta hai, aur `send` use broker tak bhejta hai. Consumer `createConsumer` se usi destination par lagta hai, aur `receive(1000)` ek second tak message ka wait karta hai—agar us dauran koi message na aaye to yeh `null` lautata hai.
 
 ### Queue ek consumer ko deta hai
 
-Queue point-to-point hai. Ek `fee` do consumers ko nahi milta. Broker unmein se ek ko message deta hai. Doosra consumer usi `fee` ko nahi dekhta. Do messages hon to woh do deliveries hain, aur har delivery ek consumer leta hai. Dono ko dono messages de doge to `fee` do baar process ho sakta hai. Isliye queue tab lo jab kaam ek haath ko dena ho.
+Queue point-to-point hoti hai, isliye ek `fee` message do consumers ko nahi milta. Broker woh delivery unmein se kisi ek ko deta hai aur doosra consumer use nahi dekhta. Agar do messages aayein to woh do alag deliveries hoti hain, aur har ek ko ek consumer uthata hai. Dono ko wahi message mil jaaye to `fee` do baar process ho sakta hai, isliye queue tab chunein jab ek kaam sirf ek worker ko karna ho.
 
-Message queue par tab tak rukta hai jab tak koi consumer use le. Consumer baad mein connect kare, tab bhi pending `fee` use mil sakta hai, jab tak message expire na ho. Yeh topic se bada farak hai. Topic purana `open` late subscriber ko apne aap nahi deta.
+Message queue par tab tak rukta hai jab tak koi consumer use utha na le ya woh expire na ho jaaye. Agar koi consumer baad mein bhi connect kare, tab bhi use pending `fee` mil sakta hai. Yeh topic se bahut bada farak hai, kyunki topic purana `open` message late aane wale subscriber ko apne aap nahi deta.
 
-Sample mein ek consumer `desk.billing` par `fee` padhta hai. Doosra consumer usi message ki doosri copy print nahi karta, kyunki copy banti hi nahi. Arrays mein `A:fee` aur `B:fee` rakhna yeh rule nahi dikhata. Asli client `receive` se ek body lata hai.
+Sample mein ek consumer `desk.billing` se `fee` padhta hai. Doosra consumer usi message ki doosri copy print nahi karta kyunki copy banti hi nahi. Arrays mein `A:fee` aur `B:fee` rakh kar yeh rule nahi dikhaya ja sakta, kyunki asli client `receive` se ek hi body laata hai.
 
 ### Topic tabhi deta hai jab subscriber pehle se juda ho
 
-Topic publish-subscribe hai. `createConsumer` topic par subscribe karta hai. Dono consumers send se pehle ban chuke hain, isliye dono `open` paate hain. Yeh split nahi hai. Yeh do copies hain. Queue hota to ek consumer `open` leta aur doosra `null` dekh sakta tha. Topic tab lo jab har online listener ko wahi khabar chahiye, jaise ek status.
+Topic publish-subscribe par kaam karta hai. `createConsumer` topic par subscribe karta hai, aur kyunki dono consumers `send` se pehle ban chuke hain, isliye dono ko `open` milta hai. Yahan ek message split nahi hota, balki dono ko alag copies milti hain. Agar yeh queue hoti to ek consumer `open` leta aur doosra `null` dekh sakta tha. Topic tab chunein jab har online listener ko wahi khabar chahiye ho, jaise koi status update.
 
-Send se pehle subscribe na ho to woh consumer `open` miss kar deta hai. Broker use uske liye rok kar nahi rakhta. Durable subscription alag setup hai, jisme broker subscriber ka naam yaad rakhta hai. Yeh chapter durable subscription nahi banata. Yahan dono consumers pehle se lage hain, isliye dono lines `open` hain.
+Jo consumer `send` ke baad subscribe karega woh `open` miss kar dega, kyunki broker non-durable topic messages ko late aane walon ke liye rok kar nahi rakhta. Offline subscribers ke liye messages bachane hon to durable subscription banana padta hai, jisme broker subscriber ka naam yaad rakhta hai—is chapter mein woh setup nahi hai. Yahan dono consumers pehle se jude hain, isliye dono ko `open` milta hai.
 
-`AUTO_ACKNOWLEDGE` har consumer ki apni copy par lagta hai. Ek consumer ka receive doosri copy ko acknowledge nahi karta. Dono ko apna `receive` chahiye. Ek hi `receive` doosre subscriber ki body nahi lautata.
+`AUTO_ACKNOWLEDGE` har consumer ki apni copy par alag se lagta hai. Ek consumer ka `receive` doosre ki copy ko acknowledge nahi karta, isliye har subscriber ko apna `receive` khud call karna hota hai.
 
 | | Queue | Topic |
 | --- | --- | --- |
@@ -52,9 +52,9 @@ Send se pehle subscribe na ho to woh consumer `open` miss kar deta hai. Broker u
 | Speed ya memory | Ek delivery, phir message queue se hat jaata hai | Har subscriber ko alag copy |
 | Common pitfall | Dono consumers ko wahi `fee` dena | Send ke baad subscribe karna |
 
-Kaam ek consumer ko dena ho to queue chuno, aur har pehle se jude listener ko wahi khabar deni ho to topic chuno, kyunki queue ek delivery deta hai aur topic copy deta hai.
+Kaam ek consumer ko dena ho to queue chunein, aur har pehle se jude listener ko wahi khabar deni ho to topic chunein, kyunki queue ek delivery deta hai aur topic har subscriber ko copy deta hai.
 
-Yeh page broker start nahi karti.
+Is page par broker start nahi hota.
 
 ## Example
 

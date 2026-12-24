@@ -9,17 +9,17 @@ code: none
 
 ## Why it matters
 
-Two programs need an agreed contract: a resource name and a clear status code. A pile of verbs is not enough. The resource name is a noun, and the HTTP method states the action. `GET` reads. `2xx` says the call succeeded. `4xx` says the client sent something the server will not accept. `5xx` says the server failed. The client uses that status class to decide whether to retry or stop. Retrying `400` sends the same mistake again. Retrying `500` or `503` with a bounded cap and exponential backoff may recover. In real production systems, this distinction shows up in the client SDK retry policy and outage blast radius.
+Two programs need an agreed-upon contract consisting of a clear resource name and a standard status code, rather than just a pile of arbitrary verbs. The resource name should be a noun while the HTTP method states the action: `GET` reads data, `2xx` indicates the call succeeded, `4xx` signals that the client sent something the server will not accept, and `5xx` tells the caller that the server failed. Clients rely on these status classes to decide whether to retry or stop. Retrying a `400` simply repeats the exact same mistake, whereas retrying a `500` or `503` with a bounded cap and exponential backoff can safely recover from a transient glitch. In production systems, this distinction directly shapes your client SDK's retry policy and limits the blast radius of an outage.
 
 ## Definition
 
-An API is the agreed contract by which one program asks another program for data or an action.
+An API is the formal contract by which one program requests data or an action from another program.
 
-Keep resource names as nouns, such as `/orders` or `/orders/12`. The method states the work. `GET` only reads; `GET` should never charge a card or create a record, because retrying a read must not cause a side effect. `POST` creates a new resource. Repeating `POST` without an idempotency key is unsafe, because a retry after a network timeout can create a duplicate order.
+Resource names should always be nouns, such as `/orders` or `/orders/12`, while the HTTP method specifies the operation. `GET` is strictly for reading and should never charge a card or create a record, because retrying a read must not trigger side effects. `POST` creates a new resource, so repeating a `POST` request without an idempotency key is unsafe—a retry after a network timeout can easily create a duplicate order.
 
-Put the id in the path when the URL names a single resource, such as `/orders/12` or `/orders/12/items`. Collection endpoints such as `/orders` or `/health` do not need a fake id. Group status codes into three clear classes: `2xx` (`200 OK`, `201 Created`) for success, `4xx` (`400 Bad Request`, `404 Not Found`, `429 Too Many Requests`) for client errors or rate limits, and `5xx` (`500 Internal Server Error`, `503 Service Unavailable`) for server failures.
+Place the identifier in the path when the URL points to a single resource, such as `/orders/12` or `/orders/12/items`, and leave collection or utility endpoints like `/orders` or `/health` without a synthetic ID. Status codes fall into three clear classes: `2xx` (`200 OK`, `201 Created`) for success, `4xx` (`400 Bad Request`, `404 Not Found`, `429 Too Many Requests`) for client errors or rate limits, and `5xx` (`500 Internal Server Error`, `503 Service Unavailable`) for server failures.
 
-The core requirement is simple: the client must separate success from its own mistake, and separate its own mistake from a server outage. That prevents retry storms and speeds up debugging.
+The core requirement is straightforward: the client must be able to distinguish a successful response from its own mistake, and separate its own mistake from a server outage. That clarity prevents retry storms and speeds up debugging.
 
 ## Example
 

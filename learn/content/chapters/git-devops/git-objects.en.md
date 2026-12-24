@@ -10,37 +10,37 @@ template: concept
 
 ## Why it matters
 
-You need to know what Git writes on disk before `git commit` means anything. Without that, every save looks like a full new copy of the folder, and a rename looks expensive. An interviewer asks for the three object names and whether a branch is an object. Where you'll see this in a real job is when two people keep the same file on different branches and Git does not copy those bytes again when the content matches. This chapter is that storage.
+Before `git commit` makes sense, you need to know what Git actually writes to disk. Otherwise every save looks like a full duplicate of your project folder, and renaming or sharing identical files looks expensive. Interviewers ask for the three object types and whether a branch is an object. In production, two developers can keep the same file on separate branches without Git duplicating those bytes when the content matches—this chapter explains how that storage works.
 
 ## Definition
 
-Git is content-addressed storage. Content-addressed means the name of an object comes from the bytes inside it, not from a counter that goes up. Three objects live in that storage. A blob is the bytes of a file, not the file name. A tree is one folder listing: each entry holds a mode, a name, and the id of an object. A commit points at one root tree, stores the author and the message, and points at parent commits.
+Git is a content-addressed object store where every object's ID is computed from its contents rather than an incrementing counter. Three core object types live there: a *blob* stores a file's raw bytes (without its name), a *tree* stores a directory listing (each entry holding a mode, name, and object ID), and a *commit* points to a root tree along with parent commits, author, and message.
 
-The id is a hash of the whole object. The same bytes always produce the same id. A tiny example: two files that both contain `hello` and a newline share one blob, even when one name is `menu.txt` and the other is `notes.txt`.
+Because the ID is a hash of the entire object, identical bytes always produce the same ID—for example, `menu.txt` and `notes.txt` share a single blob if both contain `hello\n`.
 
 ## How it works
 
 ### Three objects and the hash
 
-A blob is only content. Git stores it compressed under `.git/objects`. The hash is not a raw `sha1sum`. Git first writes a header: the word `blob`, then the size, then a null byte, then the bytes. The hash of that buffer is the id, so `git hash-object` and a raw checksum differ. An empty file still has a blob. You do not open a blob in an editor. You change a file in the working tree, and a new object is written only when the bytes change.
+A blob holds only file bytes, compressed inside `.git/objects`. Its hash is not a raw `sha1sum`—Git prepends a header (`blob <size>\0`) before hashing, which is why `git hash-object` differs from a plain checksum. Even an empty file gets a blob. You never edit blobs directly; you edit files in the working tree, and Git writes a new blob only when the bytes change.
 
-Change one character and a new blob appears. Change only the name and the blob is reused while a new tree is written. Two tree entries can hold the same blob id, so duplicate content does not need a full extra copy.
+Change one character and a new blob is created; rename the file without changing its bytes and Git reuses the existing blob while writing only a new tree. Multiple tree entries can reference the same blob ID, avoiding duplicate storage.
 
-A tree is a snapshot of names. A regular file uses mode `100644`, an executable uses `100755`, a symlink uses `120000`, and a folder uses `040000`. A nested folder is another tree. A commit does not store every file name itself. It stores the id of the root tree. `git show` walks from the commit to the tree, then to the blob, then to the bytes.
+A tree is a directory snapshot using standard file modes: `100644` for regular files, `100755` for executables, `120000` for symlinks, and `040000` for subdirectories (which point to nested trees). A commit does not list every file itself—it points to one root tree, and `git show` walks from commit to root tree to blobs.
 
-A commit has a `tree` line, zero or more `parent` lines, an author, a committer, and a message. The first commit has no parent. Two parents means a merge commit. Author and committer can differ, because the person who wrote the change and the person who recorded the object can be two people. Change any field and the id changes. Git does not edit the old object.
+Each commit stores a `tree` ID, zero or more `parent` IDs (none for the initial commit, two for a merge commit), author, committer, and message. Author and committer can differ when someone else replays or applies a change, and changing any field produces a brand-new commit ID because Git objects are immutable.
 
 ### The database and reachability
 
-The id comes from the content, so lookup uses that id. If the bytes change in silence, the id will not match. Default repos use SHA-1, and some new repos use SHA-256. `.git/objects/ab/` uses the first two hex digits as a directory. `hash-object` without `-w` only prints the id. `cat-file -t` prints the type and `-p` pretty-prints the object.
+Because IDs derive from content, Git looks up objects by hash and immediately detects silent corruption (using SHA-1 by default, or SHA-256 in newer repos). `.git/objects/ab/` uses the first two hex characters as a bucket directory. `git hash-object` without `-w` only prints the ID, while `git cat-file -t` prints the type and `-p` pretty-prints the contents.
 
-A new commit is often a loose object first. Many loose objects get slow, so Git builds a pack and can store similar bytes as a delta. `clone` and `fetch` send a pack. The id stays the same. `git gc` can drop unreachable objects. Reachable means some ref can walk the parent chain and arrive there. The reflog keeps an old id for a while. The exact number of days depends on config.
+New commits start as loose objects; once many accumulate, Git packs them together and stores similar bytes as deltas for space efficiency (`clone` and `fetch` transfer packs while preserving every object ID). `git gc` eventually removes unreachable objects that no ref can reach along parent chains, though the reflog holds onto old IDs for a configured retention period.
 
 ### Ref, HEAD, and the index
 
-A branch is not an object. `refs/heads/main` holds only a commit hash. `git switch -c feature` writes a new ref and does not copy files. `main` is a convention. A tag is also a ref, but it usually stays on one commit while a branch moves forward. HEAD is normally `ref: refs/heads/main`. A commit moves the branch to the new id. A raw id makes HEAD detached, and a new commit then moves no branch until you run `git switch -c rescue`. `switch` changes the branch and `restore` changes files. The older `checkout` did both, so a wrong argument overwrote a file.
+A branch is not an object—`refs/heads/main` is just a small file containing a commit hash. Running `git switch -c feature` creates a new ref without copying files, and while a tag is also a ref, tags stay fixed while branches move forward. `HEAD` normally holds `ref: refs/heads/main` so committing advances the branch; pointing `HEAD` straight at a raw commit ID puts you in *detached HEAD* state, where new commits advance no branch until you save them with `git switch -c rescue`. Modern `switch` changes branches and `restore` resets files, replacing the older `checkout` that mixed both.
 
-The working tree is the files on disk. The index is the snapshot for the next commit. HEAD is the current commit. `git add` updates the index. `git commit` builds the tree from the index, not straight from the working tree, so an unstaged change stays out of the commit. `refs/remotes/origin/main` is not your local branch. `git fetch` updates that label. The local branch moves when you merge or rebase. Objects with the same id are shared, which is why a new branch is cheap.
+Finally, keep the three areas clear: the *working tree* is your files on disk, the *index* (staging area) is the snapshot for your next commit, and `HEAD` is the current commit. `git add` updates the index, and `git commit` builds the tree from the index—so unstaged edits stay out of the commit. Remote-tracking refs like `refs/remotes/origin/main` update on `git fetch`, while your local branch moves only when you merge or rebase. Because matching objects share one ID, creating branches is nearly free.
 
 | | Blob | Tree | Commit |
 | --- | --- | --- | --- |

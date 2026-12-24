@@ -10,39 +10,35 @@ template: concept
 
 ## Why it matters
 
-`main` aage badh jaaye aur aapki feature branch purani tip se nikli ho, to aapka kaam purane base pe test hota hai. Rebase us kaam ko nayi tip pe dubara lagata hai. Files ka end aksar merge jaisa hota hai, lekin history ka shape seedha ho jaata hai aur har commit ki id badal jaati hai. Asli job mein jo commit kisi aur ne pull kar liya ho, use rebase karke force push karna unka kaam hata sakta hai. Yeh chapter wahi replay hai, aur yeh bhi ki use kab chhodna hai.
+Jab `main` aage badh jaata hai aur aapki feature branch purani tip se nikli hoti hai, to aapka code purane base par test hota rehta hai. Rebase aapki commits ko nayi tip par dubara apply karta hai—isse final files aksar merge jaisi hi hoti hain, par history seedhi line ban jaati hai aur har commit ki ID badal jaati hai. Asli kaam mein agar kisi aur ke pull kiye hue commits ko rebase kar ke force-push kar diya jaaye, to unka kaam branch se gayab ho sakta hai—yeh chapter usi replay aur uske sahi istemal ko samjhata hai.
 
 ## Definition
 
-Rebase ka matlab hai apni commits ko utha kar naye base pe dobara lagana. `git rebase origin/main` woh commits dhoondhta hai jo current branch pe hain aur `origin/main` se reachable nahi. Unka patch woh nayi tip pe, purane order mein, ek ek karke lagata hai. Har replay naya commit object likhti hai, kyunki parent badal gaya. Purani ids tab tak database mein rehti hain jab tak koi ref unhe pakde.
+*Rebase* ka matlab hai apni branch ki unique commits ko utha kar ek naye base par ek-ek kar ke dubara lagana. `git rebase origin/main` un commits ko dhoondhta hai jo current branch par hain par `origin/main` mein nahi, aur unhein nayi tip par purane order mein replay kar ke har step par ek naya commit object likhta hai kyunki parent badal gaya (purani IDs tab tak rehti hain jab tak koi ref ya reflog unhein pakde).
 
-Chhota example: feature pe do commits hain aur `main` pe ek nayi commit aa gayi. Rebase ke baad wahi do changes nayi ids ke saath `main` ki tip ke upar seedhi line banate hain. Merge commit nahi banti.
+Chhote example se samjhein: feature par do commits hain aur `main` par ek naya commit aaya, to rebase ke baad wahi do changes nayi IDs ke saath `main` ki tip par seedhi line bana dete hain, bina kisi merge commit ke.
 
 ## How it works
 
 ### Replay id kyun badalti hai
 
-Commit id tree, parents, author, committer, aur message se banti hai. Rebase parent badalta hai, isliye id badalni hi hai, chahe diff same dikhe. Tree bhi badal sakti hai jab base pe nayi lines hon aur patch unke saath jude. Yeh label slide nahi hai. Fast-forward label slide karta hai. Rebase naye objects likhta hai. Author name aksar purana rehta hai. Committer aap ban jaate ho, aur committer date ab ki ho sakti hai. Isliye log ka time order kabhi ajeeb lagta hai.
+Commit ID tree, parents, author, committer, aur message ke hash se banti hai. Rebase parent badalta hai, isliye diff same dikhne par bhi commit ID badalni hi hai (aur agar base mein aas-paas ki lines badli hon to tree bhi badal jaata hai). Fast-forward jahan sirf label aage khiskata hai, wahin rebase naye objects likhta hai—author aksar purana rehta hai jabki aap naye committer ban jaate hain, isliye log mein dates kabhi aage-peeche lag sakti hain.
 
-Rebase se pehle `git fetch origin` karo. Bina fetch ke `origin/main` aapki purani copy hai, aur aap purane base pe hi replay kar doge. `fetch` remote-tracking ref update karta hai. Local `main` tab tak nahi hilti. Kai log feature pe rehte hue `git rebase origin/main` chalate hain, phir `main` ko fast-forward karte hain. `git pull --rebase` pehle fetch karta hai, phir rebase. Patch saaf lage to nayi commit ban jaati hai. Purani ids HEAD se nahi dikhti, lekin reflog unhe jaanta hai.
+Rebase se pehle hamesha `git fetch origin` chalayein, warna `origin/main` purana rahega aur aap purane base par hi replay kar denge. `fetch` sirf remote-tracking ref update karta hai aur local `main` ko nahi chhedta; log aksar feature par `git rebase origin/main` kar ke baad mein `main` ko fast-forward karte hain (`git pull --rebase` dono kaam ek saath karta hai). Purani IDs `HEAD` se hat jaati hain par `git reflog` mein rehti hain.
 
 ### Sirf apni history, aur interactive list
 
-Merge published history ko rewrite nahi karta. Woh naya commit add karta hai jiske do parents hote hain. Rebase us kahani ko seedha kar deta hai, jaise feature hamesha latest `main` se nikli ho. Review mein seedhi line padhna aasan hota hai. Baad mein yeh dekhna mushkil hota hai ki kaun si commits ek saath review hui thin, jab tak pull request ka record alag na ho. Local commits ko push se pehle rebase karna common hai, taaki aap latest base pe test kar lo.
+Merge jahan do parents wala commit jod kar published history ko waise hi rakhta hai, wahin rebase kahani ko seedha kar deta hai jaise feature hamesha latest `main` se shuru hui ho. Seedhi line review mein padhna aasan hota hai aur latest code par test bhi ho jaata hai, bas yeh nahi dikhta ki kaun si commits ek saath review hui thin.
 
-Golden rule yahi hai: sirf woh history rewrite karo jo sirf aapke paas hai. Shared branch jisme do log commit kar rahe hon, use rebase karke force push karna unke commits ko us label se hata sakta hai. Branch sirf aapki hai aur aapne use backup ke taur pe push kiya hai, to soch samajh kar update karna alag baat hai. Doosra developer us branch se nikla hai to pehle baat karo, ya merge use karo.
+Golden rule saaf hai: sirf wahi history rewrite karein jo kisi aur ne pull nahi ki hai. Shared branch par rebase kar ke force-push karne se teammates ke commits hat sakte hain—agar kisi aur ne us branch se kaam shuru kiya ho to pehle baat karein ya merge chunein.
 
-`git rebase -i origin/main` todo list kholta hai. `pick` commit rakhta hai. `reword` message badalta hai. `squash` pichhli commit mein jodta hai aur message rakhta hai. `fixup` jodta hai aur message phenk deta hai. `drop` hata deta hai. `edit` beech mein rokta hai. Har choice nayi ids banati hai. Chhote local commits ko ek saaf commit mein squash karna review ko help karta hai. Public branch pe yahi rule toot jaata hai. Beech mein `git commit` bina `--continue` ke extra commit bana sakta hai. Status mein rebase in progress dikhta hai. Directory haath se mat hatao. `--abort` use karo.
+`git rebase -i origin/main` ek interactive todo list kholta hai: `pick` commit rakhta hai, `reword` message badalta hai, `squash` pichhle commit mein jod kar message rakhta hai, `fixup` jod kar message hata deta hai, `drop` hatata hai, aur `edit` beech mein rokta hai. Har action nayi IDs banata hai—local commits ko push se pehle saaf karne ke liye badhiya hai, par shared branch par nahi. Beech mein ruke hone par kabhi seedha `git commit` na chalayein aur haath se folder delete na karein; `git rebase --abort` use karein.
 
 ### Lease, continue, aur abort
 
-Normal `git push` tab reject hota hai jab remote pe aisi commits hon jo aapke paas nahi. Rebase ke baad aapki branch remote ki purani tip ki descendant nahi rehti, isliye normal push fail hota hai. `--force` us check ko hata deta hai aur remote label ko aapki nayi tip pe likh deta hai. Jo commits sirf remote pe thin, woh us branch se gayab ho jaati hain. `--force-with-lease` tab hi push karta hai jab remote abhi bhi us id pe ho jo aapne last fetch mein dekhi thi. Kisi aur ne push kar diya ho to command ruk jaati hai. Phir fetch karke unka kaam dekho.
+Rebase ke baad aapki branch remote tip ki descendant nahi rehti, isliye normal `git push` reject ho jaata hai. `--force` bina check ke remote branch overwrite kar ke kisi aur ke commits gayab kar sakta hai, jabki `--force-with-lease` tabhi push karta hai jab remote abhi bhi aapke last fetch wali ID par ho. Phir bhi dhyan rakhein: `git fetch` kar ke bina naye commits dekhe turant lease chalane se bhi doosre ka kaam overwrite ho sakta hai. `main`, `master`, ya release branches par kabhi force-push na karein—aur yaad rakhein ki tags purani IDs par reh jaate hain aur signed commits ko dubara sign karna padta hai.
 
-Lease magic safety nahi hai. Fetch ke baad bina unki commits dekhe lease chalaoge to expected id update ho chuki hai, aur aap unka kaam overwrite kar sakte ho. `main`, `master`, ya release branch pe force mat karo. Host protection force ko reject kar sakti hai. Local Git woh guarantee nahi karta. Tag rebase ke baad purani id pe reh jaata hai jab tak aap tag ko bhi move na karo. Release tag move karna consumers ko tod sakta hai. Signed commit ka signature purani bytes ka hai, isliye nayi commit ko dubara sign karna padta hai.
-
-Conflict pe markers wahi hote hain jo merge mein hote hain. Rebase ke dauran Git pehle onto branch checkout karta hai aur aapki commit ko cherry-pick karta hai. Isliye `--ours` us branch ko kehta hai jiske upar aap rebase kar rahe ho, aur `--theirs` us commit ko jo replay ho rahi hai. Apni line ko ours sochna galat hai. File padho. Markers hatao, test karo, `git add` karo, phir `git rebase --continue`. `--skip` current patch chhod deta hai. Skip se pehle patch padho, kyunki zaroori line usi mein ho sakti hai. `--abort` branch ko rebase se pehle wali tip pe le jaata hai, jab working tree shuru mein saaf thi. Conflict file ka unsaved text abort mita sakta hai.
-
-Cherry-pick ek commit ki copy hai. Rebase kai cherry-picks ki series hai. Revert ulta patch hai. Teeno nayi id likhte hain. Koi purane object ko in-place edit nahi karta.
+Conflict aane par Git pehle onto branch checkout kar ke aapki commits us par cherry-pick karta hai, isliye `--ours` onto branch (`origin/main`) hota hai aur `--theirs` aapki replay ho rahi commit. Markers hata kar test karein, `git add` chalayein, aur `git rebase --continue` karein (`--skip` sirf patch padh kar hi chalayein, ya shuru par lautne ke liye `--abort` karein). Cherry-pick ek commit copy karta hai, rebase kai cherry-picks ki series hai, aur revert ulta patch—teenon nayi IDs likhte hain.
 
 | | Merge | Rebase |
 | --- | --- | --- |

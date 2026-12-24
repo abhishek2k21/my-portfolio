@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-If a user hits one instance IP, traffic stops when that one machine is down. If the health path always returns 200, a broken app still looks healthy. Where you'll see this in a real job, users talk to one balancer DNS, and `/health` tells the truth. An interviewer asks about a target group, a health check, and a threshold. This chapter teaches that front door. This page does not call AWS.
+Pointing users directly at a single instance IP means all traffic stops the moment that machine goes down, and configuring a `/health` endpoint that always returns `200` hides broken apps behind a false healthy status. In production, users connect through a single load balancer DNS name while `/health` reports whether the service is genuinely ready. Interviewers ask about target groups, health checks, and healthy/unhealthy thresholds to test how you keep traffic flowing reliably.
 
 ## Definition
 
-A load balancer sends traffic to many targets and takes out a target that is not healthy. A user talks to one DNS name, not to one instance's private IP. A target group is the set where targets are registered.
+A **load balancer** distributes incoming requests across multiple targets and automatically stops routing traffic to any target that fails health checks. Instead of connecting to a single instance's IP, users hit one DNS endpoint backed by a **target group** where your instances are registered.
 
-In a small example the name `demo-orders-tg` is a placeholder. The protocol is HTTP, and the port is `80`. The health check asks for HTTP `200` on `/health`. `HealthyThresholdCount` `2` and `UnhealthyThresholdCount` `2` are lesson choices, not a measured fleet. The account id and a balancer ARN are not in this file.
+In the sample target group below, `Name` is the placeholder `demo-orders-tg`, `Protocol` is `HTTP` on `Port` `80`, and the health check expects HTTP `200` on `/health`. `HealthyThresholdCount` (`2`) and `UnhealthyThresholdCount` (`2`) are lesson defaults rather than fleet benchmarks, and account-specific values like the balancer ARN and subnet IDs are omitted.
 
 ## How it works
 
 ### One front door
 
-If a user hits one EC2 IP directly, traffic stops when that machine is down. The balancer sits in the middle. On a demo order service, `/health` works only when the app really serves that path. The sample has no instance id. Registering a target is a later step. The sample has no id that starts with `i-`. Learn the group shape first: protocol, port, health check. Check field names in [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html).
+Routing users straight to one EC2 IP creates a single point of failure, so the load balancer sits in front as a single DNS entry point. For `/health` checks to succeed, your application must actually serve that path. Because instance IDs (`i-...`) are created in your own account when machines boot, you register targets after creating the group. Check the full configuration fields in the [Elastic Load Balancing guide](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html).
 
-HTTP and port `80` are sample choices. HTTPS comes later, with a certificate. A certificate ARN needs an account id, so it is not here. `demo-orders-tg` is not a group from a company. Use your own name when you create one.
+This sample uses HTTP on port `80` to keep the JSON minimal; in production you add an HTTPS listener with an ACM certificate (whose ARN embeds an account ID) and replace `demo-orders-tg` with your own service name.
 
 ### 200 means up
 
-The balancer calls `/health`. `Matcher` `200` says this code is healthy. The app must offer that path, or every target looks unhealthy and gets no traffic. This is not measured uptime. After two healthy checks the target is treated as in service, by this sample's choice. After two failures it is out. You can change these numbers. Do not treat them as an average from a live dashboard. No balancer is running here.
+The balancer periodically polls `/health` and treats HTTP `200` (`Matcher`) as healthy. With both thresholds set to `2`, a target enters service after two consecutive `200` responses and is pulled out of rotation after two consecutive failures—bounds you can tune for your own latency and recovery needs.
 
-Stopping traffic to an unhealthy target is the point of a balancer. If the check always returns `200`, even when the app is broken, the check is lying. The health path should look at a real dependency, such as whether the app process is up. Whether health fails when the database is down is your design. The sample does not map that decision. It only writes HTTP `200` on `/health`.
+The whole point of a health check is to stop sending users to a broken backend. If `/health` blindly returns `200` even when the app is wedged, the check lies. Decide intentionally whether `/health` only verifies that the app process is alive or also checks critical dependencies like the database.
 
-### The ARN and the subnets are absent on purpose
+### Why the ARN and subnets are omitted
 
-A load balancer ARN contains an account id. That is why the sample stops at the target group and does not write an ARN. You will see your own ARN in the console. Do not paste it into this course. Subnet ids are absent too. A balancer needs subnets, and those ids are created inside an account. First a VPC, then subnets, then a balancer. Remember that order.
+Both a load balancer ARN and subnet IDs are bound to a specific AWS account and VPC, so this sample stops at the portable target-group definition. Remember the provisioning order: first create the VPC, then the subnets, and then the load balancer.
 
-A sticky session pins one user to one target. Sometimes that is required, and often it is not. The sample does not turn it on. Learn a stateless health check first. No session count is measured here. Idle timeout will be your choice too. The default is in the docs. Change it when the app truly keeps a long request.
+Features like sticky sessions (pinning a user to one target) and custom idle timeouts are left at their defaults here; keep your service stateless if possible, and only enable stickiness or raise the idle timeout when your workload genuinely requires long-lived or stateful connections.
 
 | | Instance IP | Load balancer |
 | --- | --- | --- |
@@ -50,9 +50,7 @@ Give users the balancer, not one instance IP, because traffic to an unhealthy ta
 
 ### The app contract
 
-A balancer is useful only when `/health` tells the truth. Do not always write `200`. Check the path locally, then create the group. This page does not make that call. A count of unhealthy targets is not given here because there is no fleet. When you run it, the console will show a number. Do not turn that number into part of this lesson. The first thing you will change is `Name`. Change the path when the app does not speak `/health`. Change the counts when you have your own reason.
-
-Check `/health` locally before you create the target group. A wrong path makes every target look unhealthy and traffic stops. This page does not make that call. HTTPS and a certificate come later, because a certificate ARN contains an account id.
+A load balancer is only as reliable as its `/health` endpoint. Always test `/health` locally before creating the target group—a mismatched path or port makes every target fail health checks and cuts off all traffic. When adapting this template, update `Name`, adjust `HealthCheckPath` if your app uses a different route, and add HTTPS with an ACM certificate once your domain is ready.
 
 ## Example
 

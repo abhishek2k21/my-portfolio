@@ -10,27 +10,27 @@ template: concept
 
 ## Why it matters
 
-Consumer message padh kar payment likhta hai, phir offset commit karta hai. Commit pehle ho aur process crash ho jaye to message kho jaata hai. Process pehle ho aur crash commit se pehle ho to message dohra sakta hai. Doosri baar wahi `pay-12` paise dubara nahi kaatne chahiye. Interviewer at most once, at least once, aur idempotent effect maangta hai. Asli job mein producer `acks=all` rakhta hai aur consumer `commitSync` kaam ke baad karta hai.
+Consumer message padh kar payment likhta hai aur phir offset commit karta hai. Agar commit pehle ho jaaye aur process crash ho, to message kho jaata hai; aur agar kaam pehle ho aur commit se pehle crash aaye, to message dubara aa sakta hai—tab `pay-12` par paise dubara nahi katne chahiye. Interviews mein at-most-once, at-least-once, aur idempotent processing ke baare mein poocha jaata hai, aur asli kaam mein producer `acks=all` rakhta hai jabki consumer kaam poora hone ke baad hi `commitSync` call karta hai.
 
 ## Definition
 
-Delivery ka matlab hai message ka effect kitni baar hota hai. At most once ka matlab hai commit pehle, isliye crash par message kho sakta hai aur dohra nahi. At least once ka matlab hai kaam pehle, isliye dohra sakta hai aur kho nahi. Idempotent effect ka matlab hai doosri delivery naya kaam nahi karti. English mein in teen ko at most once, at least once, aur idempotent kehte hain.
+Delivery ka matlab hai ki kisi message ka asar kitni baar hota hai. *At-most-once* mein commit pehle hota hai, isliye crash hone par message kho sakta hai par dubara nahi aata; *at-least-once* mein kaam pehle hota hai, isliye message khota nahi par repeat ho sakta hai; aur *idempotent* effect ka matlab hai ki doosri delivery par koi naya kaam nahi hota.
 
-Chhota example: pehli delivery `pay-12` likhti hai. Doosri wahi id set mein milti hai aur ignore hoti hai.
+Chhote example se samjhein: pehli delivery `pay-12` ko likhti hai, jabki doosri delivery mein wahi ID pehle se milti hai aur ignore kar di jaati hai.
 
 ## How it works
 
 ### Commit ka order
 
-`enable.auto.commit=true` poll ke baad offset khud commit kar deta hai, kaam khatam hone se pehle. Crash us window mein message kho deta hai. Yeh at most once ki tarah behave karta hai. `enable.auto.commit=false` auto commit band karta hai. Aap payment likhte ho, phir `commitSync` chalate ho. Crash commit se pehle ho to broker wahi offset phir bhejta hai. Message dohra sakta hai. Kho nahi hota. Yeh at least once hai.
+`enable.auto.commit=true` rakhne par `poll` ke baad offset khud commit ho jaata hai, aksar kaam khatam hone se pehle—agar us beech crash ho to message kho jaata hai, jo at-most-once behavior hai. `enable.auto.commit=false` se auto-commit band ho jaata hai taaki aap pehle payment likhein aur phir `commitSync` chalayein. Agar `commitSync` se pehle crash hota hai, to broker restart par wahi offset dubara bhejta hai—yahi at-least-once hai, jahan message repeat ho sakta hai par khota nahi.
 
-`acks=all` producer ko tab tak rokta hai jab tak replicas message likh na lein. `acks=0` producer ko jaldi chhod deta hai aur message broker tak pahunche bina kho sakta hai. Paise wale topic par `all` rakho.
+Producer side par `acks=all` tab tak wait karta hai jab tak leader aur replicas message likh na lein. Wahin `acks=0` producer ko turant chhod deta hai aur message broker tak pahunche bina kho sakta hai, isliye paise wale topic par hamesha `acks=all` rakhein.
 
 ### Doosri baar ignore
 
-At least once duplicate laata hai. Consumer `pay-12` ko ek set mein ya table ki primary key mein yaad rakhta hai. Doosri delivery par key mil jaye to effect nahi hota. Pehli baar paise kat-te hain. Doosri baar method return kar jaata hai. Yahi idempotent effect hai. Broker exactly once ka wada tab bhi aapke database ke commit se juda hota hai. Sirf Kafka ke setting se database do baar nahi bachega.
+Kyunki at-least-once mein duplicates aa sakte hain, consumer `pay-12` jaisi IDs ko ek set ya database ki primary key mein yaad rakhta hai. Doosri delivery par jab wahi key milti hai to effect skip kar diya jaata hai—pehli baar payment charge hoti hai, aur doosri baar method bina kuch kiye return kar jaata hai. Yahi idempotency hai. Broker ka "exactly-once" wada bhi aapke database commit se juda hota hai; sirf Kafka ki setting database ko do baar likhne se nahi rok sakti.
 
-Spring ki properties yahi do flags hain. `enable-auto-commit: false` aur `acks: all`. Java consumer `commitSync` tab call karta hai jab database likh chuka ho.
+Spring mein yeh dono flags `enable-auto-commit: false` aur `acks: all` hain, aur Java consumer database write safal hone ke baad `commitSync` call karta hai.
 
 | | At most once | At least once | Idempotent effect |
 | --- | --- | --- | --- |
@@ -40,9 +40,9 @@ Spring ki properties yahi do flags hain. `enable-auto-commit: false` aur `acks: 
 | Speed ya memory | Kam wait | Duplicate ho sakta hai | Ek key ka store |
 | Common pitfall | Payment kho dena | Do baar kaatna | Sirf Kafka setting par bharosa |
 
-Kaun sa chunoon? Payment par at least once rakho aur id se doosri baar ignore karo.
+Kaun sa chunein? Payment par at-least-once rakhein aur payment ID se duplicate retries ko ignore karein.
 
-`commitSync` ek batch ke baad theek hai jab saare records us batch ke likh chuke hon. Beech mein har record par commit karoge to broker par extra likhai hogi, lekin crash ka window chhota hoga. Shuruat mein batch ka ek commit kaafi hai. `poll` ka timeout 200 millisecond is sample mein hai. Production mein yeh number load se aata hai, yahan se copy mat karna jaise woh niyam ho. `seen` ko database ki unique key se badlo. Table `payments(id primary key)` par doosri insert fail hoti hai, aur wahi ignore hai. Kafka transaction aur database transaction ko ek saath jodna alag design hai. Is chapter ka wada itna hai: kaam pehle, commit baad mein, key se doosri baar rukna. Offset aur payment ek hi database transaction mein hon to crash ke baad dono saath laut-te hain. Woh design bada hai. Yahan order yaad rakho. Pehle ledger, phir offset. Ulta mat karo. Ulta order message kho deta hai.
+Poore batch ke records likh jaane ke baad ek baar `commitSync` chalana theek rehta hai; har ek record par commit karne se broker par load badhta hai, halanki crash window chhota ho jaata hai. Yahan `poll` ka 200 ms timeout sirf sample ke liye hai—production mein yeh load ke hisaab se set hota hai. `seen` set ko database ki unique key jaise `payments(id primary key)` se badal dein, taaki doosri insert fail ho aur wahi duplicate ko rok de. Kafka aur database transaction ko ek saath jodna alag aur bhari design hai; is chapter ka niyam seedha hai: pehle ledger likhein, phir offset commit karein, aur key se duplicate rokein—ulta order message kho deta hai. Agar processing mein zyada time lage aur `max.poll.interval.ms` paar ho jaaye, to consumer group rebalance ho kar message doosre worker ko de sakta hai, isliye batches ko chhota rakhein.
 
 ## Example
 

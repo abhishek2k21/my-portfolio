@@ -10,33 +10,33 @@ template: concept
 
 ## Why it matters
 
-Har chhoti call ke liye EC2 chalu rakhoge to bill chalta rehta hai, chahe event na aaye. Timeout chhota ho to lambi call beech mein kat jaati hai. Asli job mein function event pe chalti hai, aur role ki permission sirf logs tak hoti hai jab tak aur kaam na ho. Interviewer handler, timeout, aur role poochta hai. Yeh chapter woh function sikhata hai. Yeh page AWS call nahi karti.
+Har chhoti event-based call ke liye EC2 instance 24/7 chalu rakhoge to bekaar ka bill banta rahega, aur agar Lambda ka timeout bahut chhota rakhoge to lamba kaam beech mein hi kat jayega. Production mein Lambda function sirf event aane par chalta hai, aur uske IAM role ko sirf logs aur zaroori APIs ki permission di jaati hai. Interviewer aksar handler, timeout, memory-to-CPU scaling, aur IAM role ke baare mein poochta hai.
 
 ## Definition
 
-Lambda ek function hai jo event aane pe chalta hai. English mein isse serverless function kehte hain, kyunki aap server provision nahi karte. AWS runtime deta hai. Aap handler likhte ho. Handler woh code hai jo event aate hi chalta hai.
+**AWS Lambda** ek serverless compute service hai jo event aane par aapka code chalaati hai, bina aapko koi server provision ya patch kiye. AWS runtime environment manage karta hai, aur aap sirf **handler** likhte ho—woh entry-point function jo event aate hi execute hota hai.
 
-Chhota example ka naam `demo-order-hook` placeholder hai. Runtime `nodejs20.x` hai. Handler `index.handler` hai, yaani file `index` aur function `handler`. Timeout `10` second aur memory `256` MB lesson choices hain, measured latency nahi. Role ARN is file mein nahi hai, kyunki usme account id hoti hai.
+Neeche diye gaye chhote example mein `FunctionName` `demo-order-hook` hai, `Runtime` `nodejs20.x` hai, aur `Handler` `index.handler` hai (yaani `index` file ka `handler` export). `Timeout` (`10` seconds) aur `MemorySize` (`256` MB) seekhne ke liye safe defaults hain, aur `Role` ARN isliye nahi diya gaya kyunki usme aapki account ID hoti hai.
 
 ## How it works
 
 ### Event aata hai, handler chalta hai
 
-Handler tab chalta hai jab koi event aaye, jaise ek HTTP call ya ek queue message. Sample event ka JSON nahi dikhata, taaki function config aur event payload alag rahein. Payload baad mein aapki app ka hoga. `index.handler` ek naming habit hai. `index` file hai, `handler` export hai. Aap naam badal sakte ho, lekin config aur code ka naam match karna chahiye. Yahan koi JS file run nahi hoti, kyunki yeh chapter AWS start nahi karta. Docs [Lambda](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html) pe field naam check karo.
+Jab bhi koi trigger fire hota hai—jaise API Gateway HTTP request, SQS queue message, ya S3 event—Lambda aapka handler invoke karta hai. Function configuration ko event payload se alag rakhne ka fayda yeh hai ki ek hi function alag-alag triggers handle kar sakta hai, bas file aur export ka naam `Handler` (`index.handler`) se match hona chahiye. Supported runtimes aur fields aap [Lambda guide](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html) mein dekh sakte ho.
 
-Aap EC2 ki tarah us machine pe SSH nahi karte. Runtime version aap choose karte ho, jaise `nodejs20.x`. Purana runtime baad mein hat jaata hai, isliye version docs se check karte rehna. Sample ek runtime naam dikhata hai, koi guarantee ki tarikh nahi. Cold start ka matlab pehli call dheemi ho sakti hai jab environment naya bane. Exact millisecond number package pe depend karta hai aur environment ke hisaab se badalta hai. Package chhota rakho.
+EC2 ki tarah aap Lambda machine par SSH nahi karte, aur AWS purane runtimes ko time ke saath retire karta hai isliye version lifecycle docs mein check karte rehna chahiye. Jab pehli baar naya environment spin up hota hai to **cold start** lagta hai, jise kam rakhne ke liye deployment package chhota rakho.
 
-### Timeout aur memory lesson choices hain
+### Timeout, memory, aur idempotency
 
-Timeout `10` ka matlab function ko `10` second se zyada nahi milta is sample mein. Lambi job ke liye yeh kam hai. `MemorySize` `256` MB bhi chhota lesson choice hai. Lambda mein CPU memory ke saath badalta hai, lekin exact CPU percent yahan nahi likha. In numbers ko kisi production latency ka average mat banana. Jab apni function chalao, logs mein duration dikhega. Us number ko is page pe wapas mat likhna jaise woh course ka fact ho.
+`Timeout: 10` ka matlab hai ki ek invocation zyada se zyada 10 seconds chal sakti hai, aur `MemorySize: 256` function ko 256 MB RAM deta hai—Lambda mein memory badhane par CPU power bhi proportionally badhti hai. Yeh numbers sirf starting bounds hain; deploy karne ke baad CloudWatch Logs aapko actual billed duration dikhayega.
 
-Kuch triggers event dubara bhejte hain agar function error de. Handler ko doosri baar safe hona chahiye. Same order id pe doosri baar charge na ho. Is idea ko idempotent kehte hain: same input doosri run pe nuksan na kare. Sample code yeh nahi dikhata, sirf idea hai. Yahan koi payment call nahi hai. Demo naam hi rehne do.
+Kyunki queues aur async triggers error ke baad ek hi event dobara bhej sakte hain, isliye aapka handler **idempotent** hona chahiye taaki same `orderId` do baar aane par customer se double charge na ho.
 
-### Role field gayab hai
+### Role field aur secrets
 
-Lambda ko ek IAM role chahiye hota hai taaki woh logs likh sake ya kisi aur API ko call kare. Role ARN mein account id hoti hai. Sample `Role` field chhodta hai. Aap role banao, phir apna ARN lagao, yahan se copy nahi. Role ko least privilege do. Sirf logs ke liye basic execution kaafi hai jab tak function aur kuch na kare. S3 read tab jodo jab sach mein object chahiye. Action star mat do.
+Har Lambda function ko CloudWatch Logs likhne ya kisi aur AWS service ko call karne ke liye ek execution **IAM role** chahiye hota hai. Kyunki role ARN mein account ID hoti hai, isliye sample mein `Role` chhoda gaya hai; apne account mein shuruat mein sirf basic log-writing permission do aur S3 ya database access tabhi jodo jab sach mein zaroorat ho.
 
-Environment variables mein `stage=demo` jaisa non-secret rakh sakte ho. Token ki value mat rakhna. Sample JSON mein `Environment` block hai hi nahi, taaki koi placeholder secret bhi na dikhe. Secret manager ya parameter store use karo. Logs mein event poora print mat karna agar usme personal data ho. Demo event mein fake id rakho. Real customer id se practice mat karna. Yeh page koi event bhejti nahi.
+`stage=demo` jaise non-sensitive values aap environment variables mein rakh sakte ho, lekin API tokens ya passwords hamesha Secrets Manager ya Parameter Store mein rakho. Agar event mein personal customer data ho to poora event kabhi logs mein print mat karo.
 
 | | Lambda | EC2 |
 | --- | --- | --- |
@@ -50,9 +50,7 @@ Chhoti event call ke liye Lambda choose karo, kyunki aap server patch nahi karte
 
 ### Paanch fields, teen missing
 
-Fields hain: `FunctionName`, `Runtime`, `Handler`, `Timeout`, `MemorySize`. Role nahi, VPC config nahi, environment nahi. Itna chhota isliye hai taaki aap function ko event plus limits samjho. Example output `role absent` kehta hai aur numbers ko lesson choices kehta hai. Koi request id nahi, kyunki request id invoke ke waqt banti hai. Sample use nahi rakhta.
-
-Pehle chhota handler likho jo event ka order id log kare, secret nahi. Phir role lagao jisme sirf logs hon. Phir trigger. VPC ke andar lambda tab daalna jab use private database chahiye, pehle din nahi. VPC config yahan nahi hai. Account id is file mein nahi hai. Package chhota rakho, kyunki pehli call naye environment pe dheemi ho sakti hai. Millisecond yahan measure nahi hua.
+Sample config mein `FunctionName`, `Runtime`, `Handler`, `Timeout`, aur `MemorySize` diye gaye hain, jabki `Role`, VPC config, aur `Environment` bahar rakhe gaye hain taaki aap pehle event-aur-limits model samajh sako. Real setup mein pehle ek chhota handler likho jo order ID log kare, phir logs-only role aur trigger attach karo, aur Lambda ko VPC mein tabhi daalo jab use kisi private database se connect hona ho.
 
 ## Example
 

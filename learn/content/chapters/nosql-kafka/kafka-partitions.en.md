@@ -10,29 +10,29 @@ template: concept
 
 ## Why it matters
 
-A topic can be written across machines, so it has several ordered slices. Saying only offset 0 is incomplete when there are two slices, because each slice has its own 0. Order breaks when one order's events land on different slices. An interviewer asks for the key and the partition. Where you'll see this in a real job, the order id chooses one partition, so created stays ahead of paid in that same list.
+A topic can span multiple machines by splitting into several ordered slices. Saying "offset 0" alone is ambiguous when there are multiple slices, because each slice starts its own offset at 0. Ordering also breaks if events for the same order land on different slices. Interviewers ask how keys map to partitions, and in production you use the order ID as the key so `created` always lands ahead of `paid` on the same partition.
 
 ## Definition
 
-A partition is one ordered slice of a topic. Each partition has its own offset, starting at 0. A key is the name on the record that the producer uses to choose a partition. The same key stays on the same partition. In English the slice is a partition and the position is an offset. Kafka's default partitioner is not `String.hashCode`. It chooses a partition from the key bytes, and that same key keeps that partition.
+A partition is an ordered slice of a topic, and each partition maintains its own offset starting at `0`. A key is a label attached to a record that the producer uses to pick a partition so that records with the same key stay on the same partition. Kafka's default partitioner hashes the key's bytes (not `String.hashCode`) to ensure the same key consistently maps to that partition.
 
-A small example: `order-12:created` and `order-12:paid` are on one partition. `order-9:created` can be on the other.
+For example, `order-12:created` and `order-12:paid` land on one partition, while `order-9:created` can land on the other.
 
 ## How it works
 
 ### Two slices, two offsets
 
-`--partitions 2` gives the topic two ordered lists. The first message on partition 0 is offset 0. The first message on partition 1 is also offset 0. The address is the partition number and the offset together. Saying only the offset can open the wrong list.
+Passing `--partitions 2` gives the topic two independent ordered lists: the first message on partition 0 gets offset `0`, and the first message on partition 1 also gets offset `0`. A message's full address is the partition number plus the offset, because giving only the offset can point to the wrong list.
 
-Inside one partition the order is firm. What was written first on partition 0 is read first. There is no promise of order between two partitions. If `paid` for `order-12` and `created` for `order-9` sit on different lists, you cannot treat them as one global time.
+Ordering is strictly guaranteed within a single partition—whatever is written first on partition 0 is read first—but there is no ordering guarantee across partitions. If `paid` for `order-12` and `created` for `order-9` sit on separate partitions, you cannot assume a single global timeline between them.
 
 ### The key chooses the partition
 
-The console producer splits key and value with `--property parse.key=true` and `key.separator=:`. On the line `order-12:created` the key is `order-12` and the value is `created`. In Java, `new ProducerRecord<>("orders", "order-12", "created")` does the same work. The second argument is the key.
+The console producer splits keys and values with `--property parse.key=true` and `key.separator=:`, so `order-12:created` has key `order-12` and value `created`. In Java, `new ProducerRecord<>("orders", "order-12", "created")` sets the same key as the second argument.
 
-The default partitioner hashes the key bytes and mods by the partition count. That hash is not `String.hashCode`. Java's `hashCode` and Kafka's murmur2 can produce different numbers. So do not call `Math.abs(key.hashCode()) % 2` the broker's rule. The rule is: same key, same partition, until the partition count changes. Change the count and old keys can move to a new slice.
+Kafka's default partitioner hashes the key bytes using murmur2 and takes modulo by the partition count—which can differ from Java's `String.hashCode`. Never assume `Math.abs(key.hashCode()) % 2` matches the broker; the guarantee is simply "same key, same partition" as long as the partition count stays unchanged. Increasing the partition count later can route existing keys to different slices.
 
-Without a key the producer can spread batches round-robin. Then `created` and `paid` can land on different partitions, and paid can show up first. Put a key on an order's events.
+Without a key, the producer spreads batches across partitions (such as round-robin or sticky batching), meaning `created` and `paid` can land on different partitions and `paid` can be read first. Always attach a key to events that belong to the same sequence.
 
 | | With a key | Without a key |
 | --- | --- | --- |
@@ -42,9 +42,11 @@ Without a key the producer can spread batches round-robin. Then `created` and `p
 | Speed or memory | Writes on one partition | Spread across partitions |
 | Common pitfall | Treating `hashCode` as the broker | created and paid on different slices |
 
-Which one should you pick? Make the order id the key, so that order's events stay on one partition.
+Which one should you pick? Use the order ID as the key so every event for that order stays on one partition and preserves per-order sequence.
 
-Choose the partition count at the start. Two to twenty is enough for a small order topic until you measure. Changing the count can move old keys, so it is not a daily task. The next chapter's consumer group will split these slices across members. Here the decision belongs to the writer. The key should be stable. Do not use a person's name as the key, because a name changes and the events scatter onto two partitions. An order id does not change. A null key is fine when messages are independent of each other, such as separate emails to send. Do not leave a null key on facts that have a sequence. The replication factor in this sample is 1 so the command can run on one machine. In production the factor is often 3, so a copy survives one dead disk. The factor does not change order. Order comes from the key and the partition. Inside one partition, two `send` calls keep their order when one thread sends them and the key is the same. Several threads sending the same key without a lock can break the order themselves. The broker did not do that.
+Pick your partition count up front—between 2 and 20 is plenty for a small order topic until metrics justify more, since changing it later shifts key routing. The next chapter's consumer groups will divide these partitions among readers, while here the producer owns the routing choice. Choose a stable key like an order ID rather than a person's name that can change and scatter events across partitions; a `null` key is only safe for independent messages like standalone emails, never for sequences where order matters.
+
+The sample uses a replication factor of `1` so it runs locally on a single broker, whereas production typically uses `3` so a copy survives a disk failure—replication protects durability without changing message order. Finally, even when two messages share the same key, concurrent threads calling `send` without coordination can interleave their arrival order, so keep sequence-sensitive sends on a single thread. Keeping one thread, one key, and one partition preserves the exact sequence from producer to consumer without any unexpected reordering, ensuring `created` always lands before `paid` for downstream readers even under heavy traffic, network retries, or broker restarts.
 
 ## Example
 

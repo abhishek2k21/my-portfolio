@@ -10,39 +10,37 @@ template: concept
 
 ## Why it matters
 
-A wrong mode lets another user read a secret, or stops you from running your own script. If you only remember `chmod 777`, you will leave a world-writable script behind. An interviewer asks what `644` and `755` mean, and what `x` means on a directory. Where you'll see this in a real job is when a private key is rejected for a loose mode, and a shared folder without the sticky bit lets someone remove another person's name. This chapter is that check in the kernel.
+A wrong file mode can expose a secret to other users or block you from running your own script. If you only reach for `chmod 777`, you leave scripts world-writable for anyone on the machine to alter. Interviewers ask what `644` and `755` mean and what `x` means on a directory. In production, SSH rejects a private key with loose permissions, and a shared directory without the sticky bit lets one user delete another user's files—this chapter explains how the kernel checks those bits.
 
 ## Definition
 
-The mode says who can read, write, or execute. There are three slots: user, group, and other. User is the owner. Group is the group written on the file, not every group you belong to. Other is everyone else. Each slot has `r`, `w`, and `x`. `ls -l` shows the type first, then these nine bits. Only one slot is chosen. The three are not mixed.
+A file's *mode* controls who can read (`r`), write (`w`), or execute (`x`) across three slots: *user* (the owner), *group* (the file's assigned group), and *other* (everyone else). `ls -l` prints the file type followed by those nine permission bits, and the kernel evaluates only the single matching slot rather than combining them.
 
-A tiny example: `-rw-r--r--` is a regular file. The owner can read and write. Group and other can only read. That is `644`, because `r` is 4, `w` is 2, and `x` is 1.
+For example, `-rw-r--r--` is a regular file where the owner can read and write (`4+2=6`), while group and other can only read (`4`), giving mode `644`.
 
 ## How it works
 
 ### Numbers and one slot
 
-`r` is 4, `w` is 2, and `x` is 1. The number of a slot is their sum. `7` is `rwx`, `6` is `rw-`, `5` is `r-x`, `4` is `r--`, and `0` is nothing. `644` gives the owner read and write, and gives group and other read. `755` also gives the owner execute, and gives the others read and execute. `600` gives read and write only to the owner. A private file should stay near that. `chmod 644 file` sets all three slots at once. `chmod u+x file` adds execute only for the owner. `u` is user, `g` is group, `o` is other, and `a` is all. Plus adds, minus removes, and equals sets the exact bits.
+Each permission has a numeric weight: `r` is `4`, `w` is `2`, and `x` is `1`, so adding them gives `7` (`rwx`), `6` (`rw-`), `5` (`r-x`), `4` (`r--`), or `0` (`---`). `644` lets the owner read/write while everyone else reads; `755` adds execute for everyone; and `600` restricts read/write strictly to the owner—where secrets belong. `chmod 644 file` sets all three slots numerically, while symbolic mode like `chmod u+x file` adds execute just for the owner (`u` user, `g` group, `o` other, `a` all).
 
-The first character of `ls -l` is the type. A minus is a regular file, `d` is a directory, and `l` is a symlink. Then come user, group, and other. Read the string from the left. If the process user matches the file owner, the user slot applies. Otherwise, if the file group is one of the process groups, the group slot applies. Otherwise other applies. Only one slot. If other can read and the owner cannot, the owner cannot read. You do not keep that mode for ordinary work. Root can bypass many checks. Extra security modules can add more rules.
-
-`chmod -R` changes every entry. A wrong recursive change can make the whole tree world-readable. Try one file first, then read `ls -l`. A fourth digit holds special bits: setuid, setgid, and sticky. Learn the three digits first.
+The first character in `ls -l` is the entry type (`-` regular file, `d` directory, `l` symlink), followed by the three slots. The kernel checks from left to right and stops at the first match: if you are the owner, only the user slot applies; otherwise if you belong to the file's group, only the group slot applies; otherwise *other* applies. Because only one slot is checked, an owner without `r` cannot read a file even if *other* has `r` (`root` bypasses most checks). Always test on one file before running `chmod -R`, and master these three digits before tackling special bits like setuid, setgid, and sticky.
 
 ### x on a directory, and x on a file
 
-A directory is a table of names. `r` means you can `ls`. `x` means you can use it as part of a path, so you can `cd` or open a known file. `w` means you can add or remove a name in that table. With only `r` and no `x`, names are visible and files do not open. With only `x` and no `r`, a known name opens and `ls` does not run. `x` on a file is for running a program. `x` on a directory is the gate.
+A directory is a table of filenames: `r` lets you list names with `ls`, `x` lets you traverse the directory (`cd` into it or open a known file), and `w` lets you add or remove names. Having `r` without `x` shows filenames but blocks opening them; having `x` without `r` lets you open a known path while blocking `ls`. On a file, `x` means execute; on a directory, `x` is the gate to enter.
 
-Write on a directory lets you remove a name inside it, even when the file is not yours. Delete is not writing the bytes. It is removing the name. The sticky bit limits that power. `/tmp` often shows `drwxrwxrwt`. The final `t` is sticky. In that directory you can remove your own name, not another user's, aside from the owner and root. Without sticky, a member of a shared folder can unlink someone else's file.
+Because `w` on a directory controls its name table, it lets a user delete files inside even if they don't own them. The *sticky bit* (`t`, as in `/tmp`'s `drwxrwxrwt`) restricts that so only the file owner, directory owner, or `root` can remove a name.
 
-`chmod u+x ~/demo/deploy.sh` gives the owner execute. `./deploy.sh` runs when the kernel treats it as a program. `bash deploy.sh` can run without `x`, because bash reads the file and interprets it. A shebang, such as `#!/bin/sh`, tells the kernel which program should read the file. A wrong shebang fails even when the permission is right. PATH does not search the current directory. That is why you write `./deploy.sh`, not only `deploy.sh`. The point is that a local file must not steal the name of a system command.
+`chmod u+x ~/demo/deploy.sh` lets the kernel run `./deploy.sh` directly via its shebang (`#!/bin/sh`), whereas `bash deploy.sh` works without `x` because `bash` reads the file as input. Notice you type `./deploy.sh` because `PATH` intentionally excludes the current directory so a local file cannot hijack system commands.
 
 ### Owner and umask
 
-`chown dev:dev file` sets both owner and group. Group alone changes with `chown :dev`. A normal user cannot set the owner to someone else. That is root's work. `id` shows your user and groups. `ls -l` shows the file owner. Match the two, then read the mode. `chown` is ownership. `chmod` is the mode.
+`chown dev:dev file` sets both owner and group (`chown :dev` changes just the group), and only `root` can reassign ownership to another user. Run `id` to check your user and groups against `ls -l` when debugging permissions.
 
-A program often asks to create a file as `666` and a directory as `777`. The kernel removes the umask and keeps the final mode. `umask 022` removes write for group and other. Remove that write from `666` and you get `644`. From `777` you get `755`. A new file does not gain execute by itself, because base `666` has no `x`. You need `chmod +x` separately. `umask 077` makes files `600` and directories `700`. Umask is a property of the process, not of the file. Another shell keeps the old value. Cron can have a different umask. Set umask in the script when the mode matters. For an exact mode, `chmod` afterward.
+When programs create files, they request base mode `666` for files and `777` for directories, and the kernel masks out bits set in `umask`: `umask 022` strips write from group and other, yielding `644` for files and `755` for directories (new files never get `x` automatically since `666` lacks it), while `umask 077` yields `600` and `700`. Because `umask` is a per-process setting—and `cron` or other shells may have different defaults—set `umask` explicitly in scripts or run `chmod` afterward.
 
-`644` is common for a data file. `755` is for a program, so people can run it and cannot write it. `600` is for a secret. Do not paste `777`. A world-writable script can be changed by someone else and then run as you. A directory at `755` allows a name list. Keep a private folder at `700`. The name of a secret is information too. The fix for a wrong mode is `chmod`, not `rm`. Do not experiment on a production server. On `~/demo`, go from `644` to `754` and read the bits yourself.
+Use `644` for data files, `755` for programs, and `600` for secrets—never paste `777`, which lets any local user modify a script you run. Fix wrong permissions with `chmod`, not `rm`.
 
 | | File | Directory |
 | --- | --- | --- |

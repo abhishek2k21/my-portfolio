@@ -10,39 +10,39 @@ template: concept
 
 ## Why it matters
 
-When two workers sit on one queue, `fee` should reach one of them, or the bill can be built twice. `open` should reach every consumer that subscribed before the send. An interviewer asks for queue and topic as separate ideas, and often still says JMS. Where you'll see this in a real job, `desk.billing` gives one message to one consumer, and `desk.status` gives a copy of `open` to every connected subscriber.
+When two workers listen on the same queue, a message like `fee` should go to only one of them so the bill is never built twice. By contrast, a status message like `open` should reach every consumer that subscribed before it was sent. Interviewers frequently ask you to distinguish queues from topics, often using the older JMS terminology. In production, `desk.billing` delivers each message to one worker, while `desk.status` sends a copy of `open` to every connected subscriber.
 
 ## Definition
 
-ActiveMQ is a JMS broker. A queue gives each message to one consumer. A topic gives each message to the consumers that already subscribed. In English a queue is point-to-point and a topic is publish-subscribe. Interviews still say JMS. The newer package name is Jakarta Messaging. The client in this chapter shows the classic `javax.jms` calls.
+ActiveMQ is a JMS message broker. A queue delivers each message to a single consumer (point-to-point), whereas a topic delivers a copy of each message to every consumer that is already subscribed (publish-subscribe). Although interviews still refer to JMS, the newer package name is Jakarta Messaging; the client in this chapter uses the classic `javax.jms` calls.
 
-A small example: the body `fee` on the queue `desk.billing` reaches one consumer. The body `open` on the topic `desk.status` reaches both consumers that were already attached.
+For example, sending `fee` to the queue `desk.billing` reaches one consumer, while sending `open` to the topic `desk.status` reaches both consumers that were attached beforehand.
 
 ## How it works
 
 ### Connection, session, and destination
 
-`ActiveMQConnectionFactory` takes the broker URL. `tcp://localhost:61616` is the classic OpenWire port. `createConnection` builds the connection. `connection.start()` begins delivery. Without start, a consumer keeps waiting on `receive` even after the producer has sent the message. Start belongs before the receive. In this sample, start comes before the session.
+`ActiveMQConnectionFactory` takes the broker URL, with `tcp://localhost:61616` serving as the classic OpenWire port. Calling `createConnection` builds the connection, and `connection.start()` begins message delivery. Without calling `start`, a consumer blocks on `receive` even after the producer has sent a message, so `start` must run before receiving—here, right before creating the session.
 
-`createSession(false, Session.AUTO_ACKNOWLEDGE)` sets two things. `false` means the session is not transacted, so each send gives its message to the broker at once. `AUTO_ACKNOWLEDGE` means the session acknowledges the delivery when `receive` returns successfully. You do not write `basicAck` here. The manual ack belongs to the RabbitMQ chapter. Here the session mode does that job.
+Calling `createSession(false, Session.AUTO_ACKNOWLEDGE)` configures two behaviors. Passing `false` makes the session non-transacted, so each `send` hands its message to the broker immediately. Setting `AUTO_ACKNOWLEDGE` tells the session to acknowledge delivery automatically as soon as `receive` returns successfully. Unlike RabbitMQ, where you call `basicAck` manually, the session mode handles acknowledgment for you here.
 
-A destination has two shapes. `createQueue("desk.billing")` creates a queue. `createTopic("desk.status")` creates a topic. A producer is built with `createProducer` on that destination. `createTextMessage("fee")` turns the body into a text message. `send` carries it to the broker. A consumer is attached with `createConsumer` on the same destination. `receive(1000)` waits one second for a message. When the time ends and no message is there, the call returns `null`.
+A destination can take one of two shapes: `createQueue("desk.billing")` creates a queue, and `createTopic("desk.status")` creates a topic. You attach a producer with `createProducer`, wrap text with `createTextMessage("fee")`, and call `send` to push it to the broker. On the reading side, `createConsumer` attaches to the same destination, and `receive(1000)` waits up to one second for a message before returning `null` if none arrives.
 
 ### A queue gives the message to one consumer
 
-A queue is point-to-point. One `fee` does not reach two consumers. The broker gives the message to one of them. The other consumer does not see that same `fee`. Two messages are two deliveries, and each delivery is taken by one consumer. If you give both messages to both workers, `fee` can be processed twice. Choose a queue when the work should go to one hand.
+A queue uses point-to-point delivery, so a single `fee` message never goes to two consumers. The broker hands that delivery to one consumer, and the other consumer never sees it. Sending two messages creates two separate deliveries, each picked up by one consumer. If both workers received the same message, `fee` could be processed twice, so you choose a queue whenever each job should go to a single worker.
 
-A message waits on the queue until some consumer takes it. A consumer that connects later can still receive a pending `fee`, until the message expires. That is a large difference from a topic. A topic does not hand the old `open` to a late subscriber on its own.
+A message stays on the queue until a consumer claims it or it expires. Even a consumer that connects later can still pick up a pending `fee`, which is a major difference from a topic—a topic does not automatically hand an earlier `open` message to a late subscriber.
 
-In the sample, one consumer reads `fee` from `desk.billing`. A second consumer does not print a second copy of that message, because no copy is made. Storing `A:fee` and `B:fee` in two arrays does not show this rule. A real client brings one body back from `receive`.
+In the sample, one consumer reads `fee` from `desk.billing`. A second consumer does not print another copy because the broker never duplicates the message; simply storing `A:fee` and `B:fee` in arrays wouldn't reflect this behavior, whereas a real client pulls a single body from `receive`.
 
 ### A topic delivers only when the subscriber is already attached
 
-A topic is publish-subscribe. `createConsumer` subscribes on the topic. Both consumers exist before the send, so both receive `open`. This is not a split. These are two copies. On a queue, one consumer would take `open` and the other could see `null`. Choose a topic when every online listener needs the same news, such as one status.
+A topic uses publish-subscribe delivery. Calling `createConsumer` subscribes to the topic, and because both consumers exist before `send` runs, both receive `open`. The broker does not split one message—it sends two separate copies. On a queue, one consumer would take `open` and the other would get `null`. Choose a topic when every online listener needs the same broadcast, such as a status update.
 
-A consumer that subscribes after the send misses `open`. The broker does not hold it for that consumer. A durable subscription is a separate setup, in which the broker remembers the subscriber's name. This chapter does not create a durable subscription. Here both consumers are attached first, so both lines are `open`.
+Any consumer that subscribes after `send` misses `open`, because the broker does not hold non-durable topic messages for latecomers. Keeping messages for offline subscribers requires a durable subscription where the broker remembers the subscriber's name, which this chapter does not configure. Here, both consumers are attached up front, so both receive `open`.
 
-`AUTO_ACKNOWLEDGE` applies to each consumer's own copy. One consumer's receive does not acknowledge the other copy. Each needs its own `receive`. One `receive` does not return the other subscriber's body.
+`AUTO_ACKNOWLEDGE` applies independently to each consumer's own copy. One consumer calling `receive` does not acknowledge the other consumer's copy, so each subscriber must call `receive` for itself.
 
 | | Queue | Topic |
 | --- | --- | --- |
