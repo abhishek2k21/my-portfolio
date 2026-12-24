@@ -9,41 +9,39 @@ template: concept
 
 ## Why it matters
 
-Teen copy ki hui print lines us din bees galat lines ban jaati hain jab wording badle aur aap do copies theek karo.
+Ek hi print line ko teen baar copy-paste karna us din bees bugs bana deta hai jab wording badalti hai aur aap ek copy update karna bhool jaate ho.
 
-`while` jo apna counter update na kare kabhi return nahi karta. Request thread processor pe baitha rehta hai jab tak koi process na maare. Request thread ek request ko sambhalne wala chalta hissa hai. Threads baad ka chapter hai. Yahan sirf itna: loop khatam nahi hota.
+Usse bhi bura: ek `while` loop jismein counter update karna bhool jaao, kabhi rukta nahi—aur request thread CPU pe atka rehta hai jab tak process kill na kiya jaaye.
 
-Unpaid invoices ki report wahi loop hai. Interviewer `for` ke teen hisse sunta hai. `while` hamesha kyun chal sakta hai, yeh alag sawal hai. `<` aur `<=` ka farak bhi alag hai. Chhooti aakhri row ek missing invoice hai. Style ki baat nahi.
+Interview mein `for` ke teen hisse, `while` infinite kyun ho sakta hai, aur off-by-one galtiyan (`<` vs `<=`) poochte hain. Invoice report mein aakhri row chhoot jaana koi chhoti style galti nahi, ek missing invoice hai.
 
 ## Definition
 
-Loop statements ka block tab tak dohrata hai jab tak condition true ho. `for` woh loop hai jo apna counter le ke chalta hai: shuruat, test, aur update. `while` tab tak dohrata hai jab tak aapke haath ki condition true rahe.
+**Loop** code ke ek block ko tab tak repeat karta hai jab tak condition `true` rahe. `for` apna counter (start, condition, aur update) header mein saath rakhta hai, jabki `while` tab tak chalta hai jab tak body ke andar aapki update ki hui condition `true` rahe.
 
-Condition false hote hi loop ke baad wala statement chalta hai. Body wahi lines hain jo har baar chalti hain.
+Jaise hi condition `false` hoti hai, Java loop se bahar nikal kar neeche wale statement pe chala jaata hai.
 
-Chhota example: `for (int over = 1; over <= 3; over++)` body ko teen baar chalata hai. `over` pehle 1 hai, phir 2, phir 3.
+Chhota example: `for (int over = 1; over <= 3; over++)` body ko teen baar chalata hai jahan `over` ki value `1`, `2`, aur `3` hoti hai.
 
 ## How it works
 
 ### for ke teen hisse
 
-`for (int over = 1; over <= 3; over++)` padho: shuru, test, update. `int over = 1` counter ek baar banata hai, har pass pe nahi. Test `over <= 3` har pass se pehle check hota hai. Body tab chalti hai jab test true ho.
+`for (int over = 1; over <= 3; over++)` mein semicolons se alag teen hisse hain: **initialization** (`int over = 1`, jo shuru mein sirf ek baar chalta hai), **condition** (`over <= 3`, jo har pass se pehle check hoti hai), aur **update** (`over++`, jo body chalne ke baad chalta hai).
 
-`over++` update hai. Woh body ke baad chalta hai. `over++` ka matlab `over = over + 1` hai. Teesre pass ke baad `over` 4 hota hai. Test fail hota hai. Loop rukta hai. Counter tabhi print hota hai jab aap use print karo.
+Teesre pass ke baad `over` `4` ho jaata hai, `4 <= 3` `false` hota hai, aur loop ruk jaata hai.
 
-`for` tab use karo jab aap ginti pe chal rahe ho. Counter 0 se shuru ho sakta hai. Agle chapter mein array index ke liye yahi chahiye. "Over 1" jaisi insaani label ke liye 1 se shuru karna sahi hai. Ek variable mein dono kahaniyan bina faisle ke mat milao.
+`for` tab use karo jab aapko ginti pata ho. Agle chapter mein array indexes ke liye aap `0` se start karoge, aur `"Over 1"` jaise human labels ke liye `1` se.
 
 ### while, aur update jo bhoolna nahi
 
-`while (cups <= 3)` pehle condition check karta hai. Shuru mein false ho to body kabhi nahi chalti. Body ke andar aapko kuch aisa badalna hai jispe condition tikki ho. `cups = cups + 1` wahi karta hai.
+`while (cups <= 3)` body mein jaane se pehle condition check karta hai—agar shuru mein hi `false` ho, to body ek baar bhi nahi chalti. Body ke andar aapko us variable ko update karna zaroori hai jispe condition tikki hai (jaise `cups = cups + 1;`). Update bhool gaye to `cups` hamesha `1` rahega aur **infinite loop** ban jayega.
 
-Update bhool gaye to `cups` hamesha 1 rehta hai. Yahi infinite loop hai. Program tab tak print karta rehta hai jab tak aap use roko.
+`do-while` pehle ek baar body chalata hai aur *baad* mein neeche condition check karta hai; ise sirf tab use karo jab *"kam se kam ek baar chalao"* zaroori ho.
 
-`do-while` test se pehle body ek baar chalata hai. Use tab tak chhodo jab tak "kam se kam ek baar poochho" sach mein na chahiye.
+Kisi bhi loop mein `break` turant loop se bahar nikal deta hai, jabki `continue` current pass ka baaki hissa skip karke agle check/update pe jump karta hai. Conditions ko saaf rakho taaki dono ki zaroorat kam pade.
 
-`break` loop jaldi chhodta hai. `continue` is pass ka baaki hissa chhod kar update pe jaata hai. Overs ke liye dono ki zaroorat nahi. Inme bug chhupna aasaan hai. Saaf condition behtar hai.
-
-Asli job mein yeh yahan dikhega. Report har unpaid invoice pe loop se chalti hai. Request thread mein infinite loop processor ko pakad leta hai jab tak koi process na maare.
+Asli job mein yeh yahan dikhega: billing job unpaid invoices pe loop chalati hai, aur ek accidental infinite loop request thread mein CPU ko 100% pe atka deta hai jab tak server restart na ho.
 
 ### for, while, do-while, aur enhanced for
 
@@ -51,11 +49,11 @@ Asli job mein yeh yahan dikhega. Report har unpaid invoice pe loop se chalti hai
 | --- | --- | --- | --- | --- |
 | Kya hai | Header mein count | Test jo aap khud update karo | Body ek baar, phir test | Har value, index nahi |
 | Syntax | `for (int i = 0; i < n; i++)` | `while (cups <= 3)` | `do { } while (cups <= 3);` | `for (int mark : marks)` |
-| Kab use karo | Ginti pata ho | Rukna event ho, count nahi | Body tab bhi chale jab test pehle se false ho | Har element chahiye, index nahi |
-| Speed ya memory | Counted while jaisa | Update bhoolna aasaan | Test shuru mein false ho to ek extra pass | Index variable nahi; slot ko index se nahi badal sakte |
-| Common pitfall | `<` aur `<=` row gira ya jod dete hain | Infinite loop | `while` ke baad semicolon zaroori | `i` nahi dikhta, `marks[i]` nahi likh sakte |
+| Kab use karo | Ginti pata ho | Rukna event pe ho, count pe nahi | Pehle se false ho tab bhi ek baar chale | Har element chahiye, index nahi |
+| Speed ya memory | Counted while jaisa | Update bhoolna aasaan | Test shuru mein false ho to ek extra pass | Index variable nahi; index se overwrite nahi kar sakte |
+| Common pitfall | `<` vs `<=` row gira ya jod dete hain | Infinite loop | `while (...)` ke baad `;` bhoolna | `i` nahi dikhta, `marks[i]` nahi likh sakte |
 
-Kaun sa chunoon? Jaani hui ginti `for` hai. "Quit type kiya" jaisa event `while` hai. `do-while` tab jab body ek baar pehle chale. Enhanced for, `for (int mark : marks)`, agle chapter ki array hai jab index na chahiye. Array pehle se honi chahiye. `do-while` jis ka test shuru mein false ho, phir bhi ek baar print karta hai, kyunki test neeche hai.
+Kaun sa chunoon? Pata ginti ke liye `for`, event-based rukne ke liye `while`, jab body kam se kam ek baar chalni hi ho tab `do-while`, aur arrays/collections pe bina index ke ghoomne ke liye enhanced `for` (`for (int mark : marks)`).
 
 ## Example
 

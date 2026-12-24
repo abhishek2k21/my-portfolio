@@ -9,41 +9,39 @@ template: concept
 
 ## Why it matters
 
-Three copied print lines become twenty wrong lines the day the wording changes and you fix only two copies.
+Copying and pasting the same print line three times turns into twenty bugs the day the wording changes and you forget to update one copy.
 
-A `while` that never updates its counter never returns. A request thread sits on the processor until someone kills the process. A request thread is the running piece that handles one request. Threads are a later chapter. Here, only this: the loop does not finish.
+Even worse, a `while` loop that forgets to update its condition never exits—leaving a request thread spinning on the CPU until someone kills the process.
 
-A report over unpaid invoices is that loop. An interviewer wants the three parts of `for`. Why a `while` can run forever is a separate question. The difference between `<` and `<=` is another. The missed last row is a missing invoice. It is not a style nit.
+In interviews, you are expected to explain the three parts of `for`, why a `while` loop can run forever, and off-by-one bugs (`<` vs `<=`). Missing the last row in an invoice report isn't a minor style nit—it's a missing invoice.
 
 ## Definition
 
-A loop repeats a block of statements while a condition is true. `for` is the loop that carries its own counter: a start, a test, and an update. `while` repeats as long as a condition you control stays true.
+A **loop** repeats a block of code as long as a condition remains `true`. `for` packs its own counter (start, condition, and update) right into the header, while `while` repeats as long as a condition you update inside the body stays `true`.
 
-When the condition is false, the next statement after the loop runs. The body is the lines that run each time.
+The moment the condition turns `false`, Java exits the loop and moves to the next statement below it.
 
-Tiny example: `for (int over = 1; over <= 3; over++)` runs the body three times. `over` is 1, then 2, then 3.
+Tiny example: `for (int over = 1; over <= 3; over++)` runs the body three times with `over` equal to `1`, `2`, and `3`.
 
 ## How it works
 
 ### The three parts of for
 
-`for (int over = 1; over <= 3; over++)` reads as start, test, update. `int over = 1` creates the counter once, not on every pass. The test `over <= 3` is checked before each pass. The body runs only when the test is true.
+`for (int over = 1; over <= 3; over++)` has three parts separated by semicolons: **initialization** (`int over = 1`, which runs once at the start), **condition** (`over <= 3`, checked before every pass), and **update** (`over++`, which runs after each pass of the body).
 
-`over++` is the update. It runs after the body. `over++` means `over = over + 1`. After the third pass, `over` becomes 4. The test fails. The loop stops. The counter is not printed unless you print it.
+After the third pass, `over` becomes `4`, `4 <= 3` evaluates to `false`, and the loop stops.
 
-Use `for` when you know you are walking a count. The counter can start at 0. You will want that for array indexes in the next chapter. Starting at 1 is right for a human label such as "over 1." Do not mix those stories in one variable without deciding.
+Use `for` whenever you know how many times to iterate. You'll start at `0` when walking array indexes in the next chapter, and at `1` for human labels like `"Over 1"`.
 
 ### while, and the update you must not forget
 
-`while (cups <= 3)` checks the condition first. If it is false at the start, the body never runs. Inside the body you must change something the condition depends on. `cups = cups + 1` does that.
+`while (cups <= 3)` checks the condition before entering the body—if it is `false` initially, the body never runs at all. Inside the body, you must update whatever the condition depends on (such as `cups = cups + 1;`). Forget that update and `cups` stays `1` forever, creating an **infinite loop**.
 
-Forget the update and `cups` stays 1 forever. That is an infinite loop. The program prints without end until you stop it.
+`do-while` runs the body once *before* checking the condition at the bottom; only use it when you genuinely need *"run at least once"*.
 
-`do-while` runs the body once before the test. Skip it until you truly need "ask at least once."
+Inside any loop, `break` exits the loop immediately, while `continue` skips the rest of the current pass and jumps to the next check/update. Keep conditions clean so you rarely need either.
 
-A `break` leaves the loop early. A `continue` skips the rest of this pass and goes to the update. You do not need either for the overs. Bugs hide in them easily. Prefer a clear condition.
-
-Where you'll see this in a real job: a report walks every unpaid invoice with a loop. An infinite loop in a request thread keeps the processor busy until someone kills the process.
+Where you'll see this in a real job: a billing job loops over unpaid invoices, and an accidental infinite loop in a request thread pins the CPU at 100% until the server is restarted.
 
 ### for, while, do-while, and the enhanced for
 
@@ -51,11 +49,11 @@ Where you'll see this in a real job: a report walks every unpaid invoice with a 
 | --- | --- | --- | --- | --- |
 | What it is | Count in the header | Test you update yourself | Body once, then the test | Each value, no index |
 | Syntax | `for (int i = 0; i < n; i++)` | `while (cups <= 3)` | `do { } while (cups <= 3);` | `for (int mark : marks)` |
-| When to use | You know the count | Stop on an event, not a count | The body must run even if the test is already false | You need every element and not its index |
-| Performance or memory | Same as a counted while | Easy to forget the update | One extra pass when the test starts false | No index variable; cannot replace a slot by index |
-| Common pitfall | `<` versus `<=` drops or adds a row | Infinite loop | A semicolon after `while` is required | You cannot see `i` to write `marks[i]` |
+| When to use | You know the count | Stop on an event, not a count | Must run at least once even if initially false | You need every element without its index |
+| Performance or memory | Same as a counted while | Easy to forget the update | One extra pass when test starts false | No index variable; cannot overwrite by index |
+| Common pitfall | `<` vs `<=` drops or adds a row | Infinite loop | Missing `;` after `while (...)` | Cannot see `i` to write `marks[i]` |
 
-Which one should I pick? A known count is `for`. An event such as "typed quit" is `while`. `do-while` only when the body must happen once before you know. The enhanced for, `for (int mark : marks)`, is the next chapter's array once you do not need the index. It still needs the array to exist. A `do-while` whose test is false at the start still prints once, because the test is at the bottom.
+Which one should I pick? Use `for` for a known count, `while` when stopping depends on an event (like user input), `do-while` only when the body must execute once first, and the enhanced `for` (`for (int mark : marks)`) for arrays/collections when you don't need the index.
 
 ## Example
 

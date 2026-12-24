@@ -9,41 +9,39 @@ template: concept
 
 ## Why it matters
 
-File mein likhi greeting agle insaan ko greet nahi kar sakti. `nextInt` ke baad `nextLine` aksar khali naam deta hai, kyunki newline stream mein reh jaati hai. Stream woh line hai jo characters ka intezaar kar rahi hai.
+File mein hardcoded greeting har naye user ko greet nahi kar sakti. Aur jab beginners `nextInt()` ke turant baad `nextLine()` call karte hain, to naam aksar khali aata hai—kyunki pichla newline input stream mein hi atka reh jaata hai.
 
-Jo command-line tool order id padhta hai, use yahi milta hai. Web handler `Scanner` use karta hi nahi. Web handler woh hissa hai jo doosre computer ki request padhta hai, keyboard nahi.
+Command-line tools mein yeh classic trap aata hai, jabki web servers keyboard pe `Scanner` use hi nahi karte (woh network se requests alag tarike se padhte hain).
 
-Interviewer `nextLine` aur `nextInt` sunta hai. Woh bachi newline sunta hai. Aur yeh bhi sunta hai ki `System.in` wale `Scanner` ko close karne se poore process ka input kyun band hota hai.
+Interview mein `nextLine()` vs `nextInt()`, leftover newline kyun bachti hai, aur `System.in` wale `Scanner` ko close karne se poore process ka input kyun band ho jaata hai—yeh sab poocha jaata hai.
 
 ## Definition
 
-`Scanner` ek source se text padhta hai. Is chapter mein source keyboard hai, `System.in`. Aap use agla line maangte ho, ya agla poora number. Jawab variable mein rakhte ho.
+`Scanner` ek utility class hai jo kisi input source se text ya numbers padhti hai—is chapter mein woh source aapka keyboard (`System.in`) hai. Aap isse agli line ya agla poora number maangte ho aur use ek variable mein store kar lete ho.
 
-Program us maang pe rukta hai jab tak insaan Enter na dabaye. Aapne naam pehle se file mein nahi likha. Aapne use padha.
+Jab program `Scanner` call pe pahunchta hai, to woh tab tak rukta hai jab tak user kuch type karke Enter na dabaye.
 
-Chhota example: `String name = scanner.nextLine();` ek line ka intezaar karta hai aur use `name` mein rakhta hai.
+Chhota example: `String name = scanner.nextLine();` ek line input ka wait karta hai aur use `name` mein store karta hai.
 
 ## How it works
 
 ### Scanner banana
 
-`import java.util.Scanner;` compiler ko batata hai class kahan hai. `Scanner scanner = new Scanner(System.in);` keyboard se juda scanner banata hai.
+`import java.util.Scanner;` compiler ko batata hai ki `Scanner` class kahan hai, aur `Scanner scanner = new Scanner(System.in);` keyboard se juda ek scanner banata hai. (`new` aur objects hum aage detail mein padhenge; abhi itna samjho ki yeh ready-to-use `Scanner` banata hai.)
 
-`new` object maangta hai. Objects abhi topic nahi hain. Yahan iska matlab sirf itna hai: ek scanner banao jo input se juda ho.
-
-`main` mein `System.in` ke liye ek scanner kaafi hai. Seekhte waqt usi stream pe doosra mat banao. Woh stream baant te hain aur line ke tukde ek doosre se chheen lete hain.
+`main` mein `System.in` ke liye **ek hi** `Scanner` rakho. Ek hi stream pe do scanners banane se dono buffer share karte hain aur input aapas mein gadbad ho jaata hai.
 
 ### nextLine aur nextInt
 
-`nextLine` Enter tak padhta hai. Poori line `String` mein deta hai, newline ke bina. `nextInt` poora number padhta hai aur agle whitespace pe rukta hai. Woh line ka baaki hissa nahi khaata.
+`nextLine()` Enter dabane tak poori line padh kar `String` deta hai (aur newline ko bhi consume kar leta hai). `nextInt()` sirf poora number padhta hai aur agle space ya newline pe ruk jaata hai—woh newline ko buffer mein hi chhod deta hai.
 
-Bachi hui newline ki wajah se `nextInt` ke turant baad `nextLine` aksar khali naam dikhata hai. Is chapter mein har program ek call karta hai taaki har method akela dikhe. Jab aap inhe milao, extra `nextLine` se bachi line khatam karo. Ya sab `nextLine` se padho aur baad mein convert karo.
+Isi bachi hui newline ki wajah se `nextInt()` ke turant baad `nextLine()` khali `String` de deta hai. Dono ko saath use karne par ya to `nextInt()` ke baad ek extra `scanner.nextLine()` call karke bachi newline hatao, ya sab kuch `nextLine()` se padh kar baad mein number mein convert karo.
 
-Program rukta hai. Koi type na kare to woh baitha rehta hai. In examples mein input Meera ya 84 diya gaya hai taaki output fixed rahe. Apni machine pe wahi text type karo aur Enter dabao. Galat umar type karke program ko dosh mat dena. Pehle wahi digits dubara type karke dekho jo example kehti hai.
+Input aane tak program wait karta hai. Neeche diye gaye runnable examples mein input (`Meera` ya `84`) pehle se diya hua hai taaki output fixed rahe; apni machine pe run karte waqt aap khud type karke Enter dabana.
 
-In chhote programs mein `System.in` wale `Scanner` ko close mat karo. Close karne se process ka standard input band ho jaata hai. Program ko khatam hone do. Operating system use wapas le lega.
+Ek aur zaroori baat: chhote programs mein `System.in` wale `Scanner` ko **close mat karo**—close karne se poore JVM process ke liye `System.in` band ho jaata hai aur dubara nahi khulta. Program khatam hone par OS khud cleanup kar lega.
 
-Asli job mein yeh yahan dikhega. Command-line tool operator se order id padhta hai. Web service keyboard pe `Scanner` use nahi karti. Web service woh program hai jo doosre program ki request padhta hai. Woh request doosre tarike se padhti hai. `Scanner` terminal ke liye seekho. Use server handler mein mat kheencho. Server handler us request ko padhne wala hissa hai. Uska code baad ka chapter hai.
+Asli job mein yeh yahan dikhega: internal CLI tools operator se input lene ke liye `Scanner` use karte hain, jabki backend web services keyboard nahi padhtin—woh network pe HTTP requests leti hain (jo aage Spring Boot mein aayega).
 
 ### nextInt aur nextLine
 
@@ -51,11 +49,11 @@ Asli job mein yeh yahan dikhega. Command-line tool operator se order id padhta h
 | --- | --- | --- |
 | Kya hai | Ek poora number padhta hai | Line ka baaki hissa, spaces samet |
 | Syntax | `int marks = scanner.nextInt();` | `String name = scanner.nextLine();` |
-| Kab use karo | Akeli age ya marks, sirf digits | Naam, ya text jisme space ho |
-| Speed ya memory | Whitespace pe rukta hai; newline chhodta hai | Newline tak kha jaata hai |
-| Common pitfall | Letters pe input mismatch | `nextInt` ke baad agla `nextLine` aksar khali |
+| Kab use karo | Akeli age ya marks, sirf digits | Poora naam, ya text jisme spaces hon |
+| Speed ya memory | Whitespace pe rukta hai; newline chhodta hai | Newline tak poora padh leta hai |
+| Common pitfall | Digits ki jagah letters pe error | `nextInt()` ke baad agla `nextLine()` khali aana |
 
-Kaun sa chunoon? Naam `nextLine` se padho. Akela number `nextInt` se. Dono chahiye to `nextInt` ke baad ek `nextLine` se bachi newline phenko, phir asli text ke liye `nextLine` dubara. Leftover isliye hai kyunki `nextInt` newline pe rukta hai aur use nahi khaata.
+Kaun sa chunoon? Naam ya sentence ke liye `nextLine()` aur akele whole number ke liye `nextInt()` use karo. Dono saath use karne hon to `nextInt()` ke baad ek extra `scanner.nextLine()` call karke bachi newline saaf karo, phir text padho.
 
 ## Example
 

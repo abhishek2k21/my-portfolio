@@ -10,73 +10,56 @@ code: none
 
 ## Why it matters
 
-Computer aapki normal Hindi nahi samajhta. Usse har kaam steps mein likh kar batana padta hai. Is tarike ko programming language kehte hain.
+Computer aapki normal Hindi ya English nahi samajhta—usse har kaam strict steps mein likh kar batana padta hai, aur isi tarike ko **programming language** kehte hain. Bina ek shared language ke, aap apne laptop pe likhe rules kisi teammate ke system ya server pe same result ke saath nahi chala sakte.
 
-Java bhi ek programming language hai. Steps clear likhoge to wahi program har jagah chalega. Chahe aapka laptop ho ya koi doosra computer, dono par wahi code chal jaata hai.
-
-Is chapter mein sirf language hai. Program kya hota hai, aur use kaise chalate hain, yeh agle chapters mein aayega.
-
-Interview mein teen cheezein alag-alag poochte hain: language, program, aur run. Java ki sahi dates bhi poochte hain.
+Yeh pehla chapter sirf **Java language** ko samajhne ke liye hai (pehla program likhna aur use chalana agle do chapters mein aayega). Interview mein **language**, **program**, aur **run** ko alag-alag rakhna—aur Java ki sahi dates yaad rakhna—aapke basics ko pehle hi sawaal se strong dikhata hai.
 
 ## Definition
 
-Programming language woh rules hain jinme aap computer ke liye steps likhte ho. Computer beech ka step khud nahi sochta. Aapne jo likha, wahi chalega.
+**Programming language** woh strict rules hain jinmein aap computer ke liye step-by-step instructions likhte ho. Computer beech ka koi step khud nahi sochta—aapne jo likha hai, woh sirf wahi chalata hai.
 
-Java ek programming language hai. Aap yeh steps ek text file mein likhte ho. Ek tool check karta hai ki Java ke rules toot to nahi rahe. Doosra tool un steps ko chalata hai. Rule toot gaya to check fail ho jata hai, aur program nahi chalta.
+**Java** aisi hi ek language hai. Aap apni instructions ek `.java` text file mein likhte ho. Pehle ek checker tool (**compiler**) check karta hai ki aapka code Java ke rules follow kar raha hai ya nahi; agar ek bhi rule toota, to woh wahin ruk jaata hai aur kuch nahi chalta. Uske baad ek runner tool (**JVM**) un checked steps ko chalata hai.
 
-Chhota example yeh hai. "Agar marks 33 se kam hain, to is student ko pass list se hata do." Yeh ek step hai. Aise steps aap Java mein likhoge. Phir laptop pe bhi wahi result aayega, aur doosri machine pe bhi.
+Chhota example: *"Agar marks 33 se kam hain, to is student ko pass list se hata do."* Yeh ek clear rule hai. Java mein aap aise rules likhte ho taaki aapke laptop pe bhi wahi result aaye, aur kisi doosri machine pe bhi.
 
 ## How it works
 
 ### Language, program, aur run
 
-Aapka laptop pehle se kuch steps maanta hai. Woh steps processor ke electrical signals hote hain. Aap un signals ko haath se nahi likhte.
+Aapke laptop ka processor andar sirf electrical signals (0 aur 1) samajhta hai. Koi bhi insaan un signals ko haath se nahi likhta. Programming language un signals ke upar ek readable layer deti hai jahan aap words aur symbols likh sakte ho. Bas iski grammar English se zyada strict hoti hai: `marks` aur `Marks` do alag naam maane jaate hain, aur line ke end pe semicolon `;` bhool gaye to code toot jaata hai.
 
-Programming language un signals ke aage aati hai. Aap words aur symbols likhte ho. Yahan English jaisi loose baat nahi chalti. `marks` aur `Marks` do alag naam hain. Line ke end pe mark bhool gaye, to yeh style ki baat nahi hai. Step toot gaya.
+Teen words ko hamesha alag rakho:
+- **Language:** Woh grammar aur rules (Java khud).
+- **Program:** Woh text file jo aap un rules ka use karke likhte ho.
+- **Run:** Machine ka us program ko step by step execute karna.
 
-Teen words mix mat karna. Language matlab rules. Program matlab woh text jo in rules ko use karta hai. Run matlab machine us text ko chala rahi hai. Is chapter mein sirf language hai. Program aur run agle do chapters mein aayenge.
+Is chapter mein sirf **language** hai; pehla program likhna aur use run karna agle do chapters mein aayega.
 
 ### Java kaise aayi
 
-James Gosling ne Sun Microsystems mein is language ka kaam lead kiya. Mike Sheridan aur Patrick Naughton shuru ki team mein the. Project 1991 mein shuru hua. Pehle iska naam Oak tha. Baad mein naam Java ho gaya. Sun ne 23 May 1995 ko ise public mein announce kiya. Pehla development kit, JDK 1.0, 23 January 1996 ko release hua.
+Sun Microsystems mein **James Gosling** ne Java ka kaam lead kiya, aur **Mike Sheridan** wa **Patrick Naughton** shuru ki team mein the. Project **1991** mein **Oak** naam se shuru hua aur baad mein **Java** bana. Sun ne ise **23 May 1995** ko announce kiya, aur pehla development kit (**JDK 1.0**—Java likhne aur chalane ka toolkit) **23 January 1996** ko release hua.
 
-Development kit woh bundle hai jisse aap Java likh bhi sakte ho aur chala bhi sakte ho. Iska poora naam agle chapters mein aayega.
+Java ka bada promise tha: **"Write Once, Run Anywhere."** Matlab aap program ek baar likho, Windows, Mac ya Linux ke liye alag-alag na likho. Iske liye har machine pe ek **Java runtime** installed hona chahiye (jo Java ke beech wale format ko chalana jaanta ho—ise hum agle chapters mein detail mein dekhenge). Yeh ek practical engineering goal hai, jaadu nahi: agar machine pe runtime nahi hai to program nahi chalega, aur ek file apne aap phone app ya website nahi ban jaati.
 
-Logon se yeh promise tha: "write once, run anywhere." Matlab program ek baar likho. Har operating system ke liye naya program mat likho. Operating system woh software hai jo machine chalata hai, jaise Windows ya Linux.
-
-Har computer pe Java ka runtime hona chahiye. Runtime woh installed program hai jo aapka Java program chalata hai. Runtime agle chapter ka topic hai. Yeh promise design ka goal hai. Jaadu nahi hai. Jis machine pe runtime nahi hai, wahan program nahi chalega. Ek file apne aap phone ki app ya website nahi ban jaati.
-
-Oracle ne April 2009 mein Sun ko kharidne ka elaan kiya. Deal 27 January 2010 ko poori hui. Aaj Oracle Java ko sambhalta hai. Java Community Process platform ke changes dekhta hai. Interview mein dates sahi honi chahiye, isliye yeh dates yaad rakho.
+Baad mein Oracle ne **April 2009** mein Sun ko kharidne ka elaan kiya aur **27 January 2010** ko deal poori hui. Aaj Oracle, Java Community Process (JCP) ke saath milkar Java ko sambhalta hai.
 
 ### Job post wali versions
 
-Lagbhag har chhe mahine mein Java ka naya release aata hai. Zyadatar teams ek lambi support wali line pe rehti hain. Ise LTS kehte hain, long-term support.
+Har chhe mahine mein Java ka naya release aata hai, lekin zyadatar teams stability ke liye **LTS (Long-Term Support)** versions use karti hain. Job posts mein aapko mostly **Java 8** (March 2014), **Java 11** (September 2018), **Java 17** (September 2021), **Java 21** (19 September 2023), aur **Java 25** (16 September 2025) dikhenge.
 
-Job posts mein yeh lines dikhti hain. Java 8, March 2014. Java 11, September 2018. Java 17, September 2021. Java 21, 19 September 2023. Java 25 16 September 2025 ko release hua, aur yeh naya LTS hai.
+Yeh course **JDK 21** use karta hai aur aage ke saare programs isi pe tested hain. Agar kisi job post mein Java 8 ya Java 17 likha ho to ghabraane ki baat nahi—classes, variables, aur loops jaise core basics sab mein same rehte hain; bas aap purane version mein naye syntax shortcuts use nahi karte.
 
-Yeh course JDK 21 use karta hai. Aage ke programs bhi usi pe check hue hain. 21 aakhri Java nahi hai. Yeh ek stable line hai. Kai teams ab bhi isi pe log hire karti hain.
+### Kahan milta hai
 
-Agar post mein "Java 8" likha hai, to ghabraane ki baat nahi. Class, variable, aur loop us line mein pehle se hain. Naye forms tabhi use karna jab woh line unhe allow kare. Class, variable, aur loop agle chapters hain. Yahan sirf itna yaad rakho. Purani line mein bhi yeh basic cheezein maujood hain.
+Ek food-delivery app ka example lo: phone ki screen ek program hai, aur peeche server pe chalne wala **backend** program—jo order leta hai, inventory check karta hai, aur bill save karta hai—bilkul alag program hai. India mein aisi bahut saari backend services (e-commerce, banking, insurance, aur sarkari portals) Java mein likhi hoti hain.
 
-### Kahin milta hai, bina jhooti kahani ke
-
-Phone ki screen ek program hoti hai. Jo program order leta hai, dukaan check karta hai, aur bill save karta hai, woh doosra program hota hai. India ki kai backend jobs mein yeh doosra program Java mein likha hota hai.
-
-Backend ka matlab screen ke peeche wala hissa hai. Woh request leta hai, aur result save karta hai.
-
-Banks, insurance companies, aur sarkari portals bhi bade Java programs chalate hain. Yeh aap job listings mein dekh sakte ho. Yeh kisi ek company ke private design ka daawa nahi hai.
-
-Android apps shuru mein Java mein banti thi. Google ab naye Android app code ke liye Kotlin suggest karta hai. Purani Android code mein Java ab bhi milti hai. App ke peeche wali machine alag faisla hai. Us machine ko server kehte hain. Server woh door wala computer hai jo app ki request leta hai.
-
-Agar is mahine sirf phone ki screen banani hai, to Kotlin ya web course chhota raasta ho sakta hai. Backend ki SDE job chahiye, to Java seedha raasta hai.
+Android apps bhi shuru mein Java mein banti thi, lekin ab Google naye Android UI code ke liye Kotlin suggest karta hai (purane codebases mein ab bhi Java milti hai). Agar aapko jaldi mobile screens banani hain to Kotlin ya web chhota raasta hai; lekin agar aap **backend Software Engineer (SDE)** job chahte ho, to Java seedha raasta hai.
 
 ### Kab kuch aur chuno
 
-Aaj raat sirf photos ka naam badalna hai, to Java mat chuno. Uske liye chhoti script kaafi hai. Script ek chhoti file hoti hai jo ek kaam turant kar deti hai.
+Agar aaj raat sirf 50 photos ka naam badalna hai, to Java mat uthao—uske liye ek chhoti script kaafi hai. Java tab chuno jab aapko reliable backend services banani hon, backend SDE interviews clear karne hon, aur aisi strict language chahiye ho jo galtiyan pehle hi pakad le.
 
-Java tab lo jab placement wali team aur backend teams ise pehle se jaanti hon. Shortcuts se pehle rules seekhna hai, tab bhi Java lo.
-
-Asli job mein yeh yahan dikhega. Ticket pe likha hota hai "order wala program Java 17 hai." Aapse us program ko padhne ko kahenge. 1995 ki history nahi.
+Asli job mein yeh yahan dikhega: Jira ticket pe likha hoga *"order service Java 17 pe chalti hai"*—aapse us code ko padhna aur samajhna expected hota hai, 1995 ki history sunana nahi.
 
 ### Java, C++, aur Python
 

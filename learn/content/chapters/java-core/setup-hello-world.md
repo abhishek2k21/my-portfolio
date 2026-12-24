@@ -9,101 +9,74 @@ template: concept
 
 ## Why it matters
 
-Agar `javac` nahi milta, to `HelloCampus.java` se class file nahi banti. Class file ke bina aage ka koi chapter nahi chalega.
+Agar aapke terminal mein `javac` nahi milta, to `HelloCampus.java` se `.class` file nahi banegi—aur uske bina aage ka koi bhi chapter nahi chalega.
 
-Aksar wajah yeh hoti hai ki JDK ka `bin` folder PATH pe nahi hota. PATH woh list hai jisme computer program dhoondhta hai. Kabhi terminal install se pehle khul chuka hota hai. Purani window nayi list nahi dekhti.
+Aksar iski wajah yeh hoti hai ki JDK ka `bin` folder aapke `PATH` (woh list jahan computer commands dhoondhta hai) mein nahi hota, ya aapne install karne se pehle se khula purana terminal use kiya hota hai.
 
-Interview mein teen cheezein poochte hain. JDK 21. Public class ka naam file ke naam jaisa, capital letters ke saath. Pehle `javac`, phir `java`.
-
-Jo line screen pe chhapti hai, wahi proof hai. Sirf version number kaafi nahi.
+Interview mein teen cheezein alag se poochte hain: **JDK 21** ready hona, `public class` ka naam file ke naam se exact match hona (capital letters ke saath), aur pehle `javac` phir `java` chalana. Screen pe ek line print hona hi asli proof hai—sirf version number dekh lena kaafi nahi hai.
 
 ## Definition
 
-Hello World sabse chhota Java program hai. Woh ek line print karta hai. Us line se aap dekhte ho ki is machine pe JDK kaam karta hai. JDK ka matlab Java Development Kit hai. Usme compiler hota hai, jo aapki file check karke class file likhta hai. Usme woh program bhi hota hai jo class chalata hai.
+**Hello World** sabse chhota working Java program hai jo sirf ek line print karta hai, taaki verify ho sake ki aapke system pe **JDK (Java Development Kit)** sahi kaam kar raha hai. JDK mein **compiler** (`javac`, jo code check karke `.class` file banata hai) aur **launcher** (`java`, jo us class ko chalata hai) dono hote hain.
 
-Aap JDK 21 install karte ho. Phir ek file likhte ho. File ka naam class ke naam jaisa hota hai. Phir aap compile karte ho. Phir aap program chalate ho. Screen pe jo line aati hai, wahi kaam ho gaya.
+Aap JDK 21 install karte ho, ek `.java` file banate ho jiska naam uski `public class` se match karta ho, use compile karte ho, aur run karte ho. Screen pe output aane ka matlab hai ki aapka setup ready hai.
 
-Chhota example: file `HelloCampus.java` mein class `HelloCampus` hai. Woh `Hello, campus` print karti hai. Tools ke baad screen pe sirf yahi sentence hota hai.
+Chhota example: `HelloCampus.java` mein `public class HelloCampus` hai jo `Hello, campus` print karti hai. Compile aur run ke baad screen pe sirf yahi sentence aata hai.
 
 ## How it works
 
 ### Kya install karna hai
 
-Aapko JDK chahiye, version 21. Do seedhi jagah hain. Adoptium pe Eclipse Temurin 21. Oracle ka JDK 21. Ek chuno. Teen install mat karo. Terminal khud sahi wala nahi chunega.
+**JDK 21** kisi ek trusted jagah se install karo—chahe **Eclipse Temurin 21** (Adoptium se) ya **Oracle JDK 21**. Sirf ek hi install karo, taaki multiple versions terminal ko confuse na karein.
 
-Installer ke baad naya terminal kholo. Purani window purana path pakde rehti hai.
+Install ke baad ek **bilkul naya terminal** kholo (purani window purana `PATH` rakhti hai) aur `java -version` wa `javac -version` chalao. Dono mein 21 dikhna chahiye. Agar `java` chale aur `javac` na mile, to JDK ka `bin` folder `PATH` mein missing hai—code likhne se pehle use theek karo.
 
-`java -version` likho. `javac -version` likho. Dono ke jawab mein 21 aana chahiye.
-
-Agar `java` chale aur `javac` na mile, to compiler path pe nahi hai. Code likhne se pehle yeh theek karo.
-
-Agle chapter mein kit ke hisse ka naam hai. Aaj dono commands ka 21 kaafi hai.
-
-IDE ek editor hai. Woh yahi commands aapke liye chala sakti hai. IntelliJ IDEA Community free hai aur kaafi hai. Visual Studio Code ke saath Extension Pack for Java bhi kaafi hai.
-
-Button alag language nahi hai. Button fail ho to neeche wali terminal commands sach hain. IDE sundar ho, tab bhi ek baar haath se chalao.
+Aap ek IDE (code editor jo yahi commands chalata hai) bhi use kar sakte ho, jaise **IntelliJ IDEA Community** ya **VS Code** (*Extension Pack for Java* ke saath). Yaad rakho ki IDE ka Run button koi alag jaadu nahi hai—woh peeche `javac` aur `java` hi chalata hai, isliye ek baar terminal mein haath se chalana zaroori hai.
 
 ### File aur do commands
 
-Ek folder banao, jaise `java-practice`. Usme ek file rakho.
+Ek folder banao (jaise `java-practice`) aur usmein apni `.java` file rakho. `public class` ka naam aur file ka naam **exact match** hona chahiye, capital letters ke saath: `public class HelloCampus` sirf `HelloCampus.java` mein hi rahegi.
 
-Public class ka naam aur file ka naam same hona chahiye. Capital letters bhi same hone chahiye. `HelloCampus` file `HelloCampus.java` mein rahegi. File save karo. Phir usi folder mein yeh do commands chalao.
+File save karke usi folder mein yeh do commands chalao:
 
 ```bash
 javac HelloCampus.java
 java HelloCampus
 ```
 
-`javac` source padhta hai. Source aapki text file hai. Text theek ho to woh bagal mein `HelloCampus.class` likhta hai. `java HelloCampus` us class ko chalata hai.
+`javac` aapki source file padhta hai aur agar koi syntax ya type error nahi hai, to bagal mein `HelloCampus.class` bana deta hai. Uske baad `java HelloCampus` us compiled class ko chalata hai. Dhyaan rahe: doosri command mein `.java` ya `.class` mat likhna—`java` ko sirf class ka naam chahiye.
 
-Doosri command pe `.java` mat likho. `.class` bhi mat likho. Tool ko class ka naam chahiye.
-
-Agar `javac` line number de, usi line pe jao. Semicolon bhoolna aam pehli galti hai. `string` ko chhote akshar mein likhna bhi aam hai. File ka naam class se alag hona bhi aam hai.
-
-Java case-sensitive hai. `Main` aur `main` alag naam hain. Computer inhe ek nahi maanta.
+Agar `javac` kisi line number pe error dikhaye, to usi line pe common galtiyan check karo: missing semicolon `;`, `String` ki jagah lowercase `string`, ya file aur class ka naam alag hona. Java case-sensitive hai, isliye `Main` aur `main` do bilkul alag naam hain.
 
 ### Run dabane pe IDE kya karti hai
 
-Hara teer pehle file save karta hai. Phir `javac` chalata hai. Phir `java` chalata hai. Terminal jo text dikhati, teer wahi dikhata hai.
+Jab aap IDE mein green Run button dabate ho, to woh pehle file save karta hai, phir `javac` aur phir `java` chalata hai—aur wahi output dikhata hai jo terminal mein aata. Agar Run button fail ho, to ek chhoti typo ke liye JDK dobara install karne ke bajaye terminal error line padho.
 
-Teer fail ho to terminal panel padho. Typo ke liye JDK dobara mat utaro.
-
-Asli job mein yeh yahan dikhega. Naya program start nahi hota. Pehla sawal yeh hota hai ki project compile hota hai ya nahi. Kaun sa button hara hai, yeh sawal nahi hai.
+Asli job mein yeh yahan dikhega: jab koi nayi service start nahi hoti, to pehla sawaal hamesha yeh hota hai ki project compile ho raha hai ya nahi—button ka colour nahi.
 
 ### Jab javac na mile
 
-Pehle ek JDK 21 install karo. Phir PATH theek karo. Har change ke baad naya terminal kholo. Purani window purana path pakde rehti hai.
+JDK 21 install karne ke baad `bin` folder ko `PATH` mein jodo, aur har change ke baad naya terminal kholo.
 
-Windows pe aam folder `C:\Program Files\Eclipse Adoptium\jdk-21...` hota hai. Kabhi `C:\Program Files\Java\jdk-21` hota hai. Us folder ke andar `bin` hona chahiye. `bin` ke andar `javac.exe` hona chahiye.
+**Windows** pe JDK aksar `C:\Program Files\Eclipse Adoptium\jdk-21...` ya `C:\Program Files\Java\jdk-21` mein hota hai, aur uske andar `bin` folder mein `javac.exe` hona chahiye:
 
-1. Windows key dabao. "Environment Variables" dhoondo. "Edit environment variables for your account" kholo.
-2. User variables mein New dabao. Naam: `JAVA_HOME`. Value: JDK folder. `bin` folder nahi.
-3. `Path` edit karo. Nayi entry: `%JAVA_HOME%\bin`.
-4. Har Command Prompt band karo. Naya kholo.
-5. `javac -version` chalao. `java -version` chalao. Dono lines mein 21 hona chahiye.
+1. Windows key dabakar **"Environment Variables"** search karo aur **"Edit environment variables for your account"** kholo.
+2. **User variables** mein **New** dabao: Name `JAVA_HOME` rakho aur Value mein JDK folder do (`bin` folder nahi).
+3. `Path` ko edit karke `%JAVA_HOME%\bin` add karo.
+4. Saare Command Prompt band karke naya kholo aur `javac -version` wa `java -version` check karo—dono mein 21 aana chahiye.
 
-macOS pe install aksar `/Library/Java/JavaVirtualMachines` ke andar hota hai. Terminal mein yeh chalao.
-
-```bash
-/usr/libexec/java_home -v 21
-```
-
-Agar yeh folder print kare, to `~/.zshrc` mein yeh do lines daalo. Phir naya Terminal kholo.
+**macOS** pe JDK `/Library/Java/JavaVirtualMachines` mein rehta hai. Terminal mein `/usr/libexec/java_home -v 21` chalao; agar path print ho, to `~/.zshrc` mein yeh do lines daalkar naya Terminal kholo:
 
 ```bash
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 export PATH="$JAVA_HOME/bin:$PATH"
 ```
 
-Linux pe folder aksar `/usr/lib/jvm/java-21-openjdk-amd64` hota hai. Temurin ka directory `/usr/lib/jvm` ke andar bhi ho sakta hai. Wahi do `export` lines `~/.bashrc` mein daalo. `JAVA_HOME` us folder pe point kare. Phir naya terminal kholo. Dono `-version` commands se check karo.
-
-Agar `java` chale aur `javac` na chale, to `JAVA_HOME/bin` ab bhi `PATH` mein nahi hai.
+**Linux** pe folder aksar `/usr/lib/jvm/java-21-openjdk-amd64` (ya `/usr/lib/jvm` ke andar Temurin folder) hota hai. Yahi do `export` lines `~/.bashrc` mein daalo jahan `JAVA_HOME` us folder pe point kare, phir naya terminal kholkar dono `-version` commands check karo.
 
 ### javac aur java
 
-Aapne dono install kiye. Yeh ek kaam ke do tarike nahi hain. `javac` class file banata hai. `java` use chalata hai.
-
-JVM woh program hai jo class file chalata hai. Agle chapter mein iska poora kaam hai. Table mein wahi naam hai.
+Bhale hi dono ek saath install hote hain, `javac` aur `java` alag-alag kaam karte hain: `javac` aapke source code ko `.class` file mein compile karta hai, aur `java` **JVM** (runtime jo `.class` file chalata hai, agle chapter mein detail hai) ko start karta hai.
 
 | | javac | java |
 | --- | --- | --- |
@@ -113,7 +86,7 @@ JVM woh program hai jo class file chalata hai. Agle chapter mein iska poora kaam
 | Speed ya memory | Chhoti class file likh kar rukta hai | File load karke `main` chalata hai |
 | Common pitfall | Typo, isliye nayi class file nahi | `.java` pass karna, ya kal ki class file |
 
-Kaun sa chunoon? Ek nahi chunte. Pehle compile karo. Phir run karo. IDE ka button isi jodi ko bulata hai. Button fail ho to yeh do commands check hain.
+Kaun sa chunoon? Dono mein se ek nahi chunte—hamesha **pehle compile, phir run**. IDE ka Run button bhi yahi pair chalata hai, aur jab IDE atak jaaye to terminal ke yeh do commands hi asli check hain.
 
 ## Example
 

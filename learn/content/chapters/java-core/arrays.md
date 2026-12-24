@@ -9,45 +9,43 @@ template: concept
 
 ## Why it matters
 
-Paanch alag variables ko ek loop se total nahi kiya ja sakta. `marks[marks.length]` compile ho kar crash karta hai, kyunki woh index slot nahi hai.
+Paanch alag-alag variables ko ek loop se total nahi kiya ja sakta, aur `marks[marks.length]` compile hone ke baad runtime pe crash ho jaata hai kyunki woh index exist hi nahi karta.
 
-Array ko `println` se print karo to `[I@` aur hex identity dikhti hai, marks nahi. Hex identity ek number hai jo is array ko memory mein naam deta hai, aur har run badalta hai. Isliye batch ka log khali lagta hai jab numbers andar hain.
+Array ko seedha `println` se print karne par bhi numbers ki jagah `[I@` aur ek memory hex identity dikhti hai—jisse batch logs khali lagte hain bhale hi data andar maujood ho.
 
-Interviewer index 0 sunta hai. Field `length` sunta hai. Default values sunta hai. Array of arrays wali 2D array sunta hai. Aur `java.util.Arrays` sunta hai: `toString`, `sort`, sorted array pe hi `binarySearch`, `fill`, `copyOf`, aur `equals` versus `==`.
+Interview mein 0-based indexing, `length` ka field hona (method nahi), default values, 2D array (arrays ki array), aur `java.util.Arrays` (`toString`, `sort`, sorted array pe hi `binarySearch`, `fill`, `copyOf`, aur `equals` vs `==`) pooche jaate hain.
 
 ## Definition
 
-Array ek fixed-size row hai. Usme jo values hain woh ek type share karti hain, ek variable ke neeche. Har value ek index pe baithti hai. Pehla index 0 hai, 1 nahi.
+**Array** ek hi type ki values ki ek fixed-size row hai jo ek variable naam ke andar rehti hai. Har slot ko ek integer **index** se access kiya jaata hai jo `0` se shuru hota hai (`1` se nahi).
 
-Length batati hai kitne slots hain. Aakhri legal index `length - 1` hai. Length tab chunte ho jab array banta hai. Ek aur slot assign karke use badhate nahi.
+`length` batati hai kitne slots hain, isliye aakhri valid index hamesha `length - 1` hota hai. Ek baar banne ke baad array ka size fix rehta hai—aap aage ke index pe assign karke ise bada nahi sakte.
 
-Chhota example: `int[] marks = { 72, 81, 69, 90, 77 };` phir `marks[0]` 72 hai aur `marks.length` 5 hai.
+Chhota example: `int[] marks = { 72, 81, 69, 90, 77 };` mein `marks[0]` = `72` aur `marks.length` = `5` hota hai.
 
 ## How it works
 
 ### Banana aur index
 
-`int[] marks` type hai: `int` ki array. Braces `{ 72, 81, 69, 90, 77 }` array banate hain aur bharte hain. `new int[5]` paanch slots banata hai jo 0 se shuru hote hain. Aap baad mein `marks[0] = 72` se bharte ho.
+`int[] marks` ek `int` array declare karta hai. `{ 72, 81, 69, 90, 77 }` turant array banakar bhar deta hai, jabki `new int[5]` paanch slots banata hai jo `0` se start hote hain aur jinhein aap baad mein `marks[0] = 72;` se bharte ho. Isi tarah `String[] seats = new String[3];` teen `null` slots banata hai.
 
-`String[] seats = new String[3]` teen slots banata hai. Jab tak naam na do, woh `null` se shuru hote hain. `null` ka matlab hai abhi koi object nahi.
+Index `0` hamesha pehla slot hota hai, isliye 5-length wali array mein `marks[4]` paanchva element hai aur `marks[5]` exist nahi karta. `marks[5]` padhna compile ho jaata hai par runtime pe `ArrayIndexOutOfBoundsException` throw karta hai.
 
-Index `0` pehla slot hai. Log 1 se ginte hain. Java ki arrays nahi. Length 5 ki array mein `marks[4]` paanchva mark hai. `marks[5]` hai hi nahi. Use padhna run time pe exception deta hai, compile ke baad, kyunki compiler hamesha index nahi jaan sakta.
-
-`length` field hai, method nahi. Aap `marks.length` likhte ho, `marks.length()` nahi. Yeh slots ki ginti hai. Aakhri index nahi. Aur aisa slot nahi jisme aap store karo.
+Dhyaan rahe: `length` ek **field** hai, method nahi—hamesha `marks.length` likho, `marks.length()` nahi.
 
 ### Loop se chalna
 
-`for (int i = 0; i < marks.length; i++)` aam chaal hai. 0 se shuru. `length` se pehle ruko. Body `marks[i]` padhti hai. `<= marks.length` ek index zyada maangta hai aur aakhri pass pe crash karta hai.
+`for (int i = 0; i < marks.length; i++)` standard loop hai: `0` se shuru karo aur `marks.length` se pehle ruk jaao. `<= marks.length` likhne par loop ek step aage jaakar aakhri pass pe crash ho jaata hai.
 
-`total` mein jodo jo 0 se shuru hua. Array khud total nahi rakhti jab tak aap use kahin aur store na karo.
+Total nikalne ke liye ek alag `total = 0` variable rakho—array khud total nahi rakhti.
 
 ### Fixed size point bhi hai aur limit bhi
 
-`marks[0] = 80` 72 ki jagah 80 rakh deta hai. Baaki marks ko aage nahi dhakelta. Chhe marks rakhne ke liye naya array banao aur copy karo. Woh copy fixed row ki keemat hai.
+`marks[0] = 80;` likhne se `72` overwrite ho jaata hai, baaki elements aage nahi khisakte. Agar aapko 5 ki jagah 6 marks rakhne hon, to ek nayi array banakar purane elements copy karne padte hain.
 
-Lists, baad ka chapter, copy chhupa deti hain jab row badhni ho. Yahan list mat sikhao. Array tab use karo jab ginti pata ho: paanch subjects, teen seats, chhote buffer ke bytes.
+Jab aapko badhne wali list chahiye ho tab Lists (aage ke chapter mein) yeh copy ka kaam khud sambhal leti hain. Array tab use karo jab count pehle se pata aur fixed ho—jaise 5 subjects, 3 seats, ya fixed byte buffer.
 
-Asli job mein yeh yahan dikhega. Sensor readings ki batch jaani hui ginti ke saath aati hai. Off-by-one index ya to aakhri reading gira deta hai ya job crash kar deta hai.
+Asli job mein yeh yahan dikhega: sensor readings ka batch fixed count ke saath aata hai, aur ek off-by-one loop condition ya to aakhri reading chhod deti hai ya poori job crash kar deti hai.
 
 :::diagram
 title: Paanch marks, index zero se

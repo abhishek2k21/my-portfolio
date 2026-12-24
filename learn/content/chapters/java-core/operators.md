@@ -9,45 +9,43 @@ template: concept
 
 ## Why it matters
 
-`int` division 100 rupaye ko 3 se baante to 33 deta hai. Baaki gira deta hai. Bill kam padta hai. Exception nahi aata.
+`int` division mein `100` ko `3` se divide karne par `33` milta hai aur baaki hissa chupchaap gir jaata hai—bina kisi exception ke bill ek rupaya kam pad jaata hai.
 
-Jo program discount nikalta hai, wahi karta hai jab `*` , `+` se pehle chale aur aapne yeh order na manga ho.
+Discount nikalte waqt bhi yahi galti hoti hai jab `*`, `+` se pehle chal jaata hai aur aapne order control karne ke liye parentheses nahi lagaye hote.
 
-Interviewer integer division sunta hai. `%` sunta hai. `=` aur `==` ka farak sunta hai. Compound assignment aur ternary bhi alag sawal hain. Crash aasaan hai. Chhupa rupaya bug hai.
+Interview mein integer division, `%` (remainder), `=` aur `==` ka farak, short-circuiting (`&&` vs `&`), aur `i++` vs `++i` poocha jaata hai. Crash dikh jaata hai, par chupchaap galat aane wala ek rupaya asli bug hota hai.
 
 ## Definition
 
-Operator woh nishaan hai jo aapke paas ki values se naya value banata hai. Values variables mein hoti hain, ya number likhe hote hain. Operator un slots ka naam nahi badalta. Woh result banata hai. Aap us result ko store ya print kar sakte ho.
+**Operator** woh symbol hai jo aapke paas maujood values (variables ya numbers) se ek nayi value compute karta hai. Zyadatar operators purane variable ko nahi badalte—woh bas ek naya result dete hain jise aap store ya print kar sakte ho.
 
-Purani value apni jagah rehti hai jab tak aap result wapas usi slot mein na rakho. Naya number alag hai. Purana slot alag hai.
+Purani value apni jagah rehti hai jab tak aap naya result wapas usi slot mein assign na karo.
 
-Chhota example: `int total = 20 * 2 + 15;` 55 store karta hai, kyunki guna plus se pehle hota hai.
+Chhota example: `int total = 20 * 2 + 15;` mein `55` store hota hai, kyunki `*` pehle chalta hai aur `+` baad mein.
 
 ## How it works
 
 ### Arithmetic
 
-`+`, `-`, `*`, aur `/` arithmetic operators hain. `int` values pe `/` poora-number wala divide hai. `100 / 3` 33 hai, 33.333 nahi. Fraction girta hai. Round nahi hota.
+`+`, `-`, `*`, aur `/` basic arithmetic operators hain. Jab dono sides `int` hon, tab `/` **whole-number division** karta hai: `100 / 3` ka result `33` aata hai, `33.333` nahi—decimal hissa round nahi hota, seedha drop ho jaata hai.
 
-`%` remainder hai. `100 % 3` 1 hai, woh rupaya jo barabar nahi banta. Logon mein bill baantte waqt `/` aur `%` saath use karo, taaki hissa aur bacha hua dono milen.
+`%` **remainder (modulo)** operator hai: `100 % 3` ka result `1` hai, yani woh bacha hua rupaya jo barabar nahi banta. Bill baantte waqt `/` aur `%` saath use karne se aapko hissa aur bacha hua dono mil jaate hain.
 
-`*` aur `/` aur `%` , `+` aur `-` se pehle hote hain. `20 * 2 + 15` 55 hai, `20 * (2 + 15)` nahi. Parentheses tab lagao jab aap alag order chahte ho. Lambi line pe bharosa mat karo agar padhne wala alag samajh sake.
+`*`, `/`, aur `%` ki priority `+` aur `-` se zyada hoti hai, isliye `20 * 2 + 15` = `55` hota hai, `20 * (2 + 15)` nahi. Jab alag order chahiye ho ya expression lamba ho, tab hamesha parentheses lagao taaki teammate bhi galat na padhe.
 
 ### Comparison aur logic, abhi bhi sirf values
 
-`==` poochta hai do values same hain ya nahi. `!=` poochta hai woh alag hain ya nahi. `<`, `>`, `<=`, aur `>=` order compare karte hain. Inme se har ek `boolean` banata hai, `true` ya `false`. Aap use store kar sakte ho.
+`==` check karta hai ki do primitive values barabar hain ya nahi, `!=` check karta hai ki woh alag hain ya nahi, aur `<`, `>`, `<=`, `>=` ordering compare karte hain. Har comparison ek `boolean` (`true` ya `false`) deta hai jise aap store kar sakte ho ya aage `if` mein use kar sakte ho.
 
-Yeh raasta nahi chunte. Raasta chunna conditionals wale chapter ka kaam hai.
+`&&` (logical AND) tabhi `true` hota hai jab **dono** sides `true` hon, `||` (logical OR) tab `true` hota hai jab **kam se kam ek** side `true` ho, aur `!` boolean ko ulta kar deta hai.
 
-`&&` tab true hai jab dono side true hon. `||` tab true hai jab kam se kam ek side true ho. `!` boolean ko ulta kar deta hai.
-
-`int` pe `==` numbers compare karta hai. Paise same hain ya nahi, yeh `double` pe `==` se mat poochho. Fractions dhokha dete hain. Paise ko poore paise mein `int` ya `long` rakho jab tak library ka decimal type na ho. `String` ki equality aaj ka topic nahi. Naam ko `==` se compare karna baad ka phanda hai.
+Numbers compare karne ke liye `int` pe `==` use karo, par paise compare karne ke liye `double` pe `==` **kabhi mat** lagao—floating-point fractions dhokha de sakte hain. Paise ko whole paise mein `int` ya `long` rakho jab tak dedicated decimal type use na karo. (`String` pe `==` ka trap Strings chapter mein aayega.)
 
 ### Operator kya nahi karta
 
-Operator variable nahi badalta jab tak aap result wapas assign na karo. `cups + 1` naya number banata hai aur `cups` ko chhod deta hai. `cups = cups + 1` naya number store karta hai.
+Koi arithmetic operator apne aap variable ko nahi badalta jab tak aap result wapas assign na karo: `cups + 1` sirf naya number calculate karta hai aur `cups` ko wahi chhod deta hai, jabki `cups = cups + 1` naya number store karta hai.
 
-Asli job mein yeh yahan dikhega. Discount ki line `int` division se paise gira deti hai. Invoice ka total ek rupaya kam hota hai jo kisi ne type nahi kiya.
+Asli job mein yeh yahan dikhega: discount line mein `int` division paise gira deta hai aur invoice ka total ek rupaya kam aata hai jo kisi ne type hi nahi kiya.
 
 ### = aur ==
 

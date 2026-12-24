@@ -9,51 +9,53 @@ template: concept
 
 ## Why it matters
 
-Roll call jo har student pe `plus = plus + name` kare, har pass pe ab tak ke naam naye `String` mein copy karti hai. Teen naam theek dikhte hain. Sau naam ki list badhti hui line baar baar copy karti hai. Purani lines garbage ban jati hain. Matlab koi variable unhe pakadta nahi. Screen pe sahi text hai. Isliye bug galat jawab nahi hai. Bug cost hai. Interviewer yeh chahta hai. `+` copy kyun karta hai. `length` ke saath `capacity` ka matlab kya hai. `StringBuffer` pe lock kab chahiye. Asli job mein receipt ki line order items ke loop mein banti hai.
+Agar aap loop ke andar `plus = plus + name` karke naamon ko jodte ho, to har iteration mein ab tak ka poora text ek naye `String` mein copy hota hai. Teen naamon mein farak nahi dikhta, par sau naamon pe hazaaron temporary garbage objects ban jaate hain—output sahi dikhta hai, isliye asli bug galat answer nahi balki bekaar memory aur speed cost hai.
+
+Interview mein `+` loop mein copy kyun banata hai, `length()` aur `capacity()` mein kya farak hai, aur `StringBuffer` pe lock kab chahiye—yeh sab poocha jaata hai.
+
+Asli job mein yeh yahan dikhega: order items ke loop mein multi-line receipt ya CSV row banana.
 
 ## Definition
 
-StringBuilder characters ka ek buffer hai jo badal sakta hai. `append`, `insert`, `delete`, aur `reverse` usi buffer ko badalte hain. `toString` buffer ko naye `String` mein copy karta hai jab aapko pichhle chapter wala fixed text chahiye. English mein is buffer ko `StringBuilder` kehte hain.
+**`StringBuilder`** ek mutable character buffer hai jismein aap `append`, `insert`, `delete`, aur `reverse` se usi buffer ko in-place edit kar sakte ho, bina har baar naya object banaye. Jab aakhir mein ek immutable `String` chahiye ho, tab `.toString()` call kar lo.
 
-Chhota example: `new StringBuilder().append("chai").append(" 20").toString()` `String` `chai 20` hai.
+Chhota example: `new StringBuilder().append("chai").append(" 20").toString()` ek `String` `"chai 20"` banata hai.
 
 ## How it works
 
 ### Loop copy kyun karta hai
 
-`String` badalta nahi. `plus = plus + name` `plus` ko edit nahi kar sakta. Woh naya `String` banata hai jisme ab tak ka sab hai. Phir `plus` us naye object pe point karta hai. Purana object chhoot jata hai. Pehle pass pe pehla naam copy hota hai. Doosre pass pe pehla aur doosra copy hota hai. Copies judti jati hain. Teen tukdon wala ek expression, jaise greeting, ek hi join hai. Woh theek hai. Nuksan loop ke andar assignment ka hai. Har pass naya `String` khatam karta hai.
+Kyunki `String` immutable hai, `plus = plus + name` purane `plus` ko edit nahi kar sakta—woh har baar ek naya `String` banata hai, `plus` ko uspe point karta hai, aur purane ko garbage collection ke liye chhod deta hai. (Ek line ki greeting mein `+` use karna bilkul theek hai; dikkat loop ke andar `+=` repeat karne mein hai.)
 
-`StringBuilder` ek `char` buffer rakhta hai. Woh ek count bhi rakhta hai ki kitne slots use ho rahe hain. `append` khali slots mein likhta hai. Jab shabd fit ho, naya buffer nahi banta. Aapka variable usi object pe rehta hai. Switch karne ki wajah yahi hai. Ek buffer. Kai edits. Aakhir mein ek `String`.
+`StringBuilder` ke paas ek internal character buffer aur used slots ka count hota hai. `append` seedha khali slots mein likh deta hai—ek hi buffer, kai edits, aur aakhir mein ek `.toString()`.
 
 ### length aur capacity
 
-`length()` batata hai kitne characters use mein hain. `capacity()` batata hai buffer grow se pehle kitne characters samayega. `new StringBuilder()` capacity 16 aur length 0 se shuru hota hai. `"samosa"` append karne pe length 6 hoti hai. Capacity 16 rehti hai. Spare room isliye hai taaki agla chhota append sasta pade.
+`length()` batata hai abhi kitne characters store hain, jabki `capacity()` batata hai resize hone se pehle buffer mein kul kitni jagah hai. `new StringBuilder()` `length() == 0` aur `capacity() == 16` se start hota hai; `"samosa"` append karne ke baad `length()` `6` ho jaati hai aur `capacity()` `16` hi rehti hai.
 
-Jab text fit na ho, buffer badhta hai. JDK ka rule `(oldCapacity * 2) + 2` hai. 16 se agla size 34 hai. Dono numbers print kar sakte ho. Yeh specified hain. Yeh har run pe badalne wala hash nahi hai. `new StringBuilder("idli")` buffer ko word ki length plus 16 pe set karta hai. Isliye `"idli"` capacity 20 se shuru hota hai. `ensureCapacity` jaldi room maang sakta hai agar line lambi honi hai. Zaroori nahi. Growth bina us call ke bhi hoti hai.
-
-Dono numbers mat mila dena. Capacity 16 ka matlab text 16 characters nahi hai. `toString` sirf `length()` characters copy karta hai. Spare slots copy nahi hote.
+Jab text current capacity se zyada ho jaaye, to JDK buffer ko `(oldCapacity * 2) + 2` formula se badhata hai (yani `16` se seedha `34`). `new StringBuilder("idli")` ki starting capacity `4 + 16 = 20` hoti hai. Agar aapko pehle se pata ho ki text lamba hoga to `ensureCapacity(...)` call kar sakte ho, warna yeh khud bhi grow ho jaata hai. Yaad rakho: `toString()` sirf `length()` wale characters copy karta hai, extra spare capacity nahi.
 
 ### Edits
 
-`append` end pe jodta hai. `insert(index, text)` tail ko right shift karta hai aur us index pe likhta hai. `delete(start, end)` range hatata hai. End index exclusive hai. `substring` wala hi rule hai. `reverse` buffer ko usi jagah palat deta hai. Inme se kisi ke baad bhi variable usi builder pe point karta hai. Yeh `trim` ka ulta hai. `trim` purana `String` chhod kar naya deta tha.
+`append(...)` aakhir mein jodta hai, `insert(index, text)` baaki text ko right shift karke beech mein daalta hai, `delete(start, end)` `[start, end - 1]` range hatata hai (`substring` ki tarah end exclusive), aur `reverse()` buffer ko in-place palat deta hai. Har operation usi `StringBuilder` object ko badalta hai.
 
-`toString` builder ko khali nahi karta. Uske baad aur append kar sakte ho. Jo `String` aap le chuke ho, woh fixed rehta hai. `String` badal nahi sakta. Baad ke appends agle `toString` mein dikhte hain.
+`toString()` call karne se builder khali **nahi** hota—aap uske baad bhi aur `append` karke dubara `toString()` le sakte ho.
 
 ### String, StringBuilder, aur StringBuffer
 
-`StringBuffer` ke paas wahi `append`, `insert`, `delete`, `reverse`, `length`, `capacity`, aur `toString` hain. Farak lock ka hai. Lock ka matlab ek waqt pe ek hi kaam likh sake, taaki likhai fat na jaaye. `StringBuffer` ki har edit synchronized hai. Do threads ek buffer share kar saken bina write ko faade. Thread ka matlab ek alag kaam hai jo doosre kaam ke saath chal sakta hai. Threads Multithreading chapter mein aate hain. Tab tak aap buffer threads mein share nahi karte. Lock sirf cost hai.
+`StringBuffer` mein bilkul wahi methods hain jo `StringBuilder` mein hain, bas uska har method `synchronized` (locked) hota hai taaki multiple threads ek hi buffer ko bina data kharab kiye share kar sakein. Single thread pe woh lock sirf extra cost hai, isliye jab tak do threads ek buffer share na karein, `StringBuilder` hi use karo.
 
 | | String | StringBuilder | StringBuffer |
 | --- | --- | --- | --- |
-| Kya hai | Fixed text | Mutable buffer, bina lock | Mutable buffer, lock ke saath |
+| Kya hai | Immutable text | Mutable buffer, bina lock | Mutable buffer, lock ke saath |
 | Syntax | `"chai" + " 20"` | `box.append("chai")` | `box.append("chai")` |
-| Kab use karo | Naam, id, result jo edit nahi hoga | Ek thread pe text jodne ka loop | Buffer jo do threads sach mein share karein |
-| Speed ya memory | Har join pe naya object | Spare capacity mein edit | Wahi edits, aur lock |
-| Common pitfall | Loop mein `plus = plus + name` | `toString` bhoolna jab method ko String chahiye | Ek thread pe aadat se use karna |
+| Kab use karo | Naam, ID, constant jo badlega nahi | Single thread pe loop mein text jodna | Jab multiple threads ek hi buffer share karein |
+| Speed ya memory | Har join pe naya object | Spare capacity mein in-place edit | Wahi edits, plus synchronization lock |
+| Common pitfall | Loop mein `+` use karna | `String` chahiye hone par `.toString()` bhoolna | Single thread pe aadat se use karna |
 
-Kaun sa chunoon? Jo value rukni chahiye, woh `String` hai. Ek thread pe loop mein jo line banti hai, woh `StringBuilder` hai. `StringBuffer` tab chuno jab do threads wahi buffer share karein. Ek thread ko lock nahi chahiye.
+Kaun sa chunoon? Fixed text ke liye `String`, single thread pe loop mein text banane ke liye `StringBuilder`, aur sirf jab multiple threads ek hi buffer mutate karein tab `StringBuffer`.
 
-Builder ko method mein bhejna buffer share karta hai. Method ko reference ki copy milti hai. `append` object ko edit karta hai. Pass-by-value ki woh kahani Methods chapter ki hai. Yahan yaad rakho. `append` har us variable ko dikhta hai jo usi builder pe point kare. Variable ko dubara assign karna, `box = new StringBuilder()`, us variable ko naye buffer pe le jata hai. Purana buffer jaisa tha waisa rehta hai.
+Method mein `StringBuilder` pass karne par Java reference ki copy bhejta hai—isliye method ke andar `append()` caller ke buffer ko badal deta hai, jabki `box = new StringBuilder()` sirf local parameter ko naye buffer pe point karta hai.
 
 ## Example
 

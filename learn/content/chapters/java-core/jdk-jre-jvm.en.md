@@ -9,33 +9,31 @@ template: concept
 
 ## Why it matters
 
-Copy only `HelloCampus.java` onto a machine that can run a class and cannot compile. `java HelloCampus` fails. The JVM never reads source. The JVM is the program that runs a class file.
+If you copy only `HelloCampus.java` onto a server that can run Java but doesn't have a compiler, `java HelloCampus` will fail—because the **JVM never reads `.java` source files**; it only executes compiled `.class` files.
 
-A deploy pipeline compiles with a JDK. The server runs the class files with a runtime. A server is the machine that runs the finished program for other people. A runtime is the installed program that can run a class file.
+In a real deployment pipeline, your CI server uses the **JDK** to compile the code, while the production server only needs a **runtime** to execute those compiled class files.
 
-An interviewer treats the JDK, the JRE, and the JVM as three different things. They also want you to say the CPU does not execute `.java` text. The CPU is the processor, the part of the machine that carries out instructions. Mix those names and the rest of a design answer is noise.
+In interviews, you are expected to keep **JDK**, **JRE**, and **JVM** cleanly separated—and never say that the CPU directly executes `.java` text. Mixing up these three terms makes the rest of a system or backend answer sound shaky.
 
 ## Definition
 
-A Java program runs in two steps. `javac` translates your source text into bytecode. Bytecode is a `.class` file. It is not your Java text, and it is not that machine's own code.
+A Java program moves through two distinct stages. First, `javac` (the compiler) translates your `.java` source text into **bytecode**—a `.class` file that is neither human-readable Java nor OS-specific machine code.
 
-The JVM, the Java Virtual Machine, reads that bytecode. Then it carries out `main` on your operating system. An operating system is the software that runs the machine, such as Windows or Linux. You do not hand the `.java` text to the processor.
+Next, the **JVM (Java Virtual Machine)** reads that bytecode and runs `main` on your operating system (Windows, macOS, or Linux). Your CPU never reads the `.java` file directly.
 
-Tiny example: `javac HelloCampus.java` creates `HelloCampus.class`. `java HelloCampus` asks the JVM to start `main`. The screen shows the sentence from the last chapter. The screen never shows the source file itself.
+Tiny example: `javac HelloCampus.java` produces `HelloCampus.class`, and `java HelloCampus` tells the JVM to load that class and run `main`.
 
 ## How it works
 
 ### Source, bytecode, and the JVM
 
-The source file is text. You can open it in any editor. The processor in your laptop does not execute that text.
+Your `.java` source file is plain text that you can open in any editor, and your laptop's processor cannot execute that text directly.
 
-`javac` checks the grammar. When the file is legal, it writes a class file of bytecode. Bytecode is the middle form. The JVM understands that form.
+When you run `javac`, it checks your syntax and types; if everything is valid, it writes a `.class` file containing **bytecode**—the intermediate format the JVM understands. Then `java HelloCampus` starts the JVM, loads `HelloCampus.class`, and calls `main`.
 
-The JVM is a program installed on the machine. `java HelloCampus` tells that program to load `HelloCampus.class` and call `main`.
+Even though the JVM for Windows and the JVM for Linux are different native programs, **the `.class` bytecode file is the exact same**. That is what *"Write Once, Run Anywhere"* actually means: one portable bytecode file running on any OS that has a matching JVM.
 
-The JVM on Windows and the JVM on Linux are different programs. The class file can be the same. That is the real meaning of "write once, run anywhere" from the first chapter. Same bytecode. A JVM that matches the operating system.
-
-The JVM also lays out memory. Objects will live on a heap, and method calls will use a stack. Heap and stack are names for a later chapter. Today, remember only that the JVM runs bytecode. It is not the compiler.
+The JVM also manages memory for your program—objects live on the **heap** and method calls use a **stack** (we'll unpack both in a later chapter). For now, remember one rule: the JVM **executes bytecode**; it does **not** compile source code.
 
 :::diagram
 title: From source to a running main
@@ -45,25 +43,23 @@ lane: Hello.java | javac | Hello.class bytecode | JVM interpreter and JIT | OS a
 
 ### The JRE is the runtime bundle
 
-The JRE, the Java Runtime Environment, is the bundle you need to run a program that is already compiled. It holds a JVM and the standard libraries your program calls, such as the code behind `System.out.println`.
+The **JRE (Java Runtime Environment)** is the bundle required to *run* an already-compiled Java program. It includes the **JVM** plus the standard class libraries your code calls (like the implementation behind `System.out.println`).
 
-With a JRE you can run a class file. `javac` is not the point of that bundle. On a learning laptop, install a JDK. The word JRE still shows up in interviews and in old deployment docs. It names the runtime side.
+With only a JRE, you can run `.class` files, but you don't get `javac` to compile new code. On your development laptop, you should always install a JDK; you'll still hear "JRE" in interviews and older deployment docs when people refer to the runtime-only side.
 
 ### The JDK is the kit you develop with
 
-The JDK, the Java Development Kit, includes the compiler, `javac`, plus the runtime pieces you need to run what you just compiled. Debuggers and the `jar` tool sit in the same family.
+The **JDK (Java Development Kit)** is the full developer toolkit: it contains the compiler (`javac`), the runtime pieces (JVM + standard libraries) to run what you compiled, and tools like debuggers and `jar`.
 
-When both `java -version` and `javac -version` mention 21, you are looking at a JDK 21. When only `java` exists, you can run something already built. You cannot compile Hello World.
+If both `java -version` and `javac -version` report 21, you have **JDK 21**. If only `java` works, you only have a runtime—you can run existing builds, but you cannot compile `HelloCampus.java`.
 
-A service machine in production often runs a built artifact. It does not compile the source from your laptop. A developer's laptop needs the compiler. That split is why the two names exist.
+This split exists for a practical reason: developers and CI pipelines need the JDK to build code, whereas production servers only run the already-built artifact and don't need a compiler sitting on them.
 
-Where you'll see this in a real job: a pipeline compiles with a JDK. The server that receives the artifact needs a runtime that can execute the class files.
+Where you'll see this in a real job: a CI/CD pipeline compiles your service with a JDK, then packages the compiled artifact into a container image that only has a Java runtime to run it.
 
 ### What you should not claim
 
-Do not say the CPU runs `.java` files. Do not say the JVM is "Java the language." The language is the rules. The JVM is the program that executes bytecode.
-
-Do not say every company ships one secret JVM layout. You can say the class file is portable across operating systems that have a compatible JVM.
+Never say the CPU runs `.java` files directly, and never call the JVM "Java the language." The language is the set of rules; the JVM is the engine that executes bytecode. Also avoid claiming companies ship some secret custom JVM layout—simply state that `.class` bytecode is portable across any OS with a compatible JVM.
 
 ### JDK, JRE, and JVM
 
@@ -75,15 +71,17 @@ Do not say every company ships one secret JVM layout. You can say the class file
 | Performance or memory | Largest install; includes a compiler | Smaller; no compiler as its job | The process that uses heap and CPU |
 | Common pitfall | Installing three JDKs and guessing PATH | Expecting `javac` from a runtime-only image | Calling the JVM "the language" |
 
-Which one should I pick? Install a JDK 21 to learn. Ship a runtime to a server that only runs. Name the JVM when you mean the thing that executes bytecode.
+Which one should I pick? Install **JDK 21** on your laptop to learn and build, ship a **runtime** to production servers that only run artifacts, and name the **JVM** specifically when talking about bytecode execution.
 
 ### Compiled and interpreted
 
-C++ is compiled to native code before it runs. Native code is that machine's own code. A typical Python program is executed by an interpreter as it goes. An interpreter reads the program while it runs.
+C++ compiles straight to **native machine code** for a specific OS before it runs, while a typical Python program is executed line-by-line by an **interpreter** at runtime.
 
-Java is both, in a precise order. `javac` compiles source to bytecode. Then the JVM interprets that bytecode. It also JIT-compiles hot methods to native code. JIT means this: while the program runs, the JVM turns a method that runs often into the machine's own code. That is enough for this chapter.
+Java uses **both** in a specific order:
+1. `javac` **compiles** your `.java` source into `.class` bytecode.
+2. Inside the JVM, the **interpreter** executes that bytecode, while the **JIT (Just-In-Time) compiler** spots frequently executed ("hot") methods at runtime and compiles them into fast native machine code.
 
-"Java is interpreted" skips the class file. "Java is only compiled" skips the JVM. Interviewers want that order.
+Saying *"Java is just interpreted"* ignores `javac` and bytecode; saying *"Java is only compiled"* ignores the JVM. Interviewers want to hear that exact two-step flow.
 
 ## Example
 

@@ -9,41 +9,33 @@ template: concept
 
 ## Why it matters
 
-Population ko `int` mein daalo to line compile nahi hoti. `Integer.MAX_VALUE` se ek aage jodo to counter negative ho jaata hai. Exception nahi aata.
+Agar aap kisi desh ki population `int` mein daalne ki koshish karo, to code compile hi nahi hoga—aur agar koi counter `Integer.MAX_VALUE` ke baad 1 add kare, to woh bina kisi exception ke chupchaap negative ho jaata hai.
 
-Order id jo lagbhag do arab se badi ho, yahi bug hai. Fee jis type mein fraction ke bits na hon, wahi bug hai. Yeh us program mein hota hai jo order aur fee rakhta hai.
+Do arab se badi order ID mein yahi overflow bug aata hai, aur kisi integer type mein fee rakhne se decimal paise gayab ho jaate hain.
 
-Interviewer har primitive ki bit width aur range sunta hai. Range `-2^(n-1)` se `2^(n-1)-1` kyun hai, yeh alag sawal hai. `L` aur `f` kyun hain, yeh alag sawal hai. Narrowing cast truncate karti hai, yeh bhi alag hai. Boxed `Integer` ki equality Wrapper Classes ka topic hai. Yahan use mat kholo.
+Interview mein har primitive ki bit width aur range, signed range `-2^(n-1)` se `2^(n-1)-1` kyun hoti hai, `L` aur `f` suffix ka kya kaam hai, aur narrowing cast truncate kaise karti hai—yeh sab poocha jaata hai. (Boxed `Integer` equality Wrapper Classes chapter mein aayegi.)
 
 ## Definition
 
-Variable ek naam wala slot hai. Woh ek declared type ki ek value rakhta hai. Aap pehle type chunte ho. Phir naam. Phir `=` se value rakh sakte ho.
+**Variable** memory mein ek naam wala slot hai jo ek declared type ki ek value rakhta hai. Aap pehle type chunte ho, phir naam dete ho, aur chaho to `=` se starting value rakh dete ho.
 
-Type faisla karta hai slot mein kya allowed hai. Baad ki assignment value badal deti hai. Doosra slot nahi banati.
+Type strictly decide karta hai ki us slot mein kya aa sakta hai; baad mein nayi value assign karne se naya slot nahi banta, bas purani value badal jaati hai. Ise ek labelled dabbe ki tarah samjho: `roll` label hai, `int` shape hai jo sirf poora number leti hai—aap `17` ki jagah `18` rakh sakte ho, par `"Meera"` nahi rakh sakte.
 
-Ise labelled dabba samjho, kyunki dabba sach mein ek value rakhta hai. Label naam hai, `roll`. Dabbe ki shape type hai, `int`, isliye sirf poora number fit hota hai. Aaj andar `17` hai. Aap 17 ki jagah 18 rakh sakte ho. Number wale dabbe mein "Meera" nahi rakh sakte.
-
-Chhota example: `int roll = 17;` slot banata hai. Naam `roll` hai. Type `int` hai. Andar 17 hai.
+Chhota example: `int roll = 17;` ek `int` slot `roll` banata hai jismein `17` store hai.
 
 ## How it works
 
 ### Declaration aur initialisation
 
-`int roll = 17;` ek line mein declare aur initialise karta hai. `int roll;` slot banata hai aur use khali chodta hai.
+`int roll = 17;` ek hi line mein variable declare aur initialise karta hai, jabki `int roll;` sirf slot banakar use khali chhodta hai. Java kisi aise local variable ko print ya read nahi karne deta jisko pehle koi value na mili ho.
 
-Java local variable ko print nahi karne degi jab use kabhi value na mili ho. Padhne se pehle value rakho.
-
-`=` assignment hai. Algebra wala barabar nahi. `roll = 18;` ka matlab hai slot mein 18 rakho.
-
-Naam letter, `_`, ya `$` se shuru hota hai. Uske baad letters, digits, `_`, aur `$` chalenge. `roll2` theek hai. `2roll` nahi. Java keywords naam nahi ban sakte. `r` se behtar `rollNumber` hai. Capitals matter karte hain. `Roll` aur `roll` do slots hain.
+Yaad rakho ki `=` **assignment** hai, algebra wala barabar nahi: `roll = 18;` ka matlab hai slot mein `18` daal do. Variable naam letter, `_`, ya `$` se shuru ho sakta hai, Java keyword nahi ho sakta, aur case-sensitive hota hai (`Roll` aur `roll` do alag variables hain). `r` ki jagah `rollNumber` jaise clear naam rakho.
 
 ### Range tedhi kyun dikhti hai
 
-Bit 0 ya 1 hota hai. Byte 8 bits hai, isliye `2^8 = 256` patterns. Signed integer two's complement use karta hai. Upar wala bit negative mark karta hai.
+Ek bit mein `0` ya `1` hota hai, isliye 8-bit `byte` mein `2^8 = 256` patterns bante hain. Signed integers **two's complement** use karte hain jahan sabse upar wala bit sign batata hai. Kyunki `0` ek non-negative pattern le leta hai, 8 bits `-128` se `127` (`-2^(n-1)` se `2^(n-1)-1`) cover karte hain—ek extra negative value aur `+128` nahi.
 
-Yeh 256 patterns `-2^(n-1)` se `2^(n-1)-1` tak hain. 8 bits pe yeh -128 se 127 hai. Zero ek non-negative pattern leta hai. Isliye negative side pe ek extra value hai. +128 nahi hai.
-
-Yahi rule badhta hai. 32-bit `int` -2147483648 se 2147483647 tak hai. Top pe 1 jodo to bits neeche lapet jaate hain. Java exception nahi deta. Yahi chup wrap hai. Production mein counter isi se negative ho jaata hai. Production ka matlab hai woh program jo log sach mein chala rahe hain.
+Yahi rule 32-bit `int` (`-2,147,483,648` se `2,147,483,647`) pe bhi lagta hai. Max ke baad `1` jodne par bits bina kisi error ke neeche wrap ho jaate hain—production mein counters isi tarah negative hote hain.
 
 | type | bits | range |
 | --- | --- | --- |
@@ -56,11 +48,9 @@ Yahi rule badhta hai. 32-bit `int` -2147483648 se 2147483647 tak hai. Top pe 1 j
 | double | 64 | lagbhag ±1.8×10^308 |
 | boolean | language fix nahi karti | true ya false |
 
-`char` unsigned hai kyunki woh UTF-16 code unit rakhta hai, negative count nahi. `boolean` sirf true ya false hai. Language bit width ka promise nahi karti. "boolean ek bit hai" mat kaho jaise spec ne kaha ho.
+`char` unsigned hota hai kyunki woh UTF-16 character code rakhta hai, negative count nahi. `boolean` sirf `true` ya `false` dikhata hai—Java spec iski bit width fix nahi karti, isliye *"boolean 1 bit ka hota hai"* mat kaho.
 
-Nanga number jaise `1400000000` `int` hai. Jo value fit na ho, jaise `3000000000`, use `L` chahiye. Bina `L` compiler use `int` maan kar reject karta hai. `1.5` `double` hai. `float` slot ko `1.5f` chahiye. Suffix isliye hai kyunki default literal zyada chaudi type hai. Chupchap narrowing bits fenk degi.
-
-Widening, jaise `int` se `double`, is size ki value rakhti hai. Cast nahi maangti. `86.9` ko `int` mein narrowing fraction zero ki taraf giraati hai. Cast maangti hai, kyunki aap jaan boojh kar jaankari fenk rahe ho.
+`1400000000` jaisa bina suffix wala number default mein `int` hota hai, isliye `3000000000L` ke peeche `L` lagana padta hai (varna compiler reject kar dega). Isi tarah `1.5` default `double` hai, to `float` ke liye `1.5f` zaroori hai. Widening (`int` se `double`) bina cast ke ho jaati hai, jabki narrowing (`86.9` ko `int` banana) decimal ko zero ki taraf gira deti hai aur explicit cast maangti hai taaki galti se data loss na ho.
 
 ### int, long, double, aur float
 

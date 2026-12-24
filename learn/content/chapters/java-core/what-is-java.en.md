@@ -10,47 +10,56 @@ code: none
 
 ## Why it matters
 
-A computer does not follow everyday speech. You have to write each step. That way of writing is a programming language. Without it, you cannot hand a rule over and get the same result on your laptop and on another machine. The other machine is a computer that runs your program away from your laptop. This chapter is only the language. A program, and running it, come next. An interviewer wants those three words kept apart, and wants Java's real dates.
+A computer does not understand everyday human speech—you have to spell out every single step in a strict format called a **programming language**. Without a shared language, you cannot hand a set of rules to a teammate's laptop or a cloud server and expect the exact same result.
+
+This first chapter focuses purely on **what the Java language is** (we will cover writing your first program and running it in the next two chapters). In interviews, keeping these three ideas separate—**language**, **program**, and **run**—along with knowing Java's key release dates makes your fundamentals sound crisp from the very first question.
 
 ## Definition
 
-A programming language is the set of rules you use to write steps a computer can follow. The computer does not invent a missing step. It does the step you wrote. Java is one programming language. You write the steps as text. One tool checks that the steps follow Java's rules. Another tool carries the steps out. If a rule is broken, the check fails and nothing runs.
+A **programming language** is a strict set of rules for writing step-by-step instructions a computer can follow. A computer never guesses or fills in a missing step—it only executes what you explicitly wrote.
 
-Tiny example: "If marks are below 33, leave this student off the pass list." That is one step. Java is how you will write a step like it, so the result stays the same on your laptop and on another machine.
+**Java** is one such language. You write your instructions as plain text in a `.java` file. First, a checker tool (the **compiler**, which we will unpack soon) verifies that your code follows Java's rules; if even one rule is broken, it stops and nothing runs. Next, a runner tool (the **JVM**) carries out those checked steps.
+
+Tiny example: *"If marks are below 33, leave this student off the pass list."* That is one clear rule. Java lets you write rules like this once so they produce the exact same result on your laptop and on any other machine.
 
 ## How it works
 
 ### The language, the program, and the run
 
-Your laptop already follows steps, as electrical patterns the processor understands. You do not write those patterns by hand. A programming language sits in front of them. You write words and symbols. The grammar is stricter than English. `marks` and `Marks` are different names. A missing mark at the end of a line is a broken step, not a style choice.
+Deep down, your laptop's processor only understands electrical signals—ones and zeros. Nobody writes those raw signals by hand. Instead, a programming language sits in front of the hardware so you can write readable words and symbols. Its grammar is much stricter than English: `marks` and `Marks` are treated as two completely different names, and forgetting a semicolon `;` at the end of a line breaks the code rather than being ignored.
 
-Keep three words apart. The language is the rules. A program is one text that uses the rules. A run is the machine carrying out that text. This chapter is only the language. The program and the run are the next two chapters.
+Keep three terms clearly separated:
+- **Language:** The grammar and rules (Java itself).
+- **Program:** The text file you write using those rules.
+- **Run:** The computer actually executing that program step by step.
+
+This chapter covers only the **language**. Writing your first program and running it come in the next two chapters.
 
 ### How Java arrived
 
-James Gosling led the language work at Sun Microsystems. Mike Sheridan and Patrick Naughton were on the early team. The project started in 1991. The language was first called Oak, then renamed Java. Sun announced it on 23 May 1995. JDK 1.0, the first development kit, shipped on 23 January 1996. A development kit is the bundle you use to write and run Java. Its full name comes in a later chapter.
+James Gosling led the original Java team at Sun Microsystems, alongside Mike Sheridan and Patrick Naughton. Work began in **1991** under the name **Oak**, and the language was later renamed **Java**. Sun announced it publicly on **23 May 1995**, and shipped the first development kit (**JDK 1.0**—the toolkit used to write and run Java) on **23 January 1996**.
 
-The public promise was "write once, run anywhere." You write the program once. You do not write a new program for each operating system. An operating system is the software that runs the machine, such as Windows or Linux. Each computer needs a Java runtime. A runtime is the installed program that agrees to run the Java program you wrote. That runtime is a later chapter. The promise is a design goal, not magic. It fails on a machine with no runtime. One file does not become a phone app and a website by itself.
+Java's famous promise was **"Write Once, Run Anywhere."** The idea is that you write a program once instead of rewriting it separately for Windows, macOS, and Linux. For that to work, each machine needs a **Java runtime** installed (an environment that knows how to execute Java's intermediate format—we will unpack how that works in the next chapters). It is a practical engineering goal, not magic: without a Java runtime installed, a Java file won't run, and one file doesn't automatically turn into both a mobile app and a website on its own.
 
-Oracle announced the purchase of Sun in April 2009. The deal closed on 27 January 2010. Oracle stewards Java, with the Java Community Process reviewing platform changes. You need the dates so an interview answer stays true.
+Later, Oracle announced the acquisition of Sun in **April 2009** and closed the deal on **27 January 2010**. Today, Oracle stewards Java alongside the Java Community Process (JCP), which reviews changes to the platform.
 
 ### The versions a job post names
 
-A new Java release ships about every six months. Most teams stay on a long-support line, called LTS, long-term support. The line you meet in listings is Java 8 (March 2014), Java 11 (September 2018), Java 17 (September 2021), and Java 21 (19 September 2023). Java 25, released on 16 September 2025, is a newer LTS. This course uses JDK 21, and later programs were checked there. Twenty-one is not the last Java. It is a stable line many teams still hire for.
+A new Java version is released roughly every six months, but most engineering teams stick to **LTS (Long-Term Support)** releases for stability. The LTS versions you will see most often in job descriptions are **Java 8** (March 2014), **Java 11** (September 2018), **Java 17** (September 2021), **Java 21** (19 September 2023), and **Java 25** (16 September 2025).
 
-A post that says "Java 8" still contains the basics you will meet here. Classes, variables, and loops are already in Java 8. A few newer forms are not. Do not drop those forms into an older codebase until the line allows them. Classes, variables, and loops are later chapters. For now, the old line already has these basics.
+This course uses **JDK 21**, and every runnable program in later chapters is tested on it. If a job post mentions Java 8 or Java 17, don't worry—core concepts like classes, variables, and loops work the same way across all of them. You just avoid newer syntax features if the project is pinned to an older LTS version.
 
 ### Where you will meet it
 
-The screen on a phone is one program. The program that takes an order, checks the shop, and stores the bill is another program. In many Indian backend roles, that second program is written in Java. Backend means the part behind the screen: it takes a request and stores a result. Banks, insurers, and public portals also run large Java programs. You can see that in job listings. It is not a claim about one company's private design.
+Think of a food-delivery app: the screen on your phone is one program, while the **backend** program running on a remote server—taking the order, checking inventory, and saving the bill—is a completely separate program. In India, a huge share of those backend services (across e-commerce, banking, insurance, and government portals) are written in Java.
 
-Android apps began in Java. Google now recommends Kotlin for new Android app code. Older Android codebases still contain Java. The machine behind the app is a separate choice. That machine, a server, is the remote computer that takes the app's request. If you only want a phone screen this month, Kotlin or a web course may be shorter. If you want a backend SDE role, Java is a direct path.
+Android apps also started in Java, though Google now recommends Kotlin for new Android UI code (older Android codebases still have plenty of Java). If your goal is building mobile screens quickly, Kotlin or web frameworks are a shorter path; if your goal is **backend Software Engineer (SDE)** roles, Java is one of the most direct paths.
 
 ### When to pick something else
 
-Do not pick Java to rename photos tonight. A short script is enough. A script is a small file that does one job right away. Do pick Java when placements and backend teams recognise it, and when you want the strict rules before the shortcuts.
+Don't reach for Java just to rename 50 photos on your laptop tonight—a quick script is much faster for one-off tasks. Choose Java when you are building reliable backend services, preparing for backend SDE interviews, and want strict rules that catch mistakes early.
 
-Where you'll see this in a real job: a ticket says "the order program is Java 17," and you are expected to read that program, not to recite 1995.
+Where you'll see this in a real job: a Jira ticket says *"the order service runs on Java 17"*—you are expected to read and reason about that codebase, not recite 1995 trivia.
 
 ### Java, C++, and Python
 

@@ -9,33 +9,31 @@ template: concept
 
 ## Why it matters
 
-Sirf `HelloCampus.java` us machine pe le jao jo class chala sake aur compile na kar sake. `java HelloCampus` fail hota hai. JVM source nahi padhti. JVM woh program hai jo class file chalata hai.
+Agar aap sirf `HelloCampus.java` kisi aise server pe copy karo jahan program chal sakta hai par compiler nahi hai, to `java HelloCampus` fail ho jayega—kyunki **JVM kabhi `.java` source file nahi padhti**, woh sirf compiled `.class` file chalati hai.
 
-Deploy pipeline JDK se compile karti hai. Server class files runtime se chalata hai. Server woh machine hai jo logon ke liye bana hua program chalati hai. Runtime woh installed program hai jo class file chala sake.
+Real deployment pipeline mein CI server **JDK** se code compile karta hai, aur production server sirf **runtime** ke saath un compiled class files ko chalata hai.
 
-Interviewer JDK, JRE, aur JVM ko teen alag cheezein maanta hai. Woh yeh bhi sunna chahta hai ki CPU `.java` text nahi chalata. CPU processor hai, machine ka hisaab karne wala hissa. Naam mix hue to baaki design jawab shor hai.
+Interview mein **JDK**, **JRE**, aur **JVM** ko teen alag cheezein maana jaata hai—aur yeh bhi clear rakhna hota hai ki CPU seedha `.java` text nahi chalata. Agar yeh teen naam mix hue, to baaki design answer bhi weak lagta hai.
 
 ## Definition
 
-Java program do steps mein chalta hai. `javac` aapka source text bytecode mein badalta hai. Bytecode ek `.class` file hai. Yeh na aapka Java text hai, na us machine ka apna code.
+Java program do steps mein chalta hai. Pehle `javac` (compiler) aapke `.java` source code ko **bytecode** mein badalta hai—ek `.class` file jo na aapka readable Java text hai, na kisi ek machine ka native code.
 
-JVM, Java Virtual Machine, us bytecode ko padhti hai. Phir woh aapke operating system pe `main` chalati hai. Operating system woh software hai jo machine chalata hai, jaise Windows ya Linux. Aap `.java` text processor ko nahi dete.
+Uske baad **JVM (Java Virtual Machine)** us bytecode ko padhti hai aur aapke operating system (Windows, Mac, ya Linux) pe `main` chalati hai. Aapka CPU kabhi `.java` file directly nahi padhta.
 
-Chhota example: `javac HelloCampus.java` file `HelloCampus.class` banata hai. `java HelloCampus` JVM se `main` shuru karwata hai. Screen pe pichle chapter wala sentence aata hai. Screen source file khud nahi dikhati.
+Chhota example: `javac HelloCampus.java` se `HelloCampus.class` banti hai, aur `java HelloCampus` JVM se kehta hai ki us class ko load karke `main` start kare.
 
 ## How it works
 
 ### Source, bytecode, aur JVM
 
-Source file text hai. Aap use kisi editor mein khol sakte ho. Laptop ka processor us text ko execute nahi karta.
+Aapki `.java` source file ek plain text file hai jise aap kisi bhi editor mein khol sakte ho, lekin laptop ka processor us text ko seedha execute nahi kar sakta.
 
-`javac` grammar check karta hai. File theek ho to woh bytecode ki class file likhta hai. Bytecode beech ka form hai. JVM isi form ko samajhti hai.
+`javac` pehle grammar aur types check karta hai; sab sahi ho to woh **bytecode** wali `.class` file likhta hai, jo ek beech ka format hai jise JVM samajhti hai. Phir `java HelloCampus` machine pe installed JVM ko start karta hai, `HelloCampus.class` load karta hai, aur `main` call karta hai.
 
-JVM ek program hai jo machine pe install hota hai. `java HelloCampus` us program se kehta hai: `HelloCampus.class` load karo, aur `main` bulao.
+Windows ki JVM aur Linux ki JVM alag programs hoti hain, lekin **`.class` bytecode file bilkul same rehti hai**. Pehle chapter wale *"Write Once, Run Anywhere"* ka asli matlab yahi hai: ek portable bytecode file, aur har OS ke liye apni compatible JVM.
 
-Windows ki JVM aur Linux ki JVM alag programs hain. Class file same ho sakti hai. Pehle chapter wala "write once, run anywhere" yahi hai. Same bytecode. Aur operating system se milti hui JVM.
-
-JVM memory bhi rakhti hai. Objects heap pe rahenge. Method calls stack use karenge. Heap aur stack baad ke chapter ke naam hain. Aaj itna yaad rakho: JVM bytecode chalati hai. Woh compiler nahi hai.
+JVM aapke program ki memory bhi manage karti hai—objects **heap** pe rehte hain aur method calls **stack** use karte hain (inhe hum aage ke chapter mein padhenge). Aaj bas itna yaad rakho: JVM **bytecode chalati hai**, woh code compile nahi करती.
 
 :::diagram
 title: Source se chalte main tak
@@ -45,25 +43,23 @@ lane: Hello.java | javac | Hello.class bytecode | JVM interpreter and JIT | OS a
 
 ### JRE runtime ka bundle hai
 
-JRE, Java Runtime Environment, woh bundle hai jo pehle se compiled program ko chalane ke liye chahiye. Usme JVM hai. Usme standard libraries bhi hain jinhe aapka program bulata hai, jaise `System.out.println` ke peeche ka code.
+**JRE (Java Runtime Environment)** woh bundle hai jo kisi pehle se compiled Java program ko *chalane* ke liye chahiye hota hai. Ismein **JVM** aur standard libraries (jaise `System.out.println` ke peeche ka code) shaamil hoti hain.
 
-JRE se aap class file chala sakte ho. `javac` us bundle ka maqsad nahi hai. Seekhne wale laptop pe aaj kal JDK install karo. JRE shabd interview aur purane docs mein aata hai. Iska matlab runtime side ka naam hai.
+Sirf JRE ke saath aap `.class` files chala sakte ho, lekin naya code compile karne ke liye `javac` nahi milta. Seekhne wale laptop pe hamesha JDK install karo; JRE naam interviews aur purane deployment docs mein runtime side ko dikhane ke liye ab bhi aata hai.
 
 ### JDK woh kit hai jisse aap banate ho
 
-JDK, Java Development Kit, mein compiler `javac` hai. Usme runtime ke hisse bhi hain, taaki aap jo abhi compile kiya use chala sako. Debugger aur `jar` tool isi parivar mein hain.
+**JDK (Java Development Kit)** poora developer toolkit hai: ismein compiler (`javac`), compiled code chalane ke liye runtime (JVM + libraries), aur `jar` ya debugger jaise tools hote hain.
 
-Jab `java -version` aur `javac -version` dono 21 kahen, aap JDK 21 dekh rahe ho. Jab sirf `java` ho, aap bani hui cheez chala sakte ho. Hello World compile nahi kar sakte.
+Jab `java -version` aur `javac -version` dono 21 dikhayein, to aapke paas **JDK 21** hai. Agar sirf `java` chale, to sirf runtime hai—bani hui app chal sakti hai, par naya code compile nahi hoga.
 
-Production ki service machine aksar bana hua artifact chalati hai. Woh aapke laptop ka source compile nahi karti. Developer ke laptop ko compiler chahiye. Dono naam isi split ki wajah se hain.
+Yeh split real projects mein kaam aata hai: developer ke laptop aur CI build step ko code compile karne ke liye JDK chahiye, jabki production server sirf bana hua artifact chalata hai aur wahan compiler ki zaroorat nahi hoti.
 
-Asli job mein yeh yahan dikhega. Pipeline JDK se compile karti hai. Jo server artifact leta hai, use aisa runtime chahiye jo class files chala sake.
+Asli job mein yeh yahan dikhega: CI/CD pipeline JDK se service compile karti hai, aur phir compiled artifact ko aise container image mein bhejti hai jisme sirf Java runtime hota hai.
 
 ### Jo claim mat karna
 
-Mat kehna ki CPU `.java` files chalata hai. Mat kehna ki JVM "Java language" hai. Language rules hain. JVM woh program hai jo bytecode chalata hai.
-
-Mat kehna ki har company ek secret JVM layout bhejti hai. Yeh keh sakte ho ki class file un operating systems pe portable hai jinpe compatible JVM ho.
+Kabhi mat kehna ki CPU `.java` files seedha chalata hai, ya JVM "Java language" hai. Language rules ka set hai, aur JVM woh engine hai jo bytecode execute karta hai. Yeh bhi mat kehna ki companies koi secret JVM layout bhejti hain—bas itna kaho ki `.class` bytecode har compatible JVM wale OS pe portable hai.
 
 ### JDK, JRE, aur JVM
 
@@ -75,15 +71,17 @@ Mat kehna ki har company ek secret JVM layout bhejti hai. Yeh keh sakte ho ki cl
 | Speed ya memory | Sabse badi install; compiler hai | Chhoti; compiler iska kaam nahi | Process jo heap aur CPU use karti hai |
 | Common pitfall | Teen JDK aur PATH ka guess | Runtime image se `javac` ki ummeed | JVM ko "language" kehna |
 
-Kaun sa chunoon? Seekhne ke liye JDK 21. Jo server sirf chalata hai, use runtime. Bytecode chalne ki baat ho to JVM ka naam lo.
+Kaun sa chunoon? Seekhne aur build karne ke liye **JDK 21** install karo, sirf artifact chalane wale server pe **runtime** rakho, aur bytecode execution ki baat karte waqt **JVM** ka naam lo.
 
 ### Compiled aur interpreted
 
-C++ chalne se pehle native code mein compile hota hai. Native code us machine ka apna code hai. Aam Python program interpreter ke saath chalta hai. Interpreter program ko chalte waqt padhta hai.
+C++ chalne se pehle seedha OS ke native machine code mein compile hota hai, jabki aam Python program ko ek **interpreter** chalte waqt line-by-line execute karta hai.
 
-Java dono hai, ek order mein. `javac` source ko bytecode banata hai. Phir JVM us bytecode ko interpret karti hai. Garam methods ko JIT se native code banati hai. JIT ka matlab hai: JVM chalte program mein aksar chalne wale method ko machine ke apne code mein badal deti hai. Is chapter mein itna kaafi hai.
+Java **dono** use karta hai, ek fixed order mein:
+1. `javac` aapke `.java` source ko `.class` bytecode mein **compile** karta hai.
+2. JVM ke andar **interpreter** us bytecode ko chalata hai, aur **JIT (Just-In-Time) compiler** baar-baar chalne wale ("hot") methods ko runtime pe fast native machine code mein badal deta hai.
 
-"Java interpreted hai" class file ko chhod deta hai. "Java sirf compiled hai" JVM ko chhod deta hai. Interviewer yahi order chahta hai.
+*"Java sirf interpreted hai"* kehna `javac` aur bytecode ko bhool jaata hai, aur *"Java sirf compiled hai"* JVM ko bhool jaata hai—interviewer yahi do-step flow sunna chahta hai.
 
 ## Example
 

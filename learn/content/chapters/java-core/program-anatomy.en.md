@@ -9,63 +9,61 @@ template: concept
 
 ## Why it matters
 
-Right words in the wrong order mean the file never starts. The JVM looks up one exact `main` header. It ignores a method named `Main`.
+Right words in the wrong order mean the file never starts—the JVM looks for one exact `main` header and completely ignores a method named `Main`.
 
-If a log uses `print` instead of `println`, two events stick on one row. The person reading it cannot see where one request ended. A log is the list a program writes while it runs.
+Similarly, if a service log uses `print` instead of `println`, two separate events get glued onto a single row, making it hard to see where one request ended and the next began.
 
-An interviewer wants `public`, `static`, `void`, `main`, and `String[] args` as separate reasons. One memorised line is not enough. They also want `print` versus `println`.
+In interviews, you are expected to explain `public`, `static`, `void`, `main`, and `String[] args` individually rather than reciting the line from memory, as well as the practical difference between `print` and `println`.
 
 ## Definition
 
-A Java program you run starts in a method named `main`. That method sits inside a class. The class is the named box that holds the program. The JVM looks for `main` and calls it.
+Every runnable Java program starts inside a method named `main`, which sits inside a **class**—the named container that holds your code. When you run the program, the JVM locates `main` and calls it first.
 
-`System.out.println` writes one line of text from that method to the terminal. Then it moves to the next line. The terminal is the screen where the text shows up.
+Inside `main`, `System.out.println` writes one line of text to the terminal and moves the cursor to the next line.
 
-Tiny example: `System.out.println("Order: paneer roll");` inside `main` prints that line and stops at the end of the line.
+Tiny example: `System.out.println("Order: paneer roll");` inside `main` prints that exact text and ends the line.
 
 ## How it works
 
 ### The class is the named container
 
-`public class OrderSlip` declares a public class. The file must be `OrderSlip.java`. `public` means the JVM is allowed to see this class. The JVM comes from outside the file.
+`public class OrderSlip` declares a public class, so the file must be named `OrderSlip.java`. The `public` keyword allows the JVM—which lives outside your file—to see and load this class.
 
-Keep one public class in the file while you are learning. A class is the box for the method. The fuller idea, a blueprint for many objects, waits until the classes chapter. Here the class is the required wrapper around `main`. A wrapper is the outer box. Without it, the method does not run on its own.
+Stick to one public class per file while you are learning. Later, in the classes chapter, you'll use classes as blueprints for objects; for now, think of the class as the required outer wrapper around `main`. Without it, a standalone method cannot run on its own.
 
 ### The main header, one word at a time
 
-The JVM looks for this header: `public static void main(String[] args)`.
+The JVM looks for this exact signature: `public static void main(String[] args)`.
 
-`public` lets the JVM call the method from outside the class.
-
-`static` means the method belongs to the class. It can run before you learn `new`. You have not built objects yet, so `static` is what makes `main` reachable on day one. Objects are a later chapter.
-
-`void` means `main` does not hand a value back to the JVM. It does work, such as printing, and then ends.
-
-The name `main` is the one the JVM searches for.
-
-`String[] args` is a list of extra words from the command line. You can ignore the words today. You cannot delete the parameter. A different header is a different method. The JVM will not treat it as the start.
+- **`public`:** Lets the JVM call `main` from outside the class.
+- **`static`:** Ties the method to the class itself so it can run *before* any objects are created (you haven't learned `new` or objects yet, so `static` makes `main` reachable on day one).
+- **`void`:** Means `main` does not return a value back to the JVM—it runs its steps and finishes.
+- **`main`:** The exact method name the JVM searches for as the entry point.
+- **`String[] args`:** An array of extra command-line arguments passed when starting the program. You can ignore its contents for now, but you cannot remove it—changing the parameter list creates a different method, and the JVM won't treat it as the entry point.
 
 ### println and print
 
-`System` is a class in the standard library. `out` is the stream connected to your terminal. A stream is the path the text takes on its way out.
+`System` is a built-in class from the standard library, and `out` is the output stream connected to your terminal.
 
-`println` writes the text and then a newline. `print` writes the text and leaves the cursor on the same line. `println()` with empty parentheses writes only the newline.
+- `println(...)` writes the text followed by a newline.
+- `print(...)` writes the text and keeps the cursor on the same line.
+- `println()` with empty parentheses prints just a blank newline.
 
-Use `println` until you mean to stay on one line.
+Use `println` by default unless you intentionally want the next output to continue on the same line.
 
-Where you'll see this in a real job: a service log is a sequence of lines. A service is a program that keeps answering requests. A missing newline glues two events into one unreadable row.
+Where you'll see this in a real job: backend services write logs as a sequence of lines—missing a newline glues two separate request logs into one unreadable row.
 
 ### print, println, and printf
 
 | | print | println | printf |
 | --- | --- | --- | --- |
-| What it is | Writes text and stays on the line | Writes text and ends the line | Writes a format string with slots |
+| What it is | Writes text and stays on the line | Writes text and ends the line | Writes a formatted string with placeholders |
 | Syntax | `System.out.print("Gate ")` | `System.out.println("Walk in")` | `System.out.printf("Marks: %d%n", 86)` |
-| When to use | Building one line from pieces | Logs, slips, and normal output | A number that needs a fixed shape |
-| Performance or memory | Tiny; no extra object beyond the text | Same, plus a newline | Parses a format; fine for a log line |
-| Common pitfall | The next log sticks to this one | A blank line if you call it twice | `%d` with a `double`, or forgetting `%n` |
+| When to use | Building one line from pieces | Logs, slips, and normal output | Numbers or tables needing fixed formatting |
+| Performance or memory | Tiny; no extra object beyond the text | Same, plus a newline | Parses a format string; fine for log lines |
+| Common pitfall | The next log sticks to this one | A blank line if called twice | Using `%d` with a `double`, or forgetting `%n` |
 
-Which one should I pick? Use `println` until you mean to stay on the line. Use `print` to glue words. Use `printf` when the shape of a number matters, such as two digits after the point. `%n` is the newline. Do not assume `\n` is the same on every operating system.
+Which one should I pick? Use `println` for normal lines, `print` when stitching pieces onto one line, and `printf` when number formatting matters (like keeping two decimal places). Always use `%n` for newlines in `printf` rather than `\n`, since `%n` automatically adapts to the operating system.
 
 ## Example
 

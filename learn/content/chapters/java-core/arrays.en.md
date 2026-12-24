@@ -9,45 +9,43 @@ template: concept
 
 ## Why it matters
 
-Five separate variables cannot be totalled by one loop. `marks[marks.length]` compiles and then crashes, because that index is not a slot.
+Five separate variables can't be summed with a single loop, and accessing `marks[marks.length]` compiles fine only to crash at runtime because that index doesn't exist.
 
-Printing the array with `println` shows `[I@` and a hex identity, not the marks. A hex identity is a number that names this array in memory, and it changes every run. A log of a batch looks empty when the numbers are there.
+Even printing an array directly with `println` shows `[I@` followed by a memory identity hex rather than the numbers inside—making batch logs look broken even when the data is there.
 
-An interviewer wants index 0. They want `length` as a field. They want default values. They want a 2D array as an array of arrays. They also want `java.util.Arrays`: `toString`, `sort`, `binarySearch` only on a sorted array, `fill`, `copyOf`, and `equals` versus `==`.
+In interviews, you are expected to explain 0-based indexing, `length` as a field (not a method), default values, 2D arrays as arrays of arrays, and `java.util.Arrays` utilities (`toString`, `sort`, `binarySearch` on sorted arrays, `fill`, `copyOf`, and `equals` vs `==`).
 
 ## Definition
 
-An array is a fixed-size row. The values in it share one type, under one variable. Each value sits at an index. The first index is 0, not 1.
+An **array** is a fixed-size, contiguous row of values that all share the same type under one variable name. Every slot is accessed by an integer **index** starting at `0` (not `1`).
 
-The length is how many slots exist. The last legal index is `length - 1`. You choose the length when the array is created. You do not grow it by assigning one more slot.
+`length` tells you how many slots exist, so the last valid index is always `length - 1`. Once created, an array's size is fixed—you cannot grow it by assigning to a higher index.
 
-Tiny example: `int[] marks = { 72, 81, 69, 90, 77 };` then `marks[0]` is 72 and `marks.length` is 5.
+Tiny example: `int[] marks = { 72, 81, 69, 90, 77 };` gives `marks[0] == 72` and `marks.length == 5`.
 
 ## How it works
 
 ### Creating and indexing
 
-`int[] marks` is the type: an array of `int`. The braces `{ 72, 81, 69, 90, 77 }` create the array and fill it. `new int[5]` creates five slots that start at 0. You fill them later with `marks[0] = 72`.
+`int[] marks` declares an array of `int`. Writing `{ 72, 81, 69, 90, 77 }` creates and fills it immediately, while `new int[5]` creates five slots initialized to `0` that you fill later (e.g., `marks[0] = 72;`). Similarly, `String[] seats = new String[3];` creates three `null` slots until you assign strings to them.
 
-`String[] seats = new String[3]` creates three slots. They start as `null` until you assign names. `null` means there is no object yet.
+Index `0` is always the first slot, so in a 5-element array, `marks[4]` is the fifth element and `marks[5]` does not exist. Reading `marks[5]` compiles (because the compiler doesn't always know runtime index values) and throws `ArrayIndexOutOfBoundsException` when executed.
 
-Index `0` is the first slot. People count from 1. Arrays in Java do not. `marks[4]` is the fifth mark in a length-5 array. `marks[5]` does not exist. Reading it throws an exception at run time, after compile succeeded, because the compiler cannot always know the index.
-
-`length` is a field, not a method. You write `marks.length`, not `marks.length()`. It is the count of slots. It is not the last index, and not a slot you can store into.
+Notice `length` is a **field**, not a method: write `marks.length`, never `marks.length()`.
 
 ### Walking with a loop
 
-`for (int i = 0; i < marks.length; i++)` is the usual walk. Start at 0. Stop before `length`. The body reads `marks[i]`. Using `<= marks.length` tries one index too far and crashes on the last pass.
+`for (int i = 0; i < marks.length; i++)` is the standard loop: start at `0` and stop *before* `marks.length`. Using `<= marks.length` steps one slot too far and crashes on the final iteration.
 
-Add into a `total` that started at 0. The array itself does not contain the total unless you store it somewhere else.
+To sum the elements, maintain a separate `total` variable starting at `0`—the array itself doesn't track totals.
 
 ### Fixed size is the point and the limit
 
-Assigning `marks[0] = 80` replaces 72. It does not push the other marks along. To hold six marks you create a new array and copy. That copy is the cost of a fixed row.
+Assigning `marks[0] = 80;` overwrites `72` without shifting anything. If you suddenly need six slots instead of five, you must allocate a new array and copy elements over.
 
-Lists, a later chapter, hide the copy when you need a row that grows. Do not learn lists here. Use an array when the count is known: five subjects, three seats, the bytes of a small buffer.
+Lists (covered in a later chapter) handle that resizing automatically when you need a dynamic collection. Use an array when the count is fixed and known up front—such as five subjects, three seats, or a fixed-size byte buffer.
 
-Where you'll see this in a real job: a batch of sensor readings arrives with a known count, and an off-by-one index either drops the last reading or crashes the job.
+Where you'll see this in a real job: a batch of sensor readings arrives with a fixed count, and an off-by-one loop condition either silently drops the last reading or crashes the job.
 
 :::diagram
 title: Five marks, indexes from zero

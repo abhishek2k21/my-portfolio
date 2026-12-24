@@ -9,43 +9,37 @@ template: concept
 
 ## Why it matters
 
-An age check written with `>` instead of `>=` turns away someone who is exactly 18. A `switch` without `break` prints the next status as well.
+Writing an age check with `>` instead of `>=` turns away someone who is exactly 18, and forgetting `break` inside a `switch` causes it to spill into the next case—like a notification service sending both "paid" and "cancelled" messages to the same customer.
 
-The program that sends an order-status message does that when fall-through is left in. Paid customers also see the cancelled text.
-
-An interviewer wants `if` versus `switch`. They want a condition that is a `boolean`, not an `int`. A precise account of fall-through is its own question. One symbol changes who gets in.
+In interviews, you are expected to explain `if` vs `switch`, why Java conditions must be strictly `boolean` (never an `int`), and how `switch` fall-through works. One wrong symbol changes who gets in.
 
 ## Definition
 
-A conditional chooses which statements run, based on a boolean value. `if` runs its block only when the condition is true. `else` runs when that condition is false.
+A **conditional** chooses which block of code runs based on a `boolean` check. `if` runs its block only when the condition is `true`, and `else` runs when it is `false`.
 
-`switch` jumps to the case that matches a value. `break` stops it falling into the next case. One path runs this time. Not both.
+`switch` jumps directly to the `case` matching a single value, and `break` stops it from falling into the next `case`. Only the chosen path runs.
 
-Tiny example: `if (age >= 18)` chooses the vote message. The comparison `>=` produces the boolean the `if` needs.
+Tiny example: `if (age >= 18)` picks the voting message, because `>=` evaluates to the `boolean` that `if` expects.
 
 ## How it works
 
 ### if and else
 
-The condition must be a `boolean`. `age >= 18` is a boolean. `age = 18` is an assignment, not a test. It is the wrong tool here.
+The condition inside `if (...)` must evaluate to a `boolean`: `age >= 18` is a boolean test, whereas `age = 18` is an assignment and won't compile inside `if`.
 
-Write the test first. Then write the block. A reader should see the question first and the work second. Braces mark the block. Use them even for one line, so a later line does not silently join the wrong path.
+Always wrap the block in curly braces `{ }`, even for a single line—omitting braces makes it dangerously easy for a second line added later to silently run outside the `if`.
 
-`else if` adds another test when the first was false. Only one of the blocks runs. An `else` at the end catches everything that remained.
-
-Order matters. A test for `age >= 13` before `age >= 18` sends an 18-year-old into the first block. That person never reaches the second. Put the narrower test where you mean it. The computer does not reorder your tests.
+`else if` chains additional checks when earlier ones are `false`, and a final `else` catches anything left over. Only **one** branch in an `if / else if / else` chain ever runs. Because Java checks them top-to-bottom, **order matters**: putting `age >= 13` before `age >= 18` sends an 18-year-old into the first branch so they never reach the second. Put the narrower condition first.
 
 ### switch
 
-`switch (day)` compares `day` to each `case`. On a match it starts running there. Without `break`, execution falls through into the next case and prints extra lines.
+`switch (day)` compares `day` against each `case` label and jumps straight to the matching one. Without a `break` at the end of a `case`, execution **falls through** into the next `case` and runs its code too.
 
-That fall-through is real. In a menu it is usually a bug. Put `break` at the end of each case until the later chapter on switch expressions. That form does not fall through. Do not learn it here.
+In classic `switch` statements, always put `break` at the end of each case unless you intentionally want fall-through (later, we'll cover modern switch expressions that don't fall through). `default` runs when no `case` matches, acting as a clean fallback.
 
-`default` runs when no case matched. In the program it is the "Check the board" line. It is not decoration.
+Use classic `switch` for exact `int` or `String` values—never for ranges like *"age between 18 and 60"*, which belong in `if / else if`.
 
-`switch` on an `int` or a `String` is enough here. Do not use `switch` for a range such as "age from 18 to 60." That is `if`.
-
-Where you'll see this in a real job: an order status code picks a message, and a missing `break` sends "paid" customers the "cancelled" text as well.
+Where you'll see this in a real job: an order-status `switch` missing a `break` sends customers the *"cancelled"* email right after *"order confirmed"*.
 
 ### if, else if, and switch
 
@@ -53,11 +47,11 @@ Where you'll see this in a real job: an order status code picks a message, and a
 | --- | --- | --- |
 | What it is | Tests a boolean, then another if the first was false | Jumps to the case that matches one value |
 | Syntax | `if (age >= 18) { } else if (age >= 13) { }` | `switch (day) { case 2: ... break; }` |
-| When to use | Ranges, and conditions joined with and / or | A day code, a status, one of a few exact values |
-| Performance or memory | Tests in order; later tests are skipped | A jump; cheap for a handful of cases |
-| Common pitfall | A wide test first, so the narrow one never runs | No `break`, so the next case also runs |
+| When to use | Ranges, and conditions joined with `&&` / `\|\|` | A day code, a status, one of a few exact values |
+| Performance or memory | Tests in order; later tests are skipped | Direct jump; clean for discrete labels |
+| Common pitfall | Putting a broad test before a narrow one | Forgetting `break`, causing fall-through |
 
-Which one should I pick? Use `if` when the question is a range or a combination. Use `switch` when one value picks a label. Classic `switch` is a jump, not a closed block, which is why fall-through exists. The arrow form, a later chapter, does not fall through.
+Which one should I pick? Use `if` for ranges or combined conditions (`&&` / `||`), and `switch` when one variable maps to a few exact labels. Remember that classic `switch` is a jump table, not isolated blocks—which is why `break` is required.
 
 ## Example
 

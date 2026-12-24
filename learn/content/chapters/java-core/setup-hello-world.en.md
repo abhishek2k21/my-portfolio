@@ -9,101 +9,74 @@ template: concept
 
 ## Why it matters
 
-If `javac` is not found, `HelloCampus.java` never becomes a class file. Without that class file, every later chapter is stuck.
+If `javac` is not found in your terminal, `HelloCampus.java` will never compile into a `.class` file—and without that step, every chapter after this gets stuck.
 
-The usual cause is that the JDK `bin` folder is not on PATH. PATH is the list the computer searches when you type a command. Sometimes the terminal was opened before the install. An old window keeps the old list.
+Most of the time, this happens because the JDK's `bin` folder isn't on your `PATH` (the list of folders your terminal searches when you type a command), or because you kept an old terminal window open from before the installation.
 
-An interviewer wants three things, each on its own. JDK 21. A public class whose file name matches, capitals included. `javac` first, then `java`.
-
-The line on the screen is the proof. A version number alone is not enough.
+In interviews, people check three basics separately: having **JDK 21** ready, matching a `public class` name to its exact file name (case-sensitive), and running `javac` before `java`. Printing one clean line on the screen is the real proof that your setup works—checking `-version` alone isn't enough.
 
 ## Definition
 
-Hello World is the smallest Java program. It prints one line. That line shows that the JDK on this machine works. JDK means Java Development Kit. It holds the compiler, which checks your file and writes a class file. It also holds the program that runs that class.
+**Hello World** is the smallest working Java program: it prints one line of text to prove that your **JDK (Java Development Kit)** works end-to-end. The JDK includes the **compiler** (`javac`, which checks your code and produces a `.class` file) and the **launcher** (`java`, which runs that class).
 
-You install JDK 21. You write one file. The file name matches the class name. You compile. You run. The line on the screen means the tools worked.
+You install JDK 21, save a `.java` file whose name matches its `public class`, compile it, and run it. Seeing that single line printed on your screen means your tools are wired up properly.
 
-Tiny example: the file `HelloCampus.java` holds the class `HelloCampus`. It prints `Hello, campus`. After the tools run, that sentence is the only output.
+Tiny example: `HelloCampus.java` contains `public class HelloCampus` and prints `Hello, campus`. Once compiled and run, that sentence is the only output.
 
 ## How it works
 
 ### What you install
 
-You need a JDK at version 21. Two honest places are Eclipse Temurin 21 from Adoptium, and Oracle's JDK 21. Pick one. Do not install three. The terminal will not guess the right one for you.
+Install **JDK 21** from one reliable source—either **Eclipse Temurin 21** (from Adoptium) or **Oracle JDK 21**. Pick just one so you don't end up with multiple versions confusing your terminal.
 
-After the installer finishes, open a new terminal. Old windows keep the old path.
+After installing, open a **brand-new terminal** (existing windows keep the old `PATH`) and run `java -version` and `javac -version`. Both should report version 21. If `java` works but `javac` says "command not found," the JDK `bin` folder is missing from your `PATH`—fix that before writing code.
 
-Type `java -version`. Type `javac -version`. Both answers should mention 21.
-
-If `java` works and `javac` is not found, the compiler is not on your path. Fix that before you write code.
-
-The next chapter names the pieces inside the kit. Today, both commands saying 21 is enough.
-
-An IDE is an editor. It can call those same commands for you. IntelliJ IDEA Community is free and enough. Visual Studio Code with the Extension Pack for Java is enough too.
-
-A button is not a different language. If a button fails, the terminal commands below are the truth. Run them once by hand, even when the IDE looks polished.
+You can also use an IDE (an editor that runs these commands for you), such as **IntelliJ IDEA Community** or **VS Code** with the *Extension Pack for Java*. Remember that an IDE's Run button isn't magic—it just calls `javac` and `java` under the hood, so running them once by hand in the terminal is the best sanity check.
 
 ### The file and the two commands
 
-Create a folder, for example `java-practice`. Put one file in it.
+Create a practice folder (for example, `java-practice`) and put your `.java` file inside it. The `public class` name and the file name must match **character for character, including capital letters**: `public class HelloCampus` must live in `HelloCampus.java`.
 
-The public class name and the file name must match. Capitals must match too. `HelloCampus` lives in `HelloCampus.java`. Save the file. Then, in that folder, run these two commands.
+Save the file, then run these two commands inside that folder:
 
 ```bash
 javac HelloCampus.java
 java HelloCampus
 ```
 
-`javac` reads the source. The source is your text file. When the text is legal, it writes `HelloCampus.class` beside it. `java HelloCampus` runs that class.
+`javac` reads your source file and, if there are no syntax or type errors, creates `HelloCampus.class` right next to it. Then `java HelloCampus` runs that compiled class. Notice you do **not** pass `.java` or `.class` to the `java` command—it expects only the class name.
 
-Do not type `.java` on the second command. Do not type `.class` either. The tool wants the class name.
-
-If `javac` prints a line number, read that line. A missing semicolon is a usual first fault. A lowercase `string` is another. A file name that does not match the class is another.
-
-Java is case-sensitive. `Main` and `main` are different names. The computer does not treat them as one name.
+If `javac` prints an error with a line number, check that exact line for common first-day typos: a missing semicolon `;`, writing `string` instead of `String`, or a mismatch between the file name and class name. Java is strictly case-sensitive, so `Main` and `main` are treated as completely different names.
 
 ### What the IDE is doing when you press Run
 
-The green arrow saves the file. Then it runs `javac`. Then it runs `java`. It shows the same text the terminal would show.
+When you click the green Run arrow in an IDE, it simply saves your file, runs `javac`, and then runs `java`, displaying the same output you would see in a terminal. If the Run button fails, check the console/terminal error message instead of reinstalling the JDK for a simple typo.
 
-When the arrow fails, open the terminal panel and read the compiler line. Do not reinstall the JDK for a typo.
-
-Where you'll see this in a real job: a new program will not start. The first question is still whether the project compiles. The colour of a button is not the question.
+Where you'll see this in a real job: a new service fails to start, and the very first question is always whether the project compiles cleanly—never what colour the IDE button is.
 
 ### When javac is not found
 
-Install one JDK 21 first. Then fix PATH. Open a new terminal after every change. Old windows keep the old path.
+Make sure JDK 21 is installed, then add its `bin` folder to `PATH` and open a fresh terminal after every edit.
 
-On Windows, the usual folder is `C:\Program Files\Eclipse Adoptium\jdk-21...` or `C:\Program Files\Java\jdk-21`. That folder must contain `bin`. Inside `bin` you need `javac.exe`.
+On **Windows**, the JDK is usually under `C:\Program Files\Eclipse Adoptium\jdk-21...` or `C:\Program Files\Java\jdk-21`, and that folder must contain a `bin` directory with `javac.exe` inside:
 
-1. Press the Windows key, search for "Environment Variables", and open "Edit environment variables for your account".
-2. Under User variables, click New. Name: `JAVA_HOME`. Value: the JDK folder, not the `bin` folder.
-3. Edit `Path`. New entry: `%JAVA_HOME%\bin`.
-4. Close every Command Prompt and open a new one.
-5. Run `javac -version` and `java -version`. Both lines should mention 21.
+1. Press the Windows key, search for **Environment Variables**, and open **Edit environment variables for your account**.
+2. Under **User variables**, click **New**: set Name to `JAVA_HOME` and Value to the JDK folder (not the `bin` folder).
+3. Edit `Path` and add `%JAVA_HOME%\bin` as a new entry.
+4. Close all Command Prompt windows, open a new one, and verify both `javac -version` and `java -version` show 21.
 
-On macOS, the install is often under `/Library/Java/JavaVirtualMachines`. In Terminal, run this.
-
-```bash
-/usr/libexec/java_home -v 21
-```
-
-If that prints a folder, add these two lines to `~/.zshrc`, then open a new Terminal.
+On **macOS**, JDKs live under `/Library/Java/JavaVirtualMachines`. Run `/usr/libexec/java_home -v 21` in Terminal; if it prints a folder path, add these two lines to `~/.zshrc` and open a new Terminal:
 
 ```bash
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 export PATH="$JAVA_HOME/bin:$PATH"
 ```
 
-On Linux, the folder is often `/usr/lib/jvm/java-21-openjdk-amd64`, or a Temurin directory under `/usr/lib/jvm`. Add the same two `export` lines to `~/.bashrc`, with that folder as `JAVA_HOME`, then open a new terminal. Check with both `-version` commands.
-
-If `java` works and `javac` does not, `JAVA_HOME/bin` is still missing from `PATH`.
+On **Linux**, the JDK folder is typically `/usr/lib/jvm/java-21-openjdk-amd64` (or a Temurin folder under `/usr/lib/jvm`). Add the same two `export` lines to `~/.bashrc` pointing `JAVA_HOME` to that folder, open a new terminal, and verify both `-version` commands.
 
 ### javac and java
 
-You installed both. They are not two ways to do one job. `javac` writes the class file. `java` runs it.
-
-The JVM is the program that runs a class file. The next chapter explains that job. The table uses the same name.
+Although you install both together, `javac` and `java` do two distinct jobs: `javac` compiles your source code into a `.class` file, and `java` launches the **JVM** (the runtime that executes that `.class` file, which we cover in the next chapter).
 
 | | javac | java |
 | --- | --- | --- |
@@ -113,7 +86,7 @@ The JVM is the program that runs a class file. The next chapter explains that jo
 | Performance or memory | Writes a small class file and stops | Loads that file and runs `main` |
 | Common pitfall | A typo, so no new class file | Passing `.java`, or running yesterday's class file |
 
-Which one should I pick? You do not pick one. Compile, then run. The IDE button calls this pair. If the button fails, these two commands are the check.
+Which one should I pick? You don't pick one over the other—you always **compile first, then run**. The IDE's Run button calls this exact pair, and running them in the terminal is your ground-truth check whenever the IDE acts up.
 
 ## Example
 

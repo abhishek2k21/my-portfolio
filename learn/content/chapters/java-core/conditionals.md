@@ -9,43 +9,37 @@ template: concept
 
 ## Why it matters
 
-Age check `>` se likha ho `>=` ki jagah, to jo insaan exactly 18 ka hai use mana kar diya jaata hai. `break` ke bina `switch` agla status bhi print kar deta hai.
+Agar age check `>=` ki jagah `>` se likha ho, to exact 18 saal wala user bhi reject ho jaata hai. Aur `switch` mein `break` bhool jaane par code agle case mein gir jaata hai—jaise order service mein paid customer ko "cancelled" message bhi chala jaaye.
 
-Jo program order ka status message bhejta hai, wahi karta hai jab fall-through reh jaaye. Paid customers ko cancelled ka text bhi dikhta hai.
-
-Interviewer `if` aur `switch` sunta hai. Woh `boolean` condition sunta hai, `int` nahi. Fall-through ka saaf hisaab bhi alag sawal hai. Ek nishaan faisla badal deta hai.
+Interview mein `if` vs `switch`, Java mein condition ka strictly `boolean` hona (`int` nahi), aur `switch` fall-through kaise hota hai—yeh sab poocha jaata hai. Ek symbol poora faisla badal deta hai.
 
 ## Definition
 
-Conditional boolean value ke hisaab se chunta hai kaun se statements chalen. `if` apna block tab chalata hai jab condition true ho. `else` tab chalta hai jab woh condition false ho.
+**Conditional** ek `boolean` check ke hisaab se decide karta hai ki code ka kaun sa hissa chalega. `if` apna block tab chalata hai jab condition `true` ho, aur `else` tab chalta hai jab woh `false` ho.
 
-`switch` us case pe kudta hai jo value se milta hai. `break` use agle case mein girne se rokta hai. Ek dafe ek raasta chalta hai. Dono nahi.
+`switch` seedha us `case` pe jump karta hai jo value se match kare, aur `break` use agle `case` mein girne se rokta hai. Ek baar mein sirf chuna hua raasta chalta hai.
 
-Chhota example: `if (age >= 18)` vote wala message chunta hai. Comparison `>=` wahi boolean banata hai jo `if` maangta hai.
+Chhota example: `if (age >= 18)` voting message chunta hai, kyunki `>=` wahi `boolean` deta hai jo `if` ko chahiye.
 
 ## How it works
 
 ### if aur else
 
-Condition `boolean` honi chahiye. `age >= 18` boolean hai. `age = 18` assignment hai, test nahi. Yahan yeh galat tool hai.
+`if (...)` ke andar ki condition hamesha `boolean` honi chahiye: `age >= 18` ek boolean test hai, jabki `age = 18` assignment hai aur compile nahi hoga.
 
-Pehle test likho. Phir block likho. Padhne wale ko pehle sawal dikhe, phir kaam. Braces block dikhate hain. Ek line pe bhi braces rakho, taaki baad ki line chupchap galat path se na jud jaaye.
+Block ke liye hamesha curly braces `{ }` lagao, chahe andar ek hi line ho—bina braces ke baad mein add ki gayi doosri line chupchap `if` ke bahar chal sakti hai.
 
-`else if` tab doosra test jodta hai jab pehla false tha. Sirf ek block chalta hai. Aakhri `else` jo bacha use pakadta hai.
-
-Order matter karta hai. `age >= 18` se pehle `age >= 13` ka test 18 saal wale ko pehle block mein bhej dega. Doosre tak pahunchne nahi dega. Patla test wahan rakho jahan aapka matlab ho. Computer aapke tests ka order khud nahi badalta.
+`else if` tab agla test karta hai jab pehla `false` ho, aur aakhri `else` bache hue sab cases sambhalta hai. Poori `if / else if / else` chain mein sirf **ek** block chalta hai. Kyunki Java upar se neeche check karta hai, **order matter karta hai**: agar `age >= 13` ko `age >= 18` se pehle rakha, to 18 saal wala user pehle hi block mein chala jayega. Narrow condition hamesha pehle rakho.
 
 ### switch
 
-`switch (day)` `day` ko har `case` se compare karta hai. Match pe wahan se chalna shuru karta hai. `break` ke bina execution agle case mein girti hai aur extra lines print hoti hain.
+`switch (day)` `day` ko har `case` label se compare karta hai aur match milte hi wahan se chalna shuru karta hai. Agar case ke end pe `break` nahi hai, to execution **fall through** hokar agle `case` ko bhi chala deti hai.
 
-Woh fall-through sach hai. Menu mein aksar bug hai. Har case ke end pe `break` rakho jab tak switch expressions wala baad ka chapter na aaye. Woh form aise nahi girta. Yahan use mat sikhao.
+Classic `switch` mein har case ke end pe `break` lagao jab tak aapko jaan-boojh kar fall-through na chahiye ho (modern switch expressions jo fall-through nahi karte woh aage ke chapter mein aayenge). `default` tab chalta hai jab koi bhi `case` match na ho.
 
-`default` tab chalta hai jab koi case na mile. Program mein woh "Check the board" wali line hai. Sajaawat nahi.
+Classic `switch` ko exact `int` ya `String` values ke liye use karo—"age 18 se 60" jaisi range ke liye hamesha `if / else if` lagao.
 
-`int` ya `String` pe `switch` yahan kaafi hai. "age 18 se 60" jaisi range ke liye `switch` mat use karo. Woh `if` hai.
-
-Asli job mein yeh yahan dikhega. Order status code message chunta hai. `break` gayab ho to "paid" customers ko "cancelled" ka text bhi milta hai.
+Asli job mein yeh yahan dikhega: order status wale `switch` mein ek missing `break` customer ko *"order confirmed"* ke saath *"cancelled"* email bhi bhej deta hai.
 
 ### if, else if, aur switch
 
@@ -53,11 +47,11 @@ Asli job mein yeh yahan dikhega. Order status code message chunta hai. `break` g
 | --- | --- | --- |
 | Kya hai | Boolean test, pehla false ho to agla | Ek value se milte case pe jump |
 | Syntax | `if (age >= 18) { } else if (age >= 13) { }` | `switch (day) { case 2: ... break; }` |
-| Kab use karo | Range, aur conditions jise and / or se jodo | Day code, status, kuch exact values |
-| Speed ya memory | Order mein test; baad wale skip | Jump; thode cases pe sasta |
-| Common pitfall | Chauda test pehle, patla kabhi nahi chalta | `break` nahi, agla case bhi chalta hai |
+| Kab use karo | Ranges, aur `&&` / `\|\|` se judi conditions | Day code, status, kuch exact labels |
+| Speed ya memory | Order mein check; baad wale skip | Direct jump; discrete labels ke liye saaf |
+| Common pitfall | Broad test pehle rakh dena | `break` bhoolna, jisse fall-through ho jaaye |
 
-Kaun sa chunoon? Range ya combination ho to `if`. Ek value label chune to `switch`. Classic `switch` jump hai, band block nahi, isliye fall-through hai. Arrow form, baad ka chapter, aise nahi girta.
+Kaun sa chunoon? Range ya combined conditions (`&&` / `||`) ke liye `if`, aur jab ek variable kuch exact labels mein se ek chune tab `switch` use karo. Classic `switch` ek jump table hai, isolated blocks nahi—isi liye `break` zaroori hota hai.
 
 ## Example
 

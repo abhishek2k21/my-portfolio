@@ -9,59 +9,60 @@ template: concept
 
 ## Why it matters
 
-A fee formula copied into three places drifts. One copy adds the bus fee. The other two forget it. The receipt does not match the counter. A named block is the single place that does the arithmetic, so a fix lands once. Interviewers ask what `void` returns, how overloading picks a method, and why changing an `int` parameter does not change the caller. Where you'll see this in a real job: a fee rule that several screens call, instead of three pasted formulas.
+Copying a fee formula into three different places inevitably causes drift—one copy gets updated with a bus fee and the other two are forgotten, so the receipt stops matching the counter. Putting that logic inside a single named **method** means you fix it once and reuse it everywhere.
+
+In interviews, you are expected to explain what `void` means, how method overloading is resolved at compile time, and why Java is **strictly pass-by-value** (so reassigning a parameter inside a method never changes the caller's variable).
+
+Where you'll see this in a real job: a single pricing or validation method called by multiple screens instead of three copy-pasted formulas.
 
 ## Definition
 
-A method is a named block of code. It has parameters. It has a return type. You call the name. The block runs. A method that is not `void` hands a value back to the caller. The English term is method.
+A **method** is a named, reusable block of code that can accept **parameters** (inputs) and optionally **return** a result back to the caller. A `void` method performs an action (like printing) and returns nothing.
 
-Tiny example: `share(200, 3)` returns `66`. The call site prints it. The method does not have to print by itself.
+Tiny example: `share(200, 3)` computes and returns `66` to the caller, which can then print or store it.
 
 ## How it works
 
 ### The signature
 
-A signature is the name plus the parameter types, in order. `share(int, int)` is a different signature from `share(int)`. The return type is not part of the signature. Two methods that differ only by the return type do not compile. The compiler cannot tell which call it was.
+A method's **signature** consists of its name plus its parameter types in order: `share(int, int)` is a different signature from `share(int)`. The return type is **not** part of the signature, so two methods differing only by return type won't compile (the compiler wouldn't know which one you meant).
 
-`static` is on every method in this chapter. It is the same word `main` already takes. There is no object yet. The full meaning of `static` is the Static Members chapter. Until then the word means only this. You call the method from `main` by name, without `new`.
+Every helper method in this chapter is marked `static`—the same keyword `main` uses—so you can call it directly by name from `main` without creating objects yet (we'll unpack `static` fully later).
 
-A parameter is a new slot. It starts as a copy of the argument. `share(200, 3)` copies `200` into `rupees` and `3` into `people`. Those names exist only while the method runs. `return` sends the value back and ends the method. Code after `return` on that path does not run.
-
-`void` means there is nothing to send back. The method can print. A print is a side effect. That means the screen changes, and no value comes back. The caller cannot write `int x = announce(66)`, because `announce` has no value. Use `void` when the job is an action. Use a return when the caller needs the number for a later decision.
+When you call `share(200, 3)`, Java copies `200` into `rupees` and `3` into `people`. Those parameter variables exist only while the method runs. `return` sends a value back and exits the method immediately. If a method is `void`, it returns nothing and cannot be assigned (`int x = announce(66);` won't compile).
 
 ### Overloading
 
-Overloading is two or more methods with one name and different parameter lists. `fee(int)` and `fee(int, int)` are both `fee`. The call `fee(40000)` can match only the first. The call `fee(40000, 2000)` matches only the second. The choice happens when the code compiles, from the arguments you wrote, not from a value inside the method.
+**Method overloading** means defining two or more methods with the same name but **different parameter lists** (like `fee(int)` and `fee(int, int)`). The compiler picks the matching overload at **compile time** based on the arguments you pass.
 
-A boolean flag, `fee(tuition, true)`, hides two jobs in one method. Two straight signatures are easier to read. Changing only the return type is not overloading. A method in a child class that replaces a parent method with the same signature is overriding, not overloading. You will learn overriding in the Polymorphism chapter. This chapter has no `extends`.
+Prefer two clean overloaded methods over passing a confusing boolean flag like `fee(tuition, true)`. Also note: changing only the return type is *not* overloading, and replacing a parent class's method with the *same* signature in a child class is **overriding** (covered in Polymorphism), not overloading.
 
 | | Overloading | Overriding |
 | --- | --- | --- |
-| What it is | One name, different parameter lists | A child method that replaces the parent's same signature |
-| Syntax | `fee(int)` and `fee(int, int)` | You will learn this in the polymorphism chapter |
-| When to use | Two real ways to compute one idea | A child that must change the parent's behaviour |
-| Performance or memory | Chosen at compile time from the arguments | Chosen at run time from the object |
-| Common pitfall | A different return type alone does not compile | A different parameter list is an overload, not a replacement |
+| What it is | Same name, different parameter lists | Child method replacing parent's same signature |
+| Syntax | `fee(int)` and `fee(int, int)` | Covered in the Polymorphism chapter |
+| When to use | Different ways to call one logical operation | Child class needs custom behavior for a parent method |
+| Performance or memory | Resolved at compile time from arguments | Resolved at runtime from the actual object |
+| Common pitfall | Changing only return type fails to compile | Changing parameter types creates an overload, not an override |
 
-Which one should you pick? In this chapter you can only overload, because there is no parent and child yet. Choose two signatures when the arguments really differ. Do not add a boolean to change the body.
+Which one should you pick? Until you learn inheritance, you only use **overloading**—create separate signatures when the inputs genuinely differ.
 
 ### Pass by value
 
-Java always sends a copy. The English term is pass by value. For an `int`, the copy is the number. `bump` does `marks = marks + 5` on its own slot. The caller's `marks` stays `40`. A method cannot fix the caller's `int` by assigning the parameter.
-
-For an array or a `StringBuilder`, the copy is the reference, not the whole object. `scores[0] = scores[0] + 5` writes in the one array that both references share, so the caller sees `45`. `name.append("ra")` edits the same builder. `name = new StringBuilder("Rahul")` only points the method's copy at a new builder. The caller still has `Meera`. Assigning the parameter again never changes the caller's variable. Editing the object behind the reference does.
-
-A `String` is the same kind of reference copy, and the last chapter said a `String` cannot be edited. Inside the method, `text = text.trim()` changes only the method's variable. The caller keeps the old `String` unless you `return` the new one and the caller stores it.
+Java is **always pass-by-value**—it always passes a copy to the method.
+- **For primitives (`int`):** The copy is the number itself. Modifying `marks = marks + 5;` inside `bump(marks)` only changes the method's local copy; the caller's `marks` stays `40`.
+- **For objects/arrays (`int[]`, `StringBuilder`):** The copy is a **copy of the reference**, pointing to the same object in memory. Mutating the object (`scores[0] += 5;` or `name.append("ra")`) is visible to the caller, whereas reassigning the parameter (`name = new StringBuilder("Rahul")`) only repoints the local copy and leaves the caller's variable untouched.
+- **For `String`:** Same reference copy, and since `String` is immutable, `text = text.trim()` only repoints the local parameter unless you `return` the new `String`.
 
 | | int parameter | array or StringBuilder parameter |
 | --- | --- | --- |
-| What it is | A copy of the number | A copy of the reference |
+| What it is | A copy of the primitive value | A copy of the object reference |
 | Syntax | `bump(marks)` | `bumpSlot(scores)` or `grow(name)` |
-| When to use | The caller slot must stay as it was | You mean to edit the shared object |
-| Performance or memory | The bits of one int | The reference, not a copy of every slot |
-| Common pitfall | Expecting the caller to become 45 | `name = new StringBuilder(...)` does not retitle the caller |
+| When to use | Caller's value must remain unchanged | Method is meant to mutate the shared object |
+| Performance or memory | Copies just the primitive bits | Copies only the reference, not the whole array/object |
+| Common pitfall | Expecting `marks` in caller to become 45 | Reassigning `name = new StringBuilder(...)` and expecting caller to change |
 
-Which one should you pick? Return a new `int` or `String` when the caller should keep the result. Edit an array or a builder when sharing that object is the point. Do not expect an assignment to a parameter to leak backward.
+Which one should you pick? Return a new `int` or `String` when the caller needs the updated value, and mutate an array or `StringBuilder` only when sharing that object is intentional.
 
 ## Example
 

@@ -9,29 +9,38 @@ template: concept
 
 ## Why it matters
 
-The attendance sheet has `meera`. The gate reads `  meera  ` and still rejects her. The spaces are characters. The trimmed result was never stored. A check that uses `==` on two emails can pass for two literals. The same letters can fail when they are built while the program is running. That moment is called runtime. There is no exception. The data that arrives holds names, cities, and UPI ids. A wrong compare lets the wrong person through. It can also lock the right person out. Interviewers expect immutability, the pool, `equals` versus `==`, and the methods that return a new `String`. Where you'll see this in a real job: a signup form that looks equal on screen and is not equal in the check.
+Suppose an attendance sheet stores `meera`, while the login box reads `  meera  ` and rejects her because spaces are characters and the trimmed result was never saved back. Even worse, checking two emails with `==` can pass for string literals in tests and silently fail at runtime when one string is built dynamically—letting the wrong person in or locking the right person out.
+
+In interviews, you are expected to explain `String` immutability, the String pool, `equals()` vs `==`, and why methods like `trim()` or `replace()` return a new `String`.
+
+Where you'll see this in a real job: a signup form looks identical on screen, yet fails equality checks in the backend because of trailing spaces or `==`.
 
 ## Definition
 
-A string is one piece of text. Its letters do not change later. A method that looks like an edit hands back new text. The old text stays as it was. The English term for this object is `String`.
+A **`String`** is an immutable object that holds a sequence of characters. Once created, its characters never change—any method that looks like an edit actually returns a brand-new `String` while leaving the original untouched.
 
-Tiny example: `"  meera  ".trim()` is the new text `meera`. The original, spaces included, is still there if a variable points at it.
+Tiny example: `"  meera  ".trim()` returns a new `String` `"meera"`, while the original `"  meera  "` remains unchanged if a variable still points to it.
 
 ## How it works
 
 ### Text is an object
 
-`String` is a class. It is not a primitive slot like `int`. The variable holds a reference to the object. Double quotes build a `String`. Single quotes build a `char`. `"A"` and `'A'` are different types. When you cast `'A'` to `int`, you get 65. You already did that with characters. A `String` can be `null`. That means the variable points at no object. Calling a method on `null` throws. That crash is not in the programs below. The safe habit is to call `equals` on the text you already trust. `"meera".equals(typed)` is false when `typed` is `null`. It does not crash.
+`String` is a class, not a primitive like `int`, so a `String` variable holds a reference to an object. Double quotes (`"A"`) create a `String`, while single quotes (`'A'`) create a `char`—they are completely different types.
 
-`length()` is a method, so it has parentheses. An array's `length` is a field and has none. The count includes spaces. Index `0` is the first character. That is the same rule as an array. `charAt` reads one character. It does not return a `String`.
+Because a `String` variable can be `null` (pointing to no object), calling `typed.equals("meera")` crashes with a `NullPointerException` if `typed` is `null`. A clean, safe habit is to call `equals` on the trusted non-null literal first: `"meera".equals(typed)` safely returns `false` when `typed` is `null`.
+
+Note that `length()` on a `String` is a method (with parentheses), unlike an array's `length` field. Indexing still starts at `0`, and `charAt(i)` reads one `char`.
 
 ### Why the characters stay put
 
-Immutability means the object refuses edits. `trim`, `toUpperCase`, `substring`, and `replace` do not rewrite the old object. They allocate a new one. If you ignore the return value, the variable still points at the old text. The gate still sees the spaces. You store the new reference: `String clean = raw.trim();`.
+**Immutability** means a `String` object cannot be modified after creation. Methods like `trim()`, `toUpperCase()`, `substring()`, and `replace()` all allocate and return a new `String`—if you don't assign the return value (`String clean = raw.trim();`), your variable still points to the old, unedited text.
 
-The language keeps it that way for a reason. Many variables can share one `String`. The pool below can share it too. If one login could change the letters inside a shared object, every other login that shared it would change too. A `String` also caches its hash. A hash is a number built from the letters. Later maps rely on that number. A text that could change would have to throw that cache away on every edit. You will learn maps in a later chapter. The point here is that a fixed text is safe to share.
+Java makes `String` immutable for three big reasons:
+1. **Safe sharing & String pool:** Multiple variables and the String pool can safely share the same `"UPI"` object without one caller mutating it under another's feet.
+2. **Hash caching:** A `String` caches its hash code (used heavily by `HashMap` later); if the text could mutate, that cached hash would break.
+3. **Security:** Strings hold file paths, URLs, and database credentials—immutability prevents them from being altered after validation.
 
-`substring` copies the characters it keeps. Old books say it shares the parent array and can pin a huge text in memory. That sharing ended in Java 7 update 6. On JDK 21 the copy is the rule. A short slice does not keep the whole parent alive. The end index is exclusive. `substring(3, 7)` takes indexes 3, 4, 5, and 6. An end past `length()`, or a `charAt` past the last index, throws `StringIndexOutOfBoundsException`. Those calls are explained here and are not run.
+(`substring(start, end)` takes indexes `start` up to `end - 1`, and since Java 7u6 it copies only the slice rather than pinning the whole parent array in memory.)
 
 ### The pool, intern, and ==
 

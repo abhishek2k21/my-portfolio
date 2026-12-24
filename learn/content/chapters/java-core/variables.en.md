@@ -9,41 +9,33 @@ template: concept
 
 ## Why it matters
 
-Put a population in an `int` and the line does not compile. Add one past `Integer.MAX_VALUE` and a counter becomes negative. No exception is thrown.
+If you try to store a country's population in an `int`, the code won't even compile—and if a counter adds 1 past `Integer.MAX_VALUE`, it silently wraps around to a negative number without throwing any exception.
 
-An order id past about two billion is that same bug. A fee stored in a type with no bits for a fraction is that bug too. It shows up in the program that stores the order and the fee.
+An order ID growing past two billion causes that exact overflow bug, and storing a fee in an integer type drops the fractional paise.
 
-An interviewer wants the bit width and range of each primitive. Why the range is `-2^(n-1)` to `2^(n-1)-1` is its own question. What `L` and `f` are for is another. A narrowing cast truncates. That is another. Boxed `Integer` equality waits for the Wrapper Classes chapter. Do not open it here.
+In interviews, you are expected to know the bit width and range of each primitive, why the signed range is `-2^(n-1)` to `2^(n-1)-1`, what the `L` and `f` suffixes do, and how narrowing casts truncate. (Boxed `Integer` equality comes later in Wrapper Classes.)
 
 ## Definition
 
-A variable is a named slot. It holds one value of a declared type. You choose the type, then the name. Then you may put a value in with `=`.
+A **variable** is a named slot in memory that holds one value of a declared type. You declare the type first, give it a name, and optionally assign a starting value with `=`.
 
-The type decides what is allowed in the slot. A later assignment replaces the value. It does not create a second slot.
+The type strictly controls what can sit in that slot; reassigning it later replaces the value inside the same slot rather than creating a new one. Think of it like a labelled box: `roll` is the label, `int` is the shape that only accepts whole numbers, and you can swap `17` for `18`—but you cannot put `"Meera"` inside an `int` box.
 
-A labelled box matches this, because the box really does hold one value of one shape. The label is the name, `roll`. The shape is the type, `int`, so only a whole number fits. Today the box holds `17`. You can take 17 out and put 18 in. You cannot put the name "Meera" in the number box.
-
-Tiny example: `int roll = 17;` creates a slot named `roll`, type `int`, holding 17.
+Tiny example: `int roll = 17;` creates an `int` slot named `roll` holding `17`.
 
 ## How it works
 
 ### Declaration and initialisation
 
-`int roll = 17;` declares and initialises in one line. `int roll;` declares a slot and leaves it unset.
+`int roll = 17;` declares and initialises a variable in one step, while `int roll;` declares the slot without a value yet. Java will not let you read or print a local variable that hasn't been assigned a value first.
 
-Java will not let you print a local variable that has never been given a value. Put a value in before you read it.
-
-`=` is assignment, not the equals of algebra. `roll = 18;` means put 18 in the slot.
-
-Names start with a letter, `_`, or `$`. After that, letters, digits, `_`, and `$` are allowed. `roll2` is fine. `2roll` is not. Java keywords cannot be names. Prefer `rollNumber` over `r`. Capitals matter. `Roll` and `roll` are two slots.
+Notice that `=` means **assignment**, not algebraic equality: `roll = 18;` puts `18` into the slot. Variable names start with a letter, `_`, or `$` (followed by letters, digits, `_`, or `$`), cannot be Java keywords, and are case-sensitive (`Roll` and `roll` are two different variables). Prefer clear names like `rollNumber` over `r`.
 
 ### Why the ranges look uneven
 
-A bit is 0 or 1. A byte is 8 bits, so it has `2^8 = 256` patterns. Signed integers use two's complement. The high bit marks a negative value.
+One bit holds `0` or `1`, so an 8-bit `byte` has `2^8 = 256` possible patterns. Signed integers use **two's complement**, where the highest bit represents the sign. Because `0` takes one of the non-negative patterns, 8 bits cover `-128` to `127` (`-2^(n-1)` through `2^(n-1)-1`)—one extra negative value and no `+128`.
 
-Those 256 patterns cover `-2^(n-1)` through `2^(n-1)-1`. For 8 bits that is -128 to 127. Zero uses one non-negative pattern, so there is one extra negative value and no +128.
-
-The same rule scales. A 32-bit `int` runs from -2147483648 to 2147483647. Add 1 to the top and the bits wrap to the bottom. Java does not throw. That silent wrap is why a counter can become negative in production. Production means the program people actually run.
+The same rule scales to a 32-bit `int` (`-2,147,483,648` to `2,147,483,647`). Adding `1` past the maximum silently wraps around to the minimum with no exception—which is how counters turn negative in production.
 
 | type | bits | range |
 | --- | --- | --- |
@@ -56,11 +48,9 @@ The same rule scales. A 32-bit `int` runs from -2147483648 to 2147483647. Add 1 
 | double | 64 | about ±1.8×10^308 |
 | boolean | not fixed by the language | true or false |
 
-`char` is unsigned because it stores a UTF-16 code unit, not a negative count. `boolean` is only true or false. The language does not promise a bit width. Do not say "boolean is one bit" as if the spec said so.
+`char` is unsigned because it stores a UTF-16 character code, not a negative count. `boolean` only represents `true` or `false`—its exact bit width is not fixed by the Java spec, so don't claim *"boolean is 1 bit"*.
 
-A bare number such as `1400000000` is an `int`. A value that does not fit, such as `3000000000`, needs the suffix `L`. Without `L` the compiler rejects it as an `int`. `1.5` is a `double`. A `float` slot needs `1.5f`. The suffix exists because the default literal is the wider type. A silent narrowing would throw away bits.
-
-Widening, such as `int` to `double`, keeps a value this small and needs no cast. Narrowing `86.9` to `int` drops the fraction toward zero and needs a cast, because you are discarding information on purpose.
+An integer literal like `1400000000` defaults to `int`, so a larger number like `3000000000L` needs the `L` suffix (otherwise the compiler rejects it). Similarly, `1.5` defaults to `double`, so a `float` requires `1.5f`. Widening (e.g., `int` to `double`) happens automatically without a cast; narrowing (e.g., `86.9` to `int`) drops the decimal toward zero and requires an explicit cast so you don't lose data accidentally.
 
 ### int, long, double, and float
 

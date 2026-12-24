@@ -9,29 +9,38 @@ template: concept
 
 ## Why it matters
 
-Attendance sheet pe `meera` hai. Gate `  meera  ` padhta hai aur phir bhi reject karta hai. Spaces bhi characters hain. `trim` ka result store nahi hua. Do emails pe `==` kabhi literals pe pass ho jata hai. Wahi letters jab program chal raha ho tab banein, to check fail ho jata hai. Ise runtime kehte hain. Exception nahi aata. Jo data aata hai usme naam, city, aur UPI id hoti hai. Galat compare se galat insaan andar chala jata hai. Sahi wala bahar reh jata hai. Interviewer immutability, pool, `equals` versus `==`, aur woh methods maangta hai jo naya `String` dete hain. Asli job mein signup form screen pe barabar dikhta hai aur check mein barabar nahi hota.
+Maan lo attendance sheet mein `meera` likha hai, par login box `  meera  ` padhta hai aur spaces ki wajah se reject kar deta hai kyunki `trim()` ka result save nahi hua tha. Aur agar do emails ko `==` se compare kiya jaaye, to test literals pe pass hokar runtime pe dynamically bani strings pe fail ho sakta hai—jisse galat user andar aa jaaye ya sahi user bahar reh jaaye.
+
+Interview mein `String` immutability, String pool, `equals()` vs `==`, aur `trim()`/`replace()` naya `String` kyun return karte hain—yeh sab poocha jaata hai.
+
+Asli job mein yeh yahan dikhega: signup form screen pe bilkul barabar dikhta hai, par trailing spaces ya `==` ki wajah se backend check mein fail ho jaata hai.
 
 ## Definition
 
-String text ka ek tukda hai. Uske letters baad mein badalte nahi. Jo method edit jaisa dikhe, woh naya text de deti hai. Purana text waisa ka waisa rehta hai. English mein is object ko `String` kehte hain.
+**`String`** ek immutable object hai jo characters ki sequence rakhta hai. Ek baar banne ke baad iske characters kabhi change nahi hote—jo bhi method edit jaisa dikhe, woh asal mein ek naya `String` return karta hai aur purane ko waisa hi chhod deta hai.
 
-Chhota example: `"  meera  ".trim()` naya text `meera` hai. Original, spaces samet, ab bhi wahi hai agar koi variable uspe point kare.
+Chhota example: `"  meera  ".trim()` ek naya `String` `"meera"` deta hai, jabki original `"  meera  "` ab bhi wahi rehta hai agar koi variable uspe point kar raha ho.
 
 ## How it works
 
 ### Text ek object hai
 
-`String` class hai. Yeh `int` jaisa primitive slot nahi hai. Variable object ka reference rakhta hai. Double quotes `String` banate hain. Single quotes `char` banate hain. `"A"` aur `'A'` alag type hain. `'A'` ko `int` mein cast karo to 65 aata hai. Yeh characters wale chapter mein ho chuka hai. `String` `null` ho sakta hai. Matlab variable kisi object pe point nahi karta. `null` pe method call throw karti hai. Woh crash neeche ke programs mein nahi hai. Safe aadat yeh hai. `equals` us text pe call karo jise aap pehle se jaante ho. `"meera".equals(typed)` tab false hai jab `typed` `null` ho. Crash nahi hota.
+`String` ek class hai, `int` jaisa primitive nahi, isliye `String` variable object ka reference rakhta hai. Double quotes (`"A"`) se `String` banta hai aur single quotes (`'A'`) se `char`—dono bilkul alag types hain.
 
-`length()` method hai, isliye parentheses hain. Array ki `length` field hai. Usme parentheses nahi hote. Count mein spaces aate hain. Index `0` pehla character hai. Array wala hi rule hai. `charAt` ek character padhta hai. Woh `String` return nahi karta.
+Kyunki ek `String` variable `null` ho sakta hai, `typed.equals("meera")` likhne par agar `typed` `null` hua to `NullPointerException` aa jayega. Safe aadat yeh hai ki pehle trusted non-null text pe `equals` call karo: `"meera".equals(typed)` `null` hone par bhi bina crash hue `false` deta hai.
+
+Dhyaan rahe: `String` mein `length()` ek method hai (parentheses ke saath), array ke `length` field ki tarah nahi. Index `0` se hi shuru hota hai aur `charAt(i)` ek `char` deta hai.
 
 ### Characters kyun nahi badalte
 
-Immutability ka matlab object edit nahi hone deta. `trim`, `toUpperCase`, `substring`, aur `replace` purane object ko nahi likhte. Woh naya object banate hain. Agar aap return value chhod do, variable purane text pe hi rehta hai. Gate ko spaces dikhte hain. Naya reference store karo: `String clean = raw.trim();`.
+**Immutability** ka matlab hai ki banne ke baad `String` object badla nahi jaa sakta. `trim()`, `toUpperCase()`, `substring()`, aur `replace()` sab naya `String` banakar return karte hain—agar aap return value store nahi karoge (`String clean = raw.trim();`), to aapka variable purane text pe hi atka rahega.
 
-Language ise isliye aise rakhti hai. Kai variables ek hi `String` share kar sakte hain. Pool bhi share karta hai. Agar ek login shared object ke letters badal de, baaki har login bhi badal jaaye. `String` apna hash cache karta hai. Hash ek number hai jo letters se banta hai. Baad ke maps usi pe tikte hain. Agar text badal sake, har edit pe woh cache fenkna padega. Maps aage ke chapter ka topic hai. Yahan itna hai ki fixed text share karna safe hai.
+Java `String` ko immutable teen bade reasons se rakhta hai:
+1. **Safe sharing & String pool:** Kai variables aur String pool ek hi `"UPI"` object ko bina kisi dar ke share kar sakte hain.
+2. **Hash caching:** `String` apna hash code cache karta hai (jise aage `HashMap` use karta hai); agar text badalta to har edit pe cache toot jaata.
+3. **Security:** Strings mein file paths, URLs, aur DB credentials hote hain—immutability ensure karti hai ki validation ke baad unhein koi badal na sake.
 
-`substring` woh characters copy karta hai jo woh rakhta hai. Purani kitaabein kehti hain ki woh parent array share karta hai. Badi text memory mein atak sakti hai. Woh sharing Java 7 update 6 mein khatam hui. JDK 21 pe copy hi rule hai. Chhota slice poore parent ko zinda nahi rakhta. End index exclusive hai. `substring(3, 7)` index 3, 4, 5, aur 6 leta hai. `length()` se aage ka end, ya aakhri index ke baad `charAt`, `StringIndexOutOfBoundsException` throw karta hai. Woh calls yahan samjhaye gaye hain. Run nahi kiye.
+(`substring(start, end)` `start` se `end - 1` tak slice leta hai, aur Java 7u6 ke baad se sirf woh chhota hissa copy karta hai, poore parent array ko memory mein nahi rokta.)
 
 ### Pool, intern, aur ==
 

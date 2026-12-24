@@ -9,45 +9,43 @@ template: concept
 
 ## Why it matters
 
-`int` division of 100 rupees by 3 pays 33 and drops the rest. The bill is short. No exception is thrown.
+Dividing `100` by `3` with `int` gives `33` and silently drops the remainder—meaning your bill is short by a rupee without any exception being thrown.
 
-The program that computes a discount does the same when `*` runs before `+` and you did not ask for that order.
+The same subtle bug happens in a discount calculation when `*` runs before `+` and you forgot parentheses to enforce your intended order.
 
-An interviewer wants integer division. They want `%`. They want the difference between `=` and `==`. Compound assignment and the ternary are separate questions. The crash is easy to see. The quiet rupee is the bug.
+In interviews, you are expected to explain integer division, `%` (remainder), the difference between `=` and `==`, short-circuiting (`&&` vs `&`), and `i++` vs `++i`. A crash is easy to spot; a silent wrong rupee in production is the real bug.
 
 ## Definition
 
-An operator is a symbol that computes a new value from values you already have. The values sit in variables, or they are written as numbers. The operator does not rename those slots. It produces a result. You can store that result or print it.
+An **operator** is a symbol that computes a new value from existing values (stored in variables or written directly as literals). Most operators don't modify the original variable—they produce a new result that you can store or print.
 
-The old value stays where it is until you store the result back into the same slot. The new number is one thing. The old slot is another.
+The original value stays unchanged until you explicitly assign the result back into that slot.
 
-Tiny example: `int total = 20 * 2 + 15;` stores 55, because multiply happens before plus.
+Tiny example: `int total = 20 * 2 + 15;` stores `55`, because `*` runs before `+`.
 
 ## How it works
 
 ### Arithmetic
 
-`+`, `-`, `*`, and `/` are the arithmetic operators. On `int` values, `/` is whole-number division. `100 / 3` is 33, not 33.333. The fraction is dropped. It is not rounded.
+`+`, `-`, `*`, and `/` are the basic arithmetic operators. When both operands are `int`, `/` performs **whole-number division**: `100 / 3` evaluates to `33`, not `33.333`—the fractional part is dropped, not rounded.
 
-`%` is the remainder. `100 % 3` is 1, the rupee that does not split evenly. Use `/` and `%` together when you share a bill across people and need both the share and the leftover.
+`%` is the **remainder (modulo)** operator: `100 % 3` evaluates to `1`, the rupee left over that doesn't split evenly. Using `/` and `%` together lets you compute both the equal share and the leftover amount.
 
-`*` and `/` and `%` happen before `+` and `-`. `20 * 2 + 15` is 55, not `20 * (2 + 15)`. Parentheses force a different order when you mean one. Do not trust a long line if a reader could read it another way.
+`*`, `/`, and `%` have higher precedence than `+` and `-`, so `20 * 2 + 15` is `55`, not `20 * (2 + 15)`. Always add parentheses when you want a different order or when a long expression could be misread by a teammate.
 
 ### Comparison and logic, still just values
 
-`==` asks whether two values are the same. `!=` asks whether they differ. `<`, `>`, `<=`, and `>=` compare order. Each of these produces a `boolean`, `true` or `false`. You can store it.
+`==` checks if two primitive values are equal, `!=` checks if they differ, and `<`, `>`, `<=`, `>=` compare ordering. Every comparison produces a `boolean` (`true` or `false`) that you can store or use later in a conditional.
 
-They do not choose a path. Choosing a path is the conditionals chapter.
+`&&` (logical AND) is `true` only when **both** sides are `true`, `||` (logical OR) is `true` when **at least one** side is `true`, and `!` flips a `boolean`.
 
-`&&` is true only when both sides are true. `||` is true when at least one side is true. `!` flips a boolean.
-
-`==` on `int` compares the numbers. Do not use `==` on `double` to decide that two money amounts are identical. Fractions surprise you. Keep money in whole paise as `int` or `long` until you have a decimal type from a library. `String` equality is not today's topic. A name compared with `==` is a later trap.
+Use `==` on `int` to compare numbers, but **never** use `==` on `double` for money—binary floating-point fractions can surprise you. Store money in whole paise using `int` or `long` until you use a dedicated decimal type. (`String` equality with `==` is a separate trap covered in the Strings chapter.)
 
 ### What the operator does not do
 
-An operator does not change a variable unless you assign the result back. `cups + 1` computes a new number and leaves `cups` alone. `cups = cups + 1` stores the new number.
+An arithmetic operator never mutates a variable on its own unless you assign the result back: `cups + 1` computes a new value and leaves `cups` unchanged, whereas `cups = cups + 1` updates `cups`.
 
-Where you'll see this in a real job: a discount line that uses `int` division drops paise, and the invoice total is short by a rupee that nobody typed.
+Where you'll see this in a real job: a discount calculation using `int` division silently drops paise, leaving an invoice total short by a rupee that nobody typed.
 
 ### = and ==
 
