@@ -636,6 +636,11 @@
 
     function revealHashTarget() {
       var hash = window.location.hash;
+      trackLinks.forEach(function (link) {
+        var href = link.getAttribute("href") || "";
+        var match = hash && href.endsWith(hash);
+        link.classList.toggle("is-active", !!match);
+      });
       if (!hash || hash.indexOf("#track-") !== 0) return;
       var target = document.querySelector(hash);
       if (!target) return;
@@ -878,7 +883,44 @@
   // Cmd/Ctrl+K or '/' focuses search; Escape blurs
   document.addEventListener("keydown", function (event) {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-      if (input) {
+      // Wrap wide prose tables for horizontal scroll on mobile
+  document.querySelectorAll(".prose table").forEach(function (table) {
+    if (table.parentElement && table.parentElement.classList.contains("table-wrap")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "table-wrap";
+    table.parentNode.insertBefore(wrap, table);
+    wrap.appendChild(table);
+  });
+
+  // One-click Copy button on code blocks
+  document.querySelectorAll(".code").forEach(function (fig) {
+    var cap = fig.querySelector("figcaption");
+    var pre = fig.querySelector("pre");
+    if (!cap || !pre || cap.querySelector(".code__copy")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "code__copy";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", function () {
+      var text = pre.textContent || "";
+      var done = function () {
+        btn.textContent = "Copied";
+        btn.classList.add("is-copied");
+        setTimeout(function () {
+          btn.textContent = "Copy";
+          btn.classList.remove("is-copied");
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        done();
+      }
+    });
+    cap.appendChild(btn);
+  });
+
+  if (input) {
         event.preventDefault();
         input.focus();
         input.select();
@@ -904,6 +946,43 @@
     window.addEventListener("resize", updateBar, { passive: true });
     updateBar();
   }
+
+  // Wrap wide prose tables for horizontal scroll on mobile
+  document.querySelectorAll(".prose table").forEach(function (table) {
+    if (table.parentElement && table.parentElement.classList.contains("table-wrap")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "table-wrap";
+    table.parentNode.insertBefore(wrap, table);
+    wrap.appendChild(table);
+  });
+
+  // One-click Copy button on code blocks
+  document.querySelectorAll(".code").forEach(function (fig) {
+    var cap = fig.querySelector("figcaption");
+    var pre = fig.querySelector("pre");
+    if (!cap || !pre || cap.querySelector(".code__copy")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "code__copy";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", function () {
+      var text = pre.textContent || "";
+      var done = function () {
+        btn.textContent = "Copied";
+        btn.classList.add("is-copied");
+        setTimeout(function () {
+          btn.textContent = "Copy";
+          btn.classList.remove("is-copied");
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        done();
+      }
+    });
+    cap.appendChild(btn);
+  });
 
   if (input) {
     input.addEventListener("input", function () {
