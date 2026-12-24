@@ -874,6 +874,37 @@
   window.__learnRerender = function () {
     render(input ? input.value : "");
   };
+
+  // Cmd/Ctrl+K or '/' focuses search; Escape blurs
+  document.addEventListener("keydown", function (event) {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (input) {
+        event.preventDefault();
+        input.focus();
+        input.select();
+      }
+    } else if (event.key === "Escape" && input && document.activeElement === input) {
+      input.blur();
+    }
+  });
+
+  // Reading progress bar on chapter/blog pages
+  if (document.querySelector(".doc")) {
+    var bar = document.createElement("div");
+    bar.className = "read-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var updateBar = function () {
+      var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      var height = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = height > 0 ? Math.min(100, Math.max(0, (scrollTop / height) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", updateBar, { passive: true });
+    window.addEventListener("resize", updateBar, { passive: true });
+    updateBar();
+  }
+
   if (input) {
     input.addEventListener("input", function () {
       render(input.value);
