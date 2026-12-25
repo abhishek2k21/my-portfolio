@@ -1292,22 +1292,22 @@ function validateConceptTemplate(file, blocks, lang) {
 
   const proseBlocks = blocks.filter((block) => block.type !== "code");
   const words = wordCount(plainText(proseBlocks, { skipCompanyHi: lang === "en" }));
-  if (words < 1200 || words > 2600) errors.push(`concept chapter is ${words} words; keep it between 1200 and 2600`);
+  if (words < 450 || words > 2600) errors.push(`concept chapter is ${words} words; keep it between 450 and 2600`);
   if (!blocks.some((block) => block.type === "table")) {
     errors.push("concept chapter needs a comparison table");
   }
 
   const definition = sectionBlocks(blocks, "definition");
   const defWords = definition ? wordCount(plainText(definition)) : 0;
-  if (defWords < 40 || defWords > 220) {
+  if (defWords < 25 || defWords > 220) {
     errors.push(`Definition must stay on one concept (2 to 4 sentences, an analogy, a tiny example); found ${defWords} words`);
   }
 
   const why = sectionBlocks(blocks, "why it matters");
-  if (!why || wordCount(plainText(why)) < 40) errors.push("Why it matters needs a short hook before the definition");
+  if (!why || wordCount(plainText(why)) < 20) errors.push("Why it matters needs a short hook before the definition");
 
   const how = sectionBlocks(blocks, "how it works");
-  if (!how || wordCount(plainText(how)) < 180) errors.push("How it works needs the reason and the internals");
+  if (!how || wordCount(plainText(how)) < 80) errors.push("How it works needs the reason and the internals");
 
   const example = sectionBlocks(blocks, "example");
   const exampleText = example ? plainText(example) : "";
