@@ -41,6 +41,12 @@ worker.join();  // caller tab tak wait karta hai jab tak worker khatam na ho
 - `enter()` ko `synchronized` karne se `Gate` instance (`this`) lock hota hai, aur doosre thread ko wait karna padta hai.
 - Locks **per instance** hote hain: do alag `Gate` objects ke alag locks hote hain aur woh ek doosre ko block nahi karte.
 
+:::diagram
+title: synchronized race condition kaise rokta hai
+caption: Ek waqt par sirf ek thread object ka intrinsic lock pakad sakta hai; Thread-1 tab tak wait karta hai jab tak Thread-0 block se bahar na nikle.
+lane: Thread-0 | lock leta hai (this) | read 0 -> write 1 | lock chhodta hai -> Thread-1 aata hai
+:::
+
 ### 3. `Runnable` vs `Callable`
 
 `Runnable.run()` `void` return karta hai aur checked exception throw nahi kar sakta. `Callable<V>.call()` ek typed value return karta hai aur `Exception` throw kar sakta hai. `task.call()` seedha call karne par woh caller thread par hi chalta hai—ise background mein chalane ke liye `ExecutorService` (agla chapter) mein submit karte hain.

@@ -34,6 +34,12 @@ Box box = new Box(3);  // "box" reference is on the stack; Box object is on the 
 - **GC Roots:** The garbage collector traces live objects starting from active stack references and static fields. Unreachable heap objects become eligible for GC—never rely on `System.gc()`, as it is only a hint.
 - **Errors:** Unbounded recursion fills the call stack (`StackOverflowError`), while retaining too many live objects fills the heap (`OutOfMemoryError`).
 
+:::diagram
+title: Stack frame pointing to Heap object
+caption: Local primitives and the reference variable live in the thread's stack frame; the Box object itself lives on the shared heap until GC collects it.
+lane: Stack (main) -> int local = 3 | ref box -> | Heap -> Box(3) | GC when unreachable
+:::
+
 ### 2. `final`, `finally`, `finalize`
 
 | | `final` | `finally` | `finalize` |

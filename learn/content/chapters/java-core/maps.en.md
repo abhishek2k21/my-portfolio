@@ -42,6 +42,12 @@ boolean exists = retries.containsKey("ORD-999"); // distinguishes missing vs sto
 - **Load Factor (`0.75`):** When `size()` crosses `75%` of capacity, `HashMap` doubles the bucket array and **rehashes** all keys.
 - **Key Immutability:** Never mutate a key's fields after `put`—changing its `hashCode()` strands it in the wrong bucket.
 
+:::diagram
+title: How HashMap finds a key
+caption: hashCode() selects the bucket index, equals() matches the key inside a collision chain, and chains > 8 become a balanced tree.
+lane: key "ORD-101" | hashCode() -> bucket[3] | equals() match | value "SHIPPED"
+:::
+
 ### 3. Choosing the Right `Map`
 
 | | HashMap | LinkedHashMap | TreeMap | ConcurrentHashMap |

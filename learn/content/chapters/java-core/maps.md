@@ -42,6 +42,12 @@ boolean exists = retries.containsKey("ORD-999"); // missing vs stored null alag 
 - **Load Factor (`0.75`):** Jab `size()` capacity ke `75%` se upar jaata hai, `HashMap` bucket array ko double karta hai aur saari keys ko **rehash** karta hai.
 - **Key Immutability:** `put` ke baad key ke fields kabhi mat badlo—`hashCode()` badalne par key galat bucket mein kho jaati hai.
 
+:::diagram
+title: HashMap key kaise dhoondhta hai
+caption: hashCode() bucket index chunta hai, equals() collision chain mein sahi key match karta hai, aur 8 se badi chain tree ban jaati hai.
+lane: key "ORD-101" | hashCode() -> bucket[3] | equals() match | value "SHIPPED"
+:::
+
 ### 3. Sahi `Map` Kaise Chunein
 
 | | HashMap | LinkedHashMap | TreeMap | ConcurrentHashMap |

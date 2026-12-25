@@ -41,6 +41,12 @@ worker.join();  // caller waits until worker finishes
 - Marking `enter()` as `synchronized` locks on the `Gate` instance (`this`), forcing the second thread to wait.
 - Locks are **per instance**: two separate `Gate` objects have separate locks and do not block each other.
 
+:::diagram
+title: How synchronized prevents a race condition
+caption: Only one thread can hold the object's intrinsic lock at a time; Thread-1 waits until Thread-0 exits the synchronized block.
+lane: Thread-0 | acquires lock (this) | read 0 -> write 1 | releases lock -> Thread-1 enters
+:::
+
 ### 3. `Runnable` vs `Callable`
 
 `Runnable.run()` returns `void` and cannot throw checked exceptions. `Callable<V>.call()` returns a typed value and can throw `Exception`. Calling `task.call()` directly still runs on the caller thread—to run it asynchronously, submit it to an `ExecutorService` (next chapter).

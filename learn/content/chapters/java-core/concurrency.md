@@ -40,6 +40,13 @@ pool.shutdown(); // naye tasks band karta hai; JVM exit ho sakti hai
 **Deadlock** tab hota hai jab Thread A Lock 1 pakad kar Lock 2 ka wait kare, aur Thread B Lock 2 pakad kar Lock 1 ka wait kare.
 - Fix: ek global lock order rakho (hamesha `first` ke baad `second` lock karo) aur lock objects ko `private final` rakho taaki bahar se koi order na badal sake.
 
+:::diagram
+title: Deadlock vs consistent lock ordering
+caption: Ulte order mein locks lene se circular wait banta hai; har thread mein pehle first phir second lock karne se deadlock nahi hota.
+lane: Deadlock -> Thread-A holds Lock1 (wants Lock2) | Thread-B holds Lock2 (wants Lock1)
+lane: Safe -> Thread-A locks Lock1 -> Lock2 | Thread-B waits for Lock1
+:::
+
 ### 3. `ConcurrentHashMap` vs `HashMap`
 
 Plain `HashMap` concurrent `put()` calls ke liye safe nahi hai—entries kho sakti hain ya state corrupt ho sakti hai.
