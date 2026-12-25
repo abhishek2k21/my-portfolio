@@ -2,54 +2,43 @@
 title: Classes and Objects
 slug: classes-and-objects
 section: java-core
-description: A class is the blueprint, and an object is one real thing made from it with its own fields.
+description: A class is the blueprint defining fields and methods, while each object created with new holds its own independent field values.
 tags: [class, object, fields]
 template: concept
 ---
 
 ## Why it matters
 
-Two students cannot share a single pair of variables, because the second assignment overwrites the first and the list forgets whoever came earlier. A class solves this by acting as a blueprint, letting you create separate objects where each one holds its own name and marks. In interviews, you will often be asked the difference between a class and an object, and why two objects do not share their fields. Where you'll see this in a real job: one order class definition, with a separate object created for every order ID that comes in.
+Two orders or students cannot share one pair of local variables—the second assignment overwrites the first. A **class** acts as a blueprint so each **object** created with `new` holds its own independent state.
+
+Where you'll see this in a real job: modeling domain entities (`Order`, `User`, `Payment`) where each request creates or loads distinct object instances.
 
 ## Definition
 
-A class is a blueprint that describes what fields and methods an item has, while an object is a real instance created from that blueprint using `new` to hold actual values. The English terms are class and object.
-
-For a quick example, `Student meera = new Student();` followed by `meera.name = "Meera";` creates and fills one object, while a second `new Student()` creates a completely separate object.
+A **class** is a blueprint declaring fields (data) and methods (behavior); an **object** is a concrete instance created with `new`.
+- Each `new Student()` allocates its own separate fields in memory.
+- Unassigned fields start at type defaults (`0` for numbers, `false` for `boolean`, `null` for objects).
 
 ## How it works
 
-### What new does
+### 1. References vs Separate Objects (`new`)
 
-When you write `new Student()`, Java allocates a new object in memory and runs the empty constructor that the compiler provides whenever you have not written one yourself. You will learn how to write your own constructors in the next chapter (Constructors), so for now we rely on the compiler's empty one to keep `new Student()` legal. Every field on a new object starts at its default value: numbers start at `0`, `boolean` fields start at `false`, and reference fields like `String` start at `null`, just like array slots do.
+`Student meera = new Student();` allocates an object on the heap and stores its reference in `meera`. Writing `Student rahul = meera;` copies the **reference** so both variables point to the same object—whereas a second `new Student()` creates an independent object.
 
-Keep in mind that the variable `meera` holds a reference to the object, not the object itself. Writing `Student rahul = meera;` would make both variables point to the exact same object. The programs in this chapter use two separate `new` calls so the objects remain independent—assigning `meera.marks = 90` updates only Meera's field, leaving `rahul.marks` at `71`.
+### 2. Fields vs Local Variables
 
-### Fields and locals
-
-A field is declared directly on the class and lives for as long as the object exists, whereas a local variable is declared inside a method and lasts only for that single call. In `rename`, `String incoming` is a local parameter that starts as a copy of the passed argument (following the rule from the Methods chapter), while `name` on `Student` is a field. The method body copies that parameter into the field with `name = incoming`. Notice that the parameter is deliberately named `incoming` instead of `name` so we do not need the `this` keyword yet—you will learn `this` two chapters from now in The this Keyword.
-
-An instance method such as `line` or `rename` always runs on a specific object. Calling `meera.line()` reads Meera's fields, while `rahul.line()` reads Rahul's. The method's code itself lives on the class and is not duplicated per object, but the fields it accesses belong to whichever object is before the dot. Because `main` is `static`, it has no object of its own, so calling `line()` directly from `main` without an object will not compile. You must create an object with `new` first and then call the method on it.
-
-| | Field | Local variable |
+| | Field | Local Variable / Parameter |
 | --- | --- | --- |
-| What it is | A slot on each object | A slot inside one method call |
-| Syntax | `String name;` on the class | `String incoming` on the method |
-| When to use | Data the card must still hold after the call | A scratch value for this call only |
-| Performance or memory | Kept with the object | Dropped when the call returns |
-| Common pitfall | Expecting two objects to share one name | Expecting `incoming` to still exist in `main` |
+| Where declared | Directly inside the class | Inside a method or parameter list |
+| Lifetime | Lives as long as the object exists | Lives only for one method call |
+| Default value | `0`, `false`, or `null` automatically | None—must be assigned before reading |
+| Common pitfall | Expecting two `new` objects to share fields | Shadowing a field name (`name = name;`) |
 
-Which one should you pick? Any value the object needs to remember after a method finishes belongs in a field, whereas a temporary value used only while `rename` runs belongs in a local variable. Storing two students requires two separate objects, not two overwrites on one pair of local variables in `main`.
-
-### What this chapter leaves alone
-
-In this chapter, fields are left visible to `main` so the early programs can set them directly. Hiding fields behind methods with `private` is covered later in the Encapsulation chapter. We also do not write a constructor yet, and the `rename` method serves as an early preview of a setter where the object updates its own field when called.
-
-Printing a `null` field does not throw an error on its own: `System.out.println(card.name)` simply prints the word `null`. String concatenation behaves the same way, turning `name + " " + marks` on a blank object into `"null 0"`. Calling a method on that `null` reference, such as `card.name.length()`, would throw an exception, which is why our examples avoid doing that.
+Instance methods (like `meera.line()`) run on the object before the dot. Because `main` is `static`, it has no object of its own—you must create an instance with `new` before calling an instance method. (Avoid naming parameters identically to fields until you learn `this`.)
 
 ## Example
 
-Here we create two `Student` objects and update Meera's marks after Rahul is created. Guess both output lines.
+First, create two independent `Student` objects and update one without affecting the other.
 
 ```java SeatCard.java run
 public class SeatCard {
@@ -84,9 +73,9 @@ Meera 90
 Rahul 71
 ```
 
-`meera` and `rahul` are separate objects because `new Student()` ran twice, so updating `meera.marks` to `90` leaves `rahul.marks` untouched at `71`. If you had written `Student rahul = meera;`, both variables would point to the same object and both lines would print `Meera 90`.
+- `meera.marks = 90` leaves `rahul.marks` at `71` because `new Student()` ran twice.
 
-Next, a newly created `Student` object has no fields assigned yet. Guess all three lines, including what a `null` name turns into during concatenation.
+Next, inspect default field values on a newly allocated object.
 
 ```java BlankCard.java run
 public class BlankCard {
@@ -117,9 +106,9 @@ null
 null 0
 ```
 
-`marks` defaults to `0` and `name` defaults to `null`. When `line()` concatenates `name + " " + marks`, Java converts the `null` reference into the text `"null"`, producing `"null 0"`. (Calling a method on that `null` field, such as `card.name.length()`, would throw a `NullPointerException`.)
+- `marks` defaults to `0` and `name` defaults to `null`; concatenating `null` turns it into `"null"`, whereas calling `card.name.length()` would throw `NullPointerException`.
 
-In this third example, an instance method `rename` updates the object's own `name` field. Notice the parameter is named `incoming` so it doesn't shadow `name`.
+Finally, mutate an object's field through an instance method (`rename`).
 
 ```java RenameCard.java run
 public class RenameCard {
@@ -151,47 +140,39 @@ class Student {
 Aman 0
 ```
 
-`card.rename("Aman")` sets `card.name` to `"Aman"`, while `marks` stays at its default `0` until assigned. In the next chapter, you will set both fields right when `new` runs using constructors.
+- `card.rename("Aman")` writes `"Aman"` into `card.name`, while `marks` remains `0`.
 
 ### Try it yourself
 
 You write `Student a = new Student(); a.name = "Meera"; Student b = a; b.name = "Rahul";` and print `a.name`. What prints?
 
 :::answer
-`Rahul` prints. `b = a` copies the reference rather than creating a second object, so both `a` and `b` point to the exact same `Student`. Changing `b.name` overwrites that shared object's field, which `a.name` then reads.
+`Rahul` prints. `b = a` copied the reference rather than creating a new object, so `a` and `b` point to the same `Student`.
 :::
 
 ## Common mistakes
 
-- Using one pair of variables in `main` for every student, overwriting the previous student's data.
-- Writing `Student b = a;` and thinking it creates a separate copy of the object.
-- Expecting `""` in a new object's `String` field before assigning it—unassigned reference fields default to `null`.
-- Calling an instance method directly from `main` without an object reference before the dot.
-- Naming the parameter `name` and writing `name = name;`, which assigns the parameter to itself instead of the field.
-- Thinking the class itself holds Meera's marks—the class only defines the blueprint, while each object holds its own values.
+- **Expecting `Student b = a;` to clone the object:** It only copies the reference to the same object.
+- **Expecting `""` instead of `null`:** Unassigned `String` fields default to `null`.
+- **Calling an instance method from `static main` without an object:** Always call `obj.method()`.
+- **Shadowing fields (`name = name;`):** Assigns the parameter to itself, leaving the field unchanged.
 
 ## Summary
 
-- **Blueprint and object:** A class defines fields and methods; `new` creates an object instance that holds actual values.
-- **Independent objects:** Each `new` call allocates its own set of fields, so editing one object never affects another.
-- **Defaults:** Unassigned numeric fields start at `0`, `boolean` at `false`, and object references at `null`.
-- **Field vs local:** Fields live with the object, whereas parameters and local variables exist only for one method call.
-- **Calling on an object:** Instance methods like `meera.line()` run on the object before the dot; `static` `main` has no fields of its own.
+- A **class** is the blueprint; `new` creates an **object** instance with its own field storage.
+- Separate `new` calls create independent objects; `b = a` only aliases the same object.
+- Unassigned fields default to `0` (numbers), `false` (`boolean`), and `null` (object references).
+- Fields live with the object, whereas parameters and local variables exist only for one method call.
+- Instance methods access the fields of the object before the dot.
 
-Next, you will learn **Constructors**, which let you initialize an object's fields right at creation time inside `new`.
+Next, you will learn **Constructors** to initialize an object's fields automatically right when `new` runs.
 
 ## Practice
 
-1. You write `Student a = new Student(); a.marks = 70; Student b = new Student();`. What does `b.marks` print, and what changes if the second line is `Student b = a;`?
+1. You write `Student a = new Student(); a.marks = 70; Student b = new Student();`. What does `b.marks` print, and what if the second line were `Student b = a;`?
 
 :::answer
-With a second `new Student()`, `b.marks` prints `0` (the default) because `b` is a brand-new object. With `Student b = a;`, both variables point to the same object, so `b.marks` prints `70`.
-:::
-
-2. A blank `Student` has `name == null`. What does `card.line()` print when `line` returns `name + " " + marks`, and what would throw a `NullPointerException`?
-
-:::answer
-`card.line()` prints `null 0` because string concatenation turns `null` into `"null"` and joins it with `0`. Calling a method on the `null` field itself—like `card.name.length()`—would throw a `NullPointerException`.
+With `new Student()`, `b.marks` prints `0` (default) because `b` is a separate object. With `Student b = a;`, both point to the same object, so `b.marks` prints `70`.
 :::
 
 ## Interview Q&A
@@ -199,29 +180,23 @@ With a second `new Student()`, `b.marks` prints `0` (the default) because `b` is
 :::qa
 What is the difference between a class and an object?
 ---
-A class is the blueprint that declares field names, types, and methods, while an object is a concrete instance created with `new` that stores actual values in memory. Assigning one variable to another (`b = a`) copies the reference, whereas calling `new` again creates a separate object with its own fields.
+A class is the blueprint defining fields and methods; an object is a concrete instance allocated with `new` that holds actual field values in memory.
 :::
 
 :::qa
-Why do two Student objects not share a name?
+What are the default values of fields on a new object?
 ---
-Each `new Student()` allocates its own separate field slots in memory—the method code is shared on the class, but field values belong to each instance. Two variables share a name only when they point to the exact same object (`Student b = a;`).
+Numeric fields default to `0` / `0.0`, `boolean` defaults to `false`, and reference fields (like `String`) default to `null`.
 :::
 
 :::qa
-What is in a field before you assign it?
+What is the difference between a field and a local variable?
 ---
-Java initializes unassigned fields to their defaults: `0` for numeric types, `false` for `boolean`, and `null` for reference types like `String`. `null` is not an empty string `""`—printing it displays `null`, and calling a method on it throws `NullPointerException`.
+A field belongs to the object, gets a default value, and lives as long as the object. A local variable lives inside a single method call and has no default value.
 :::
 
 :::qa
-What is the difference between a field and a parameter?
+Why can't main call an instance method directly without an object?
 ---
-A field is declared on the class and lives as long as the object exists, whereas a parameter is a local variable that exists only during a single method call. A method like `rename` copies the incoming parameter into the field so the object retains the value after the call returns.
-:::
-
-:::qa
-Why can't main call line() directly without an object?
----
-`line()` is an instance method that reads an object's fields, whereas `main` is `static` and has no object of its own. You must first create an object with `new` and invoke the method on it (`meera.line()`).
+`main` is `static` (belongs to the class, not an instance), so it has no object fields to read unless you create an instance with `new` first.
 :::

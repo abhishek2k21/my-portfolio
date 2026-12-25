@@ -2,56 +2,51 @@
 title: Generics
 slug: generics
 section: java-core
-description: Generic type parameter compiler ko element ka type check karne deta hai, aur run time par woh argument nahi rehta.
+description: Generics <T> aur bounds (<T extends Comparable<T>>) ke saath compile-time type safety dete hain, jabki type erasure runtime par <T> hata deta hai.
 tags: [generics, erasure, bounds]
 template: concept
 ---
 
 ## Why it matters
 
-`ArrayList<String>` pehle se hi galat `add` ko compile time par rok deta hai, aur yeh check generics ki wajah se hota hai. Bina generics ke, naamo ki list mein chupke se koi integer aa sakta hai jo baad mein cast karte waqt program crash kar dega, jabki `Box<String>` mein `86` rakhna compile hi nahi hota. Interview mein aapse compiler check, type erasure (jisme compile hone ke baad type argument hata diya jata hai), aur `T extends Comparable<T>` jaise simple bound ke baare mein poocha jata hai. Asli job mein aap ek hi method likhenge jo do marks ya do naamo mein se chhoti value return karega, har type ke liye alag copy banaye bina.
+Generics ke bina `List` ya `Box` `Object` store karta hai, jisse naamo ki list mein galti se `Integer` aa sakta hai aur runtime par cast karte waqt `ClassCastException` crash hota hai. Generics yeh mismatch compile time par hi pakad lete hain taaki `Box<String>` `86` ko code chalne se pehle hi rok de.
+
+Asli job mein yeh yahan dikhega: type-safe collections (`List<Order>`, `Map<String, User>`), generic API response wrappers (`ApiResponse<T>`), aur reusable repository ya comparator utilities.
 
 ## Definition
 
-Generic type mein ek type parameter hota hai jo angle brackets mein likha jata hai. `Box<T>` ka matlab hai ki box ek `T` type ki value rakhta hai, isliye `Box<String>` sirf strings rakhta hai aur compiler kisi galat type ke use ko turant mana kar deta hai.
-
-Chhota example: `new Box<String>("Meera")` banane ke baad `get()` `Meera` print karta hai.
+**Generics** angle brackets (`<T>`) ke saath classes, interfaces, aur methods ko type-parameterize karte hain.
+- **Compile-time safety:** `Box<String>` `value` ko `String` tak restrict karta hai aur `get()` par manual casts hatata hai.
+- **Type erasure:** Compile-time checks ke baad Java bytecode se `<T>` hata deta hai—runtime par `Box<String>` aur `Box<Integer>` dono plain `Box` hote hain.
+- **Type bounds:** `<T extends Comparable<T>>` `T` ko constrain karta hai taaki method safely `compareTo()` call kar sake.
 
 ## How it works
 
-### Parameter
+### 1. Type Parameters aur Raw Types Se Bachna
 
-`class Box<T>` likhne se `T` type parameter define hota hai, jise `T value` field aur `get()` ke return type mein use kiya jata hai. Jab aap `Box<String> box = new Box<String>("Meera")` likhte hain, toh is variable ke liye `T` `String` par fix ho jata hai aur `box.get()` bina kisi cast ke seedha `String` deta hai. `ArrayList<String>` aur `HashMap<String, Integer>` mein aap yahi cheez pehle se use kar rahe the; is chapter mein aap iska naam aur apni generic class banana seekh rahe hain.
+`class Box<T>` declare karne se `Box<String>` bina cast ke `get()` se `String` return karta hai. Bina `<>` ke raw `Box` (ya raw `ArrayList`) kabhi use mat karo—yeh compile-time type checking band kar deta hai aur `Object` par wapas chala jaata hai.
 
-Bina argument ke raw `Box` likhne se yeh check band ho jata hai, aur `get()` `Object` return karne lagta hai jahan galat value cast karne par crash hoti hai. Raw type kabhi mat likhiye—lists chapter mein bina brackets wali `ArrayList` ke liye bhi yahi baat kahi gayi thi, aur iska sahi fix hamesha type argument likhna hai.
+### 2. Type Erasure aur Bounds
 
-Pichhle chapter ka `Comparable<Card>` bhi yahi idea hai: `compareTo` seedha `Card` leta hai, na ki `Object` jise cast karna pade, kyunki woh interface khud generic hai.
+Kyunki type erasure runtime par `T` hata deta hai:
+- Aap `new T()` ya `box instanceof Box<String>` **nahi** likh sakte (values bahar se constructor mein pass karo).
+- Sirf generic parameter mein alag do methods (`process(Box<String>)` vs `process(Box<Integer>)`) overload ke roop mein compile nahi hote kyunki erase hone par unki signatures same ho jaati hain.
+- **Bounds (`<T extends Comparable<T>>`):** `T` ko un types tak restrict karta hai jo `Comparable<T>` implement karti hain, jisse ek generic `smaller(T a, T b)` method `Integer` aur `String` dono ke liye kaam karta hai.
 
-### Erasure
+### 3. Generic vs Raw Type
 
-Run time par `T` gayab ho jata hai: compiled bytecode (woh instructions jo compiler banata hai aur JVM chalati hai) mein `Box<String>` aur `Box<Integer>` dono ek hi `Box` hote hain. Type check compile time par hi ho chuka hota hai, isliye baad mein type argument hata diya jata hai—isi ko erasure kehte hain. Isi wajah se aap `box instanceof Box<String>` nahi likh sakte kyunki runtime par `<String>` bachta hi nahi, aur `new T()` bhi nahi likh sakte kyunki runtime par `T` naam ki koi class nahi hoti. Isliye value bahar se constructor ke zariye pass ki jaati hai, jaise `NameBox` karta hai.
-
-Erasure ka ek matlab yeh bhi hai ki do methods jo sirf generic type argument mein alag hon, asli overload nahi ban sakte kyunki erasure ke baad dono ek hi signature ban jaate hain. Ek hi `get()` rakhein, aur compiler khud program chalne se pehle galat call ko rok dega.
-
-### Bound
-
-`static <T extends Comparable<T>> T smaller(T a, T b)` ka matlab hai ki is method ka apna `T` hai, aur us par ek shart (bound) lagi hai ki `T` ke paas `compareTo` hona chahiye. `Integer` aur `String` dono is shart ko poora karte hain, isliye `smaller(80, 55)` `55` deta hai aur `smaller("Meera", "Aman")` `Aman` deta hai (kyunki `A` `M` se pehle aata hai), jabki bina `compareTo` wali class pass karne par code compile hi nahi hoga.
-
-Wildcards jaise `?` ko aage ke liye chhod dein; is chapter mein hum sirf naam wale `T` aur ek bound par focus kar rahe hain.
-
-| | generic | raw |
+| | Generic (`Box<String>`) | Raw (`Box`) |
 | --- | --- | --- |
-| Kya hai | Type argument jo compiler check kare | Wahi class, check band |
-| Syntax | `Box<String>` | `Box` |
-| Kab use karo | Har nayi collection aur box | Kabhi nahi |
-| Speed ya memory | Check compile time pe. Run time pe ek Box | Cast, aur galat guess pe crash |
-| Common pitfall | `new T()`, jo erasure nahi kar sakta | Naam ki list mein chhupa Integer |
+| Type check | Compile time | Disabled (har jagah `Object`) |
+| `get()` par cast | Zaroori nahi | Manual cast (`ClassCastException` ka risk) |
+| Runtime bytecode | `Box` mein erased | `Box` |
+| Common pitfall | `new T()` ya `instanceof Box<String>` try karna | Incompatible types silently mix karna |
 
-Aapko kaun sa chunna chahiye? Hamesha type argument likhein—raw box ek purani galti hai, koi chhota style nahi.
+Kaun sa chunein? Hamesha type argument specify karo (`Box<String>`, `List<Order>`); kabhi raw types mat likho.
 
 ## Example
 
-Ek generic `Box<T>` bina kisi cast ke ek `String` ko safely store karta hai. Output guess karo.
+Pehle, `Box<String>` bina cast ke safely `String` store aur return karta hai.
 
 ```java NameBox.java run
 public class NameBox {
@@ -81,9 +76,9 @@ class Box<T> {
 Meera
 ```
 
-Is variable ke liye `T` `String` hai, isliye `box.get()` bina kisi cast ke seedha `String` return karta hai. `new Box<String>(86)` likhne par code compile hi nahi hoga kyunki compiler program chalne se pehle hi type argument check kar leta hai.
+- `new Box<String>(86)` runtime par crash hone ke bajay compile time par hi fail ho jaata hai.
 
-Agle example mein ek hi generic method type bound ki madad se `Integer` marks aur `String` names dono ko compare karta hai. Dono output lines guess karo.
+Agle example mein bounded generic method `<T extends Comparable<T>>` do `Integer`s ya do `String`s mein se chhoti value nikalta hai.
 
 ```java SmallerMark.java run
 public class SmallerMark {
@@ -109,75 +104,69 @@ public class SmallerMark {
 Aman
 ```
 
-`Integer` (`80`, `55`) aur `String` (`"Meera"`, `"Aman"`) dono `Comparable` implement karte hain, isliye dono `<T extends Comparable<T>>` shart ko poora karte hain. Jab `a.compareTo(b) <= 0` hota hai toh `smaller` `a` return karta hai, warna `b`—jisse ek hi method se `55` aur `"Aman"` milte hain, aur bina `compareTo` wali koi bhi class compile time par hi reject ho jati hai.
+- `Integer` aur `String` dono `Comparable` implement karte hain, jabki non-comparable class compile time par reject ho jaati hai.
 
-Khud try karo. Isi method se `smaller(10, 10)` call karne par kya result aayega?
+### Khud try karo
+
+Isi method se `smaller(10, 10)` kya return karega?
 
 :::answer
-Yeh `10` return karega. Kyunki `10.compareTo(10)` `0` deta hai aur condition `<= 0` check karti hai, `smaller` bina kisi cast ke pehla argument `a` (`10`) ek `Integer` ke roop mein return karta hai.
+Yeh `10` return karega (`Integer` ke roop mein, bina cast ke) kyunki `10.compareTo(10)` `0` hai aur `<= 0` `a` return karta hai.
 :::
 
 ## Common mistakes
 
-- Bina angle brackets ke raw `Box` ya `ArrayList` use karna, jisse compile-time type checking band ho jati hai.
-- Raw type ki wajah se `get()` par manual casts lagana, jisse runtime par `ClassCastException` ka khatra rehta hai.
-- `Box<T>` ke andar `new T()` likhna, jo compile nahi hota kyunki type erasure runtime par `T` ko hata deta hai.
-- `instanceof Box<String>` likhna, jo compile nahi hota kyunki runtime par `<String>` maujood nahi rehta.
-- Do aise methods banana jo sirf generic type parameter (jaise `Box<String>` vs `Box<Integer>`) mein alag hon—erasure ke baad dono ki signature ek ho jati hai.
-- `Box<T>` jaisi class par bina zaroorat `T extends Comparable<T>` jaisa bound lagana jab use elements compare hi nahi karne.
+- **Raw types use karna (`Box`, `List`):** Compile-time checks band karta hai aur runtime par `ClassCastException` ka risk lata hai.
+- **`new T()` likhna:** Compile nahi hota kyunki type erasure runtime par `T` hata deta hai.
+- **`instanceof Box<String>` likhna:** Compile nahi hota kyunki `<String>` runtime par exist nahi karta.
+- **Erased generics par overload:** `foo(Box<String>)` aur `foo(Box<Integer>)` ki erased signature same hoti hai aur compile nahi hoti.
 
 ## Summary
 
-- **Type-safe parameters:** `Box<String>` compile time par hi ensure karta hai ki box mein sirf `String` values hi aayein.
-- **Raw types se bachein:** Bina angle brackets ka `Box` compiler check band karke `Object` par wapas chala jata hai.
-- **Type erasure:** Generic type arguments compile time par check hone ke baad runtime bytecode se hata diye jate hain.
-- **`new T()` nahi chalta:** Kyunki runtime par `T` nahi hota, values bahar banakar constructor mein pass karein.
-- **Bounded type parameters:** `<T extends Comparable<T>>` ek hi generic method ko `Integer` aur `String` jaise comparable types par kaam karne deta hai.
+- Generics (`<T>`) type mismatches compile time par pakadte hain aur manual casts hatate hain.
+- Raw types (`Box`, `ArrayList`) kabhi use mat karo—hamesha type argument do.
+- Type erasure compiled bytecode se `<T>` hata deta hai, isliye `new T()` aur `instanceof Box<String>` illegal hain.
+- Bounded type parameters (`<T extends Comparable<T>>`) guarantee karte hain ki `T` `compareTo` support karta hai.
+- `Comparable<Card>` khud generic hai taaki `compareTo(Card)` `Object` se casting avoid kare.
 
-Aage aap generic collections aur `Comparable` ko mila kar ek order book ko sort aur process kar sakte hain.
+Aage aap generic collections aur `Comparable` ko mila kar ek order book cleanly sort aur build kar sakte hain.
 
 ## Practice
 
-1. `"Meera"` se ek `Box<String>` banaya gaya hai. `box.get()` kya print karega, aur `new Box<String>(86)` illegal kyun hai?
+1. `"Meera"` se `Box<String>` banaya gaya hai. `box.get()` kya print karega, aur `new Box<String>(86)` illegal kyun hai?
 
 :::answer
-`box.get()` bina kisi cast ke `Meera` print karega. `new Box<String>(86)` compile nahi hoga kyunki `T` `String` par fix hai aur `86` ek `int` (autoboxed `Integer`) hai, `String` nahi—jisse yeh galti runtime par crash hone ke bajay compile time par hi pakdi jati hai.
+`Meera`. `new Box<String>(86)` compile nahi hota kyunki `T` `String` se bound hai aur `86` (`Integer`) `String` nahi hai.
 :::
 
 2. `smaller(80, 55)` aur `smaller("Meera", "Aman")` kya return karenge?
 
 :::answer
-Yeh `55` aur `Aman` return karenge. `Integer` aur `String` dono `Comparable` implement karte hain aur `<T extends Comparable<T>>` bound ko poora karte hain, isliye ek hi generic method `compareTo` se dono ko compare kar leta hai (`55 < 80`, aur `"Aman"` alphabetical order mein `"Meera"` se pehle aata hai).
+`55` aur `Aman`. `Integer` aur `String` dono `<T extends Comparable<T>>` satisfy karte hain, isliye `compareTo` ek hi shared method mein unhein compare karta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Generics kis samasya ko hal karte hain?
+Generics kis problem ko solve karte hain?
 ---
-Generics type ki galtiyon ko runtime se uthakar compile time par le aate hain. Bina generics ke raw `Box` ya `ArrayList` koi bhi `Object` le leta hai aur manual casts ki zaroorat padti hai jo runtime par `ClassCastException` de sakte hain. `Box<String>` ya `ArrayList<String>` use karne par compiler program chalne se pehle hi `86` jaisi galat values ko rok deta hai.
+Generics type errors ko runtime (`ClassCastException`) se compile time par laate hain aur `Box<T>` ya `List<T>` se padhte waqt manual casts ki zaroorat khatam karte hain.
 :::
 
 :::qa
-Type erasure kya hota hai?
+Java mein type erasure kya hai?
 ---
-Type erasure ka matlab hai ki Java compile time par generic type arguments ko check karta hai aur phir compiled bytecode se unhe hata deta hai, isliye runtime par `Box<String>` aur `Box<Integer>` dono ek hi `Box` hote hain. Kyunki runtime par `T` naam ki koi class nahi hoti, `new T()` aur `instanceof Box<String>` jaise expressions illegal hote hain.
+Compile-time type checking ke baad compiler bytecode se generic type arguments (`<T>`) hata deta hai taaki runtime par `Box<String>` aur `Box<Integer>` ek hi `Box` class share karein. Isi wajah se `new T()` aur `instanceof Box<String>` compile nahi hote.
 :::
 
 :::qa
 Raw types se kyun bachna chahiye?
 ---
-`Box` ya `ArrayList` jaisa raw type compile-time type checking ko band kar deta hai aur `get()` se `Object` return karta hai, jisse unsafe casts karne padte hain jo runtime par fail ho sakte hain. Angle brackets hatane ke bajay hamesha type argument (`Box<String>` ya `List<Order>`) likhein.
+Raw types compile-time type checking band karte hain aur `Object` return karte hain, jisse galat types collection mein aa sakte hain aur baad mein `ClassCastException` se crash karte hain.
 :::
 
 :::qa
-`<T extends Comparable<T>>` jaisa type bound kya karta hai?
+Generic method par `<T extends Comparable<T>>` ka kya matlab hai?
 ---
-Bound `T` ko unhi types tak seemit karta hai jo `Comparable<T>` implement karti hain, jisse method ke andar `compareTo` call karne ki guarantee milti hai. Isi wajah se `smaller(T a, T b)` ek hi code se `Integer` aur `String` dono ko compare kar leta hai aur non-comparable types ko compile time par mana kar deta hai.
-:::
-
-:::qa
-`Comparable<Card>` generic kaise hai?
----
-`Comparable<T>` ek generic interface hai, isliye `Comparable<Card>` implement karne se `compareTo(Card other)` seedhe `Card` leta hai, na ki `Object`—jisse `compareTo` ke andar cast karne ki zaroorat khatam ho jati hai, bilkul waise hi jaise `Box<String>` `get()` par cast hatata hai.
+Yeh `T` par upper bound lagata hai ki har type argument `Comparable<T>` implement kare, taaki method safely `a.compareTo(b)` call kar sake.
 :::

@@ -2,52 +2,50 @@
 title: Nested classes
 slug: nested-classes
 section: java-core
-description: Class doosri class ke andar reh sakti hai: inner outer fields dekhti hai, static nested nahi dekhti, aur anonymous class bina naam ka ek object hai.
+description: Class ke andar class inner class (outer instance se judi), static nested class (standalone), ya anonymous class (inline one-off) ho sakti hai.
 tags: [nested, inner, anonymous]
 template: concept
 ---
 
 ## Why it matters
 
-Ek counter tabhi matlab rakhta hai jab woh kisi desk se juda ho, isliye use alag file ki zaroorat nahi hoti. Agar aap use same package mein ek alag class bana dein, toh koi bhi bina desk ke counter bana lega aur cup count ka rishta toot jayega. Inner class ek outer object se judi rehti hai, jabki anonymous class aapko ek-baar ka behaviour turant likhne deti hai—yahi roop agle chapter mein lambda banega. Interview mein inner aur static nested class ka farak aksar poocha jata hai, aur yeh bhi ki anonymous class phir bhi ek asli class kyun banati hai. Asli job mein ek chhota helper desk ke `private` cups padh leta hai, aur baaki code ko us helper type ka naam lene ki zaroorat nahi padti.
+`Counter` jaisa helper sirf `Desk` ke context mein matlab rakhta hai, jabki `Slip` bina `Desk` instance ke sirf `Desk` ke namespace mein reh sakta hai. Nesting tightly coupled helpers ko owning class ke andar rakhti hai taaki package clutter na ho.
+
+Asli job mein yeh yahan dikhega: builder classes (`Order.Builder` as a `static` nested class), custom iterators (inner classes), aur one-off callbacks ya comparators (lambdas se pehle anonymous classes).
 
 ## Definition
 
-Nested class woh class hoti hai jo kisi doosri class ke andar declare ki jaaye. Iska non-static roop inner class kehlata hai, aur uske paas apne outer object ka ek chhupa hua reference hota hai. Static nested class mein woh reference nahi hota. Anonymous class bina naam ki ek inner class hoti hai jise seedha `new` ke saath likha jata hai. English mein in teeno ko nested classes kehte hain.
-
-Chhota example: 3 cups ke saath bana ek `Desk` jab `counter().value()` chalata hai, toh `3` print hota hai.
+**Nested class** kisi doosri class ke andar declare ki gayi class hoti hai.
+- **Inner class (non-static):** Outer object ka ek hidden reference rakhti hai, isliye outer object ke `private` fields padh sakti hai.
+- **`static` nested class:** Ismein koi outer reference nahi hota; bina outer instance ke `new Outer.Nested(...)` se banti hai.
+- **Anonymous class:** `new` expression par inline bani bina naam ki class (`new Greeting() { ... }`).
 
 ## How it works
 
-### Inner
+### 1. Inner vs `static` Nested Classes
 
-`Desk` ke andar `class Counter` agar `static` na ho, toh woh ek inner class hai. `value` method `cups` return karta hai, aur halanki `cups` `Desk` par `private` hai, inner class use padh sakti hai—yahi iska main fayda hai. Inner object ko bahar se `desk.new Counter()` likh kar banaya jata hai, ya phir desk ke kisi method jaise `counter()` se return karaya jata hai. Bina `Desk` ke `Counter` nahi ban sakta: compiler khud outer reference jod deta hai, jiski wajah se inner object method khatam hone ke baad bhi desk ko dekh sakta hai. Lekin iska matlab yeh bhi hai ki jab tak counter memory mein zinda rahega, desk bhi garbage collect nahi hoga.
+- **Inner (`class Counter`):** Ek `Desk` instance se judi hoti hai (`desk.counter()` ya `desk.new Counter()`). Yeh `Desk` ka `private int cups` seedhe padh sakti hai, **lekin** `Counter` ko zinda rakhne se outer `Desk` bhi memory mein rehta hai.
+- **`static` nested (`static class Slip`):** `Desk` ke neeche grouped ek normal top-level class ki tarah behave karti hai. Bina `Desk` object ke `new Desk.Slip("Meera")` call karo—aur yeh `Desk` ke instance fields bina `Desk` pass kiye nahi padh sakti.
 
-Inner class tabhi banayein jab helper akela koi matlab na rakhta ho. Aisi class ko inner mat banayein jise doosre packages khud create karne wale hon.
+### 2. Anonymous Classes
 
-### Static nested
+`new Greeting() { public String hello(String name) { ... } }` ek unnamed class define karke inline ek object banati hai. Lambdas ki tarah anonymous classes bhi sirf **effectively final** local variables hi capture kar sakti hain.
 
-`Desk` ke andar `static class Slip` ke paas koi outer reference nahi hota. `new Desk.Slip("Meera")` bina kisi `Desk` instance ke chal jata hai, aur yeh `cups` ko tab tak nahi padh sakta jab tak aap `Desk` ko alag se pass na karein. Ise tab use karein jab nested type ko sirf naam ke liye `Desk` ke neeche group karna ho aur woh kisi ek desk object ka hissa na ho. Lambe naam ke alawa, iske baaki saare rules ek normal class jaise hi hote hain.
+### 3. Sahi Nested Form Chunna
 
-### Anonymous
-
-`new Greeting() { public String hello(String name) { ... } }` likhne se ek object banta hai aur saath mein ek bina naam ki class bhi generate hoti hai. Braces ke andar likhe methods hi uski body hote hain, aur aap bina code copy-paste kiye usi anonymous class ka doosra object nahi bana sakte. Variable ka type `Greeting` interface hota hai, aur agle chapter mein lambda isi syntax ko chhota karega. Anonymous class kisi local variable ko tabhi use kar sakti hai jab us variable ki value dubara change na ki jaaye—jise lambda chapter mein effectively final kaha jata hai—halanki is example mein koi local variable capture nahi ho raha hai.
-
-Anonymous class ek tool hai, koi default aadat nahi. Named class ko test karna zyada aasaan hota hai, isliye anonymous class sirf tab use karein jab ek jagah par ek chhota behaviour likhna ho.
-
-| | inner | static nested | anonymous |
+| | Inner class | `static` nested class | Anonymous class |
 | --- | --- | --- | --- |
-| Kya hai | Class jo ek outer object se judi ho | Class jo sirf naam se group ho | Ek object, type ka naam nahi |
-| Syntax | `Desk` ke andar `class Counter` | `static class Slip` | `new Greeting() { ... }` |
-| Kab use karo | Helper outer fields padhe | Helper akela khada ho | Ek call pe ek behaviour |
-| Speed ya memory | Outer object ka chhupa reference | Chhupa reference nahi | Class jo compiler phir bhi banaye |
-| Common pitfall | Bina desk ke banana | Ummeed ki woh `cups` dekhe | Lamba body jo named class hona chahiye |
+| Kya hai | Ek outer instance se judi | Outer class name ke neeche grouped | Bina naam ka inline one-off object |
+| Syntax | `class Counter` | `static class Slip` | `new Greeting() { ... }` |
+| Outer instance chahiye | Haan | Nahi (`new Desk.Slip(...)`) | Sirf agar non-static method mein ho |
+| Outer `private` fields dikhte hain | Haan | Nahi (sirf `static` outer members) | Haan (non-static context mein) |
+| Common pitfall | Outer `this` hold karke memory leak | Outer instance fields padhne ki ummeed | Named class ki jagah lambi body likhna |
 
-Agar helper ko desk ki zaroorat hai, toh inner class chunein. Agar sirf `Desk` ke neeche naam group karna hai, toh static nested lein. Agar ek jagah par ek hi chhota method chahiye, toh anonymous class use karein—jise agla chapter lambda bana dega.
+Kaun sa chunein? Jab tak helper ko sach mein outer instance na chahiye ho, `static` nested prefer karo; lambi anonymous class ke bajay named class use karo.
 
 ## Example
 
-Inner class `Counter` `Desk` ke private `cups` field ko seedhe padh sakta hai. Output guess karo.
+Pehle, inner class `Counter` `Desk` ka `private int cups` seedhe padhta hai.
 
 ```java OuterRead.java run
 public class OuterRead {
@@ -83,9 +81,9 @@ class Desk {
 3
 ```
 
-`new Desk(3)` `cups` ko `3` set karta hai, aur `desk.counter()` ek `Counter` return karta hai jo us specific `Desk` object se juda hota hai. Bhale hi `cups` `Desk` par `private` hai, `Counter.value()` use seedhe padh sakta hai kyunki `Counter` `Desk` ki inner class hai. Agar aap ek doosra `Desk` alag count ke saath banayein toh uska asar is `Counter` par nahi padega, kyunki har inner object apne outer object ka ek chhupa reference rakhta hai.
+- `Counter` `desk` ka hidden reference rakhta hai, jisse `value()` ko `private` `cups` ka direct access milta hai.
 
-Agle example mein ek `static` nested class (`Slip`) ko kisi `Desk` object ki zaroorat nahi hai. Output guess karo.
+Agle example mein `static` nested class `Slip` bina kisi `Desk` instance ke banti hai.
 
 ```java StaticNest.java run
 public class StaticNest {
@@ -117,9 +115,9 @@ class Desk {
 Meera
 ```
 
-`new Desk.Slip("Meera")` bina koi `Desk` banaye ek `Slip` banata hai, aur `slip.name()` `Meera` print karta hai. `Counter` ke ulta, `Slip` `Desk` ke `cups` jaise instance fields ko nahi padh sakta kyunki uske paas koi chhupa outer reference nahi hota.
+- `new Desk.Slip("Meera")` ko koi `Desk` object nahi chahiye aur yeh `Desk` ke instance fields access nahi kar sakti.
 
-Teesre example mein ek anonymous class bina kisi class naam ke seedhe `Greeting` interface implement karti hai. Output guess karo.
+Aakhiri example mein anonymous class bina class name ke inline `Greeting` implement karti hai.
 
 ```java AnonGreet.java run
 public class AnonGreet {
@@ -145,45 +143,45 @@ interface Greeting {
 Hello, Meera
 ```
 
-`new Greeting()` ke baad likha `{ ... }` block ek bina naam ki class ki body banata hai jo `hello` implement karti hai, aur uska ek object `greet` mein store hota hai. Kyunki is class ka koi naam nahi hai, aap ise kahin aur naam lekar dubara instantiate nahi kar sakte. Jab interface mein `Greeting` ki tarah sirf ek hi method ho, toh ek lambda expression is poore anonymous class block ko chhota kar sakta hai.
+- `{ ... }` block `Greeting` ki ek unnamed implementation define karke ek single instance banata hai.
 
-Khud try karo. Ek `Desk` `3` cups ke saath banaya gaya hai, aur `desk.counter().value()` print kiya jata hai. Output kya aayega, aur `cups` kiska field hai?
+### Khud try karo
+
+Ek `Desk` `3` cups ke saath banaya gaya hai, aur `desk.counter().value()` print hota hai. Kya output aayega, aur `cups` kiska field hai?
 
 :::answer
-Output `3` aayega. `cups` us `Desk` object ka `private` instance field hai, aur `Counter.value()` use isliye padh sakta hai kyunki `Counter` ek non-static inner class hai jo us `Desk` instance se judi hui hai. Ek `static` nested class bina `Desk` reference pass kiye `cups` ko nahi padh sakti.
+`3` print hoga. `cups` `Desk` par ek `private` instance field hai, jise `Counter` isliye padh sakta hai kyunki `Counter` us `Desk` instance se judi non-static inner class hai.
 :::
 
 ## Common mistakes
 
-- Non-static inner class ko bina outer `Desk` object ke seedhe (`new Desk.Counter()`) banane ki koshish karna.
-- Yeh ummeed rakhna ki `static` nested class bina outer object pass kiye outer class ke instance fields padh legi.
-- Itni lambi aur kai methods wali anonymous class likhna jahan ek named class zyada saaf aur test karne mein aasaan hoti.
-- Yeh maan lena ki anonymous class ko uske naam se code mein kahin aur bhi reuse kiya ja sakta hai.
-- Anonymous class ke andar capture kiye gaye local variable ko dubara assign karna (captured locals effectively final hone chahiye).
-- Har helper ko aadat se inner class bana dena; agar use outer object ki state nahi chahiye toh use `static` nested rakhein.
+- **Bina outer object ke inner class banana:** Non-static inner class ke liye `new Desk.Counter()` compile nahi hota.
+- **`static` nested class se outer instance fields padhne ki ummeed:** Uske paas outer `this` reference nahi hota.
+- **Har jagah non-static inner class banana:** Har inner instance outer reference hold karta hai, jo outer objects ko memory mein rok sakta hai.
+- **Captured local variables mutate karna:** Anonymous classes sirf effectively final local variables hi padh sakti hain.
 
 ## Summary
 
-- **Inner class (non-static):** Ek chhupe reference ke zariye ek outer object se judi hoti hai aur uske `private` fields padh sakti hai.
-- **Outer instance zaroori:** Bina `Desk` object ke aap `Counter` nahi bana sakte.
-- **Static nested class:** Outer class ke naam ke neeche group hoti hai (`new Desk.Slip(...)`), jismein koi outer reference nahi hota aur outer instance fields ka access nahi hota.
-- **Anonymous class:** `new Greeting() { ... }` ek bina naam ki class define karke turant uska ek object banati hai.
-- **Lambdas ka rasta:** Jab anonymous class sirf ek method wale interface ko implement kare, toh lambda wahi kaam kam code mein kar deta hai.
+- Non-static **inner class** outer instance ka hidden reference rakhti hai aur uske `private` fields padh sakti hai.
+- **`static` nested class** mein koi outer reference nahi hota, `new Outer.Nested()` se banti hai, aur outer instance fields seedhe nahi padh sakti.
+- Builders jaise helpers ke liye `static` nested classes default rakho taaki outer object memory mein na atke.
+- **Anonymous class** inline ek unnamed one-off implementation banati hai (`new Interface() { ... }`).
+- Single-method interfaces ke liye anonymous classes ko lambda expressions mein chhota kiya ja sakta hai.
 
-Aage aap dekhenge ki kaise `Greeting` jaisa single-method interface anonymous class ke boilerplate ke bina seedhe lambda (`name -> "Hello, " + name`) se likha ja sakta hai.
+Aage `Enums` type-safe fixed sets of named constants dikhayega jo apne fields aur methods bhi rakh sakte hain.
 
 ## Practice
 
-1. `new Desk(3).counter().value()` non-static inner class `Counter` use karta hai. Kya print hoga, aur `value()` `cups` ko kyun dekh sakta hai?
+1. `new Desk(3).counter().value()` non-static inner class `Counter` use karta hai. Kya print hoga, aur `value()` `cups` ko kyun access kar sakta hai?
 
 :::answer
-Yeh `3` print karega. `cups` `Desk` par ek `private` instance field hai, aur kyunki `Counter` us `Desk` se bani ek inner class hai, isliye uske paas uska chhupa reference hota hai aur woh `private` members ko padh sakta hai.
+`3`. `Counter` `Desk` ki non-static inner class hai, isliye uske paas us `Desk` instance ka hidden reference hota hai aur woh uske `private` members padh sakti hai.
 :::
 
 2. `new Desk.Slip("Meera")` ek `static` nested class use karta hai. `slip.name()` kya return karega, aur kya `Slip` `Desk` ka instance field padh sakta hai?
 
 :::answer
-`slip.name()` `Meera` return karega. Kyunki `Slip` `static` hai, uske paas kisi `Desk` instance ka reference nahi hota—isliye aap ise seedhe `new Desk.Slip("Meera")` se bana sakte ho, aur jab tak koi `Desk` object pass na kiya jaye yeh `Desk` ke instance fields nahi padh sakta.
+`Meera`. Kyunki `Slip` `static` hai, uske paas koi `Desk` reference nahi hota aur woh `Desk` ke instance fields bina `Desk` object pass kiye nahi padh sakta.
 :::
 
 ## Interview Q&A
@@ -191,29 +189,23 @@ Yeh `3` print karega. `cups` `Desk` par ek `private` instance field hai, aur kyu
 :::qa
 Inner class aur `static` nested class mein kya farak hai?
 ---
-Non-static inner class ke paas apne outer object ka ek chhupa reference hota hai, isliye woh outer object ke instance fields (`cups` jaise `private` fields samet) padh sakti hai aur use banane ke liye outer instance zaroori hota hai. `static` nested class mein koi outer reference nahi hota—aap ise bina `Desk` ke `new Desk.Slip(...)` se bana sakte ho, aur yeh `Desk` ke instance fields seedhe access nahi kar sakti.
+Non-static inner class outer object ka implicit reference rakhti hai, uske `private` instance fields padh sakti hai, aur use banane ke liye outer instance chahiye hota hai. `static` nested class mein koi outer reference nahi hota, woh independently instantiate hoti hai (`new Outer.Nested()`), aur outer instance fields seedhe access nahi kar sakti.
 :::
 
 :::qa
-Inner class outer class ka `private` field kyun padh sakti hai?
+Inner class outer class ke `private` fields ko kyun access kar sakti hai?
 ---
-Nested classes ko outer class ki apni implementation ka hissa maana jata hai. `private` bahar ki classes ko access karne se rokta hai, usi outer class ke andar likhi nested classes ko nahi.
+Kyunki nested classes outer class ke hi declaration scope ka hissa hoti hain, `private` outer class aur uski nested classes ke beech access nahi rokta.
 :::
 
 :::qa
-Anonymous class compile hoke kya banti hai?
+Non-static inner class memory leak kab kar sakti hai?
 ---
-Compiler uske liye bhi ek asli `.class` file generate karta hai (ek compiler-generated naam ke saath), bhale hi source code mein uska koi naam na ho. Kyunki source mein uska naam nahi hota, aap bina block dubara likhe us class ka doosra object kahin aur nahi bana sakte.
+Har inner class instance apne outer instance ka hidden reference hold karta hai, isliye inner objects ko long-lived cache ya collection mein rakhne se outer objects garbage-collect nahi ho paate.
 :::
 
 :::qa
-Inner class ka chhupa outer reference kab problem ban sakta hai?
+Anonymous class compile hokar kya banti hai?
 ---
-Kyunki har inner class instance apne outer object ka reference hold karke rakhta hai, isliye inner objects ko kisi lambi-chalne wali list mein store karne se unke outer `Desk` objects garbage collect nahi ho paate. Agar helper ko outer instance ki zaroorat nahi hai, toh `static` nested class use karein.
-:::
-
-:::qa
-Anonymous classes lambda expressions se kaise judi hain?
----
-Jab koi anonymous class ek single-abstract-method interface (jaise `Greeting.hello`) implement karti hai, toh lambda expression (`name -> "Hello, " + name`) bina class boilerplate ke wahi behaviour deta hai, aur captured local variables ke effectively final hone ka rule bhi share karta hai. Jab fields ya ek se zyada methods chahiye hon, tab named ya anonymous class use karein.
+Compiler ek real `.class` file generate karta hai synthetic naam ke saath (jaise `AnonGreet$1.class`). Source-level naam na hone ke kaaran aap wahi exact class kahin aur dubara instantiate nahi kar sakte.
 :::

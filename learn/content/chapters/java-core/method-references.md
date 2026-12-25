@@ -2,50 +2,50 @@
 title: Method references
 slug: method-references
 section: java-core
-description: Method reference us method ki taraf ishara hai jo pehle se hai, jaise String::length, aur yeh naya behaviour nahi likhta.
+description: Method reference (::) ek aise lambda ka shorthand hai jo sirf ek maujood method ko call karta hai.
 tags: [method-reference, lambda]
 template: concept
 ---
 
 ## Why it matters
 
-`text -> text.length()` likhne mein aap ek parameter ka naam sirf isliye rakhte ho taaki pehle se maujood method ko call kar sako. `String::length` bilkul wahi kaam karta hai, aur padhne wale ko seedha dikh jata hai ki kaun sa method chal raha hai bina kisi extra lambda wrapper ke. Interview mein iske chaar forms poochhe jaate hain: static, bound instance, unbound instance, aur constructor. Asli job mein aap `x -> System.out.println(x)` likhne ke bajaye seedha `names.forEach(System.out::println)` likhte ho.
+`text -> text.length()` likhne mein aap ek parameter sirf isliye declare karte hain taaki use seedha ek existing method mein forward kar sakein. `String::length` bilkul wahi kaam kam shor aur poori clarity ke saath karta hai.
+
+Asli job mein yeh yahan dikhega: stream `map(...)` calls mein `String::length` ya `User::getEmail`, `reduce(...)` mein `Integer::sum`, ya `forEach(...)` mein `System.out::println` pass karna.
 
 ## Definition
 
-Method reference ek aise lambda ka chhota roop hai jo sirf ek pehle se maujood method ko call karta hai aur kuch nahi karta. `::` owner ko method ke naam se alag karta hai, aur iska target type ab bhi ek functional interface hi hota hai. Chhota example: `Function<String, Integer> len = String::length` likhkar `len.apply("Meera")` chalane par `5` milta hai.
+**Method reference** (`Owner::method`) ek aise lambda ka shorthand hai jo sirf ek maujood method ko call karta hai aur kuch nahi karta.
+- Target functional interface ke against **compile time** par verify hota hai (koi runtime reflection nahi).
+- Chaar forms: **static** (`Integer::sum`), **bound instance** (`System.out::println`), **unbound instance** (`String::length`), aur **constructor** (`Card::new`).
 
 ## How it works
 
-### Chaar forms
+### 1. Chaar Forms
 
-Unbound instance reference jaise `String::length` mein target object call ke waqt argument ban kar aata hai, isliye `len.apply("Meera")` asal mein `"Meera".length()` chalata hai. Bound instance reference jaise `System.out::println` mein object pehle se tay hota hai (`System.out`), isliye `names.forEach(System.out::println)` har naam ke liye `System.out` par `println` call karta hai. Static reference kisi static method ko point karta hai jaise `Integer::compare` ya `Integer::sum`, aur constructor reference (`Card::new`) us functional interface se match karta hai jo `Card` return kare. Is chapter ke examples unbound, bound, aur static forms dikhate hain.
+```text
+Integer::sum          // static:        (a, b) -> Integer.sum(a, b)
+System.out::println   // bound:         x -> System.out.println(x)  (receiver fixed)
+String::length        // unbound:       s -> s.length()             (first arg is receiver)
+ArrayList::new        // constructor:   () -> new ArrayList<>()
+```
 
-Method reference ka signature functional interface ke single abstract method se match karna zaroori hai. `forEach` ko `Consumer` chahiye aur `System.out::println` string lekar kuch return nahi karta, isliye yeh fit baithta hai; wahin `String::length` ek `int` return karta hai, isliye yeh `Function` mein fit hota hai, `Consumer` mein nahi.
+Referenced method ki parameter list aur return type target functional interface ke single abstract method se match karni chahiye. `System.out::println` `Consumer<String>` (`void`) mein fit hota hai, jabki `String::length` `Function<String, Integer>` (`int`) mein.
 
-Method reference tabhi use karo jab lambda sirf us ek method ko call kar raha ho. Agar aapko null check lagana hai, koi word jodna hai, ya doosri call karni hai—jaise `name -> name.length() + 1`—to lambda likho.
+### 2. Method Reference vs. Lambda
 
-### Code ki string nahi
-
-`String::length` koi `"length"` naam ki string nahi hai jise runtime par dhoondha jaye. Compiler compile time par hi check kar leta hai ki `String` par `length` hai aur types match karte hain, isliye `String::lenght` jaisi spelling mistake turant compile error degi.
-
-`forEach` list ki copy nahi banata, balki usi order mein elements par chalta hai. Kyunki humara example `ArrayList` use karta hai, isliye `"Aman"` aur phir `"Meera"` add karne par output hamesha isi order mein aayega, jabki `HashSet` kisi fixed order ka vaada nahi karta.
-
-Jab aapko sirf `String` ki length chahiye, to `String::length` bilkul saaf hai; lekin agar length ke saath `"letters"` jodna ho ya khali naam ko `"guest"` banana ho, to uske liye lambda likhna padega. Agle streams chapter mein `Integer::sum` ka use numbers jodne ke liye hoga—abhi yahan stream pipeline laane ki zaroorat nahi hai.
-
-| | method reference | lambda |
+| | Method reference | Lambda |
 | --- | --- | --- |
-| Kya hai | Ek maujood method ki taraf pointer | Chhoti body jo aap likho |
+| Kya hai | Ek existing method ki taraf pointer | Inline function body |
 | Syntax | `String::length` | `text -> text.length()` |
-| Kab use karo | Body sirf wahi call hoti | Aap check, shabd, ya doosra step jodte ho |
-| Speed ya memory | Lambda jaisi class generation | Wahi |
-| Common pitfall | Jab body shuddh call na ho tab use karna | Lambda jo sirf ek method ko aage bheje |
+| Kab use karo | Single direct method call | Null checks, math, ya multiple steps |
+| Common pitfall | Extra logic hone par bhi `::` lagana | `x -> System.out.println(x)` likhna |
 
-Method ka naam le kar ruk jao to `::` use karo. Call se zyada likhna ho to lambda likho.
+Kaun sa chunein? Jab lambda sirf arguments ko ek method mein forward kare tab `::` use karein. Jab bhi null check, extra arithmetic, ya doosra step jodna ho (jaise `s -> s == null ? 0 : s.length()`) tab lambda likhein.
 
 ## Example
 
-Pehle method references ki madad se string ki length nikalte hain aur list ke har naam ko print karte hain. Teen output lines guess karein.
+Pehle `String::length` (unbound instance) aur `System.out::println` (bound instance) use karein.
 
 ```java RefUse.java run
 import java.util.ArrayList;
@@ -72,9 +72,9 @@ Aman
 Meera
 ```
 
-`len.apply("Meera")` `"Meera".length()` chalakar `5` return karta hai. Uske baad `names.forEach(System.out::println)` insertion order mein har naam ke liye `System.out` par `println` call karta hai (`"Aman"` phir `"Meera"`). `String::length` aur `System.out::println` bilkul `text -> text.length()` aur `text -> System.out.println(text)` lambdas ki tarah hi kaam karte hain, bas parameter ka naam likhna nahi padta.
+- `names` ek `ArrayList` hai, isliye `forEach(System.out::println)` insertion order mein pehle `"Aman"` aur phir `"Meera"` visit karta hai.
 
-Agla example static method reference ka hai, jisme dono numbers arguments ki tarah `Integer.sum` ko pass hote hain.
+Agla, dono arguments ko ek static method reference (`Integer::sum`) mein pass karein.
 
 ```java SumRef.java run
 public class SumRef {
@@ -96,79 +96,67 @@ interface Add {
 50
 ```
 
-`Add.apply` do `int` lekar ek `int` return karta hai, jo `Integer.sum(int, int)` se seedha match karta hai, isliye `add.apply(40, 10)` `50` return karta hai. Yeh `(left, right) -> Integer.sum(left, right)` ka hi chhota roop hai.
+### Khud try karo
 
-Khud try karo: `String::length` ko `"Aman"` par apply kiya gaya hai. `apply("Aman")` kaunsa integer return karega?
+`String::length` ko `"Aman"` par apply kiya gaya hai. `apply("Aman")` kaunsa integer return karega?
 
 :::answer
-`4`. `"Aman"` mein chaar characters hain; `apply("Aman")` `"Aman"` ko receiver banakar `String.length()` chalata hai, bilkul waise hi jaise `"Meera"` ne `5` diya tha.
+`4`. `"Aman"` ko receiver ke roop mein `"Aman".length()` mein pass kiya jata hai.
 :::
 
 ## Common mistakes
 
-- Jab null check ki bhi zaroorat ho tab `String::length` use karne ki koshish karna—wahan lambda likhein.
-- `HashSet` par `forEach(System.out::println)` chalakar fixed print order ki ummeed karna.
-- `Card::new` jaisa constructor reference likhna jab koi constructor functional interface ke parameters se match na karta ho.
-- `length` ko runtime par dhoondhi jaane wali string samajhna, jabki compiler use compile time par check karta hai.
-- Jab body mein do steps hon tab method reference use karna—extra steps lambda mein aate hain.
-- `forEach` ko `String::length` pass karna, jabki `forEach` `Function` ke bajaye `Consumer` (`void` return) chahta hai.
+- **Extra logic hone par `::` force karna:** Null checks ya `+ 1` offsets ke liye method reference nahi, lambda chahiye.
+- **Signature mismatch:** Jahan `Consumer` (`void`) chahiye wahan `String::length` (`int` return) pass karne par compile error aata hai.
+- **`forEach` se sorting ki ummeed:** `forEach(System.out::println)` collection ke order ko follow karta hai (`ArrayList` insertion order rakhta hai; `HashSet` nahi).
+- **`::` ko reflection samajhna:** Method references lambdas ki tarah compile time par type-check hote hain.
 
 ## Summary
 
-- **Single call:** Method reference ek aise lambda ka shorthand hai jo sirf ek maujood method call karta hai.
-- **Unbound instance:** `String::length` aane wale argument ko receiver object banata hai.
-- **Bound instance:** `System.out::println` mein target object (`System.out`) pehle se tay rehta hai.
-- **Static aur constructor:** `Integer::sum` aur `Card::new` baaki do forms hain.
-- **Order collection par depend karta hai:** `ArrayList.forEach` insertion order rakhta hai, jabki `HashSet` nahi.
+- Method reference (`::`) ek aise lambda ka shorthand hai jo sirf ek maujood method invoke karta hai.
+- Iske chaar forms hain: static (`Integer::sum`), bound instance (`System.out::println`), unbound instance (`String::length`), aur constructor (`Card::new`).
+- Compiler method ki maujoodgi aur signature match compile time par check karta hai.
+- Jab bhi null checks, transformations, ya multiple statements chahiye hon tab lambda use karein.
+- `forEach(System.out::println)` underlying collection ka iteration order preserve karta hai.
 
-Aage streams aapko bina manual loop likhe filter, map, aur reduce karne dete hain, jahan pipeline mein `String::length` aur `Integer::sum` jaise method references use hote hain.
+Aage `Streams` declarative data pipelines ke andar `String::length` aur `Integer::sum` jaise method references use karta hai.
 
 ## Practice
 
 1. `Function<String, Integer> len = String::length;` ke saath `len.apply("Meera")` kya print karega?
 
 :::answer
-`5`. `apply` `"Meera"` ko receiver banakar `String.length()` call karta hai aur character count return karta hai, jo `text -> text.length()` ke barabar hai.
+`5`.
 :::
 
-2. Ek `ArrayList` mein `"Aman"` aur phir `"Meera"` add karke `forEach(System.out::println)` chalaya jata hai. Dono output lines kya hongi?
+2. Ek `ArrayList` mein `"Aman"` aur phir `"Meera"` add hota hai, aur `forEach(System.out::println)` call hota hai. Dono output lines kya hongi?
 
 :::answer
-Pehle `Aman` aur phir `Meera`. `forEach` `ArrayList` ko insertion order mein visit karke `System.out` par `println` call karta hai (`HashSet` is order ki guarantee nahi deta).
+`Aman` aur uske baad `Meera`.
 :::
 
 ## Interview Q&A
 
 :::qa
-Method reference kya hota hai?
+Method reference kya hai?
 ---
-Method reference ek aise lambda ka shorthand hai jiski body sirf ek maujood method ko call karti hai—jaise `text -> text.length()` ke liye `String::length` ya `text -> System.out.println(text)` ke liye `System.out::println`. Compiler compile time par hi check kar leta hai ki method maujood hai aur target functional interface se match karta hai. Jab null check ya extra logic chahiye ho tab lambda likhein.
+Yeh ek aise lambda ka compact syntax (`Owner::method`) hai jo sirf ek maujood method call karta hai—jaise `s -> s.length()` ke bajaye `String::length`.
 :::
 
 :::qa
 Method references ki chaar forms kaun si hain?
 ---
-1. Static method (`Integer::sum`), jahan saare parameters method arguments ban jaate hain.
-2. Bound instance (`System.out::println`), jahan receiver object (`System.out`) pehle se tay hota hai.
-3. Unbound instance (`String::length`), jahan pehla argument receiver object ban jata hai.
-4. Constructor (`Card::new`), jo functional interface ke parameters wale constructor se match karta hai.
-Target functional interface tay karta hai ki kaun si form fit hogi.
+Static (`Integer::sum`), bound instance (`System.out::println`—receiver pehle se fixed), unbound instance (`String::length`—pehla argument receiver banta hai), aur constructor (`Card::new`).
 :::
 
 :::qa
-RefUse mein forEach ka output order stable kyun hai?
+Lambda method reference se behtar kab hota hai?
 ---
-Kyunki `names` ek `ArrayList` hai, isliye `forEach` pehle index `0` (`"Aman"`) aur phir index `1` (`"Meera"`) par chalta hai. Method references elements ko sort ya reorder nahi karte; agar aap `ArrayList` ko `HashSet` se badal dein toh `forEach` insertion order ki guarantee nahi dega.
+Jab bhi aapko ek single direct call se zyada kaam karna ho—jaise null checks (`s -> s == null ? 0 : s.length()`), extra math, ya return karne se pehle logging.
 :::
 
 :::qa
-Lambda method reference se zyada saaf kab hota hai?
+Kya method reference runtime reflection use karta hai?
 ---
-Jab body ek simple call se zyada kuch kare—jaise `name -> name == null ? 0 : name.length()` mein null check hai, aur `extra -> fee + extra` ek local variable capture karke jodta hai. Dono ko single method reference se nahi likha ja sakta.
-:::
-
-:::qa
-Kya method reference runtime reflection se kaam karta hai?
----
-Nahi. Yeh lambda ki tarah hi compile hokar functional interface ki implementation class banata hai, bina kisi runtime string lookup ke. `String::length` compile time par `String` ke against check hota hai, isliye `String::lenght` jaisi spelling mistake turant compile error deti hai.
+Nahi. Compiler compile time par target method ko resolve aur type-check karta hai, aur lambda jaisi hi functional interface implementation generate karta hai.
 :::

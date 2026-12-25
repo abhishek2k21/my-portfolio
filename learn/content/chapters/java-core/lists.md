@@ -2,54 +2,68 @@
 title: Lists
 slug: lists
 section: java-core
-description: ArrayList slots ki ek row hai jo badh sakti hai, aur LinkedList beech tak chalte hue slow rehti hai.
+description: ArrayList O(1) index reads ke liye dynamically grow hoti hai, jabki LinkedList end operations ke liye nodes ki chain rakhti hai.
 tags: [arraylist, linkedlist, iterator]
 template: concept
 ---
 
 ## Why it matters
 
-Ek baar banne ke baad array ka size nahi badh sakta, aur subah aapko yeh pata nahi hota ki shaam tak kitne naam aayenge. `ArrayList` is dikkat ko door karti hai kyunki `add` chalne par woh naye slots jodti jaati hai, aur `get(index)` seedha us slot par pahunch kar tez read karta hai. `LinkedList` doosra option hai: dono ends par add karna sasta hota hai, lekin beech tak pahunchne ke liye nodes ginne padte hain, jisse woh slow ho jaati hai. Interview mein is farak, lagbhag `1.5x` growth rule, `Arrays.asList` ke fixed size, aur walk ke beech `list.remove` chalane par aane wale `ConcurrentModificationException` ke baare mein poocha jata hai (jiska matlab hai ki list tab badli jab koi us par iterate kar raha tha). Asli job mein aap ek khaali roll banayenge jisme bina naya array banaye naye students judte jayenge.
+Fixed-size arrays tab fail ho jaate hain jab aapko pehle se pata na ho ki API request ya batch job se kitne records aayenge. `ArrayList` `add` par apne aap grow hoti hai aur `get(index)` ko O(1) constant time mein rakhti hai.
+
+Asli job mein yeh yahan dikhega: paginated query results collect karna, ordered response payloads banana, ya flush karne se pehle events buffer karna.
 
 ## Definition
 
-List items ko order mein rakhti hai aur aapko end mein naye items jodne deti hai. `ArrayList` items ko ek aisi row mein rakhti hai jo badh sakti hai, jabki `LinkedList` har item ko ek node mein rakhti hai jo agle node se juda hota hai; dono ek tay element type ki `List` hain.
-
-Chhota example: Meera, Rahul, aur Aman add karein, phir `set(1, "Ravi")` karein, aur Aman ko hatane ke baad list `[Meera, Ravi]` print karti hai.
+**`List<E>`** ek ordered collection hai jo duplicate elements aur index-based access allow karti hai.
+- `ArrayList` elements ko resizable array mein rakhti hai—tez `get(index)`, slow middle inserts.
+- `LinkedList` elements ko doubly-linked nodes ki chain mein rakhti hai—tez `addFirst`/`addLast`, slow `get(index)`.
+- `size()` stored elements ki ginti batata hai, chhupi hui internal capacity nahi.
 
 ## How it works
 
-### Element ka type
+### 1. Type Safety aur Core Operations
 
-`ArrayList<String>` ka matlab hai ki yeh list sirf strings rakhegi, isliye agar aap `int` add karne ki koshish karein toh compiler mana kar deta hai. Bina angle brackets ke raw `ArrayList` likhne se yeh check band ho jata hai—raw list kabhi mat likhiye. Erasure aur bounds generics chapter mein aate hain; yahan brackets bas element ka type batate hain. Numbers ke liye `ArrayList<Integer>` likhein aur `Integer` wrapper use karein, kyunki list nanga `int` primitive nahi rakh sakti.
+Hamesha angle brackets mein element type likhein (`ArrayList<String>` ya `ArrayList<Integer>`) taaki compiler galat types compile time par hi rok de. Bina type parameters ke raw `ArrayList` kabhi mat likhein.
 
-`add` element ko end par jodta hai aur `true` return karta hai, jabki `get(index)` array ki tarah 0 se shuru hone wale index par seedha padhta hai. `set(index, value)` purani value badalta hai aur `size` nahi badalta, jabki `remove(index)` element hatakar baaki saare elements ko left shift kar deta hai, jisse aage ke indexes badal jaate hain. `size()` batata hai ki abhi kitne elements hain (chhupi hui extra capacity nahi), `contains` aur `indexOf` `equals` se dhoondhte hain, aur `isEmpty()` `size` `0` hone par `true` deta hai.
+- `add(x)` end mein O(1) amortized time mein element jodta hai.
+- `get(i)` aur `set(i, x)` `ArrayList` mein slot `i` ko O(1) mein read ya replace karte hain.
+- `remove(i)` slot `i` ko hatata hai aur baaki saare aage ke elements ko ek step left shift karta hai.
 
-### add aksar sasta kyun hai
+### 2. Capacity Growth vs. Node Chains
 
-Khali constructor ke saath `ArrayList` shuru mein 10 elements ki jagah banati hai. Jab `size` us jagah se bharne lagti hai, toh Java ek bada array banakar purane elements copy karti hai—nayi length `old + (old >> 1)` yani lagbhag `1.5` guna hoti hai. Is extra jagah ke liye koi public getter nahi hota, aapko sirf `size()` dikhta hai. Kabhi-kabhi 10 elements copy karna sasta hai, jabki har ek `add` par copy karna utna hi slow hota jitna loop mein `+` se `String` jodna. Yeh extra jagah isliye rakhi jaati hai kyunki end par `add` karna aam kaam hai; iske ulta, `add(0, x)` har element ko shift karta hai, isliye use loop mein chalana bahut slow padta hai.
+Default constructor ke saath `ArrayList` 10 elements ki capacity se shuru hoti hai. Bharne par woh `old + (old >> 1)` (~`1.5x`) size ka naya array banakar elements copy karti hai—taaki appends saste rahein.
 
-`LinkedList` mein shifting nahi hoti kyunki har node agle aur pichhle node ko point karta hai. `addFirst` aur `addLast` dono ends par naya node jodte hain, jabki `get(i)` nazdeek wale end se chal kar aata hai, jisse lambi list ke beech se padhna slow ho jata hai. Agar aapko seedha row 40 padhni hai toh `ArrayList` lein, aur agar sirf ends par kaam karne wali queue chahiye toh `LinkedList` chal sakti hai—halanki zyada tar jagah `ArrayList` hi sahi rehti hai.
+`LinkedList` nodes ko aage-peeche link karke array copies se bachti hai. Lekin `get(i)` ko nazdeek wale end se node-by-node chalna padta hai, jisse random reads O(n) ho jaate hain.
 
 | | ArrayList | LinkedList |
 | --- | --- | --- |
-| Kya hai | Badhta hua array | Nodes ki chain |
-| Syntax | `new ArrayList<String>()` aur `get(i)` | `addFirst`, `addLast`, `get(i)` chalta hai |
-| Kab use karo | Index se padhna, end pe add | Sirf ends pe add ya remove |
-| Speed ya memory | `get` kood hai. Beech mein insert shift karta hai. Growth lagbhag 1.5 guna copy | Ends saste. `get(i)` chalta hai. Har element pe extra pointers |
-| Common pitfall | Loop mein `add(0, x)` | Ise isliye chunna kyunki naam advanced lage |
+| Kya hai | Resizable array | Doubly-linked node chain |
+| Syntax | `new ArrayList<String>()` | `new LinkedList<String>()` |
+| Random read `get(i)` | O(1) seedha jump | O(n) node walk |
+| End `add` / `remove` | O(1) amortized | O(1) |
+| Common pitfall | Loop mein `add(0, x)` (O(n) shifts) | Index-heavy reads ke liye use karna |
 
-Aapko kaun sa chunna chahiye? Jab tak aapne end-only workload naap kar na dekha ho, tab tak `ArrayList` hi chunein. Dono examples neeche diye gaye hain taaki farak saaf dikhe, aur roll `ArrayList` use karti hai.
+Kaun sa chunein? Lagbhag har workload ke liye `ArrayList` default rakhein, jab tak aapke paas measured end-only queue use case na ho.
 
-### Iterator aur asList
+### 3. Safe Iteration aur `Arrays.asList`
 
-For-each loop ke beech `names.remove` chalane par `ConcurrentModificationException` aata hai (yahan nahi chalaya gaya) kyunki for-each andar se ek `Iterator` use karta hai, aur jab list uske bina badalti hai toh woh pakad leta hai. Iska sahi fix `Iterator.remove()` call karna hai, taaki iterator khud element hataye aur walk sahi chalti rahe.
+For-each loop ke andar `list.remove(...)` call karne par `ConcurrentModificationException` aata hai kyunki chhupa hua `Iterator` bahar se hue structural change ko pakad leta hai. Iske bajaye explicit `Iterator` aur `it.remove()` use karein:
 
-`Arrays.asList(row)` ek array ke upar fixed-size `List` rakh deta hai. Is par `set` chalane se seedha array ke andar badlav hota hai, jabki `add` ya `remove` chalane par `UnsupportedOperationException` aata hai (yahan nahi chalaya gaya) kyunki iski length array ke barabar lock rehti hai. Jab bhi aapko aisi list chahiye jo badh sake, toh use `new ArrayList<String>(Arrays.asList(row))` likh kar copy kar lein.
+```text
+Iterator<String> it = names.iterator();
+while (it.hasNext()) {
+    if (it.next().equals("skip")) {
+        it.remove(); // safe: iterator cursor ko sync mein rakhta hai
+    }
+}
+```
+
+`Arrays.asList(array)` kisi array par **fixed-size** `List` view banata hai: `set` seedha array mein likhta hai, jabki `add` ya `remove` `UnsupportedOperationException` throw karta hai. Growable list ke liye `new ArrayList<>(Arrays.asList(array))` use karein.
 
 ## Example
 
-Yahan ek roll call example hai. Chalane se pehle paanchon output lines guess karke dekhein.
+Pehle dekhein `ArrayList` `add`, `set`, `contains`, `indexOf`, aur `remove` kaise handle karti hai.
 
 ```java RollCall.java run
 import java.util.ArrayList;
@@ -82,9 +96,9 @@ true
 [Meera, Ravi]
 ```
 
-Teen `add` calls list ko bharti hain, aur phir `set(1, "Ravi")` `"Rahul"` ko `"Ravi"` se badal deta hai jabki size `3` hi rehta hai. `get(0)` `"Meera"` deta hai, aur kyunki `"Aman"` ab bhi index `2` par hai, isliye `contains("Aman")` `true` aur `indexOf("Aman")` `2` return karta hai. Aakhir mein `remove(2)` `"Aman"` ko hata deta hai aur print karne par `[Meera, Ravi]` dikhta hai. `size` ya usse aage ke index par `get` call karne se exception aati, isliye hum index limit ke andar rakhte hain.
+- `set(1, "Ravi")` ne `"Rahul"` ko usi jagah replace kiya aur `size()` nahi badla. `remove(2)` ne `"Aman"` ko hataya, jisse `[Meera, Ravi]` bacha.
 
-Agla example `LinkedList` ka hai. Teeno output lines guess karein.
+Ab `LinkedList` ke end operations (`addFirst`, `addLast`) dekhein.
 
 ```java LineUp.java run
 import java.util.LinkedList;
@@ -111,9 +125,7 @@ vada
 [chai, idli, vada]
 ```
 
-`add` pehle `"idli"` jodta hai, `addFirst` `"chai"` ko shuru mein lagata hai, aur `addLast` `"vada"` ko end par jodta hai. Teen nodes par `get(0)` aur `get(2)` turant mil jaate hain, jabki ek lambi `LinkedList` ke beech se `get` karne par node-by-node chalna padta hai. Yeh list chhoti hai isliye woh traversal cost yahan nahi dikhti, par andar ka structure phir bhi nodes ki chain hi hai.
-
-Ab dekhte hain iteration ke dauran kisi element ko safe tareeke se kaise hatayein. Output line guess karein.
+Ab dekhein iteration ke dauran `Iterator.remove()` se safe deletion kaise karte hain.
 
 ```java DropSkip.java run
 import java.util.ArrayList;
@@ -143,9 +155,7 @@ public class DropSkip {
 [Meera, Aman]
 ```
 
-`hasNext` check karta hai ki koi element bacha hai ya nahi, `next` agla element dekar cursor aage badhata hai, aur `it.remove()` us element ko hatata hai jo `next` ne abhi return kiya. Loop ke beech sirf `Iterator.remove()` chalana hi safe hai—agar aap for-each loop mein seedha `names.remove` chalayein toh `ConcurrentModificationException` aayegi. Bachi hui list mein `[Meera, Aman]` rehte hain.
-
-Aakhir mein dekhein ki `Arrays.asList` array ke saath storage kaise share karta hai. Teeno lines guess karein.
+Aakhir mein dekhein `Arrays.asList` backing array ke saath storage kaise share karta hai.
 
 ```java FixedRow.java run
 import java.util.Arrays;
@@ -172,75 +182,68 @@ DSA
 2
 ```
 
-`fixed.set(1, "DSA")` list ka slot `1` badalta hai aur seedha underlying array ke `row[1]` mein likh deta hai, jabki `size()` `2` hi rehta hai. Agar aap `fixed.add("OS")` chalayein toh `UnsupportedOperationException` aayegi kyunki `Arrays.asList` se bani list ki length nahi badal sakti. Agar aapko badhne wali list chahiye toh pehle naye `ArrayList` mein copy karein, aur yaad rakhein ki `row` mein baad ka koi bhi badlav `fixed` mein bhi dikhega.
+### Khud try karo
 
-Khud try karo: ek `ArrayList` mein pehle `"Meera"` aur phir `"Rahul"` add hota hai, aur aap `remove(0)` call karte hain. `size()` kya hoga aur `get(0)` kya return karega?
+Ek `ArrayList` mein `"Meera"`, phir `"Rahul"` add hota hai, aur phir `remove(0)` call hota hai. `size()` kya hoga aur `get(0)` kya return karega?
 
 :::answer
-`size()` `1` hoga aur `get(0)` `"Rahul"` return karega. `remove(0)` ne `"Meera"` ko hatakar `"Rahul"` ko left shift karke index `0` par la diya hai, isliye beech mein koi khaali jagah nahi bachti. Ab index `1` list se bahar hai, toh `get(1)` chalane par error aayega.
+`size()` `1` hoga aur `get(0)` `"Rahul"` return karega. Index `0` hatane se `"Meera"` delete ho jaati hai aur `"Rahul"` left shift hokar index `0` par aa jata hai.
 :::
 
 ## Common mistakes
 
-- Bina `<String>` ke raw `ArrayList` likhna, jisse compiler ka type check band ho jata hai.
-- Aakhri element ke liye `get(size - 1)` ke bajaye `get(size)` call karna.
-- For-each loop ke andar `names.remove(...)` chalana, jabki `Iterator.remove()` use karna chahiye.
-- `Arrays.asList` se mili fixed-size list par `add` ya `remove` chalana, bina use `ArrayList` mein copy kiye.
-- Aisi list ke liye `LinkedList` chunna jahan aap baar-baar index se read karte hain.
-- `size()` ko internal capacity samajhna; `size()` sirf maujood elements ginta hai, jabki extra jagah `ArrayList` ke andar chhupi rehti hai.
+- **Raw `ArrayList` use karna:** `<Type>` chhodne se compile-time type checks band ho jaate hain.
+- **Off-by-one `get(size)`:** Valid indexes `0` se `size() - 1` tak hote hain; `get(size)` `IndexOutOfBoundsException` deta hai.
+- **For-each loop mein remove karna:** `for (String s : list)` mein `list.remove(...)` chalane se `ConcurrentModificationException` aata hai. `Iterator.remove()` use karein.
+- **`Arrays.asList` ko resize karna:** Is par `add` ya `remove` call karne se `UnsupportedOperationException` aata hai. Pehle `new ArrayList<>(...)` mein copy karein.
+- **`LinkedList` ko default maan lena:** Index-heavy reads ke liye isse chunne par har `get(i)` par O(n) traversal hota hai.
 
 ## Summary
 
-- **ArrayList:** Ek badhne wala array jahan `get(index)` seedha slot par pahunchta hai, end par `add` tez rehta hai, aur bharne par capacity lagbhag `1.5x` badhti hai.
-- **LinkedList:** Nodes ki ek chain jahan dono ends par add/remove sasta hota hai, lekin `get(i)` ko nodes par chalkar jaana padta hai.
-- **Type parameters:** `ArrayList<String>` likhne se compiler galat type rokta hai; bina brackets ke raw list na likhein.
-- **Iterator:** Loop ke dauran element hatane ke liye `hasNext()`, `next()`, aur `it.remove()` ka istemal karein.
-- **Arrays.asList:** Array ke upar ek fixed-size `List` view deta hai jahan `set` array mein likhta hai aur `add`/`remove` nahi chalte.
+- `ArrayList` ek resizable array hai jisme O(1) `get(index)` aur bharne par ~`1.5x` capacity growth milti hai.
+- `LinkedList` doubly-linked nodes ki chain hai jo sirf end-only operations ke liye sahi hai, kyunki middle lookups O(n) hote hain.
+- Compile-time type safety ke liye hamesha parameterized lists (`ArrayList<String>`, `ArrayList<Integer>`) likhein.
+- Iteration ke dauran items delete karne ke liye `Iterator.remove()` use karein taaki `ConcurrentModificationException` na aaye.
+- `Arrays.asList` original array par ek fixed-size view deta hai jahan `set` dono ko mutate karta hai.
 
-Aage aap dekhenge ki `Set` har value ko sirf ek baar kaise rakhta hai, hash, arrival ya sorted order mein se kaise chunte hain, aur `equals` tatha `hashCode` ka saath chalna kyun zaroori hai.
+Aage `Sets` dikhayega ki Java uniqueness kaise enforce karta hai aur `equals` tatha `hashCode` saath kaise kaam karte hain.
 
 ## Practice
 
 1. Ek list mein `"Meera"`, `"Rahul"`, aur `"Aman"` add hote hain, phir `set(1, "Ravi")` aur `remove(2)` chalta hai. List print karne par kya output aayega?
 
 :::answer
-`[Meera, Ravi]`. `set(1, "Ravi")` ne `"Rahul"` ko badla bina size badle, aur `remove(2)` ne `"Aman"` ko hataya jo abhi bhi index `2` par tha (remove se pehle size `3` tha). Print karne par list apne standard bracket aur comma format mein dikhti hai.
+`[Meera, Ravi]`. `set(1, "Ravi")` ne `"Rahul"` ko usi jagah replace kiya, aur `remove(2)` ne `"Aman"` ko hataya.
 :::
 
-2. Ek for-each loop list par chal raha hai aur uski body mein `names.remove(...)` call hota hai. Kaun sa exception throw hoga, aur `"skip"` ko safe tareeke se hatane ka sahi fix kya hai?
+2. Ek for-each loop list par chalta hai aur body mein `names.remove(...)` call karta hai. Kaun sa exception throw hoga, aur isse kaise fix karein?
 
 :::answer
-`ConcurrentModificationException` throw hoga kyunki for-each loop ka chhupa hua `Iterator` pakad leta hai ki list uske bina badli hai. Fix yeh hai ki `Iterator<String> it = names.iterator()` banakar jab `it.next().equals("skip")` ho tab `it.remove()` call karein. Baaki elements apne order mein bache rehte hain.
+`ConcurrentModificationException`. Fix karne ke liye `Iterator<String> it = names.iterator()` lein aur `it.next()` ke turant baad `it.remove()` call karein.
 :::
 
 ## Interview Q&A
 
 :::qa
-ArrayList ek slot ke bajaye lagbhag 1.5x se kyun badhti hai?
+ArrayList ek slot ke bajaye lagbhag 1.5x se kyun grow hoti hai?
 ---
-Jab `add` ke paas extra jagah nahi bachti, toh `ArrayList` ko ek naya array banakar saare purane elements copy karne padte hain. Ek-ek slot badhane par har `add` par poora array copy karna padega, jo loop mein `+` se `String` jodne jitna slow ho jayega. `old + (old >> 1)` (lagbhag `1.5x`) se badhane par copy kabhi-kabhi hi karni padti hai aur bahut zyada jagah bhi bekar nahi jaati. Khali constructor 10 ki jagah se shuru hota hai, aur `size()` sirf active elements batata hai, chhupi capacity nahi.
+Ek-ek slot badhane par har `add` par poora array allocate aur copy karna padega, jisse appends O(n) ho jayenge. `old + (old >> 1)` (~`1.5x`) se grow karne par resize copies O(1) amortized rehti hain aur extra memory waste bhi kam rehta hai.
 :::
 
 :::qa
 LinkedList kab galat default choice hoti hai?
 ---
-Jab aap index se read karte hain, kyunki `get(i)` ko nazdeek wale end se node-by-node chalkar jaana padta hai. Agar aap har request par row 40 padhte hain toh `LinkedList` har baar chalne ki keemat chukayegi, jabki `ArrayList.get` seedha slot par pahunchta hai. `LinkedList` sirf tab behtar hai jab aap sirf ends par add/remove karein aur beech mein index na karein; ulta, loop mein `add(0, x)` chalana `ArrayList` ke liye slow padta hai kyunki har element shift hota hai. Zyadatar Java code mein default `ArrayList` hi honi chahiye.
+Jab bhi aap index se read (`get(i)`) karte hain, kyunki `LinkedList` ko nazdeek wale end se O(n) time mein nodes walk karne padte hain aur har node extra pointer memory leta hai. Default `ArrayList` rakhein jab tak end-only queue workload measure na kiya ho.
 :::
 
 :::qa
 Arrays.asList asal mein kya return karta hai?
 ---
-Yeh ek fixed-size `List` return karta hai jo seedha original array par tiki hoti hai. `set` chalane par badlav array mein bhi hota hai—jaise `FixedRow` mein `row[1]` `"DSA"` ban gaya—jabki `add` aur `remove` `UnsupportedOperationException` throw karte hain kyunki array ki length nahi badal sakti. Kyunki dono ek hi storage share karte hain, isliye agar badhne wali list chahiye toh `new ArrayList<String>(Arrays.asList(row))` se copy bana lein.
+Yeh ek fixed-size `List` view return karta hai jo seedha original array par tika hota hai. `set` array mein likhta hai, jabki `add` aur `remove` `UnsupportedOperationException` throw karte hain. Agar resizable list chahiye toh `new ArrayList<>(Arrays.asList(arr))` use karein.
 :::
 
 :::qa
-for-each ke andar remove chalana kyun fail hota hai?
+for-each loop ke andar remove call karna kyun fail hota hai?
 ---
-For-each loop andar se `Iterator` use karta hai, aur woh check karta hai ki list uske apne `remove()` ke alawa kahin aur se toh nahi badli. `names.remove` chalane par list uski jaankari ke bina badalti hai, isliye agle step par `ConcurrentModificationException` aata hai. Sahi tareeka `Iterator` lekar `it.next()` ke turant baad `it.remove()` call karna hai (bina `next` ke ya lagatar do baar `remove` call karna bhi galat hai).
-:::
-
-:::qa
-ArrayList<String> mein angle brackets ka kya matlab hai?
----
-Yeh list ke element ka type tay karte hain taaki compiler galat type ka element `add` karne par compile time par hi rok de. Numbers ke liye `ArrayList<Integer>` wrapper class likhte hain kyunki lists bare `int` primitive nahi rakh saktin. Brackets hata dene par raw `ArrayList` banti hai jisse type check band ho jata hai—aisa kabhi mat karein. Erasure aur bounds generics chapter mein aayenge; yahan bas brackets mein element type likhna zaroori hai.
+For-each loop andar se `Iterator` use karta hai. `list.remove` iterator ke bahar se list ka structure badalta hai, jisse agle step par `ConcurrentModificationException` aata hai. `Iterator.remove()` ya `removeIf(...)` use karein.
 :::

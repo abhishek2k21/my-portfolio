@@ -2,54 +2,59 @@
 title: Abstract classes
 slug: abstract-classes
 section: java-core
-description: Abstract class aadha parent hai. Uspe new nahi hota. Har concrete child abstract method bharta hai.
+description: Abstract class par seedha new nahi hota. Ismein shared state aur logic hota hai aur concrete subclasses ko abstract methods implement karne padte hain.
 tags: [abstract, class, fare]
 template: concept
 ---
 
 ## Why it matters
 
-Pichhle chapter mein humne dekha ki caller ko sirf action dikhna chahiye, andar ke steps nahi—**abstract class** Java mein us rule ko enforce karne ka pehla tool hai.
+Agar base `Ticket` class seedha instantiate ho sake ya dummy `fare()` method `0` return kare, to `BusTicket` mein override bhoolne par silently `0` charge ho jayega. `Ticket` aur `fare()` ko `abstract` banane se yeh galti compile-time error ban jaati hai, jabki `line()` parent par share rehta hai.
 
-Socho agar ek base `Ticket` class bina fare ke ban sake, to bus aur metro pass dono galti se `0` print kar sakte hain aur counter kuch charge nahi karega. Har ticket ki receipt line (`name + fare`) common hai, par asli fare sirf child (`BusTicket` ya `MetroTicket`) ko pata hai. `Ticket` aur `fare()` ko `abstract` banane se koi `new Ticket(...)` nahi kar paata, aur har concrete child ko apna `fare()` likhna hi padta hai.
-
-Interview mein yahi split poocha jaata hai: parent pe shared state aur logic, aur ek abstract contract jise child fill kare.
-
-Asli job mein yeh yahan dikhega: sabhi ticket types ke liye ek shared receipt formatter, jahan har concrete class apna pricing rule deti hai.
+Asli job mein yeh yahan dikhega: template-method base classes (shared receipt/audit formatting ya retry loops) jahan har concrete subclass apna domain-specific step deta hai.
 
 ## Definition
 
-**Abstract class** ek aisi parent class hai jiska object aap seedha `new` se nahi bana sakte. Ismein fields, constructors, aur normal concrete methods ho sakte hain, aur saath hi **abstract methods**—bina body wali signatures jinhein har concrete child class ko implement karna zaroori hota hai.
-
-Chhota example: `Ticket bus = new BusTicket("Meera");` ke baad `bus.line()` `Meera 25` print karta hai, jabki `new Ticket("Meera")` compile hi nahi hota.
+**`abstract` class** ek aisi parent class hai jise aap `new` se seedha instantiate nahi kar sakte.
+- **Shared code:** Ismein fields, constructors (`super(...)` se call hone wale), aur concrete methods ho sakte hain.
+- **`abstract` methods:** Bina body ke declare hote hain (`abstract int fare();`), jinhein har concrete subclass ko implement karna padta hai.
+- **Partial hierarchy:** Jo subclass kisi `abstract` method ko unimplemented chhod de, use khud bhi `abstract` mark karna padta hai.
 
 ## How it works
 
-### Abstract type pe new nahi
+### 1. Abstract Type Par `new` Nahi, Parent Variable Haan
 
-Aap `abstract class Ticket` pe `new` nahi chala sakte, lekin `Ticket` type ka variable banakar use child object pe point kar sakte ho: `Ticket bus = new BusTicket("Meera");`. Polymorphism ki tarah aapka loop `Ticket` references pe `line()` call kar sakta hai bina yeh jaane ki woh bus hai ya metro.
+Aap `new Ticket("Meera")` call nahi kar sakte, lekin `Ticket bus = new BusTicket("Meera");` declare kar sakte ho. Callers `Ticket` references par loop karke `line()` call karte hain bina concrete subtype jaane.
 
-Ek class tab bhi `abstract` ho sakti hai jab uske har method ki body likhi ho (jaise `abstract class Gate` jismein concrete `label()` hai)—jab parent sirf ek category dikhaye aur uska direct object banana galat ho.
+**Zero abstract methods** wali class (jaise `abstract class Gate`) ko bhi `abstract` mark kiya ja sakta hai taaki adhoori category ka direct object na ban sake.
 
-### Chhed jo child bhare
+### 2. Constructors + Template Methods (`line()` -> `fare()`)
 
-`abstract int fare();` ke end mein semicolon hota hai, `{}` body nahi. Wahin `line()` concrete hai aur `name + " " + fare()` return karta hai. Jab `bus.line()` chalta hai, tab dynamic dispatch `BusTicket` ka `fare()` (`25`) call karta hai, aur `metro.line()` pe `MetroTicket` ka (`40`). Agar `fare()` ko parent pe concrete chhod kar `0` return kar diya jaata, to koi child bhool jaane par bhi code compile hokar `0` charge karta—`abstract` us galti ko compile error bana deta hai.
+`abstract` class mein constructors (`Ticket(String name)`) ho sakte hain jinhein subclasses `super(name)` se call karti hain. Concrete parent methods (`line()`) `abstract` methods (`fare()`) ko call kar sakte hain—runtime par dynamic dispatch child ka `fare()` chalata hai:
 
-Jo child saare inherited abstract methods implement na kare, use khud `abstract` mark karna padta hai. Aur haan—abstract class mein **constructor ho sakta hai** (`Ticket(String name)`), jise child classes `super(name)` se call karke shared fields set karti hain, bhale hi aap `new Ticket(...)` seedha na kar sakein. (Yahan example chhota rakhne ke liye `name` package-private hai; real code mein fields `private` rakho.)
+```text
+abstract class Ticket {
+    String name;
+    Ticket(String name) { this.name = name; }
+    abstract int fare();
+    String line() { return name + " " + fare(); } // fare() child par dispatch hota hai
+}
+```
 
-| | abstract class | concrete class |
+### 3. Abstract Class vs Concrete Class
+
+| | `abstract` class | Concrete class |
 | --- | --- | --- |
-| Kya hai | Parent jismein shared code aur optional abstract methods hon | Complete class jiska object `new` se ban sake |
-| Syntax | `abstract class Ticket` aur `abstract int fare();` | `class BusTicket extends Ticket` jo `fare()` likhe |
-| Kab use karo | Shared state/logic jahan ek step sirf child ko pata ho | Jiska object aap sach mein `new` se banate ho |
-| Speed ya memory | Abstract type ka khud koi direct instance nahi banta | Har `new` pe ek object allocate hota hai |
-| Common pitfall | `new Ticket(...)` likhna (compile nahi hota) | `abstract` ki jagah dummy `return 0;` likh dena |
+| Kya hai | Shared code + optional abstract holes wali base class | Complete class jise instantiate kar sakte hain |
+| Direct `new` | Compile error | Allowed |
+| Syntax | `abstract class Ticket`, `abstract int fare();` | `class BusTicket extends Ticket` |
+| Common pitfall | `abstract` ki jagah dummy `return 0;` likhna | Inherited `abstract` method implement karna bhoolna |
 
-Kaun sa chunoon? Shared fields, constructors, aur common logic `abstract` parent pe rakho, aur sirf child-specific behaviour ko `abstract` mark karo. (Agle chapter mein **interfaces** aayenge, jo bina constructors ya instance fields ke pure contracts hote hain.)
+Kaun sa chunein? Shared fields, constructors, aur template logic `abstract` parent mein rakho, aur sirf badalne wale step ko `abstract` mark karo.
 
 ## Example
 
-Do ticket types ek `line()` method share karti hain, jabki har ek apna `fare()` khud deta hai. Dhyaan dein ki `new Ticket(...)` kabhi call nahi hota. Dono output lines guess karo.
+Pehle, `Ticket` `name` aur `line()` share karta hai, jabki `BusTicket` aur `MetroTicket` apna `fare()` dete hain.
 
 ```java BusFare.java run
 public class BusFare {
@@ -104,9 +109,9 @@ Meera 25
 Rahul 40
 ```
 
-`bus` aur `metro` dono ka variable type `Ticket` hai. Jab `Ticket` par `line()` chalta hai, toh woh `name` (`super(name)` se set) padhta hai aur `fare()` call karta hai, jo `BusTicket.fare()` (`25`) ya `MetroTicket.fare()` (`40`) ko run karta hai. Koi bhi concrete child class jo `fare()` likhna bhool jaye, woh compile nahi hogi—aur seedhe `new Ticket("Meera")` call karne par bhi compiler error dega.
+- `bus.line()` `Ticket.line()` chalata hai, jo `fare()` ko `BusTicket` (`25`) ya `MetroTicket` (`40`) par dispatch karta hai.
 
-Ek `abstract` class bina kisi abstract method ke bhi ho sakti hai. `NorthOnly` ka output guess karo.
+Agle example mein bina kisi abstract method wali `abstract` class (`Gate`) bhi `new Gate(...)` ko block karti hai.
 
 ```java NorthOnly.java run
 public class NorthOnly {
@@ -142,45 +147,45 @@ class NorthGate extends Gate {
 north
 ```
 
-Bhale hi `Gate` mein `label()` poori tarah likha hua hai, class ko `abstract` mark karne se `new Gate("north")` compile nahi hota, isliye aapko `NorthGate` jaisi concrete subclass ka object banana padta hai. Jab har child ko ek missing step dena ho (jaise `fare()`), tab `abstract` method use karo; aur jab parent sirf ek general category ho jiska seedha object nahi banna chahiye, tab sirf class ko `abstract` rakho.
+- `Gate` mein sirf concrete methods hain, phir bhi `new Gate("north")` compile nahi hota—aapko `NorthGate` instantiate karna padta hai.
 
-Khud try karo. Maan lo aap `class WalkTicket extends Ticket` jodte ho aur `fare()` nahi likhte. Compiler kya kahega, aur agar walk ticket ka fare jaan-boojh kar `0` hai toh `new WalkTicket("Aman")` ko valid banane ke liye sabse chhota change kya hoga?
+### Khud try karo
+
+Agar aap `class WalkTicket extends Ticket` bina `fare()` implement kiye add karo, to compiler kya kahega, aur agar walk ticket ka fare jaan-boojh kar `0` hai to sabse chhota fix kya hoga?
 
 :::answer
-Compiler `WalkTicket` ko reject kar dega kyunki har concrete subclass ko inherited `abstract` methods implement karne padte hain. Sabse chhota fix yeh hai ki `super(name)` call karne wala constructor likho aur `int fare() { return 0; }` implement karo (yeh tabhi sahi hai jab walk ticket sach mein free ho; warna `WalkTicket` ko bhi `abstract` mark karo aur uspe `new` mat chalao).
+Compiler `WalkTicket` ko reject karega kyunki concrete subclass ko har inherited `abstract` method implement karna padta hai. `super(name)` call karne wala constructor aur `int fare() { return 0; }` add karo (ya agar instantiate nahi karna to `WalkTicket` ko `abstract` mark karo).
 :::
 
 ## Common mistakes
 
-- `abstract` class par seedhe `new` call karna—variable abstract type ka ho sakta hai, par object kisi concrete subclass ka hi hona chahiye.
-- Code compile karwane ke liye parent mein `fare()` ko dummy `return 0;` body de dena, jisse child ke override na karne par silently `0` charge ho jaye.
-- Concrete subclass mein inherited `abstract` method ko implement karna bhool jana.
-- Jab abstract parent mein zero-argument constructor na ho, tab subclass constructor mein `super(name)` likhna bhool jana.
-- Class ko `abstract` mark karke tests mein `NorthGate` ki jagah `new Gate(...)` chalane ki koshish karna.
-- `fare` ko `Ticket` ke field mein rakh kar `0` default chhod dena, jabki har subclass ko apna `fare()` method dena chahiye.
+- **`abstract` class par `new` call karna:** Compile nahi hota; kisi concrete subclass ko instantiate karo.
+- **Parent mein dummy `return 0;`:** Compile ho jaata hai, par subclass override bhoolne par silently `0` charge karta hai; `abstract` use karo.
+- **`super(...)` bhoolna:** Jab parent mein no-arg constructor na ho, tab subclasses ko `super(...)` call karna zaroori hai.
+- **Subclasses mein `abstract` methods chhodna:** Har concrete subclass ko saare inherited `abstract` methods implement karne padte hain.
 
 ## Summary
 
-- **Seedha `new` nahi:** `abstract` class ka object seedhe nahi banaya ja sakta; hamesha kisi concrete subclass ko instantiate karo.
-- **Abstract methods contract tay karte hain:** `abstract int fare();` har concrete child ko uski body likhne par majboor karta hai.
-- **Parent par shared code:** `line()` jaise concrete methods `fare()` jaise abstract methods ko call kar sakte hain, taaki child ki value shared logic mein aa sake.
-- **Constructors ab bhi chalte hain:** Subclasses abstract parent ke fields initialize karne ke liye `super(...)` call karti hain.
-- **Bina abstract method ke bhi abstract:** Sirf kisi general category ka seedha instance banne se rokne ke liye bhi class ko `abstract` rakha ja sakta hai.
+- `abstract` class ko `new` se instantiate nahi kar sakte, par variables ka type abstract ho sakta hai.
+- `abstract` methods bina body (`;`) ke ek contract dete hain jise har concrete subclass ko implement karna padta hai.
+- Concrete parent methods (`line()`) `abstract` methods (`fare()`) ko call kar sakte hain, jo runtime par child par dispatch hote hain.
+- `abstract` classes mein constructors ho sakte hain jinhein subclasses `super(...)` se call karke shared fields set karti hain.
+- Zero `abstract` methods wali class ko bhi sirf direct instantiation rokne ke liye `abstract` mark kiya ja sakta hai.
 
-Agle chapter mein aap `interface` ke zariye method contract ko fields aur inheritance se bilkul alag karna seekhoge—aur ek class ek se zyada interfaces implement kar sakti hai.
+Aage `Interfaces` method contracts ko class inheritance se bilkul alag karta hai—jisse ek class multiple interfaces implement kar sakti hai.
 
 ## Practice
 
-1. `Ticket bus = new BusTicket("Meera");` aur `Ticket metro = new MetroTicket("Rahul");` ke liye dono `line()` calls kya print karengi, aur fare ko `line()` ke andar hardcode kyun nahi kiya gaya?
+1. `Ticket bus = new BusTicket("Meera");` aur `Ticket metro = new MetroTicket("Rahul");` ke liye dono `line()` kya print karenge, aur `fare` `line()` mein hardcode kyun nahi hai?
 
 :::answer
-Yeh `Meera 25` aur `Rahul 40` print karengi. `line()` `Ticket` par ek baar likha hai aur `fare()` call karta hai, jo `BusTicket.fare()` (`25`) ya `MetroTicket.fare()` (`40`) ko chala deta hai. Fare ko `line()` mein hardcode isliye nahi kiya gaya kyunki har ticket ka pricing rule alag hai, aur `fare()` ko `abstract` rakhne se har concrete ticket ko apna fare dena hi padta hai.
+`Meera 25` aur `Rahul 40`. `line()` `fare()` call karta hai jo har subclass ke pricing rule par dispatch hota hai; `fare()` ko `abstract` rakhne se har concrete ticket ko apna fare dena padta hai.
 :::
 
-2. `Gate` `abstract` hai, jismein ek constructor aur concrete `label()` method hai, aur koi abstract method nahi hai. `new NorthGate("north").label()` kya print karega, aur `new Gate("north")` galat kyun hai?
+2. `Gate` `abstract` hai jismein constructor aur concrete `label()` hai, aur koi `abstract` method nahi hai. `new NorthGate("north").label()` kya print karega, aur `new Gate("north")` invalid kyun hai?
 
 :::answer
-`label()` `north` print karega kyunki `NorthGate` `super("north")` call karta hai aur `label()` inherit karta hai. `new Gate("north")` compile nahi hoga kyunki `Gate` `abstract` hai—bhale hi uske saare methods ki body likhi ho, `abstract` class ko seedhe instantiate nahi kiya ja sakta.
+`north`. `new Gate("north")` compile nahi hota kyunki `abstract` class kabhi seedhe instantiate nahi ho sakti, bhale hi uske saare methods ki body likhi ho.
 :::
 
 ## Interview Q&A
@@ -188,29 +193,23 @@ Yeh `Meera 25` aur `Rahul 40` print karengi. `line()` `Ticket` par ek baar likha
 :::qa
 Concrete parent method mein `0` return karne ke bajay `fare()` ko `abstract` kyun rakhein?
 ---
-Concrete `fare()` mein `return 0;` likhne par code compile ho jata hai aur agar koi subclass use override karna bhool jaye toh silently `0` charge hota rehta hai. `fare()` ko `abstract` banane se woh galti compile-time error ban jati hai, aur `Ticket.line()` ab bhi polymorphism ke zariye `BusTicket` aur `MetroTicket` ka asli `fare()` call kar sakta hai.
+Concrete `return 0;` tab silently `0` charge karta rahega jab koi subclass override karna bhool jaaye. `fare()` ko `abstract` karne se bhoola hua override compile-time error ban jaata hai.
 :::
 
 :::qa
-Kya aap `abstract` class par `new` call kar sakte ho?
+Agar `abstract` class par `new` nahi kar sakte to usmein constructor kyun hota hai?
 ---
-Nahi—`new Ticket("Meera")` compile nahi hoga. Lekin aap `Ticket` type ka variable banakar usmein concrete subclass ka object rakh sakte ho (`Ticket bus = new BusTicket("Meera");`). `abstract` class mein constructor ho sakta hai, jise subclasses `super(...)` se call karti hain.
+Subclasses `super(...)` ke zariye us constructor ko call karti hain taaki abstract parent par declared shared fields initialize ho sakein.
 :::
 
 :::qa
 Kya koi class bina kisi `abstract` method ke bhi `abstract` ho sakti hai?
 ---
-Haan. `Gate` mein sirf ek constructor aur concrete `label()` method hai, phir bhi `new Gate("north")` compile nahi hota. Aisa tab karte hain jab parent ek adhoori category ho jise sirf `NorthGate` jaisi concrete subclasses ke zariye hi banaya jana chahiye.
+Haan. Sirf concrete methods wali class ko `abstract` mark karne se callers general base class ko seedhe instantiate nahi kar paate aur unhein concrete subclasses use karni padti hain.
 :::
 
 :::qa
-Ek concrete subclass ko kya karna zaroori hota hai?
+Agar subclass saare inherited `abstract` methods implement na kare to kya hota hai?
 ---
-Use parent se inherit hue har `abstract` method ki body likhni padti hai aur `super(...)` ke zariye parent constructor call karna padta hai. Agar subclass kisi `abstract` method ko bina implement kiye chhod de, toh us subclass ko bhi `abstract` declare karna padta hai.
-:::
-
-:::qa
-Parent ka `line()` child ka `fare()` kaise jaanta hai?
----
-`line()` `fare()` ko call karta hai, aur Java runtime par asli object ki class (`BusTicket` ya `MetroTicket`) dekh kar uska `fare()` chalata hai. Teesra ticket type jodne par sirf ek nayi subclass likhni hogi jo `fare()` implement kare—`Ticket.line()` ya caller loops ko badalne ki zaroorat nahi padegi.
+Us subclass ko khud bhi `abstract` declare karna padta hai (aur uspe `new` nahi chal sakta), warna compiler error dega.
 :::

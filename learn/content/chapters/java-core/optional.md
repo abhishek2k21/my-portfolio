@@ -2,52 +2,53 @@
 title: Optional
 slug: optional
 section: java-core
-description: Optional mein value ho bhi sakti hai aur nahi bhi, aur khali case handle kiye bina value use nahi karte.
+description: Optional explicitly ek aisi value model karta hai jo present ya empty ho sakti hai, aur silent null returns ko safe unwrapping se replace karta hai.
 tags: [optional, null, orelse]
 template: concept
 ---
 
 ## Why it matters
 
-Pehle gayab naam ko `null` se dikhaya jata tha, aur jab agli line us par koi method call karti thi to program us jagah se door crash hota tha jahan value khoi thi. `Optional` is kami ko ek aise box ki tarah dikhata hai jise aapko safely kholna padta hai. Interviewer aksar poochta hai ki `get()` call karna buri aadat kyun hai aur `orElseGet()` tab tak intezaar kyun karta hai jab tak zaroorat na ho. Asli job mein agar kisi student ka naam missing ho, to program crash hone ke bajaye `"guest"` print hona chahiye.
+Missing record ke liye `null` return karne par callers null check bhool sakte hain aur baad mein `NullPointerException` se crash ho jaate hain. `Optional` callers ko call site par hi missing case explicitly handle karne par majboor karta hai.
+
+Asli job mein yeh yahan dikhega: repository `findById(...)` methods, config lookups, ya `findFirst()` jaise stream terminal calls.
 
 ## Definition
 
-`Optional<T>` ek aisa container hai jisme ya to ek non-null value hoti hai ya woh khali hota hai. Andar ki value use karne se pehle aapko khali case handle karna hota hai, jaise `orElse` ya `orElseGet` se. `Optional.of` `null` lene se turant mana karta hai, jabki `Optional.empty` missing value ko dikhata hai. Chhota example: `Optional.of("Meera").orElse("guest")` `"Meera"` deta hai, aur khali `Optional` `"guest"` deta hai.
+**`Optional<T>`** ek container hai jisme ya to ek non-null value hoti hai ya kuch nahi (`Optional.empty()`).
+- `Optional.of(val)` non-null value wrap karta hai aur `val` `null` hone par turant `NullPointerException` throw karta hai.
+- `Optional.ofNullable(val)` `val` wrap karta hai, ya `val` `null` hone par `Optional.empty()` return karta hai.
+- `orElse(...)`, `orElseGet(...)`, ya `orElseThrow(...)` se safely unwrap karein.
 
 ## How it works
 
-### Maujood aur gayab
+### 1. `orElse` vs. `orElseGet`
 
-`Optional.of("Meera")` mein `"Meera"` rakha hai, isliye `orElse("guest")` value dekh kar `"Meera"` return kar deta hai. Lekin dhyaan rahe ki `"guest"` argument ke roop mein `orElse` chalne se pehle hi ban jata hai—ek chhoti string ke liye yeh theek hai, par agar fallback koi database lookup ho to yeh bekaar ka kharch hai, jise `orElseGet` theek karta hai.
+`orElse(defaultVal)` `defaultVal` ko **eagerly** evaluate karta hai—tab bhi jab `Optional` mein pehle se value ho. `"guest"` jaise constant ke liye yeh theek hai, par database call ya object allocation ke liye wasteful hai.
 
-`Optional.empty()` mein kuch nahi hota, isliye `orElse("guest")` fallback return karta hai, aur `orElseGet(() -> "guest")` `Supplier` lambda ko sirf tabhi chalata hai jab box khali ho. Agar value pehle se maujood hai, to `orElseGet` lambda ko chhoota bhi nahi hai.
+`orElseGet(supplier)` **lazy** hai—`Supplier` lambda sirf tab chalta hai jab `Optional` empty ho:
 
-Khali `Optional` par `get()` call karne se `NoSuchElementException` throw hota hai, isliye humare examples mein `get()` use nahi hota. Agar aap `isPresent()` check karke `get()` likhte bhi ho, to aap wahi purana null check extra steps ke saath likh rahe ho. Jab fallback ek simple constant ho to `orElse` use karo, aur jab fallback banane mein koi kaam lagta ho to `orElseGet` lo.
+```text
+String name = opt.orElse("guest");                // saste constants ke liye theek
+String user = opt.orElseGet(() -> loadDefault()); // lazy: present hone par loadDefault() skip
+```
 
-### Optional kya nahi hai
+`Optional` par bina check kiye `.get()` kabhi call na karein—empty hone par yeh `NoSuchElementException` throw karta hai.
 
-`Optional` ko method ke return type ke liye banaya gaya hai ("shayad value mile ya na mile"), na ki class ke field ya method parameter ke liye. Agar koi field ya argument `Optional` type ka ho, to koi usme `null` bhi pass kar sakta hai, jisse missing dikhane ke do alag tareeke ban jaate hain. Isliye lookup se `Optional` return karo, use store mat karo aur na hi argument mein lo jab tak koi library majboor na kare.
-
-`Optional.of(null)` turant `NullPointerException` throw karta hai, jo achhi baat hai kyunki bug das line baad ke bajaye wahin pakda jata hai. Wahin `Optional.ofNullable(null)` `null` ko `Optional.empty()` mein badal deta hai, jo purane code se aane wale `null` ko handle karne ke liye sahi hai.
-
-`Optional<Optional<String>>` jaisi nesting mat banao—ise boundary par hi flatten kar do. Streams ka `findFirst()` bhi `Optional` return karta hai, aur wahan bhi yahi rule lagta hai ki khali case ko handle karo, bina soche `get()` mat chalao.
+### 2. Design Rules
 
 | | orElse | orElseGet | get |
 | --- | --- | --- | --- |
-| Kya hai | Fallback value | Fallback jo aap compute karo | Value, ya throw |
-| Syntax | `orElse("guest")` | `orElseGet(() -> "guest")` | `get()` |
-| Kab use karo | Sasta constant | Lookup jise aap skip kar sako | Naye code mein lagbhag kabhi nahi |
-| Speed ya memory | Argument pehle banta hai | Supplier sirf khali pe chalta hai | Khali pe throw |
-| Common pitfall | Mehnga fallback hamesha banana | Constant ke liye use karna jo pehle se hai | Khali pe call karna |
+| Kya karta hai | Value ya eager default deta hai | Value ya lazy supplier deta hai | Value deta hai ya throw karta hai |
+| Syntax | `opt.orElse("guest")` | `opt.orElseGet(() -> "guest")` | `opt.get()` |
+| Kab use karo | Saste constants | DB/API calls, object creation | Naye code mein avoid karein |
+| Common pitfall | `orElse` mein mehnge calls dena | Constants ko unnecessary wrap karna | `NoSuchElementException` throw karna |
 
-Jo shabd pehle se hai, woh `orElse` hai. Jo kaam skip ho sakta hai, woh `orElseGet` hai. Happy path se `get` hata do.
-
-Optional pe `map` value badalta hai agar maujood ho. Khali ho to khali rehta hai. `filter` maujood value ko empty bana sakta hai. Yeh wahi shabd hain jo streams ke hain, ek element pe. Sample ko sirf `orElse` aur `orElseGet` chahiye.
+`Optional` ko sirf **method return type** ke roop mein use karein, kabhi class field ya method parameter ke roop mein nahi (`null` `Optional` iska maqsad khatam kar deta hai).
 
 ## Example
 
-Yahan ek maujood naam aur ek khali `Optional` ek saath hain. Teeno output lines guess karein.
+Pehle `orElse` aur `orElseGet` ke saath ek present `Optional` aur ek empty `Optional` unwrap karein.
 
 ```java MissingName.java run
 import java.util.Optional;
@@ -71,9 +72,7 @@ guest
 guest
 ```
 
-Pehle `Optional` mein `"Meera"` maujood hai, isliye `orElse("guest")` fallback ko chhodkar `"Meera"` return karta hai. Doosra `Optional` khali hai, isliye `orElse("guest")` `"guest"` deta hai, aur teesri line par `orElseGet(() -> "guest")` box khali hone ki wajah se supplier ko chalata hai. Dhyaan dein ki hum kabhi `get()` call nahi karte, kyunki khali `Optional` par `get()` `NoSuchElementException` throw kar deta.
-
-Jab value pehle se maujood ho, toh `orElseGet` supplier ko call hi nahi karta.
+Agla, dekhein jab value present ho to `orElseGet` supplier ko skip kar deta hai.
 
 ```java PresentName.java run
 import java.util.Optional;
@@ -93,75 +92,67 @@ public class PresentName {
 Meera
 ```
 
-Kyunki `name` mein `"Meera"` hai, supplier lambda kabhi run nahi hota aur seedha `"Meera"` print hota hai.
+### Khud try karo
 
-Khud try karo: `Optional.empty().orElse("guest")` aur `Optional.of("Meera").orElse("guest")` mein se kaun `"guest"` print karega?
+`Optional.empty().orElse("guest")` aur `Optional.of("Meera").orElse("guest")` ko compare karein. Kaun sa `"guest"` print karega?
 
 :::answer
-`Optional.empty().orElse("guest")` `"guest"` print karega, jabki `Optional.of("Meera").orElse("guest")` `"Meera"` print karega. `orElse` pehle dekhta hai ki value maujood hai ya nahi, aur fallback sirf khali hone par hi use karta hai (`Optional.of(null)` toh `orElse` chalne se pehle hi throw kar dega).
+`Optional.empty().orElse("guest")` `"guest"` print karega, jabki `Optional.of("Meera").orElse("guest")` `"Meera"` print karega.
 :::
 
 ## Common mistakes
 
-- Khali `Optional` par `get()` call karke `NoSuchElementException` se program crash karana.
-- `orElse(...)` mein mehnga lookup pass karna, jo value maujood hone par bhi chal jaata hai.
-- `Optional` ko class field ya method parameter banana, jisse `null` aane par missing ke do alag states ban jaate hain.
-- Jahan value `null` ho sakti ho wahan `Optional.ofNullable(...)` ke bajaye `Optional.of(null)` call karna.
-- Jis method ka return type `Optional` ho usse `Optional.empty()` ke bajaye `null` return karna.
-- Ek single flat `Optional` ke bajaye `Optional<Optional<String>>` ki nesting banana.
+- **Bina check kiye `get()` call karna:** Empty `Optional` par `NoSuchElementException` throw hota hai; `orElse`, `orElseGet`, ya `orElseThrow` use karein.
+- **`orElse(...)` mein mehnga kaam pass karna:** Argument tab bhi evaluate hota hai jab value present ho; `orElseGet(...)` use karein.
+- **Fields ya parameters mein `Optional` use karna:** Isse `null` `Optional` reference aa sakta hai aur extra wrapper overhead badhta hai.
+- **`Optional.of(null)` call karna:** Turant `NullPointerException` throw hota hai; legacy nullable values ke liye `Optional.ofNullable(...)` use karein.
 
 ## Summary
 
-- **Explicit absence:** `Optional` ya toh value rakhta hai ya khali hota hai, jisse chhupe hue `null` bugs nahi aate.
-- **Optional.of:** Non-null value ko wrap karta hai aur `null` ko turant reject karta hai.
-- **orElse:** Value hone par use return karta hai, aur khali hone par `"guest"` jaisa constant fallback deta hai.
-- **orElseGet:** Fallback `Supplier` ko sirf tab chalata hai jab `Optional` khali ho.
-- **Raw get() se bachein:** Khali case handle kiye bina `get()` na chalayein; `orElse` ya `orElseGet` use karein.
+- `Optional<T>` explicitly ek aisi return value model karta hai jo present ya empty ho sakti hai.
+- `Optional.of(val)` `null` ko turant reject karta hai; `Optional.ofNullable(val)` `null` ko `Optional.empty()` mein badal deta hai.
+- `orElse(val)` apna fallback eagerly evaluate karta hai; isse sirf saste constants ke liye use karein.
+- `orElseGet(supplier)` apna fallback lazily evaluate karta hai, aur sirf empty hone par hi chalta hai.
+- Raw `get()` se bachein aur `Optional` ko field ya parameter type ke roop mein use na karein.
 
-Aage `LocalDate` aur `LocalTime` machine ki system clock par depend kiye bina `of(...)` se dates aur times banate hain.
+Aage `LocalDate` aur `LocalTime` `java.util.Date` ke mutability bugs ke bina dates aur times ko saaf tareeke se model karte hain.
 
 ## Practice
 
 1. `Optional.of("Meera").orElse("guest")` aur `Optional.empty().orElse("guest")` kya return karte hain?
 
 :::answer
-`"Meera"` aur `"guest"`. Pehle `Optional` mein value hai isliye fallback ignore ho jata hai, jabki doosra khali hai isliye `orElse` bina kisi exception ke `"guest"` return karta hai (khali box par `get()` ke ulta).
+`"Meera"` aur `"guest"`.
 :::
 
-2. Ek `Optional` khali hai aur aap `orElseGet` ko `() -> "guest"` dete hain. Kya supplier chalega, aur kya print hoga?
+2. Ek `Optional` empty hai aur aap `orElseGet` mein `() -> "guest"` pass karte hain. Kya supplier chalega, aur kya print hoga?
 
 :::answer
-Haan, supplier chalega aur `"guest"` print hoga. `orElseGet` supplier ko sirf tab skip karta hai jab value pehle se maujood ho; agar `Optional` mein `"Meera"` hota, toh lambda nahi chalta aur `"Meera"` return hota.
+Haan, supplier chalega aur `"guest"` print hoga.
 :::
 
 ## Interview Q&A
 
 :::qa
-Missing naam ke liye null ke bajaye Optional kyun return karein?
+null ke bajaye Optional kyun return karein?
 ---
-`null` return karne par caller null check bhool sakta hai aur lookup se door kahin `NullPointerException` aa sakta hai. `Optional` return type mein hi bata deta hai ki value missing ho sakti hai, jisse caller `orElse` ya `orElseGet` se khali case handle karta hai. Wahin `Optional.of(null)` anchahe `null` ko source par hi pakad leta hai.
+`null` return karne par callers null checks bhool sakte hain aur baad mein `NullPointerException` se fail ho jaate hain. `Optional` absence ko return type mein encode karta hai aur `orElse`, `orElseGet`, ya `orElseThrow` se safe unwrapping force karta hai.
 :::
 
 :::qa
 orElse aur orElseGet mein kya farak hai?
 ---
-`orElse(value)` pehle se evaluated value leta hai, isliye usmein likha expression tab bhi chalta hai jab `Optional` mein `"Meera"` maujood ho. `orElseGet(supplier)` ek `Supplier` lambda leta hai jo sirf tab chalta hai jab `Optional` khali ho. Saste constants ke liye `orElse` aur database lookup, file read, ya naye object banane ke liye `orElseGet` use karein.
+`orElse(value)` hamesha `value` ko evaluate karta hai, bhale hi `Optional` non-empty ho. `orElseGet(supplier)` `Supplier` lambda ko sirf tab invoke karta hai jab `Optional` empty ho, jisse bekaar kaam bachta hai.
 :::
 
 :::qa
-Khali Optional par get() call karne se exception kyun aati hai?
+Optional ko field ya method parameter ke roop mein kyun use nahi karna chahiye?
 ---
-`get()` ka matlab hai "mujhe pakka pata hai yahan value hai," isliye `Optional.empty()` par woh `NoSuchElementException` throw karta hai. `isPresent()` ke baad `get()` likhna purane manual null check ko hi dohrana hai, jabki `orElse`, `orElseGet`, ya `map` dono cases ko saaf handle karte hain.
+`Optional` ek return type ke roop mein design kiya gaya hai. Isse fields ya parameters mein use karne par callers `Optional` ke liye khud `null` pass kar sakte hain, jisse absence ke do roop aur wrapper overhead banta hai.
 :::
 
 :::qa
-Kya class field ya method parameter ka type Optional hona chahiye?
+Optional.of vs Optional.ofNullable kab use karein?
 ---
-Aam taur par nahi. `Optional` method ke return type ke liye bana hai; `Optional` type ka field ya parameter khud `null` ho sakta hai, jisse absence dikhane ke do tareeke ban jaate hain. Plain values store karein (ya purane code ke `null` ko boundary par `Optional.ofNullable` se wrap karein) aur lookup methods se `Optional` return karein.
-:::
-
-:::qa
-Optional.ofNullable kab use karna chahiye?
----
-Jab purana code missing value ke liye ab bhi `null` return karta ho aur aap boundary par `Optional` chahte hon—`ofNullable(null)` `Optional.empty()` deta hai, jabki `ofNullable("Meera")` `"Meera"` wrap karta hai. Jab `null` kisi bug ko dikhata ho tab `Optional.of` use karein.
+Jab `val` kabhi `null` nahi hona chahiye tab `Optional.of(val)` use karein (yeh `NullPointerException` ke saath fail-fast karta hai). Jab `val` legitimately `null` ho sakta ho (jaise legacy API return wrap karna) tab `Optional.ofNullable(val)` use karein.
 :::

@@ -2,54 +2,53 @@
 title: Records
 slug: records
 section: java-core
-description: Record ka state header mein hota hai. Fields construction ke baad fixed rehte hain. equals values compare karta hai.
+description: Java record ek immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.
 tags: [record, equals, tostring]
 template: concept
 ---
 
 ## Why it matters
 
-Jo class sirf naam aur marks rakhne ke liye ho, usme bhi aapko constructor, accessors, `equals`, `hashCode`, aur `toString` likhne padte hain—aur inmein se koi ek bhoolna bahut aasaan hai. Record yeh sab sirf ek header line se khud likh deta hai. Interview mein canonical constructor, accessor ke naam (`name()`, na ki `getName()`), aur yeh poochha jata hai ki record setters wala JavaBean kyun nahi hai. Asli job mein Meera aur 86 wali do cards wahi text print karti hain aur `equals` mein barabar aati hain.
+Standard classes mein DTOs, API responses, ya value objects likhne par baar-baar constructors, getters, `equals`, `hashCode`, aur `toString` likhne padte hain—aur kisi ek field ko bhoolne se subtle bugs aa jaate hain. `record` ek hi line se yeh sab sahi tareeke se generate kar deta hai.
+
+Asli job mein yeh yahan dikhega: API request/response DTOs, event payloads, composite map keys, aur immutable domain values.
 
 ## Definition
 
-`record` ek aisi class hai jiska poora state uske header ke components se banta hai, jiske fields banne ke baad fixed rehte hain, aur jiska `equals` values compare karta hai. Compiler iska constructor, har component ka accessor, `hashCode`, aur `toString` khud likhta hai, aur isme setters nahi hote.
-
-Chhota example: `new Card("Meera", 86)` par `name()` se `Meera` milta hai, print karne par `Card[name=Meera, marks=86]` aata hai, aur wahi values wale doosre card se `equals` `true` deta hai.
+**`record`** ek compact, immutable data class hai jiska state uske header mein declare hota hai: `record Card(String name, int marks) {}`.
+- `private final` fields, canonical constructor, `equals`, `hashCode`, aur `toString` apne aap generate karta hai.
+- Component-named accessors (`name()`, `marks()`) deta hai, `getName()` **nahi**.
+- Ismein **koi setters nahi** hote aur yeh kisi doosri class ko extend nahi kar sakta (implicitly `java.lang.Record` extend karta hai).
 
 ## How it works
 
-### Header kya deta hai
+### 1. Generated Members aur Value Equality
 
-`record Card(String name, int marks) {}` do components declare karta hai, aur `new Card("Meera", 86)` iska generated canonical constructor call karta hai. Dhyaan rahe ki accessor ka naam `name()` hai, `getName()` nahi, aur `toString()` ka format `Card[name=Meera, marks=86]` hota hai. Kyunki `equals` dono components ki value compare karta hai aur `hashCode` usse match karta hai, isliye ek `HashSet` do barabar cards mein se sirf ek ko rakhega.
+Kyunki `equals` aur `hashCode` sabhi header components ko value se compare karte hain, do alag `new Card("Meera", 86)` instances equal hote hain aur `HashSet` mein ek hi entry banate hain. Value comparison ke liye hamesha `.equals()` use karein (`==` ab bhi reference identity check karta hai).
 
-Record ke components `final` hote hain, isliye koi setter nahi hota—agar marks badalne hon to naya `Card` banana padta hai, bilkul `String` aur `LocalDate` ki tarah. Record mein extra methods ya validation ke liye compact constructor ho sakta hai, par is chapter ke programs header ko simple rakhte hain.
+```text
+record Card(String name, int marks) {}
+Card a = new Card("Meera", 86);
+a.name();       // "Meera" (getName() nahi)
+a.toString();   // "Card[name=Meera, marks=86]"
+```
 
-Record koi interface implement kar sakta hai, lekin kisi doosri class ko extend nahi kar sakta kyunki yeh pehle se `java.lang.Record` ko extend karta hai (bilkul `enum` ki tarah). Aage sealed-classes chapter mein aap dekhenge ki record ek permitted subtype bhi ban sakta hai.
+Agar state badalni ho, to fields mutate karne ke bajaye naya `Card` banayein. Records interfaces implement kar sakte hain, `static` fields/methods rakh sakte hain, aur validation ke liye compact constructor use kar sakte hain.
 
-### JavaBean nahi
+### 2. Record vs. Class vs. JavaBean
 
-Ek traditional JavaBean mein no-arg constructor, `get`/`set` methods, aur mutable fields hote hain. Record mein na setters hote hain aur na no-arg constructor (jab tak aap extra constructor na likhein jo canonical constructor ko call kare). Agar koi framework setters maangta hai to normal class likho; agar aapko immutable data carrier chahiye jise list mein rakhna, compare karna, aur print karna hai, to record use karo.
-
-Kyunki `equals` object ki identity ke bajaye component values compare karta hai, alag-alag banaye gaye do `new Card("Meera", 86)` equal hote hain, jabki `70` marks wala card `86` marks wale card ke equal nahi hota. Wahin `==` ab bhi reference identity check karta hai aur do alag objects par `false` deta hai, isliye values ke liye hamesha `equals` use karo.
-
-Record phir bhi ek class hai: yeh `ArrayList` mein ja sakta hai, `var` ke saath use ho sakta hai, aur isme static fields ho sakte hain. Bas aap header ke bahar extra mutable instance fields nahi jod sakte, kyunki header hi iska poora state hai.
-
-| | record | class jo aap likho | JavaBean |
+| | Record | Standard Class | JavaBean |
 | --- | --- | --- | --- |
-| Kya hai | Header se carrier | Type jo aap bharo | Mutable property bag |
-| Syntax | `record Card(String name, int marks)` | fields, constructor, equals | get aur set, aksar no-arg constructor |
-| Kab use karo | Naam aur marks jo compare aur print karo | Behaviour, mutable fields | Framework jo setters maange |
-| Speed ya memory | Final components, ek object | Jo aap allocate karo | Aksar zyada mutable state |
-| Common pitfall | getName ya setter dhoondhna | hashCode bhoolna | Use karna jab data na badle |
+| Kya hai | Immutable data carrier | General-purpose class | Mutable property bag |
+| Syntax | `record Card(String name, int marks)` | Explicit fields & methods | No-arg constructor + `get`/`set` |
+| Kab use karo | DTOs, events, map keys | Rich behavior ya mutable state | Setters maangne wale frameworks |
+| Common pitfall | `getName()` ya setters dhoondhna | `hashCode()` bhoolna | `Map`/`Set` mein keys mutate karna |
 
-Kaun sa chunoon? Jo data aap banao aur edit na karo, woh record hai. Behaviour aur chhupe mutable fields class rehte hain. Setter wali API bean rehti hai. Record ko bean mat banao.
-
-Printed form header ke component names use karta hai. `marks` ka naam badlo to `toString` badalta hai. Jo test string ko band kare, woh header ke saath chale. `equals` bhi usi header ke saath chalta hai.
+Kaun sa chunein? Immutable data carriers ke liye `record` use karein; mutable state, inheritance, ya framework-mandated setters ke liye regular `class` use karein.
 
 ## Example
 
-Pehle do barabar `Card` records ko compare karte hain, aur phir do aise cards ko jinke `marks` alag hain. Output lines guess karein.
+Pehle do identical `Card` records par `name()`, `toString()`, aur value-based `equals` dekhein.
 
 ```java CardRecord.java run
 public class CardRecord {
@@ -74,6 +73,8 @@ Card[name=Meera, marks=86]
 true
 ```
 
+Agla, alag `marks` wale do `Card` records compare karein.
+
 ```java CardMatch.java run
 public class CardMatch {
     public static void main(String[] args) {
@@ -95,45 +96,43 @@ false
 86
 ```
 
-Dhyaan dein ki `a.name()` generated accessor hai, `toString()` header order mein `Card[name=Meera, marks=86]` print karta hai, aur `a.equals(b)` tab `true` deta hai jab dono components match karein aur `marks` alag hone par `false` deta hai. `a.marks()` `86` hi rehta hai kyunki records mein `a` ko badalne ke liye koi setter nahi hota.
+### Khud try karo
 
-Khud try karo: do alag `new Card("Meera", 86)` objects ke liye `equals` kya return karega, aur `toString` kaisa dikhega?
+Do alag `new Card("Meera", 86)` instances ke liye `equals` kya return karega, aur `toString` kya banayega?
 
 :::answer
-`equals` `true` return karega aur `toString` `Card[name=Meera, marks=86]` banayega. Bhale hi dono objects alag allocations hain (isliye `==` `false` hoga), unke component values match karte hain (accessor `name()` hai, `getName()` nahi). `70` marks wala card equal nahi hoga.
+`equals` `true` return karega aur `toString` `Card[name=Meera, marks=86]` banayega.
 :::
 
 ## Common mistakes
 
-- Record par generated `name()` accessor ke bajaye `getName()` call karna.
-- Record par setter dhoondhna—values badalne par naya record instance banayein.
-- Same values wale do records ko compare karne ke liye `equals` ke bajaye `==` use karna.
-- Yeh bhool jaana ki `marks` (ya koi bhi component) alag hone par `equals` `false` return karta hai.
-- Record body ke andar mutable instance field jodne ki koshish karna—poora instance state header mein hi rehta hai.
-- Jab kisi framework ko `setMarks` chahiye ho tab record ko mutable JavaBean ki tarah treat karna.
+- **`getName()` call karna:** Record accessors component naam (`name()`, `marks()`) se match karte hain, bina `get` prefix ke.
+- **`equals` ke bajaye `==` use karna:** Do alag `new Card(...)` allocations ke references alag hote hain (`==` `false` hota hai) bhale hi values match karein.
+- **Mutable instance fields jodna:** Records header ke bahar non-static fields declare nahi kar sakte.
+- **Kisi class ko extend karna:** Har record pehle se `java.lang.Record` extend karta hai aur sirf interfaces implement kar sakta hai.
 
 ## Summary
 
-- **Header state:** `record Card(String name, int marks)` record ka poora state declare karta hai.
-- **Accessors:** Components `name()` aur `marks()` se padhe jaate hain, `getName()` ya `getMarks()` se nahi.
-- **Generated text:** `toString()` `Card[name=Meera, marks=86]` format mein print hota hai.
-- **Value equality:** Sabhi components match karne par `equals` `true` deta hai (`86` vs. `70` `false` deta hai).
-- **Immutability:** Construction ke baad fields `final` rehte hain; naye marks ke liye naya `Card` banana padta hai.
+- `record` apne header (`record Card(String name, int marks) {}`) mein immutable state declare karta hai.
+- Compiler `private final` fields, canonical constructor, `equals`, `hashCode`, aur `toString` generate karta hai.
+- Accessors components ke naam par hote hain (`name()`, `marks()`), bina `get` prefix aur bina setters ke.
+- `equals` sabhi components ko value se compare karta hai; `toString()` `Card[name=Meera, marks=86]` format mein print karta hai.
+- Records interfaces implement kar sakte hain aur `sealed` subtypes ban sakte hain, par doosri class extend nahi kar sakte.
 
-Aage switch expressions classic fall-through bugs ke bina ek single value saaf tareeke se return karte hain.
+Aage `Switch expressions` dikhayega ki bina fall-through bugs ke multi-branch logic se values kaise return karein.
 
 ## Practice
 
-1. Aap `new Card("Meera", 86)` banakar `name()` print karte hain, phir card khud print karte hain, aur phir wahi values wale doosre `new Card("Meera", 86)` se `equals` print karte hain. Teeno output lines kya hongi?
+1. Aap `new Card("Meera", 86)` banate hain, `name()` print karte hain, card khud print karte hain, aur doosre `new Card("Meera", 86)` se `equals` print karte hain. Teeno output lines kya hongi?
 
 :::answer
-`Meera`, `Card[name=Meera, marks=86]`, aur `true`. Record header se `name()`, `toString()`, aur value-based `equals` generate karta hai, isliye matching values wali do alag allocations equal aati hain (jabki `==` `false` hota).
+`Meera`, `Card[name=Meera, marks=86]`, aur `true`.
 :::
 
 2. Ek card `"Meera"` `86` hai aur doosra `"Meera"` `70` hai. `equals` kya print karega, aur pehle card par `marks()` kya print karega?
 
 :::answer
-`false`, aur phir `86`. Naam match karne ke baad bhi marks alag hain, isliye `equals` `false` deta hai. Pehle card par `marks()` ab bhi `86` return karta hai kyunki records immutable hote hain.
+`false`, phir `86`.
 :::
 
 ## Interview Q&A
@@ -141,29 +140,23 @@ Aage switch expressions classic fall-through bugs ke bina ek single value saaf t
 :::qa
 Compiler record ke liye kya generate karta hai?
 ---
-Header se compiler har component ke liye ek `private final` field, ek canonical constructor, har component ke naam ka accessor (`name()`, `marks()`), aur `equals`, `hashCode`, tatha `toString` (`Card[name=Meera, marks=86]` format mein) generate karta hai. Kyunki `hashCode` `equals` se match karta hai, `HashSet` do equal `Card` instances ko ek mein collapse kar deta hai.
+Yeh har header component ke liye `private final` fields, ek canonical constructor, component-named accessors (`name()`, `marks()`), aur value-based `equals`, `hashCode`, tatha `toString` generate karta hai.
 :::
 
 :::qa
-Record mein setName method kyun nahi hota?
+Record mein setters kyun nahi hote?
 ---
-Sabhi record components `final` hote hain kyunki record `String` ya `LocalDate` ki tarah ek immutable value ko dikhata hai. Setter hone par agar koi record `HashSet` ya `HashMap` ke bucket mein rehkar apna `hashCode` badal le, toh hash contract toot jayega. Agar aapko mutable fields chahiye toh normal class likhein.
+Records immutable data values ko dikhate hain. Components ko `final` rakhne se thread-safe sharing milti hai aur `Map` keys ya `Set` elements ke roop mein `hashCode` stability bani rehti hai.
 :::
 
 :::qa
 Record JavaBean se kaise alag hai?
 ---
-JavaBean aam taur par ek mutable class hoti hai jisme no-arg constructor aur `get`/`set` methods hote hain, jabki record mein immutable components, component-named accessors (`name()`, `marks()`), koi setters nahi, aur default no-arg constructor nahi hota. Jo frameworks setters se properties inject karte hain unhe bean chahiye, jabki sort, compare, aur print karne wale data carriers ke liye record sahi hai.
-:::
-
-:::qa
-Record par equals kya compare karta hai?
----
-Yeh header order mein har component ko value se compare karta hai. Do alag `new Card("Meera", 86)` objects `equals` hote hain, jabki `70` aur `86` nahi hote; wahin `==` ab bhi object identity check karta hai aur alag allocations par `false` deta hai.
+JavaBean mutable hota hai aur usmein no-arg constructor tatha `get`/`set` methods hote hain. Record immutable hota hai, jisme component-named accessors, koi setters nahi, aur ek canonical constructor hota hai.
 :::
 
 :::qa
 Kya record kisi doosri class ko extend kar sakta hai?
 ---
-Nahi, kyunki har record apne aap `java.lang.Record` ko extend karta hai (bilkul jaise `enum` `java.lang.Enum` ko extend karta hai). Lekin record interfaces implement kar sakta hai, `static` members rakh sakta hai, aur validation ke liye compact constructor likh sakta hai—aur aage aap dekhenge ki record `sealed` interface ka permitted subtype bhi ban sakta hai.
+Nahi, kyunki har record implicitly `java.lang.Record` ko extend karta hai. Lekin yeh interfaces implement kar sakta hai aur `sealed` interface ka permitted subtype ban sakta hai.
 :::

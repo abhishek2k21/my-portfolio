@@ -2,54 +2,53 @@
 title: Records
 slug: records
 section: java-core
-description: A record keeps its state in the header. The fields are fixed after construction. equals compares the values.
+description: A Java record is an immutable data carrier that generates its constructor, accessors, equals, hashCode, and toString from a single header.
 tags: [record, equals, tostring]
 template: concept
 ---
 
 ## Why it matters
 
-Even a simple class that only holds a name and marks still needs a constructor, accessors, `equals`, `hashCode`, and `toString`, and it is easy to forget one of them. A `record` generates all of those automatically from a single header line. Interviewers often ask about the canonical constructor, accessor naming (`name()` instead of `getName()`), and why a record is not a mutable JavaBean with setters. Where you'll see this in a real job: two `Card` records for `"Meera"` with `86` marks print the same text and compare equal without extra boilerplate.
+Writing DTOs, API responses, or value objects as standard classes requires repetitive constructors, getters, `equals`, `hashCode`, and `toString`—and forgetting one field in `equals` or `hashCode` introduces subtle bugs. A `record` generates all of them accurately from one line.
+
+Where you'll see this in a real job: API request/response DTOs, event payloads, composite map keys, and immutable domain values.
 
 ## Definition
 
-A `record` is a compact class whose state is declared by the components in its header, with fields that stay fixed after construction and an `equals` method that compares values. The compiler automatically generates the constructor, an accessor for each component, `hashCode`, and `toString`, with no setters.
-
-Tiny example: `new Card("Meera", 86)` returns `"Meera"` from `name()`, prints `Card[name=Meera, marks=86]`, and returns `true` when compared with `equals` to another card with the same values.
+A **`record`** is a compact, immutable data class whose state is declared in its header: `record Card(String name, int marks) {}`.
+- Generates `private final` fields, a canonical constructor, `equals`, `hashCode`, and `toString`.
+- Generates component-named accessors (`name()`, `marks()`), **not** `getName()`.
+- Has **no setters** and cannot extend another class (it implicitly extends `java.lang.Record`).
 
 ## How it works
 
-### What the header buys
+### 1. Generated Members & Value Equality
 
-Declaring `record Card(String name, int marks) {}` defines two components, and `new Card("Meera", 86)` calls the generated canonical constructor. Notice that the accessor is `name()`, not `getName()`, and `toString()` formats it cleanly as `Card[name=Meera, marks=86]`. Because `equals` compares all components by value and `hashCode` agrees with `equals`, a `HashSet` will treat two `new Card("Meera", 86)` instances as equal and keep only one.
+Because `equals` and `hashCode` compare all header components by value, two separate `new Card("Meera", 86)` instances are equal and collapse into one entry in a `HashSet`. Always use `.equals()` for value comparison (`==` still checks reference identity).
 
-All components in a record are `final`, so there are no setters—if marks change, you build a new `Card`, much like `String` or `LocalDate` return new values instead of mutating old ones. A record can still define extra methods or a compact constructor for validation, though our examples keep the header simple.
+```text
+record Card(String name, int marks) {}
+Card a = new Card("Meera", 86);
+a.name();       // "Meera" (not getName())
+a.toString();   // "Card[name=Meera, marks=86]"
+```
 
-A record can implement interfaces, but it cannot extend another class because it already extends `java.lang.Record` (just like an `enum` already extends `Enum`). Later, in the sealed-classes chapter, you will see how a record can also be a permitted subtype.
+If state needs to change, construct a new `Card` rather than mutating fields. Records can implement interfaces, declare `static` fields/methods, and use a compact constructor for validation.
 
-### Not a JavaBean
+### 2. Record vs. Class vs. JavaBean
 
-A traditional JavaBean has a no-argument constructor, `get` and `set` methods, and mutable fields. A record has no setters and no no-arg constructor unless you add extra constructors (which must delegate to the canonical one). If a framework requires setters, use a regular class; if you need an immutable data carrier to put in a list, compare, and print, use a record instead of fighting the type with setters.
-
-Because `equals` compares component values rather than object identity, two separate `new Card("Meera", 86)` objects are equal, whereas `Meera` with `70` is not equal to `Meera` with `86`. Meanwhile, `==` still checks reference identity and returns `false` for two separate allocations, so always use `equals` for value comparison.
-
-A record is still a class: it can sit inside an `ArrayList`, work with `var`, and declare static fields. However, it cannot declare extra mutable instance fields outside the header, because the header is the entire state.
-
-| | record | class you write | JavaBean |
+| | Record | Standard Class | JavaBean |
 | --- | --- | --- | --- |
-| What it is | A carrier from a header | A type you fill in | A mutable property bag |
-| Syntax | `record Card(String name, int marks)` | fields, constructor, equals | get and set, often a no-arg constructor |
-| When to use | Name and marks you compare and print | Behaviour, mutable fields | A framework that demands setters |
-| Performance or memory | Final components, one object | Whatever you allocate | Often more mutable state |
-| Common pitfall | Looking for getName or a setter | Forgetting hashCode | Using it when the data should not change |
+| What it is | Immutable data carrier | General-purpose class | Mutable property bag |
+| Syntax | `record Card(String name, int marks)` | Explicit fields & methods | No-arg constructor + `get`/`set` |
+| When to use | DTOs, events, map keys | Rich behavior or mutable state | Frameworks requiring setters |
+| Common pitfall | Looking for `getName()` or setters | Forgetting `hashCode()` | Mutating keys in a `Map`/`Set` |
 
-Which one should you pick? Data you build and do not edit is a record. Behaviour and hidden mutable fields stay a class. An API shaped around setters stays a bean. Do not turn a record into a bean.
-
-The printed form uses the component names from the header. Rename `marks` and `toString` changes. A test that locks the string must move with the header. `equals` moves with that header too.
+Which one should you pick? Use a `record` for immutable data carriers; use a regular `class` when you need mutable state, inheritance, or framework-mandated setters.
 
 ## Example
 
-First, compare two equal `Card` records, and then two that differ by `marks`. Guess the output lines.
+First, inspect `name()`, `toString()`, and value-based `equals` on two identical `Card` records.
 
 ```java CardRecord.java run
 public class CardRecord {
@@ -74,6 +73,8 @@ Card[name=Meera, marks=86]
 true
 ```
 
+Next, compare two `Card` records with different `marks`.
+
 ```java CardMatch.java run
 public class CardMatch {
     public static void main(String[] args) {
@@ -95,45 +96,43 @@ false
 86
 ```
 
-Notice that `a.name()` is the generated accessor, `toString()` prints `Card[name=Meera, marks=86]` in header order, and `a.equals(b)` returns `true` when both components match and `false` when `marks` differ. `a.marks()` remains `86` because records have no setters to mutate `a`.
+### Try it yourself
 
-Try it yourself: given two separate `new Card("Meera", 86)` instances, what does `equals` return, and what does `toString` look like?
+Given two separate `new Card("Meera", 86)` instances, what does `equals` return, and what does `toString` produce?
 
 :::answer
-`equals` returns `true` and `toString` produces `Card[name=Meera, marks=86]`. Even though the two instances are separate allocations (so `==` would be `false`), their component values match (`name()` is used rather than `getName()`). A card with `70` marks would not be equal.
+`equals` returns `true` and `toString` produces `Card[name=Meera, marks=86]`.
 :::
 
 ## Common mistakes
 
-- Calling `getName()` on a record instead of the generated `name()` accessor.
-- Looking for a setter on a record—create a new record instance when values change.
-- Using `==` instead of `equals` to compare two records with the same values.
-- Forgetting that differing `marks` (or any component) makes `equals` return `false`.
-- Trying to declare a mutable instance field inside the record body—all instance state belongs in the header.
-- Treating a record like a mutable JavaBean when a framework requires `setMarks`.
+- **Calling `getName()`:** Record accessors match the component name (`name()`, `marks()`), without a `get` prefix.
+- **Using `==` instead of `equals`:** Two separate `new Card(...)` allocations have different references (`==` is `false`) even when their values match.
+- **Adding mutable instance fields:** Records cannot declare non-static fields outside the header.
+- **Extending a class:** A record already extends `java.lang.Record` and can only implement interfaces.
 
 ## Summary
 
-- **Header state:** `record Card(String name, int marks)` declares the record's entire state.
-- **Accessors:** Components are read via `name()` and `marks()`, not `getName()` or `getMarks()`.
-- **Generated text:** `toString()` formats as `Card[name=Meera, marks=86]`.
-- **Value equality:** `equals` returns `true` when all components match (`86` vs. `70` returns `false`).
-- **Immutability:** Fields are `final` after construction; updated marks require a new `Card`.
+- A `record` declares immutable state in its header (`record Card(String name, int marks) {}`).
+- The compiler generates `private final` fields, canonical constructor, `equals`, `hashCode`, and `toString`.
+- Accessors are named after components (`name()`, `marks()`), with no `get` prefix and no setters.
+- `equals` compares all components by value; `toString()` formats as `Card[name=Meera, marks=86]`.
+- Records can implement interfaces and be `sealed` subtypes, but cannot extend another class.
 
-Next, switch expressions can return a single value cleanly without classic fall-through bugs.
+Next, `Switch expressions` shows how to return values cleanly from multi-branch logic without fall-through bugs.
 
 ## Practice
 
-1. You create `new Card("Meera", 86)`, print `name()`, print the card itself, and print `equals` against a second `new Card("Meera", 86)`. What are the three output lines?
+1. You create `new Card("Meera", 86)`, print `name()`, print the card itself, and print `equals` against another `new Card("Meera", 86)`. What are the three output lines?
 
 :::answer
-`Meera`, `Card[name=Meera, marks=86]`, and `true`. The record generates `name()`, `toString()`, and value-based `equals` from the header, so two separate allocations with matching values compare equal (whereas `==` would be `false`).
+`Meera`, `Card[name=Meera, marks=86]`, and `true`.
 :::
 
 2. One card is `"Meera"` with `86` and the other is `"Meera"` with `70`. What does `equals` print, and what does `marks()` print on the first card?
 
 :::answer
-`false`, then `86`. Even though the names match, the marks differ, so `equals` returns `false`. `marks()` on the first card still returns `86` because records are immutable.
+`false`, then `86`.
 :::
 
 ## Interview Q&A
@@ -141,29 +140,23 @@ Next, switch expressions can return a single value cleanly without classic fall-
 :::qa
 What does the compiler generate for a record?
 ---
-From the header, the compiler generates a `private final` field for each component, a canonical constructor, an accessor named after each component (`name()`, `marks()`), and `equals`, `hashCode`, and `toString` (formatting as `Card[name=Meera, marks=86]`). Because `hashCode` agrees with `equals`, a `HashSet` collapses two equal `Card` instances into one.
+It generates `private final` fields for each header component, a canonical constructor, component-named accessors (`name()`, `marks()`), and value-based `equals`, `hashCode`, and `toString`.
 :::
 
 :::qa
-Why does a record have no setName method?
+Why does a record have no setters?
 ---
-All record components are `final` because a record represents an immutable value—just like `String` or `LocalDate`. Allowing a setter would also break `HashSet` and `HashMap` contracts if a record mutated its own `hashCode` while stored in a bucket. If you need mutable fields, use a regular class instead of forcing setters onto a record.
+Records represent immutable data values. Keeping components `final` guarantees thread-safe sharing and preserves `hashCode` stability when records are used as `Map` keys or `Set` elements.
 :::
 
 :::qa
 How is a record different from a JavaBean?
 ---
-A JavaBean is typically a mutable class with a no-argument constructor and `get`/`set` methods, whereas a record has immutable components, component-named accessors (`name()`, `marks()`), no setters, and no default no-arg constructor. Frameworks that inject properties via setters expect a bean, while data carriers you sort, compare, and print fit a record.
-:::
-
-:::qa
-What does equals compare on a record?
----
-It compares every component in header order by value (`Objects.equals` for references, value equality for primitives). Two separate `new Card("Meera", 86)` objects are `equals`, while `70` and `86` are not; meanwhile, `==` still checks object identity and returns `false` for separate allocations.
+A JavaBean is mutable with a no-arg constructor and `get`/`set` methods. A record is immutable with component-named accessors, no setters, and a canonical constructor.
 :::
 
 :::qa
 Can a record extend another class?
 ---
-No, because every record implicitly extends `java.lang.Record` (just as every `enum` extends `java.lang.Enum`). However, a record can implement interfaces, declare `static` members, and include a compact constructor for validation—and as you will see next, a record can be a permitted subtype of a `sealed` interface.
+No, because every record implicitly extends `java.lang.Record`. However, a record can implement interfaces and serve as a permitted subtype of a `sealed` interface.
 :::

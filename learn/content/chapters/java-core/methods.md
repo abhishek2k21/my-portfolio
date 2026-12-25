@@ -2,71 +2,50 @@
 title: Methods
 slug: methods
 section: java-core
-description: Method ek naam wala block hai. Parameters aur return hote hain, aur Java value ki copy bhejti hai.
+description: Method parameters aur optional return value ke saath ek named reusable block hai, aur Java strictly pass-by-value hai.
 tags: [methods, overloading, pass-by-value]
 template: concept
 ---
 
 ## Why it matters
 
-Fee ka formula teen alag jagah copy karne se woh dheere-dheere alag ho jaata hai—ek jagah bus fee judti hai aur do jagah bhool jaati hai, jisse receipt counter se match nahi karti. Is logic ko ek naam wale **method** mein rakhne se fix sirf ek baar karna padta hai.
+Fee ya discount formula ko teen jagah copy-paste karne par drift pakka hai—ek jagah update hoga aur baaki do galat bill banayenge. Logic ko ek **method** mein rakhne se aap ek baar fix karke har jagah reuse kar sakte ho.
 
-Interview mein `void` kya return karta hai, method overloading compile time pe kaise choose hoti hai, aur Java **strictly pass-by-value** kyun hai (yani parameter ko reassign karne se caller ka variable kyun nahi badalta)—yeh sab poocha jaata hai.
-
-Asli job mein yeh yahan dikhega: ek hi pricing ya validation method jise kai screens call karti hain, na ki teen copy-paste kiye hue formulas.
+Asli job mein yeh yahan dikhega: pricing/validation helpers, clean overloaded APIs, aur interviews mein Java ka **pass-by-value** behavior samjhana.
 
 ## Definition
 
-**Method** code ka ek naam wala reusable block hai jo **parameters** (inputs) le sakta hai aur chaho to caller ko ek value **return** kar sakta hai. `void` method sirf koi kaam (jaise print) karta hai aur koi value wapas nahi bhejta.
-
-Chhota example: `share(200, 3)` `66` calculate karke caller ko return karta hai, jise caller print ya store kar sakta hai.
+**Method** ek named, reusable code block hai jo **parameters** leta hai aur `return` se optional result wapas bhejta hai.
+- `void` method ek action karta hai aur kuch return nahi karta.
+- Method ka **signature** uska naam aur order mein parameter types hote hain (return type included nahi).
 
 ## How it works
 
-### Signature
+### 1. Signature aur Method Overloading
 
-Method ka **signature** uske naam aur parameters ke types (order mein) se banta hai: `share(int, int)` aur `share(int)` alag signatures hain. Return type signature ka hissa **nahi** hota, isliye sirf return type badal kar do same methods likhne par code compile nahi hota.
-
-Is chapter ke saare helper methods pe `static` laga hai (`main` ki tarah) taaki aap unhein bina objects banaye seedha `main` se call kar sako (`static` hum aage detail mein padhenge).
-
-Jab aap `share(200, 3)` call karte ho, to Java `200` ko `rupees` mein aur `3` ko `people` mein copy karta hai—yeh parameters sirf method chalne tak zinda rehte hain. `return` value wapas bhej kar turant method khatam karta hai. `void` method kuch return nahi karta, isliye `int x = announce(66);` compile nahi hoga.
-
-### Overloading
-
-**Method overloading** ka matlab hai ek hi naam ke do ya zyada methods banana jinki **parameter lists alag** hon (jaise `fee(int)` aur `fee(int, int)`). Compiler arguments dekh kar **compile time** pe hi sahi method choose kar leta hai.
-
-`fee(tuition, true)` jaisa confusing boolean flag pass karne ki jagah do saaf overloaded methods banana behtar hai. Yaad rakho: sirf return type badalna overloading *nahi* hai, aur child class mein parent ke *same* signature wale method ko replace karna **overriding** (Polymorphism chapter) kehlata hai, overloading nahi.
+Same naam aur **alag parameter lists** wale do methods (jaise `fee(int)` aur `fee(int, int)`) **overloaded** hote hain—compiler compile time par sahi method chunta hai. Sirf return type badalne par code compile nahi hota kyunki call site ek jaisi dikhti hai.
 
 | | Overloading | Overriding |
 | --- | --- | --- |
-| Kya hai | Ek naam, alag parameter lists | Child method jo parent ki same signature replace kare |
-| Syntax | `fee(int)` aur `fee(int, int)` | Polymorphism wale chapter mein aayega |
-| Kab use karo | Ek hi kaam ko alag inputs se call karne | Jab child class ko parent ka behaviour badalna ho |
-| Speed ya memory | Compile time pe arguments se choose hota hai | Runtime pe actual object se choose hota hai |
-| Common pitfall | Sirf return type badalna compile nahi hota | Parameter types badalne se override nahi, overload banta hai |
+| Kya hai | Same naam, alag parameter lists | Subclass parent ke same signature ko replace karta hai |
+| Kab resolve hota | Compile time | Runtime (object type se) |
+| Common pitfall | Sirf return type badalne par compile error | Parameter types badalne par override ke bajaye overload banna |
 
-Kaun sa chunoon? Jab tak aap inheritance nahi padhte, tab tak sirf **overloading** use hoti hai—alag signatures tab banao jab inputs sach mein alag hon.
+### 2. Pass-by-Value (Primitives vs References)
 
-### Pass by value
+Java **hamesha pass-by-value** hai—woh hamesha ek copy bhejta hai:
 
-Java **hamesha pass-by-value** hai—yeh method ko hamesha ek copy bhejta hai:
-- **Primitives (`int`) ke liye:** Number ki copy jaati hai. `bump(marks)` ke andar `marks = marks + 5;` sirf local copy badalta hai; caller ka `marks` `40` hi rehta hai.
-- **Objects/Arrays (`int[]`, `StringBuilder`) ke liye:** **Reference ki copy** jaati hai, jo memory mein usi object pe point karti hai. Object ko mutate karna (`scores[0] += 5;` ya `name.append("ra")`) caller ko dikhta hai, jabki parameter ko reassign karna (`name = new StringBuilder("Rahul")`) sirf local copy ko naye object pe point karta hai—caller ka variable waisa hi rehta hai.
-- **`String` ke liye:** Reference ki copy hi jaati hai, aur kyunki `String` immutable hai, `text = text.trim()` sirf local variable badalta hai jab tak aap naya `String` `return` na karo.
-
-| | int parameter | array ya StringBuilder parameter |
+| | Primitive (`int`) parameter | Reference (`int[]`, `StringBuilder`) parameter |
 | --- | --- | --- |
-| Kya hai | Primitive value ki copy | Object reference ki copy |
-| Syntax | `bump(marks)` | `bumpSlot(scores)` ya `grow(name)` |
-| Kab use karo | Caller ki value unchanged rehni chahiye | Jab shared object ko mutate karna ho |
-| Speed ya memory | Sirf primitive ke bits copy hote hain | Sirf reference copy hota hai, poora object nahi |
-| Common pitfall | Ummeed rakhna ki caller ka `marks` 45 ho jaaye | `name = new StringBuilder(...)` se caller badalne ki ummeed |
+| Kya copy hota hai | Primitive value khud | Object reference ki ek copy |
+| Method ke andar mutate | Caller ka variable unchanged rehta hai | Shared object mutate hota hai (`scores[0] += 5`) |
+| Parameter reassign | Caller ka variable unchanged rehta hai | Sirf local parameter repoint hota hai (`name = new ...`) |
 
-Kaun sa chunoon? Jab caller ko updated value chahiye ho to naya `int` ya `String` return karo, aur array ya `StringBuilder` ko tabhi mutate karo jab object share karna intentional ho.
+Kaun sa chunein? Jab caller ko updated number ya `String` chahiye ho tab naya value return karo; array ya `StringBuilder` ko tabhi mutate karo jab shared object badalna intentional ho.
 
 ## Example
 
-Yeh program `200` rupaye ko `3` logon mein baant-ta hai: `share` aur `leftOver` values return karte hain, jabki `announce` `void` hai aur sirf print karta hai.
+Pehle value-returning methods (`share`, `leftOver`) aur `void` printer (`announce`) se bill split karo.
 
 ```java ShareBill.java run
 public class ShareBill {
@@ -98,9 +77,9 @@ public class ShareBill {
 2
 ```
 
-`share` `200` aur `3` ki copies lekar integer division karta hai aur `66` return karta hai jise `main` `each` mein store karta hai. `leftOver` `200 % 3` (`2`) return karta hai, aur `announce` dono values print karta hai bina kuch return kiye. Formula ko ek `share` method mein rakhne se har caller ko bilkul same hisaab milta hai.
+- `share` `66` return karta hai, `leftOver` `2` return karta hai, aur `announce` bina kuch return kiye print karta hai.
 
-Agle example mein fee desk overloaded `fee` methods ki madad se sirf tuition aur tuition-plus-bus dono handle karta hai. Guess karo kaun sa overload chalega.
+Ab tuition-only aur tuition-plus-bus ke liye `fee` overload karo.
 
 ```java FeeDesk.java run
 public class FeeDesk {
@@ -127,9 +106,9 @@ public class FeeDesk {
 42000
 ```
 
-Ek argument dene par `fee(int)` match hota hai aur do arguments dene par `fee(int, int)`—compiler bina kisi boolean flag ke compile time pe sahi overload choose kar leta hai.
+- Argument count compile time par `fee(int)` ya `fee(int, int)` select karta hai.
 
-Ab dekho ki `int`, array, aur `StringBuilder` pe pass-by-value kaise kaam karta hai. Output dekhne se pehle charon lines guess karo.
+Aakhir mein `int`, array, aur `StringBuilder` par pass-by-value dekho.
 
 ```java PassCopy.java run
 public class PassCopy {
@@ -175,77 +154,63 @@ Meera
 Meera
 ```
 
-`bump` sirf apni local `marks` copy ko badalta hai, isliye `main` ab bhi `40` print karta hai. `bumpSlot` aur `grow` copied reference ke through shared array aur `StringBuilder` ko mutate karte hain, isliye `main` ko `45` aur `"Meera"` dikhta hai. Wahin `retitle` sirf apne local parameter ko naye `StringBuilder("Rahul")` pe point karta hai, isliye `main` ka `name` `"Meera"` hi rehta hai.
+- `bump` ne sirf apni local `marks` copy badli; `bumpSlot` aur `grow` ne shared objects mutate kiye; `retitle` ne sirf apna local reference badla.
 
 ### Khud try karo
 
 `share(100, 4)` aur `leftOver(100, 4)` kya return karte hain?
 
 :::answer
-`share(100, 4)` `25` return karta hai aur `leftOver(100, 4)` `0` return karta hai kyunki `100` `4` se poora divide hota hai. Dono methods khud kuch print nahi karte—caller decide karta hai ki return value ko store karna hai ya print.
+`share(100, 4)` `25` aur `leftOver(100, 4)` `0` return karta hai. Dono khud print nahi karte—caller decide karta hai ki returned value ke saath kya karna hai.
 :::
 
 ## Common mistakes
 
-- Do aise methods likhna jo sirf return type mein alag hon: unka signature same hota hai isliye code compile nahi hota.
-- `void` method ke result ko kisi variable mein store karne ki koshish karna.
-- Yeh expect karna ki method ke andar `marks = marks + 5;` likhne se caller ka `int` badal jaayega.
-- Yeh expect karna ki `name = new StringBuilder("Rahul");` caller ke variable ko badal dega.
-- Saaf method overloading ke bajaye ek hi method mein boolean flag daal kar do alag kaam karwana.
-- Yeh bhoolna ki method ke andar `text = text.trim();` sirf local `String` reference copy ko reassign karta hai.
+- **Sirf return type alag rakhna:** Compile nahi hota kyunki method signature same hai.
+- **`void` call assign karna:** `int x = announce(66);` compile nahi hota.
+- **Primitive mutation caller mein dikhne ki ummeed:** Method ke andar `marks = marks + 5` caller ka `int` nahi badalta.
+- **Parameter reassignment caller mein dikhne ki ummeed:** `name = new StringBuilder(...)` caller ka reference nahi badalta.
 
 ## Summary
 
-- **Named block:** Method reusable code ko ek naam, parameters, aur return type deta hai (`return` value wapas bhejta hai).
-- **`void`:** `void` method koi kaam (jaise print ya shared object mutate) karta hai aur koi value return nahi karta.
-- **Overloading:** Ek hi naam aur alag parameter lists; compiler compile time pe sahi match chunta hai.
-- **Primitive copy:** Primitive parameter ko reassign karne se caller ka variable kabhi nahi badalta.
-- **Reference copy:** Passed array ya `StringBuilder` ko mutate karna caller ko dikhta hai, jabki parameter variable ko reassign karna nahi dikhta.
+- Method reusable logic ko naam, parameters, aur return type (ya `void`) ke saath package karta hai.
+- Method signature uska naam aur parameter types hote hain—return type excluded hota hai.
+- **Overloading** same naam aur alag parameter lists wale methods banata hai, jo compile time par resolve hote hain.
+- Java strictly **pass-by-value** hai: primitives value copy karte hain, aur objects reference copy karte hain.
+- Passed object (`arr[0]`, `sb.append`) mutate karne par caller ko badlav dikhta hai, jabki parameter reassign karne par nahi.
 
-Agle chapter mein aap **Classes and objects** seekhoge, jahan aap har cheez `static` rakhne ke bajaye fields aur instance methods wale blueprints banaoge.
+Aage aap **Classes and Objects** seekhoge taaki fields aur instance methods ko reusable blueprints mein bundle kar sako.
 
 ## Practice
 
-1. `FeeDesk` mein `fee(40000)` aur `fee(40000, 2000)` dono maujood hain. Har call kya return karti hai, aur Java kaise decide karta hai ki kaun sa chalega?
+1. `int marks = 40;` aur `bump(marks)` apne parameter mein `5` add karta hai. `main` `marks` ke liye kya print karega, aur updated value wapas kaise loge?
 
 :::answer
-`fee(40000)` `40000` return karta hai (`fee(int)` se match hokar) aur `fee(40000, 2000)` `42000` return karta hai (`fee(int, int)` se match hokar). Compiler compile time pe arguments dekh kar sahi method chunta hai.
-:::
-
-2. `int marks = 40;` hai aur `bump(marks)` apne parameter ko `marks + 5` karta hai. Caller `marks` ke liye kya print karega, aur agar aap `45` chahte ho to kya badloge?
-
-:::answer
-Caller `40` print karega, kyunki `bump` sirf apni local `marks` copy badalta hai. Caller ko `45` dene ke liye `bump` se `marks + 5` return karwao aur `main` mein wapas assign karo (`marks = bump(marks);`).
+`main` `40` print karega, kyunki `bump` ne sirf apni local copy badli. `bump` se `marks + 5` return karo aur `main` mein assign karo: `marks = bump(marks);`.
 :::
 
 ## Interview Q&A
 
 :::qa
-Method signature mein kya hota hai, aur return type overloading ka hissa kyun nahi hai?
+Java mein method signature kis cheez se banta hai?
 ---
-Method signature uske naam aur parameters ke types (order mein) se banta hai. Overloading mein alag parameter lists chahiye taaki compiler call site ke arguments se sahi method pehchan sake; sirf return type alag rakhne par call site bilkul same dikhti hai, isliye code compile nahi hota.
+Method ka naam aur order mein uske parameter types. Return type signature ka hissa nahi hota, isliye sirf return type badal kar overload nahi kar sakte.
 :::
 
 :::qa
-bump caller ke int ko 40 par hi kyun chhod deta hai?
+Java pass-by-value hai ya pass-by-reference?
 ---
-Java strictly pass-by-value hai, isliye `bump` ko apne local parameter slot mein `40` ki copy milti hai. `marks = marks + 5` sirf us local slot ko update karta hai aur caller ka variable `40` hi rehta hai—caller ko update karne ke liye naya `int` return karke assign karna padta hai.
-:::
-
-:::qa
-Agar Java pass-by-value hai, to StringBuilder parameter pe append caller ko kyun dikhta hai?
----
-Kyunki yahan jo value copy hoti hai woh **object reference** hai, isliye caller aur method dono memory mein ek hi `StringBuilder` pe point karte hain. `append()` usi shared object ko mutate karta hai, jabki `name = new StringBuilder("Rahul")` sirf method ki local copy ko naye object pe point karta hai.
+Strictly **pass-by-value**. Primitives mein value copy hoti hai; objects mein **reference** copy hota hai—isliye object ke fields/elements mutate karne par caller ko dikhta hai, par parameter reassign karne par nahi.
 :::
 
 :::qa
 Overloading aur overriding mein kya farak hai?
 ---
-**Overloading** ek hi class mein same naam aur alag parameter lists wale multiple methods banana hai, jo compile time pe resolve hota hai. **Overriding** tab hota hai jab child class parent ke *bilkul same* signature wale method ko redefine kare, jo runtime pe actual object ke hisaab se resolve hota hai.
+Overloading ek hi class mein same naam aur alag parameter lists use karta hai (compile time par resolve). Overriding subclass mein parent ke exact same signature ko redefine karta hai (runtime par resolve).
 :::
 
 :::qa
-Method ko print karne ke bajaye value kab return karni chahiye?
+Method ko kab value return karni chahiye aur kab void hona chahiye?
 ---
-Jab caller ko result ko store, combine, ya aage kisi calculation mein use karna ho (jaise `share` `int` return karta hai) tab value return karo. Method ko `void` rakh kar andar print tabhi karo jab print karna hi uska akela kaam ho (jaise `announce`).
+Jab caller ko result store, test, ya combine karna ho tab value return karo. `void` tab use karo jab method sirf koi side effect (print ya object mutate) kare.
 :::

@@ -2,50 +2,30 @@
 title: Arrays
 slug: arrays
 section: java-core
-description: An array is one name for a fixed row of values of one type. You reach each value with an index that starts at zero.
+description: An array stores a fixed-size, 0-indexed row of same-type values under one variable name, with utilities in java.util.Arrays.
 tags: [arrays, index, length]
 template: concept
 ---
 
 ## Why it matters
 
-Five separate variables can't be summed with a single loop, and accessing `marks[marks.length]` compiles fine only to crash at runtime because that index doesn't exist.
+Five separate variables can't be summed in a loop, and reading `marks[marks.length]` compiles cleanly only to throw `ArrayIndexOutOfBoundsException` at runtime. Even `System.out.println(marks)` prints `[I@` plus a memory identity hex instead of the numbers inside.
 
-Even printing an array directly with `println` shows `[I@` followed by a memory identity hex rather than the numbers inside—making batch logs look broken even when the data is there.
-
-In interviews, you are expected to explain 0-based indexing, `length` as a field (not a method), default values, 2D arrays as arrays of arrays, and `java.util.Arrays` utilities (`toString`, `sort`, `binarySearch` on sorted arrays, `fill`, `copyOf`, and `equals` vs `==`).
+Where you'll see this in a real job: fixed-size buffers, batch sensor/metric payloads, and off-by-one (`i < arr.length`) interview checks.
 
 ## Definition
 
-An **array** is a fixed-size, contiguous row of values that all share the same type under one variable name. Every slot is accessed by an integer **index** starting at `0` (not `1`).
-
-`length` tells you how many slots exist, so the last valid index is always `length - 1`. Once created, an array's size is fixed—you cannot grow it by assigning to a higher index.
-
-Tiny example: `int[] marks = { 72, 81, 69, 90, 77 };` gives `marks[0] == 72` and `marks.length == 5`.
+An **array** is a fixed-size, contiguous row of values sharing one type under a single variable name.
+- Indexes start at **`0`**, so the last valid index is `length - 1`.
+- `length` is a **field** (no parentheses), and an array's size cannot change once created.
 
 ## How it works
 
-### Creating and indexing
+### 1. Creating, Indexing, and Defaults
 
-`int[] marks` declares an array of `int`. Writing `{ 72, 81, 69, 90, 77 }` creates and fills it immediately, while `new int[5]` creates five slots initialized to `0` that you fill later (e.g., `marks[0] = 72;`). Similarly, `String[] seats = new String[3];` creates three `null` slots until you assign strings to them.
-
-Index `0` is always the first slot, so in a 5-element array, `marks[4]` is the fifth element and `marks[5]` does not exist. Reading `marks[5]` compiles (because the compiler doesn't always know runtime index values) and throws `ArrayIndexOutOfBoundsException` when executed.
-
-Notice `length` is a **field**, not a method: write `marks.length`, never `marks.length()`.
-
-### Walking with a loop
-
-`for (int i = 0; i < marks.length; i++)` is the standard loop: start at `0` and stop *before* `marks.length`. Using `<= marks.length` steps one slot too far and crashes on the final iteration.
-
-To sum the elements, maintain a separate `total` variable starting at `0`—the array itself doesn't track totals.
-
-### Fixed size is the point and the limit
-
-Assigning `marks[0] = 80;` overwrites `72` without shifting anything. If you suddenly need six slots instead of five, you must allocate a new array and copy elements over.
-
-Lists (covered in a later chapter) handle that resizing automatically when you need a dynamic collection. Use an array when the count is fixed and known up front—such as five subjects, three seats, or a fixed-size byte buffer.
-
-Where you'll see this in a real job: a batch of sensor readings arrives with a fixed count, and an off-by-one loop condition either silently drops the last reading or crashes the job.
+- **Literal vs `new`:** `int[] marks = { 72, 81, 69 };` allocates and fills in one step; `new int[3]` allocates 3 slots with type defaults (`0` for numbers, `false` for `boolean`, `null` for objects like `String`).
+- **Looping safely:** Always walk with `for (int i = 0; i < marks.length; i++)`—using `<=` steps onto `marks[marks.length]` and crashes.
+- **2D arrays:** `int[][] grid` is an array of arrays (`grid[row][col]`); print it with `Arrays.deepToString(grid)`.
 
 :::diagram
 title: Five marks, indexes from zero
@@ -53,35 +33,21 @@ caption: The first mark sits at index 0 and the last at index 4. length is 5 and
 lane: "[0] 72" | "[1] 81" | "[2] 69" | "[3] 90" | "[4] 77"
 :::
 
-A growing list is a later chapter. This chapter stays with a fixed row.
+### 2. `java.util.Arrays` Utilities & `==` vs `Arrays.equals`
 
-### Arrays.equals and ==
+`Arrays.toString(arr)` formats values cleanly, `Arrays.sort(arr)` sorts in place, `Arrays.binarySearch(arr, key)` searches a **sorted** array, `Arrays.fill(arr, val)` fills every slot, and `Arrays.copyOf(arr, newLen)` creates a resized copy (padding extras with `0`/`null`).
 
-| | == | Arrays.equals |
+| | `==` | `Arrays.equals(a, b)` |
 | --- | --- | --- |
-| What it is | Same object in memory | Same length and the same values in order |
+| What it checks | Same array object in memory | Same length and matching elements in order |
 | Syntax | `marks == again` | `Arrays.equals(marks, again)` |
-| When to use | You mean one row, not a copy | You mean the numbers match |
-| Performance or memory | One reference compare | Walks every slot |
-| Common pitfall | Two identical rows compare false | Forgetting `deepEquals` on a 2D array |
+| Common pitfall | Two identical arrays return `false` | Using `equals` instead of `deepEquals` on 2D arrays |
 
-Which one should I pick? Compare contents with `Arrays.equals`. Use `==` only when you mean "this exact row." `println(marks)` does not call `toString` the way a list does. An `int[]` prints as `[I@` plus an identity hex, which changes every run, so the example below prints the stable prefix.
-
-### java.util.Arrays
-
-`length` is a field, not a method. `Arrays` is the utility class. `toString` shows the values. `sort` orders the row in place, lowest first. `binarySearch` is valid only after that sort. On an unsorted row the index is not a promise.
-
-`fill` writes one value into every slot. `copyOf` makes a new row. A longer `int` row is padded with 0. `copyOfRange` copies a slice and the end index is exclusive.
-
-A new `int[]` starts at 0. A `boolean[]` starts at false. A `String[]` starts at null. A 2D array is an array of arrays. `deepToString` prints the rows.
-
-`println` on an `int[]` does not print the numbers. It prints `[I@` and a hex identity that changes every run, so there is no stable line to show. `marks[marks.length]` throws `ArrayIndexOutOfBoundsException` when the program runs, because that index is not a slot. The compiler often cannot see the bad index, so the file can still compile.
-
-Lists and streams come later. A stream is a later way to walk values. Do not use them here.
+Which one should you pick? Use `Arrays.equals` to compare contents, and `ArrayList` (covered later) when you need a list that grows dynamically.
 
 ## Example
 
-Suppose you have five subject marks and want to print the first mark, the array length, and the total. Guess the three output lines before reading on.
+First, index an array, read `length`, and sum all elements in a loop.
 
 ```java SubjectMarks.java run
 public class SubjectMarks {
@@ -107,42 +73,9 @@ public class SubjectMarks {
 389
 ```
 
-`marks[0]` is `72` (the first subject, not `81`), and `marks.length` is `5`. The loop runs for `i` = `0, 1, 2, 3, 4` and sums every slot to `389` without ever stepping onto index `5`.
+- `marks[0]` is `72`, `marks.length` is `5`, and the loop sums indexes `0` through `4`.
 
-Next, a fixed row holds three named seats. Guess who sits at index `1` and what `length` prints.
-
-```java SeatRow.java run
-public class SeatRow {
-    public static void main(String[] args) {
-        // A fixed row: you cannot add a sixth seat here
-        String[] seats = new String[3];
-        seats[0] = "Meera";
-        seats[1] = "Arjun";
-        seats[2] = "Neha";
-        System.out.println(seats[1]);
-        System.out.println(seats.length);
-    }
-}
-```
-
-**Expected output**
-
-```output
-Arjun
-3
-```
-
-`new String[3]` allocates three empty slots, and index `1` holds `"Arjun"` (the second seat). Assigning into those slots fills them without changing the fixed length `3`.
-
-### Try it yourself
-
-On the five subject marks `{ 72, 81, 69, 90, 77 }`, what does `marks[marks.length - 1]` print, and what happens with `marks[marks.length]`?
-
-:::answer
-`marks.length - 1` is `4`, so `marks[4]` prints `77` (the last mark). `marks[marks.length]` tries to read `marks[5]`, which is out of bounds and throws an `ArrayIndexOutOfBoundsException` at run time—the last valid index is always `length - 1`.
-:::
-
-Now let's test the `java.util.Arrays` utilities: `toString`, `sort`, `binarySearch`, `fill`, `copyOf`, `copyOfRange`, and `equals`.
+Next, use `java.util.Arrays` helpers (`toString`, `sort`, `binarySearch`, `fill`, `copyOf`, `copyOfRange`, `equals`).
 
 ```java ArrayTools.java run
 import java.util.Arrays;
@@ -180,33 +113,9 @@ false
 true
 ```
 
-`Arrays.sort` sorts `marks` in place to `[69, 72, 81]`, so `binarySearch` finds `72` at index `1`. `copyOf(marks, 5)` pads extra slots with `0`, `copyOfRange(marks, 0, 2)` stops before index `2`, and `==` returns `false` while `Arrays.equals` returns `true` because the two arrays are different objects with identical contents.
+- `copyOfRange(marks, 0, 2)` excludes index `2`; `==` is `false` while `Arrays.equals` is `true`.
 
-When you create a new array with `new`, Java fills every slot with its type's default value (`0` for numbers, `false` for `boolean`, `null` for object references like `String`).
-
-```java DefaultSlots.java run
-public class DefaultSlots {
-    public static void main(String[] args) {
-        // new fills numeric slots with 0 and references with null
-        int[] nums = new int[2];
-        boolean[] flags = new boolean[1];
-        String[] names = new String[1];
-        System.out.println(nums[0]);
-        System.out.println(flags[0]);
-        System.out.println(names[0]);
-    }
-}
-```
-
-**Expected output**
-
-```output
-0
-false
-null
-```
-
-A 2D array is an array of arrays, so `grid[1][0]` reads the first value of the second row, and `Arrays.deepToString` prints all rows cleanly.
+Finally, access a 2D array and print it with `Arrays.deepToString`.
 
 ```java SeatGrid.java run
 import java.util.Arrays;
@@ -228,134 +137,63 @@ public class SeatGrid {
 [[1, 2], [3, 4]]
 ```
 
-In this input example, the first number tells you how many marks follow, and a `for` loop reads each mark into the array.
+- `grid[1][0]` reads row `1`, column `0` (`3`).
 
-```java ReadMarksIn.java run stdin:3|70|80|90
-import java.util.Scanner;
+### Try it yourself
 
-public class ReadMarksIn {
-    public static void main(String[] args) {
-        // The first number is how many marks follow
-        Scanner scanner = new Scanner(System.in);
-        int count = scanner.nextInt();
-        int[] marks = new int[count];
-        for (int i = 0; i < marks.length; i++) {
-            marks[i] = scanner.nextInt();
-        }
-        System.out.println(marks.length);
-        System.out.println(marks[0]);
-        System.out.println(marks[marks.length - 1]);
-    }
-}
-```
+On `{ 72, 81, 69, 90, 77 }`, what does `marks[marks.length - 1]` print, and what happens with `marks[marks.length]`?
 
-**Expected output**
-
-```output
-3
-70
-90
-```
-
-Finally, you can walk an array to find the highest and lowest values, or perform a linear search that breaks early once it finds a target.
-
-```java MinMaxSearch.java run
-public class MinMaxSearch {
-    public static void main(String[] args) {
-        // Linear search walks every slot until the value is found
-        int[] marks = { 72, 81, 69, 90 };
-        int highest = marks[0];
-        int lowest = marks[0];
-        for (int i = 1; i < marks.length; i++) {
-            if (marks[i] > highest) {
-                highest = marks[i];
-            }
-            if (marks[i] < lowest) {
-                lowest = marks[i];
-            }
-        }
-        int target = 69;
-        int found = -1;
-        for (int i = 0; i < marks.length; i++) {
-            if (marks[i] == target) {
-                found = i;
-                break;
-            }
-        }
-        System.out.println(highest);
-        System.out.println(lowest);
-        System.out.println(found);
-    }
-}
-```
-
-**Expected output**
-
-```output
-90
-69
-2
-```
+:::answer
+`marks[marks.length - 1]` (`marks[4]`) prints `77`. `marks[marks.length]` (`marks[5]`) throws `ArrayIndexOutOfBoundsException` at runtime.
+:::
 
 ## Common mistakes
 
-- Treating index `1` as the first element: Java arrays are 0-indexed, so the first element is `marks[0]` and the second is `marks[1]`.
-- Looping with `i <= marks.length`: the final iteration accesses `marks[marks.length]`, which is out of bounds and crashes.
-- Writing `marks.length()` with parentheses: `length` on an array is a field, not a method.
-- Expecting `marks[5] = 88;` to resize a length-5 array: arrays have fixed size—you must allocate a new array and copy elements over.
+- **1-based indexing:** Treating `marks[1]` as the first element skips `marks[0]`.
+- **Looping with `i <= marks.length`:** Steps one slot past the end and crashes at runtime.
+- **Writing `marks.length()`:** `length` on an array is a field, not a method.
+- **Comparing arrays with `==`:** Checks object identity instead of contents; use `Arrays.equals`.
 
 ## Summary
 
-- **Fixed row:** An array holds a fixed number of values of the same type under one variable name.
-- **0-based index:** Indexes start at `0`, and the last valid index is `length - 1`.
-- **`length`:** `marks.length` (no parentheses) gives the number of slots in the array.
-- **Looping:** Walk an array with `for (int i = 0; i < marks.length; i++)` and read `marks[i]`.
-- **Fixed size:** Modifying a slot keeps the same length; growing requires creating a new array (or using `Arrays.copyOf`).
+- An array holds a fixed-size row of same-type values under one name.
+- Indexing is 0-based, with the last valid slot at `length - 1`.
+- `arr.length` (no parentheses) gives the slot count; new arrays initialize to `0`, `false`, or `null`.
+- Use `java.util.Arrays` (`toString`, `sort`, `binarySearch`, `copyOf`, `equals`) to inspect, sort, copy, and compare arrays.
+- Arrays cannot grow in place; allocate a new array (e.g., `Arrays.copyOf`) when you need more capacity.
 
-You can now store and process a row of values—the foundation for building multi-student reports and collections next.
+Next, you will work with **`String`** objects—how text is stored, pooled, and compared safely.
 
 ## Practice
 
-1. You declare `String[] seats = new String[3];` and print `seats[0]` before assigning anything. What prints, and why isn't it an empty string `""`?
+1. You declare `String[] seats = new String[3];` and print `seats[0]`. What prints, and why?
 
 :::answer
-`null` prints. A newly created object array initializes every slot to `null` ("no object yet") rather than `""`, whereas a new `int[]` initializes numeric slots to `0`.
-:::
-
-2. The sum of `{10, 20, 30}` prints as `40` when the loop is `for (int i = 1; i < marks.length; i++)`. What did the loop skip?
-
-:::answer
-It skipped index `0` (`10`) and only summed `20 + 30`. Start at `i = 0` whenever you want to include every element.
+`null` prints because newly allocated object arrays default every slot to `null`, not `""`.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why do Java array indexes start at 0?
+What happens if you access arr[arr.length]?
 ---
-An array index represents the offset from the start of the array: offset `0` is the first element, offset `1` is one step further, and so on. That pairs naturally with loops of the form `i < length`, keeping the last valid index at `length - 1`.
+It often compiles because the compiler doesn't track runtime bounds, but at runtime the JVM throws `ArrayIndexOutOfBoundsException` since valid indexes run from `0` to `arr.length - 1`.
 :::
 
 :::qa
-What is stored in marks.length?
+What is the difference between == and Arrays.equals()?
 ---
-`marks.length` stores the fixed count of slots allocated when the array was created—it is a field (not a method), and the last valid index is `marks.length - 1`.
+`==` checks whether two variables reference the exact same array object in memory, whereas `Arrays.equals(a, b)` checks whether both arrays have the same length and equal elements in order.
 :::
 
 :::qa
-What happens if you read one slot past the end of an array?
+Can you resize an array in place?
 ---
-The code often compiles because the compiler doesn't track runtime index values, but at run time the JVM throws `ArrayIndexOutOfBoundsException` and stops the thread unless caught. Always use `i < marks.length` in loops.
+No. An array's length is fixed at creation. To grow or shrink it, allocate a new array (e.g., via `Arrays.copyOf`) and copy elements over, or use `ArrayList`.
 :::
 
 :::qa
-Can you add a sixth element to a length-5 array?
+What are the default values in a newly allocated array?
 ---
-Not in place—an array's length is fixed once created. To add a sixth element, you must allocate a larger array and copy the old values (for example with `Arrays.copyOf`), or use a dynamic `ArrayList` (covered later).
-:::
-
-:::qa
-What is the difference between int[] a = new int[3] and three separate variables?
----
-`new int[3]` allocates one array object with three indexed slots under a single name so loops can process all elements uniformly, and its slots default to `0`. Three separate variables require separate names, cannot be indexed in a loop, and must be initialized individually.
+Numeric arrays (`int[]`, `double[]`) default to `0` / `0.0`, `boolean[]` defaults to `false`, and object arrays (`String[]`) default to `null`.
 :::

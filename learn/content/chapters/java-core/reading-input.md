@@ -1,63 +1,47 @@
 ---
-title: Input padhna
+title: Input Read Karna
 slug: reading-input
 section: java-core
-description: Scanner keyboard se ek line ya poora number padhta hai aur use us variable mein rakhta hai jise aap store karna jaante ho.
+description: Scanner standard input se lines aur numbers padhta hai, aur nextInt() ke baad bache newline ko handle karna zaroori hai.
 tags: [scanner, input]
 template: concept
 ---
 
 ## Why it matters
 
-File mein hardcoded greeting har naye user ko greet nahi kar sakti. Aur jab beginners `nextInt()` ke turant baad `nextLine()` call karte hain, to naam aksar khali aata hai—kyunki pichla newline input stream mein hi atka reh jaata hai.
+Hardcoded values sirf ek fixed case test karti hain. CLI input padhte waqt `nextInt()` ke turant baad `nextLine()` call karne par woh silently `""` de deta hai kyunki `nextInt()` buffer mein trailing newline chhod deta hai.
 
-Command-line tools mein yeh classic trap aata hai, jabki web servers keyboard pe `Scanner` use hi nahi karte (woh network se requests alag tarike se padhte hain).
-
-Interview mein `nextLine()` vs `nextInt()`, leftover newline kyun bachti hai, aur `System.in` wale `Scanner` ko close karne se poore process ka input kyun band ho jaata hai—yeh sab poocha jaata hai.
+Asli job mein yeh yahan dikhega: internal CLI tools operator input ke liye `Scanner` use karte hain, jabki backend web APIs `System.in` ke bajaye network se HTTP/JSON requests leti hain.
 
 ## Definition
 
-`Scanner` ek utility class hai jo kisi input source se text ya numbers padhti hai—is chapter mein woh source aapka keyboard (`System.in`) hai. Aap isse agli line ya agla poora number maangte ho aur use ek variable mein store kar lete ho.
+**`Scanner`** (`java.util.Scanner`) ek utility class hai jo input source—jaise keyboard (`System.in`)—se text aur numbers parse karti hai.
 
-Jab program `Scanner` call pe pahunchta hai, to woh tab tak rukta hai jab tak user kuch type karke Enter na dabaye.
-
-Chhota example: `String name = scanner.nextLine();` ek line input ka wait karta hai aur use `name` mein store karta hai.
+- `new Scanner(System.in)` standard input se judta hai aur Enter dabane tak wait karta hai.
+- Returned value ko matching variable (`nextLine()` ke liye `String`, `nextInt()` ke liye `int`) mein store karo.
 
 ## How it works
 
-### Scanner banana
+### 1. Ek Scanner, Aur `System.in` Pe Close Mat Karo
 
-`import java.util.Scanner;` compiler ko batata hai ki `Scanner` class kahan hai, aur `Scanner scanner = new Scanner(System.in);` keyboard se juda ek scanner banata hai. (`new` aur objects hum aage detail mein padhenge; abhi itna samjho ki yeh ready-to-use `Scanner` banata hai.)
+`java.util.Scanner;` import karo aur `System.in` par **ek** hi `Scanner` rakho—do scanners alag-alag buffering karke input chura lete hain. Chhote programs mein `scanner.close()` mat chalao, kyunki woh poore JVM process ke liye `System.in` band kar deta hai.
 
-`main` mein `System.in` ke liye **ek hi** `Scanner` rakho. Ek hi stream pe do scanners banane se dono buffer share karte hain aur input aapas mein gadbad ho jaata hai.
+### 2. `nextInt()` vs `nextLine()` aur Leftover Newline
 
-### nextLine aur nextInt
+`nextInt()` sirf digits padhta hai aur whitespace/newline se pehle ruk jaata hai, jisse woh newline stream mein hi reh jaati hai. Agla `nextLine()` us bachi newline ko kha kar empty string `""` return kar deta hai.
 
-`nextLine()` Enter dabane tak poori line padh kar `String` deta hai (aur newline ko bhi consume kar leta hai). `nextInt()` sirf poora number padhta hai aur agle space ya newline pe ruk jaata hai—woh newline ko buffer mein hi chhod deta hai.
+Ise theek karne ke liye text padhne se pehle ek extra `scanner.nextLine()` call karo, ya sab kuch `nextLine()` se padh kar baad mein parse karo.
 
-Isi bachi hui newline ki wajah se `nextInt()` ke turant baad `nextLine()` khali `String` de deta hai. Dono ko saath use karne par ya to `nextInt()` ke baad ek extra `scanner.nextLine()` call karke bachi newline hatao, ya sab kuch `nextLine()` se padh kar baad mein number mein convert karo.
-
-Input aane tak program wait karta hai. Neeche diye gaye runnable examples mein input (`Meera` ya `84`) pehle se diya hua hai taaki output fixed rahe; apni machine pe run karte waqt aap khud type karke Enter dabana.
-
-Ek aur zaroori baat: chhote programs mein `System.in` wale `Scanner` ko **close mat karo**—close karne se poore JVM process ke liye `System.in` band ho jaata hai aur dubara nahi khulta. Program khatam hone par OS khud cleanup kar lega.
-
-Asli job mein yeh yahan dikhega: internal CLI tools operator se input lene ke liye `Scanner` use karte hain, jabki backend web services keyboard nahi padhtin—woh network pe HTTP requests leti hain (jo aage Spring Boot mein aayega).
-
-### nextInt aur nextLine
-
-| | nextInt | nextLine |
+| | `nextInt()` | `nextLine()` |
 | --- | --- | --- |
-| Kya hai | Ek poora number padhta hai | Line ka baaki hissa, spaces samet |
+| Kya padhta hai | Ek whole number (whitespace pe rukta hai) | Spaces ke saath poori bachi line |
 | Syntax | `int marks = scanner.nextInt();` | `String name = scanner.nextLine();` |
-| Kab use karo | Akeli age ya marks, sirf digits | Poora naam, ya text jisme spaces hon |
-| Speed ya memory | Whitespace pe rukta hai; newline chhodta hai | Newline tak poora padh leta hai |
-| Common pitfall | Digits ki jagah letters pe error | `nextInt()` ke baad agla `nextLine()` khali aana |
-
-Kaun sa chunoon? Naam ya sentence ke liye `nextLine()` aur akele whole number ke liye `nextInt()` use karo. Dono saath use karne hon to `nextInt()` ke baad ek extra `scanner.nextLine()` call karke bachi newline saaf karo, phir text padho.
+| Buffer behavior | Trailing newline stream mein chhodta hai | Newline ko consume karke hata deta hai |
+| Common pitfall | Non-digits par `InputMismatchException` | `nextInt()` ke turant baad `""` dena |
 
 ## Example
 
-Yeh program user se naam maang kar use greet karta hai. Output guess karo agar user `Meera` type karke Enter dabaye.
+Pehle `nextLine()` se ek poori line padho (`stdin: Meera`).
 
 ```java GreetStudent.java run stdin:Meera
 import java.util.Scanner;
@@ -78,40 +62,9 @@ public class GreetStudent {
 Hello, Meera
 ```
 
-`import` `Scanner` ko visible banata hai, `new Scanner(System.in)` use keyboard se jodta hai, aur `nextLine()` `"Meera"` return karta hai. `+` operator `"Hello, "` aur `name` ko jodkar ek `String` banata hai jise `println` print karta hai. Agar koi `Arjun` type kare, to wahi compiled class `Hello, Arjun` print karegi.
+- `nextLine()` `"Meera"` padhta hai aur newline consume kar leta hai.
 
-Ab program marks ko integer ke roop mein padhta hai. Output guess karo agar user `84` type kare.
-
-```java ReadMarks.java run stdin:84
-import java.util.Scanner;
-
-public class ReadMarks {
-    public static void main(String[] args) {
-        // nextInt reads a whole number and stops at the next space
-        Scanner scanner = new Scanner(System.in);
-        int marks = scanner.nextInt();
-        System.out.println(marks);
-    }
-}
-```
-
-**Expected output**
-
-```output
-84
-```
-
-`nextInt()` digits ko `int` mein parse karke `marks` mein `84` store karta hai. Agar user digits ke bajaye `"eighty"` type kare, to `nextInt()` `InputMismatchException` throw karta hai kyunki input `int` type se match nahi karta.
-
-### Khud try karo
-
-Aapko pehle `nextInt()` se age aur phir `nextLine()` se naam padhna hai, lekin naam khali aa raha hai. Kyun?
-
-:::answer
-`nextInt()` digits padh kar newline character ko input stream mein hi chhod deta hai. Agla `nextLine()` turant us bachi hui newline ko padh kar empty string `""` return kar deta hai. Ise fix karne ke liye `nextInt()` ke baad ek extra `scanner.nextLine()` call karke newline hatao aur phir asli naam padho.
-:::
-
-Pehle age type karke Enter dabao aur phir naam type karo: `nextInt()` `17` padh kar newline chhodta hai, extra `scanner.nextLine()` us newline ko consume karta hai, aur doosra `nextLine()` `Rahul` padhta hai.
+Ab `nextInt()` ke baad `String` padho bina leftover newline ki wajah se naam khoye (`stdin: 17`, phir `Rahul`).
 
 ```java NameAfterAge.java run stdin:17|Rahul
 import java.util.Scanner;
@@ -136,67 +89,63 @@ Hello, Rahul
 17
 ```
 
-Agar aap woh extra `scanner.nextLine()` hata do, to `name` `""` aayega kyunki woh sirf bachi hui newline padhega.
+- Extra `scanner.nextLine()` `nextInt()` ki bachi newline clear karta hai, isliye `name` ko `""` ke bajaye `"Rahul"` milta hai.
+
+### Khud try karo
+
+Aap `scanner.nextInt()` call karte ho aur user `84 marks` type karta hai. `marks` mein kya aayega?
+
+:::answer
+`marks` mein `84` aayega. `nextInt()` `84` ke baad space pe ruk jaata hai, aur `marks` word agle `next()` ya `nextLine()` ke liye buffer mein bacha rehta hai.
+:::
 
 ## Common mistakes
 
-- `import java.util.Scanner;` bhoolna: `Scanner` `java.util` package mein hai, yeh `String` ya `System` ki tarah automatic available nahi hota.
-- Jab user text type kare tab `nextInt()` call karna: `nextInt()` ko poore numbers ke digits chahiye, text pe yeh `InputMismatchException` dekar crash hota hai.
-- `System.in` pe do `Scanner` objects banana: dono alag buffer rakhte hain aur ek doosre ka input chura lete hain.
-- `Scanner(System.in)` close karke usi program mein dubara input padhne ki koshish karna: close karne se poore JVM process ke liye `System.in` band ho jaata hai.
+- **`import java.util.Scanner;` bhoolna:** `java.util` `java.lang` ki tarah automatic import nahi hota.
+- **`nextInt()` ke turant baad `nextLine()` chalana:** Bachi newline padh kar `""` de deta hai.
+- **`nextInt()` ko letters dena:** Runtime par `InputMismatchException` throw hota hai.
+- **Program ke beech `Scanner(System.in)` close karna:** Poore JVM process ke liye `System.in` band ho jaata hai.
 
 ## Summary
 
-- **Wait for input:** `System.in` pe laga `Scanner` program ko tab tak rokta hai jab tak user type karke Enter na dabaye.
-- **Line:** `nextLine()` poori line `String` mein deta hai aur newline ko consume kar leta hai.
-- **Number:** `nextInt()` ek poora number padhta hai aur uske baad ki newline ko buffer mein chhod deta hai.
-- **Store:** Mili hui value ko matching type ke variable mein store karo, phir print ya calculate karo.
-- **One scanner:** `System.in` pe ek hi `Scanner` rakho aur chhote programs mein use close mat karo.
+- `Scanner(System.in)` keyboard/standard input padhta hai aur Enter dabane tak wait karta hai.
+- `nextLine()` poori line ko `String` ke roop mein padhta hai aur newline consume karta hai.
+- `nextInt()` whole number parse karta hai aur trailing newline buffer mein chhod deta hai.
+- `nextInt()` ke baad `nextLine()` chalane se pehle ek extra `scanner.nextLine()` se bachi newline clear karo.
+- `System.in` par ek hi `Scanner` rakho aur stdin zaroori ho to `close()` mat karo.
 
-Agle chapter mein aap padhi hui values—jaise age—ka use karke **conditionals** se decide karoge ki kaun sa code block chalega.
+Aage aap input values ke hisaab se code path choose karne ke liye **conditionals** (`if`, `else`, aur `switch`) seekhoge.
 
 ## Practice
 
-1. Program ko jo bhi naam type ho use greet karna chahiye. `System.out.println("Hello, Meera");` galat approach kyun hai?
+1. Ek CLI program `nextInt()` se `int` ID padhta hai, phir `nextLine()` se customer name, aur naam hamesha blank aata hai. Kyun, aur kaise fix karoge?
 
 :::answer
-`"Meera"` hardcode karne se program har user ko Meera hi bolega. Iski jagah `scanner.nextLine()` se naam ko `String` mein padh kar `"Hello, "` ke saath jodo, taaki wahi compiled class har user ke liye kaam kare.
-:::
-
-2. `nextInt()` chalta hai aur user `84 marks` type karta hai. `marks` variable mein kya store hoga?
-
-:::answer
-`marks` mein `84` store hoga. `nextInt()` `84` ke baad wale space pe ruk jaata hai aur `marks` word stream mein aage ke `next()` ya `nextLine()` ke liye pada rehta hai—`int` variable mein woh word kabhi nahi aata.
+`nextInt()` ne trailing newline buffer mein chhodi, jise `nextLine()` ne turant padh kar `""` return kar diya. Naam padhne se pehle `nextInt()` ke turant baad ek extra `scanner.nextLine()` call karo.
 :::
 
 ## Interview Q&A
 
 :::qa
-Terminal program mein Scanner kahan se padhta hai?
+nextInt() ke baad nextLine() empty string kyun return karta hai?
 ---
-Yeh us input source se padhta hai jo aap constructor mein pass karte ho—`new Scanner(System.in)` keyboard (standard input) se padhta hai aur `nextLine()` ya `nextInt()` pe tab tak block rehta hai jab tak input na aaye. Files ya network requests ke liye alag APIs use hoti hain.
+`nextInt()` sirf digits padhta hai aur newline buffer mein chhod deta hai. Agla `nextLine()` turant us newline ko dekh kar `""` return kar deta hai. Pehle ek extra `scanner.nextLine()` se use clear karo.
 :::
 
 :::qa
-nextInt ke baad nextLine kabhi empty string kyun return karta hai?
+Kya System.in par bane Scanner ko close karna chahiye?
 ---
-`nextInt()` sirf integer digits padhta hai aur uske baad wali newline ko buffer mein chhod deta hai. Agla `nextLine()` usi newline ko padh kar `""` return kar deta hai. Ise `nextInt()` ke baad ek extra `scanner.nextLine()` call karke saaf karo, ya sab kuch `nextLine()` se padh kar parse karo.
+Nahi, jab tak process ko standard input chahiye—`close()` karne se poore JVM ke liye `System.in` band ho jaata hai aur dubara nahi khulta. (Files par bane scanners zaroor close karo.)
 :::
 
 :::qa
-Kya System.in wale Scanner ko close karna chahiye?
+Agar nextInt() ko digits ke bajaye letters milein to kya hoga?
 ---
-Chhote programs mein ya jab process mein kahin aur bhi standard input chahiye ho tab nahi—kyunki `Scanner(System.in)` ko close karne se poore JVM process ke liye `System.in` band ho jaata hai. (Files pe khole gaye scanners ko close karna zaroori hota hai, jo aage aayega.)
+Runtime par `InputMismatchException` aata hai kyunki token `int` mein parse nahi ho sakta. `hasNextInt()` check karo ya `nextLine()` se padh kar safely parse karo.
 :::
 
 :::qa
-Agar nextInt ko letters mil jaayein to kaun sa exception aata hai?
+Kya backend web services user requests padhne ke liye Scanner use karti hain?
 ---
-`InputMismatchException`—kyunki input token valid whole number nahi hai, isliye program crash ho jaata hai jab tak aap use handle na karo. Safe tarike ke liye pehle `nextLine()` se padh kar validate karo ya `hasNextInt()` check karo.
-:::
-
-:::qa
-Kya Spring service JSON request body padhne ke liye Scanner use karti hai?
----
-Nahi. `Scanner` simple stream/terminal input ke liye hai, jabki Spring Boot jaisa web framework network se HTTP requests padhta hai aur JSON ko automatically Java objects mein convert kar deta hai.
+Nahi. `Scanner` CLI/stream input ke liye hai; Spring Boot jaise web frameworks network par HTTP requests padh kar JSON payloads ko Java objects mein deserialize karte hain.
 :::

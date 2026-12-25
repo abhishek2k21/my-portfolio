@@ -2,54 +2,68 @@
 title: Lists
 slug: lists
 section: java-core
-description: An ArrayList is a row of slots that can grow, and a LinkedList is slow when you walk to the middle.
+description: An ArrayList grows dynamically for O(1) index reads, while a LinkedList chains nodes for cheap end operations.
 tags: [arraylist, linkedlist, iterator]
 template: concept
 ---
 
 ## Why it matters
 
-An array cannot grow once you create it, and in the morning you rarely know how many names will arrive by evening. `ArrayList` solves this by adding new slots as `add` runs, while `get(index)` jumps straight to any slot in constant time. `LinkedList` takes the opposite trade-off: adding at either end is cheap, but reaching the middle means walking node by node, which is slow. Interviewers ask about this performance trade-off, the roughly `1.5x` growth rule, `Arrays.asList` and its fixed size, and why calling `list.remove` during a for-each loop throws `ConcurrentModificationException` (meaning the list was modified while something was iterating over it). Where you'll see this in a real job: an attendance roll that starts empty and grows as students arrive without rebuilding an array by hand.
+Fixed-size arrays break down when you don't know upfront how many records an API request or batch job will return. `ArrayList` grows automatically on `add` while keeping `get(index)` at O(1) constant time.
+
+Where you'll see this in a real job: collecting paginated query results, building ordered response payloads, or buffering incoming events before flushing.
 
 ## Definition
 
-A list keeps elements in insertion order and lets you append more at the end. `ArrayList` stores items in a resizable row of slots, whereas `LinkedList` stores each item in a node linked to the next node; both implement `List` for a chosen element type.
-
-Tiny example: add Meera, Rahul, and Aman, call `set(1, "Ravi")`, and remove Aman—the list prints `[Meera, Ravi]`.
+A **`List<E>`** is an ordered collection that allows duplicate elements and index-based access.
+- `ArrayList` stores elements in a resizable backing array—fast `get(index)`, slow middle inserts.
+- `LinkedList` stores elements in a doubly-linked chain of nodes—fast `addFirst`/`addLast`, slow `get(index)`.
+- `size()` returns the count of stored elements, not the hidden internal capacity.
 
 ## How it works
 
-### The element type
+### 1. Type Safety & Core Operations
 
-Writing `ArrayList<String>` tells the compiler this list holds strings only, so trying to `add` an `int` fails at compile time. Leaving off the angle brackets creates a raw `ArrayList` that disables that check—never write raw lists. While erasure and bounds are covered in the generics chapter, here the brackets simply name the element type. For numbers, write `ArrayList<Integer>` using the `Integer` wrapper you learned earlier, because lists store objects rather than bare `int` primitives.
+Always specify the element type in angle brackets (`ArrayList<String>` or `ArrayList<Integer>`) so the compiler catches wrong types at compile time. Never use raw `ArrayList` without type parameters.
 
-`add` appends an element to the end and returns `true`, while `get(index)` reads a slot using zero-based indexing just like an array. `set(index, value)` replaces an existing slot without changing `size`, whereas `remove(index)` deletes that slot and shifts every later element one step left, changing their indexes. `size()` reports how many elements are currently stored (not the hidden spare capacity), `contains` and `indexOf` scan elements using `equals`, and `isEmpty()` returns `true` when `size` is `0`.
+- `add(x)` appends to the end in O(1) amortized time.
+- `get(i)` and `set(i, x)` read or replace slot `i` in O(1) on `ArrayList`.
+- `remove(i)` deletes slot `i` and shifts every later element one position left.
 
-### Why add is usually cheap
+### 2. Capacity Growth vs. Node Chains
 
-With the no-argument constructor, an `ArrayList` starts with internal room for 10 elements. When `size` is about to exceed that capacity, Java allocates a larger array and copies the old elements over, growing to `old + (old >> 1)`—roughly 1.5 times the old capacity (with a small minimum bump). There is no public getter for that spare capacity; you only observe `size()`. Copying 10 elements occasionally is cheap, whereas copying on every single `add` would be as slow as building a `String` with `+` inside a loop. That spare room exists because appending at the end is the common case; by contrast, calling `add(0, x)` shifts every existing element right, so doing it in a loop is slow.
+With the default constructor, `ArrayList` starts with capacity for 10 elements. When full, it allocates a new array at `old + (old >> 1)` (~`1.5x`) and copies elements over—keeping appends cheap while avoiding per-add allocations.
 
-`LinkedList` never shifts elements in an array because each node points to both the next and previous nodes. `addFirst` and `addLast` link a new node at either end, while `get(i)` walks from whichever end is closer, making middle lookups slow on long lists. If your code jumps straight to row 40, use `ArrayList`; if it behaves like a queue touching only the ends, `LinkedList` works, though most lists in Java are `ArrayList`.
+`LinkedList` skips array copies by linking nodes forward and backward. However, `get(i)` must walk node by node from the nearest end, making random reads O(n).
 
 | | ArrayList | LinkedList |
 | --- | --- | --- |
-| What it is | A growable array | A chain of nodes |
-| Syntax | `new ArrayList<String>()` and `get(i)` | `addFirst`, `addLast`, `get(i)` walks |
-| When to use | Index reads, add at the end | Add or remove only at the ends |
-| Performance or memory | `get` is a jump. Insert in the middle shifts. Growth copies about 1.5 times | Ends are cheap. `get(i)` walks. Extra pointers per element |
-| Common pitfall | `add(0, x)` in a loop | Using it because the name sounds advanced |
+| What it is | Resizable array | Doubly-linked node chain |
+| Syntax | `new ArrayList<String>()` | `new LinkedList<String>()` |
+| Random read `get(i)` | O(1) direct jump | O(n) node walk |
+| End `add` / `remove` | O(1) amortized | O(1) |
+| Common pitfall | `add(0, x)` in a loop (O(n) shifts) | Using it for index-heavy reads |
 
-Which one should you pick? Default to `ArrayList` unless you have measured a true end-only workload. Both are shown below so you can see the difference, and the roll uses `ArrayList`.
+Which one should you pick? Default to `ArrayList` for almost all workloads unless you have a measured end-only queue/deque use case.
 
-### Iterator and asList
+### 3. Safe Iteration & `Arrays.asList`
 
-Calling `names.remove` inside a for-each loop throws `ConcurrentModificationException` (not run here) because a for-each loop uses an `Iterator` under the hood, and that iterator detects that the list was modified behind its back. The safe fix is to call `Iterator.remove()` directly so the iterator performs the deletion itself and keeps the walk consistent.
+Calling `list.remove(...)` inside a for-each loop throws `ConcurrentModificationException` because the hidden `Iterator` detects structural changes made outside its own API. Use an explicit `Iterator` and call `it.remove()` instead:
 
-`Arrays.asList(row)` wraps an existing array in a fixed-size `List` view. Calling `set` writes straight through to that array, while `add` and `remove` throw `UnsupportedOperationException` (not run here) because the list's length is locked to the array's length. Whenever you need a list that can grow, copy it into a new `ArrayList` with `new ArrayList<String>(Arrays.asList(row))`.
+```text
+Iterator<String> it = names.iterator();
+while (it.hasNext()) {
+    if (it.next().equals("skip")) {
+        it.remove(); // safe: keeps iterator cursor in sync
+    }
+}
+```
+
+`Arrays.asList(array)` wraps an existing array in a **fixed-size** `List` view: `set` writes through to the array, while `add` or `remove` throws `UnsupportedOperationException`. Wrap it in `new ArrayList<>(Arrays.asList(array))` when you need a growable list.
 
 ## Example
 
-Here is a roll call example. Guess the five lines before running it.
+First, see how `ArrayList` handles `add`, `set`, `contains`, `indexOf`, and `remove`.
 
 ```java RollCall.java run
 import java.util.ArrayList;
@@ -82,9 +96,9 @@ true
 [Meera, Ravi]
 ```
 
-Three `add` calls populate the list, and then `set(1, "Ravi")` replaces `"Rahul"` with `"Ravi"` without changing the size, which stays `3`. `get(0)` returns `"Meera"`, and since `"Aman"` is still at index `2`, `contains("Aman")` returns `true` and `indexOf("Aman")` returns `2`. Finally, `remove(2)` deletes `"Aman"`, leaving `[Meera, Ravi]` when printed. Calling `get` with an index at or past `size` would throw `IndexOutOfBoundsException`, so we keep indexes within bounds.
+- `set(1, "Ravi")` replaced `"Rahul"` in place without changing `size()`. `remove(2)` deleted `"Aman"`, leaving `[Meera, Ravi]`.
 
-Next is a `LinkedList` example. Guess the three lines of output.
+Next, see `LinkedList` end operations (`addFirst`, `addLast`).
 
 ```java LineUp.java run
 import java.util.LinkedList;
@@ -111,9 +125,7 @@ vada
 [chai, idli, vada]
 ```
 
-`add` appends `"idli"` first, `addFirst` links `"chai"` at the front, and `addLast` links `"vada"` at the end. On a three-node chain, `get(0)` and `get(2)` return quickly, whereas on a long `LinkedList`, calling `get` for a middle index has to walk node by node. Because this list is tiny, that traversal cost is not visible here, though the underlying structure is still a chain of nodes rather than a contiguous array.
-
-Here is how to safely remove an item while iterating. Guess the output line.
+Here is how to safely delete elements during iteration with `Iterator.remove()`.
 
 ```java DropSkip.java run
 import java.util.ArrayList;
@@ -143,9 +155,7 @@ public class DropSkip {
 [Meera, Aman]
 ```
 
-`hasNext` checks whether another element remains, `next` returns it and advances the cursor, and `it.remove()` deletes the element that `next` just returned. During iteration, only `Iterator.remove` keeps the iterator's internal state in sync—calling `names.remove` directly inside a for-each loop would throw `ConcurrentModificationException`. The remaining list holds `[Meera, Aman]`.
-
-Finally, see how `Arrays.asList` shares storage with the backing array. Guess the three lines.
+Finally, see how `Arrays.asList` shares storage with the backing array.
 
 ```java FixedRow.java run
 import java.util.Arrays;
@@ -172,45 +182,44 @@ DSA
 2
 ```
 
-Calling `fixed.set(1, "DSA")` updates slot `1` of the list and writes straight through to `row[1]` in the underlying array, while `size()` remains `2`. Calling `fixed.add("OS")` would throw `UnsupportedOperationException` because a list backed by `Arrays.asList` cannot change length. If you need a growable list, copy it into a new `ArrayList` first, and remember that any later edit to `row` also shows up in `fixed`.
+### Try it yourself
 
-Try it yourself: an `ArrayList` adds `"Meera"`, then `"Rahul"`, and then you call `remove(0)`. What is `size()`, and what does `get(0)` return?
+An `ArrayList` adds `"Meera"`, then `"Rahul"`, and then calls `remove(0)`. What is `size()`, and what does `get(0)` return?
 
 :::answer
-`size()` is `1`, and `get(0)` returns `"Rahul"`. Calling `remove(0)` deletes `"Meera"` and shifts `"Rahul"` left into index `0` without leaving an empty gap. Index `1` is now past the end of the list, so calling `get(1)` would throw an exception.
+`size()` is `1`, and `get(0)` returns `"Rahul"`. Removing index `0` deletes `"Meera"` and shifts `"Rahul"` left into index `0`.
 :::
 
 ## Common mistakes
 
-- Using a raw `ArrayList` without `<String>`, which disables compile-time type checking on elements.
-- Calling `get(size)` instead of `get(size - 1)`—valid indexes run from `0` to `size - 1`.
-- Calling `names.remove(...)` inside a for-each loop instead of using `Iterator.remove()`.
-- Calling `add` or `remove` on the fixed-size list returned by `Arrays.asList` instead of copying it into a new `ArrayList` first.
-- Picking `LinkedList` for a list you primarily read by index.
-- Confusing `size()` with internal capacity; `size()` returns only the count of stored elements, while spare room stays hidden inside `ArrayList`.
+- **Using raw `ArrayList`:** Omitting `<Type>` disables compile-time type checks.
+- **Off-by-one `get(size)`:** Valid indexes run from `0` to `size() - 1`; `get(size)` throws `IndexOutOfBoundsException`.
+- **Removing in a for-each loop:** Calling `list.remove(...)` inside `for (String s : list)` throws `ConcurrentModificationException`. Use `Iterator.remove()`.
+- **Resizing `Arrays.asList`:** Calling `add` or `remove` on it throws `UnsupportedOperationException`. Copy into `new ArrayList<>(...)` first.
+- **Defaulting to `LinkedList`:** Picking it for index-heavy workloads pays O(n) traversal on every `get(i)`.
 
 ## Summary
 
-- **ArrayList:** A resizable array where `get(index)` jumps directly to a slot, appending at the end is the common fast path, and capacity grows by roughly `1.5x` when full.
-- **LinkedList:** A doubly linked chain of nodes where adding or removing at either end is cheap, while `get(i)` walks node by node.
-- **Type parameters:** Writing `ArrayList<String>` lets the compiler enforce element types; avoid raw lists without angle brackets.
-- **Iterator:** Use `hasNext()`, `next()`, and `it.remove()` when deleting elements during a loop.
-- **Arrays.asList:** Wraps an array in a fixed-size `List` view where `set` writes through to the array and `add` or `remove` fails.
+- `ArrayList` is a resizable array with O(1) `get(index)` and ~`1.5x` capacity growth when full.
+- `LinkedList` is a doubly-linked node chain suited only for end-only operations, with O(n) middle lookups.
+- Always parameterize lists (`ArrayList<String>`, `ArrayList<Integer>`) to keep compile-time type safety.
+- Use `Iterator.remove()` when deleting items during iteration to avoid `ConcurrentModificationException`.
+- `Arrays.asList` returns a fixed-size view backed by the original array where `set` mutates both.
 
-Next, you will see how a `Set` keeps each value only once, how order depends on whether you choose hash, arrival, or sorted order, and why `equals` and `hashCode` must agree.
+Next, `Sets` shows how Java enforces uniqueness and how `equals` and `hashCode` work together.
 
 ## Practice
 
 1. A list adds `"Meera"`, `"Rahul"`, and `"Aman"`, then calls `set(1, "Ravi")` and `remove(2)`. What does printing the list output?
 
 :::answer
-`[Meera, Ravi]`. `set(1, "Ravi")` replaces `"Rahul"` without changing the size, and `remove(2)` deletes `"Aman"`, who was still at index `2` (the size before removal was `3`). Printing the list outputs its standard bracketed, comma-separated format.
+`[Meera, Ravi]`. `set(1, "Ravi")` replaces `"Rahul"` in place, and `remove(2)` deletes `"Aman"`.
 :::
 
-2. A for-each loop walks a list and calls `names.remove(...)` in the loop body. What exception is thrown, and how do you fix the loop to safely delete `"skip"`?
+2. A for-each loop walks a list and calls `names.remove(...)` in the loop body. What exception is thrown, and how do you fix it?
 
 :::answer
-`ConcurrentModificationException` is thrown because the for-each loop's hidden `Iterator` detects that the list was modified outside of its own methods. To fix it, obtain an explicit `Iterator<String> it = names.iterator()` and call `it.remove()` when `it.next().equals("skip")`. The remaining elements stay in order.
+`ConcurrentModificationException`. Fix it by using `Iterator<String> it = names.iterator()` and calling `it.remove()` right after `it.next()`.
 :::
 
 ## Interview Q&A
@@ -218,29 +227,23 @@ Next, you will see how a `Set` keeps each value only once, how order depends on 
 :::qa
 Why does ArrayList grow by about 1.5x instead of one slot at a time?
 ---
-Whenever `add` runs out of spare capacity, `ArrayList` must allocate a new array and copy all existing elements into it. Growing by a single slot would force a full copy on every `add`, which is just as slow as concatenating a `String` with `+` inside a loop. Growing by `old + (old >> 1)` (about `1.5x`) keeps copies infrequent while wasting only a fraction of the array as spare room. The no-arg constructor starts with room for 10 elements, and `size()` reports only the active elements, not that hidden capacity.
+Growing by one slot would force a full array allocation and copy on every `add`, making appends O(n). Growing by `old + (old >> 1)` (~`1.5x`) amortizes resize copies to O(1) per append while keeping wasted spare capacity bounded.
 :::
 
 :::qa
 When is LinkedList the wrong default?
 ---
-`LinkedList` is the wrong choice whenever you read elements by index, because `get(i)` has to walk the node chain from whichever end is closer. A list that jumps straight to row 40 pays that traversal cost on every lookup, whereas `ArrayList.get` jumps directly to the slot. `LinkedList` only wins when you strictly add or remove at the ends and never index into the middle; conversely, calling `add(0, x)` in a loop is the slow case for `ArrayList` because every element shifts right. Most lists in Java codebases should default to `ArrayList`.
+Whenever you read elements by index (`get(i)`), because `LinkedList` must walk nodes from the nearest end in O(n) time and carries extra pointer memory per node. Default to `ArrayList` unless you have a measured end-only queue workload.
 :::
 
 :::qa
 What does Arrays.asList actually return?
 ---
-It returns a fixed-size `List` backed directly by the original array. Calling `set` writes through to the array—as shown in `FixedRow`, where `row[1]` becomes `"DSA"`—while `add` and `remove` throw `UnsupportedOperationException` because the array's length cannot change. Since the list and array share the same storage, if you need a resizable list, copy it with `new ArrayList<String>(Arrays.asList(row))`.
+It returns a fixed-size `List` view backed directly by the original array. `set` writes through to the array, while `add` and `remove` throw `UnsupportedOperationException`. Wrap it in `new ArrayList<>(Arrays.asList(arr))` if you need a resizable list.
 :::
 
 :::qa
 Why does calling remove inside a for-each loop fail?
 ---
-A for-each loop uses an `Iterator` behind the scenes, and that iterator checks whether the list was structurally modified outside of its own `remove()` method. Calling `names.remove` changes the list behind the iterator's back, so the next step throws `ConcurrentModificationException`. The safe fix is to use `Iterator` directly and call `it.remove()` right after `it.next()` returns the item to delete (calling `remove` without `next`, or calling it twice in a row, is illegal).
-:::
-
-:::qa
-What do the angle brackets in ArrayList<String> mean?
----
-They specify the element type stored in the list so the compiler can reject invalid `add` calls at compile time. For numbers, you write `ArrayList<Integer>` using the wrapper class because lists hold objects rather than bare `int` primitives. Leaving off the brackets creates a raw `ArrayList` that turns off type checking, which you should never do. Type erasure and bounds are covered in the generics chapter; here, the key rule is to always keep the element type in brackets.
+A for-each loop uses an `Iterator` internally. Calling `list.remove` modifies the list's structure outside the iterator, triggering `ConcurrentModificationException` on the next step. Use `Iterator.remove()` or `removeIf(...)` instead.
 :::

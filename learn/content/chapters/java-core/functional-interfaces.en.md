@@ -2,52 +2,50 @@
 title: Functional Interfaces
 slug: functional-interfaces
 section: java-core
-description: Predicate, Function, Consumer, and Supplier are the library's one-method interfaces, and a lambda targets one of them.
+description: Predicate, Function, Consumer, and Supplier are Java's standard single-abstract-method interfaces in java.util.function.
 tags: [predicate, function, consumer, supplier]
 template: concept
 ---
 
 ## Why it matters
 
-So far, every lambda needed its own custom interface written in the file, even though the standard library already provides the four common shapes you keep reinventing: a test, a conversion, an action, and a value supplier. Using those standard types lets a method accept `Predicate<Integer>`, so any caller can pass `marks -> marks >= 40`. Interviewers expect you to know these four interfaces and the rule that a functional interface has only one abstract method rather than a large list of methods. Where you'll see this in a real job: writing a filter predicate today that can be passed directly into a stream tomorrow.
+Creating a custom interface for every lambda clutters your codebase when almost every callback fits one of four shapes: test a condition, transform a value, perform an action, or supply a value. `java.util.function` provides standard interfaces that streams, `Optional`, and collection APIs already expect.
+
+Where you'll see this in a real job: passing `Predicate` filters to query builders, `Function` mappers to DTO converters, or `Supplier` lazy fallbacks to caches and `Optional.orElseGet`.
 
 ## Definition
 
-A functional interface is an interface with exactly one abstract method. `Predicate<T>` tests a value and returns a `boolean`, `Function<T, R>` converts a `T` into an `R`, `Consumer<T>` accepts a value and returns nothing, and `Supplier<T>` takes no input and returns a value. Tiny example: `marks -> marks >= 40` tested with `86` returns `true`, and with `30` returns `false`.
+A **functional interface** has exactly **one abstract method** (any number of `default` or `static` methods is allowed).
+- **`Predicate<T>`** — `boolean test(T t)` (checks a condition).
+- **`Function<T, R>`** — `R apply(T t)` (transforms `T` into `R`).
+- **`Consumer<T>`** — `void accept(T t)` (performs a side effect, returns nothing).
+- **`Supplier<T>`** — `T get()` (takes no input, produces a `T` lazily).
 
 ## How it works
 
-### The four
+### 1. The Big Four in `java.util.function`
 
-`Predicate<Integer> pass = marks -> marks >= 40` matches `boolean test(T)`, where `pass.test(86)` is `true` and `pass.test(30)` is `false`. The single type argument is the input type, because the return type is always `boolean`.
+Because each interface has a single abstract method, a lambda binds directly to it. Even if an interface adds `default` helpers like `Predicate.and(...)` or `Function.andThen(...)`, it remains a valid functional interface.
 
-`Function<String, Integer> len = text -> text.length()` matches `R apply(T)`, where the first type argument is the input and the second is the result, so `len.apply("Meera")` returns `5`. Even if a function returns the same type it takes, it is still a `Function`—you do not need a separate name for that case.
+```text
+Predicate<Integer> pass = marks -> marks >= 40;
+boolean ok = pass.and(m -> m < 100).test(86); // true
+```
 
-`Consumer<String> say = text -> System.out.println(text)` matches `void accept(T)` and represents an action with no return value. In our sample, it simply prints the guest name; if it also needed to return a fee, it would be a `Function`, not a `Consumer`.
-
-`Supplier<String> guest = () -> "guest"` matches `T get()` and takes no input. In the `Optional` chapter, `orElseGet` will take a `Supplier` so a fallback value is not built unless the value is missing; here, `guest.get()` just returns `"guest"`.
-
-All four interfaces live in `java.util.function`, so you only write the lambdas, not the interfaces. A `default` method on an interface—such as `Predicate.and`—does not count as a second abstract method, so the single abstract method (`test`) still makes the lambda legal.
-
-If your lambda needs a shape that does not fit these four—such as taking two numbers and returning a third—define your own interface instead of forcing it under `Function`.
-
-### Do not invent a fifth for a one-off
-
-Use these four whenever the shape is simply test, convert, accept, or supply. When a domain-specific name makes the code clearer, keep your own interface—`Greeting.hello` from the lambda chapter communicates intent at a call site much better than `Function<String, String>`. Library types are great for passing generic behavior, while your own interfaces express your program's nouns.
+### 2. Choosing the Right Shape
 
 | | Predicate | Function | Consumer | Supplier |
 | --- | --- | --- | --- | --- |
-| What it is | A test | A conversion | An action | A source |
-| Syntax | `marks -> marks >= 40` | `text -> text.length()` | `text -> System.out.println(text)` | `() -> "guest"` |
-| When to use | Keep or drop a value | Turn one type into another | Print or save, no result | A value computed when asked |
-| Performance or memory | One call to `test` | One call to `apply` | One call to `accept` | One call to `get` |
-| Common pitfall | Returning the value instead of a boolean | Using it when you need no result | Using it when you need a result | Building an expensive value before you know you need it |
+| Signature | `boolean test(T)` | `R apply(T)` | `void accept(T)` | `T get()` |
+| Syntax | `m -> m >= 40` | `s -> s.length()` | `s -> log(s)` | `() -> "guest"` |
+| When to use | Filtering / validation | Mapping / conversion | Logging / saving | Lazy defaults / factories |
+| Common pitfall | Calling `apply` instead of `test` | Returning `void` | Expecting a return value | Eagerly computing fallback |
 
-Match the shape. A boolean is a predicate. A transformed value is a function. A side effect is a consumer. A delayed value is a supplier.
+Which one should you pick? Match the data flow: boolean check -> `Predicate`, input-to-output -> `Function`, side effect only -> `Consumer`, deferred creation -> `Supplier`. Keep custom domain interfaces (like `Greeting`) only when a domain method name clarifies call sites.
 
 ## Example
 
-Here are all four standard functional interfaces in one program. Guess the four output lines.
+First, use all four standard functional interfaces together in one program.
 
 ```java PredUse.java run
 import java.util.function.Consumer;
@@ -79,9 +77,7 @@ false
 guest
 ```
 
-`pass.test(86)` returns `true` and `pass.test(30)` returns `false` against the `40` threshold. Next, `len.apply("Meera")` returns `5` for the string's length. Finally, `guest.get()` produces `"guest"` on demand, and `say.accept(...)` prints it directly without returning a value (which is why we do not wrap `say.accept` in `System.out.println`).
-
-Notice how `Predicate.and` is a `default` method that combines two predicates and returns `true` only when both pass.
+Next, compose two `Predicate`s using the `default` method `and`.
 
 ```java PassAnd.java run
 import java.util.function.Predicate;
@@ -104,45 +100,43 @@ true
 false
 ```
 
-`86` passes both checks (`>= 40` and `< 100`), whereas `30` fails the first check so `and` returns `false`. Because `and` is a `default` method rather than a second abstract method, `Predicate` remains a valid functional interface for lambdas.
+### Try it yourself
 
-Try it yourself: `pass.test(40)` runs `marks -> marks >= 40`. What boolean does it return?
+`pass.test(40)` runs `marks -> marks >= 40`. What boolean does it return?
 
 :::answer
-`true`. `40` is greater than or equal to `40`, so the boundary score itself passes (`30` returned `false` in the program). Remember that the method on `Predicate` is `test`, not `apply`.
+`true`. `40 >= 40` is `true`, and `Predicate` invokes `test(...)`.
 :::
 
 ## Common mistakes
 
-- Using `Consumer` when you need a return value like a computed fee—that is a `Function`.
-- Expecting `Predicate` to return a number instead of a `boolean`.
-- Calling `apply` on a `Predicate` instead of `test`.
-- Giving a `Supplier` lambda a parameter—`get()` takes no arguments, so the lambda starts with `()`.
-- Writing your own `Predicate` interface and shadowing `java.util.function.Predicate`.
-- Adding a second abstract method to a functional interface and still expecting a lambda to compile.
+- **Mixing up method names:** `Predicate` uses `test`, `Function` uses `apply`, `Consumer` uses `accept`, and `Supplier` uses `get`.
+- **Giving `Supplier` a parameter:** `get()` takes zero arguments, so its lambda must start with `()`.
+- **Using `Consumer` when you need a result:** `accept` returns `void`; use `Function` if you need a transformed value.
+- **Adding a second abstract method:** Breaks lambda compatibility (`@FunctionalInterface` catches this at compile time).
 
 ## Summary
 
-- **Single abstract method:** A functional interface has exactly one abstract method; `default` methods do not count against that limit.
-- **Predicate:** `test(T)` returns `boolean` to keep or reject values.
-- **Function:** `apply(T)` converts an input type `T` into a result type `R`.
-- **Consumer:** `accept(T)` performs an action and returns `void`.
-- **Supplier:** `get()` takes no input and produces a value when called.
+- A functional interface has exactly one abstract method (`default` and `static` methods don't break it).
+- `Predicate<T>.test(T)` returns `boolean` for filtering and validation.
+- `Function<T, R>.apply(T)` converts an input `T` to an output `R`.
+- `Consumer<T>.accept(T)` performs a side effect and returns `void`.
+- `Supplier<T>.get()` takes no arguments and lazily produces a value on demand.
 
-Next, method references let you write `String::length` instead of `text -> text.length()` when a lambda simply calls an existing method.
+Next, `Method References` shows how to shorten lambdas like `text -> text.length()` to `String::length`.
 
 ## Practice
 
 1. With `Predicate<Integer> pass = marks -> marks >= 40;`, what do `pass.test(86)` and `pass.test(30)` print?
 
 :::answer
-`true` and `false`. `86` is at least `40`, while `30` is below `40`. A `Predicate` always returns a `boolean` from `test`, unlike a `Function` that returns a transformed value.
+`true` and `false`.
 :::
 
 2. Given `Function<String, Integer> len = text -> text.length();`, what does `len.apply("Meera")` return?
 
 :::answer
-`5`. `apply` accepts the `String` `"Meera"` and returns its `Integer` character count (`5`). The type arguments list input first and result second; a `Predicate` could not hold this lambda because `length()` is not a `boolean`.
+`5`.
 :::
 
 ## Interview Q&A
@@ -150,29 +144,23 @@ Next, method references let you write `String::length` instead of `text -> text.
 :::qa
 What makes an interface a functional interface?
 ---
-It must have exactly one abstract method—like `Predicate.test`, `Function.apply`, `Consumer.accept`, or `Supplier.get`. Default methods (such as `Predicate.and`) and `static` methods do not count as extra abstract methods, so lambdas still compile. Adding a second abstract method disqualifies the interface from being used with a lambda.
+It must declare exactly one abstract method. Any number of `default` or `static` methods is allowed (for example, `Predicate.and`), and annotating with `@FunctionalInterface` asks the compiler to enforce this rule.
 :::
 
 :::qa
 When do you choose Predicate over Function?
 ---
-Choose `Predicate` when the result is a `boolean` test (like `marks >= 40` to filter students), and choose `Function` when you transform an input into another value (like converting a name to its `Integer` length). Use `Consumer` when you only perform an action with no return value, and `Supplier` when you produce a value with no input.
+Use `Predicate<T>` when you only need a `boolean` decision (`test`), and `Function<T, R>` when you transform an input into another value (`apply`).
 :::
 
 :::qa
 Why does Supplier matter for fallback values?
 ---
-Because `guest.get()` defers building the value until it is actually requested. If you eagerly construct `String fallback = expensiveDefault()`, you pay that cost even when the real value is present. Methods like `Optional.orElseGet` accept a `Supplier` so the fallback runs only when the `Optional` is empty.
+`Supplier<T>` defers computation until `get()` is actually called. APIs like `Optional.orElseGet(supplier)` avoid constructing expensive fallback objects when the primary value is already present.
 :::
 
 :::qa
-Should every lambda use java.util.function interfaces?
+What are the four abstract method names in java.util.function?
 ---
-No. Use `java.util.function` types when passing generic behaviors like tests or conversions into utility methods or streams. Keep your own domain interfaces (like `Greeting.hello`) when a domain-specific method name makes call sites clearer. Both are valid functional interfaces for lambdas.
-:::
-
-:::qa
-What are the four abstract method names to remember?
----
-`Predicate.test`, `Function.apply`, `Consumer.accept`, and `Supplier.get`. Mixing them up is a compile error—for example, `say.accept(...)` returns `void` (so you cannot pass it to `println`), whereas `len.apply(...)`, `pass.test(...)`, and `guest.get()` return values.
+`Predicate.test`, `Function.apply`, `Consumer.accept`, and `Supplier.get`.
 :::

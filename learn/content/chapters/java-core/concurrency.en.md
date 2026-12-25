@@ -2,62 +2,66 @@
 title: Concurrency basics
 slug: concurrency
 section: java-core
-description: A single-thread pool runs a Callable and returns its value. Two threads that lock in the same order both finish. A ConcurrentHashMap keeps two puts.
+description: Use ExecutorService pools to run tasks, consistent lock ordering to prevent deadlocks, ConcurrentHashMap for thread-safe maps, and ReentrantLock for explicit locking.
 tags: [executor, lock, concurrenthashmap]
 template: concept
 ---
 
 ## Why it matters
 
-Creating a `new Thread` for every single task does not scale, and acquiring two locks in opposite orders can leave threads waiting forever. A thread pool reuses worker threads, taking locks in a consistent order lets every thread finish, and `ConcurrentHashMap` safely accepts concurrent updates from multiple threads. In interviews, you will be asked about `ExecutorService`, why deadlocks require a cycle of locks, and why a plain `HashMap` is unsafe when shared across threads. Where you'll see this in a real job: a worker thread computes a fee of `21`, two gates safely increment a shared count, and bus and lab fees live in one shared map.
+Spawning a `new Thread` per request does not scale, plain `HashMap` breaks under concurrent writes, and acquiring two locks in opposite orders deadlocks your service.
+
+Where you'll see this in a real job: running background jobs on bounded worker pools, caching shared config or rate-limit counters in `ConcurrentHashMap`, and avoiding deadlocks when transferring balances between two accounts.
 
 ## Definition
 
-An `ExecutorService` manages a pool of worker threads to run submitted tasks; submitting a `Callable` returns a `Future`, and calling `get()` waits for its result. A `ConcurrentHashMap` is a thread-safe map built for concurrent reads and writes. Using `synchronized` on two objects stays safe as long as every thread acquires them in the same order—if two threads lock them in opposite orders, each holds one and waits for the other in a deadlock. Finally, a `ReentrantLock` is an explicit lock that you manually `lock()` and `unlock()`.
-
-Tiny example: a single-thread pool runs a `Callable` that returns `21`, prints `21`, and then shuts down.
+Java's `java.util.concurrent` package gives you production-grade concurrency building blocks:
+- **`ExecutorService`** manages a pool of reusable worker threads; `submit(Callable)` returns a `Future` whose `get()` waits for the result.
+- **Lock ordering** prevents deadlocks by ensuring every thread acquires multiple locks in the exact same order.
+- **`ConcurrentHashMap`** is a thread-safe map for high-concurrency reads and writes.
+- **`ReentrantLock`** is an explicit lock where you manually call `lock()` and `unlock()` in `finally`.
 
 ## How it works
 
-### A pool and a future
+### 1. Thread Pools with `ExecutorService`
 
-`Executors.newSingleThreadExecutor()` creates a pool with one reusable worker thread. `submit` accepts a `Callable<Integer>`—here an anonymous class returning `21`—and returns a `Future<Integer>`. Calling `get()` blocks `main` until the worker finishes and hands back `21`. Calling `shutdown()` tells the pool to stop accepting new tasks and exit once current work finishes; if you forget `shutdown()`, the non-daemon worker thread keeps the JVM alive and the program hangs.
+`Executors.newSingleThreadExecutor()` creates a pool with one reusable worker thread:
 
-This is the pool previewed in the multithreading chapter: instead of running `call()` on `main`, the pool's worker thread runs `call()` while `main` waits on `get()`. With one worker, submitted tasks queue up one after another.
+```text
+ExecutorService pool = Executors.newSingleThreadExecutor();
+Integer value = pool.submit(() -> 21).get(); // blocks until worker returns 21
+pool.shutdown(); // stops accepting tasks; lets JVM exit
+```
 
-### Same order, no deadlock
+- Always call `shutdown()` when done; otherwise non-daemon pool threads keep the JVM alive indefinitely.
 
-A deadlock is a cycle of waiting: Thread A holds lock 1 and waits for lock 2, while Thread B holds lock 2 and waits for lock 1, so neither can move. `SameOrder` avoids that cycle because both threads call `enter()`, which always locks `first` before `second`. The second thread simply waits on `first` instead of grabbing `second` first. After both `join()` calls complete, `count()` is `2`.
+### 2. Preventing Deadlocks via Lock Ordering
 
-We explain the reversed-order deadlock rather than running it, because a deadlocked program never prints and hangs until killed. Whenever you need two locks, pick one global order, document it next to the fields, and use `private final` lock objects so outside callers cannot lock them in a different order.
+A **deadlock** occurs when Thread A holds Lock 1 and waits for Lock 2, while Thread B holds Lock 2 and waits for Lock 1.
+- Fix: enforce a single global lock order (always lock `first` before `second`) and keep lock objects `private final` so external callers cannot reorder them.
 
-### A map two threads can put into
+### 3. `ConcurrentHashMap` vs `HashMap`
 
-A plain `HashMap` is unsafe for concurrent `put` calls without external locking—it can lose entries or, in older implementations, even loop forever. `ConcurrentHashMap` allows two threads to put different keys safely at the same time. Here, one thread puts `"bus" -> 40` and another puts `"lab" -> 20`; after both join, `size()` is `2` and the sum of the two `get` calls is `60`. We do not print the map directly because a concurrent map does not guarantee a fixed iteration order.
+A plain `HashMap` is unsafe for concurrent `put()` calls—it can lose entries or corrupt internal state.
+- `ConcurrentHashMap` uses fine-grained bucket-level synchronization so multiple threads can safely insert and read different keys concurrently.
+- Avoid printing `ConcurrentHashMap` directly in tests if you assert exact string order, as iteration order is not guaranteed.
 
-The lambdas `() -> fee.put("bus", 40)` match `Runnable`, and `fee` is effectively final because the `put` calls mutate the map's contents without reassigning the variable. New multi-threaded code should always use `ConcurrentHashMap`, never the legacy `Hashtable`.
+### 4. Explicit `ReentrantLock`
 
-### An explicit lock
+Use `synchronized` for simple blocks and `ReentrantLock` when you need `tryLock()`, timeouts, or interruptible lock waits. Always pair `lock()` with `unlock()` inside a `finally` block so exceptions never leave the lock stuck held.
 
-`ReentrantLock` is an explicit lock object rather than the intrinsic lock behind `synchronized`. You acquire it with `lock.lock()` and must release it with `lock.unlock()` inside a `finally` block so an exception between `lock` and `unlock` never leaves the lock stuck held. In `LockOnce`, `isHeldByCurrentThread()` prints `true` inside `try` and `false` after `finally` unlocks it.
-
-Use `synchronized` for simple blocks or whole methods, and reach for `ReentrantLock` when you need explicit features like `tryLock()`, interruptible waiting, or inspecting lock state.
-
-| | synchronized | ReentrantLock | ConcurrentHashMap |
+| | `synchronized` | `ReentrantLock` | `ConcurrentHashMap` |
 | --- | --- | --- | --- |
-| What it is | The object's intrinsic lock | A lock you lock and unlock | A map for concurrent puts |
-| Syntax | `synchronized (first)` | `lock.lock()` then `unlock()` in finally | `fee.put("bus", 40)` |
-| When to use | A short update, a fixed order | When you must unlock in a finally you can see | Two threads putting different keys |
-| Performance or memory | No extra object | One lock object | Built for concurrent access |
-| Common pitfall | Opposite lock order, a deadlock | unlock forgotten on the throw path | Printing the map and expecting key order |
+| What it is | Intrinsic object lock | Explicit lock object | Thread-safe concurrent map |
+| Syntax | `synchronized (first)` | `lock.lock()` + `finally { lock.unlock(); }` | `map.put("bus", 40)` |
+| When to use | Simple critical sections | Need `tryLock()`, fairness, or timeouts | Shared key-value state across threads |
+| Common pitfall | Opposite lock orders causing deadlock | Forgetting `unlock()` in `finally` | Expecting fixed iteration order |
 
-Which one should you pick? One counter: `synchronized`. Two locks: the same order every time. A shared lookup that other threads update: `ConcurrentHashMap`. When you have tasks, use a pool. Do not use a new `Thread` for every task.
-
-`Future.get` throws checked exceptions. `main` says `throws Exception`. `get` on an empty pool waits. This task returns at once.
+Which one should you pick? Use `ExecutorService` for task execution, `ConcurrentHashMap` for shared maps, `synchronized` for simple locks (with consistent ordering), and `ReentrantLock` when you need `tryLock()` or explicit control.
 
 ## Example
 
-These four programs demonstrate a single-thread pool, consistent lock ordering, `ConcurrentHashMap`, and `ReentrantLock`. Predict the output before reading below.
+These four programs demonstrate a single-thread pool, consistent lock ordering, `ConcurrentHashMap`, and `ReentrantLock`.
 
 ```java PoolCall.java run
 import java.util.concurrent.ExecutorService;
@@ -169,45 +173,49 @@ true
 false
 ```
 
-In `PoolCall`, `get()` waits for the worker thread and returns `21`, and `shutdown()` allows the JVM to exit once the task finishes. In `SameOrder`, both threads acquire `first` before `second`, so the count reaches `2` cleanly without risking a deadlock. `ShareMap` stores two keys concurrently (`40 + 20 = 60`), and `LockOnce` prints `true` while holding the `ReentrantLock` and `false` after `finally` releases it.
+- `PoolCall` executes the `Callable` on a worker thread (`21`) and shuts down cleanly.
+- `SameOrder` acquires `first` then `second` on both threads, reaching `2` with no deadlock.
+- `ShareMap` inserts two keys concurrently (`size()` is `2`, sum is `60`).
+- `LockOnce` prints `true` inside `try` and `false` after `finally` calls `unlock()`.
 
-Try it yourself: when both threads lock `first` and then `second`, what is `count()` after both `join()` calls complete?
+### Try it yourself
+
+When both threads in `SameOrder` lock `first` and then `second`, what is `count()` after both `join()` calls complete?
 
 :::answer
-`2`. Each `enter()` increments `count` by `1`, and because both threads acquire the locks in the same order, one thread simply waits for `first` rather than deadlocking. Calling `join()` on both threads ensures `main` prints after both updates are complete.
+`2`. Consistent lock ordering prevents deadlocks, so one thread waits on `first` until the other finishes, and `join()` ensures both increments complete before printing.
 :::
 
 ## Common mistakes
 
-- Creating a new `Thread` for every task instead of reusing an `ExecutorService` pool.
-- Forgetting to call `shutdown()` on the pool, leaving non-daemon worker threads keeping the JVM alive.
-- Acquiring two locks in opposite orders across threads, which can cause a deadlock.
-- Calling `put` on a plain `HashMap` concurrently from multiple threads without external synchronization.
-- Printing a `ConcurrentHashMap` directly and expecting a guaranteed key order.
-- Calling `unlock()` outside a `finally` block, which leaves the lock held if an exception is thrown.
+- **Forgetting `pool.shutdown()`:** Leaves non-daemon worker threads running so the JVM never exits.
+- **Inconsistent lock order:** Locking `A` then `B` in one thread and `B` then `A` in another causes deadlocks.
+- **Concurrent `put` on `HashMap`:** Can lose entries or corrupt buckets; use `ConcurrentHashMap`.
+- **Asserting `ConcurrentHashMap` iteration order:** Order is not guaranteed; check `size()` and specific keys.
+- **Calling `unlock()` outside `finally`:** An exception inside `try` leaves the `ReentrantLock` permanently held.
 
 ## Summary
 
-- **Thread pool.** `ExecutorService` runs the `Callable`, `get()` returns `21`, and `shutdown()` cleanly stops the pool.
-- **Lock ordering.** Acquiring `first` then `second` in every thread prevents deadlocks and brings `count` to `2`.
-- **Deadlock avoidance.** Opposite lock orders create a waiting cycle where neither thread can proceed.
-- **Concurrent map.** Two threads safely put distinct keys into `ConcurrentHashMap`, resulting in `size()` `2` and sum `60`.
-- **Explicit lock.** `ReentrantLock` pairs `lock()` with `unlock()` inside `finally`, printing `true` then `false`.
+- `ExecutorService` reuses worker threads; `submit(Callable)` returns a `Future` and `shutdown()` lets the JVM exit.
+- Consistent lock ordering (`first` then `second`) prevents circular-wait deadlocks.
+- `ConcurrentHashMap` safely supports concurrent `put()` calls without locking the entire map.
+- `ReentrantLock` pairs `lock()` with `unlock()` inside `finally` so exceptions never leak a held lock.
+- Use bounded thread pools instead of spawning a raw `new Thread` per task.
 
-Next, a local `int` lives with the call, the object lives on the heap, and `finalize` is not a tool you call.
+Next, `JVM memory` explains where local primitives live (the stack), where objects live (the heap), and why `finalize` is deprecated.
 
 ## Practice
 
-1. A single-thread pool submits a `Callable` returning `21`, calls `get()`, and then calls `shutdown()`. What is printed?
+1. A single-thread pool submits a `Callable` returning `21`, calls `get()`, and calls `shutdown()`. What is printed?
 
 :::answer
-`21`. The pool's worker executes `call()`, and `get()` hands the `Integer` result back to `main`. Calling `shutdown()` rejects new tasks and lets the JVM exit once the worker finishes—whereas in the multithreading chapter, `call()` ran directly on `main`.
+`21`. The worker thread executes `call()`, `get()` blocks until `21` is returned, and `shutdown()` stops the pool so the JVM can exit.
 :::
 
-2. Two threads put `"bus"` (`40`) and `"lab"` (`20`) into a `ConcurrentHashMap`, and `main` joins both. What are the printed `size()` and sum?
+2. Two threads put `"bus"` (`40`) and `"lab"` (`20`) into a `ConcurrentHashMap`, and `main` joins both. What are `size()` and the sum?
 
 :::answer
-`2` and `60`. Different keys can be inserted concurrently without conflict, and joining both threads before calling `get()` ensures both values are present. We avoid printing the map itself because `ConcurrentHashMap` does not guarantee iteration order, and we avoid `HashMap` because concurrent `put` calls on it are unsafe.
+`2` and `60`. `ConcurrentHashMap` handles concurrent inserts safely, and joining both threads ensures both entries are visible before `get()`.
 :::
 
 ## Interview Q&A
@@ -215,29 +223,23 @@ Next, a local `int` lives with the call, the object lives on the heap, and `fina
 :::qa
 What does ExecutorService add over creating a new Thread?
 ---
-`ExecutorService` reuses a pool of worker threads instead of allocating a new OS thread for every task. With `Executors.newSingleThreadExecutor()`, `submit()` accepts a `Callable` and returns a `Future`; `get()` blocks until the result (`21`) is ready, and `shutdown()` stops the pool so the JVM can exit. Spawning a new `Thread` per task adds setup overhead and forces you to manage joining each thread manually.
+`ExecutorService` reuses a bounded pool of worker threads instead of paying OS thread creation overhead per task. It also supports `Callable` + `Future` for returning results and `shutdown()` for graceful termination.
 :::
 
 :::qa
-How do two locks cause a deadlock?
+How do two locks cause a deadlock, and how do you prevent it?
 ---
-A deadlock happens when threads form a circular wait: Thread A holds lock 1 and waits for lock 2, while Thread B holds lock 2 and waits for lock 1, so neither can proceed. `SameOrder` prevents this by ensuring every thread locks `first` before `second`, so the second thread simply waits on `first` until the first thread finishes and `count` reaches `2`.
+A deadlock happens when Thread A holds Lock 1 waiting for Lock 2 while Thread B holds Lock 2 waiting for Lock 1. Prevent it by enforcing a single global lock order (always acquire `first` before `second`) across all threads.
 :::
 
 :::qa
-Why use ConcurrentHashMap instead of HashMap?
+Why use ConcurrentHashMap instead of HashMap or Hashtable?
 ---
-`HashMap` is not thread-safe for concurrent `put` calls without external locking—concurrent writes can lose entries or corrupt internal state. `ConcurrentHashMap` is designed for safe concurrent access, allowing both threads to insert `"bus"` and `"lab"` and reliably report `size()` `2` and sum `60` after joining. Unlike the legacy `Hashtable`, which synchronizes every method call, `ConcurrentHashMap` uses finer-grained synchronization for better concurrency.
+`HashMap` is not thread-safe under concurrent writes, and `Hashtable` locks the entire map on every call. `ConcurrentHashMap` uses fine-grained bin-level synchronization (CAS + per-bin locks) for safe, high-throughput concurrent access.
 :::
 
 :::qa
-Why must unlock() be placed in a finally block?
+Why must ReentrantLock.unlock() be placed in a finally block?
 ---
-Every `lock()` must be paired with an `unlock()` on all execution paths, including when an exception is thrown. Because `finally` runs whether `try` completes normally or throws, placing `unlock()` there guarantees the lock is released—as shown when `LockOnce` prints `true` inside `try` and `false` afterward. Without `finally`, an exception would leave the lock held forever, blocking every other thread.
-:::
-
-:::qa
-Why avoid printing a ConcurrentHashMap directly in tests or examples?
----
-`ConcurrentHashMap` does not guarantee a fixed key order in its `toString()` or iteration, so asserting on a specific string representation can be flaky. Checking `size()` (`2`) and the sum of known keys (`60`) verifies the exact contents without depending on iteration order.
+If an exception is thrown inside the `try` block, `finally` still runs and releases the lock. Without `finally`, the lock would stay held forever and block every other thread.
 :::

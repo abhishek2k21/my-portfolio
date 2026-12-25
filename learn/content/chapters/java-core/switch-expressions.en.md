@@ -2,54 +2,54 @@
 title: Switch expressions
 slug: switch-expressions
 section: java-core
-description: An arrow switch returns one value and stops after one case. The classic form can fall into the next case. yield supplies a value from a block.
+description: Switch expressions use arrow syntax (->) and yield to return a single value without classic fall-through bugs.
 tags: [switch, yield, enum]
 template: concept
 ---
 
 ## Why it matters
 
-In a classic `switch`, execution keeps falling through into the next case until it hits a `break`, so a single missing `break` can print the wrong grade. The arrow form picks one arm, runs it, and stops immediately—and the whole `switch` expression can return a value you assign to a variable. Interviewers commonly ask about `->` versus `:`, when `yield` is needed, and how an `enum` switch can omit `default` by naming every constant. Where you'll see this in a real job: mapping marks `86` to grade `"B"` or `Day.TUE` to `"dal"` without any risk of a second arm running by mistake.
+In a classic colon `switch`, a single missing `break` silently falls through into the next case and corrupts results. Arrow switch expressions (`->`) evaluate one arm, never fall through, and return a value directly—while letting the compiler enforce exhaustiveness on `enum`s.
+
+Where you'll see this in a real job: mapping HTTP status categories, fee tiers, or `enum` state transitions cleanly into a single value.
 
 ## Definition
 
-A switch expression evaluates to a value. Unlike the classic colon form (`case 8:`) that can fall through to the next case, the arrow form (`case 8 ->`) stops after running one case, and a block arm returns its value with `yield`. The compiler requires the switch to cover every possible value using its arms or a `default` branch.
-
-Tiny example: when `marks` is `86`, `marks / 10` is `8`, so `case 8 -> "B"` returns `"B"`.
+A **switch expression** evaluates to a single value using `case X -> ...` arms.
+- **No fall-through:** Each `->` arm runs and exits the `switch` immediately (no `break` needed).
+- **`yield`:** Returns a value from a multi-statement `{ ... }` block arm (never use `return` there).
+- **Exhaustive:** Must cover every value—either via `default` (for `int`/`String`) or by listing every `enum` constant.
 
 ## How it works
 
-### One arm, one value
+### 1. Arrow Syntax, Multiple Labels & `yield`
 
-With `int marks = 86`, integer division `marks / 10` produces `8`, and the switch expression assigns a `String` result. `case 10, 9 -> "A"` covers `90` through `100`, `case 8 -> "B"` covers `80` through `89`, and `default` uses `yield "C"` for anything else. For `86`, it picks `"B"` and stops—no `break` is needed because `->` never falls through.
+You can combine labels with commas (`case 10, 9 -> "A"`) and assign the `switch` result directly to a variable. When an arm needs a `{ ... }` block, end it with `yield`:
 
-The classic `case 8:` syntax still exists, but if you forget `break` it falls right into the next case. Never mix `:` and `->` inside the same `switch`.
+```text
+String grade = switch (marks / 10) {
+    case 10, 9 -> "A";
+    case 8 -> "B";
+    default -> { yield "C"; } // yield returns the switch value, not return
+};
+```
 
-When an arm is a multi-line block `{ ... }` instead of a single expression, use `yield` to return that arm's value. Do not use `return` inside a switch expression arm, because `return` exits the entire enclosing method rather than yielding a value for the `switch`.
+Never mix `:` and `->` inside the same `switch`, and remember that integer division (`86 / 10`) truncates to `8`.
 
-A switch expression must be exhaustive. Because an `int` has too many values to list, `GradeSwitch` needs a `default` branch. An `enum`, on the other hand, has a fixed set of constants—if you list every constant (`MON` and `TUE`), `default` is optional, and adding a new enum constant later will trigger a helpful compile error until you update the switch.
+### 2. Exhaustiveness: `int` vs. `enum`
 
-### What this chapter does not do yet
-
-Switching on a sealed type with `case Student student` is pattern matching, which is covered in the sealed-classes chapter. Here, we switch only on `int` and `enum` constants, where the value after `->` is the result.
-
-Because a switch expression produces a value, it can sit on the right-hand side of an assignment, as both examples show. You can also combine multiple labels in one arm with a comma, like `case 10, 9 -> "A"`, without falling through from `10` to `9`.
-
-| | arrow switch | classic switch | yield |
+| | Arrow switch (`->`) | Classic switch (`:`) | `yield` block |
 | --- | --- | --- | --- |
-| What it is | One arm, a value | Colon labels, fall-through | The value from a block arm |
-| Syntax | `case 8 -> "B"` | `case 8:` and `break` | `default -> { yield "C"; }` |
-| When to use | A grade, a meal | Old code you are reading | An arm that needs statements |
-| Performance or memory | One result | Easy to run two arms | Same result, more room in the arm |
-| Common pitfall | Mixing colons into an arrow switch | A missing break | return where you meant yield |
+| What it is | Single-arm value expression | Statement with fall-through | Multi-line expression arm |
+| Syntax | `case 8 -> "B"` | `case 8: ... break;` | `default -> { yield "C"; }` |
+| Fall-through | Never | Yes, if `break` is missing | Never |
+| Common pitfall | Missing `default` on `int` | Forgetting `break` | Using `return` instead of `yield` |
 
-Which one should you pick? New code uses `->`. A block arm uses `yield`. An enum names every constant. An `int` keeps `default`. Leave the colon form for code that already has it. Do not remove its `break` before you convert the arm.
-
-Integer division matters. 86 / 10 is 8. It is not 8.6. The case is the digit. It is not the raw marks. 90 would be case 9 and would print A. The sample marks are 86. The line is B.
+For `enum` switches, omitting `default` when all constants are listed is a best practice: adding a new enum constant later produces a compile error until every switch handles it.
 
 ## Example
 
-Here are two switch expressions: one maps `marks` to a letter grade, and the other maps a `Day` enum to a meal. Guess the output lines.
+First, map `marks` to a letter grade using an arrow switch expression and `yield`.
 
 ```java GradeSwitch.java run
 public class GradeSwitch {
@@ -74,6 +74,8 @@ public class GradeSwitch {
 B
 ```
 
+Next, switch exhaustively over all constants of `enum Day` without a `default` branch.
+
 ```java DaySwitch.java run
 public class DaySwitch {
     public static void main(String[] args) {
@@ -96,45 +98,43 @@ enum Day { MON, TUE }
 dal
 ```
 
-In `GradeSwitch`, `86 / 10` evaluates to `8` using integer division, so `case 8 -> "B"` runs and neither the `"A"` arm nor `default` executes. In `DaySwitch`, `Day.TUE` matches `case TUE -> "dal"`, and no `default` branch is needed because both constants (`MON` and `TUE`) are explicitly listed.
+### Try it yourself
 
-Try it yourself: `marks` is `86`. What does `marks / 10` select, and what is printed?
+`marks` is `86`. What does `marks / 10` select, and what is printed?
 
 :::answer
-It selects `8` (because integer division drops the remainder) and prints `B`. Only `case 8 -> "B"` runs, with no fall-through into `default`. (`90` would select `case 9` and print `A`.)
+It selects `8` (integer division truncates `86 / 10` to `8`) and prints `B`, without falling through to `default`.
 :::
 
 ## Common mistakes
 
-- Forgetting `break` in a classic colon switch, causing execution to fall through into the next case.
-- Mixing `:` and `->` syntax inside the same `switch`.
-- Using `return` inside a switch expression block arm when you meant `yield` (`return` exits the enclosing method).
-- Writing an `int` switch expression without a `default` branch.
-- Assuming `86 / 10` rounds up to `9` instead of truncating to `8` in integer division.
-- Trying to write a type pattern like `case Student student` on an unsealed type (pattern switches over sealed types are covered in the next chapter).
+- **Forgetting `break` in classic `:` switches:** Causes accidental fall-through into the next case.
+- **Mixing `:` and `->`:** Java rejects mixing colon and arrow labels in the same `switch`.
+- **Using `return` instead of `yield`:** `return` exits the enclosing method, not the `switch` expression.
+- **Omitting `default` on `int`/`String` switches:** Switch expressions must be exhaustive; only `enum`s (or `sealed` types) can omit `default` when all cases are listed.
 
 ## Summary
 
-- **Arrow syntax:** `case 8 -> "B"` matches `86 / 10` and prints `B` without needing `break`.
-- **No fall-through:** Each arrow arm evaluates one result and exits the `switch` immediately.
-- **Block arms:** Use `yield` inside a `{ ... }` arm to return a value from multi-statement logic.
-- **Exhaustive enums:** Listing every enum constant (`MON` and `TUE`) makes `default` unnecessary.
-- **Classic colon form:** Still requires explicit `break` statements to avoid fall-through.
+- Arrow switch expressions (`case 8 -> "B"`) return a value directly and never fall through.
+- Comma-separated labels (`case 10, 9 -> "A"`) match multiple constants in one arm.
+- Use `yield` to return a value from a multi-statement `{ ... }` block arm.
+- Exhaustive `enum` switches can omit `default` so new constants are caught at compile time.
+- Integer division (`86 / 10`) truncates to `8`, matching `case 8` rather than `case 9`.
 
-Next, text blocks let you write multi-line strings cleanly in source code while automatically stripping shared incidental indentation.
+Next, `Text blocks` lets you write clean multi-line JSON, SQL, and HTML literals without `\n` escapes.
 
 ## Practice
 
 1. `marks` is `86` and the switch tests `marks / 10` with `case 8 -> "B"`. What is printed, and does `default` run?
 
 :::answer
-`B`. Integer division gives `86 / 10 = 8`, so `case 8 -> "B"` runs and stops immediately—`default` does not run and `C` is not printed. (Unlike a classic colon switch missing `break`, an arrow switch never falls through.)
+`B`. `default` does not run because arrow arms never fall through.
 :::
 
 2. `Day.TUE` switches to `"rice"` on `MON` and `"dal"` on `TUE`, with no `default` branch. What is printed, and why is `default` optional?
 
 :::answer
-`dal`. Because `Day` is an `enum` with a fixed set of constants and both `MON` and `TUE` are handled, the compiler verifies that the switch is exhaustive without `default`. Adding a new constant later will trigger a compile error until you add an arm for it.
+`dal`. Every `Day` constant is listed, so the compiler verifies exhaustiveness without `default`.
 :::
 
 ## Interview Q&A
@@ -142,29 +142,23 @@ Next, text blocks let you write multi-line strings cleanly in source code while 
 :::qa
 Why does the arrow form not need break?
 ---
-Each `->` arm produces one result and immediately finishes the `switch`, so `case 8 -> "B"` assigns `"B"` without entering `default`. The classic colon form (`case 8:`) falls through into subsequent cases until it hits a `break`, making a missing `break` an easy source of bugs. Always use `->` in new code, and never mix `:` and `->` in the same `switch`.
+Each `->` arm executes only its own expression or block and immediately exits the `switch`, eliminating classic fall-through bugs.
 :::
 
 :::qa
 What is yield used for?
 ---
-When a switch expression arm is a single expression like `"B"`, no keyword is needed. When an arm needs multiple statements inside a `{ ... }` block, `yield` specifies the value that arm returns to the `switch` (as in `default -> { yield "C"; }`). Never use `return` there, because `return` exits the entire enclosing method rather than yielding a switch result.
+`yield` returns a value from a multi-statement `{ ... }` block inside a switch expression arm. Unlike `return`, which exits the enclosing method, `yield` produces the result of the `switch`.
 :::
 
 :::qa
 When can you omit default in a switch expression?
 ---
-Whenever the switch covers every possible value of the selector type. In `DaySwitch`, `Day` has only `MON` and `TUE`, so naming both satisfies exhaustiveness without `default`—and if you later add `WED`, the compiler flags the switch until you handle it. An `int` cannot be exhaustively listed, so `GradeSwitch` requires `default`.
+When every possible value of the selector type is covered—such as listing all constants of an `enum` or all permitted subtypes of a `sealed` type.
 :::
 
 :::qa
 Why does 86 produce grade B instead of A?
 ---
-Because the selector is `marks / 10`. Integer division truncates `86 / 10` to `8`, matching `case 8 -> "B"`. Only `90` and above (`marks / 10` equal to `9` or `10`) match `case 10, 9 -> "A"`.
-:::
-
-:::qa
-What kind of switch is left for the sealed-classes chapter?
----
-Pattern-matching switches on types—such as `case Student student -> student.name()`—which rely on `sealed` interfaces so the compiler knows every permitted subtype. This chapter focuses on constant `int` and `enum` switch expressions using `->` and `yield`.
+`86 / 10` performs integer division, which truncates the remainder to `8` and matches `case 8 -> "B"`.
 :::

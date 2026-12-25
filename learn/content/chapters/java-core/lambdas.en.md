@@ -2,48 +2,59 @@
 title: Lambdas
 slug: lambdas
 section: java-core
-description: A lambda is a small function you can pass, when the interface has one abstract method.
+description: A lambda is a concise anonymous function implementing a single-abstract-method interface.
 tags: [lambda, effectively-final]
 template: concept
 ---
 
 ## Why it matters
 
-Earlier, `AnonGreet` needed several lines of boilerplate just to say hello, because the whole anonymous class existed only to hold `hello`. A lambda lets you write that single method as a small function you can pass around, while keeping the interface so the caller still has a clear type. Interviewers commonly ask about the single-abstract-method rule and why captured local variables must be effectively final. Where you'll see this in a real job: passing a short fee rule like `extra -> fee + extra` directly into a method, instead of creating a one-off `AddFee` class that nobody will reuse.
+Writing a full anonymous class just to pass a one-line callback—like a comparator, filter, or fee rule—adds noisy boilerplate. A lambda lets you pass that behavior inline as a value while preserving full static type safety.
+
+Where you'll see this in a real job: passing sort comparators, stream filters, event handlers, or retry callbacks without creating single-use helper classes.
 
 ## Definition
 
-A lambda is a small function you can pass around—essentially the body of a single abstract method written without a surrounding class. The parameters sit before `->`, and the expression or block after `->` is the method body. Tiny example: `name -> "Hello, " + name`, when called with `hello("Meera")`, prints `Hello, Meera`.
+A **lambda** is a compact implementation of a functional interface (an interface with **one abstract method**).
+- Parameters sit before `->`, and the expression or `{}` block sits after `->`.
+- Parameter types are usually inferred from the target interface.
+- Captured local variables must be **effectively final** (never reassigned).
 
 ## How it works
 
-### One method
+### 1. Syntax & Single Abstract Method Rule
 
-A lambda's target type must be an interface with exactly one abstract method. Because `Greeting` has only `hello`, the lambda's parameter list matches it and `name -> "Hello, " + name` becomes the implementation of `hello`. The compiler generates the underlying class for you, so you do not have to name it. If an interface has two abstract methods, a lambda will not fit and you must write a class instead. The next chapter on functional interfaces introduces standard library interfaces like `Predicate`, `Function`, `Consumer`, and `Supplier`, while this chapter uses two simple custom interfaces in the examples.
+A lambda only compiles when its target type is an interface with a single abstract method. If an interface has two abstract methods, use a regular or anonymous class instead.
 
-A block body uses curly braces `{}` and an explicit `return` statement, whereas a single-expression body needs neither braces nor `return`. Prefer the expression form when the body is one value, and avoid writing long multi-line stories inside a lambda—a named method is much easier to read and test.
+```text
+Greeting greet = name -> "Hello, " + name;   // expression body (no braces or return)
+Charge charge  = (extra) -> {                // block body (braces + explicit return)
+    return fee + extra;
+};
+```
 
-### Effectively final
+Keep lambdas short. If a lambda grows beyond a few lines, extract a named method and reference it.
 
-A lambda can read a local variable only if that variable is never reassigned. Writing `int fee = 40` and `extra -> fee + extra` is legal, but reassigning `fee = fee + 1` either before or after the lambda is not. The variable does not need the `final` keyword; it just must not change, which is what "effectively final" means. This happens for the same reason anonymous classes worked that way: the lambda keeps a hidden copy of the value, so if `fee` could change later, it would be unclear which value to use.
+### 2. Effectively Final Capture
 
-Fields on a surrounding object behave differently, because a lambda inside an instance method can both read and write fields. Since our sample methods are `static`, all captured values here are local variables. Still, avoid capturing a shared field to use as a counter across multiple threads (threads are covered later).
+A lambda can read local variables from the enclosing scope only if those variables are never reassigned before or after the lambda. Because the lambda captures a copy of the local variable, mutating it would create ambiguity.
 
-Lambdas are not meant to replace every method in your codebase. Operations like `withdraw` on an ATM belong in a named method, while a lambda is for small behavior you pass into another method. If you need to name it, call it directly, and unit-test it, write a regular method.
+- Instance and `static` fields do not have this compiler restriction, though mutating shared state across threads is unsafe.
 
-| | lambda | anonymous class | named method |
+### 3. Choosing Between Lambda, Anonymous Class, and Named Method
+
+| | Lambda | Anonymous class | Named method |
 | --- | --- | --- | --- |
-| What it is | One method, no class in the source | One object, a class body | A method you can call by name |
+| What it is | Single-method inline behavior | Full class body instance | Reusable method on a class |
 | Syntax | `name -> "Hello, " + name` | `new Greeting() { ... }` | `String hello(String name)` |
-| When to use | A value you pass once | Fields, or more than one method | Logic you test and reuse |
-| Performance or memory | The compiler still makes a class | The same | An ordinary method |
-| Common pitfall | Reassigning a captured local | A long body | Using it where you only needed to pass behaviour |
+| When to use | Short callbacks, filters, comparators | Multiple methods or instance state | Core domain logic you unit-test |
+| Common pitfall | Reassigning a captured local | Noisy boilerplate for 1 method | Writing 30-line lambdas instead |
 
-Pass a small behaviour with a lambda. Keep a named method when the name helps. Use an anonymous class when you need state, or a second method.
+Which one should you pick? Use a lambda for short inline behavior, a named method for reusable/testable domain logic, and an anonymous class only when you need fields or multiple methods.
 
 ## Example
 
-First, greet a user and compute a fee using lambdas. Guess both output lines.
+First, implement two single-method interfaces (`Greeting` and `Charge`) with lambdas, including capturing an effectively final local variable `fee`.
 
 ```java LambdaGreet.java run
 public class LambdaGreet {
@@ -73,11 +84,9 @@ Hello, Meera
 50
 ```
 
-Here `greet` implements `Greeting.hello` as a lambda, so `greet.hello("Meera")` returns `"Hello, Meera"`. Next, `fee` is `40` and is never reassigned, which makes it effectively final so `charge` can capture it and return `40 + 10 = 50`. If a later line reassigned `fee = 0`, the code would not compile—either leave `fee` unchanged or pass it as a parameter instead of capturing it.
+- `fee` is `40` and never reassigned, so `extra -> fee + extra` captures it legally and returns `50`.
 
-Notice how much shorter this is than the anonymous class version (`AnonGreet`), while keeping the exact same `Greeting` interface.
-
-Now look at a second single-method interface, `Pass`, whose body is a single boolean comparison.
+Next, implement a boolean predicate interface `Pass`.
 
 ```java LambdaPass.java run
 public class LambdaPass {
@@ -101,45 +110,43 @@ true
 false
 ```
 
-`40` meets the threshold so `pass.ok(40)` returns `true`, while `39` is below it so `pass.ok(39)` returns `false`. Because `Pass` has only one abstract method (`ok`), the lambda fits cleanly; adding a second abstract method to `Pass` would cause a compile error.
+### Try it yourself
 
-Try it yourself: `fee` is `40`, and the lambda is `extra -> fee + extra`. What does `total(10)` print, and what happens if you reassign `fee` before creating the lambda?
+`fee` is `40`, and the lambda is `extra -> fee + extra`. What does `total(10)` print, and what happens if you reassign `fee = 0;` before creating the lambda?
 
 :::answer
-It prints `50` because the lambda reads `40` and adds `10`. If `fee` is reassigned before (or after) the lambda, the file fails to compile because captured local variables must be effectively final. Passing `fee` as a method parameter avoids capturing it.
+It prints `50`. Reassigning `fee = 0;` causes a compile error because captured local variables must be effectively final.
 :::
 
 ## Common mistakes
 
-- Trying to assign a lambda to an interface that has two or more abstract methods.
-- Reassigning a local variable that a lambda captures.
-- Writing a 40-line lambda instead of extracting a clean named method.
-- Replacing core domain methods like `withdraw` with lambdas just because lambdas are newer syntax.
-- Omitting parameter types when the compiler cannot infer them from context (write `(String name) -> ...` when needed).
-- Expecting a lambda to have a global method name you can call from another file—only the variable holding it has a name.
+- **Targeting a multi-method interface:** Lambdas only work for interfaces with one abstract method.
+- **Reassigning captured locals:** Changing a local variable used inside a lambda fails to compile.
+- **Writing huge lambdas:** Multi-line business logic belongs in a named method for readability and testing.
+- **Using `{}` without `return`:** A block body `{ ... }` requires an explicit `return` when the method isn't `void`.
 
 ## Summary
 
-- **Single abstract method:** A lambda implements the lone abstract method of its target interface.
-- **Arrow syntax:** Parameters go before `->`, followed by an expression or a `{}` block.
-- **Effectively final:** Captured local variables cannot be reassigned, though the `final` keyword itself is optional.
-- **Right tool for the job:** Keep named methods for reusable, testable domain logic, and use lambdas for small behaviors you pass around.
-- **Less boilerplate:** The compiler still generates the underlying class behind the scenes without you writing it.
+- A lambda implements the single abstract method of a functional interface without class boilerplate.
+- Use `param -> expr` for single expressions, and `(params) -> { return ...; }` for multi-statement blocks.
+- Captured local variables must be effectively final (assigned once, never modified).
+- Parameter types are inferred by the compiler from the target interface.
+- Prefer named methods for complex domain logic and lambdas for short inline behaviors.
 
-Next, you will see the standard library's built-in one-method interfaces: `Predicate`, `Function`, `Consumer`, and `Supplier`.
+Next, `Functional Interfaces` introduces Java's built-in `Predicate`, `Function`, `Consumer`, and `Supplier` types so you don't have to define custom interfaces every time.
 
 ## Practice
 
 1. With `Greeting greet = name -> "Hello, " + name;`, what does `greet.hello("Meera")` print?
 
 :::answer
-`Hello, Meera`. The lambda implements `Greeting.hello` directly—`name` receives `"Meera"` and the expression returns `"Hello, Meera"` without writing an explicit `Greeting` implementation class.
+`Hello, Meera`.
 :::
 
-2. Given `int fee = 40;` and `extra -> fee + extra`, what does `total(10)` return, and why would `fee = 0;` before the lambda fail to compile?
+2. Given `int fee = 40;` and `extra -> fee + extra`, what does `total(10)` return, and why would `fee = 0;` fail to compile?
 
 :::answer
-`50`, because the lambda captures `40` and adds `10`. Adding `fee = 0;` means `fee` is no longer effectively final, so the compiler rejects the capture—the same rule that applies to anonymous classes. Leave `fee` unchanged or pass it as a parameter.
+`50`. Adding `fee = 0;` breaks the effectively-final requirement on captured local variables.
 :::
 
 ## Interview Q&A
@@ -147,29 +154,23 @@ Next, you will see the standard library's built-in one-method interfaces: `Predi
 :::qa
 What is a lambda in Java?
 ---
-A lambda is a compact function you can pass as a value—essentially the body of an interface's single abstract method written without a surrounding class. For example, `name -> "Hello, " + name` implements `Greeting.hello`, and the compiler generates the backing class. If the target interface has more than one abstract method, a lambda cannot be used, and if the body is long, a named method is clearer.
+A lambda is a concise, anonymous function that implements the single abstract method of a functional interface. The compiler infers parameter types from the target interface and generates the underlying implementation.
 :::
 
 :::qa
 What does effectively final mean?
 ---
-A local variable captured by a lambda must never be reassigned after its initial assignment, though it does not need the `final` keyword. In `LambdaGreet`, `int fee = 40` can be captured by `extra -> fee + extra`, whereas reassigning `fee = 0` anywhere in the method causes a compile error because the lambda holds a copy of the value. (Instance fields on `this` do not have this restriction, though our static examples only capture locals.)
+A local variable captured by a lambda cannot be reassigned anywhere in the enclosing method, even if it is not explicitly marked `final`. This is required because the lambda captures a copy of the variable's value.
 :::
 
 :::qa
-How is a lambda different from an anonymous class?
+How does a lambda differ from an anonymous class?
 ---
-An anonymous class like `new Greeting() { ... }` writes a full class body and can hold fields or implement multiple methods, whereas a lambda implements only one abstract method with much less boilerplate (as `LambdaGreet` does for `Greeting`). Both can capture effectively final locals; prefer a lambda whenever you only need a single method.
+An anonymous class can define fields and implement multiple abstract methods, whereas a lambda implements only one abstract method with minimal syntax. Both can capture effectively final local variables.
 :::
 
 :::qa
-When should you avoid using a lambda?
+When should you avoid writing a lambda?
 ---
-Avoid lambdas when the interface has multiple abstract methods, when the logic is core domain behavior you want to name and unit-test directly (like `withdraw` or `compareTo`), or when the body is long enough that an unnamed stack frame makes debugging harder. Use lambdas for short behaviors you pass into other methods.
-:::
-
-:::qa
-Do lambda parameters need explicit types?
----
-Usually no, because the compiler infers parameter types from the target interface (for `Greeting.hello`, `name` is inferred as `String`). Write explicit types like `(String name) -> ...` only when the compiler cannot infer them. Use `()` for zero parameters, omit parentheses for a single inferred parameter, and use `{ return ...; }` only for multi-statement blocks.
+When the target interface has more than one abstract method, when you need mutable instance state, or when the logic is complex enough that a named method is clearer to read, debug, and unit-test.
 :::

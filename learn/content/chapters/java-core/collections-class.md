@@ -2,52 +2,58 @@
 title: Collections class
 slug: collections-class
 section: java-core
-description: Collections class list ko sort, reverse, aur search karti hai, aur yeh list khud nahi hai.
+description: Collections utility class List instances ko sort, reverse, search, aur protect karne ke liye static methods deti hai.
 tags: [collections, sort, binarysearch]
 template: concept
 ---
 
 ## Why it matters
 
-Sorting ka code aap khud haath se bhi likh sakte ho, lekin jab list pehle se maujood ho aur elements apna order jaante hon, to khud likhne ki zaroorat nahi hai. `Collections.sort` strings ki `List` ko sort kar deta hai, aur uske baad `binarySearch` shuru se end tak loop chalaye bina `"Meera"` ko dhoondh leta hai. Lekin yeh tabhi sahi kaam karta hai jab list ab bhi sorted ho—agar aapne list reverse kar di aur phir search kiya, to woh ek negative number dega jise kai log galti se valid index ya sirf "gayab" maan lete hain. Interview mein aapse sorting, `binarySearch` ke sorted-list rule, `min` aur `max`, aur `Collections` vs `Arrays` ke farak ke baare mein poocha jata hai. Asli job mein fee list ek baar sort hoti hai, taaki receipt par naam sahi order mein aayein.
+Har service method mein custom sort ya search loop likhne se time waste hota hai aur off-by-one bugs aate hain. `Collections` aapko battle-tested static helpers (`sort`, `binarySearch`, `reverse`, `min`, `max`, `unmodifiableList`) deti hai jo seedha `List` aur `Collection` types par kaam karte hain.
+
+Asli job mein yeh yahan dikhega: pagination se pehle query results sort karna, sorted lookup tables par `binarySearch` chalana, ya service APIs se read-only list views return karna.
 
 ## Definition
 
-`Collections` static methods ki ek utility class hai, jiska matlab hai ki aap iske methods ko object banaye bina seedha class ke naam se call karte ho. Yeh methods lists aur doosri collections par kaam karte hain, par `Collections` khud koi list nahi hai. Freshers se aksar `sort`, `reverse`, `min`, `max`, `frequency`, aur `binarySearch` jaise methods poochhe jaate hain.
-
-Chhota example: `Rahul`, `Aman`, aur `Meera` sort hone ke baad `[Aman, Meera, Rahul]` ban jaate hain, aur `"Meera"` ke liye `binarySearch` `1` return karta hai.
+**`java.util.Collections`** static methods ki ek utility class hai—yeh khud koi container nahi hai, aur aap iska object nahi banate.
+- `sort(list)` aur `reverse(list)` di hui `List` ko in-place mutate karte hain.
+- `binarySearch(list, key)` O(log n) mein element dhoondhta hai, **sirf tab jab `list` ascending sorted ho**.
+- `min`, `max`, aur `frequency` bina sorted order ke saare elements ko O(n) mein scan karte hain.
 
 ## How it works
 
-### Pehle sort, phir search
+### 1. `binarySearch` se Pehle Sort Karein
 
-`Collections.sort(names)` list ko usi jagah (in place) sort karta hai, yani wahi purana list object badal jata hai. Strings apne letters ke alphabetical order se sort hoti hain, bilkul waise hi jaise `TreeSet` karta tha, isliye aapko comparison khud nahi likhna padta. Agar aapke paas custom `Card` class hai, to uske liye `Comparable` ya `Comparator` chahiye hoga jo hum agle chapters mein padhenge—is chapter mein hum sirf `String` aur `Integer` sort kar rahe hain kyunki yeh pehle se compare karna jaante hain.
+`Collections.sort(list)` elements ko unke natural order (`Comparable`—jaise `String` ya `Integer`) ke hisaab se in-place sort karta hai. Ascending sort hone ke baad, `binarySearch(list, key)` matching index return karta hai, ya na milne par negative insertion-point value deta hai.
 
-`binarySearch` maan kar chalta hai ki list usi ascending order mein sorted hai. Agar value list mein hai to woh uska index return karta hai, jaise `[Aman, Meera, Rahul]` mein `"Meera"` index `1` par hai. Agar value nahi milti hai, to ek negative number aata hai jo batata hai ki nayi value kis jagah insert hoti. Negative result ko kabhi index mat samjho, aur jis list ko aapne abhi `reverse` kiya hai us par `binarySearch` mat chalao—koi error throw na hone par bhi search galat result dega. Hamesha pehle sort karo, phir search karo, aur beech mein order mat bigaado.
+Unsorted ya reversed list par kabhi `binarySearch` mat chalayein: yeh exception nahi deta, balki chupchaap galat result de deta hai. Negative `binarySearch` result ko kabhi `list.get(i)` mein pass na karein.
 
-`reverse` list ke order ko usi jagah palat deta hai, jisse `Aman, Meera, Rahul` ban jaate hain `Rahul, Meera, Aman`. `min` aur `max` ko pehle se sorted list nahi chahiye kyunki woh poori list mein ek-ek element check karte hain. `frequency` yeh ginti hai ki kitne elements diye gaye sample ke `equals` hain. `shuffle` list ka order random kar deta hai, isliye humare programs use nahi chalate kyunki test kisi random output ko expect nahi kar sakta.
+```text
+Collections.sort(names);                    // ascending: [Aman, Meera, Rahul]
+int idx = Collections.binarySearch(names, "Meera"); // 1
+Collections.reverse(names);                 // ab descending hai; yahan binarySearch mat chalao
+```
 
-### Arrays nahi, aur nayi list nahi
+### 2. Full-Scan Helpers aur Read-Only Views
 
-Hamesha apne container ke hisaab se sahi class use karo: `Arrays.sort` array ko sort karta hai, jabki `Collections.sort` ek `List` ko sort karta hai. `Arrays.asList` array aur list ke beech ek bridge tha, lekin `Collections` na to list ka size badhata hai aur na hi `ArrayList` ya `LinkedList` ke beech chunta hai—woh bas aapki di hui list ko padhta ya edit karta hai.
+- `min(coll)` aur `max(coll)` har element ko scan karte hain, isliye unsorted collections par bhi chalte hain—par empty collection par `NoSuchElementException` dete hain.
+- `frequency(coll, target)` `equals()` se match hone wale elements ginta hai.
+- `unmodifiableList(list)` ek read-only view deta hai jo `add`/`remove` par `UnsupportedOperationException` throw karta hai, halanki backing list mein kiye gaye changes ismein dikhte rehte hain.
 
-`unmodifiableList` ek aisa read-only view deta hai jo `add` karne se mana kar deta hai. View ka matlab hai wahi list ek naye darwaze se dikhna, koi alag copy nahi—isliye agar aapke paas original list ka reference hai aur aap usme kuch add karte ho, to neeche ki list phir bhi badal jayegi. In programs mein humein is view ki zaroorat nahi hai, par naam jaanna zaroori hai taaki aapko yeh na lage ki `Collections` sirf sorting karta hai.
+### 3. `Collections.sort` vs. `Arrays.sort`
 
 | | Collections.sort | Arrays.sort |
 | --- | --- | --- |
-| Kya hai | List ko usi jagah sort | Array ko usi jagah sort |
+| Kya sort karta hai | `List<T>` ko in place | `T[]` ya primitive arrays ko in place |
 | Syntax | `Collections.sort(names)` | `Arrays.sort(row)` |
-| Kab use karo | Roll ArrayList hai | Shelf ab bhi String[] hai |
-| Speed ya memory | List ki apni storage | Array ki apni storage |
-| Common pitfall | reverse ke baad binarySearch | List aur array ko ek holder samajhna |
+| Kab use karo | Data pehle se `List` mein ho | Data array (`String[]`, `int[]`) mein ho |
+| Common pitfall | `reverse` ke baad `binarySearch` | Sirf sort karne ke liye `List` ko array mein copy karna |
 
-Kaun sa chunoon? Variable `List` ho to `Collections`. Array ho to `Arrays`. Sirf sort ke liye doosre type mein copy mat karo, jab tak woh type pehle se chahiye na ho.
-
-Khali list par `min` call karne se exception throw hota hai, isliye agar list khali hone ka chance ho to pehle `isEmpty()` check kar lo. Neeche ke programs mein lists khali nahi hain.
+Kaun sa chunein? Apne container ke hisaab se utility class chunein: `List` ke liye `Collections`, arrays ke liye `Arrays`.
 
 ## Example
 
-Pehle naam ki list ko sort, search, aur reverse karke dekhte hain. Chhah output lines guess karein.
+Pehle naam ki list par sort, `binarySearch`, `reverse`, `frequency`, `min`, aur `max` dekhein.
 
 ```java SortNames.java run
 import java.util.ArrayList;
@@ -83,9 +89,9 @@ Aman
 Rahul
 ```
 
-`Collections.sort(names)` `"Aman"` ko pehle, `"Meera"` ko index `1` par, aur `"Rahul"` ko aakhir mein rakhta hai, isliye `binarySearch` `"Meera"` ke liye `1` return karta hai. Uske baad `reverse` order palat kar `[Rahul, Meera, Aman]` kar deta hai. `frequency` `"Aman"` ki ginti `1` batata hai, aur `min` tatha `max` alphabetical order se `"Aman"` aur `"Rahul"` hi dete hain kyunki woh poori list scan karte hain, sort order par depend nahi karte. Dhyaan dein ki `reverse` ke baad hum `binarySearch` nahi chalate kyunki list ab ascending sorted nahi hai.
+- `binarySearch` tab chala jab `names` ascending sorted tha (`1`), `reverse` se pehle. `min` aur `max` ne phir bhi `"Aman"` aur `"Rahul"` diya kyunki woh poori list scan karte hain.
 
-Ab integer marks par `max`, `min`, `frequency`, aur `reverse` dekhte hain. Chaar output lines guess karein.
+Agla, integer marks par `max`, `min`, `frequency`, aur `reverse` chalayein.
 
 ```java MarkStats.java run
 import java.util.ArrayList;
@@ -116,45 +122,43 @@ public class MarkStats {
 [40, 90, 71]
 ```
 
-Bina pehle sort kiye bhi `max` `90` aur `min` `40` return karta hai, aur `frequency(marks, 71)` `1` deta hai. `reverse` list ko `[40, 90, 71]` bana deta hai. `Integer` values wrapper ke built-in `compareTo` se numbers ki tarah compare hoti hain.
+### Khud try karo
 
-Khud try karo: sorted list `[Aman, Meera, Rahul]` hai, aur aap `Collections.binarySearch(names, "Zara")` chalate hain. Kya return value ko `get` mein pass kiya ja sakta hai?
+Sorted list `[Aman, Meera, Rahul]` par aap `Collections.binarySearch(names, "Zara")` chalate hain. Kya return value ko `names.get(...)` mein pass kar sakte hain?
 
 :::answer
-Nahi. Kyunki `"Zara"` list mein nahi hai, `binarySearch` ek negative number return karta hai jo `get` ke liye valid index nahi hai. Hamesha pehle sort karein, phir search karein, aur sirf non-negative return value ko hi index maanein.
+Nahi. `"Zara"` list mein nahi hai, isliye `binarySearch` negative number (`-(insertionPoint) - 1`) return karta hai. Sirf non-negative return values ko hi valid index maanein.
 :::
 
 ## Common mistakes
 
-- Unsorted ya reversed list par `binarySearch` ke result par bharosa karna.
-- Negative `binarySearch` result ko seedha `get(index)` mein pass karna.
-- Khali list par bina `isEmpty()` check kiye `min` ya `max` call karna.
-- `Collections` ko ek container samajhna jisme `add` kiya ja sake—iske methods `static` hain aur aapki list argument ke roop mein jaati hai.
-- Jab variable `ArrayList` ho tab array ke bajaye `Arrays.sort` use karna.
-- Jahan ek fixed output chahiye ho wahan `Collections.shuffle` chalana.
+- **Unsorted/reversed list par `binarySearch`:** Yeh error throw karne ke bajaye chupchaap galat index return karta hai.
+- **Negative `binarySearch` result `get()` mein pass karna:** `IndexOutOfBoundsException` throw hota hai.
+- **Empty collection par `min`/`max` call karna:** `NoSuchElementException` aata hai; pehle `isEmpty()` check karein.
+- **`Collections` aur `Collection` mein confuse hona:** `Collection` root interface hai; `Collections` ek static utility class hai.
 
 ## Summary
 
-- **In-place badlav:** `sort` aur `reverse` aapki di hui list ko usi jagah edit karte hain aur `void` return karte hain.
-- **Searching:** `binarySearch` ke liye ascending sorted order zaroori hai; element milne par index aur na milne par negative number milta hai.
-- **Full scan:** `min`, `max`, aur `frequency` unsorted list par bhi chalte hain kyunki woh har element ko check karte hain.
-- **Container match karein:** `List` ke liye `Collections` aur array ke liye `Arrays` use karein.
-- **Predictable output:** Jab fixed output check karna ho toh `shuffle` se bachein.
+- `Collections` ek static utility class hai (container nahi) jo `List` aur `Collection` objects par kaam karti hai.
+- `sort` aur `reverse` di hui `List` ko in-place mutate karte hain.
+- `binarySearch` O(log n) mein chalta hai par list ka ascending order mein sorted hona zaroori hai.
+- `min`, `max`, aur `frequency` bina pehle sort kiye saare elements ko O(n) mein scan karte hain.
+- `List` ke liye `Collections.sort` aur arrays ke liye `Arrays.sort` use karein; read-only views ke liye `unmodifiableList` lein.
 
-Aage ek chhota gate register hai jisme swipes list mein, unique naam set mein, fees map mein, aur total se pehle sorting chalti hai.
+Aage `Comparable & Comparator` dikhayega ki apne custom domain objects ke liye sorting rules kaise define karein.
 
 ## Practice
 
-1. List mein `Rahul`, `Aman`, `Meera` hain. `Collections.sort` ke baad kya print hoga, aur `"Meera"` ke liye `binarySearch` kya return karega?
+1. Ek list mein `Rahul`, `Aman`, `Meera` hain. `Collections.sort` ke baad kya print hoga, aur `"Meera"` ke liye `binarySearch` kya return karega?
 
 :::answer
-`[Aman, Meera, Rahul]`, aur `binarySearch` `1` return karega kyunki `"Meera"` index `1` par hai. `sort` list ko in-place badalta hai; sort se pehle ya `reverse` ke baad dubara sort kiye bina `binarySearch` par bharosa na karein.
+`[Aman, Meera, Rahul]`, aur `binarySearch` `1` return karega.
 :::
 
-2. Marks `71`, `90`, aur `40` hain. `max` aur `min` kya honge, aur `reverse` ke baad list kya dikhayegi?
+2. Marks `71`, `90`, aur `40` hain. `max` aur `min` kya honge, aur `reverse` ke baad list kya banegi?
 
 :::answer
-`max` `90` aur `min` `40` honge (dono ko pehle sort karne ki zaroorat nahi), aur `reverse` ke baad list `[40, 90, 71]` ho jayegi. `71` ki `frequency` `1` hai aur `Integer` values numbers ki tarah compare hoti hain.
+`max` `90`, `min` `40`, aur `reverse` list ko `[40, 90, 71]` bana deta hai.
 :::
 
 ## Interview Q&A
@@ -162,29 +166,23 @@ Aage ek chhota gate register hai jisme swipes list mein, unique naam set mein, f
 :::qa
 binarySearch se pehle list ka sorted hona kyun zaroori hai?
 ---
-`binarySearch` beech ke element ko dekhkar har step par aadhi list chhod deta hai, yeh maante hue ki chhoti values left mein aur badi values right mein hain. Yeh sirf ascending sorted order mein sach hota hai; `[Rahul, Meera, Aman]` jaisi unsorted list par midpoint check galat disha mein jaata hai aur bharose layak number nahi deta. `SortNames` pehle sort karta hai, `"Meera"` ko `1` par paata hai, aur phir `reverse` karta hai—`reverse` ke baad search nahi karta aur negative result ko `get` mein nahi deta.
+`binarySearch` har step par midpoint se compare karke search space aadha karta hai, yeh maante hue ki chhoti values left mein aur badi values right mein hain. Unsorted ya reversed list par yeh assumption fail ho jaati hai aur galat result milta hai.
 :::
 
 :::qa
-Kya min aur max ko sorted list chahiye hoti hai?
+Kya min aur max ko sorted list chahiye?
 ---
-Nahi, kyunki dono methods shuru se end tak har element ko scan karte hain. `MarkStats` kisi sort ke bina hi `90` aur `40` print karta hai; sorting sirf `binarySearch` ya ordered output ke liye chahiye. Khali list par `min` ya `max` call karne se `NoSuchElementException` aati hai, isliye pehle `isEmpty()` check karein. `frequency` bhi poori list ko `equals` se scan karta hai.
+Nahi. Dono O(n) time mein har element ko linearly scan karte hain, isliye unsorted collections par bhi chalte hain. Lekin empty collection par `NoSuchElementException` throw karte hain.
 :::
 
 :::qa
 Collections.sort aur Arrays.sort mein kya farak hai?
 ---
-`Collections.sort` ek `List` ko in-place sort karta hai, jabki `Arrays.sort` ek array ko in-place sort karta hai. Hamesha apne container ke hisaab se method chunein—`ArrayList` ke liye `Collections.sort` aur `String[]` ke liye `Arrays.sort`—bina sirf sort karne ke liye doosre type mein copy kiye. Agar pehle se array hai aur fixed-size `List` view chahiye, toh `Arrays.asList` dono ko jodta hai.
+`Collections.sort` ek `List` ko in-place sort karta hai, jabki `Arrays.sort` ek array (`int[]`, `String[]`, etc.) ko in-place sort karta hai. Sirf sort karne ke liye ek se doosre mein copy kiye bina apne data structure ke hisaab se sahi method use karein.
 :::
 
 :::qa
-reverse chalane ka baad ke binarySearch par kya asar padta hai?
+Collection aur Collections mein kya antar hai?
 ---
-`reverse` list ke order ko usi jagah palat deta hai, jaise `[Aman, Meera, Rahul]` ko `[Rahul, Meera, Aman]` bana deta hai. Kyunki list ab ascending order mein sorted nahi hai, baad mein `binarySearch` chalane par galat result milega. Search karne se pehle dubara sort karein, halanki `min` aur `max` `reverse` ke baad bhi sahi chalte hain (jaisa `SortNames` mein dikhta hai).
-:::
-
-:::qa
-Kya Collections khud ek collection hai?
----
-Nahi. `Collections` static methods ki ek utility class hai—aap kabhi `new Collections()` nahi likhte, balki apni bani hui `List` ko argument mein dete hain. `List`, `Set`, aur `Map` container interfaces hain, jabki `Collections` ek toolbox hai (jisme `unmodifiableList` jaise helpers bhi aate hain, jo original list par ek read-only view deta hai).
+`Collection` ek root interface hai jise `List`, `Set`, aur `Queue` implement karte hain. `Collections` ek utility class hai jisme collections par kaam karne wale static helper methods (`sort`, `reverse`, `binarySearch`, `unmodifiableList`) hote hain.
 :::

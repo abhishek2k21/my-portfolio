@@ -2,56 +2,61 @@
 title: Multithreading
 slug: multithreading
 section: java-core
-description: start runs work on a new thread. run stays on the caller. synchronized makes two enters update one counter.
+description: start runs work on a new thread while run stays on the caller; synchronized protects shared state updates.
 tags: [thread, runnable, synchronized]
 template: concept
 ---
 
 ## Why it matters
 
-Counting entries on a single thread is straightforward, but the count can go wrong the moment a second thread starts adding to it. If both threads read the same number and both write the same new value back, one increment is silently lost. In interviews, you are expected to explain `start` versus `run`, `Runnable` (no return value) versus `Callable` (returns a value), and why `synchronized` is needed on a shared update. Where you'll see this in a real job: two turnstiles updating one shared visitor counter, where the final count is printed after both have finished.
+Updating a shared counter on one thread is trivial, but two threads running concurrently can read the same value, increment it, and overwrite each other—silently losing updates.
+
+Where you'll see this in a real job: processing background webhook events, updating in-memory metrics or rate-limit counters, and understanding why raw threads need `synchronized` or thread-safe primitives.
 
 ## Definition
 
-A `Thread` is an independent path of execution, while a `Runnable` represents the task to run (`run` returns `void` and cannot throw checked exceptions). Calling `start` asks the JVM to execute `run` on a brand-new thread, whereas calling `run` directly just executes it on the current thread like any normal method. Adding `synchronized` to a method means only one thread at a time can execute it on that object, forcing any other thread to wait until the first finishes updating the shared field.
-
-Tiny example: `worker.run()` prints `main`, whereas `worker.start()` followed by `join()` prints `Thread-0`.
+A **`Thread`** is an independent execution path; **`Runnable`** (`void run()`) and **`Callable<V>`** (`V call()`) represent tasks.
+- Calling `worker.start()` spawns a new OS/JVM thread and runs `run()` on it; calling `worker.run()` executes on the caller's thread.
+- Calling `worker.join()` blocks the current thread until `worker` finishes.
+- Marking a method `synchronized` acquires the object's intrinsic lock so only one thread executes it at a time.
 
 ## How it works
 
-### start and run
+### 1. `start()` vs `run()` and `join()`
 
-Creating `new Thread(runnable)` does not start any work yet—it only constructs the `Thread` object. Calling `worker.run()` runs the `Runnable` on the calling thread, so `Thread.currentThread().getName()` prints `main`. Calling `worker.start()` schedules a new thread (named `Thread-0` here, the program's first extra thread) to execute `run`. Calling `join()` makes `main` wait until that thread finishes; without `join()`, `main` could exit before `Thread-0` prints, or lines could appear in an unpredictable order.
+`new Thread(task)` only allocates the `Thread` object. Nothing runs concurrently until you call `start()`:
 
-The first example uses an anonymous class from the nested-classes chapter so the `run` method is explicit on the page, though a lambda works too because `Runnable` is a functional interface with one abstract method. Never call `start()` twice on the same `Thread` object—that throws `IllegalThreadStateException`; create a new `Thread` if you need to run the task again.
+```text
+worker.run();   // runs synchronously on the calling thread (e.g. "main")
+worker.start(); // spawns a new thread (e.g. "Thread-0") to execute run()
+worker.join();  // caller waits until worker finishes
+```
 
-### A shared counter
+- **Never call `start()` twice:** Calling `start()` again on the same `Thread` throws `IllegalThreadStateException`.
+- **Unpredictable ordering:** Without `join()`, `main` can print or exit before the worker thread finishes.
 
-Inside `Gate.enter()`, `inside = inside + 1` is not a single atomic step: it reads `inside`, adds `1`, and writes the result back. Two threads can interleave those steps, both reading `0` and both writing `1`, which loses an entry. Marking `enter()` as `synchronized` acquires the `Gate` object's lock for the entire method so the second thread must wait. After both `join()` calls finish, `gate.inside()` is guaranteed to be `2`.
+### 2. Race Conditions and `synchronized`
 
-Notice that the threads are created with `gate::enter`, a bound method reference where the target `gate` object is already fixed, so both threads call `enter` on that exact same `Gate` instance. Keep in mind that `synchronized` locks on a specific object instance: two separate `Gate` objects have two separate locks and will not block each other.
+`inside = inside + 1` is three steps: read `inside`, add `1`, and write back. Without locking, two threads can both read `0` and both write `1`—a **race condition**.
+- Marking `enter()` as `synchronized` locks on the `Gate` instance (`this`), forcing the second thread to wait.
+- Locks are **per instance**: two separate `Gate` objects have separate locks and do not block each other.
 
-### Callable, still on this thread
+### 3. `Runnable` vs `Callable`
 
-Unlike `Runnable.run`, which returns `void`, `Callable<Integer>` defines a `call()` method that can return a value (like `21`) and throw `Exception`. Calling `task.call()` directly still runs on the `main` thread, just like `run()` did. To run a `Callable` on a background worker thread, you submit it to a thread pool—which is the topic of the next chapter. Here we call it directly so you can see the `Callable` return value before introducing pools.
+`Runnable.run()` returns `void` and cannot throw checked exceptions. `Callable<V>.call()` returns a typed value and can throw `Exception`. Calling `task.call()` directly still runs on the caller thread—to run it asynchronously, submit it to an `ExecutorService` (next chapter).
 
-Never rely on print order across two threads unless you synchronize or `join` before printing. In `WhoRuns`, `run()` completes before `start()`, and `join()` completes before `main` exits, so `main` always prints before `Thread-0`. In `SafeCount`, `main` prints `inside()` only after both worker threads have joined.
-
-| | Runnable | Callable | synchronized |
+| | `Runnable` | `Callable<V>` | `synchronized` |
 | --- | --- | --- | --- |
-| What it is | Work with no result | Work that returns a value | One thread at a time in a method |
-| Syntax | `void run()` | `Integer call()` | `synchronized void enter()` |
-| When to use | A side effect, a log line | A fee, a count you need back | A shared counter on one object |
-| Performance or memory | A new Thread per start | Same, until a pool exists | The lock is the object |
-| Common pitfall | Calling run and thinking you started a thread | Expecting call to start a thread by itself | Forgetting the lock and losing an increment |
+| What it is | Fire-and-forget task | Task returning a value | Mutual-exclusion lock on an object |
+| Signature | `void run()` | `V call() throws Exception` | `synchronized void enter()` |
+| When to use | Side effects, logging, workers | Computing a result asynchronously | Protecting shared mutable state |
+| Common pitfall | Calling `run()` instead of `start()` | Expecting `call()` to spawn a thread | Forgetting the lock and losing updates |
 
-Which one should you pick? No result: `Runnable` and `start`. A result on this thread: `Callable.call`. A field two threads update: `synchronized` on the method that updates it.
-
-A data race is not a compile error. The program can look right and still drop a count. The sample uses the lock so the printed 2 is the real total. The next chapter adds a pool and a concurrent map. That does not replace this lock for a simple counter.
+Which one should you pick? Use `Runnable` for no-return tasks, `Callable` when you need a result (via a thread pool), and `synchronized` (or `AtomicInteger`) whenever multiple threads mutate the same field.
 
 ## Example
 
-First we check which thread executes `run()` versus `start()`, and then we synchronize a shared counter across two threads. Predict the output before reading below.
+First, compare `worker.run()` (runs on `main`) against `worker.start()` + `join()` (runs on `Thread-0`).
 
 ```java WhoRuns.java run
 public class WhoRuns {
@@ -75,6 +80,10 @@ public class WhoRuns {
 main
 Thread-0
 ```
+
+- `worker.run()` executed on `main`; `worker.start()` launched `Thread-0`, and `join()` waited for it.
+
+Next, two threads safely increment a shared `Gate` counter using `synchronized`.
 
 ```java SafeCount.java run
 public class SafeCount {
@@ -104,9 +113,9 @@ class Gate {
 2
 ```
 
-In `WhoRuns`, `worker.run()` prints `main` because it executes on the calling thread, whereas `worker.start()` followed by `join()` runs on the program's first extra thread and prints `Thread-0`. In `SafeCount`, both threads share a single `Gate` instance, and each `enter()` call increments `inside` under that gate's lock. Waiting on both `join()` calls before printing guarantees the output is `2` rather than a race between `1` and `2`.
+- `gate::enter` binds both threads to the same `Gate` instance, and `synchronized` guarantees `inside()` reaches `2`.
 
-Next, `Callable.call()` returns a value while still running on `main` until we introduce a thread pool.
+Finally, `Callable.call()` returns `21` on the current thread before introducing thread pools.
 
 ```java CallNow.java run
 import java.util.concurrent.Callable;
@@ -132,43 +141,44 @@ public class CallNow {
 main
 ```
 
-Try it yourself: if you call `worker.run()` and then `worker.start()` followed by `join()`, which line prints `main` and which prints `Thread-0`?
+### Try it yourself
+
+If you call `worker.run()` and then `worker.start()` followed by `join()`, which line prints `main` and which prints `Thread-0`?
 
 :::answer
-`worker.run()` prints `main` because it executes directly on the calling thread, while `worker.start()` followed by `join()` prints `Thread-0` from the newly created thread. Calling `join()` ensures `main` waits so the second line is not missed. Remember never to call `start()` twice on the same `Thread`—create a new `Thread` if you want to run it again.
+`worker.run()` prints `main` (it runs on the caller thread), and `worker.start()` followed by `join()` prints `Thread-0` from the new thread.
 :::
 
 ## Common mistakes
 
-- Calling `run()` directly and assuming a new thread was started.
-- Calling `start()` twice on the same `Thread` instance, which throws `IllegalThreadStateException`.
-- Printing from two concurrent threads without `join()` or synchronization and expecting a fixed output order.
-- Updating a shared `int` field across threads without `synchronized` or an atomic type.
-- Expecting `Callable.call()` to spawn a background worker on its own without an `ExecutorService`.
-- Creating a second `Gate` instance and expecting its lock to protect the first instance's counter.
+- **Calling `run()` instead of `start()`:** Executes on the caller thread with no concurrency.
+- **Calling `start()` twice:** Throws `IllegalThreadStateException`; create a new `Thread` instead.
+- **Skipping `join()`:** Reading shared state or printing before worker threads finish causes race conditions.
+- **Unprotected read-modify-write:** Incrementing a shared `int` without `synchronized` or `AtomicInteger` loses updates.
+- **Locking different instances:** Two `Gate` objects have separate locks and will not synchronize with each other.
 
 ## Summary
 
-- **Direct `run()`.** `worker.run()` stays on the caller thread and prints `main`.
-- **New thread with `start()`.** `worker.start()` followed by `join()` runs on a new thread and prints `Thread-0`.
-- **Ordering with `join()`.** `join()` makes `main` wait for the worker thread to finish before continuing.
-- **Mutual exclusion with `synchronized`.** Two `enter()` calls on the same `Gate` safely reach `2` because only one thread holds the gate's lock at a time.
-- **Returning values with `Callable`.** `Callable.call()` returns `21` on `main` here; running it asynchronously with a thread pool comes in the next chapter.
+- `worker.run()` executes on the calling thread (`main`); `worker.start()` spawns a new thread (`Thread-0`).
+- `join()` blocks the caller until the target thread finishes, ensuring deterministic ordering.
+- `synchronized` locks on the target object instance so `inside = inside + 1` never loses updates across threads.
+- `Runnable` returns `void`, whereas `Callable<V>` returns a value and can throw checked exceptions.
+- Never call `start()` twice on the same `Thread` instance (`IllegalThreadStateException`).
 
-Next, a pool runs a task, a concurrent map holds two fees, and two locks are always taken in the same order.
+Next, `Concurrency basics` introduces `ExecutorService` thread pools, deadlock-free lock ordering, `ConcurrentHashMap`, and `ReentrantLock`.
 
 ## Practice
 
-1. You call `worker.run()`, then `worker.start()` and `worker.join()`, where the `Runnable` prints `Thread.currentThread().getName()`. What are the two printed lines?
+1. You call `worker.run()`, then `worker.start()` and `worker.join()`, where `run()` prints `Thread.currentThread().getName()`. What is printed?
 
 :::answer
-`main`, followed by `Thread-0`. `run()` executes on the calling thread (`main`), while `start()` creates the program's first extra thread (`Thread-0`). Calling `join()` ensures `main` waits for `Thread-0` to finish printing before moving on.
+`main`, then `Thread-0`. `run()` executes on `main`, while `start()` creates `Thread-0` and `join()` waits for it to finish.
 :::
 
-2. Two threads call `synchronized enter()` on the same `Gate` instance, both join, and then `inside()` is printed. What is the output?
+2. Two threads call `synchronized enter()` on the same `Gate` instance, both join, and `inside()` is printed. What is the output?
 
 :::answer
-`2`. Each `enter()` adds `1`, and the `synchronized` lock prevents both threads from reading `0` and overwriting each other's update. Because `main` prints after both `join()` calls complete, it always observes the final total of `2`.
+`2`. `synchronized` serializes access to `inside` on that `Gate`, and `join()` ensures both increments finish before printing.
 :::
 
 ## Interview Q&A
@@ -176,29 +186,23 @@ Next, a pool runs a task, a concurrent map holds two fees, and two locks are alw
 :::qa
 What is the difference between start() and run()?
 ---
-`start()` asks the JVM to create a new thread and execute `run()` on it, whereas calling `run()` directly is just an ordinary method call on the current thread. In `WhoRuns`, `worker.run()` prints `main` and `worker.start()` prints `Thread-0` (with `join()` waiting for it to finish). Calling `start()` twice on the same `Thread` throws `IllegalThreadStateException`; create a new `Thread` to run the task again.
+`start()` asks the JVM to create a new thread and invoke `run()` on it. Calling `run()` directly is a normal method call on the current thread. Calling `start()` twice on the same `Thread` throws `IllegalThreadStateException`.
 :::
 
 :::qa
 Why is enter() marked synchronized?
 ---
-`inside = inside + 1` is a read-modify-write sequence, not a single atomic operation. Without locking, two threads can both read `0` and both write `1`, losing an increment. Marking `enter()` as `synchronized` acquires the `Gate` object's lock for the entire method so the second thread waits, guaranteeing a final count of `2` after both joins. Note that a separate `Gate` object has its own independent lock.
+`inside = inside + 1` is a non-atomic read-modify-write sequence. Without `synchronized`, two threads can both read `0` and both write `1`, losing an update. `synchronized` acquires the `Gate` instance's intrinsic lock so only one thread executes `enter()` at a time.
 :::
 
 :::qa
 How is Callable different from Runnable?
 ---
-`Runnable.run()` returns `void` and cannot throw checked exceptions, whereas `Callable.call()` returns a typed result and can throw `Exception`. In `CallNow`, calling `task.call()` directly still runs on `main` and prints `21` followed by `main`. To run a `Callable` on a background thread and retrieve a `Future`, you submit it to an `ExecutorService` (covered in the next chapter).
+`Runnable.run()` returns `void` and cannot throw checked exceptions. `Callable<V>.call()` returns a typed result `V` and can throw `Exception`. To execute a `Callable` asynchronously, submit it to an `ExecutorService`.
 :::
 
 :::qa
-Why call join() before printing the count?
+Why call join() before reading the shared counter?
 ---
-`start()` returns as soon as the thread is scheduled, not when `enter()` has finished. Printing on `main` without `join()` could run before either thread finishes or right between their updates. Waiting on both `join()` calls guarantees that both increments are complete before `inside()` is printed.
-:::
-
-:::qa
-What does the method reference gate::enter do here?
----
-`gate::enter` is a bound method reference tied to the specific `gate` instance, so both threads invoke `enter()` on that exact same object. Because `enter()` takes no arguments and returns `void`, it matches `Runnable`'s `run()` signature. The thread safety still comes from `synchronized` on `enter()`, while the method reference simply supplies the target method.
+`start()` returns immediately after scheduling the thread, not when the work finishes. `join()` blocks `main` until the worker thread completes so `inside()` reflects all updates.
 :::

@@ -2,7 +2,7 @@
 title: "Factory"
 slug: factory
 section: java-core
-description: "Factory method yeh chhupata hai kaun si class bani. Caller new VegThali nahi likhta."
+description: "Factory method object creation ko ek shared interface ke peeche centralize karta hai taaki callers kabhi new se concrete classes se na judein."
 tags: ["factory", "thali", "object"]
 code: java
 template: concept
@@ -10,45 +10,43 @@ template: concept
 
 ## Why it matters
 
-Agar caller code mein seedha `new VegThali()` likha jaye, to har nayi thali aane par har caller ko badalna padta hai. Jab `EggThali` aati hai, to har jagah `new EggThali()` add karna padta hai, aur agar koi jagah chhoot jaye to wahan purani class hi banti rehti hai. Factory `new` ko ek hi method mein rakhti hai aur caller ko `"veg"` ya `"egg"` ke hisaab se ready object de deti hai. Interview mein aksar poochha jaata hai ki concrete class ka naam kahan chhupa hai. Asli job mein order screen concrete class ka naam nahi likhti, balki ek factory method plate banata hai.
+Codebase mein har jagah `new VegThali()` likhne se har caller ek concrete class se jud jaata hai. Jaise hi `EggThali` aati hai, aapko har caller dhoondh kar edit karna padta hai. Factory `new` ko ek method mein centralize karti hai taaki callers sirf interface par kaam karein.
+
+Asli job mein yeh yahan dikhega: runtime par config string se payment gateway (`Stripe` vs `Razorpay`), notification sender, ya parser implementation chunna, bina service layers mein concrete classes leak kiye.
 
 ## Definition
 
-Factory method ek aisa method hai jo concrete classes ke `new` ko chhupata hai aur caller ko ek shared interface ke through ready object return karta hai. English mein ise factory method kehte hain, aur yeh koi library nahi balki ek design pattern hai. Caller sirf `Thali` interface rakhta hai, concrete class ka naam nahi likhta, aur mili hui plate par `kind()` call karta hai. Chhota example: `ThaliFactory.make("veg")` veg plate deta hai aur `make("egg")` egg plate deta hai—`main` mein `new VegThali()` kabhi nahi likha jaata.
+**Factory Method** `new` calls ko centralize karta hai aur shared interface type ka instance return karta hai.
+- Callers `ThaliFactory.make(name)` ko ek key (jaise `"veg"`, `"egg"`) dete hain aur ek `Thali` paate hain.
+- Callers kabhi `new VegThali()` nahi likhte aur na hi concrete classes mein cast karte hain.
+- Nayi concrete implementation jodne par sirf factory update hoti hai, callers bilkul nahi chhedne padte.
 
 ## How it works
 
-### new caller ko class ka naam sikhata hai
+### 1. Interface ke Peeche `new` Centralize Karna
 
-`new VegThali()` likhne se caller concrete class se jud jaata hai. Jab tak ek hi plate hai tab tak yeh theek lagta hai, lekin kal `EggThali` aane par har caller mein `if-else` jodni padegi. Factory is selection logic ko ek hi method mein rakhti hai: nayi class aane par sirf `make()` badalta hai, aur `serve()` jaise callers bilkul nahi badalte.
+```text
+Thali plate = ThaliFactory.make("egg"); // Thali type mein EggThali return karta hai
+String kind = plate.kind();             // "egg" — caller EggThali ka naam nahi leta
+```
 
-Yahan `Thali` interface mein `kind()` method hai. `VegThali` `"veg"` deta hai aur `EggThali` `"egg"` deta hai. `ThaliFactory.make(String name)` input check karta hai: agar naam `"egg"` ho to `new EggThali()` return karta hai, aur baaki har case mein `new VegThali()` return karta hai. `if` check factory ke andar rehta hai, caller ke andar nahi.
+- **Decoupling:** `serve(String name)` bina `VegThali` ya `EggThali` ko jaane `ThaliFactory.make(name).kind()` call karta hai.
+- **Input validation:** Is simple example mein `"egg"` ke alawa har input `VegThali` par default hota hai. Production mein unknown keys par `IllegalArgumentException` throw karein taaki `"vegg"` jaise typos turant pakde jayein.
 
-### Caller type Thali hai
+### 2. Factory Method vs Direct `new`
 
-`main` mein variable ka type `Thali` hai, isliye woh `kind()` call kar sakta hai aur use `VegThali` ya `EggThali` mein cast karne ki zaroorat nahi padti. Agar aap bahar cast karoge to concrete class phir se expose ho jayegi aur factory ka fayda khatam ho jayega. Doosre program mein `serve(String name)` sirf `ThaliFactory.make(name).kind()` call karta hai aur kahin bhi `VegThali` nahi likhta—pehle `"egg"` bhejne par `egg` aur phir `"veg"` bhejne par `veg` print hota hai.
-
-Pichhle chapter ke Strategy pattern mein caller ke paas object pehle se hota tha aur woh rule swap karta tha, jabki Factory naya object khud banati hai.
-
-### Typo veg ban jaata hai
-
-Kyunki `make` sirf `"egg".equals(name)` check karta hai aur baaki sab ko `VegThali` maan leta hai, isliye `make("vegg")` jaisa typo bhi chupchaap `VegThali` return kar dega. Yeh hamare do-word example ko simple rakhne ke liye hai, lekin real projects mein strict factory galat naam par exception throw karti hai taaki typo bug na chhupaye.
-
-Dono tarikon mein memory mein ek hi plate banti hai; factory bas ek extra method call jodti hai. Yeh seedhe `new` se tez ya sasta nahi hota—iska asli fayda concrete class ka naam callers se chhupana hai.
-
-| | Factory method | Caller pe `new` |
+| | Factory method | Caller par direct `new` |
 | --- | --- | --- |
-| Kya hai | `make` class chunta hai aur ready object deta hai | Caller `new VegThali` khud likhta hai |
-| Syntax | `ThaliFactory.make("veg")` | `new VegThali()` call site pe |
-| Kab use karo | Nayi class aaye aur callers na khulen | Class ek ho aur chhupane ka koi kaam na ho |
-| Speed ya memory | Ek plate, aur ek extra call. `new` se tez ya sasta nahi | Ek plate. Koi extra method nahi |
-| Common pitfall | `egg` ke alawa har naam veg ban jaaye | Har caller mein naya `new` chipkana |
+| Kya hai | `make()` class chunta aur instantiate karta hai | Caller seedha `new VegThali()` banata hai |
+| Coupling | Caller sirf `Thali` interface jaanta hai | Caller har concrete class se juda rehta hai |
+| Naye types jodna | Ek jagah `make()` edit karein | Har caller dhoondh kar edit karein |
+| Common pitfall | Silent fallback se typos chhupna (`"vegg"`) | `make()` ke bahar concrete types mein cast karna |
 
-Kaun sa use karein? Jab concrete class ka naam callers se chhupana ho to Factory chuno, kyunki `new` ek hi method mein rehta hai. Jab sirf ek hi class ho to seedha `new` use karo, kyunki extra method call ki zaroorat nahi hoti.
+Kaun sa chunein? Jab multiple implementations hon ya badhne wali hon tab **factory** chunein; jab sirf ek simple class ho tab direct **`new`** use karein.
 
 ## Example
 
-`"veg"` aur `"egg"` inputs par guess karein ki pehli line kya print hogi, aur dekhein ki `main` mein kahin `new VegThali()` likha hai ya nahi.
+Pehle, `ThaliOrder` `new VegThali()` call kiye bina `ThaliFactory.make` se `"veg"` aur `"egg"` plates maangta hai.
 
 ```java ThaliOrder.java run
 public class ThaliOrder {
@@ -94,9 +92,9 @@ veg
 egg
 ```
 
-`ThaliFactory.make("veg")` ek `VegThali` banata hai jiska `kind()` `veg` return karta hai, aur `make("egg")` ek `EggThali` banata hai jiska `kind()` `egg` return karta hai. Saare `new` calls `ThaliFactory.make` ke andar rehte hain, isliye `main` sirf word bhejta hai aur `kind()` print karta hai.
+- `ThaliFactory.make` `new VegThali()` aur `new EggThali()` ko encapsulate karta hai.
 
-Doosra program `serve` ke zariye object maangta hai. Guess karein ki pehli line `egg` hogi ya `veg`.
+Ab `serve` kisi concrete class ka naam liye bina creation `ThaliFactory` ko delegate karta hai.
 
 ```java EggPlate.java run
 public class EggPlate {
@@ -144,44 +142,45 @@ egg
 veg
 ```
 
-`serve("egg")` `egg` print karta hai aur `serve("veg")` `veg` print karta hai, aur `serve` ke andar kahin bhi `VegThali` ya `EggThali` ka naam nahi aata kyunki selection `ThaliFactory.make` karta hai.
+- `serve` sirf `ThaliFactory.make(name)` aur `Thali.kind()` ke zariye kaam karta hai.
 
-Khud try karo: `ThaliFactory.make("vegg")` kis class ka object banata hai, aur `kind()` kya return karta hai?
+### Khud try karo
+
+`ThaliFactory.make("vegg")` kis class ko instantiate karta hai, aur `kind()` kya return karta hai?
 
 :::answer
-Kyunki `"vegg"` `"egg"` ke barabar nahi hai, `make` `new VegThali()` par chala jaata hai aur `kind()` `veg` return karta hai. Yeh simple factory galat naam par exception throw karne ke bajay default `VegThali` de deti hai; agar galat naam rokna ho to `make` ke andar validation lagayein, jabki callers ab bhi `new VegThali()` se aazaad rahenge.
+`"vegg"` `"egg"` ke barabar nahi hai, isliye `make` `new VegThali()` par jaata hai aur `kind()` `"veg"` return karta hai. Production mein unknown keys par `IllegalArgumentException` throw karein.
 :::
 
 ## Common mistakes
 
-- Callers mein seedha `new VegThali()` chhod dena, jisse har nayi thali class aane par har call site edit karni padti hai.
-- `make` se mile `Thali` object ko bahar wapas concrete class mein cast karna, jisse concrete type phir expose ho jaati hai.
-- Default fallback ko validation samajh lena—yahan `"egg"` ke alawa koi bhi typo chupchaap `VegThali` ban jaata hai.
-- Factory ko Strategy se confuse karna: Strategy caller ke paas maujood rule object ko swap karta hai, jabki Factory naya object banakar deta hai.
-- Factory call ko seedhe `new` se tez ya sasta samajhna; yeh utni hi memory mein ek plate banata hai aur decoupling ke liye ek extra method call jodta hai.
+- **Callers mein `new VegThali()` call karna:** Callers ko concrete classes se jod deta hai aur factory ka maqsad khatam karta hai.
+- **Result ko cast karna:** `Thali` ko wapas `EggThali` mein cast karne se caller phir couple ho jaata hai.
+- **Production mein silent fallback:** Unknown keys ko `VegThali` par default karne se typos chhup jaati hain; exception throw karein.
+- **Factory ko Strategy se confuse karna:** Factory object *banata* hai; Strategy existing call par behavior rule *swap* karta hai.
 
 ## Summary
 
-- **Centralized creation.** `ThaliFactory.make` concrete `new` calls ko ek jagah chhupata hai aur `Thali` interface return karta hai.
-- **Saaf callers.** `make("veg")` `veg` aur `make("egg")` `egg` deta hai, jabki `main` kabhi `new VegThali()` nahi likhta.
-- **Decoupled `serve`.** `serve` sirf `make(name).kind()` call karta hai, isliye nayi concrete class jodne par `serve` ko edit nahi karna padta.
-- **Lenient fallback.** `"egg"` ke alawa koi bhi input `VegThali` par jaata hai jab tak `make` unknown names par exception na throw kare.
-- **Speed ke bajay decoupling.** Dono tarikon mein ek hi plate allocate hoti hai; factory callers se concrete class ka naam hatane ke liye ek extra call leti hai.
+- Factory Method (`ThaliFactory.make`) concrete `new` calls ko ek shared interface (`Thali`) ke peeche centralize karta hai.
+- `ThaliOrder` kabhi `new VegThali()` likhe bina `veg` phir `egg` print karta hai.
+- `serve(name)` kabhi concrete classes ka naam nahi leta, isliye naya `Thali` type jodne par sirf `make()` update hota hai.
+- Is simple factory mein `"egg"` ke alawa koi bhi input `VegThali` par default hota hai (strict production code mein unknown keys par throw karein).
+- Factories decoupling ke liye ek extra method call trade karti hain—yeh `new` se tez ya sasti nahi hotin.
 
-Agla chapter Singleton hai, jahan ek static field class load pe ek shared object banati hai.
+Aage `Singleton` eager `static` initialization aur global mutable state unit tests ko kaise nuksaan pahunchata hai yeh samjhayega.
 
 ## Practice
 
-1. `ThaliOrder` ki do printed lines kya hain, aur `new VegThali()` kis method mein likha hai?
+1. `ThaliOrder` kya print karta hai, aur `new VegThali()` kahan rakha hai?
 
 :::answer
-Yeh pehle `veg` aur phir `egg` print karta hai. `make("veg")` `VegThali` aur `make("egg")` `EggThali` banata hai. `new VegThali()` `main` mein nahi balki `ThaliFactory.make` ke andar likha hai, isliye `main` sirf naam pass karke `kind()` print karta hai.
+Yeh `veg` phir `egg` print karta hai. `new VegThali()` `main` mein nahi, `ThaliFactory.make` ke andar isolated hai.
 :::
 
-2. `serve` ke andar `VegThali` ka naam kyun nahi likha, aur `make("vegg")` kya return karta hai?
+2. `serve` ke andar `VegThali` ka naam kyun nahi liya gaya, aur `make("vegg")` kya return karta hai?
 
 :::answer
-`serve` object banane ka kaam `ThaliFactory.make(name)` ko deta hai aur `Thali` interface par `kind()` call karta hai, jisse concrete classes `make` ke andar chhupi rehti hain aur nayi thali aane par `serve` nahi badalta. `make("vegg")` `veg` return karta hai kyunki `"vegg"` `"egg"` se match nahi karta aur `new VegThali()` par chala jaata hai—typos rokne ke liye `make` ko exception throw karni hogi.
+`serve` instantiation `ThaliFactory.make(name)` ko delegate karta hai aur `Thali` interface par `kind()` call karta hai. `make("vegg")` `"veg"` return karta hai kyunki `"vegg"` `"egg"` se match nahi karta aur `new VegThali()` par jaata hai.
 :::
 
 ## Interview Q&A
@@ -189,23 +188,23 @@ Yeh pehle `veg` aur phir `egg` print karta hai. `make("veg")` `VegThali` aur `ma
 :::qa
 Factory method kya chhupata hai, aur caller ko kya dikhta hai?
 ---
-Factory method concrete `new` calls (`new VegThali()`, `new EggThali()`) ko chhupata hai aur shared `Thali` interface ke type mein ready object return karta hai. Callers `ThaliFactory.make` ko `"veg"` ya `"egg"` bhej kar `kind()` call karte hain aur `VegThali` ka naam nahi likhte, isliye nayi concrete class jodne par sirf `make` badalta hai.
+Yeh concrete `new` calls (`new VegThali()`, `new EggThali()`) ko chhupata hai aur shared `Thali` interface type ka object return karta hai, taaki callers concrete classes se decoupled rahein.
 :::
 
 :::qa
-make EggThali aur VegThali mein se kaise chunta hai?
+ThaliFactory.make EggThali aur VegThali mein kaise chunta hai?
 ---
-`ThaliFactory.make` ke andar `"egg".equals(name)` par `new EggThali()` return hota hai, aur baaki sabhi inputs `new VegThali()` par jaate hain. Yeh condition callers ke bajay `make` mein hone ki wajah se `ThaliOrder` `veg` phir `egg` aur `EggPlate` `egg` phir `veg` print karta hai, jo sirf bheje gaye argument order par depend karta hai.
+Yeh `"egg".equals(name)` check karke `new EggThali()` return karta hai, aur baaki inputs ko `new VegThali()` par default karta hai. Yeh branch `make` ke andar rakhne se naye types jodne par callers edit nahi karne padte.
 :::
 
 :::qa
-Factory Strategy pattern se kaise alag hai?
+Factory Strategy se kaise alag hai?
 ---
-Strategy mein caller ke paas ek interface ke peeche behavior object hota hai aur woh rules swap karta hai (jaise `Discount` implementations). Factory mein caller naam ya key bhej kar ek naya banaya hua object maangta hai. Dono interfaces use karte hain, par ek behavior swap karta hai aur doosra object creation ko centralize karta hai.
+Factory *object creation* centralize karta hai (key/config dekar naya instance paana), jabki Strategy ek interface ke peeche *interchangeable behavior* encapsulate karta hai taaki caller rules swap kar sake.
 :::
 
 :::qa
-"vegg" jaisa typo veg kyun return karta hai, aur kya factory seedhe new se tez hai?
+Kya factory seedhe new call karne se tez hai?
 ---
-Kyunki `make` sirf `"egg".equals(name)` check karta hai aur baaki sab ko `new VegThali()` par bhej deta hai, isliye `"vegg"` bina error ke `veg` return karta hai jab tak aap strict validation na lagayein. Factory seedhe `new` se tez ya sasti nahi hai—yeh wahi ek plate object banati hai aur callers ko concrete class names se alag rakhne ke liye ek extra method call karti hai.
+Nahi—yeh bilkul wahi object allocate karta hai aur ek extra method call jodta hai. Iska fayda callers ko concrete implementations se decouple karna hai.
 :::

@@ -2,56 +2,53 @@
 title: Text blocks
 slug: text-blocks
 section: java-core
-description: Teen quotes multi-line string rakhti hain. Jo indent har line share karti hai, woh hatt jaati hai. Runtime value bahar se jodi jaati hai.
+description: Text blocks (""") source code mein multi-line strings saaf rakhte hain aur shared incidental indentation apne aap hata dete hain.
 tags: [text-block, string, sql]
 template: concept
 ---
 
 ## Why it matters
 
-`\n` aur escaped quotes ke saath likhi gayi query padhna mushkil hota hai aur usme galti karna bahut aasaan hai. Text block aapko multi-line `String` ko bilkul waise hi likhne deta hai jaise woh dikhti hai. Interview mein triple-quote syntax, kaun si indentation hatt-ti hai, aur yeh poochha jata hai ki text block user ke naam ke liye template kyun nahi hai. Asli job mein aap do line ki SQL query (`select name` aur `from card`) bina kisi extra leading space ke saaf-saaf likh aur print kar sakte ho.
+`\n` aur escaped quotes (`\"`) ke saath multi-line SQL, JSON, ya HTML likhne se queries padhna mushkil hota hai aur bugs aate hain. Text blocks aapko clean formatting aur unescaped quotes ke saath seedha multi-line `String` literals likhne dete hain.
+
+Asli job mein yeh yahan dikhega: Java source mein SQL queries, JSON test fixtures, GraphQL payloads, ya email templates embed karna.
 
 ## Definition
 
-Text block `"""` aur ek newline se shuru hota hai aur `"""` par khatam hota hai, aur isse ek normal `String` banti hai. Jo indentation har content line aur closing `"""` mein common hoti hai (incidental indent), woh apne aap hatt jaati hai, jabki runtime values ab bhi bahar se jodni padti hain kyunki yeh koi format string ya template nahi hai.
-
-Chhota example: agar content lines `select name` aur `from card` hon, to `print` karne par yahi do lines bina extra spaces ke dikhti hain.
+**Text block** ek multi-line `String` literal hai jo `"""` aur ek newline se shuru hota hai aur `"""` par band hota hai.
+- Sabhi content lines aur closing `"""` mein common **incidental indentation** compile time par hatt jaati hai.
+- **No interpolation:** Text blocks plain `String` literals hain (`$name` aur `{name}` literal rehte hain).
+- **Trailing newline:** Closing `"""` apni line par rakhne se ek trailing `\n` shamil hota hai (isliye extra blank line se bachne ke liye `println` ke bajaye `print` use karein).
 
 ## How it works
 
-### Jo margin chala jata hai
+### 1. Incidental Indentation aur Delimiter Placement
 
-Opening `"""` ke turant baad line break hona zaroori hai, aur content agli line se shuru hota hai. Sample mein dono content lines aur closing `"""` method body ki ek hi indent par hain, isliye woh common margin hatt jata hai aur output mein koi leading space nahi aata. Dhyaan rahe ki code `println` ke bajaye `System.out.print` use karta hai, kyunki block ke end mein closing `"""` se pehle ek newline pehle se maujood hai.
+Closing `"""` (aur sabse kam indented content line) decide karte hain ki kitna leading whitespace hatega. `"""` ko content ke saath align karne se poora shared margin hatt jata hai; `"""` ko column `0` par rakhne se method body ki indentation string ke andar reh jaati hai.
 
-Agar koi line closing delimiter se zyada aage indented ho, to uske extra spaces bache rahenge—jaise agar `from card` `select name` se chaar spaces aage hota, to woh chaar spaces output mein dikhte. Is margin mein tabs aur spaces ko kabhi mix mat karo.
+```text
+String sql = """
+        select name
+        from card
+        """; // content ke saath aligned -> koi leading spaces nahi
+```
 
-Iska result ek aam `String` hi hota hai, isliye `length()` bache hue saare characters (beech ki newline samet) ginta hai.
+Leading margin mein tabs aur spaces kabhi mix na karein.
 
-### Template nahi
+### 2. Text Block vs. Escaped String vs. File
 
-Text block apne aap variables interpolate nahi karta: `$name` ya `{name}` sirf plain characters hain, Meera ka naam nahi. Agar aapko runtime value chahiye, to use bahar se concatenate karo ya kisi safe method se pass karo—aur student ka type kiya hua naam kabhi seedha SQL text block mein mat jodo, kyunki naam mein aaya ek quote poori query badal sakta hai.
-
-`\"` ya line-continuation `\` jaise escape sequences ab bhi kaam karte hain, par text block mein inki zaroorat bahut kam padti hai. `JsonBlock` mein `{"name":"Meera"}` bina kisi quote ko escape kiye ek line mein aa jata hai.
-
-Text block disk par rakhi koi file nahi hai, balki source code hai jo class load hone par `String` banta hai. Agar user ka note save karna hai to uske liye `Files.writeString` use karo, har note ke liye naya text block nahi.
-
-Aakhri baat: margin kitna hatega yeh opening `"""` nahi, balki closing `"""` (aur sabse kam indented line) tay karta hai. Agar aap closing `"""` ko column 0 par rakh doge, to method body ki poori indent string ke andar reh jayegi—isliye humare samples closing `"""` ko content ke barabar rakhte hain.
-
-| | text block | escaped string | file |
+| | Text block | Escaped string | File on disk |
 | --- | --- | --- | --- |
-| Kya hai | Source mein multi-line String | `\n` wali ek line | Disk pe bytes |
-| Syntax | `"""` phir lines phir `"""` | `"select name\n"` | `Files.writeString` |
-| Kab use karo | Fixed query ya fixed JSON line | Chhota ek-line message | Note jo run ke baad bhi rahe |
-| Speed ya memory | Ek String, indent compile time pe hatt-ti hai | Run time pe wahi String | Path aur read |
-| Common pitfall | Yeh ummeed ki `$name` Meera ban jaaye | Chooka hua escape | Block ko saved file maan lena |
+| Kya hai | Multi-line `String` literal | `\n` wali single-line `String` | Disk par persistent bytes |
+| Syntax | `""" ... """` | `"select name\n"` | `Files.writeString` |
+| Kab use karo | Fixed SQL, JSON, HTML | Chhote single-line messages | Runs ke beech saved user data |
+| Common pitfall | `$var` interpolation expect karna | `\"` ya `\n` escapes bhoolna | Raw user input SQL mein jodna |
 
-Kaun sa chunoon? Source mein fixed multi-line literal text block hai. User ki value uske bahar rehti hai. Saved note file hai. Ek line ka message normal string reh sakta hai.
-
-Block phir bhi immutable hai. Har `String` aisa hi hai. In samples mein `print` apni newline nahi jodta. `println` ek aur jodta. Expected output phir khaali line dikhata. Programs `print` use karte hain.
+Kaun sa chunein? Source mein fixed multi-line literals ke liye text blocks use karein, aur runtime values ko prepared statements ya `.formatted(...)` se safely bind karein—raw user input kabhi SQL mein concatenate na karein.
 
 ## Example
 
-Yahan do line ki SQL query aur uske baad ek line ka JSON object hai, dono text blocks mein likhe gaye hain. Output guess karein.
+Pehle clean alignment ke saath do-line ki SQL query likhein aur `System.out.print` se print karein.
 
 ```java SqlBlock.java run
 public class SqlBlock {
@@ -73,6 +70,8 @@ select name
 from card
 ```
 
+Agla, inner double quotes escape kiye bina ek JSON snippet likhein.
+
 ```java JsonBlock.java run
 public class JsonBlock {
     public static void main(String[] args) {
@@ -91,45 +90,43 @@ public class JsonBlock {
 {"name":"Meera"}
 ```
 
-`SqlBlock` mein dono lines closing `"""` ke barabar indented hain, isliye common margin saaf hatt jata hai aur `System.out.print(sql)` block ki apni trailing newline ke saath text print karta hai (bina extra khaali line jode). `JsonBlock` mein andar ke double quotes bina escape kiye literal rehte hain kyunki sirf `"""` block ko band karta hai.
+### Khud try karo
 
-Khud try karo: do content lines `select name` aur `from card` closing `"""` ke barabar align hain. Kya print hoga, aur kya lines spaces se shuru hongi?
+Do content lines, `select name` aur `from card`, closing `"""` ke saath align hain. Kya print hoga, aur kya lines spaces se shuru hongi?
 
 :::answer
-`select name` aur phir `from card`, bina kisi leading space ke kyunki shared incidental indent hatt jaati hai. `println` ke bajaye `print` use karne se block ki apni ending newline ke baad doosri newline nahi judti (agar koi line closing `"""` se aur aage indented hoti toh uske extra spaces bache rehte).
+`select name` aur phir `from card`, bina kisi leading space ke kyunki shared incidental indentation compile time par hatt jaati hai.
 :::
 
 ## Common mistakes
 
-- Text block ke andar `$name` ya `{name}` se variable interpolate hone ki ummeed karna.
-- Closing `"""` ko column `0` par rakhna, jisse method body ki indentation string ke andar reh jaati hai.
-- Shared leading margin mein tabs aur spaces ko mix karna.
-- `"""` se pehle newline wale text block par `System.out.println` call karna, jisse ek anchaahi khaali line print ho jaati hai.
-- Raw user input ko seedha SQL text block mein concatenate karna.
-- Text block ko compiled `String` literal ke bajaye disk par saved file ki tarah samajhna.
+- **Variable interpolation expect karna:** `""" ... """` ke andar `$name` ya `{name}` literal rehta hai; runtime values `.formatted(...)` ya query parameters se dein.
+- **Closing `"""` ko column `0` par rakhna:** Isse surrounding method ki indentation string ke andar reh jaati hai.
+- **Margins mein tabs aur spaces mix karna:** Isse indentation stripping inconsistent ho jaati hai.
+- **Newline-terminated block par `println` call karna:** Ek doosra trailing newline judkar extra blank line print hoti hai.
 
 ## Summary
 
-- **Triple quotes:** Text block `"""` aur ek newline se khulta hai aur `"""` par band hota hai.
-- **Clean queries:** `SqlBlock` bina leading spaces ke `select name` aur `from card` print karta hai.
-- **Incidental indent:** Har content line aur closing `"""` mein common leading spaces apne aap hatt jaate hain.
-- **Unescaped quotes:** Text block ke andar `{"name":"Meera"}` ko `\"` escapes ki zaroorat nahi hoti.
-- **No interpolation:** Text blocks literal strings hain, isliye runtime values bahar se jodni padti hain.
+- Text block `"""` + newline se khulta hai aur `"""` par band hota hai, aur ek standard immutable `String` banata hai.
+- Closing `"""` (aur sabse kam indented line) tak ki shared incidental indentation apne aap hatt jaati hai.
+- Text block ke andar inner double quotes (`"`) ko escape karne ki zaroorat nahi hoti.
+- Text blocks variables (`$x`, `{x}`) interpolate nahi karte; runtime values bahar se pass karein.
+- Closing `"""` ko apni line par rakhne se trailing newline aati hai (`print` extra blank line se bachata hai).
 
-Aage `sealed` types batate hain ki kaun se subtypes unhe implement ya extend kar sakte hain taaki `switch` ki completeness check ho sake.
+Aage `Sealed classes` restrict karta hai ki kaun se subtypes interface implement kar sakte hain taaki `switch` expressions completeness ke liye check ho sakein.
 
 ## Practice
 
-1. Ek text block mein `select name` aur `from card` closing `"""` ke barabar align hain, aur use `System.out.print` se print kiya jata hai. Output kya hoga, aur leading spaces kyun nahi hain?
+1. Ek text block mein `select name` aur `from card` closing `"""` ke saath align hain, aur `System.out.print` se print hote hain. Kya output hoga, aur leading spaces kyun nahi hain?
 
 :::answer
-`select name` phir `from card`. Content lines aur closing `"""` mein common indentation incidental hai aur compile time par hatt jaati hai. `print` string ko uski apni trailing newline ke saath likhta hai, bina `println` ki tarah extra khaali line jode.
+`select name` phir `from card`. Shared incidental indentation compile time par hatt jaati hai, aur `print` extra blank line jode bina block ki trailing newline use karta hai.
 :::
 
-2. Ek text block ki akeli content line `{"name":"Meera"}` hai. Kya print hoga, aur kya `{name}` badal jayega?
+2. Ek text block ki single content line `{"name":"Meera"}` hai. Kya print hoga, aur kya `{name}` replace hoga?
 
 :::answer
-`{"name":"Meera"}`. Braces aur quotes literal characters hain kyunki Java text blocks variable interpolation nahi karte; koi bhi dynamic value literal ke bahar concatenate karni hogi ya query parameter ke roop mein bind karni hogi.
+`{"name":"Meera"}`. `{name}` replace nahi hota kyunki Java text blocks variable interpolation nahi karte.
 :::
 
 ## Interview Q&A
@@ -137,29 +134,23 @@ Aage `sealed` types batate hain ki kaun se subtypes unhe implement ya extend kar
 :::qa
 Text block kaun si indentation hatata hai?
 ---
-Yeh incidental indentation hatata hai—yani woh leading whitespace jo har content line aur closing `"""` mein common ho. `SqlBlock` mein dono lines aur closing `"""` ek hi column mein hain isliye koi leading space nahi bachta, jabki aur aage indented line apne extra spaces rakhti hai. Closing `"""` ko column `0` par rakhne se method body ki indent string mein reh jaati hai, aur us margin mein tabs tatha spaces mix nahi karne chahiye.
+Yeh incidental indentation hatata hai—yani sabhi non-blank content lines aur closing `"""` delimiter mein common leading whitespace. Jo line aur right mein indented ho, uske extra spaces bache rehte hain.
 :::
 
 :::qa
-Yahan println ke bajaye print kyun use kiya?
+Newline par khatam hone wale block par println ke bajaye print kyun use karte hain?
 ---
-Kyunki closing `"""` apni alag line par hai, text block ke end mein pehle se ek trailing newline character hota hai. `print` sirf block ki exact lines likhta hai, jabki `println` ek doosri newline jodkar extra khaali line print kar deta.
+Jab closing `"""` apni line par ho, to text block pehle se `\n` par khatam hota hai. `println` ek doosra newline jodkar extra blank line print kar deta hai.
 :::
 
 :::qa
-Kya text block variables ko interpolate karta hai?
+Kya text block variables interpolate karta hai?
 ---
-Nahi. `$name` ya `{name}` literal characters maane jaate hain—`JsonBlock` `{"name":"Meera"}` isliye print karta hai kyunki wahi text source mein likha hai, na ki kisi variable substitution ki wajah se. Runtime values ko bahar se jodein ya bind karein, aur raw user input ko kabhi SQL block mein paste na karein.
+Nahi. Text blocks plain `String` literals hain. Dynamic values ke liye `String.formatted(...)` ya prepared statement parameters use karein, aur untrusted input kabhi SQL text blocks mein concatenate na karein.
 :::
 
 :::qa
-Text block file padhne se kaise alag hai?
+Opening """ ke baad newline kyun zaroori hai?
 ---
-Text block source code hai jo compile hokar ek immutable `String` literal banta hai—use badalne ke liye source edit karke recompile karna padta hai. Disk par bytes store karne ke liye `Files.writeString` aur `Files.readString` use hote hain, jahan user ke notes ya runtime data rakhe jaate hain.
-:::
-
-:::qa
-Text block mein """ ke baad newline kyun zaroori hai?
----
-Opening `"""` ke baad line break batata hai ki content agli line se shuru ho raha hai taaki multi-line SQL ya JSON bina `\n` escapes ke saaf dikhe. Zaroorat par standard escapes ab bhi kaam karte hain, aur block ke andar single `"` quotes (`JsonBlock` ki tarah) ko escape nahi karna padta kyunki sirf teen quotes block ko band karte hain.
+Java opening `"""` ke turant baad line terminator maangta hai taaki content block agli line se saaf shuru ho; opening line par hi content likhne se compile error aata hai.
 :::

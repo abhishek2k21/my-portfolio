@@ -2,62 +2,45 @@
 title: Loops
 slug: loops
 section: java-core
-description: Loop ek block ko tab tak dohrata hai jab tak condition true rahe. for apna counter le ke chalta hai. while us condition ko check karta hai jise aap khud update karte ho.
+description: Loops condition true rehne tak block repeat karte hain—for counter sambhalta hai, while event check karta hai, aur break/continue flow control karte hain.
 tags: [for, while, loops]
 template: concept
 ---
 
 ## Why it matters
 
-Ek hi print line ko teen baar copy-paste karna us din bees bugs bana deta hai jab wording badalti hai aur aap ek copy update karna bhool jaate ho.
+Ek hi code ko copy-paste karne se bugs badhte hain, aur agar `while` loop apni condition update karna bhool jaaye to woh hamesha chalta rehta hai—backend thread ka CPU 100% par phansa deta hai. Isi tarah `<` vs `<=` ki off-by-one galti batch ki aakhri invoice silently chhod deti hai.
 
-Usse bhi bura: ek `while` loop jismein counter update karna bhool jaao, kabhi rukta nahi—aur request thread CPU pe atka rehta hai jab tak process kill na kiya jaaye.
-
-Interview mein `for` ke teen hisse, `while` infinite kyun ho sakta hai, aur off-by-one galtiyan (`<` vs `<=`) poochte hain. Invoice report mein aakhri row chhoot jaana koi chhoti style galti nahi, ek missing invoice hai.
+Asli job mein yeh yahan dikhega: records par iterate karna, polling/retry loops, aur off-by-one ya infinite-loop bugs se bachna.
 
 ## Definition
 
-**Loop** code ke ek block ko tab tak repeat karta hai jab tak condition `true` rahe. `for` apna counter (start, condition, aur update) header mein saath rakhta hai, jabki `while` tab tak chalta hai jab tak body ke andar aapki update ki hui condition `true` rahe.
-
-Jaise hi condition `false` hoti hai, Java loop se bahar nikal kar neeche wale statement pe chala jaata hai.
-
-Chhota example: `for (int over = 1; over <= 3; over++)` body ko teen baar chalata hai jahan `over` ki value `1`, `2`, aur `3` hoti hai.
+**Loop** tab tak code block repeat karta hai jab tak condition `true` rahe, aur `false` hote hi bahar aa jaata hai.
+- **`for`** initialization, condition, aur update ko ek header mein rakhta hai—known counts ke liye best.
+- **`while`** har pass se pehle condition check karta hai; **`do-while`** pehle ek baar body chala kar phir check karta hai.
 
 ## How it works
 
-### for ke teen hisse
+### 1. `for` ke Teen Parts aur `while` Updates
 
-`for (int over = 1; over <= 3; over++)` mein semicolons se alag teen hisse hain: **initialization** (`int over = 1`, jo shuru mein sirf ek baar chalta hai), **condition** (`over <= 3`, jo har pass se pehle check hoti hai), aur **update** (`over++`, jo body chalne ke baad chalta hai).
+`for (int i = 1; i <= 3; i++)` mein:
+1. **Initialization** (`int i = 1`) shuru mein ek baar chalta hai.
+2. **Condition** (`i <= 3`) har pass se pehle check hoti hai.
+3. **Update** (`i++`) body ke har pass ke baad chalta hai.
 
-Teesre pass ke baad `over` `4` ho jaata hai, `4 <= 3` `false` hota hai, aur loop ruk jaata hai.
+`while` mein condition variable ko body ke andar update karna zaroori hai—bhoolne par **infinite loop** ban jaata hai. Loop se turant nikalne ke liye `break` aur current pass skip karne ke liye `continue` use karo.
 
-`for` tab use karo jab aapko ginti pata ho. Agle chapter mein array indexes ke liye aap `0` se start karoge, aur `"Over 1"` jaise human labels ke liye `1` se.
+### 2. Sahi Loop Kaise Chunein
 
-### while, aur update jo bhoolna nahi
-
-`while (cups <= 3)` body mein jaane se pehle condition check karta hai—agar shuru mein hi `false` ho, to body ek baar bhi nahi chalti. Body ke andar aapko us variable ko update karna zaroori hai jispe condition tikki hai (jaise `cups = cups + 1;`). Update bhool gaye to `cups` hamesha `1` rahega aur **infinite loop** ban jayega.
-
-`do-while` pehle ek baar body chalata hai aur *baad* mein neeche condition check karta hai; ise sirf tab use karo jab *"kam se kam ek baar chalao"* zaroori ho.
-
-Kisi bhi loop mein `break` turant loop se bahar nikal deta hai, jabki `continue` current pass ka baaki hissa skip karke agle check/update pe jump karta hai. Conditions ko saaf rakho taaki dono ki zaroorat kam pade.
-
-Asli job mein yeh yahan dikhega: billing job unpaid invoices pe loop chalati hai, aur ek accidental infinite loop request thread mein CPU ko 100% pe atka deta hai jab tak server restart na ho.
-
-### for, while, do-while, aur enhanced for
-
-| | for | while | do-while | enhanced for |
+| | `for` | `while` | `do-while` | Enhanced `for` |
 | --- | --- | --- | --- | --- |
-| Kya hai | Header mein count | Test jo aap khud update karo | Body ek baar, phir test | Har value, index nahi |
+| Best for | Known count ya index | Event/sentinel par rukna | Kam se kam ek baar chalna | Har item, bina index ke |
 | Syntax | `for (int i = 0; i < n; i++)` | `while (cups <= 3)` | `do { } while (cups <= 3);` | `for (int mark : marks)` |
-| Kab use karo | Ginti pata ho | Rukna event pe ho, count pe nahi | Pehle se false ho tab bhi ek baar chale | Har element chahiye, index nahi |
-| Speed ya memory | Counted while jaisa | Update bhoolna aasaan | Test shuru mein false ho to ek extra pass | Index variable nahi; index se overwrite nahi kar sakte |
-| Common pitfall | `<` vs `<=` row gira ya jod dete hain | Infinite loop | `while (...)` ke baad `;` bhoolna | `i` nahi dikhta, `marks[i]` nahi likh sakte |
-
-Kaun sa chunoon? Pata ginti ke liye `for`, event-based rukne ke liye `while`, jab body kam se kam ek baar chalni hi ho tab `do-while`, aur arrays/collections pe bina index ke ghoomne ke liye enhanced `for` (`for (int mark : marks)`).
+| Common pitfall | `<` vs `<=` off-by-one | Update bhoolne se infinite loop | `while (...)` ke baad `;` bhoolna | Index `i` se array modify nahi kar sakte |
 
 ## Example
 
-Maan lo scorer ko teen overs ke labels print karne hain. Output guess karo: teen lines hongi, 1, 2, aur 3.
+Pehle fixed count (`1` se `3`) ke liye `for` loop dekho.
 
 ```java Overs.java run
 public class Overs {
@@ -78,89 +61,9 @@ Over 2
 Over 3
 ```
 
-`over` `1` se shuru hota hai, print karta hai, aur `2` phir `3` tak badhta hai. `Over 3` ke baad `over++` ise `4` banata hai, `4 <= 3` `false` hota hai, aur loop ruk jaata hai. `<=` ko `<` karne se `Over 3` chhoot jaayega.
+- `<=` ko `<` karne par `Over 3` chhoot jayega.
 
-Ab ek chai counter `while` loop use karta hai. Output lines guess karo.
-
-```java ChaiCount.java run
-public class ChaiCount {
-    public static void main(String[] args) {
-        // while checks the condition before each cup
-        int cups = 1;
-        while (cups <= 3) {
-            System.out.println(cups);
-            cups = cups + 1;
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-2
-3
-```
-
-`for` loop ke ulta, `cups` `while` loop se pehle declare hota hai. Har pass mein `cups` print aur increment hota hai jab tak `cups` `4` na ho jaaye aur `4 <= 3` `false` na ho. Agar aap `cups = cups + 1;` ko `println` se upar le jaao, to `1` skip ho jaayega aur `4` print ho jaayega—loop body ke andar statements ka order bahut zaroori hai.
-
-### Khud try karo
-
-Agar `while` ki body `cups` ko sirf print kare aur kabhi update na kare, to program kya karega?
-
-:::answer
-Yeh hamesha ke liye `1` print karta rahega (infinite loop) jab tak aap process ko band na karo, kyunki `cups <= 3` hamesha `true` rehta hai. Har `while` loop ki body mein ek aisa update hona zaroori hai jo aakhir mein condition ko `false` bana sake.
-:::
-
-Is `do-while` example mein `cups` `4` se shuru hota hai jabki condition `<= 3` check karti hai. Guess karo kya print hoga.
-
-```java DoWhileDemo.java run
-public class DoWhileDemo {
-    public static void main(String[] args) {
-        // The body runs once before the test
-        int cups = 4;
-        do {
-            System.out.println(cups);
-            cups = cups + 1;
-        } while (cups <= 3);
-    }
-}
-```
-
-**Expected output**
-
-```output
-4
-```
-
-`cups = 4` ke saath ek normal `while` loop kuch bhi print nahi karega, jabki `do-while` pehle ek baar body chalakar `4` print karta hai, phir dekhta hai ki `5 <= 3` `false` hai, aur ruk jaata hai.
-
-Nested loop mein inner loop poori ek row khatam karta hai, aur uske baad hi outer counter agli row pe badhta hai.
-
-```java TimesTable.java run
-public class TimesTable {
-    public static void main(String[] args) {
-        // The inner loop finishes one row before the outer moves on
-        for (int row = 1; row <= 2; row++) {
-            for (int col = 1; col <= 3; col++) {
-                System.out.print(row * col);
-                System.out.print(" ");
-            }
-            System.out.println();
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-1 2 3 
-2 4 6 
-```
-
-Sentinel loop tab tak marks padhta hai jab tak `-1` na aaye—yahan `-1` rukne ka signal hai, isliye use `sum` mein nahi joda jaata.
+Ab `while` se sentinel input padho jab tak `-1` na aaye (`stdin: 10`, `20`, `-1`).
 
 ```java SentinelSum.java run stdin:10|20|-1
 import java.util.Scanner;
@@ -186,7 +89,9 @@ public class SentinelSum {
 30
 ```
 
-Aakhir mein, `continue` current pass ka baaki hissa skip karta hai (`3` skip ho jaata hai), jabki `break` `5` print hone se pehle hi loop se bahar nikal deta hai.
+- `-1` `sum` mein add hue bina loop rok deta hai.
+
+Aakhir mein `continue` (`3` skip karta hai) aur `break` (`5` par exit karta hai) dekho.
 
 ```java BreakDemo.java run
 public class BreakDemo {
@@ -213,67 +118,63 @@ public class BreakDemo {
 4
 ```
 
-(`"quit"` jaise word ko sentinel banane ke liye `String` comparison chahiye jo Strings chapter mein aayega—`-1` is example ko `int` aur `while` par simple rakhta hai.)
+- `continue` ne `3` skip kiya, aur `break` ne `5` print hone se pehle loop band kar diya.
+
+### Khud try karo
+
+Agar `while (cups <= 3)` loop `cups` print kare aur `cups` ko kabhi update na kare, to kya hoga?
+
+:::answer
+Woh hamesha ke liye `1` print karta rahega (infinite loop) jab tak process kill na karo, kyunki `cups <= 3` kabhi `false` nahi hoga.
+:::
 
 ## Common mistakes
 
-- Overs 1, 2, aur 3 chahiye hone par `over < 3` likh dena: `< 3` `3` se pehle hi ruk jaata hai.
-- `while` loop ke andar counter update karna bhoolna, jisse infinite loop ban jaata hai aur program hang ho jaata hai.
-- Counter ko loop body ke andar declare ya reset karna, bajaye loop se pehle ya `for` header mein ek baar initialise karne ke.
-- Counter ko `for` body ke andar *aur* `for` header mein dono jagah update karna, jisse woh 2-2 karke aage badhta hai aur values skip kar deta hai.
+- **Off-by-one (`<` vs `<=`):** `1, 2, 3` chahiye par `over < 3` likhne se `3` chhoot jaata hai.
+- **`while` mein update bhoolna:** Infinite loop banta hai jo CPU ko 100% par lock kar deta hai.
+- **`for` counter ko double-update karna:** Body aur header dono mein `i` badalne se elements skip hote hain.
+- **Accumulator ko loop ke andar reset karna:** `int sum = 0;` loop ke *pehle* declare karo, andar nahi.
 
 ## Summary
 
-- **Repeat:** Loop tab tak code block chalata hai jab tak condition `true` rahe, aur phir neeche ke code pe aage badhta hai.
-- **`for`:** Initialization ek baar chalti hai, condition har pass se pehle check hoti hai, aur update har pass ke baad chalta hai.
-- **`while`:** Pehle condition check karta hai; body ke andar variable update karne ki zimmedari aapki hoti hai taaki loop ruk sake.
-- **Bounds:** `<= 3` mein `3` shaamil hai, jabki `< 3` `2` pe ruk jaata hai—apni problem ke hisaab se sahi bound chuno.
-- **Body order:** Update se pehle print karne par current value dikhti hai; pehle update karne se printed range ek aage khisak jaati hai.
+- Loop condition `true` rehne tak block repeat karta hai aur `false` hote hi exit karta hai.
+- `for` initialization ek baar chalata hai, har pass se pehle condition check karta hai, aur har pass ke baad update chalata hai.
+- `while` mein body ke andar condition update karna zaroori hai taaki loop khatam ho sake.
+- `do-while` condition check karne se pehle body ek baar zaroor chalata hai; enhanced `for` bina index ke items iterate karta hai.
+- `break` loop se turant bahar nikalta hai; `continue` agle iteration par jump karta hai.
 
-Agle chapter mein aap ek hi naam ke andar kai marks—yani **array**—store karoge aur isi `for` loop se unpar chaloge.
+Aage aap **arrays** mein ek hi naam ke andar kai values store karna aur `for` loops se unhein process karna seekhoge.
 
 ## Practice
 
-1. Aap overs 1 se 5 ke liye lines chahte ho, aur aapne `for (int over = 1; over < 5; over++)` likha. Kaun sa over missing hai, aur kya badloge?
+1. Aapko overs `1` se `5` tak chahiye, aur aapne `for (int over = 1; over < 5; over++)` likha. Kaun sa over missing hai, aur kaise fix karoge?
 
 :::answer
-Over 5 missing hai kyunki `over` `5` hote hi loop ruk jaata hai. `over++` bilkul sahi hai—bas `<` ko `<=` kar do (ya `over < 6` likho).
-:::
-
-2. Ek `while` loop ko `1`, `2`, aur `3` print karna chahiye, lekin woh `2`, `3`, aur `4` print kar raha hai. Kyun?
-
-:::answer
-Update (`cups = cups + 1;`) `println` se *pehle* likha hai aur condition `3` ko andar aakar `4` banne deti hai. `cups` ko `1` se shuru karke `while (cups <= 3)` ke andar pehle `println(cups)` aur baad mein `cups = cups + 1;` rakho.
+Over `5` missing hai kyunki `over` ke `5` hote hi loop ruk jaata hai. `< 5` ko `<= 5` (ya `< 6`) karo.
 :::
 
 ## Interview Q&A
 
 :::qa
-for loop ke teen hisse kya hote hain?
+for loop ke teen parts kya hote hain?
 ---
-Initialization, condition, aur update. `for (int over = 1; over <= 3; over++)` mein `int over = 1` shuru mein ek baar chalta hai, `over <= 3` har pass se pehle check hota hai, aur `over++` body chalne ke baad chalta hai.
+Initialization (ek baar chalta hai), condition (har pass se pehle check hoti hai), aur update (har pass ke baad chalta hai).
 :::
 
 :::qa
-while aur for mein se kab kaun sa chunna chahiye?
+while aur for kab use karein?
 ---
-`for` tab chuno jab iteration count ya index range pehle se pata ho; `while` tab chuno jab rukna kisi event ya sentinel value (jaise `-1` aane tak input padhna) pe depend karta ho.
+Jab iteration count ya index range pata ho tab `for` use karo; jab rukna kisi runtime event ya sentinel value par depend kare tab `while` use karo.
 :::
 
 :::qa
-Infinite loop kaise banta hai?
+break aur continue mein kya farak hai?
 ---
-Jab loop ki condition kabhi `false` na ho—aksar `while` loop ke andar condition variable ko update karna bhool jaane se, ya `for` loop mein galti se galat variable update karne se.
+`break` loop se turant bahar nikalta hai, jabki `continue` current iteration ka bacha code skip karke agle condition/update check par jaata hai.
 :::
 
 :::qa
-Agar condition shuru mein hi false ho, to kya for ka update chalta hai?
+Agar shuru mein hi condition false ho to kya for ka update chalta hai?
 ---
-Nahi. Update sirf tab chalta hai jab loop body kam se kam ek baar chale. Agar `over` `5` se shuru ho aur condition `over <= 3` ho, to body aur update dono nahi chalte aur loop skip ho jaata hai.
-:::
-
-:::qa
-break aur loop condition ke false hone mein kya farak hai?
----
-Condition ka `false` hona header pe check hone wala normal planned exit hai, jabki `break` body ke andar se hi turant loop se bahar nikal deta hai—bhale hi header condition abhi bhi `true` ho.
+Nahi. Pehle pass se pehle hi condition check hoti hai; agar woh `false` hai, to na body chalti hai aur na update.
 :::

@@ -2,7 +2,7 @@
 title: "Sequenced collections"
 slug: sequenced-collections
 section: java-core
-description: "Java 21 list ko getFirst, getLast, aur reversed deta hai. Meera phir Asha pe pehli, aakhri, aur reversed ki pehli Asha hai."
+description: "Java 21 sequenced collections ko getFirst, getLast, aur zero-copy live view reversed() deta hai."
 tags: ["sequenced", "list", "java-21"]
 code: java
 template: concept
@@ -10,43 +10,58 @@ template: concept
 
 ## Why it matters
 
-`get(0)` se pehla element milta hai, par `0` dekh kar turant yeh nahi samajh aata ki aap pehla element chahte ho. Isi tarah `get(size() - 1)` aakhri element maangta hai, aur khaali list par `size() - 1` `-1` ban jaata hai. Java 21 ne dono siron ko saaf naam diye, aur `reversed()` diya jo bina copy banaye ulta order ek view ke zariye dikhata hai. Asli job mein agar naam ki list Meera se shuru ho kar Asha par khatam hoti hai, to pehla, aakhri, aur reversed ka pehla element teen seedhi calls se mil jaate hain.
+`list.get(0)` aur `list.get(list.size() - 1)` mein sirf pehla ya aakhri item padhne ke liye index math lagani padti hai, aur khaali list par `size() - 1` `-1` ban jaata hai. Java 21 ne iski jagah saaf `getFirst()`, `getLast()`, aur `reversed()` methods diye.
+
+Asli job mein yeh yahan dikhega: sabse purana aur naya audit event padhna, job queue ke head/tail dekhna, ya bina list copy kiye recent logs ulte order mein iterate karna.
 
 ## Definition
 
-Sequenced collection aisa collection hai jisme pehla element, aakhri element, aur ulta order paane ka ek common tarika milta hai. English mein ise sequenced collection kehte hain. `List` is interface ko extend karta hai, aur yeh Java 21 mein final hua. Khaali list par `getFirst()` `null` return karne ke bajay exception throw karta hai. Chhota example: agar list mein pehle `Meera` aur phir `Asha` hai, to `getFirst()` `Meera` deta hai, `getLast()` `Asha` deta hai, aur `reversed().getFirst()` bhi `Asha` deta hai.
+**`SequencedCollection`** (Java 21+) aisa collection hai jisme fixed encounter order aur dono ends par ek jaise operations milte hain.
+- `List`, `Deque`, aur `LinkedHashSet` `SequencedCollection` implement karte hain.
+- `getFirst()` aur `getLast()` pehla aur aakhri element dete hain, ya khaali hone par `NoSuchElementException` throw karte hain.
+- `reversed()` original collection par bana ek **live reverse-ordered view** deta hai—koi nayi copy nahi banti.
 
 ## How it works
 
-### Naam index se zyada seedha hai
+### 1. Index Math Ki Jagah Saaf Naam
 
-`ArrayList` par `get(0)` pehla element deta hai kyunki index zero se shuru hota hai, isliye padhne wale ko yaad rakhna padta hai ki `0` ka matlab pehla hai. `getFirst()` wahi element seedha naam se maangta hai, aur `getLast()` bina kisi index calculation ke aakhri element deta hai. `get(size() - 1)` likhne par khaali list mein index `-1` ban jaata hai, jisse `IndexOutOfBoundsException` aati hai, jabki `getFirst()` aur `getLast()` khaali list par `NoSuchElementException` dete hain—yani yeh batate hain ki element maujood hi nahi hai.
+Java 21 se pehle aakhri element ke liye `list.get(list.size() - 1)` likhna padta tha, jisme off-by-one galti ho sakti hai aur khaali list par `IndexOutOfBoundsException` (`get(-1)`) aata hai. Named methods is math ko hata dete hain:
 
-Jab list mein elements hon to `get(0)` aur `getFirst()` `ArrayList` par ek hi result dete hain, par `size() - 1` likhte waqt off-by-one galti hone ka chance rehta hai kyunki aakhri index size se ek kam hota hai. `getLast()` woh calculation method ke andar hi sambhal leta hai, aur `reversed().getFirst()` bina index likhe aakhri element padhne ka saaf tarika ban jaata hai.
+```text
+List<String> events = List.of("CREATED", "PAID", "SHIPPED");
+String first = events.getFirst(); // "CREATED"
+String last = events.getLast();   // "SHIPPED"
+```
 
-Is page ki list khaali nahi hai; usme pehle `Meera` aur phir `Asha` hai. Pehli line `Meera` print hoti hai, doosri `Asha`, aur teesri bhi `Asha` kyunki woh reversed view ka pehla element hai. Original list ka order nahi badalta—view bas use peeche se padhta hai.
+- `ArrayList` par `getFirst()` aur `getLast()` O(1) direct index reads hain.
+- `LinkedList` par `getLast()` index `0` se chalne ke bajay seedha tail node par jaata hai.
+- Khaali collection par `getFirst()` / `getLast()` `null` ya `-1` ke bajay `NoSuchElementException` throw karte hain.
 
-### reversed copy nahi hai
+### 2. `reversed()` Live View Hai, Copy Nahi
 
-`reversed()` elements ko copy karke nayi list nahi banata, balki ek view return karta hai. View ka pehla element original ka aakhri element (`Asha`) hota hai, aur view ka aakhri element original ka pehla element (`Meera`) hota hai, jo doosra program print karta hai. Original list ab bhi `Meera` aur phir `Asha` hi rehti hai.
+`names.reversed()` nayi list allocate nahi karta. Yeh `names` se juda ek reverse-ordered view deta hai:
 
-Kyunki yeh ek view hai, iske zariye koi change karne par original list bhi badal jaati hai—jaise view par `add()` call karne se element original list ke doosre end par jud jaata hai. Yeh ek common pitfall hai jiska dhyan rakhna chahiye. Is page ke programs view mein kuch likhte nahi, sirf padhte hain, isliye pehle program ka output `Meera`, `Asha`, `Asha` aur doosre ka `Meera` rehta hai.
+```text
+List<String> rev = names.reversed();
+String tail = rev.getFirst(); // names.getLast() padhta hai
+```
 
-`ArrayList` par `getFirst()` seedha index `0` aur `getLast()` seedha aakhri index ek step mein padhta hai, aur `reversed()` nayi list ki memory kharch nahi karta. `LinkedList` par `get(size() - 1)` ko list mein traverse karna padta hai, jabki `getLast()` seedha tail node ka use karta hai. Named methods hone se har list implementation apna sabse tez tarika use kar sakti hai. Hamare example mein `ArrayList` hai, isliye dono ends par access seedha hota hai.
+- **Zero extra allocation:** `names.reversed()` iterate karne mein O(1) extra space lagta hai.
+- **Writes propagate:** Kyunki yeh live view hai, `rev.add(...)` ya `rev.removeLast()` karne par original `names` list (ulte end par) mutate hoti hai.
 
-| | `getFirst`, `getLast`, `reversed` | `get(0)`, `get(size() - 1)`, copy |
+| | `getFirst`, `getLast`, `reversed()` | `get(0)`, `get(size() - 1)`, manual copy |
 | --- | --- | --- |
-| Kya hai | Pehla, aakhri, aur ulta order ke shared naam | Index aur ek naya list |
-| Syntax | `getFirst()`, `getLast()`, `reversed().getFirst()` | `get(0)`, `get(size() - 1)`, loop se copy |
-| Kab use karo | Sira naam se chahiye, Java 21 pe | Purana code jo abhi index pe hai |
-| Speed ya memory | ArrayList pe dono sire seedhe. View copy nahi karta. LinkedList ka `getLast` tail hai | `size() - 1` LinkedList pe walk hai. Copy doosri list hai |
-| Common pitfall | Khali list pe `NoSuchElementException`, ya view mein likh kar original badalna | Khali list pe `get(-1)`, ya copy ko view samajhna |
+| Kya hai | Java 21+ ka uniform endpoint aur reverse-view API | Index arithmetic aur manual list copy |
+| Empty behavior | `NoSuchElementException` throw karta hai | `get(-1)` `IndexOutOfBoundsException` deta hai |
+| Memory | `reversed()` zero-copy live view hai | Copy karne se doosri list allocate hoti hai |
+| `LinkedList` tail | `getLast()` seedha tail node access karta hai | `get(size() - 1)` nodes walk kar sakta hai |
+| Common pitfall | `reversed()` se likhne par original badalna | Off-by-one bugs ya `IndexOutOfBoundsException` |
 
-Kaun sa use karein? Java 21 par sequenced methods chuno, kyunki `getFirst()` aur `getLast()` mein index calculation nahi karni padti aur `reversed()` copy nahi banata. Purane JDK par index hi use karna hoga, kyunki wahan `getFirst()` maujood nahi hai.
+Kaun sa chunein? Java 21+ par clarity aur zero-copy reverse iteration ke liye hamesha `getFirst()`, `getLast()`, aur `reversed()` use karein. Purane JDK (Java 11 ya 17) par index access hi use karna hoga.
 
 ## Example
 
-List mein pehle `Meera` aur phir `Asha` hai. Output dekhne se pehle guess karein ki teen lines kya print hongi.
+Pehle ek `List` par pehla element, aakhri element, aur reversed view ka pehla element padho.
 
 ```java NameEnds.java run
 import java.util.ArrayList;
@@ -73,9 +88,9 @@ Asha
 Asha
 ```
 
-`getFirst()` pehla element `Meera` deta hai aur `getLast()` aakhri element `Asha` deta hai. Kyunki `reversed()` view ka pehla element original list ka aakhri element hota hai, isliye teesri line bhi `Asha` aati hai, aur original list ka order `Meera` phir `Asha` hi rehta hai.
+- `getFirst()` `"Meera"`, `getLast()` `"Asha"`, aur `reversed().getFirst()` bhi `"Asha"` deta hai—bina `names` ka order badle.
 
-Doosra program reversed view ka aakhri element padhta hai. Output se pehle guess karein: `Meera` print hoga ya `Asha`?
+Ab reversed view ka aakhri element padho.
 
 ```java ReversedLast.java run
 import java.util.ArrayList;
@@ -98,68 +113,69 @@ public class ReversedLast {
 Meera
 ```
 
-Reversed view mein order `Asha` phir `Meera` dikhta hai, isliye `getLast()` par `Meera` milta hai jo original list ka pehla element hai. Isme koi nayi list nahi banti aur original list ab bhi `Meera` se hi shuru hoti hai.
+- Reversed view (`Asha`, `Meera`) mein `getLast()` `"Meera"` deta hai—yani original pehla element—bina nayi list banaye.
 
-Khud try karo: khaali `ArrayList` par `getFirst()` kaun si exception throw karta hai, aur `get(0)` kaun si?
+### Khud try karo
+
+Khaali `ArrayList` par `getFirst()` kaun si exception throw karta hai, aur `get(0)` kaun si?
 
 :::answer
-`getFirst()` `NoSuchElementException` throw karta hai kyunki koi element maujood nahi hai, jabki `get(0)` `IndexOutOfBoundsException` deta hai. Dono khaali list par fail hote hain, par sequenced method galat index ke bajay missing element batata hai. Kyunki `NameEnds` khaali nahi hai, iska output `Meera`, `Asha`, aur `Asha` aata hai.
+`getFirst()` `NoSuchElementException` throw karta hai (koi element nahi hai), jabki `get(0)` `IndexOutOfBoundsException` deta hai (galat index).
 :::
 
 ## Common mistakes
 
-- `reversed()` ko copied list samajh lena; yeh ek live view hai, isliye iske zariye koi change karne par original list bhi badal jaati hai.
-- Khaali list par `getFirst()` se `null` return hone ki ummeed rakhna; yeh `NoSuchElementException` throw karta hai.
-- `get(size() - 1)` ko har list par fast maan lena; `LinkedList` par yeh poori list walk karta hai, jabki `getLast()` seedha tail node use karta hai.
-- Teeno output lines ko dekh kar yeh samajhna ki original list ka order badal gaya; `names` ab bhi `Meera` phir `Asha` hi hai.
-- `getFirst()` ko Java 11 ka method batana; yeh Java 21 ke sequenced collections ka part hai.
+- **`reversed()` ko copy samajhna:** Yeh ek live view hai, isliye iske zariye `add` ya `remove` karne par original list badal jaati hai.
+- **Khaali list par `null` ki ummeed:** `getFirst()` aur `getLast()` `NoSuchElementException` throw karte hain.
+- **Original list reorder hone ka bhram:** `names` apne original order (`Meera`, `Asha`) mein hi rehti hai.
+- **Java 11/17 mein dhundhna:** `SequencedCollection` Java 21 mein introduce hua hai.
 
 ## Summary
 
-- **Ek jaise endpoints.** Java 21 ka `SequencedCollection` lists aur doosre sequenced collections ko `getFirst()`, `getLast()`, aur `reversed()` methods deta hai.
-- **Teen lines.** `Meera` phir `Asha` par `getFirst()` `Meera`, `getLast()` `Asha`, aur `reversed().getFirst()` bhi `Asha` deta hai.
-- **Live view.** `reversed()` elements copy nahi karta; reversed view par `getLast()` original ka pehla element (`Meera`) return karta hai.
-- **Khaali list ka behavior.** `getFirst()` `NoSuchElementException` throw karta hai, jabki `get(0)` `IndexOutOfBoundsException` deta hai.
-- **ArrayList efficiency.** `ArrayList` par dono ends par direct index lookup hota hai aur `reversed()` doosri list ki memory kharch nahi karta.
+- Java 21 ka `SequencedCollection` `List`, `Deque`, aur `LinkedHashSet` ko `getFirst()`, `getLast()`, aur `reversed()` methods deta hai.
+- `["Meera", "Asha"]` par `getFirst()` `Meera`, `getLast()` `Asha`, aur `reversed().getFirst()` `Asha` deta hai.
+- `reversed()` zero-copy live view hai; `reversed().getLast()` original pehla element (`Meera`) return karta hai.
+- Khaali collection par `getFirst()` `IndexOutOfBoundsException` ke bajay `NoSuchElementException` throw karta hai.
+- Har implementation apna fastest path use karti hai (jaise `LinkedList` par direct tail access, `ArrayList` par O(1) index access).
 
-Agla chapter Maven aur Gradle hai, jahan `pom.xml` aur `build.gradle` libraries laate hain aur tests chalate hain.
+Aage `Maven and Gradle` mein dekhenge ki `pom.xml` aur `build.gradle` dependencies kaise laate hain aur tests kaise chalate hain.
 
 ## Practice
 
-1. `NameEnds` ki teen output lines kya hain, aur teesri line original list ka aakhri element kyun hai?
+1. `NameEnds` ki teen output lines kya hain, aur kya `reversed()` original list ko badalta hai?
 
 :::answer
-Program `Meera`, `Asha`, aur `Asha` print karta hai. `getFirst()` pehla naam deta hai, `getLast()` aakhri naam deta hai, aur `reversed().getFirst()` reversed view ka pehla element padhta hai—jo original list ka aakhri element hota hai, bina original list ka order badle.
+Yeh `Meera`, `Asha`, aur `Asha` print karta hai. `reversed()` sirf ek reverse-ordered view deta hai; original list `["Meera", "Asha"]` hi rehti hai.
 :::
 
-2. `ReversedLast` `Meera` kyun print karta hai, aur reversed view par `add` karne se original list par kya asar padta hai?
+2. `ReversedLast` `Meera` kyun print karta hai, aur `names.reversed()` par `add` karne se kya hoga?
 
 :::answer
-Reversed view `Asha` phir `Meera` dikhata hai, isliye `getLast()` `Meera` return karta hai. Kyunki `reversed()` nayi copy nahi balki original list par bana ek view hai, view ke zariye `add` karne par original list mein bhi badlav hota hai. Is page ke programs sirf view se read karte hain.
+Reversed view (`["Asha", "Meera"]`) ka aakhri element `Meera` hai. Kyunki `reversed()` `names` par bana live view hai, is par `add` karne se `names` ke opposite end par element jud jaata hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-getFirst() get(0) se kya alag aur saaf batata hai?
+getFirst() get(0) aur get(size() - 1) se kya behtar karta hai?
 ---
-`get(0)` non-empty list ka pehla element deta hai, par `0` dekh kar padhne wale ko khud samajhna padta hai ki aap pehla element chahte ho. `getFirst()` seedha naam se apna intent batata hai. Khaali list par `getFirst()` `NoSuchElementException` deta hai jabki `get(0)` `IndexOutOfBoundsException` phenkta hai. `Meera` phir `Asha` par `getFirst()` `Meera` aur `getLast()` `Asha` deta hai.
+`getFirst()` aur `getLast()` bina index math ya off-by-one bug ke seedha intent dikhate hain. Khaali list par yeh `IndexOutOfBoundsException` ke bajay `NoSuchElementException` dete hain, aur `LinkedList` par `getLast()` seedha tail node access kar sakta hai.
 :::
 
 :::qa
-reversed() copy hai ya view?
+reversed() copy hai ya live view?
 ---
-`reversed()` original list par bana ek view hai, copy nahi. `Meera` phir `Asha` par view ka pehla element `Asha` hota hai (jo `NameEnds` ki teesri line hai) aur aakhri element `Meera` hota hai (jo `ReversedLast` print karta hai). View ke zariye likhne par original list badalti hai, halanki yahan ke programs sirf read karte hain.
+`reversed()` original collection par bana ek live view hai, copy nahi. Ise iterate karne mein koi extra list memory nahi lagti, aur view ke zariye likhne par original collection bhi modify hoti hai.
 :::
 
 :::qa
-LinkedList par getLast() aur get(size() - 1) ek jaise kyun nahi hain?
+SequencedCollection kis Java release mein aaya tha?
 ---
-`LinkedList` par `getLast()` seedha tail node ka use karta hai, jabki `get(size() - 1)` ko list ke nodes traverse karne padte hain. Named methods hone se har list implementation apna sabse tez tarika use kar sakti hai. `ArrayList` (jo is chapter mein use hui hai) par dono ends direct index lookup hain, aur `reversed()` doosri list copy karne ki memory bachata hai.
+Java 21 mein. Isne `SequencedCollection`, `SequencedSet`, aur `SequencedMap` introduce kiye, jisse `getFirst()`, `getLast()`, `addFirst()`, `addLast()`, aur `reversed()` mile.
 :::
 
 :::qa
-Yeh methods kis Java release mein aaye hain?
+Khaali list par getFirst() call karne se kya hota hai?
 ---
-`getFirst()`, `getLast()`, aur `reversed()` Java 21 mein sequenced collections ke saath aaye hain, jinhe `List` `SequencedCollection` se inherit karta hai. Yeh Java 11 mein maujood nahi hain, aur khaali list par `null` dene ke bajay `NoSuchElementException` throw karte hain.
+Yeh `null` return karne ke bajay `NoSuchElementException` throw karta hai, bilkul `Deque.getFirst()` ki tarah.
 :::

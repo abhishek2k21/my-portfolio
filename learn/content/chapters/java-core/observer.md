@@ -2,7 +2,7 @@
 title: "Observer"
 slug: observer
 section: java-core
-description: "Observer ek drop pe un boxes ko batata hai jo pehle se jude hain. Do boxes mail aur sms print karte hain."
+description: "Observer pattern event source ko concrete channels se couple kiye bina ek shared interface ke zariye subscribers ki dynamic list notify karne deta hai."
 tags: ["observer", "subscriber", "notify"]
 code: java
 template: concept
@@ -10,43 +10,45 @@ template: concept
 
 ## Why it matters
 
-Agar `drop()` `mail()` aur `sms()` ko seedha naam se call kare, to teesra channel aane par aapko har baar `drop()` method khol kar edit karna padega. Source ko pehle se har subscriber ka naam jaanna padega. Observer subscribers ki ek list rakhta hai aur event aane par un sab ko notify karta hai jo `join` ho chuke hain. Interview mein list aur direct calls ka farak poochha jaata hai. Asli job mein ek event kai channels ko jaata hai, aur naya channel jodne ke liye event source ko edit nahi karna padta.
+`drop()` ke andar `mail()` aur `sms()` hardcode karne se har naya notification channel jodne par aapko event source edit karna padta hai. Observer shared interface ke peeche subscribers ki list rakhta hai taaki naye channels `drop()` ko chhede bina khud register ho sakein.
+
+Asli job mein yeh yahan dikhega: Spring ke `ApplicationEventPublisher` ya message listeners ke zariye email, SMS, webhook, ya audit listeners ko domain events (order placed, payment failed) publish karna.
 
 ## Definition
 
-Observer ek aisa design pattern hai jisme ek source subscribers ki list rakhta hai aur event hone par ek shared interface ke zariye sab ko call karta hai. English mein ise Observer kehte hain, aur yeh koi library nahi hai. Source sirf `Subscriber` interface aur uske `onDrop()` method ko jaanta hai, jabki har subscriber apna kaam khud karta hai. Chhota example: ek `drop()` pehle `mail` aur phir `sms` print karta hai kyunki dono isi order mein join hue the.
+**Observer** pattern ek subject (`Desk`) ko subscribers (`Subscriber`) ki list maintain karne aur event hone par unhe notify karne deta hai.
+- Subscribers `desk.join(subscriber)` se register hote hain.
+- Jab `desk.drop()` chalta hai, woh registered subscribers par loop chala kar har ek par `onDrop()` call karta hai.
+- `Desk` sirf `Subscriber` interface jaanta hai—`MailBox` ya `SmsBox` ko kabhi nahi.
 
 ## How it works
 
-### drop list par chalta hai
+### 1. Registration Order aur Decoupling
 
-`Desk` ek `List<Subscriber>` rakhta hai, `join(Subscriber box)` us list mein subscriber add karta hai, aur `drop()` list par loop chala kar har subscriber par `onDrop()` call karta hai. `MailBox` `"mail"` print karta hai aur `SmsBox` `"sms"` print karta hai—`drop()` ke andar yeh words likhe hi nahi hain, kyunki use sirf itna pata hai ki har subscriber `onDrop()` implement karta hai. Naya channel jodne ke liye bas ek nayi class aur ek `join()` call chahiye, `drop()` bilkul nahi badalta.
+```text
+Desk desk = new Desk();
+desk.join(new MailBox()); // list mein 1st
+desk.join(new SmsBox());  // list mein 2nd
+desk.drop();              // pehle "mail" phir "sms" print karta hai
+```
 
-Agar `drop()` seedha `mail()` aur `sms()` call karta, to har naye subscriber ke liye `drop()` mein nayi line likhni padti. List hone se sirf wahi subscribers event paate hain jinhone `join()` call kiya hai.
+- **Order `join()` ko follow karta hai:** `drop()` `boxes` ko registration order mein iterate karta hai (`MailBox` phir `SmsBox` se `mail` phir `sms` print hota hai; `join()` ulta karne par `sms` phir `mail`).
+- **Exception risk:** Plain `for` loop mein pehle `onDrop()` ki uncaught exception loop ko rok deti hai aur baad ke subscribers skip ho jaate hain—production mein har call ko `try-catch` mein wrap karein.
 
-### Order join ka order hai
+### 2. Observer List vs Direct Calls
 
-Pehle program mein `MailBox` pehle join hota hai aur `SmsBox` baad mein, isliye output `mail` aur phir `sms` aata hai. Doosre program mein `SmsBox` pehle join hota hai aur `MailBox` baad mein, isliye output `sms` aur phir `mail` aata hai. `drop()` order decide nahi karta—loop bas list ko usi order mein chalata hai jis order mein `join()` call hua tha.
-
-`onDrop()` ek normal method call hai, yeh `if` chain ya direct calls se tez ya sasta nahi hota. Chhoti list aur subscriber objects rakhna extensibility ki cost hai, taaki naya subscriber aane par `drop()` ko edit na karna pade.
-
-### Exception baad ke boxes ko rok sakti hai
-
-Kyunki loop normal Java hai, agar pehla subscriber `onDrop()` mein exception throw kar de, to loop wahin ruk jayega aur baad ke subscribers ko notification nahi milegi jab tak aap `try-catch` na lagayein. Is page ke subscribers exception throw nahi karte, isliye dono lines print hoti hain. Agar koi bhi `join()` na kare to list khaali rehti hai aur `drop()` zero baar chal kar kuch print nahi karta.
-
-| | Subscriber list | `drop` ke andar seedhi calls |
+| | Observer (`List<Subscriber>`) | `drop()` mein direct calls |
 | --- | --- | --- |
-| Kya hai | Source un boxes ko call karta hai jo join kar chuke | `drop` `mail` aur `sms` ko naam se call karta hai |
-| Syntax | `join`, phir `drop`, phir `onDrop` | `drop` ke andar do method calls |
-| Kab use karo | Naya box aaye aur `drop` na khule | Boxes do hon aur kabhi na badlen |
-| Speed ya memory | Do ordinary calls aur ek chhoti list. Chain se tez ya sasta nahi | Koi list nahi. Naya box method kholta hai |
-| Common pitfall | `join` bhoolna, ya ek exception baad ke boxes ko rok de | Teesra box aate hi `drop` kholna |
+| Kya hai | Dynamically registered subscribers par loop | `drop()` mein `mail()` aur `sms()` hardcode |
+| Naya channel jodna | Class banayein + `join()` call; `drop()` untouched | `drop()` khol kar edit karein |
+| Empty behavior | Zero subscribers -> loop 0 baar chalta hai | Hamesha hardcoded methods call karta hai |
+| Common pitfall | Uncaught exception se loop rukna | Har channel se tight coupling |
 
-Kaun sa use karein? Jab subscribers badalte rehte hon to list wala Observer chuno, kyunki `drop()` unhe naam se nahi jaanta. Jab sirf do fixed channels hon jo kabhi na badlein, tab seedhi calls kaafi hoti hain.
+Kaun sa chunein? Jab subscribers alag se badlein ya badhein tab **Observer** use karein; direct calls sirf chhote, fixed workflow ke liye rakhein jo kabhi na badle.
 
 ## Example
 
-Do subscribers `Desk` se judte hain. Output dekhne se pehle guess karein ki pehli line `mail` print hogi ya `sms`.
+Pehle `Desk` par `MailBox` aur phir `SmsBox` register karein aur `drop()` trigger karein.
 
 ```java DropNews.java run
 import java.util.ArrayList;
@@ -100,9 +102,9 @@ mail
 sms
 ```
 
-Kyunki `MailBox` pehle aur `SmsBox` baad mein join hua, `drop()` usi order mein `onDrop()` call karta hai—jisse `mail` aur phir `sms` print hota hai, aur `Desk` ko in words ki jaankari bhi nahi hoti.
+- `Desk.drop()` `"mail"` ya `"sms"` ko jaane bina dono subscribers ko registration order mein notify karta hai.
 
-Doosra program registration ka order ulta kar deta hai. Guess karein ki ab pehle kya print hoga.
+Ab bilkul wahi `Desk` code rakhte hue `join()` order ulta karein (`SmsBox` pehle, `MailBox` baad mein).
 
 ```java SmsFirst.java run
 import java.util.ArrayList;
@@ -156,68 +158,69 @@ sms
 mail
 ```
 
-`boxes` list mein `SmsBox` pehle aur `MailBox` doosre number par hone se wahi `Desk` implementation `sms` aur phir `mail` print karti hai—output ka order registration order par depend karta hai.
+- Notification order `join()` order (`sms` phir `mail`) ko mirror karta hai.
 
-Khud try karo: agar sirf `MailBox` join kare to `drop()` kya print karega, aur agar list khaali ho to kya hoga?
+### Khud try karo
+
+Agar sirf `MailBox` `join()` call kare, to `drop()` kya print karega, aur agar koi subscriber join na kare to kya hoga?
 
 :::answer
-Sirf `MailBox` join hone par `drop()` `mail` print karega aur `sms` nahi dikhega kyunki `SmsBox` list mein nahi hai. Agar koi bhi subscriber join na kare, to loop zero baar chalta hai aur kuch print nahi hota—sirf `join()` hi subscriber ko `drop()` se jodta hai.
+Sirf `MailBox` join hone par `drop()` `mail` print karega. Agar list khaali ho, to loop zero baar chalta hai aur kuch print nahi hota.
 :::
 
 ## Common mistakes
 
-- `drop()` ke andar `mail()` aur `sms()` ko seedha naam se call karna, jisse teesra channel jodne par `drop()` ko edit karna pade.
-- `join()` call karna bhoolna aur ummeed karna ki source apne aap subscriber ko notify kar dega.
-- Observer ko `if` chain se zyada tez ya sasta batana; yeh speed ke liye nahi, decoupling ke liye ek chhoti list rakhta hai.
-- Pehle subscriber ke `onDrop()` se exception ko loop se bahar jaane dena, jisse baad ke subscribers ko notification hi na mile.
-- Output ka order `Desk.drop()` ke andar dhoondhna, jabki order `join()` calls se tay hota hai.
+- **`drop()` ke andar channels hardcode karna:** Har naye channel ke liye `Desk` edit karna padta hai.
+- **`join()` bhoolna:** Unregistered subscribers ko kabhi `onDrop()` nahi milta.
+- **Ek subscriber ki exception se loop rukne dena:** Production mein har `onDrop()` ko `try-catch` mein wrap karein taaki ek failure baaki subscribers ko na roke.
+- **Observer ko zyada tez batana:** List iterate karne mein thoda overhead hota hai; fayda decoupling ka hai, speed ka nahi.
 
 ## Summary
 
-- **Subscriber list.** `Desk` ek `List<Subscriber>` rakhta hai aur `drop()` chalne par har registered subscriber par `onDrop()` call karta hai.
-- **Registration order.** `DropNews` `mail` phir `sms` print karta hai kyunki `MailBox` pehle join hua, jabki `SmsFirst` bina `Desk` badle `sms` phir `mail` print karta hai.
-- **Decoupled source.** `drop()` mein kahin `"mail"` ya `"sms"` nahi likha hota; har subscriber apna message khud print karta hai.
-- **Speed ke bajay extensibility.** Normal method calls aur chhoti list thoda overhead leti hain, par isse `drop()` naye channels ke liye edit-free rehta hai.
-- **Exception isolation.** Ek subscriber mein uncaught exception aane par loop ruk jaata hai, jab tak har `onDrop()` call ko `try-catch` mein na rakha jaaye.
+- `Desk` `List<Subscriber>` maintain karta hai aur `drop()` ke dauran har registered subscriber par `onDrop()` call karta hai.
+- Notification order `join()` registration order se match karta hai (`DropNews`: `mail`, `sms`; `SmsFirst`: `sms`, `mail`).
+- `Desk` sirf `Subscriber` interface jaanta hai, isliye naye channels jodne par `drop()` kabhi modify nahi hota.
+- Khaali subscriber list loop ko zero baar chalaati hai; ek `onDrop()` mein uncaught exception baad ke subscribers ko rok deti hai jab tak catch na ho.
+- Observer event sources aur listeners ke beech loose coupling ke liye ek chhoti list trade karta hai.
 
-Agla chapter Java 11 hai, jahan blank string aur empty string ek sawal nahi hain.
+Aage `Java 11` `isBlank()` vs `isEmpty()` aur `Files.readString()` jaise string helpers cover karta hai.
 
 ## Practice
 
-1. `DropNews` ki do printed lines kya hain, aur `drop()` mein `"mail"` ya `"sms"` kyun nahi likha hai?
+1. `DropNews` kya print karta hai, aur `drop()` mein `"mail"` ya `"sms"` ka zikr kyun nahi hai?
 
 :::answer
-Yeh `mail` aur phir `sms` print karta hai, bilkul usi order mein jis mein `MailBox` aur `SmsBox` ne `join()` call kiya tha. `drop()` list ke har `Subscriber` par sirf `onDrop()` call karta hai, jisse channel-specific messages apni-apni subscriber class mein rehte hain aur naya channel jodne ke liye sirf nayi class aur `join()` ki zaroorat padti hai.
+`mail` phir `sms`. `drop()` sirf `boxes` ke har `Subscriber` par `onDrop()` call karta hai, jisse channel details `MailBox` aur `SmsBox` ke andar rehti hain.
 :::
 
-2. `SmsFirst` pehle `sms` kyun print karta hai, aur ek subscriber ki exception baad ke subscribers ko kaise rok sakti hai?
+2. `SmsFirst` pehle `sms` kyun print karta hai, aur ek subscriber ki exception baakiyon par kya asar daal sakti hai?
 
 :::answer
-`SmsBox` pehle `join()` call karta hai, isliye `drop()` `MailBox` se pehle us par iterate karke `sms` print karta hai. Agar pehle subscriber ka `onDrop()` uncaught exception throw kare, to `for` loop turant ruk jaata hai aur doosre subscriber ko notification nahi milti; yahan ke subscribers exception throw nahi karte, isliye dono lines hamesha print hoti hain.
+`SmsBox` ne pehle `join()` call kiya, isliye `drop()` use pehle notify karta hai. Plain `for` loop mein pehle `onDrop()` ki uncaught exception loop se bahar nikal jaati hai aur baaki subscribers skip ho jaate hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Observer mein event source ko concrete subscriber ka behaviour kyun nahi pata hota?
+Observer mein Desk ko concrete subscriber behavior kyun nahi pata hota?
 ---
-Event source (`Desk`) sirf `Subscriber` interface aur uske `onDrop()` method par depend karta hai. `MailBox` `"mail"` print karta hai aur `SmsBox` `"sms"` print karta hai, isliye `drop()` kabhi in channels ka naam nahi leta. Naya subscriber jodne ke liye bas ek nayi `Subscriber` class banakar `join()` call karna hota hai, bina `drop()` ko chhede.
+`Desk` sirf `Subscriber` interface (`onDrop()`) par depend karta hai. Channel implementations (`MailBox`, `SmsBox`) `join()` se register hoti hain, jisse naye channels jodne par `Desk` edit-free rehta hai.
 :::
 
 :::qa
-Is Observer implementation mein notification ka order kaun decide karta hai?
+Is Observer implementation mein notification order kaun tay karta hai?
 ---
-`join()` ka registration order notification ka order decide karta hai. `DropNews` `MailBox` ko pehle join karta hai isliye `mail` phir `sms` print hota hai, jabki `SmsFirst` `SmsBox` ko pehle join karta hai isliye bilkul wahi `drop()` loop `sms` phir `mail` print karta hai. Khaali list par loop zero baar chalta hai aur kuch print nahi hota.
+`join()` ka registration order (`ArrayList` insertion order). Agar koi subscriber join na kare, to `drop()` zero baar chalta hai.
 :::
 
 :::qa
-Observer direct method calls se zyada tez ya sasta kyun nahi hai?
+Kya Observer direct method calls se tez hai?
 ---
-Har `onDrop()` call normal method dispatch hai, aur `List<Subscriber>` rakhne se `drop()` ke andar do seedhi calls ke muqable thodi memory aur loop overhead lagta hai. Observer ko performance ke liye nahi, balki isliye chunte hain taaki naye subscribers jodne par `drop()` ko edit na karna pade.
+Nahi—`List<Subscriber>` iterate karne mein direct calls ke muqable thoda list/loop overhead lagta hai. Observer decoupling aur extensibility ke liye chuna jaata hai, speed ke liye nahi.
 :::
 
 :::qa
 Agar ek subscriber onDrop() mein exception throw kare to kya hota hai?
 ---
-Kyunki `drop()` ek normal `for` loop chalata hai, pehle `onDrop()` mein aayi uncaught exception loop ko wahin rok deti hai aur baad ke subscribers ko notification nahi milti. Production code mein har `onDrop()` call ko `try-catch` mein wrap karein (ya failures ko isolate karein) taaki ek kharab subscriber baaki sab ko na roke.
+Uncaught exception `for` loop ko rok deti hai aur aage ke subscribers notify nahi hote. Production mein loop ke andar har subscriber ke liye exceptions catch aur log karein.
 :::
