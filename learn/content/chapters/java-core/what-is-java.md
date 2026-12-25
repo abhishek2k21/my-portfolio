@@ -3,7 +3,7 @@ title: Java kya hai
 slug: what-is-java
 section: java-core
 description: Java ek strict, bytecode-compiled programming language hai jo reliable backend services banane ke liye use hoti hai.
-tags: [java, history, programming]
+tags: [java, history, programming, gosling]
 template: concept
 code: none
 ---
