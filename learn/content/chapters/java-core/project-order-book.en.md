@@ -9,37 +9,48 @@ template: concept
 
 ## Why it matters
 
-A list that keeps orders in the order people called them out cannot be read by id. A second list that copies every line by hand drifts apart. One `ArrayList` of `Order`, `compareTo` on the id, and `Collections.sort` are the book. A `HashMap` answers "what was the price of B?" without sorting again. An interviewer wants this shape. A small type. A generic list. One natural order. A total that counts each order once. Natural order means the type's own sort. Where you'll see this in a real job: a slip of ids A, B, and C, with the total underneath.
+Picture a busy counter where orders are shouted out as `B 40`, `A 25`, `C 15`. If you just append them to a list, you cannot print a clean receipt ordered by ID (`A`, `B`, `C`). Keeping a second list by hand drifts out of sync, and scanning the list every time someone asks "Wait, how much was `B`?" wastes work.
+
+This mini-project brings generics, `Comparable`, `ArrayList`, and `HashMap` together into one clean pattern: a small immutable `Order` type, one sorted list for the receipt, and one map for instant ID lookups.
 
 ## Definition
 
-An order book is a list of `Order`. Each order has an id and a number of rupees. The natural order is the id. After the sort, the program prints each line and the total.
+An **order book** here combines an `ArrayList<Order>` that stores every order and sorts them by their natural order (`id`), with a `HashMap<String, Integer>` that answers single-ID price lookups without scanning the list.
 
-Tiny example: B 40, A 25, and C 15 print as A 25, B 40, C 15. The total is 80.
+Each `Order` holds a `final String id` and a `final int rupees`. Given `B 40`, `A 25`, and `C 15`, sorting orders them as `A 25`, `B 40`, `C 15`, and one pass totals `80`.
 
 ## How it works
 
-`Order` is a class whose id is `final` and whose rupees are `final`. `implements Comparable<Order>` brings the generics chapter and the comparable chapter together. `compareTo` returns `id.compareTo(other.id)`. Do not sort by rupees here. Two orders can have the same price and still have different ids. `equals` is not required for a list sort. A `compareTo` that returns 0 only when the ids match will agree with the `equals` you add later. This project sorts a list. It does not put the orders in a `TreeSet`.
+### Designing `Order` and why `compareTo` uses `id`, not `rupees`
 
-`ArrayList<Order>` is the book. Add the three orders. `Collections.sort` edits that list. The for-each then prints `id` and `rupees` and adds the rupees into an `int total`. The total starts at 0. It is an `int`, not an `Integer`, so the sum cannot be null. Each order appears once. A duplicate id before `add` is your mistake. This sample has three different ids.
+`Order` implements `Comparable<Order>` with `final` fields for `id` and `rupees`. Notice we write `Comparable<Order>` (not raw `Comparable`), so `compareTo(Order other)` takes an `Order` directly without casting from `Object`.
 
-The map is the second question. A `HashMap<String, Integer>` stores the amount under the id. `get("B")` is 40. `getOrDefault("Z", 0)` is 0 when Z was never an order. Do not unbox a missing `get`. Unboxing means taking an `int` out of an `Integer`. The list stays the filed order. The map is the lookup. You do not need both for the printed total. The second program shows the lookup alone so the two tools stay separate.
+Why does `compareTo` return `id.compareTo(other.id)` instead of comparing `rupees`? Think about what happens if two different tickets both cost `40` rupees. If `compareTo` compared `rupees`, it would return `0` for two distinct orders—and if you ever put those orders into a `TreeSet`, the second order would silently disappear as a "duplicate." Comparing `id` matches the natural identity of the ticket, and because `id` is a `String`, `String.compareTo` already returns the negative, zero, or positive integer we need.
 
-A `LinkedList` walks for every index, and this book does not use `get` here. A for-each is enough. `asList` freezes the size. A fourth order must be able to `add`, so the book is an `ArrayList`. `Hashtable` and `ConcurrentHashMap` are the wrong maps. One thread files the book. The maps chapter said the lock should wait for real threads.
+### Sorting the `ArrayList<Order>` and summing with `int`
 
-| | ArrayList of orders | HashMap of id to rupees |
+We store the orders in an `ArrayList<Order>`, add `B`, `A`, and `C`, and call `Collections.sort(book)`. That sorts the list in place using `Order.compareTo`. One `for-each` loop then prints each line and adds `order.rupees()` into `int total = 0`.
+
+Why `int total` instead of `Integer total`? Because the total is always a number starting at `0`—using `Integer` invites accidental `null` unboxing crashes. Also notice why `ArrayList` fits better than `Arrays.asList` (which freezes the list size so you cannot `add` a fourth order) or `LinkedList` (extra node overhead with no benefit here).
+
+### Fast lookup with `HashMap<String, Integer>` and the `getOrDefault` trap
+
+When someone asks "what was the price of `B`?", walking the list takes linear time. A `HashMap<String, Integer>` stores `id -> rupees` so `book.get("B")` returns `40` in expected constant time.
+
+Here is the catch: what if someone asks for `"Z"`, which was never ordered? `book.get("Z")` returns `null`. If you assign that directly to a primitive `int`, Java tries to unbox `null` and throws `NullPointerException`. Using `book.getOrDefault("Z", 0)` turns a missing ID into `0` safely. And since a single thread owns this book, `HashMap` is all you need—save `ConcurrentHashMap` for real multi-threaded workloads.
+
+| | `ArrayList<Order>` | `HashMap<String, Integer>` |
 | --- | --- | --- |
-| What it is | The filed book, in id order after sort | One amount per id |
-| Syntax | `book.add` and `Collections.sort` | `book.put(id, rupees)` and `get` |
-| When to use | Print every line | Answer one id |
-| Performance or memory | Sort is the list chapter's cost | Expected constant get |
-| Common pitfall | Forgetting sort and printing shout order | `get` of a missing id, then unbox |
+| What it stores | Every order, sorted by `id` | One rupee amount per `id` |
+| Core operations | `book.add(...)` and `Collections.sort(book)` | `book.put(id, rupees)` and `getOrDefault` |
+| Best used for | Printing the full receipt and total | Answering a single `id` in `O(1)` expected time |
+| Common pitfall | Printing before calling `Collections.sort` | Unboxing `book.get("Z")` when `"Z"` is missing |
 
-Which one should you pick? Print from the list. Look up from the map. After you have the map, do not walk the list for every question. When you must show every line, do not throw the list away.
+Print the receipt from the sorted list, and answer single-ID lookups from the map.
 
 ## Example
 
-B, then A, then C. Guess the three lines and the total.
+First, add `B`, `A`, and `C`, sort by `id`, and total the rupees in one pass. Trace the output before running.
 
 ```java OrderBook.java run
 import java.util.ArrayList;
@@ -94,9 +105,9 @@ C 15
 80
 ```
 
-The adds were B, A, C. The sort uses `compareTo` on the id, so A is first. 25 + 40 + 15 = 80. Each order was added once. The call-out order is no longer on the list. When the desk still needs that, keep the original list and sort a copy.
+Even though `B` was added first, `Collections.sort(book)` uses `Order.compareTo` to place `A` first, then `B`, then `C`, and `25 + 40 + 15 = 80`. Note that sorting mutates `book` in place—if you also need the original call-out order, sort a copy.
 
-One id, with no walk. Guess both lines.
+Next, look up a single ID without scanning the list.
 
 ```java FindOrder.java run
 import java.util.HashMap;
@@ -120,75 +131,76 @@ public class FindOrder {
 0
 ```
 
-`B` was put, so `get` is 40. `Z` was not, so the default is 0. `get("Z")` would be null, and adding that null as an int throws. `getOrDefault` is the fix when a missing order means zero rupees. The map does not print in id order. The list does, after the sort.
+`B` is in the map so `get("B")` returns `40`, while `"Z"` is absent so `getOrDefault("Z", 0)` returns `0` instead of `null`.
 
-Try it yourself. The three amounts are 25, 40, and 15, and no id repeats. What is the total if you forget `sort`?
+### Try it yourself
+
+The three amounts are `25`, `40`, and `15`, and no ID repeats. What is the total if you forget `Collections.sort(book)`?
 
 :::answer
-Still 80. The total does not depend on order. The printed lines would be B 40, A 25, C 15, the call-out order. Sort changes the lines, not the sum, as long as each order appears once. A repeated id would raise the total, and this sample does not have one.
+Still `80`. Addition does not depend on order, so only the printed lines change (`B 40`, `A 25`, `C 15` instead of `A 25`, `B 40`, `C 15`). A duplicate ID would inflate the total, which is why real order desks check a `HashSet` before `add` if IDs must be unique.
 :::
 
 ## Common mistakes
 
-- Printing before `sort` and calling that the filed book.
-- Walking twice to add, or adding the ids.
-- Putting `compareTo` on the rupees, so a later tree keeps one of two equal bills.
-- Assigning `get` of a missing id to an `int`.
-- An `ArrayList` with no `<Order>`, the raw type the generics chapter refused.
-- A `ConcurrentHashMap` for a book with one thread.
+- Printing the `ArrayList` before calling `Collections.sort(book)`, which leaves the receipt in call-out order.
+- Implementing `compareTo` on `rupees` instead of `id`, causing two different orders with the same price to compare as equal.
+- Assigning `map.get("Z")` straight to a primitive `int` without checking for `null` or using `getOrDefault`.
+- Dropping `<Order>` and using a raw `ArrayList`, which disables compile-time type safety.
+- Reaching for `ConcurrentHashMap` or `Hashtable` when only one thread touches the order book.
 
 ## Summary
 
-- **The type.** `Order` has an id and rupees. `compareTo` is the id.
-- **The list.** `ArrayList<Order>` holds every line. `sort` files them.
-- **The total.** One walk, an `int` that starts at 0. 25 + 40 + 15 = 80.
-- **The map.** `get` answers one id. `getOrDefault` turns a missing id into 0.
-- **One thread.** `HashMap` is enough. Locked maps can wait.
+- `Order` holds `final` `id` and `rupees` fields and implements `Comparable<Order>` on `id`.
+- `ArrayList<Order>` plus `Collections.sort(book)` files every order in `id` order for printing.
+- Summing into a primitive `int total = 0` in one loop avoids `null` unboxing bugs and computes `80`.
+- `HashMap<String, Integer>` answers single-ID lookups with `get`, and `getOrDefault` safely handles missing keys.
+- Use plain `HashMap` for single-threaded code and save concurrent maps for multi-threaded access.
 
-Next is an enum. A fixed set of names, such as lunch and dinner, with a price on each constant.
+Next is an `enum`—a fixed set of named constants, such as `LUNCH` and `DINNER`, where each constant can carry its own price.
 
 ## Practice
 
 1. The orders are B 40, A 25, and C 15. What are the printed lines after `Collections.sort`, and what is the total?
 
 :::answer
-A 25, B 40, C 15, then 80. compareTo orders the ids. The amounts are added once each. The call-out order was B, A, C. The filed book is A, B, C. Forgetting the sort changes the lines, not the total.
+A 25, B 40, C 15, then 80. `compareTo` orders the ids, and the amounts are added once each. Forgetting the sort changes the line order, not the total.
 :::
 
 2. The map has A 25 and B 40. What do `get("B")` and `getOrDefault("Z", 0)` print?
 
 :::answer
-40 and 0. B is a key. Z is not. get of Z would be null. getOrDefault returns 0 so the caller can treat a missing order as zero rupees without an unbox crash. The map is the lookup. The sorted list is the receipt.
+40 and 0. `B` is present, while `Z` is missing—`get("Z")` would return `null`, whereas `getOrDefault` returns `0` without risking an unboxing crash.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the book an ArrayList, not only a map?
+Why is the book an `ArrayList`, not only a map?
 ---
-The receipt has to print every order. A map answers one id and does not fix a print order. The list, after Collections.sort, prints A then B then C. FindOrder's map answers B in one get. Keep the list for the slip and the map for the question. TreeMap sorts keys, and this project uses a list so Order's compareTo is the practice.
+The receipt has to print every order in sorted `id` order. A `HashMap` answers one `id` quickly but does not keep sorted order. Keeping the `ArrayList` lets `Collections.sort` order `A`, `B`, `C` using `Order.compareTo`, while the map handles fast single-key lookups.
 :::
 
 :::qa
-What does compareTo use, and why not the rupees?
+What does `compareTo` use, and why not the rupees?
 ---
-The id. Two orders can cost 40 and still be different tickets. compareTo on the rupees returns 0 for both, and a TreeSet keeps one. equals, if you add it later, should use the id. Integer.compare is not needed because the id is a String and String.compareTo already gives the sign.
+It compares `id`. Two distinct orders can both cost `40` rupees—if `compareTo` used `rupees`, it would return `0` for both, which disagrees with `equals` and causes a `TreeSet` to drop one of them. Since `id` is a `String`, `id.compareTo(other.id)` handles the comparison directly.
 :::
 
 :::qa
-Why is the total an int?
+Why is `total` an `int` instead of `Integer`?
 ---
-The sum is always present. It starts at 0 and adds the rupees of each order. An Integer total could have been null and the next add would throw on unbox. Map values are Integer because a map stores objects. Assigning get to an int unboxes the value you put. getOrDefault saves you from that on a missing key. 25 + 40 + 15 = 80, and each order is in the loop once.
+The sum starts at `0` and is never `null`. Using `Integer` risks a `NullPointerException` on unboxing if `total` were ever uninitialized. Map values are `Integer` because generics require objects, which is why `getOrDefault` is safer than unboxing `get` on a missing key.
 :::
 
 :::qa
 What are the generics in this file?
 ---
-ArrayList<Order>, HashMap<String, Integer>, and Comparable<Order>. The type arguments are the check from the generics chapter. A raw ArrayList would accept a String next to an Order and then fail where the cast is needed. compareTo takes an Order, not an Object. That is why the interface is Comparable<Order>.
+`ArrayList<Order>`, `HashMap<String, Integer>`, and `Comparable<Order>`. Each type argument lets the compiler catch mismatches at compile time and eliminates manual casts.
 :::
 
 :::qa
 What does a duplicate id do to the total?
 ---
-The list keeps two orders and the loop adds both amounts. sort places them next to each other and does not merge them. A set of ids, as in the gate register, shows the second add. This sample uses A, B, and C once. When the desk must refuse a repeated id, check a HashSet before add. The total 80 assumes three different orders.
+`ArrayList` allows duplicates, so `Collections.sort` places both orders side by side and the loop adds both amounts. If duplicate IDs should be rejected, check a `HashSet<String>` of seen IDs before calling `add`.
 :::

@@ -9,39 +9,43 @@ template: concept
 
 ## Why it matters
 
-A helper like `Counter` only makes sense in the context of a `Desk`, while a `Slip` might only belong under `Desk`'s namespace without needing a `Desk` instance. Nesting keeps tightly coupled helpers inside the owning class instead of polluting the package.
+Suppose you have a `Desk` class and two small helpers: a `Counter` that needs to read `Desk`'s `private int cups`, and a `Slip` that belongs under `Desk`'s namespace without needing a `Desk` object at all. Scattering tiny helper classes across the package clutters your codebase, and putting `Counter` outside `Desk` cuts off its access to `private` fields.
 
-Where you'll see this in a real job: builder classes (`Order.Builder` as a `static` nested class), custom iterators (inner classes), and one-off callbacks or comparators (anonymous classes before lambdas).
+Nesting puts tightly coupled helpers right inside the class that owns them—as long as you pick the right kind of nested class so you don't accidentally pin outer objects in memory.
 
 ## Definition
 
-A **nested class** is declared inside another class.
-- **Inner class (non-static):** Holds a hidden reference to an outer object, so it can access the outer object's `private` fields.
-- **`static` nested class:** Has no outer reference; instantiated as `new Outer.Nested(...)` without an outer instance.
-- **Anonymous class:** An unnamed inline class created at a `new` expression (`new Greeting() { ... }`).
+A **nested class** is any class declared inside another class.
+
+Java gives you three forms depending on how tightly the helper is tied to an outer object: a non-static **inner class** holds a hidden link to one outer instance and can read its `private` fields; a **`static` nested class** has no outer link and is constructed as `new Outer.Nested(...)`; and an **anonymous class** is an unnamed one-off implementation created inline at a `new` expression.
 
 ## How it works
 
-### 1. Inner vs `static` Nested Classes
+### How an inner class sees `private` fields (and why it can leak memory)
 
-- **Inner (`class Counter`):** Tied to one `Desk` instance (`desk.counter()` or `desk.new Counter()`). It reads `Desk`'s `private int cups` directly, **but** keeping a `Counter` alive also keeps its outer `Desk` in memory.
-- **`static` nested (`static class Slip`):** Behaves like a normal top-level class grouped under `Desk`. Call `new Desk.Slip("Meera")` with no `Desk` object—and it cannot access `Desk`'s instance fields unless passed a `Desk`.
+When you declare a non-static `class Counter` inside `Desk`, `javac` quietly injects a hidden reference to the enclosing `Desk` instance inside every `Counter` object. Because both classes live in the same `Desk` declaration scope, `Counter` can read `Desk`'s `private int cups` directly, and you must have a `Desk` instance to create one (`desk.counter()` or `desk.new Counter()`).
 
-### 2. Anonymous Classes
+Here is the catch: that hidden outer reference keeps `desk` alive for as long as `Counter` is alive. If you store inner class objects in a long-lived cache, listener list, or background thread, the outer `Desk` objects cannot be garbage-collected—a classic Java memory leak.
 
-`new Greeting() { public String hello(String name) { ... } }` defines an unnamed class and creates one instance inline. Like lambdas, anonymous classes can only capture local variables that are **effectively final** (never reassigned).
+### Why `static` nested classes are the safer default
 
-### 3. Choosing the Right Nested Form
+Adding `static` (`static class Slip`) breaks that hidden link. `Desk.Slip` behaves like a normal top-level class that just happens to live under `Desk`'s name: you create it with `new Desk.Slip("Meera")` with no `Desk` object at all, and it cannot read `Desk`'s instance fields unless you explicitly pass a `Desk` in.
+
+That is why builders (`Order.Builder`) and helper data carriers are almost always `static` nested classes—they group cleanly under the outer class without retaining an outer `this` reference.
+
+### Anonymous classes and the effectively final rule
+
+Sometimes you only need one implementation of an interface in a single spot, like `new Greeting() { public String hello(String name) { ... } }`. The compiler generates a synthetic class file (like `AnonGreet$1.class`) and creates one instance inline. Like lambdas, anonymous classes can only read local variables from the enclosing method if those variables are **effectively final** (never reassigned).
 
 | | Inner class | `static` nested class | Anonymous class |
 | --- | --- | --- | --- |
 | What it is | Tied to one outer instance | Grouped under outer class name | Unnamed inline one-off object |
 | Syntax | `class Counter` | `static class Slip` | `new Greeting() { ... }` |
-| Outer instance needed | Yes | No (`new Desk.Slip(...)`) | Only if inside non-static method |
-| Sees outer `private` fields | Yes | No (only `static` outer members) | Yes (if non-static context) |
+| Outer instance needed | Yes | No (`new Desk.Slip(...)`) | Only if inside a non-static method |
+| Sees outer `private` fields | Yes | No (only `static` outer members) | Yes (in non-static context) |
 | Common pitfall | Memory leak holding outer `this` | Expecting it to read outer instance fields | Writing long bodies instead of a named class |
 
-Which one should you pick? Default to `static` nested unless the helper truly needs an outer instance; use a named class instead of a long anonymous class.
+Default to `static` nested unless the helper genuinely needs an outer instance, and reach for a named class (or a lambda for single-method interfaces) instead of a sprawling anonymous class.
 
 ## Example
 
@@ -81,7 +85,7 @@ class Desk {
 3
 ```
 
-- `Counter` holds a hidden reference to `desk`, giving `value()` direct access to `private` `cups`.
+`Counter` holds a hidden reference to `desk`, so `value()` reads `private` `cups` without needing a getter.
 
 Next, `static` nested class `Slip` is constructed without any `Desk` instance.
 
@@ -115,7 +119,7 @@ class Desk {
 Meera
 ```
 
-- `new Desk.Slip("Meera")` requires no `Desk` object and cannot access `Desk`'s instance fields.
+`new Desk.Slip("Meera")` needs no `Desk` object and cannot touch `Desk`'s instance fields.
 
 Finally, an anonymous class implements `Greeting` inline without a class name.
 
@@ -143,7 +147,7 @@ interface Greeting {
 Hello, Meera
 ```
 
-- The `{ ... }` block defines an unnamed implementation of `Greeting` and creates a single instance.
+The `{ ... }` block defines an unnamed implementation of `Greeting` and creates a single instance on the spot.
 
 ### Try it yourself
 
@@ -155,18 +159,18 @@ It prints `3`. `cups` is a `private` instance field on `Desk`, which `Counter` c
 
 ## Common mistakes
 
-- **Instantiating an inner class without an outer object:** `new Desk.Counter()` fails to compile for a non-static inner class.
-- **Expecting a `static` nested class to read outer instance fields:** It has no outer `this` reference.
-- **Defaulting to non-static inner classes:** Every inner instance holds a hidden outer reference, which can retain outer objects in memory unnecessarily.
-- **Mutating captured local variables:** Anonymous classes can only read local variables that are effectively final.
+- Trying `new Desk.Counter()` for a non-static inner class—it fails to compile without an outer `Desk` instance.
+- Expecting a `static` nested class to read outer instance fields when it has no outer `this` reference.
+- Making every nested class non-static by habit, which silently pins outer instances in memory if the inner object outlives the outer one.
+- Mutating a local variable captured by an anonymous class—captured locals must be effectively final.
 
 ## Summary
 
-- A non-static **inner class** holds a hidden reference to its outer instance and can read its `private` fields.
-- A **`static` nested class** has no outer reference, is instantiated as `new Outer.Nested()`, and cannot access outer instance fields directly.
-- Default to `static` nested classes (like builders) to avoid accidental memory retention of the outer object.
-- An **anonymous class** creates an unnamed one-off implementation inline (`new Interface() { ... }`).
-- Anonymous classes for single-method interfaces can be shortened into lambda expressions.
+- A non-static inner class holds a hidden reference to its outer instance and can read its `private` fields directly.
+- A `static` nested class has no outer reference, constructs as `new Outer.Nested()`, and cannot access outer instance fields on its own.
+- Prefer `static` nested classes (such as builders) unless you specifically need an outer instance, so outer objects don't stay pinned in memory.
+- An anonymous class creates an unnamed one-off implementation inline (`new Interface() { ... }`).
+- When an anonymous class implements a single-method interface, a lambda expression can usually replace it cleanly.
 
 Next, `Enums` introduces type-safe fixed sets of named constants that can carry their own fields and methods.
 

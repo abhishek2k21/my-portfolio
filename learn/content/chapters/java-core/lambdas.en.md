@@ -9,22 +9,25 @@ template: concept
 
 ## Why it matters
 
-Writing a full anonymous class just to pass a one-line callback—like a comparator, filter, or fee rule—adds noisy boilerplate. A lambda lets you pass that behavior inline as a value while preserving full static type safety.
+In the previous chapter, implementing a one-line `Greeting` with an anonymous class took five lines of `new Greeting() { public String hello(String name) { ... } }` just to return `"Hello, " + name`. When you only want to pass a small piece of behavior—a comparator, a pass/fail check, or a fee rule—all that class ceremony hides the actual logic.
 
-Where you'll see this in a real job: passing sort comparators, stream filters, event handlers, or retry callbacks without creating single-use helper classes.
+A lambda strips away the boilerplate and lets you pass that single-method behavior inline, while keeping Java's full compile-time type safety.
 
 ## Definition
 
-A **lambda** is a compact implementation of a functional interface (an interface with **one abstract method**).
-- Parameters sit before `->`, and the expression or `{}` block sits after `->`.
-- Parameter types are usually inferred from the target interface.
-- Captured local variables must be **effectively final** (never reassigned).
+A **lambda** is a concise, unnamed function that implements a **functional interface** (an interface with **one abstract method**).
+
+Its parameters sit before the arrow `->`, and the expression or `{ ... }` block sits after `->`. You rarely need to write parameter types because the compiler infers them from the target interface, and any local variable the lambda reads from the surrounding method must be **effectively final** (never reassigned).
 
 ## How it works
 
-### 1. Syntax & Single Abstract Method Rule
+### How target typing and the single-abstract-method rule work
 
-A lambda only compiles when its target type is an interface with a single abstract method. If an interface has two abstract methods, use a regular or anonymous class instead.
+Look at what `javac` does when it sees `Greeting greet = name -> "Hello, " + name;`:
+
+1. **Check the target type:** The compiler looks at `Greeting` on the left-hand side and verifies it is an interface with **exactly one** abstract method (`String hello(String name)`). If `Greeting` had two abstract methods, `javac` wouldn't know which one you were implementing and would refuse to compile.
+2. **Infer types:** Because `hello` takes a `String` and returns a `String`, `javac` infers `name` is a `String` and checks that `"Hello, " + name` produces a `String`.
+3. **Expression vs block body:** For a single expression, omit `{}` and `return` (`name -> "Hello, " + name`). If you use a block body `{ ... }`, you must write an explicit `return` whenever the method is not `void`:
 
 ```text
 Greeting greet = name -> "Hello, " + name;   // expression body (no braces or return)
@@ -33,24 +36,22 @@ Charge charge  = (extra) -> {                // block body (braces + explicit re
 };
 ```
 
-Keep lambdas short. If a lambda grows beyond a few lines, extract a named method and reference it.
+Keep lambdas short. Once a lambda grows beyond a few lines, extract a named method so it is easier to read and unit-test.
 
-### 2. Effectively Final Capture
+### Why captured local variables must be effectively final
 
-A lambda can read local variables from the enclosing scope only if those variables are never reassigned before or after the lambda. Because the lambda captures a copy of the local variable, mutating it would create ambiguity.
+Suppose `int fee = 40;` is declared in `main`, and `Charge charge = extra -> fee + extra;` uses `fee`. If you try adding `fee = 0;` before or after creating `charge`, the code will not compile.
 
-- Instance and `static` fields do not have this compiler restriction, though mutating shared state across threads is unsafe.
-
-### 3. Choosing Between Lambda, Anonymous Class, and Named Method
+Why? Because local variables live on `main`'s stack frame, which disappears when `main` returns, whereas `charge` is an object that can outlive `main`. To make that work, the lambda captures a **copy** of `fee`'s value. If Java allowed `fee` to be reassigned, the lambda's copy and `main`'s variable would silently diverge—so the compiler requires captured locals to be assigned once and never modified. (Instance and `static` fields live on the heap and don't have this compiler rule, though mutating shared state across threads is still unsafe.)
 
 | | Lambda | Anonymous class | Named method |
 | --- | --- | --- | --- |
 | What it is | Single-method inline behavior | Full class body instance | Reusable method on a class |
 | Syntax | `name -> "Hello, " + name` | `new Greeting() { ... }` | `String hello(String name)` |
-| When to use | Short callbacks, filters, comparators | Multiple methods or instance state | Core domain logic you unit-test |
-| Common pitfall | Reassigning a captured local | Noisy boilerplate for 1 method | Writing 30-line lambdas instead |
+| Best used for | Short callbacks, filters, comparators | Multiple methods or instance fields | Core domain logic you unit-test |
+| Common pitfall | Reassigning a captured local | Noisy boilerplate for 1 method | Writing 30-line lambdas |
 
-Which one should you pick? Use a lambda for short inline behavior, a named method for reusable/testable domain logic, and an anonymous class only when you need fields or multiple methods.
+Use a lambda for short inline behavior, a named method for reusable or complex domain logic, and an anonymous class only when you need fields or multiple abstract methods.
 
 ## Example
 
@@ -84,7 +85,7 @@ Hello, Meera
 50
 ```
 
-- `fee` is `40` and never reassigned, so `extra -> fee + extra` captures it legally and returns `50`.
+`fee` stays `40` and is never reassigned, so `extra -> fee + extra` captures it legally and returns `50` when called with `10`.
 
 Next, implement a boolean predicate interface `Pass`.
 
@@ -120,18 +121,18 @@ It prints `50`. Reassigning `fee = 0;` causes a compile error because captured l
 
 ## Common mistakes
 
-- **Targeting a multi-method interface:** Lambdas only work for interfaces with one abstract method.
-- **Reassigning captured locals:** Changing a local variable used inside a lambda fails to compile.
-- **Writing huge lambdas:** Multi-line business logic belongs in a named method for readability and testing.
-- **Using `{}` without `return`:** A block body `{ ... }` requires an explicit `return` when the method isn't `void`.
+- Targeting an interface with two or more abstract methods—lambdas only compile for single-abstract-method interfaces.
+- Reassigning a local variable used inside a lambda, which breaks the effectively final rule.
+- Cramming multi-line business logic into a lambda instead of extracting a named method.
+- Writing a block body `{ ... }` for a non-`void` method and forgetting the explicit `return` statement.
 
 ## Summary
 
-- A lambda implements the single abstract method of a functional interface without class boilerplate.
-- Use `param -> expr` for single expressions, and `(params) -> { return ...; }` for multi-statement blocks.
-- Captured local variables must be effectively final (assigned once, never modified).
-- Parameter types are inferred by the compiler from the target interface.
-- Prefer named methods for complex domain logic and lambdas for short inline behaviors.
+- A lambda implements the single abstract method of a functional interface without anonymous-class boilerplate.
+- Use `param -> expr` for a single expression, and `(params) -> { return ...; }` when you need a multi-statement block.
+- Captured local variables must be effectively final (assigned once and never reassigned).
+- The compiler infers parameter and return types from the target interface.
+- Keep lambdas short for inline behavior and move complex logic into named methods.
 
 Next, `Functional Interfaces` introduces Java's built-in `Predicate`, `Function`, `Consumer`, and `Supplier` types so you don't have to define custom interfaces every time.
 

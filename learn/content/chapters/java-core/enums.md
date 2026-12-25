@@ -9,39 +9,41 @@ template: concept
 
 ## Why it matters
 
-Status ya meal ko `String` mein rakhne se `"Lunch"` ya `"lnch"` jaisi typos bhi silently compile ho jaati hain, jabki `int` codes (`1`, `2`) logs mein bina matlab ke numbers chhodte hain. `enum` compile time par valid constants ki ek band list enforce karta hai.
+Agar aap day ya meal type ko `String` mein rakhte ho, to `"Lunch"` ya `"lnch"` jaisi typo bina kisi warning ke compile ho jaati hai aur baad mein production mein check miss kar deti hai. `int` codes (`1`, `2`) typos to rok dete hain, par logs mein bina matlab ke numbers chhodte hain aur koi bhi galti se `99` pass kar sakta hai.
 
-Asli job mein yeh yahan dikhega: order statuses (`PENDING`, `PAID`, `SHIPPED`), HTTP/error codes, user roles, ya pricing/limits ke saath plan tiers.
+`enum` dono problems ek saath khatam karta hai—yeh valid values ko compile time par lock kar deta hai, aur Java mein har constant ek asli object hota hai jo apna data aur methods rakh sakta hai.
 
 ## Definition
 
-**`enum`** ek khaas class hai jo named singleton instances ka fixed, compile-time set represent karti hai.
-- **Type-safe constants:** Sirf declared constants hi exist karte hain; callers `new` se naye objects nahi bana sakte.
-- **Built-in helpers:** `toString()`/`name()` constant ka naam deta hai; `ordinal()` zero-based position deta hai; `valueOf("MON")` exact uppercase naam parse karta hai.
-- **Fields aur methods:** Constants `private` constructor ko arguments pass karke `final` fields store kar sakte hain (`LUNCH(40)`).
+**`enum`** Java ki ek khaas class hai jo named singleton instances ka ek fixed, compile-time set define karti hai.
+
+Har constant enum load hote waqt sirf ek baar banta hai, isliye bahar se koi `new` karke naye values nahi bana sakta. Har constant ko `name()`/`toString()` (declared naam ke liye), `ordinal()` (zero-based position ke liye), aur `valueOf("MON")` (exact naam se lookup ke liye) built-in milte hain. Constants `private` constructor ko arguments pass karke `final` fields bhi rakh sakte hain, jaise `LUNCH(40)`.
 
 ## How it works
 
-### 1. Comparing, Parsing, aur `ordinal()` Trap
+### `==` safe kyun hai aur `ordinal()` ek trap kyun hai
 
-- **`==` safely use karo:** Memory mein har constant ka sirf ek instance hota hai, isliye `today == Day.TUE` fast aur `null`-safe dono hai.
-- **Exact `valueOf()`:** `Day.valueOf("MON")` `Day.MON` deta hai, jabki `Day.valueOf("mon")` `IllegalArgumentException` throw karta hai.
-- **`ordinal()` kabhi persist mat karo:** Constants reorder karne ya naya constant jodne se baad ke saare `ordinal()` shift ho jaate hain aur database IDs corrupt ho jaati hain. `name()` ya explicit ID field store karo.
+Jab JVM `enum Day { MON, TUE }` load karta hai, to memory mein `Day.MON` ka sirf ek object aur `Day.TUE` ka sirf ek object banta hai. Is singleton guarantee se aapko do bade fayde milte hain:
 
-### 2. Fields, Constructors, aur Inheritance
+- **`==` se compare karo:** `today == Day.TUE` fast, saaf, aur `null`-safe hai—agar `today` `null` hua to `today == Day.TUE` `false` dega, jabki `today.equals(Day.TUE)` `NullPointerException` se crash ho jayega.
+- **Exact `valueOf()`:** `Day.valueOf("MON")` `Day.MON` deta hai, jabki `Day.valueOf("mon")` case mismatch ki wajah se `IllegalArgumentException` throw karta hai.
 
-Enum constructors implicitly `private` hote hain aur enum load hote waqt har constant ke liye ek baar chalte hain. `enum` interfaces implement kar sakta hai, par kisi class ko `extends` nahi kar sakta kyunki woh implicitly `java.lang.Enum` extend karta hai.
+Ab us trap ki baat jo lagbhag har developer ko ek baar pakadta hai: **`ordinal()`**. `MON.ordinal()` `0` deta hai aur `TUE.ordinal()` `1`, sirf declaration order ke hisab se. Agar aapne database mein `ordinal()` save kar diya aur chhe mahine baad kisi ne `MON` se pehle `SUN` jod diya, to saare purane numbers ek step shift ho jayenge aur data silently corrupt ho jayega. Hamesha `name()` ya ek explicit immutable ID field store karo.
 
-### 3. `enum` vs `int` Code vs `String`
+### Fields, private constructors, aur inheritance ke rules
+
+`enum` sirf naamo ki list nahi hai—`LUNCH(40)` enum load hote waqt `LUNCH` ke liye ek baar `Meal(int price)` chalata hai. Enum constructors implicitly `private` hote hain (bahar se `new Meal(10)` nahi chalega), aur jab constants ke baad fields ya methods aayein, to constant list ke aakhir mein semicolon `;` lagana zaroori hai.
+
+Inheritance ka ek rule yaad rakho: har `enum` implicitly `java.lang.Enum` ko extend karta hai, aur Java mein sirf single class inheritance chalti hai, isliye `enum` kisi aur class ko `extends` nahi kar sakta. Haan, yeh ek ya kai interfaces implement zaroor kar sakta hai.
 
 | | `enum` | `int` code | `String` |
 | --- | --- | --- | --- |
 | Kya hai | Singleton objects ka fixed set | Raw number | Khula text |
 | Type safety | Compile-time checked | Koi bhi `int` compile hota hai | Koi bhi typo compile hoti hai |
 | Logs | Readable constant name | Opaque number | Readable, par typo-prone |
-| Common pitfall | `ordinal()` ko DB ID rakhna | Code mein magic numbers | Case/spelling mismatches |
+| Common pitfall | `ordinal()` ko DB ID rakhna | Code mein magic numbers | Case ya spelling mismatches |
 
-Kaun sa chunein? Kisi bhi closed domain list ke liye `enum` chuno, aur external `int`/`String` codes ko API boundary par `enum` mein convert karo.
+Kisi bhi closed domain list ke liye `enum` use karo, aur bahar se aane wale `int` ya `String` inputs ko API boundary par hi `enum` mein badal lo.
 
 ## Example
 
@@ -71,7 +73,7 @@ TUE
 MON
 ```
 
-- `MON` position `0` par aur `TUE` `1` par hai; `Day.valueOf("MON")` exact constant name match karta hai.
+`MON` position `0` par aur `TUE` `1` par hai, jabki `Day.valueOf("MON")` exact constant name match karta hai.
 
 Agle example mein har `Meal` constant private constructor ke zariye apna `final int price` field rakhta hai.
 
@@ -107,7 +109,7 @@ enum Meal {
 50
 ```
 
-- Jab fields ya methods aayein, to constant list ke baad semicolon `;` zaroor lagao.
+`DINNER(50)` ke turant baad lage semicolon `;` par dhyan do—isike bina compiler neeche wale `private final int price` field ko reject kar dega.
 
 ### Khud try karo
 
@@ -119,18 +121,18 @@ Yeh `1` return karega. `Day.valueOf("TUE")` `Day.TUE` deta hai, jo zero-based in
 
 ## Common mistakes
 
-- **`ordinal()` persist karna:** Constants insert ya reorder karne par `ordinal()` shift hota hai aur saved records toot-te hain; `name()` ya explicit code field store karo.
-- **`valueOf()` mein galat case:** Constant `MON` hone par `"mon"` `IllegalArgumentException` throw karta hai.
-- **Fields se pehle `;` chhodna:** Jab enum mein fields ya methods hon, to constant list ke baad semicolon zaroori hai.
-- **`new Meal(10)` try karna:** Enum constructors private hote hain aur bahar se call nahi ho sakte.
+- Database ya file mein `ordinal()` save karna—constants reorder ya insert karne par baad ke ordinals shift hote hain aur purana data silently corrupt hota hai.
+- `valueOf("mon")` mein lowercase ya galat spelling dena, jo runtime par `IllegalArgumentException` throw karta hai.
+- Jab enum mein fields ya methods hon, tab constant list ke baad `;` lagana bhool jaana.
+- Bahar se `new Meal(10)` call karne ki koshish karna, jo fail hota hai kyunki enum constructors private hote hain.
 
 ## Summary
 
-- `enum` singleton constants ka ek closed, type-safe set define karta hai.
-- Enum constants compare karne ke liye `==` safe aur preferred hai.
+- `enum` singleton constants ka ek closed, type-safe set define karta hai jise runtime par badhaya nahi ja sakta.
+- Enum constants ko `==` se compare karna fast, accurate, aur `null`-safe hai.
 - `valueOf(String)` exact constant names match karta hai aur mismatch par `IllegalArgumentException` throw karta hai.
-- Database mein kabhi `ordinal()` store mat karo; `name()` ya dedicated immutable field store karo.
-- Enum constants private constructor se initialized `final` fields rakh sakte hain aur interfaces implement kar sakte hain.
+- `ordinal()` kabhi persist mat karo kyunki declaration order badalne par woh shift hota hai; `name()` ya explicit immutable field store karo.
+- Enum constants private constructor ke zariye `final` fields rakh sakte hain aur interfaces implement kar sakte hain, par kisi class ko extend nahi kar sakte.
 
 Aage `Wrapper Classes` dikhayega ki Java collections aur generics ke liye primitives (`int`) ko objects (`Integer`) mein kaise box karta hai.
 
@@ -153,13 +155,13 @@ Aage `Wrapper Classes` dikhayega ki Java collections aur generics ke liye primit
 :::qa
 `String` ya `int` constants ke bajay `enum` kyun use karein?
 ---
-`enum` compile-time type safety deta hai (typos ya out-of-range numbers rokta hai), logs readable banata hai, aur har constant ke saath fields wa behavior jodne deta hai.
+`enum` compile-time type safety deta hai (typos aur out-of-range numbers rokta hai), logs readable banata hai, aur har constant ke saath fields wa methods jodne deta hai.
 :::
 
 :::qa
 Kya `enum` values compare karne ke liye `==` safe hai?
 ---
-Haan. Har enum constant JVM mein ek hi instance hota hai, isliye `==` accurate aur `null`-safe dono hai (jabki `null` reference par `.equals()` NPE dega).
+Haan. Har enum constant JVM mein ek hi singleton instance hota hai, isliye `==` exact reference compare karta hai aur `null`-safe hai (jabki `null` variable par `.equals()` crash karega).
 :::
 
 :::qa

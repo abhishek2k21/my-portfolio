@@ -9,22 +9,25 @@ template: concept
 
 ## Why it matters
 
-Sirf ek-line ka callback—jaise comparator, filter, ya fee rule—pass karne ke liye poori anonymous class likhna noisy boilerplate badhata hai. Lambda aapko wahi behavior inline value ki tarah pass karne deta hai, poori static type safety ke saath.
+Pichhle chapter mein `Greeting` ko ek-line ke kaam ke liye anonymous class se likhne mein paanch lines lag gayi thi: `new Greeting() { public String hello(String name) { ... } }`, aur asli kaam bas `"Hello, " + name` tha. Jab aapko sirf chhota sa behavior pass karna ho—jaise comparator, pass/fail check, ya fee rule—to itna class boilerplate asli logic ko chhupa deta hai.
 
-Asli job mein yeh yahan dikhega: single-use helper classes banaye bina sort comparators, stream filters, event handlers, ya retry callbacks pass karna.
+Lambda yeh saari formality hata kar aapko wahi single-method behavior inline pass karne deta hai, poori compile-time type safety ke saath.
 
 ## Definition
 
-**Lambda** ek functional interface (jisme **ek abstract method** ho) ka compact implementation hai.
-- Parameters `->` se pehle aate hain, aur expression ya `{}` block `->` ke baad.
-- Parameter types aam taur par target interface se infer ho jaate hain.
-- Captured local variables ka **effectively final** hona zaroori hai (kabhi reassign na hon).
+**Lambda** ek concise, bina naam wala function hai jo kisi **functional interface** (aisa interface jisme **ek hi abstract method** ho) ko implement karta hai.
+
+Parameters arrow `->` se pehle aate hain, aur expression ya `{ ... }` block `->` ke baad. Parameter types likhne ki zaroorat aam taur par nahi padti kyunki compiler unhe target interface se khud infer kar leta hai, aur surrounding method ka koi bhi local variable jo lambda padhta hai, uska **effectively final** hona zaroori hai (kabhi reassign na hua ho).
 
 ## How it works
 
-### 1. Syntax aur Single Abstract Method Rule
+### Target typing aur single-abstract-method rule kaise kaam karte hain
 
-Lambda tabhi compile hota hai jab uska target type ek aisa interface ho jisme sirf ek abstract method ho. Agar interface mein do abstract methods hon, to normal ya anonymous class use karein.
+Dekho `javac` tab kya karta hai jab aap `Greeting greet = name -> "Hello, " + name;` likhte ho:
+
+1. **Target type check:** Compiler left-hand side par `Greeting` dekhta hai aur check karta hai ki usmein **sirf ek** abstract method (`String hello(String name)`) ho. Agar `Greeting` mein do abstract methods hote, to `javac` ko samajh hi nahi aata kaun sa implement ho raha hai aur woh compile error de deta.
+2. **Types infer karna:** Kyunki `hello` ek `String` leta hai aur `String` return karta hai, `javac` khud samajh jaata hai ki `name` `String` hai aur `"Hello, " + name` `String` return kar raha hai.
+3. **Expression vs block body:** Ek single expression ke liye `{}` aur `return` mat likho (`name -> "Hello, " + name`). Agar aapne braces `{ ... }` lagaye, to non-`void` method mein explicit `return` likhna zaroori hai:
 
 ```text
 Greeting greet = name -> "Hello, " + name;   // expression body (bina braces ya return)
@@ -33,24 +36,22 @@ Charge charge  = (extra) -> {                // block body (braces + explicit re
 };
 ```
 
-Lambdas ko chhota rakhein. Agar lambda kuch lines se bada ho jaaye, to ek named method nikaalein aur use call karein.
+Lambdas ko chhota rakho. Jaise hi lambda kuch lines se bada hone lage, ek named method bana lo taaki padhna aur unit-test karna aasan rahe.
 
-### 2. Effectively Final Capture
+### Captured local variables ka effectively final hona kyun zaroori hai
 
-Lambda enclosing scope ke local variables ko tabhi padh sakta hai jab woh variables lambda se pehle ya baad mein kabhi reassign na kiye gaye hon. Kyunki lambda local variable ki ek copy capture karta hai, use mutate karne se ambiguity hogi.
+Maan lo `main` mein `int fee = 40;` hai, aur `Charge charge = extra -> fee + extra;` us `fee` ko use karta hai. Agar aap `charge` banane se pehle ya baad mein `fee = 0;` likh do, to code compile nahi hoga.
 
-- Instance aur `static` fields par yeh compiler rok nahi hoti, halanki multiple threads mein shared state mutate karna unsafe hai.
-
-### 3. Lambda, Anonymous Class, aur Named Method Mein Se Chunna
+Kyun? Kyunki local variables `main` ke stack frame par rehte hain jo `main` khatam hote hi mit jaata hai, jabki `charge` object `main` ke baad bhi zinda reh sakta hai. Isliye lambda `fee` ki value ki ek **copy** capture karta hai. Agar Java `fee` ko baad mein badalne deta, to lambda ki copy aur `main` ke variable mein farak aa jaata—isi confusion ko rokne ke liye captured locals ek hi baar assign ho sakte hain. (Instance aur `static` fields heap par hote hain isliye un par yeh compiler rok nahi hoti, par multiple threads mein shared state badalna phir bhi unsafe hai.)
 
 | | Lambda | Anonymous class | Named method |
 | --- | --- | --- | --- |
 | Kya hai | Single-method inline behavior | Full class body instance | Class par reusable method |
 | Syntax | `name -> "Hello, " + name` | `new Greeting() { ... }` | `String hello(String name)` |
-| Kab use karo | Chhote callbacks, filters, comparators | Multiple methods ya instance state | Core domain logic jo unit-test ho |
+| Kab kaam aata hai | Chhote callbacks, filters, comparators | Multiple methods ya instance fields | Core domain logic jo unit-test ho |
 | Common pitfall | Captured local ko reassign karna | 1 method ke liye noisy boilerplate | 30-line ke lambdas likhna |
 
-Kaun sa chunein? Chhote inline behavior ke liye lambda, reusable/testable domain logic ke liye named method, aur fields ya multiple methods ke liye hi anonymous class use karein.
+Chhote inline behavior ke liye lambda use karo, reusable ya complex domain logic ke liye named method, aur anonymous class sirf tab jab aapko fields ya ek se zyada abstract methods chahiye hon.
 
 ## Example
 
@@ -84,7 +85,7 @@ Hello, Meera
 50
 ```
 
-- `fee` `40` hai aur kabhi reassign nahi hua, isliye `extra -> fee + extra` use legally capture karke `50` return karta hai.
+`fee` `40` par set hai aur kabhi reassign nahi hua, isliye `extra -> fee + extra` use legally capture karke `10` pass karne par `50` return karta hai.
 
 Agla, ek boolean predicate interface `Pass` implement karein.
 
@@ -120,18 +121,18 @@ Yeh `50` print karega. `fee = 0;` karne se compile error aayega kyunki captured 
 
 ## Common mistakes
 
-- **Multi-method interface target karna:** Lambdas sirf ek abstract method wale interfaces par kaam karte hain.
-- **Captured locals reassign karna:** Lambda ke andar use hone wale local variable ko badalne par code compile nahi hota.
-- **Bade lambdas likhna:** Multi-line business logic ko readability aur testing ke liye named method mein rakhna chahiye.
-- **Bina `return` ke `{}` use karna:** Jab method `void` na ho, to block body `{ ... }` mein explicit `return` likhna zaroori hai.
+- Aise interface par lambda lagana jisme do ya zyada abstract methods hon—lambdas sirf single-abstract-method interfaces par compile hote hain.
+- Lambda ke andar use hone wale local variable ko reassign karna, jisse effectively final rule toot jaata hai.
+- Multi-line business logic ko lambda mein bhar dena, jabki use named method mein nikaalna chahiye.
+- Non-`void` method ke liye `{ ... }` block body likhna aur explicit `return` lagana bhool jaana.
 
 ## Summary
 
-- Lambda bina class boilerplate ke functional interface ke single abstract method ko implement karta hai.
-- Single expressions ke liye `param -> expr` aur multi-statement blocks ke liye `(params) -> { return ...; }` use karein.
-- Captured local variables ka effectively final hona zaroori hai (ek baar assign, kabhi modify nahi).
-- Compiler target interface se parameter types apne aap infer kar leta hai.
-- Complex domain logic ke liye named methods aur chhote inline behaviors ke liye lambdas chunein.
+- Lambda bina anonymous-class boilerplate ke functional interface ke single abstract method ko implement karta hai.
+- Single expression ke liye `param -> expr` aur multi-statement blocks ke liye `(params) -> { return ...; }` use karein.
+- Captured local variables ka effectively final hona zaroori hai (ek baar assign, kabhi reassign nahi).
+- Compiler target interface se parameter aur return types apne aap infer kar leta hai.
+- Inline behavior ke liye lambdas ko chhota rakhein aur complex logic named methods mein le jaayein.
 
 Aage `Functional Interfaces` Java ke built-in `Predicate`, `Function`, `Consumer`, aur `Supplier` types dikhayega taaki aapko har baar custom interfaces na likhne padein.
 
@@ -146,7 +147,7 @@ Aage `Functional Interfaces` Java ke built-in `Predicate`, `Function`, `Consumer
 2. `int fee = 40;` aur `extra -> fee + extra` ke saath `total(10)` kya return karega, aur `fee = 0;` compile kyun nahi hoga?
 
 :::answer
-`50`. `fee = 0;` likhne se captured local variables ka effectively-final rule toot jata hai.
+`50`. `fee = 0;` likhne se captured local variables ka effectively-final rule toot jaata hai.
 :::
 
 ## Interview Q&A

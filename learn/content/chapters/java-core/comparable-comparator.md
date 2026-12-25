@@ -9,36 +9,37 @@ template: concept
 
 ## Why it matters
 
-`Collections.sort` `String` aur `Integer` par apne aap chalta hai, lekin custom `Card` ya `Order` class par fail ho jata hai jab tak aap comparison rule na batayein. `Comparable` type ko uska single **natural order** deta hai, jabki `Comparator` alag-alag APIs ya screens ko bina class badle alag fields se sort karne deta hai.
+Jab aap `ArrayList<String>` ya `ArrayList<Integer>` ko `Collections.sort` mein daalte ho, Java use turant sort kar deta hai. Lekin yahi cheez apni custom `Card` ya `Order` class par try karo, to compiler wahi rok deta hai—kyunki Java ko kaise pata chalega ki aap cards ko `id` se sort karna chahte ho, `marks` se, ya kisi aur field se?
 
-Asli job mein yeh yahan dikhega: `Order` entities ko default `id` se sort karna (`Comparable`), jabki specific endpoints par `amount` ya `createdAt` se sort karna (`Comparator`).
+Java iska solution do interfaces se deta hai: `Comparable` class ko uska ek natural default order deta hai, aur `Comparator` aapko bina original class ko chhede jitne chahe utne alag sort rules lagane deta hai.
 
 ## Definition
 
-- **`Comparable<T>`** class ke andar `int compareTo(T other)` ke zariye uska natural order define karta hai.
-- **`Comparator<T>`** ek alag class ya lambda mein `int compare(T a, T b)` ke zariye external order deta hai, bina target class ko chhede.
-- Dono **negative** (`a < b`), **`0`** (`a == b`), ya **positive** (`a > b`) return karte hain.
+- **`Comparable<T>`** class ke andar hi rehta hai aur `int compareTo(T other)` ke zariye uska ek natural order define karta hai.
+- **`Comparator<T>`** class ke bahar—ek alag class ya lambda mein—rehta hai aur `int compare(T a, T b)` se alternate sorting rule deta hai.
+
+Dono methods returned `int` ke sign se order batate hain: negative matlab pehla item doosre se pehle aayega, `0` matlab dono barabar hain, aur positive matlab pehla item doosre ke baad aayega.
 
 ## How it works
 
-### 1. `Comparable<T>` Implement Karna
+### `Comparable<T>` se natural order define karna
 
-`Comparable<Card>` implement karne se `Collections.sort(cards)` aur `TreeSet<Card>` cards ko apne aap sort kar paate hain. `compareTo` ko `equals` ke saath consistent rakhein: agar `a.equals(b)` `true` hai, to `a.compareTo(b)` ko `0` return karna chahiye.
+Jab `Card` `Comparable<Card>` implement karta hai, tab `Collections.sort(cards)` aur `TreeSet<Card>` jaise sorted structures `a.compareTo(b)` call karke cards ko apne aap order kar lete hain. Yahan `id.compareTo(other.id)` `String` ke apne `compareTo` ko call karta hai, jo `"L18"` ko `"L20"` se pehle rakhta hai.
 
-Warna `TreeSet` (jo duplicates pakadne ke liye `compareTo == 0` use karta hai) aur `HashSet` (jo `equals` aur `hashCode` use karta hai) aapas mein alag behavior dikhayenge.
+Ek baat ka dhyan rakho: `compareTo` ko `equals` ke saath consistent rakho—jab bhi `a.equals(b)` `true` ho, `a.compareTo(b)` ko `0` return karna chahiye. Aisa kyun? Kyunki `TreeSet` aur `TreeMap` duplicates pakadne ke liye `equals()` nahi, balki `compareTo == 0` check karte hain. Agar `compareTo` do aise cards par `0` de jinhe `equals()` alag maanta hai, to `TreeSet` unme se ek ko chupchaap drop kar dega.
 
-### 2. `Comparator<T>` se External Rules
+### `Comparator<T>` se alag sort rules lagana
 
-Jab kisi doosre endpoint ko alag order chahiye ho—jaise `id` ke bajaye `marks` se sort karna—to `compareTo` mein boolean flags daalne ke bajaye ek `Comparator<Card>` banayein:
+Ab socho ek screen par cards `id` se sort chahiye, aur doosri par `marks` se. `compareTo` ke andar boolean flags ya if-else mat bharo. Iske bajaye `Card` ko bilkul mat chhedo aur ek alag `Comparator<Card>` likho—ya Java 8+ mein ek chhota sa method reference use karo.
 
 ```text
 cards.sort(new ByMarks());                  // explicit Comparator
 cards.sort(Comparator.comparingInt(Card::marks)); // concise Java 8+ style
 ```
 
-Integers ko hamesha `Integer.compare(a, b)` se compare karein, `a - b` se nahi—bade positive aur negative `int` values ko minus karne par overflow ho kar sign palat jata hai.
+`compare` ke andar `int` fields ko compare karte waqt hamesha `Integer.compare(a, b)` use karo, `a - b` nahi. Bade positive `int` mein se bada negative `int` ghatane par 32-bit range overflow ho jaati hai aur sign palat kar sort order ulta ho jaata hai.
 
-### 3. Dono Mein Se Kaise Chunein
+### `Comparable` vs. `Comparator`
 
 | | Comparable | Comparator |
 | --- | --- | --- |
@@ -47,11 +48,11 @@ Integers ko hamesha `Integer.compare(a, b)` se compare karein, `a - b` se nahi�
 | Kab use karo | Ek natural default order (e.g., `id`) | Multiple/screen-specific orders (`marks`, `date`) |
 | Common pitfall | `compareTo` ka `equals` se match na hona | `a - b` se `int` overflow hona |
 
-Kaun sa chunein? Single natural filing order `Comparable` mein rakhein, aur baaki har sort order `Comparator` mein.
+Ek single natural order—jaise `Card` ko `id` se sort karna—`Comparable` mein rakho, aur baaki har alag ya screen-specific sort order `Comparator` mein likho.
 
 ## Example
 
-Pehle `Comparable<Card>` implement karein taaki `Collections.sort` cards ko `id` se order kare.
+Pehle `Comparable<Card>` implement karo taaki `Collections.sort` cards ko `id` se order kare.
 
 ```java SortById.java run
 import java.util.ArrayList;
@@ -99,7 +100,7 @@ L18
 L20
 ```
 
-Agla, `Card` ko badle bina `marks` se sort karne ke liye ek alag `Comparator<Card>` (`ByMarks`) use karein.
+Agla, `Card` ko badle bina `marks` se sort karne ke liye ek alag `Comparator<Card>` (`ByMarks`) use karo.
 
 ```java SortByMarks.java run
 import java.util.ArrayList;
@@ -145,7 +146,7 @@ class ByMarks implements Comparator<Card> {
 90
 ```
 
-- `Integer.compare(a.marks(), b.marks())` bina integer overflow ke risk ke `70` ko `90` se pehle rakhta hai.
+`Integer.compare(a.marks(), b.marks())` bina integer overflow ke risk ke `70` ko `90` se pehle rakhta hai, aur `Card` ko `Comparable` implement karne ki zaroorat bhi nahi padi.
 
 ### Khud try karo
 
@@ -157,18 +158,18 @@ class ByMarks implements Comparator<Card> {
 
 ## Common mistakes
 
-- **`compare` mein `a - b` minus karna:** Bade `int` values par overflow hokar sort order ulat jata hai. `Integer.compare(a, b)` use karein.
-- **`compareTo` aur `equals` ka mismatch:** Agar `compareTo` equal `marks` par `0` de jabki `equals` `id` check kare, to `TreeSet` alag cards ko bhi drop kar dega.
-- **`compareTo` ke andar rules toggle karna:** `compareTo` ko ek fixed natural order rakhein; alternate rules ke liye `Comparator` use karein.
-- **`sort` se nayi list ki ummeed karna:** `Collections.sort` aur `List.sort` list ko in-place mutate karte hain.
+- `compare` mein `Integer.compare(a, b)` ke bajaye `a - b` likhna, jo bade `int` values par overflow hokar sort order ulat deta hai.
+- `compareTo` ko `equals` se alag rakhna (jaise `compareTo` mein `marks` aur `equals` mein `id` check karna), jisse `TreeSet` alag cards ko bhi drop kar deta hai.
+- `compareTo` ke andar flags laga kar sort order badalna, jabki uske liye alag `Comparator` banana chahiye.
+- `Collections.sort` ya `List.sort` se nayi sorted list milne ki ummeed rakhna, jabki dono existing list ko hi in-place mutate karte hain.
 
 ## Summary
 
-- `Comparable<T>` `compareTo(T other)` ke zariye type ka natural order define karta hai.
-- `Comparator<T>` target class ko badle bina `compare(T a, T b)` se alternate sort orders deta hai.
-- Relative order batane ke liye negative (`< 0`), `0` (equal), ya positive (`> 0`) return karein.
-- `compareTo(b) == 0` ko `equals(b) == true` ke saath consistent rakhein taaki sorted collections sahi chalein.
-- Integer overflow se bachne ke liye `a - b` ke bajaye `Integer.compare(a, b)` use karein.
+- `Comparable<T>` class ke andar `compareTo(T other)` ke zariye uska natural sort order define karta hai.
+- `Comparator<T>` target class ko badle bina `compare(T a, T b)` se alag-alag sort rules deta hai.
+- Dono negative (`< 0`), `0` (barabar), ya positive (`> 0`) return karke batate hain ki kaun sa element pehle aayega.
+- `compareTo(b) == 0` ko `equals(b) == true` ke saath consistent rakho taaki `TreeSet` aur `TreeMap` sahi chalein.
+- Integer overflow bugs se bachne ke liye `a - b` ke bajaye hamesha `Integer.compare(a, b)` use karo.
 
 Aage `Lambdas` aapko bina boilerplate classes likhe single-method `Comparator`s aur callbacks likhne dega.
 

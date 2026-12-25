@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-Agar aap `toString` nahi likhte, to `System.out.println(card)` ek bekar sa identity text print karta hai. Agar `equals` likhne ke baad bhi `hashCode` wahi `id` use na kare, to `HashSet` ya `HashMap` phir bhi toot jata hai. Java mein aap jo bhi class likhte ho woh pehle se `Object` hoti hai, chahe file mein `extends Object` na likha ho. Interview mein aapse yeh teeno methods pooche jate hain, aur yeh bhi ki `==` ko sirf "same object" check karne ke liye kyun rakha jata hai. Asli job mein log line `L18 Meera` dikhni chahiye, na ki koi aisa hex token jo padha hi na ja sake.
+Kabhi aisa hua hai ki aapne `System.out.println(card)` likha aur screen par card ke data ke bajaye `Card@5e91993f` jaisa kuch ajeeb sa text aa gaya? Ya phir aapne `Card` mein `equals` likha, do same-id cards ko `HashSet` mein daala, aur set ne phir bhi dono ko rakh liya?
+
+Aisa isliye hota hai kyunki Java mein aap jo bhi class banate ho, woh chupchaap `java.lang.Object` se inherit karti hai. Jab tak aap khud `toString`, `equals`, aur `hashCode` override nahi karte, Java `Object` ke default methods chalata hai—jo aapke fields ko nahi, sirf memory identity ko dekhte hain.
 
 ## Definition
 
-`Object` har class ka parent hota hai. `toString` object ka text form deta hai, jise `println` print karta hai. `equals` check karta hai ki kya do objects ek hi value dikhate hain, aur `hashCode` woh integer number hai jis se hash collection apna bucket chunta hai. Bucket array ka woh slot hai jahan set ya map us object ko rakhta hai.
+**`Object`** Java mein har class ka parent hai. Chahe aap apni class mein `extends` likho ya na likho, compiler use `Object` ka child hi maanta hai.
 
-Chhota example: jis `Card` mein `toString` likha hota hai, uspe `println` `L18 Meera` print karta hai.
+`Object` ke teen methods lagbhag har Java project mein kaam aate hain: `toString()` object ka readable text deta hai jise `println` print karta hai, `equals(Object)` check karta hai ki kya do objects ek hi logical value rakhte hain, aur `hashCode()` woh integer deta hai jisse `HashSet` aur `HashMap` apna bucket index chunte hain.
 
 ## How it works
 
-### Aap pehle se Object extend karte ho
+### Aapki har class pehle se `Object` extend karti hai
 
-Jis class mein `extends` nahi likha hota, woh bhi apne aap `Object` extend karti hai. Isi wajah se `equals`, `hashCode`, aur `toString` pehle se maujood hote hain, chahe aapne unhe na likha ho. Parent wala default `toString` class ka naam, `@`, aur ek hex number deta hai jo har run mein badalta hai, isliye use test mein mat daalo. Parent wala default `equals` sirf `==` chalata hai. Do baar `new Card("L18")` likhne se memory mein do alag objects bante hain, isliye default `equals` false deta hai chahe dono ki ids match karti hon. Sets wale chapter mein humne yeh fix dekha tha; is chapter mein hum un teeno methods ko detail mein samjhenge.
+Kyunki har class apne aap `Object` extend karti hai, `toString()`, `equals()`, aur `hashCode()` aapke likhne se pehle hi `Card` mein maujood hote hain. `Object` ka default `toString()` class ka naam, `@`, aur ek hex identity hash deta hai jo har run mein badal sakta hai—ise kabhi kisi test mein assert mat karo.
 
-`println(card)` andar se `card.toString()` call karta hai aur uska result print karta hai. Agar method `id + " " + name` return kare, to `println(card)` aur `println(card.toString())` dono `L18 Meera` print karte hain.
+Usi tarah, `Object` ka default `equals()` andar se sirf `==` chalata hai. Jab aap memory mein do alag `new Card("L18")` banate ho, to `==` `false` hota hai, isliye default `equals()` bhi `false` de deta hai chahe dono ki `id` same ho. Jab aap `System.out.println(card)` chalate ho, Java andar se `card.toString()` call karta hai; `toString()` ko override karke `id + " " + name` return karne se `println(card)` aur `println(card.toString())` dono `L18 Meera` print karte hain.
 
-### equals aur hashCode
+### `equals` aur `hashCode` ko saath mein trace karna
 
-`equals` parameter mein `Object` leta hai, `Card` nahi, kyunki caller koi bhi type—yahan tak ki ek `String`—bhi pass kar sakta hai. Pehla check `instanceof Card` hona chahiye; agar woh false ho to turant `false` return kar do. Uske baad cast karo aur `id` ko `String.equals` se compare karo. Ids par `==` mat lagao, kyunki `new String("L18")` ek alag object hota hai chahe uske letters same hon.
+Sabse pehle signature dekho: `equals` ko parameter mein `Object other` lena chahiye, `Card other` nahi. Agar aap `equals(Card other)` likh doge, to woh override nahi balki overload ban jayega, aur `HashSet` ya `ArrayList.contains` aapke method ko chhod kar `Object.equals(Object)` (`==`) hi chalayenge. `equals(Object other)` ke andar pehle `if (!(other instanceof Card)) return false;` check lagao taaki galti se `String` ya `null` aane par `ClassCastException` na aaye, phir `Card` mein cast karke `id` ko `String.equals` se compare karo (`==` se kabhi nahi).
 
-Jab bhi `a.equals(b)` true ho, `a.hashCode()` aur `b.hashCode()` ko wahi `int` return karna chahiye. Sets wale chapter mein humne dekha tha ki `hashCode` ko default identity par chhodne se size 2 ho gaya tha, kyunki dono alag buckets mein chale gaye the. `id.hashCode()` return karne se dono cards ek hi bucket mein girte hain aur set `equals` call karke dekh leta hai ki woh barabar hain. Iska ulta zaroori nahi hai: same hash aane ka matlab yeh nahi ki `equals` bhi true hoga. Jab do alag values ka hash ek hi bucket mein girta hai to use collision kehte hain, aur set phir `equals` se confirm karta hai.
+Ab trace karo ki `Card` ko `HashSet` ya `HashMap` key mein daalne par kya hota hai. Collection pehle `hashCode()` se bucket index nikaalti hai, aur *sirf* usi bucket mein baithe objects par `equals()` call karti hai. Yahi **equals-hashCode contract** hai: jab bhi `a.equals(b)` `true` ho, `a.hashCode()` aur `b.hashCode()` ko bilkul same `int` return karna chahiye. Agar aapne `equals` likha aur `hashCode` chhod diya, to do equal `Card("L18")` objects alag-alag identity hash ke kaaran alag buckets mein girengi, aur `HashSet` dono ko rakh lega! `id.hashCode()` return karne se dono ek hi bucket mein aate hain aur `equals` duplicate pakad leta hai. Iska ulta zaroori nahi: do alag cards ka hash same aa sakta hai (ise collision kehte hain), aur tab bucket `equals` se unhe alag pehchan leta hai.
 
-Card ke set mein aane ke baad uski `id` mat badlo, kyunki bucket purane hash se chuna gaya tha. `id` field ko `final` rakhne se yeh galti hoti hi nahi.
-
-`==` ab bhi yahi poochta hai: "kya yeh dono variables memory mein ek hi object ki taraf ishara kar rahe hain?" Do `new` calls par `a == b` false hota hai, jabki ids milne par `a.equals(b)` true hota hai. Same member check karne ke liye `equals` use karo, aur same object instance ke liye `==`.
+Ek aur zaroori baat: card ko `HashSet` ya `HashMap` mein daalne ke baad uski `id` kabhi mat badlo, kyunki bucket purane hash se chuna gaya tha. `id` ko `final` rakhne se yeh galti compile time par hi ruk jaati hai. Wahin `==` sirf reference identity ke liye hai—yani yeh poochne ke liye ki kya dono variables heap memory mein ek hi object ko point kar rahe hain.
 
 | | == | equals | hashCode |
 | --- | --- | --- | --- |
@@ -43,13 +43,11 @@ Card ke set mein aane ke baad uski `id` mat badlo, kyunki bucket purane hash se 
 | Speed ya memory | Ek reference check | Jo fields chune unpe chalta hai | Ek int |
 | Common pitfall | Ise "same id" samajhna | instanceof bhoolna | equals badalne pe default chhod dena |
 
-Kaun sa chunoon? Value check `equals` hai. Hash collections ko milta hua `hashCode` bhi chahiye. `==` sirf identity hai. Identity ka matlab memory mein wahi ek object.
-
-`getClass()` class object deta hai. Runtime type yahi poochti hai. Is chapter ke program ko iski zaroorat nahi. `equals` ke andar `instanceof` hai, kyunki subclass parent ke barabar ho sake jab aap yeh maan lo. `getClass() != other.getClass()` subclasses ko mana karta hai. `instanceof` rakho jab tak itna sakht hone ki wajah na ho.
+Identity check ke liye `==` rakho, logical equality ke liye `equals`, aur har `equals` override ke saath wahi fields use karke `hashCode` bhi likho. `Object` par ek `getClass()` method bhi hota hai jo exact runtime type batata hai, par `equals` mein `instanceof` zyada common hai kyunki woh subclasses ko allow karta hai jab tak aapko unhe rokne ki khaas wajah na ho.
 
 ## Example
 
-Print aapka text use karti hai. Dono lines guess karo.
+Pehle `Card` par `toString` override karo aur dekho `println` use apne aap kaise use karta hai.
 
 ```java CardPrint.java run
 public class CardPrint {
@@ -83,9 +81,9 @@ L18 Meera
 L18 Meera
 ```
 
-Dono lines wahi method call karti hain. `println` `id` aur `name` nahi jaanta. Woh object se text maangta hai. Bina is method ke line mein `@` aur hex hota hai jo har run badalta hai. Method isliye hai.
+Dono lines ek hi output deti hain kyunki `println(card)` private fields khud nahi padhta, balki andar se `card.toString()` call karta hai.
 
-Do cards, ek id. Chaar lines guess karo.
+Ab same `id` wale do cards aur ek alag `id` wale card par `==`, `equals`, aur `hashCode` ka farak dekho.
 
 ```java CardSame.java run
 public class CardSame {
@@ -134,9 +132,11 @@ false
 true
 ```
 
-`a` aur `b` do objects hain, isliye `==` false hai. Ids milti hain, isliye `equals` true hai aur hash codes milte hain. `c` `L19` hai, isliye `equals` false hai. `instanceof` cast se pehle non-card ko mana karta hai. Cards ke set ka fix yeh jodi hai, `==` nahi.
+`a` aur `b` heap memory mein do alag objects hain, isliye `a == b` `false` aaya. Lekin dono ki `id` `"L18"` hai, isliye `a.equals(b)` `true` hai aur dono ke `hashCode()` bhi barabar hain, jabki `c` (`"L19"`) ke liye `equals` `false` deta hai.
 
-Khud try karo. `println` us `Card` par hai jiska `toString` sirf id return karta hai, aur id `L18` hai. Line kya hai?
+### Khud try karo
+
+`println` us `Card` par hai jiska `toString` sirf id return karta hai, aur id `L18` hai. Line kya hai?
 
 :::answer
 L18. println toString call karta hai. Woh fields ko khud se print nahi karta. Agar toString id return kare, line id hai. Jab aap method likh do, default toString use nahi hota.
@@ -144,22 +144,22 @@ L18. println toString call karta hai. Woh fields ko khud se print nahi karta. Ag
 
 ## Common mistakes
 
-- Object print karke field names ki ummeed. `toString` milta hai, ya default identity text.
-- Do cards same member hain ya nahi, yeh `==` se poochna.
-- `equals` likh kar `hashCode` bhoolna.
-- `equals` ke andar ids par `==`.
-- Card map key banne ke baad id badalna.
-- Bina `instanceof` cast, jo throw karta hai jab doosra object card na ho.
+- Bina `toString` override kiye object print karna aur readable fields ki ummeed rakhna.
+- Do alag `Card` objects same member hain ya nahi, yeh check karne ke liye `==` laga dena.
+- `equals` override karna par `hashCode` bhool jaana, jisse `HashSet` aur `HashMap` toot jaate hain.
+- `equals` ke andar `String` fields ko `.equals()` ke bajaye `==` se compare karna.
+- Object ko `HashSet` ya `HashMap` mein daalne ke baad `hashCode()` mein use hone wale field ko badal dena.
+- `equals` mein `instanceof Card` check kiye bina seedha cast kar dena.
 
 ## Summary
 
-- **Parent.** Har class `Object` hai, chahe `extends` na ho.
-- **Text.** `toString` wahi hai jo `println` print karta hai. Likho, warna identity token milta hai.
-- **Value.** `equals` member check hai. Woh `Object` leta hai aur `instanceof` se shuru hota hai.
-- **Bucket.** `equals` true ho to `hashCode` milna chahiye. Wahi fields use karo.
-- **Identity.** `==` ab bhi "yahi object" hai, "yahi id" nahi.
+- Java mein har class apne aap `Object` extend karti hai, jisse default `toString`, `equals`, aur `hashCode` milte hain.
+- `println(obj)` andar se `obj.toString()` call karta hai, isliye `toString` override karne se `@hex` ke bajaye kaam ka text milta hai.
+- Memory address ke bajaye logical value compare karne ke liye `equals(Object)` ko `instanceof` check ke saath override karo.
+- Jab bhi `a.equals(b)` `true` ho, `a.hashCode()` aur `b.hashCode()` ko same fields use karke wahi `int` return karna chahiye.
+- `==` ko sirf yeh check karne ke liye rakho ki kya do references memory mein ek hi object ki taraf ishara kar rahe hain.
 
-Aage card khud sort ho sakta hai. Woh `compareTo` hai. Doosra order, jaise marks se, `Comparator` hai jo class ko nahi badalta.
+Aage ek card khud sort ho sakta hai—woh `compareTo` hai. Aur agar marks jaise kisi doosre order se sort karna ho, to `Comparator` bina class badle woh kaam karta hai.
 
 ## Practice
 

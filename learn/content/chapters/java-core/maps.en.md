@@ -9,22 +9,23 @@ template: concept
 
 ## Why it matters
 
-Scanning a `List` to find `"ORD-102"` takes O(n) time. A `Map` jumps straight to the value by key in O(1) average time, and updating `"ORD-102"` overwrites the old value instead of creating duplicates.
+Imagine you have 50,000 orders in a `List` and you need the status of `"ORD-102"`. With a list, you have no choice except to walk through items one by one until you hit `"ORD-102"`, which takes O(n) time. Worse, if `"ORD-102"` gets updated and you `add` it again, your list now holds two conflicting records for the same order.
 
-Where you'll see this in a real job: caching user sessions (`userId -> Session`), storing per-endpoint rate limits, or mapping status codes to handlers.
+A `Map` solves both problems at once. Instead of searching by position, you look up directly by key in O(1) average time, and putting `"ORD-102"` a second time cleanly replaces the old value instead of creating a duplicate.
 
 ## Definition
 
-A **`Map<K, V>`** stores unique keys mapped to values.
-- `put(key, value)` inserts a pair—or **replaces** the old value if `key` already exists.
-- `get(key)` returns the value in O(1) average time, or `null` if missing.
-- `size()` counts **unique keys**, not total `put` calls.
+A **`Map<K, V>`** is a collection of key-value pairs where every key is unique. Think of it like a dictionary or an index: you hand it a key, and it hands back the associated value.
+
+Calling `put(key, value)` inserts a new pair if the key is absent, or overwrites the existing value if the key is already there. Calling `get(key)` returns the value in O(1) average time, or `null` if the key is missing. Because keys cannot repeat, `size()` counts unique keys, not how many times you called `put`.
 
 ## How it works
 
-### 1. Safe Reads & Updates
+### Safe reads and why unboxing `null` crashes
 
-Calling `get("missing")` returns `null`. If you unbox that `null` into a primitive `int`, Java throws a `NullPointerException`. Use `getOrDefault` or `containsKey`:
+When a key is missing, `get("ORD-999")` quietly returns `null`. That looks harmless until the value type is `Integer` and you assign the result to a primitive `int`—Java tries to unbox `null` into an `int` and immediately throws a `NullPointerException`.
+
+To avoid that trap, use `getOrDefault` when you want a fallback value, and `containsKey` when you need to know whether a key exists at all (even if its stored value happens to be `null`).
 
 ```text
 Map<String, Integer> retries = new HashMap<>();
@@ -35,12 +36,13 @@ int count = retries.getOrDefault("ORD-999", 0); // safe: returns 0
 boolean exists = retries.containsKey("ORD-999"); // distinguishes missing vs stored null
 ```
 
-### 2. How `HashMap` Works Under the Hood
+### Tracing `HashMap` in memory: buckets, collisions, and trees
 
-- **Buckets:** Internally, `HashMap` keeps an array of buckets. `key.hashCode()` picks which bucket index to look in.
-- **Collisions & Trees:** If two different keys land in the same bucket (a **collision**), `HashMap` stores them in a linked list and uses `equals()` to find the exact key. In Java 8+, if a bucket's chain grows past 8 entries (and capacity >= 64), it converts into a **balanced red-black tree** so worst-case lookup drops from O(n) to O(log n).
-- **Load Factor (`0.75`):** When `size()` crosses `75%` of capacity, `HashMap` doubles the bucket array and **rehashes** all keys.
-- **Key Immutability:** Never mutate a key's fields after `put`—changing its `hashCode()` strands it in the wrong bucket.
+Let's trace what actually happens in memory when you call `map.put("ORD-101", "SHIPPED")`. Internally, `HashMap` keeps an array of slots called **buckets**. First, it calls `"ORD-101".hashCode()`, mixes the bits, and maps that integer to a bucket index—say `bucket[3]`. It drops the entry right there.
+
+Now suppose another key, `"ORD-205"`, also lands on `bucket[3]`. That is a **collision**. `HashMap` does not overwrite `"ORD-101"`; instead, it links `"ORD-205"` into a chain inside `bucket[3]` and uses `equals()` to tell the keys apart during lookup. In Java 8+, if a single bucket's chain grows past 8 entries (and the array capacity is at least 64), `HashMap` converts that linked list into a **balanced red-black tree** so worst-case lookup stays O(log n) instead of degrading to O(n).
+
+As the map fills up, collisions become more likely. That is why `HashMap` tracks a **load factor** of `0.75`: once `size()` crosses 75% of the bucket array's capacity, `HashMap` allocates a double-sized array and **rehashes** every existing key into its new bucket. One critical rule follows from this design: never mutate a key's fields after inserting it. If a key's `hashCode()` changes while it sits in the map, `get()` will compute the new hash, look in the wrong bucket, and miss the entry completely.
 
 :::diagram
 title: How HashMap finds a key
@@ -48,7 +50,7 @@ caption: hashCode() selects the bucket index, equals() matches the key inside a 
 lane: key "ORD-101" | hashCode() -> bucket[3] | equals() match | value "SHIPPED"
 :::
 
-### 3. Choosing the Right `Map`
+### `HashMap`, `LinkedHashMap`, `TreeMap`, and `ConcurrentHashMap`
 
 | | HashMap | LinkedHashMap | TreeMap | ConcurrentHashMap |
 | --- | --- | --- | --- | --- |
@@ -58,7 +60,7 @@ lane: key "ORD-101" | hashCode() -> bucket[3] | equals() match | value "SHIPPED"
 | Lookup | O(1) average | O(1) average | O(log n) | O(1) average |
 | Common pitfall | Relying on iteration order | Extra memory for links | Unsortable key type | Using `Hashtable` instead |
 
-Which one should you pick? Use `HashMap` by default, `LinkedHashMap` when insertion order matters (e.g., LRU caches), `TreeMap` when you need sorted keys or range queries, and `ConcurrentHashMap` when multiple threads read/write concurrently.
+Reach for `HashMap` as your everyday default when you just need fast lookup. If you need to iterate in the exact order keys were inserted (like an LRU cache), use `LinkedHashMap`. If you need keys sorted or want range queries, `TreeMap` keeps them ordered at O(log n) cost. And whenever multiple threads read and write the same map, use `ConcurrentHashMap` instead of legacy `Hashtable`.
 
 ## Example
 
@@ -90,7 +92,7 @@ SHIPPED
 NOT_FOUND
 ```
 
-- `"ORD-101"` was updated in place, so `size()` stayed `2`.
+`"ORD-101"` was updated in place, so `size()` stayed `2`, and `getOrDefault` kept `"ORD-999"` from returning `null`.
 
 Next, compare `LinkedHashMap` (insertion order) and `TreeMap` (sorted keys).
 
@@ -120,7 +122,7 @@ public class MapOrder {
 {bus=2000, lab=500}
 ```
 
-- `LinkedHashMap` kept `{lab=500, bus=2000}` in insertion order, while `TreeMap` sorted keys alphabetically (`bus` before `lab`).
+`LinkedHashMap` preserved `{lab=500, bus=2000}` in the order we inserted them, while `TreeMap` sorted the keys alphabetically (`bus` before `lab`).
 
 ### Try it yourself
 
@@ -132,18 +134,18 @@ Use `statusMap.containsKey("ORD-103")`. It returns `true` when `"ORD-103"` is st
 
 ## Common mistakes
 
-- **Unboxing `get(missingKey)`:** Assigning a `null` `Integer` to a primitive `int` throws `NullPointerException`. Use `getOrDefault`.
-- **Expecting order from `HashMap`:** `HashMap` iteration order is not guaranteed; use `LinkedHashMap` or `TreeMap` when order matters.
-- **Mutating a key after `put`:** Changing fields used in `hashCode()`/`equals()` makes the key unreachable.
-- **Using `Hashtable`:** It locks the entire map on every call. Use `HashMap` for single-threaded code and `ConcurrentHashMap` for multi-threaded code.
+- Assigning `get(missingKey)` to a primitive `int` or `long`, which throws `NullPointerException` when `get` returns `null`; use `getOrDefault` instead.
+- Assuming `HashMap` remembers insertion order; use `LinkedHashMap` for insertion order or `TreeMap` for sorted keys.
+- Mutating a key object's fields after calling `put`, which shifts its `hashCode()` and strands the entry in the wrong bucket.
+- Reaching for `Hashtable` in multi-threaded code, which locks the entire map on every operation instead of using `ConcurrentHashMap`.
 
 ## Summary
 
-- `Map<K, V>` maps unique keys to values; `put` on an existing key overwrites the old value.
-- `HashMap` uses `hashCode()` to pick a bucket, `equals()` to resolve collisions, and treeifies chains > 8 in Java 8+.
-- Default load factor is `0.75` (resizes and rehashes when 75% full).
-- Pick `LinkedHashMap` for insertion order, `TreeMap` for sorted keys, and `ConcurrentHashMap` for concurrency.
-- Keep map keys immutable after insertion so their `hashCode()` never shifts to a different bucket.
+- `Map<K, V>` stores unique keys mapped to values, and calling `put` on an existing key replaces its old value.
+- `HashMap` uses `hashCode()` to locate a bucket, `equals()` to resolve collisions, and converts chains longer than 8 into red-black trees in Java 8+.
+- When `size()` crosses the `0.75` load factor, `HashMap` doubles its bucket array and rehashes all entries.
+- Choose `HashMap` for speed, `LinkedHashMap` for insertion order, `TreeMap` for sorted keys, and `ConcurrentHashMap` for thread safety.
+- Keep map keys immutable after insertion so their `hashCode()` never points to a different bucket.
 
 Next, `Collections` gives you utility methods (`sort`, `reverse`, `unmodifiableList`) for working with lists and collections.
 

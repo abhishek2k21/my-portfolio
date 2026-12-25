@@ -9,31 +9,31 @@ template: concept
 
 ## Why it matters
 
-When you pass an object like a `Card` to `System.out.println` without writing `toString`, Java prints a useless identity string instead of readable data. Even if you implement `equals`, a `HashSet` or `HashMap` still breaks when `hashCode` does not use the same `id` field. Every class you write already inherits from `Object`, even when the file does not say `extends Object`. In interviews, you are expected to know how `toString`, `equals`, and `hashCode` work together, and why `==` stays reserved for checking whether two references point to the same object. Where you'll see this in a real job: a log line should read `L18 Meera`, not an unreadable memory token.
+Have you ever passed a custom object like `Card` to `System.out.println(card)` and seen `Card@5e91993f` instead of the card's actual data? Or overridden `equals` on `Card`, dropped two identical cards into a `HashSet`, and watched the set stubbornly keep both?
+
+That happens because every class you write in Java silently inherits from `java.lang.Object`. Until you override `toString`, `equals`, and `hashCode`, Java falls back to `Object`'s defaults—which only care about memory identity, not your fields.
 
 ## Definition
 
-`Object` is the parent of every class in Java. `toString` returns the object's text representation, which `println` prints. `equals` checks whether two objects represent the same value, while `hashCode` returns the integer a hash-based collection uses to pick a bucket. A bucket is the slot in an internal array where the set or map stores the object.
+**`Object`** is the root parent class of every class in Java. Even if your class declaration has no `extends` keyword, the compiler treats it as extending `Object`.
 
-Tiny example: on a `Card` that overrides `toString`, `println` prints `L18 Meera`.
+Three methods on `Object` show up in almost every Java codebase: `toString()` returns the text representation that `println` prints, `equals(Object)` checks whether two objects represent the same logical value, and `hashCode()` returns the integer that hash-based collections (`HashSet`, `HashMap`) use to pick a bucket in their internal array.
 
 ## How it works
 
-### You already extend Object
+### Every class already extends `Object`
 
-Any class without an explicit `extends` clause automatically extends `Object`, which is why `equals`, `hashCode`, and `toString` exist even when you have not written them. The default `toString` from `Object` returns the class name, `@`, and a hex number that changes on every run, so you should never assert it in a test. The default `equals` simply runs `==`. Because two `new Card("L18")` calls create two distinct objects in memory, the default `equals` returns `false` even when their ids match. The sets chapter showed how overriding these fixes duplicates; this chapter explains the methods themselves.
+Because every class implicitly extends `Object`, methods like `toString()`, `equals()`, and `hashCode()` already exist on your `Card` class before you write a single line of them. `Object`'s default `toString()` returns the class name, `@`, and an unsigned hex identity hash that can change on every run—never assert that output in a test.
 
-Calling `println(card)` invokes `card.toString()` under the hood and prints whatever text it returns. When your `toString` returns `id + " " + name`, both `println(card)` and `println(card.toString())` output `L18 Meera`.
+Similarly, `Object`'s default `equals()` simply runs `==`. When you create two separate `new Card("L18")` objects in memory, `==` is `false`, so the default `equals()` returns `false` even though both cards share the same `id`. When you call `System.out.println(card)`, Java calls `card.toString()` under the hood; overriding `toString()` to return `id + " " + name` makes both `println(card)` and `println(card.toString())` print `L18 Meera`.
 
-### equals and hashCode
+### Tracing `equals` and `hashCode` together
 
-`equals` must accept `Object`, not `Card`, because the caller might pass any type—even a `String`. Your first check should be `instanceof Card`, returning `false` immediately if it fails. After that, cast to `Card` and compare the `id` fields using `String.equals`. Never use `==` on strings inside `equals`, because `new String("L18")` is a separate object even when the characters match.
+First, look at the method signature: `equals` must accept `Object other`, not `Card other`. If you write `equals(Card other)`, you have overloaded the method instead of overriding `Object.equals(Object)`, and `HashSet` or `ArrayList.contains` will ignore yours and call the parent `==` version. Inside `equals(Object other)`, check `if (!(other instanceof Card)) return false;` first so a stray `String` or `null` never causes a `ClassCastException`, then cast to `Card` and compare `id` with `String.equals` (never `==`).
 
-Whenever `a.equals(b)` is `true`, `a.hashCode()` and `b.hashCode()` must return the same `int`. Earlier, leaving `hashCode` at its default identity implementation caused a `HashSet` to keep both cards (size 2) because they landed in different buckets. Returning `id.hashCode()` ensures equal cards land in the same bucket so the set can call `equals` and detect the duplicate. The reverse is not required: two unequal objects can share a hash code, which is called a collision, and the set resolves it by calling `equals` on the items in that bucket.
+Now trace what happens when `Card` goes into a `HashSet` or acts as a `HashMap` key. The collection first calls `hashCode()` to pick a bucket index, and *only* calls `equals()` on objects sitting in that same bucket. That is the **equals-hashCode contract**: whenever `a.equals(b)` is `true`, `a.hashCode()` and `b.hashCode()` must return the exact same `int`. If you override `equals` without overriding `hashCode`, two equal `Card("L18")` objects inherit different identity hash codes, land in different buckets, and `HashSet` keeps both! Returning `id.hashCode()` puts equal cards in the same bucket so `equals` can catch the duplicate. The reverse is not required: two unequal cards can produce the same hash code (a collision), and the bucket simply calls `equals` to tell them apart.
 
-Never mutate the `id` after placing a card into a `HashSet` or using it as a `HashMap` key, because the bucket was chosen using the old hash. Making the `id` field `final` prevents that bug.
-
-Meanwhile, `==` still answers a different question: "do these two variables point to the exact same object in memory?" On two `new` calls, `a == b` is `false`, while `a.equals(b)` is `true` when the ids match. Use `equals` to check if two cards belong to the same member, and `==` only when you care about the exact same object instance.
+Also, never mutate `id` after putting a card into a `HashSet` or `HashMap`—the bucket was picked using the old hash, so changing `id` strands the object. Making `id` `final` prevents that bug at compile time. Meanwhile, `==` remains strictly for reference identity: asking whether two variables point to the exact same object in heap memory.
 
 | | == | equals | hashCode |
 | --- | --- | --- | --- |
@@ -43,13 +43,11 @@ Meanwhile, `==` still answers a different question: "do these two variables poin
 | Performance or memory | One reference check | Walks the fields you chose | One int |
 | Common pitfall | Treating it as "same id" | Forgetting instanceof | Leaving the default when equals changed |
 
-Which one should you pick? The value check is `equals`. Hash collections also need a matching `hashCode`. `==` is only identity. Identity means the same one object in memory.
-
-`getClass()` returns the class object. That is how you ask for the runtime type. This chapter's program does not need it. `equals` uses `instanceof`, because a subclass can equal the parent when you accept that. `getClass() != other.getClass()` refuses subclasses. Keep `instanceof` until you have a reason to be that strict.
+Keep `==` for identity checks, `equals` for logical equality, and pair every `equals` override with a matching `hashCode` using the exact same fields. You will also see `getClass()` on `Object` for checking exact runtime types; in `equals`, `instanceof` is usually preferred because it allows subclasses to participate in equality unless you specifically want to forbid them.
 
 ## Example
 
-The print uses your text. Guess both lines.
+First, override `toString` on `Card` and see how `println` uses it automatically.
 
 ```java CardPrint.java run
 public class CardPrint {
@@ -83,9 +81,9 @@ L18 Meera
 L18 Meera
 ```
 
-Both lines call the same method. `println` does not know `id` and `name`. It asks the object for text. Without this method the line has `@` and a hex number that changes every run. That is why the method exists.
+Both lines produce the exact same output because `println(card)` delegates to `card.toString()` under the hood instead of reading private fields directly.
 
-Two cards, one id. Guess the four lines.
+Next, compare `==`, `equals`, and `hashCode` across two cards with the same `id` and one with a different `id`.
 
 ```java CardSame.java run
 public class CardSame {
@@ -134,9 +132,11 @@ false
 true
 ```
 
-`a` and `b` are two objects, so `==` is false. The ids match, so `equals` is true and the hash codes match. `c` is `L19`, so `equals` is false. `instanceof` refuses a non-card before the cast. The fix for a set of cards is this pair, not `==`.
+`a` and `b` are two distinct objects in heap memory, so `a == b` is `false`. Because both share `"L18"`, `a.equals(b)` is `true` and their `hashCode()` values match as well, while `c` (`"L19"`) returns `false`.
 
-Try it yourself. `println` is on a `Card` whose `toString` returns only the id, and the id is `L18`. What is the line?
+### Try it yourself
+
+`println` is on a `Card` whose `toString` returns only the id, and the id is `L18`. What is the line?
 
 :::answer
 L18. println calls toString. It does not print the fields by itself. When toString returns the id, the line is the id. Once you write the method, the default toString is not used.
@@ -144,20 +144,20 @@ L18. println calls toString. It does not print the fields by itself. When toStri
 
 ## Common mistakes
 
-- Printing an object and expecting field names. You get `toString`, or the default identity text.
-- Asking `==` whether two cards are the same member.
-- Writing `equals` and forgetting `hashCode`.
-- Using `==` on the ids inside `equals`.
-- Changing the id after the card becomes a map key.
-- A cast with no `instanceof`, which throws when the other object is not a card.
+- Printing a custom object and expecting readable fields without overriding `toString`.
+- Using `==` to check whether two separate `Card` instances represent the same member.
+- Overriding `equals` without overriding `hashCode`, which breaks `HashSet` and `HashMap` lookups.
+- Comparing `String` fields with `==` instead of `.equals()` inside your `equals` method.
+- Mutating a field used by `hashCode()` after inserting the object into a `HashSet` or `HashMap`.
+- Casting `other` to `Card` inside `equals` without checking `instanceof Card` first.
 
 ## Summary
 
-- **Parent.** Every class is an `Object`, even with no `extends`.
-- **Text.** `toString` is what `println` prints. Write it, or you get an identity token.
-- **Value.** `equals` is the member check. It takes `Object` and starts with `instanceof`.
-- **Bucket.** When `equals` is true, `hashCode` must match. Use the same fields.
-- **Identity.** `==` is still "this object", not "this id".
+- Every class in Java implicitly extends `Object`, inheriting default `toString`, `equals`, and `hashCode` methods.
+- `println(obj)` calls `obj.toString()`, so overriding `toString` replaces the unreadable `@hex` default with useful text.
+- Override `equals(Object)`—starting with `instanceof`—to compare logical values instead of memory addresses.
+- Whenever `a.equals(b)` is `true`, `a.hashCode()` and `b.hashCode()` must return the same `int` using the same fields.
+- Keep `==` strictly for checking whether two references point to the exact same object in memory.
 
 Next, a card can sort itself. That is `compareTo`. Another order, such as by marks, is a `Comparator` that does not change the class.
 
