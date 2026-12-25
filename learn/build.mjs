@@ -1028,6 +1028,7 @@ const DIAGRAM_CHAPTERS = new Set([
   "dsa/linked-list", "dsa/stack", "dsa/queue-deque", "dsa/trees", "dsa/bst",
   "dsa/heap-priority-queue", "dsa/graphs-bfs-dfs", "dsa/shortest-path", "dsa/tries",
   "java-core/jdk-jre-jvm", "java-core/variables", "java-core/arrays",
+  "java-core/maps", "java-core/jvm-memory", "java-core/multithreading", "java-core/concurrency",
   "sql/indexes", "sql/transactions-acid", "sql/redis",
   "nosql-kafka/redis-types", "nosql-kafka/redis-patterns",
   "nosql-kafka/kafka-topics", "nosql-kafka/kafka-partitions",
