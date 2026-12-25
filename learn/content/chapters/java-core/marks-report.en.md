@@ -9,43 +9,39 @@ template: concept
 
 ## Why it matters
 
-Until now each program did one job. A report card does all of them in one file. The program reads numbers. It stores them. It walks them. It chooses words from the numbers. If you cannot put those pieces in one `main`, you do not yet have a full program. You only have a pile of separate examples. Interviewers often ask for this shape on a whiteboard. Read N values. Print a summary. Do not reach for a list this chapter does not use. This chapter is that program. It uses what you learned in chapters 5 through 10. Nothing later belongs here. Where you'll see this in a real job: a small report that takes numbers in and prints one summary.
+Up until now, every program we wrote did just one small job—read a number, run a loop, or print an array. Real programs never work in isolation like that. A report card has to take input, store it, walk through it to compute a summary, make decisions from those numbers, and format the final output—all in one clean flow.
+
+Interviewers love asking for this exact shape on a whiteboard: "Read N values, compute stats, and print a summary." And notice we are deliberately sticking to arrays, loops, conditionals, and casting here—nothing from later chapters—so you build the muscle of combining fundamentals before reaching for shortcuts.
 
 ## Definition
 
-This is one complete program. It uses several ideas you already know. The steps stay in an order a reader can follow. The English term is a small project. The marks report reads five integers into an array. It then prints a total. It prints an average. It prints the highest mark. It prints the lowest mark. It prints one grade for the average. It prints pass or fail for each subject.
+This project is a complete, end-to-end console program that reads five integer marks into an `int[]` array and prints a full report: the total, the decimal average, the highest mark, the lowest mark, an overall letter grade based on the average, and a `pass` or `fail` verdict for each individual subject.
 
-Tiny example: five marks `78 64 91 55 83` produce a total of 371 and an average of 74.2.
+For example, given the five marks `78 64 91 55 83`, the program computes a total of `371`, an average of `74.2`, a highest mark of `91`, a lowest mark of `55`, a grade of `C`, and prints `pass` five times.
 
 ## How it works
 
-Build it in steps. Do not write the whole file in one breath.
+### Breaking the problem into clear passes
 
-First, read five integers. `Scanner` and `nextInt` are already yours. The array length is 5. You choose that length before the loop. An array does not grow. That is why the length is fixed first. The loop index starts at 0. It runs while it is less than `marks.length`.
+Never try to write a multi-step program in one breath. Think of it as four small passes over the data:
 
-Second, walk the array once for the summary numbers. Start `total` at 0. Start `highest` and `lowest` at `marks[0]`. Do not start them at 0. A lowest that starts at 0 is wrong when every mark is above 0. A highest that starts at 0 is wrong when every mark is negative. You have not been asked for negative marks here. The start value is still the first slot. That is the habit.
+1. **Read the input:** Create `new int[5]` up front because an array's size is fixed at creation, then fill indexes `0` through `4` using `Scanner.nextInt()`.
+2. **Walk once for total, highest, and lowest:** Start `total` at `0`, and start both `highest` and `lowest` at `marks[0]`. Why `marks[0]` instead of `0`? Imagine every mark is `55` or higher—if you started `lowest` at `0`, no mark would ever be smaller than `0`, so `lowest` would lie and stay `0`! Starting at `marks[0]` guarantees your extremes always come from actual data in the array.
+3. **Cast before dividing for the average:** Both `total` and `marks.length` are `int`. In Java, `371 / 5` performs integer division and silently throws away the `.2`, leaving `74`. Writing `(double) total / marks.length` converts `total` to a `double` *before* the division runs, so Java keeps `74.2`.
+4. **Grade the average, then check each subject:** The overall grade is an `if` / `else if` ladder checking from highest to lowest (`90`, `75`, `60`, `40`, `else`). Afterward, a second loop checks `marks[i] >= 40` for each subject independently.
 
-Third, the average. `total / marks.length` with two `int` values drops the fraction. You want 74.2, not 74. Cast the total: `(double) total / marks.length`. The cast happens before the division. A cast binds tightly. One `double` in the division makes the result a `double`. That cast was the variables chapter. Use it here on purpose.
-
-Fourth, the grade is an `if` / `else if` chain on the average. 90 and above is A. 75 and above is B. 60 and above is C. 40 and above is D. Anything lower is F. 74.2 is not yet 75. The grade is C. Order matters. A wide test first would swallow the higher grades. The pass mark is 40. The line is a plain comparison, so it stays easy to read. Each subject is its own line. The grade of the average is not the same question as pass on one subject.
-
-Fifth, a second loop prints pass or fail for each subject.
-
-### Grade bands
+### How the grade ladder filters scores
 
 | | A | B | C | D | F |
 | --- | --- | --- | --- | --- | --- |
-| What it is | The top band | Strong | Comfortable pass | Bare pass | Below the line |
-| Syntax | `average >= 90` | `average >= 75` | `average >= 60` | `average >= 40` | the final `else` |
-| When to use | After the higher tests have failed | Same | Same | Same | When nothing above matched |
-| Performance or memory | One comparison | One comparison | One comparison | One comparison | No extra test |
-| Common pitfall | Putting it after a lower test | Using `>` and losing 75.0 | Calling 74.2 a B | Treating D as a fail | Forgetting the else |
+| Meaning | Top band | Strong | Comfortable pass | Bare pass | Below passing |
+| Condition | `average >= 90` | `average >= 75` | `average >= 60` | `average >= 40` | final `else` |
+| Order rule | Must come first | After A | After B | After C | Always last |
+| Common pitfall | Putting it after a lower test | Using `>` and missing `75.0` | Expecting `74.2` to be B | Treating D as fail | Forgetting the final `else` |
 
-Which one should you pick? You do not pick a band in the source. You write the tests from high to low. The average falls into one of them. For 74.2 the C test is the first one that is true.
+Notice why the order matters: if you tested `average >= 60` at the top, a score of `95` would match `>= 60` first and print `C` instead of `A`. Testing from `90` down ensures `74.2` fails `90` and `75`, then stops cleanly at `60` (`C`).
 
-A later tool could shorten this file. Leave that tool out. No list class. No stream. No string method. The next chapters name those tools. This file should still make sense if you have only read up to arrays.
-
-Integer division drops the fraction. The cast keeps it. This is the step before the full report.
+Before running the full report, verify the integer-division trap on its own:
 
 ```java AverageCast.java run
 public class AverageCast {
@@ -68,7 +64,7 @@ public class AverageCast {
 
 ## Example
 
-Guess the lines for `78 64 91 55 83` before you scroll. Total, average, highest, lowest, grade, then five pass or fail lines.
+Trace what `MarksReport` prints for the input `78 64 91 55 83` before looking at the output.
 
 ```java MarksReport.java run stdin:78|64|91|55|83
 import java.util.Scanner;
@@ -135,75 +131,75 @@ pass
 pass
 ```
 
-Line by line. The array has five slots. The first loop fills them from the keyboard. The second loop adds every mark. It also tracks the extremes. Index 0 is included. That is why the `for` that updates the extremes can start at 0. The average casts `total`. 371 divided by 5 keeps the `.2`. The grade chain stops at C. The last loop never prints fail. 55 is still at least 40.
+Let's walk through what happened in memory. The first `for` loop fills slots `0` through `4` of `marks` from `Scanner`. The second loop visits each slot once: `total` accumulates `78 + 64 + 91 + 55 + 83 = 371`, `highest` climbs to `91`, and `lowest` drops to `55`. Next, `(double) total / marks.length` produces `74.2`, which lands in the `average >= 60` branch (`C`). Finally, the third loop checks each subject against `40`—since even the lowest mark (`55`) is at least `40`, all five subjects print `pass`.
 
 ### Try it yourself
 
-Change the pass line so a mark of 39 prints fail. Say what the average shows if you delete `(double)`.
+What would a mark of `39` print in the last loop, and what would `average` print if you deleted `(double)`?
 
 :::answer
-A mark below 40 already prints fail with the code above. 39 would print fail. Without the cast, `total / marks.length` is integer division. 371 / 5 prints 74, not 74.2. The grade would still be C. You would have lost the fraction on purpose.
+A mark of `39` is less than `40`, so it already prints `fail`. If you delete `(double)`, `total / marks.length` becomes integer division: `371 / 5` prints `74` instead of `74.2`, though the grade would still happen to be `C`.
 :::
 
 ## Common mistakes
 
-- Starting `highest` at 0. If a later rule allows a mark of 0 only, that start can be fine. The first slot is the honest start.
-- Dividing two ints and expecting 74.2. The cast has to touch the total before the division.
-- Testing `average >= 60` before `average >= 90`. A score of 95 would print C.
-- Reading six numbers into a length-5 array. The sixth `nextInt` is never stored. A longer loop throws when the program runs.
+- Initializing `lowest` (or `highest`) to `0` instead of `marks[0]`, which breaks whenever all marks are positive (for `lowest`) or negative (for `highest`).
+- Dividing `total / marks.length` without casting `total` to `double` first, or casting *after* the division like `(double) (total / marks.length)`, which is too late because the decimal is already lost.
+- Writing the grade `if` / `else if` checks from lowest to highest (`>= 40` first), which causes high scores like `95` to stop at `D` instead of reaching `A`.
+- Using `i <= marks.length` in a loop, which tries to access `marks[5]` and crashes with `ArrayIndexOutOfBoundsException`.
 
 ## Summary
 
-- **One file.** The report uses input, an array, loops, a cast, and `if` / `else if` together.
-- **Read.** Five `nextInt` calls fill `marks` from index 0.
-- **Summary walk.** Total starts at 0. Highest and lowest start at `marks[0]`.
-- **Average.** `(double) total / marks.length` keeps the fraction. Two ints do not.
-- **Two questions.** The grade is about the average. Pass or fail is about each subject.
+- Combining `Scanner`, an `int[]` array, loops, type casting, and `if` / `else if` chains lets you build a complete report in a single `main` method.
+- Always initialize `highest` and `lowest` to `marks[0]` so your extremes reflect real array elements rather than an arbitrary `0`.
+- Cast `total` with `(double) total / marks.length` before dividing so Java preserves the fractional part of the average.
+- Order `if` / `else if` grade thresholds from highest (`90`) down to lowest (`40`) so higher grades are never swallowed by wider conditions.
+- Keep the overall grade (based on `average`) and per-subject `pass` / `fail` checks (based on each `marks[i]`) as two separate questions.
 
-The next chapter is Strings, and it is about text. You do not need to put this report inside a class yet.
+Next up is **Strings**, where we move from numbers to text and uncover why `==` betrays you on string comparisons.
 
 ## Practice
 
-1. The marks are `10 20 30 40 50`. What are the total, the average with the cast, and the grade?
+1. Given the marks `10 20 30 40 50`, trace the total, the cast average, the grade, and the five pass/fail lines.
 
 :::answer
-The total is 150. The average is 30.0. 30 is below 40, so the grade is F. The first three subjects print fail. The last two print pass. Do the addition before you trust the grade.
+The total is `150`, and `(double) 150 / 5` gives `30.0`. Since `30.0 < 40`, the grade is `F`. In the per-subject loop, `10`, `20`, and `30` print `fail`, while `40` and `50` print `pass`.
 :::
 
-2. Add a sixth subject. Do not change the array length only in your head. What has to change in the program, and what must you not do?
+2. Suppose you want to add a sixth subject. What must change in the code, and what trap should you avoid?
 
 :::answer
-Change `new int[5]` to `new int[6]` and type six numbers. The loops already use `marks.length`, so they follow the new length. Do not write `marks[5] = ...` on a length-5 array. That index does not exist. A growing list is the Lists chapter. This fix is a new length.
+Change `new int[5]` to `new int[6]` and provide six input numbers. Because all three loops use `marks.length`, they automatically adapt to `6`. Never try to write `marks[5] = ...` on a length-5 array—that slot does not exist and will throw `ArrayIndexOutOfBoundsException`.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why cast the total before dividing?
+Why must you cast total to double before dividing?
 ---
-Both `total` and `marks.length` are `int`. `int` division drops the fraction, so 371 / 5 is 74. `(double) total` makes the left side a `double`, and the division keeps 74.2. Casting the result after the division is too late. The fraction is already gone.
+Both `total` and `marks.length` are `int`, so `total / marks.length` performs integer division and truncates `371 / 5` to `74`. Casting `(double) total` promotes the numerator first, forcing floating-point division to yield `74.2`. Casting after division is too late because the fraction is already discarded.
 :::
 
 :::qa
-Why do highest and lowest start at marks[0]?
+Why do highest and lowest start at marks[0] instead of 0?
 ---
-The first real mark is a legal extreme. Starting at 0 makes the lowest stay 0 when every mark is larger, which is a lie. The loop can then begin at index 1. It can also include index 0 and compare a value with itself once. Either way, do not invent a number that is not in the array.
+`marks[0]` is a guaranteed real value from the dataset. If you start `lowest` at `0` and all marks are between `55` and `91`, `lowest` wrongly stays `0` because no mark is less than `0`. Starting at `marks[0]` avoids inventing numbers outside the array.
 :::
 
 :::qa
-What is the difference between the grade and the per-subject line?
+What is the difference between the overall grade and the per-subject pass/fail check?
 ---
-The grade looks at the average and prints one letter. The last loop looks at each slot and prints pass or fail. A student can have grade C and still have every subject at or above 40, as in the sample. One low subject can fail on its own line while the average still clears D. They are two walks and two questions.
+The grade evaluates one summary number (`average`) using a multi-branch `if` / `else if` chain. The per-subject loop evaluates each individual element `marks[i] >= 40`. A student can pass every subject and still get a `C` average, or fail one subject while keeping a passing average.
 :::
 
 :::qa
-Why is the length written as 5 instead of read from the user?
+Why is the array size hardcoded to 5 instead of read from the user?
 ---
-The problem says five subjects. A fixed length matches a fixed row. Reading a count first is legal, and the arrays chapter did that. Here the count is part of the spec, so the array is created with 5. The loops still use `length`, so a later edit of that one number updates every walk.
+The specification asks for five subjects, so a fixed `new int[5]` fits cleanly. Because every loop uses `marks.length` instead of the magic number `5`, changing the size later requires editing only that single declaration.
 :::
 
 :::qa
-Which earlier chapters does this file depend on?
+Which foundational concepts does this project tie together?
 ---
-Variables for the slots and the cast. Operators for `+` and the comparisons. Input for `Scanner`. Conditionals for the grade and the pass test. Loops for the walks. Arrays for the row and the index. Nothing from a later chapter. If a line needs a tool you have not met, it does not belong in this file.
+It combines variables and casting (`(double) total`), `Scanner` input, `int[]` array allocation and indexing, `for` loops for accumulation and filtering, and `if` / `else if` branching—everything covered in Chapters 5 through 10.
 :::

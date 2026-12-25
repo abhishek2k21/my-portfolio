@@ -9,23 +9,27 @@ template: concept
 
 ## Why it matters
 
-Do orders ya students ek hi local variables share nahi kar sakte—doosra assignment pehle ko overwrite kar deta hai. **Class** ek blueprint deta hai taaki `new` se bana har **object** apni alag state rakh sake.
+Maan lo aapko apne program mein do students—Meera aur Rahul—ka naam aur marks track karne hain. Agar aap sirf local variables `name` aur `marks` use karoge, to aap dono ko ek saath nahi rakh sakte jab tak `name1`, `marks1`, `name2`, `marks2` na banao. Aur 50 students ya 10 attributes wale `Order` par yeh tareeka poori tarah toot jaata hai.
 
-Asli job mein yeh yahan dikhega: domain entities (`Order`, `User`, `Payment`) model karna jahan har request alag object instances banati ya load karti hai.
+**Class** iska solution deti hai: aap `Student` ka ek blueprint design karte ho, aur phir `new` se jitne chaho utne independent **objects** bana lete ho. Ek baar aap yeh samajh lo ki stack par kya rehta hai (reference variable) aur heap par kya banta hai (object ki fields), to aliasing bugs aur `NullPointerException` dono bilkul clear ho jaate hain.
 
 ## Definition
 
-**Class** ek blueprint hai jo fields (data) aur methods (behavior) declare karta hai; **object** `new` se bana ek real instance hai.
-- Har `new Student()` memory mein apni alag fields allocate karta hai.
-- Unassigned fields type defaults se shuru hoti hain (`0` numbers ke liye, `false` `boolean` ke liye, `null` objects ke liye).
+**Class** ek blueprint hai jo **fields** (object ka data) aur **methods** (object ke actions) declare karta hai. **Object** us class ka ek real instance hai jo `new` ke zariye heap memory mein banta hai.
+
+Har baar jab `new Student()` chalta hai, Java memory mein ek naya block allocate karta hai jisme us object ki apni alag fields hoti hain—aur jo field aap assign nahi karte, woh Java ke type default (`0` numbers ke liye, `false` `boolean` ke liye, `null` `String` jaise references ke liye) se shuru hoti hai.
 
 ## How it works
 
-### 1. References vs Alag Objects (`new`)
+### Stack par references vs heap par objects
 
-`Student meera = new Student();` heap par ek object banata hai aur `meera` mein uska reference rakhta hai. `Student rahul = meera;` sirf **reference** copy karta hai jisse dono variables ek hi object ko point karte hain—jabki doosra `new Student()` ek naya independent object banata hai.
+Jab aap `Student meera = new Student();` likhte ho, to memory mein do cheezein hoti hain:
+1. `new Student()` **heap** par ek object banata hai jisme uski apni `name` (`null`) aur `marks` (`0`) slots hoti hain.
+2. `Student meera` **stack** par ek reference variable banata hai jisme us heap object ka memory address store hota hai.
 
-### 2. Fields vs Local Variables
+Ab dhyan se dekho agar aap `Student rahul = meera;` likho to kya hoga. Yahan `new` nahi chala, isliye **koi doosra object nahi bana**. Java ne bas `meera` ka address `rahul` mein copy kar diya—ab dono variables heap par ek hi `Student` ko point kar rahe hain! `rahul.marks` badloge to `meera.marks` bhi badal jayega. Ek alag student banane ke liye doosri baar `new Student()` chalana zaroori hai.
+
+### Fields vs local variables, aur `main` ko object kyun chahiye
 
 | | Field | Local Variable / Parameter |
 | --- | --- | --- |
@@ -34,11 +38,11 @@ Asli job mein yeh yahan dikhega: domain entities (`Order`, `User`, `Payment`) mo
 | Default value | `0`, `false`, ya `null` automatic | Koi nahi—padhne se pehle assign zaroori |
 | Common pitfall | Do `new` objects se fields share ki ummeed | Field naam shadow karna (`name = name;`) |
 
-Instance methods (jaise `meera.line()`) dot ke pehle wale object par chalte hain. Kyunki `main` `static` hai, uska apna koi object nahi hota—instance method call karne se pehle `new` se object banana padta hai.
+Instance methods jaise `meera.line()` hamesha dot ke pehle wale object par chalte hain—isi se `line()` ko pata chalta hai ki *kis* student ka `name` aur `marks` padhna hai. Kyunki `main` `static` hai, woh poori class ka hissa hai aur uska apna koi object nahi hota, isliye instance method call karne se pehle `new` se object banana padta hai. (Aur jab tak aap aage `this` nahi seekhte, parameters ka naam fields se alag rakho taaki `name = name;` jaisi galti na ho.)
 
 ## Example
 
-Pehle do independent `Student` objects banao aur ek ko update karo bina doosre ko badle.
+Pehle `new` se do independent `Student` objects banao aur dekho ki ek ko badalne par doosra unchanged rehta hai.
 
 ```java SeatCard.java run
 public class SeatCard {
@@ -73,9 +77,9 @@ Meera 90
 Rahul 71
 ```
 
-- `meera.marks = 90` karne par `rahul.marks` `71` hi rehta hai kyunki `new Student()` do baar chala.
+Kyunki `new Student()` do baar chala, `meera` aur `rahul` heap par do alag objects ko point karte hain. `meera.marks` ko `90` karne par `rahul.marks` `71` hi rehta hai.
 
-Ab naye allocate kiye object par default field values dekho.
+Ab dekho ki bina kuch assign kiye naye allocate hue object mein kya values rehti hain.
 
 ```java BlankCard.java run
 public class BlankCard {
@@ -106,7 +110,7 @@ null
 null 0
 ```
 
-- `marks` `0` aur `name` `null` se shuru hota hai; `null` concatenate hone par `"null"` banta hai, jabki `card.name.length()` `NullPointerException` dega.
+Dhyan do `card.marks` `0` se aur `card.name` `null` se shuru hota hai. `line()` mein `null` ko `" "` ke saath jodne par `"null 0"` string ban jaati hai, lekin agar aap `card.name.length()` call karo to `NullPointerException` aa jayega.
 
 Aakhir mein instance method (`rename`) se object ki field update karo.
 
@@ -140,39 +144,39 @@ class Student {
 Aman 0
 ```
 
-- `card.rename("Aman")` `card.name` mein `"Aman"` likhta hai, jabki `marks` `0` rehta hai.
+Jab `card.rename("Aman")` chalta hai, woh `card` ke `name` field mein `"Aman"` likh deta hai, jabki `card.marks` apne default `0` par hi rehta hai.
 
 ### Khud try karo
 
-Aap likhte ho `Student a = new Student(); a.name = "Meera"; Student b = a; b.name = "Rahul";` aur `a.name` print karte ho. Kya print hoga?
+Maan lo aap likhte ho `Student a = new Student(); a.name = "Meera"; Student b = a; b.name = "Rahul";` aur phir `a.name` print karte ho. Kya print hoga?
 
 :::answer
-`Rahul` print hoga. `b = a` ne naya object nahi banaya balki reference copy kiya, isliye `a` aur `b` ek hi `Student` ko point karte hain.
+`Rahul` print hoga. Kyunki `Student b = a;` ne `new Student()` chalane ke bajaye sirf reference copy kiya, isliye `a` aur `b` dono heap memory mein ek hi object ko point kar rahe hain.
 :::
 
 ## Common mistakes
 
-- **`Student b = a;` ko object clone samajhna:** Yeh sirf usi object ka reference copy karta hai.
-- **`null` ki jagah `""` ki ummeed:** Unassigned `String` fields `null` se shuru hoti hain.
-- **`static main` se bina object ke instance method call karna:** Hamesha `obj.method()` call karo.
-- **Fields shadow karna (`name = name;`):** Parameter khud ko assign ho jaata hai aur field unchanged rehti hai.
+- `Student b = a;` ko object ki copy samajhna, jabki yeh `b` ko `a` wale hi heap object ka alias bana deta hai.
+- Unassigned `String` field se `null` ke bajaye `""` (empty string) ki ummeed rakhna.
+- `static main` se bina `new` ke object banaye seedha instance method call karne ki koshish karna.
+- Parameter ka naam field ke barabar rakh kar `name = name;` likh dena, jo parameter ko khud par assign karke object ki field ko unchanged chhod deta hai.
 
 ## Summary
 
-- **Class** blueprint hai; `new` apni alag field storage ke saath ek **object** instance banata hai.
-- Alag `new` calls independent objects banate hain; `b = a` sirf usi object ka alias banata hai.
-- Unassigned fields `0` (numbers), `false` (`boolean`), aur `null` (object references) se shuru hoti hain.
-- Fields object ke saath rehti hain, jabki parameters aur local variables sirf ek method call tak rehte hain.
-- Instance methods dot ke pehle wale object ki fields access karte hain.
+- Class fields aur methods declare karne wala blueprint hai, jabki `new` heap par ek independent object instance banata hai.
+- Do baar `new` chalane se do alag objects bante hain, jabki `Student b = a;` sirf usi object ka reference copy karta hai.
+- Unassigned fields apne aap numbers ke liye `0`, `boolean` ke liye `false`, aur object references ke liye `null` se shuru hoti hain.
+- Fields object ke saath heap par rehti hain, jabki local variables aur parameters sirf ek method call ke liye stack par rehte hain.
+- Instance methods dot ke pehle wale object par chalte hain, isliye `static main` ko unhe call karne ke liye pehle instance banana padta hai.
 
-Aage aap **Constructors** seekhoge jo `new` chalte hi object ki fields automatically initialize kar dete hain.
+Aage hum **Constructors** seekhenge, jo `new` chalte hi object ki fields ko automatically initialize kar dete hain.
 
 ## Practice
 
-1. Aap likhte ho `Student a = new Student(); a.marks = 70; Student b = new Student();`. `b.marks` kya print karega, aur agar doosri line `Student b = a;` hoti to kya hota?
+1. Aap likhte ho `Student a = new Student(); a.marks = 70; Student b = new Student();`. `b.marks` kya print karega, aur agar doosri line `Student b = a;` hoti to kya badalta?
 
 :::answer
-`new Student()` ke saath `b.marks` `0` (default) print karega kyunki `b` alag object hai. `Student b = a;` par dono ek hi object ko point karte hain, isliye `b.marks` `70` print karega.
+`new Student()` ke saath `b.marks` `0` (`int` ka default) print karega kyunki `b` ek bilkul naya object hai. `Student b = a;` par dono ek hi object ko point karte hain, isliye `b.marks` `70` print karega.
 :::
 
 ## Interview Q&A
@@ -180,23 +184,23 @@ Aage aap **Constructors** seekhoge jo `new` chalte hi object ki fields automatic
 :::qa
 Class aur object mein kya farak hai?
 ---
-Class fields aur methods define karne wala blueprint hai; object `new` se allocate hua ek real instance hai jo memory mein actual values rakhta hai.
+Class ek blueprint ya template hai jo batata hai ki entity mein kaun si fields aur methods honge. Object us class ka `new` se heap memory mein bana ek real instance hai jo apni actual field values rakhta hai.
 :::
 
 :::qa
 Naye object par fields ki default values kya hoti hain?
 ---
-Numeric fields `0` / `0.0`, `boolean` `false`, aur reference fields (jaise `String`) `null` se initialize hoti hain.
+Numeric fields `0` (ya floating-point ke liye `0.0`), `boolean` `false`, aur `String` ya arrays jaise reference fields `null` se initialize hote hain.
 :::
 
 :::qa
 Field aur local variable mein kya farak hai?
 ---
-Field object se judi hoti hai, default value paati hai, aur object ke saath rehti hai. Local variable sirf ek method call ke andar rehta hai aur iski default value nahi hoti.
+Field class ke andar declare hoti hai, object ke saath heap par rehti hai, aur automatic default value paati hai. Local variable method ke andar declare hota hai, sirf us call tak stack par rehta hai, aur padhne se pehle initialize karna zaroori hota hai.
 :::
 
 :::qa
 main bina object banaye instance method ko seedha call kyun nahi kar sakta?
 ---
-`main` `static` hai (class se juda hai, kisi instance se nahi), isliye uske paas padhne ke liye koi object fields nahi hoti jab tak aap `new` se instance na banao.
+Kyunki `main` `static` hai—yani woh kisi ek object ka nahi balki poori class ka hissa hai. Instance methods ko padhne ya badalne ke liye ek target object ki fields chahiye hoti hain, isliye pehle `new` se object bana kar `obj.method()` call karna padta hai.
 :::

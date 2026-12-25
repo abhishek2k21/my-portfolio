@@ -9,50 +9,45 @@ template: concept
 
 ## Why it matters
 
-Copying `label()` across both `StudentCard` and `StaffCard` means every formatting fix must be duplicated—or the two drift out of sync. Using `extends` keeps shared behavior in one parent class while each child adds only what is specific to it, like a `desk`.
+Suppose you have `StudentCard` and `StaffCard`, and both need a `label()` method that returns the cardholder's name. If you copy-paste `label()` into both classes, every formatting change later has to be made twice—and sooner or later the two versions drift out of sync.
 
-Where you'll see this in a real job: base entity classes (`BaseEntity` with `id` and `createdAt`), shared exception hierarchies, or specialized domain models.
+You want one shared parent (`MessCard`) holding the common behavior, while `StaffCard` inherits that behavior and adds only what makes it different, like a `desk`. That is what **inheritance** gives you.
 
 ## Definition
 
-**Inheritance** lets a child class (`extends`) specialize a parent class and reuse its non-private methods.
-- **Inherited:** Public/protected/package-private methods and fields from the parent.
-- **Not inherited:** Constructors and `private` fields (the child accesses `private` state through parent methods).
-- **`super(...)`:** Calls the parent constructor and must be the first statement in the child constructor.
+**Inheritance** lets a child class (`extends`) specialize a parent class—reusing the parent's non-private methods and fields while adding its own specific fields and behavior.
+
+Wait—two things are **not** inherited: `private` fields (the child still has to go through parent methods like `label()`) and **constructors**. Because constructors are not inherited, a child class must define its own constructor and call `super(...)` on the very first line to initialize the parent part of the object.
 
 ## How it works
 
-### 1. `extends` and `super(...)`
+### Why `super(...)` must be line 1 and what happens if you omit it
 
-When `StaffCard extends MessCard`, `StaffCard` automatically gets `label()`. However, because `MessCard` defines `MessCard(String name)` and no zero-argument constructor, `StaffCard` must define its own constructor and call `super(name)` on line 1:
+Think about what happens in memory when you write `new StaffCard("Meera", "gate")`. Even though `StaffCard` is the child, the `MessCard` part of that object—specifically `MessCard`'s `private String name`—must be initialized *before* `StaffCard` can safely set `this.desk` or call `label()`.
 
 ```text
 class StaffCard extends MessCard {
     String desk;
 
     StaffCard(String name, String desk) {
-        super(name);       // must be line 1; runs MessCard(String)
+        super(name);       // must be line 1; runs MessCard(String) first
         this.desk = desk;
     }
 }
 ```
 
-- **Implicit `super()`:** If you omit `super(...)`, the compiler inserts `super()`, which fails to compile unless the parent has a zero-argument constructor.
-- **One first-line call:** A constructor can call either `this(...)` or `super(...)` on line 1, never both.
-- **`private` stays hidden:** `MessCard.name` is `private`, so `StaffCard` cannot read `name` directly—it calls `label()`.
+If you forget to write `super(...)`, the Java compiler silently inserts `super()` (a zero-argument call) on line 1. That works only if the parent has a zero-argument constructor; if `MessCard` only defines `MessCard(String name)`, omitting `super(name)` fails to compile. Also, a constructor can put either `this(...)` or `super(...)` on line 1—never both—and `MessCard.name` stays `private`, so `StaffCard` reads it via `label()` rather than `this.name`.
 
-### 2. Is-a vs Has-a
+### `is-a` vs `has-a`: when to extend and when to use a field
 
-Use `extends` only for a true **is-a** relationship (`StaffCard` *is a* `MessCard`). For a **has-a** attribute (`StaffCard` *has a* `desk`), use a field (`String desk;`) instead of inheritance.
+Beginners often reach for `extends` whenever they want to borrow a single helper method from another class. Do not do that—use `extends` only for a genuine **is-a** relationship (`StaffCard` *is a* `MessCard`). For a **has-a** attribute (`StaffCard` *has a* `desk`), simply store a field (`String desk;`) inside the class. Also remember that inheriting fields does **not** make them shared like `static`: every `new StaffCard(...)` still gets its own separate `name` and `desk` in memory.
 
 | | `extends` (Inheritance) | Field (Composition) |
 | --- | --- | --- |
 | Relationship | **Is-a** (`StaffCard` is a `MessCard`) | **Has-a** (`StaffCard` has a `desk`) |
 | Syntax | `class StaffCard extends MessCard` | `String desk;` inside the class |
-| When to use | Child must work wherever parent works | Object merely holds another value or helper |
-| Common pitfall | Extending just to borrow one helper method | Forgetting `super(...)` when parent has no empty constructor |
-
-Which one should you pick? Prefer composition (fields) unless the child truly is a specialized subtype of the parent. Also remember that inherited instance fields are **per object**, not shared across instances.
+| Best used when | Child must work anywhere parent works | Object just holds a value or helper |
+| Common pitfall | Extending just to reuse one utility method | Forgetting `super(...)` when parent has no empty constructor |
 
 ## Example
 
@@ -103,7 +98,7 @@ gate
 Meera gate
 ```
 
-- `super(name)` initializes `MessCard`'s `private` `name`, and `full()` calls the inherited `label()` method.
+Trace `new StaffCard("Meera", "gate")`: `super(name)` runs `MessCard("Meera")` to set the `private` `name` field, then `this.desk = "gate"` runs, and later `full()` calls the inherited `label()` method.
 
 Next, two `StaffCard` instances each keep their own separate `name` and `desk` values.
 
@@ -147,7 +142,7 @@ Meera
 south
 ```
 
-- Inheriting `label()` shares the method code, while each `new StaffCard(...)` allocates its own instance fields.
+`a` and `b` share the `label()` method code from `MessCard`, but each `new StaffCard(...)` allocates its own `name` and `desk` slots on the heap.
 
 Finally, even a child class with no new fields (`Junior`) must declare a constructor calling `super(name)` when the parent has no zero-argument constructor.
 
@@ -185,7 +180,7 @@ class Junior extends MessCard {
 Rahul
 ```
 
-- `new Junior()` would fail to compile because constructors are not inherited and `MessCard` has no no-arg constructor.
+Notice that `new Junior()` would fail to compile because `MessCard` has no zero-argument constructor and constructors are not inherited.
 
 ### Try it yourself
 
@@ -197,19 +192,19 @@ If `StaffCard` only defines `StaffCard(String name, String desk)`, what happens 
 
 ## Common mistakes
 
-- **Expecting inherited constructors:** `new StaffCard("Meera")` does not compile just because `MessCard(String)` exists.
-- **Omitting `super(args)`:** Causes an implicit `super()` call that fails if the parent has no zero-argument constructor.
-- **Code before `super(...)`:** Placing any statement above `super(...)` causes a compile-time error.
-- **Reading parent `private` fields directly:** Fails to compile; use inherited methods like `label()` instead.
-- **Using `extends` for "has-a":** Extending a class just to reuse one helper couples unrelated types; use composition (a field) instead.
+- Expecting `new StaffCard("Meera")` to compile automatically just because the parent `MessCard(String)` exists—constructors are never inherited.
+- Omitting `super(name)` when the parent has no zero-argument constructor; the compiler inserts an implicit `super()`, which immediately fails to compile.
+- Writing any statement—even a print line—above `super(...)` in a child constructor.
+- Trying to read the parent's `private` field directly inside the child class instead of calling an inherited method like `label()`.
+- Using `extends` for a "has-a" relationship just to borrow a helper method, which tightly couples unrelated classes instead of using a field.
 
 ## Summary
 
-- `extends` creates an **is-a** subtype that inherits the parent's non-private methods.
-- Constructors are not inherited; child constructors must call `super(...)` on the first line.
-- A parent's `private` fields stay hidden from subclasses and must be accessed through methods.
-- Use fields (**has-a**) for attributes like `desk`, and `extends` (**is-a**) for true subtypes.
-- Each child instance holds its own separate copy of inherited instance fields.
+- `extends` creates an **is-a** child class that inherits the parent's non-private methods and fields.
+- Constructors are not inherited; a child constructor must call `super(...)` on line 1 to initialize the parent state first.
+- A parent's `private` fields stay hidden from subclasses and must be accessed through parent methods.
+- Use `extends` for **is-a** subtypes and fields (composition) for **has-a** attributes like `desk`.
+- Inheriting fields shares the class structure, not the memory—each child object still holds its own separate copy of instance fields.
 
 Next, `Polymorphism` shows how a parent-typed variable can hold a child object and execute the child's overridden method at runtime.
 

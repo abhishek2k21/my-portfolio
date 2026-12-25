@@ -9,50 +9,45 @@ template: concept
 
 ## Why it matters
 
-`StudentCard` aur `StaffCard` dono mein `label()` copy karne se har formatting fix do jagah karna padta hai—warna dono out of sync ho jaate hain. `extends` shared behavior ko ek parent class mein rakhta hai, jabki har child sirf apni khaas cheez (jaise `desk`) jodta hai.
+Maan lo aapke paas `StudentCard` aur `StaffCard` dono classes hain, aur dono ko `label()` method chahiye jo cardholder ka naam return kare. Agar aap `label()` ko dono jagah copy-paste kar doge, to aage jab bhi formatting badalni hogi aapko do jagah edit karna padega—aur ek din dono alag ho jayenge.
 
-Asli job mein yeh yahan dikhega: base entity classes (`BaseEntity` with `id`, `createdAt`), shared exception hierarchies, ya specialized domain models.
+Aap chahte ho ki common behavior ek parent class (`MessCard`) mein rahe, aur `StaffCard` use inherit karke sirf apni extra cheez—jaise `desk`—jode. Yahi kaam **inheritance** karta hai.
 
 ## Definition
 
-**Inheritance** mein ek child class (`extends`) parent class ko specialize karti hai aur uske non-private methods reuse karti hai.
-- **Inherit hota hai:** Parent ke public/protected/package-private methods aur fields.
-- **Inherit nahi hota:** Constructors aur `private` fields (child `private` state ko parent methods ke zariye access karta hai).
-- **`super(...)`:** Parent constructor ko call karta hai aur child constructor ki pehli line honi chahiye.
+**Inheritance** mein ek child class (`extends`) parent class ko specialize karti hai—parent ke non-private methods aur fields reuse karte hue apna naya behavior jodti hai.
+
+Dhyan rakhne wali do cheezein inherit **nahi** hotin: `private` fields (child ko `label()` jaise parent methods ke zariye hi access milta hai) aur **constructors**. Kyunki constructors inherit nahi hote, child class ko apna constructor likh kar line 1 par `super(...)` call karna padta hai taaki object ka parent hissa initialize ho sake.
 
 ## How it works
 
-### 1. `extends` aur `super(...)`
+### `super(...)` line 1 par kyun zaroori hai aur chhodne par kya hota hai
 
-Jab `StaffCard extends MessCard` hota hai, to `StaffCard` ko `label()` apne aap mil jaata hai. Lekin kyunki `MessCard` mein `MessCard(String name)` hai aur koi no-arg constructor nahi hai, `StaffCard` ko apna constructor likh kar line 1 par `super(name)` call karna padta hai:
+Socho `new StaffCard("Meera", "gate")` chalte waqt memory mein kya hota hai. Bhale hi `StaffCard` child hai, lekin us object ke andar ka `MessCard` hissa—khaaskar `MessCard` ka `private String name`—pehle initialize hona chahiye, uske baad hi `StaffCard` `this.desk` set kare ya `label()` chalaye.
 
 ```text
 class StaffCard extends MessCard {
     String desk;
 
     StaffCard(String name, String desk) {
-        super(name);       // line 1 par hona zaroori; MessCard(String) chalata hai
+        super(name);       // line 1 par hona zaroori; pehle MessCard(String) chalata hai
         this.desk = desk;
     }
 }
 ```
 
-- **Implicit `super()`:** Agar aap `super(...)` chhod do, to compiler `super()` daalta hai jo parent mein no-arg constructor na hone par compile fail kar deta hai.
-- **Line 1 par sirf ek call:** Constructor line 1 par ya to `this(...)` call kar sakta hai ya `super(...)`, dono nahi.
-- **`private` chhupa rehta hai:** `MessCard.name` `private` hai, isliye `StaffCard` `name` seedhe nahi padh sakta—woh `label()` call karta hai.
+Agar aap `super(...)` likhna bhool jaate ho, to Java compiler chupke se line 1 par `super()` (zero-argument call) daal deta hai. Yeh tabhi chalta hai jab parent mein zero-argument constructor ho; agar `MessCard` mein sirf `MessCard(String name)` hai, to `super(name)` chhodne par code compile hi nahi hoga. Saath hi, constructor ki line 1 par ya to `this(...)` ho sakta hai ya `super(...)`—dono kabhi nahi—aur `MessCard.name` `private` hi rehta hai, isliye `StaffCard` use `label()` se padhta hai, `this.name` se nahi.
 
-### 2. Is-a vs Has-a
+### `is-a` vs `has-a`: kab extend karein aur kab field rakhein
 
-`extends` sirf sachhe **is-a** rishte ke liye lagao (`StaffCard` *is a* `MessCard`). **Has-a** attribute (`StaffCard` *has a* `desk`) ke liye inheritance ke bajay field (`String desk;`) use karo.
+Bahut log sirf kisi doosri class ka ek helper method udhaar lene ke liye `extends` laga dete hain. Aisa mat karo—`extends` sirf tab lagao jab sachha **is-a** rishta ho (`StaffCard` *is a* `MessCard`). **Has-a** attribute (`StaffCard` *has a* `desk`) ke liye seedhe ek field (`String desk;`) rakho. Aur yeh bhi yaad rakho ki fields inherit karne se woh `static` ki tarah share nahi hote: har `new StaffCard(...)` object ko memory mein apna alag `name` aur `desk` milta hai.
 
 | | `extends` (Inheritance) | Field (Composition) |
 | --- | --- | --- |
 | Rishta | **Is-a** (`StaffCard` ek `MessCard` hai) | **Has-a** (`StaffCard` ke paas `desk` hai) |
 | Syntax | `class StaffCard extends MessCard` | Class ke andar `String desk;` |
-| Kab use karo | Jab child ko parent ki jagah use hona ho | Jab object bas koi value ya helper rakhta ho |
-| Common pitfall | Sirf ek helper udhaar lene ke liye extend karna | Parent mein no-arg constructor na hone par `super(...)` bhoolna |
-
-Kaun sa chunein? Jab tak child sach mein parent ka specialized subtype na ho, tab tak composition (fields) prefer karo. Yaad rakho ki inherited instance fields **per object** hote hain, instances ke beech share nahi hote.
+| Kab sahi hai | Jab child parent ki jagah use ho sake | Jab object bas koi value ya helper rakhta ho |
+| Common pitfall | Sirf ek helper method ke liye extend karna | Parent mein no-arg constructor na hone par `super(...)` bhoolna |
 
 ## Example
 
@@ -103,7 +98,7 @@ gate
 Meera gate
 ```
 
-- `super(name)` `MessCard` ka `private` `name` set karta hai, aur `full()` inherited `label()` method call karta hai.
+`new StaffCard("Meera", "gate")` ko trace karo: `super(name)` pehle `MessCard("Meera")` chala kar `private` `name` set karta hai, phir `this.desk = "gate"` chalta hai, aur baad mein `full()` inherited `label()` method call karta hai.
 
 Agle example mein do `StaffCard` objects apne-apne alag `name` aur `desk` values rakhte hain.
 
@@ -147,7 +142,7 @@ Meera
 south
 ```
 
-- `label()` inherit karne se method code share hota hai, jabki har `new StaffCard(...)` apne alag instance fields banata hai.
+`a` aur `b` `MessCard` ka `label()` method code share karte hain, lekin har `new StaffCard(...)` heap par apne alag `name` aur `desk` slots banata hai.
 
 Aakhiri example mein bina naye fields wali child class (`Junior`) ko bhi `super(name)` call karne ke liye constructor likhna padta hai.
 
@@ -185,7 +180,7 @@ class Junior extends MessCard {
 Rahul
 ```
 
-- `new Junior()` compile nahi hoga kyunki constructors inherit nahi hote aur `MessCard` mein no-arg constructor nahi hai.
+Dhyan do ki `new Junior()` compile nahi hoga kyunki `MessCard` mein zero-argument constructor nahi hai aur constructors inherit nahi hote.
 
 ### Khud try karo
 
@@ -197,19 +192,19 @@ Agar `StaffCard` mein sirf `StaffCard(String name, String desk)` ho, to `new Sta
 
 ## Common mistakes
 
-- **Inherited constructors ki ummeed:** `MessCard(String)` hone se `new StaffCard("Meera")` apne aap compile nahi hota.
-- **`super(args)` chhod dena:** Implicit `super()` call tab fail ho jaata hai jab parent mein no-arg constructor na ho.
-- **`super(...)` se pehle code:** `super(...)` se upar koi bhi statement compile error deta hai.
-- **Parent ke `private` fields seedhe padhna:** Compile nahi hota; `label()` jaise inherited methods use karo.
-- **"Has-a" ke liye `extends`:** Sirf ek helper reuse karne ke liye extend karna unrelated types ko couple kar deta hai; composition (field) use karo.
+- Yeh maan lena ki parent mein `MessCard(String)` hone se `new StaffCard("Meera")` apne aap compile ho jayega—constructors kabhi inherit nahi hote.
+- Parent mein zero-arg constructor na hone par `super(name)` bhool jaana; compiler implicit `super()` daalta hai jo turant compile fail kar deta hai.
+- Child constructor mein `super(...)` se upar koi bhi statement—chahe print line hi kyun na ho—likh dena.
+- Child class ke andar parent ke `private` field ko seedhe padhne ki koshish karna, jabki `label()` jaise inherited method se padhna chahiye.
+- Sirf ek helper method udhaar lene ke liye **has-a** rishte par `extends` laga dena, jo unrelated classes ko couple kar deta hai; wahan field use karo.
 
 ## Summary
 
-- `extends` ek **is-a** subtype banata hai jo parent ke non-private methods inherit karta hai.
-- Constructors inherit nahi hote; child constructors ko line 1 par `super(...)` call karna padta hai.
-- Parent ke `private` fields subclasses se chhupe rehte hain aur methods ke zariye access hote hain.
-- `desk` jaise attributes ke liye fields (**has-a**) aur sachhe subtypes ke liye `extends` (**is-a**) use karo.
-- Har child instance mein inherited instance fields ki apni alag copy hoti hai.
+- `extends` ek **is-a** child class banata hai jo parent ke non-private methods aur fields inherit karti hai.
+- Constructors inherit nahi hote; child constructor ko line 1 par `super(...)` call karke pehle parent state initialize karni hoti hai.
+- Parent ke `private` fields subclasses se chhupe rehte hain aur parent methods ke zariye hi access hote hain.
+- Sachhe **is-a** subtypes ke liye `extends` aur `desk` jaise **has-a** attributes ke liye fields (composition) use karo.
+- Fields inherit karne se structure share hota hai, memory nahi—har child object ke paas apne instance fields ki alag copy hoti hai.
 
 Aage `Polymorphism` dikhayega ki parent-type variable child object ko point karke runtime par child ka overridden method kaise chalata hai.
 

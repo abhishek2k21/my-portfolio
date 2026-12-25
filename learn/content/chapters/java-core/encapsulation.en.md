@@ -9,22 +9,23 @@ template: concept
 
 ## Why it matters
 
-A public `balance` field lets any caller write `card.balance = -10`, corrupting state before any check can stop it. Making fields `private` closes direct writes so methods like `add()` or `setMarks()` act as gatekeepers that reject invalid inputs.
+Suppose your `Wallet` class leaves `balance` as a `public` (or package-default) field. Anyone in your codebase can write `card.balance = -10;` and suddenly a prepaid wallet owes negative rupees. Putting an `if (rupees < 0)` check inside `main` does not save you either—the next teammate or API endpoint that touches `Wallet` will forget that check.
 
-Where you'll see this in a real job: enforcing domain invariants in entities and services—like preventing negative account balances, capping retry counts, or validating `0`–`100` score ranges.
+You want the `Wallet` object itself to guard its own rules so invalid state can never sneak in, no matter who calls it. That is the job of **encapsulation**.
 
 ## Definition
 
-**Encapsulation** bundles data (`private` fields) with the methods that control access to it, enforcing invariants on every write.
-- **`private` fields:** Only code inside the declaring class can read or modify them directly.
-- **Validation in methods/constructors:** Every entry point that writes state checks rules first (ignoring or rejecting invalid values).
-- **Safe getters:** Returning primitives or immutable types (`int`, `String`) prevents callers from mutating internal state.
+**Encapsulation** is the practice of locking an object's data behind `private` fields and routing every read and write through controlled methods that enforce your rules.
+
+Making a field `private` means only code inside that exact class can touch it directly. Constructors and mutator methods then act as gatekeepers, rejecting or clamping bad values before they ever reach the field.
 
 ## How it works
 
-### 1. `private` Is the Lock, Validation Is the Rule
+### Why `private` alone is not enough—validation is the real guard
 
-Making a field `private` and writing a setter that blindly assigns `this.marks = marks` still lets `140` slip through. Real encapsulation puts the guard inside every write path:
+A very common mistake is making `marks` `private` and then writing a blind setter `void setMarks(int marks) { this.marks = marks; }`. Think about it: if your setter accepts `140` or `-5` without checking, what did `private` actually protect? Nothing—it just added extra typing.
+
+Real encapsulation puts the invariant check inside **every** write path, including the constructor:
 
 ```text
 Wallet(int opening) {
@@ -37,23 +38,18 @@ void add(int rupees) {
 }
 ```
 
-- **Two valid styles:** `Wallet.add` silently returns on invalid input; `Subject.setMarks` returns `false` so the caller knows the update failed.
-- **Same-file classes are still outside:** Even if `MessAccount` and `Wallet` live in the same `.java` file, `MessAccount` cannot touch `card.balance` directly.
+Depending on what the caller needs, you can either ignore bad input silently (like `Wallet.add` returning early) or return a `boolean` (like `Subject.setMarks` returning `false`) so the caller knows the update was rejected. Also keep in mind that `private` is **class-scoped**, not file-scoped: even if `MessAccount` and `Wallet` sit in the same `.java` file, `MessAccount` cannot read or write `card.balance` directly.
 
-### 2. Safe Getters & Immutability
+### Why getters stay safe with `int` and `String`, but not with `List`
 
-Returning an `int` passes a copy by value, and returning a `String` is safe because `String` is immutable. Never return a mutable internal object (like a `StringBuilder` or raw `List`) directly from a getter—return a copy or unmodifiable view instead.
+If a getter returns `int`, Java copies the number by value—changing the caller's copy cannot touch the object's field. Returning `String` is also safe because `String` is immutable. The trap is returning a mutable internal object like a `List` or `StringBuilder` directly: the caller can run `.add()` or `.clear()` on it and mutate your object's private state behind your back. Always return a copy or an unmodifiable view for mutable collections.
 
-### 3. Public Field vs Private Field + Validated Method
-
-| | Public field | `private` field + validated method |
+| | Direct field access | `private` field + validated method |
 | --- | --- | --- |
-| What it is | Any class can write directly | Only the class writes via gatekeeper methods |
-| Syntax | `card.marks = 140;` | `paper.setMarks(140)` returns `false` |
-| When to use | Never for guarded domain state | Balances, scores, statuses with invariants |
-| Common pitfall | Invalid values stored silently | Writing a blind setter (`marks = incoming`) |
-
-Which one should you pick? Always make mutable state `private` and enforce rules in constructors and mutator methods.
+| Who can write | Any caller with a reference | Only the class itself via gatekeeper methods |
+| Example | `card.marks = 140;` succeeds silently | `paper.setMarks(140)` returns `false` |
+| State guarantee | None—any invalid value sticks | Invariants hold on every write |
+| Common pitfall | Putting checks only in `main` | Writing a blind setter (`marks = incoming`) |
 
 ## Example
 
@@ -99,7 +95,7 @@ class Wallet {
 140
 ```
 
-- `add(40)` updates `balance` to `140`, while `add(-10)` returns early before touching `balance`.
+`card` starts at `100`, `add(40)` brings it to `140`, and `add(-10)` hits `if (rupees < 0) return;` before `balance` is touched.
 
 Next, `Subject.setMarks` enforces the `0`–`100` range and returns `boolean` feedback.
 
@@ -144,7 +140,7 @@ false
 Meera 86
 ```
 
-- `140` fails the range check, returns `false`, and leaves `marks` at `86`.
+`setMarks(86)` passes the range check and returns `true`, while `setMarks(140)` fails `incoming > 100`, returns `false`, and leaves `marks` at `86`.
 
 Finally, `Wallet`'s constructor clamps a negative opening balance to `0`.
 
@@ -189,7 +185,7 @@ class Wallet {
 20
 ```
 
-- Both the constructor and `add()` enforce the non-negative invariant so `balance` can never go below `0`.
+Because both the constructor and `add()` guard `balance`, there is no path left that can push `balance` below `0`.
 
 ### Try it yourself
 
@@ -201,18 +197,18 @@ After `setMarks(86)` returns `true`, you call `setMarks(-1)` and then `line()`. 
 
 ## Common mistakes
 
-- **Blind setters:** Making a field `private` but writing `this.marks = marks;` with no validation.
-- **Validating only in `main`:** Callers in other classes or endpoints can bypass it; put checks inside the entity/class itself.
-- **Exposing mutable internals:** Returning a mutable `List` or `StringBuilder` from a getter lets callers mutate internal state.
-- **Expecting same-file access:** `private` is class-scoped, not file-scoped; `main` in another class in the same file cannot read `private` fields.
+- Making fields `private` and then generating blind getters and setters with zero validation—that gives you boilerplate without protection.
+- Putting validation checks only in `main` or a controller instead of inside the class itself, leaving other callers free to write bad data.
+- Returning a mutable `List`, array, or `StringBuilder` directly from a getter, allowing callers to mutate internal state without going through your methods.
+- Assuming classes in the same `.java` file can access each other's `private` fields; `private` is strictly scoped to the declaring class.
 
 ## Summary
 
-- Keep mutable fields `private` so external code cannot bypass your rules.
-- Route all updates through constructors and methods that validate inputs before writing.
-- `private` without validation is just extra boilerplate—the invariant check is what protects state.
-- Return primitives or immutable objects (`String`) from getters; copy mutable collections before returning.
-- `private` restricts access to the declaring class, even for other classes in the same file.
+- Keep mutable fields `private` so external code cannot bypass your class's rules.
+- Enforce validation in both constructors and mutator methods so invalid state can never be stored.
+- `private` without validation is just boilerplate—the invariant check is what actually protects your data.
+- Returning primitives (`int`) or immutable types (`String`) from getters is safe; return defensive copies for mutable objects.
+- `private` restricts access to the declaring class alone, even if another class sits in the same `.java` file.
 
 Next, `Inheritance` introduces `extends` for reusing parent behavior—while keeping a parent's `private` fields hidden from child classes.
 

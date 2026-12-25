@@ -9,43 +9,39 @@ template: concept
 
 ## Why it matters
 
-Ab tak har program ek hi kaam karta tha. Report card un sab ko ek file mein karta hai. Program numbers padhta hai. Program unhe rakhta hai. Program unpe chalta hai. Program numbers se words chunta hai. Agar aap yeh tukde ek `main` mein nahi jod sakte, to abhi poora program nahi bana. Abhi sirf alag examples ka dher hai. Interviewer whiteboard pe aksar yahi shape maangta hai. N values padho. Summary print karo. Aisi list mat uthao jo is chapter mein nahi hai. Yeh chapter wahi program hai. Yeh chapter 5 se 10 tak ki cheezein use karta hai. Uske baad ki cheez yahan nahi aati. Asli job mein chhoti report yahi shape leti hai. Numbers aate hain. Ek summary nikalta hai.
+Ab tak humne jitne programs likhe, har ek sirf ek chhota kaam karta tha—kabhi input liya, kabhi loop chalaya, kabhi array print kiya. Lekin real-world programs aise tukdon mein nahi chalte. Ek report card ko input lena hai, use store karna hai, loop chala kar summary nikalni hai, decisions lene hain, aur final result print karna hai—sab ek saath.
+
+Interviewers whiteboard par aksar yahi pattern poochte hain: "N values padho, stats nikalo, aur summary print karo." Yahan hum jaan-boojh kar sirf arrays, loops, conditionals, aur casting use kar rahe hain—aage ke shortcuts nahi—taaki aapka core logic ekdum pakka ho jaaye.
 
 ## Definition
 
-Yeh ek poora program hai. Isme kai ideas hain jo aap pehle se jaante ho. Steps us order mein hain jise padhne wala follow kar sake. English mein ise small project kehte hain. Marks report paanch integers ek array mein padhta hai. Phir woh total print karta hai. Average print hota hai. Sabse zyada mark print hota hai. Sabse kam mark print hota hai. Average ka ek grade print hota hai. Har subject ka pass ya fail print hota hai.
+Yeh ek poora console program hai jo paanch integer marks ko ek `int[]` array mein padhta hai aur complete report print karta hai: total, decimal average, highest mark, lowest mark, average ke hisaab se ek letter grade, aur har subject ka alag `pass` ya `fail`.
 
-Chhota example: paanch marks `78 64 91 55 83` ka total 371 hai aur average 74.2 hai.
+Jaise agar input `78 64 91 55 83` ho, to total `371`, average `74.2`, highest `91`, lowest `55`, grade `C`, aur paanch baar `pass` print hoga.
 
 ## How it works
 
-Ise steps mein banao. Poori file ek saans mein mat likho.
+### Problem ko char chhote steps mein todo
 
-Pehle paanch integers padho. `Scanner` aur `nextInt` pehle se aapke hain. Array ki length 5 hai. Length loop se pehle chuni hui hai. Array badhti nahi. Isliye length pehle se fixed hai. Index 0 se chalta hai. Woh tab tak chalta hai jab tak `marks.length` se chhota hai.
+Poori file ek saans mein mat likho. Ise char simple passes mein socho:
 
-Doosra, summary numbers ke liye array pe ek baar chalo. `total` 0 se shuru karo. `highest` aur `lowest` `marks[0]` se shuru karo. 0 se mat shuru karo. Lowest jo 0 se shuru ho, galat hai jab har mark 0 se upar ho. Highest jo 0 se shuru ho, galat hai jab har mark negative ho. Yahan negative marks nahi maange. Phir bhi shuruati value pehla slot hai. Yahi aadat hai.
+1. **Input padho:** Sabse pehle `new int[5]` banao kyunki array ka size banne ke baad badal nahi sakta, phir loop se indexes `0` se `4` tak `Scanner.nextInt()` se values bharo.
+2. **Total, highest, aur lowest ek saath nikalo:** `total` ko `0` se shuru karo, lekin `highest` aur `lowest` ko `marks[0]` se shuru karo. `0` se kyun nahi? Socho agar saare marks `55` ya usse zyada hain aur aapne `lowest = 0` rakha, to koi bhi mark `0` se chhota nahi milega aur `lowest` jhooth bol kar `0` hi reh jayega! `marks[0]` se shuru karne par extremes hamesha array ke asli data se aate hain.
+3. **Divide karne se pehle cast karo:** `total` aur `marks.length` dono `int` hain. Java mein `371 / 5` integer division karta hai aur `.2` ko uda kar sirf `74` deta hai. `(double) total / marks.length` likhne se division se *pehle* `total` `double` ban jaata hai, isliye `74.2` bachta hai.
+4. **Average ka grade, phir har subject ka check:** Grade ke liye upar se neeche (`90`, `75`, `60`, `40`, `else`) `if` / `else if` chain chalti hai. Uske baad ek doosra loop har `marks[i] >= 40` check karke `pass` ya `fail` print karta hai.
 
-Teesra, average. `total / marks.length` do `int` values pe fraction gira deta hai. Aap 74.2 chahte ho, 74 nahi. Total ko cast karo: `(double) total / marks.length`. Cast divide se pehle lagta hai. Cast tight bind karta hai. Divide mein ek `double` result ko `double` bana deta hai. Yeh cast variables wale chapter ka tha. Yahan use jaan boojh kar karo.
-
-Chautha, grade average pe `if` / `else if` chain hai. 90 aur upar A hai. 75 aur upar B hai. 60 aur upar C hai. 40 aur upar D hai. Usse neeche F hai. 74.2 abhi 75 nahi hai. Isliye grade C hai. Order matter karta hai. Chauda test pehle ho to upar wale grades usi mein sama jayein. Pass mark 40 hai. Yahan seedhi comparison hai, taaki line saaf dikhe. Har subject apni line hai. Average ka grade aur ek subject ka pass alag sawal hain.
-
-Paanchva, doosra loop har subject ka pass ya fail print karta hai.
-
-### Grade bands
+### Grade bands kaise filter hote hain
 
 | | A | B | C | D | F |
 | --- | --- | --- | --- | --- | --- |
-| Kya hai | Sabse upar | Mazboot | Aaram se pass | Bahut kam pass | Line ke neeche |
-| Syntax | `average >= 90` | `average >= 75` | `average >= 60` | `average >= 40` | aakhri `else` |
-| Kab use karo | Jab upar wale tests fail ho chuke hon | Wahi | Wahi | Wahi | Jab upar kuch na mile |
-| Speed ya memory | Ek comparison | Ek comparison | Ek comparison | Ek comparison | Extra test nahi |
-| Common pitfall | Neeche wale test ke baad rakhna | `>` se 75.0 kho dena | 74.2 ko B kehna | D ko fail maan lena | else bhoolna |
+| Matlab | Sabse upar | Mazboot | Aaram se pass | Mushkil se pass | Fail line ke neeche |
+| Condition | `average >= 90` | `average >= 75` | `average >= 60` | `average >= 40` | aakhri `else` |
+| Order rule | Sabse pehle | A ke baad | B ke baad | C ke baad | Hamesha aakhir mein |
+| Common pitfall | Chhote test ke baad rakhna | `>` laga kar `75.0` miss karna | `74.2` ko B samajhna | D ko fail maan lena | `else` bhool jaana |
 
-Kaun sa chunoon? Source mein band nahi chunte. Tests upar se neeche likho. Average unme se ek mein gire. 74.2 pe C pehla test hai jo true hai.
+Order kyun matter karta hai? Agar aapne `average >= 60` sabse upar likh diya, to `95` marks bhi pehle hi condition par ruk kar `C` print kar dega! Isliye `90` se neeche aane par `74.2` pehle `90` aur `75` ko fail karta hai aur `60` par ruk kar `C` deta hai.
 
-Baad ka tool is file ko chhota kar sakta hai. Use yahan mat lao. Na list class, na stream, na string method. Agle chapters unka naam lete hain. Yeh file tab bhi samajh aani chahiye jab aapne sirf arrays tak padha ho.
-
-Integer division fraction girati hai. Cast use rakhta hai. Yeh full report se pehle wala step hai.
+Poora program likhne se pehle integer division wale trap ko alag se dekh lo:
 
 ```java AverageCast.java run
 public class AverageCast {
@@ -68,7 +64,7 @@ public class AverageCast {
 
 ## Example
 
-`78 64 91 55 83` ki lines guess karo. Total, average, highest, lowest, grade, phir paanch pass ya fail.
+Input `78 64 91 55 83` ke liye pehle khud trace karo ki kya print hoga, phir code dekho.
 
 ```java MarksReport.java run stdin:78|64|91|55|83
 import java.util.Scanner;
@@ -135,75 +131,75 @@ pass
 pass
 ```
 
-Line se line. Array mein paanch slots hain. Pehla loop unhe keyboard se bharta hai. Doosra loop har mark jodta hai. Extremes bhi rakhta hai. Index 0 bhi shamil hai. Isliye extremes wala `for` 0 se shuru ho sakta hai. Average `total` ko cast karta hai. 371 banta 5 `.2` rakhta hai. Grade chain C pe rukti hai. Aakhri loop fail print nahi karta. 55 ab bhi kam se kam 40 hai.
+Ab memory mein step by step dekho kya hua. Pehle loop ne `marks[0]` se `marks[4]` tak input bhara. Doosre loop ne ek hi walk mein `total` ko `371` kiya, `highest` ko `91` par aur `lowest` ko `55` par update kiya. Phir `(double) total / marks.length` ne `74.2` diya, jo `average >= 60` mein aakar `C` print karta hai. Aakhri loop ne har subject ko `40` se compare kiya—kyunki sabse kam mark `55` bhi `40` se bada hai, paanchon subjects `pass` print karte hain.
 
 ### Khud try karo
 
-Pass line aisi rakho ki 39 fail print kare. Aur batao `(double)` hataoge to average kya dikhega.
+Agar kisi subject mein `39` marks aayein to aakhri loop kya print karega, aur `(double)` hata dene par `average` kya dikhayega?
 
 :::answer
-40 se kam mark upar wale code mein pehle se fail print karta hai. 39 fail print karega. Cast ke bina `total / marks.length` integer division hai. Isliye 371 / 5 par 74 print hoga, 74.2 nahi. Grade phir bhi C rahega. Fraction jaan boojh kar jaayegi.
+`39` `40` se kam hai, isliye woh subject `fail` print karega. Agar aap `(double)` hata do, to `total / marks.length` integer division ban jayega: `371 / 5` `74` print karega, `74.2` nahi (halanki grade phir bhi `C` hi rahega).
 :::
 
 ## Common mistakes
 
-- `highest` ko 0 se shuru karna. Baad mein mark 0 allow ho to theek hai. Pehla slot imaandar shuruat hai.
-- Do ints ko divide karke 74.2 ki ummeed. Cast total ko divide se pehle chhuna chahiye.
-- `average >= 60` ko `average >= 90` se pehle test karna. 95 bhi C print karega.
-- Length 5 ki array mein chhe numbers padhna. Chhatha `nextInt` store nahi hota. Lamba loop run pe throw karta hai.
+- `lowest` ya `highest` ko `0` se shuru karna, jisse saare marks positive hone par `lowest` galat `0` par atak jaata hai.
+- Bina `(double)` cast kiye `total / marks.length` divide karna, ya divide ke baad `(double) (total / marks.length)` likhna jab fraction pehle hi gayab ho chuki hoti hai.
+- Grade ke `if` / `else if` checks ko chhote se bade order mein likhna (`>= 40` sabse pehle), jisse `95` bhi `D` par ruk jaata hai.
+- Loop mein `i <= marks.length` likh dena, jo `marks[5]` padhne ki koshish karke `ArrayIndexOutOfBoundsException` se crash karta hai.
 
 ## Summary
 
-- **Ek file.** Report input, array, loops, cast, aur `if` / `else if` ko saath use karti hai.
-- **Padho.** Paanch `nextInt` calls `marks` ko index 0 se bharti hain.
-- **Summary walk.** Total 0 se shuru hota hai. Highest aur lowest `marks[0]` se shuru hote hain.
-- **Average.** `(double) total / marks.length` fraction rakhta hai. Do ints fraction nahi rakhte.
-- **Do sawal.** Grade average ke baare mein hai. Pass ya fail har subject ke baare mein hai.
+- `Scanner`, `int[]` array, loops, type casting, aur `if` / `else if` ko milakar ek hi `main` method mein poori report banti hai.
+- `highest` aur `lowest` ko hamesha `marks[0]` se shuru karo taaki extremes array ke asli data se aayein, kisi farzi `0` se nahi.
+- Divide karne se pehle `(double) total / marks.length` cast lagao taaki decimal fraction surakshit rahe.
+- Grade thresholds ko hamesha bade se chhote order (`90` se `40`) mein likho taaki upar wale grades neeche wale tests mein na dab jayein.
+- Overall grade (`average` par) aur per-subject `pass` / `fail` (`marks[i]` par) do alag sawal hain, isliye dono ko alag handle karo.
 
-Agle chapter ka topic Strings hai. Wahan text aata hai. Is report ko class mein rakhna abhi zaroori nahi.
+Agle chapter mein hum **Strings** par chalenge, jahan hum dekhenge ki text par `==` lagana kyun dhokha deta hai.
 
 ## Practice
 
-1. Marks `10 20 30 40 50` hain. Cast ke saath total, average, aur grade kya hain?
+1. Agar marks `10 20 30 40 50` hon, to total, cast ke baad average, grade, aur paanchon pass/fail lines kya hongi?
 
 :::answer
-Total 150 hai. Average 30.0 hai. 30, 40 se kam hai, isliye grade F hai. Pehle teen subjects fail print karte hain. Aakhri do pass print karte hain. Grade pe bharosa karne se pehle jod karo.
+Total `150` hoga aur `(double) 150 / 5` `30.0` dega. Kyunki `30.0 < 40`, grade `F` hoga. Per-subject loop mein `10`, `20`, `30` par `fail` aur `40`, `50` par `pass` print hoga.
 :::
 
-2. Array ki length dimaag mein badle bina chhatha subject jodna hai. Program mein kya badlega, aur kya nahi karna?
+2. Maan lo aapko chhatha subject jodna hai. Code mein kya badalna hoga, aur kis galti se bachna chahiye?
 
 :::answer
-`new int[5]` ko `new int[6]` karo. Chhe numbers type karo. Loops pehle se `marks.length` use karte hain. Isliye nayi length ke saath chalte hain. Length 5 ki array pe `marks[5] = ...` mat likho. Woh index hai hi nahi. Badhti list Lists chapter ka topic hai. Yeh fix nayi length hai.
+`new int[5]` ko `new int[6]` karo aur chhe numbers input do. Kyunki saare loops `marks.length` use karte hain, woh apne aap `6` ke hisaab se chalenge. Length 5 ke array mein kabhi `marks[5] = ...` mat likhna—woh slot exist hi nahi karta aur program crash ho jayega.
 :::
 
 ## Interview Q&A
 
 :::qa
-Total ko divide se pehle cast kyun?
+Divide karne se pehle total ko double mein cast kyun karte hain?
 ---
-`total` aur `marks.length` dono `int` hain. `int` division fraction gira deti hai. Isliye 371 / 5 = 74. `(double) total` left side ko `double` bana deta hai. Phir division 74.2 rakhti hai. Divide ke baad cast der se hai. Fraction pehle hi ja chuki hoti hai.
+`total` aur `marks.length` dono `int` hain, isliye `total / marks.length` integer division karke `371 / 5` ko `74` bana deta hai. `(double) total` lagane se numerator pehle `double` banta hai aur division `74.2` deta hai. Divide ke baad cast karne ka koi fayda nahi kyunki fraction pehle hi kat chuki hoti hai.
 :::
 
 :::qa
-highest aur lowest marks[0] se kyun shuru?
+highest aur lowest ko 0 ke bajaye marks[0] se kyun shuru karte hain?
 ---
-Pehla asli mark legal extreme hai. 0 se shuru karoge to lowest 0 pe atak jayega jab har mark bada ho. Woh jhoot hai. Loop index 1 se shuru ho sakta hai. Ya index 0 ko shamil karke value ko khud se ek baar compare kar sakta hai. Dono mein array ke bahar ka number mat banao.
+`marks[0]` array ka ek asli element hai. Agar aap `lowest = 0` rakho aur saare marks `55` se `91` ke beech hon, to `lowest` galat `0` hi reh jayega kyunki koi mark `0` se chhota nahi hai. `marks[0]` se shuru karne par aisi galti nahi hoti.
 :::
 
 :::qa
-Grade aur per-subject line mein farak kya hai?
+Overall grade aur per-subject pass/fail mein kya farak hai?
 ---
-Grade average dekhta hai aur ek letter print karta hai. Aakhri loop har slot dekhta hai aur pass ya fail print karta hai. Student ka grade C ho sakta hai aur har subject 40 ya usse upar, jaise sample mein. Ek kam subject apni line pe fail ho sakta hai jab average ab bhi D paar kare. Do walks hain. Do sawal hain.
+Grade ek summary number (`average`) par `if` / `else if` chain chalata hai. Per-subject loop har element `marks[i] >= 40` ko alag se check karta hai. Aisa ho sakta hai ki har subject pass ho aur average `C` ho, ya ek subject fail ho lekin average phir bhi pass ho.
 :::
 
 :::qa
-Length 5 kyun likhi, user se kyun nahi padhi?
+Array ka size user se padhne ke bajaye 5 kyun rakha?
 ---
-Problem paanch subjects kehti hai. Fixed length fixed row se milti hai. Count pehle padhna legal hai. Arrays chapter ne wahi kiya. Yahan count spec ka hissa hai, isliye array 5 se banta hai. Loops phir bhi `length` use karte hain. Us ek number ki baad ki edit har walk ko update karti hai.
+Problem statement mein paanch subjects fixed hain, isliye `new int[5]` seedha aur saaf hai. Kyunki har loop `5` ke bajaye `marks.length` use karta hai, kal ko size badalna ho to sirf ek jagah `new int[...]` badalna padega.
 :::
 
 :::qa
-Yeh file kin pehle chapters pe tikti hai?
+Yeh project peeche ke kin concepts ko ek saath jodta hai?
 ---
-Variables slots aur cast ke liye. Operators `+` aur comparisons ke liye. Input `Scanner` ke liye. Conditionals grade aur pass test ke liye. Loops walks ke liye. Arrays row aur index ke liye. Baad ke chapter se kuch nahi. Jo line aisa tool maange jo aapne nahi dekha, woh is file mein nahi aati.
+Isme variables aur casting (`(double) total`), `Scanner` input, `int[]` array creation aur indexing, `for` loops, aur `if` / `else if` branching—Chapter 5 se 10 tak ke saare core concepts ek saath use hue hain.
 :::

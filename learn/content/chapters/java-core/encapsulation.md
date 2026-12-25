@@ -9,26 +9,27 @@ template: concept
 
 ## Why it matters
 
-Public `balance` field kisi bhi caller ko `card.balance = -10` likhne deta hai, jisse check chalne se pehle hi state corrupt ho jaati hai. Fields ko `private` karne se seedha access band hota hai aur `add()` ya `setMarks()` jaise methods gatekeeper ban kar galat input rok sakte hain.
+Maan lo aapki `Wallet` class mein `balance` `public` (ya default) chhod diya gaya hai. Codebase mein koi bhi `card.balance = -10;` likh sakta hai aur achanak prepaid wallet mein negative rupaye dikhne lagenge. Agar aap `if (rupees < 0)` ka check sirf `main` mein lagate ho, to bhi baat nahi banegi—agli baar koi doosra developer ya API endpoint `Wallet` ko touch karega aur check lagana bhool jayega.
 
-Asli job mein yeh yahan dikhega: entities aur services mein domain invariants enforce karna—jaise negative wallet balance rokna, retry limits cap karna, ya `0`–`100` score range validate karna.
+Aap chahte ho ki `Wallet` object khud apne rules ki raksha kare taaki koi bhi galat state andar aa hi na sake. Yahi kaam **encapsulation** karta hai.
 
 ## Definition
 
-**Encapsulation** data (`private` fields) aur use control karne wale methods ko ek saath rakhta hai, taaki har write par rules enforce hon.
-- **`private` fields:** Sirf declaring class ke andar ka code hi unhein seedhe padh ya badal sakta hai.
-- **Methods/constructors mein validation:** State likhne wala har entry point pehle rules check karta hai (galat value ko ignore ya reject karta hai).
-- **Safe getters:** Primitives ya immutable types (`int`, `String`) return karne se caller internal state mutate nahi kar paata.
+**Encapsulation** ka matlab hai object ke data ko `private` fields ke peeche lock karna aur har read/write ko aise controlled methods se guzarna jo aapke rules enforce karein.
+
+Field ko `private` karne se sirf usi class ke andar ka code use seedhe chhoo sakta hai. Uske baad constructors aur mutator methods gatekeeper ban jaate hain—galat value field tak pahunche usse pehle hi use rok dete hain ya clamp kar dete hain.
 
 ## How it works
 
-### 1. `private` Taala Hai, Validation Rule Asli Guard Hai
+### Sirf `private` kaafi nahi—validation rule hi asli guard hai
 
-Field ko `private` karke bina check ke `this.marks = marks` likhne wala setter ab bhi `140` ko andar aane dega. Asli encapsulation har write path par guard lagata hai:
+Ek bahut common galti yeh hoti hai ki log `marks` ko `private` karke ek blind setter likh dete hain: `void setMarks(int marks) { this.marks = marks; }`. Khud socho: agar setter bina check kiye `140` ya `-5` ko andar jaane de raha hai, to `private` ne kya bachaya? Kuch nahi—bas extra lines badh gayin.
+
+Asli encapsulation **har** write path par rule check karta hai, constructor ko mila kar:
 
 ```text
 Wallet(int opening) {
-    this.balance = Math.max(0, opening); // negative opening balance clamp karo
+    this.balance = Math.max(0, opening); // negative opening balance ko 0 par clamp karo
 }
 
 void add(int rupees) {
@@ -37,23 +38,18 @@ void add(int rupees) {
 }
 ```
 
-- **Do valid styles:** `Wallet.add` galat input par chup-chaap return karta hai; `Subject.setMarks` `false` return karta hai taaki caller ko pata chale update reject hua.
-- **Ek hi file ki classes bhi bahar hain:** Chahe `MessAccount` aur `Wallet` ek hi `.java` file mein hon, `MessAccount` seedhe `card.balance` nahi chhoo sakta.
+Caller ki zaroorat ke hisaab se aap galat input par ya to chup-chaap return kar sakte ho (jaise `Wallet.add`), ya `boolean` return kar sakte ho (jaise `Subject.setMarks` `false` deta hai) taaki caller ko pata chale update reject hua. Ek baat aur dhyan rakho: `private` **class-scoped** hota hai, file-scoped nahi—chahe `MessAccount` aur `Wallet` ek hi `.java` file mein hon, `MessAccount` seedhe `card.balance` ko nahi padh ya badal sakta.
 
-### 2. Safe Getters aur Immutability
+### Getters `int` aur `String` par safe kyun hain, `List` par kyun nahi
 
-`int` return karne par value ki copy jaati hai, aur `String` immutable hone se safe hai. Getter se kabhi bhi mutable internal object (jaise `StringBuilder` ya raw `List`) seedhe return mat karo—hamesha copy ya unmodifiable view do.
+Jab getter `int` return karta hai, to Java value ki copy bhejta hai—caller apni copy badle bhi to object ka field nahi badalta. `String` return karna bhi safe hai kyunki `String` immutable hota hai. Khatra tab aata hai jab aap getter se koi mutable object jaise `List` ya `StringBuilder` seedhe return kar dete ho: caller us par `.add()` ya `.clear()` chala kar aapke object ki private state peeche se bigaad sakta hai. Mutable collections ke liye hamesha copy ya unmodifiable view return karo.
 
-### 3. Public Field vs Private Field + Validated Method
-
-| | Public field | `private` field + validated method |
+| | Direct field access | `private` field + validated method |
 | --- | --- | --- |
-| Kya hai | Koi bhi class seedhe likh sakti hai | Sirf class gatekeeper methods se likhti hai |
-| Syntax | `card.marks = 140;` | `paper.setMarks(140)` `false` deta hai |
-| Kab use karo | Guarded domain state par kabhi nahi | Balances, scores, statuses jahan rules hon |
-| Common pitfall | Galat values silently store ho jaati hain | Bina check wala setter (`marks = incoming`) likhna |
-
-Kaun sa chunein? Mutable state ko hamesha `private` rakho aur constructors wa mutator methods mein rules enforce karo.
+| Kaun likh sakta hai | Koi bhi caller jiske paas reference ho | Sirf class khud gatekeeper methods ke zariye |
+| Example | `card.marks = 140;` chup-chaap chal jaata hai | `paper.setMarks(140)` `false` return karta hai |
+| State guarantee | Koi nahi—galat value tik jaati hai | Har write par invariants pakke rehte hain |
+| Common pitfall | Checks sirf `main` mein lagana | Bina check wala blind setter (`marks = incoming`) likhna |
 
 ## Example
 
@@ -99,7 +95,7 @@ class Wallet {
 140
 ```
 
-- `add(40)` `balance` ko `140` karta hai, jabki `add(-10)` `balance` badalne se pehle hi return ho jaata hai.
+`card` `100` se shuru hota hai, `add(40)` use `140` karta hai, aur `add(-10)` `balance` ko chhoone se pehle hi `if (rupees < 0) return;` se wapas laut aata hai.
 
 Agle example mein `Subject.setMarks` `0`–`100` ki range check karta hai aur `boolean` feedback deta hai.
 
@@ -144,7 +140,7 @@ false
 Meera 86
 ```
 
-- `140` range check fail karta hai, `false` return karta hai, aur `marks` `86` hi rehte hain.
+`setMarks(86)` range check pass karke `true` deta hai, jabki `setMarks(140)` `incoming > 100` par fail hokar `false` lautata hai aur `marks` `86` hi rehte hain.
 
 Aakhiri example mein `Wallet` ka constructor negative opening balance ko `0` par clamp karta hai.
 
@@ -189,7 +185,7 @@ class Wallet {
 20
 ```
 
-- Constructor aur `add()` dono non-negative invariant enforce karte hain taaki `balance` kabhi `0` se neeche na jaaye.
+Kyunki constructor aur `add()` dono `balance` ki raksha karte hain, ab koi bhi rasta `balance` ko `0` se neeche nahi le ja sakta.
 
 ### Khud try karo
 
@@ -201,18 +197,18 @@ class Wallet {
 
 ## Common mistakes
 
-- **Blind setters:** Field `private` karna par bina validation ke `this.marks = marks;` likh dena.
-- **Validation sirf `main` mein rakhna:** Doosri classes ya endpoints ise bypass kar sakte hain; checks class ke andar rakho.
-- **Mutable internals expose karna:** Getter se mutable `List` ya `StringBuilder` return karne par caller andar ki state badal sakta hai.
-- **Same-file access ki ummeed:** `private` class-scoped hai, file-scoped nahi; ek hi file ki doosri class bhi `private` fields nahi padh sakti.
+- Fields ko `private` karke bina kisi validation ke blind getters/setters bana dena—isse protection nahi, sirf extra boilerplate milta hai.
+- Validation checks ko class ke andar rakhne ke bajay sirf `main` ya controller mein lagana, jisse doosre callers galat data likh sakte hain.
+- Getter se mutable `List`, array, ya `StringBuilder` seedhe return kar dena, jisse caller aapke methods ko bypass karke internal state badal sakta hai.
+- Yeh maan lena ki ek hi `.java` file ki classes ek-doosre ke `private` fields padh sakti hain; `private` strictly declaring class tak scoped hota hai.
 
 ## Summary
 
-- Mutable fields ko `private` rakho taaki bahar ka code aapke rules bypass na kar sake.
-- Saare updates constructors aur validated methods ke zariye route karo.
-- Bina validation ke `private` sirf extra boilerplate hai—invariant check hi state ko bachata hai.
-- Getters se primitives ya immutable objects (`String`) return karo; mutable collections ki copy bana kar do.
-- `private` access ko declaring class tak limit karta hai, chahe doosri class usi file mein ho.
+- Mutable fields ko `private` rakho taaki bahar ka code aapki class ke rules bypass na kar sake.
+- Constructors aur mutator methods dono mein validation lagao taaki galat state kabhi store hi na ho.
+- Bina validation ke `private` sirf extra code hai—invariant check hi data ko sach mein bachata hai.
+- Getters se primitives (`int`) ya immutable types (`String`) return karna safe hai; mutable objects ki defensive copy do.
+- `private` access ko sirf declaring class tak limit karta hai, chahe doosri class usi `.java` file mein ho.
 
 Aage `Inheritance` `extends` ke zariye parent behavior reuse karna dikhayega—jahan parent ke `private` fields child classes se bhi chhupe rehte hain.
 
@@ -253,5 +249,5 @@ Getter se `int` ya `String` return karna safe kyun hai, jabki `List` nahi?
 :::qa
 Validation kahan honi chahiye—controller/`main` mein ya class ke andar?
 ---
-Class ke andar (constructors aur mutators mein). Sirf ek call site par validate karne se doosre callers galat data ke saath object bana ya update kar sakte hain.
+Class ke andar (constructors aur mutators mein). Sirf ek call site par validate karne se object tab vulnerable rehta hai jab koi aur caller use banata ya update karta hai.
 :::

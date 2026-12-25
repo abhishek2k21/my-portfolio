@@ -9,40 +9,42 @@ template: concept
 
 ## Why it matters
 
-Loop ke andar `plus = plus + name` se CSV row ya receipt banane par har iteration mein poora text naye `String` mein copy hota hai—jisse load mein dher saare temporary garbage objects bante hain.
+Maan lo aap ek `for` loop ke andar `plus = plus + name` likh kar 1,000 names ki comma-separated list bana rahe ho. Kyunki `String` immutable hai, Java `plus` ke peeche `name` nahi jod sakta—har ek iteration par woh ek bilkul naya `String` object banata hai, ab tak ke saare characters usme copy karta hai, naye characters jodta hai, aur purane object ko garbage collector ke liye chhod deta hai.
 
-Asli job mein yeh yahan dikhega: loops mein multi-line logs, CSV exports, ya dynamic queries banana, aur interviews mein `StringBuilder` vs `StringBuffer` samjhana.
+Isse ek simple dikhne wala loop `1 + 2 + 3 + ... + N` copies kar baithta hai, yani O(n²) kaam aur dher saare waste objects. `StringBuilder` isi problem ko solve karta hai—yeh aapko ek single resizable buffer deta hai jise aap in-place edit kar sakte ho.
 
 ## Definition
 
-**`StringBuilder`** ek mutable character buffer hai jo `append`, `insert`, `delete`, aur `reverse` se text ko in-place edit karta hai, aur end mein `.toString()` se immutable `String` deta hai.
+**`StringBuilder`** Java mein ek mutable character sequence hai jo `append`, `insert`, `delete`, aur `reverse` jaise methods se text ko in-place edit karta hai, bina har baar naya object banaye. Jab poora text taiyar ho jaaye, tab `.toString()` call karke aap usse ek standard immutable `String` nikaal sakte ho.
 
 ## How it works
 
-### 1. In-Place Buffer vs Loop Copies
+### Loop copies ke bajaye ek mutable buffer
 
-Kyunki `String` immutable hai, loop mein `s = s + item` har pass par naya object banata hai. `StringBuilder` ek hi internal buffer ke spare slots mein likhta hai aur zaroorat padne par hi resize karta hai.
+`StringBuilder` ko ek aise whiteboard ki tarah samjho jiske right side mein khaali jagah bachi hai, jabki `String` ek printed page hai. Jab aap `box.append(name)` call karte ho, to `StringBuilder` bas apne internal array ke khaali slots mein naye characters likh deta hai. Woh naya bada array sirf tab banata hai jab khaali slots khatam ho jayein.
 
-### 2. `length()` vs `capacity()`
+### `length()` aur `capacity()` ka farak
 
-- **`length()`:** Abhi kitne characters store hain.
-- **`capacity()`:** Total allocated buffer size. `new StringBuilder()` `16` se shuru hota hai; `new StringBuilder("idli")` `4 + 16 = 20` se. Cross hone par capacity `(oldCapacity * 2) + 2` se badhti hai (`16` -> `34`).
-- **`toString()`:** Sirf `length()` characters ko `String` mein copy karta hai aur builder ko clear nahi karta.
+Log aksar in dono mein confuse hote hain, isliye inhe alag samjho:
+- `length()` batata hai ki buffer mein **abhi kitne characters store hain**.
+- `capacity()` batata hai ki resize hone se pehle internal array mein **total kitne slots allocated hain**.
 
-### 3. `String` vs `StringBuilder` vs `StringBuffer`
+Default `new StringBuilder()` `16` slots ke saath banta hai. Agar aap initial text do jaise `new StringBuilder("idli")`, to Java `4 + 16 = 20` slots allocate karta hai. Jab bhi koi `append` `length()` ko `capacity()` se aage le jaata hai, to `StringBuilder` `(oldCapacity * 2) + 2` formula se buffer badhata hai—jaise `16` seedha `34` ban jaata hai. `.toString()` call karne par sirf `length()` active characters naye `String` mein copy hote hain aur `StringBuilder` clear nahi hota.
+
+### `String`, `StringBuilder`, aur `StringBuffer` ki tulna
 
 | | `String` | `StringBuilder` | `StringBuffer` |
 | --- | --- | --- | --- |
 | Mutability | Immutable | Mutable, unsynchronized | Mutable, `synchronized` |
-| Best for | Constants, keys, fixed text | Single thread par loops/dynamic text | Multiple threads mein shared buffer |
+| Kab sahi hai | Constants, keys, fixed text | Single thread par loops aur dynamic text | Multiple threads mein shared buffer |
 | Overhead | Har join par naya object | Fast in-place edits | Har call par lock overhead |
 | Common pitfall | Loop mein `+` use karna | `.toString()` bhoolna | Single thread par aadat se lena |
 
-Kaun sa chunein? Fixed text ke liye `String`, loops mein text banane ke liye default `StringBuilder`, aur `StringBuffer` sirf tab jab multiple threads ek hi buffer mutate karein.
+Simple rule yeh hai: jab text fixed ho to `String` rakho, loops ya multiple steps mein text jodna ho to default `StringBuilder` chuno, aur `StringBuffer` sirf tab use karo jab multiple threads ek saath ek hi buffer ko mutate kar rahe hon.
 
 ## Example
 
-Pehle loop mein names jodne ke liye `+` aur `StringBuilder` compare karo.
+Pehle array ke names jodne ke liye `+` aur `StringBuilder` ko compare karo.
 
 ```java JoinNames.java run
 public class JoinNames {
@@ -78,9 +80,9 @@ Meera, Rahul, Aman
 true
 ```
 
-- Output same hai, lekin `box.append(...)` ne har pass par naye `String` allocations bachaye.
+Dono `"Meera, Rahul, Aman"` print karte hain aur `plus.equals(box.toString())` `true` hai, lekin `box` ne har iteration par naye `String` objects banane ke bajaye ek hi internal buffer reuse kiya.
 
-Ab `insert`, `delete` (exclusive end), `append`, aur `reverse` se ek buffer in-place edit karo.
+Ab dekho `insert`, `delete`, `append`, aur `reverse` kaise ek hi buffer ko seedha mutate karte hain.
 
 ```java EditSlip.java run
 public class EditSlip {
@@ -106,9 +108,9 @@ paneer roll
 llor reenap
 ```
 
-- `delete(0, 6)` indexes `0` se `5` tak hatata hai, jisse `"paneer"` bachta hai.
+Dhyan do `slip.delete(0, 6)` indexes `0` se `5` (`"extra "`) hatata hai aur `"paneer"` chhodta hai—`substring` ki tarah yahan bhi end index exclusive hai. Aur `String` methods ke ulat, aapko `slip = slip.reverse();` likhne ki zaroorat nahi hai kyunki `slip` khud in-place badal jaata hai.
 
-Aakhir mein `length()`, `capacity()` growth (`16` -> `34`), aur `StringBuffer` dekho.
+Aakhir mein `length()` aur `capacity()` ko `16` cross karte hue dekho, saath mein ek `StringBuffer` example bhi.
 
 ```java CapacityNote.java run
 public class CapacityNote {
@@ -144,39 +146,39 @@ public class CapacityNote {
 gate A
 ```
 
-- Capacity `16` cross karne par (length `17` par) buffer `(16 * 2) + 2 = 34` ho jaata hai.
+Numbers trace karo: `"samosa"` `16` mein se `6` slots leta hai, isliye `capacity()` `16` hi rehti hai. Phir `"0123456789!"` (11 characters) jodne par `length()` `17` ho jaati hai, jo `16` ko cross karke buffer ko `(16 * 2) + 2 = 34` par resize kar deti hai.
 
 ### Khud try karo
 
 Ek `StringBuilder` mein `"idli"` hai. Aap `append(" vada")` call karke `toString()` do baar print karte ho. Kya print hoga?
 
 :::answer
-Dono lines `idli vada` print karengi, kyunki `toString()` `StringBuilder` ko clear kiye bina buffer ka snapshot `String` mein deta hai.
+Dono lines `idli vada` print karengi. `toString()` current `length()` characters ko ek naye `String` mein copy karta hai aur `StringBuilder` ko clear ya change nahi karta.
 :::
 
 ## Common mistakes
 
-- **Loops mein `+` use karna:** Har iteration par unnecessary temporary `String` objects bante hain.
-- **`length()` aur `capacity()` mein confuse hona:** `length()` stored characters hain; `capacity()` allocated buffer room hai.
-- **`delete(start, end)` ko inclusive samajhna:** `substring` ki tarah `end` exclusive hota hai.
-- **Single thread par `StringBuffer` lena:** Bina fayde ke `synchronized` lock overhead lagta hai.
+- Loop ke andar `StringBuilder` ke bajaye `+` se `String` jodna, jisse O(n²) temporary allocations bante hain.
+- `length()` (abhi stored characters) aur `capacity()` (total allocated buffer room) ko ek samajhna.
+- `delete(start, end)` mein `end` ko inclusive maan lena, jabki `substring` ki tarah `end` exclusive hota hai.
+- Single-threaded code mein `StringBuffer` use karna, jisse bina kisi fayde ke har `append` par `synchronized` lock overhead lagta hai.
 
 ## Summary
 
-- `StringBuilder` ek hi character buffer ko in-place mutate karta hai (`append`, `insert`, `delete`, `reverse`).
-- Loops mein O(n²) temporary `String` allocations se bachne ke liye `+` ki jagah `StringBuilder` use karo.
-- `length()` stored characters ginta hai; `capacity()` `16` se shuru hokar `(old * 2) + 2` se badhti hai.
-- `.toString()` builder ko clear kiye bina immutable `String` return karta hai.
-- `StringBuffer` `synchronized` thread-safe version hai; single thread par `StringBuilder` chuno.
+- `StringBuilder` ek hi mutable buffer mein `append`, `insert`, `delete`, aur `reverse` se text ko in-place edit karta hai.
+- Loops mein `+` ki jagah `StringBuilder` use karne se O(n²) temporary `String` allocations aur copying bachti hai.
+- `length()` stored characters ginta hai, jabki `capacity()` `16` (ya `initial.length() + 16`) se shuru hokar `(oldCapacity * 2) + 2` se badhti hai.
+- `.toString()` current characters ka ek immutable `String` snapshot deta hai aur builder ko clear nahi karta.
+- `StringBuffer` `synchronized` thread-safe version hai; normal single-threaded code mein `StringBuilder` hi use karo.
 
-Aage aap reusable logic ko parameters aur return values ke saath **Methods** mein organize karna seekhoge.
+Aage hum **Methods** seekhenge taaki reusable logic ko parameters aur return values ke saath saaf blocks mein baandh sakein.
 
 ## Practice
 
 1. Ek `StringBuilder` ki `length() == 6` aur `capacity() == 16` hai, aur aap ek character append karte ho. Uske baad `length()` aur `capacity()` kya honge?
 
 :::answer
-`length()` `7` ho jayegi aur `capacity()` `16` hi rahegi, kyunki `7 <= 16`. Capacity `34` tabhi hogi jab `length()` `16` se zyada hogi.
+`length()` `7` ho jayegi aur `capacity()` `16` hi rahegi, kyunki `7` abhi bhi `16` ke andar fit hota hai. Buffer `34` par tabhi resize hoga jab `length()` `16` se zyada hogi.
 :::
 
 ## Interview Q&A
@@ -184,23 +186,23 @@ Aage aap reusable logic ko parameters aur return values ke saath **Methods** mei
 :::qa
 Loops mein + ki jagah StringBuilder kyun prefer kiya jaata hai?
 ---
-`String` immutable hai, isliye loop mein `+` har pass par naya `String` allocate karke saare purane characters copy karta hai. `StringBuilder` ek hi mutable buffer mein in-place append karta hai.
+Kyunki `String` immutable hai, loop mein `s = s + item` har pass par ek naya `String` allocate karke ab tak ke saare characters copy karta hai. `StringBuilder` ek hi mutable buffer mein in-place likhta hai, jisse loop linear time mein chalta hai.
 :::
 
 :::qa
 StringBuilder mein length() aur capacity() mein kya farak hai?
 ---
-`length()` abhi buffer mein maujood characters ki ginti hai, jabki `capacity()` resize hone se pehle total allocated size hai (default `16`, jo `(old * 2) + 2` se badhti hai).
+`length()` buffer mein abhi maujood characters ki ginti hai, jabki `capacity()` resize hone se pehle total allocated slots hain (default `16`, aur bharne par `(oldCapacity * 2) + 2` se badhti hai).
 :::
 
 :::qa
 StringBuilder ki jagah StringBuffer kab use karein?
 ---
-Sirf tab jab multiple threads ek hi buffer share aur mutate karein, kyunki `StringBuffer` ke methods `synchronized` hote hain. Single thread par `StringBuilder` lock overhead se bachata hai.
+Sirf tab jab multiple threads ek hi buffer ko share aur mutate kar rahe hon, kyunki `StringBuffer` ke methods `synchronized` hote hain. Single thread par `StringBuilder` bina lock overhead ke zyada fast chalta hai.
 :::
 
 :::qa
 Kya toString() call karne se StringBuilder clear ho jaata hai?
 ---
-Nahi. `toString()` current `length()` characters ko naye `String` mein copy karta hai aur buffer ko waise hi rehne deta hai.
+Nahi. `toString()` current `length()` characters ko ek naye immutable `String` mein copy karta hai aur `StringBuilder` buffer ko waise hi chhod deta hai.
 :::

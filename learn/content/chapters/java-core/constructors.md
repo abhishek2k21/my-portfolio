@@ -9,34 +9,40 @@ template: concept
 
 ## Why it matters
 
-Blank object bana kar baad mein fields bharne se half-initialized objects ka risk rehta hai—ek bhoola assignment `0` ko asli score dikha deta hai ya `null` crash kar deta hai. **Constructor** creation ke waqt hi valid starting state pakki karta hai.
+Socho aapne `new Student()` se ek blank object banaya aur socha ki agli do lines mein `meera.name = "Meera"` aur `meera.marks = 86` set kar doge. Par agar kisi ne doosri line miss kar di, ya aadha-adhoora object kisi method ko pass kar diya to kya hoga? `marks` chup-chaap `0` reh jayega—jo asli zero number jaisa dikhega—aur `name` `null` reh kar aage `NullPointerException` de dega.
 
-Asli job mein yeh yahan dikhega: domain objects (jaise `orderId` ke saath `Order`) bina required fields ke kabhi na ban sakein, aur interviews mein constructor rules samjhana.
+Humein ek aisa mechanism chahiye jo ensure kare ki koi bhi object apni zaroori starting values ke bina paida hi na ho sake. Yahi kaam constructors karte hain.
 
 ## Definition
 
-**Constructor** ek special initialization block hai jo `new` ke object banate waqt automatic chalta hai.
-- Iska naam **exact class name** jaisa hota hai aur **koi return type nahi hota** (`void` bhi nahi).
-- `new` caller ko object reference lautane se pehle yeh poora chal chuka hota hai.
+**Constructor** class ke andar ek special initialization block hai jo `new` ke object banate hi automatic chalta hai.
+
+Ise `new` ka setup gatekeeper samjho: iska naam **exact class jaisa** hota hai, iska **koi return type nahi hota** (`void` bhi nahi), aur `new` caller ko object ka reference lautaye usse pehle constructor poora chal chuka hota hai.
 
 ## How it works
 
-### 1. Constructor vs Method aur Default Constructor
+### `new` par memory mein kya hota hai aur `void` sab kyun bigaadta hai
 
-Aage `void` lagane (`void Student(...)`) se woh ek normal method ban jaata hai jise `new` ignore karta hai.
+Jab aap `Student meera = new Student("Meera", 86);` likhte ho, to teen steps line se hote hain. Pehle, `new` heap memory mein `Student` ke liye jagah banata hai aur fields mein defaults daalta hai (`name` ke liye `null`, `marks` ke liye `0`). Doosre, Java turant matching `Student(...)` constructor ke andar jaata hai aur un fields mein asli values bharta hai. Teesre, constructor khatam hote hi `new` us heap address ko `meera` mein return kar deta hai.
 
-Compiler zero-argument constructor **sirf tab banata hai jab aapne koi constructor na likha ho**. Jaise hi aap apna ek constructor likhte ho, empty default gayab ho jaata hai—isliye `new Student()` compile nahi hota jab tak aap khud zero-arg constructor na likho.
+Yahan ek bahut common galti hoti hai: agar aap galti se aage `void` laga do—`void Student(String studentName, int studentMarks)`—to Java koi error nahi deta. Woh ise ek normal method maan leta hai jiska naam class jaisa hai, aur `new` use poori tarah ignore kar deta hai.
 
-| | Constructor | Method |
+### Compiler ka free default constructor kab gayab hota hai
+
+Jab tak aap class mein ek bhi constructor nahi likhte, tab tak Java compiler peeche se ek khaali zero-argument constructor khud bana deta hai, isliye `new Student()` chal jaata hai.
+
+Par jaise hi aapne apna **ek bhi** constructor likh diya, woh free wala default gayab ho jaata hai. Uske baad `new Student()` compile hi nahi hoga jab tak aap khud ek zero-arg `Student()` constructor na likh do.
+
+| | Constructor | Regular Method |
 | --- | --- | --- |
-| Kaam | `new` chalte hi fields initialize karna | Object banne ke baad call hone wala behavior |
+| Kaam | `new` par fields initialize karna | Object banne ke baad koi action karna |
 | Return type | Koi nahi (`void` bhi nahi) | Zaroori (`void`, `int`, `String`, etc.) |
 | Naam | Class name se exact match | Koi bhi valid method name |
-| Common pitfall | `void` lagane se method ban jaana; custom ctor se default hatna | `new` par method chalne ki ummeed |
+| Kab chalta hai | `new` par automatic | Jab aap explicitly call karo |
 
-### 2. Constructor Overloading
+### Flexible object creation ke liye Constructor Overloading
 
-Methods ki tarah constructors bhi alag parameter lists ke saath **overload** ho sakte hain (jaise `Student(String)` aur `Student(String, int)`). Compiler compile time par sahi constructor chunta hai. (`this(...)` se chaining agle chapter mein aayegi.)
+Kai baar aap chahte ho ki `Student` sirf naam se ban jaaye (aur `year` apne aap `1` ho), aur kabhi naam aur `year` dono pass hon. Methods ki tarah aap ek class mein alag parameter lists wale multiple constructors likh sakte ho. Compiler `new Student(...)` ke arguments dekh kar compile time par hi sahi constructor chun leta hai. (Agle chapter mein aap `this(...)` se ek constructor ko doosre se chain karna seekhoge taaki assignments repeat na karne padein.)
 
 ## Example
 
@@ -74,7 +80,7 @@ ready
 Meera 86
 ```
 
-- `"ready"` pehle print hota hai kyunki `new` ke `meera` lautane se pehle constructor poora chalta hai.
+Dhyan do `"ready"` pehle print hota hai kyunki `new` ke `meera` lautane se pehle constructor apna poora kaam khatam karta hai.
 
 Ab constructors overload karo taaki 1 argument `year` ko `1` set kare aur 2 arguments explicit `year` lein.
 
@@ -116,7 +122,7 @@ Meera 1
 Rahul 3
 ```
 
-- Argument count compile time par `Student(String)` ya `Student(String, int)` select karta hai.
+`"Meera"` pass karne par `Student(String)` chalta hai aur `"Rahul", 3` par `Student(String, int)`—yeh decision compile time par hi ho jaata hai.
 
 ### Khud try karo
 
@@ -128,18 +134,18 @@ Aap `Student(String studentName, int studentMarks)` add karte ho aur phir `new S
 
 ## Common mistakes
 
-- **Constructor ke aage `void` lagana:** Woh ek normal method ban jaata hai jise `new` kabhi call nahi karta.
-- **Parameterized constructor ke baad `new Student()` expect karna:** Koi bhi constructor likhne par compiler ka default hat jaata hai.
-- **Fields shadow karna (`name = name;`):** Bina `this.` ke `studentName` jaise alag parameter names use karo.
-- **Constructors mein heavy kaam karna:** Constructors ko field initialization tak rakho taaki half-built object par methods na chalein.
+- Constructor ke aage `void` laga dena—Java use normal method samajh leta hai, `new` use skip karta hai, aur aapke fields `0` ya `null` hi reh jaate hain.
+- Parameterized constructor likhne ke baad `new Student()` call karna aur sochna ki compile kyun nahi ho raha; apna ek bhi constructor likhte hi compiler ka free default hat jaata hai.
+- Parameter aur field ka naam same rakh kar `name = name;` likh dena, jisse parameter khud ko hi assign hota hai aur object ka field khaali rehta hai. `this` seekhne tak `studentName` jaise alag naam rakho.
+- Constructor ke andar heavy kaam ya overridable methods call karna jab object abhi poori tarah bana hi na ho.
 
 ## Summary
 
-- Constructor `new` par automatic chalta hai aur object reference lautane se pehle poora hota hai.
-- Iska naam class name se exact match hona chahiye aur **koi return type nahi** (`void` bhi nahi) hona chahiye.
-- Apna koi bhi constructor likhte hi compiler ka zero-arg default constructor hat jaata hai.
-- Constructors ko alag parameter lists se overload kar sakte hain, jo compile time par choose hote hain.
-- Alag parameter names use karo (`this` seekhne tak) taaki parameter khud ko assign na ho jaaye.
+- Constructor `new` par automatic chalta hai aur reference lautane se pehle object ko initialize karta hai.
+- Iska naam class name se exact match hona chahiye aur koi return type nahi (`void` bhi nahi) hota.
+- Apna koi bhi constructor likhte hi compiler ka free zero-arg constructor gayab ho jaata hai.
+- Alag parameter lists ke saath constructors overload ho sakte hain, jinhein compiler `new` ke arguments se chunta hai.
+- `this` seekhne tak parameter names ko field names se alag rakho taaki shadowing na ho.
 
 Aage aap **`this`** seekhoge, jo current object ko refer karta hai aur `this(...)` se ek constructor ko doosre se chain karne deta hai.
 

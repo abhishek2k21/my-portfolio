@@ -9,43 +9,49 @@ template: concept
 
 ## Why it matters
 
-Copy-pasting a fee or discount formula into three places guarantees drift—one copy gets updated and the other two silently bill the wrong amount. Extracting that logic into one **method** fixes it once for every caller.
+Suppose you copy-paste the same fee calculation or discount formula into three different places in your program. Next week, the rule changes—you update one place, forget the other two, and now your app silently bills the wrong amount!
 
-Where you'll see this in a real job: pricing/validation helpers, clean overloaded APIs, and explaining Java's **pass-by-value** behavior in interviews.
+Moving that logic into a single **method** means you fix it once and call it everywhere. At the same time, two method rules trip up almost every Java beginner: why two methods can share the same name if their parameters differ (**overloading**), and why changing an `int` inside a method never changes the caller's variable (**pass-by-value**).
 
 ## Definition
 
-A **method** is a named, reusable block of code that accepts **parameters** and optionally returns a value via `return`.
-- A `void` method performs an action and returns nothing.
-- A method's **signature** is its name plus parameter types in order (excluding return type).
+A **method** is a named, reusable block of code that takes **parameters** as input and optionally hands back a result using `return`. A method declared with `void` performs an action (like printing or updating an array) and returns no value.
+
+Every method has a **signature**, made up of its name and its parameter types in order. Notice that the return type is *not* part of the signature—keep that in mind when we look at overloading.
 
 ## How it works
 
-### 1. Signature & Method Overloading
+### Method signatures and compile-time overloading
 
-Two methods with the same name and **different parameter lists** (e.g., `fee(int)` and `fee(int, int)`) are **overloaded**—the compiler picks the right one at compile time. Differing only by return type fails to compile because the call site looks identical.
+Java lets you define multiple methods with the exact same name in the same class, as long as their parameter lists differ in count, type, or order. For example, `fee(int tuition)` and `fee(int tuition, int bus)` are **overloaded**. At compile time, Java looks at the arguments you pass at the call site and binds the call to the matching method.
+
+Why can't you overload two methods that differ *only* by return type, like `int fee(int)` and `double fee(int)`? Because if someone writes `fee(40000);` without saving the result, the compiler has no way to tell which one you meant!
 
 | | Overloading | Overriding |
 | --- | --- | --- |
 | What it is | Same name, different parameter lists | Subclass replaces parent method with same signature |
-| When resolved | Compile time | Runtime (via object type) |
+| When resolved | Compile time | Runtime (via actual object type) |
 | Common pitfall | Changing only return type fails to compile | Changing parameter types creates an overload instead |
 
-### 2. Pass-by-Value (Primitives vs References)
+### Tracing pass-by-value on the stack and heap
 
-Java is **always pass-by-value**—it always passes a copy:
+People often ask: "Is Java pass-by-value or pass-by-reference?" The answer is **Java is strictly pass-by-value**, 100% of the time—no exceptions. Every time you call a method, Java creates a fresh stack frame for that call and copies the argument values into the method's parameters.
+
+Here is why primitives and objects behave differently even though both are pass-by-value:
 
 | | Primitive (`int`) parameter | Reference (`int[]`, `StringBuilder`) parameter |
 | --- | --- | --- |
-| What is copied | The primitive value itself | A copy of the object reference |
-| Mutating inside method | Leaves caller's variable unchanged | Mutates the shared object (`scores[0] += 5`) |
-| Reassigning parameter | Leaves caller's variable unchanged | Only repoints local parameter (`name = new ...`) |
+| What gets copied | The actual number (e.g., `40`) | A copy of the memory address (reference) |
+| Mutating inside method | Leaves caller's variable untouched | Modifies the shared heap object (`scores[0] += 5`) |
+| Reassigning parameter | Leaves caller's variable untouched | Only repoints the local copy (`name = new ...`) |
 
-Which one should you pick? Return a new `int` or `String` when the caller needs an updated value; mutate a passed array or `StringBuilder` only when sharing that object is intentional.
+Trace this carefully: when you pass an `int` like `marks = 40`, the method gets its own copy of `40`. Adding `5` inside the method only updates that local copy, which vanishes when the method returns. When you pass a `StringBuilder`, Java copies the *reference* (the arrow pointing to the heap object). Both `main` and the method now hold arrows to the same object, so `name.append("ra")` mutates that shared object. However, if the method writes `name = new StringBuilder("Rahul")`, it only aims its own local arrow at a new object—`main`'s arrow never moves!
+
+So if a caller needs an updated `int` or `String`, return the new value; only mutate a passed array or `StringBuilder` when sharing that object is intentional.
 
 ## Example
 
-First, split a bill with value-returning methods (`share`, `leftOver`) and a `void` printer (`announce`).
+First, split a bill using value-returning methods (`share`, `leftOver`) and a `void` helper (`announce`).
 
 ```java ShareBill.java run
 public class ShareBill {
@@ -77,9 +83,9 @@ public class ShareBill {
 2
 ```
 
-- `share` returns `66`, `leftOver` returns `2`, and `announce` prints without returning a value.
+Notice how `share(200, 3)` computes `66` and hands it back to `main`, which stores it in `each` and passes it to `announce`. Meanwhile, `announce` is `void`—it prints and finishes without returning anything.
 
-Next, overload `fee` for tuition-only vs tuition-plus-bus.
+Next, overload `fee` for tuition-only versus tuition-plus-bus.
 
 ```java FeeDesk.java run
 public class FeeDesk {
@@ -106,9 +112,9 @@ public class FeeDesk {
 42000
 ```
 
-- Argument count selects `fee(int)` or `fee(int, int)` at compile time.
+Passing one `int` resolves to `fee(int)`, while passing two `int`s resolves to `fee(int, int)` at compile time.
 
-Finally, observe pass-by-value on an `int`, an array, and a `StringBuilder`.
+Finally, watch pass-by-value on an `int`, an `int[]` array, and a `StringBuilder`.
 
 ```java PassCopy.java run
 public class PassCopy {
@@ -154,39 +160,39 @@ Meera
 Meera
 ```
 
-- `bump` only changed its local `marks` copy; `bumpSlot` and `grow` mutated the shared objects; `retitle` only repointed its local reference.
+Walk through each call: `bump(marks)` changed its local copy to `45`, leaving `main`'s `marks` at `40`. `bumpSlot(scores)` followed the copied reference to the shared array and changed `scores[0]` to `45`. `grow(name)` appended `"ra"` to the shared `StringBuilder`, turning it into `"Meera"`. Finally, `retitle(name)` repointed its local `name` parameter to `"Rahul"`, leaving `main`'s `name` pointing at `"Meera"`.
 
 ### Try it yourself
 
 What do `share(100, 4)` and `leftOver(100, 4)` return?
 
 :::answer
-`share(100, 4)` returns `25` and `leftOver(100, 4)` returns `0`. Neither prints on its own—the caller decides what to do with the returned value.
+`share(100, 4)` returns `25` and `leftOver(100, 4)` returns `0`. Neither method prints anything on its own—it is up to the caller to print, store, or combine the returned `int`.
 :::
 
 ## Common mistakes
 
-- **Differing only by return type:** Fails to compile because the method signature is identical.
-- **Assigning a `void` call:** `int x = announce(66);` fails to compile.
-- **Expecting primitive mutation to escape:** `marks = marks + 5` inside a method never updates the caller's `int`.
-- **Expecting parameter reassignment to escape:** `name = new StringBuilder(...)` leaves the caller's reference untouched.
+- Trying to overload two methods that differ only by return type, which fails to compile because their signatures are identical.
+- Trying to assign the result of a `void` method (`int x = announce(66);`), which is a compile-time error.
+- Expecting `marks = marks + 5` inside a method to update the caller's primitive `int` variable.
+- Expecting `name = new StringBuilder("Rahul")` inside a method to replace the caller's object reference.
 
 ## Summary
 
-- A method packages reusable logic with a name, parameters, and a return type (or `void`).
-- A method's signature is its name plus parameter types—return type is excluded.
-- **Overloading** defines multiple methods with the same name and different parameter lists, resolved at compile time.
-- Java is strictly **pass-by-value**: primitives copy the value, and objects copy the reference.
-- Mutating a passed object (`arr[0]`, `sb.append`) affects the caller, whereas reassigning the parameter variable never does.
+- A method packages reusable logic under a name with parameters and either a return type or `void`.
+- A method's signature consists of its name and parameter types in order, excluding the return type.
+- Overloading lets multiple methods share a name with different parameter lists, resolved by the compiler at compile time.
+- Java is strictly pass-by-value: primitive arguments copy the value, while object arguments copy the reference.
+- Mutating a passed object's contents (`scores[0]`, `name.append`) is visible to the caller, whereas reassigning the parameter variable itself never affects the caller.
 
-Next, you will learn **Classes and Objects** to bundle fields and instance methods into reusable blueprints.
+Next, we step into **Classes and Objects**, where we bundle fields and instance methods together into reusable blueprints.
 
 ## Practice
 
-1. `int marks = 40;` and `bump(marks)` adds `5` to its parameter. What does `main` print for `marks`, and how do you return the updated value?
+1. You have `int marks = 40;` in `main`, and `bump(marks)` adds `5` to its parameter. What does `main` print for `marks`, and how would you actually update `marks`?
 
 :::answer
-`main` prints `40`, because `bump` only modified its local copy. Return `marks + 5` from `bump` and assign it in `main`: `marks = bump(marks);`.
+`main` prints `40`, because `bump` only updated its local parameter copy. To update `marks`, change `bump` to return `int` (`return marks + 5;`) and assign the result in `main`: `marks = bump(marks);`.
 :::
 
 ## Interview Q&A
@@ -194,23 +200,23 @@ Next, you will learn **Classes and Objects** to bundle fields and instance metho
 :::qa
 What makes up a method signature in Java?
 ---
-The method name and its parameter types in order. The return type is not part of the signature, so two methods differing only by return type cannot be overloaded.
+The method's name and its parameter types in order. The return type is not part of the signature, which is why two methods differing only by return type cannot coexist in the same class.
 :::
 
 :::qa
 Is Java pass-by-value or pass-by-reference?
 ---
-Strictly **pass-by-value**. For primitives, the value is copied; for objects, the **reference** is copied—so mutating the object's fields/elements is visible to the caller, while reassigning the parameter variable is not.
+Java is strictly pass-by-value. For primitives, the value itself is copied into the parameter; for objects, a copy of the reference is passed. That is why mutating an object's fields or elements affects the caller, while reassigning the parameter variable does not.
 :::
 
 :::qa
 What is the difference between overloading and overriding?
 ---
-Overloading uses the same name with different parameter lists in the same class (resolved at compile time). Overriding redefines an inherited method with the exact same signature in a subclass (resolved at runtime).
+Overloading means defining multiple methods with the same name and different parameter lists in the same class, resolved at compile time. Overriding means a subclass redefines an inherited method with the exact same signature, resolved at runtime based on the actual object.
 :::
 
 :::qa
-When should a method return a value vs be void?
+When should a method return a value versus be void?
 ---
-Return a value whenever the caller needs to store, test, or combine the result. Use `void` when the method performs a side effect (printing or mutating an object) and produces no result.
+Return a value whenever the caller needs to store, test, or pass along a computed result. Use `void` when the method only performs an action (such as printing output or mutating a passed object) and has no result to hand back.
 :::
