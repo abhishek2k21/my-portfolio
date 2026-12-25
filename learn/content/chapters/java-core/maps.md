@@ -26,7 +26,7 @@ Asli job mein yeh yahan dikhega: user sessions cache karna (`userId -> Session`)
 
 Missing key par `get("ORD-999")` `null` deta hai. Agar aap us `null` ko primitive `int` mein unbox karoge, to `NullPointerException` aa jayega. Isliye `getOrDefault` ya `containsKey` use karo:
 
-```java
+```java SafeRead.java
 Map<String, Integer> retries = new HashMap<>();
 retries.put("ORD-101", 1);
 retries.put("ORD-101", 2); // 1 ko 2 se replace karta hai; size() 1 rehta hai
@@ -56,13 +56,11 @@ Kaun sa chunein? Default mein `HashMap`, insertion order chahiye (jaise LRU cach
 
 ## Example
 
-Neeche `HashMap` updates, safe missing-key reads, aur `LinkedHashMap` / `TreeMap` ordering ek saath dekho.
+Pehle `HashMap` mein order status update karna aur missing key ko safely read karna dekho.
 
 ```java OrderCache.java run
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.TreeMap;
 
 public class OrderCache {
     public static void main(String[] args) {
@@ -74,14 +72,6 @@ public class OrderCache {
         System.out.println(statusMap.get("ORD-101"));
         System.out.println(statusMap.size());
         System.out.println(statusMap.getOrDefault("ORD-999", "NOT_FOUND"));
-
-        Map<String, Integer> ordered = new LinkedHashMap<>();
-        ordered.put("lab", 500);
-        ordered.put("bus", 2000);
-        System.out.println(ordered); // insertion order
-
-        Map<String, Integer> sorted = new TreeMap<>(ordered);
-        System.out.println(sorted); // alphabetical key order
     }
 }
 ```
@@ -92,11 +82,37 @@ public class OrderCache {
 SHIPPED
 2
 NOT_FOUND
+```
+
+- `"ORD-101"` usi key par update hua, isliye `size()` `2` hi raha.
+
+Ab `LinkedHashMap` (insertion order) aur `TreeMap` (sorted keys) ka farak dekho.
+
+```java MapOrder.java run
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeMap;
+
+public class MapOrder {
+    public static void main(String[] args) {
+        Map<String, Integer> ordered = new LinkedHashMap<>();
+        ordered.put("lab", 500);
+        ordered.put("bus", 2000);
+        System.out.println(ordered);
+
+        Map<String, Integer> sorted = new TreeMap<>(ordered);
+        System.out.println(sorted);
+    }
+}
+```
+
+**Expected output**
+
+```output
 {lab=500, bus=2000}
 {bus=2000, lab=500}
 ```
 
-- `"ORD-101"` usi key par update hua, isliye `size()` `2` hi raha.
 - `LinkedHashMap` ne `{lab=500, bus=2000}` insertion order mein rakha, jabki `TreeMap` ne keys ko alphabetically sort kar diya (`bus`, phir `lab`).
 
 ### Khud try karo
@@ -120,6 +136,7 @@ Agar aap `statusMap.put("ORD-103", null)` karo aur phir `statusMap.get("ORD-103"
 - `HashMap` `hashCode()` se bucket chunta hai, `equals()` se collision solve karta hai, aur Java 8+ mein 8 se lambi chain ko tree bana deta hai.
 - Default load factor `0.75` hai (75% bharne par array double aur rehash hota hai).
 - Insertion order ke liye `LinkedHashMap`, sorted keys ke liye `TreeMap`, aur concurrency ke liye `ConcurrentHashMap` chuno.
+- `put` ke baad key ko immutable rakho taaki uska `hashCode()` galat bucket mein na chala jaaye.
 
 Aage `Collections` chapter aapko lists aur collections par `sort`, `reverse`, aur `unmodifiableList` jaise utility methods dikhayega.
 

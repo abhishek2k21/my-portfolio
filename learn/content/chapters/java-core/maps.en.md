@@ -26,7 +26,7 @@ A **`Map<K, V>`** stores unique keys mapped to values.
 
 Calling `get("missing")` returns `null`. If you unbox that `null` into a primitive `int`, Java throws a `NullPointerException`. Use `getOrDefault` or `containsKey`:
 
-```java
+```java SafeRead.java
 Map<String, Integer> retries = new HashMap<>();
 retries.put("ORD-101", 1);
 retries.put("ORD-101", 2); // replaces 1 with 2; size() stays 1
@@ -56,13 +56,11 @@ Which one should you pick? Use `HashMap` by default, `LinkedHashMap` when insert
 
 ## Example
 
-Let's see `HashMap` updates, safe missing-key reads, and `LinkedHashMap` / `TreeMap` ordering in action.
+First, update an order status in a `HashMap` and safely read a missing key.
 
 ```java OrderCache.java run
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.TreeMap;
 
 public class OrderCache {
     public static void main(String[] args) {
@@ -74,14 +72,6 @@ public class OrderCache {
         System.out.println(statusMap.get("ORD-101"));
         System.out.println(statusMap.size());
         System.out.println(statusMap.getOrDefault("ORD-999", "NOT_FOUND"));
-
-        Map<String, Integer> ordered = new LinkedHashMap<>();
-        ordered.put("lab", 500);
-        ordered.put("bus", 2000);
-        System.out.println(ordered); // insertion order
-
-        Map<String, Integer> sorted = new TreeMap<>(ordered);
-        System.out.println(sorted); // alphabetical key order
     }
 }
 ```
@@ -92,11 +82,37 @@ public class OrderCache {
 SHIPPED
 2
 NOT_FOUND
+```
+
+- `"ORD-101"` was updated in place, so `size()` stayed `2`.
+
+Next, compare `LinkedHashMap` (insertion order) and `TreeMap` (sorted keys).
+
+```java MapOrder.java run
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeMap;
+
+public class MapOrder {
+    public static void main(String[] args) {
+        Map<String, Integer> ordered = new LinkedHashMap<>();
+        ordered.put("lab", 500);
+        ordered.put("bus", 2000);
+        System.out.println(ordered);
+
+        Map<String, Integer> sorted = new TreeMap<>(ordered);
+        System.out.println(sorted);
+    }
+}
+```
+
+**Expected output**
+
+```output
 {lab=500, bus=2000}
 {bus=2000, lab=500}
 ```
 
-- `"ORD-101"` was updated in place, so `size()` stayed `2`.
 - `LinkedHashMap` kept `{lab=500, bus=2000}` in insertion order, while `TreeMap` sorted keys alphabetically (`bus` before `lab`).
 
 ### Try it yourself
@@ -120,6 +136,7 @@ Use `statusMap.containsKey("ORD-103")`. It returns `true` when `"ORD-103"` is st
 - `HashMap` uses `hashCode()` to pick a bucket, `equals()` to resolve collisions, and treeifies chains > 8 in Java 8+.
 - Default load factor is `0.75` (resizes and rehashes when 75% full).
 - Pick `LinkedHashMap` for insertion order, `TreeMap` for sorted keys, and `ConcurrentHashMap` for concurrency.
+- Keep map keys immutable after insertion so their `hashCode()` never shifts to a different bucket.
 
 Next, `Collections` gives you utility methods (`sort`, `reverse`, `unmodifiableList`) for working with lists and collections.
 
