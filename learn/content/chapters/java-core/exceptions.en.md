@@ -9,21 +9,19 @@ template: concept
 
 ## Why it matters
 
-Returning `-1` on a bad fee forces every caller to remember a magic number—and someone will eventually add `-1` into a total. Throwing a named exception aborts the invalid path immediately so bad state never leaks downstream.
+Suppose a payment helper returns `-1` whenever someone passes a negative fee. Every caller now has to remember that `-1` means "invalid"—and the day someone forgets that `if (fee == -1)` check, `-1` gets added straight into the invoice total. Worse, you have no idea *why* it failed.
 
-Where you'll see this in a real job: rejecting invalid requests with domain exceptions (`BadFee`), closing DB/file handles safely with try-with-resources, and mapping exceptions to HTTP 400/500 responses.
+Throwing a named exception aborts the broken path immediately and unwinds the call stack until a handler catches it. Once you see how Java splits exceptions into checked vs. unchecked and how `finally` and try-with-resources guarantee cleanup even when a method blows up mid-way, error handling stops feeling like boilerplate.
 
 ## Definition
 
-An **exception** is an object representing an error or failure.
-- **`throw`:** Signals failure and exits the current method immediately.
-- **`try` / `catch`:** Runs protected code and handles matching exception types.
-- **`finally`:** Always runs after `try` (and `catch`), ideal for cleanup—never put `return` inside `finally`.
-- **Try-with-resources:** `try (Gate g = new Gate())` auto-closes any `AutoCloseable` resource when the block exits.
+An **exception** is a Java object that represents a failure and immediately interrupts normal execution when thrown. Using `throw` exits the current method right away, `try` / `catch` runs risky code and handles matching failure types, `finally` executes cleanup code whether an error occurred or not, and **try-with-resources** (`try (Gate g = new Gate())`) automatically closes any `AutoCloseable` resource when the block ends.
 
 ## How it works
 
-### 1. Checked vs Unchecked Exceptions
+### Checked vs. unchecked exceptions on the call stack
+
+When a method hits `throw new BadFee("negative")`, the JVM stops executing that method on the spot and walks backward up the call stack looking for a matching `catch` block. Java splits these exception objects into two families:
 
 | | Checked (`extends Exception`) | Unchecked (`extends RuntimeException`) |
 | --- | --- | --- |
@@ -31,19 +29,21 @@ An **exception** is an object representing an error or failure.
 | When to use | Recoverable caller/input failures (`BadFee`) | Programming bugs (`BadSlot`, `NullPointerException`) |
 | Common pitfall | Declaring `throws Exception` everywhere | Empty `catch` block that swallows errors |
 
-Which one should you pick? Use **checked** exceptions when the caller must handle a recoverable condition; use **unchecked** (`RuntimeException`) for bugs like out-of-bounds indices. Never write an empty `catch {}` block that hides failures.
+Why does the compiler force you to handle checked exceptions? Because they model recoverable conditions—like a bad user input or a missing file—where the caller *should* decide what to do next. Unchecked exceptions (`RuntimeException`) represent bugs like reading past the end of an array, where forcing `try/catch` around every array lookup would clutter all your code.
 
-### 2. `finally` and Try-with-Resources
+### Why `finally` and try-with-resources matter
 
-`finally` runs whether `try` succeeds or throws—never put `return` in `finally` because it silently overwrites the return value or exception from `try`/`catch`.
+Suppose you open a file or database gate inside `try`, and the next line throws an exception. Any manual `gate.close()` sitting after the failing line is skipped, leaking that resource. Putting cleanup in `finally` guarantees it runs on both the normal path and the exception path—just never put a `return` inside `finally`, because a `return` there silently swallows any exception or return value from `try` and `catch`.
 
-For `AutoCloseable` resources (files, streams, connections), use **try-with-resources**:
+For `AutoCloseable` resources, **try-with-resources** is even cleaner:
 
 ```text
 try (Gate gate = new Gate()) {
     System.out.println(gate.pass());
 } // gate.close() runs automatically, even if pass() throws
 ```
+
+Notice there is no manual `finally` block needed here—Java generates the close call for you when execution leaves `try`.
 
 ## Example
 
@@ -164,11 +164,11 @@ It prints `40` followed by `done`. `pay(40)` succeeds so `catch` is skipped, and
 
 ## Common mistakes
 
-- **Swallowing exceptions (`catch (Exception e) {}`):** Silently hides failures and lets corrupted state continue.
-- **Returning magic numbers (`-1`):** Callers can forget to check and add `-1` into totals.
-- **`return` inside `finally`:** Silently overrides any return value or exception from `try`/`catch`.
-- **Catching `Exception` or `throws Exception` everywhere:** Loses specific error context; catch/declare specific types.
-- **Manual `close()` inside `try`:** Skipped if an exception is thrown before `close()`; use try-with-resources.
+- Writing an empty `catch (Exception e) {}` block that silently swallows the failure and lets corrupted state keep running.
+- Returning magic error codes like `-1` instead of throwing, which lets callers forget to check and add `-1` into totals.
+- Putting a `return` statement inside `finally`, which silently overrides the return value or exception from `try` and `catch`.
+- Catching or declaring broad `throws Exception` everywhere instead of specific exception types, which hides what can actually fail.
+- Calling `close()` manually at the end of a `try` block instead of using try-with-resources, so an earlier exception skips the close.
 
 ## Summary
 

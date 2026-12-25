@@ -9,51 +9,51 @@ template: concept
 
 ## Why it matters
 
-The desk does not keep the member's name in one variable. It does not keep the books in another method's locals. The card has to travel. Issue it, borrow a title, print a slip, and recognise the same id on a second form. If those steps live as loose lines in `main`, the fourth book can silently overwrite a slot. An id check with `==` can reject a real member. Interviewers like this shape because fields, a limit, a loop, and `equals` show up in one type. Where you'll see this in a real job: a membership slip that a screen can print. The screen does not know how the line was joined.
+When a student walks up to a library desk, the desk does not keep their name in one loose variable and their borrowed books in another method's local array. All of that state belongs together on one card that can be passed around: issue it, borrow a title, print a slip, and verify whether two forms belong to the same member.
+
+If you leave that logic scattered in `main`, a fourth book silently overwrites a slot or crashes with an index error, and an id check written with `==` rejects a real member whose id was built at runtime. Putting fields, a fixed-size shelf, a `StringBuilder` loop, and `equals` into one cohesive class ties together everything from the last ten chapters.
 
 ## Definition
 
-This project is one `LibraryCard` type. It stores a name, an id, and at most three titles. `borrow` accepts a title until the shelf is full. `slip` returns one line. `sameId` compares ids by their letters.
+This mini-project models a single `LibraryCard` class. Each card stores a `name`, an `id`, and up to three borrowed book titles. Calling `borrow(title)` adds a book if a slot is open and returns `true` or `false`; `slip()` builds and returns one formatted summary line; and `sameId(other)` compares member ids by their characters.
 
-Tiny example: Meera, id `L18`, with Java and SQL borrowed, prints `Meera L18 | Java | SQL`.
+For example, Meera with id `L18` who borrows Java and SQL produces the slip `Meera L18 | Java | SQL`.
 
 ## How it works
 
-Build the card in pieces. Do not start from the printed line.
+### Designing the card's state
 
-The fields are private. `name` and `id` are `final`, because this card does not rename the member. `titles` is a `String` array of length 3. It is chosen before any borrow, because an array does not grow. `count` starts at 0. That is how many slots are used. It is not `titles.length`. The empty slots stay `null`. `slip` must not print them.
+Start with the fields and lock down what should never change from outside. Both `name` and `id` are `private final` because once a card is issued, the member's identity on that card stays fixed.
 
-`borrow` is the only writer. If `count` is already 3, it returns `false`. It does not assign. Otherwise it stores the title at `titles[count]`. Then it adds one to `count`. Then it returns `true`. The order matters. If you add to `count` first, you skip a slot. The caller hears yes or no. The caller does not write the array. That is the abstraction from the previous chapter. The action is `borrow`. The shelf is the mechanism. Encapsulation is why the array is private.
+The shelf `titles` is a `private final String[]` of length `3`. Why an array instead of a growing list? Because we haven't introduced `ArrayList` yet, and a fixed-size shelf forces you to handle a full-shelf limit cleanly. Alongside the array, `count` starts at `0` and tracks how many slots are actually occupied. Remember: `titles.length` is always `3`, even when `0` books are borrowed, so `count` is what stops `slip()` from printing `null` for empty slots.
 
-`slip` uses a `StringBuilder`. A loop of `line = line + title` copies the growing text on every book. Three titles hide the cost. The habit is still wrong. `append` the name, a space, and the id. Then, for each used slot, append ` | ` and the title. `toString` once, at the return. `StringBuffer` is the same buffer with a lock. This desk has one thread, so pick the builder. You return a `String`, because the caller should not keep appending.
+### Encapsulating `borrow`, building `slip`, and checking `sameId`
 
-`sameId` uses `id.equals`, not `==`. Two cards are different objects even when the letters match. So `==` on the cards is false. Two ids can also be different objects with the same letters. `new String("L18")` is not the pooled literal. `equals` is the question the desk asks. `==` is the question "is this the same object?"
+`borrow(String title)` is the only way to add a book to the shelf. First it checks `if (count == titles.length)` and returns `false` right away—no exception, no out-of-bounds write. Otherwise it places the title at `titles[count]`, increments `count`, and returns `true`. Notice the order: if you incremented `count` before assigning, you would skip slot `0` and crash on the third book. The caller just asks `borrow("Java")` and gets a boolean; it never touches the `titles` array directly.
 
-| | == | equals |
+`slip()` builds the printed line using a `StringBuilder`. Joining strings with `line = line + title` inside a loop allocates a fresh `String` copy on every iteration. Appending `name`, `" "`, `id`, and then each `" | "` + `titles[i]` into a single `StringBuilder` edits one buffer and calls `toString()` once at the end. We avoid `StringBuffer` here because its synchronization lock is unnecessary overhead on a single-threaded desk, and we return a `String` so the caller cannot mutate our buffer.
+
+Finally, `sameId(LibraryCard other)` uses `id.equals(other.id)` instead of `==`. Two `LibraryCard` objects from separate `new` calls live at different addresses, so `a == b` is always `false`. Even worse, `new String("L18")` creates a separate `String` object outside the string pool, so `id == other.id` would fail even when the characters are identical.
+
+| | `==` | `equals` |
 | --- | --- | --- |
-| What it is | Same object | Same characters |
+| What it is | Same object in memory | Same sequence of characters |
 | Syntax | `a == b` | `id.equals(other.id)` |
-| When to use | You mean one card in memory | You mean the same membership id |
-| Performance or memory | One reference check | Walks the characters |
-| Common pitfall | True for two literals, false for `new String` | Calling it on a null id |
+| When to use | Checking if two variables point to the exact same card | Checking if two cards share the same membership id |
+| Performance or memory | One reference comparison | Walks the characters |
+| Common pitfall | `true` for pooled literals, `false` for `new String` | Calling it on a `null` id |
 
-Which one should you pick? The membership check is `equals`. Keep `==` for "is this variable the card I just issued?"
-
-| | String | StringBuilder | StringBuffer |
+| | `String` | `StringBuilder` | `StringBuffer` |
 | --- | --- | --- | --- |
-| What it is | The finished slip | The buffer that builds it | The same buffer with a lock |
-| Syntax | the return of `toString` | `line.append(title)` | `append`, plus the lock |
-| When to use | The line you hand to the screen | The loop inside `slip` | A buffer two threads share |
-| Performance or memory | A new object if you join with `+` in a loop | Edits in one buffer | Those edits, plus the lock |
-| Common pitfall | `slip = slip + title` on every book | Forgetting `toString` | Using it on this one desk |
-
-Which one should you pick? Build with `StringBuilder`. Return a `String`. Do not use `StringBuffer` here.
-
-There is no list type yet, so the shelf is an array and the limit is real. There is no `try`. There is no abstract class. A full shelf returns `false`. It does not throw.
+| What it is | The finished immutable slip | The mutable buffer that builds it | The same buffer with a thread lock |
+| Syntax | Return value of `toString()` | `line.append(title)` | `append` with synchronization |
+| When to use | Handing the final line to the screen | Building the line in `slip()`'s loop | Only when two threads share one buffer |
+| Performance or memory | Allocates a new object on `+` in a loop | Edits in one buffer | Same edits, plus lock overhead |
+| Common pitfall | `slip = slip + title` on every book | Forgetting `toString()` at the end | Paying lock cost on single-threaded code |
 
 ## Example
 
-A new card has no books. Guess the line.
+First, trace a freshly issued card with zero books borrowed.
 
 ```java IssueCard.java run
 public class IssueCard {
@@ -108,9 +108,9 @@ class LibraryCard {
 Meera L18
 ```
 
-The constructor stores the two strings. `count` is 0, so the loop in `slip` does not run. The line is the name, a space, and the id. The three slots exist and are `null`. They are not printed. That is why the loop stops at `count`, not at `titles.length`.
+- Because `count` starts at `0`, the `for` loop (`i < count`) runs zero times. All three slots in `titles` hold `null`, and `slip()` neatly skips them.
 
-Four borrow calls on a shelf of three. Guess the booleans and both slips.
+Next, borrow four titles on a three-slot shelf and watch how the fourth request behaves.
 
 ```java BorrowSlip.java run
 public class BorrowSlip {
@@ -175,9 +175,9 @@ false
 Meera L18 | Java | SQL | DSA
 ```
 
-Java and SQL land. The middle slip shows both. DSA is the third title, so the next `borrow` is `true`. The last slip has three titles. OS is the fourth request. `count` is already 3, so `borrow` returns `false`. The slip does not change. The fix for a full shelf is that `false`, not a write past the end. `titles[3]` would throw. This program does not do it.
+- Java, SQL, and DSA fill slots `0`, `1`, and `2`, bumping `count` to `3`. When `"OS"` arrives, `count == titles.length` is true, so `borrow` returns `false` before touching the array.
 
-Two forms, one id, and one id built with `new String`. Guess the three lines. The cards are not the same object. The ids match.
+Finally, test identity (`==`) versus id matching (`sameId`) when an id is built with `new String`.
 
 ```java SameReader.java run
 public class SameReader {
@@ -238,75 +238,64 @@ true
 true
 ```
 
-`a` and `b` are two `new` calls, so `==` is false even though both ids are `L18`. `sameId` uses `equals`, so the second line is true. `c` is built from `new String("L18")`. That is not the pooled literal. `equals` is still true. A check written as `id == other.id` would be the bug on that third card. The name on `b` is different and the id still matches. That is what the desk wants when the form spells the name a bit longer.
+- `a == b` is `false` because they are two separate `LibraryCard` instances on the heap. `a.sameId(b)` and `a.sameId(c)` both return `true` because `equals` compares the characters `"L18"`, even though `c`'s id is a non-pooled `new String("L18")`.
 
-Try it yourself. The shelf holds Java only. What does `slip` return? What does a second card with id `L18` give for `sameId`?
+### Try it yourself
+
+Suppose Meera's card (`id = "L18"`) currently holds only `"Java"`. What does `slip()` return, and what does `sameId` return when compared against another card with id `"L18"`?
 
 :::answer
-The slip is Meera L18 | Java if the name and id are Meera and L18. sameId on another card whose id is L18 returns true, even when the other card is a different object and the name is not identical. == on the two cards is false. The letters of the id are the membership test.
+`slip()` returns `Meera L18 | Java`. Calling `sameId` against another card whose id is `"L18"` returns `true`, even if that card is a separate object with a slightly different name, whereas `==` between the two cards returns `false`.
 :::
 
 ## Common mistakes
 
-- Looping `slip` to `titles.length` and printing `null` for the unused slots.
-- Incrementing `count` before the assignment, so the first title lands in the wrong slot.
-- Joining the slip with `+` inside the loop. The letters match and the copies are the part you do not see.
-- Comparing cards or ids with `==` and rejecting a member whose id was built at runtime.
-- Writing `titles[count]` when `count` is already 3. The method returns `false` instead.
-- Leaving `titles` public so `main` can store a fourth title and ignore `borrow`.
+- Looping `slip()` up to `titles.length` instead of `count`, which prints `null` for every unused slot on the shelf.
+- Incrementing `count` before `titles[count] = title`, which skips index `0` and throws `ArrayIndexOutOfBoundsException` on the third book.
+- Concatenating the slip with `+` inside the loop instead of using a `StringBuilder`.
+- Comparing cards or ids with `==`, which falsely rejects a member whose id was created with `new String(...)` or read from input.
+- Leaving `titles` non-private so external code can overwrite slots directly and bypass the three-book limit in `borrow`.
 
 ## Summary
 
-- **One type.** The card holds the name, the id, the shelf, and the count. `main` calls actions.
-- **A fixed shelf.** Three slots. `borrow` returns false when `count` has reached the length.
-- **The slip.** A `StringBuilder` appends only the used titles. The return is a `String`.
-- **The id.** `sameId` uses `equals`. `==` asks whether you are holding the same object.
-- **Both hides.** The array is private, and the caller says `borrow` instead of writing a slot.
+- `LibraryCard` groups `name`, `id`, the fixed `titles` array, and `count` into one encapsulated type.
+- `borrow` guards the three-slot array by checking `count == titles.length` and returning `false` when full.
+- `slip` uses a single `StringBuilder` to append only the `count` borrowed titles and returns an immutable `String`.
+- `sameId` compares id characters with `equals` instead of comparing object references with `==`.
+- Keeping `titles` private forces callers to go through `borrow`, hiding the array mechanics behind a clean action.
 
-Next, an abstract class is the parent you do not construct. The library card stayed a normal class, because a half-written parent was not needed to issue one card.
+Next, `Abstract Classes` introduces parent classes you cannot instantiate directly with `new`, letting you share fields and template methods while forcing subclasses to fill in the missing pieces.
 
 ## Practice
 
-1. Meera's card borrows Java, then SQL, then DSA, then OS. What does the last `borrow` return? What does `slip` show after it?
+1. Meera's card borrows `"Java"`, then `"SQL"`, then `"DSA"`, then `"OS"`. What does the last `borrow` return, and what does `slip()` show after it?
 
 :::answer
-The last borrow returns false. The shelf length is 3, and Java, SQL, and DSA already fill it. slip still shows Meera L18 | Java | SQL | DSA. OS is not stored. The method returns before the assignment, so the array is not written past the end.
+The last `borrow` returns `false`. The shelf length is `3`, and Java, SQL, and DSA already fill it. `slip()` still shows `Meera L18 | Java | SQL | DSA` because `borrow` returns before touching the array.
 :::
 
-2. Card `a` is `new LibraryCard("Meera", "L18")`. Card `c` is `new LibraryCard("Meera", new String("L18"))`. What do `a == c` and `a.sameId(c)` print?
+2. Card `a` is `new LibraryCard("Meera", "L18")` and card `c` is `new LibraryCard("Meera", new String("L18"))`. What do `a == c` and `a.sameId(c)` print?
 
 :::answer
-a == c prints false because the two variables point at two objects. a.sameId(c) prints true because equals compares the characters L18. new String makes an object that is not the pooled literal, which is why == on the ids would be the wrong test. The desk wants the letters.
+`a == c` prints `false` because the two variables point to two distinct objects on the heap. `a.sameId(c)` prints `true` because `equals` compares the characters `"L18"`, even when one id is not the pooled literal.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the shelf an array of length 3 and not a growing list?
+Why is the shelf an array of length 3 instead of a growing list?
 ---
-This project only uses what the earlier chapters taught. An array has a fixed length, so the card can hold three titles and must refuse a fourth. borrow checks count against titles.length and returns false instead of writing past the end. A growing list is a later chapter. Using one here would pretend you already have it. The false return is the full shelf.
+This project intentionally builds with only the core types covered so far. An array has a fixed length of `3`, so `borrow` must check `count` against `titles.length` and return `false` when full instead of writing past the end.
 :::
 
 :::qa
-Why does slip use a StringBuilder?
+Why does `slip()` use a `StringBuilder` instead of `+` or `StringBuffer`?
 ---
-Each plus in a loop builds a new String and copies the text so far. Three titles hide the cost, and the habit is still the one the StringBuilder chapter warned about. append writes into one buffer. toString copies out once, and that String is what the screen prints. StringBuffer would add a lock this single-threaded desk does not need. The returned value is a String because the caller should not keep editing the buffer.
+Using `+` in a loop allocates a new `String` copy on every iteration. `StringBuilder` mutates a single buffer and copies out once in `toString()`. `StringBuffer` adds synchronization lock overhead that this single-threaded desk does not need.
 :::
 
 :::qa
-Why is == the wrong membership test?
+Why is `==` the wrong test for matching member ids?
 ---
-== asks whether two variables point at one object. Two LibraryCard objects from two new calls are never the same object, even when both ids are L18. new String("L18") is also a different object from the literal, so == on the ids can fail while the letters match. sameId calls equals, which walks the characters. That is the check a desk means by "same member".
-:::
-
-:::qa
-What does the caller not get to do?
----
-The caller does not write titles[i] and does not read the unused null slots. borrow and slip are the actions. The array, the count, and the decision to stop at three stay inside the class. That is abstraction. private on the fields is encapsulation, so main cannot sneak a fourth title in. Both are in this card on purpose.
-:::
-
-:::qa
-What happens if slip loops to titles.length on a new card?
----
-count is 0 and the three slots are null. A loop to titles.length would append those nulls and the slip would show the word null three times. The loop condition is i < count so only borrowed titles appear. On a brand new card the loop body does not run, and the line is the name and the id alone.
+`==` checks whether two references point to the exact same object in memory. Two `LibraryCard` objects are always distinct, and a runtime-built `new String("L18")` is a different object from the pooled literal `"L18"`. Calling `equals` compares the actual characters.
 :::

@@ -9,36 +9,36 @@ template: concept
 
 ## Why it matters
 
-Incoming webhook IDs ko deduplicate karte waqt ya active user tokens track karte waqt, `List` mein duplicates aa jaate hain jab tak aap har insert par scan na karein. `Set` duplicates ko O(1) ya O(log n) time mein apne aap rok deta hai.
+Maan lo aap incoming webhook IDs ya active user tokens collect kar rahe ho, aur aapne unhe `ArrayList` mein daal diya. Ab har naya ID aane par yeh check karne ke liye ki yeh pehle aaya hai ya nahi, poori list scan karni padegi—har insert par O(n), jo bade data par bahut slow ho jaata hai. `Set` duplicates ko O(1) ya O(log n) mein apne aap rok deta hai.
 
-Asli job mein yeh yahan dikhega: consumer mein message IDs deduplicate karna, unique visitor IPs track karna, ya active feature flags ka sorted set rakhna.
+Lekin yahan ek bug lagbhag har Java learner ko hairan karta hai: aap apni class par `equals()` override karte ho, do equal objects `HashSet` mein daalte ho, aur phir bhi `size()` `1` ke bajay `2` aata hai! Ek baar aap dekh lo ki `HashSet` `equals()` call karne se pehle `hashCode()` se bucket par kaise jump karta hai, to yeh poori kahani clear ho jayegi.
 
 ## Definition
 
-**`Set<E>`** unique elements store karta hai—do values tab duplicate maani jaati hain jab `equals()` `true` return kare.
-- `HashSet` values ko hash buckets mein rakhta hai (O(1) average, koi guaranteed order nahi).
-- `LinkedHashSet` pehle insertion ka order preserve karta hai.
-- `TreeSet` elements ko sorted rakhta hai (`Comparable` ya `Comparator`, O(log n)).
+**`Set<E>`** ek collection hai jo unique elements store karta hai aur ismein index access (`get(index)`) nahi hota; do objects tab duplicate maane jaate hain jab `equals()` `true` return kare. `HashSet` bina kisi order guarantee ke O(1) average lookup ke liye hash buckets use karta hai, `LinkedHashSet` pehle insertion ka order rakhne ke liye upar se doubly-linked list jodta hai, aur `TreeSet` red-black tree mein elements ko O(log n) mein sorted rakhta hai.
 
 ## How it works
 
-### 1. Deduplication aur No Index Access
+### Bina index access ke deduplication
 
-`add(x)` `true` return karta hai agar `x` insert hua ho, aur `false` agar equal element pehle se maujood ho—bina koi exception throw kiye. `Set` mein `get(index)` nahi hota; isse "kya maine yeh pehle dekha hai?" ke liye use karein, "row 3 par kya hai?" ke liye nahi.
+Jab aap `set.add(x)` call karte ho, to agar `x` sach mein naya hai to woh `true` return karta hai, aur agar equal element pehle se hai to `false`—bina kisi exception ke. Kyunki `Set` mein row numbers nahi hote (`get(0)` exist nahi karta), isse "kya maine yeh pehle dekha hai?" puchhne ke liye use karo, "position 3 par kya hai?" ke liye nahi.
 
-### 2. `equals()` aur `hashCode()` Contract
+### `HashSet` ke andar `hashCode()` aur `equals()` ko trace karna
 
-`HashSet` bucket chunne ke liye `hashCode()` use karta hai, aur phir sirf usi bucket ke andar `equals()` call karta hai. Agar do objects `equals` hon par unke `hashCode()` alag hon, to woh alag buckets mein jaate hain aur `HashSet` dono ko alag entries maan leta hai:
+`HashSet` ko numbered buckets ka ek array samjho. Jab aap `add(obj)` ya `contains(obj)` call karte ho:
+1. Pehle `HashSet` `obj.hashCode()` call karke nikalta hai ki kis bucket number par jump karna hai.
+2. Phir woh sirf usi bucket ke andar pade entries ke saath `equals()` check karta hai.
+
+Ab dekho kya hota hai agar aap `Card` par `equals()` override karo par `hashCode()` bhool jao:
 
 ```text
-// Broken: hashCode() ke bina equals() -> size 2 ho jata hai
-// Fixed:  equals() aur hashCode() dono `id` use karte hain -> size 1 rehta hai
+// Broken: hashCode() ke bina equals() -> dono "L18" objects ko alag Object hashCodes milte hain -> alag buckets -> size 2
+// Fixed:  equals() aur hashCode() dono `id` use karte hain -> same bucket, phir equals() match -> size 1
 ```
 
-- Agar `a.equals(b)` `true` hai, to `a.hashCode() == b.hashCode()` `true` hona **zaroori** hai.
-- `Set` mein daalne ke baad `hashCode()` mein use hone wali field ko kabhi mutate na karein (`final` fields rakhein).
+Isi liye Java ka contract kehta hai: agar `a.equals(b)` `true` hai, to `a.hashCode() == b.hashCode()` `true` hona **zaroori** hai. Aur `Set` mein daalne ke baad `hashCode()` mein use hone wali field ko kabhi mutate mat karna—field badalte hi uska hash code badal jayega, aur `contains()` naye bucket mein dhoondhega jabki object purane bucket mein pada rahega. Hash-key fields ko `final` rakho.
 
-### 3. Sahi `Set` Kaise Chunein
+### `HashSet` vs `LinkedHashSet` vs `TreeSet`
 
 | | HashSet | LinkedHashSet | TreeSet |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ Asli job mein yeh yahan dikhega: consumer mein message IDs deduplicate karna, un
 | Lookup / Add | O(1) average | O(1) average | O(log n) |
 | Common pitfall | Print order pe bharosa | Bina zaroorat link overhead | Unsortable custom types daalna |
 
-Kaun sa chunein? Fast membership checks ke liye default `HashSet`, arrival order ke liye `LinkedHashSet`, aur sorted elements ya range queries ke liye `TreeSet` use karein.
+Tez membership checks ke liye default `HashSet` rakho, jab aane ka order bachana ho tab `LinkedHashSet` lo, aur jab elements sorted chahiye ya range queries karni hon tab `TreeSet` use karo (dhyan rahe `TreeSet` ko `Comparable` ya `Comparator` chahiye aur woh `null` reject karta hai).
 
 ## Example
 
@@ -190,10 +190,10 @@ Ek `LinkedHashSet` mein `"Aman"`, phir `"Meera"`, aur phir `"Aman"` add hota hai
 
 ## Common mistakes
 
-- **`HashSet` se order ki ummeed karna:** `HashSet` ka iteration order fixed nahi hota; order chahiye to `LinkedHashSet` ya `TreeSet` lein.
-- **`hashCode` ke bina `equals` override karna:** Duplicates alag buckets mein chale jaate hain aur `HashSet` dono ko rakh leta hai.
-- **Insert ke baad hash fields mutate karna:** `hashCode()` mein use hone wali field badalne se element galat bucket mein phans jata hai.
-- **`TreeSet` mein `null` ya unsortable objects daalna:** `TreeSet` `null` mana karta hai aur `Comparable` ya `Comparator` maangta hai.
+- `HashSet` se insertion order mein print ya iterate hone ki ummeed karna; order chahiye ho to `LinkedHashSet` ya `TreeSet` use karein.
+- Custom class par `equals()` override karna par `hashCode()` bhool jaana, jisse equal objects alag buckets mein chale jaate hain aur `HashSet` mein duplicate ban jaate hain.
+- `HashSet` mein daalne ke baad `hashCode()` mein use hone wali field ko mutate karna, jisse object galat bucket mein phans jaata hai aur `contains()` / `remove()` use nahi dhoondh paate.
+- `TreeSet` mein `null` ya bina `Comparable` / `Comparator` wale objects daalna, jo `NullPointerException` ya `ClassCastException` throw karta hai.
 
 ## Summary
 

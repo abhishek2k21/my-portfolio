@@ -9,25 +9,23 @@ template: concept
 
 ## Why it matters
 
-Ek bus ticket mein `fare()` bhi hota hai aur `label()` bhi. Kyunki Java mein ek class sirf **ek** parent class ko `extends` kar sakti hai, dono ko abstract class banane se multiple-inheritance ki problem aati hai.
+Ek bus ticket mein `fare()` bhi hota hai kyunki uska paisa lagta hai, aur `label()` bhi hota hai kyunki use screen par print karna hota hai. Ab socho ek gift card ya invoice bhi `Payable` ho sakta hai bina ticket ke fields share kiye, aur ek gate ya user profile `Named` ho sakta hai bina kisi fare ke. Kyunki Java ek class ko sirf **ek** parent class `extends` karne deta hai, aap ek saath `Payable` abstract class aur `Named` abstract class dono ko extend nahi kar sakte.
 
-**Interfaces** ke saath ek hi class `Payable` aur `Named` dono implement kar sakti hai—jisse payment service kisi bhi `Payable` (bus ticket, gift card, invoice) ko bina base class se couple hue process kar sakti hai.
-
-Asli job mein yeh yahan dikhega: service contracts (`PaymentGateway`, `NotificationSender`, `Repository`) jo business logic ko concrete implementations se decouple karte hain.
+**Interface** is problem ko solve karta hai—yeh *class kya kar sakti hai* ko *uska parent kaun hai* se alag kar deta hai. Ek class jitne chahe utne interfaces implement kar sakti hai, aur callers concrete class jaane bina `Payable` ya `Named` par kaam kar sakte hain.
 
 ## Definition
 
-**`interface`** method signatures ka ek contract hai jise classes `implements` se fulfill karti hain.
-- **Multiple implementation:** Ek class ek class ko `extends` aur kai interfaces ko `implements` kar sakti hai.
-- **Implicitly `public`:** Interface ke saare methods by default `public` hote hain, isliye implementing methods par `public` likhna zaroori hai.
-- **`default` methods:** Concrete body rakh sakte hain taaki implementing classes bina dubara likhe inherit kar sakein.
-- **Sirf constants:** Interface ke andar likha har field implicitly `public static final` hota hai (kabhi per-object state nahi).
+**`interface`** method signatures ka ek pure contract hai jise koi class `implements` keyword ke saath poora karne ka vaada karti hai.
+
+Classes ke opposite, ek class ek parent class ko `extends` aur ek saath kai interfaces ko `implements` kar sakti hai. Interface ke saare methods implicitly `public` hote hain, uske andar likha har field implicitly `public static final` constant hota hai (per-object state nahi), aur `default` methods interface ko ek concrete body dene dete hain jise implementing classes apne aap inherit kar leti hain.
 
 ## How it works
 
-### 1. `implements` aur Zaroori `public`
+### `implements` aur `public` kyun zaroori hai
 
-Interface ka har method implicitly `public` hota hai. Implementing class mein `public` chhodne se visibility package-private ho jaati hai aur code compile nahi hota:
+Jab `BusTicket implements Payable, Named` likhte ho, to woh `fare()` aur `label()` dono ki body dene ka vaada karta hai. Notice karo ki interface ke andar aap sirf `int fare();` likhte ho, `public` nahi—kyunki interface methods by default `public` hote hain.
+
+Lekin jab aap `BusTicket` ke andar woh method likhte ho aur `public` lagana bhool jaate ho, to uski visibility package-private ho jaati hai. Java kabhi bhi overriding ya implementing method ko visibility kam karne ki permission nahi deta, isliye `javac` tab tak compile nahi karega jab tak aap `public int fare()` na likho:
 
 ```text
 class BusTicket implements Payable, Named {
@@ -36,14 +34,13 @@ class BusTicket implements Payable, Named {
 }
 ```
 
-Parent classes ki tarah `Payable card = new BusTicket();` mein polymorphism chalta hai—`card` `fare()` aur `slip()` call kar sakta hai, par `label()` nahi (jo `Named` par hai).
+Parent classes ki tarah `Payable card = new BusTicket();` mein bhi polymorphism chalta hai. Variable type `Payable` tay karta hai kya compile hoga, isliye `card` `fare()` aur `slip()` call kar sakta hai, par `label()` nahi—kyunki `label()` `Named` ka hai, `Payable` ka nahi.
 
-### 2. `default` Methods aur Interface Constants
+### `default` methods aur interface constants
 
-- **`default` methods:** `default String slip() { return "fare " + fare(); }` implementing classes ko reusable body deta hai jise woh inherit ya override kar sakti hain.
-- **Constants (`public static final`):** Interface mein `int BUS = 25;` likhne se ek shared constant (`Fare.BUS`) banta hai, instance field nahi. `Fare.BUS = 30;` compile nahi hoga.
+Shuruat mein interfaces mein sirf abstract method signatures hote the. Modern Java mein `default` methods aaye—jaise `default String slip() { return "fare " + fare(); }`—taaki interface reusable behavior de sake bina har purani class ko tode. Jab `BusTicket` par `slip()` chalta hai, to `fare()` dynamically `BusTicket.fare()` par dispatch hota hai.
 
-### 3. `abstract class` vs `interface`
+Interfaces mein constructors nahi hote aur woh per-object instance fields nahi rakh sakte. Agar aap `interface Fare` ke andar `int BUS = 25;` likhte ho, to Java use `public static final int BUS = 25;` maanta hai—ek shared constant jise `Fare.BUS` se padhte hain, aur `Fare.BUS = 30;` likhne par compile error aata hai.
 
 | | `abstract class` | `interface` |
 | --- | --- | --- |
@@ -52,11 +49,11 @@ Parent classes ki tarah `Payable card = new BusTicket();` mein polymorphism chal
 | Fields | Instance fields allowed | Sirf `public static final` constants |
 | Common pitfall | Do classes `extends` karne ki koshish | Implemented methods par `public` bhoolna |
 
-Kaun sa chunein? Shared state aur constructors (`super(...)`) ke liye `abstract class` lo; alag-alag classes mein capability share karne ke liye `interface` lo.
+Jab subclasses ko common instance fields aur constructor setup (`super(...)`) share karna ho, tab `abstract class` lo; aur jab alag-alag classes mein koi shared capability dikhani ho, tab `interface` use karo.
 
 ## Example
 
-Pehle, `BusTicket` do interfaces (`Payable` aur `Named`) implement karta hai aur `Payable` ka `default` `slip()` method inherit karta hai.
+Pehle dekho `BusTicket` do interfaces (`Payable` aur `Named`) implement karta hai aur `Payable` ka `default` `slip()` method inherit karta hai.
 
 ```java PaySlip.java run
 public class PaySlip {
@@ -100,9 +97,9 @@ bus
 fare 25
 ```
 
-- `slip()` `Payable` se inherit hota hai aur `BusTicket` par dynamically `fare()` call karta hai.
+- `BusTicket` ne `slip()` kahin nahi likha. Woh `Payable` ka `default` `slip()` inherit karta hai, jo runtime par `BusTicket` par `fare()` call karke `25` laata hai.
 
-Agle example mein `Payable` variable `fare()` aur `slip()` ko polymorphically expose karta hai.
+Agle example mein dekho `Payable` variable `fare()` aur `slip()` ko polymorphically kaise expose karta hai.
 
 ```java PayRef.java run
 public class PayRef {
@@ -136,9 +133,9 @@ class BusTicket implements Payable {
 fare 25
 ```
 
-- `card` ka type `Payable` hai, isliye woh sirf `Payable` par declared methods hi call kar sakta hai.
+- `card` ka type `Payable` hai, isliye `javac` `fare()` aur `slip()` allow karta hai. Runtime par JVM `fare()` ko `BusTicket` par dispatch karta hai.
 
-Aakhiri example mein `Fare.BUS` implicitly `public static final` hai.
+Aakhiri example mein dekho `Fare.BUS` kaise ek implicit `public static final` constant ki tarah kaam karta hai.
 
 ```java FareBoard.java run
 public class FareBoard {
@@ -170,7 +167,7 @@ class BusTicket implements Fare {
 25
 ```
 
-- `Fare.BUS` interface par ek shared constant hai; har object ki apni values implementing classes mein rehti hain.
+- `Fare.BUS` seedha `Fare` interface par rehta hai, har `BusTicket` object ke andar nahi. Har object ki apni state implementing classes mein hi rakhi jaati hai.
 
 ### Khud try karo
 
@@ -182,10 +179,10 @@ class BusTicket implements Fare {
 
 ## Common mistakes
 
-- **Implemented methods par `public` chhodna:** Interface methods implicitly `public` hote hain, isliye package-private implementation compile nahi hoti.
-- **`new Payable()` call karna:** Interfaces seedhe instantiate nahi ho sakte; implementing class ka object banao.
-- **Interface fields ko instance state samajhna:** `int BUS = 25;` `public static final` hota hai, per-object field nahi.
-- **Doosre interface ka method call karna:** `Payable` reference `Named.label()` call nahi kar sakta.
+- Implemented interface methods par `public` lagana bhool jaana—interface methods implicitly `public` hote hain, isliye `public` chhodne par visibility package-private ho jaati hai aur code compile nahi hota.
+- Seedha `new Payable()` call karne ki koshish karna; interfaces par `new` nahi chalta, kisi implementing class ka object banana padta hai.
+- Interface ke andar `int BUS = 25;` ko har object ka alag field samajhna, jabki woh `public static final` constant hota hai.
+- `Payable` reference par kisi doosre interface (`Named.label()`) ka method call karna; compiler ko sirf `Payable` par declared methods dikhte hain.
 
 ## Summary
 

@@ -9,32 +9,33 @@ template: concept
 
 ## Why it matters
 
-Primitive `int` `null` nahi ho sakta, jisse "missing" aur `0` ek jaise dikhte hain. `Integer` `null` allow karta hai, par do `Integer`s ko `==` se compare karne mein trap hai: `127 == 127` `true` hai (cached), jabki `128 == 128` `false` hai (do alag objects).
+Primitive `int` seedha stack par raw bits ki tarah rehta hai, isliye woh kabhi `null` nahi ho sakta—agar kisi student ka score missing hai, to `0` aur "missing" ek jaise lagenge. `int` ko `Integer` object mein wrap karne se aap `null` rakh sakte ho aur `ArrayList<Integer>` jaise generics mein numbers daal sakte ho.
 
-Asli job mein yeh yahan dikhega: nullable DTO fields, `Map<String, Integer>` lookups, aur JSON deserialization jahan `null` unbox karne par `NullPointerException` aata hai.
+Par yahan ek aisa trap hai jo lagbhag har Java developer ko interview mein phansata hai: `Integer a = 127, b = 127;` par `a == b` `true` deta hai, lekin number `128` karte hi `c == d` `false` ho jaata hai! Ek baar aap heap memory mein `Integer.valueOf()` ka cache dekh lo, to yeh poora jaadu samajh aa jayega.
 
 ## Definition
 
-**Wrapper class** (`Integer`, `Long`, `Double`, `Boolean`) ek primitive value ko object mein wrap karti hai.
-- **Autoboxing / unboxing:** Compiler `Integer.valueOf(...)` aur `.intValue()` se `int` <-> `Integer` automatically convert karta hai.
-- **Nullable:** Wrappers `null` ho sakte hain, primitives nahi—`null` unbox karne par `NullPointerException` aata hai.
-- **Integer cache (`-128` se `127`):** `Integer.valueOf()` is range mein cached objects reuse karta hai, isliye `==` references compare karta hai, values nahi.
+**Wrapper class** (`Integer`, `Long`, `Double`, `Boolean`) ek primitive value ko immutable heap object mein wrap karti hai taaki woh `null` ho sake aur generics ya collections mein use ho sake. Compiler `int` aur `Integer` ke beech apne aap conversion karta hai—**autoboxing** `Integer.valueOf(...)` se primitive ko object banati hai, aur **unboxing** `.intValue()` se primitive wapas nikalti hai.
 
 ## How it works
 
-### 1. Autoboxing, Cache, aur `==` vs `equals`
+### Autoboxing, `-128`..`127` cache, aur `==` jhooth kyun bolta hai
 
-`Integer a = 127;` compile hokar `Integer.valueOf(127)` banta hai. `-128`..`127` ki values same cached object return karti hain; iske bahar har baar naya `Integer` allocate hota hai:
+Jab aap `Integer a = 127;` likhte ho, to compiler use `Integer.valueOf(127)` bana deta hai. `Integer.valueOf` ke andar Java `-128` se `127` tak ke saare `Integer` objects ka ek ready-made cache rakhta hai. Isliye `a` aur `b` dono ko heap par **ek hi** cached object ka address milta hai, aur `a == b` check karta hai ki kya dono ek hi address par point kar rahe hain—jawab aata hai `true`.
+
+Ab number `128` karo. Yeh `-128`..`127` range ke bahar hai, isliye `Integer.valueOf(128)` har baar heap par ek naya `Integer` object banata hai. Ab `c` aur `d` ke paas do alag addresses hain, isliye dono mein `128` hone ke baad bhi `c == d` `false` deta hai:
 
 ```text
-Integer a = 127, b = 127;  // a == b true hai (same cached object)
-Integer c = 128, d = 128;  // c == d false hai (do alag objects)
-c.equals(d);               // true (numeric value compare karta hai)
+Integer a = 127, b = 127;  // dono cached Integer(127) par point karte hain -> a == b true
+Integer c = 128, d = 128;  // do alag heap objects -> c == d false
+c.equals(d);               // andar ki int value compare karta hai -> true
 ```
 
-- **`null` unbox karne par crash:** Agar `marks` `null` ho, to `int sum = marks + 2;` `NullPointerException` throw karta hai. Pehle `marks != null` check karo, ya jab absence possible na ho tab primitive `int` rakho.
+Aur `null` ko unbox karne se bachna: `int total = marks + 2;` likhne par Java use `marks.intValue() + 2` mein badalta hai. Agar `marks` `null` hua, to `.intValue()` turant `NullPointerException` throw kar dega. Isliye pehle `marks != null` check karo, ya jab "missing" valid hi na ho tab primitive `int` hi use karo.
 
-### 2. `Integer.parseInt` vs `Integer.valueOf`
+### `Integer.parseInt` vs `Integer.valueOf`
+
+Dono `"86"` jaisi `String` parse karte hain aur `"8a"` par `NumberFormatException` dete hain, par return type alag hai:
 
 | | `Integer.parseInt("86")` | `Integer.valueOf("86")` |
 | --- | --- | --- |
@@ -43,7 +44,7 @@ c.equals(d);               // true (numeric value compare karta hai)
 | Invalid input (`"8a"`) | `NumberFormatException` throw karta hai | `NumberFormatException` throw karta hai |
 | Common pitfall | `null` pass karna (`NumberFormatException`) | Cache range ke bahar `==` se compare karna |
 
-Kaun sa chunein? Arithmetic ke liye default `int` aur `parseInt` rakho; `Integer` aur `valueOf` sirf tab lo jab object ya `null` chahiye, aur wrappers ko hamesha `equals()` se compare karo.
+Math ya loop counters ke liye hamesha primitive `int` aur `parseInt` rakho—na heap allocation hogi, na `NullPointerException` ka darr. `Integer` aur `valueOf` sirf tab lo jab sach mein `null` ya generic collection chahiye ho, aur wrappers ko hamesha `.equals()` se compare karo.
 
 ## Example
 
@@ -130,10 +131,10 @@ Diya hai `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`. 
 
 ## Common mistakes
 
-- **Wrappers ko `==` se compare karna:** `-128`..`127` ke liye chalta hai aur bade numbers par silently fail hota hai.
-- **`null` unbox karna:** `marks + 1` ya `int x = map.get("missing")` par `NullPointerException` aata hai.
-- **Har jagah `Integer` use karna:** Counters, indices, aur non-null math ke liye primitive `int` rakho taaki allocations aur `NPE` se bacho.
-- **`parseInt` aur `valueOf` mein confuse hona:** `parseInt` `int` deta hai; `valueOf` `Integer` deta hai.
+- Do `Integer` objects ko `.equals()` ke bajay `==` se compare karna, jo chhote numbers (`-128`..`127`) par chal jaata hai aur bade IDs par silently fail hota hai.
+- `marks + 1` ya `int x = map.get("missing")` jaise expression mein `null` wrapper unbox karna, jisse `NullPointerException` aata hai.
+- Loop counters aur normal math ke liye bhi `int` ki jagah `Integer` use karna, jisse faltu heap allocations aur `NPE` ka risk badhta hai.
+- `Integer.parseInt` (primitive `int` deta hai) aur `Integer.valueOf` (`Integer` object deta hai) mein confuse hona.
 
 ## Summary
 

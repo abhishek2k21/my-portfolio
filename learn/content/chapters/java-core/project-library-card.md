@@ -9,51 +9,51 @@ template: concept
 
 ## Why it matters
 
-Desk member ka naam ek variable mein nahi rakhti. Kitaabein doosri method ke locals mein nahi rakhti. Card ko chalna padta hai. Issue karo, title borrow karo, slip print karo, aur doosre form pe wahi id pehchano. Agar yeh steps `main` ki dhirri lines hon, chauthi kitaab slot ko chupke se overwrite kar sakti hai. Id check `==` se asli member ko mana kar sakta hai. Interviewer ko yeh shape isliye pasand hai kyunki fields, limit, loop, aur `equals` ek type mein dikhte hain. Asli job mein membership slip woh hai jise screen print kar sake. Screen ko yeh nahi pata ki line kaise judi.
+Socho ek student library desk par aata hai. Desk uska naam ek loose variable mein aur uski li hui kitaabein kisi alag method ke local array mein nahi rakhti—saari details ek hi card par rehti hain jo har jagah pass ho sake. Aap card issue karte ho, book borrow karte ho, slip print karte ho, aur doosre form par check karte ho ki kya yeh wahi member hai.
+
+Agar yeh sab `main` mein bikhra ho, to chauthi kitaab chupke se kisi slot ko overwrite kar degi ya array crash kar degi, aur `==` se id check karne par asli member reject ho jayega. Ek hi `LibraryCard` class mein fields, fixed-size array, `StringBuilder`, aur `equals` ko saath jodna pichhle saare chapters ka perfect revision hai.
 
 ## Definition
 
-Yeh project ek `LibraryCard` type hai. Woh naam, id, aur zyada se zyada teen titles rakhta hai. `borrow` title tab tak leta hai jab tak shelf bhari na ho. `slip` ek line return karti hai. `sameId` ids ko letters se compare karti hai.
+Yeh mini-project ek `LibraryCard` class banata hai. Har card apna `name`, `id`, aur zyada se zyada teen borrowed book titles store karta hai. `borrow(title)` jagah hone par kitaab jod kar `true` (warna `false`) deta hai, `slip()` ek formatted summary line return karta hai, aur `sameId(other)` member ids ko unke characters se compare karta hai.
 
-Chhota example: Meera, id `L18`, Java aur SQL borrow ke saath, `Meera L18 | Java | SQL` print karti hai.
+Jaise Meera, jiski id `L18` hai aur jisne Java aur SQL borrow ki hai, uski slip `Meera L18 | Java | SQL` banegi.
 
 ## How it works
 
-Card ko tukdon mein banao. Print wali line se shuru mat karo.
+### Card ka state design karna
 
-Fields private hain. `name` aur `id` `final` hain, kyunki yeh card member ka naam nahi badalta. `titles` length 3 ka `String` array hai. Yeh kisi borrow se pehle chuna gaya hai, kyunki array badhta nahi. `count` 0 se shuru hota hai. Yahi batata hai kitne slots use hue. Yeh `titles.length` nahi hai. Khali slots `null` rehte hain. `slip` unhe print nahi karegi.
+Sabse pehle fields dekho aur jo cheezein bahar se nahi badalni chahiye unhein lock karo. `name` aur `id` dono `private final` hain kyunki ek baar card issue ho gaya, to us card par member ki identity nahi badalti.
 
-`borrow` hi akeli writer hai. Agar `count` pehle se 3 hai, woh `false` return karti hai. Assign nahi karti. Warna title `titles[count]` pe rakhti hai. Phir `count` mein ek jodti hai. Phir `true` return karti hai. Order maayne rakhta hai. Pehle `count` badhaoge to ek slot chhoot jaayega. Caller haan ya na sunta hai. Caller array nahi likhta. Yahi pichhle chapter ki abstraction hai. Action `borrow` hai. Shelf tareeka hai. Encapsulation yeh hai ki array private hai.
+Books rakhne ke liye `titles` ek `private final String[]` hai jiski length `3` hai. Humne `ArrayList` ke bajay array isliye liya kyunki abhi humne lists nahi padhe hain—aur fixed-size shelf aapko full-shelf limit cleanly handle karna sikhati hai. Saath mein `count` `0` se shuru hota hai aur batata hai ki abhi kitne slots bhare hain. Yaad rakho: `titles.length` hamesha `3` rahega, bhale hi `0` kitaabein li hon, isliye `count` hi `slip()` ko khali slots ka `null` print karne se rokta hai.
 
-`slip` `StringBuilder` use karti hai. `line = line + title` wala loop har kitaab pe badhta hua text copy karta hai. Teen titles cost chhupa dete hain. Aadat phir bhi galat hai. `append` naam, space, id. Phir har use hue slot pe ` | ` aur title. `toString` ek baar, return pe. `StringBuffer` lock wala bhai hai. Is desk pe ek thread hai, isliye builder chuno. Return `String` hai, kyunki caller append jaari nahi rakhe.
+### `borrow`, `slip`, aur `sameId` kaise kaam karte hain
 
-`sameId` `id.equals` use karti hai, `==` nahi. Do cards alag objects hain chahe letters milen. Isliye cards pe `==` false hai. Do ids bhi alag objects ho sakte hain, same letters ke saath. `new String("L18")` pooled literal nahi hai. `equals` woh sawal hai jo desk poochti hai. `==` woh sawal hai "kya yeh wahi object hai?"
+Shelf mein kitaab jodne ka akela rasta `borrow(String title)` hai. Pehle yeh `if (count == titles.length)` check karta hai aur shelf bhari hone par turant `false` return kar deta hai—na koi exception, na out-of-bounds write. Warna title ko `titles[count]` par rakhta hai, `count` ko `1` badhata hai, aur `true` return karta hai. Order dhyan se dekho: agar pehle `count` badhaya aur baad mein assign kiya, to index `0` chhoot jayega aur teesri kitaab par crash ho jayega. Caller bas `borrow("Java")` bolta hai aur boolean sunta hai; woh kabhi `titles` array ko haath nahi lagata.
 
-| | == | equals |
+`slip()` print hone wali line `StringBuilder` se banata hai. Loop ke andar `line = line + title` likhne se har step par ek naya `String` object banta aur poora text copy hota hai. `StringBuilder` mein `name`, `" "`, `id`, aur har `" | "` + `titles[i]` append karne se ek hi buffer edit hota hai aur aakhir mein ek baar `toString()` chalta hai. Yahan `StringBuffer` ki zaroorat nahi kyunki is single-threaded desk par synchronization lock ka extra kharch bekaar hai, aur return type `String` hai taaki caller hamara buffer mutate na kar sake.
+
+Aakhir mein `sameId(LibraryCard other)` `==` ke bajay `id.equals(other.id)` use karta hai. Do alag `new` calls se bane `LibraryCard` objects memory mein alag addresses par hote hain, isliye `a == b` hamesha `false` dega. Aur `new String("L18")` string pool ke bahar ek alag `String` object banata hai, isliye characters same hone par bhi `id == other.id` fail ho sakta hai.
+
+| | `==` | `equals` |
 | --- | --- | --- |
-| Kya hai | Wahi object | Wahi characters |
+| Kya hai | Memory mein same object | Characters ka same sequence |
 | Syntax | `a == b` | `id.equals(other.id)` |
-| Kab use karo | Sach mein wahi card memory mein | Wahi membership id |
-| Speed ya memory | Ek reference check | Characters pe chalta hai |
-| Common pitfall | Do literals pe true, `new String` pe false | Null id pe call |
+| Kab use karo | Jab check karna ho ki dono variables ek hi card ko point kar rahe hain | Jab check karna ho ki dono cards ki membership id same hai |
+| Speed ya memory | Ek reference comparison | Characters par loop chalta hai |
+| Common pitfall | Pooled literals par `true`, par `new String` par `false` | `null` id par call karne se crash |
 
-Aap kaun sa chuno? Membership check `equals` hai. `==` tab rakho jab sawal ho "kya yeh wahi card hai jo maine abhi issue kiya?"
-
-| | String | StringBuilder | StringBuffer |
+| | `String` | `StringBuilder` | `StringBuffer` |
 | --- | --- | --- | --- |
-| Kya hai | Taiyaar slip | Buffer jo use banaye | Wahi buffer, lock ke saath |
-| Syntax | `toString` ka return | `line.append(title)` | `append`, aur lock |
-| Kab use karo | Line jo screen ko do | `slip` ke andar ka loop | Buffer jo do threads share karein |
-| Speed ya memory | Loop mein `+` se naya object | Ek buffer mein edits | Wohi edits, aur lock |
-| Common pitfall | Har kitaab pe `slip = slip + title` | `toString` bhoolna | Is ek desk pe use karna |
-
-Aap kaun sa chuno? `StringBuilder` se banao. `String` return karo. Yahan `StringBuffer` mat use karo.
-
-Abhi list type nahi hai, isliye shelf array hai aur limit asli hai. `try` nahi hai. Abstract class nahi hai. Bhari shelf `false` return karti hai. Throw nahi karti.
+| Kya hai | Taiyaar immutable slip | Mutable buffer jo line banaye | Wahi buffer thread lock ke saath |
+| Syntax | `toString()` ka return value | `line.append(title)` | `append` synchronization ke saath |
+| Kab use karo | Final line screen ko dene ke liye | `slip()` ke loop mein line jodne ke liye | Sirf tab jab do threads ek buffer share karein |
+| Speed ya memory | Loop mein `+` karne par har baar naya object | Ek hi buffer mein edits | Wahi edits, plus lock ka overhead |
+| Common pitfall | Har kitaab par `slip = slip + title` | Aakhir mein `toString()` bhoolna | Single-threaded code mein lock ka kharch |
 
 ## Example
 
-Naye card pe koi kitaab nahi. Line guess karo.
+Pehle ek naya card dekho jis par abhi koi kitaab nahi li gayi hai.
 
 ```java IssueCard.java run
 public class IssueCard {
@@ -108,9 +108,9 @@ class LibraryCard {
 Meera L18
 ```
 
-Constructor do strings rakhta hai. `count` 0 hai, isliye `slip` ka loop nahi chalta. Line naam, space, aur id hai. Teen slots maujood hain aur `null` hain. Woh print nahi hote. Isliye loop `count` pe rukta hai, `titles.length` pe nahi.
+- Kyunki `count` `0` se shuru hota hai, `for` loop (`i < count`) ek baar bhi nahi chalta. `titles` ke teeno slots `null` hain, aur `slip()` unhein cleanly skip kar deta hai.
 
-Teen ki shelf pe chaar borrow. Booleans aur dono slips guess karo.
+Ab 3-slot wali shelf par 4 kitaabein borrow karke dekho ki chauthi request par kya hota hai.
 
 ```java BorrowSlip.java run
 public class BorrowSlip {
@@ -175,9 +175,9 @@ false
 Meera L18 | Java | SQL | DSA
 ```
 
-Java aur SQL aa jaate hain. Beech ki slip dono dikhati hai. DSA teesra title hai, isliye agla `borrow` `true` hai. Aakhri slip mein teen titles hain. OS chauthi maang hai. `count` pehle se 3 hai, isliye `borrow` `false` return karti hai. Slip nahi badalti. Bhari shelf ka fix woh `false` hai, end ke baad likhai nahi. `titles[3]` throw karta. Yeh program woh nahi karta.
+- Java, SQL, aur DSA slots `0`, `1`, aur `2` mein jaate hain, jisse `count` `3` ho jaata hai. Jab `"OS"` aata hai, to `count == titles.length` true hota hai, isliye `borrow` array ko chhue bina `false` return kar deta hai.
 
-Do forms, ek id, aur ek id `new String` se bani. Teen lines guess karo. Cards wahi object nahi hain. Ids milti hain.
+Aakhir mein object identity (`==`) aur id matching (`sameId`) ka farak dekho jab ek id `new String` se bani ho.
 
 ```java SameReader.java run
 public class SameReader {
@@ -238,45 +238,46 @@ true
 true
 ```
 
-`a` aur `b` do `new` hain, isliye `==` false hai chahe dono ids `L18` hon. `sameId` `equals` use karti hai, isliye doosri line true hai. `c` `new String("L18")` se bana hai. Woh pooled literal nahi. `equals` phir bhi true hai. `id == other.id` wala check us teesre card pe bug hota. `b` pe naam alag hai aur id phir bhi milti hai. Desk yahi chahti hai jab form naam thoda lamba likhe.
+- `a == b` `false` hai kyunki woh heap par do alag `LibraryCard` objects hain. `a.sameId(b)` aur `a.sameId(c)` dono `true` dete hain kyunki `equals` `"L18"` ke characters match karta hai, bhale hi `c` ki id pool ke bahar `new String("L18")` se bani ho.
 
-Khud try karo. Shelf pe sirf Java hai. `slip` kya return karti hai? Id `L18` wala doosra card `sameId` pe kya deta hai?
+### Khud try karo
+
+Maan lo Meera ke card (`id = "L18"`) par abhi sirf `"Java"` hai. `slip()` kya return karega, aur `"L18"` id wale doosre card ke saath `sameId` kya return karega?
 
 :::answer
-Agar naam aur id Meera aur L18 hon to slip Meera L18 | Java hai. sameId us card pe true hai jiski id L18 ho, chahe woh doosra object ho aur naam same na ho. Do cards pe == false hai. Id ke letters hi membership test hain.
+`slip()` `Meera L18 | Java` return karega. Doosre card par `sameId` `true` return karega chahe woh alag object ho aur naam thoda alag ho, jabki dono cards par `==` `false` dega.
 :::
 
 ## Common mistakes
 
-- `slip` ko `titles.length` tak ghumana aur khali slots ka `null` print karna.
-- Assignment se pehle `count` badhana, taaki pehla title galat slot mein jaaye.
-- Loop ke andar `+` se slip jodna. Letters milte hain aur copies woh hissa hai jo dikhta nahi.
-- Cards ya ids ko `==` se compare karke us member ko mana karna jiski id runtime pe bani.
-- `count` 3 hone pe `titles[count]` likhna. Method `false` return karti hai.
-- `titles` public chhodna taaki `main` chautha title rakh sake aur `borrow` ko ignore kare.
+- `slip()` mein loop ko `count` ke bajay `titles.length` tak chalana, jisse khali slots ke liye `null` print ho jaata hai.
+- `titles[count] = title` se pehle `count` badha dena, jisse index `0` chhoot jaata hai aur teesri kitaab par `ArrayIndexOutOfBoundsException` aata hai.
+- Loop ke andar `StringBuilder` ke bajay `+` se slip jodna, jo har step par extra `String` copies banata hai.
+- Cards ya ids ko `==` se compare karna, jisse `new String(...)` ya user input se aayi id match nahi hoti.
+- `titles` ko public chhod dena taaki bahar ka code `borrow` ko bypass karke slots overwrite kar sake.
 
 ## Summary
 
-- **Ek type.** Card naam, id, shelf, aur count rakhta hai. `main` actions call karti hai.
-- **Fixed shelf.** Teen slots. `borrow` false deti hai jab `count` length pe pahunch chuka ho.
-- **Slip.** `StringBuilder` sirf use hue titles append karta hai. Return `String` hai.
-- **Id.** `sameId` `equals` use karti hai. `==` poochta hai ki kya yeh wahi object hai.
-- **Dono chhupao.** Array private hai, aur caller slot likhne ki jagah `borrow` kehta hai.
+- `LibraryCard` `name`, `id`, fixed `titles` array, aur `count` ko ek encapsulated type mein bandhta hai.
+- `borrow` `count == titles.length` check karke teen-slot array ko bachata hai aur shelf full hone par `false` return karta hai.
+- `slip` ek `StringBuilder` mein sirf `count` borrowed titles jodta hai aur ek immutable `String` return karta hai.
+- `sameId` object references (`==`) ke bajay `equals` se id ke characters compare karta hai.
+- `titles` ko private rakhne se callers ko `borrow` use karna padta hai aur array ki internal mechanics chhupi rehti hain.
 
-Aage abstract class hai. Woh parent hai jise aap construct nahi karte. Library card ordinary class raha, kyunki ek card issue karne ke liye aadhe parent ki zaroorat nahi thi.
+Aage `Abstract Classes` aisi parent classes dikhayega jinhein aap seedha `new` se nahi bana sakte—taaki shared fields aur template methods parent mein rahein aur adhoora hissa subclasses bhar sakein.
 
 ## Practice
 
-1. Meera ka card Java, phir SQL, phir DSA, phir OS borrow karta hai. Aakhri `borrow` kya return karta hai? Uske baad `slip` kya dikhati hai?
+1. Meera ka card `"Java"`, phir `"SQL"`, phir `"DSA"`, phir `"OS"` borrow karta hai. Aakhri `borrow` kya return karega, aur uske baad `slip()` kya dikhayega?
 
 :::answer
-Aakhri borrow false return karti hai. Shelf ki length 3 hai, aur Java, SQL, aur DSA use bhar chuke hain. slip phir bhi Meera L18 | Java | SQL | DSA dikhati hai. OS store nahi hota. Method assignment se pehle return karti hai, isliye array end ke baad nahi likha jata.
+Aakhri `borrow` `false` return karega. Shelf ki length `3` hai aur Java, SQL, aur DSA use bhar chuke hain. `slip()` ab bhi `Meera L18 | Java | SQL | DSA` dikhayega kyunki `borrow` array ko chhue bina return kar jaata hai.
 :::
 
-2. Card `a` `new LibraryCard("Meera", "L18")` hai. Card `c` `new LibraryCard("Meera", new String("L18"))` hai. `a == c` aur `a.sameId(c)` kya print karte hain?
+2. Card `a` `new LibraryCard("Meera", "L18")` hai aur card `c` `new LibraryCard("Meera", new String("L18"))` hai. `a == c` aur `a.sameId(c)` kya print karenge?
 
 :::answer
-a == c false print karta hai, kyunki do variables do objects pe hain. a.sameId(c) true print karta hai, kyunki equals L18 ke characters compare karta hai. new String aisa object banata hai jo pooled literal nahi, isliye ids pe == galat test hota. Desk ko letters chahiye.
+`a == c` `false` print karega kyunki dono variables heap par do alag objects ko point karte hain. `a.sameId(c)` `true` print karega kyunki `equals` `"L18"` ke characters compare karta hai, bhale hi ek id pooled literal na ho.
 :::
 
 ## Interview Q&A
@@ -284,29 +285,17 @@ a == c false print karta hai, kyunki do variables do objects pe hain. a.sameId(c
 :::qa
 Shelf length 3 ka array kyun hai, badhti hui list kyun nahi?
 ---
-Yeh project sirf woh use karta hai jo pehle ke chapters ne sikhaya. Array ki length fixed hai, isliye card teen titles rakh sakta hai aur chautha mana karta hai. borrow count ko titles.length se check karti hai aur end ke baad likhne ki jagah false return karti hai. Badhti hui list aage ka chapter hai. Use yahan lana yeh jhoot hota ki woh pehle se hai. false hi bhari shelf hai.
+Yeh project jaan-boojh kar abhi tak padhe gaye core concepts par bana hai. Array ki length `3` fixed hai, isliye `borrow` ko `count` aur `titles.length` check karke shelf full hone par `false` return karna padta hai.
 :::
 
 :::qa
-slip StringBuilder kyun use karti hai?
+`slip()` `+` ya `StringBuffer` ke bajay `StringBuilder` kyun use karta hai?
 ---
-Loop mein har plus naya String banata hai aur ab tak ka text copy karta hai. Teen titles cost chhupa dete hain, aur aadat wahi hai jis se StringBuilder wale chapter ne roka tha. append ek buffer mein likhta hai. toString ek baar copy karta hai, aur wahi String screen print karti hai. StringBuffer lock jodta. Is ek thread wali desk ko woh nahi chahiye. Return String hai, kyunki caller buffer ko edit jaari nahi rakhe.
+Loop mein `+` har baar ek naya `String` copy banata hai. `StringBuilder` ek hi buffer mein likhta hai aur `toString()` par ek baar copy nikalta hai. `StringBuffer` synchronization lock jodta hai jiski is single-threaded desk par koi zaroorat nahi hai.
 :::
 
 :::qa
-== membership test kyun nahi?
+Member ids match karne ke liye `==` galat test kyun hai?
 ---
-== poochta hai ki do variables ek object pe hain ya nahi. Do new se do LibraryCard objects kabhi wahi object nahi, chahe dono ids L18 hon. new String("L18") bhi literal se alag object hai, isliye ids pe == fail ho sakta hai jab letters milen. sameId equals call karti hai, jo characters pe chalti hai. Desk "same member" se yahi check maanti hai.
-:::
-
-:::qa
-Caller kya nahi kar sakta?
----
-Caller titles[i] nahi likhta aur khali null slots nahi padhta. borrow aur slip actions hain. Array, count, aur teen pe rukne ka faisla class ke andar rehte hain. Yahi abstraction hai. Fields pe private encapsulation hai, taaki main chautha title chupke se na rakh sake. Dono is card mein jaan boojh kar hain.
-:::
-
-:::qa
-Naye card pe slip agar titles.length tak ghoome to kya hota hai?
----
-count 0 hai aur teen slots null hain. titles.length tak ka loop un null ko append karega aur slip teen baar shabd null dikhayegi. Loop ki condition i < count hai taaki sirf borrowed titles aayein. Bilkul naye card pe loop ki body nahi chalti, aur line sirf naam aur id hai.
+`==` check karta hai ki do references memory mein ek hi object ko point karte hain ya nahi. Do `LibraryCard` objects hamesha alag hote hain, aur runtime par bana `new String("L18")` pooled literal `"L18"` se alag object hota hai. `equals` asli characters compare karta hai.
 :::

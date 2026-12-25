@@ -9,28 +9,29 @@ template: concept
 
 ## Why it matters
 
-If a base `Ticket` class could be instantiated directly or returned `0` from a dummy `fare()` method, a forgotten override in `BusTicket` would silently charge `0`. Marking `Ticket` and `fare()` `abstract` turns that oversight into a compile-time error while still sharing `line()` on the parent.
+Suppose you create a base `Ticket` class with a `fare()` method. Because every ticket type has a different price, you are tempted to write a dummy `int fare() { return 0; }` in `Ticket` just so `line()` can call `fare()` and compile. Now imagine a teammate adds `class FerryTicket extends Ticket` and forgets to override `fare()`—Java compiles it without a warning, and every ferry passenger rides for free.
 
-Where you'll see this in a real job: template-method base classes (shared audit/receipt formatting or retry loops) where each concrete subclass supplies the domain-specific step.
+Marking `Ticket` and `fare()` as `abstract` turns that silent runtime bug into a compile-time error, while still letting every subclass inherit `name`, the constructor, and `line()`.
 
 ## Definition
 
-An **`abstract` class** is a parent class that cannot be instantiated directly with `new`.
-- **Shared code:** Can hold fields, constructors (called via `super(...)`), and concrete methods.
-- **`abstract` methods:** Declared without a body (`abstract int fare();`), forcing every concrete subclass to implement them.
-- **Partial hierarchy:** A subclass that leaves any `abstract` method unimplemented must also be marked `abstract`.
+An **`abstract` class** is an incomplete base class that cannot be instantiated directly with `new`.
+
+Inside an `abstract` class, you can mix shared fields, constructors (invoked by subclasses via `super(...)`), and concrete methods alongside `abstract` methods that have no body (`abstract int fare();`). Every concrete subclass must implement all inherited `abstract` methods, or else mark itself `abstract` as well.
 
 ## How it works
 
-### 1. No `new` on Abstract Types, Yes to Parent Variables
+### Parent variables without direct `new`
 
-You cannot call `new Ticket("Meera")`, but you *can* declare `Ticket bus = new BusTicket("Meera");`. Callers loop over `Ticket` references and call `line()` without knowing the concrete subtype.
+You cannot write `new Ticket("Meera")` because `Ticket` is marked `abstract`—there is no complete `fare()` implementation on it. However, you *can* declare a variable of type `Ticket` and point it to a concrete subclass: `Ticket bus = new BusTicket("Meera");`. Callers work with `Ticket` references without caring which concrete class sits behind them.
 
-Even a class with **zero abstract methods** (like `abstract class Gate`) can be marked `abstract` to prevent direct instantiation of an incomplete category.
+Interestingly, a class with **zero abstract methods** (like `abstract class Gate`) can also be marked `abstract`. That is a clean way to stop anyone from creating a generic `new Gate("north")` when only specific subclasses like `NorthGate` make sense.
 
-### 2. Constructors + Template Methods (`line()` -> `fare()`)
+### Tracing constructors and template methods
 
-An `abstract` class can define constructors (`Ticket(String name)`) that subclasses invoke with `super(name)`. Concrete parent methods like `line()` can call `abstract` methods like `fare()`—at runtime, dynamic dispatch invokes the child's `fare()`:
+Even though you never call `new Ticket(...)` directly, an `abstract` class can still have a constructor. When `new BusTicket("Meera")` runs, `BusTicket`'s constructor calls `super("Meera")` to initialize the `name` field inside the `Ticket` part of the object on the heap.
+
+Better yet, a concrete method on the parent can call an `abstract` method—a classic pattern called a **template method**:
 
 ```text
 abstract class Ticket {
@@ -41,7 +42,7 @@ abstract class Ticket {
 }
 ```
 
-### 3. Abstract Class vs Concrete Class
+When `bus.line()` runs, execution enters `Ticket.line()`, reads `this.name`, and then hits `fare()`. Because `this` points to a `BusTicket` object in memory, dynamic dispatch looks up `fare()` on `BusTicket` and returns `25`.
 
 | | `abstract` class | Concrete class |
 | --- | --- | --- |
@@ -50,11 +51,11 @@ abstract class Ticket {
 | Syntax | `abstract class Ticket`, `abstract int fare();` | `class BusTicket extends Ticket` |
 | Common pitfall | Returning dummy `0` instead of `abstract` | Forgetting to implement an inherited `abstract` method |
 
-Which one should you pick? Put shared fields, constructors, and template logic in the `abstract` parent, and mark only the varying step `abstract`.
+Put shared fields, constructors, and the common skeleton (`line()`) in the `abstract` parent, and mark only the varying step (`fare()`) `abstract`.
 
 ## Example
 
-First, `Ticket` shares `name` and `line()`, while `BusTicket` and `MetroTicket` supply `fare()`.
+First, trace how `Ticket` shares `name` and `line()`, while `BusTicket` and `MetroTicket` supply `fare()`.
 
 ```java BusFare.java run
 public class BusFare {
@@ -109,9 +110,9 @@ Meera 25
 Rahul 40
 ```
 
-- `bus.line()` calls `Ticket.line()`, which dispatches `fare()` to `BusTicket` (`25`) or `MetroTicket` (`40`).
+- `bus.line()` runs `Ticket.line()`, which reads `"Meera"` and dispatches `fare()` to `BusTicket` (`25`); `metro.line()` does the same for `MetroTicket` (`40`).
 
-Next, an `abstract` class with zero abstract methods (`Gate`) still blocks `new Gate(...)`.
+Next, see an `abstract` class with zero abstract methods (`Gate`) that still blocks `new Gate(...)`.
 
 ```java NorthOnly.java run
 public class NorthOnly {
@@ -147,7 +148,7 @@ class NorthGate extends Gate {
 north
 ```
 
-- `Gate` has only concrete methods, yet `new Gate("north")` won't compile—you must instantiate `NorthGate`.
+- Every method in `Gate` has a body, yet `new Gate("north")` fails to compile because `Gate` is marked `abstract`. You must instantiate `NorthGate`.
 
 ### Try it yourself
 
@@ -159,10 +160,10 @@ The compiler rejects `WalkTicket` because a concrete subclass must implement eve
 
 ## Common mistakes
 
-- **Calling `new` on an `abstract` class:** Fails to compile; instantiate a concrete subclass instead.
-- **Dummy `return 0;` in the parent:** Compiles, but silently charges `0` if a subclass forgets to override it; use `abstract` instead.
-- **Missing `super(...)`:** Subclasses must still call the abstract parent's constructor when no zero-argument constructor exists.
-- **Forgetting `abstract` methods in subclasses:** Every concrete subclass must implement all inherited `abstract` methods.
+- Trying to call `new` directly on an `abstract` class—the compiler blocks it, so instantiate a concrete subclass instead.
+- Writing a dummy `return 0;` in the parent instead of `abstract int fare();`, which compiles fine and silently charges `0` whenever a subclass forgets to override it.
+- Forgetting `super(name)` in the subclass constructor when the `abstract` parent does not have a zero-argument constructor.
+- Leaving an inherited `abstract` method unimplemented in a concrete subclass without marking the subclass `abstract`.
 
 ## Summary
 

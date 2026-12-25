@@ -9,27 +9,25 @@ template: concept
 
 ## Why it matters
 
-`private` protects fields inside one file, but real applications span dozens of packages and modules. Without package boundaries and access modifiers, a controller in `web` could reach directly into internal fields of `billing` or `auth`.
+`private` protects a field inside one file, which feels enough when your entire program is fifty lines long. Now picture a real codebase with forty files: a `web` controller, a `billing` calculator, and an `auth` service. If every class can reach straight into `Wallet.balance` or `User.passwordHash`, one careless line in `web` silently corrupts `billing` state.
 
-Where you'll see this in a real job: exposing a `public` service interface while keeping implementation classes and helper methods package-private inside their own package.
+Even worse, Java has a subtle trap that surprises almost everyone at first: if you omit an access modifier, you do not get `private`—you get package-private, and if you write `protected`, you are not restricting access to subclasses alone. Once you see how Java ties packages to folders and checks visibility at compile time, those boundaries become crystal clear.
 
 ## Definition
 
-A **package** is a folder-backed namespace (`package campus.library;` maps to `campus/library/`). **Access modifiers** control visibility across classes and packages:
-- **`public`:** Visible everywhere (provided the class itself is also `public`).
-- **`protected`:** Visible to the same package **and** subclasses in any package.
-- **No modifier (package-private):** Visible only within the same package (do not write `default`).
-- **`private`:** Visible only inside the declaring class.
+A **package** is a folder-backed namespace in Java—declaring `package campus.library;` at the top of a file places its classes inside the `campus/library/` directory and gives them a full name like `campus.library.FolderName`. **Access modifiers** (`public`, `protected`, no modifier for package-private, and `private`) are the visibility rules that decide which classes and packages are allowed to see or call a class, field, or method.
 
 ## How it works
 
-### 1. Package Names Match Folder Paths
+### Why package names mirror your folder tree
 
-Writing `package campus.library;` at the top of a file places the class in `campus/library/`, making its full name `campus.library.FolderName`. A `public` class must match its `.java` filename; non-public helper classes in the same file are visible only within that package.
+When the compiler sees `package campus.library;`, it expects that `.java` file to live in a matching `campus/library/` folder. Why? Because the JVM locates classes on disk using that exact path, and two teams can both have a `Book` class (`campus.library.Book` vs `campus.store.Book`) without colliding.
 
-Files without a `package` line land in the unnamed package—fine for tiny demos, but never for structured projects.
+Inside a file, at most one class can be `public`, and its name must match the filename (`FolderName.java` for `public class FolderName`). Any extra helper classes in that same file without `public` stay visible only inside that package. Files with no `package` declaration at all fall into the unnamed default package—fine for quick scratchpad tests, never for real projects.
 
-### 2. The Four Access Levels
+### Tracing the four visibility boundaries
+
+Think of Java's four access levels as concentric rings, from widest to narrowest:
 
 | | `public` | `protected` | No modifier (package-private) | `private` |
 | --- | --- | --- | --- | --- |
@@ -37,9 +35,13 @@ Files without a `package` line land in the unnamed package—fine for tiny demos
 | Same package | Yes | Yes | Yes | No |
 | Subclass (other package) | Yes | Yes | No | No |
 | Other package (non-subclass) | Yes | No | No | No |
-| Common pitfall | Making fields `public` for external reads | Thinking `protected` excludes same-package classes | Writing `default` keyword on fields | Expecting subclasses to read `private` fields |
+| Common pitfall | Exposing mutable fields as `public` | Assuming `protected` blocks same-package classes | Typing `default` on a field | Expecting subclasses to read `private` fields |
 
-Which one should you pick? Keep fields `private`, expose external APIs as `public` on a `public` class, use package-private for same-package helpers, and reserve `protected` for rare subclass hooks. Remember: if a class itself is package-private, other packages cannot reference it even if its methods are `public`.
+Two rules catch people off guard here:
+- First, `protected` is **wider** than package-private, not narrower. Every class in the same package can read a `protected` member—even if it does not extend your class—plus subclasses in other packages can reach it through inheritance.
+- Second, member visibility never overrides class visibility. If `Book` has no `public` modifier, a class in another package cannot even name `Book`, let alone call `book.title()`, even though `title()` itself is `public`.
+
+In practice, keep fields `private`, expose your external API on `public` classes with `public` methods, leave internal helpers package-private so other packages cannot depend on them, and save `protected` for intentional subclass hooks.
 
 ## Example
 
@@ -143,10 +145,10 @@ It fails to compile because package-private (`balance`) is only visible inside `
 
 ## Common mistakes
 
-- **Mismatched folder and `package`:** Putting `package campus;` in a file outside a `campus/` folder fails to compile.
-- **Writing `default` on a field:** Package-private access means omitting the modifier; `default` is only for interfaces and `switch`.
-- **Misreading `protected`:** It grants access to the **entire same package** as well as subclasses in other packages—not subclasses alone.
-- **Making a `public` method on a non-`public` class:** Other packages still cannot reference the class at all.
+- Putting `package campus;` at the top of a file that does not sit inside a `campus/` folder, which fails compilation or class loading.
+- Writing the keyword `default` on a field or method to mean package-private; Java only uses `default` in interfaces and `switch`, while package-private means writing no modifier at all.
+- Assuming `protected` means "only subclasses"—in reality, every class in the same package can access it too.
+- Marking a method `public` on a non-`public` class and wondering why another package still cannot call it.
 
 ## Summary
 

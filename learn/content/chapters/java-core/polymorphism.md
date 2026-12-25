@@ -9,23 +9,32 @@ template: concept
 
 ## Why it matters
 
-Loop ke andar class names par `if/else` branching har naya subtype aane par toot jaati hai. Parent-type variable (`Pass`) rakhne aur har child mein `gate()` override karne se yeh faisla runtime par object khud kar leta hai.
+Maan lo aap ek college gate scanner bana rahe ho. Aaj aapke paas student `Pass` aur `StaffPass` hai, aur kal ko koi `GuestPass` ya `VendorPass` bhi aa jaata hai. Agar aapka scanner loop ke andar `if/else` ya `instanceof` laga kar har pass ka type check karega, to har naya pass aane par aapko scanner ka code khol kar badalna padega.
 
-Asli job mein yeh yahan dikhega: payment processors, notification senders, ya request handlers ki list ko ek uniform loop mein process karna bina `instanceof` chains lagaye.
+Polymorphism is jhanjhat ko khatam karta hai. Aap scanner mein bas parent type `Pass` rakhte ho, usmein koi bhi child object daalte ho, aur card tap hone par object khud tay karta hai ki kaun sa `gate()` method chalega.
 
 ## Definition
 
-**Polymorphism** mein parent-type reference child object ko point kar sakta hai taaki overridden method call karne par runtime par child ka version chale.
-- **Variable type** tay karta hai kaun se methods **compile** honge.
-- **Object type** (`new` se bana) tay karta hai kaun si overridden method body **chalegi**.
-- **Fields dispatch nahi hote:** Hidden fields variable ke compile-time type se resolve hote hain, runtime object se nahi.
+**Polymorphism** ka matlab hai "ek cheez ke kai roop"—Java mein iska matlab hai ki ek parent-type variable kisi child-type object ko point kar sakta hai, aur overridden method call karne par runtime par child ka version chalta hai.
+
+Do simple rules yaad rakho: **variable ka declared type** tay karta hai ki code compile hoga ya nahi, jabki heap memory mein pada **asli object** (`new` se bana) tay karta hai ki kaun sa overridden method chalega. Sirf fields par yeh rule nahi lagta—fields hamesha variable ke compile-time type se resolve hote hain.
 
 ## How it works
 
-### 1. Overriding vs Overloading
+### Compile-time check vs runtime dispatch
 
-- **Overriding (Runtime Dispatch):** `StaffPass extends Pass` bilkul wahi naam aur parameter list ke saath `String gate()` dobara likhta hai. `Pass staff = new StaffPass()` par `gate()` call karne se `StaffPass.gate()` chalta hai.
-- **Overloading (Compile-Time):** `String gate(int desk)` jodne se alag parameter list wala ek naya method banta hai. `Pass` variable ko `gate(int)` nahi dikhta, aur `card.gate()` ab bhi `Pass.gate()` hi chalata hai.
+Jab aap `Pass staff = new StaffPass();` likh kar `staff.gate();` call karte ho, to andar do alag steps hote hain.
+
+Pehla step **compile time** par hota hai. `javac` `new StaffPass()` ko chalakar nahi dekhta; woh sirf left side ke variable type `Pass` ko dekhta hai aur poochta hai: "Kya `Pass` ke paas `gate()` method hai?" Agar hai, to code compile ho jaata hai. Agar `StaffPass` mein koi extra method `badgeId()` hai jo `Pass` mein nahi hai, to `staff.badgeId()` yahin compile error de dega—bhale hi memory mein object `StaffPass` ka hi kyun na ho.
+
+Doosra step **runtime** par hota hai. JVM `staff` reference ko follow karke heap mein pade asli `StaffPass` object tak jaati hai. Har object ke paas apni class ke method table (jise **vtable** kehte hain) ka pointer hota hai. Jab `gate()` chalta hai, to JVM `StaffPass` ke method table se `StaffPass.gate()` utha kar chalati hai, `Pass.gate()` nahi. Isi runtime lookup ko **dynamic method dispatch** kehte hain.
+
+### Overriding vs overloading
+
+Bahut log overriding aur overloading mein confuse hote hain kyunki dono mein method ka naam same hota hai, par Java dono ko bilkul alag time par resolve karta hai.
+
+- Overriding tab hoti hai jab `StaffPass extends Pass` bilkul wahi naam aur parameter list ke saath `String gate()` dobara likhta hai. `Pass staff = new StaffPass()` par `gate()` call karne se runtime par `StaffPass.gate()` chalta hai.
+- Overloading tab hoti hai jab aap `String gate(int desk)` jodte ho—naam wahi, par parameter list alag. Isse ek bilkul naya method banta hai. `Pass` variable ko `gate(int)` dikhta hi nahi, aur `card.gate()` ab bhi `Pass.gate()` hi chalata hai.
 
 | | Overloading | Overriding |
 | --- | --- | --- |
@@ -34,9 +43,9 @@ Asli job mein yeh yahan dikhega: payment processors, notification senders, ya re
 | Parent variable par visible | Sirf agar parent par declared ho | Hamesha (child par dispatch hota hai) |
 | Common pitfall | Sirf return type badalna compile nahi hota | Parameters badalne se overload banta hai, override nahi |
 
-### 2. Fields Variable Type Ko Kyun Follow Karte Hain
+### Fields variable type ko kyun follow karte hain
 
-Agar `Pass` mein `String kind = "student"` aur `StaffPass` mein `String kind = "staff"` ho, to yeh **field hiding** hai, overriding nahi:
+Yeh ek classic interview trap hai. Maan lo `Pass` mein `String kind = "student"` hai aur `StaffPass` mein bhi `String kind = "staff"` hai. Isse `kind` override **nahi** hota—ek hi `StaffPass` object ke andar memory mein do alag `kind` variables ban jaate hain. Ise **field hiding** kehte hain.
 
 ```text
 StaffPass staff = new StaffPass();
@@ -47,11 +56,11 @@ staff.kind  // "staff"   (variable type StaffPass se resolve hua)
 card.gate() // "staff"   (runtime object StaffPass se resolve hua)
 ```
 
-Jab kisi value ko runtime subtype ke hisaab se badalna ho, to use overridden method se expose karo—hidden field se kabhi nahi. Saath hi, parent variable sirf wahi methods call kar sakta hai jo parent type par declared hon.
+Kyunki fields runtime vtable se nahi guzarte, `javac` compile time par hi `card.kind` ko `Pass.kind` se jod deta hai. Isliye jab bhi kisi value ko runtime object ke hisaab se badalna ho, to use overridden method se expose karo, hidden field se kabhi nahi.
 
 ## Example
 
-Pehle, do `Pass` variables alag runtime objects ko hold karte hain, aur `gate()` dynamically dispatch hota hai.
+Pehle runtime dispatch dekhte hain: do `Pass` variables heap mein alag objects ko point kar rahe hain, aur `gate()` apne aap sahi body chunta hai.
 
 ```java GatePass.java run
 public class GatePass {
@@ -84,9 +93,9 @@ student
 staff
 ```
 
-- `staff` ka type `Pass` hai, lekin JVM `StaffPass.gate()` chalata hai kyunki runtime object `StaffPass` hai.
+- `plain` aur `staff` dono ka variable type `Pass` hai, isliye `javac` dono par `.gate()` allow karta hai. Runtime par `staff` ek `StaffPass` object ko point kar raha hai, isliye JVM `StaffPass.gate()` chalati hai.
 
-Agle example mein ek hi `StaffPass` instance par field hiding vs method overriding dekho.
+Ab ek hi `StaffPass` object par hidden field aur overridden method ka farak dekho.
 
 ```java FieldHide.java run
 public class FieldHide {
@@ -125,9 +134,9 @@ staff
 staff
 ```
 
-- `card.kind` `Pass.kind` (`"student"`) padhta hai, jabki `card.gate()` `StaffPass.gate()` (`"staff"`) chalata hai.
+- Dhyan do ki `card` aur `staff` memory mein bilkul ek hi object ko point kar rahe hain! Phir bhi `card.kind` `"student"` print karta hai kyunki `card` ka type `Pass` hai, jabki `card.gate()` `"staff"` print karta hai kyunki methods object ko follow karte hain.
 
-Aakhiri example mein `gate(int desk)` `gate()` ko override karne ke bajay overload karta hai.
+Aakhiri example mein dekho ki parameter badalne se override ki jagah overload kaise ban jaata hai.
 
 ```java ExtraGate.java run
 public class ExtraGate {
@@ -160,7 +169,7 @@ student
 desk 2
 ```
 
-- `card.gate()` `Pass.gate()` call karta hai kyunki `gate()` override nahi hua, aur `Pass` par `card.gate(2)` compile nahi hoga.
+- `StaffPass` ne bina parameter wala `gate()` override hi nahi kiya, isliye `card.gate()` `Pass.gate()` par chala jaata hai. `card.gate(2)` to compile bhi nahi hoga kyunki `Pass` ke paas `gate(int)` hai hi nahi.
 
 ### Khud try karo
 
@@ -172,10 +181,10 @@ Maan lo `Pass card = new StaffPass();` hai, jahan `StaffPass` `gate()` ko overri
 
 ## Common mistakes
 
-- **Galti se overload bana dena:** `gate(int)` jaisa parameter jod kar ummeed rakhna ki `Pass` variable uspe dispatch karega.
-- **Hidden fields par bharosa:** Parent variable se `card.kind` padh kar child ki value expect karna.
-- **Parent variable par child-only method call karna:** Jab tak parent par declared na ho, compile nahi hota.
-- **Sirf return type badalna:** Same naam + same parameters ke saath incompatible return type compile nahi hota.
+- `gate(int)` jaisa parameter jod kar yeh sochna ki `Pass` variable uspe dispatch karega—parameters badalne se override nahi, ek alag overload banta hai.
+- Parent variable se `card.kind` padh kar child ki field value expect karna; fields hide hote hain, override nahi.
+- Parent variable par child-only method call karne ki koshish karna—compiler sirf variable ke type par declared methods hi allow karta hai.
+- Same naam aur parameters ke saath sirf return type badal dena; jab tak naya return type purane ka subtype na ho, code compile nahi hoga.
 
 ## Summary
 

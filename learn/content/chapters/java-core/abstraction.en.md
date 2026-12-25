@@ -9,24 +9,27 @@ template: concept
 
 ## Why it matters
 
-Pressing "Withdraw" on an ATM does not ask you to count 100-rupee notes or select a cash tray. Exposing those internal steps to callers couples every screen to hardware details that break the moment a tray or denomination changes.
+When you walk up to an ATM and tap "Withdraw 200", the screen does not ask you to pick a cash tray, divide `200 / 100`, or decrement a note counter. If the ATM exposed those internal steps to every caller, the moment the bank switched from 100-rupee notes to 50-rupee notes or upgraded the hardware tray, every single screen and caller in the codebase would break.
 
-Where you'll see this in a real job: a `PaymentGateway.charge(amount)` API that hides UPI, card tokenization, and retry logic behind one clean method.
+Abstraction draws a clean boundary between what a caller asks for and how the object actually pulls it off.
 
 ## Definition
 
-**Abstraction** shows the caller *what* action an object can perform while hiding *how* it executes internally.
-- **Action at the boundary:** Callers invoke high-level methods (`withdraw(200)`, `press()`, `turn("left")`).
-- **Hidden mechanism:** Internal steps (counting notes, picking trays, routing) stay inside the class so they can evolve safely.
-- **General types:** Accepting a parent type (`Machine`) lets callers depend on a capability rather than a concrete class.
+**Abstraction** is the design principle of exposing *what* action an object can perform while hiding *how* that action is carried out internally.
+
+At the boundary, callers invoke meaningful domain actions like `withdraw(200)`, `press()`, or `turn("left")`. Everything underneath—counting notes, checking stock, routing to hardware—stays hidden inside the class so it can change without breaking callers. When you pair this with general parent types like `Machine`, callers depend on a capability rather than a concrete class.
 
 ## How it works
 
-### 1. Actions Over Internal Steps
+### Actions over internal steps
 
-A good class exposes domain actions (`withdraw`), not raw mechanics (`subtractNotes` or `setNotes`). Keeping `notes` `private` and `withdraw` as the public entry point lets you switch from 100-rupee notes to 50-rupee notes without breaking a single caller.
+Think about how you design a class's public API. A poorly abstracted `Atm` exposes `getNotes()` and `setNotes()`, forcing `main` to do `int needed = rupees / 100;` and `atm.setNotes(atm.getNotes() - needed)`. Now the note denomination is leaked everywhere.
 
-### 2. Abstraction vs Encapsulation
+Instead, keep `notes` `private` and expose `withdraw(int rupees)`. The caller simply states the intent ("give me 200 rupees"), and `Atm` handles the division, stock check, and deduction internally. Tomorrow you can swap in 50-rupee notes or a multi-denomination algorithm inside `withdraw`, and not a single line of caller code needs to change.
+
+### Abstraction vs encapsulation
+
+People often mix up encapsulation and abstraction because both hide things, yet they hide completely different things for different reasons.
 
 | | Encapsulation | Abstraction |
 | --- | --- | --- |
@@ -35,15 +38,15 @@ A good class exposes domain actions (`withdraw`), not raw mechanics (`subtractNo
 | Typical tools | `private` fields + validation methods | Clean public actions, parent types, `abstract` / `interface` |
 | Common pitfall | Blind setters (`setMarks(140)`) | Exposing `getNotes()`/`setNotes()` instead of `withdraw()` |
 
-Which one do you need? Both solve different problems: **encapsulation** locks the data (`private notes`), while **abstraction** hides the workflow behind `withdraw(200)`.
+Encapsulation is the lock on the vault (`private int notes` so nobody can set `notes = -5`). Abstraction is the ATM keypad (`withdraw(200)` so nobody has to know how the vault counts cash). You need both, and having one does not automatically give you the other.
 
-### 3. Depending on General Types
+### Depending on general types
 
-When `use(Machine machine)` calls `machine.press()`, it never names `Atm` or `Counter`. Polymorphism dispatches to the right subclass at runtime, while **abstraction** is the design choice to depend only on `Machine`. Java formalizes this further with `abstract` classes and `interface`s.
+Look at `use(Machine machine)` calling `machine.press()`. Notice that `use` never mentions `Atm` or `Counter` by name. Polymorphism is the runtime mechanism that dispatches `press()` to the right subclass, while **abstraction** is the design decision to make `use` depend only on the general `Machine` contract. Java later formalizes this exact idea with `abstract` classes and `interface`s.
 
 ## Example
 
-First, `Atm` hides note-counting math inside `withdraw(int rupees)`.
+First, see how `Atm` hides the note-counting math inside `withdraw(int rupees)`.
 
 ```java CashOut.java run
 public class CashOut {
@@ -80,9 +83,9 @@ cash 200
 no
 ```
 
-- `withdraw(200)` deducts 2 notes internally; `withdraw(900)` sees `9 > 3` and returns `"no"` without exposing `notes`.
+- `withdraw(200)` calculates `needed = 2`, checks `2 <= 5`, and leaves `3` notes in `notes`. When `withdraw(900)` asks for `9` notes, `9 > 3` triggers `"no"`—all without `main` ever touching `notes`.
 
-Next, `use(Machine)` depends only on `Machine.press()`, working with any subtype.
+Next, `use(Machine)` depends only on `Machine.press()`, so any subtype plugs right in.
 
 ```java PressButton.java run
 public class PressButton {
@@ -123,9 +126,9 @@ cash
 receipt
 ```
 
-- Adding a third `Machine` subtype requires zero changes to `use(Machine)`.
+- If you add a `Kiosk` subclass tomorrow, `use(Machine)` works on it immediately with zero edits.
 
-Finally, `Car` exposes a high-level `turn(String side)` action instead of mechanical steering details.
+Finally, `Car` exposes a simple `turn(String side)` action instead of steering-rack angles or wheel linkages.
 
 ```java SteerOnly.java run
 public class SteerOnly {
@@ -151,7 +154,7 @@ turned left
 turned right
 ```
 
-- Callers specify *what* direction to turn, leaving *how* the wheels move inside `Car`.
+- The driver says *what* direction to turn; *how* the wheels angle and rotate stays inside `Car`.
 
 ### Try it yourself
 
@@ -163,10 +166,10 @@ It prints `cash 100`. The caller does not know how many notes remain because `no
 
 ## Common mistakes
 
-- **Confusing encapsulation with abstraction:** Encapsulation guards data (`private` + validation); abstraction hides workflow steps behind clean actions.
-- **Leaking mechanics via getters/setters:** Exposing `getNotes()`/`setNotes()` forces callers to do the ATM's internal math.
-- **Type-checking concrete classes:** Using `if (machine instanceof Atm)` inside `use(Machine)` breaks whenever a new subtype is added.
-- **Hardcoding internal rules in callers:** Computing `rupees / 100` in `main` couples callers to note denominations.
+- Mixing up encapsulation and abstraction—encapsulation guards data with `private` and validation, while abstraction hides multi-step workflows behind clean actions.
+- Leaking internal mechanics through `getNotes()` and `setNotes()`, which forces callers to do the ATM's math themselves.
+- Writing `if (machine instanceof Atm)` inside `use(Machine)`, which breaks the abstraction and fails every time a new subtype is added.
+- Hardcoding internal rules like `rupees / 100` in `main`, coupling callers to note denominations.
 
 ## Summary
 

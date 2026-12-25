@@ -9,24 +9,27 @@ template: concept
 
 ## Why it matters
 
-ATM par "Withdraw" dabate waqt aap 100 ke note nahi ginte aur na hi cash tray chunte ho. Agar caller ko yeh internal steps karne padein, to note ka size ya hardware badalte hi poora caller code toot jayega.
+Jab aap ATM par jaakar "Withdraw 200" dabate ho, to machine aapse yeh nahi poochti ki 100 ke kitne note nikalne hain ya kaun si cash tray kholni hai. Agar yeh saare internal steps caller code ko khud karne padein, to jis din bank 100 ke bajay 50 ke note daalega ya hardware badlega, us din poora caller code toot jayega.
 
-Asli job mein yeh yahan dikhega: `PaymentGateway.charge(amount)` API jo UPI, card tokenization, aur retry logic ko ek saaf method ke peeche chhupa deti hai.
+Abstraction caller ke saamne sirf saaf action rakhta hai aur andar ka saara kaam chhupa leta hai.
 
 ## Definition
 
-**Abstraction** caller ko *kya* action karna hai dikhata hai, aur *kaise* hota hai woh class ke andar chhupa kar rakhta hai.
-- **Boundary par action:** Callers high-level methods (`withdraw(200)`, `press()`, `turn("left")`) call karte hain.
-- **Hidden mechanism:** Andaruni steps (notes ginna, tray chunna, routing) class ke andar rehte hain taaki bina caller tode badal sakein.
-- **General types:** Parent type (`Machine`) accept karne se callers concrete class ke bajay capability par depend karte hain.
+**Abstraction** ka matlab hai caller ko *kya* action karna hai woh dikhana, aur *kaise* hota hai woh class ke andar chhupa kar rakhna.
+
+Boundary par callers simple domain actions call karte hain—jaise `withdraw(200)`, `press()`, ya `turn("left")`. Andar ke saare steps (notes ginna, stock check karna, hardware routing) class ke andar rehte hain taaki bina kisi caller ko tode badal sakein. Jab aap ise `Machine` jaise general parent type ke saath jodte ho, to caller concrete class ke bajay capability par depend karta hai.
 
 ## How it works
 
-### 1. Internal Steps Ke Bajay Actions
+### Internal steps ke bajay actions
 
-Ek achhi class domain actions (`withdraw`) expose karti hai, raw mechanics (`subtractNotes` ya `setNotes`) nahi. `notes` ko `private` rakhne aur `withdraw` ko public entry point banane se aap baad mein 100 ke bajay 50 ke note bhi use kar sakte ho bina kisi caller ko tode.
+Socho ek `Atm` class kaise design karni chahiye. Agar `Atm` `getNotes()` aur `setNotes()` de de, to `main` ko khud `int needed = rupees / 100;` aur `atm.setNotes(atm.getNotes() - needed)` likhna padega. Isse note ki denomination har jagah leak ho gayi.
 
-### 2. Abstraction vs Encapsulation
+Iske bajay `notes` ko `private` rakho aur `withdraw(int rupees)` method do. Caller bas apni zaroorat batata hai ("200 rupaye do"), aur division, stock check, aur notes ghatana `Atm` khud sambhalta hai. Kal ko aap `withdraw` ke andar 50 ke note ka logic daal do, tab bhi caller code ki ek line nahi badlegi.
+
+### Abstraction vs encapsulation
+
+Log aksar encapsulation aur abstraction mein confuse ho jaate hain kyunki dono kuch na kuch chhupate hain, par dono bilkul alag cheezein chhupate hain.
 
 | | Encapsulation | Abstraction |
 | --- | --- | --- |
@@ -35,15 +38,15 @@ Ek achhi class domain actions (`withdraw`) expose karti hai, raw mechanics (`sub
 | Typical tools | `private` fields + validation methods | Clean public actions, parent types, `abstract` / `interface` |
 | Common pitfall | Blind setters (`setMarks(140)`) | `withdraw()` ke bajay `getNotes()`/`setNotes()` dena |
 
-Kaun sa chahiye? Dono alag problems solve karte hain: **encapsulation** data lock karta hai (`private notes`), jabki **abstraction** workflow ko `withdraw(200)` ke peeche chhupata hai.
+Encapsulation tijori par tala hai (`private int notes` taaki koi bahar se `notes = -5` na likh de). Abstraction ATM ka keypad hai (`withdraw(200)` taaki kisi ko yeh na jaanna pade ki tijori mein note kaise gine jaate hain). Dono zaroori hain, aur ek hone se doosra apne aap nahi mil jaata.
 
-### 3. General Types Par Depend Karna
+### General types par depend karna
 
-Jab `use(Machine machine)` `machine.press()` call karta hai, to woh `Atm` ya `Counter` ka naam bhi nahi leta. Polymorphism runtime par sahi subclass chalata hai, jabki sirf `Machine` par depend karna **abstraction** hai. Java ise `abstract` classes aur `interface`s se aur formal banata hai.
+`use(Machine machine)` ko dekho jo `machine.press()` call karta hai. Notice karo ki `use` kahin `Atm` ya `Counter` ka naam bhi nahi leta. Runtime par sahi subclass chalana **polymorphism** hai, jabki `use` ko sirf general `Machine` contract par depend rakhna **abstraction** hai. Aage Java isi idea ko `abstract` classes aur `interface`s se aur pakka banata hai.
 
 ## Example
 
-Pehle, `Atm` note-counting math ko `withdraw(int rupees)` ke andar chhupata hai.
+Pehle dekho ki `Atm` note-counting ka math `withdraw(int rupees)` ke andar kaise chhupata hai.
 
 ```java CashOut.java run
 public class CashOut {
@@ -80,9 +83,9 @@ cash 200
 no
 ```
 
-- `withdraw(200)` andar se 2 notes ghatata hai; `withdraw(900)` `9 > 3` dekh kar `notes` expose kiye bina `"no"` return karta hai.
+- `withdraw(200)` andar se `needed = 2` nikalta hai, `2 <= 5` check karta hai, aur `notes` mein `3` chhodta hai. Jab `withdraw(900)` `9` notes maangta hai, to `9 > 3` dekh kar `"no"` return hota hai—bina `main` ko `notes` dikhaye.
 
-Agle example mein `use(Machine)` sirf `Machine.press()` par depend karta hai aur kisi bhi subtype ke saath chalta hai.
+Ab dekho `use(Machine)` sirf `Machine.press()` par depend karta hai, isliye koi bhi subtype bina dikkat fit ho jaata hai.
 
 ```java PressButton.java run
 public class PressButton {
@@ -123,9 +126,9 @@ cash
 receipt
 ```
 
-- Teesra `Machine` subtype jodne par `use(Machine)` mein koi badlav nahi karna padta.
+- Kal ko agar aap ek `Kiosk` subclass jodte ho, to `use(Machine)` bina ek bhi badlav ke uske saath chalega.
 
-Aakhiri example mein `Car` mechanical steering details ke bajay high-level `turn(String side)` action deta hai.
+Aakhiri example mein `Car` steering-rack ya wheel linkage ke bajay seedha `turn(String side)` action deti hai.
 
 ```java SteerOnly.java run
 public class SteerOnly {
@@ -151,7 +154,7 @@ turned left
 turned right
 ```
 
-- Callers sirf direction (*kya*) batate hain, jabki wheels kaise ghoomte hain (*kaise*) `Car` ke andar rehta hai.
+- Driver bas batata hai ki kis taraf mudna hai (*kya*); wheels kaise ghoomte hain (*kaise*) woh `Car` ke andar rehta hai.
 
 ### Khud try karo
 
@@ -163,10 +166,10 @@ Ek `Atm` `5` notes se shuru hota hai aur aap ek baar `withdraw(100)` call karte 
 
 ## Common mistakes
 
-- **Encapsulation aur abstraction ko ek samajhna:** Encapsulation data (`private` + validation) bachata hai; abstraction workflow steps ko clean actions ke peeche chhupata hai.
-- **Getters/setters se mechanics leak karna:** `getNotes()`/`setNotes()` dene se caller ko ATM ka internal math khud karna padta hai.
-- **Concrete classes par type-check:** `use(Machine)` mein `if (machine instanceof Atm)` likhne se har naye subtype par code toot-ta hai.
-- **Callers mein internal rules hardcode karna:** `main` mein `rupees / 100` calculate karna callers ko note denomination se couple karta hai.
+- Encapsulation aur abstraction ko ek samajhna—encapsulation `private` aur validation se data bachata hai, jabki abstraction multi-step workflow ko clean action ke peeche chhupata hai.
+- `getNotes()` aur `setNotes()` dekar internal mechanics leak karna, jisse caller ko ATM ka math khud karna padta hai.
+- `use(Machine)` ke andar `if (machine instanceof Atm)` likhna—isse abstraction toot-ta hai aur har naye subtype par code edit karna padta hai.
+- `main` mein `rupees / 100` jaise internal rules hardcode karna, jo callers ko note denomination se baandh deta hai.
 
 ## Summary
 

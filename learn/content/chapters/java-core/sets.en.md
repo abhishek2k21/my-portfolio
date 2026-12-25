@@ -9,36 +9,36 @@ template: concept
 
 ## Why it matters
 
-When deduplicating incoming webhook IDs or tracking active user tokens, a `List` lets duplicates slip in unless you scan it on every insert. A `Set` rejects duplicates automatically in O(1) or O(log n) time.
+Suppose you are collecting incoming webhook IDs or tracking active user tokens, and you drop them into an `ArrayList`. Every time a new ID arrives, checking whether you have already seen it requires scanning the entire list—O(n) per insert, which grinds to a halt as the list grows. A `Set` rejects duplicates automatically in O(1) or O(log n) time.
 
-Where you'll see this in a real job: deduplicating message IDs in a consumer, tracking unique visitor IPs, or maintaining a sorted set of active feature flags.
+Yet one bug catches almost every Java learner off guard: you override `equals()` on your own class, put two equal objects into a `HashSet`, and `size()` still comes back `2` instead of `1`. Once you trace how `HashSet` jumps to a bucket using `hashCode()` before it ever calls `equals()`, that bug makes complete sense.
 
 ## Definition
 
-A **`Set<E>`** stores unique elements—two values are treated as duplicates when `equals()` returns `true`.
-- `HashSet` stores values in hash buckets (O(1) average, no guaranteed order).
-- `LinkedHashSet` preserves first-insertion order.
-- `TreeSet` keeps elements sorted (`Comparable` or `Comparator`, O(log n)).
+A **`Set<E>`** is a collection that stores unique elements with no index-based access (`get(index)` does not exist), treating two objects as duplicates when `equals()` returns `true`. `HashSet` stores entries in hash buckets for O(1) average lookup with no order guarantee, `LinkedHashSet` layers a doubly-linked list on top to preserve first-insertion order, and `TreeSet` keeps elements sorted in a red-black tree in O(log n) time.
 
 ## How it works
 
-### 1. Deduplication & No Index Access
+### Deduplication without index access
 
-`add(x)` returns `true` if `x` was inserted and `false` if an equal element already exists—without throwing an exception. `Set` has no `get(index)` method; use it to answer "have I seen this?" rather than "what is at row 3?".
+When you call `set.add(x)`, it returns `true` if `x` was genuinely new and `false` if an equal element was already present—no exception is thrown. Because a `Set` has no row numbers (`get(0)` does not exist), use it to answer "have I seen this?" rather than "what is at position 3?".
 
-### 2. The `equals()` and `hashCode()` Contract
+### Tracing `hashCode()` and `equals()` inside `HashSet`
 
-`HashSet` uses `hashCode()` to pick a bucket, then calls `equals()` only on entries inside that bucket. If two objects are `equals` but have different `hashCode()` values, they land in different buckets and `HashSet` stores both as separate entries:
+Think of a `HashSet` as an array of numbered buckets. When you call `add(obj)` or `contains(obj)`:
+1. First, `HashSet` calls `obj.hashCode()` to compute which bucket number to jump to.
+2. Then, it calls `equals()` **only** against the entries sitting inside that specific bucket.
+
+Now look at what happens if you override `equals()` on `Card` without overriding `hashCode()`:
 
 ```text
-// Broken: equals() without hashCode() -> size becomes 2
-// Fixed:  both equals() and hashCode() use `id` -> size stays 1
+// Broken: equals() without hashCode() -> two "L18" objects get different Object hashCodes -> different buckets -> size is 2
+// Fixed:  both equals() and hashCode() use `id` -> same bucket, then equals() matches -> size is 1
 ```
 
-- If `a.equals(b)` is `true`, `a.hashCode() == b.hashCode()` **must** be `true`.
-- Never mutate a field used in `hashCode()` after inserting the object into a `Set` (prefer `final` fields).
+That is why Java's contract states: if `a.equals(b)` is `true`, then `a.hashCode() == b.hashCode()` **must** be `true`. Also, never mutate a field used in `hashCode()` after inserting the object into a `Set`—changing that field changes its hash code, so `contains()` will look in the new bucket and miss the object sitting in the old bucket. Make hash-key fields `final`.
 
-### 3. Choosing the Right `Set`
+### `HashSet` vs `LinkedHashSet` vs `TreeSet`
 
 | | HashSet | LinkedHashSet | TreeSet |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ A **`Set<E>`** stores unique elements—two values are treated as duplicates whe
 | Lookup / Add | O(1) average | O(1) average | O(log n) |
 | Common pitfall | Relying on print order | Paying link overhead unused | Adding unsortable custom types |
 
-Which one should you pick? Use `HashSet` by default for fast membership checks, `LinkedHashSet` when arrival order matters, and `TreeSet` when you need sorted elements or range queries.
+Use `HashSet` by default for fast membership checks, `LinkedHashSet` when you need to preserve arrival order, and `TreeSet` when elements must stay sorted or you need range queries (note that `TreeSet` requires `Comparable` or a `Comparator` and rejects `null`).
 
 ## Example
 
@@ -190,10 +190,10 @@ A `LinkedHashSet` adds `"Aman"`, then `"Meera"`, then `"Aman"`. What does it pri
 
 ## Common mistakes
 
-- **Expecting order from `HashSet`:** `HashSet` iteration order is unpredictable; use `LinkedHashSet` or `TreeSet` when order matters.
-- **Overriding `equals` without `hashCode`:** Duplicates land in different buckets and `HashSet` keeps both.
-- **Mutating hash fields after insertion:** Changing a field used by `hashCode()` strands the element in the wrong bucket.
-- **Adding `null` or unsortable objects to `TreeSet`:** `TreeSet` rejects `null` and requires `Comparable` or a `Comparator`.
+- Expecting `HashSet` to print or iterate in insertion order; use `LinkedHashSet` or `TreeSet` whenever order matters.
+- Overriding `equals()` on a custom class without overriding `hashCode()`, causing equal objects to land in different buckets and duplicate inside `HashSet`.
+- Mutating a field used in `hashCode()` after inserting the object into a `HashSet`, which strands the entry in the wrong bucket so `contains()` and `remove()` can no longer find it.
+- Inserting `null` or objects without `Comparable` / `Comparator` into a `TreeSet`, which throws `NullPointerException` or `ClassCastException`.
 
 ## Summary
 

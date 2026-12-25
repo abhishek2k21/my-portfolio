@@ -9,21 +9,19 @@ template: concept
 
 ## Why it matters
 
-Galat fee par `-1` return karne se har caller ko magic number yaad rakhna padta hai—aur koi galti se `-1` ko total mein jod dega. Named exception throw karne se invalid path turant abort ho jaata hai taaki galat state aage na jaaye.
+Maan lo aapka ek payment helper galat fee aane par `-1` return karta hai. Ab har caller ko yaad rakhna padega ki `-1` ka matlab error hai—aur jis din kisi ne `if (fee == -1)` check miss kiya, `-1` seedha bill ke total mein jud jayega. Upar se yeh bhi nahi pata chalta ki fail *kyun* hua.
 
-Asli job mein yeh yahan dikhega: domain exceptions (`BadFee`) se invalid requests reject karna, try-with-resources se DB/file handles safely close karna, aur exceptions ko HTTP 400/500 responses mein map karna.
+Named exception throw karne se galat path turant ruk jaata hai aur call stack tab tak unwind hota hai jab tak koi handler use pakad na le. Ek baar aap checked vs. unchecked exceptions aur `finally` / try-with-resources ka cleanup flow samajh lo, to error handling bilkul natural lagti hai.
 
 ## Definition
 
-**Exception** ek object hai jo error ya failure signal karta hai.
-- **`throw`:** Failure signal karta hai aur current method se turant bahar nikalta hai.
-- **`try` / `catch`:** Protected code chalata hai aur matching exception types handle karta hai.
-- **`finally`:** `try` (aur `catch`) ke baad hamesha chalta hai, cleanup ke liye ideal—`finally` mein kabhi `return` mat likho.
-- **Try-with-resources:** `try (Gate g = new Gate())` block exit hote hi kisi bhi `AutoCloseable` resource ko auto-close karta hai.
+**Exception** Java mein ek object hai jo failure ko represent karta hai aur throw hote hi normal execution ko turant rok deta hai. `throw` current method se turant bahar nikalta hai, `try` / `catch` risky code chalakar matching failure ko handle karta hai, `finally` error aaye ya na aaye cleanup chalata hai, aur **try-with-resources** (`try (Gate g = new Gate())`) block khatam hote hi kisi bhi `AutoCloseable` resource ko apne aap close kar deta hai.
 
 ## How it works
 
-### 1. Checked vs Unchecked Exceptions
+### Call stack par checked vs. unchecked exceptions
+
+Jaise hi method mein `throw new BadFee("negative");` chalta hai, JVM wahi ruk jaati hai aur call stack par peeche jaakar matching `catch` block dhoondhti hai. Java in exceptions ko do hisson mein baant-ta hai:
 
 | | Checked (`extends Exception`) | Unchecked (`extends RuntimeException`) |
 | --- | --- | --- |
@@ -31,19 +29,21 @@ Asli job mein yeh yahan dikhega: domain exceptions (`BadFee`) se invalid request
 | Kab use karo | Recoverable caller/input failures (`BadFee`) | Programming bugs (`BadSlot`, `NullPointerException`) |
 | Common pitfall | Har jagah `throws Exception` likhna | Khali `catch` block jo errors chhupa de |
 
-Kaun sa chunein? **Checked** exceptions tab lo jab caller ko recoverable condition handle karni ho; **unchecked** (`RuntimeException`) out-of-bounds index jaise bugs ke liye rakho. Kabhi khali `catch {}` block mat likho.
+Compiler checked exceptions ko enforce kyun karta hai? Kyunki yeh recoverable situations dikhati hain—jaise galat input ya missing file—jahan caller ko decide karna chahiye ki aage kya karna hai. Unchecked exceptions (`RuntimeException`) array ke bahar padhne jaise code bugs ke liye hoti hain, warna har array access par `try/catch` likhna padta.
 
-### 2. `finally` aur Try-with-Resources
+### `finally` aur try-with-resources kyun zaroori hain
 
-`finally` hamesha chalta hai chahe `try` succeed kare ya throw kare—`finally` mein kabhi `return` mat likho kyunki woh `try`/`catch` ki return value ya exception ko silently overwrite kar deta hai.
+Socho aapne `try` mein ek file ya gate open kiya, aur agli hi line par exception aa gaya. Agar `gate.close()` neeche likha tha, to woh skip ho jayega aur resource leak hoga. `finally` block success aur failure dono par chalta hai—bas `finally` ke andar kabhi `return` mat likhna, kyunki wahan ka `return` `try` aur `catch` ki return value ya exception ko chupchap daba deta hai.
 
-`AutoCloseable` resources (files, streams, connections) ke liye **try-with-resources** use karo:
+`AutoCloseable` resources ke liye **try-with-resources** aur bhi saaf hai:
 
 ```text
 try (Gate gate = new Gate()) {
     System.out.println(gate.pass());
 } // gate.close() automatically chalta hai, chahe pass() throw kare
 ```
+
+Yahan alag se `finally` likhne ki zaroorat hi nahi—`try` block se bahar nikalte hi Java khud `close()` chala deta hai.
 
 ## Example
 
@@ -164,11 +164,11 @@ Agar `FeeCheck` ke usi `try / catch / finally` block mein `pay(40)` call ho, to 
 
 ## Common mistakes
 
-- **Exceptions nigalna (`catch (Exception e) {}`):** Failures ko silently chhupa deta hai aur corrupted state aage badhne deta hai.
-- **Magic numbers (`-1`) return karna:** Callers check bhool kar `-1` ko total mein jod sakte hain.
-- **`finally` mein `return`:** `try`/`catch` ki return value ya exception ko silently override kar deta hai.
-- **Har jagah `Exception` catch/`throws` karna:** Specific error context kho jaata hai; specific types use karo.
-- **`try` ke andar manual `close()`:** Agar `close()` se pehle exception aaye to resource band nahi hota; try-with-resources use karo.
+- Khali `catch (Exception e) {}` block likh dena, jo error ko chupchap daba deta hai aur program ko galat state mein aage chalne deta hai.
+- Exception ki jagah `-1` jaise magic numbers return karna, jisse caller check bhool kar `-1` ko total mein jod sakta hai.
+- `finally` ke andar `return` likhna, jo `try` aur `catch` ki return value ya exception ko silently override kar deta hai.
+- Specific types ke bajay har jagah `Exception` catch karna ya `throws Exception` likh dena, jisse asal error context kho jaata hai.
+- `try` block ke andar manually `close()` call karna; agar `close()` se pehle exception aaya to resource khula reh jayega, isliye try-with-resources use karo.
 
 ## Summary
 

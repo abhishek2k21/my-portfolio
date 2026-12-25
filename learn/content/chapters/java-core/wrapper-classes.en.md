@@ -9,32 +9,33 @@ template: concept
 
 ## Why it matters
 
-A primitive `int` cannot be `null`, making "missing" and `0` indistinguishable. Using `Integer` allows `null`, but comparing two `Integer`s with `==` creates a subtle trap: `127 == 127` is `true` (cached), while `128 == 128` is `false` (two distinct objects).
+A primitive `int` lives directly on the stack as raw bits, so it can never be `null`—if a student's score is missing, `0` looks identical to a zero mark. Wrapping that `int` inside an `Integer` object lets you store `null` and put numbers inside generics like `ArrayList<Integer>`.
 
-Where you'll see this in a real job: nullable DTO fields, `Map<String, Integer>` lookups, and JSON deserialization where unboxing a `null` throws `NullPointerException`.
+Here is the catch that trips up almost every Java developer in an interview: write `Integer a = 127, b = 127;` and `a == b` prints `true`, then change `127` to `128` and `c == d` suddenly prints `false`. Once you trace what `Integer.valueOf()` does on the heap behind autoboxing, that mystery disappears.
 
 ## Definition
 
-A **wrapper class** (`Integer`, `Long`, `Double`, `Boolean`) wraps a primitive value in an object.
-- **Autoboxing / unboxing:** The compiler automatically converts `int` <-> `Integer` via `Integer.valueOf(...)` and `.intValue()`.
-- **Nullable:** Wrappers can be `null`, unlike primitives—unboxing `null` throws `NullPointerException`.
-- **Integer cache (`-128` to `127`):** `Integer.valueOf()` reuses cached instances in this range, so `==` compares references, not values.
+A **wrapper class** (`Integer`, `Long`, `Double`, `Boolean`) wraps a primitive value inside an immutable heap object so it can be `null` or used with generics and collections. The compiler automatically converts between `int` and `Integer`—**autoboxing** inserts `Integer.valueOf(...)` to box a primitive into an object, and **unboxing** inserts `.intValue()` to pull the primitive back out.
 
 ## How it works
 
-### 1. Autoboxing, Cache, and `==` vs `equals`
+### Autoboxing, the `-128`..`127` cache, and why `==` lies
 
-`Integer a = 127;` compiles to `Integer.valueOf(127)`. Values in `-128`..`127` return the same cached object; values outside allocate a new `Integer` every time:
+When you write `Integer a = 127;`, the compiler rewrites it to `Integer.valueOf(127)`. Inside `Integer.valueOf`, Java keeps a pre-built cache of `Integer` objects for every value from `-128` through `127`. So `a` and `b` both receive a reference to the **exact same** cached object on the heap, and `a == b` checks whether the two references point to the same address—`true`.
+
+Now change the number to `128`. That sits outside `-128`..`127`, so `Integer.valueOf(128)` allocates a brand-new `Integer` object on the heap each time. Now `c` and `d` hold two different heap addresses, so `c == d` returns `false` even though both hold `128`:
 
 ```text
-Integer a = 127, b = 127;  // a == b is true (same cached object)
-Integer c = 128, d = 128;  // c == d is false (two separate objects)
-c.equals(d);               // true (compares numeric value)
+Integer a = 127, b = 127;  // both point to cached Integer(127) -> a == b is true
+Integer c = 128, d = 128;  // two separate heap objects -> c == d is false
+c.equals(d);               // compares the inner int values -> true
 ```
 
-- **Unboxing `null` crashes:** `int sum = marks + 2;` throws `NullPointerException` if `marks` is `null`. Always check `marks != null` first, or use primitive `int` when absence isn't possible.
+And watch out for unboxing `null`: when you write `int total = marks + 2;`, Java compiles it to `marks.intValue() + 2`. If `marks` is `null`, calling `.intValue()` crashes immediately with `NullPointerException`. Always guard with `marks != null` first, or stick to primitive `int` whenever "missing" is not a valid state.
 
-### 2. `Integer.parseInt` vs `Integer.valueOf`
+### `Integer.parseInt` vs `Integer.valueOf`
+
+Both parse a `String` like `"86"` and both throw `NumberFormatException` on bad text like `"8a"`, but they hand back different types:
 
 | | `Integer.parseInt("86")` | `Integer.valueOf("86")` |
 | --- | --- | --- |
@@ -43,7 +44,7 @@ c.equals(d);               // true (compares numeric value)
 | Invalid input (`"8a"`) | Throws `NumberFormatException` | Throws `NumberFormatException` |
 | Common pitfall | Passing `null` (throws `NumberFormatException`) | Comparing result with `==` outside cache range |
 
-Which one should you pick? Use `int` and `parseInt` by default for arithmetic; use `Integer` and `valueOf` only when you need an object or `null`, and always compare wrappers with `equals()`.
+If you are doing arithmetic or loop counters, stay with primitive `int` and `parseInt`—you avoid heap allocations and `NullPointerException` altogether. Reach for `Integer` and `valueOf` only when you genuinely need `null` or a generic collection, and always compare wrapper objects with `.equals()`.
 
 ## Example
 
@@ -130,10 +131,10 @@ Given `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`, wha
 
 ## Common mistakes
 
-- **Comparing wrappers with `==`:** Works for `-128`..`127` and silently fails for larger numbers.
-- **Unboxing `null`:** Expressions like `marks + 1` or `int x = map.get("missing")` throw `NullPointerException`.
-- **Using `Integer` everywhere:** Use primitive `int` for counters, indices, and non-null math to avoid allocations and `NPE`s.
-- **Confusing `parseInt` and `valueOf`:** `parseInt` returns `int`; `valueOf` returns `Integer`.
+- Comparing two `Integer` objects with `==` instead of `.equals()`, which passes in tests with small numbers (`-128`..`127`) and silently fails in production with larger IDs.
+- Unboxing a `null` wrapper in an expression like `marks + 1` or `int x = map.get("missing")`, which throws `NullPointerException`.
+- Using `Integer` everywhere for loop counters and local math instead of primitive `int`, paying unnecessary heap allocations and risking `NullPointerException`.
+- Mixing up `Integer.parseInt` (returns primitive `int`) and `Integer.valueOf` (returns `Integer` object).
 
 ## Summary
 
