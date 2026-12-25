@@ -9,28 +9,32 @@ template: concept
 
 ## Why it matters
 
-Copy-pasting the same logic creates maintenance drift, while a `while` loop that forgets to update its condition spins forever—pinning a backend thread at 100% CPU. Similarly, an off-by-one `<` vs `<=` silently drops the last invoice in a batch.
+Nobody wants to copy-paste the same 5 lines of code fifty times—and if the logic changes later, you would have to hunt down all fifty copies. Loops solve that, though they come with two classic headaches: forgetting to update a `while` condition so a background worker spins at 100% CPU forever, or writing `<` instead of `<=` and silently skipping the last invoice in a batch.
 
-Where you'll see this in a real job: iterating over records, polling/retry loops, and avoiding off-by-one or infinite-loop bugs.
+Once you can trace each pass of a loop in your head, you can process collections, write retry logic, and catch off-by-one bugs before you even hit run.
 
 ## Definition
 
-A **loop** repeats a block of code while a condition remains `true`, exiting as soon as the condition becomes `false`.
-- **`for`** packs initialization, condition, and update into one header—ideal for known counts.
-- **`while`** checks a condition before each pass; **`do-while`** runs the body once before checking.
+A **loop** repeats a block of code as long as a condition stays `true`, and exits the moment that condition becomes `false`.
+
+Java gives you a few flavors for different jobs: **`for`** puts initialization, condition, and update in one header (great when you know the count), **`while`** checks a condition before each pass, and **`do-while`** runs the body once before checking the condition.
 
 ## How it works
 
-### 1. The Three Parts of `for` & `while` Updates
+### Let's trace a `for` loop step by step
 
-In `for (int i = 1; i <= 3; i++)`:
-1. **Initialization** (`int i = 1`) runs once at the start.
-2. **Condition** (`i <= 3`) is checked before every pass.
-3. **Update** (`i++`) runs after each pass of the body.
+Look at `for (int i = 1; i <= 3; i++)`. Beginners often think all three parts run together on every pass, so let's trace the exact order:
 
-In `while`, you must update the condition variable inside the body—forgetting it causes an **infinite loop**. Use `break` to exit a loop immediately, and `continue` to skip the rest of the current pass.
+1. **Initialization** (`int i = 1`) runs **only once** at the very start.
+2. **Condition** (`i <= 3`) is checked *before* entering the body. If it is `false` on the first check, the body never runs at all.
+3. **Body** executes.
+4. **Update** (`i++`) runs *after* the body finishes, and then Java jumps back to step 2.
 
-### 2. Choosing the Right Loop
+Why does `while` exist if `for` already does all this? Because sometimes you don't have a neat counter—you are waiting for a user to type `-1`, or reading lines until a file ends. In a `while` loop, you are responsible for updating whatever the condition checks inside the body; forget that update and you get an **infinite loop**.
+
+Inside any loop, `break` exits the loop immediately, while `continue` skips the remaining lines of the current pass and jumps straight to the next iteration.
+
+### Four loop styles at a glance
 
 | | `for` | `while` | `do-while` | Enhanced `for` |
 | --- | --- | --- | --- | --- |
@@ -38,9 +42,11 @@ In `while`, you must update the condition variable inside the body—forgetting 
 | Syntax | `for (int i = 0; i < n; i++)` | `while (cups <= 3)` | `do { } while (cups <= 3);` | `for (int mark : marks)` |
 | Common pitfall | `<` vs `<=` off-by-one | Infinite loop if update missed | Missing `;` after `while (...)` | Cannot modify array by index `i` |
 
+Notice how `do-while` ends with a semicolon `;` after `while (...)`—that is a small syntax detail people often trip over.
+
 ## Example
 
-First, use `for` for a fixed count (`1` through `3`) and `while` with an explicit update.
+First, use `for` for a fixed count (`1` through `3`).
 
 ```java Overs.java run
 public class Overs {
@@ -61,7 +67,7 @@ Over 2
 Over 3
 ```
 
-- Changing `<=` to `<` would drop `Over 3`.
+Notice that changing `<=` to `<` would stop at `2` and drop `Over 3`.
 
 Next, read sentinel input with `while` until `-1` arrives (`stdin: 10`, `20`, `-1`).
 
@@ -89,7 +95,7 @@ public class SentinelSum {
 30
 ```
 
-- `-1` stops the loop without being added to `sum`.
+`-1` acts as a stop signal—it ends the loop without getting added to `sum`.
 
 Finally, see `continue` (skips `3`) and `break` (exits at `5`).
 
@@ -118,7 +124,7 @@ public class BreakDemo {
 4
 ```
 
-- `3` is skipped by `continue`, and `break` exits before `5` prints.
+`continue` skips `System.out.println(n)` when `n` is `3`, and `break` exits the loop completely before `5` ever prints.
 
 ### Try it yourself
 
@@ -130,10 +136,10 @@ It runs forever (an infinite loop) printing `1` until you kill the process, beca
 
 ## Common mistakes
 
-- **Off-by-one (`<` vs `<=`):** Writing `over < 3` when you want `1, 2, 3` drops `3`.
-- **Missing update in `while`:** Creates an infinite loop that pins CPU at 100%.
-- **Double-updating a `for` counter:** Modifying `i` both inside the body and in the `for` header skips elements.
-- **Resetting accumulators inside the loop:** Declare `int sum = 0;` *before* the loop, not inside it.
+- Off-by-one errors with `<` vs `<=`—writing `over < 3` when you need `1, 2, 3` silently drops `3`.
+- Forgetting to update the loop variable inside a `while` body, which creates an infinite loop and pins CPU at 100%.
+- Updating a `for` loop counter inside the body *as well as* in the `for` header, causing elements to be skipped.
+- Declaring `int sum = 0;` inside the loop instead of before it, which resets your total back to `0` on every pass.
 
 ## Summary
 

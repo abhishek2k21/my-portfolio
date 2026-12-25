@@ -9,21 +9,21 @@ template: concept
 
 ## Why it matters
 
-If an order ID counter is stored in an `int`, adding `1` past `2,147,483,647` silently wraps around to `-2,147,483,648` with no exception. Similarly, storing a fee in an integer drops paise, while `double` introduces floating-point rounding bugs.
+Imagine an order ID counter stored in an `int`. Everything runs fine for months until it hits `2,147,483,647`. The next order adds `1`, and instead of crashing with an error, Java silently flips the counter to `-2,147,483,648`. Or someone stores a fee in `double` and wonders why paise are off by a fraction.
 
-Where you'll see this in a real job: choosing `long` for database IDs, `int`/`long` (in paise) for money, and knowing primitive bit widths, overflow, and casting for interviews.
+In real backend systems, picking `long` for database IDs, whole paise (`int`/`long`) for money, and knowing how types behave in memory prevents silent data corruption.
 
 ## Definition
 
-A **variable** is a named memory slot holding one value of a declared type.
-- Declare the type and name first (`int roll = 17;`), or assign later before reading.
-- `=` assigns a new value into the same slot; the compiler rejects values of the wrong type.
+A **variable** is a named memory slot that holds one value of a declared type. You declare the type and name first (`int roll = 17;`) or assign a value before reading it, and `=` writes a new value into that same slot while `javac` blocks anything of the wrong type.
 
 ## How it works
 
-### 1. Primitives, Ranges, and Overflow
+### Walking through memory: primitives, ranges, and overflow
 
-Signed integers use **two's complement**, giving `n` bits a range of `-2^(n-1)` to `2^(n-1)-1` (because `0` takes one positive slot). Exceeding the max silently wraps around.
+Let's trace what happens in memory. When you write `int roll = 17;`, Java reserves 32 bits of memory, names that slot `roll`, and stores `17` right inside it.
+
+Why does a 32-bit `int` max out at `2,147,483,647` instead of twice that? Because signed integers use **two's complement**: one bit represents the sign, leaving `n` bits with a range from `-2^(n-1)` to `2^(n-1) - 1`. There is one extra negative number because `0` takes up one of the non-negative bit patterns. When you add `1` past the max, the bits simply wrap around to the negative end with zero warning.
 
 | Type | Bits | Range / Notes |
 | --- | --- | --- |
@@ -36,11 +36,9 @@ Signed integers use **two's complement**, giving `n` bits a range of `-2^(n-1)` 
 | `double` | 64 | ~`±1.8×10^308` (default for decimal literals) |
 | `boolean` | JVM-dependent | `true` or `false` (size not fixed by spec) |
 
-- **Literals:** Whole numbers default to `int` (`3000000000L` needs `L`); decimals default to `double` (`18.5f` needs `f`).
-- **Casting:** Widening (`int` to `double`) is automatic; narrowing (`(int) 86.9`) truncates toward zero (`86`) and requires an explicit cast.
-- **Constants:** `final int PASS_MARK = 40;` prevents reassignment at compile time.
+Here are three rules that trip people up early on. First, whole-number literals default to `int` and decimals default to `double`, so `3000000000L` needs an `L` and `18.5f` needs an `f`. Second, widening (`int` into `double`) happens automatically because nothing is lost, whereas narrowing (`(int) 86.9`) drops the `.9` toward zero (`86`) and requires an explicit cast. Third, marking a variable `final` (like `final int PASS_MARK = 40;`) locks the slot so `javac` rejects any later reassignment.
 
-### 2. Primitive vs Reference (`String`)
+### Primitive vs Reference (`String`)
 
 | | Primitive (`int`, `double`, `boolean`) | Reference (`String`, objects) |
 | --- | --- | --- |
@@ -49,7 +47,7 @@ Signed integers use **two's complement**, giving `n` bits a range of `-2^(n-1)` 
 | Nullability | Never `null` | Can be `null` |
 | Common pitfall | Overflow wraps silently | Using `==` instead of `.equals()` |
 
-Which one should you pick? Use `int` for counts, `long` for IDs past 2 billion, `double` for non-money decimals, whole paise (`int`/`long`) for money, and `String` (double quotes) for text.
+So in day-to-day code: use `int` for normal counts, `long` for IDs that can cross 2 billion, `double` for non-money decimals, whole paise (`int`/`long`) for money, and `String` (double quotes) for text.
 
 :::diagram
 title: One named slot
@@ -83,7 +81,7 @@ true
 B
 ```
 
-- `1400000000L` requires `L` when exceeding `int` range; `'B'` is a `char`, whereas `"B"` is a `String`.
+`1400000000L` requires `L` when exceeding `int` range; `'B'` is a `char`, whereas `"B"` is a `String`.
 
 Next, observe silent two's-complement overflow when adding `1` to `Integer.MAX_VALUE` or casting `128` to `byte`.
 
@@ -108,7 +106,7 @@ public class OverflowDemo {
 -128
 ```
 
-- `Integer.MAX_VALUE + 1` wraps to `-2147483648` with no runtime exception.
+`Integer.MAX_VALUE + 1` wraps to `-2147483648` with no runtime exception.
 
 Finally, compare automatic widening (`int` to `double`) with explicit narrowing (`double` to `int`).
 
@@ -132,7 +130,7 @@ public class CastDemo {
 86
 ```
 
-- `(int) 86.9` truncates toward zero to `86` rather than rounding to `87`.
+`(int) 86.9` truncates toward zero to `86` rather than rounding to `87`.
 
 ### Try it yourself
 
@@ -144,10 +142,10 @@ You write `int marks = 86.5;`. What does `javac` do, and how do you fix it?
 
 ## Common mistakes
 
-- **Confusing `=` and `==`:** `=` assigns a value into a variable; `==` compares two values.
-- **Forgetting `L` on large `long` literals:** `long id = 3000000000;` fails to compile without `L`.
-- **Using single quotes for text:** `'Meera'` is invalid; use double quotes `"Meera"` for `String` and single quotes `'M'` only for a single `char`.
-- **Reading an uninitialized local variable:** Local variables have no default value—assign before reading.
+- Mixing up `=` (assignment into a variable) and `==` (comparing two values).
+- Writing `long id = 3000000000;` without the `L` suffix—`javac` reads it as an out-of-range `int` literal and fails.
+- Putting single quotes around text like `'Meera'`—use double quotes `"Meera"` for `String` and single quotes `'M'` only for a single `char`.
+- Reading a local variable before assigning it—local variables have no default value in Java.
 
 ## Summary
 
@@ -157,7 +155,7 @@ You write `int marks = 86.5;`. What does `javac` do, and how do you fix it?
 - Narrowing casts like `(int) 86.9` truncate toward zero; `final` locks a variable against reassignment.
 - Primitives store values directly and cannot be `null`; `String` is an object reference type.
 
-Next, you will use **operators** to compute totals, remainders, and boolean checks from variables.
+Next, you'll use **operators** to compute totals, remainders, and boolean checks from variables.
 
 ## Practice
 

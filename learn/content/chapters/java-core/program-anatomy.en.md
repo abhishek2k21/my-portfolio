@@ -9,32 +9,33 @@ template: concept
 
 ## Why it matters
 
-Right words in the wrong signature mean the JVM refuses to start—it looks for lowercase `main(String[] args)` and ignores `Main`. Similarly, using `print` instead of `println` glues separate log lines onto one row, making production logs unreadable.
+Everything in your `.java` file can be spelled right, and the JVM will still refuse to start if you write `Main` with a capital `M` or drop `String[] args`. Similarly, calling `print` instead of `println` in a service glues separate log entries onto one unreadable line.
 
-Where you'll see this in a real job: CLI tools and services read startup flags from `String[] args` and emit structured log lines via standard output.
+CLI tools and backend services rely on `String[] args` for startup flags and standard output for structured logs, so knowing *why* each piece of the entry point exists saves you from memorizing it blindly.
 
 ## Definition
 
-Every runnable Java program starts in a method named **`main`**, wrapped inside a **`class`** whose name matches the `.java` file.
+Every runnable Java program begins inside a method named **`main`**, wrapped inside a **`class`** whose name matches the `.java` file.
 
-- `public static void main(String[] args)` is the exact entry point the JVM calls first.
-- `System.out.println(...)` prints text to the terminal and ends the line.
+`public static void main(String[] args)` is the exact entry-point signature the JVM looks for at startup, and `System.out.println(...)` is how you write a line of text to the terminal and move the cursor to the next line.
 
 ## How it works
 
-### 1. The Class Wrapper
+### Why Java wraps everything in a class
 
-`public class OrderSlip` declares a public container, so the file must be `OrderSlip.java`. Java does not allow loose top-level functions—every executable statement lives inside a method, and every method lives inside a class.
+If you've seen Python or C, you might wonder: why can't I just write `System.out.println("Hi")` at the top of a file? Java is strictly object-oriented at its structural level—it does not allow loose top-level functions floating outside a class. Every executable statement has to live inside a method, and every method has to live inside a `class`. When you declare `public class OrderSlip`, you're giving that container a name, which is why `javac` insists the file is named `OrderSlip.java`.
 
-### 2. Breaking Down `public static void main(String[] args)`
+### Breaking down `public static void main(String[] args)` from first principles
 
-- **`public`:** Lets the JVM call `main` from outside your class.
-- **`static`:** Allows the JVM to run `main` on the class itself before any objects are created.
-- **`void`:** Means `main` returns no value back to the JVM.
-- **`main`:** Exact lowercase entry-point name the JVM searches for.
-- **`String[] args`:** Array of command-line arguments passed at startup. Removing it creates a different method that the JVM won't run.
+Don't just memorize those five tokens—each one answers a specific question the JVM has when it loads your class:
 
-### 3. `print` vs `println` vs `printf`
+- **`public`**: The JVM lives outside your class and package. If `main` isn't `public`, the JVM isn't allowed to call it.
+- **`static`**: Think about startup—when you run `java OrderSlip`, no object of `OrderSlip` has been created with `new` yet! Making `main` `static` attaches it to the class itself so the JVM can call `OrderSlip.main(...)` without instantiating anything first.
+- **`void`**: Once `main` finishes, the program is done. `main` doesn't hand a return value back to the JVM, so its return type is `void`.
+- **`main`**: This is simply the exact lowercase method name the JVM is hardcoded to search for. Write `Main` and the JVM treats it as an ordinary method, not the entry point.
+- **`String[] args`**: Any extra words you pass after the class name in the terminal (like `java SlipArgs Rahul 3`) get packed into this `String` array so your program can read startup arguments. If you omit `String[] args`, Java treats it as a completely different overloaded method and the JVM won't run it.
+
+### `print` vs `println` vs `printf`
 
 | | print | println | printf |
 | --- | --- | --- | --- |
@@ -43,7 +44,7 @@ Every runnable Java program starts in a method named **`main`**, wrapped inside 
 | When to use | Stitching one line from pieces | Logs, slips, standard output | Fixed decimals (`%.2f`) or aligned tables |
 | Common pitfall | Next log sticks to this line | Extra blank line if called twice | Using `%d` for `double` or `\n` instead of `%n` |
 
-Which one should you pick? Default to `println` for normal lines, use `print` when building a single line in pieces, and use `printf` with `%n` (OS-independent newline) for formatted numbers.
+Default to `println` for normal output, reach for `print` when you're stitching one line together in pieces, and use `printf` with `%n` (an OS-independent newline) whenever you need clean decimal formatting.
 
 ## Example
 
@@ -68,7 +69,7 @@ Gate A
 Walk in
 ```
 
-- Both `print` calls share the same line, the empty `println()` ends it, and `Walk in` starts on a fresh line.
+Both `print` calls share the same line, the empty `println()` ends it, and `Walk in` starts on a fresh line.
 
 Next, format numbers with `printf` (`%d` for `int`, `%.2f` for two decimal places, `%n` for newline).
 
@@ -89,7 +90,7 @@ Marks: 86
 Fee: 18.50
 ```
 
-- `%.2f` pads `18.5` to `18.50`. Mismatching a specifier (e.g., `%d` with `18.5`) throws an exception at runtime.
+`%.2f` pads `18.5` to `18.50`. Mismatching a specifier (for example, passing `18.5` to `%d`) throws an exception at runtime.
 
 Finally, read startup arguments passed via `String[] args` (`java SlipArgs Rahul 3`).
 
@@ -112,7 +113,7 @@ Rahul
 3
 ```
 
-- `args.length` is `2`, with `"Rahul"` at `args[0]` and `"3"` at `args[1]`.
+`args.length` is `2`, with `"Rahul"` at `args[0]` and `"3"` at `args[1]`.
 
 ### Try it yourself
 
@@ -124,10 +125,10 @@ Use `System.out.print("Counter: 4");`, then `System.out.println(" Order: paneer 
 
 ## Common mistakes
 
-- **Capitalizing `Main`:** The JVM only recognizes lowercase `main(String[] args)`.
-- **Swapping modifier order carelessly:** Stick to `public static void main(String[] args)`.
-- **Using `print` for logs:** Missing newlines merge separate log entries onto one line.
-- **Writing statements outside a method:** Executable code must sit inside `main` (or another method), never directly inside the class body.
+- Writing `Main(String[] args)` with a capital `M`—the JVM only recognizes lowercase `main`.
+- Shuffling modifiers or dropping `String[] args` and wondering why the launcher can't find the entry point.
+- Using `print` for log lines so separate messages merge onto a single row.
+- Putting executable statements directly inside the `class` body instead of inside `main` or another method.
 
 ## Summary
 
@@ -137,7 +138,7 @@ Use `System.out.print("Counter: 4");`, then `System.out.println(" Order: paneer 
 - `println` appends a newline, `print` stays on the same line, and `printf` formats values using `%d`, `%.2f`, and `%n`.
 - Executable statements belong inside methods, not directly in the class body.
 
-Next, you will store values like prices and counts in **variables** instead of hardcoding literals.
+Next, you'll store values like prices and counts in **variables** instead of hardcoding literals.
 
 ## Practice
 

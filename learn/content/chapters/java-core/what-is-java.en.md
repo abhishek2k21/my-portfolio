@@ -10,43 +10,37 @@ code: none
 
 ## Why it matters
 
-Computers don't understand ambiguous human instructions—every rule must be spelled out in a strict **programming language**. Without a shared, deterministic language, code that works on your laptop won't behave identically on a production server.
+If you tell a teammate "check the order before shipping," they know what you mean. Tell a computer the same thing, and it just stares back—every single rule has to be spelled out in a strict **programming language** with zero room for guessing.
 
-Where you'll see this in a real job: backend services for banking, e-commerce, and payments run on Java LTS releases, and interviewers expect you to separate **language**, **program**, and **run** cleanly.
+That strictness is exactly why banking, payments, and e-commerce backends lean on Java LTS releases. When a service handles thousands of requests a minute, you cannot afford code that behaves one way on your laptop and another way on a Linux box in production.
 
 ## Definition
 
-A **programming language** is a strict set of grammar and type rules for writing step-by-step instructions a computer can execute without guessing.
+A **programming language** is a formal set of grammar and type rules for writing instructions a computer can execute deterministically.
 
-**Java** is a statically typed, object-oriented language:
-- You write instructions as plain text in a `.java` file.
-- The **compiler** (`javac`) checks every rule before anything runs; one broken rule stops the build.
-- The **JVM** executes the compiled output so the same program runs on any machine with a compatible runtime.
+**Java** is a statically typed, object-oriented language built around a simple promise: you write plain text in a `.java` file, the **compiler** (`javac`) checks every rule before anything is allowed to run, and the **JVM** executes the compiled output so the same program works on any machine with a compatible runtime.
 
 ## How it works
 
-### 1. Language, Program, and Run
+### Language, program, and run
 
-Keep these three terms strictly separated:
-- **Language:** The grammar, keywords, and type rules (Java itself).
-- **Program:** The `.java` source file you write using those rules.
-- **Run:** The machine executing the compiled program step by step.
+People mix these three words up all the time, especially in early interviews, so keep them separate in your head:
 
-Java is case-sensitive (`marks` and `Marks` are different identifiers) and requires explicit punctuation like semicolons `;` and braces `{ }`.
+- The **language** is Java itself—the grammar, keywords, and type rules.
+- The **program** is the `.java` source file you actually write.
+- A **run** is the machine executing that compiled program step by step.
 
-### 2. History & "Write Once, Run Anywhere"
+Java is also unapologetically picky. It is case-sensitive (`marks` and `Marks` are two completely different names), and forgetting a semicolon `;` or a closing brace `}` stops the whole build.
 
-- **Origins:** James Gosling led the Java team at Sun Microsystems (with Mike Sheridan and Patrick Naughton). Work began in **1991** as **Oak**, Sun announced Java publicly on **23 May 1995**, and **JDK 1.0** shipped on **23 January 1996**.
-- **Stewardship:** Oracle acquired Sun on **27 January 2010** and stewards Java today alongside the Java Community Process (JCP).
-- **Portability:** **"Write Once, Run Anywhere"** means you compile once instead of rewriting for Windows, macOS, and Linux—provided each target machine has a compatible Java runtime installed.
+### From Oak in 1991 to JDK 21 today
 
-### 3. LTS Versions & Backend Fit
+Java didn't appear overnight. James Gosling led the original team at Sun Microsystems alongside Mike Sheridan and Patrick Naughton. They started in **1991** under the name **Oak**, Sun publicly announced Java on **23 May 1995**, and **JDK 1.0** shipped on **23 January 1996**. Later, Oracle acquired Sun on **27 January 2010** and still stewards Java today with the Java Community Process (JCP).
 
-Java releases every six months, but production teams standardize on **LTS (Long-Term Support)** releases: **Java 8** (2014), **Java 11** (2018), **Java 17** (2021), **Java 21** (19 September 2023), and **Java 25** (16 September 2025).
+You've probably heard the phrase **"Write Once, Run Anywhere."** In practice, it means you compile your code once instead of rewriting separate versions for Windows, macOS, and Linux. Here's the catch: every target machine still needs a compatible Java runtime installed.
 
-This course standardizes on **JDK 21**. Core fundamentals (classes, variables, loops, collections) apply across all LTS versions—just avoid newer syntax if a legacy service is pinned to Java 8 or 17.
+These days Java ships a new version every six months, but real backend teams don't chase every release. Production services standardize on **LTS (Long-Term Support)** versions: **Java 8** (2014), **Java 11** (2018), **Java 17** (2021), **Java 21** (19 September 2023), and **Java 25** (16 September 2025). We'll use **JDK 21** throughout this course. Everything fundamental—classes, variables, loops, collections—works the same across all of them; you just avoid newer syntax if a legacy service is pinned to Java 8 or 17.
 
-### 4. Java vs C++ vs Python
+### Java vs C++ vs Python
 
 | | Java | C++ | Python |
 | --- | --- | --- | --- |
@@ -56,21 +50,20 @@ This course standardizes on **JDK 21**. Core fundamentals (classes, variables, l
 | Trade-off | JVM startup cost; fast long-term | No runtime needed; leak risk | Fast to write; slower tight loops |
 | Common pitfall | Assuming "run anywhere" needs no runtime | Memory leaks or dangling pointers | Shipping a quick script as a service |
 
-Which one should you pick? Pick **Java** for backend SDE roles and high-throughput APIs, **C++** for low-level systems/engines, and **Python** for one-off automation scripts or data exploration.
+In practice, reach for **Java** when you are building long-running backend APIs or prepping for backend SDE interviews, **C++** when you need bare-metal control for engines or systems code, and **Python** when you want a quick automation script or data prototype.
 
 ## Example
 
-Consider an API gateway rule: a request is allowed only when the auth token is valid **and** the user's rate limit is not exceeded.
+Think about an API gateway rule: a request should only pass if the auth token is valid **and** the user hasn't hit their rate limit.
 
-A human reviewer might make an exception, but a program executes the exact rule every time. Guess the outcome when the token is valid and the rate limit *is* exceeded:
+A human reviewer might let a VIP user slide once in a while, but a program enforces the exact rule every single time. Trace what happens when the token is valid, but the rate limit *is* exceeded:
 
 ```text
 if (tokenValid && !rateLimitExceeded) -> allow request
 else -> reject with 429 / 401
 ```
 
-- Because both conditions must be `true`, an exceeded rate limit rejects the request even with a valid token.
-- Writing this rule in Java guarantees identical enforcement across every server instance.
+Because both conditions have to be `true`, an exceeded rate limit still rejects the request even with a valid token. Writing that rule in Java guarantees every server instance behaves identically.
 
 ### Try it yourself
 
@@ -84,10 +77,10 @@ Write an order-dispatch rule in three crisp steps with zero vague words like "us
 
 ## Common mistakes
 
-- **Confusing language, program, and run:** Java is the language, your `.java` file is the program, and the JVM execution is the run.
-- **Saying Java launched in 1991:** Work started in 1991 (Oak), public announcement was **23 May 1995**, and **JDK 1.0** shipped on **23 January 1996**.
-- **Misreading "Write Once, Run Anywhere":** It means portable bytecode across OSes with a Java runtime—not that one `.java` file automatically becomes a website and a mobile app.
-- **Ignoring LTS versions:** Memorizing 1995 trivia doesn't replace knowing which LTS version (8, 11, 17, 21, 25) a backend team runs.
+- Mixing up **language**, **program**, and **run**—Java is the language, your `.java` file is the program, and the JVM executing it is the run.
+- Claiming Java launched in 1991. Work started in 1991 as Oak, Sun announced Java on **23 May 1995**, and **JDK 1.0** shipped on **23 January 1996**.
+- Treating "Write Once, Run Anywhere" like magic. It gives you portable bytecode across OSes, not zero-setup servers—a compatible Java runtime still has to be installed.
+- Ignoring LTS versions while memorizing 1995 trivia. Knowing whether a team runs Java 8, 11, 17, 21, or 25 matters far more on the job.
 
 ## Summary
 
@@ -97,7 +90,7 @@ Write an order-dispatch rule in three crisp steps with zero vague words like "us
 - Backend teams standardize on LTS releases (**8, 11, 17, 21, 25**); this course uses **JDK 21**.
 - Choose Java for reliable, long-running backend services and backend SDE interviews.
 
-Next, you will install **JDK 21** and compile and run your first Java program from the terminal.
+Next, you'll install **JDK 21** and compile and run your first Java program from the terminal.
 
 ## Practice
 

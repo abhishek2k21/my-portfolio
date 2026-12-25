@@ -9,20 +9,21 @@ template: concept
 
 ## Why it matters
 
-`100` ko `3` se `int` mein divide karne par `33` milta hai aur remainder silently gayab ho jaata hai—invoice bina kisi error ke kam pad jaati hai. Isi tarah `*` ke `+` se pehle chalne par parentheses bhoolne se discount calculation toot jaati hai.
+Socho aap Java mein `int` use karke `100` rupaye ko `3` logon mein baant rahe ho. `100 / 3` karne par `33` milta hai—koi warning nahi, koi error nahi, Java chupchaap baaki hissa uda deta hai. Agar yeh kisi billing ya settlement job mein ho gaya, to aapki hisaab-kitaab ki sheet bina kisi log ke 1 rupaya kam dikhayegi. Isi tarah discount formula mein parentheses bhoolne par `*` `+` se pehle chal jaata hai aur galat amount calculate ho jaata hai.
 
-Asli job mein yeh yahan dikhega: billing splits (`/` aur `%`), null-safe guard checks (`&&` short-circuiting), aur paise par silent rounding bugs se bachna.
+Ek baar aap samajh jao ki Java operators ko kaise evaluate karta hai, to aap in silent rounding bugs se bach sakte ho aur `user != null && user.isActive()` jaise null-safe checks aaram se likh sakte ho.
 
 ## Definition
 
-**Operator** existing variables ya literals se nayi value compute karta hai, bina original variables ko badle—jab tak aap result wapas assign (`=`, `+=`) na karo.
+**Operator** existing variables ya literals se ek nayi value compute karta hai. Dhyan rakhna ki zyada-tar operators original variables ko tab tak nahi badalte jab tak aap result wapas assign (`=` ya `+=`) na karo.
 
-- `*`, `/`, aur `%` ki precedence `+` aur `-` se zyada hoti hai.
-- Comparisons (`==`, `!=`, `<`, `>=`) aur logical operators (`&&`, `||`, `!`) `boolean` return karte hain.
+Precedence ke hisaab se `*`, `/`, aur `%` hamesha `+` aur `-` se pehle chalte hain. Comparisons (`==`, `!=`, `<`, `>=`) aur logical operators (`&&`, `||`, `!`) hamesha `boolean` return karte hain.
 
 ## How it works
 
-### 1. Integer Division (`/`) vs Remainder (`%`)
+### Whole numbers divide karna vs remainder nikalna
+
+Java mein do `int` values ko divide karne par result bhi `int` hi aata hai. Agar aapko bacha hua hissa chahiye, to `%` (modulo/remainder) use karo.
 
 | | `/` (Division) | `%` (Remainder / Modulo) |
 | --- | --- | --- |
@@ -31,15 +32,19 @@ Asli job mein yeh yahan dikhega: billing splits (`/` aur `%`), null-safe guard c
 | Kab use karo | Per-person share, page counts | Bacha hua rupaya, even/odd (`n % 2 == 0`) |
 | Common pitfall | Do `int`s se `33.333` ki ummeed | `%` ko "percent" samajh lena |
 
-### 2. Assignment (`=`) vs Equality (`==`)
+Ab dekho hota kya hai: agar aapko sach mein `33.333...` chahiye, to `/` ke kam se kam ek side `double` hona zaroori hai (jaise `100.0 / 3`). Warna Java zero ki taraf truncate kar deta hai.
 
-- `=` variable mein value store karta hai (`roll = 18;`).
-- `==` do primitive values compare karta hai (`roll == 18`). Paise ke liye `double` par `==` kabhi mat lagao—currency ko whole paise (`int` ya `long`) mein rakho.
+### Assignment aur comparison alag hain
 
-### 3. Short-Circuit (`&&` vs `&`) aur Increments (`i++` vs `++i`)
+Ek single `=` variable mein value daalta hai (`roll = 18;`), jabki `==` do primitive values ko compare karta hai (`roll == 18`).
 
-- **`&&` vs `&`:** Jab left side `false` ho to `&&` right side skip kar deta hai (`user != null && user.isActive()` ke liye zaroori). `&` hamesha dono sides chalata hai.
-- **`i++` vs `++i`:** `i++` (post-increment) pehle purani value deta hai phir badhata hai; `++i` (pre-increment) pehle badhata hai phir nayi value deta hai. Clean code ke liye increments alag line par rakho.
+Backend projects mein ek rule hamesha yaad rakhna: paise ke liye `double` par `==` kabhi mat lagao. Floating-point numbers mein chhota-mota rounding drift hota hai, isliye currency ko whole paise (`int` ya `long`) mein rakhna safe rehta hai.
+
+### Short-circuiting aur increment ka order
+
+Production Java mein aapko har jagah `&&` dikhega, aur `&` ke bajaye isi ko use karne ki ek solid wajah hai. Jab `&&` ka left side `false` hota hai, to Java right side ko check hi nahi karta. Isi wajah se `user != null && user.isActive()` safe hai—agar `user` `null` hua, to `user.isActive()` chalega hi nahi aur `NullPointerException` nahi aayega. Lekin `&` hamesha dono sides evaluate karta hai.
+
+Rahi baat `i++` vs `++i` ki, to `i++` (post-increment) pehle purani value deta hai aur phir `1` badhata hai, jabki `++i` (pre-increment) pehle `1` badhata hai aur phir nayi value deta hai. Real code mein inhein ek hi expression mein mat uljhao—clean readability ke liye increment alag line par rakho.
 
 ## Example
 
@@ -64,7 +69,7 @@ public class SplitBill {
 1
 ```
 
-- Har kisi ko `33` milta hai aur `1` rupaya bachta hai (`33 * 3 + 1 = 100`).
+Har kisi ko `33` milta hai aur `1` rupaya bachta hai (`33 * 3 + 1 = 100`).
 
 Ab `a++` (purani value) aur `++c` (nayi value) ka farak dekho.
 
@@ -93,9 +98,9 @@ public class IncrementDemo {
 6
 ```
 
-- `b` ko `a` ke `6` banne se pehle `5` milta hai; `d` ko `c` ke `6` banne ke baad `6` milta hai.
+Dekho `b` ko `a` ke `6` banne se pehle `5` mila, aur `d` ko `c` ke `6` banne ke baad `6` mila.
 
-Aakhir mein `&&` short-circuiting aur `&` eager evaluation check karo.
+Aakhir mein `&&` short-circuiting aur `&` eager evaluation ko test karte hain.
 
 ```java AndDemo.java run
 public class AndDemo {
@@ -121,7 +126,7 @@ false
 1
 ```
 
-- `&&` ne `++hits` skip kiya isliye `hits` `0` raha; `&` ne right side chalayi aur `hits` `1` ho gaya.
+`&&` ne `++hits` skip kiya isliye `hits` `0` raha; `&` ne right side chalayi aur `hits` `1` ho gaya.
 
 ### Khud try karo
 
@@ -133,10 +138,10 @@ false
 
 ## Common mistakes
 
-- **`int / int` se decimal ki ummeed:** `100 / 3` `33` ban jaata hai; fraction chahiye to ek operand ko `double` mein cast karo.
-- **Wapas assign karna bhoolna:** Sirf `cups + 1;` likhne se `cups` nahi badalta; `cups += 1;` ya `cups = cups + 1;` likho.
-- **`==` ki jagah `=` lagana:** `=` assignment hai, `==` primitive comparison hai.
-- **`double` money ko `==` se compare karna:** Floating-point rounding se galti hoti hai—paise ko `int` ya `long` mein store karo.
+- `int / int` se decimal ki ummeed rakhna—`100 / 3` `33` ban jaata hai; fraction chahiye to ek operand ko `double` mein cast karo.
+- Sirf `cups + 1;` likh kar yeh sochna ki `cups` badal gaya. Jab tak `cups += 1;` ya `cups = cups + 1;` na likho, nayi value save nahi hoti.
+- `==` ki jagah `=` lagana—`=` assignment hai, `==` primitive comparison hai.
+- `double` money ko `==` se compare karna. Floating-point rounding se galti hoti hai, isliye paise ko `int` ya `long` mein store karo.
 
 ## Summary
 

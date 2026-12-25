@@ -9,23 +9,25 @@ template: concept
 
 ## Why it matters
 
-Paanch alag variables ko ek loop mein sum nahi kar sakte, aur `marks[marks.length]` compile hone ke baad runtime par `ArrayIndexOutOfBoundsException` phenk deta hai. Seedha `System.out.println(marks)` karne par bhi numbers ke bajaye `[I@` aur memory identity hex print hota hai.
+Agar aapke paas 5 subjects ke marks hain, to `mark1`, `mark2`, `mark3`... alag variables mein rakh kar aap unpar loop nahi chala sakte—ab socho 500 records hon to kya hoga. Arrays iska solution hain, par shuruat mein do cheezein lagbhag sabko surprise karti hain: `marks[marks.length]` bina kisi error ke compile ho jaata hai aur phir runtime par `ArrayIndexOutOfBoundsException` se crash hota hai, aur `System.out.println(marks)` numbers ke bajaye `[I@4617c264` jaisa kuch print kar deta hai.
 
-Asli job mein yeh yahan dikhega: fixed-size buffers, batch metric payloads, aur interviews mein off-by-one (`i < arr.length`) checks.
+Ek baar aap memory mein array ka layout samajh lo aur yeh jaan lo ki index `0` se kyun shuru hota hai, to yeh dono baatein bilkul clear ho jayengi.
 
 ## Definition
 
-**Array** ek fixed-size, contiguous row hai jo ek hi type ki values ko ek variable name ke andar rakhti hai.
-- Indexes **`0`** se shuru hote hain, isliye aakhri valid index `length - 1` hota hai.
-- `length` ek **field** hai (parentheses nahi), aur banne ke baad array ka size badal nahi sakta.
+**Array** memory ka ek fixed-size, contiguous block hai jo ek hi type ki values ko ek variable name ke andar rakhta hai.
+
+Wait—index `1` ke bajaye `0` se kyun shuru hota hai? Kyunki andar se index ek *offset* (doori) hai array ke starting address se. Pehla element base address se `0` kadam door hota hai, isliye uska index `0` hai, aur aakhri valid slot hamesha `length - 1` par hota hai. Dhyan rakhna ki `length` ek **field** hai (parentheses nahi lagte), aur ek baar array ban gaya to uska size badal nahi sakta.
 
 ## How it works
 
-### 1. Creating, Indexing, aur Defaults
+### Array banana, defaults, aur `length` index kyun nahi hai
 
-- **Literal vs `new`:** `int[] marks = { 72, 81, 69 };` ek saath banata aur bharta hai; `new int[3]` 3 slots type defaults ke saath banata hai (`0` numbers ke liye, `false` `boolean` ke liye, `null` `String` jaise objects ke liye).
-- **Safe looping:** Hamesha `for (int i = 0; i < marks.length; i++)` use karo—`<=` lagane par `marks[marks.length]` access hokar crash hota hai.
-- **2D arrays:** `int[][] grid` arrays ka array hai (`grid[row][col]`); ise `Arrays.deepToString(grid)` se print karo.
+Array aap do tareekon se bana sakte ho:
+- Literal ke saath `int[] marks = { 72, 81, 69 };`, jo ek hi step mein memory banata aur values bhar deta hai.
+- `new int[3]` ke saath, jo 3 khaali slots banata hai aur Java ke defaults bhar deta hai (`0` numbers ke liye, `false` `boolean` ke liye, `null` `String` jaise objects ke liye).
+
+Loop chalate waqt hamesha `for (int i = 0; i < marks.length; i++)` likho. Yahan 90% log `<=` lagane ki galti karte hain, jisse loop `marks[marks.length]` par pahunch kar crash ho jaata hai. Grid ya matrix ke liye `int[][] grid` arrays ka array hota hai (`grid[row][col]`).
 
 :::diagram
 title: Five marks, indexes from zero
@@ -33,9 +35,11 @@ caption: The first mark sits at index 0 and the last at index 4. length is 5 and
 lane: "[0] 72" | "[1] 81" | "[2] 69" | "[3] 90" | "[4] 77"
 :::
 
-### 2. `java.util.Arrays` Utilities aur `==` vs `Arrays.equals`
+### `System.out.println(marks)` `[I@...` kyun print karta hai
 
-`Arrays.toString(arr)` values cleanly print karta hai, `Arrays.sort(arr)` in-place sort karta hai, `Arrays.binarySearch(arr, key)` **sorted** array mein dhoondhta hai, `Arrays.fill(arr, val)` har slot bharta hai, aur `Arrays.copyOf(arr, newLen)` naya resized array banata hai.
+Java mein array variable ke paas numbers nahi hote—uske paas heap memory mein pade array object ka **reference** (address) hota hai. Isliye seedha `marks` print karne par Java uska internal type (`[I` matlab `int[]`) aur hash code print kar deta hai.
+
+Asli elements dekhne ke liye `Arrays.toString(marks)` (ya 2D array ke liye `Arrays.deepToString(grid)`) use karo. `java.util.Arrays` aapko `Arrays.sort(arr)` (in-place sort), `Arrays.binarySearch(arr, key)` (**sorted** array mein search), `Arrays.fill(arr, val)`, aur `Arrays.copyOf(arr, newLen)` (naya resized copy, extra slots `0`/`null` ke saath) bhi deta hai.
 
 | | `==` | `Arrays.equals(a, b)` |
 | --- | --- | --- |
@@ -43,7 +47,7 @@ lane: "[0] 72" | "[1] 81" | "[2] 69" | "[3] 90" | "[4] 77"
 | Syntax | `marks == again` | `Arrays.equals(marks, again)` |
 | Common pitfall | Do identical arrays `false` dete hain | 2D arrays par `deepEquals` ki jagah `equals` lagana |
 
-Kaun sa chunein? Contents compare karne ke liye `Arrays.equals` use karo, aur jab dynamically grow hone wali list chahiye ho tab `ArrayList` (aage ke chapter mein) lo.
+Ab dekho hota kya hai: agar memory mein do alag arrays mein `{ 69, 72, 81 }` rakha hai, to dono ke addresses alag honge, isliye `marks == again` `false` dega. Contents compare karne ke liye `Arrays.equals` use karo, aur jab dynamically grow hone wali list chahiye ho tab `ArrayList` (aage ke chapter mein) lo.
 
 ## Example
 
@@ -73,7 +77,7 @@ public class SubjectMarks {
 389
 ```
 
-- `marks[0]` `72` hai, `marks.length` `5` hai, aur loop `0` se `4` tak sum karta hai.
+`marks[0]` `72` hai, `marks.length` `5` hai, aur loop `0` se `4` tak sum karta hai.
 
 Ab `java.util.Arrays` helpers (`toString`, `sort`, `binarySearch`, `fill`, `copyOf`, `copyOfRange`, `equals`) dekho.
 
@@ -113,7 +117,7 @@ false
 true
 ```
 
-- `copyOfRange(marks, 0, 2)` index `2` ko exclude karta hai; `==` `false` hai jabki `Arrays.equals` `true` hai.
+`copyOfRange(marks, 0, 2)` index `2` se pehle ruk jaata hai; `==` `false` hai jabki `Arrays.equals` `true` hai.
 
 Aakhir mein 2D array access karo aur `Arrays.deepToString` se print karo.
 
@@ -137,7 +141,7 @@ public class SeatGrid {
 [[1, 2], [3, 4]]
 ```
 
-- `grid[1][0]` row `1`, column `0` (`3`) padhta hai.
+`grid[1][0]` row `1`, column `0` (`3`) padhta hai.
 
 ### Khud try karo
 
@@ -149,10 +153,10 @@ public class SeatGrid {
 
 ## Common mistakes
 
-- **1-based indexing:** `marks[1]` ko pehla element samajhne se `marks[0]` chhoot jaata hai.
-- **`i <= marks.length` se loop chalana:** End ke ek slot aage jaakar runtime par crash hota hai.
-- **`marks.length()` likhna:** Array par `length` field hai, method nahi.
-- **`==` se arrays compare karna:** Yeh contents ke bajaye object identity check karta hai; `Arrays.equals` use karo.
+- `marks[1]` ko pehla element samajhna, jisse `marks[0]` chhoot jaata hai.
+- Loop mein `i <= marks.length` likhna, jo end ke ek slot aage jaakar runtime par crash hota hai.
+- `marks.length()` likhna—array par `length` ek field hai, method nahi.
+- `==` se do arrays compare karna, jo contents ke bajaye memory reference check karta hai; iski jagah `Arrays.equals` use karo.
 
 ## Summary
 

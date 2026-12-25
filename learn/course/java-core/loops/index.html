@@ -107,23 +107,25 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 9 of 68</p>
       <p class="lede">Loops condition true rehne tak block repeat karte hain—for counter sambhalta hai, while event check karta hai, aur break/continue flow control karte hain.</p>
       <ul class="meta">
-        <li>4 min read</li>
+        <li>5 min read</li>
         <li><a class="tag" href="../../../search/?tag=for">for</a> <a class="tag" href="../../../search/?tag=while">while</a> <a class="tag" href="../../../search/?tag=loops">loops</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-1-for-ke-teen-parts-aur-while-updates">1. <code>for</code> ke Teen Parts aur <code>while</code> Updates</a></li><li><a href="#hi-2-sahi-loop-kaise-chunein">2. Sahi Loop Kaise Chunein</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-for-loop-ko-step-by-step-trace-karte-hain"><code>for</code> loop ko step by step trace karte hain</a></li><li><a href="#hi-chaaron-loop-styles-ek-nazar-mein">Chaaron loop styles ek nazar mein</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Ek hi code ko copy-paste karne se bugs badhte hain, aur agar <code>while</code> loop apni condition update karna bhool jaaye to woh hamesha chalta rehta hai—backend thread ka CPU 100% par phansa deta hai. Isi tarah <code>&lt;</code> vs <code>&lt;=</code> ki off-by-one galti batch ki aakhri invoice silently chhod deti hai.</p>
-<p>Asli job mein yeh yahan dikhega: records par iterate karna, polling/retry loops, aur off-by-one ya infinite-loop bugs se bachna.</p>
+<p>Ek hi 5 line ke code ko 50 baar copy-paste koi nahi karna chahta—aur baad mein logic badalna ho to 50 jagah dhoondhna padega. Loops iska solution hain, par do galtiyan aksar hoti hain: <code>while</code> loop mein condition update karna bhoolna jisse backend thread 100% CPU par atak jaata hai, ya <code>&lt;</code> aur <code>&lt;=</code> ki off-by-one galti se batch ka aakhri record chhoot jaana.</p>
+<p>Jab aap loop ke har pass ko step by step trace karna seekh jaate ho, to collections process karna, retry loops likhna, aur off-by-one bugs pakadna bahut aasaan ho jaata hai.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p><strong>Loop</strong> tab tak code block repeat karta hai jab tak condition <code>true</code> rahe, aur <code>false</code> hote hi bahar aa jaata hai.</p>
-<ul><li><strong><code>for</code></strong> initialization, condition, aur update ko ek header mein rakhta hai—known counts ke liye best.</li><li><strong><code>while</code></strong> har pass se pehle condition check karta hai; <strong><code>do-while</code></strong> pehle ek baar body chala kar phir check karta hai.</li></ul>
+<p><strong>Loop</strong> tab tak ek code block ko repeat karta hai jab tak condition <code>true</code> rahe, aur <code>false</code> hote hi bahar nikal jaata hai.</p>
+<p>Java mein alag-alag kaam ke liye alag loops hain: <strong><code>for</code></strong> initialization, condition, aur update ko ek hi header mein rakhta hai (jab count pata ho), <strong><code>while</code></strong> har pass se pehle condition check karta hai, aur <strong><code>do-while</code></strong> condition check karne se pehle body ko kam se kam ek baar zaroor chalata hai.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-1-for-ke-teen-parts-aur-while-updates"><a href="#hi-1-for-ke-teen-parts-aur-while-updates">1. <code>for</code> ke Teen Parts aur <code>while</code> Updates</a></h3>
-<p><code>for (int i = 1; i &lt;= 3; i++)</code> mein:</p>
-<ol><li><strong>Initialization</strong> (<code>int i = 1</code>) shuru mein ek baar chalta hai.</li><li><strong>Condition</strong> (<code>i &lt;= 3</code>) har pass se pehle check hoti hai.</li><li><strong>Update</strong> (<code>i++</code>) body ke har pass ke baad chalta hai.</li></ol>
-<p><code>while</code> mein condition variable ko body ke andar update karna zaroori hai—bhoolne par <strong>infinite loop</strong> ban jaata hai. Loop se turant nikalne ke liye <code>break</code> aur current pass skip karne ke liye <code>continue</code> use karo.</p>
-<h3 id="hi-2-sahi-loop-kaise-chunein"><a href="#hi-2-sahi-loop-kaise-chunein">2. Sahi Loop Kaise Chunein</a></h3>
+<h3 id="hi-for-loop-ko-step-by-step-trace-karte-hain"><a href="#hi-for-loop-ko-step-by-step-trace-karte-hain"><code>for</code> loop ko step by step trace karte hain</a></h3>
+<p><code>for (int i = 1; i &lt;= 3; i++)</code> ko dekho. Aksar beginners sochte hain ki teeno hisse har baar saath chalte hain, par asal order yeh hai:</p>
+<ol><li><strong>Initialization</strong> (<code>int i = 1</code>) shuru mein <strong>sirf ek baar</strong> chalta hai.</li><li><strong>Condition</strong> (<code>i &lt;= 3</code>) body mein ghusne se <em>pehle</em> check hoti hai. Agar pehli hi baar <code>false</code> nikli, to body ek baar bhi nahi chalegi.</li><li><strong>Body</strong> execute hoti hai.</li><li><strong>Update</strong> (<code>i++</code>) body khatam hone ke <em>baad</em> chalta hai, aur phir Java wapas step 2 par jaata hai.</li></ol>
+<p>Agar <code>for</code> yeh sab kar leta hai, to <code>while</code> ki zaroorat hi kyun padi? Kyunki har baar aapke paas fixed counter nahi hota—kabhi aap user ke <code>-1</code> type karne ka wait kar rahe hote ho, ya file khatam hone tak lines padh rahe hote ho. <code>while</code> mein condition wala variable body ke andar update karna aapki zimmedari hai; agar bhool gaye to <strong>infinite loop</strong> ban jayega.</p>
+<p>Kisi bhi loop ke andar <code>break</code> loop ko turant khatam kar deta hai, jabki <code>continue</code> current pass ka bacha code skip karke seedha agle iteration par chala jaata hai.</p>
+<h3 id="hi-chaaron-loop-styles-ek-nazar-mein"><a href="#hi-chaaron-loop-styles-ek-nazar-mein">Chaaron loop styles ek nazar mein</a></h3>
 <table><thead><tr><th></th><th><code>for</code></th><th><code>while</code></th><th><code>do-while</code></th><th>Enhanced <code>for</code></th></tr></thead><tbody><tr><td>Best for</td><td>Known count ya index</td><td>Event/sentinel par rukna</td><td>Kam se kam ek baar chalna</td><td>Har item, bina index ke</td></tr><tr><td>Syntax</td><td><code>for (int i = 0; i &lt; n; i++)</code></td><td><code>while (cups &lt;= 3)</code></td><td><code>do { } while (cups &lt;= 3);</code></td><td><code>for (int mark : marks)</code></td></tr><tr><td>Common pitfall</td><td><code>&lt;</code> vs <code>&lt;=</code> off-by-one</td><td>Update bhoolne se infinite loop</td><td><code>while (...)</code> ke baad <code>;</code> bhoolna</td><td>Index <code>i</code> se array modify nahi kar sakte</td></tr></tbody></table>
+<p>Dhyan dena ki <code>do-while</code> ke end mein <code>while (...)</code> ke baad semicolon <code>;</code> lagta hai—yahan log aksar syntax error kha jaate hain.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
 <p>Pehle fixed count (<code>1</code> se <code>3</code>) ke liye <code>for</code> loop dekho.</p>
 <figure class="code"><figcaption><span>Overs.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Overs {
@@ -138,7 +140,7 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Over 1
 Over 2
 Over 3</code></pre></figure>
-<ul><li><code>&lt;=</code> ko <code>&lt;</code> karne par <code>Over 3</code> chhoot jayega.</li></ul>
+<p>Agar <code>&lt;=</code> ko <code>&lt;</code> kar diya to loop <code>2</code> par ruk jayega aur <code>Over 3</code> chhoot jayega.</p>
 <p>Ab <code>while</code> se sentinel input padho jab tak <code>-1</code> na aaye (<code>stdin: 10</code>, <code>20</code>, <code>-1</code>).</p>
 <figure class="code"><figcaption><span>SentinelSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Scanner;
 
@@ -157,7 +159,7 @@ Over 3</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>30</code></pre></figure>
-<ul><li><code>-1</code> <code>sum</code> mein add hue bina loop rok deta hai.</li></ul>
+<p><code>-1</code> ek stop signal hai—yeh <code>sum</code> mein add hue bina loop rok deta hai.</p>
 <p>Aakhir mein <code>continue</code> (<code>3</code> skip karta hai) aur <code>break</code> (<code>5</code> par exit karta hai) dekho.</p>
 <figure class="code"><figcaption><span>BreakDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BreakDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -177,12 +179,12 @@ Over 3</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
 4</code></pre></figure>
-<ul><li><code>continue</code> ne <code>3</code> skip kiya, aur <code>break</code> ne <code>5</code> print hone se pehle loop band kar diya.</li></ul>
+<p>Jab <code>n</code> <code>3</code> hota hai to <code>continue</code> neeche ka print skip karta hai, aur <code>5</code> print hone se pehle <code>break</code> loop band kar deta hai.</p>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p>Agar <code>while (cups &lt;= 3)</code> loop <code>cups</code> print kare aur <code>cups</code> ko kabhi update na kare, to kya hoga?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Woh hamesha ke liye <code>1</code> print karta rahega (infinite loop) jab tak process kill na karo, kyunki <code>cups &lt;= 3</code> kabhi <code>false</code> nahi hoga.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li><strong>Off-by-one (<code>&lt;</code> vs <code>&lt;=</code>):</strong> <code>1, 2, 3</code> chahiye par <code>over &lt; 3</code> likhne se <code>3</code> chhoot jaata hai.</li><li><strong><code>while</code> mein update bhoolna:</strong> Infinite loop banta hai jo CPU ko 100% par lock kar deta hai.</li><li><strong><code>for</code> counter ko double-update karna:</strong> Body aur header dono mein <code>i</code> badalne se elements skip hote hain.</li><li><strong>Accumulator ko loop ke andar reset karna:</strong> <code>int sum = 0;</code> loop ke <em>pehle</em> declare karo, andar nahi.</li></ul>
+<ul><li><code>&lt;</code> vs <code>&lt;=</code> ki off-by-one galti—<code>1, 2, 3</code> chahiye par <code>over &lt; 3</code> likhne se <code>3</code> chhoot jaata hai.</li><li><code>while</code> body ke andar loop variable update karna bhoolna, jo infinite loop bana kar CPU ko 100% par lock kar deta hai.</li><li><code>for</code> header ke saath-saath body ke andar bhi <code>i</code> ko badalna, jisse elements skip hone lagte hain.</li><li><code>int sum = 0;</code> ko loop ke pehle declare karne ke bajaye loop ke andar rakhna, jisse har pass par total wapas <code>0</code> ho jaata hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li>Loop condition <code>true</code> rehne tak block repeat karta hai aur <code>false</code> hote hi exit karta hai.</li><li><code>for</code> initialization ek baar chalata hai, har pass se pehle condition check karta hai, aur har pass ke baad update chalata hai.</li><li><code>while</code> mein body ke andar condition update karna zaroori hai taaki loop khatam ho sake.</li><li><code>do-while</code> condition check karne se pehle body ek baar zaroor chalata hai; enhanced <code>for</code> bina index ke items iterate karta hai.</li><li><code>break</code> loop se turant bahar nikalta hai; <code>continue</code> agle iteration par jump karta hai.</li></ul>
 <p>Aage aap <strong>arrays</strong> mein ek hi naam ke andar kai values store karna aur <code>for</code> loops se unhein process karna seekhoge.</p>
@@ -204,22 +206,24 @@ Over 3</code></pre></figure>
         <li>4 min read</li>
         <li><a class="tag" href="../../../search/?tag=for">for</a> <a class="tag" href="../../../search/?tag=while">while</a> <a class="tag" href="../../../search/?tag=loops">loops</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-1-the-three-parts-of-for-and-while-updates">1. The Three Parts of <code>for</code> &amp; <code>while</code> Updates</a></li><li><a href="#en-2-choosing-the-right-loop">2. Choosing the Right Loop</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-lets-trace-a-for-loop-step-by-step">Let's trace a <code>for</code> loop step by step</a></li><li><a href="#en-four-loop-styles-at-a-glance">Four loop styles at a glance</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Copy-pasting the same logic creates maintenance drift, while a <code>while</code> loop that forgets to update its condition spins forever—pinning a backend thread at 100% CPU. Similarly, an off-by-one <code>&lt;</code> vs <code>&lt;=</code> silently drops the last invoice in a batch.</p>
-<p>Where you'll see this in a real job: iterating over records, polling/retry loops, and avoiding off-by-one or infinite-loop bugs.</p>
+<p>Nobody wants to copy-paste the same 5 lines of code fifty times—and if the logic changes later, you would have to hunt down all fifty copies. Loops solve that, though they come with two classic headaches: forgetting to update a <code>while</code> condition so a background worker spins at 100% CPU forever, or writing <code>&lt;</code> instead of <code>&lt;=</code> and silently skipping the last invoice in a batch.</p>
+<p>Once you can trace each pass of a loop in your head, you can process collections, write retry logic, and catch off-by-one bugs before you even hit run.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>A <strong>loop</strong> repeats a block of code while a condition remains <code>true</code>, exiting as soon as the condition becomes <code>false</code>.</p>
-<ul><li><strong><code>for</code></strong> packs initialization, condition, and update into one header—ideal for known counts.</li><li><strong><code>while</code></strong> checks a condition before each pass; <strong><code>do-while</code></strong> runs the body once before checking.</li></ul>
+<p>A <strong>loop</strong> repeats a block of code as long as a condition stays <code>true</code>, and exits the moment that condition becomes <code>false</code>.</p>
+<p>Java gives you a few flavors for different jobs: <strong><code>for</code></strong> puts initialization, condition, and update in one header (great when you know the count), <strong><code>while</code></strong> checks a condition before each pass, and <strong><code>do-while</code></strong> runs the body once before checking the condition.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-1-the-three-parts-of-for-and-while-updates"><a href="#en-1-the-three-parts-of-for-and-while-updates">1. The Three Parts of <code>for</code> &amp; <code>while</code> Updates</a></h3>
-<p>In <code>for (int i = 1; i &lt;= 3; i++)</code>:</p>
-<ol><li><strong>Initialization</strong> (<code>int i = 1</code>) runs once at the start.</li><li><strong>Condition</strong> (<code>i &lt;= 3</code>) is checked before every pass.</li><li><strong>Update</strong> (<code>i++</code>) runs after each pass of the body.</li></ol>
-<p>In <code>while</code>, you must update the condition variable inside the body—forgetting it causes an <strong>infinite loop</strong>. Use <code>break</code> to exit a loop immediately, and <code>continue</code> to skip the rest of the current pass.</p>
-<h3 id="en-2-choosing-the-right-loop"><a href="#en-2-choosing-the-right-loop">2. Choosing the Right Loop</a></h3>
+<h3 id="en-lets-trace-a-for-loop-step-by-step"><a href="#en-lets-trace-a-for-loop-step-by-step">Let's trace a <code>for</code> loop step by step</a></h3>
+<p>Look at <code>for (int i = 1; i &lt;= 3; i++)</code>. Beginners often think all three parts run together on every pass, so let's trace the exact order:</p>
+<ol><li><strong>Initialization</strong> (<code>int i = 1</code>) runs <strong>only once</strong> at the very start.</li><li><strong>Condition</strong> (<code>i &lt;= 3</code>) is checked <em>before</em> entering the body. If it is <code>false</code> on the first check, the body never runs at all.</li><li><strong>Body</strong> executes.</li><li><strong>Update</strong> (<code>i++</code>) runs <em>after</em> the body finishes, and then Java jumps back to step 2.</li></ol>
+<p>Why does <code>while</code> exist if <code>for</code> already does all this? Because sometimes you don't have a neat counter—you are waiting for a user to type <code>-1</code>, or reading lines until a file ends. In a <code>while</code> loop, you are responsible for updating whatever the condition checks inside the body; forget that update and you get an <strong>infinite loop</strong>.</p>
+<p>Inside any loop, <code>break</code> exits the loop immediately, while <code>continue</code> skips the remaining lines of the current pass and jumps straight to the next iteration.</p>
+<h3 id="en-four-loop-styles-at-a-glance"><a href="#en-four-loop-styles-at-a-glance">Four loop styles at a glance</a></h3>
 <table><thead><tr><th></th><th><code>for</code></th><th><code>while</code></th><th><code>do-while</code></th><th>Enhanced <code>for</code></th></tr></thead><tbody><tr><td>Best for</td><td>Known iteration count or index</td><td>Stopping on an event/sentinel</td><td>Must run at least once</td><td>Every item, no index needed</td></tr><tr><td>Syntax</td><td><code>for (int i = 0; i &lt; n; i++)</code></td><td><code>while (cups &lt;= 3)</code></td><td><code>do { } while (cups &lt;= 3);</code></td><td><code>for (int mark : marks)</code></td></tr><tr><td>Common pitfall</td><td><code>&lt;</code> vs <code>&lt;=</code> off-by-one</td><td>Infinite loop if update missed</td><td>Missing <code>;</code> after <code>while (...)</code></td><td>Cannot modify array by index <code>i</code></td></tr></tbody></table>
+<p>Notice how <code>do-while</code> ends with a semicolon <code>;</code> after <code>while (...)</code>—that is a small syntax detail people often trip over.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>First, use <code>for</code> for a fixed count (<code>1</code> through <code>3</code>) and <code>while</code> with an explicit update.</p>
+<p>First, use <code>for</code> for a fixed count (<code>1</code> through <code>3</code>).</p>
 <figure class="code"><figcaption><span>Overs.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Overs {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// The counter moves, the body repeats</span>
@@ -232,7 +236,7 @@ Over 3</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Over 1
 Over 2
 Over 3</code></pre></figure>
-<ul><li>Changing <code>&lt;=</code> to <code>&lt;</code> would drop <code>Over 3</code>.</li></ul>
+<p>Notice that changing <code>&lt;=</code> to <code>&lt;</code> would stop at <code>2</code> and drop <code>Over 3</code>.</p>
 <p>Next, read sentinel input with <code>while</code> until <code>-1</code> arrives (<code>stdin: 10</code>, <code>20</code>, <code>-1</code>).</p>
 <figure class="code"><figcaption><span>SentinelSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Scanner;
 
@@ -251,7 +255,7 @@ Over 3</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>30</code></pre></figure>
-<ul><li><code>-1</code> stops the loop without being added to <code>sum</code>.</li></ul>
+<p><code>-1</code> acts as a stop signal—it ends the loop without getting added to <code>sum</code>.</p>
 <p>Finally, see <code>continue</code> (skips <code>3</code>) and <code>break</code> (exits at <code>5</code>).</p>
 <figure class="code"><figcaption><span>BreakDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BreakDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -271,12 +275,12 @@ Over 3</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
 4</code></pre></figure>
-<ul><li><code>3</code> is skipped by <code>continue</code>, and <code>break</code> exits before <code>5</code> prints.</li></ul>
+<p><code>continue</code> skips <code>System.out.println(n)</code> when <code>n</code> is <code>3</code>, and <code>break</code> exits the loop completely before <code>5</code> ever prints.</p>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>If a <code>while (cups &lt;= 3)</code> loop prints <code>cups</code> and never updates <code>cups</code>, what happens?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It runs forever (an infinite loop) printing <code>1</code> until you kill the process, because <code>cups &lt;= 3</code> never becomes <code>false</code>.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li><strong>Off-by-one (<code>&lt;</code> vs <code>&lt;=</code>):</strong> Writing <code>over &lt; 3</code> when you want <code>1, 2, 3</code> drops <code>3</code>.</li><li><strong>Missing update in <code>while</code>:</strong> Creates an infinite loop that pins CPU at 100%.</li><li><strong>Double-updating a <code>for</code> counter:</strong> Modifying <code>i</code> both inside the body and in the <code>for</code> header skips elements.</li><li><strong>Resetting accumulators inside the loop:</strong> Declare <code>int sum = 0;</code> <em>before</em> the loop, not inside it.</li></ul>
+<ul><li>Off-by-one errors with <code>&lt;</code> vs <code>&lt;=</code>—writing <code>over &lt; 3</code> when you need <code>1, 2, 3</code> silently drops <code>3</code>.</li><li>Forgetting to update the loop variable inside a <code>while</code> body, which creates an infinite loop and pins CPU at 100%.</li><li>Updating a <code>for</code> loop counter inside the body <em>as well as</em> in the <code>for</code> header, causing elements to be skipped.</li><li>Declaring <code>int sum = 0;</code> inside the loop instead of before it, which resets your total back to <code>0</code> on every pass.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li>A loop repeats a block while its condition is <code>true</code> and exits when it turns <code>false</code>.</li><li><code>for</code> runs initialization once, checks the condition before each pass, and runs the update after each pass.</li><li><code>while</code> requires you to update the condition inside the body so the loop can terminate.</li><li><code>do-while</code> runs the body once before checking the condition; enhanced <code>for</code> iterates items without an index.</li><li><code>break</code> exits the loop immediately; <code>continue</code> skips to the next iteration.</li></ul>
 <p>Next, you will store multiple values under one name in <strong>arrays</strong> and process them with <code>for</code> loops.</p>

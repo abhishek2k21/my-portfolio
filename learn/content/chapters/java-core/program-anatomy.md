@@ -9,32 +9,33 @@ template: concept
 
 ## Why it matters
 
-Sahi words galat signature mein hone par JVM program start hi nahi karti—woh lowercase `main(String[] args)` dhoondhti hai aur `Main` ko ignore kar deti hai. Isi tarah `println` ki jagah `print` use karne se alag-alag logs ek hi line mein chipak jaate hain.
+Aapki `.java` file mein baaki sab kuch sahi ho, par agar aapne galti se `Main` ka `M` capital likh diya ya `String[] args` hata diya, to JVM program start hi nahi karegi. Isi tarah logs mein `println` ki jagah `print` laga diya to alag-alag log lines ek hi line mein chipak jaati hain.
 
-Asli job mein yeh yahan dikhega: CLI tools aur services startup flags `String[] args` se padhte hain aur structured log lines standard output par likhte hain.
+CLI tools aur backend services startup flags `String[] args` se leti hain aur output standard stream pe likhti hain—isliye ratne ke bajaye yeh samajhna zaroori hai ki `main` ka har ek keyword wahan kyun hai.
 
 ## Definition
 
-Har runnable Java program **`main`** method se shuru hota hai, jo ek **`class`** ke andar hota hai aur jiska naam `.java` file se match karta hai.
+Har runnable Java program **`main`** method se shuru hota hai, jo ek **`class`** ke andar likha hota hai aur jiska naam `.java` file se match karta hai.
 
-- `public static void main(String[] args)` woh exact entry point hai jise JVM sabse pehle call karti hai.
-- `System.out.println(...)` terminal pe text print karke line end karta hai.
+`public static void main(String[] args)` woh exact entry point hai jise JVM sabse pehle dhoondhti hai, aur `System.out.println(...)` terminal pe text print karke cursor nayi line pe le jaata hai.
 
 ## How it works
 
-### 1. Class Wrapper
+### Java har cheez ko class mein kyun rakhti hai?
 
-`public class OrderSlip` ek public container declare karta hai, isliye file ka naam `OrderSlip.java` hona chahiye. Java mein loose top-level functions nahi hote—har executable statement kisi method ke andar aur har method kisi class ke andar hota hai.
+Agar aapne Python ya C dekhi hai, to shayad lage ki seedha file ke top par `System.out.println("Hi")` kyun nahi likh sakte? Java mein loose top-level functions allowed hi nahi hain. Har executable line kisi method ke andar honi chahiye, aur har method kisi `class` ke andar. Jab aap `public class OrderSlip` banate ho, to aap us container ka naam fix kar rahe ho—isi wajah se `javac` maangta hai ki file ka naam bhi exact `OrderSlip.java` ho.
 
-### 2. `public static void main(String[] args)` ka Matlab
+### `public static void main(String[] args)` ko ek-ek karke samjho
 
-- **`public`:** JVM ko class ke bahar se `main` call karne deta hai.
-- **`static`:** JVM ko bina koi object banaye seedha class par `main` chalane deta hai.
-- **`void`:** `main` JVM ko koi value return nahi karta.
-- **`main`:** Exact lowercase entry-point naam jise JVM dhoondhti hai.
-- **`String[] args`:** Startup par pass kiye gaye command-line arguments ka array. Ise hatane par JVM use entry point nahi maanti.
+In paanchon words ko ratna band karo—har word JVM ke ek seedhe sawaal ka jawab deta hai:
 
-### 3. `print` vs `println` vs `printf`
+- **`public`**: JVM aapki class ke bahar se `main` call karti hai. Agar `main` `public` nahi hoga, to JVM ko use call karne ki permission hi nahi milegi.
+- **`static`**: Startup ka scene socho—jab aap `java OrderSlip` chalate ho, tab tak `OrderSlip` ka koi object `new` se bana hi nahi hai! `static` lagane se `main` class se jud jaata hai aur JVM bina object banaye seedha `OrderSlip.main(...)` call kar sakti hai.
+- **`void`**: `main` khatam hone par program end ho jaata hai. Yeh JVM ko koi value return nahi karta, isliye return type `void` hai.
+- **`main`**: Yeh bas exact lowercase naam hai jise JVM dhoondhne ke liye programmed hai. `Main` likhoge to JVM use normal method samajh kar ignore kar degi.
+- **`String[] args`**: Terminal mein class name ke baad jo words dete ho (jaise `java SlipArgs Rahul 3`), woh is `String` array mein aate hain. Ise hata doge to woh ek alag overloaded method ban jayega aur JVM use run nahi karegi.
+
+### `print` vs `println` vs `printf`
 
 | | print | println | printf |
 | --- | --- | --- | --- |
@@ -43,7 +44,7 @@ Har runnable Java program **`main`** method se shuru hota hai, jo ek **`class`**
 | Kab use karo | Ek line ko tukdon mein jodna | Logs, slips, normal output | Fixed decimals (`%.2f`) ya aligned tables |
 | Common pitfall | Agla log isi line se chipak jaana | Do baar call pe extra blank line | `double` pe `%d` ya `%n` ki jagah `\n` |
 
-Kaun sa chunein? Normal lines ke liye `println`, ek hi line mein tukde jodne ke liye `print`, aur formatted numbers ke liye `%n` (OS-independent newline) ke saath `printf` use karo.
+Normal output ke liye `println` default rakho, ek hi line tukdon mein jodni ho to `print` use karo, aur decimals ya columns format karne hon to `%n` (OS-independent newline) ke saath `printf` chalao.
 
 ## Example
 
@@ -68,7 +69,7 @@ Gate A
 Walk in
 ```
 
-- Dono `print` calls ek hi line par rehte hain, empty `println()` line end karta hai, aur `Walk in` nayi line par aata hai.
+Dono `print` calls ek hi line par rehte hain, empty `println()` line end karta hai, aur `Walk in` nayi line par aata hai.
 
 Ab `printf` se numbers format karo (`%d` `int` ke liye, `%.2f` do decimals ke liye, `%n` newline ke liye).
 
@@ -89,7 +90,7 @@ Marks: 86
 Fee: 18.50
 ```
 
-- `%.2f` `18.5` ko `18.50` banata hai. Galat specifier (jaise `18.5` ke saath `%d`) runtime pe exception deta hai.
+`%.2f` `18.5` ko `18.50` banata hai. Galat specifier (jaise `18.5` ke saath `%d`) runtime pe exception deta hai.
 
 Aakhir mein, `String[] args` se startup arguments padho (`java SlipArgs Rahul 3`).
 
@@ -112,7 +113,7 @@ Rahul
 3
 ```
 
-- `args.length` `2` hai, jahan `args[0]` mein `"Rahul"` aur `args[1]` mein `"3"` hai.
+`args.length` `2` hai, jahan `args[0]` mein `"Rahul"` aur `args[1]` mein `"3"` hai.
 
 ### Khud try karo
 
@@ -124,10 +125,10 @@ Aapko `Counter: 4` aur `Order: paneer roll` ek hi line mein space ke saath print
 
 ## Common mistakes
 
-- **`Main` capital likhna:** JVM sirf lowercase `main(String[] args)` ko entry point maanti hai.
-- **Modifiers ka order bigaadna:** Hamesha `public static void main(String[] args)` likho.
-- **Logs mein `print` use karna:** Newline na hone se alag-alag log entries ek hi row mein chipak jaati hain.
-- **Method ke bahar statements likhna:** Executable code `main` (ya kisi aur method) ke andar hona chahiye, seedha class body mein nahi.
+- `Main(String[] args)` mein `M` capital likhna—JVM sirf lowercase `main` ko entry point maanti hai.
+- Modifiers ka order bigaadna ya `String[] args` hata dena, jisse launcher ko `main` milta hi nahi.
+- Logs mein `print` use karna, jisse alag-alag messages ek hi row mein chipak jaate hain.
+- Executable code ko `main` (ya kisi method) ke bahar seedha class body mein likh dena.
 
 ## Summary
 

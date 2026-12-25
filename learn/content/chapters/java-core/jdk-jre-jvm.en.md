@@ -9,23 +9,23 @@ template: concept
 
 ## Why it matters
 
-If you copy only `HelloCampus.java` onto a server that has a Java runtime but no compiler, `java HelloCampus` fails—because the **JVM never reads `.java` source files**; it only executes compiled `.class` bytecode.
+Suppose you copy `HelloCampus.java` onto a server that already has Java installed, type `java HelloCampus`, and it blows up. Why? Because the **JVM never reads `.java` source files**—it only understands compiled `.class` bytecode.
 
-Where you'll see this in a real job: CI/CD pipelines use the **JDK** to compile your service, while production containers ship only a **runtime** to execute the compiled artifact.
+That single distinction explains how real teams ship Java: CI/CD build pipelines use the **JDK** to compile your code, while production containers ship only a lightweight **runtime** to execute the compiled `.class` or `.jar` artifact.
 
 ## Definition
 
-Java runs in two stages:
-1. **`javac`** compiles `.java` source text into **bytecode** (`.class`), a portable intermediate format.
-2. The **JVM (Java Virtual Machine)** reads that `.class` bytecode and executes `main` on your OS.
+Java executes your code in two distinct stages: first, **`javac`** compiles your human-readable `.java` source into **bytecode** (`.class`), a portable intermediate format; second, the **JVM (Java Virtual Machine)** reads that `.class` bytecode and runs `main` on your operating system.
 
-The **JRE** bundles the JVM plus standard libraries to *run* programs; the **JDK** adds developer tools like `javac` and debuggers to *build* them.
+Around that engine sit two packages: the **JRE** bundles the JVM plus the standard libraries needed to *run* programs, while the **JDK** wraps the runtime together with developer tools like `javac` and debuggers so you can *build* programs.
 
 ## How it works
 
-### 1. Source, Bytecode, and the JVM
+### Why Java doesn't compile straight to `.exe`
 
-Your CPU only executes native machine code, never `.java` text. `javac` checks syntax and types, then emits a `.class` bytecode file. That exact same `.class` file runs on Windows, macOS, or Linux as long as each OS has its own compatible **JVM**.
+Wait—why does Java even need bytecode in the middle? Why not compile `.java` directly into Windows or macOS machine code like C++ does?
+
+Let's trace what happens step by step. Your CPU only understands native machine instructions, and Windows, macOS, and Linux each expect a different binary format. If `javac` compiled straight to native machine code, you would have to recompile a separate binary for every OS. Instead, `javac` checks your syntax and types and outputs **bytecode** inside a `.class` file. That `.class` file is platform-independent: you can move the exact same bytecode from a Mac laptop to a Linux server, and each machine's own **JVM** translates it for the local CPU.
 
 :::diagram
 title: From source to a running main
@@ -33,13 +33,13 @@ caption: javac writes HelloCampus.class from the source file. The java command a
 lane: Hello.java | javac | Hello.class bytecode | JVM interpreter and JIT | OS and CPU
 :::
 
-### 2. Compiled and Interpreted (Interpreter + JIT)
+### Compiled *and* interpreted: how the JVM makes bytecode fast
 
-Java is **both** compiled and interpreted:
-- **Step 1 (Compile-time):** `javac` compiles `.java` into `.class` bytecode.
-- **Step 2 (Run-time):** Inside the JVM, the **interpreter** executes bytecode, while the **JIT (Just-In-Time) compiler** spots frequently run ("hot") methods and compiles them into fast native machine code.
+People often ask in interviews, "Is Java compiled or interpreted?" The honest answer is **both**, and there's a smart reason why.
 
-### 3. JDK vs JRE vs JVM
+At compile time, `javac` turns `.java` into `.class` bytecode. At runtime, inside the JVM, the **interpreter** starts executing that bytecode line by line right away so your program doesn't stall. Meanwhile, the **JIT (Just-In-Time) compiler** watches which methods get called over and over ("hot" paths) and compiles those hot methods directly into fast native machine code. You get portability from bytecode *and* near-native speed on long-running backend services.
+
+### JDK vs JRE vs JVM
 
 | | JDK | JRE | JVM |
 | --- | --- | --- | --- |
@@ -49,11 +49,11 @@ Java is **both** compiled and interpreted:
 | Memory/Size | Largest; includes compiler | Smaller; no compiler | Uses heap and stack at runtime |
 | Common pitfall | Multiple JDKs breaking `PATH` | Expecting `javac` in a runtime image | Calling the JVM "the language" |
 
-Which one should you pick? Install **JDK 21** on your laptop and CI runners; ship a **runtime-only** image to production servers.
+In practice, keep **JDK 21** on your laptop and CI runners because you need `javac` to build, and ship a **runtime-only** image to production servers so you aren't carrying compiler tools you don't need.
 
 ## Example
 
-First, compile and run `RunNote.java`—the output only appears after `javac` creates `RunNote.class` and the JVM runs it.
+First, compile and run `RunNote.java`—the output only appears after `javac` creates `RunNote.class` and the JVM executes it.
 
 ```java RunNote.java run
 public class RunNote {
@@ -72,9 +72,9 @@ Source compiled
 JVM is running this class
 ```
 
-- Deleting `RunNote.class` makes `java RunNote` fail even if `RunNote.java` is still in the folder.
+If you delete `RunNote.class`, `java RunNote` immediately fails—even though `RunNote.java` is still sitting right there in the folder.
 
-Next, print the three pipeline stages in order.
+Next, print the three pipeline stages in order to cement the mental model.
 
 ```java ClassSteps.java run
 public class ClassSteps {
@@ -95,7 +95,7 @@ public class ClassSteps {
 3 run
 ```
 
-- All three lines execute together at stage 3 once the JVM invokes `main`.
+All three lines execute together at stage 3 once the JVM invokes `main`.
 
 ### Try it yourself
 
@@ -107,10 +107,10 @@ Yes—`java RunNote` still runs as long as `RunNote.class` is present, because t
 
 ## Common mistakes
 
-- **Calling `javac` the JVM:** `javac` is the compiler; `java` launches the JVM.
-- **Deploying `.java` files without compiling:** A runtime-only server cannot run `.java` source directly.
-- **Passing `.class` to `java`:** `java RunNote.class` fails—pass only `RunNote`.
-- **Saying "Java is only interpreted" or "CPU runs `.java`":** `javac` compiles to bytecode first, and the JVM (interpreter + JIT) runs it on the CPU.
+- Calling `javac` the JVM—`javac` is the compiler that writes `.class`, while `java` is the launcher that starts the JVM.
+- Copying `.java` source files to a runtime-only server without compiling them first.
+- Running `java RunNote.class` instead of `java RunNote`—pass the class name, never the `.class` extension.
+- Claiming "Java is only interpreted" or "the CPU runs `.java`." `javac` compiles to bytecode first, and then the JVM (interpreter + JIT) executes it on the CPU.
 
 ## Summary
 
@@ -120,7 +120,7 @@ Yes—`java RunNote` still runs as long as `RunNote.class` is present, because t
 - The **JDK** includes the runtime plus developer tools like `javac` for building code.
 - The same `.class` bytecode runs on any OS with a compatible JVM.
 
-Next, you will inspect the anatomy of a `.java` file—the class wrapper, `main`, and `System.out.println`.
+Next, you'll open up a `.java` file and see *why* every piece of `public static void main(String[] args)` is written the way it is.
 
 ## Practice
 

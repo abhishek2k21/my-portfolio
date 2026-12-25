@@ -9,28 +9,29 @@ template: concept
 
 ## Why it matters
 
-Hardcoded values only test one fixed case. When reading CLI input, calling `nextLine()` right after `nextInt()` silently returns `""` because `nextInt()` leaves the trailing newline in the buffer.
+Hardcoding values in your code only ever tests one scenario. The moment you start reading live input from the terminal, though, almost everyone hits the same weird bug: you call `nextInt()` to read a number, call `nextLine()` right after to read a name, and Java skips straight past the prompt with an empty string `""`.
 
-Where you'll see this in a real job: internal CLI utilities use `Scanner` to read operator input, whereas backend web APIs read HTTP/JSON requests over the network instead of `System.in`.
+`Scanner` is mostly used in CLI utilities, coding-practice problems, and quick internal scripts—backend web APIs don't read `System.in`, they receive HTTP and JSON requests over the network. Still, understanding how `Scanner` buffers input saves you hours of confusion early on.
 
 ## Definition
 
-**`Scanner`** (`java.util.Scanner`) is a utility class that parses text and numbers from an input source—such as the keyboard (`System.in`).
+**`Scanner`** (`java.util.Scanner`) is a standard-library helper that parses text and numbers from an input source such as the keyboard (`System.in`).
 
-- `new Scanner(System.in)` connects to standard input and blocks until the user presses Enter.
-- Store the returned value in a matching variable (`String` for `nextLine()`, `int` for `nextInt()`).
+When you create `new Scanner(System.in)`, it connects to standard input and pauses your program until the user types something and presses Enter. You then store whatever it returns in a matching variable—a `String` for `nextLine()`, or an `int` for `nextInt()`.
 
 ## How it works
 
-### 1. One Scanner, Never Closed on `System.in`
+### Stick to one Scanner and leave it open
 
-Import `java.util.Scanner;` and keep **one** `Scanner` on `System.in`—creating multiple scanners on `System.in` causes unpredictable buffering. Do **not** call `scanner.close()` on `System.in` in small programs, because closing it shuts down `System.in` for the entire JVM process.
+Because `Scanner` lives in `java.util`, you have to import `java.util.Scanner;` at the top of your file. Keep **one** `Scanner` instance on `System.in` for your program—creating two separate scanners on the same `System.in` stream causes them to buffer ahead independently and steal input from each other.
 
-### 2. `nextInt()` vs `nextLine()` & The Leftover Newline
+Also, do **not** call `scanner.close()` on `System.in` in small programs. Closing a `Scanner` also closes the underlying `System.in` stream for the entire JVM process, and you cannot reopen it later.
 
-`nextInt()` reads only digits and stops right before whitespace/newline, leaving that newline in the stream. The very next `nextLine()` consumes that leftover newline and returns an empty string `""`.
+### The newline trap between `nextInt()` and `nextLine()`
 
-Fix it by calling an extra `scanner.nextLine()` to discard the leftover newline before reading text, or read everything with `nextLine()` and parse numbers later.
+Here is what actually happens when you mix `nextInt()` and `nextLine()`. When the user types `17` and presses Enter, the input stream contains `17\n`. `nextInt()` reads only the digits `17` and stops right before the `\n`, leaving that newline sitting in the buffer. The very next `nextLine()` sees that leftover `\n`, thinks it just read an empty line, and immediately returns `""`.
+
+You can fix this cleanly by calling an extra `scanner.nextLine()` right after `nextInt()` to throw away the leftover newline. Another common habit is to read every line with `nextLine()` and parse numbers afterward.
 
 | | `nextInt()` | `nextLine()` |
 | --- | --- | --- |
@@ -62,7 +63,7 @@ public class GreetStudent {
 Hello, Meera
 ```
 
-- `nextLine()` reads `"Meera"` and consumes the newline.
+`nextLine()` reads `"Meera"` and consumes the newline at the end.
 
 Next, read an `int` followed by a `String` without losing the name to the leftover newline (`stdin: 17`, then `Rahul`).
 
@@ -89,7 +90,7 @@ Hello, Rahul
 17
 ```
 
-- The extra `scanner.nextLine()` clears the leftover newline from `nextInt()`, so `name` receives `"Rahul"` instead of `""`.
+That extra `scanner.nextLine()` clears the leftover newline from `nextInt()`, so `name` gets `"Rahul"` instead of `""`.
 
 ### Try it yourself
 
@@ -101,10 +102,10 @@ You call `scanner.nextInt()` and the user types `84 marks`. What does `marks` ho
 
 ## Common mistakes
 
-- **Forgetting `import java.util.Scanner;`:** `java.util` is not imported automatically like `java.lang`.
-- **Calling `nextLine()` directly after `nextInt()`:** Consumes the leftover newline and returns `""`.
-- **Passing non-digits to `nextInt()`:** Throws `InputMismatchException` at runtime.
-- **Closing `Scanner(System.in)` mid-program:** Permanently closes `System.in` for the rest of the JVM process.
+- Forgetting `import java.util.Scanner;`—unlike `java.lang`, `java.util` is not imported automatically.
+- Calling `nextLine()` directly after `nextInt()` without clearing the buffer, which silently returns `""`.
+- Passing letters or symbols to `nextInt()`, which crashes with `InputMismatchException` at runtime.
+- Calling `scanner.close()` on `System.in` mid-program and accidentally shutting down standard input for everything else.
 
 ## Summary
 

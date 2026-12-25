@@ -9,23 +9,23 @@ template: concept
 
 ## Why it matters
 
-Agar aap sirf `HelloCampus.java` ko kisi aise server pe copy karo jahan Java runtime hai par compiler nahi, to `java HelloCampus` fail ho jayega—kyunki **JVM kabhi `.java` source nahi padhti**, woh sirf compiled `.class` bytecode chalati hai.
+Maan lo aapne sirf `HelloCampus.java` kisi aise server pe copy ki jahan Java installed hai, aur `java HelloCampus` chalaya—to woh seedha fail ho jayega. Kyun? Kyunki **JVM kabhi `.java` source file nahi padhti**, woh sirf compiled `.class` bytecode samajhti hai.
 
-Asli job mein yeh yahan dikhega: CI/CD pipelines code build karne ke liye **JDK** use karti hain, jabki production containers mein sirf **runtime** hota hai jo compiled artifact chalata hai.
+Yahi ek baat samajh aate hi production setup clear ho jaata hai: CI/CD pipelines code build karne ke liye **JDK** use karti hain, jabki production containers mein sirf lightweight **runtime** hota hai jo compiled `.class` ya `.jar` chalata hai.
 
 ## Definition
 
-Java do stages mein chalti hai:
-1. **`javac`** `.java` source text ko **bytecode** (`.class`) mein compile karta hai, jo ek portable intermediate format hai.
-2. **JVM (Java Virtual Machine)** us `.class` bytecode ko padh kar aapke OS pe `main` execute karti hai.
+Java aapke code ko do stages mein chalati hai: pehle **`javac`** aapke `.java` source text ko **bytecode** (`.class`) mein compile karta hai, jo ek portable intermediate format hai; phir **JVM (Java Virtual Machine)** us `.class` bytecode ko padh kar aapke OS pe `main` execute karti hai.
 
-**JRE** mein JVM aur standard libraries hoti hain programs *run* karne ke liye; **JDK** mein iske saath `javac` aur debuggers jaise tools hote hain code *build* karne ke liye.
+Is engine ke aas-paas do packages hain: **JRE** mein JVM aur standard libraries hoti hain programs *run* karne ke liye, jabki **JDK** mein iske saath `javac` aur debuggers jaise tools hote hain taaki aap code *build* kar sako.
 
 ## How it works
 
-### 1. Source, Bytecode, aur JVM
+### Java seedha `.exe` kyun nahi banati?
 
-Aapka CPU sirf native machine code samajhta hai, `.java` text nahi. `javac` syntax aur types check karke `.class` bytecode file banata hai. Wahi `.class` file Windows, macOS, ya Linux pe chal sakti hai—bas har OS pe apna compatible **JVM** hona chahiye.
+Ek second ruko—Java ko beech mein yeh bytecode rakhne ki zaroorat hi kya hai? C++ ki tarah seedha Windows ya macOS ka machine code kyun nahi bana deti?
+
+Step by step trace karte hain. Aapka CPU sirf native machine instructions samajhta hai, aur Windows, macOS, aur Linux teeno ka binary format alag hota hai. Agar `javac` seedha native machine code banati, to aapko har OS ke liye alag build nikalni padti. Iske bajaye `javac` syntax aur types check karke `.class` file mein **bytecode** likhti hai. Yeh `.class` file platform-independent hoti hai—Mac laptop pe compile karo aur wahi file Linux server pe chala do, bas har machine pe apna compatible **JVM** hona chahiye.
 
 :::diagram
 title: From source to a running main
@@ -33,13 +33,13 @@ caption: javac writes HelloCampus.class from the source file. The java command a
 lane: Hello.java | javac | Hello.class bytecode | JVM interpreter and JIT | OS and CPU
 :::
 
-### 2. Compiled aur Interpreted (Interpreter + JIT)
+### Compiled *aur* interpreted: JVM speed kaise laati hai
 
-Java **dono** hai—compiled bhi aur interpreted bhi:
-- **Step 1 (Compile-time):** `javac` `.java` ko `.class` bytecode mein compile karta hai.
-- **Step 2 (Run-time):** JVM ke andar **interpreter** bytecode chalata hai, aur **JIT (Just-In-Time) compiler** baar-baar chalne wale ("hot") methods ko fast native machine code mein compile kar deta hai.
+Interviews mein aksar poochha jaata hai: "Java compiled hai ya interpreted?" Seedha jawab hai **dono**, aur iske peeche ek smart reason hai.
 
-### 3. JDK vs JRE vs JVM
+Compile time par `javac` `.java` ko `.class` bytecode mein badalta hai. Run time par JVM ke andar **interpreter** turant line by line bytecode chalana shuru karta hai taaki startup slow na ho. Saath hi, **JIT (Just-In-Time) compiler** dekhta rehta hai ki kaun se methods baar-baar chal rahe hain ("hot" code), aur unhe fast native machine code mein compile kar deta hai. Is tarah aapko portability bhi milti hai aur long-running backend services mein zabardast speed bhi.
+
+### JDK vs JRE vs JVM
 
 | | JDK | JRE | JVM |
 | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ Java **dono** hai—compiled bhi aur interpreted bhi:
 | Memory/Size | Sabse bada; compiler included | Chhota; compiler nahi hota | Runtime pe heap aur stack use karta hai |
 | Common pitfall | Multiple JDKs se `PATH` tootna | Runtime image mein `javac` dhoondhna | JVM ko "language" bol dena |
 
-Kaun sa chunein? Apne laptop aur CI runners pe **JDK 21** rakho; production servers pe sirf **runtime-only** image deploy karo.
+Practically dekho to apne laptop aur CI runners pe **JDK 21** rakho kyunki wahan `javac` chahiye, aur production servers pe sirf **runtime-only** image deploy karo.
 
 ## Example
 
@@ -72,9 +72,9 @@ Source compiled
 JVM is running this class
 ```
 
-- `RunNote.class` delete kar doge to `RunNote.java` hone ke bawajood `java RunNote` fail ho jayega.
+Agar aap `RunNote.class` delete kar do, to folder mein `RunNote.java` hone ke bawajood `java RunNote` fail ho jayega.
 
-Ab teeno pipeline stages order mein print karo.
+Ab teeno pipeline stages order mein print karke dekho.
 
 ```java ClassSteps.java run
 public class ClassSteps {
@@ -95,7 +95,7 @@ public class ClassSteps {
 3 run
 ```
 
-- Teeno lines stage 3 pe ek saath print hoti hain jab JVM `main` ko call karti hai.
+Teeno lines stage 3 pe ek saath print hoti hain jab JVM `main` ko call karti hai.
 
 ### Khud try karo
 
@@ -107,10 +107,10 @@ Haan—jab tak `RunNote.class` folder mein hai, `java RunNote` chalega kyunki JV
 
 ## Common mistakes
 
-- **`javac` ko JVM bol dena:** `javac` compiler hai; `java` JVM launch karta hai.
-- **Bina compile kiye `.java` deploy karna:** Runtime-only server `.java` file seedha nahi chala sakta.
-- **`java` ko `.class` dena:** `java RunNote.class` fail hota hai—sirf `RunNote` pass karo.
-- **"Java sirf interpreted hai" ya "CPU `.java` chalata hai" kehna:** Pehle `javac` bytecode banata hai, phir JVM (interpreter + JIT) use CPU pe chalati hai.
+- `javac` ko JVM bol dena—`javac` compiler hai jo `.class` likhta hai, jabki `java` JVM launch karta hai.
+- Bina compile kiye `.java` source files ko runtime-only server pe deploy kar dena.
+- `java RunNote.class` chalana—hamesha sirf class name `RunNote` pass karo, `.class` extension nahi.
+- "Java sirf interpreted hai" ya "CPU `.java` chalata hai" kehna. Pehle `javac` bytecode banata hai, phir JVM (interpreter + JIT) use CPU pe chalati hai.
 
 ## Summary
 
@@ -120,7 +120,7 @@ Haan—jab tak `RunNote.class` folder mein hai, `java RunNote` chalega kyunki JV
 - **JDK** mein runtime ke saath `javac` jaise developer tools hote hain code build karne ke liye.
 - Ek hi `.class` bytecode har us OS pe chal sakta hai jahan compatible JVM installed ho.
 
-Aage aap ek `.java` file ka structure—class wrapper, `main`, aur `System.out.println`—samjhoge.
+Aage aap ek `.java` file ke andar jhaank kar dekhoge ki `public static void main(String[] args)` ka har ek word wahan kyun likha jaata hai.
 
 ## Practice
 

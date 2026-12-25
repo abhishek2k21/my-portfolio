@@ -9,46 +9,47 @@ template: concept
 
 ## Why it matters
 
-Agar terminal mein `javac` nahi mil raha, to kuch bhi compile nahi hoga—aur aage ka har chapter atak jayega. Aksar iski wajah hoti hai ki JDK ka `bin` folder `PATH` mein nahi hai, ya install ke baad purana terminal hi khula hua hai.
+Day one pe lagbhag sabko ek hi issue aata hai: aap Java install karte ho, terminal kholte ho, `javac` type karte ho, aur saamne aata hai "command not found." Jab `javac` `PATH` mein na ho to kuch bhi compile nahi hota—na aapke practice programs aur na hi koi CI build.
 
-Asli job mein yeh yahan dikhega: jab naye laptop ya CI build pe project fail hota hai, to `javac -version`, `java -version`, aur class-filename match check karna hamesha pehla step hota hai.
+Kisi IDE ya framework pe jaane se pehle terminal mein `java -version`, `javac -version`, aur ek chhota program chala kar dekh lena sabse fast tareeka hai confirm karne ka ki setup bilkul theek hai.
 
 ## Definition
 
-**Hello World** sabse chhota runnable Java program hai: yeh ek line print karke prove karta hai ki aapka **JDK (Java Development Kit)** end-to-end kaam kar raha hai.
+**Hello World** sabse chhota runnable Java program hai—ek class, ek `main` method, aur ek printed line—jo prove karta hai ki aapka **JDK (Java Development Kit)** end-to-end kaam kar raha hai.
 
-JDK do main commands deta hai:
-- **`javac`** — compiler jo `.java` source check karke `.class` file banata hai.
-- **`java`** — launcher jo JVM start karke us `.class` file ko run karta hai.
+JDK mein aap roz do commands use karoge: **`javac`** (compiler jo `.java` source check karke `.class` file banata hai) aur **`java`** (launcher jo JVM start karke us `.class` file ko chalata hai).
 
 ## How it works
 
-### 1. JDK 21 Install aur Verify Karna
+### JDK 21 ko PATH mein set karna
 
-Ek reliable source se **JDK 21** install karo—**Eclipse Temurin 21** (Adoptium) ya **Oracle JDK 21**. Phir ek **naya terminal** kholo (purane terminal mein purana `PATH` rehta hai) aur chalao:
+Kisi ek reliable source se **JDK 21** install karo—**Eclipse Temurin 21** (Adoptium) ya **Oracle JDK 21**. Install hone ke baad ek **naya terminal** kholo (purane terminal mein purana `PATH` atka rehta hai) aur dono commands chalao:
 
 ```bash
 java -version
 javac -version
 ```
 
-Dono `21` dikhane chahiye. Agar `java` chale par `javac` "command not found" bole, to JDK ka `bin` folder `PATH` mein add karo:
-- **Windows:** `JAVA_HOME` mein JDK ka root folder set karo (`bin` nahi), `Path` mein `%JAVA_HOME%\bin` add karo, aur naya Command Prompt kholo.
-- **macOS:** `~/.zshrc` mein `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` aur `export PATH="$JAVA_HOME/bin:$PATH"` add karke naya Terminal kholo.
-- **Linux:** `~/.bashrc` mein wahi do `export` lines `/usr/lib/jvm/...` JDK 21 folder ke saath add karo.
+Dono `21` dikhane chahiye. Ab dekho hota kya hai: kabhi-kabhi `java` chal jaata hai par `javac` "command not found" bolta hai. Iska matlab ya to sirf runtime installed hai, ya JDK ka `bin` folder `PATH` mein nahi hai:
 
-### 2. Filename Rule aur Do Commands
+- **Windows** pe `JAVA_HOME` mein JDK ka root folder set karo (`bin` nahi), Environment Variables ke `Path` mein `%JAVA_HOME%\bin` add karo, aur naya Command Prompt kholo.
+- **macOS** pe `~/.zshrc` mein `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` aur `export PATH="$JAVA_HOME/bin:$PATH"` add karke naya Terminal kholo.
+- **Linux** pe wahi do `export` lines `~/.bashrc` mein daalo, jahan `JAVA_HOME` aapke `/usr/lib/jvm/...` JDK 21 folder ko point kare.
 
-`public class` ka naam aur `.java` file ka naam **har letter aur capital/small case ke saath exact match** hona chahiye: `public class HelloCampus` sirf `HelloCampus.java` mein hi chalega.
+### Filename rule aur do-step run
+
+Java mein `public class` ka naam aur `.java` file ka naam **har letter aur capital/small case ke saath exact match** hona chahiye. Agar `public class HelloCampus` likha hai, to file `HelloCampus.java` hi honi chahiye—`hellocampus.java` nahi chalegi.
+
+Save karne ke baad run karna hamesha do steps ka kaam hai:
 
 ```bash
 javac HelloCampus.java
 java HelloCampus
 ```
 
-Galti na hone par `javac` `HelloCampus.class` banata hai, aur `java HelloCampus` use chalata hai—`java` ko sirf class name do, `.class` nahi. (IDEs jaise IntelliJ ya VS Code bhi Run dabane par yahi do commands chalate hain.)
+Agar code mein koi error nahi hai, to `javac` chupchaap `HelloCampus.class` bana dega. Phir `java HelloCampus` use chalata hai—dhyaan rahe `java` ko sirf class name dena hai, `.class` nahi. IntelliJ IDEA ya VS Code mein Run dabane par bhi IDE peeche yahi do commands chalata hai.
 
-### 3. `javac` vs `java`
+### `javac` vs `java`
 
 | | javac | java |
 | --- | --- | --- |
@@ -77,7 +78,7 @@ public class HelloCampus {
 Hello, campus
 ```
 
-- `public class HelloCampus` `HelloCampus.java` se match karta hai, aur `main` entry point hai.
+`public class HelloCampus` `HelloCampus.java` se match karta hai, aur `main` entry point hai.
 
 Ab do `println` statements ke saath sequential execution check karo.
 
@@ -98,7 +99,7 @@ JDK is on this machine
 First program ran
 ```
 
-- Statements upar se neeche chalte hain, aur har `println` apni line end karta hai.
+Statements upar se neeche chalte hain, aur har `println` apni line end karta hai.
 
 ### Khud try karo
 
@@ -110,10 +111,10 @@ Ab bhi `Hello, campus` hi print hoga, kyunki `java` pichhle compile se bani `Hel
 
 ## Common mistakes
 
-- **Case mismatch:** `public class Hello` ko `hello.java` mein save karne par compile error aata hai kyunki Java case-sensitive hai.
-- **Bina recompile kiye run karna:** `.java` edit karke seedha `java` chalane par purani `.class` file hi chalti hai.
-- **IDE pe blind bharosa:** Agar terminal mein `javac` fail ho raha hai, to IDE ki jagah apna `PATH` ya `JAVA_HOME` theek karo.
-- **`java` ko `.class` dena:** `java HelloCampus.class` fail hota hai; sirf class name `HelloCampus` pass karo.
+- `public class Hello` ko `hello.java` mein save karne par compile error aata hai kyunki Java case-sensitive hai.
+- `.java` edit karke bina recompile kiye seedha `java` chalane par purani `.class` file hi chalti rehti hai.
+- Terminal mein `javac` fail ho raha ho aur aap IDE ke Run button pe bharosa karo, to `PATH` ya `JAVA_HOME` ka asli issue chhup jaata hai.
+- `java HelloCampus.class` chalana fail hota hai; `java` ko sirf class name `HelloCampus` pass karo.
 
 ## Summary
 

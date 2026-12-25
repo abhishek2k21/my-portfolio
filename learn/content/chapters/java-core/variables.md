@@ -9,21 +9,21 @@ template: concept
 
 ## Why it matters
 
-Agar order ID counter `int` mein ho, to `2,147,483,647` ke baad `1` add karne par woh bina kisi exception ke silently `-2,147,483,648` par wrap ho jaata hai. Isi tarah fee ko integer mein rakhne se paise gayab ho jaate hain, aur `double` rounding bugs laata hai.
+Socho ek order ID counter `int` mein store hai. Mahinon tak sab mast chalta hai, phir ek din counter `2,147,483,647` pe pahunchta hai. Agla order `1` add karta hai, aur crash hone ke bajaye Java bina kisi error ke silently counter ko `-2,147,483,648` par palat deti hai! Ya koi fee `double` mein rakhta hai aur paise ke rounding bugs se pareshan hota hai.
 
-Asli job mein yeh yahan dikhega: database IDs ke liye `long`, paise (paise units) ke liye `int`/`long`, aur interviews mein primitive bit widths, overflow, aur casting.
+Real backend code mein database IDs ke liye `long`, paise ke liye whole integers (`int`/`long`), aur memory mein types kaise behave karte hain yeh jaanna silent data bugs se bachata hai.
 
 ## Definition
 
-**Variable** ek named memory slot hai jo ek declared type ki ek value hold karta hai.
-- Pehle type aur naam declare karo (`int roll = 17;`), ya use karne se pehle value assign karo.
-- `=` usi slot mein nayi value daalta hai; galat type ki value compiler reject kar deta hai.
+**Variable** ek named memory slot hai jo ek declared type ki ek value store karta hai. Aap pehle type aur naam declare karte ho (`int roll = 17;`) ya padhne se pehle value assign karte ho, aur `=` usi slot mein nayi value daalta hai jabki `javac` galat type ko turant rok deta hai.
 
 ## How it works
 
-### 1. Primitives, Ranges, aur Overflow
+### Memory step by step: primitives, ranges, aur overflow
 
-Signed integers **two's complement** use karte hain, jisse `n` bits ki range `-2^(n-1)` se `2^(n-1)-1` hoti hai (`0` ek positive pattern le leta hai). Max cross karne par value silently wrap ho jaati hai.
+Chalo trace karte hain ki memory mein kya hota hai. Jab aap `int roll = 17;` likhte ho, to Java 32 bits ki jagah reserve karti hai, us slot ko `roll` naam deti hai, aur `17` seedha usi slot mein rakh deti hai.
+
+Ab ek sawaal: 32-bit `int` `2,147,483,647` par hi kyun ruk jaata hai? Kyunki signed integers **two's complement** use karte hain—ek bit sign ke liye jaata hai, isliye `n` bits ki range `-2^(n-1)` se `2^(n-1) - 1` hoti hai. `0` ek non-negative pattern le leta hai, isliye ek negative number zyada hota hai. Max cross karke `1` add karne par bits bina warning ke negative side wrap ho jaati hain.
 
 | Type | Bits | Range / Notes |
 | --- | --- | --- |
@@ -36,11 +36,9 @@ Signed integers **two's complement** use karte hain, jisse `n` bits ki range `-2
 | `double` | 64 | ~`±1.8×10^308` (decimal literals ka default) |
 | `boolean` | JVM-dependent | `true` ya `false` (size spec mein fixed nahi) |
 
-- **Literals:** Whole numbers default mein `int` hote hain (`3000000000L` pe `L` zaroori hai); decimals default mein `double` (`18.5f` pe `f` zaroori).
-- **Casting:** Widening (`int` se `double`) automatic hai; narrowing (`(int) 86.9`) decimal kaat deta hai (`86`) aur explicit cast maangta hai.
-- **Constants:** `final int PASS_MARK = 40;` compile time par dubara assignment rokta hai.
+Yahan teen baatein hain jahan 90% log shuruat mein atak jaate hain. Pehla, whole numbers default mein `int` hote hain aur decimals `double`, isliye `3000000000L` pe `L` aur `18.5f` pe `f` lagana padta hai. Doosra, widening (`int` se `double`) automatic hoti hai kyunki kuch loss nahi hota, lekin narrowing (`(int) 86.9`) zero ki taraf `.9` kaat kar `86` banati hai aur explicit cast maangti hai. Teesra, `final int PASS_MARK = 40;` lagane se slot lock ho jaata hai aur `javac` dubara assignment allow nahi karti.
 
-### 2. Primitive vs Reference (`String`)
+### Primitive vs Reference (`String`)
 
 | | Primitive (`int`, `double`, `boolean`) | Reference (`String`, objects) |
 | --- | --- | --- |
@@ -49,7 +47,7 @@ Signed integers **two's complement** use karte hain, jisse `n` bits ki range `-2
 | Nullability | Kabhi `null` nahi | `null` ho sakta hai |
 | Common pitfall | Overflow silently wrap hona | `.equals()` ki jagah `==` lagana |
 
-Kaun sa chunein? Counts ke liye `int`, 2 billion se badi IDs ke liye `long`, non-money decimals ke liye `double`, paise ke liye whole integers (`int`/`long`), aur text ke liye `String` (double quotes) use karo.
+Roz ke code mein normal counts ke liye `int`, 2 billion se badi IDs ke liye `long`, non-money decimals ke liye `double`, paise ke liye whole integers (`int`/`long`), aur text ke liye `String` (double quotes) use karo.
 
 :::diagram
 title: One named slot
@@ -83,7 +81,7 @@ true
 B
 ```
 
-- `int` range se bade numbers par `L` zaroori hai; `'B'` ek `char` hai, jabki `"B"` ek `String` hai.
+`int` range se bade numbers par `L` zaroori hai; `'B'` ek `char` hai, jabki `"B"` ek `String` hai.
 
 Ab `Integer.MAX_VALUE` mein `1` add karne par silent two's-complement overflow dekho.
 
@@ -108,7 +106,7 @@ public class OverflowDemo {
 -128
 ```
 
-- `Integer.MAX_VALUE + 1` bina kisi runtime error ke `-2147483648` par wrap ho jaata hai.
+`Integer.MAX_VALUE + 1` bina kisi runtime error ke `-2147483648` par wrap ho jaata hai.
 
 Aakhir mein automatic widening (`int` se `double`) aur explicit narrowing (`double` se `int`) dekho.
 
@@ -132,7 +130,7 @@ public class CastDemo {
 86
 ```
 
-- `(int) 86.9` round karke `87` nahi banta, balki zero ki taraf truncate hokar `86` ho jaata hai.
+`(int) 86.9` round karke `87` nahi banta, balki zero ki taraf truncate hokar `86` ho jaata hai.
 
 ### Khud try karo
 
@@ -144,10 +142,10 @@ Aap likhte ho `int marks = 86.5;`. `javac` kya karega, aur ise kaise fix karoge?
 
 ## Common mistakes
 
-- **`=` aur `==` ko mix karna:** `=` value assign karta hai; `==` do values compare karta hai.
-- **Bade `long` literals pe `L` bhoolna:** `long id = 3000000000;` bina `L` ke compile nahi hota.
-- **Text ke liye single quotes:** `'Meera'` invalid hai; `String` ke liye double quotes `"Meera"` aur sirf ek `char` ke liye `'M'` use karo.
-- **Uninitialized local variable padhna:** Local variables ki default value nahi hoti—padhne se pehle assign karo.
+- `=` (value assign karna) aur `==` (do values compare karna) ko aapas mein mix kar dena.
+- `long id = 3000000000;` bina `L` ke likhna—`javac` ise out-of-range `int` maan kar fail ho jaata hai.
+- Text ke liye `'Meera'` jaise single quotes lagana—`String` ke liye double quotes `"Meera"` aur sirf ek `char` ke liye `'M'` use karo.
+- Bina initialize kiye local variable padhna—Java mein local variables ki koi default value nahi hoti.
 
 ## Summary
 

@@ -9,46 +9,47 @@ template: concept
 
 ## Why it matters
 
-If `javac` is not found in your terminal, nothing compiles—and every service or chapter after this is blocked. Usually, this means the JDK's `bin` folder is missing from `PATH`, or you kept an old terminal open after installing.
+Almost everyone hits the same wall on day one: you install Java, open your terminal, type `javac`, and get "command not found." When `javac` isn't on your `PATH`, nothing compiles—not your practice files, not a new laptop setup, and not a CI build.
 
-Where you'll see this in a real job: when a CI build or new laptop fails on day one, verifying `javac -version`, `java -version`, and exact class-to-filename matching is always the first sanity check.
+Before touching any framework or IDE magic, checking `java -version`, `javac -version`, and running a single class from the terminal is the quickest way to prove your environment actually works.
 
 ## Definition
 
-**Hello World** is the smallest runnable Java program: it prints one line to verify that your **JDK (Java Development Kit)** works end-to-end.
+**Hello World** is the smallest runnable Java program—one class, one `main` method, and one printed line—used to verify that your **JDK (Java Development Kit)** is wired up end-to-end.
 
-The JDK provides two core commands:
-- **`javac`** — the compiler that validates your `.java` source and writes a `.class` file.
-- **`java`** — the launcher that starts the JVM to execute that `.class` file.
+Inside the JDK, you'll use two commands constantly: **`javac`**, the compiler that checks your `.java` source and writes a `.class` file, and **`java`**, the launcher that starts the JVM to run that `.class` file.
 
 ## How it works
 
-### 1. Install JDK 21 & Verify
+### Getting JDK 21 onto your PATH
 
-Install **JDK 21** from one source—**Eclipse Temurin 21** (Adoptium) or **Oracle JDK 21**. Open a **brand-new terminal** (old windows keep the stale `PATH`) and run:
+Grab **JDK 21** from one clean source—**Eclipse Temurin 21** (Adoptium) or **Oracle JDK 21**. Once the installer finishes, open a **brand-new terminal** (an already-open window still holds your old `PATH`) and check both tools:
 
 ```bash
 java -version
 javac -version
 ```
 
-Both must report version `21`. If `java` works but `javac` says "command not found," add the JDK's `bin` folder to `PATH`:
-- **Windows:** Set `JAVA_HOME` to the JDK root folder (not `bin`), add `%JAVA_HOME%\bin` to `Path` in Environment Variables, and open a new Command Prompt.
-- **macOS:** Add `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` and `export PATH="$JAVA_HOME/bin:$PATH"` to `~/.zshrc`, then open a new Terminal.
-- **Linux:** Add the same two `export` lines to `~/.bashrc` pointing `JAVA_HOME` to your `/usr/lib/jvm/...` JDK 21 folder.
+You want both commands to print version `21`. Here's the catch: sometimes `java` works while `javac` says "command not found," which means either only a runtime was installed or the JDK's `bin` folder isn't on `PATH` yet:
 
-### 2. Filename Rule & Two-Step Run
+- On **Windows**, set `JAVA_HOME` to the JDK root folder (not `bin`), add `%JAVA_HOME%\bin` to `Path` in Environment Variables, and open a fresh Command Prompt.
+- On **macOS**, add `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` and `export PATH="$JAVA_HOME/bin:$PATH"` to `~/.zshrc`, then open a new Terminal.
+- On **Linux**, add those same two `export` lines to `~/.bashrc`, pointing `JAVA_HOME` at your `/usr/lib/jvm/...` JDK 21 folder.
 
-The `public class` name and the `.java` filename must match **character for character, including case**: `public class HelloCampus` must live in `HelloCampus.java`.
+### The filename rule and the two-step run
+
+Java expects the `public class` name and the `.java` filename to match **character for character, including case**. If you declare `public class HelloCampus`, the file has to be `HelloCampus.java`—not `hellocampus.java` or `hello.java`.
+
+Once saved, compiling and running is always two steps:
 
 ```bash
 javac HelloCampus.java
 java HelloCampus
 ```
 
-`javac` creates `HelloCampus.class` if there are no errors. Then `java HelloCampus` runs it—pass only the class name, never `.class`. (IDEs like IntelliJ IDEA or VS Code simply run these same two commands when you click Run.)
+If there are no syntax or type errors, `javac` quietly creates `HelloCampus.class`. Then `java HelloCampus` runs it—notice you pass only the class name to `java`, never `.class`. Even when you click the green Run button in IntelliJ IDEA or VS Code, the IDE is just running these exact two commands under the hood.
 
-### 3. `javac` vs `java`
+### `javac` vs `java`
 
 | | javac | java |
 | --- | --- | --- |
@@ -77,7 +78,7 @@ public class HelloCampus {
 Hello, campus
 ```
 
-- `public class HelloCampus` matches `HelloCampus.java`, and `main` is the entry point the launcher calls.
+`public class HelloCampus` matches `HelloCampus.java`, and `main` is the entry point the launcher calls.
 
 Next, verify sequential execution with two `println` statements.
 
@@ -98,7 +99,7 @@ JDK is on this machine
 First program ran
 ```
 
-- Statements execute top-to-bottom, each `println` ending its own line.
+Statements execute top-to-bottom, each `println` ending its own line.
 
 ### Try it yourself
 
@@ -110,10 +111,10 @@ You change `"Hello, campus"` to `"Hello, Pune"`, save the file, and immediately 
 
 ## Common mistakes
 
-- **Mismatched casing:** Saving `public class Hello` in `hello.java` fails because Java is case-sensitive.
-- **Running without recompiling:** Editing `.java` and running `java` directly executes the stale `.class` file.
-- **Trusting the IDE blindly:** If `javac` fails in the terminal, fix your `PATH` or `JAVA_HOME` rather than relying on an IDE's cached Run button.
-- **Passing `.class` to `java`:** `java HelloCampus.class` fails; pass only the class name `HelloCampus`.
+- Saving `public class Hello` in `hello.java` fails right away because Java is case-sensitive.
+- Editing your `.java` file and running `java` without recompiling executes the stale `.class` file from last time.
+- Relying on an IDE's cached Run button when `javac` is broken in the terminal hides `PATH` or `JAVA_HOME` issues that will bite you later.
+- Running `java HelloCampus.class` instead of `java HelloCampus` fails—the launcher expects the class name, not a filename.
 
 ## Summary
 
@@ -123,7 +124,7 @@ You change `"Hello, campus"` to `"Hello, Pune"`, save the file, and immediately 
 - Run `javac FileName.java` to compile into `.class`, then `java FileName` to execute it.
 - Always recompile with `javac` after editing `.java` so you don't run a stale `.class` file.
 
-Next, you will see what `javac` actually produces (**bytecode**) and how the **JVM** executes it.
+Next, you'll see what `javac` actually produces (**bytecode**) and how the **JVM** executes it.
 
 ## Practice
 
