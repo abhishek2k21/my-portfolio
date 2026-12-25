@@ -2,7 +2,7 @@
 title: What Java Is
 slug: what-is-java
 section: java-core
-description: Java is a strict, compiled-to-bytecode programming language built for reliable backend services that run across platforms.
+description: James Gosling's Java is a strict, compiled-to-bytecode programming language built for reliable backend services that run across platforms.
 tags: [java, history, programming, gosling]
 template: concept
 code: none
