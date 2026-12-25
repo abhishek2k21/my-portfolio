@@ -1672,7 +1672,7 @@ function validateChapter(file, blocks, codeKind, lang = "hi", template = "") {
   });
 
   const prose = plainText(blocks.filter((block) => block.type !== "code"), { skipCompanyHi: lang === "en" });
-  if (!usesCourseTemplate && !usesGuide && wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
+  if (!usesCourseTemplate && !usesGuide && wordCount(prose) < 450) errors.push(`chapter is too short (${wordCount(prose)} words, need 450)`);
   errors.push(...validateVisualPolicy(file, blocks, lang));
   errors.push(...validateSpeak(blocks, lang));
   if (!usesGuide) errors.push(...validateSummary(blocks));

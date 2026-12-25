@@ -162,5 +162,5 @@ Why does Supplier matter for fallback values?
 :::qa
 What are the four abstract method names in java.util.function?
 ---
-`Predicate.test`, `Function.apply`, `Consumer.accept`, and `Supplier.get`.
+The four core abstract methods are `Predicate.test(T)` (returns `boolean`), `Function.apply(T)` (returns `R`), `Consumer.accept(T)` (returns `void`), and `Supplier.get()` (returns `T`).
 :::

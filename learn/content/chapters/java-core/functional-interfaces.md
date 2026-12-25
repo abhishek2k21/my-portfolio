@@ -162,5 +162,5 @@ Fallback values ke liye Supplier kyun zaroori hai?
 :::qa
 java.util.function mein chaar abstract method names kaun se hain?
 ---
-`Predicate.test`, `Function.apply`, `Consumer.accept`, aur `Supplier.get`.
+Chaar core abstract methods hain: `Predicate.test(T)` (`boolean` deta hai), `Function.apply(T)` (`R` deta hai), `Consumer.accept(T)` (`void` deta hai), aur `Supplier.get()` (`T` deta hai).
 :::
