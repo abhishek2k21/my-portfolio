@@ -26,7 +26,7 @@ A **`Map<K, V>`** stores unique keys mapped to values.
 
 Calling `get("missing")` returns `null`. If you unbox that `null` into a primitive `int`, Java throws a `NullPointerException`. Use `getOrDefault` or `containsKey`:
 
-```java SafeRead.java
+```text
 Map<String, Integer> retries = new HashMap<>();
 retries.put("ORD-101", 1);
 retries.put("ORD-101", 2); // replaces 1 with 2; size() stays 1
@@ -95,6 +95,7 @@ import java.util.TreeMap;
 
 public class MapOrder {
     public static void main(String[] args) {
+        // LinkedHashMap keeps insertion order; TreeMap sorts by key
         Map<String, Integer> ordered = new LinkedHashMap<>();
         ordered.put("lab", 500);
         ordered.put("bus", 2000);

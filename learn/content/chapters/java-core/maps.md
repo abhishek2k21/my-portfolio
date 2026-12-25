@@ -26,7 +26,7 @@ Asli job mein yeh yahan dikhega: user sessions cache karna (`userId -> Session`)
 
 Missing key par `get("ORD-999")` `null` deta hai. Agar aap us `null` ko primitive `int` mein unbox karoge, to `NullPointerException` aa jayega. Isliye `getOrDefault` ya `containsKey` use karo:
 
-```java SafeRead.java
+```text
 Map<String, Integer> retries = new HashMap<>();
 retries.put("ORD-101", 1);
 retries.put("ORD-101", 2); // 1 ko 2 se replace karta hai; size() 1 rehta hai
@@ -95,6 +95,7 @@ import java.util.TreeMap;
 
 public class MapOrder {
     public static void main(String[] args) {
+        // LinkedHashMap keeps insertion order; TreeMap sorts by key
         Map<String, Integer> ordered = new LinkedHashMap<>();
         ordered.put("lab", 500);
         ordered.put("bus", 2000);

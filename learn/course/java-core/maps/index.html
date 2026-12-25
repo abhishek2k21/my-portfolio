@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Maps — Java Core" data-title-en="Maps — Java Core" data-desc-hi="Map key se value tak jaata hai, aur same key par doosra put purani value badal deta hai." data-desc-en="A map goes from a key to a value, and a second put on the same key replaces the old value." data-chapter="true">
+<html lang="hi" data-title-hi="Maps — Java Core" data-title-en="Maps — Java Core" data-desc-hi="Map key-value pairs ko O(1) lookup ke liye store karta hai, aur same key par dubara put purani value replace kar deta hai." data-desc-en="A map stores key-value pairs for O(1) lookup, where putting an existing key replaces its value." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,16 +24,16 @@
     })();
   </script>
   <title>Maps — Java Core</title>
-  <meta name="description" content="Map key se value tak jaata hai, aur same key par doosra put purani value badal deta hai.">
+  <meta name="description" content="Map key-value pairs ko O(1) lookup ke liye store karta hai, aur same key par dubara put purani value replace kar deta hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/maps/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Maps — Java Core">
-  <meta property="og:description" content="Map key se value tak jaata hai, aur same key par doosra put purani value badal deta hai.">
+  <meta property="og:description" content="Map key-value pairs ko O(1) lookup ke liye store karta hai, aur same key par dubara put purani value replace kar deta hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/maps/">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Maps — Java Core">
-  <meta name="twitter:description" content="Map key se value tak jaata hai, aur same key par doosra put purani value badal deta hai.">
+  <meta name="twitter:description" content="Map key-value pairs ko O(1) lookup ke liye store karta hai, aur same key par dubara put purani value replace kar deta hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -105,225 +105,181 @@
       <h1><span class="lang-hi">Maps</span><span class="lang-en">Maps</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 31 of 68</p>
-      <p class="lede">Map key se value tak jaata hai, aur same key par doosra put purani value badal deta hai.</p>
+      <p class="lede">Map key-value pairs ko O(1) lookup ke liye store karta hai, aur same key par dubara put purani value replace kar deta hai.</p>
       <ul class="meta">
-        <li>10 min read</li>
+        <li>5 min read</li>
         <li><a class="tag" href="../../../search/?tag=hashmap">hashmap</a> <a class="tag" href="../../../search/?tag=treemap">treemap</a> <a class="tag" href="../../../search/?tag=buckets">buckets</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-key-aur-value">Key aur value</a></li><li><a href="#hi-buckets-load-aur-trees">Buckets, load, aur trees</a></li><li><a href="#hi-kaun-sa-map">Kaun sa map</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-1-safe-reads-aur-updates">1. Safe Reads aur Updates</a></li><li><a href="#hi-2-hashmap-andar-se-kaise-kaam-karta-hai">2. <code>HashMap</code> Andar Se Kaise Kaam Karta Hai</a></li><li><a href="#hi-3-sahi-map-kaise-chunein">3. Sahi <code>Map</code> Kaise Chunein</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Agar aap <code>&quot;Meera 86&quot;</code> jaisi list rakhein, to Meera ko dhoondhne ke liye poori list chalni padti hai. Map mein <code>get(&quot;Meera&quot;)</code> seedha key se jawab de deta hai, aur doosri baar <code>put(&quot;Meera&quot;, 90)</code> karne se nayi row nahi banti balki <code>86</code> ki jagah <code>90</code> update ho jata hai. Interview mein aapse buckets (array ke slots jahan hash ke hisaab se key rakhi jati hai), collision (jab do alag keys ek hi bucket mein gir jayein), load factor <code>0.75</code> (map kab resize hota hai), aur order rakhne wale maps ke baare mein poocha jata hai. Asli job mein ek fee table hoti hai jo code ko amount se map karti hai; wahi code dubara daalne par amount update hona chahiye, duplicate entry nahi banni chahiye.</p>
+<p>Agar aap <code>&quot;ORD-102&quot;</code> ko ek <code>List</code> mein dhoondhte ho, to poori list scan karni padti hai (O(n)). <code>Map</code> seedha key se O(1) average time mein value nikaal deta hai, aur <code>&quot;ORD-102&quot;</code> ko dubara <code>put</code> karne par duplicate row nahi banti—bas purani value update ho jaati hai.</p>
+<p>Asli job mein yeh yahan dikhega: user sessions cache karna (<code>userId -&gt; Session</code>), per-endpoint rate limits track karna, ya status codes ko handlers se map karna.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Map ek key ke neeche ek value store karta hai, aur <code>get(key)</code> us key ki value return karta hai (ya key na hone par <code>null</code>). Agar aap pehle se maujood key par dubara <code>put</code> karte ho, to nayi row nahi judti balki purani value badal jati hai.</p>
-<p>Chhota example: Meera ke liye <code>86</code> put karo aur phir <code>90</code> put karo. <code>get(&quot;Meera&quot;)</code> <code>90</code> dega aur <code>size</code> <code>1</code> hi rahega; Rahul ko jodne par <code>size</code> <code>2</code> ho jayega.</p>
+<p><strong><code>Map&lt;K, V&gt;</code></strong> unique keys ko values ke saath store karta hai.</p>
+<ul><li><code>put(key, value)</code> naya pair daalta hai—ya agar <code>key</code> pehle se hai, to purani value <strong>replace</strong> kar deta hai.</li><li><code>get(key)</code> O(1) average time mein value lautaata hai, ya key na milne par <code>null</code>.</li><li><code>size()</code> <strong>unique keys</strong> ginta hai, kul <code>put</code> calls nahi.</li></ul>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-key-aur-value"><a href="#hi-key-aur-value">Key aur value</a></h3>
-<p><code>HashMap&lt;String, Integer&gt;</code> ek <code>String</code> key aur <code>Integer</code> value rakhta hai, jaisa angle brackets mein likha hota hai. <code>put(&quot;Meera&quot;, 86)</code> likhne par <code>86</code> apne aap <code>Integer</code> object mein box ho jata hai, aur <code>get</code> wahi <code>Integer</code> return karta hai. Replace ke baad print karne par <code>90</code> milta hai. Key maujood hai ya nahi, yeh check karne ke liye <code>containsKey</code> use hota hai, aur <code>getOrDefault(&quot;Aman&quot;, 0)</code> tab <code>0</code> deta hai jab Aman kabhi put hi na hua ho—is se aap <code>null</code> ko <code>int</code> mein unbox karne (jisse <code>NullPointerException</code> aata hai) se bach jate ho. <code>size()</code> sirf unique keys ginta hai, yeh nahi ki <code>put</code> kitni baar chala.</p>
-<p>Map ki keys bhi set wala hi rule follow karti hain: <code>equals</code> aur <code>hashCode</code> aapas mein match hone chahiye. Map pehle <code>hashCode</code> se bucket dhoondhta hai aur phir <code>equals</code> se key check karta hai, isliye map mein daalne ke baad key ke fields kabhi mat badlo. Value zaroor badal sakti hai—bas usi key par dubara <code>put</code> kar do. <code>HashMap</code> mein <code>null</code> value rakh sakte hain, lekin gayab key aur stored <code>null</code> dono par <code>get</code> <code>null</code> hi deta hai; in dono mein farak <code>containsKey</code> batata hai (halanki in programs mein hum <code>null</code> store nahi karte).</p>
-<h3 id="hi-buckets-load-aur-trees"><a href="#hi-buckets-load-aur-trees">Buckets, load, aur trees</a></h3>
-<p>Andar se <code>HashMap</code> buckets ka ek array rakhta hai, aur key ka <code>hashCode</code> chunta hai ki woh kis bucket mein jayegi. Jab do alag keys ek hi bucket mein aa jayein to use collision kehte hain; bucket dono entries rakhta hai aur <code>get</code> <code>equals</code> ki madad se sahi entry nikalta hai. Modern Java mein agar kisi bucket ki chain bahut lambi ho jaaye, to woh ek tree mein badal jati hai taaki lookup har colliding key ko scan karne jitna slow na ho. Aapko woh tree dikhta nahi, bas <code>get</code> fast aur sahi rehta hai.</p>
-<p>Default load factor <code>0.75</code> hota hai. Jab <code>size()</code> bucket array ki capacity ke lagbhag teen-chauthai (three-quarters) se aage badhta hai, to map ek bada array banata hai aur purani keys ko naye buckets mein rehash karta hai—bilkul waise hi jaise <code>ArrayList</code> apna array badhata hai. Yeh copy bahut kam baar hoti hai, isliye aam <code>put</code> fast rehta hai. <code>0.75</code> library ka chuna hua balance hai khali buckets aur lambi chains ke beech; in programs mein aap ise set nahi karte, par interview ke liye yeh number yaad rakhna zaroori hai.</p>
-<h3 id="hi-kaun-sa-map"><a href="#hi-kaun-sa-map">Kaun sa map</a></h3>
-<p><code>HashMap</code> print order ki koi guarantee nahi deta, isliye poora <code>HashMap</code> print karke kisi fixed order ki ummeed mat rakho. <code>LinkedHashMap</code> insertion order mein chalta hai, aur <code>TreeMap</code> sorted key order mein. <code>Hashtable</code> ek purana map hai jo har call par lock lagata hai—single thread mein yeh lock sirf extra cost hai—aur yeh <code>null</code> keys ya values ko bhi mana karta hai. <code>ConcurrentHashMap</code> multiple threads ke liye bana hai, jise hum aage threads wale chapter mein padhenge; table mein iska naam isliye diya hai taaki aap purani aadat se <code>Hashtable</code> na chun lein.</p>
-<table><thead><tr><th></th><th>HashMap</th><th>LinkedHashMap</th><th>TreeMap</th><th>Hashtable</th><th>ConcurrentHashMap</th></tr></thead><tbody><tr><td>Kya hai</td><td>Hash table</td><td>Hash table aur insertion order</td><td>Sorted keys</td><td>Purana locked map</td><td>Concurrent use ka map</td></tr><tr><td>Syntax</td><td><code>new HashMap&lt;String, Integer&gt;()</code></td><td><code>new LinkedHashMap&lt;String, Integer&gt;()</code></td><td><code>new TreeMap&lt;String, Integer&gt;()</code></td><td><code>new Hashtable&lt;String, Integer&gt;()</code></td><td>baad mein, threads ke saath</td></tr><tr><td>Kab use karo</td><td>Key se value, order maayne na rakhe</td><td>Pairs put order mein print karoge</td><td>Keys A se Z padhoge</td><td>Naye code mein lagbhag kabhi nahi</td><td>Threads share karein, baad mein</td></tr><tr><td>Speed ya memory</td><td>Expected constant get</td><td>Thoda zyada, links ke liye</td><td>Size ka log</td><td>Constant, aur lock</td><td>Concurrent gets ke liye</td></tr><tr><td>Common pitfall</td><td>Print karke order stable maan lena</td><td>Jab order na padho tab use karna</td><td>Key jo sort na ho</td><td>Null key, jo yeh mana kare</td><td>Threads se pehle use karna</td></tr></tbody></table>
-<p>Kaun sa chunoon? Lookup ke liye <code>HashMap</code>. Jab print order put order ho, <code>LinkedHashMap</code>. Jab keys sorted hon, <code>TreeMap</code>. <code>Hashtable</code> aur <code>ConcurrentHashMap</code> tab tak chhodo jab tak asli lock ya asli threads na hon. Ek desk thread <code>HashMap</code> use karti hai.</p>
+<h3 id="hi-1-safe-reads-aur-updates"><a href="#hi-1-safe-reads-aur-updates">1. Safe Reads aur Updates</a></h3>
+<p>Missing key par <code>get(&quot;ORD-999&quot;)</code> <code>null</code> deta hai. Agar aap us <code>null</code> ko primitive <code>int</code> mein unbox karoge, to <code>NullPointerException</code> aa jayega. Isliye <code>getOrDefault</code> ya <code>containsKey</code> use karo:</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Map&lt;String, Integer&gt; retries = new HashMap&lt;&gt;();
+retries.put(&quot;ORD-101&quot;, 1);
+retries.put(&quot;ORD-101&quot;, 2); // 1 ko 2 se replace karta hai; size() 1 rehta hai
+
+int count = retries.getOrDefault(&quot;ORD-999&quot;, 0); // safe: 0 lautaata hai
+boolean exists = retries.containsKey(&quot;ORD-999&quot;); // missing vs stored null alag karta hai</code></pre></figure>
+<h3 id="hi-2-hashmap-andar-se-kaise-kaam-karta-hai"><a href="#hi-2-hashmap-andar-se-kaise-kaam-karta-hai">2. <code>HashMap</code> Andar Se Kaise Kaam Karta Hai</a></h3>
+<ul><li><strong>Buckets:</strong> Andar <code>HashMap</code> buckets ka ek array rakhta hai. <code>key.hashCode()</code> decide karta hai ki entry kis bucket index mein jayegi.</li><li><strong>Collisions aur Trees:</strong> Agar do alag keys ek hi bucket mein aa jayein (ise <strong>collision</strong> kehte hain), to <code>HashMap</code> unhein list mein rakhta hai aur <code>equals()</code> se sahi key chunta hai. Java 8+ mein agar ek bucket mein 8 se zyada entries ho jayein (aur capacity &gt;= 64 ho), to woh chain <strong>balanced red-black tree</strong> ban jaati hai taaki lookup O(n) se O(log n) rahe.</li><li><strong>Load Factor (<code>0.75</code>):</strong> Jab <code>size()</code> capacity ke <code>75%</code> se upar jaata hai, <code>HashMap</code> bucket array ko double karta hai aur saari keys ko <strong>rehash</strong> karta hai.</li><li><strong>Key Immutability:</strong> <code>put</code> ke baad key ke fields kabhi mat badlo—<code>hashCode()</code> badalne par key galat bucket mein kho jaati hai.</li></ul>
+<h3 id="hi-3-sahi-map-kaise-chunein"><a href="#hi-3-sahi-map-kaise-chunein">3. Sahi <code>Map</code> Kaise Chunein</a></h3>
+<table><thead><tr><th></th><th>HashMap</th><th>LinkedHashMap</th><th>TreeMap</th><th>ConcurrentHashMap</th></tr></thead><tbody><tr><td>Kya hai</td><td>Hash table</td><td>Hash table + doubly-linked list</td><td>Red-black tree (sorted)</td><td>Thread-safe hash table</td></tr><tr><td>Order</td><td>Fixed nahi</td><td>Insertion order</td><td>Key se sorted (<code>Comparable</code>/<code>Comparator</code>)</td><td>Fixed nahi</td></tr><tr><td>Null keys</td><td>1 <code>null</code> key allowed</td><td>1 <code>null</code> key allowed</td><td><code>null</code> keys mana</td><td><code>null</code> keys &amp; values mana</td></tr><tr><td>Lookup</td><td>O(1) average</td><td>O(1) average</td><td>O(log n)</td><td>O(1) average</td></tr><tr><td>Common pitfall</td><td>Iteration order pe bharosa</td><td>Links ke liye extra memory</td><td>Unsortable key type</td><td>Iski jagah <code>Hashtable</code> lena</td></tr></tbody></table>
+<p>Kaun sa chunein? Default mein <code>HashMap</code>, insertion order chahiye (jaise LRU cache) to <code>LinkedHashMap</code>, sorted keys ya range queries ke liye <code>TreeMap</code>, aur multi-threaded access ke liye <code>ConcurrentHashMap</code> use karo.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehle <code>HashMap</code> mein Meera ke marks update karke dekhte hain. Chaar output lines guess karein (map khud print nahi kiya gaya hai).</p>
-<figure class="code"><figcaption><span>MarkBook.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<p>Pehle <code>HashMap</code> mein order status update karna aur missing key ko safely read karna dekho.</p>
+<figure class="code"><figcaption><span>OrderCache.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
 
-<span class="tok-k">public</span> <span class="tok-k">class</span> MarkBook {
+<span class="tok-k">public</span> <span class="tok-k">class</span> OrderCache {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the second put of Meera replaces 86</span>
-        HashMap&lt;String, Integer&gt; marks = <span class="tok-k">new</span> HashMap&lt;String, Integer&gt;();
-        marks.put(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">86</span>);
-        marks.put(<span class="tok-s">&quot;Rahul&quot;</span>, <span class="tok-n">71</span>);
-        marks.put(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">90</span>);
-        System.out.println(marks.get(<span class="tok-s">&quot;Meera&quot;</span>));
-        System.out.println(marks.size());
-        System.out.println(marks.containsKey(<span class="tok-s">&quot;Aman&quot;</span>));
-        System.out.println(marks.getOrDefault(<span class="tok-s">&quot;Aman&quot;</span>, <span class="tok-n">0</span>));
+        Map&lt;String, String&gt; statusMap = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        statusMap.put(<span class="tok-s">&quot;ORD-101&quot;</span>, <span class="tok-s">&quot;CREATED&quot;</span>);
+        statusMap.put(<span class="tok-s">&quot;ORD-102&quot;</span>, <span class="tok-s">&quot;PAID&quot;</span>);
+        statusMap.put(<span class="tok-s">&quot;ORD-101&quot;</span>, <span class="tok-s">&quot;SHIPPED&quot;</span>); <span class="tok-c">// CREATED ko overwrite karta hai</span>
+
+        System.out.println(statusMap.get(<span class="tok-s">&quot;ORD-101&quot;</span>));
+        System.out.println(statusMap.size());
+        System.out.println(statusMap.getOrDefault(<span class="tok-s">&quot;ORD-999&quot;</span>, <span class="tok-s">&quot;NOT_FOUND&quot;</span>));
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>90
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SHIPPED
 2
-false
-0</code></pre></figure>
-<p>Meera ki pehli value <code>86</code> hai, aur teesra <code>put</code> usi <code>&quot;Meera&quot;</code> key par <code>86</code> ko <code>90</code> se badal deta hai, isliye <code>size()</code> <code>2</code> hi rehta hai (Meera aur Rahul ke liye). Kyunki <code>&quot;Aman&quot;</code> kabhi put nahi hua, <code>containsKey(&quot;Aman&quot;)</code> <code>false</code> deta hai aur <code>getOrDefault(&quot;Aman&quot;, 0)</code> safe tareeke se <code>0</code> return karta hai. Seedha <code>get(&quot;Aman&quot;)</code> call karne par <code>null</code> milta, jise <code>int</code> mein unbox karne par <code>NullPointerException</code> aata—isliye jab missing key ke liye default number chahiye ho toh <code>getOrDefault</code> sahi tareeka hai.</p>
-<p>Agla example <code>LinkedHashMap</code> ka hai, jo insertion order banaye rakhta hai. Output line guess karein.</p>
-<figure class="code"><figcaption><span>FeeOrder.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.LinkedHashMap;
+NOT_FOUND</code></pre></figure>
+<ul><li><code>&quot;ORD-101&quot;</code> usi key par update hua, isliye <code>size()</code> <code>2</code> hi raha.</li></ul>
+<p>Ab <code>LinkedHashMap</code> (insertion order) aur <code>TreeMap</code> (sorted keys) ka farak dekho.</p>
+<figure class="code"><figcaption><span>MapOrder.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.LinkedHashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">import</span> java.util.TreeMap;
 
-<span class="tok-k">public</span> <span class="tok-k">class</span> FeeOrder {
+<span class="tok-k">public</span> <span class="tok-k">class</span> MapOrder {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// iteration follows the first put of each key</span>
-        LinkedHashMap&lt;String, Integer&gt; fee = <span class="tok-k">new</span> LinkedHashMap&lt;String, Integer&gt;();
-        fee.put(<span class="tok-s">&quot;bus&quot;</span>, <span class="tok-n">2000</span>);
-        fee.put(<span class="tok-s">&quot;lab&quot;</span>, <span class="tok-n">500</span>);
-        System.out.println(fee);
+        <span class="tok-c">// LinkedHashMap keeps insertion order; TreeMap sorts by key</span>
+        Map&lt;String, Integer&gt; ordered = <span class="tok-k">new</span> LinkedHashMap&lt;&gt;();
+        ordered.put(<span class="tok-s">&quot;lab&quot;</span>, <span class="tok-n">500</span>);
+        ordered.put(<span class="tok-s">&quot;bus&quot;</span>, <span class="tok-n">2000</span>);
+        System.out.println(ordered);
+
+        Map&lt;String, Integer&gt; sorted = <span class="tok-k">new</span> TreeMap&lt;&gt;(ordered);
+        System.out.println(sorted);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{bus=2000, lab=500}</code></pre></figure>
-<p>Kyunki <code>&quot;bus&quot;</code> pehle put hua tha, isliye woh pehle print hota hai. <code>HashMap</code> inhe kisi bhi order mein print kar sakta tha, isliye predictable output line ke liye yeh program <code>LinkedHashMap</code> use karta hai.</p>
-<p>Iske ulta, <code>TreeMap</code> keys ko sort karke rakhta hai, bhale hi <code>&quot;lab&quot;</code> pehle put kiya gaya ho. Output line guess karein.</p>
-<figure class="code"><figcaption><span>FeeSort.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.TreeMap;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> FeeSort {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// keys print in sort order, not put order</span>
-        TreeMap&lt;String, Integer&gt; fee = <span class="tok-k">new</span> TreeMap&lt;String, Integer&gt;();
-        fee.put(<span class="tok-s">&quot;lab&quot;</span>, <span class="tok-n">500</span>);
-        fee.put(<span class="tok-s">&quot;bus&quot;</span>, <span class="tok-n">2000</span>);
-        System.out.println(fee);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{bus=2000, lab=500}</code></pre></figure>
-<p><code>&quot;bus&quot;</code> alphabetically <code>&quot;lab&quot;</code> se pehle aata hai, chahe put order kuch bhi ho. <code>String</code> keys pehle se compare karna jaanti hain, jabki bina comparison rule wali custom key class ko <code>TreeMap</code> mein nahi rakha ja sakta.</p>
-<p>Aakhir mein purani <code>Hashtable</code> ka ek example dekhein. Output line guess karein.</p>
-<figure class="code"><figcaption><span>OldTable.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Hashtable;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> OldTable {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one thread does not need the lock; get still works</span>
-        Hashtable&lt;String, Integer&gt; fee = <span class="tok-k">new</span> Hashtable&lt;String, Integer&gt;();
-        fee.put(<span class="tok-s">&quot;bus&quot;</span>, <span class="tok-n">2000</span>);
-        System.out.println(fee.get(<span class="tok-s">&quot;bus&quot;</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2000</code></pre></figure>
-<p><code>get(&quot;bus&quot;)</code> <code>2000</code> deta hai aur iske methods <code>HashMap</code> jaise hi dikhte hain, bas farak yeh hai ki <code>Hashtable</code> har call par lock lagata hai aur <code>null</code> key mana karta hai (<code>fee.put(null, 1)</code> exception throw karega). Single thread par us lock ka koi fayda nahi hota, isliye naye single-threaded code mein hamesha <code>HashMap</code> use karein.</p>
-<p>Khud try karo: <code>&quot;Meera&quot;</code> <code>86</code> put karein, phir <code>&quot;Meera&quot;</code> <code>91</code>, aur <code>&quot;Rahul&quot;</code> kabhi put na karein. <code>get(&quot;Meera&quot;)</code>, <code>size()</code>, aur <code>getOrDefault(&quot;Rahul&quot;, 0)</code> kya return karenge?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>get(&quot;Meera&quot;)</code> <code>91</code> return karega kyunki doosre <code>put</code> ne <code>86</code> ko replace kar diya. <code>size()</code> <code>1</code> hoga kyunki sirf ek key hai, aur <code>getOrDefault(&quot;Rahul&quot;, 0)</code> <code>0</code> return karega kyunki <code>&quot;Rahul&quot;</code> maujood nahi hai (<code>get(&quot;Rahul&quot;)</code> <code>null</code> deta).</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{lab=500, bus=2000}
+{bus=2000, lab=500}</code></pre></figure>
+<ul><li><code>LinkedHashMap</code> ne <code>{lab=500, bus=2000}</code> insertion order mein rakha, jabki <code>TreeMap</code> ne keys ko alphabetically sort kar diya (<code>bus</code>, phir <code>lab</code>).</li></ul>
+<h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
+<p>Agar aap <code>statusMap.put(&quot;ORD-103&quot;, null)</code> karo aur phir <code>statusMap.get(&quot;ORD-103&quot;)</code> dekho, to kaise pata chalega ki <code>&quot;ORD-103&quot;</code> map mein hai ya missing hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>statusMap.containsKey(&quot;ORD-103&quot;)</code> use karo. Jab <code>&quot;ORD-103&quot;</code> <code>null</code> value ke saath store hota hai tab yeh <code>true</code> deta hai, aur key na hone par <code>false</code>—jabki <code>get(&quot;ORD-103&quot;)</code> dono cases mein <code>null</code> deta hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li><code>HashMap</code> print karke insertion order ki ummeed karna.</li><li>Yeh samajhna ki same key par doosra <code>put</code> nayi row jodta hai—woh purani value ko replace karta hai.</li><li>Gayab key ke <code>get</code> ko seedha <code>int</code> mein unbox karna, jabki <code>containsKey</code> ya <code>getOrDefault</code> use karna chahiye.</li><li><code>put</code> karne ke baad key object ko badalna, jisse woh galat hash bucket mein phans jata hai.</li><li>Sirf naam safe lagne ki wajah se <code>Hashtable</code> chunna—single thread par iska lock time kharab karta hai, aur multi-threaded code ke liye <code>ConcurrentHashMap</code> behtar hai.</li><li>Bina comparison rule wali key type ko <code>TreeMap</code> mein daalna.</li></ul>
+<ul><li><strong>Missing key ka <code>get()</code> unbox karna:</strong> <code>null</code> <code>Integer</code> ko primitive <code>int</code> mein rakhne par <code>NullPointerException</code> aata hai. <code>getOrDefault</code> use karo.</li><li><strong><code>HashMap</code> se fixed order ki ummeed:</strong> <code>HashMap</code> ka iteration order guaranteed nahi hai; order chahiye to <code>LinkedHashMap</code> ya <code>TreeMap</code> lo.</li><li><strong><code>put</code> ke baad key mutate karna:</strong> <code>hashCode()</code>/<code>equals()</code> wale fields badalne se key lookup mein nahi milti.</li><li><strong><code>Hashtable</code> use karna:</strong> Yeh har call par poora map lock karta hai. Single thread mein <code>HashMap</code> aur multi-thread mein <code>ConcurrentHashMap</code> use karo.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Key se value:</strong> <code>put</code> entry store karta hai, same key purani value replace karti hai, aur <code>size()</code> unique keys ginta hai.</li><li><strong>HashMap:</strong> <code>hashCode</code> se bucket chunta hai, collision par <code>equals</code> se alag karta hai, <code>0.75</code> load factor par resize hota hai, aur lambi chain ko balanced tree bana deta hai.</li><li><strong>Order:</strong> <code>LinkedHashMap</code> insertion order rakhta hai, <code>TreeMap</code> sorted keys rakhta hai, aur <code>HashMap</code> kisi order ki guarantee nahi deta.</li><li><strong>Gayab keys:</strong> <code>getOrDefault</code> <code>null</code> unbox karne se bachata hai, jabki <code>containsKey</code> gayab key aur stored <code>null</code> mein farak batata hai.</li><li><strong>Purane vs. concurrent maps:</strong> <code>Hashtable</code> har method par lock lagata hai aur <code>null</code> mana karta hai; <code>ConcurrentHashMap</code> multi-threaded sharing ke liye bana hai.</li></ul>
-<p>Aage <code>Collections</code> class pehle se bani <code>List</code> ko sort, reverse, aur search karne ke static helpers deti hai.</p>
+<ul><li><code>Map&lt;K, V&gt;</code> unique keys ko values se map karta hai; existing key par <code>put</code> purani value overwrite karta hai.</li><li><code>HashMap</code> <code>hashCode()</code> se bucket chunta hai, <code>equals()</code> se collision solve karta hai, aur Java 8+ mein 8 se lambi chain ko tree bana deta hai.</li><li>Default load factor <code>0.75</code> hai (75% bharne par array double aur rehash hota hai).</li><li>Insertion order ke liye <code>LinkedHashMap</code>, sorted keys ke liye <code>TreeMap</code>, aur concurrency ke liye <code>ConcurrentHashMap</code> chuno.</li><li><code>put</code> ke baad key ko immutable rakho taaki uska <code>hashCode()</code> galat bucket mein na chala jaaye.</li></ul>
+<p>Aage <code>Collections</code> chapter aapko lists aur collections par <code>sort</code>, <code>reverse</code>, aur <code>unmodifiableList</code> jaise utility methods dikhayega.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li>Aap <code>&quot;Meera&quot;</code> <code>86</code>, <code>&quot;Rahul&quot;</code> <code>71</code>, aur phir <code>&quot;Meera&quot;</code> <code>90</code> put karte hain. <code>get(&quot;Meera&quot;)</code> aur <code>size()</code> kya return karenge?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>get(&quot;Meera&quot;)</code> <code>90</code> return karega kyunki teesre <code>put</code> ne <code>&quot;Meera&quot;</code> key ki purani value <code>86</code> ko overwrite kar diya. <code>size()</code> <code>2</code> hoga (<code>&quot;Meera&quot;</code> aur <code>&quot;Rahul&quot;</code> ke liye). Pairs ki list ke ulta, map har key ke liye sirf ek value rakhta hai.</p></div></details>
-<ol start="2"><li>Ek <code>TreeMap</code> mein pehle <code>&quot;lab&quot;</code> aur phir <code>&quot;bus&quot;</code> put hota hai. Keys ka printed order kya hoga, aur yeh put order se alag kyun hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>&quot;bus&quot;</code> <code>&quot;lab&quot;</code> se pehle print hoga (<code>{bus=2000, lab=500}</code> agar wahi amounts hon) kyunki <code>TreeMap</code> keys ko unke sorted natural order mein rakhta hai, aur dictionary order mein <code>&quot;bus&quot;</code> <code>&quot;lab&quot;</code> se pehle aata hai. <code>LinkedHashMap</code> <code>&quot;lab&quot;</code> ko pehle print karta, jabki <code>HashMap</code> kisi bhi order ki guarantee nahi deta.</p></div></details>
+<ol><li>Aap <code>HashMap</code> mein <code>&quot;api-v1&quot; -&gt; 10</code>, <code>&quot;api-v2&quot; -&gt; 20</code>, aur <code>&quot;api-v1&quot; -&gt; 35</code> daalte ho. <code>get(&quot;api-v1&quot;)</code> aur <code>size()</code> kya return karenge?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>get(&quot;api-v1&quot;)</code> <code>35</code> return karega (teesre <code>put</code> ne <code>10</code> ko replace kar diya), aur <code>size()</code> <code>2</code> hoga (<code>&quot;api-v1&quot;</code> aur <code>&quot;api-v2&quot;</code>).</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Same key do baar put karne par kya hota hai?</summary><div class="qa__a prose"><p>Nayi value purani value ko replace kar deti hai aur <code>size()</code> wahi rehta hai. <code>MarkBook</code> mein <code>&quot;Meera&quot;</code> <code>86</code> aur baad mein <code>&quot;Meera&quot;</code> <code>90</code> put karne par value <code>90</code> ho jaati hai, jabki <code>size()</code> <code>2</code> sirf <code>&quot;Rahul&quot;</code> ke doosri key hone ki wajah se hai. <code>put</code> purani value return bhi karta hai (ya <code>null</code> agar key nayi ho), aur <code>get</code> ko sirf latest value dikhti hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Bucket, collision, aur load factor kya hain?</summary><div class="qa__a prose"><p><code>HashMap</code> buckets ka ek internal array rakhta hai aur har key ke <code>hashCode</code> se uska bucket chunta hai. Jab do alag keys ek hi bucket mein gir jayein toh use collision kehte hain; <code>equals</code> unhe alag karta hai, aur modern Java mein lambi collision chain balanced tree mein badal jaati hai taaki lookup tez rahe. Default <code>0.75</code> load factor ka matlab hai ki jab <code>size()</code> capacity ke lagbhag teen-chauthai se upar jata hai, toh map bada array banakar keys ko rehash karta hai—yeh resize kam hota hai isliye aam <code>put</code> tez rehta hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>HashMap print karke entries verify kyun nahi karni chahiye?</summary><div class="qa__a prose"><p>Iteration order <code>HashMap</code> ke contract ka hissa nahi hai, isliye alag runs ya alag JDK versions <code>&quot;bus&quot;</code> ko <code>&quot;lab&quot;</code> se pehle ya baad mein print kar sakte hain. Koi bhi test jo fixed <code>HashMap</code> print line expect kare woh bharose layak nahi hota. Insertion order ke liye <code>LinkedHashMap</code> use karein, sorted keys ke liye <code>TreeMap</code>, ya <code>HashMap</code> par <code>get</code> aur <code>containsKey</code> print karein.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Hashtable HashMap se kaise alag hai?</summary><div class="qa__a prose"><p><code>Hashtable</code> har method call ko synchronize karta hai aur <code>null</code> keys tatha <code>null</code> values dono ko mana karta hai, jabki <code>HashMap</code> unsynchronized hai aur <code>null</code> values tatha ek <code>null</code> key allow karta hai. Single thread par locking bekar overhead badhati hai, isliye <code>OldTable</code> sirf comparison ke liye hai—naye single-threaded code mein <code>HashMap</code> aur multi-threaded code mein <code>ConcurrentHashMap</code> use karein.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Missing key par get call karna khatarnak kyun ho sakta hai?</summary><div class="qa__a prose"><p><code>get</code> tab bhi <code>null</code> return karta hai jab key kabhi put na hui ho aur tab bhi jab stored value <code>null</code> ho, aur us <code>null</code> ko primitive <code>int</code> mein unbox karne par <code>NullPointerException</code> aata hai. Jab missing key ke liye default number chahiye ho toh <code>getOrDefault(&quot;Aman&quot;, 0)</code> use karein, aur jab missing key aur stored <code>null</code> mein farak karna ho toh <code>containsKey</code> use karein.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>Java 8+ mein HashMap internally kaise kaam karta hai?</summary><div class="qa__a prose"><p><code>HashMap</code> entries ko buckets ke ek array mein rakhta hai. <code>key.hashCode()</code> se bucket index nikalta hai. Agar ek hi bucket mein multiple keys collide hon, to <code>HashMap</code> <code>equals()</code> se exact key match karta hai. Jab ek bucket ki chain 8 entries se badi ho jaaye (aur array capacity kam se kam 64 ho), to lookup O(n) ki jagah O(log n) rakhne ke liye woh chain balanced red-black tree mein convert ho jaati hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Default load factor 0.75 kyun hota hai, aur cross hone par kya hota hai?</summary><div class="qa__a prose"><p><code>0.75</code> memory usage aur hash collisions ke beech sahi balance rakhta hai. Jab <code>size &gt; capacity * 0.75</code> hota hai, <code>HashMap</code> bucket array ka size double karta hai aur saari existing entries ko naye buckets mein rehash karta hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Map keys ko equals() aur hashCode() contract kyun follow karna zaroori hai?</summary><div class="qa__a prose"><p><code>HashMap</code> pehle <code>hashCode()</code> se bucket dhoondhta hai aur phir <code>equals()</code> se us bucket ke andar sahi key match karta hai. Agar do equal objects ke hash codes alag hon, to <code>get()</code> galat bucket check karega aur <code>null</code> dega.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Hashtable ki jagah ConcurrentHashMap kab aur kyun use karein?</summary><div class="qa__a prose"><p>Multi-threaded code mein hamesha <code>ConcurrentHashMap</code> use karein. <code>Hashtable</code> har call par poora map lock kar deta hai aur <code>null</code> allow nahi karta, jabki <code>ConcurrentHashMap</code> bucket-level locking (CAS + per-bin <code>synchronized</code>) se bahut zyada throughput deta hai.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../sets/"><span>Pichla</span><strong>Sets</strong></a><a class="pager__next" href="../collections-class/"><span>Agla</span><strong>Collections class</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 31 of 68</p>
-      <p class="lede">A map goes from a key to a value, and a second put on the same key replaces the old value.</p>
+      <p class="lede">A map stores key-value pairs for O(1) lookup, where putting an existing key replaces its value.</p>
       <ul class="meta">
-        <li>9 min read</li>
+        <li>4 min read</li>
         <li><a class="tag" href="../../../search/?tag=hashmap">hashmap</a> <a class="tag" href="../../../search/?tag=treemap">treemap</a> <a class="tag" href="../../../search/?tag=buckets">buckets</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-key-and-the-value">The key and the value</a></li><li><a href="#en-buckets-load-and-trees">Buckets, load, and trees</a></li><li><a href="#en-which-map">Which map</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-1-safe-reads-and-updates">1. Safe Reads &amp; Updates</a></li><li><a href="#en-2-how-hashmap-works-under-the-hood">2. How <code>HashMap</code> Works Under the Hood</a></li><li><a href="#en-3-choosing-the-right-map">3. Choosing the Right <code>Map</code></a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Searching a list of <code>&quot;Meera 86&quot;</code> pairs means walking through every entry until you find Meera. A map looks up <code>get(&quot;Meera&quot;)</code> directly by key, and calling <code>put(&quot;Meera&quot;, 90)</code> replaces <code>86</code> with <code>90</code> instead of adding a duplicate row. In interviews, you will be asked how buckets work (slots in an internal array picked by the key's hash), what a collision is (two different keys landing in the same bucket), why the default load factor is <code>0.75</code> (how full the map gets before resizing), and which map implementation preserves order. Where you'll see this in a real job: a fee table mapping a fee code to an amount, where entering the same code again must update the amount rather than create a duplicate.</p>
+<p>Scanning a <code>List</code> to find <code>&quot;ORD-102&quot;</code> takes O(n) time. A <code>Map</code> jumps straight to the value by key in O(1) average time, and updating <code>&quot;ORD-102&quot;</code> overwrites the old value instead of creating duplicates.</p>
+<p>Where you'll see this in a real job: caching user sessions (<code>userId -&gt; Session</code>), storing per-endpoint rate limits, or mapping status codes to handlers.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>A map stores key-value pairs, where <code>get(key)</code> returns the associated value or <code>null</code> if the key is missing. Calling <code>put</code> with a key that already exists does not add a second entry; it replaces the old value.</p>
-<p>Tiny example: if you put <code>86</code> for Meera and then put <code>90</code> for Meera, <code>get(&quot;Meera&quot;)</code> returns <code>90</code> and <code>size()</code> stays <code>1</code>. Adding Rahul brings <code>size()</code> to <code>2</code>.</p>
+<p>A <strong><code>Map&lt;K, V&gt;</code></strong> stores unique keys mapped to values.</p>
+<ul><li><code>put(key, value)</code> inserts a pair—or <strong>replaces</strong> the old value if <code>key</code> already exists.</li><li><code>get(key)</code> returns the value in O(1) average time, or <code>null</code> if missing.</li><li><code>size()</code> counts <strong>unique keys</strong>, not total <code>put</code> calls.</li></ul>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-the-key-and-the-value"><a href="#en-the-key-and-the-value">The key and the value</a></h3>
-<p><code>HashMap&lt;String, Integer&gt;</code> holds <code>String</code> keys and <code>Integer</code> values, as shown in the angle brackets. Calling <code>put(&quot;Meera&quot;, 86)</code> automatically boxes the primitive <code>86</code> into an <code>Integer</code> object, and <code>get</code> returns that <code>Integer</code>. After replacing Meera's score, <code>get(&quot;Meera&quot;)</code> prints <code>90</code>. Use <code>containsKey</code> to check whether a key exists, and <code>getOrDefault(&quot;Aman&quot;, 0)</code> to safely return <code>0</code> when Aman is absent instead of unboxing a <code>null</code> into an <code>int</code> (which throws a <code>NullPointerException</code>). Note that <code>size()</code> counts distinct keys, not how many times <code>put</code> was called.</p>
-<p>Map keys follow the same contract as <code>HashSet</code> elements: <code>equals</code> and <code>hashCode</code> must agree. The map locates the bucket using <code>hashCode</code> and then compares keys with <code>equals</code>, so you must never mutate a key's fields after inserting it. Values can change freely by calling <code>put</code> again on the same key. While <code>HashMap</code> allows <code>null</code> values, both a missing key and a stored <code>null</code> make <code>get</code> return <code>null</code>; <code>containsKey</code> distinguishes the two, though none of the examples here store <code>null</code>.</p>
-<h3 id="en-buckets-load-and-trees"><a href="#en-buckets-load-and-trees">Buckets, load, and trees</a></h3>
-<p>Internally, <code>HashMap</code> maintains an array of buckets, and each key's <code>hashCode</code> determines which bucket it lands in. When two different keys land in the same bucket, that is a collision, and the bucket holds both entries so <code>get</code> can pick the right one using <code>equals</code>. In modern Java, if a single bucket's chain grows too long, it converts into a balanced tree so lookups do not degrade into scanning every colliding key. You never interact with that tree directly—you simply observe that <code>get</code> stays fast and accurate.</p>
-<p>The default load factor is <code>0.75</code>. Once <code>size()</code> crosses roughly three-quarters of the bucket array's capacity, the map allocates a larger array and rehashes all existing keys into their new buckets, much like <code>ArrayList</code> grows its backing array. Because resizing happens rarely, a typical <code>put</code> remains fast. The <code>0.75</code> threshold is the library's built-in balance between wasting memory on empty buckets and letting chains grow too long. You do not configure it here, but knowing <code>0.75</code> is a standard interview question.</p>
-<h3 id="en-which-map"><a href="#en-which-map">Which map</a></h3>
-<p><code>HashMap</code> makes no guarantee about iteration order, so never print an entire <code>HashMap</code> in a test expecting a fixed line. <code>LinkedHashMap</code> iterates in insertion order, and <code>TreeMap</code> iterates in sorted key order. <code>Hashtable</code> is an older map that synchronizes every method call—adding lock overhead you do not need on a single thread—and rejects both <code>null</code> keys and <code>null</code> values. <code>ConcurrentHashMap</code> is the modern map built for multiple threads, which a later chapter covers; it is included in the table so you do not reach for <code>Hashtable</code> out of habit.</p>
-<table><thead><tr><th></th><th>HashMap</th><th>LinkedHashMap</th><th>TreeMap</th><th>Hashtable</th><th>ConcurrentHashMap</th></tr></thead><tbody><tr><td>What it is</td><td>Hash table</td><td>Hash table plus insertion order</td><td>Sorted keys</td><td>Old locked map</td><td>Map for concurrent use</td></tr><tr><td>Syntax</td><td><code>new HashMap&lt;String, Integer&gt;()</code></td><td><code>new LinkedHashMap&lt;String, Integer&gt;()</code></td><td><code>new TreeMap&lt;String, Integer&gt;()</code></td><td><code>new Hashtable&lt;String, Integer&gt;()</code></td><td>later, with threads</td></tr><tr><td>When to use</td><td>Key to value, order irrelevant</td><td>You will print pairs in put order</td><td>You will read keys A to Z</td><td>Almost never in new code</td><td>Shared by threads, later</td></tr><tr><td>Performance or memory</td><td>Expected constant get</td><td>A bit more, for the links</td><td>Log of the size</td><td>Constant, plus the lock</td><td>Built for concurrent gets</td></tr><tr><td>Common pitfall</td><td>Printing it as if order were stable</td><td>Using it when you never read order</td><td>A key that cannot be sorted</td><td>Null key, which it rejects</td><td>Using it before you have threads</td></tr></tbody></table>
-<p>Which one should you pick? <code>HashMap</code> for a lookup. <code>LinkedHashMap</code> when the print order is the put order. <code>TreeMap</code> when the keys must be sorted. Leave <code>Hashtable</code> and <code>ConcurrentHashMap</code> until you have a real lock or real threads. One desk thread uses <code>HashMap</code>.</p>
+<h3 id="en-1-safe-reads-and-updates"><a href="#en-1-safe-reads-and-updates">1. Safe Reads &amp; Updates</a></h3>
+<p>Calling <code>get(&quot;missing&quot;)</code> returns <code>null</code>. If you unbox that <code>null</code> into a primitive <code>int</code>, Java throws a <code>NullPointerException</code>. Use <code>getOrDefault</code> or <code>containsKey</code>:</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Map&lt;String, Integer&gt; retries = new HashMap&lt;&gt;();
+retries.put(&quot;ORD-101&quot;, 1);
+retries.put(&quot;ORD-101&quot;, 2); // replaces 1 with 2; size() stays 1
+
+int count = retries.getOrDefault(&quot;ORD-999&quot;, 0); // safe: returns 0
+boolean exists = retries.containsKey(&quot;ORD-999&quot;); // distinguishes missing vs stored null</code></pre></figure>
+<h3 id="en-2-how-hashmap-works-under-the-hood"><a href="#en-2-how-hashmap-works-under-the-hood">2. How <code>HashMap</code> Works Under the Hood</a></h3>
+<ul><li><strong>Buckets:</strong> Internally, <code>HashMap</code> keeps an array of buckets. <code>key.hashCode()</code> picks which bucket index to look in.</li><li><strong>Collisions &amp; Trees:</strong> If two different keys land in the same bucket (a <strong>collision</strong>), <code>HashMap</code> stores them in a linked list and uses <code>equals()</code> to find the exact key. In Java 8+, if a bucket's chain grows past 8 entries (and capacity &gt;= 64), it converts into a <strong>balanced red-black tree</strong> so worst-case lookup drops from O(n) to O(log n).</li><li><strong>Load Factor (<code>0.75</code>):</strong> When <code>size()</code> crosses <code>75%</code> of capacity, <code>HashMap</code> doubles the bucket array and <strong>rehashes</strong> all keys.</li><li><strong>Key Immutability:</strong> Never mutate a key's fields after <code>put</code>—changing its <code>hashCode()</code> strands it in the wrong bucket.</li></ul>
+<h3 id="en-3-choosing-the-right-map"><a href="#en-3-choosing-the-right-map">3. Choosing the Right <code>Map</code></a></h3>
+<table><thead><tr><th></th><th>HashMap</th><th>LinkedHashMap</th><th>TreeMap</th><th>ConcurrentHashMap</th></tr></thead><tbody><tr><td>What it is</td><td>Hash table</td><td>Hash table + doubly-linked list</td><td>Red-black tree (sorted)</td><td>Thread-safe hash table</td></tr><tr><td>Order</td><td>Unpredictable</td><td>Insertion order</td><td>Sorted by key (<code>Comparable</code>/<code>Comparator</code>)</td><td>Unpredictable</td></tr><tr><td>Null keys</td><td>Allows 1 <code>null</code> key</td><td>Allows 1 <code>null</code> key</td><td>Rejects <code>null</code> keys</td><td>Rejects <code>null</code> keys &amp; values</td></tr><tr><td>Lookup</td><td>O(1) average</td><td>O(1) average</td><td>O(log n)</td><td>O(1) average</td></tr><tr><td>Common pitfall</td><td>Relying on iteration order</td><td>Extra memory for links</td><td>Unsortable key type</td><td>Using <code>Hashtable</code> instead</td></tr></tbody></table>
+<p>Which one should you pick? Use <code>HashMap</code> by default, <code>LinkedHashMap</code> when insertion order matters (e.g., LRU caches), <code>TreeMap</code> when you need sorted keys or range queries, and <code>ConcurrentHashMap</code> when multiple threads read/write concurrently.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>First, update Meera's marks in a <code>HashMap</code>. Guess the four output lines (the map itself is not printed).</p>
-<figure class="code"><figcaption><span>MarkBook.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<p>First, update an order status in a <code>HashMap</code> and safely read a missing key.</p>
+<figure class="code"><figcaption><span>OrderCache.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
 
-<span class="tok-k">public</span> <span class="tok-k">class</span> MarkBook {
+<span class="tok-k">public</span> <span class="tok-k">class</span> OrderCache {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the second put of Meera replaces 86</span>
-        HashMap&lt;String, Integer&gt; marks = <span class="tok-k">new</span> HashMap&lt;String, Integer&gt;();
-        marks.put(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">86</span>);
-        marks.put(<span class="tok-s">&quot;Rahul&quot;</span>, <span class="tok-n">71</span>);
-        marks.put(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">90</span>);
-        System.out.println(marks.get(<span class="tok-s">&quot;Meera&quot;</span>));
-        System.out.println(marks.size());
-        System.out.println(marks.containsKey(<span class="tok-s">&quot;Aman&quot;</span>));
-        System.out.println(marks.getOrDefault(<span class="tok-s">&quot;Aman&quot;</span>, <span class="tok-n">0</span>));
+        Map&lt;String, String&gt; statusMap = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        statusMap.put(<span class="tok-s">&quot;ORD-101&quot;</span>, <span class="tok-s">&quot;CREATED&quot;</span>);
+        statusMap.put(<span class="tok-s">&quot;ORD-102&quot;</span>, <span class="tok-s">&quot;PAID&quot;</span>);
+        statusMap.put(<span class="tok-s">&quot;ORD-101&quot;</span>, <span class="tok-s">&quot;SHIPPED&quot;</span>); <span class="tok-c">// overwrites CREATED</span>
+
+        System.out.println(statusMap.get(<span class="tok-s">&quot;ORD-101&quot;</span>));
+        System.out.println(statusMap.size());
+        System.out.println(statusMap.getOrDefault(<span class="tok-s">&quot;ORD-999&quot;</span>, <span class="tok-s">&quot;NOT_FOUND&quot;</span>));
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>90
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SHIPPED
 2
-false
-0</code></pre></figure>
-<p>Meera's initial score is <code>86</code>, and the third <code>put</code> uses the same <code>&quot;Meera&quot;</code> key to replace <code>86</code> with <code>90</code>, keeping <code>size()</code> at <code>2</code> (for Meera and Rahul). Since <code>&quot;Aman&quot;</code> was never inserted, <code>containsKey(&quot;Aman&quot;)</code> returns <code>false</code> and <code>getOrDefault(&quot;Aman&quot;, 0)</code> safely returns <code>0</code>. Calling <code>get(&quot;Aman&quot;)</code> directly would return <code>null</code>, which throws a <code>NullPointerException</code> if unboxed into an <code>int</code>—so <code>getOrDefault</code> is the clean fix when a missing key should default to a number.</p>
-<p>Next, <code>LinkedHashMap</code> preserves insertion order. Guess the output line.</p>
-<figure class="code"><figcaption><span>FeeOrder.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.LinkedHashMap;
+NOT_FOUND</code></pre></figure>
+<ul><li><code>&quot;ORD-101&quot;</code> was updated in place, so <code>size()</code> stayed <code>2</code>.</li></ul>
+<p>Next, compare <code>LinkedHashMap</code> (insertion order) and <code>TreeMap</code> (sorted keys).</p>
+<figure class="code"><figcaption><span>MapOrder.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.LinkedHashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">import</span> java.util.TreeMap;
 
-<span class="tok-k">public</span> <span class="tok-k">class</span> FeeOrder {
+<span class="tok-k">public</span> <span class="tok-k">class</span> MapOrder {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// iteration follows the first put of each key</span>
-        LinkedHashMap&lt;String, Integer&gt; fee = <span class="tok-k">new</span> LinkedHashMap&lt;String, Integer&gt;();
-        fee.put(<span class="tok-s">&quot;bus&quot;</span>, <span class="tok-n">2000</span>);
-        fee.put(<span class="tok-s">&quot;lab&quot;</span>, <span class="tok-n">500</span>);
-        System.out.println(fee);
+        <span class="tok-c">// LinkedHashMap keeps insertion order; TreeMap sorts by key</span>
+        Map&lt;String, Integer&gt; ordered = <span class="tok-k">new</span> LinkedHashMap&lt;&gt;();
+        ordered.put(<span class="tok-s">&quot;lab&quot;</span>, <span class="tok-n">500</span>);
+        ordered.put(<span class="tok-s">&quot;bus&quot;</span>, <span class="tok-n">2000</span>);
+        System.out.println(ordered);
+
+        Map&lt;String, Integer&gt; sorted = <span class="tok-k">new</span> TreeMap&lt;&gt;(ordered);
+        System.out.println(sorted);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{bus=2000, lab=500}</code></pre></figure>
-<p>Because <code>&quot;bus&quot;</code> was put first, it prints first. A <code>HashMap</code> could print those two entries in either order, so this program uses <code>LinkedHashMap</code> to guarantee a predictable output line.</p>
-<p>By contrast, <code>TreeMap</code> sorts by key even though <code>&quot;lab&quot;</code> was put first. Guess the output line.</p>
-<figure class="code"><figcaption><span>FeeSort.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.TreeMap;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> FeeSort {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// keys print in sort order, not put order</span>
-        TreeMap&lt;String, Integer&gt; fee = <span class="tok-k">new</span> TreeMap&lt;String, Integer&gt;();
-        fee.put(<span class="tok-s">&quot;lab&quot;</span>, <span class="tok-n">500</span>);
-        fee.put(<span class="tok-s">&quot;bus&quot;</span>, <span class="tok-n">2000</span>);
-        System.out.println(fee);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{bus=2000, lab=500}</code></pre></figure>
-<p><code>&quot;bus&quot;</code> sorts alphabetically before <code>&quot;lab&quot;</code> regardless of insertion order. <code>String</code> keys already know how to compare themselves, whereas a custom key type without a comparison rule cannot go into a <code>TreeMap</code> until you define how to compare it.</p>
-<p>Finally, here is a quick look at the legacy <code>Hashtable</code>. Guess the output line.</p>
-<figure class="code"><figcaption><span>OldTable.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Hashtable;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> OldTable {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one thread does not need the lock; get still works</span>
-        Hashtable&lt;String, Integer&gt; fee = <span class="tok-k">new</span> Hashtable&lt;String, Integer&gt;();
-        fee.put(<span class="tok-s">&quot;bus&quot;</span>, <span class="tok-n">2000</span>);
-        System.out.println(fee.get(<span class="tok-s">&quot;bus&quot;</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2000</code></pre></figure>
-<p><code>get(&quot;bus&quot;)</code> returns <code>2000</code>, and its methods look similar to <code>HashMap</code>, except <code>Hashtable</code> locks every call and rejects <code>null</code> keys (calling <code>fee.put(null, 1)</code> would throw an exception). On a single thread, that lock adds pure overhead, so new single-threaded code should always use <code>HashMap</code>.</p>
-<p>Try it yourself: put <code>&quot;Meera&quot;</code> with <code>86</code>, then <code>&quot;Meera&quot;</code> with <code>91</code>, and never put <code>&quot;Rahul&quot;</code>. What do <code>get(&quot;Meera&quot;)</code>, <code>size()</code>, and <code>getOrDefault(&quot;Rahul&quot;, 0)</code> return?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>get(&quot;Meera&quot;)</code> returns <code>91</code> because the second <code>put</code> replaced <code>86</code>. <code>size()</code> is <code>1</code> because there is only one key, and <code>getOrDefault(&quot;Rahul&quot;, 0)</code> returns <code>0</code> because <code>&quot;Rahul&quot;</code> is absent (<code>get(&quot;Rahul&quot;)</code> would return <code>null</code>).</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{lab=500, bus=2000}
+{bus=2000, lab=500}</code></pre></figure>
+<ul><li><code>LinkedHashMap</code> kept <code>{lab=500, bus=2000}</code> in insertion order, while <code>TreeMap</code> sorted keys alphabetically (<code>bus</code> before <code>lab</code>).</li></ul>
+<h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
+<p>If you call <code>statusMap.put(&quot;ORD-103&quot;, null)</code> and then check <code>statusMap.get(&quot;ORD-103&quot;)</code>, how can you tell whether <code>&quot;ORD-103&quot;</code> is actually in the map or missing?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Use <code>statusMap.containsKey(&quot;ORD-103&quot;)</code>. It returns <code>true</code> when <code>&quot;ORD-103&quot;</code> is stored with a <code>null</code> value, and <code>false</code> when the key is absent—whereas <code>get(&quot;ORD-103&quot;)</code> returns <code>null</code> in both cases.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Printing a <code>HashMap</code> and expecting insertion order.</li><li>Assuming a second <code>put</code> with the same key adds a second entry—it replaces the existing value.</li><li>Unboxing <code>get</code> on a missing key into a primitive <code>int</code> instead of using <code>containsKey</code> or <code>getOrDefault</code>.</li><li>Mutating a key object after <code>put</code>, which strands it in the wrong hash bucket.</li><li>Choosing <code>Hashtable</code> because the name sounds thread-safe—its per-method lock wastes time on a single thread and is superseded by <code>ConcurrentHashMap</code> for multi-threaded code.</li><li>Putting a key type with no comparison rule into a <code>TreeMap</code>.</li></ul>
+<ul><li><strong>Unboxing <code>get(missingKey)</code>:</strong> Assigning a <code>null</code> <code>Integer</code> to a primitive <code>int</code> throws <code>NullPointerException</code>. Use <code>getOrDefault</code>.</li><li><strong>Expecting order from <code>HashMap</code>:</strong> <code>HashMap</code> iteration order is not guaranteed; use <code>LinkedHashMap</code> or <code>TreeMap</code> when order matters.</li><li><strong>Mutating a key after <code>put</code>:</strong> Changing fields used in <code>hashCode()</code>/<code>equals()</code> makes the key unreachable.</li><li><strong>Using <code>Hashtable</code>:</strong> It locks the entire map on every call. Use <code>HashMap</code> for single-threaded code and <code>ConcurrentHashMap</code> for multi-threaded code.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Key to value:</strong> <code>put</code> stores an entry, a repeat key replaces the old value, and <code>size()</code> counts distinct keys.</li><li><strong>HashMap:</strong> Uses <code>hashCode</code> to pick a bucket, <code>equals</code> to resolve collisions, a <code>0.75</code> load factor before resizing, and balanced trees for long collision chains.</li><li><strong>Order:</strong> <code>LinkedHashMap</code> preserves insertion order, <code>TreeMap</code> sorts by key, and <code>HashMap</code> guarantees neither.</li><li><strong>Missing keys:</strong> <code>getOrDefault</code> prevents unboxing <code>null</code>, while <code>containsKey</code> distinguishes a missing key from a stored <code>null</code> value.</li><li><strong>Legacy vs. concurrent:</strong> <code>Hashtable</code> is synchronized on every method and forbids <code>null</code>; <code>ConcurrentHashMap</code> is the modern choice for shared multi-threaded access.</li></ul>
-<p>Next, <code>Collections</code> provides static helpers to sort, reverse, and search an existing <code>List</code>.</p>
+<ul><li><code>Map&lt;K, V&gt;</code> maps unique keys to values; <code>put</code> on an existing key overwrites the old value.</li><li><code>HashMap</code> uses <code>hashCode()</code> to pick a bucket, <code>equals()</code> to resolve collisions, and treeifies chains &gt; 8 in Java 8+.</li><li>Default load factor is <code>0.75</code> (resizes and rehashes when 75% full).</li><li>Pick <code>LinkedHashMap</code> for insertion order, <code>TreeMap</code> for sorted keys, and <code>ConcurrentHashMap</code> for concurrency.</li><li>Keep map keys immutable after insertion so their <code>hashCode()</code> never shifts to a different bucket.</li></ul>
+<p>Next, <code>Collections</code> gives you utility methods (<code>sort</code>, <code>reverse</code>, <code>unmodifiableList</code>) for working with lists and collections.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>You put <code>&quot;Meera&quot;</code> <code>86</code>, <code>&quot;Rahul&quot;</code> <code>71</code>, and then <code>&quot;Meera&quot;</code> <code>90</code>. What do <code>get(&quot;Meera&quot;)</code> and <code>size()</code> return?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>get(&quot;Meera&quot;)</code> returns <code>90</code> because the third <code>put</code> overwrote <code>86</code> for the <code>&quot;Meera&quot;</code> key. <code>size()</code> is <code>2</code> (for <code>&quot;Meera&quot;</code> and <code>&quot;Rahul&quot;</code>). Unlike a list of pairs, a map stores only one value per key.</p></div></details>
-<ol start="2"><li>A <code>TreeMap</code> puts <code>&quot;lab&quot;</code> first and then <code>&quot;bus&quot;</code>. What is the printed order of the keys, and why does it differ from insertion order?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>&quot;bus&quot;</code> prints before <code>&quot;lab&quot;</code> (<code>{bus=2000, lab=500}</code> for those amounts) because <code>TreeMap</code> orders keys by their sorted natural order, and <code>&quot;bus&quot;</code> comes before <code>&quot;lab&quot;</code> alphabetically. <code>LinkedHashMap</code> would print <code>&quot;lab&quot;</code> first, while <code>HashMap</code> guarantees neither order.</p></div></details>
+<ol><li>You insert <code>&quot;api-v1&quot; -&gt; 10</code>, <code>&quot;api-v2&quot; -&gt; 20</code>, and <code>&quot;api-v1&quot; -&gt; 35</code> into a <code>HashMap</code>. What are <code>get(&quot;api-v1&quot;)</code> and <code>size()</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>get(&quot;api-v1&quot;)</code> returns <code>35</code> (the third <code>put</code> overwrote <code>10</code>), and <code>size()</code> is <code>2</code> (<code>&quot;api-v1&quot;</code> and <code>&quot;api-v2&quot;</code>).</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What happens when you put the same key twice?</summary><div class="qa__a prose"><p>The new value replaces the old value and <code>size()</code> stays the same. In <code>MarkBook</code>, putting <code>&quot;Meera&quot;</code> <code>86</code> and later <code>&quot;Meera&quot;</code> <code>90</code> updates the entry to <code>90</code>, while <code>size()</code> is <code>2</code> only because <code>&quot;Rahul&quot;</code> is a second key. <code>put</code> also returns the previous value (or <code>null</code> if none existed), and <code>get</code> sees only the latest value.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What are a bucket, a collision, and the load factor?</summary><div class="qa__a prose"><p><code>HashMap</code> stores entries in an internal array of buckets, picking each key's bucket from its <code>hashCode</code>. A collision occurs when two distinct keys land in the same bucket; <code>equals</code> separates them, and in modern Java a long collision chain converts into a balanced tree to keep lookups fast. The default <code>0.75</code> load factor means <code>HashMap</code> allocates a larger bucket array and rehashes keys once <code>size()</code> exceeds roughly three-quarters of capacity, keeping resizing rare and average <code>put</code> calls fast.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why shouldn't you rely on printing a HashMap to check its entries?</summary><div class="qa__a prose"><p>Iteration order is not part of <code>HashMap</code>'s contract, so different runs or JDK versions can print <code>&quot;bus&quot;</code> before <code>&quot;lab&quot;</code> or vice versa. Any test asserting a fixed <code>HashMap</code> print line is brittle even if it happens to pass once. Use <code>LinkedHashMap</code> for insertion order, <code>TreeMap</code> for sorted key order, or print specific <code>get</code> and <code>containsKey</code> checks on a <code>HashMap</code>.</p></div></details>
-<details class="note qa" id="en-q4"><summary>How is Hashtable different from HashMap?</summary><div class="qa__a prose"><p><code>Hashtable</code> synchronizes every method call and rejects both <code>null</code> keys and <code>null</code> values, whereas <code>HashMap</code> is unsynchronized and permits <code>null</code> values and one <code>null</code> key. Because locking on a single thread adds unnecessary overhead, <code>OldTable</code> is just for comparison—new single-threaded code should use <code>HashMap</code>, and multi-threaded code should use <code>ConcurrentHashMap</code>.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why can calling get on a missing key be dangerous?</summary><div class="qa__a prose"><p><code>get</code> returns <code>null</code> both when a key is missing and when its stored value is <code>null</code>, and unboxing that <code>null</code> into a primitive <code>int</code> throws <code>NullPointerException</code>. Use <code>getOrDefault(&quot;Aman&quot;, 0)</code> when a missing key should fall back to a default number, or <code>containsKey</code> when you need to distinguish a missing key from a stored <code>null</code>.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>How does HashMap work internally in Java 8+?</summary><div class="qa__a prose"><p><code>HashMap</code> stores entries in an array of buckets. <code>key.hashCode()</code> (mixed via a spread function) picks the bucket index. When multiple keys collide in the same bucket, <code>HashMap</code> compares them with <code>equals()</code>. If a bucket's chain exceeds 8 entries (and array capacity is at least 64), it converts into a balanced red-black tree for O(log n) worst-case lookup instead of O(n).</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why is the default load factor 0.75, and what happens when it is exceeded?</summary><div class="qa__a prose"><p><code>0.75</code> balances memory overhead against hash collisions. When <code>size &gt; capacity * 0.75</code>, <code>HashMap</code> doubles the bucket array and rehashes all existing entries into the new buckets.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why must Map keys satisfy the equals() and hashCode() contract?</summary><div class="qa__a prose"><p><code>HashMap</code> uses <code>hashCode()</code> to find the bucket and <code>equals()</code> to match the exact key inside it. If two equal objects have different hash codes, <code>get()</code> checks the wrong bucket and returns <code>null</code>.</p></div></details>
+<details class="note qa" id="en-q4"><summary>When would you use ConcurrentHashMap instead of Hashtable?</summary><div class="qa__a prose"><p>Always in multi-threaded code. <code>Hashtable</code> synchronizes the entire map on every call, creating a bottleneck, and rejects <code>null</code>. <code>ConcurrentHashMap</code> uses fine-grained bucket-level synchronization (CAS + <code>synchronized</code> per bin) for much higher throughput.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../sets/"><span>Previous</span><strong>Sets</strong></a><a class="pager__next" href="../collections-class/"><span>Next</span><strong>Collections class</strong></a></nav>
     </div>
