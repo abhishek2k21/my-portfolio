@@ -9,22 +9,19 @@ template: concept
 
 ## Why it matters
 
-In a classic colon `switch`, a single missing `break` silently falls through into the next case and corrupts results. Arrow switch expressions (`->`) evaluate one arm, never fall through, and return a value directly—while letting the compiler enforce exhaustiveness on `enum`s.
-
-Where you'll see this in a real job: mapping HTTP status categories, fee tiers, or `enum` state transitions cleanly into a single value.
+In a classic colon `switch`, forgetting a single `break` doesn't cause a compile error—instead, execution silently falls straight into the next `case` and overwrites your variable. On top of that, you had to declare a mutable temporary variable *before* the `switch` and assign it inside every branch. Java 14's switch expressions fix both problems: arrow arms (`->`) run one branch and exit immediately, and the `switch` itself evaluates to a value you can assign directly.
 
 ## Definition
 
-A **switch expression** evaluates to a single value using `case X -> ...` arms.
-- **No fall-through:** Each `->` arm runs and exits the `switch` immediately (no `break` needed).
-- **`yield`:** Returns a value from a multi-statement `{ ... }` block arm (never use `return` there).
-- **Exhaustive:** Must cover every value—either via `default` (for `int`/`String`) or by listing every `enum` constant.
+A **switch expression** evaluates a selector and returns a single value using `case X -> ...` arms.
+
+Unlike the old colon `switch` statement, each `->` arm executes only its own right-hand side and exits immediately—there is **no fall-through** and no `break` needed. If a branch needs multiple statements inside `{ ... }`, you hand back the branch's result with `yield` (never `return`). Because a switch expression must produce a value in every scenario, the compiler enforces **exhaustiveness**: every possible input must be handled, either with `default` (for `int` or `String`) or by listing every constant of an `enum`.
 
 ## How it works
 
-### 1. Arrow Syntax, Multiple Labels & `yield`
+### Arrow arms, `yield`, and how `javac` checks completeness
 
-You can combine labels with commas (`case 10, 9 -> "A"`) and assign the `switch` result directly to a variable. When an arm needs a `{ ... }` block, end it with `yield`:
+Let's trace how the compiler handles an arrow switch. First, you can group multiple matching labels on one line with commas (`case 10, 9 -> "A";`). Next, the entire `switch` sits on the right-hand side of `=`, ending with a semicolon `;` after the closing brace.
 
 ```text
 String grade = switch (marks / 10) {
@@ -34,9 +31,9 @@ String grade = switch (marks / 10) {
 };
 ```
 
-Never mix `:` and `->` inside the same `switch`, and remember that integer division (`86 / 10`) truncates to `8`.
+Wait—why does Java have `yield` instead of reusing `return`? Because `return` exits the *enclosing method*, whereas `yield` only hands a value back from the `switch` block so the method keeps running. Also watch out for two rules: never mix `:` and `->` inside the same `switch`, and remember that `86 / 10` is integer division, so `javac` emits an `idiv` instruction that truncates `8.6` to `8` and jumps to `case 8`.
 
-### 2. Exhaustiveness: `int` vs. `enum`
+### Classic `switch` vs. arrow `switch` vs. `yield`
 
 | | Arrow switch (`->`) | Classic switch (`:`) | `yield` block |
 | --- | --- | --- | --- |
@@ -45,7 +42,7 @@ Never mix `:` and `->` inside the same `switch`, and remember that integer divis
 | Fall-through | Never | Yes, if `break` is missing | Never |
 | Common pitfall | Missing `default` on `int` | Forgetting `break` | Using `return` instead of `yield` |
 
-For `enum` switches, omitting `default` when all constants are listed is a best practice: adding a new enum constant later produces a compile error until every switch handles it.
+Here's a huge win with `enum`s: when you list every constant in an `enum` switch, deliberately **leave out `default`**. Why? Because if a teammate adds a new constant like `WED` to `enum Day` six months from now, `javac` will immediately fail the build at every `switch (day)` until you explicitly decide what `WED` should return.
 
 ## Example
 
@@ -108,10 +105,10 @@ It selects `8` (integer division truncates `86 / 10` to `8`) and prints `B`, wit
 
 ## Common mistakes
 
-- **Forgetting `break` in classic `:` switches:** Causes accidental fall-through into the next case.
-- **Mixing `:` and `->`:** Java rejects mixing colon and arrow labels in the same `switch`.
-- **Using `return` instead of `yield`:** `return` exits the enclosing method, not the `switch` expression.
-- **Omitting `default` on `int`/`String` switches:** Switch expressions must be exhaustive; only `enum`s (or `sealed` types) can omit `default` when all cases are listed.
+- Forgetting `break` in a classic `:` switch, which silently falls through into the next case and corrupts the result.
+- Mixing `:` and `->` labels inside the same `switch`, which the compiler rejects immediately.
+- Writing `return` inside a `{ ... }` switch arm instead of `yield`—`return` exits the whole method rather than producing a switch value.
+- Leaving out `default` when switching over `int` or `String` as an expression; only `enum`s and `sealed` types with all cases covered can omit `default`.
 
 ## Summary
 

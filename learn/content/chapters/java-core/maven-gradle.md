@@ -10,28 +10,29 @@ template: concept
 
 ## Why it matters
 
-Ek file par haath se `javac` chalana kaam kar jaata hai, par real services mein Jackson, JUnit, SLF4J, aur Spring jaisi darjanon libraries hoti hain. `.jar` files manually manage karna naye developer ya CI runner par turant toot jaata hai.
+Ek `Main.java` file par haath se `javac` chalana aasaan hai, par asli backend service mein Jackson, JUnit, SLF4J, aur Spring jaisi darjanon libraries lagti hain—aur har library ki apni sub-dependencies hoti hain. Agar aap `.jar` files manually download karke `-cp` flags lagayenge, to naye teammate ke laptop ya CI server par build turant toot jayega.
 
-Asli job mein yeh yahan dikhega: reproducible CI/CD builds (`mvn -B test` ya `gradle test`), Git mein library versions pin karna, aur test dependencies (`junit-jupiter`) ko production artifacts se bahar rakhna.
+Build tools iska seedha hal dete hain: aap Git mein ek chhoti si recipe file (`pom.xml` ya `build.gradle`) commit karte ho, aur koi bhi ek command chalakar bilkul same tareeke se code compile, test, aur package kar sakta hai.
 
 ## Definition
 
 **Build tool** ek committed config file (**Maven** ke liye `pom.xml`, **Gradle** ke liye `build.gradle`) se dependency resolution, compilation, testing, aur packaging automate karta hai.
-- Har library teen-part **coordinate** se pehchani jaati hai: `groupId:artifactId:version` (jaise `com.example:desk:1.0`).
-- Dependencies ek baar local cache mein download hoti hain aur aage ke builds mein reuse hoti hain.
-- Standard layout mein main code `src/main/java` aur tests `src/test/java` mein rehte hain.
+
+Har library ki pehchaan uske teen-part **coordinate** se hoti hai: `groupId:artifactId:version` (jaise `com.example:desk:1.0`). Build chalane par tool ek baar local cache (`~/.m2` ya `~/.gradle`) mein JARs download karta hai, `src/main/java` compile karta hai, aur `src/test/java` ke tests chalaata hai.
 
 ## How it works
 
-### 1. Coordinates aur Scopes
+### Coordinates aur test scopes ko samjhein
 
-Ek coordinate exact release pin karta hai: `com.example` (`groupId`), `desk` (`artifactId`), aur `1.0` (`version`).
-- **Test scope:** `<scope>test</scope>` (Maven) ya `testImplementation` (Gradle) rakhne se `junit-jupiter` sirf test classpath par rehta hai aur production JAR mein bundle nahi hota.
+Coordinate kisi library ka exact version lock karta hai taaki do machines par alag version na aa jaaye: `com.example` organization (`groupId`), `desk` project (`artifactId`), aur `1.0` release (`version`).
 
-### 2. Maven Lifecycle vs Gradle Task Graph
+Utna hi zaroori hai **scope**: Maven mein `<scope>test</scope>` ya Gradle mein `testImplementation` lagane ka matlab hai ki `junit-jupiter` *sirf* `src/test/java` compile aur run karte waqt classpath par rahega. Isse test libraries kabhi aapke production JAR mein nahi ghusti.
 
-- **Maven (`pom.xml`):** Fixed lifecycle phases order mein chalata hai: `compile` -> `test` -> `package`. `mvn -B test` (`-B` = non-interactive batch mode) `test` ke baad ruk jaata hai aur JAR nahi banata; `mvn -B package` JAR bhi banata hai. Maven Central super POM mein pehle se hota hai, aur **Surefire** (`3.5.2`) JUnit 5 tests chalata hai.
-- **Gradle (`build.gradle`):** Kaam ko **task graph** mein rakhta hai aur jinke inputs nahi badle un tasks ko skip kar deta hai (fast incremental builds). Isme `repositories { mavenCentral() }` aur `test { useJUnitPlatform() }` likhna zaroori hai taaki JUnit 5 `@Test` methods chalein.
+### Maven ka fixed lifecycle vs Gradle ka task graph
+
+**Maven (`pom.xml`)** ko ek seedhi assembly line samjho jiske fixed phases hain: `compile` -> `test` -> `package`. Jab aap `mvn -B test` (`-B` CI ke liye non-interactive batch mode hai) chalaate ho, to Maven main code aur test code compile karke **Surefire** (`3.5.2`) se JUnit 5 tests chalaata hai—aur `package` se *pehle* ruk jaata hai, yani JAR nahi banta. JAR banane ke liye `mvn -B package` chalana padta hai. Maven Central pehle se Maven ke super POM mein juda hota hai.
+
+**Gradle (`build.gradle`)** kaam ko ek **directed task graph** mein rakhta hai aur check karta hai ki pichli baar ke baad inputs/outputs badle ya nahi. Agar source files nahi badlin, to Gradle tasks skip (`UP-TO-DATE`) karke bahut tez incremental builds deta hai. Lekin Maven ke ulta, Gradle default mein Maven Central ya JUnit 5 nahi lagata—aapko khud `repositories { mavenCentral() }` aur `test { useJUnitPlatform() }` likhna padta hai, warna dependencies nahi milengi ya JUnit 5 `@Test` methods chupchap skip ho jayenge.
 
 | | Maven | Gradle |
 | --- | --- | --- |
@@ -41,7 +42,7 @@ Ek coordinate exact release pin karta hai: `com.example` (`groupId`), `desk` (`a
 | JUnit 5 setup | `maven-surefire-plugin` (`3.5.2`) pin karein | `test { useJUnitPlatform() }` add karein |
 | Common pitfall | `mvn -B test` se JAR banne ki ummeed | `useJUnitPlatform()` bhoolna (JUnit 5 skip) |
 
-Kaun sa chunein? Kam setup aur standardized builds ke liye **Maven** chunein; fast incremental builds ya custom build logic ke liye **Gradle** chunein.
+Jo teams strict conventions aur kam setup chahti hain woh **Maven** leti hain; bade multi-module repos ya custom build logic ke liye **Gradle** apni incremental speed ke kaaran pasand kiya jaata hai.
 
 ## Example
 
@@ -113,7 +114,7 @@ gradle test
 BUILD SUCCESS
 ```
 
-- Saare tests pass hone par Maven `BUILD SUCCESS` (aur Gradle `BUILD SUCCESSFUL`) print karta hai.
+Compilation aur saare tests pass hone par Maven `BUILD SUCCESS` (aur Gradle `BUILD SUCCESSFUL`) print karta hai.
 
 ### Khud try karo
 
@@ -125,10 +126,10 @@ Agar Maven mein `<scope>test</scope>` hata dein to `junit-jupiter` par kya asar 
 
 ## Common mistakes
 
-- **`mvn -B test` se JAR banne ki ummeed:** Yeh `test` phase par ruk jaata hai; JAR banane ke liye `mvn -B package` chalayein.
-- **Gradle mein `mavenCentral()` bhoolna:** Gradle default mein Central configure nahi karta, isliye dependencies resolve nahi hotin.
-- **Gradle mein `useJUnitPlatform()` bhoolna:** JUnit 5 tests chupchap skip ho jaate hain.
-- **`pom.xml`/`build.gradle` ke bajay `.jar` files commit karna:** Reproducibility toot jaati hai aur Git history bhari hoti hai.
+- `mvn -B test` se `.jar` file banne ki ummeed karna—yeh `test` phase par ruk jaata hai, isliye JAR ke liye `mvn -B package` chalana padta hai.
+- `build.gradle` mein `repositories { mavenCentral() }` chhod dena, jisse dependencies resolve hi nahi hotin kyunki Gradle ka koi default repo nahi hota.
+- `build.gradle` mein `test { useJUnitPlatform() }` bhool jaana, jisse JUnit 5 `@Test` methods bina error ke skip ho jaate hain.
+- `pom.xml` ya `build.gradle` ke bajay `.jar` files Git mein commit kar dena, jo repo ko bhari aur builds ko unreliable banata hai.
 
 ## Summary
 

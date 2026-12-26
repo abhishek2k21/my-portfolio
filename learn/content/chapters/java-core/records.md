@@ -9,22 +9,21 @@ template: concept
 
 ## Why it matters
 
-Standard classes mein DTOs, API responses, ya value objects likhne par baar-baar constructors, getters, `equals`, `hashCode`, aur `toString` likhne padte hain—aur kisi ek field ko bhoolne se subtle bugs aa jaate hain. `record` ek hi line se yeh sab sahi tareeke se generate kar deta hai.
-
-Asli job mein yeh yahan dikhega: API request/response DTOs, event payloads, composite map keys, aur immutable domain values.
+Jab bhi aapko 2-3 values pakadne ke liye ek chhoti class chahiye hoti hai—jaise API response, coordinate, ya kisi student ka score—to normal Java class mein constructor, `private final` fields, getters, `equals`, `hashCode`, aur `toString` sab haath se likhna padta hai. Agar `equals` mein ek field bhool gaye ya naya field jodkar `hashCode` update karna reh gaya, to `HashMap` aur `HashSet` mein ajeeb bugs aate hain. Java 16 mein `record` aaya taaki aap ek line mein data ka structure batao aur baaki saara boilerplate compiler khud sahi se likh de.
 
 ## Definition
 
-**`record`** ek compact, immutable data class hai jiska state uske header mein declare hota hai: `record Card(String name, int marks) {}`.
-- `private final` fields, canonical constructor, `equals`, `hashCode`, aur `toString` apne aap generate karta hai.
-- Component-named accessors (`name()`, `marks()`) deta hai, `getName()` **nahi**.
-- Ismein **koi setters nahi** hote aur yeh kisi doosri class ko extend nahi kar sakta (implicitly `java.lang.Record` extend karta hai).
+**`record`** ek special, immutable class hai jo fixed data ko carry karne ke liye bani hai, aur ek hi header mein declare hoti hai: `record Card(String name, int marks) {}`.
+
+Is ek line se compiler har component ke liye `private final` fields, ek canonical constructor, component ke naam wale accessors (`name()` aur `marks()`, `getName()` **nahi**), aur value-based `equals`, `hashCode`, tatha `toString` generate kar deta hai. Kyunki records immutable hote hain aur andar se `java.lang.Record` ko extend karte hain, inmein koi setters nahi hote aur yeh kisi doosri class ko extend nahi kar sakte—par interfaces implement kar sakte hain.
 
 ## How it works
 
-### 1. Generated Members aur Value Equality
+### Ek header se compiler andar kya-kya banata hai
 
-Kyunki `equals` aur `hashCode` sabhi header components ko value se compare karte hain, do alag `new Card("Meera", 86)` instances equal hote hain aur `HashSet` mein ek hi entry banate hain. Value comparison ke liye hamesha `.equals()` use karein (`==` ab bhi reference identity check karta hai).
+Jab `javac` `record Card(String name, int marks) {}` ko compile karta hai, to woh isse ek `final` class mein badal deta hai jo `java.lang.Record` ko extend karti hai. Har component ek `private final` field ban jaata hai, aur accessor methods ka naam wahi hota hai jo component ka hai—`a.name()`, na ki `a.getName()`.
+
+Kyunki `equals` aur `hashCode` header ke *sabhi* components ki value dekhkar bante hain, do alag `new Card("Meera", 86)` objects `.equals()` par `true` dete hain aur `HashSet` ya `HashMap` mein ek hi entry maane jaate hain. Bas yaad rakhna ki `==` ab bhi heap address check karta hai, isliye value compare karne ke liye hamesha `.equals()` lagao.
 
 ```text
 record Card(String name, int marks) {}
@@ -33,9 +32,9 @@ a.name();       // "Meera" (getName() nahi)
 a.toString();   // "Card[name=Meera, marks=86]"
 ```
 
-Agar state badalni ho, to fields mutate karne ke bajaye naya `Card` banayein. Records interfaces implement kar sakte hain, `static` fields/methods rakh sakte hain, aur validation ke liye compact constructor use kar sakte hain.
+Ab socho agar aapko validation lagani ho—jaise `marks` negative na ho? Toh aap bina parameter list dohrate hue ek **compact constructor** (`public Card { if (marks < 0) throw new IllegalArgumentException(); }`) likh sakte ho. Aur agar baad mein value badalni ho, to purana `Card` mutate nahi hota—nayi value ke saath ek naya `Card` banaya jaata hai.
 
-### 2. Record vs. Class vs. JavaBean
+### Record vs. regular class vs. JavaBean
 
 | | Record | Standard Class | JavaBean |
 | --- | --- | --- | --- |
@@ -44,7 +43,7 @@ Agar state badalni ho, to fields mutate karne ke bajaye naya `Card` banayein. Re
 | Kab use karo | DTOs, events, map keys | Rich behavior ya mutable state | Setters maangne wale frameworks |
 | Common pitfall | `getName()` ya setters dhoondhna | `hashCode()` bhoolna | `Map`/`Set` mein keys mutate karna |
 
-Kaun sa chunein? Immutable data carriers ke liye `record` use karein; mutable state, inheritance, ya framework-mandated setters ke liye regular `class` use karein.
+Agar aapki class ka kaam sirf "yeh fields ek saath rakhna aur unhe change na hone dena" hai, to seedha `record` lo. Jab mutable state chahiye ho, kisi parent class ko extend karna ho, ya koi framework no-arg constructor aur setters maang raha ho, tab regular `class` use karo.
 
 ## Example
 
@@ -106,10 +105,10 @@ Do alag `new Card("Meera", 86)` instances ke liye `equals` kya return karega, au
 
 ## Common mistakes
 
-- **`getName()` call karna:** Record accessors component naam (`name()`, `marks()`) se match karte hain, bina `get` prefix ke.
-- **`equals` ke bajaye `==` use karna:** Do alag `new Card(...)` allocations ke references alag hote hain (`==` `false` hota hai) bhale hi values match karein.
-- **Mutable instance fields jodna:** Records header ke bahar non-static fields declare nahi kar sakte.
-- **Kisi class ko extend karna:** Har record pehle se `java.lang.Record` extend karta hai aur sirf interfaces implement kar sakta hai.
+- `name()` ke bajaye `getName()` call karna—record accessors mein `get` prefix nahi hota, seedha component ka naam hota hai.
+- Do `Card` values compare karne ke liye `.equals()` ke bajaye `==` lagana; do `new` objects ke heap addresses alag hote hain isliye `==` `false` dega.
+- Record ki body ke andar mutable instance fields declare karne ki koshish karna—header ke bahar sirf `static` fields allowed hain.
+- Record se kisi doosri class ko `extends` karna; har record pehle hi `java.lang.Record` extend karta hai, bas interfaces `implements` kar sakta hai.
 
 ## Summary
 

@@ -10,31 +10,29 @@ template: concept
 
 ## Why it matters
 
-Guessing which method is slow in production wastes time—the bottleneck is often in serialization, lock contention, or a hidden allocation loop. Profilers sample a live JVM so you optimize based on evidence, not hunches.
-
-Where you'll see this in a real job: attaching `jcmd` or `asprof` to a container's Java `<pid>` to diagnose a CPU spike (flame graph) or an `OutOfMemoryError` (heap dump).
+When a Java service turns slow in production, guessing which method is the culprit almost always sends you in the wrong direction. You might rewrite a `for` loop while the real bottleneck is JSON serialization, lock contention, or a hidden allocation storm. Instead of guessing, profilers let you attach to a live JVM and see—with hard evidence—which call stacks are burning CPU and which objects are filling up the heap.
 
 ## Definition
 
-A **profiler** samples or instruments a running JVM to show where CPU time or memory is going:
-- **`jps`** lists running Java processes and their process IDs (`<pid>`).
-- **`jcmd <pid>`** triggers diagnostics on a live JVM (`Thread.print`, `GC.heap_info`, `GC.heap_dump`, `JFR.start`).
-- **Flame graph** (`asprof` / JFR) visualizes stack samples—**width** equals sample count (hotness), not wall-clock time.
-- **Heap dump** (`.hprof`) snapshots live objects reachable from GC roots.
+A **profiler** inspects a running JVM to measure where CPU time or heap memory is actually going.
+
+You start by running **`jps`** to list live Java processes and grab the target **`<pid>`**. From there, **`jcmd <pid>`** triggers built-in JVM diagnostics (`Thread.print` for thread stacks, `GC.heap_info` for heap region sizes, `GC.heap_dump` for a `.hprof` object snapshot, and `JFR.start` for Java Flight Recorder). For CPU hotspots, **async-profiler (`asprof`)** or JFR generates a **flame graph**, where bar **width** shows how many stack samples hit that frame—not elapsed wall-clock time.
 
 ## How it works
 
-### 1. Finding `<pid>` and Inspecting Threads
+### Finding the real `<pid>` and reading `Thread.print`
 
-Run `jps` first to get the real `<pid>` instead of guessing:
-- `jcmd <pid> Thread.print` dumps every thread's stack (like `jstack`), with the currently executing method on top (`Fee.add` called by `Card.load`).
-- `jcmd <pid> GC.heap_info` prints a quick summary of heap regions; it does **not** list retained objects.
+Never hardcode or guess a process ID—run `jps` first and copy the live `<pid>` for your JVM. Once you have it, `jcmd <pid> Thread.print` dumps every thread's call stack at that instant (much like `jstack`). Read each stack from bottom to top: if `Card.load` appears below `Fee.add`, it means `Card.load` called `Fee.add`, and `Fee.add` is the method currently executing at the top.
 
-### 2. CPU Flame Graphs vs Heap Dumps
+If you want a quick check on memory regions, `jcmd <pid> GC.heap_info` prints a compact summary of used and committed heap space. Just remember: `GC.heap_info` does **not** tell you which objects are leaking—it only gives region totals.
 
-- **CPU profiling:** `jcmd <pid> JFR.start duration=30s filename=lesson.jfr` records Java Flight Recorder events, and `asprof -d 30 -f flame.html <pid>` writes an interactive HTML flame graph. Note that sampling profilers can miss very short methods that run between samples.
-- **Reading flame graphs:** Horizontal **width** is the number of stack samples containing that frame (either one slow call or many fast calls). Colors in `async-profiler` denote frame type (Java, native, kernel)—not errors.
-- **Memory profiling:** `jcmd <pid> GC.heap_dump filename=lesson.hprof` writes all objects still reachable from GC roots (threads, `static` fields) so you can find memory leaks.
+### Tracing CPU flame graphs vs heap dumps
+
+For **CPU bottlenecks**, attach JFR (`jcmd <pid> JFR.start duration=30s filename=lesson.jfr`) or `async-profiler` (`asprof -d 30 -f flame.html <pid>`). Both are **sampling** profilers: every few milliseconds they pause and record what is on the stack. Two consequences follow directly from that:
+- **Width means sample count, not single-call duration:** A wide `Fee.add` bar means `Fee.add` showed up in a large share of samples—either because one call was slow, or because it was called thousands of times in a tight loop. Colors in `async-profiler` only distinguish frame types (Java, native, kernel), never errors.
+- **Ultra-short methods can be missed:** Because sampling happens at periodic ticks, a tiny method that starts and finishes between two ticks may not show up in the profile at all.
+
+For **memory leaks or `OutOfMemoryError`**, take a **heap dump** with `jcmd <pid> GC.heap_dump filename=lesson.hprof`. That writes out all live objects still reachable from GC roots (running threads, `static` fields) along with their reference chains so you can see exactly what is retaining memory.
 
 | | Flame graph (`asprof` / JFR) | Heap dump (`GC.heap_dump`) |
 | --- | --- | --- |
@@ -43,7 +41,7 @@ Run `jps` first to get the real `<pid>` instead of guessing:
 | When to use | High CPU / slow endpoints | High memory / `OutOfMemoryError` |
 | Common pitfall | Reading width as single-call duration, or colors as errors | Mistaking `GC.heap_info` for a full object dump |
 
-Which one should you pick? Use a **flame graph** (`asprof` or JFR) when CPU or latency is high; take a **heap dump** (`GC.heap_dump`) when heap usage keeps climbing.
+Reach for a **flame graph** (`asprof` or JFR) when CPU or request latency spikes; reach for a **heap dump** (`GC.heap_dump`) when heap usage keeps climbing after GC.
 
 ## Example
 
@@ -83,7 +81,7 @@ jcmd <pid> GC.heap_dump filename=lesson.hprof
         at Card.load(Card.java:4)
 ```
 
-- `Fee.add` is on top (currently executing) and `Card.load` below it is its caller. A wide `Fee.add` bar on a flame graph means it appeared in many samples.
+`Fee.add` sits at the top of the stack (executing at that moment) and `Card.load` underneath is its caller. On a flame graph, a wide `Fee.add` bar means it appeared across many stack samples.
 
 ### Try it yourself
 
@@ -95,11 +93,11 @@ Why doesn't `GC.heap_info` list retained objects by name, and why isn't flame-gr
 
 ## Common mistakes
 
-- **Hardcoding a fake `<pid>`:** Always read the live process ID from `jps`.
-- **Reading flame-graph colors as errors:** Colors distinguish Java, native, and kernel frames—read bar width instead.
-- **Assuming wide bar = one slow call:** Width is total samples, which can come from one slow call or thousands of fast calls.
-- **Treating `GC.heap_info` as a heap dump:** Only `GC.heap_dump` captures retained objects for leak analysis.
-- **Assuming an absent short method never ran:** Sampling profilers can miss ultra-short methods between sample ticks.
+- Hardcoding or guessing `<pid>` instead of reading the live process ID from `jps`.
+- Treating flame-graph colors as errors or warnings, when colors only separate Java, native, and kernel frames.
+- Assuming a wide bar on a flame graph proves a single slow call—it measures total sample count, which can come from one slow call or thousands of fast calls.
+- Running `GC.heap_info` expecting to find retained objects; only `GC.heap_dump` captures object graphs for leak analysis.
+- Concluding a tiny method never executed just because it is missing from a sampling profile; it may have run between sample ticks.
 
 ## Summary
 

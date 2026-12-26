@@ -10,22 +10,21 @@ template: concept
 
 ## Why it matters
 
-Singletons har caller ko bilkul wahi ek instance dete hain, jisse ek unit test ka badla hua state agle test ko chupchap tod sakta hai.
+Kabhi-kabhi lagta hai ki poore program mein kisi class ka sirf ek hi shared object hona chahiye. Sunne mein bada saaf lagta hai—jab tak aap unit tests nahi likhte. Agar Test A ne us ek global object ki koi field badal di, to Test B ke paas Test A ka bacha hua data aa jaata hai aur test bina kisi wajah ke fail hone lagte hain.
 
-Asli job mein yeh yahan dikhega: samajhna ki Spring jaise frameworks testability bachane ke liye `static` global singletons ke bajay dependency injection (constructor parameters) se singleton-scoped beans kyun manage karte hain.
+JVM level par eager singleton kaise banta hai—aur global mutable state tests ko kaise todta hai—yeh samajhte hi clear ho jaata hai ki Spring jaise frameworks `static` globals ke bajay constructor parameters se dependencies kyun pass karte hain.
 
 ## Definition
 
-**Eager singleton** JVM ke class initialize karte hi ek single shared instance banata hai.
-- Ek `private static final` field (`ONE = new Desk()`) class-load time par eagerly object banati hai.
-- Constructor **`private`** hota hai taaki bahar ki classes `new Desk()` na call kar sakein.
-- `static get()` method hamesha wahi `ONE` reference return karta hai.
+**Eager singleton** JVM ke class load aur initialize karte hi ek single shared instance bana deta hai.
+
+Ise teen cheezein lock karti hain: ek `private static final` field (`ONE = new Desk()`) jo class load hote hi object bana deti hai, ek **`private` constructor** taaki bahar se koi `new Desk()` na likh sake, aur ek `static get()` method jo hamesha wahi `ONE` reference wapas karta hai.
 
 ## How it works
 
-### 1. Class-Load Initialization aur Private Constructor
+### Class-load initialization se ek hi instance kaise milta hai
 
-Pehli baar jab koi code `Desk` ko reference karta hai, JVM `get()` return karne se pehle `static` field `ONE = new Desk()` initialize kar deta hai:
+Jaise hi code pehli baar `Desk` ko chhoota hai, JVM `get()` return karne se pehle static initializers chala deta hai. Kyunki `ONE` class load par ek hi baar banta hai, har thread aur har caller ko bina kisi extra lock ke bilkul wahi ek object milta hai:
 
 ```text
 class Desk {
@@ -35,9 +34,9 @@ class Desk {
 }
 ```
 
-- `Desk.get()` kabhi doosra instance nahi banata—har baar wahi `ONE` reference deta hai.
+Aap `Desk.get()` chahe jitni baar call karo, Java dubara `new Desk()` nahi chalata—har baar wahi `ONE` reference de deta hai.
 
-### 2. Asli Trade-Off: Global Mutable State
+### Asli trade-off: global mutable state
 
 | | Eager singleton | Parameter se naya object (DI) |
 | --- | --- | --- |
@@ -46,11 +45,11 @@ class Desk {
 | Memory / Speed | Ek object thodi memory bachata hai; `get()` tez nahi hota | Clean boundaries, aasaan mocking |
 | Common pitfall | Shared mutable state se tests tootna | Galti se `static` fields chhod dena |
 
-Kaun sa chunein? Tests ko isolated rakhne ke liye instances ko parameters (dependency injection) se pass karein. Singleton tabhi use karein jab domain mein sach mein ek global instance chahiye ho aur state immutable ho ya tests ke beech reset ho.
+Testable code mein objects ko constructor parameters (dependency injection) se pass karo taaki har test apna fresh, isolated instance bana sake. Singleton tabhi chuno jab domain mein sach mein ek global instance chahiye ho aur uski state immutable ho ya tests ke beech reset hoti ho.
 
 ## Example
 
-Pehle, ek call mein `Desk.get()` mutate karne par agli call mein turant dikhta hai kyunki dono `ONE` ko hit karti hain.
+Pehle dekho, ek line mein `Desk.get()` ko mutate karne par agli `Desk.get()` call mein woh badlav turant dikhta hai kyunki dono `ONE` par point karti hain.
 
 ```java SharedDesk.java run
 public class SharedDesk {
@@ -88,7 +87,7 @@ class Desk {
 desk
 ```
 
-- `Desk.get().setLabel("desk")` `ONE` ko mutate karta hai, isliye doosri `Desk.get().label()` call `""` ke bajay `desk` print karti hai.
+`Desk.get().setLabel("desk")` `ONE` par likhta hai, isliye doosri `Desk.get().label()` call `""` ke bajay `desk` print karti hai.
 
 Ab `DeskId` `Desk.get()` par `id()` ko do baar call karta hai aur dono baar `desk` paata hai.
 
@@ -124,7 +123,7 @@ desk
 desk
 ```
 
-- Dono calls ek hi `ONE` instance ko hit karti hain aur deterministic string `"desk"` return karti hain.
+Dono calls ek hi `ONE` instance par jaati hain aur deterministic string `"desk"` return karti hain.
 
 ### Khud try karo
 
@@ -136,10 +135,10 @@ Doosre `Desk` instance ka apna `label` field hota aur woh `""` return karta. `De
 
 ## Common mistakes
 
-- **Default mein singletons use karna:** Global mutable state unit tests mein leak hota hai aur mocking mushkil banata hai.
-- **Constructor `public` chhodna:** Callers `new Desk()` se `get()` ko bypass kar sakte hain.
-- **`get()` ke andar `new` call karna:** `ONE` return karne ke bajay har call par naya object ban jaata hai.
-- **Singletons ko "tez" batana:** `static` field return karne se execution tez nahi hota; asli design asar shared global state ka hai.
+- Har service ya helper ke liye default mein Singleton bana dena—global mutable state unit tests mein leak hota hai aur mocking ko dardnak bana deta hai.
+- Constructor `public` chhod dena, jisse koi bhi `new Desk()` karke `get()` ko bypass kar sakta hai.
+- `get()` ke andar `return new Desk();` likhna, jisse `ONE` return hone ke bajay har call par naya object ban jaata hai.
+- Yeh kehna ki singleton "tez" hai ya "memory bachata hai"—ek chhote object ki memory bachana na ke barabar hai, aur `static` field return karne se code fast nahi hota.
 
 ## Summary
 

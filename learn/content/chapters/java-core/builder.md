@@ -10,20 +10,21 @@ template: concept
 
 ## Why it matters
 
-Jab constructor ek saath kai `String` arguments leta hai (`new Label("medium", "cheese")`), to do arguments swap karne par bhi code compile ho jaata hai aur chupchap `"cheese medium"` bana deta hai. Builder positional parameters ko named methods se badal deta hai taaki call site par har value ka role saaf dikhe.
+Socho ek constructor do `String` values leta hai: `new Label("medium", "cheese")`. Agar kisi ne galti se dono ko swap karke `new Label("cheese", "medium")` likh diya, to Java bina kisi warning ke code compile kar dega—aur app chupchap `"cheese medium"` print kar degi.
 
-Asli job mein yeh yahan dikhega: HTTP request configs, DTOs, ya `HttpClient`/`UriComponentsBuilder` objects ko kai optional fields ke saath banana, bina lambi telescoping constructors likhe.
+Yeh bug isliye hota hai kyunki positional arguments mein aapko parameter order yaad rakhna padta hai. Builder un blind positions ko named methods se replace kar deta hai: `.size("medium").cheese("cheese").build()`, taaki call site par hi har value ka matlab saaf dikhe.
 
 ## Definition
 
-**Builder** pattern named setter methods ke zariye step by step object banata hai aur aakhir mein `build()` se final result deta hai.
-- Har setter (`size(...)`, `cheese(...)`) ek field store karta hai aur `this` return karta hai taaki calls chain ho sakein.
-- `build()` call hone tak aapke paas builder hota hai—finished result nahi.
-- Setters ka call order final output order तय nahi karta; `build()` assembly aur validation control karta hai.
+**Builder** pattern named setter methods ke zariye step by step object banata hai, aur jab aap `build()` call karte ho tab final result deta hai.
+
+Har setter (`size(...)`, `cheese(...)`) apni field builder par store karta hai aur `this`—yani usi builder object ka reference—return karta hai taaki agla method seedha chain ho sake. `build()` call hone tak aapke paas builder hota hai, finished object nahi. Aur kyunki final assembly `build()` karta hai, setters ko kis order mein call kiya gaya usse output nahi badalta.
 
 ## How it works
 
-### 1. Fluent Chaining aur `build()`
+### Setters `this` kyun return karte hain aur `build()` kya karta hai
+
+Is chain ke types ko trace karo:
 
 ```text
 String line = new LabelBuilder()
@@ -32,11 +33,11 @@ String line = new LabelBuilder()
     .build();         // assemble karke final String return karta hai
 ```
 
-- **Compile-time safety:** Jahan `String` chahiye wahan adhoora `LabelBuilder` pass karne par compile error aata hai.
-- **Order independence:** `.cheese("cheese").size("medium")` call karne par bhi wahi `"medium cheese"` milta hai kyunki `build()` `size + " " + cheese` format karta hai.
-- **Validation:** Agar koi zaroori setter skip ho jaaye, to woh field `null` rehti hai (`"null cheese"`) jab tak `build()` validate na kare.
+Kyunki `size("medium")` `this` (wahi `LabelBuilder` instance) return karta hai, aap turant uspe `.cheese("cheese")` call kar sakte ho. Phir `.build()` dono stored fields lekar `size + " " + cheese` return karta hai.
 
-### 2. Builder vs Positional Constructor
+Is design ke do bade fayde hain. Pehla, agar aap end mein `.build()` lagana bhool gaye, to expression ka type `LabelBuilder` hoga, `String` nahi—to jahan `String` chahiye wahan compiler turant error pakad lega. Doosra, `.cheese("cheese").size("medium").build()` call karne par bhi bilkul wahi `"medium cheese"` milega, kyunki assembly order `build()` tay karta hai. Bas dhyan rakho ki agar koi setter skip kar diya, to woh field `null` rahegi (`"null cheese"`) jab tak `build()` use validate na kare.
+
+### Builder vs positional constructor
 
 | | Builder | Positional constructor |
 | --- | --- | --- |
@@ -45,11 +46,11 @@ String line = new LabelBuilder()
 | Kab use karo | Ek hi type ki kai fields ya optional fields | Kam arguments aur alag types |
 | Common pitfall | `build()` bhoolna, ya required fields skip karna | Do `String` arguments chupchap swap ho jaana |
 
-Kaun sa chunein? Jab ek hi type ke kai parameters ya optional fields hon tab **builder** chunein; jab sirf 2–3 distinct-type arguments hon tab normal **constructor** use karein.
+Jab class mein ek hi type ki kai fields hon (khaaskar `String` ya `int`) ya bahut saare optional parameters hon—jaise HTTP requests ya config objects—tab **builder** lagao. Agar sirf 2–3 distinct-type arguments hain, to normal **constructor** zyada clean aur chhota rehta hai.
 
 ## Example
 
-Pehle `size("medium")` aur `cheese("cheese")` chain karein aur `build()` se finalize karein.
+Pehle `size("medium")` aur `cheese("cheese")` chain karo aur `build()` se finalize karo.
 
 ```java DeskLabel.java run
 public class DeskLabel {
@@ -86,9 +87,9 @@ class LabelBuilder {
 medium cheese
 ```
 
-- Har setter `this` return karta hai, aur `build()` `"medium cheese"` return karta hai.
+Har setter apni value store karke `this` return karta hai, aur `build()` `"medium cheese"` deta hai.
 
-Ab `size("medium")` se pehle `cheese("cheese")` call karein—`build()` ab bhi `size` ko pehle format karta hai.
+Ab order ulta karke dekho—`size("medium")` se pehle `cheese("cheese")` call karo—`build()` ab bhi `size` ko pehle format karega.
 
 ```java CheeseFirst.java run
 public class CheeseFirst {
@@ -125,11 +126,11 @@ class LabelBuilder {
 medium cheese
 ```
 
-- Setter call order se farak nahi padta kyunki `build()` hamesha `size + " " + cheese` jodta hai.
+Setter call order se farak nahi padta kyunki `build()` hamesha `size + " " + cheese` jodta hai.
 
 ### Khud try karo
 
-Agar aap `build()` bhool jayein, to aapke paas kis type ki value hogi, aur agar `size` kabhi set na ho to `build()` kya return karega?
+Agar aap `build()` bhool jao, to aapke paas kis type ki value hogi, aur agar `size` kabhi set na ho to `build()` kya return karega?
 
 :::answer
 `build()` ke bina expression ka type `String` ke bajay `LabelBuilder` hoga (jahan `String` chahiye wahan compile error). Agar `size` set na ho, to woh `null` rehta hai aur `build()` `"null cheese"` return karta hai.
@@ -137,10 +138,10 @@ Agar aap `build()` bhool jayein, to aapke paas kis type ki value hogi, aur agar 
 
 ## Common mistakes
 
-- **`build()` bhoolna:** Finished result ke bajay `LabelBuilder` milta hai.
-- **Setter order ko output order samajhna:** Assembly order `build()` tay karta hai (`size` phir `cheese`).
-- **1–2 fields ke liye builder likhna:** Jahan simple constructor saaf ho wahan extra boilerplate badhta hai.
-- **`build()` mein validation chhodna:** Unset fields `null` reh jaati hain jab tak `build()` check na kare.
+- Lambi chain ke end mein `.build()` lagana bhool jaana, jisse haath mein finished result ke bajay `LabelBuilder` reh jaata hai.
+- Yeh maan lena ki `cheese` ko `size` se pehle call karne par `"cheese medium"` print hoga, jabki final format `build()` control karta hai.
+- 1–2 fields wali chhoti class par zabardasti builder likhna, jahan normal constructor zyada saaf aur chhota hai.
+- `build()` mein validation chhod dena, jisse koi setter skip hone par field `null` (`"null cheese"`) reh jaati hai.
 
 ## Summary
 

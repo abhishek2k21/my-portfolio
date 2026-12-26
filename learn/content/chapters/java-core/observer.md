@@ -10,20 +10,21 @@ template: concept
 
 ## Why it matters
 
-`drop()` ke andar `mail()` aur `sms()` hardcode karne se har naya notification channel jodne par aapko event source edit karna padta hai. Observer shared interface ke peeche subscribers ki list rakhta hai taaki naye channels `drop()` ko chhede bina khud register ho sakein.
+Socho ek `Desk` hai jo news updates drop karta hai. Agar aapne `drop()` ke andar seedha `mail()` aur `sms()` hardcode kar diya, to kal jab Slack alert, push notification, ya audit log aayega tab har baar aapko `Desk` khol kar `drop()` edit karna padega.
 
-Asli job mein yeh yahan dikhega: Spring ke `ApplicationEventPublisher` ya message listeners ke zariye email, SMS, webhook, ya audit listeners ko domain events (order placed, payment failed) publish karna.
+Ab soch ko ulta karo: `Desk` ko yeh jaanne ki zaroorat hi kyun hai ki *kaun-kaun* sun raha hai? `Desk` ko bas itna bolna hai, "Bhai, naya update aaya hai!" aur apni subscribers list ko notify kar dena hai. Koi bhi naya channel shared `Subscriber` interface ke zariye khud list mein jud jaata hai, aur `Desk` ko kabhi haath nahi lagana padta.
 
 ## Definition
 
-**Observer** pattern ek subject (`Desk`) ko subscribers (`Subscriber`) ki list maintain karne aur event hone par unhe notify karne deta hai.
-- Subscribers `desk.join(subscriber)` se register hote hain.
-- Jab `desk.drop()` chalta hai, woh registered subscribers par loop chala kar har ek par `onDrop()` call karta hai.
-- `Desk` sirf `Subscriber` interface jaanta hai—`MailBox` ya `SmsBox` ko kabhi nahi.
+**Observer** pattern ek event source (subject, yahan `Desk`) ko subscribers (`Subscriber`) ki list rakhne aur event hone par sabko notify karne deta hai.
+
+Har subscriber `desk.join(subscriber)` call karke register hota hai. Jab `desk.drop()` chalta hai, to woh us list par loop chala kar har registered subscriber par `onDrop()` call karta hai. Kyunki `Desk` sirf `Subscriber` interface jaanta hai, use `MailBox` ya `SmsBox` jaisi concrete classes ka bilkul pata nahi hota.
 
 ## How it works
 
-### 1. Registration Order aur Decoupling
+### Registration order aur loose coupling
+
+Memory mein trace karo jab do subscribers `Desk` par join karte hain:
 
 ```text
 Desk desk = new Desk();
@@ -32,10 +33,11 @@ desk.join(new SmsBox());  // list mein 2nd
 desk.drop();              // pehle "mail" phir "sms" print karta hai
 ```
 
-- **Order `join()` ko follow karta hai:** `drop()` `boxes` ko registration order mein iterate karta hai (`MailBox` phir `SmsBox` se `mail` phir `sms` print hota hai; `join()` ulta karne par `sms` phir `mail`).
-- **Exception risk:** Plain `for` loop mein pehle `onDrop()` ki uncaught exception loop ko rok deti hai aur baad ke subscribers skip ho jaate hain—production mein har call ko `try-catch` mein wrap karein.
+Kyunki `boxes` ek `ArrayList<Subscriber>` hai, `drop()` bilkul `join()` ke order mein notify karta hai—pehle `MailBox`, phir `SmsBox`. Agar aap dono `join()` lines ulta kar do, to `Desk` ki ek line badle bina output `sms` phir `mail` ho jaata hai.
 
-### 2. Observer List vs Direct Calls
+Production ke liye ek zaroori baat dhyan rakho: plain `for` loop mein agar pehle subscriber ka `onDrop()` uncaught exception throw kar de, to loop wahin toot jaata hai aur baaki subscribers ko notification milta hi nahi. Real apps mein har `onDrop()` ko `try-catch` mein wrap karo taaki ek broken listener baakiyon ko na roke.
+
+### Observer list vs direct calls
 
 | | Observer (`List<Subscriber>`) | `drop()` mein direct calls |
 | --- | --- | --- |
@@ -44,11 +46,11 @@ desk.drop();              // pehle "mail" phir "sms" print karta hai
 | Empty behavior | Zero subscribers -> loop 0 baar chalta hai | Hamesha hardcoded methods call karta hai |
 | Common pitfall | Uncaught exception se loop rukna | Har channel se tight coupling |
 
-Kaun sa chunein? Jab subscribers alag se badlein ya badhein tab **Observer** use karein; direct calls sirf chhote, fixed workflow ke liye rakhein jo kabhi na badle.
+Jab listeners alag se add, remove, ya grow ho sakte hon—jaise domain events (`orderPlaced`, `paymentFailed`) par email, SMS, aur webhooks chalana—tab **Observer** lagao. Direct calls sirf tab rakho jab chhota, fixed flow ho jo kabhi nahi badlega.
 
 ## Example
 
-Pehle `Desk` par `MailBox` aur phir `SmsBox` register karein aur `drop()` trigger karein.
+Pehle `Desk` par `MailBox` aur phir `SmsBox` register karo aur `drop()` trigger karo.
 
 ```java DropNews.java run
 import java.util.ArrayList;
@@ -102,9 +104,9 @@ mail
 sms
 ```
 
-- `Desk.drop()` `"mail"` ya `"sms"` ko jaane bina dono subscribers ko registration order mein notify karta hai.
+`Desk.drop()` `"mail"` ya `"sms"` ko jaane bina dono subscribers ko registration order mein notify karta hai.
 
-Ab bilkul wahi `Desk` code rakhte hue `join()` order ulta karein (`SmsBox` pehle, `MailBox` baad mein).
+Ab bilkul wahi `Desk` code rakhte hue `join()` order ulta karo (`SmsBox` pehle, `MailBox` baad mein).
 
 ```java SmsFirst.java run
 import java.util.ArrayList;
@@ -158,7 +160,7 @@ sms
 mail
 ```
 
-- Notification order `join()` order (`sms` phir `mail`) ko mirror karta hai.
+Notification order `join()` order (`sms` phir `mail`) ko mirror karta hai.
 
 ### Khud try karo
 
@@ -170,10 +172,10 @@ Sirf `MailBox` join hone par `drop()` `mail` print karega. Agar list khaali ho, 
 
 ## Common mistakes
 
-- **`drop()` ke andar channels hardcode karna:** Har naye channel ke liye `Desk` edit karna padta hai.
-- **`join()` bhoolna:** Unregistered subscribers ko kabhi `onDrop()` nahi milta.
-- **Ek subscriber ki exception se loop rukne dena:** Production mein har `onDrop()` ko `try-catch` mein wrap karein taaki ek failure baaki subscribers ko na roke.
-- **Observer ko zyada tez batana:** List iterate karne mein thoda overhead hota hai; fayda decoupling ka hai, speed ka nahi.
+- `drop()` ke andar channels hardcode kar dena, jisse har naye channel par `Desk` edit karna padta hai.
+- `Subscriber` class bana kar `desk.join(...)` call karna bhool jaana, jisse woh chupchap baithi rehti hai aur use kabhi `onDrop()` nahi milta.
+- Ek subscriber ki uncaught exception ko loop se bahar nikalne dena—agar `MailBox` throw kare to `try-catch` ke bina `SmsBox` skip ho jaata hai.
+- Observer ko direct calls se tez samajhna; list iterate karne mein thoda overhead lagta hai, jo hum loose coupling ke liye pay karte hain.
 
 ## Summary
 

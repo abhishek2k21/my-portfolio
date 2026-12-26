@@ -9,33 +9,32 @@ template: concept
 
 ## Why it matters
 
-Writing multi-line SQL, JSON, or HTML with `\n` and escaped quotes (`\"`) makes queries hard to read and easy to break. Text blocks let you write multi-line `String` literals directly with clean formatting and unescaped quotes.
-
-Where you'll see this in a real job: embedding SQL queries, JSON test fixtures, GraphQL payloads, or email templates in Java source.
+If you have ever tried embedding a 5-line SQL query or a JSON payload in classic Java, you know the pain: `"{\n" + "  \"name\": \"Meera\"\n" + "}"`. Every quote has to be escaped with `\"`, every newline needs `\n`, and one missing `+` breaks the whole block. Java 15 text blocks let you paste multi-line SQL, JSON, or HTML straight into your source file with zero quote-escaping clutter.
 
 ## Definition
 
-A **text block** is a multi-line `String` literal opened with `"""` plus a newline and closed with `"""`.
-- **Incidental indentation** shared by all content lines and the closing `"""` is stripped at compile time.
-- **No interpolation:** Text blocks are plain `String` literals (`$name` and `{name}` stay literal).
-- **Trailing newline:** Putting the closing `"""` on its own line includes a trailing `\n` (so use `print`, not `println`, to avoid an extra blank line).
+A **text block** is a multi-line `String` literal that opens with `"""` followed immediately by a newline and closes with `"""`.
+
+At compile time, `javac` strips the shared leading whitespace—called **incidental indentation**—so your code stays neatly indented inside methods without putting extra spaces into the actual `String`. Text blocks produce ordinary immutable `String` objects, do **not** interpolate variables (`$name` and `{name}` stay literal text), and include a trailing `\n` whenever the closing `"""` sits on its own line.
 
 ## How it works
 
-### 1. Incidental Indentation & Delimiter Placement
+### How the compiler strips incidental indentation
 
-The closing `"""` (along with the least-indented content line) controls how much leading whitespace is stripped. Aligning `"""` with the content removes all shared margin; placing `"""` at column `0` keeps the method body's indentation inside the string.
+Here is the exact rule `javac` uses to decide how many spaces to chop off from the left. It looks at every non-blank content line *and* the closing `"""` line, finds the smallest common leading indentation, and strips that exact prefix from every line.
 
 ```text
 String sql = """
         select name
         from card
-        """; // aligned with content -> no leading spaces
+        """; // closing """ is at column 8, matching the content -> 0 leading spaces!
 ```
 
-Never mix tabs and spaces in that leading margin.
+Now notice what happens if you move that closing `"""` all the way left to column `0`: suddenly the common prefix drops to `0` spaces, so all 8 spaces of your method's indentation end up inside `sql`! Aligning the closing `"""` with your content keeps the output clean, and never mixing tabs and spaces in that margin prevents surprises.
 
-### 2. Text Block vs. Escaped String vs. File
+Also watch the last line: when `"""` sits on its own line, there is a real `\n` right before it. That's why calling `System.out.print(sql)` prints two clean lines, whereas `System.out.println(sql)` adds a second newline and leaves a blank line underneath.
+
+### Text blocks vs. escaped strings vs. files
 
 | | Text block | Escaped string | File on disk |
 | --- | --- | --- | --- |
@@ -44,7 +43,7 @@ Never mix tabs and spaces in that leading margin.
 | When to use | Fixed SQL, JSON, HTML | Short single-line messages | User data saved across runs |
 | Common pitfall | Expecting `$var` interpolation | Missing `\"` or `\n` escapes | Concatenating raw user input into SQL |
 
-Which one should you pick? Use text blocks for fixed multi-line literals in source, and bind runtime values safely with prepared statements or `.formatted(...)`—never concatenate raw user input into SQL.
+Keep text blocks for static multi-line templates in source code. When you need runtime values inside them, pass them through `.formatted(...)` or SQL prepared-statement parameters—never glue raw user input into a SQL text block with `+`.
 
 ## Example
 
@@ -100,10 +99,10 @@ Two content lines, `select name` and `from card`, align with the closing `"""`. 
 
 ## Common mistakes
 
-- **Expecting variable interpolation:** `$name` or `{name}` inside `""" ... """` stays literal; pass runtime values via `.formatted(...)` or query parameters.
-- **Putting closing `"""` at column `0`:** Leaves the surrounding method's indentation inside the string.
-- **Mixing tabs and spaces in margins:** Causes inconsistent indentation stripping.
-- **Calling `println` on a newline-terminated block:** Adds a second trailing newline and prints an extra blank line.
+- Expecting variable interpolation like `$name` or `{name}` inside `""" ... """`—Java leaves them as literal characters, so use `.formatted(...)` or prepared statements.
+- Placing the closing `"""` at column `0`, which pulls your method's indentation into the final `String`.
+- Mixing tabs and spaces in the leading margin, which throws off the compiler's indentation stripping.
+- Calling `println` on a block whose closing `"""` is on its own line, which appends a second `\n` and prints an unintended blank line.
 
 ## Summary
 

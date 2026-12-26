@@ -9,20 +9,17 @@ template: concept
 
 ## Why it matters
 
-Ek ordinary interface ko kahin bhi implement kiya ja sakta hai, isliye us par `switch` ko hamesha `default` branch chahiye hoti hai jo naye subtypes ko chupchaap nigal sakti hai. `sealed` type `permits` ke zariye hierarchy ko band karta hai, taaki compiler verify kar sake ki aapka `switch` har subtype ko cover karta hai.
-
-Asli job mein yeh yahan dikhega: closed domain variants model karna—payment states (`Paid`, `Failed`, `Refunded`), pass types (`Student`, `Staff`), ya command nodes.
+Ek normal Java interface ko koi bhi class kahin se bhi implement kar sakti hai. Kyunki compiler ko kabhi pata hi nahi hota ki total kitni implementations hain, aise interface par `switch` likhne ke liye `default` branch daalni hi padti hai—aur woh `default` branch kisi naye subtype ko chupchaap nigal sakti hai. Java 17 ke `sealed` classes aur interfaces `permits` ke saath hierarchy ko lock kar dete hain, taaki `javac` khud verify kar sake ki aapke `switch` ne har ek subtype ko cover kiya hai.
 
 ## Definition
 
-Ek **`sealed`** class ya interface `permits` ka use karke un exact subtypes ki list deta hai jo use extend ya implement kar sakte hain.
-- Har permitted subtype ka `final`, `sealed`, ya `non-sealed` hona zaroori hai (`record` types implicitly `final` hote hain).
-- Sealed type par exhaustive `switch` expressions ko **koi `default` branch nahi chahiye**.
-- Pattern arms (`case Student s -> s.name()`) bina manual cast ke runtime type test karke typed variable bind karte hain.
+**`sealed`** class ya interface `permits` clause ke zariye un exact subtypes ki list batata hai jo usse extend ya implement kar sakte hain.
+
+Har permitted subtype ko teen mein se ek modifier lena hi padta hai: `final` (aage koi subclass nahi, jo `record` ko apne aap milta hai), `sealed` (closed list aage badhana), ya `non-sealed` (us branch ko wapas khol dena). Kyunki hierarchy compile time par band aur poori tarah known hoti hai, sealed type par pattern-matching `switch` expressions (`case Student s -> s.name()`) ko **`default` branch nahi chahiye**, aur yeh bina manual cast ke type check karke variable bind kar dete hain.
 
 ## How it works
 
-### 1. Sealed Hierarchy Declare Karna
+### `permits` ke saath hierarchy lock karna
 
 ```text
 sealed interface Pass permits Student, Staff {}
@@ -30,11 +27,11 @@ record Student(String name) implements Pass {} // implicitly final
 record Staff(String desk) implements Pass {}   // implicitly final
 ```
 
-Unlisted classes agar `Pass` implement karne ki koshish karein to compile nahi hotin. Non-record permitted classes ko explicitly `final`, `sealed`, ya `non-sealed` (jo us branch ko khol deta hai) declare karna padta hai.
+Agar koi teesri class `Guest` `implements Pass` likhne ki koshish kare, to `javac` turant mana kar dega kyunki `Guest` `permits` list mein nahi hai. Ab ek point socho: permitted classes par `final`, `sealed`, ya `non-sealed` lagana zaroori kyun hai? Kyunki agar aisa na hota, to koi bhi permitted class ko extend karke peeche ke darwaze se ek naya unpermitted subtype ghusa deta! Records pehle se hi `final` hote hain, isliye unpar yeh rule apne aap poora ho jaata hai.
 
-### 2. Exhaustive Pattern Switches
+### Compiler exhaustive pattern switches kaise check karta hai
 
-Kyunki compiler jaanta hai ki `Student` aur `Staff` hi `Pass` ke ekmatra subtypes hain, dono ko cover karne wale `switch` ko `default` ki zaroorat nahi hoti. Baad mein teesra permitted type jodne par har `switch` mein turant compile error aata hai jab tak aap use handle na karein.
+Kyunki compiler ko pakka pata hai ki `Pass` ko sirf `Student` aur `Staff` hi implement kar sakte hain, dono ko cover karne wale `switch (pass)` mein `default` ki zaroorat hi nahi padti. Aur iska asli fayda tab dikhta hai jab cheh mahine baad aap `permits Student, Staff, Visitor` jodte ho—har `switch (pass)` mein turant compile error aayega jab tak aap `Visitor` ka case handle na kar lo.
 
 | | Sealed interface | Open interface | Pattern arm |
 | --- | --- | --- | --- |
@@ -43,7 +40,7 @@ Kyunki compiler jaanta hai ki `Student` aur `Staff` hi `Pass` ke ekmatra subtype
 | Exhaustive switch | Haan, `default` nahi chahiye | `default` zaroori hai | Apni arm mein scoped |
 | Common pitfall | `default` jodkar gaps chhupana | Anjaane naye implementations | Match ke baad manual cast |
 
-Kaun sa chunein? Jin types ke variants fixed aur known hon unhe seal karein; plugin/callback interfaces ko open chhod dein.
+Har arm mein `case Student student -> student.name()` ek hi saath do kaam karta hai: runtime par `pass instanceof Student` check karta hai aur `student` ko `Student` type ke saath us arm mein bind kar deta hai. Jin domain models mein fixed variants hon (jaise payment states ya pass types) unhe seal karo, aur plugins ya callbacks ke liye open interfaces rakho.
 
 ## Example
 
@@ -116,10 +113,10 @@ record Staff(String desk) implements Pass {}
 
 ## Common mistakes
 
-- **Permitted classes par `final`/`sealed`/`non-sealed` chhodna:** Sirf `record` implicitly `final` hota hai; regular permitted classes ko inmein se ek chunna hota hai.
-- **Sealed switch mein `default` branch jodna:** Isse baad mein naya permitted subtype jodne par missing arms chhup jaate hain.
-- **`permits` ke bina implement karna:** Koi bhi unlisted class jo `sealed` interface implement karne ki koshish kare compile nahi hoti.
-- **Pattern arms mein manual casting:** `case Student s` pehle hi `s` ko `Student` ke roop mein bind kar deta hai.
+- Regular permitted class par `final`, `sealed`, ya `non-sealed` likhna bhool jaana—sirf `record` types apne aap `final` hote hain.
+- Sealed type ke `switch` mein `default` branch daal dena, jisse baad mein naya subtype jodne par missing cases chhup jaate hain.
+- `permits` list mein shamil na hone wali class se `sealed` interface implement karne ki koshish karna.
+- Pattern arm ke andar manual cast karna, jabki `case Student s` ne pehle hi `s` ko `Student` ke roop mein bind kar diya hai.
 
 ## Summary
 

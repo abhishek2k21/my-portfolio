@@ -107,30 +107,30 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 60 of 68</p>
       <p class="lede">Eager singleton class load par static field ke zariye ek shared object banata hai; tests mein shared mutable state ka dhyaan rakhein.</p>
       <ul class="meta">
-        <li>4 min read</li>
+        <li>5 min read</li>
         <li><a class="tag" href="../../../search/?tag=singleton">singleton</a> <a class="tag" href="../../../search/?tag=static">static</a> <a class="tag" href="../../../search/?tag=test">test</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-1-class-load-initialization-aur-private-constructor">1. Class-Load Initialization aur Private Constructor</a></li><li><a href="#hi-2-asli-trade-off-global-mutable-state">2. Asli Trade-Off: Global Mutable State</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-class-load-initialization-se-ek-hi-instance-kaise-milta-hai">Class-load initialization se ek hi instance kaise milta hai</a></li><li><a href="#hi-asli-trade-off-global-mutable-state">Asli trade-off: global mutable state</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Singletons har caller ko bilkul wahi ek instance dete hain, jisse ek unit test ka badla hua state agle test ko chupchap tod sakta hai.</p>
-<p>Asli job mein yeh yahan dikhega: samajhna ki Spring jaise frameworks testability bachane ke liye <code>static</code> global singletons ke bajay dependency injection (constructor parameters) se singleton-scoped beans kyun manage karte hain.</p>
+<p>Kabhi-kabhi lagta hai ki poore program mein kisi class ka sirf ek hi shared object hona chahiye. Sunne mein bada saaf lagta hai—jab tak aap unit tests nahi likhte. Agar Test A ne us ek global object ki koi field badal di, to Test B ke paas Test A ka bacha hua data aa jaata hai aur test bina kisi wajah ke fail hone lagte hain.</p>
+<p>JVM level par eager singleton kaise banta hai—aur global mutable state tests ko kaise todta hai—yeh samajhte hi clear ho jaata hai ki Spring jaise frameworks <code>static</code> globals ke bajay constructor parameters se dependencies kyun pass karte hain.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p><strong>Eager singleton</strong> JVM ke class initialize karte hi ek single shared instance banata hai.</p>
-<ul><li>Ek <code>private static final</code> field (<code>ONE = new Desk()</code>) class-load time par eagerly object banati hai.</li><li>Constructor <strong><code>private</code></strong> hota hai taaki bahar ki classes <code>new Desk()</code> na call kar sakein.</li><li><code>static get()</code> method hamesha wahi <code>ONE</code> reference return karta hai.</li></ul>
+<p><strong>Eager singleton</strong> JVM ke class load aur initialize karte hi ek single shared instance bana deta hai.</p>
+<p>Ise teen cheezein lock karti hain: ek <code>private static final</code> field (<code>ONE = new Desk()</code>) jo class load hote hi object bana deti hai, ek <strong><code>private</code> constructor</strong> taaki bahar se koi <code>new Desk()</code> na likh sake, aur ek <code>static get()</code> method jo hamesha wahi <code>ONE</code> reference wapas karta hai.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-1-class-load-initialization-aur-private-constructor"><a href="#hi-1-class-load-initialization-aur-private-constructor">1. Class-Load Initialization aur Private Constructor</a></h3>
-<p>Pehli baar jab koi code <code>Desk</code> ko reference karta hai, JVM <code>get()</code> return karne se pehle <code>static</code> field <code>ONE = new Desk()</code> initialize kar deta hai:</p>
+<h3 id="hi-class-load-initialization-se-ek-hi-instance-kaise-milta-hai"><a href="#hi-class-load-initialization-se-ek-hi-instance-kaise-milta-hai">Class-load initialization se ek hi instance kaise milta hai</a></h3>
+<p>Jaise hi code pehli baar <code>Desk</code> ko chhoota hai, JVM <code>get()</code> return karne se pehle static initializers chala deta hai. Kyunki <code>ONE</code> class load par ek hi baar banta hai, har thread aur har caller ko bina kisi extra lock ke bilkul wahi ek object milta hai:</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>class Desk {
     private static final Desk ONE = new Desk(); // class load par banta hai
     private Desk() {}                           // bahar se &quot;new Desk()&quot; rokta hai
     static Desk get() { return ONE; }
 }</code></pre></figure>
-<ul><li><code>Desk.get()</code> kabhi doosra instance nahi banata—har baar wahi <code>ONE</code> reference deta hai.</li></ul>
-<h3 id="hi-2-asli-trade-off-global-mutable-state"><a href="#hi-2-asli-trade-off-global-mutable-state">2. Asli Trade-Off: Global Mutable State</a></h3>
+<p>Aap <code>Desk.get()</code> chahe jitni baar call karo, Java dubara <code>new Desk()</code> nahi chalata—har baar wahi <code>ONE</code> reference de deta hai.</p>
+<h3 id="hi-asli-trade-off-global-mutable-state"><a href="#hi-asli-trade-off-global-mutable-state">Asli trade-off: global mutable state</a></h3>
 <table><thead><tr><th></th><th>Eager singleton</th><th>Parameter se naya object (DI)</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek global <code>static</code> instance</td><td>Har caller/test ke liye naya instance</td></tr><tr><td>Test isolation</td><td>Test A ke changes Test B mein leak hote hain</td><td>Har test ko isolated state milti hai</td></tr><tr><td>Memory / Speed</td><td>Ek object thodi memory bachata hai; <code>get()</code> tez nahi hota</td><td>Clean boundaries, aasaan mocking</td></tr><tr><td>Common pitfall</td><td>Shared mutable state se tests tootna</td><td>Galti se <code>static</code> fields chhod dena</td></tr></tbody></table>
-<p>Kaun sa chunein? Tests ko isolated rakhne ke liye instances ko parameters (dependency injection) se pass karein. Singleton tabhi use karein jab domain mein sach mein ek global instance chahiye ho aur state immutable ho ya tests ke beech reset ho.</p>
+<p>Testable code mein objects ko constructor parameters (dependency injection) se pass karo taaki har test apna fresh, isolated instance bana sake. Singleton tabhi chuno jab domain mein sach mein ek global instance chahiye ho aur uski state immutable ho ya tests ke beech reset hoti ho.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehle, ek call mein <code>Desk.get()</code> mutate karne par agli call mein turant dikhta hai kyunki dono <code>ONE</code> ko hit karti hain.</p>
+<p>Pehle dekho, ek line mein <code>Desk.get()</code> ko mutate karne par agli <code>Desk.get()</code> call mein woh badlav turant dikhta hai kyunki dono <code>ONE</code> par point karti hain.</p>
 <figure class="code"><figcaption><span>SharedDesk.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SharedDesk {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// one static object: the write is visible on the next call</span>
@@ -160,7 +160,7 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>desk</code></pre></figure>
-<ul><li><code>Desk.get().setLabel(&quot;desk&quot;)</code> <code>ONE</code> ko mutate karta hai, isliye doosri <code>Desk.get().label()</code> call <code>&quot;&quot;</code> ke bajay <code>desk</code> print karti hai.</li></ul>
+<p><code>Desk.get().setLabel(&quot;desk&quot;)</code> <code>ONE</code> par likhta hai, isliye doosri <code>Desk.get().label()</code> call <code>&quot;&quot;</code> ke bajay <code>desk</code> print karti hai.</p>
 <p>Ab <code>DeskId</code> <code>Desk.get()</code> par <code>id()</code> ko do baar call karta hai aur dono baar <code>desk</code> paata hai.</p>
 <figure class="code"><figcaption><span>DeskId.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DeskId {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -187,12 +187,12 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>desk
 desk</code></pre></figure>
-<ul><li>Dono calls ek hi <code>ONE</code> instance ko hit karti hain aur deterministic string <code>&quot;desk&quot;</code> return karti hain.</li></ul>
+<p>Dono calls ek hi <code>ONE</code> instance par jaati hain aur deterministic string <code>&quot;desk&quot;</code> return karti hain.</p>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p>Agar do alag <code>new Desk()</code> instances hote aur pehla <code>label</code> ko <code>&quot;desk&quot;</code> set karta, to doosre instance ka <code>label()</code> kya return karta, aur yahan <code>Desk</code> ke bahar <code>new Desk()</code> compile kyun nahi hoga?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Doosre <code>Desk</code> instance ka apna <code>label</code> field hota aur woh <code>&quot;&quot;</code> return karta. <code>Desk</code> ke bahar <code>new Desk()</code> compile nahi hota kyunki constructor <code>private</code> hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li><strong>Default mein singletons use karna:</strong> Global mutable state unit tests mein leak hota hai aur mocking mushkil banata hai.</li><li><strong>Constructor <code>public</code> chhodna:</strong> Callers <code>new Desk()</code> se <code>get()</code> ko bypass kar sakte hain.</li><li><strong><code>get()</code> ke andar <code>new</code> call karna:</strong> <code>ONE</code> return karne ke bajay har call par naya object ban jaata hai.</li><li><strong>Singletons ko &quot;tez&quot; batana:</strong> <code>static</code> field return karne se execution tez nahi hota; asli design asar shared global state ka hai.</li></ul>
+<ul><li>Har service ya helper ke liye default mein Singleton bana dena—global mutable state unit tests mein leak hota hai aur mocking ko dardnak bana deta hai.</li><li>Constructor <code>public</code> chhod dena, jisse koi bhi <code>new Desk()</code> karke <code>get()</code> ko bypass kar sakta hai.</li><li><code>get()</code> ke andar <code>return new Desk();</code> likhna, jisse <code>ONE</code> return hone ke bajay har call par naya object ban jaata hai.</li><li>Yeh kehna ki singleton &quot;tez&quot; hai ya &quot;memory bachata hai&quot;—ek chhote object ki memory bachana na ke barabar hai, aur <code>static</code> field return karne se code fast nahi hota.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li>Eager singleton class load hone par <code>private static final Desk ONE = new Desk()</code> instantiate karta hai.</li><li><code>private</code> constructor bahar ki classes ko doosra instance banane se rokta hai.</li><li><code>Desk.get()</code> hamesha <code>ONE</code> return karta hai, isliye ek call mein <code>setLabel(&quot;desk&quot;)</code> agli calls par dikhta hai.</li><li><code>DeskId</code> usi ek shared instance se deterministically do baar <code>desk</code> print karta hai.</li><li>Testable backend code mein dependencies ko parameters se pass karein jab tak ek global instance sach mein zaroori na ho.</li></ul>
 <p>Aage <code>Observer</code> dikhayega ki ek event (<code>drop</code>) multiple subscribers (<code>mail</code> aur <code>sms</code>) ko kaise notify karta hai.</p>
@@ -216,27 +216,27 @@ desk</code></pre></figure>
         <li>4 min read</li>
         <li><a class="tag" href="../../../search/?tag=singleton">singleton</a> <a class="tag" href="../../../search/?tag=static">static</a> <a class="tag" href="../../../search/?tag=test">test</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-1-class-load-initialization-and-private-constructor">1. Class-Load Initialization &amp; Private Constructor</a></li><li><a href="#en-2-the-real-trade-off-global-mutable-state">2. The Real Trade-Off: Global Mutable State</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-how-class-load-initialization-guarantees-one-instance">How class-load initialization guarantees one instance</a></li><li><a href="#en-the-real-trade-off-global-mutable-state">The real trade-off: global mutable state</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Singletons give every caller the exact same instance, which makes it trivial for one unit test to mutate shared state and silently break the next test.</p>
-<p>Where you'll see this in a real job: understanding why frameworks like Spring manage singleton-scoped beans via dependency injection (constructor parameters) instead of <code>static</code> global singletons that hurt testability.</p>
+<p>Sometimes you want only one shared instance of a class across the whole program. Sounds tidy—until you write unit tests. If Test A mutates a field on that one global object, Test B runs right after it and sees Test A's leftover data, failing for no obvious reason.</p>
+<p>Understanding how an eager singleton works at the JVM level—and why global mutable state bites you in tests—explains why modern backends like Spring prefer passing dependencies into constructors instead of reaching for <code>static</code> globals.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>An <strong>eager singleton</strong> creates a single shared instance when the JVM initializes its class.</p>
-<ul><li>A <code>private static final</code> field (<code>ONE = new Desk()</code>) instantiates the object eagerly at class-load time.</li><li>The constructor is <strong><code>private</code></strong> so external classes cannot call <code>new Desk()</code>.</li><li>A <code>static get()</code> method always returns that same <code>ONE</code> reference.</li></ul>
+<p>An <strong>eager singleton</strong> creates one shared instance the moment the JVM loads and initializes the class.</p>
+<p>Three pieces lock it down: a <code>private static final</code> field (<code>ONE = new Desk()</code>) that builds the object eagerly at class-load time, a <strong><code>private</code> constructor</strong> so no outside code can write <code>new Desk()</code>, and a <code>static get()</code> method that always hands back that exact <code>ONE</code> reference.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-1-class-load-initialization-and-private-constructor"><a href="#en-1-class-load-initialization-and-private-constructor">1. Class-Load Initialization &amp; Private Constructor</a></h3>
-<p>The first time any code references <code>Desk</code>, the JVM initializes the <code>static</code> field <code>ONE = new Desk()</code> before <code>get()</code> returns:</p>
+<h3 id="en-how-class-load-initialization-guarantees-one-instance"><a href="#en-how-class-load-initialization-guarantees-one-instance">How class-load initialization guarantees one instance</a></h3>
+<p>The very first time any code touches <code>Desk</code>, the JVM runs its static initializers before <code>get()</code> returns. Because <code>ONE</code> is initialized once when the class loads, every thread and every caller gets the exact same object without extra locking:</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>class Desk {
     private static final Desk ONE = new Desk(); // created at class load
     private Desk() {}                           // blocks external &quot;new Desk()&quot;
     static Desk get() { return ONE; }
 }</code></pre></figure>
-<ul><li>Calling <code>Desk.get()</code> never creates a second instance—it returns the same <code>ONE</code> reference every time.</li></ul>
-<h3 id="en-2-the-real-trade-off-global-mutable-state"><a href="#en-2-the-real-trade-off-global-mutable-state">2. The Real Trade-Off: Global Mutable State</a></h3>
+<p>No matter how many times you call <code>Desk.get()</code>, Java never runs <code>new Desk()</code> again—it just hands you the <code>ONE</code> reference.</p>
+<h3 id="en-the-real-trade-off-global-mutable-state"><a href="#en-the-real-trade-off-global-mutable-state">The real trade-off: global mutable state</a></h3>
 <table><thead><tr><th></th><th>Eager singleton</th><th>Fresh object via parameter (DI)</th></tr></thead><tbody><tr><td>What it is</td><td>One global <code>static</code> instance</td><td>New instance passed per caller/test</td></tr><tr><td>Test isolation</td><td>Test A's mutations leak into Test B</td><td>Every test gets isolated state</td></tr><tr><td>Memory / Speed</td><td>One object saves minor memory; <code>get()</code> isn't faster</td><td>Clean boundaries, easy mocking</td></tr><tr><td>Common pitfall</td><td>Shared mutable state breaking tests</td><td>Accidentally keeping <code>static</code> fields</td></tr></tbody></table>
-<p>Which one should you pick? Prefer passing instances as parameters (dependency injection) so tests stay isolated. Only use a singleton when the domain strictly requires one global instance and state is immutable or reset between tests.</p>
+<p>In testable code, pass objects through constructor parameters (dependency injection) so each test can spin up a fresh, isolated instance. Only reach for a singleton when the domain truly demands one global instance and its state is immutable or cleanly reset.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>First, mutating <code>Desk.get()</code> in one call is immediately visible on the next call because both hit <code>ONE</code>.</p>
+<p>First, see how mutating <code>Desk.get()</code> in one line immediately shows up on the next <code>Desk.get()</code> call because both point to <code>ONE</code>.</p>
 <figure class="code"><figcaption><span>SharedDesk.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SharedDesk {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// one static object: the write is visible on the next call</span>
@@ -266,7 +266,7 @@ desk</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>desk</code></pre></figure>
-<ul><li><code>Desk.get().setLabel(&quot;desk&quot;)</code> mutates <code>ONE</code>, so the second <code>Desk.get().label()</code> call prints <code>desk</code> instead of <code>&quot;&quot;</code>.</li></ul>
+<p><code>Desk.get().setLabel(&quot;desk&quot;)</code> writes to <code>ONE</code>, so the second <code>Desk.get().label()</code> call prints <code>desk</code> instead of <code>&quot;&quot;</code>.</p>
 <p>Next, <code>DeskId</code> calls <code>id()</code> twice on <code>Desk.get()</code> and gets <code>desk</code> both times.</p>
 <figure class="code"><figcaption><span>DeskId.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DeskId {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -293,12 +293,12 @@ desk</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>desk
 desk</code></pre></figure>
-<ul><li>Both calls hit the same <code>ONE</code> instance and return the deterministic string <code>&quot;desk&quot;</code>.</li></ul>
+<p>Both calls hit the same <code>ONE</code> instance and return the deterministic string <code>&quot;desk&quot;</code>.</p>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>If there were two separate <code>new Desk()</code> instances and the first set <code>label</code> to <code>&quot;desk&quot;</code>, what would the second instance's <code>label()</code> return, and why won't <code>new Desk()</code> compile outside <code>Desk</code> here?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A second <code>Desk</code> instance would have its own <code>label</code> field and return <code>&quot;&quot;</code>. Calling <code>new Desk()</code> outside <code>Desk</code> fails to compile because the constructor is <code>private</code>.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li><strong>Using singletons by default:</strong> Global mutable state leaks across unit tests and makes mocking hard.</li><li><strong>Leaving the constructor <code>public</code>:</strong> Allows callers to bypass <code>get()</code> with <code>new Desk()</code>.</li><li><strong>Calling <code>new</code> inside <code>get()</code>:</strong> Creates a new object on every call instead of returning <code>ONE</code>.</li><li><strong>Claiming singletons are &quot;faster&quot;:</strong> Returning a <code>static</code> field doesn't speed up execution; the real design impact is shared global state.</li></ul>
+<ul><li>Treating Singleton as a default pattern for every service or helper—global mutable state leaks between unit tests and makes mocking painful.</li><li>Leaving the constructor <code>public</code>, which lets callers bypass <code>get()</code> with <code>new Desk()</code>.</li><li>Writing <code>return new Desk();</code> inside <code>get()</code>, which creates a fresh object on every call instead of returning <code>ONE</code>.</li><li>Justifying a singleton by claiming it is &quot;faster&quot; or &quot;saves memory&quot;—saving one small object is negligible, and returning a <code>static</code> field does not speed up execution.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li>An eager singleton instantiates <code>private static final Desk ONE = new Desk()</code> when the class loads.</li><li>A <code>private</code> constructor prevents external classes from creating a second instance.</li><li><code>Desk.get()</code> always returns <code>ONE</code>, so <code>setLabel(&quot;desk&quot;)</code> in one call is visible on subsequent calls.</li><li><code>DeskId</code> prints <code>desk</code> twice deterministically from that single shared instance.</li><li>Prefer passing dependencies as parameters in testable backend code unless a single global instance is truly required.</li></ul>
 <p>Next, <code>Observer</code> shows how one event (<code>drop</code>) notifies multiple subscribers (<code>mail</code> and <code>sms</code>).</p>

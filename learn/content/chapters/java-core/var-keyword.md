@@ -9,41 +9,42 @@ template: concept
 
 ## Why it matters
 
-`Map<String, List<OrderItem>>` jaise lambe generic type names local declarations ko clutter karte hain aur asli logic se dhyaan hatate hain. `var` compiler ko right-hand side se woh exact type infer karne deta hai, bina variable ko dynamic banaye.
+Jab aap `Map<String, List<OrderItem>> ordersByCity = new HashMap<String, List<OrderItem>>();` likhte ho, to ek hi line par wahi lamba type do baar likhna padta hai. Is shor mein asli logic chhup jaata hai. Java 10 mein `var` isi ko saaf karne ke liye aaya—compiler right-hand side dekhkar khud left side ka exact type pakad leta hai, aur Java ki compile-time type safety mein ek percent ki bhi kami nahi aati.
 
-Asli job mein yeh yahan dikhega: verbose local declarations (`var entries = new ArrayList<String>()`) ya loop variables ko chhota karna, poori compile-time type safety ke saath.
+Ek baar aap yeh dekh lo ki `javac` `.class` file mein andar likhta kya hai, to aapko turant samajh aa jayega ki `var` kab code ko clean banata hai aur kab chupchaap bug la sakta hai.
 
 ## Definition
 
-**`var`** **local variable type inference** (Java 10+) ke liye ek reserved type name hai.
-- Compiler initializer se static type infer karta hai aur **use lock kar deta hai**—reassign ki jaane wali values usi type ki honi chahiye.
-- Usi line par initializer zaroori hai (`var x;` aur `var x = null;` compile nahi hote).
-- Class fields, method parameters, aur return types par **illegal** hai.
+**`var`** Java 10+ mein **local variable type inference** ke liye ek reserved type name hai (strict keyword nahi hai, taaki purana code jahan kisi variable ka naam `var` tha woh toote nahi).
+
+Jab aap `var` likhte ho, compiler right-hand side ke initializer se exact static type nikalta hai aur us variable par hamesha ke liye lock kar deta hai. `var` ko usi line par initialize karna zaroori hai (`var x;` aur `var x = null;` dono compile error dete hain), aur aap isse sirf methods, loops, ya blocks ke local variables par use kar sakte ho—class fields, method parameters, ya return types par nahi.
 
 ## How it works
 
-### 1. Compile-Time Inference, Dynamic Typing Nahi
+### Compiler bytecode mein asliyat mein kya likhta hai
 
-Compile hone ke baad `var name = "Meera"` bytecode mein bilkul `String name = "Meera"` jaisa hota hai, aur `var marks = 86` ek primitive `int` hai. Memory layout (stack primitive vs. heap object reference) aur `equals`/`toString` behavior nahi badalta.
+Ab ek sawaal aata hai—kya `var` Java ko Python ya JavaScript jaisa dynamic bana deta hai? Bilkul nahi. `var` sirf compile-time ki suvidha hai, runtime par iska koi wajood nahi.
+
+Chalo trace karte hain ki `javac` jab `var name = "Meera";` aur `var marks = 86;` dekhta hai to kya karta hai. Pehle woh `"Meera"` (`String` literal) aur `86` (`int` literal) ko check karta hai. Phir bytecode mein variable ka type seedha `String` aur `int` likh deta hai. Agar aap `javap` se `.class` file kholkar dekhoge, to `var` kahin dikhega hi nahi—bytecode bilkul wahi hoga jo `String name = "Meera";` likhne par banta hai. Type lock ho chuka hai, isliye agli line par `marks = "Meera";` likhne par compile error aayega, aur memory layout (stack primitive vs. heap object reference) mein bhi koi farq nahi padta.
 
 ```text
-var name = "Meera";                 // String infer hua; name = 86 compile nahi hoga
-var names = new ArrayList<String>(); // ArrayList<String> infer hua
-var bad = new ArrayList<>();         // PITFALL: ArrayList<Object> infer hua!
+var name = "Meera";                  // javac ne String lock kiya; name = 86 compile nahi hoga
+var names = new ArrayList<String>(); // javac ne ArrayList<String> lock kiya
+var bad = new ArrayList<>();         // PITFALL: diamond <> ko left se kuch nahi mila -> ArrayList<Object>!
 ```
 
-Collections ke saath `var` use karte waqt generic type argument hamesha right-hand side par rakhein; khali diamond `<>()` `Object` infer kar leta hai.
+Yahan 90% log ek galti karte hain: aam taur par `ArrayList<String> list = new ArrayList<>();` chalta hai kyunki diamond `<>` left side se `<String>` udhaar le leta hai. Par jab left mein `var` ho, to udhaar lene ke liye kuch bachta hi nahi, isliye `var bad = new ArrayList<>();` chupchaap `ArrayList<Object>` ban jaata hai. `var` ke saath generic type argument hamesha right-hand side par rakho.
 
-### 2. `var` vs. Explicit Types Kahan Use Karein
+### Kab `var` madad karta hai aur kab readability bigaadta hai
 
 | | `var` local | Explicit local | Field / Parameter |
 | --- | --- | --- | --- |
 | Type resolution | Compile time par infer | Explicitly likha | Explicit hona zaroori |
 | Syntax | `var name = "Meera"` | `String name = "Meera"` | `private String name;` |
-| Kab use karo | RHS par type saaf ho (`new ...`, literal) | RHS vague method ho (`lookup()`) | Hamesha required |
+| Kab use karo | RHS par type saaf dikhe (`new ...`, literal) | RHS vague method ho (`lookup()`) | Hamesha required |
 | Common pitfall | Khali diamond `new ArrayList<>()` | Verbose generic boilerplate | `var` use karna (compile error) |
 
-Kaun sa chunein? Jab right-hand side se type saaf dikhe (`new ArrayList<String>()`, `"Meera"`) tab `var` use karein. Jab right-hand side koi opaque method call ho (`String id = fetchId()`) tab explicit type likhein.
+Cheh mahine baad khud ka code padhne ki socho. Agar right-hand side `new ArrayList<String>()` ya `"Meera"` hai, to type saamne hi dikh raha hai—wahan `var` clutter hatata hai. Par agar right-hand side `var x = process(input);` hai, to padhne wale ko `process()` ke andar jaakar dekhna padega ki `x` aakhir hai kya—aisi jagah explicit type likhna hi behtar hai.
 
 ## Example
 
@@ -99,10 +100,10 @@ Meera
 
 ## Common mistakes
 
-- **Fields, parameters, ya return types par `var` use karna:** Sirf local variables (aur Java 11+ lambda parameters) mein `var` allowed hai.
-- **Initializer chhodna ya `null` dena:** `var x;` aur `var x = null;` compile nahi hote kyunki infer karne ke liye koi type nahi hota.
-- **`var` ko khali diamond `<>` ke saath milana:** `var list = new ArrayList<>()` `ArrayList<String>` ke bajaye `ArrayList<Object>` infer karta hai.
-- **Unclear return types chhupana:** `var x = process()` padhne walon ko `process()` dekhne par majboor karta hai; jab RHS self-evident na ho tab explicit types likhein.
+- Class fields, method parameters, ya return types par `var` lagana—sirf local variables (aur Java 11+ lambda parameters) mein `var` allowed hai.
+- `var x;` bina initializer ke likhna ya `var x = null;` dena, jisse compiler ko type infer karne ke liye kuch nahi milta.
+- `var` ke saath khali diamond (`var list = new ArrayList<>()`) likhna, jo chupchaap `ArrayList<String>` ke bajaye `ArrayList<Object>` infer kar leta hai.
+- `var data = fetch();` jaise unclear method calls par `var` lagakar return type ko code padhne walon se chhupana.
 
 ## Summary
 

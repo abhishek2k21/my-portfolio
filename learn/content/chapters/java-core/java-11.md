@@ -10,22 +10,21 @@ template: concept
 
 ## Why it matters
 
-Input validation aksar fail ho jaati hai jab users `"  "` submit karte hain—`isEmpty()` `false` return karta hai kyunki length `2` hai, jisse blank names database mein chale jaate hain. Java 11 ne whitespace aur multi-line strings ko accurately handle karne ke liye `isBlank()`, `strip()`, aur `lines()` add kiye.
+Socho ek signup form mein user ne do baar spacebar dabaa kar `"  "` submit kar diya. Agar aapka backend `!name.isEmpty()` check karta hai, to Java dekhta hai length `2` hai, bolta hai "Sab sahi hai!" aur database mein ek invisible blank name save ho jaata hai. Java 11 se pehle log har jagah `name.trim().isEmpty()` likhte the—aur `trim()` bhi `U+2003` jaise Unicode spaces ko chhod deta tha.
 
-Asli job mein yeh yahan dikhega: request DTO fields validate karna (`isBlank()`), Unicode input sanitize karna (`strip()`), aur multi-line config ya log payloads parse karna (`lines()`).
+Java 11 ne in roz ki dikkato ko seedha `String` par `isBlank()`, `strip()`, aur `lines()` dekar solve kar diya.
 
 ## Definition
 
-Java 11 (September 2018 LTS) ne teen key `String` helper methods jode:
-- **`isBlank()`** — `true` agar string empty (`length == 0`) ho ya **sirf whitespace** rakhti ho.
-- **`strip()`** — `Character.isWhitespace` use karke leading aur trailing whitespace hatata hai (`trim()` ke ulta, jo `U+2003` jaisa Unicode whitespace chhod deta hai).
-- **`lines()`** — terminators rakhe bina `\n`, `\r`, `\r\n` par `Stream<String>` mein split karta hai.
+Java 11 (September 2018 LTS release) ne `String` par teen kaam ke helper methods jode:
+
+`isBlank()` tab `true` deta hai jab string ki length `0` ho ya usmein **sirf whitespace** ho. `strip()` `Character.isWhitespace` use karke aage-peeche ka poora Unicode whitespace hatata hai (`trim()` ke ulta). Aur `lines()` multi-line string ko `\n`, `\r`, ya `\r\n` par tod kar bina line terminators ke ek lazy `Stream<String>` deta hai.
 
 ## How it works
 
-### 1. `isBlank()` vs. `isEmpty()`
+### `isBlank()` woh kaise pakadta hai jo `isEmpty()` chhod deta hai
 
-`isEmpty()` strictly `length() == 0` check karta hai, isliye `"  ".isEmpty()` `false` hota hai. `isBlank()` characters inspect karta hai aur pehle non-whitespace character par ruk jaata hai, isliye `"  ".isBlank()` `true` aur `"hi".isBlank()` `false` hota hai.
+`isEmpty()` sirf ek sawaal poochta hai: kya `length() == 0` hai? Isliye `"  ".isEmpty()` `false` return karta hai kyunki do spaces ki length `2` hoti hai. Wahin `isBlank()` characters check karta hai aur pehle non-whitespace character par ruk jaata hai—isliye `"  ".isBlank()` `true` aur `"hi".isBlank()` `false` hota hai:
 
 ```text
 "  ".isEmpty();   // false (length 2 hai)
@@ -33,7 +32,7 @@ Java 11 (September 2018 LTS) ne teen key `String` helper methods jode:
 "a\n".lines().count(); // 1 (trailing newline extra empty line nahi banati)
 ```
 
-### 2. `strip()` vs. `trim()` aur `lines()`
+### `strip()` vs `trim()`, aur `lines()` ki counting
 
 | | `isBlank()` | `isEmpty()` | `strip()` | `trim()` |
 | --- | --- | --- | --- | --- |
@@ -42,11 +41,11 @@ Java 11 (September 2018 LTS) ne teen key `String` helper methods jode:
 | `U+2003` em space par | `true` | `false` | Hatt jata hai | Bacha rehta hai |
 | Common pitfall | `isEmpty` ke barabar samajhna | Forms mein `"  "` accept karna | Unicode par `trim()` lagana | `trim()` se `U+2003` hatne ki ummeed |
 
-`lines()` ek lazy `Stream<String>` return karta hai aur single trailing newline ko ignore karta hai (`"a\n".lines().count()` `1` hai, jabki `"a\nb".lines().count()` `2` hai).
+`trim()` aur `strip()` ka farak samjho: `trim()` Java 1.0 se hai aur sirf `<= U+0020` wale characters (ASCII space aur control chars) hatata hai, isliye `U+2003` jaisa Unicode space bach jaata hai. `strip()` `Character.isWhitespace` use karta hai aur Unicode ko sahi se saaf karta hai. Wahin `lines()` ek lazy `Stream<String>` return karta hai aur single trailing newline ko aakhri line ka end maanta hai, nayi empty line nahi—isliye `"a\n".lines().count()` `1` hota hai, jabki `"a\nb".lines().count()` `2` hota hai.
 
 ## Example
 
-Pehle do-space string par `isBlank()` aur `isEmpty()` compare karein.
+Pehle do-space string par `isBlank()` aur `isEmpty()` compare karo.
 
 ```java BlankCheck.java run
 public class BlankCheck {
@@ -65,7 +64,7 @@ true
 false
 ```
 
-Agla, `strip()` se aas-paas ki spaces hatayein aur `lines().count()` se lines ginein.
+Agla, `strip()` se aas-paas ki spaces hatao aur `lines().count()` se lines gino.
 
 ```java StripLines.java run
 public class StripLines {
@@ -94,10 +93,10 @@ meera
 
 ## Common mistakes
 
-- **`isBlank()` ko `isEmpty()` se confuse karna:** `"  "` blank (`true`) hai par empty (`false`) nahi.
-- **Unicode input ke liye `trim()` use karna:** `trim()` sirf `<= U+0020` characters hatata hai; poore Unicode whitespace ke liye `strip()` use karein.
-- **`"a\n".lines().count()` se `2` ki ummeed:** Kuch `split()` calls ke ulta, `lines()` final newline ke baad trailing empty line nahi banata.
-- **DTO validation mein `isBlank()` ignore karna:** Sirf `!= null && !s.isEmpty()` check karne se whitespace-only strings pass ho jaati hain.
+- DTO validation mein `s != null && !s.isEmpty()` likh kar yeh maan lena ki blank input ruk gaya—`"  "` is check ko aaraam se paar kar jaata hai, isliye `!s.isBlank()` lagao.
+- `isBlank()` ko `isEmpty()` ke barabar samajhna: `"  "` blank (`true`) hai kyunki usmein sirf whitespace hai, par empty (`false`) nahi kyunki uski length `2` hai.
+- Aadat se Unicode input par `trim()` laga dena, jo `U+2003` jaise spaces ko chhod deta hai jahan `strip()` saaf hata deta hai.
+- `"a\n".lines().count()` se `2` ki ummeed karna—kuch `split()` calls ke ulta, `lines()` aakhri trailing newline ke baad extra empty line nahi banata, isliye result `1` aata hai.
 
 ## Summary
 

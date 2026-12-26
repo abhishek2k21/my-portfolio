@@ -10,20 +10,21 @@ template: concept
 
 ## Why it matters
 
-Packing pricing or routing rules into a growing `if-else` chain forces you to edit the same core method every time a new promotion or rule arrives. Strategy isolates each rule in its own class behind an interface so the caller never changes.
+Imagine you are building a checkout method and today there is only one rule: flat 15 off. Tomorrow marketing asks for a festival discount, then a student discount, then a loyalty tier. If you keep stuffing `if (type.equals("FLAT")) ... else if (type.equals("FESTIVAL")) ...` into your checkout method, every new promo forces you to reopen and risk breaking code that was already working in production.
 
-Where you'll see this in a real job: swapping discount engines, tax calculators, retry backoff policies, or sorting strategies via Spring dependency injection without touching checkout code.
+There is a much cleaner way to think about this: why should the checkout code know *how* every discount is calculated? It only needs to ask, "Hey, give me the final price." Once you separate *what* you want done from *which rule* does it, adding a tenth discount never touches the caller.
 
 ## Definition
 
-The **Strategy** pattern encapsulates each interchangeable algorithm or rule in its own class implementing a shared interface.
-- The caller holds an interface reference (`Discount`) and invokes `apply(price)`.
-- Swapping behavior means changing the `Discount` reference—never editing the caller's `apply` call.
-- It is a clean code organization pattern, not a framework or performance optimization.
+The **Strategy** pattern puts each interchangeable algorithm or rule into its own class, and makes all of them implement one shared interface.
+
+Instead of branching on type strings inside a single method, the caller holds an interface reference like `Discount rule` and simply calls `rule.apply(price)`. Want a different behavior? You swap the object assigned to `rule`—the `rule.apply(price)` call itself never changes. It is a clean code-organization pattern built from plain Java interfaces, not a library or a performance trick.
 
 ## How it works
 
-### 1. Decoupling Callers from Rules
+### Decoupling the caller from the rule
+
+Picture `Discount` as a plug socket on the wall, and `FlatDiscount` or `NoDiscount` as different chargers. The socket does not care which charger you plug in, as long as it fits the interface:
 
 ```text
 Discount rule = new FlatDiscount();
@@ -33,10 +34,9 @@ rule = new NoDiscount();
 total = rule.apply(100);     // 100 — same call, swapped reference
 ```
 
-- **Interface typing:** Always type the variable as `Discount` (not `FlatDiscount`) so any implementation fits in the same slot.
-- **One rule per class:** Keep `price - 15` inside `FlatDiscount.apply` instead of leaking math into `main` or stuffing an `if-else` chain inside one rule class.
+Notice two crucial things here. First, always declare the variable using the interface type (`Discount rule`), never the concrete class (`FlatDiscount rule`). If you type it as `FlatDiscount`, Java will refuse to let you reassign `new NoDiscount()` into `rule` later. Second, keep the math (`price - 15`) inside `FlatDiscount.apply` instead of leaking it into `main` or stuffing another `if-else` inside one rule class.
 
-### 2. Strategy vs `if-else` Chain
+### When Strategy beats an `if-else` chain
 
 | | Strategy | `if-else` chain in method |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ total = rule.apply(100);     // 100 — same call, swapped reference
 | Adding a new rule | Add a new class; caller untouched | Reopen and edit the pricing method |
 | Common pitfall | Typing variable as `FlatDiscount` | Over-engineering a single fixed rule |
 
-Which one should you pick? Use **Strategy** when rules vary or grow over time; use a plain **`if`** when there is only one simple, fixed rule.
+Use **Strategy** when rules vary or keep growing over time—like payment gateways, tax calculators, or retry policies. If you genuinely have one simple rule that will never change, a plain `if` is totally fine; do not create four files just to feel architectural.
 
 ## Example
 
@@ -86,9 +86,9 @@ class NoDiscount implements Discount {
 100
 ```
 
-- `FlatDiscount` subtracts `15` (`85`), and `NoDiscount` returns `100`.
+Here, `FlatDiscount` subtracts `15` and returns `85`, while `NoDiscount` returns `100` untouched.
 
-Next, swap the `Discount` reference on the same variable while keeping `rule.apply(100)` identical.
+Next, watch what happens when we reuse the exact same `rule` variable and swap the object it points to—`rule.apply(100)` stays identical.
 
 ```java SwapRule.java run
 public class SwapRule {
@@ -125,7 +125,7 @@ class NoDiscount implements Discount {
 100
 ```
 
-- Changing `rule` from `FlatDiscount` to `NoDiscount` changes the output from `85` to `100` without altering `rule.apply(100)`.
+Changing `rule` from `FlatDiscount` to `NoDiscount` flips the output from `85` to `100` without touching `rule.apply(100)` at all.
 
 ### Try it yourself
 
@@ -137,10 +137,10 @@ If you assign `NoDiscount` first and `FlatDiscount` second, what are the two pri
 
 ## Common mistakes
 
-- **Typing the variable as `FlatDiscount`:** Prevents reassigning `NoDiscount` into the same variable.
-- **Putting an `if-else` chain inside one strategy class:** Defeats the pattern; keep one rule per class.
-- **Claiming Strategy is faster:** Dynamic dispatch is ordinary method invocation; the benefit is extensibility, not speed.
-- **Overusing Strategy for one fixed rule:** A single `if` is simpler if rules never change.
+- Typing the variable as `FlatDiscount rule = new FlatDiscount();`—the moment you try `rule = new NoDiscount();`, the compiler rejects it because `NoDiscount` is not a `FlatDiscount`. Always program to the `Discount` interface.
+- Putting an `if-else` chain inside a single strategy class, which just moves the mess into a new file instead of giving each rule its own class.
+- Assuming Strategy makes your code faster; dynamic dispatch is ordinary method invocation and allocates a small object per rule. You use it for clean extensibility, not raw speed.
+- Reaching for Strategy when there is only one fixed rule that never changes, where a plain `if` is much simpler.
 
 ## Summary
 

@@ -9,34 +9,31 @@ template: concept
 
 ## Why it matters
 
-Classic colon `switch` mein ek bhi `break` chhootne par execution chupchaap agli case mein gir jaati hai aur result kharab kar deti hai. Arrow switch expressions (`->`) ek arm evaluate karte hain, kabhi fall through nahi karte, aur seedha value return karte hain—saath hi compiler `enum`s par exhaustiveness enforce karta hai.
-
-Asli job mein yeh yahan dikhega: HTTP status categories, fee tiers, ya `enum` state transitions ko saaf tareeke se ek value mein map karna.
+Purane colon `switch` mein agar ek bhi `break` bhool gaye, to koi compile error nahi aata—execution chupchaap agli case mein gir jaati hai aur aapke variable ki value kharab kar deti hai. Upar se, har branch mein assign karne ke liye `switch` ke bahar ek alag temporary variable banana padta tha. Java 14 ke switch expressions dono problems khatam karte hain: arrow arms (`->`) sirf apni branch chalakar bahar nikalte hain, aur poora `switch` seedha ek value return karta hai.
 
 ## Definition
 
-Ek **switch expression** `case X -> ...` arms use karke ek single value evaluate karta hai.
-- **No fall-through:** Har `->` arm chalkar turant `switch` se bahar aa jaata hai (`break` ki zaroorat nahi).
-- **`yield`:** Multi-statement `{ ... }` block arm se value return karta hai (wahan `return` kabhi use na karein).
-- **Exhaustive:** Har value cover karni hoti hai—ya to `default` se (`int`/`String` ke liye) ya har `enum` constant list karke.
+**Switch expression** selector ko check karke `case X -> ...` arms ke zariye ek single value return karta hai.
+
+Purane colon `switch` statement ke ulta, har `->` arm sirf apna right-hand side chalata hai aur turant bahar aa jaata hai—**koi fall-through nahi** hota aur `break` likhne ki zaroorat nahi padti. Agar kisi branch mein `{ ... }` ke andar ek se zyada statements likhni hon, to value wapas dene ke liye `yield` lagate hain (`return` kabhi nahi). Kyunki switch expression ko har haal mein ek value deni hoti hai, compiler **exhaustiveness** check karta hai: ya to `default` do (`int`/`String` ke liye), ya `enum` ke saare constants list karo.
 
 ## How it works
 
-### 1. Arrow Syntax, Multiple Labels aur `yield`
+### Arrow arms, `yield`, aur compiler completeness kaise check karta hai
 
-Aap commas se labels combine kar sakte hain (`case 10, 9 -> "A"`) aur `switch` ka result seedha variable mein assign kar sakte hain. Jab kisi arm ko `{ ... }` block chahiye ho, to use `yield` se end karein:
+Chalo dekhte hain compiler arrow switch ko kaise handle karta hai. Pehle to aap commas lagakar ek hi line mein kai labels match kar sakte ho (`case 10, 9 -> "A";`). Doosra, poora `switch` `=` ke right-hand side par aata hai, isliye closing brace ke baad semicolon `;` lagana zaroori hai.
 
 ```text
 String grade = switch (marks / 10) {
     case 10, 9 -> "A";
     case 8 -> "B";
-    default -> { yield "C"; } // yield switch ki value deta hai, return nahi
+    default -> { yield "C"; } // yield switch ki value deta hai, method se return nahi karta
 };
 ```
 
-Ek hi `switch` mein `:` aur `->` kabhi mix na karein, aur yaad rakhein ki integer division (`86 / 10`) `8` par truncate hota hai.
+Ab ek zaroori sawaal: Java ne `return` reuse karne ke bajaye `yield` kyun banaya? Kyunki `return` poore *method* se bahar nikal deta hai, jabki `yield` sirf `switch` block se value nikal kar bahar deta hai taaki method aage chalta rahe. Do baatein aur yaad rakhna: ek hi `switch` mein `:` aur `->` kabhi mix mat karna, aur `86 / 10` integer division hai—`javac` iske liye `idiv` chalata hai jo `8.6` ko `8` par kaat deta hai aur seedha `case 8` par jump karta hai.
 
-### 2. Exhaustiveness: `int` vs. `enum`
+### Classic `switch` vs. arrow `switch` vs. `yield`
 
 | | Arrow switch (`->`) | Classic switch (`:`) | `yield` block |
 | --- | --- | --- | --- |
@@ -45,7 +42,7 @@ Ek hi `switch` mein `:` aur `->` kabhi mix na karein, aur yaad rakhein ki intege
 | Fall-through | Kabhi nahi | Haan, agar `break` missing ho | Kabhi nahi |
 | Common pitfall | `int` par `default` chhodna | `break` bhoolna | `yield` ke bajaye `return` likhna |
 
-`enum` switches mein jab saare constants list hon to `default` chhodna best practice hai: baad mein naya enum constant jodne par har switch mein compile error aayega jab tak use handle na karein.
+`enum` ke saath ek zabardast trick hai: jab aap `enum` ke saare constants list kar rahe ho, to jaan-boojhkar **`default` mat likho**. Kyun? Kyunki agar cheh mahine baad koi teammate `enum Day` mein `WED` jodta hai, to `javac` har us `switch (day)` par compile error dega jahan `WED` handle nahi hua—bug production mein jaane se pehle hi pakda jayega.
 
 ## Example
 
@@ -108,10 +105,10 @@ Yeh `8` select karega (integer division `86 / 10` ko `8` par truncate karta hai)
 
 ## Common mistakes
 
-- **Classic `:` switches mein `break` bhoolna:** Isse agli case mein accidental fall-through ho jaata hai.
-- **`:` aur `->` mix karna:** Java ek hi `switch` mein colon aur arrow labels mix karne se mana karta hai.
-- **`yield` ke bajaye `return` use karna:** `return` enclosing method se exit karta hai, `switch` expression se nahi.
-- **`int`/`String` switches par `default` chhodna:** Switch expressions ka exhaustive hona zaroori hai; sirf `enum`s (ya `sealed` types) sabhi cases list hone par `default` chhod sakte hain.
+- Classic `:` switch mein `break` bhoolna, jisse execution chupchaap agli case mein girkar result kharab kar deti hai.
+- Ek hi `switch` mein `:` aur `->` labels mix karna—compiler turant error de deta hai.
+- `{ ... }` switch arm ke andar `yield` ke bajaye `return` likhna; `return` poore method se bahar nikal deta hai, `switch` ki value nahi deta.
+- `int` ya `String` par switch expression likhte waqt `default` chhod dena; sirf `enum`s aur `sealed` types jab saare cases cover hon tabhi `default` chhod sakte hain.
 
 ## Summary
 

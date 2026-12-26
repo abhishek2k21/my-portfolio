@@ -10,20 +10,21 @@ template: concept
 
 ## Why it matters
 
-Pricing ya routing rules ko badhti hui `if-else` chain mein bharne se har naye promotion ya rule par aapko wahi core method edit karna padta hai. Strategy har rule ko ek interface ke peeche alag class mein rakhti hai taaki caller kabhi na badle.
+Socho aap ek checkout method likh rahe ho jahan aaj sirf ek rule hai: flat 15 off. Kal marketing wale festival discount maangenge, phir student discount, phir loyalty tier. Agar aap ek hi method mein `if (type.equals("FLAT")) ... else if (type.equals("FESTIVAL")) ...` bharte jaoge, to har naye offer par aapko wahi chalta hua production code dubara kholna aur edit karna padega.
 
-Asli job mein yeh yahan dikhega: checkout code ko chhede bina Spring dependency injection se discount engines, tax calculators, retry backoff policies, ya sorting strategies swap karna.
+Iska simple solution yeh hai: checkout ko yeh jaanne ki zaroorat hi kyun hai ki discount *kaise* calculate hota hai? Use bas itna poochna hai, "Bhai, final price bata de." Ek baar aapne *kya* karna hai ko *kaun sa rule* karega se alag kar diya, to dasva discount jodne par bhi caller ko haath nahi lagana padta.
 
 ## Definition
 
-**Strategy** pattern har interchangeable algorithm ya rule ko ek shared interface implement karne wali apni class mein rakhta hai.
-- Caller ek interface reference (`Discount`) rakhta hai aur `apply(price)` call karta hai.
-- Behavior swap karne ka matlab `Discount` reference badalna hai—caller ki `apply` call ko edit karna nahi.
-- Yeh saaf code organization pattern hai, koi framework ya performance optimization nahi.
+**Strategy** pattern har interchangeable algorithm ya rule ko apni alag class mein rakhta hai, aur sabko ek shared interface implement karwata hai.
+
+Ek hi method mein type strings par `if-else` lagane ke bajay, caller bas ek interface reference (`Discount rule`) rakhta hai aur `rule.apply(price)` call karta hai. Behavior badalna ho? Bas `rule` mein naya object daal do—`rule.apply(price)` wali line bilkul nahi badalti. Yeh plain Java interfaces se bana code-organization pattern hai, koi library ya speed trick nahi.
 
 ## How it works
 
-### 1. Callers ko Rules se Decouple Karna
+### Caller ko rule se alag rakhna
+
+`Discount` ko wall ke plug socket ki tarah samjho, aur `FlatDiscount` ya `NoDiscount` ko alag-alag chargers. Socket ko farak nahi padta kaun sa charger laga hai, bas interface fit hona chahiye:
 
 ```text
 Discount rule = new FlatDiscount();
@@ -33,10 +34,9 @@ rule = new NoDiscount();
 total = rule.apply(100);     // 100 — wahi call, swapped reference
 ```
 
-- **Interface typing:** Variable ko hamesha `Discount` type dein (`FlatDiscount` nahi) taaki koi bhi implementation usi slot mein aa sake.
-- **Ek rule per class:** `price - 15` ko `FlatDiscount.apply` ke andar rakhein, `main` mein math leak na karein aur ek hi rule class mein `if-else` chain na bharein.
+Yahan do baatein pakki yaad rakho. Pehli, variable ka type hamesha interface (`Discount rule`) rakho, concrete class (`FlatDiscount rule`) nahi—warna baad mein `rule = new NoDiscount()` likhte hi compiler error dega. Doosri, math (`price - 15`) ko `FlatDiscount.apply` ke andar hi rakho; `main` mein leak mat karo aur na hi ek rule class ke andar phir se `if-else` bhar do.
 
-### 2. Strategy vs `if-else` Chain
+### Kab Strategy aur kab plain `if-else`
 
 | | Strategy | Method mein `if-else` chain |
 | --- | --- | --- |
@@ -45,11 +45,11 @@ total = rule.apply(100);     // 100 — wahi call, swapped reference
 | Naya rule jodna | Nayi class jodein; caller untouched | Pricing method khol kar edit karein |
 | Common pitfall | Variable ko `FlatDiscount` type dena | Ek fixed rule ko over-engineer karna |
 
-Kaun sa chunein? Jab rules badalte ya badhte rahein tab **Strategy** use karein; jab sirf ek simple, fixed rule ho tab plain **`if`** kaafi hai.
+Jab rules waqt ke saath badalte ya badhte rahein—jaise payment gateways, tax rules, ya retry policies—tab **Strategy** lagao. Agar sirf ek chhota fixed rule hai jo kabhi nahi badlega, to seedha `if` likho; bina wajah 4 classes mat banao.
 
 ## Example
 
-Pehle `100` par do alag `Discount` implementations (`FlatDiscount` aur `NoDiscount`) lagayein.
+Pehle `100` par do alag `Discount` implementations (`FlatDiscount` aur `NoDiscount`) lagao.
 
 ```java PriceRule.java run
 public class PriceRule {
@@ -86,9 +86,9 @@ class NoDiscount implements Discount {
 100
 ```
 
-- `FlatDiscount` `15` ghataata hai (`85`), aur `NoDiscount` `100` return karta hai.
+Yahan `FlatDiscount` `15` ghata kar `85` deta hai, aur `NoDiscount` `100` wapas karta hai.
 
-Ab `rule.apply(100)` ko ek jaisa rakhte hue usi variable par `Discount` reference swap karein.
+Ab dekho, hum wahi `rule` variable reuse karke sirf uska object reference swap karte hain—`rule.apply(100)` bilkul same rehta hai.
 
 ```java SwapRule.java run
 public class SwapRule {
@@ -125,11 +125,11 @@ class NoDiscount implements Discount {
 100
 ```
 
-- `rule` ko `FlatDiscount` se `NoDiscount` badalne par `rule.apply(100)` badle bina output `85` se `100` ho jaata hai.
+`rule` ko `FlatDiscount` se `NoDiscount` badalne par `rule.apply(100)` ko chhede bina output `85` se `100` ho jaata hai.
 
 ### Khud try karo
 
-Agar aap pehle `NoDiscount` aur phir `FlatDiscount` assign karein, to dono printed lines kya hongi?
+Agar aap pehle `NoDiscount` aur phir `FlatDiscount` assign karo, to dono printed lines kya hongi?
 
 :::answer
 Pehle `100` phir `85`. `rule.apply(100)` call wahi rehti hai; sirf `Discount` reference badalta hai.
@@ -137,10 +137,10 @@ Pehle `100` phir `85`. `rule.apply(100)` call wahi rehti hai; sirf `Discount` re
 
 ## Common mistakes
 
-- **Variable ko `FlatDiscount` type dena:** Usi variable mein `NoDiscount` reassign karne se rokta hai.
-- **Ek strategy class mein `if-else` chain daalna:** Pattern ka maqsad khatam hota hai; ek rule per class rakhein.
-- **Strategy ko zyada tez batana:** Dynamic dispatch normal method call hai; fayda extensibility ka hai, speed ka nahi.
-- **Ek fixed rule par Strategy lagana:** Agar rules kabhi nahi badalte to ek `if` zyada simple hai.
+- `FlatDiscount rule = new FlatDiscount();` likhna—jaise hi aap `rule = new NoDiscount();` karte ho, code compile hi nahi hota kyunki `NoDiscount` `FlatDiscount` nahi hai. Hamesha `Discount` interface par type karo.
+- Ek hi strategy class ke andar `if-else` chain daalna, jisse pattern ka poora fayda khatam ho jaata hai.
+- Yeh maan lena ki Strategy code ko zyada tez banata hai; dynamic dispatch normal method call hai aur har rule ke liye ek chhota object banta hai. Asli fayda clean extensibility hai, speed nahi.
+- Jab rule ek hi ho aur kabhi na badle tab bhi Strategy lagana, jabki wahan plain `if` zyada simple hai.
 
 ## Summary
 

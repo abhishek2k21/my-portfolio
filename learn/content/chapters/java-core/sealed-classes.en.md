@@ -9,20 +9,17 @@ template: concept
 
 ## Why it matters
 
-An ordinary interface can be implemented anywhere, so a `switch` over it always needs a `default` branch that can silently swallow newly added subtypes. A `sealed` type closes the hierarchy via `permits`, letting the compiler verify that your `switch` covers every possible subtype.
-
-Where you'll see this in a real job: modeling closed domain variants—payment states (`Paid`, `Failed`, `Refunded`), pass types (`Student`, `Staff`), or AST/command nodes.
+With a normal Java interface, any class in any package can implement it tomorrow. Because the compiler can never know the full list of implementations, any `switch` over that interface forces you to write a `default` branch—and that `default` branch can silently swallow a newly added subtype instead of warning you. Java 17's `sealed` classes and interfaces close the hierarchy with `permits`, letting `javac` verify that your `switch` handles every single possible subtype.
 
 ## Definition
 
-A **`sealed`** class or interface uses `permits` to list the exact subtypes allowed to extend or implement it.
-- Every permitted subtype must be `final`, `sealed`, or `non-sealed` (`record` types are implicitly `final`).
-- Exhaustive `switch` expressions over a sealed type need **no `default` branch**.
-- Pattern arms (`case Student s -> s.name()`) test the runtime type and bind a typed variable without manual casts.
+A **`sealed`** class or interface uses a `permits` clause to declare the exact list of subtypes allowed to extend or implement it.
+
+Every permitted subtype must explicitly choose one of three modifiers: `final` (no further subclassing, which `record` gets automatically), `sealed` (continues the closed list), or `non-sealed` (reopens that branch). Because the hierarchy is closed and known at compile time, pattern-matching `switch` expressions (`case Student s -> s.name()`) over a sealed type need **no `default` branch**, and they test and bind the typed variable without manual casts.
 
 ## How it works
 
-### 1. Declaring a Sealed Hierarchy
+### Closing the hierarchy with `permits`
 
 ```text
 sealed interface Pass permits Student, Staff {}
@@ -30,11 +27,11 @@ record Student(String name) implements Pass {} // implicitly final
 record Staff(String desk) implements Pass {}   // implicitly final
 ```
 
-Unlisted classes fail to compile if they try to implement `Pass`. Non-record permitted classes must explicitly declare `final`, `sealed`, or `non-sealed` (which reopens that branch).
+If some unrelated class `Guest` tries to write `implements Pass`, `javac` rejects it immediately because `Guest` isn't in the `permits` list. Notice also why permitted classes must declare `final`, `sealed`, or `non-sealed`: without that rule, someone could subclass a permitted class and sneak a new unpermitted type into the hierarchy through the back door. Records are already `final` by definition, so they satisfy the rule automatically.
 
-### 2. Exhaustive Pattern Switches
+### How `javac` checks exhaustive pattern switches
 
-Because the compiler knows `Student` and `Staff` are the only `Pass` subtypes, a `switch` covering both needs no `default`. Adding a third permitted type later immediately flags every `switch` at compile time until you handle it.
+Because the compiler knows `Student` and `Staff` are the only two types that can ever implement `Pass`, a `switch (pass)` covering both needs no `default` branch. Even better, if you add `permits Student, Staff, Visitor` six months later, every `switch (pass)` across your codebase immediately fails to compile until you handle `Visitor`.
 
 | | Sealed interface | Open interface | Pattern arm |
 | --- | --- | --- | --- |
@@ -43,7 +40,7 @@ Because the compiler knows `Student` and `Staff` are the only `Pass` subtypes, a
 | Exhaustive switch | Yes, no `default` needed | Requires `default` | Scoped to its own arm |
 | Common pitfall | Adding `default` and hiding gaps | Unnoticed new implementations | Manual casting after match |
 
-Which one should you pick? Seal types with a fixed, known set of variants; leave plugin/callback interfaces open.
+In each arm, `case Student student -> student.name()` does two things in one step: it checks `pass instanceof Student` at runtime and binds `student` with type `Student` inside that arm. Seal domain models that have a fixed set of variants (like payment states or pass types), and leave open interfaces for plugins or callbacks.
 
 ## Example
 
@@ -116,10 +113,10 @@ What do `label(new Student("Meera"))` and `label(new Staff("gate"))` print?
 
 ## Common mistakes
 
-- **Omitting `final`/`sealed`/`non-sealed` on permitted classes:** Only `record` is implicitly `final`; regular permitted classes must pick one.
-- **Adding a `default` branch on a sealed switch:** It hides missing arms if you add a new permitted subtype later.
-- **Implementing without `permits`:** Any unlisted class attempting to implement a `sealed` interface fails to compile.
-- **Manual casting in pattern arms:** `case Student s` already binds `s` as a `Student`.
+- Forgetting `final`, `sealed`, or `non-sealed` on a regular permitted class—only `record` types are implicitly `final`.
+- Adding a `default` branch to a `switch` over a sealed type, which hides missing cases if you add a new permitted subtype later.
+- Trying to implement a `sealed` interface from an unlisted class that is not named in `permits`.
+- Writing manual casts inside a pattern arm when `case Student s` has already bound `s` as a `Student`.
 
 ## Summary
 

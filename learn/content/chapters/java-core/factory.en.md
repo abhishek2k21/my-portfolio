@@ -10,30 +10,32 @@ template: concept
 
 ## Why it matters
 
-Scattering `new VegThali()` across your codebase couples every caller to a concrete class. The moment you add `EggThali`, you have to hunt down and edit every caller. A factory centralizes `new` in one method so callers only work with an interface.
+Suppose you scatter `new VegThali()` across twenty different files in your app. Next month, the kitchen adds `EggThali`, or maybe `PaneerThali`, and suddenly you are hunting through twenty files to update `if-else` blocks and `new` calls.
 
-Where you'll see this in a real job: selecting a payment gateway (`Stripe` vs `Razorpay`), notification sender, or parser implementation at runtime from a config string without leaking concrete classes into service layers.
+Why should the order desk even know how a `VegThali` is constructed? All the desk cares about is: "Give me a `Thali` for this order name." When you pull all the `new` calls into one dedicated method and return the shared `Thali` interface, the rest of your codebase never has to name a concrete class again.
 
 ## Definition
 
-A **Factory Method** centralizes `new` calls and returns an instance typed as a shared interface.
-- Callers pass a key (e.g. `"veg"`, `"egg"`) to `ThaliFactory.make(name)` and receive a `Thali`.
-- Callers never write `new VegThali()` or cast back to concrete classes.
-- Adding a new concrete implementation only updates the factory, keeping callers untouched.
+A **Factory Method** centralizes `new` calls inside one method and returns an object typed as a shared interface.
+
+Instead of calling `new VegThali()` or `new EggThali()` directly, a caller passes a key like `"egg"` to `ThaliFactory.make(name)` and gets back a `Thali`. The caller never sees the concrete class and never casts the result. When a new `Thali` type arrives later, you update `make()` in one place and every caller stays untouched.
 
 ## How it works
 
-### 1. Centralizing `new` Behind an Interface
+### Centralizing `new` behind a shared interface
+
+Trace what happens when a caller asks the factory for a plate:
 
 ```text
 Thali plate = ThaliFactory.make("egg"); // returns EggThali typed as Thali
 String kind = plate.kind();             // "egg" — caller never names EggThali
 ```
 
-- **Decoupling:** `serve(String name)` calls `ThaliFactory.make(name).kind()` with zero knowledge of `VegThali` or `EggThali`.
-- **Input validation:** In this simple example, any input other than `"egg"` defaults to `VegThali`. In production, throw `IllegalArgumentException` for unknown keys so typos like `"vegg"` fail fast.
+Inside `ThaliFactory.make`, the method checks `"egg".equals(name)` and returns `new EggThali()`; otherwise it returns `new VegThali()`. Notice the return type of `make` is `Thali`, not `EggThali` or `VegThali`. That single choice is what decouples `serve(String name)` from concrete classes—`serve` just calls `ThaliFactory.make(name).kind()`.
 
-### 2. Factory Method vs Direct `new`
+One practical detail to watch: in our small learning example, any input other than `"egg"` falls through to `new VegThali()`. In production code, silent fallbacks hide typos like `"vegg"`, so you should throw `IllegalArgumentException` for unknown keys to fail fast.
+
+### Factory method vs direct `new`
 
 | | Factory method | Direct `new` at caller |
 | --- | --- | --- |
@@ -42,11 +44,11 @@ String kind = plate.kind();             // "egg" — caller never names EggThali
 | Adding new types | Edit `make()` in one place | Hunt and edit every caller |
 | Common pitfall | Silent fallback hiding typos (`"vegg"`) | Casting back to concrete types outside `make()` |
 
-Which one should you pick? Use a **factory** when multiple implementations exist or may grow; use direct **`new`** when there is only one simple class.
+Use a **factory** when multiple implementations exist or you expect new ones over time—like picking a payment gateway or notification sender from a config string. If there is only one simple class with no variants, just call `new` directly.
 
 ## Example
 
-First, `ThaliOrder` asks `ThaliFactory.make` for `"veg"` and `"egg"` plates without calling `new VegThali()`.
+First, `ThaliOrder` asks `ThaliFactory.make` for `"veg"` and `"egg"` plates without ever calling `new VegThali()`.
 
 ```java ThaliOrder.java run
 public class ThaliOrder {
@@ -92,9 +94,9 @@ veg
 egg
 ```
 
-- `ThaliFactory.make` encapsulates `new VegThali()` and `new EggThali()`.
+`ThaliFactory.make` wraps both `new VegThali()` and `new EggThali()`, so `main` only touches `Thali`.
 
-Next, `serve` delegates creation to `ThaliFactory` without naming any concrete class.
+Next, see how `serve` delegates creation to `ThaliFactory` without naming any concrete class at all.
 
 ```java EggPlate.java run
 public class EggPlate {
@@ -142,7 +144,7 @@ egg
 veg
 ```
 
-- `serve` works purely through `ThaliFactory.make(name)` and `Thali.kind()`.
+`serve` works purely through `ThaliFactory.make(name)` and `Thali.kind()`.
 
 ### Try it yourself
 
@@ -154,10 +156,10 @@ Which class does `ThaliFactory.make("vegg")` instantiate, and what does `kind()`
 
 ## Common mistakes
 
-- **Calling `new VegThali()` in callers:** Couples callers to concrete classes and defeats the factory.
-- **Casting the result:** Casting `Thali` back to `EggThali` re-couples the caller.
-- **Silent fallback in production:** Defaulting unknown keys to `VegThali` hides typos; prefer throwing an exception.
-- **Confusing Factory with Strategy:** Factory *creates* an object; Strategy *swaps* a behavior rule on an existing call.
+- Calling `new VegThali()` in a caller anyway, which couples the caller to concrete classes and defeats the factory.
+- Taking the returned `Thali` and casting it back to `(EggThali)`, which re-couples the caller to concrete types.
+- Keeping a silent default branch when an unknown key comes in—if someone passes `"vegg"` in production, throw `IllegalArgumentException` instead of serving the wrong meal.
+- Confusing Factory with Strategy: Factory *creates* an object for you, whereas Strategy *swaps* a behavior rule on a call, and neither is faster than calling `new` directly.
 
 ## Summary
 

@@ -10,22 +10,21 @@ template: concept
 
 ## Why it matters
 
-Singletons give every caller the exact same instance, which makes it trivial for one unit test to mutate shared state and silently break the next test.
+Sometimes you want only one shared instance of a class across the whole program. Sounds tidy—until you write unit tests. If Test A mutates a field on that one global object, Test B runs right after it and sees Test A's leftover data, failing for no obvious reason.
 
-Where you'll see this in a real job: understanding why frameworks like Spring manage singleton-scoped beans via dependency injection (constructor parameters) instead of `static` global singletons that hurt testability.
+Understanding how an eager singleton works at the JVM level—and why global mutable state bites you in tests—explains why modern backends like Spring prefer passing dependencies into constructors instead of reaching for `static` globals.
 
 ## Definition
 
-An **eager singleton** creates a single shared instance when the JVM initializes its class.
-- A `private static final` field (`ONE = new Desk()`) instantiates the object eagerly at class-load time.
-- The constructor is **`private`** so external classes cannot call `new Desk()`.
-- A `static get()` method always returns that same `ONE` reference.
+An **eager singleton** creates one shared instance the moment the JVM loads and initializes the class.
+
+Three pieces lock it down: a `private static final` field (`ONE = new Desk()`) that builds the object eagerly at class-load time, a **`private` constructor** so no outside code can write `new Desk()`, and a `static get()` method that always hands back that exact `ONE` reference.
 
 ## How it works
 
-### 1. Class-Load Initialization & Private Constructor
+### How class-load initialization guarantees one instance
 
-The first time any code references `Desk`, the JVM initializes the `static` field `ONE = new Desk()` before `get()` returns:
+The very first time any code touches `Desk`, the JVM runs its static initializers before `get()` returns. Because `ONE` is initialized once when the class loads, every thread and every caller gets the exact same object without extra locking:
 
 ```text
 class Desk {
@@ -35,9 +34,9 @@ class Desk {
 }
 ```
 
-- Calling `Desk.get()` never creates a second instance—it returns the same `ONE` reference every time.
+No matter how many times you call `Desk.get()`, Java never runs `new Desk()` again—it just hands you the `ONE` reference.
 
-### 2. The Real Trade-Off: Global Mutable State
+### The real trade-off: global mutable state
 
 | | Eager singleton | Fresh object via parameter (DI) |
 | --- | --- | --- |
@@ -46,11 +45,11 @@ class Desk {
 | Memory / Speed | One object saves minor memory; `get()` isn't faster | Clean boundaries, easy mocking |
 | Common pitfall | Shared mutable state breaking tests | Accidentally keeping `static` fields |
 
-Which one should you pick? Prefer passing instances as parameters (dependency injection) so tests stay isolated. Only use a singleton when the domain strictly requires one global instance and state is immutable or reset between tests.
+In testable code, pass objects through constructor parameters (dependency injection) so each test can spin up a fresh, isolated instance. Only reach for a singleton when the domain truly demands one global instance and its state is immutable or cleanly reset.
 
 ## Example
 
-First, mutating `Desk.get()` in one call is immediately visible on the next call because both hit `ONE`.
+First, see how mutating `Desk.get()` in one line immediately shows up on the next `Desk.get()` call because both point to `ONE`.
 
 ```java SharedDesk.java run
 public class SharedDesk {
@@ -88,7 +87,7 @@ class Desk {
 desk
 ```
 
-- `Desk.get().setLabel("desk")` mutates `ONE`, so the second `Desk.get().label()` call prints `desk` instead of `""`.
+`Desk.get().setLabel("desk")` writes to `ONE`, so the second `Desk.get().label()` call prints `desk` instead of `""`.
 
 Next, `DeskId` calls `id()` twice on `Desk.get()` and gets `desk` both times.
 
@@ -124,7 +123,7 @@ desk
 desk
 ```
 
-- Both calls hit the same `ONE` instance and return the deterministic string `"desk"`.
+Both calls hit the same `ONE` instance and return the deterministic string `"desk"`.
 
 ### Try it yourself
 
@@ -136,10 +135,10 @@ A second `Desk` instance would have its own `label` field and return `""`. Calli
 
 ## Common mistakes
 
-- **Using singletons by default:** Global mutable state leaks across unit tests and makes mocking hard.
-- **Leaving the constructor `public`:** Allows callers to bypass `get()` with `new Desk()`.
-- **Calling `new` inside `get()`:** Creates a new object on every call instead of returning `ONE`.
-- **Claiming singletons are "faster":** Returning a `static` field doesn't speed up execution; the real design impact is shared global state.
+- Treating Singleton as a default pattern for every service or helper—global mutable state leaks between unit tests and makes mocking painful.
+- Leaving the constructor `public`, which lets callers bypass `get()` with `new Desk()`.
+- Writing `return new Desk();` inside `get()`, which creates a fresh object on every call instead of returning `ONE`.
+- Justifying a singleton by claiming it is "faster" or "saves memory"—saving one small object is negligible, and returning a `static` field does not speed up execution.
 
 ## Summary
 

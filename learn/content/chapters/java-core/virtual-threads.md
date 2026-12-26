@@ -10,38 +10,40 @@ template: concept
 
 ## Why it matters
 
-Ek platform thread OS thread ko wrap karta hai aur badi native stack (~1 MB) reserve karta hai, isliye hazaaron waiting I/O tasks ke liye platform threads banana memory jaldi khatam kar deta hai. Virtual threads JVM ko kuch hi OS carrier threads par hazaaron concurrent blocking tasks chalane dete hain.
+Socho ek traditional Java web server par ek saath 10,000 requests aa jayein. Har classic **platform thread** ek OS thread ka 1:1 wrapper hota hai aur lagbhag 1 MB native stack memory gher leta hai—yani 10,000 threads kaam shuru karne se pehle hi ~10 GB RAM kha jayenge! Aur usme se 95% time woh sirf database ya kisi REST API ke response ka wait kar rahe hote hain.
 
-Asli job mein yeh yahan dikhega: high-concurrency HTTP/gRPC requests handle karna, multiple databases ya REST APIs ko parallel call karna, aur simple blocking code likhna jo bina reactive callbacks ke scale kare.
+Virtual threads is problem ko jad se solve karte hain: aap bilkul simple blocking code likhte ho, aur JVM hazaaron—balki laakhon—waiting tasks ko kuch hi OS carrier threads par chalata rehta hai.
 
 ## Definition
 
-**Virtual thread** (Java 21 mein final) ek lightweight `Thread` hai jise JVM **carrier threads** ke chhote pool par schedule karta hai.
-- Ise `Thread.startVirtualThread(runnable)` se start karein aur `worker.join()` se khatam hone ka wait karein.
-- Jab virtual thread block hota hai (jaise `Thread.sleep`, socket/DB I/O), JVM use carrier se unmount kar deta hai taaki doosre virtual threads chal sakein.
-- Platform threads ke muqable virtual threads CPU-bound loops ko tez nahi karte—yeh **blocking/waiting** concurrency ko scale karte hain.
+**Virtual thread** (jo **Java 21** mein final hua) ek lightweight `Thread` hai jise OS ke bajay JVM schedule karta hai, **carrier threads** ke chhote pool par.
+
+Ise `Thread.startVirtualThread(runnable)` se start karte hain aur `worker.join()` se khatam hone ka wait karte hain. Jab bhi virtual thread kisi blocking kaam (jaise `Thread.sleep` ya socket/DB I/O) par rukta hai, JVM use carrier thread se **unmount** kar deta hai taaki koi doosra virtual thread us carrier par chal sake. Isliye virtual threads **waiting/I/O concurrency** ko scale karte hain, CPU-bound math loops ko nahi.
 
 ## How it works
 
-### 1. `startVirtualThread` aur `join()`
+### `startVirtualThread`, carrier unmounting, aur `join()` ko step-by-step trace karein
 
-`Thread.startVirtualThread` ek virtual thread banakar turant start karta hai aur uska `Thread` handle return karta hai:
+Dekho jab aap `Thread.startVirtualThread(task)` chalaate ho to JVM ke andar kya hota hai:
 
 ```text
 Thread worker = Thread.startVirtualThread(() -> {
-    // JVM carrier thread par chalta hai
+    // ForkJoinPool ke ek carrier thread par chalta hai
 });
-worker.join(); // main worker ke khatam hone tak wait karta hai
+worker.join(); // main yahan rukta hai jab tak worker khatam na ho
 ```
 
-- Results padhne ya `main` exit karne se pehle hamesha `join()` karein; warna `main` worker ke chalne se pehle hi khatam ho sakta hai.
-- Ordering ke liye multiple virtual threads ke andar `System.out.println` par bharosa na karein—lines aapas mein mix ho sakti hain.
+1. `startVirtualThread` Java heap mein ek chhoti, growable stack ke saath virtual `Thread` banata hai aur use JVM ke carrier pool (`ForkJoinPool`) par schedule karta hai.
+2. Jab tak `worker` Java code chala raha hai, woh ek OS carrier thread par baitha rehta hai. Jaise hi woh `Thread.sleep(...)`, DB call, ya socket read par block hota hai, JVM uski stack ko heap mein park kar deta hai aur carrier thread turant free ho jaata hai.
+3. I/O poora hote hi JVM `worker` ko kisi free carrier thread par wapas mount karta hai aur wahin se aage chalata hai.
 
-### 2. `AtomicInteger` ke Saath Thread-Safe State
+Results padhne ya `main` exit karne se pehle hamesha `worker.join()` lagao. Virtual threads default mein daemon threads hote hain—agar `main` pehle khatam ho gaya, to JVM turant band ho jayega bina `worker` ka wait kiye. Aur ordering ke liye multiple virtual threads ke andar `System.out.println` par bharosa mat karo; `join()` ke baad `main` se print karna sabse safe hai.
 
-Virtual threads ab bhi heap memory share karte hain, isliye concurrent updates ko synchronization ya atomic types chahiye. `AtomicInteger` par `count.addAndGet(1)` read aur increment ko ek atomic step mein karta hai—plain `int` ke muqable, jahan do threads `0` padh kar ek doosre ko overwrite kar sakti hain.
+### `AtomicInteger` ke saath shared heap state safe rakhna
 
-### 3. Virtual Threads vs Platform Threads
+Virtual threads lightweight zaroor hain, par woh ab bhi wahi heap memory share karte hain. Agar do virtual threads ek plain `int` par `count++` chalayein, to dono ek saath `0` padh kar `1` likh sakti hain—ek update gayab!
+
+`AtomicInteger` par `count.addAndGet(1)` read aur increment ko ek single atomic CPU step mein karta hai, isliye do concurrent virtual threads milkar hamesha `2` hi banayengi.
 
 | | Virtual thread | Platform thread |
 | --- | --- | --- |
@@ -51,7 +53,7 @@ Virtual threads ab bhi heap memory share karte hain, isliye concurrent updates k
 | Memory | Chhoti heap-allocated stack; hazaaron+ scale | Badi fixed OS stack (~1 MB) |
 | Common pitfall | CPU loops tez hone ki ummeed | I/O ke liye hazaaron OS threads banana |
 
-Kaun sa chunein? I/O-heavy workloads ke liye virtual threads use karein jahan tasks wait karte hain; pure CPU-bound kaam ke liye platform thread pools kaafi hain.
+Jab tasks zyada time network, disk, ya locks par wait karti hon to virtual threads chunein; pure CPU-heavy calculations ke liye platform thread pools hi sahi hain.
 
 ## Example
 
@@ -76,7 +78,7 @@ public class VirtualDone {
 done
 ```
 
-- `worker.join()` ensure karta hai ki `done` print karne se pehle `main` virtual thread ke khatam hone ka wait kare.
+`worker.join()` `main` ko tab tak roke rakhta hai jab tak virtual thread `step` calculate karke khatam na ho jaaye, isliye `done` hamesha baad mein print hota hai.
 
 Ab do virtual threads ek saath `AtomicInteger` ko safely increment karte hain.
 
@@ -106,7 +108,7 @@ public class TwoAdds {
 2
 ```
 
-- Har virtual thread atomically `addAndGet(1)` call karta hai, aur dono `join()` poore hone ke baad `main` `2` print karta hai.
+Har virtual thread atomically `addAndGet(1)` call karta hai, aur `main` dono `first.join()` aur `second.join()` poore hone ke baad `2` print karta hai.
 
 ### Khud try karo
 
@@ -118,10 +120,10 @@ Bina `join()` ke `main` worker ke khatam hone ka wait nahi karta, isliye schedul
 
 ## Common mistakes
 
-- **`join()` skip karna:** `main` virtual thread ke kaam poora karne se pehle hi exit ho sakta hai.
-- **CPU loops tez hone ki ummeed:** Virtual threads sirf blocking/waiting I/O ko scale karte hain; CPU-bound loops carrier ko pakde rehte hain aur usi speed par chalte hain.
-- **Plain `int` mutate karna:** Virtual threads ke beech shared updates ab bhi race karti hain; `AtomicInteger` ya locks use karein.
-- **Virtual threads ko pool karna:** Virtual threads har task par banana sasta hai—inhe kabhi fixed-size pool mein mat rakhein.
+- `join()` skip kar dena, jisse `main` jaldi exit ho jaata hai aur virtual threads (jo daemon hoti hain) beech mein hi band ho jaati hain.
+- Yeh umeed karna ki CPU-bound `for` loops virtual threads par tez chalenge—tight CPU loop kabhi carrier thread nahi chhodta.
+- Virtual threads ke beech plain `int` mutate karna, jabki concurrency ke liye `AtomicInteger` ya locks chahiye.
+- Virtual threads ko fixed-size pool mein daalna; yeh har task par naya banana aur khatam hone par chhod dena hi sahi pattern hai.
 
 ## Summary
 

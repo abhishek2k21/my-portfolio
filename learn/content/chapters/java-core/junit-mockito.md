@@ -10,29 +10,31 @@ template: concept
 
 ## Why it matters
 
-Manual testing ("`main` chalao aur console dekho") codebase badhte hi fail ho jaati hai. Automated unit tests har commit par milliseconds mein regressions pakad lete hain, aur mocks aapko bina asli emails bheje, card charge kiye, ya live database hit kiye service logic test karne dete hain.
+Shuruat mein hum sab "testing" ke naam par `main` chala kar console mein `System.out.println` dekh lete hain. Par jaise hi project mein 15–20 classes aati hain, har chhote change ke baad haath se 50 edge cases check karna namumkin ho jaata hai. Aur socho agar aapka method asli email bhejta ho, payment card charge karta ho, ya live database hit karta ho—har test run par woh sab chalana bilkul nahi chahenge.
 
-Asli job mein yeh yahan dikhega: `src/test/java` mein business rules ke liye JUnit 5 tests likhna, Mockito se downstream HTTP/email clients stub karna, aur PR merge karne se pehle CI mein `mvn -B test` chalana.
+JUnit aapko har commit par milliseconds mein chalne wale automated pass/fail checks deta hai, aur Mockito un slow ya side-effect karne wali dependencies ko controllable fakes se replace kar deta hai.
 
 ## Definition
 
-**JUnit 5** (`junit-jupiter`) Java ka standard unit-testing framework hai, aur **Mockito** (`mockito-junit-jupiter`) fake test doubles (**mocks**) banata hai.
-- **`@Test`** method ko JUnit ke chalane ke liye mark karta hai.
-- **`assertEquals(expected, actual)`** aur **`assertThrows(ExceptionClass, lambda)`** values aur exceptions verify karte hain.
-- **`@Mock`** + **`@ExtendWith(MockitoExtension.class)`** mock inject karte hain; **`when(...).thenReturn(...)`** return values stub karta hai, aur **`verify(...)`** check karta hai ki method call hua ya nahi.
+**JUnit 5** (`junit-jupiter`) Java ka standard unit-testing framework hai, aur **Mockito** (`mockito-junit-jupiter`) ek mocking library hai jo fake test doubles (**mocks**) banati hai.
+
+Aap test methods par **`@Test`** lagate ho, return values **`assertEquals(expected, actual)`** se check karte ho, aur exceptions **`assertThrows(ExceptionClass, lambda)`** se. Jab koi class `Mailer` jaisi external dependency par depend kare, to **`@Mock`** aur **`@ExtendWith(MockitoExtension.class)`** ek fake object inject karte hain jahan **`when(...).thenReturn(...)`** return values set karta hai aur **`verify(...)`** check karta hai ki method call hua ya nahi.
 
 ## How it works
 
-### 1. JUnit Assertions (`assertEquals`, `assertThrows`)
+### JUnit assertions aur `assertThrows` lambda ka raaz
 
-`assertEquals(4, 2 + 2)` mein hamesha **expected** value pehle pass karein taaki failure message `"expected: <4> but was: <5>"` padhne mein saaf rahe.
-- Exceptions ke liye call ko lambda mein rakhein: `assertThrows(IllegalArgumentException.class, () -> fee(0))`. Lambda ke bahar `fee(0)` call karne par `assertThrows` ke pakadne se pehle hi exception throw ho jaati hai.
+`assertEquals(4, 2 + 2)` mein argument order par dhyaan do: **expected** value hamesha pehle aati hai aur **actual** expression baad mein. Agar aapne inhe palat diya aur test fail hua, to JUnit ulta message dikhayega (`"expected: <5> but was: <4>"`), aur aap galat bug dhoondhne lagoge.
 
-### 2. Mockito (`@Mock`, `when`, `verify`)
+Exception check karne ke liye call ko lambda mein rakhna zaroori hai: `assertThrows(IllegalArgumentException.class, () -> fee(0))`. Lambda kyun? Kyunki agar aapne bina `() ->` ke `fee(0)` likh diya, to Java `assertThrows` shuru hone se *pehle* hi `fee(0)` chala dega aur exception pakadne ke bajay test khud crash ho jayega.
 
-- **`@ExtendWith(MockitoExtension.class)`:** Har test se pehle `@Mock` fields initialize karne ke liye zaroori hai; iske bina `@Mock` `null` rehta hai (`NullPointerException`).
-- **Stubbing (`when`):** Jo methods value return karti hain unke liye `when(mailer.fee()).thenReturn(40)` use karein. Unstubbed methods type defaults (`0`, `false`, `null`) deti hain, jo stub bhoolne par business-logic bug lag sakti hain.
-- **Verifying (`verify`):** `send(String)` jaise `void` side-effect methods ke liye `verify(mailer).send("Meera")` use karein taaki confirm ho ki woh `"Meera"` ke saath call hua, bina asli mail bheje.
+### Mockito ke `@Mock`, `when`, aur `verify` ko trace karein
+
+Sirf `@Mock Mailer mailer;` likhna kaafi nahi hai—`@Mock` bas ek marker hai, iske bina `mailer` `null` rehta hai aur turant `NullPointerException` aata hai. Test class par `@ExtendWith(MockitoExtension.class)` lagane se JUnit har `@Test` se pehle Mockito ko saare `@Mock` fields banane aur inject karne deta hai.
+
+Mock ban jaane ke baad aap do kaam karte ho:
+- **`when(...).thenReturn(...)` se stubbing:** Jo methods value return karti hain, jaise `when(mailer.fee()).thenReturn(40)`, unka jawab aap pehle se fix kar dete ho. Agar kisi method ko stub karna bhool gaye, to Mockito crash nahi hota—woh chupchap default value (`0`, `false`, ya `null`) de deta hai, isliye test mein achanak `0` dikhe to samjho `when(...)` chhoot gaya hai.
+- **`verify(...)` se verification:** Aap `when(mailer.send("Meera"))` nahi likh sakte kyunki `send` `void` return karta hai—wahan koi return value hai hi nahi. Uske bajay code ko `mailer.send("Meera")` chalane do aur phir `verify(mailer).send("Meera")` se pakka karo ki call `"Meera"` ke saath hui, bina ek bhi asli email bheje.
 
 | | JUnit assertion | Mockito mock |
 | --- | --- | --- |
@@ -41,7 +43,7 @@ Asli job mein yeh yahan dikhega: `src/test/java` mein business rules ke liye JUn
 | Kab use karo | Pure logic aur validation rules test karne mein | External side effects (email, DB, API) isolate karne mein |
 | Common pitfall | Expected aur actual arguments swap karna | `void` method par `when()` lagana, ya `MockitoExtension` bhoolna |
 
-Kaun sa chunein? Pure business logic aur calculations ke liye JUnit assertions use karein; jab test ki jaane wali class external I/O ya side-effecting collaborators par depend kare tab Mockito mocks lagayein.
+Pure calculations aur validation rules ke liye sirf JUnit assertions kaafi hain; jab test ki jaane wali class bahar ke collaborators (email, DB, HTTP) se baat kare tab Mockito mocks lagayein.
 
 ## Example
 
@@ -131,7 +133,7 @@ Dono dependencies ko `pom.xml` mein `<scope>test</scope>` mein rakhein:
 Tests run: 2, Failures: 0
 ```
 
-- `FeeMathTest` 2 `@Test` methods chalaata hai aur tab pass hota hai jab `2 + 2 == 4` aur `fee(0)` `IllegalArgumentException` throw kare.
+`FeeMathTest` 2 `@Test` methods chalaata hai aur tab pass hota hai jab `2 + 2 == 4` aur `fee(0)` `IllegalArgumentException` throw kare.
 
 ### Khud try karo
 
@@ -143,11 +145,11 @@ Tests run: 2, Failures: 0
 
 ## Common mistakes
 
-- **`assertEquals` mein expected aur actual swap karna:** Failure messages ulte dikhte hain.
-- **`@ExtendWith(MockitoExtension.class)` bhoolna:** `@Mock` fields `null` reh jaati hain (`NullPointerException`).
-- **`assertThrows` lambda ke bahar `fee(0)` call karna:** Assertion chalne se pehle hi exception throw ho jaati hai.
-- **`void` methods par `when()` lagana:** `when()` sirf non-void methods stub karta hai; `void` calls ke liye `verify()` use karein.
-- **Unstubbed `0` ko galat samajhna:** Mockito unstubbed methods ke liye type defaults (`0`, `null`, `false`) return karta hai.
+- `assertEquals(expected, actual)` mein `expected` aur `actual` ko palat dena, jisse failure messages ulte print hote hain.
+- Test class par `@ExtendWith(MockitoExtension.class)` lagana bhool jaana, jisse `@Mock` fields `null` reh kar `NullPointerException` deti hain.
+- `assertThrows` ke andar `() -> fee(0)` lambda ke bajay seedha `fee(0)` call kar dena.
+- `void` method par `verify(...)` ke bajay `when(...)` lagane ki koshish karna.
+- Mock se aane wale `0` ya `null` ko code ka bug samajh lena, jabki aap sirf `when(...).thenReturn(...)` lagana bhool gaye the.
 
 ## Summary
 

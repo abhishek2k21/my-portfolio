@@ -10,20 +10,21 @@ template: concept
 
 ## Why it matters
 
-When a constructor takes multiple `String` arguments (`new Label("medium", "cheese")`), swapping two arguments still compiles and silently produces `"cheese medium"`. A builder replaces positional parameters with named methods so every value's role is explicit at the call site.
+Suppose a constructor takes two `String` values: `new Label("medium", "cheese")`. If someone accidentally swaps them and writes `new Label("cheese", "medium")`, Java compiles it happily without a single warning—and your app silently prints `"cheese medium"`.
 
-Where you'll see this in a real job: constructing HTTP request configs, DTOs, or `HttpClient`/`UriComponentsBuilder` objects with many optional fields without telescoping constructors.
+That bug happens because positional arguments force you to memorize parameter order. A builder replaces those blind positions with named methods like `.size("medium").cheese("cheese").build()`, so every value announces what it is right at the call site.
 
 ## Definition
 
-The **Builder** pattern constructs an object step by step through named setter methods before returning the final result from `build()`.
-- Each setter (`size(...)`, `cheese(...)`) stores a field and returns `this` so calls chain fluently.
-- Until `build()` is called, you hold the builder—not the finished result.
-- Call order of setters does not dictate the final output order; `build()` controls assembly and validation.
+The **Builder** pattern constructs an object step by step using named setter methods, and then returns the finished result when you call `build()`.
+
+Each setter (`size(...)`, `cheese(...)`) saves its field on the builder object and returns `this`—a reference to the builder itself—so the next method can chain right after it. Until you call `build()`, you are still holding the builder, not the final object. And because `build()` does the final assembly, the order in which you call the setters does not change the output.
 
 ## How it works
 
-### 1. Fluent Chaining & `build()`
+### Why setters return `this` and why `build()` matters
+
+Trace the types in this chain:
 
 ```text
 String line = new LabelBuilder()
@@ -32,11 +33,11 @@ String line = new LabelBuilder()
     .build();         // assembles and returns final String
 ```
 
-- **Compile-time safety:** Passing an unfinished `LabelBuilder` where a `String` is expected fails to compile.
-- **Order independence:** Calling `.cheese("cheese").size("medium")` produces the exact same `"medium cheese"` because `build()` formats `size + " " + cheese`.
-- **Validation:** If a required setter is skipped, that field stays `null` (`"null cheese"`) unless `build()` validates it.
+Because `size("medium")` returns `this` (the same `LabelBuilder` instance), you can immediately dot-call `.cheese("cheese")` on it. Then `.build()` takes both stored fields and returns `size + " " + cheese`.
 
-### 2. Builder vs Positional Constructor
+Two neat consequences follow from this design. First, if you forget `.build()` at the end, the expression evaluates to `LabelBuilder`, not `String`—so the compiler catches it right away if you try to pass it where a `String` is expected. Second, calling `.cheese("cheese").size("medium").build()` gives the exact same `"medium cheese"`, because `build()` controls the assembly order. Keep in mind, though, that if you skip a setter, that field stays `null` (`"null cheese"`) unless `build()` checks for it.
+
+### Builder vs positional constructor
 
 | | Builder | Positional constructor |
 | --- | --- | --- |
@@ -45,7 +46,7 @@ String line = new LabelBuilder()
 | When to use | Multiple fields of the same type or optional fields | Few arguments with distinct types |
 | Common pitfall | Forgetting `build()`, or skipping required fields | Swapping two `String` arguments silently |
 
-Which one should you pick? Use a **builder** when you have multiple same-type or optional parameters; use a plain **constructor** when there are only 2–3 arguments with distinct types.
+Reach for a **builder** whenever a class has multiple fields of the same type (especially `String` or `int`) or lots of optional parameters—like HTTP requests or config objects. If a class only needs 2 or 3 required fields with distinct types, a plain **constructor** is cleaner and less code.
 
 ## Example
 
@@ -86,9 +87,9 @@ class LabelBuilder {
 medium cheese
 ```
 
-- Each setter returns `this`, and `build()` returns `"medium cheese"`.
+Each setter stores its value and returns `this`, and `build()` returns `"medium cheese"`.
 
-Next, call `cheese("cheese")` before `size("medium")`—`build()` still formats `size` first.
+Next, flip the order—call `cheese("cheese")` before `size("medium")`—and see that `build()` still formats `size` first.
 
 ```java CheeseFirst.java run
 public class CheeseFirst {
@@ -125,7 +126,7 @@ class LabelBuilder {
 medium cheese
 ```
 
-- Setter call order doesn't matter because `build()` always joins `size + " " + cheese`.
+Setter call order does not matter because `build()` always joins `size + " " + cheese`.
 
 ### Try it yourself
 
@@ -137,10 +138,10 @@ Without `build()`, the expression has type `LabelBuilder` instead of `String` (c
 
 ## Common mistakes
 
-- **Forgetting `build()`:** Leaves you holding a `LabelBuilder` instead of the finished result.
-- **Assuming setter order controls output:** `build()` dictates assembly order (`size` then `cheese`).
-- **Overusing builders for 1–2 fields:** Adds boilerplate where a simple constructor is cleaner.
-- **Skipping validation in `build()`:** Unset fields stay `null` unless checked in `build()`.
+- Forgetting `.build()` at the end of a long chain, which leaves you holding a `LabelBuilder` instead of the finished result.
+- Assuming that calling `cheese` before `size` will print `"cheese medium"`, forgetting that `build()` dictates the final format.
+- Slapping a builder onto a 1- or 2-field class where a simple constructor is cleaner and avoids extra boilerplate.
+- Skipping validation in `build()`, which leaves any unset field as `null` (`"null cheese"`).
 
 ## Summary
 

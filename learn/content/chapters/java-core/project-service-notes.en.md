@@ -9,33 +9,25 @@ template: concept
 
 ## Why it matters
 
-A service note is a value, a file, and a count that more than one thread can update. Each of those had a chapter. This project puts them in one place. There is no race. There is no path that exists on only one laptop. Interviewers want the record's `toString`. They want a round trip through `Files`. They want `synchronized` and `join` before the total. Where you'll see this in a real job: Meera's note with fee 40 is stored and printed. Two adds finish at 2.
+Real backend services rarely use just one Java feature in isolation. A single request might wrap incoming data in an immutable `record`, persist a line to disk with `Files`, and bump a shared counter accessed by multiple threads—without losing updates to a race condition or hardcoding a laptop-specific file path. Putting all three pieces together here shows how they fit cleanly without stepping on each other.
 
 ## Definition
 
-A service note is a record with a name and a fee. The program writes the name to a file and reads it back. Then it prints the record. The file keeps Meera's line. The counter changes only while one thread holds the lock. You read the counter after both threads have finished.
-
-Tiny example: the file prints Meera. The record prints `Note[name=Meera, fee=40]`.
+This mini-project combines three building blocks into two small, focused programs: an immutable `Note` record (`name` and `fee`), a relative file round-trip (`Path.of("notes.txt")`) that writes `note.name()` and reads it back, and a `Desk` counter incremented concurrently by two threads under a `synchronized` lock. The main thread calls `join()` on both worker threads before reading `desk.total()` so the final count is always `2`.
 
 ## How it works
 
-### The note and the file
+### Writing the record to a relative file
 
-`record Note(String name, int fee)` is the carrier from the records chapter. `new Note("Meera", 40)` stores both components. `name()` is Meera. `toString` is `Note[name=Meera, fee=40]`. There is no setter. A different fee is a new record.
+`record Note(String name, int fee)` carries our immutable data. When we construct `new Note("Meera", 40)`, `note.name()` returns `"Meera"` and `note.toString()` formats it as `Note[name=Meera, fee=40]`. There are no setters—if the fee changes later, you build a new `Note` rather than mutating the old one in place.
 
-`Files.writeString` stores `note.name()` and a newline at `Path.of("notes.txt")`. `Files.readString` returns that text, newline included. `System.out.print` writes it. The line is Meera. The cursor is on the next line. `System.out.println(note)` then prints the record text. There are two lines. One is the name from disk. One is the record from memory. They match because the file was filled from `name()`.
+To persist the name, `Files.writeString(Path.of("notes.txt"), note.name() + "\n")` writes `"Meera\n"` to a relative path in the current working directory. Why relative instead of `/Users/...`? Because an absolute path breaks the moment the code runs on a teammate's machine or in CI. Both `writeString` and `readString` open and close the file handle internally, so you don't have to manage a `BufferedReader` or `close()` call for a single-line note—you just declare `throws Exception` on `main` for the checked `IOException`. Notice also that `System.out.print` prints `"Meera\n"` as-is without adding an extra blank line, and `System.out.println(note)` prints the record right underneath.
 
-The path is relative. The run's temp directory holds the file. `main` says `throws Exception` because the file methods throw checked `IOException`. A reader is not needed here. The note is one small string. This is the `readString` case from the file chapter. A long log uses a `BufferedReader`. This note is one line.
+### Locking the shared counter and waiting with `join`
 
-### The locked tally
+In the second program, two threads share a single `Desk` instance via `new Thread(desk::add)`. Inside `Desk`, `synchronized void add()` performs `total = total + 1`. Why is `synchronized` non-negotiable here? Because `total = total + 1` is actually three steps in bytecode: read `total`, add `1`, write `total`. Without the intrinsic lock on `desk`, both threads can read `0` at the same time and both write `1`, silently losing an update.
 
-The tally here is the counter. `Desk.add` does `total = total + 1` inside `synchronized`. The two threads are `new Thread(desk::add)`. The method reference is the bound form. Both threads share one desk. They share one lock. `start` schedules them. `join` on each waits until that `add` returns. The print is after both joins. That is why it is 2. Without `synchronized`, both threads can read 0 and both can write 1. Without `join`, the print can run before either add. The sample uses both.
-
-This is not a pool. The pool in the concurrency chapter returns a `Future`. Here each thread is the add itself. The result is a field, read once on main. A `ConcurrentHashMap` is the wrong tool for one integer. The lock around the increment is the tool from the multithreading chapter.
-
-The two programs are separate. The file program does not start a thread. The counter program does not touch the disk. A real service would do both in one process. Splitting them keeps each output stable. "Meera" does not interleave with the count. The final line of the counter is a single number.
-
-`final` on the note's components is the record rule. It is not `finally`. It is not `finalize`. Nothing in this project calls `finalize`. `writeString` and `readString` close the file themselves. No reader is left open.
+Calling `a.start()` and `b.start()` only schedules the threads—`main` would race ahead and print `0` or `1` if it didn't wait. Calling `a.join()` and `b.join()` blocks `main` until both threads return from `add()`, guaranteeing `desk.total()` prints `2`. Keeping the file program and the counter program separate also keeps both outputs deterministic instead of interleaving `"Meera"` with `"2"`.
 
 | | record | file | synchronized desk |
 | --- | --- | --- | --- |
@@ -45,13 +37,11 @@ The two programs are separate. The file program does not start a thread. The cou
 | Performance or memory | One small object | The bytes of one line | One lock, the desk |
 | Common pitfall | Looking for a setter | An absolute path | Printing the total before join |
 
-Which piece should you reach for? The shape of the note is the record. The line that lasts is the file. The shared counter is the synchronized method, and the print waits on `join`. A sealed pass or a text-block query is not required to store one name. Those tools stay available. This project uses the three the note actually needs.
-
-`equals` on the record treats two `Note("Meera", 40)` values as equal. The sample prints `toString`. That text is stable and shows both components. It does not print a map.
+Notice how each tool matches the job: `record` holds the immutable value, `Files` handles one-shot small I/O, and a `synchronized` method protects one shared `int` (whereas a `ConcurrentHashMap` would be overkill for a single integer).
 
 ## Example
 
-The file and the record, then the counter. Guess the lines.
+The file and the record, then the counter. Trace each line before checking the output.
 
 ```java ServiceNotes.java run
 import java.nio.file.Files;
@@ -106,45 +96,44 @@ class Desk {
 2
 ```
 
-`writeString` stores Meera and a newline. `readString` returns that text. `print` shows Meera and stays on the next line because the newline was in the file. `println(note)` shows the record text. The fee is still 40. The counter starts at 0. Each `add` contributes one under the desk's lock. Both joins complete. Then the print is 2.
+### Try it yourself
 
-Try it yourself. Two threads call `synchronized add` on one desk, then both join. What is `total()`?
+Two threads call `synchronized add` on one desk, then both join. What is `total()`?
 
 :::answer
-2. Each add increases the field by one, and the lock stops the two updates from collapsing into one write. join waits so the print does not run early. A desk without synchronized can lose the count. This one does not. The file program is separate and does not change this number.
+`2`. Each `add` increases the field by one under the desk's lock, preventing lost updates, and `join` ensures `main` waits until both threads finish before printing.
 :::
 
 ## Common mistakes
 
-- A setter on the note. Build a new record.
-- Printing the total before `join`.
-- Sharing an `int` without `synchronized`.
-- An absolute path for `notes.txt`.
-- Expecting `readString` to strip the newline you wrote. `print` keeps it.
-- Calling `finalize` to close the file. The `Files` methods finish the write.
+- Trying to add a setter to `Note`—records are immutable, so construct a new `Note` when values change.
+- Printing `desk.total()` before calling `a.join()` and `b.join()`, which races with the worker threads and can print `0` or `1`.
+- Incrementing a shared `int` across threads without `synchronized`, which allows two threads to read the same value and overwrite each other.
+- Hardcoding an absolute path for `notes.txt` instead of using a relative `Path.of("notes.txt")`.
+- Calling `println` on `Files.readString(path)` when the file already ends with `\n`, which prints an extra blank line.
 
 ## Summary
 
-- **Record.** `Note[name=Meera, fee=40]` is the printed value. `name()` is Meera.
-- **File.** The line on disk is Meera. `readString` brings it back.
-- **Lock.** `add` is synchronized on the one desk both threads share.
-- **Join.** Both threads finish before the print. The total is 2.
-- **Split.** The file program and the counter program each have a stable output.
+- `Note[name=Meera, fee=40]` is produced by the record's generated `toString()`, and `note.name()` returns `"Meera"`.
+- `Files.writeString` and `Files.readString` handle relative file I/O cleanly without leaving streams open.
+- `synchronized void add()` locks the shared `Desk` so two concurrent increments never collapse into one.
+- `a.join()` and `b.join()` force `main` to wait until both threads finish, guaranteeing `2` is printed.
+- Keeping the file round-trip and the threaded counter in separate programs avoids interleaved, nondeterministic output.
 
-The next chapter is Strategy. The note, the file, and the count stop here. Strategy keeps one rule in its own object.
+The next chapter is Strategy, where you isolate a single interchangeable rule into its own object.
 
 ## Practice
 
 1. `new Note("Meera", 40)` is written as the name and a newline, read back with `readString`, printed with `print`, then the record is printed. What are the two lines?
 
 :::answer
-Meera, then Note[name=Meera, fee=40]. writeString stores the name and a newline. print writes that text, so the newline ends the first line. println on the record uses the generated toString, which includes the fee. There is no setter. The path is notes.txt in the working directory.
+`Meera`, then `Note[name=Meera, fee=40]`. `writeString` stores the name and a newline, `print` outputs it without adding an extra blank line, and `println(note)` uses the record's generated `toString()`.
 :::
 
 2. Two threads call `desk::add`, both start and both join, and `total()` is printed. What is the number? Why is the method synchronized?
 
 :::answer
-2. Each call adds one. synchronized holds the desk's lock for the whole increment so two reads and writes do not collapse into one. join on both threads runs before the print, so the number is not a race. Without the lock the total can be 1. Without join it can print early.
+`2`. Each call adds one, `synchronized` holds the desk's lock for the entire read-modify-write so updates aren't lost, and `join` ensures `main` prints only after both threads finish.
 :::
 
 ## Interview Q&A
@@ -152,29 +141,29 @@ Meera, then Note[name=Meera, fee=40]. writeString stores the name and a newline.
 :::qa
 Why is the note a record?
 ---
-It carries a name and a fee and does not want setters. The compiler writes the constructor, name(), fee(), equals, hashCode, and toString. The printed form Note[name=Meera, fee=40] is that toString, so a test can lock it. A bean with setFee could change a note that had already been written to disk and leave memory and the file apart. A new fee is a new Note. The file stores the name. That is the part a later read needs as a line.
+It carries a name and a fee and should not be mutated after creation. The compiler generates the constructor, `name()`, `fee()`, `equals`, `hashCode`, and `toString` (`Note[name=Meera, fee=40]`). A mutable bean could let memory and the disk file drift out of sync.
 :::
 
 :::qa
-What does the file prove?
+What does the file round-trip prove?
 ---
-That the name survived the write and the read. readString returns the characters writeString stored, including the newline. print shows Meera. The record print shows the value in memory, with the fee. The path is relative, so the run's temp directory holds the file. An absolute path fails on a machine that does not have that folder. The note is small, so readString is the right call. A long log uses a BufferedReader and try-with-resources.
+It proves the name survived writing to disk and reading back: `readString` returns the exact characters `writeString` stored, including `\n`, using a relative `Path` that works on any machine.
 :::
 
 :::qa
 Why do the threads join before the print?
 ---
-start returns when the thread is scheduled, not when add has finished. A print on main without join can see 0 or 1. join blocks until that thread's run returns. Two joins, then one println, make 2 a fact. The multithreading chapter used the same wait for the counter. The method reference desk::add selects the synchronized method. The reference does not take the lock. The method does.
+`start()` returns as soon as the thread is scheduled, not when `add()` finishes. Without `join()`, `main` could print `0` or `1` before the worker threads complete.
 :::
 
 :::qa
 Why synchronized and not a ConcurrentHashMap?
 ---
-The shared state is one integer, not a set of keys. ConcurrentHashMap is for concurrent puts of entries, which the concurrency chapter used for the bus and lab fees. An increment of one field is a read and a write that must happen together. synchronized on add is that pair. A map would still need a key decision, and printing a map brings the order problem back. Here the print is one number.
+The shared state is a single `int` counter, not a key-value map. Protecting a read-modify-write on one field is exactly what a `synchronized` method on `Desk` is built for.
 :::
 
 :::qa
 What did this project refuse to mix in one output?
 ---
-The file lines and the thread counter. Two threads printing Meera while main prints the count would interleave in an order a test cannot lock. One program writes and reads the note on main. The other starts two threads, joins them, and prints 2. A production service can do both, and it would still join or otherwise wait before it published the total. finalize does not close anything. final on the record components is the immutability rule. finally is not required because the Files methods complete the I/O.
+File output and threaded counter output. Mixing them in one run could interleave lines unpredictably, whereas separating them keeps every expected output deterministic.
 :::

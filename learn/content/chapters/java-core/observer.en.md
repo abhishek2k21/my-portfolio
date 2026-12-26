@@ -10,20 +10,21 @@ template: concept
 
 ## Why it matters
 
-Hardcoding `mail()` and `sms()` inside `drop()` forces you to edit the event source every time a new notification channel is added. Observer keeps a list of subscribers behind a shared interface so new channels register themselves without touching `drop()`.
+Imagine a `Desk` that drops news updates. If you hardcode `mail()` and `sms()` directly inside `drop()`, then every time the team adds Slack alerts, push notifications, or an audit log, you have to reopen `Desk` and wire another method call into `drop()`.
 
-Where you'll see this in a real job: publishing domain events (order placed, payment failed) to email, SMS, webhook, or audit listeners using Spring's `ApplicationEventPublisher` or message listeners.
+Flip the relationship around: why should `Desk` know *who* is listening? `Desk` only needs to shout, "Something just dropped!" to a list of subscribers. Any new channel simply signs up on that list through a shared `Subscriber` interface, and `Desk` never changes again.
 
 ## Definition
 
-The **Observer** pattern lets a subject (`Desk`) maintain a list of subscribers (`Subscriber`) and notify them when an event occurs.
-- Subscribers register via `desk.join(subscriber)`.
-- When `desk.drop()` runs, it loops over registered subscribers and calls `onDrop()` on each.
-- `Desk` only knows the `Subscriber` interface—never `MailBox` or `SmsBox`.
+The **Observer** pattern lets an event source (subject, here `Desk`) keep a list of subscribers (`Subscriber`) and notify all of them whenever an event fires.
+
+Each subscriber registers itself by calling `desk.join(subscriber)`. When `desk.drop()` runs, it loops over that list and calls `onDrop()` on every registered subscriber. Because `Desk` only knows the `Subscriber` interface, it stays completely unaware of concrete classes like `MailBox` or `SmsBox`.
 
 ## How it works
 
-### 1. Registration Order and Decoupling
+### Registration order and loose coupling
+
+Walk through what happens in memory when two subscribers join `Desk`:
 
 ```text
 Desk desk = new Desk();
@@ -32,10 +33,11 @@ desk.join(new SmsBox());  // 2nd in list
 desk.drop();              // prints "mail" then "sms"
 ```
 
-- **Order follows `join()`:** `drop()` iterates `boxes` in registration order (`MailBox` then `SmsBox` prints `mail` then `sms`; reversing `join()` prints `sms` then `mail`).
-- **Exception risk:** In a plain `for` loop, an uncaught exception in the first `onDrop()` aborts the loop and skips later subscribers—wrap each call in `try-catch` in production.
+Because `boxes` is an `ArrayList<Subscriber>`, `drop()` notifies subscribers in exact `join()` order—`MailBox` first, `SmsBox` second. Swap the two `join()` lines and the output flips to `sms` then `mail`, without touching a single line inside `Desk`.
 
-### 2. Observer List vs Direct Calls
+Watch out for one subtle production detail: in a plain `for` loop, if the first subscriber's `onDrop()` throws an uncaught exception, the loop aborts immediately and the remaining subscribers never hear about the event. In real systems, wrap each `onDrop()` call in a `try-catch` so one broken listener cannot silence the rest.
+
+### Observer list vs direct calls
 
 | | Observer (`List<Subscriber>`) | Direct calls in `drop()` |
 | --- | --- | --- |
@@ -44,7 +46,7 @@ desk.drop();              // prints "mail" then "sms"
 | Empty behavior | Zero subscribers -> loop runs 0 times | Always calls hardcoded methods |
 | Common pitfall | Uncaught exception aborting the loop | Tight coupling to every channel |
 
-Which one should you pick? Use **Observer** when subscribers vary or grow independently; use direct calls only for a tiny, fixed workflow that never changes.
+Use **Observer** whenever listeners can be added, removed, or swapped independently—like domain events (`orderPlaced`, `paymentFailed`) triggering email, SMS, and webhooks. Only use direct calls for a tiny, fixed flow that will never grow new listeners.
 
 ## Example
 
@@ -102,9 +104,9 @@ mail
 sms
 ```
 
-- `Desk.drop()` notifies both subscribers in registration order without knowing `"mail"` or `"sms"`.
+`Desk.drop()` notifies both subscribers in registration order without ever knowing `"mail"` or `"sms"`.
 
-Next, reverse the `join()` order (`SmsBox` first, `MailBox` second) with the exact same `Desk` code.
+Next, reverse the `join()` order (`SmsBox` first, `MailBox` second) while keeping `Desk` completely unchanged.
 
 ```java SmsFirst.java run
 import java.util.ArrayList;
@@ -158,7 +160,7 @@ sms
 mail
 ```
 
-- Notification order mirrors `join()` order (`sms` then `mail`).
+Notification order mirrors `join()` order (`sms` then `mail`).
 
 ### Try it yourself
 
@@ -170,10 +172,10 @@ With only `MailBox` joined, `drop()` prints `mail`. If the list is empty, the lo
 
 ## Common mistakes
 
-- **Hardcoding channels inside `drop()`:** Forces edits to `Desk` for every new channel.
-- **Forgetting `join()`:** Unregistered subscribers never receive `onDrop()`.
-- **Letting one subscriber's exception abort the loop:** Wrap each `onDrop()` in `try-catch` in production so one failure doesn't block other subscribers.
-- **Claiming Observer is faster:** Iterating a list has minor overhead; the benefit is decoupling, not speed.
+- Hardcoding channels inside `drop()`, which forces you to edit `Desk` every time a new channel arrives.
+- Creating a `Subscriber` class and forgetting to call `desk.join(...)`, so it sits silently and never receives `onDrop()`.
+- Letting one subscriber's uncaught exception escape the `for` loop—if `MailBox` throws, `SmsBox` gets skipped unless each call is wrapped in `try-catch`.
+- Assuming Observer is faster than direct method calls; iterating a list has minor overhead, and you pay that tiny cost for loose coupling.
 
 ## Summary
 

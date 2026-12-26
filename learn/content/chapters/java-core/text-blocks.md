@@ -9,33 +9,32 @@ template: concept
 
 ## Why it matters
 
-`\n` aur escaped quotes (`\"`) ke saath multi-line SQL, JSON, ya HTML likhne se queries padhna mushkil hota hai aur bugs aate hain. Text blocks aapko clean formatting aur unescaped quotes ke saath seedha multi-line `String` literals likhne dete hain.
-
-Asli job mein yeh yahan dikhega: Java source mein SQL queries, JSON test fixtures, GraphQL payloads, ya email templates embed karna.
+Agar aapne kabhi purani Java mein 5 line ki SQL query ya JSON likhne ki koshish ki hai, to dard samajhte hoge: `"{\n" + "  \"name\": \"Meera\"\n" + "}"`. Har quote par `\"` lagao, har line par `\n` jodo, aur ek `+` chhoota to poora block toot gaya. Java 15 ke text blocks aapko bina quote escape kiye seedha multi-line SQL, JSON, ya HTML likhne dete hain.
 
 ## Definition
 
-**Text block** ek multi-line `String` literal hai jo `"""` aur ek newline se shuru hota hai aur `"""` par band hota hai.
-- Sabhi content lines aur closing `"""` mein common **incidental indentation** compile time par hatt jaati hai.
-- **No interpolation:** Text blocks plain `String` literals hain (`$name` aur `{name}` literal rehte hain).
-- **Trailing newline:** Closing `"""` apni line par rakhne se ek trailing `\n` shamil hota hai (isliye extra blank line se bachne ke liye `println` ke bajaye `print` use karein).
+**Text block** ek multi-line `String` literal hai jo `"""` aur uske turant baad ek newline se khulta hai aur `"""` par band hota hai.
+
+Compile time par `javac` sabhi lines mein common leading whitespace—jise **incidental indentation** kehte hain—khud kaat deta hai, taaki aapka code method ke andar neatly indented rahe par `String` mein faltu spaces na aayein. Text blocks bilkul normal immutable `String` banate hain, variables interpolate **nahi** karte (`$name` aur `{name}` jaise hain waise hi rehte hain), aur jab closing `"""` apni alag line par ho to end mein ek `\n` bhi jud jaata hai.
 
 ## How it works
 
-### 1. Incidental Indentation aur Delimiter Placement
+### Compiler incidental indentation kaise kaat-ta hai
 
-Closing `"""` (aur sabse kam indented content line) decide karte hain ki kitna leading whitespace hatega. `"""` ko content ke saath align karne se poora shared margin hatt jata hai; `"""` ko column `0` par rakhne se method body ki indentation string ke andar reh jaati hai.
+`javac` ka rule bilkul seedha hai. Woh har non-blank content line *aur* closing `"""` wali line ko dekhta hai, sabse kam common leading spaces ginta hai, aur har line ke shuru se utne hi spaces hata deta hai.
 
 ```text
 String sql = """
         select name
         from card
-        """; // content ke saath aligned -> koi leading spaces nahi
+        """; // closing """ column 8 par hai, content ke barabar -> 0 leading spaces!
 ```
 
-Leading margin mein tabs aur spaces kabhi mix na karein.
+Ab socho agar aapne closing `"""` ko khiskakar bilkul left mein column `0` par rakh diya to kya hoga? Common prefix `0` ho jayega, aur aapke method ki saari indentation `sql` ke andar ghus jayegi! Isliye closing `"""` ko content ke saath align rakho, aur margin mein tabs aur spaces kabhi mix mat karo.
 
-### 2. Text Block vs. Escaped String vs. File
+Aakhri line par ek aur dhyan dene wali baat: jab `"""` apni alag line par hota hai, to uske theek pehle ek `\n` pehle se maujood hota hai. Isi wajah se `System.out.print(sql)` do saaf lines print karta hai, jabki `System.out.println(sql)` ek aur newline jodkar neeche ek khaali line chhod deta hai.
+
+### Text blocks vs. escaped strings vs. files
 
 | | Text block | Escaped string | File on disk |
 | --- | --- | --- | --- |
@@ -44,7 +43,7 @@ Leading margin mein tabs aur spaces kabhi mix na karein.
 | Kab use karo | Fixed SQL, JSON, HTML | Chhote single-line messages | Runs ke beech saved user data |
 | Common pitfall | `$var` interpolation expect karna | `\"` ya `\n` escapes bhoolna | Raw user input SQL mein jodna |
 
-Kaun sa chunein? Source mein fixed multi-line literals ke liye text blocks use karein, aur runtime values ko prepared statements ya `.formatted(...)` se safely bind karein—raw user input kabhi SQL mein concatenate na karein.
+Source code mein static multi-line templates ke liye text blocks rakho. Jab runtime values daalni hon, to `.formatted(...)` ya SQL prepared statements use karo—kabhi bhi raw user input ko `+` se SQL text block mein mat jodo.
 
 ## Example
 
@@ -100,10 +99,10 @@ Do content lines, `select name` aur `from card`, closing `"""` ke saath align ha
 
 ## Common mistakes
 
-- **Variable interpolation expect karna:** `""" ... """` ke andar `$name` ya `{name}` literal rehta hai; runtime values `.formatted(...)` ya query parameters se dein.
-- **Closing `"""` ko column `0` par rakhna:** Isse surrounding method ki indentation string ke andar reh jaati hai.
-- **Margins mein tabs aur spaces mix karna:** Isse indentation stripping inconsistent ho jaati hai.
-- **Newline-terminated block par `println` call karna:** Ek doosra trailing newline judkar extra blank line print hoti hai.
+- `""" ... """` ke andar `$name` ya `{name}` jaise variable interpolation ki ummeed karna—Java unhe plain text hi rakhta hai, isliye `.formatted(...)` ya query parameters use karo.
+- Closing `"""` ko column `0` par rakh dena, jisse surrounding method ki indentation `String` ke andar aa jaati hai.
+- Leading margin mein tabs aur spaces mix karna, jisse compiler ka indentation stripping bigad jaata hai.
+- Jis block ka closing `"""` apni line par ho uspe `println` call kar dena—isse ek extra `\n` judkar khaali line print hoti hai.
 
 ## Summary
 

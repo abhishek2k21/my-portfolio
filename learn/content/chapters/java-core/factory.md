@@ -10,30 +10,32 @@ template: concept
 
 ## Why it matters
 
-Codebase mein har jagah `new VegThali()` likhne se har caller ek concrete class se jud jaata hai. Jaise hi `EggThali` aati hai, aapko har caller dhoondh kar edit karna padta hai. Factory `new` ko ek method mein centralize karti hai taaki callers sirf interface par kaam karein.
+Socho aapne poore codebase mein 20 alag jagah `new VegThali()` likh diya. Agle mahine kitchen mein `EggThali` ya `PaneerThali` add hoti hai—ab aap 20 files dhoondh-dhoondh kar `if-else` aur `new` calls edit karne baithe ho.
 
-Asli job mein yeh yahan dikhega: runtime par config string se payment gateway (`Stripe` vs `Razorpay`), notification sender, ya parser implementation chunna, bina service layers mein concrete classes leak kiye.
+Order desk ko yeh jaanne ki zaroorat hi kya hai ki `VegThali` kaise banti hai? Desk ko bas itna chahiye: "Is naam ki ek `Thali` de do." Jab aap saare `new` calls ek method mein ikattha karke shared `Thali` interface return karte ho, to baaki code ko kabhi kisi concrete class ka naam lena hi nahi padta.
 
 ## Definition
 
-**Factory Method** `new` calls ko centralize karta hai aur shared interface type ka instance return karta hai.
-- Callers `ThaliFactory.make(name)` ko ek key (jaise `"veg"`, `"egg"`) dete hain aur ek `Thali` paate hain.
-- Callers kabhi `new VegThali()` nahi likhte aur na hi concrete classes mein cast karte hain.
-- Nayi concrete implementation jodne par sirf factory update hoti hai, callers bilkul nahi chhedne padte.
+**Factory Method** `new` calls ko ek method ke andar centralize karta hai aur shared interface type ka object return karta hai.
+
+Caller seedha `new VegThali()` ya `new EggThali()` likhne ke bajay `ThaliFactory.make(name)` ko ek key (jaise `"egg"`) deta hai aur badle mein ek `Thali` paata hai. Caller ko na concrete class dikhti hai aur na hi use cast karne ki zaroorat padti hai. Kal koi nayi `Thali` aaye to sirf `make()` update hota hai, aur saare callers bilkul untouched rehte hain.
 
 ## How it works
 
-### 1. Interface ke Peeche `new` Centralize Karna
+### Shared interface ke peeche `new` ko chhupana
+
+Trace karo jab caller factory se plate maangta hai tab kya hota hai:
 
 ```text
 Thali plate = ThaliFactory.make("egg"); // Thali type mein EggThali return karta hai
 String kind = plate.kind();             // "egg" — caller EggThali ka naam nahi leta
 ```
 
-- **Decoupling:** `serve(String name)` bina `VegThali` ya `EggThali` ko jaane `ThaliFactory.make(name).kind()` call karta hai.
-- **Input validation:** Is simple example mein `"egg"` ke alawa har input `VegThali` par default hota hai. Production mein unknown keys par `IllegalArgumentException` throw karein taaki `"vegg"` jaise typos turant pakde jayein.
+`ThaliFactory.make` ke andar `"egg".equals(name)` check hota hai aur `new EggThali()` return hota hai; warna `new VegThali()`. Dhyan do ki `make` ka return type `Thali` hai, `EggThali` ya `VegThali` nahi. Isi ek baat se `serve(String name)` poori tarah decoupled rehta hai—woh bas `ThaliFactory.make(name).kind()` call karta hai.
 
-### 2. Factory Method vs Direct `new`
+Ek practical baat yaad rakho: is chhote example mein `"egg"` ke alawa kuch bhi aaye to `new VegThali()` mil jaata hai. Production code mein aisa silent fallback `"vegg"` jaise typos chhupa deta hai, isliye wahan unknown key par `IllegalArgumentException` throw karna chahiye.
+
+### Factory method vs direct `new`
 
 | | Factory method | Caller par direct `new` |
 | --- | --- | --- |
@@ -42,7 +44,7 @@ String kind = plate.kind();             // "egg" — caller EggThali ka naam nah
 | Naye types jodna | Ek jagah `make()` edit karein | Har caller dhoondh kar edit karein |
 | Common pitfall | Silent fallback se typos chhupna (`"vegg"`) | `make()` ke bahar concrete types mein cast karna |
 
-Kaun sa chunein? Jab multiple implementations hon ya badhne wali hon tab **factory** chunein; jab sirf ek simple class ho tab direct **`new`** use karein.
+Jab multiple implementations hon ya aage chal kar badhne wali hon—jaise config se payment gateway ya notification sender chunna—tab **factory** lagao. Agar sirf ek simple class hai jiske koi variants nahi hain, to seedha `new` likho.
 
 ## Example
 
@@ -92,9 +94,9 @@ veg
 egg
 ```
 
-- `ThaliFactory.make` `new VegThali()` aur `new EggThali()` ko encapsulate karta hai.
+`ThaliFactory.make` dono `new VegThali()` aur `new EggThali()` ko apne andar rakhta hai, isliye `main` sirf `Thali` se kaam chalata hai.
 
-Ab `serve` kisi concrete class ka naam liye bina creation `ThaliFactory` ko delegate karta hai.
+Ab dekho `serve` kisi concrete class ka naam liye bina creation `ThaliFactory` ko kaise delegate karta hai.
 
 ```java EggPlate.java run
 public class EggPlate {
@@ -142,7 +144,7 @@ egg
 veg
 ```
 
-- `serve` sirf `ThaliFactory.make(name)` aur `Thali.kind()` ke zariye kaam karta hai.
+`serve` sirf `ThaliFactory.make(name)` aur `Thali.kind()` ke zariye kaam karta hai.
 
 ### Khud try karo
 
@@ -154,10 +156,10 @@ veg
 
 ## Common mistakes
 
-- **Callers mein `new VegThali()` call karna:** Callers ko concrete classes se jod deta hai aur factory ka maqsad khatam karta hai.
-- **Result ko cast karna:** `Thali` ko wapas `EggThali` mein cast karne se caller phir couple ho jaata hai.
-- **Production mein silent fallback:** Unknown keys ko `VegThali` par default karne se typos chhup jaati hain; exception throw karein.
-- **Factory ko Strategy se confuse karna:** Factory object *banata* hai; Strategy existing call par behavior rule *swap* karta hai.
+- Caller mein phir se `new VegThali()` likh dena, jisse caller concrete class se jud jaata hai aur factory ka fayda khatam ho jaata hai.
+- Mile hue `Thali` ko wapas `(EggThali)` mein cast karna, jo caller ko dubara concrete type se couple kar deta hai.
+- Real apps mein unknown key par silent default chhod dena—agar kisi ne `"vegg"` bheja to galat thali dene ke bajay turant `IllegalArgumentException` throw hona chahiye.
+- Factory ko Strategy se confuse karna: Factory object *banata* hai, jabki Strategy kisi call par behavior rule *swap* karta hai, aur factory `new` se tez nahi hoti.
 
 ## Summary
 

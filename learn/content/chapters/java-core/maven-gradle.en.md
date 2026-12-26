@@ -10,28 +10,29 @@ template: concept
 
 ## Why it matters
 
-Running `javac` by hand works for a single file, but real services pull in dozens of libraries (Jackson, JUnit, SLF4J, Spring). Managing `.jar` files manually breaks the moment a new developer or CI runner clones the repo.
+Running `javac` by hand works fine when you have one `Main.java` file, but real backend services pull in dozens of libraries—Jackson for JSON, JUnit for tests, SLF4J for logging, Spring for web APIs—and each of those pulls in its own dependencies. If you download `.jar` files manually and pass `-cp` flags around, the build breaks the moment a teammate or CI server clones your repo.
 
-Where you'll see this in a real job: reproducible CI/CD builds (`mvn -B test` or `gradle test`), pinning library versions in Git, and keeping test dependencies (`junit-jupiter`) out of production artifacts.
+Build tools solve this by letting you commit one small recipe file (`pom.xml` or `build.gradle`) to Git so anyone can compile, test, and package the exact same way with a single command.
 
 ## Definition
 
 A **build tool** automates dependency resolution, compilation, testing, and packaging from a committed configuration file (`pom.xml` for **Maven**, `build.gradle` for **Gradle**).
-- Every library is identified by a three-part **coordinate**: `groupId:artifactId:version` (e.g. `com.example:desk:1.0`).
-- Dependencies are downloaded once into a local cache and reused across builds.
-- Standard layout puts main code in `src/main/java` and tests in `src/test/java`.
+
+Every library is identified by a three-part **coordinate**: `groupId:artifactId:version` (for example `com.example:desk:1.0`). When you run a build, the tool downloads those JARs once into a local cache (`~/.m2` or `~/.gradle`), compiles `src/main/java`, and runs tests from `src/test/java`.
 
 ## How it works
 
-### 1. Coordinates and Scopes
+### Tracing coordinates and test scopes
 
-A coordinate uniquely pins an exact release: `com.example` (`groupId`), `desk` (`artifactId`), and `1.0` (`version`).
-- **Test scope:** Setting `<scope>test</scope>` (Maven) or `testImplementation` (Gradle) keeps `junit-jupiter` on the test classpath only, so it is never bundled into your production JAR.
+A coordinate pins an exact artifact so two machines never silently pull different versions: `com.example` is the organization (`groupId`), `desk` is the project (`artifactId`), and `1.0` is the release (`version`).
 
-### 2. Maven Lifecycle vs Gradle Task Graph
+Just as important is **scope**: marking `junit-jupiter` as `<scope>test</scope>` in Maven or `testImplementation` in Gradle tells the build tool to put JUnit on the classpath *only* while compiling and running `src/test/java`. That way, test libraries never bloat or leak into your production JAR.
 
-- **Maven (`pom.xml`):** Runs fixed lifecycle phases in order: `compile` -> `test` -> `package`. `mvn -B test` (`-B` = non-interactive batch mode) stops after `test` without building a JAR; `mvn -B package` builds the JAR too. Maven Central is built into the super POM, and **Surefire** (`3.5.2`) discovers JUnit 5 tests.
-- **Gradle (`build.gradle`):** Models work as a **task graph** and skips tasks whose inputs haven't changed (fast incremental builds). You must explicitly declare `repositories { mavenCentral() }` and `test { useJUnitPlatform() }` so Gradle runs JUnit 5 `@Test` methods instead of looking for JUnit 4.
+### Maven's fixed lifecycle vs Gradle's task graph
+
+Think of **Maven (`pom.xml`)** as a straight assembly line with fixed phases: `compile` -> `test` -> `package`. When you run `mvn -B test` (`-B` turns on non-interactive batch mode for CI), Maven compiles main code, compiles test code, and runs **Surefire** (`3.5.2`) to execute your JUnit 5 tests—then stops *before* `package`, so no JAR is built. To build the JAR too, you run `mvn -B package`. Maven Central is already wired in by default through Maven's super POM.
+
+**Gradle (`build.gradle`)**, on the other hand, models work as a **directed task graph** and checks whether inputs/outputs changed since the last run. If your source files haven't changed, Gradle skips tasks (`UP-TO-DATE`) for much faster incremental builds. Unlike Maven, Gradle does not assume Maven Central or JUnit 5 out of the box—you must explicitly add `repositories { mavenCentral() }` and `test { useJUnitPlatform() }`, otherwise Gradle won't find libraries or will silently skip JUnit 5 `@Test` methods.
 
 | | Maven | Gradle |
 | --- | --- | --- |
@@ -41,7 +42,7 @@ A coordinate uniquely pins an exact release: `com.example` (`groupId`), `desk` (
 | JUnit 5 setup | Pin `maven-surefire-plugin` (`3.5.2`) | Add `test { useJUnitPlatform() }` |
 | Common pitfall | Expecting `mvn -B test` to build a JAR | Forgetting `useJUnitPlatform()` (skips JUnit 5) |
 
-Which one should you pick? Pick **Maven** for standardized, predictable builds with minimal setup; pick **Gradle** when you want faster incremental builds or custom build logic.
+Teams that value strict conventions and minimal configuration usually reach for **Maven**; teams with large multi-module repos or custom build steps often prefer **Gradle** for its incremental speed.
 
 ## Example
 
@@ -113,7 +114,7 @@ gradle test
 BUILD SUCCESS
 ```
 
-- Maven prints `BUILD SUCCESS` (Gradle prints `BUILD SUCCESSFUL`) when all tests pass.
+Maven prints `BUILD SUCCESS` (and Gradle prints `BUILD SUCCESSFUL`) once compilation and all tests pass.
 
 ### Try it yourself
 
@@ -125,10 +126,10 @@ Without `<scope>test</scope>`, `junit-jupiter` moves to the compile classpath an
 
 ## Common mistakes
 
-- **Expecting `mvn -B test` to build a JAR:** It stops at the `test` phase; use `mvn -B package` to build the JAR.
-- **Omitting `mavenCentral()` in Gradle:** Gradle does not configure Central by default, so dependencies fail to resolve.
-- **Omitting `useJUnitPlatform()` in Gradle:** JUnit 5 tests are silently skipped.
-- **Committing `.jar` files instead of `pom.xml`/`build.gradle`:** Breaks reproducibility and bloats Git history.
+- Expecting `mvn -B test` to output a `.jar` file—it stops after the `test` phase, so you need `mvn -B package` to build the JAR.
+- Leaving out `repositories { mavenCentral() }` in `build.gradle`, which causes dependency resolution to fail because Gradle has no default repository.
+- Forgetting `test { useJUnitPlatform() }` in `build.gradle`, which silently skips JUnit 5 `@Test` methods.
+- Committing `.jar` files into Git instead of `pom.xml` or `build.gradle`, which bloats the repo and breaks reproducibility.
 
 ## Summary
 

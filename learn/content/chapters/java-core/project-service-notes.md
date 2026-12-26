@@ -9,33 +9,25 @@ template: concept
 
 ## Why it matters
 
-Service note ek value hai, ek file, aur ek count jise ek se zyada thread update kar sake. Inmein se har ek ka chapter tha. Yeh project unhe ek jagah rakhta hai. Race ke bina. Aur aise path ke bina jo sirf ek laptop pe ho. Interviewer record ka `toString` chahta hai. `Files` se round trip chahta hai. Total se pehle `synchronized` aur `join` chahta hai. Asli job mein: Meera ki 40 wali note store hoti hai aur print hoti hai. Do adds 2 pe khatam hote hain.
+Asli backend services mein koi ek feature akela kaam nahi karta. Ek hi request mein aap incoming data ko immutable `record` mein rakhte ho, `Files` se disk par ek line save karte ho, aur ek shared counter badhate ho jise multiple threads access kar rahi hoti hain—bina kisi race condition ke aur bina kisi aise absolute file path ke jo sirf aapke laptop par chale. Yeh mini-project teeno cheezon ko ek saath jodd kar dikhata hai.
 
 ## Definition
 
-Service note record hai jisme naam aur fee hain. Program naam file mein likhta hai aur wapas padhta hai. Phir record print karta hai. File Meera ki line rakhti hai. Counter tabhi badalta hai jab ek thread lock pakde. Aap counter tab padhte ho jab dono threads khatam ho chuki hon.
-
-Chhota example: file Meera print karti hai. Record `Note[name=Meera, fee=40]` print karta hai.
+Yeh project teen building blocks ko do chhote, saaf programs mein milata hai: ek immutable `Note` record (`name` aur `fee`), ek relative file round-trip (`Path.of("notes.txt")`) jo `note.name()` likhkar wapas padhta hai, aur ek `Desk` counter jise do threads `synchronized` lock ke andar badhati hain. Main thread `desk.total()` print karne se pehle dono threads par `join()` call karta hai taaki output hamesha `2` hi aaye.
 
 ## How it works
 
-### Note aur file
+### Record ko relative file mein likhna aur wapas padhna
 
-`record Note(String name, int fee)` records chapter ka carrier hai. `new Note("Meera", 40)` dono components store karta hai. `name()` Meera hai. `toString` `Note[name=Meera, fee=40]` hai. Setter nahi hai. Alag fee naya record hota hai.
+`record Note(String name, int fee)` hamara immutable data carrier hai. Jab aap `new Note("Meera", 40)` banate ho, to `note.name()` `"Meera"` deta hai aur `note.toString()` `Note[name=Meera, fee=40]` print karta hai. Ismein koi setters nahi hote—agar baad mein fee badalni ho, to purana object mutate karne ke bajaye naya `Note` banaya jaata hai.
 
-`Files.writeString` `note.name()` aur newline `Path.of("notes.txt")` pe rakhta hai. `Files.readString` woh text return karta hai, newline ke saath. `System.out.print` use likhta hai. Line Meera hai. Cursor agli line pe hai. `System.out.println(note)` phir record ka text print karta hai. Do lines hain. Ek disk se naam hai. Ek memory se record hai. Woh milte hain kyunki file `name()` se bhari thi.
+Naam save karne ke liye `Files.writeString(Path.of("notes.txt"), note.name() + "\n")` current working directory mein `"Meera\n"` likh deta hai. Humne `/Users/...` jaisa absolute path kyun nahi liya? Kyunki absolute path kisi teammate ki machine ya CI server par turant fail ho jaata hai. `writeString` aur `readString` dono file ko andar se khud kholkar band kar dete hain, isliye ek chhoti line ke liye `BufferedReader` ya `close()` likhne ki zaroorat nahi—bas `main` par `throws Exception` laga do taaki checked `IOException` handle ho jaaye. Dhyan dena ki `System.out.print` `"Meera\n"` ko bina extra blank line jode print karta hai, aur `System.out.println(note)` uske theek neeche record print kar deta hai.
 
-Path relative hai. Run ki temp directory file rakhti hai. `main` `throws Exception` likhta hai kyunki file methods checked `IOException` throw karti hain. Yahan reader nahi chahiye. Note ek chhoti string hai. Yeh file chapter ka `readString` case hai. Lamba log `BufferedReader` use karta hai. Yeh note ek line hai.
+### Shared counter ko lock karna aur `join` se intezaar karna
 
-### Locked tally
+Doosre program mein do threads ek hi `Desk` object share karti hain: `new Thread(desk::add)`. `Desk` ke andar `synchronized void add()` `total = total + 1` karta hai. Yahan `synchronized` lagana itna zaroori kyun hai? Kyunki bytecode mein `total = total + 1` ek step nahi, teen steps hain: `total` padho, `1` jodo, aur wapas likho. Agar `desk` par lock na ho, to dono threads ek hi waqt par `0` padhengi aur dono `1` likhkar ek update kha jaayengi!
 
-Yahan tally counter hai. `Desk.add` `synchronized` ke andar `total = total + 1` karta hai. Do threads `new Thread(desk::add)` hain. Method reference bound form hai. Dono threads ek desk share karti hain. Isliye ek lock share karti hain. `start` unhe schedule karta hai. Har ek pe `join` tab tak rukta hai jab tak woh `add` return na kare. Print dono join ke baad hai. Isliye woh 2 hai. `synchronized` ke bina dono threads 0 padh sakti hain aur dono 1 likh sakti hain. `join` ke bina print kisi add se pehle chal sakta hai. Sample dono use karta hai.
-
-Yeh pool nahi hai. Concurrency chapter ka pool `Future` return karta hai. Yahan har thread khud add hai. Result field hai, main pe ek baar padha. `ConcurrentHashMap` ek integer ke liye galat tool hai. Increment ke ird-gird lock multithreading chapter ka tool hai.
-
-Do programs alag hain. File program thread start nahi karta. Counter program disk ko nahi chhuta. Asli service dono ek process mein karti. Unhe alag rakhna har output ko stable rakhta hai. "Meera" count ke saath interleave nahi hota. Counter ki aakhri line ek number hai.
-
-Note ke components pe `final` record ka rule hai. Yeh `finally` nahi hai. Yeh `finalize` nahi hai. Is project mein kuch `finalize` call nahi karta. File `writeString` aur `readString` khud band karte hain. Koi reader khula nahi bachta.
+`a.start()` aur `b.start()` sirf threads ko schedule karte hain—agar `main` intezaar na kare, to woh aage badhkar `0` ya `1` print kar sakta hai. `a.join()` aur `b.join()` `main` ko tab tak rokte hain jab tak dono threads `add()` poora na kar lein, isliye `desk.total()` pakka `2` print karta hai. File wale program aur counter wale program ko alag rakhne se dono ka output bhi clean aur deterministic rehta hai.
 
 | | record | file | synchronized desk |
 | --- | --- | --- | --- |
@@ -45,13 +37,11 @@ Note ke components pe `final` record ka rule hai. Yeh `finally` nahi hai. Yeh `f
 | Speed ya memory | Ek chhota object | Ek line ke bytes | Ek lock, desk |
 | Common pitfall | Setter dhoondhna | Absolute path | join se pehle total print karna |
 
-Kis tukde ki taraf haath badhe? Note ki shape record hai. Jo line tik ke rahe woh file hai. Shared counter synchronized method hai. Print `join` ka intezaar karta hai. Ek naam store karne ke liye sealed pass ya text-block query zaroori nahi. Woh tools available rehte hain. Yeh project woh teen use karta hai jo note ko sach mein chahiye.
-
-Record ka `equals` do `Note("Meera", 40)` values ko equal maanta hai. Sample `toString` print karta hai. Woh stable hai aur dono components dikhata hai. Woh map print nahi karta.
+Har tool apni jagah bilkul fit baithta hai: `record` immutable data rakhta hai, `Files` ek-line ki I/O sambhalta hai, aur `synchronized` method ek shared `int` ko bachata hai (ek akela integer ke liye `ConcurrentHashMap` lagana faltu complexity hoti).
 
 ## Example
 
-File aur record, phir counter. Lines guess karo.
+Pehle file aur record, phir counter. Output dekhne se pehle khud trace karo.
 
 ```java ServiceNotes.java run
 import java.nio.file.Files;
@@ -106,45 +96,44 @@ class Desk {
 2
 ```
 
-`writeString` Meera aur newline store karta hai. `readString` woh text return karta hai. `print` Meera dikhata hai aur agli line pe rehta hai kyunki newline file mein thi. `println(note)` record ka text dikhata hai. Fee ab bhi 40 hai. Counter 0 se shuru hota hai. Har `add` desk ke lock ke neeche ek jodta hai. Dono join khatam hote hain. Phir print 2 hai.
+### Khud try karo
 
-Khud try karo. Do threads ek desk pe `synchronized add` call karti hain, phir dono join hoti hain. `total()` kya hai?
+Do threads ek desk pe `synchronized add` call karti hain, phir dono join hoti hain. `total()` kya hai?
 
 :::answer
-2. Har add field ko ek se badhata hai, aur lock do updates ko ek write mein girne se rokta hai. join intezaar karta hai taaki print jaldi na chale. Bina synchronized desk count kho sakta hai. Yeh nahi khota. File program alag hai aur is number ko nahi badalta.
+`2`. Har `add` desk ke lock ke andar field ko ek se badhata hai taaki koi update miss na ho, aur `join` ensure karta hai ki `main` dono threads ke khatam hone ke baad hi print kare.
 :::
 
 ## Common mistakes
 
-- Note pe setter. Naya record banao.
-- `join` se pehle total print karna.
-- Bina `synchronized` `int` share karna.
-- `notes.txt` ke liye absolute path.
-- Yeh ummeed ki `readString` woh newline hata dega jo aapne likhi. `print` use rakhta hai.
-- File band karne ke liye `finalize` call karna. `Files` methods write khatam karti hain.
+- `Note` mein setter lagane ki koshish karna—records immutable hote hain, isliye value badalne par naya `Note` banao.
+- `a.join()` aur `b.join()` se pehle hi `desk.total()` print kar dena, jisse worker threads ke saath race hokar `0` ya `1` print ho sakta hai.
+- Bina `synchronized` ke multiple threads se shared `int` badhana, jisme dono threads ek hi value padhkar ek doosre ka update overwrite kar deti hain.
+- Relative `Path.of("notes.txt")` ke bajaye hardcoded absolute path use karna.
+- Jab file mein pehle se `\n` likha ho tab `Files.readString(path)` par `println` call karna, jisse ek extra khaali line print hoti hai.
 
 ## Summary
 
-- **Record.** `Note[name=Meera, fee=40]` printed value hai. `name()` Meera hai.
-- **File.** Disk ki line Meera hai. `readString` use wapas laata hai.
-- **Lock.** `add` us ek desk pe synchronized hai jo dono threads share karti hain.
-- **Join.** Dono threads print se pehle khatam hoti hain. Total 2 hai.
-- **Split.** File program aur counter program dono ka output stable hai.
+- `Note[name=Meera, fee=40]` record ke generated `toString()` se aata hai, aur `note.name()` `"Meera"` deta hai.
+- `Files.writeString` aur `Files.readString` relative path par file I/O saaf tareeke se karte hain bina koi stream khula chhode.
+- `synchronized void add()` shared `Desk` ko lock karta hai taaki do concurrent increments kabhi ek na hon.
+- `a.join()` aur `b.join()` `main` ko dono threads ke khatam hone tak rokte hain, jisse pakka `2` print hota hai.
+- File round-trip aur threaded counter ko alag programs mein rakhne se output interleave nahi hota.
 
-Agla chapter Strategy hai. Note, file, aur count yahin rukte hain. Strategy ek rule ko alag object mein rakhta hai.
+Agla chapter Strategy hai, jahan aap ek badalne wale rule ko alag object mein rakhna seekhoge.
 
 ## Practice
 
 1. `new Note("Meera", 40)` naam aur newline ke roop mein likha jata hai, `readString` se wapas padha jata hai, `print` se, phir record print hota hai. Do lines kya hain?
 
 :::answer
-Meera, phir Note[name=Meera, fee=40]. writeString naam aur newline store karta hai. print woh text likhta hai, isliye newline pehli line khatam karti hai. Record pe println generated toString use karta hai, jisme fee hai. Setter nahi hai. Path working directory mein notes.txt hai.
+`Meera`, phir `Note[name=Meera, fee=40]`. `writeString` naam aur newline store karta hai, `print` bina extra blank line ke use likhta hai, aur `println(note)` record ka generated `toString()` print karta hai.
 :::
 
 2. Do threads `desk::add` call karti hain, dono start aur join hoti hain, aur `total()` print hota hai. Number kya hai? Method synchronized kyun hai?
 
 :::answer
-2. Har call ek jodti hai. synchronized poore increment ke liye desk ka lock rakhta hai taaki do reads aur writes ek na ho jaayein. Dono threads pe join print se pehle chalta hai, isliye number race nahi hai. Lock ke bina total 1 ho sakta hai. join ke bina woh jaldi print ho sakta hai.
+`2`. Har call ek jodti hai, `synchronized` poore read-modify-write ke liye desk ka lock pakadta hai taaki updates khoye na jaayein, aur `join` ensure karta hai ki `main` dono threads ke baad hi print kare.
 :::
 
 ## Interview Q&A
@@ -152,29 +141,29 @@ Meera, phir Note[name=Meera, fee=40]. writeString naam aur newline store karta h
 :::qa
 Note record kyun hai?
 ---
-Woh naam aur fee uthati hai aur setters nahi chahti. Compiler constructor, name(), fee(), equals, hashCode, aur toString likhta hai. Printed form Note[name=Meera, fee=40] woh toString hai, isliye test use band kar sakta hai. setFee wala bean us note ko badal sakta tha jo disk pe likh chuki ho aur memory aur file ko alag chhod de. Nayi fee naya Note hai. File naam store karti hai. Woh hissa hai jo agli read ko line ke roop mein chahiye.
+Yeh naam aur fee carry karta hai aur banne ke baad badalna nahi chahiye. Compiler constructor, `name()`, `fee()`, `equals`, `hashCode`, aur `toString` (`Note[name=Meera, fee=40]`) khud likhta hai. Mutable bean hota to memory aur disk file aapas mein alag ho sakte the.
 :::
 
 :::qa
-File kya sabit karti hai?
+File round-trip kya sabit karta hai?
 ---
-Ki naam write aur read se bacha. readString woh characters return karta hai jo writeString ne store kiye, newline ke saath. print Meera dikhata hai. Record print memory ki value dikhata hai, fee ke saath. Path relative hai, isliye run ki temp directory file rakhti hai. Absolute path us machine pe fail hota hai jahan woh folder na ho. Note chhoti hai, isliye readString sahi call hai. Lamba log BufferedReader aur try-with-resources use karta hai.
+Yeh sabit karta hai ki naam disk par likhkar wapas sahi salamat padha gaya: `readString` wahi characters deta hai jo `writeString` ne store kiye the, `\n` ke saath, aur relative `Path` har machine par chalta hai.
 :::
 
 :::qa
 Print se pehle threads join kyun hoti hain?
 ---
-start tab return karta hai jab thread schedule ho, jab add khatam ho tab nahi. Bina join ke main pe print 0 ya 1 dekh sakta hai. join tab tak rukta hai jab tak us thread ka run return na kare. Do join, phir ek println, 2 ko fact banate hain. Multithreading chapter ne yahi intezaar counter ke liye use kiya. Method reference desk::add synchronized method chunti hai. Reference lock nahi leta. Method leti hai.
+`start()` tabhi return kar deta hai jab thread schedule ho jaati hai, `add()` khatam hone par nahi. Bina `join()` ke `main` worker threads ke poora hone se pehle hi `0` ya `1` print kar sakta hai.
 :::
 
 :::qa
 ConcurrentHashMap nahi, synchronized kyun?
 ---
-Shared state ek integer hai, keys ka set nahi. ConcurrentHashMap entries ke concurrent puts ke liye hai. Concurrency chapter ne use bus aur lab fees ke liye use kiya. Ek field ka increment read aur write hai jo saath hone chahiye. add pe synchronized woh pair hai. Map ko phir bhi key ka faisla chahiye. Map print karna order ki problem wapas laata hai. Yahan print ek number hai.
+Shared state sirf ek akela `int` counter hai, key-value map nahi. Ek field par read-modify-write ko protect karne ke liye `Desk` par `synchronized` method sabse seedha aur sahi tool hai.
 :::
 
 :::qa
 Is project ne ek output mein kya milane se mana kiya?
 ---
-File ki lines aur thread counter. Do threads Meera print karein jab main count print kare to order aisa hoga jise test band na kar sake. Ek program note ko main pe likhta aur padhta hai. Doosra do threads start karta hai, unhe join karta hai, aur 2 print karta hai. Production service dono kar sakti hai. Total publish karne se pehle phir bhi join ya koi aur intezaar karti hai. finalize se kuch band nahi hota. Record components pe final immutability ka rule hai. finally zaroori nahi kyunki Files methods I/O khatam karti hain.
+File ka output aur threaded counter ka output. Ek hi run mein dono milane par lines aage-peeche interleave ho sakti thin, jabki alag rakhne se har output deterministic rehta hai.
 :::

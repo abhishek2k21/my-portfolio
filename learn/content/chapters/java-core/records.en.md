@@ -9,22 +9,21 @@ template: concept
 
 ## Why it matters
 
-Writing DTOs, API responses, or value objects as standard classes requires repetitive constructors, getters, `equals`, `hashCode`, and `toString`—and forgetting one field in `equals` or `hashCode` introduces subtle bugs. A `record` generates all of them accurately from one line.
-
-Where you'll see this in a real job: API request/response DTOs, event payloads, composite map keys, and immutable domain values.
+Every time you need a small object just to hold two or three values—an API response, a coordinate, or a student's score—a normal Java class forces you to write a constructor, `private final` fields, getters, `equals`, `hashCode`, and `toString`. Miss just one field inside `equals` or forget to update `hashCode` when a new field is added, and you get silent bugs in `HashMap` or `HashSet`. Java 16 introduced `record` so you declare the shape once and let the compiler write all of that boilerplate reliably.
 
 ## Definition
 
-A **`record`** is a compact, immutable data class whose state is declared in its header: `record Card(String name, int marks) {}`.
-- Generates `private final` fields, a canonical constructor, `equals`, `hashCode`, and `toString`.
-- Generates component-named accessors (`name()`, `marks()`), **not** `getName()`.
-- Has **no setters** and cannot extend another class (it implicitly extends `java.lang.Record`).
+A **`record`** is a special, immutable class designed to be a transparent carrier of fixed data, declared in a single header like `record Card(String name, int marks) {}`.
+
+From that one line, the compiler generates `private final` fields for every component, a canonical constructor, component-named accessor methods (`name()` and `marks()`, **not** `getName()`), and value-based `equals`, `hashCode`, and `toString`. Because records are immutable and implicitly extend `java.lang.Record`, they have no setters and cannot extend another class, though they can implement interfaces.
 
 ## How it works
 
-### 1. Generated Members & Value Equality
+### What the compiler generates from one header
 
-Because `equals` and `hashCode` compare all header components by value, two separate `new Card("Meera", 86)` instances are equal and collapse into one entry in a `HashSet`. Always use `.equals()` for value comparison (`==` still checks reference identity).
+When `javac` compiles `record Card(String name, int marks) {}`, it expands that header into a `final` class extending `java.lang.Record`. Each component becomes a `private final` field, and the accessors take the exact component name—`a.name()`, not `a.getName()`.
+
+Because `equals` and `hashCode` are generated from *every* component in the header, two separate `new Card("Meera", 86)` objects are equal by value and collapse into a single entry inside a `HashSet` or `HashMap`. Keep in mind that `==` still checks whether two variables point to the same heap object, so always call `.equals()` when comparing values.
 
 ```text
 record Card(String name, int marks) {}
@@ -33,9 +32,9 @@ a.name();       // "Meera" (not getName())
 a.toString();   // "Card[name=Meera, marks=86]"
 ```
 
-If state needs to change, construct a new `Card` rather than mutating fields. Records can implement interfaces, declare `static` fields/methods, and use a compact constructor for validation.
+What if you need validation—say, making sure `marks` isn't negative? You can write a **compact constructor** (`public Card { if (marks < 0) throw new IllegalArgumentException(); }`) without repeating the parameter list. If a value needs to change later, you don't mutate the `Card`; you construct a new `Card` with the updated value.
 
-### 2. Record vs. Class vs. JavaBean
+### Record vs. regular class vs. JavaBean
 
 | | Record | Standard Class | JavaBean |
 | --- | --- | --- | --- |
@@ -44,7 +43,7 @@ If state needs to change, construct a new `Card` rather than mutating fields. Re
 | When to use | DTOs, events, map keys | Rich behavior or mutable state | Frameworks requiring setters |
 | Common pitfall | Looking for `getName()` or setters | Forgetting `hashCode()` | Mutating keys in a `Map`/`Set` |
 
-Which one should you pick? Use a `record` for immutable data carriers; use a regular `class` when you need mutable state, inheritance, or framework-mandated setters.
+If your class is purely "these fields, held together, never changing," reach for `record`. When you need mutable fields, inheritance from a base class, or a framework that insists on a no-arg constructor with setters, stick with a regular `class`.
 
 ## Example
 
@@ -106,10 +105,10 @@ Given two separate `new Card("Meera", 86)` instances, what does `equals` return,
 
 ## Common mistakes
 
-- **Calling `getName()`:** Record accessors match the component name (`name()`, `marks()`), without a `get` prefix.
-- **Using `==` instead of `equals`:** Two separate `new Card(...)` allocations have different references (`==` is `false`) even when their values match.
-- **Adding mutable instance fields:** Records cannot declare non-static fields outside the header.
-- **Extending a class:** A record already extends `java.lang.Record` and can only implement interfaces.
+- Calling `getName()` instead of `name()`—record accessors drop the `get` prefix and match the component name directly.
+- Using `==` instead of `.equals()` to compare two `Card` values; two `new` allocations live at different heap addresses so `==` returns `false`.
+- Trying to declare mutable instance fields inside a record body—only `static` fields are allowed outside the header.
+- Trying to `extends` another class; every record already extends `java.lang.Record`, though it can `implements` interfaces.
 
 ## Summary
 
