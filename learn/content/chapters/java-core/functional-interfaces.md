@@ -9,30 +9,39 @@ template: concept
 
 ## Why it matters
 
-Har lambda ke liye custom interface banana codebase ko clutter karta hai jab lagbhag har callback in chaar shapes mein se ek mein fit hota hai: condition test karna, value transform karna, action chalana, ya value supply karna. `java.util.function` woh standard interfaces deta hai jo streams, `Optional`, aur collection APIs pehle se expect karte hain.
+Java 8 se pehle, agar aapko ek chhota sa behaviour pass karna hota—jaise "check karo marks 40 se upar hain ya nahi" ya "user ka naam print karo"—to har baar ek naya interface (`Checker`, `Transformer`, `Printer`) banana padta tha. Bade codebase mein aise hi ek-method wale darjanon interfaces jama ho jaate the jo aapas mein compatible bhi nahi hote the.
 
-Asli job mein yeh yahan dikhega: query builders ko `Predicate` filters pass karna, DTO converters ko `Function` mappers dena, ya caches aur `Optional.orElseGet` ko `Supplier` lazy fallbacks dena.
+Isliye har developer ko alag interface banane ke bajaye Java ne `java.util.function` mein chaar standard shapes de diye, aur Streams tatha `Optional` jaise APIs seedhe inhi par chalte hain.
 
 ## Definition
 
-Ek **functional interface** mein exactly **ek abstract method** hoti hai (`default` ya `static` methods kitne bhi ho sakte hain).
-- **`Predicate<T>`** — `boolean test(T t)` (condition check karta hai).
-- **`Function<T, R>`** — `R apply(T t)` (`T` ko `R` mein badalta hai).
-- **`Consumer<T>`** — `void accept(T t)` (side effect chalata hai, kuch return nahi karta).
-- **`Supplier<T>`** — `T get()` (bina input liye lazily `T` produce karta hai).
+**Functional interface** woh interface hai jisme **exact ek abstract method** hoti hai. Uske andar kitne bhi `default` ya `static` helper methods ho sakte hain—bas abstract method ek hi honi chahiye taaki lambda usse bind ho sake.
+
+`java.util.function` ke chaar main interfaces yeh hain:
+- `Predicate<T>` ek condition check karke `boolean` deta hai (`test(T t)`).
+- `Function<T, R>` ek `T` lekar use `R` mein transform karta hai (`apply(T t)`).
+- `Consumer<T>` ek `T` lekar side effect chalata hai, jaise print ya save karna, aur kuch return nahi karta (`accept(T t)`).
+- `Supplier<T>` bina kisi input ke maange jaane par ek `T` produce karta hai (`get()`).
 
 ## How it works
 
-### 1. `java.util.function` ke Chaaron Interfaces
+### Whiteboard par chaaron shapes ko kaise pehchanein
 
-Kyunki har interface mein ek hi abstract method hoti hai, lambda seedha usse bind ho jata hai. Agar interface mein `Predicate.and(...)` ya `Function.andThen(...)` jaise `default` helpers hon, tab bhi woh valid functional interface rehta hai.
+Jab bhi aap lambda likho, bas ek sawal poocho: *andar kya ja raha hai, aur bahar kya aa raha hai?* Isi ek sawal se sahi interface turant pakad mein aa jata hai.
+
+- Kuch andar nahi, value bahar (`() -> "guest"`) matlab `Supplier<T>`.
+- Value andar, kuch bahar nahi (`text -> System.out.println(text)`) matlab `Consumer<T>`.
+- Value andar, `boolean` bahar (`marks -> marks >= 40`) matlab `Predicate<T>`.
+- Value andar, nayi transformed value bahar (`text -> text.length()`) matlab `Function<T, R>`.
+
+Kyunki har interface mein sirf ek abstract method hai, compiler bina confusion ke samajh jata hai ki lambda kis method ko implement kar raha hai. Agar `Predicate` mein `and(...)`, `or(...)`, ya `negate()` jaise `default` methods bhi hon, to unki body pehle se likhi hoti hai—isliye `test(T t)` akeli abstract method bani rehti hai aur lambda aaram se bind ho jata hai:
 
 ```text
 Predicate<Integer> pass = marks -> marks >= 40;
 boolean ok = pass.and(m -> m < 100).test(86); // true
 ```
 
-### 2. Sahi Shape Kaise Chunein
+### Chaaron standard interfaces ki tulna
 
 | | Predicate | Function | Consumer | Supplier |
 | --- | --- | --- | --- | --- |
@@ -41,7 +50,7 @@ boolean ok = pass.and(m -> m < 100).test(86); // true
 | Kab use karo | Filtering / validation | Mapping / conversion | Logging / saving | Lazy defaults / factories |
 | Common pitfall | `test` ke bajaye `apply` call | `void` return karna | Return value expect karna | Fallback pehle hi compute karna |
 
-Kaun sa chunein? Data flow match karein: boolean check -> `Predicate`, input-to-output -> `Function`, sirf side effect -> `Consumer`, deferred creation -> `Supplier`. Custom domain interfaces (jaise `Greeting`) tabhi rakhein jab domain method ka naam call sites ko saaf banaye.
+Custom `@FunctionalInterface` (jaise koi domain-specific `DiscountRule`) sirf tabhi banao jab domain ka method name call site ko sach mein zyada readable banaye. Baaki har jagah inhi chaar standard interfaces ko use karo taaki tumhara code Streams aur `Optional` ke saath seedha fit ho jaye.
 
 ## Example
 
@@ -110,14 +119,14 @@ false
 
 ## Common mistakes
 
-- **Method names mix karna:** `Predicate` `test`, `Function` `apply`, `Consumer` `accept`, aur `Supplier` `get` use karta hai.
-- **`Supplier` ko parameter dena:** `get()` zero arguments leta hai, isliye iska lambda `()` se shuru hona chahiye.
-- **Result chahiye ho tab `Consumer` lena:** `accept` `void` return karta hai; transformed value ke liye `Function` use karein.
-- **Doosri abstract method jodna:** Isse lambda compatibility toot jaati hai (`@FunctionalInterface` compile time par isse pakad leta hai).
+- `Predicate` par `apply` ya `Function` par `test` call kar dena—yaad rakho `Predicate` `test`, `Function` `apply`, `Consumer` `accept`, aur `Supplier` `get` use karta hai.
+- `Supplier` ke lambda mein parameter de dena; `get()` zero arguments leta hai, isliye lambda `()` se hi shuru hona chahiye.
+- Jab transformed result wapas chahiye ho tab galti se `Consumer` le lena; `accept` `void` return karta hai, isliye result ke liye `Function` use karo.
+- Jis interface par lambdas chal rahe hain usmein doosri abstract method jod dena; `@FunctionalInterface` annotation lagane se compiler is galti ko turant pakad leta hai.
 
 ## Summary
 
-- Functional interface mein exactly ek abstract method hoti hai (`default` aur `static` methods isse break nahi karte).
+- Functional interface mein exact ek abstract method hoti hai (`default` aur `static` methods isse break nahi karte).
 - `Predicate<T>.test(T)` filtering aur validation ke liye `boolean` return karta hai.
 - `Function<T, R>.apply(T)` input `T` ko output `R` mein convert karta hai.
 - `Consumer<T>.accept(T)` side effect chalata hai aur `void` return karta hai.
@@ -144,7 +153,7 @@ Aage `Method References` dikhayega ki `text -> text.length()` jaise lambdas ko `
 :::qa
 Interface ko functional interface kya banata hai?
 ---
-Usmein exactly ek abstract method honi chahiye. Kitne bhi `default` ya `static` methods allowed hain (jaise `Predicate.and`), aur `@FunctionalInterface` annotation compiler ko yeh rule enforce karne ke liye kehta hai.
+Usmein exact ek abstract method honi chahiye. Kitne bhi `default` ya `static` methods allowed hain (jaise `Predicate.and`), aur `@FunctionalInterface` annotation compiler ko yeh rule enforce karne ke liye kehta hai.
 :::
 
 :::qa

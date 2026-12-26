@@ -9,47 +9,40 @@ template: concept
 
 ## Why it matters
 
-A list that dies with the program is not a log. The titles have to sit in a file so a later read sees the same lines. This project uses a list, a loop, and a `Path` together. Interviewers want the file written first. They want the reader closed. They want a missing title without a crash. Where you'll see this in a real job: two titles, Java and Mess. The count is 2. The search says yes for Mess and no for Lab.
+An `ArrayList` that disappears the moment `main` returns isn't much of a reading log. To make those book titles survive across runs, you have to persist them to a file, read them back cleanly into memory, and search them without crashing when a title isn't found.
+
+This mini-project pulls together four core pieces you've already learned—`ArrayList`, `StringBuilder`, `Path`/`Files`, and `BufferedReader` with try-with-resources—and tests two things interviewers always watch for: do you close your reader on an early return, and do you handle a missing entry without throwing an unnecessary exception?
 
 ## Definition
 
-A reading log is a text file, one title per line. The program builds the lines, writes them with `Files.writeString`, and reads them back with a `BufferedReader`. The search walks those lines. It says yes when the title is in the file. It says no when the title is not there. It does not invent a line.
-
-Tiny example: Java, then Mess, written and read back. The first title is Java. The count is 2.
+A reading log is simply a plain-text file with one book title per line. Our program builds the text from a list using `StringBuilder`, writes it to `books.txt` with `Files.writeString`, reads those lines back into a fresh list with `BufferedReader`, and searches the file line by line—returning `"yes"` if a title matches and `"no"` if we reach the end without a match.
 
 ## How it works
 
-### Write, then read
+### Writing the list to disk, then reading it back
 
-An `ArrayList<String>` holds Java and Mess in that order. A `StringBuilder` appends each title. Then it appends a newline. `Files.writeString` stores that text at `Path.of("books.txt")`. The path is relative to the working directory. The site runs the program in a temp directory. The file does not touch the project.
+Start with an `ArrayList<String>` holding `"Java"` and `"Mess"` in that exact order. Before calling `Files.writeString`, we loop over the titles and join them in a `StringBuilder`, appending `'\n'` after each one. Why `StringBuilder` instead of `+=` on a `String`? Because string concatenation inside a loop allocates a new `String` copy on every iteration, whereas `StringBuilder` grows one buffer and hands `Files.writeString` a single finished string: `"Java\nMess\n"`.
 
-The read uses try-with-resources. That is the form from the exceptions chapter. `readLine` returns the line without the newline. It returns null when the file ends. The loop adds each non-null line to a second list. The first element is Java. The size is 2. The source list and the disk list match. The write used that order. There was a newline after each title. `get(0)` does not walk the file again.
+Notice the relative path `Path.of("books.txt")`. Because there is no hardcoded `/Users/...` prefix, it resolves cleanly in whatever working directory the program runs in (including temporary sandbox directories).
 
-`StringBuilder` is the right tool for joining. Joining `String` in a loop copies more. The strings chapter already drew that line. The file receives one finished string.
+When reading back, we wrap `Files.newBufferedReader(note)` in try-with-resources. Each `readLine()` call strips the trailing `'\n'` and gives us the raw title—`"Java"`, then `"Mess"`, and finally `null` at end-of-file. The `while (line != null)` loop stops right before `null` so `null` never sneaks into our `back` list. After the loop, `back.get(0)` is `"Java"` and `back.size()` is `2`, matching the original list in both order and count.
 
-### A search that can miss
+### Searching without crashing or leaking handles
 
-`find` opens the same kind of reader. It walks lines until one `equals` the wanted title. `equals` is the value compare from the object chapter. It is not `==`. Mess matches the second line. The method returns yes without reading further. Lab matches no line. The loop ends on null. The method returns no. A missing title is a normal result. It is not an exception. The box from the optional chapter would also fit a missing name. This project uses the two words yes and no so the print is clear.
+Now trace `find(Path note, String want)`. It opens a `BufferedReader` inside try-with-resources and checks each non-null line with `line.equals(want)`. Remember from the strings chapter: always use `.equals()` for content comparison, never `==`, because `readLine()` creates brand-new `String` objects on the heap whose references won't match string literals.
 
-The reader closes when the try block ends. It also closes on a yes returned from inside. try-with-resources still runs `close` on the way out. An early hit does not leak the file.
+Here is the subtle part: when `find(note, "Mess")` hits `"Mess"` on the second line, it executes `return "yes";` right in the middle of the `while` loop. Does that leak the open file handle? No—because `reader` is declared in the `try (...)` header, Java automatically calls `reader.close()` on the way out of the `try` block, even on an early `return`. And when `find(note, "Lab")` finds no match, `readLine()` eventually returns `null`, the loop exits normally, and the method returns `"no"`. A missing book title is a normal lookup result, not an error worth throwing an exception over.
 
-Do not print the final null from `readLine`. The loops stop on null. Do not print a `HashSet` of titles. The list order is the file order. You wrote that order. That order is stable.
-
-| | the file | the list | the search |
+| | The file | The list | The search |
 | --- | --- | --- | --- |
-| What it is | One title per line on disk | The working copy in memory | A walk that returns yes or no |
-| Syntax | `Files.writeString(note, body)` | `back.add(line)` | `line.equals(want)` |
-| When to use | The log must outlive one list | Printing the first title and the count | Mess is there, Lab is not |
-| Performance or memory | The bytes of the text | One string per line | Stops at the first match |
-| Common pitfall | A path that only exists on one laptop | Forgetting the newline between titles | == on two different String objects |
-
-Which piece should you reach for? The copy that lasts is the file. The count and the first title come from the list filled while reading. Yes or no comes from `equals` on each line. None of the three replaces another.
-
-`main` says `throws Exception` because `IOException` is checked. A service would catch it and record the failure. This project keeps the path, the lines, and the count on the page.
+| What it is | One title per line on disk | Working copy in memory | Line scan returning `yes` or `no` |
+| Key call | `Files.writeString(note, body)` | `back.add(line)` | `line.equals(want)` |
+| Lifecycle | Outlives the program run | Lives only in RAM | Stops at first match or EOF |
+| Common pitfall | Hardcoding a machine-specific path | Forgetting `'\n'` between titles | Using `==` instead of `.equals()` |
 
 ## Example
 
-Save two titles and a count, then one hit and one miss. Guess the lines.
+Save two titles and print the recovered first title and count, then run one hit (`"Mess"`) and one miss (`"Lab"`).
 
 ```java ReadingLog.java run
 import java.io.BufferedReader;
@@ -127,75 +120,77 @@ yes
 no
 ```
 
-The builder writes Java, then a newline, then Mess, then a newline. The reader strips each newline and keeps the word. Index 0 is Java. The size is 2. Mess equals the second line. `find` returns yes. The reader closes on the way out. Lab equals no line. `find` returns no. The file is not printed as a raw dump. The program prints the lines that matter.
+Notice how `ReadingLog` writes `"Java\nMess\n"` and `readLine()` strips each `'\n'`, leaving `back.get(0)` as `"Java"` and `back.size()` as `2`. In `FindTitle`, `"Mess"` matches on the second line and returns `"yes"` immediately while closing the reader, and `"Lab"` reaches `null` and returns `"no"`.
 
-Try it yourself. The file is `Java\nMess\n`. What does `find` return for Mess? What does it return for Lab?
+### Try it yourself
+
+The file holds `"Java\nMess\n"`. What does `find(note, "Mess")` return, and what does `find(note, "Lab")` return?
 
 :::answer
-yes, then no. equals matches Mess on the second line and returns at once. Lab is no line, so the loop ends and the method returns no. A missing title is not an exception. The reader closes in both cases because try-with-resources runs close on the way out of the block.
+`"yes"`, then `"no"`. `equals` matches `"Mess"` on the second line and returns immediately. `"Lab"` matches no line, so the loop ends on `null` and the method returns `"no"`. A missing title is not an exception, and the reader closes in both cases because try-with-resources runs `close()` on the way out.
 :::
 
 ## Common mistakes
 
-- Reading the file before the write, and failing on a missing path.
-- Forgetting the newline, so two titles become one line.
-- Printing the final null from `readLine`.
-- Comparing titles with `==`.
-- Leaving the reader open after an early return. try-with-resources is the close.
-- An absolute path that exists on one machine and not in the temp directory.
+- Trying to read `books.txt` before it has been written, which fails with `NoSuchFileException`.
+- Forgetting to append `'\n'` after each title in `StringBuilder`, which merges `"Java"` and `"Mess"` into a single line `"JavaMess"` and drops `back.size()` to `1`.
+- Adding or printing the final `null` returned by `readLine()` instead of stopping the loop on `line != null`.
+- Comparing titles with `==` instead of `.equals()`, which checks object identity rather than text content.
+- Opening `BufferedReader` without try-with-resources, which leaves the file handle open when `find` returns `"yes"` early.
+- Hardcoding an absolute path that only exists on your own laptop instead of a relative `Path.of("books.txt")`.
 
 ## Summary
 
-- **Write.** Java and Mess go into `books.txt`, one title per line.
-- **Read.** Back again, the first line is Java. The size is 2.
-- **Order.** The list follows the file. The file follows the adds.
-- **Hit.** Mess returns yes. The compare is `equals`.
-- **Miss.** Lab returns no. A missing title is not a throw.
+- `StringBuilder` joins `"Java"` and `"Mess"` with `'\n'` separators into one string written to `books.txt`.
+- Reading back with `BufferedReader` inside try-with-resources strips newlines and recovers `"Java"` at index `0` with size `2`.
+- Using an `ArrayList` preserves the exact insertion and file order of the titles.
+- Searching with `line.equals(want)` returns `"yes"` on `"Mess"` while still closing the reader on early return.
+- Returning `"no"` on `"Lab"` treats a missing title as a normal result rather than throwing an exception.
 
-Next, two threads can share one counter. `start` is not a call like `run`.
+Next, two threads can share one counter—and calling `start()` behaves very differently from calling `run()`.
 
 ## Practice
 
-1. Titles Java and Mess are written with a newline after each and read back into a list. What is `get(0)`? What is the size?
+1. Titles `"Java"` and `"Mess"` are written with a newline after each and read back into a list. What is `get(0)`? What is the size?
 
 :::answer
-Java, and 2. The builder appends each title and a newline. readLine strips the newline and the loop stops on null, so there is no null element. The order is the order of the adds. The file stays in this run's working directory, which is a temp directory.
+`"Java"`, and `2`. The builder appends each title and a newline. `readLine` strips the newline and the loop stops on `null`, so there is no `null` element. The order matches the order of the adds.
 :::
 
-2. The file holds Java and Mess. `find` looks for Mess, then Lab. What are the two results?
+2. The file holds `"Java"` and `"Mess"`. `find` looks for `"Mess"`, then `"Lab"`. What are the two results?
 
 :::answer
-yes, then no. Mess equals the second line, so the method returns yes. Lab equals no line, so after the loop the method returns no. The reader closes on both paths. A missing title does not throw. == is the wrong compare for two different strings that were read.
+`"yes"`, then `"no"`. `"Mess"` equals the second line, so the method returns `"yes"`. `"Lab"` equals no line, so after the loop the method returns `"no"`. The reader closes on both paths, and a missing title does not throw.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why write a file instead of keeping the list?
+Why write a file instead of keeping the list in memory?
 ---
-When main returns, the list is gone. The file is the log a later read can open. writeString stores the characters. newBufferedReader and readLine bring them back one line at a time. The first recovered title is Java and the count is 2, which matches the two adds. A program that only prints the in-memory list does not show that the bytes survived a round trip. This project makes that round trip.
+When `main` returns, the `ArrayList` in RAM is gone. Writing to `books.txt` persists the titles on disk so a later run can read them back with `newBufferedReader` and `readLine`, recovering `"Java"` and count `2`.
 :::
 
 :::qa
-Why does find return no instead of throwing?
+Why does `find` return `"no"` instead of throwing an exception?
 ---
-A title that is not in the log is a normal answer. Lab is not an I/O failure. The loop ends when readLine returns null, and the method returns no. The moment equals matches Mess, the method returns yes. try-with-resources closes the reader on that return too. Throwing on a missing title would force every caller to catch a case that is not exceptional. The optional chapter is another way to show a missing value. Here yes and no are enough.
+A title not being in the log is a normal lookup outcome, not an I/O failure. When `readLine()` hits `null`, returning `"no"` keeps callers clean instead of forcing them to catch exceptions for everyday misses.
 :::
 
 :::qa
-Why a StringBuilder for the body?
+Why use a `StringBuilder` for the file body?
 ---
-Each append joins into one buffer. A loop of title plus a newline on a String copies a new string every time. The strings chapter already prefers the builder for that work. The finished toString is what writeString receives, including the newline after Mess. Without those newlines readLine would see one line and the size would be 1. The newlines are part of the format. They are not decoration.
+Each `append` writes into one reusable buffer. Concatenating `String` with `+` inside a loop allocates a new copy on every step. Also, appending `'\n'` after each title is essential—without it, `readLine()` would see one combined line and `size()` would be `1`.
 :::
 
 :::qa
 Why is the path relative?
 ---
-Path.of("books.txt") resolves against the working directory. Here each program runs in its own temp directory, so the file is created there and disappears with it. An absolute path into a home folder fails on the build machine. A relative name also keeps the sample straight. The path is the name you chose. readString and the reader use the same path after the write, so they see the bytes this program just stored.
+`Path.of("books.txt")` resolves against the current working directory. Each run (including temporary test sandboxes) creates and reads the file locally without breaking on hardcoded home-directory paths.
 :::
 
 :::qa
-Who closes the reader when find returns early?
+Who closes the reader when `find` returns early?
 ---
-try-with-resources. The reader is declared in the try header, so close runs when you leave the block, including a yes returned from inside the loop. You do not need a finally that only calls close. The exceptions chapter showed this form. This project uses it on a real file. An unclosed reader holds a handle. The early hit must not skip the close.
+Try-with-resources. Because `reader` is declared in the `try (...)` header, Java guarantees `close()` runs when leaving the block—even on an early `return "yes";` inside the loop—so no file handle leaks.
 :::

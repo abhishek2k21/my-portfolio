@@ -9,30 +9,30 @@ template: concept
 
 ## Why it matters
 
-Purani `java.util.Date` aur `Calendar` classes dates aur time zones ko mix karti thin, 0-based months (`11` = December) use karti thin, aur mutable thin—jisse off-by-one aur thread-safety bugs aate the. `java.time` calendar dates, wall-clock times, aur durations ko clean, immutable types mein alag karta hai.
+Agar aapne kabhi Java ki purani `java.util.Date` aur `Calendar` classes par kaam kiya hai, to aapko pata hoga ki date bugs kitne irritating hote the: months `0` se shuru hote the (`11` ka matlab December hota tha), dates ke saath chupchap time-zone chipka rehta tha, aur object mutable hone ki wajah se do threads ek hi `Date` ko kharab kar sakte the.
 
-Asli job mein yeh yahan dikhega: billing cycles (`Period`), SLA deadlines, audit timestamps (`Instant`/`ZonedDateTime`), aur fixed dates (`of(...)`) ya injected `Clock` ke saath deterministic unit tests.
+`java.time` (Java 8 se) in teeno problems ko jad se khatam karta hai: har type **immutable** hai, months `1` se shuru hote hain, aur calendar date, ghadi ka time, tatha time-zoned timestamp sabke liye alag-alag clean classes hain.
 
 ## Definition
 
-**`java.time`** immutable, type-safe classes se date aur time model karta hai:
-- **`LocalDate`:** Year, month (`1`–`12`), aur day (`LocalDate.of(2026, 12, 9)` -> `2026-12-09`) bina time ya time zone ke.
-- **`LocalTime`:** Hour aur minute/second (`LocalTime.of(9, 30)` -> `09:30`) bina date ya time zone ke.
-- **`Period`:** Years, months, aur days mein calendar span (`Period.between(start, end)`).
+**`java.time`** dates, times, aur calendar spans ko immutable, thread-safe classes mein model karta hai:
+- `LocalDate` sirf year, 1-based month (`1`–`12`), aur day rakhta hai (`LocalDate.of(2026, 12, 9)` `2026-12-09` print hota hai)—bina kisi time ya time zone ke.
+- `LocalTime` sirf hour, minute, aur optional second/nanosecond rakhta hai (`LocalTime.of(9, 30)` `09:30` print hota hai)—bina kisi date ya time zone ke.
+- `Period` years, months, aur days mein calendar span naapta hai (`Period.between(start, end)`).
 
 ## How it works
 
-### 1. Fixed Values, 1-Based Months, aur Immutability
+### Immutability, 1-based months, aur deterministic clocks ko trace karna
 
-- **1-based months:** December `12` hai (`0` pass karne par `DateTimeException` aata hai), jisse `Calendar` ka `0`–`11` off-by-one bug khatam ho jaata hai.
-- **Immutability:** `term.plusDays(1)` ek **naya** `LocalDate` (`2026-12-10`) return karta hai; `term` `2026-12-09` hi rehta hai.
-- **Deterministic tests:** Tests ya deterministic code mein kabhi seedhe `LocalDate.now()` mat call karo—`LocalDate.of(...)` use karo ya `LocalDate.now(clock)` se `java.time.Clock` inject karo.
+Kyunki har `java.time` object immutable hota hai, `plusDays(1)` jaise methods kabhi purane variable ko nahi badalte. Agar `term` `2026-12-09` hai aur tum `term.plusDays(1)` call karte ho, to Java ek **naya** `LocalDate` (`2026-12-10`) banakar return karta hai, jabki `term` khud `2026-12-09` hi bana rehta hai. Aur kyunki months `1` se `12` tak hote hain, `0` pass karne par turant `DateTimeException` aata hai—purane `Calendar` ki tarah chupchap pichhle saal mein nahi khisakta.
 
-### 2. `Period` vs `Duration` (aur `toTotalMonths()`)
+Jab bhi aapko date-dependent logic test karna ho—jaise billing cycle expire hua ya nahi—tests ya service code mein kabhi seedhe `LocalDate.now()` mat likho. `now()` live system clock aur default time zone padhta hai, jisse test aaj pass hoga aur kal fail ho jayega. Iske bajaye `LocalDate.of(...)` se fixed date do ya `java.time.Clock` inject karo (`LocalDate.now(clock)`) taaki tests mein `Clock.fixed(...)` pass kiya ja sake.
 
-`Period.between(start, end)` years, months, aur days alag store karta hai. `2025-01-01` se `2026-03-01` (1 year, 2 months) tak `getMonths()` `2` deta hai, `14` nahi—saal shamil karne ke liye `toTotalMonths()` call karo.
+### Saalon ke paar `Period` ko trace karna
 
-### 3. `LocalDate` vs `LocalTime` vs `Period`
+`Period.between(start, end)` apna result teen alag hisson mein rakhta hai: `years`, `months`, aur `days`. `2025-01-01` se `2026-03-01` ke beech ka gap 1 year aur 2 months hai—isliye `getMonths()` `2` return karega, `14` **nahi**. Jab bhi aapko saal milakar total months chahiye hon, to `toTotalMonths()` call karo.
+
+### Sahi `java.time` type kaise chunein
 
 | | `LocalDate` | `LocalTime` | `Period` |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Asli job mein yeh yahan dikhega: billing cycles (`Period`), SLA deadlines, audit
 | Kab use karo | Birthdays, billing dates, terms | Store hours, daily cutoffs | Dates ke beech months/years |
 | Common pitfall | 0-based months use karna | Tests mein `now()` call karna | Years ke paar `getMonths()` lagana |
 
-Kaun sa chunein? Dates ke liye `LocalDate`, clock times ke liye `LocalTime`, time-zoned timestamps ke liye `ZonedDateTime`/`Instant`, calendar spans ke liye `Period`, aur exact seconds/nanoseconds ke liye `Duration` use karo.
+Jab time zone zaroori ho (jaise alag-alag deshon ke beech meeting schedule karna ya server audit logs), tab `ZonedDateTime` (wall-clock time + `ZoneId` jaise `Asia/Kolkata`) ya `Instant` (exact UTC timestamp) use karo, aur exact seconds ya nanoseconds ke liye `Period` ke bajaye `Duration` lo.
 
 ## Example
 
@@ -110,10 +110,10 @@ public class NextDay {
 
 ## Common mistakes
 
-- **Tests mein `now()` call karna:** System clock aur time zone par depend karta hai; `of(...)` use karo ya fixed `Clock` inject karo.
-- **0-based month confusion:** January ke liye `0` pass karne par `DateTimeException` aata hai; `java.time` `1`–`12` use karta hai.
-- **Years ke paar `Period.getMonths()`:** Sirf months component (`0`–`11`) deta hai; years shamil karne ke liye `toTotalMonths()` use karo.
-- **`Period` aur `Duration` mix karna:** `Period` calendar-based (days/months/years) hai; `Duration` exact time (seconds/nanos) hai.
+- Unit tests mein seedhe `LocalDate.now()` call kar dena; yeh system clock aur time zone par depend karta hai, isliye `of(...)` use karein ya fixed `Clock` inject karein.
+- Purane `Calendar` ki aadat se January ke liye `0` pass kar dena—`java.time` `1`–`12` use karta hai, isliye `0` par `DateTimeException` aata hai.
+- Multi-year span par `Period.getMonths()` call karke total months expect karna; yeh sirf `0`–`11` wala months part deta hai, isliye saal jodne ke liye `toTotalMonths()` call karein.
+- `Period` aur `Duration` ko aapas mein mix kar dena—`Period` calendar units (years, months, days) naapta hai, jabki `Duration` exact elapsed time (seconds aur nanoseconds) naapta hai.
 
 ## Summary
 
@@ -142,7 +142,7 @@ Aage `Generics` type parameters (`<T>`) dikhayega taaki classes aur methods comp
 ## Interview Q&A
 
 :::qa
-`java.util.Date` aur `Calendar` ke bajay `java.time` kyun prefer karte hain?
+`java.util.Date` aur `Calendar` ke bajaye `java.time` kyun prefer karte hain?
 ---
 `java.time` classes immutable aur thread-safe hain, 1-based months (`1`–`12`) use karti hain, aur calendar dates (`LocalDate`), clock times (`LocalTime`), instants (`Instant`), aur zoned times (`ZonedDateTime`) ko cleanly alag rakhti hain.
 :::

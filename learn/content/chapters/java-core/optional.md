@@ -9,33 +9,36 @@ template: concept
 
 ## Why it matters
 
-Missing record ke liye `null` return karne par callers null check bhool sakte hain aur baad mein `NullPointerException` se crash ho jaate hain. `Optional` callers ko call site par hi missing case explicitly handle karne par majboor karta hai.
+Jab koi lookup method record na milne par chupchaap `null` return kar deta hai, to method signature dekh kar caller ko koi warning nahi milti. Code aaram se compile ho jata hai, aur phir teen methods aage jaakar app `NullPointerException` se crash ho jaati hai.
 
-Asli job mein yeh yahan dikhega: repository `findById(...)` methods, config lookups, ya `findFirst()` jaise stream terminal calls.
+`Optional` isi possibility ko seedhe return type mein dikha deta hai. Chupchaap `null` dene ke bajaye method ek `Optional<T>` box return karta hai jisme ya to value hogi ya woh empty hoga—taaki caller ko missing case wahin handle karna pade.
 
 ## Definition
 
-**`Optional<T>`** ek container hai jisme ya to ek non-null value hoti hai ya kuch nahi (`Optional.empty()`).
-- `Optional.of(val)` non-null value wrap karta hai aur `val` `null` hone par turant `NullPointerException` throw karta hai.
-- `Optional.ofNullable(val)` `val` wrap karta hai, ya `val` `null` hone par `Optional.empty()` return karta hai.
-- `orElse(...)`, `orElseGet(...)`, ya `orElseThrow(...)` se safely unwrap karein.
+**`Optional<T>`** ek immutable container hai jisme ya to ek non-null value hoti hai ya kuch nahi (`Optional.empty()`).
+
+`null` aa sakta hai ya nahi, iske hisaab se ise do tareekon se banate hain:
+- `Optional.of(val)` aisi value wrap karta hai jo kabhi `null` nahi honi chahiye—agar `val` `null` hua, to turant `NullPointerException` aata hai.
+- `Optional.ofNullable(val)` non-null `val` ko wrap karta hai, aur `val` `null` hone par `Optional.empty()` return karta hai.
+
+Value bahar nikalne ke liye `orElse(...)`, `orElseGet(...)`, ya `orElseThrow(...)` use karte hain.
 
 ## How it works
 
-### 1. `orElse` vs. `orElseGet`
+### `orElse` banaam `orElseGet` ko trace karna
 
-`orElse(defaultVal)` `defaultVal` ko **eagerly** evaluate karta hai—tab bhi jab `Optional` mein pehle se value ho. `"guest"` jaise constant ke liye yeh theek hai, par database call ya object allocation ke liye wasteful hai.
-
-`orElseGet(supplier)` **lazy** hai—`Supplier` lambda sirf tab chalta hai jab `Optional` empty ho:
+Production code mein `Optional` ka sabse bada trap yahin hai. Maan lo `opt` mein pehle se `"Meera"` rakha hai, aur aap yeh do lines dekhte ho:
 
 ```text
 String name = opt.orElse("guest");                // saste constants ke liye theek
 String user = opt.orElseGet(() -> loadDefault()); // lazy: present hone par loadDefault() skip
 ```
 
-`Optional` par bina check kiye `.get()` kabhi call na karein—empty hone par yeh `NoSuchElementException` throw karta hai.
+Kyunki `orElse(...)` ek normal Java method call hai, uska argument **pehle** evaluate hota hai—is baat se pehle ki `orElse` check kare ki `Optional` bhara hai ya khaali. Agar tum `opt.orElse(loadDefault())` likhoge, to Java har baar `loadDefault()` chalayega—bhale hi `"Meera"` pehle se `opt` ke andar maujood ho.
 
-### 2. Design Rules
+`orElseGet(supplier)` isliye behtar hai kyunki yeh ek `Supplier` lambda leta hai. Java `supplier.get()` ko sirf tabhi chalata hai jab `opt` sach mein empty ho; agar `"Meera"` present hai, to `loadDefault()` bilkul nahi chalega. Aur bina check kiye `.get()` kabhi mat chalana—empty `Optional` par `.get()` `NoSuchElementException` phekta hai, jo `null` jitna hi khatarnak hai.
+
+### Unwrapping options aur design rules
 
 | | orElse | orElseGet | get |
 | --- | --- | --- | --- |
@@ -44,7 +47,7 @@ String user = opt.orElseGet(() -> loadDefault()); // lazy: present hone par load
 | Kab use karo | Saste constants | DB/API calls, object creation | Naye code mein avoid karein |
 | Common pitfall | `orElse` mein mehnge calls dena | Constants ko unnecessary wrap karna | `NoSuchElementException` throw karna |
 
-`Optional` ko sirf **method return type** ke roop mein use karein, kabhi class field ya method parameter ke roop mein nahi (`null` `Optional` iska maqsad khatam kar deta hai).
+`Optional` ko sirf **method return type** ke roop mein rakho (jaise repository `findById(...)` ya `stream.findFirst()`). Class fields ya method parameters mein `Optional` mat lagao—warna koi caller `Optional` ki jagah hi `null` pass kar dega, aur absence ke do-do matlab ban jayenge.
 
 ## Example
 
@@ -102,10 +105,10 @@ Meera
 
 ## Common mistakes
 
-- **Bina check kiye `get()` call karna:** Empty `Optional` par `NoSuchElementException` throw hota hai; `orElse`, `orElseGet`, ya `orElseThrow` use karein.
-- **`orElse(...)` mein mehnga kaam pass karna:** Argument tab bhi evaluate hota hai jab value present ho; `orElseGet(...)` use karein.
-- **Fields ya parameters mein `Optional` use karna:** Isse `null` `Optional` reference aa sakta hai aur extra wrapper overhead badhta hai.
-- **`Optional.of(null)` call karna:** Turant `NullPointerException` throw hota hai; legacy nullable values ke liye `Optional.ofNullable(...)` use karein.
+- Bina check kiye `.get()` call karna; empty `Optional` par yeh `NoSuchElementException` throw karta hai, isliye `orElse`, `orElseGet`, ya `orElseThrow` use karein.
+- `orElse(...)` ke andar koi database call ya object creation pass kar dena, kyunki woh value present hone par bhi eagerly chal jata hai—mehnge fallback ke liye `orElseGet(...)` lagayein.
+- `Optional` ko class field ya method parameter bana dena, jisse `null` `Optional` reference aa sakta hai aur faltu wrapper overhead badhta hai.
+- Jab `val` `null` ho sakta ho tab `Optional.of(val)` call kar dena; yeh turant `NullPointerException` deta hai, isliye nullable values ke liye `Optional.ofNullable(val)` use karein.
 
 ## Summary
 

@@ -9,28 +9,30 @@ template: concept
 
 ## Why it matters
 
-In-memory variables process band hote hi gayab ho jaate hain; disk files logs, configs, aur exports ko restarts ke paar persist rakhti hain. Modern Java legacy `java.io.File` ya lambe `FileInputStream` boilerplate ke bajay `java.nio.file.Path` aur `Files` use karta hai.
+Jo bhi aap variables mein rakhte ho—chahe woh `ArrayList` ho, `HashMap` ho, ya user ka score—sab RAM mein rehta hai. Jaise hi Java program band hota hai ya server restart hota hai, RAM poori saaf ho jaati hai. Agar aapko logs, config, ya user data ek run ke baad bhi bachakar rakhna hai, to disk par likhna hi padega.
 
-Asli job mein yeh yahan dikhega: audit logs ya CSV exports likhna, `Files.readString` se config files padhna, aur `BufferedReader` se multi-GB logs line-by-line stream karna.
+Shuruat mein zyada tar log ya to purane `java.io.File` ke boilerplate mein ulajh jaate hain, ya phir poori 2 GB ki log file ko ek `String` mein load karke `OutOfMemoryError` le aate hain. Modern Java (`java.nio.file`) dono kaam cleanly karta hai—bas yeh samajhna zaroori hai ki kab disk touch hoti hai aur kab sirf path banta hai.
 
 ## Definition
 
-**`java.nio.file`** file operations ko cleanly handle karta hai:
-- **`Path`:** File ya directory path ka reference (`Path.of("note.txt")`)—yeh file open nahi karta aur na hi bytes rakhta hai.
-- **`Files.writeString` / `Files.readString`:** Poori chhoti UTF-8 text file ko ek call mein write ya read karta hai.
-- **`BufferedReader`:** Try-with-resources ke andar file ko ek-ek line (`readLine()`) stream karta hai taaki OS handle apne aap band ho jaaye.
+`java.nio.file` package file handling ko teen saaf hisson mein baantta hai:
+- `Path` kisi file ya folder ki location ka immutable pointer hai, jaise `Path.of("note.txt")`. `Path` banane se file open nahi hoti aur na hi disk par kuch check hota hai.
+- `Files.writeString` aur `Files.readString` chhoti UTF-8 text files ke liye one-shot helpers hain—ek hi call mein file kholte hain, poora text transfer karte hain, aur band kar dete hain.
+- `BufferedReader` (`Files.newBufferedReader` se milta hai) file ko chunks mein stream karta hai taaki aap `readLine()` se ek-ek line process kar sako.
 
 ## How it works
 
-### 1. `Path` aur Whole-File Operations
+### `Path.of` disk ko touch kyun nahi karta, aur `Files` kaam kaise karta hai
 
-`Path.of("note.txt")` working directory ke hisaab se relative path banata hai. `Files.writeString(note, "hello")` file banata ya overwrite karta hai, aur `Files.readString(note)` uska exact content return karta hai.
+`Path.of("note.txt")` ko aise samjho jaise kisi lifafe par pata likhna. Isse na ghar banta hai aur na aapne darwaza khatkhataya hai. Yeh aapke program ki current working directory ke hisaab se path resolve karta hai.
 
-Dono checked `IOException` throw karte hain—production services mein try-with-resources use karo aur `IOException` catch/log karo.
+Asli disk I/O tab shuru hota hai jab aap yeh `Path` `Files` ko dete ho. `Files.writeString(note, "hello")` OS se kehta hai ki `note.txt` banao (ya pehle se ho to overwrite karo), `"hello"` ko UTF-8 bytes mein likho, aur file descriptor band kar do. `Files.readString(note)` woh saare bytes wapas padh kar heap memory mein ek `String` bana deta hai. Kyunki disk operations fail ho sakte hain (permission nahi hai, storage full hai), dono methods checked `IOException` throw karte hain—isliye aapko ise handle ya declare karna padta hai.
 
-### 2. `BufferedReader` se Line-by-Line Streaming
+### `BufferedReader` se line-by-line streaming
 
-Bade logs ke liye poori file ko ek `String` mein load karna memory waste karta hai. Try-with-resources ke andar `Files.newBufferedReader(note)` use karo:
+50 line ki config file ke liye poora text ek `String` mein load karna bilkul theek hai, par socho agar 5 GB ki server log file ho. Us par `Files.readString` chalaya to JVM itni badi `String` heap mein rakhne ki koshish karegi aur service crash ho jayegi.
+
+Isliye badi files ke liye `Files.newBufferedReader(note)` use karo—yeh disk se chhote chunks (usually 8 KB) laata hai jaise-jaise aap maangte ho:
 
 ```text
 try (BufferedReader reader = Files.newBufferedReader(note)) {
@@ -38,21 +40,17 @@ try (BufferedReader reader = Files.newBufferedReader(note)) {
     while ((line = reader.readLine()) != null) {
         // poori file load kiye bina ek-ek line process karo
     }
-} // reader.close() apne aap chalta hai
+} // yahan reader.close() apne aap chal jaata hai
 ```
 
-`readLine()` trailing newline hata deta hai aur end-of-file (EOF) par `null` return karta hai.
-
-### 3. `Path` vs `Files.readString` vs `BufferedReader`
+Yahan do baatein dhyan rakhna. Pehli, `readLine()` agli `\n` tak padhta hai, newline hataata hai, aur line return karta hai—jab file khatam hoti hai (EOF), tab yeh `null` deta hai. Isliye loop mein `!= null` check zaroori hai. Doosri, `try (...)` (try-with-resources) lagane se block ke bahar nikalte hi `reader.close()` apne aap chalta hai, chahe beech mein exception hi kyun na aa jaaye. Reader khula chhod diya to OS ke file handles leak hote rahenge aur ek time par naye files khulne band ho jayenge.
 
 | | `Path` | `writeString` / `readString` | `BufferedReader` |
 | --- | --- | --- | --- |
-| Kya hai | File/directory location | Ek call mein poora UTF-8 text | Line-by-line buffered stream |
+| Kya hai | File/directory ka address | Ek call mein poora UTF-8 text | Line-by-line buffered stream |
 | Syntax | `Path.of("note.txt")` | `Files.readString(note)` | `Files.newBufferedReader(note)` |
 | Kab use karo | Har file operation | Chhoti configs ya notes | Bade logs ya early-exit scans |
-| Common pitfall | Maanna ki `Path.of` file open karta hai | Badi files par `readString` chalana | Try-with-resources bhoolna ya EOF `null` print karna |
-
-Kaun sa chunein? Chhoti text files ke liye `readString`/`writeString` aur badi ya line-oriented files ke liye try-with-resources mein `BufferedReader` use karo.
+| Common pitfall | Maanna ki `Path.of` file kholta hai | Badi files par `readString` chalana | Try-with-resources bhoolna ya EOF `null` print karna |
 
 ## Example
 
@@ -119,19 +117,19 @@ Yeh `null` return karegi, jo `BufferedReader.readLine()` ka end-of-file (EOF) si
 
 ## Common mistakes
 
-- **Legacy `java.io.File` use karna:** Modern Java mein `java.nio.file.Path` aur `Files` prefer karo.
-- **Try-with-resources chhod dena:** `BufferedReader` ko khula chhodne se load ke under OS file handles leak hote hain.
-- **Badi files par `Files.readString`:** Poori file heap memory mein load ho jaati hai; `BufferedReader` se stream karo.
-- **Bina `null` check ke `readLine()` print karna:** EOF ke baad `readLine()` `null` deta hai.
-- **Machine-specific absolute paths hardcode karna:** Relative paths ya configurable base directories use karo.
+- Naye code mein purana `java.io.File` use karna, jabki `java.nio.file.Path` aur `Files` silent `boolean` failures ke bajay clear `IOException` dete hain.
+- `BufferedReader` ko bina try-with-resources ke kholna, jisse exception ya early `return` par OS file handles leak ho jaate hain.
+- Kai sau MB ki log file par `Files.readString` chalakar heap memory bhar dena, jabki wahan `BufferedReader` se line-by-line stream karna chahiye.
+- `null` check kiye bina `reader.readLine()` print karna, jisse file khatam hone par `"null"` print ho jaata hai.
+- `/Users/rajnish/data.txt` jaise machine-specific absolute paths hardcode karna jo kisi aur ke laptop ya server par fail ho jaayein.
 
 ## Summary
 
-- `Path.of(...)` file open kiye ya bytes padhe bina file path represent karta hai.
-- `Files.writeString` aur `Files.readString` chhoti UTF-8 text files ek call mein read/write karte hain.
-- `Files.newBufferedReader` `readLine()` ke zariye badi files line-by-line stream karta hai (EOF par `null` deta hai).
-- `BufferedReader` ko hamesha try-with-resources mein wrap karo taaki `close()` apne aap chale.
-- `Files` methods checked `IOException` throw karte hain, isliye unhein explicitly handle ya declare karo.
+- `Path.of(...)` disk ko touch kiye ya stream khole bina file path ka reference banata hai.
+- `Files.writeString` aur `Files.readString` chhoti UTF-8 text files ko ek hi call mein read/write karke handle band kar dete hain.
+- `Files.newBufferedReader` badi files ko `readLine()` se line-by-line stream karta hai aur EOF par `null` deta hai.
+- `BufferedReader` ko try-with-resources mein rakhne se exception ya early return par bhi `close()` pakka chalta hai.
+- `Files` methods checked `IOException` throw karte hain, isliye unhein explicitly handle ya declare karna zaroori hai.
 
 Aage `Date & Time` clean, immutable calendar aur time handling ke liye `LocalDate`, `LocalTime`, aur `Period` cover karega.
 

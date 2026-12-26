@@ -9,30 +9,30 @@ template: concept
 
 ## Why it matters
 
-Legacy `java.util.Date` and `Calendar` mixed dates with time zones, used 0-based months (`11` = December), and were mutable—causing subtle off-by-one and thread-safety bugs. `java.time` separates calendar dates, wall-clock times, and durations into clean, immutable types.
+If you ever worked with Java's old `java.util.Date` and `Calendar`, you already know why developers dreaded date bugs: months were 0-indexed so `11` meant December, dates silently carried hidden time-zone offsets, and calling a setter mutated the object in place—so two threads sharing one `Date` could corrupt each other's timestamps.
 
-Where you'll see this in a real job: billing cycles (`Period`), SLA deadlines, audit timestamps (`Instant`/`ZonedDateTime`), and deterministic unit tests using fixed dates (`of(...)`) or an injected `Clock`.
+`java.time` (introduced in Java 8) fixes all three problems from first principles: every type is **immutable**, months start at `1`, and calendar dates, wall-clock times, and time-zoned instants each get their own dedicated class.
 
 ## Definition
 
-**`java.time`** models date and time with immutable, type-safe classes:
-- **`LocalDate`:** Year, month (`1`–`12`), and day (`LocalDate.of(2026, 12, 9)` -> `2026-12-09`) with no time or time zone.
-- **`LocalTime`:** Hour and minute/second (`LocalTime.of(9, 30)` -> `09:30`) with no date or time zone.
-- **`Period`:** Calendar span in years, months, and days (`Period.between(start, end)`).
+**`java.time`** models dates, times, and calendar spans with immutable, thread-safe classes:
+- `LocalDate` holds a year, 1-based month (`1`–`12`), and day (`LocalDate.of(2026, 12, 9)` prints `2026-12-09`) with no time or time zone.
+- `LocalTime` holds an hour, minute, and optional second/nanosecond (`LocalTime.of(9, 30)` prints `09:30`) with no date or time zone.
+- `Period` models a calendar span in years, months, and days (`Period.between(start, end)`).
 
 ## How it works
 
-### 1. Fixed Values, 1-Based Months, and Immutability
+### Tracing immutability, 1-based months, and deterministic clocks
 
-- **1-based months:** December is `12` (passing `0` throws `DateTimeException`), eliminating `Calendar`'s `0`–`11` off-by-one bug.
-- **Immutability:** `term.plusDays(1)` returns a **new** `LocalDate` (`2026-12-10`); `term` remains `2026-12-09`.
-- **Deterministic tests:** Never call `LocalDate.now()` directly in tests or deterministic code—use `LocalDate.of(...)` or inject a `java.time.Clock` via `LocalDate.now(clock)`.
+Because every `java.time` object is immutable, methods like `plusDays(1)` never modify the original variable. If `term` is `2026-12-09` and you call `term.plusDays(1)`, Java allocates and returns a **brand-new** `LocalDate` (`2026-12-10`), while `term` itself stays `2026-12-09`. And because months are 1-based (`1` for January through `12` for December), passing `0` fails fast with `DateTimeException` instead of silently shifting into the previous year.
 
-### 2. `Period` vs `Duration` (and `toTotalMonths()`)
+When you need to test date-sensitive logic—like checking whether a billing cycle expired—never call `LocalDate.now()` directly inside your test or service logic. `now()` reads the live system clock and default time zone, which makes tests pass today and fail tomorrow. Instead, pass fixed values with `LocalDate.of(...)` or inject a `java.time.Clock` (`LocalDate.now(clock)`) so tests can supply `Clock.fixed(...)`.
 
-`Period.between(start, end)` stores years, months, and days separately. From `2025-01-01` to `2026-03-01` (1 year, 2 months), `getMonths()` returns `2`, not `14`—call `toTotalMonths()` when you need years included.
+### Tracing `Period` across year boundaries
 
-### 3. `LocalDate` vs `LocalTime` vs `Period`
+Watch how `Period.between(start, end)` stores its result: it splits the calendar gap into separate `years`, `months`, and `days` fields. Between `2025-01-01` and `2026-03-01`, the gap is 1 year and 2 months—so `getMonths()` returns `2`, **not** `14`. Whenever you want the total number of months including years, call `toTotalMonths()`.
+
+### Choosing the right `java.time` type
 
 | | `LocalDate` | `LocalTime` | `Period` |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Where you'll see this in a real job: billing cycles (`Period`), SLA deadlines, a
 | When to use | Birthdays, billing dates, terms | Store hours, daily cutoffs | Months/years between dates |
 | Common pitfall | Using 0-based months | Calling `now()` in tests | Using `getMonths()` across years |
 
-Which one should you pick? Use `LocalDate` for dates, `LocalTime` for clock times, `ZonedDateTime`/`Instant` for time-zoned timestamps, `Period` for calendar spans, and `Duration` for exact seconds/nanoseconds.
+When time zones matter (such as scheduling a meeting across continents or logging server events), pair these with `ZonedDateTime` (wall-clock time plus a `ZoneId` like `Asia/Kolkata`) or `Instant` (an exact UTC timestamp on the machine timeline), and reach for `Duration` instead of `Period` when you need exact seconds or nanoseconds.
 
 ## Example
 
@@ -110,10 +110,10 @@ For `Period.between(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 1))`, what d
 
 ## Common mistakes
 
-- **Calling `now()` in tests:** Depends on the system clock and time zone; use `of(...)` or inject a fixed `Clock`.
-- **0-based month confusion:** Passing `0` for January throws `DateTimeException`; `java.time` uses `1`–`12`.
-- **`Period.getMonths()` across years:** Returns only the months component (`0`–`11`); use `toTotalMonths()` to include years.
-- **Confusing `Period` and `Duration`:** `Period` is calendar-based (days/months/years); `Duration` is exact time (seconds/nanos).
+- Calling `LocalDate.now()` directly inside unit tests; it depends on the system clock and time zone, so use `of(...)` or inject a fixed `Clock`.
+- Passing `0` for January out of old `Calendar` habit—`java.time` uses `1`–`12`, so `0` throws `DateTimeException`.
+- Calling `Period.getMonths()` across a multi-year span and expecting total months; `getMonths()` only returns the `0`–`11` months component, so call `toTotalMonths()` when years count.
+- Mixing up `Period` and `Duration`—`Period` measures calendar units (years, months, days), while `Duration` measures exact elapsed time (seconds and nanoseconds).
 
 ## Summary
 

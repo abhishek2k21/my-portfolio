@@ -9,50 +9,48 @@ template: concept
 
 ## Why it matters
 
-In-memory variables vanish when a process exits; disk files persist logs, configs, and exports across restarts. Modern Java uses `java.nio.file.Path` and `Files` rather than legacy `java.io.File` or verbose `FileInputStream` boilerplate.
+Everything you store in variables—an `ArrayList`, a `HashMap`, a user's score—lives in RAM. The moment your Java program exits or the server restarts, RAM is wiped clean. If you want logs, configuration, or user data to survive beyond one run, you have to write it to disk.
 
-Where you'll see this in a real job: writing audit logs or CSV exports, reading configuration files with `Files.readString`, and streaming multi-gigabyte logs line by line with `BufferedReader`.
+Most beginners either get stuck in legacy `java.io.File` boilerplate or try to load a 2 GB server log into a single `String` and crash the JVM with an `OutOfMemoryError`. Modern Java (`java.nio.file`) gives you a clean, predictable way to handle both small files and huge streams—once you understand what actually touches the disk and what doesn't.
 
 ## Definition
 
-**`java.nio.file`** handles file operations cleanly:
-- **`Path`:** A reference to a file or directory path (`Path.of("note.txt")`)—it does not open the file or hold bytes.
-- **`Files.writeString` / `Files.readString`:** Writes or reads an entire small UTF-8 text file in one call.
-- **`BufferedReader`:** Streams a file one line at a time (`readLine()`) inside try-with-resources so the OS handle closes automatically.
+The `java.nio.file` package splits file handling into three clear pieces:
+- `Path` is an immutable pointer to a file or directory location, such as `Path.of("note.txt")`. Creating a `Path` does **not** open any file, check the disk, or allocate OS handles.
+- `Files.writeString` and `Files.readString` are one-shot helpers for small UTF-8 text files—they open the file, transfer all characters, and close it in a single call.
+- `BufferedReader` (opened via `Files.newBufferedReader`) streams a file into memory chunk by chunk so you can process one line at a time with `readLine()`.
 
 ## How it works
 
-### 1. `Path` and Whole-File Operations
+### Why `Path.of` does nothing on disk, and how `Files` talks to the OS
 
-`Path.of("note.txt")` creates a relative path against the working directory. `Files.writeString(note, "hello")` creates or overwrites the file, and `Files.readString(note)` returns its exact contents.
+Think of `Path.of("note.txt")` as writing an address on an envelope. The house doesn't have to exist yet, and you haven't knocked on the door. It resolves relative to your program's current working directory.
 
-Both throw the checked `IOException`—use try-with-resources and catch/log `IOException` in production services.
+Actual disk I/O only starts when you pass that `Path` to `Files`. Calling `Files.writeString(note, "hello")` asks the OS to create `note.txt` (or overwrite it if it's already there), encode `"hello"` in UTF-8 bytes, flush them to disk, and close the file descriptor. Calling `Files.readString(note)` reads all those bytes back into a single `String` in heap memory. Because disks can fail—missing permissions, full storage, missing parent folders—both methods throw the checked `IOException`, forcing you to handle or declare it.
 
-### 2. Streaming Line by Line with `BufferedReader`
+### Streaming line by line with `BufferedReader`
 
-For large logs, loading the whole file into one `String` wastes memory. Use `Files.newBufferedReader(note)` inside try-with-resources:
+Reading the entire file into one `String` works great for a 50-line config file, but imagine a 5 GB application log. Calling `Files.readString` on that tries to allocate a multi-gigabyte `String` on the heap and crashes your service.
+
+Instead, `Files.newBufferedReader(note)` opens a buffered stream that pulls small chunks (typically 8 KB) from disk as you ask for them:
 
 ```text
 try (BufferedReader reader = Files.newBufferedReader(note)) {
     String line;
     while ((line = reader.readLine()) != null) {
-        // process one line at a time without loading whole file
+        // process one line at a time without loading the whole file
     }
-} // reader.close() runs automatically
+} // reader.close() runs automatically here
 ```
 
-`readLine()` strips the trailing newline and returns `null` at end-of-file (EOF).
-
-### 3. `Path` vs `Files.readString` vs `BufferedReader`
+Notice two crucial details here. First, `readLine()` reads up to the next `\n` (or `\r\n`), strips the newline character, and returns the line—when it hits end-of-file (EOF), it returns `null`. That's why the loop checks `!= null` instead of printing blindly. Second, wrapping `reader` in `try (...)` (try-with-resources) guarantees `reader.close()` runs as soon as the block exits, even if an exception is thrown halfway through. Leaving readers unclosed leaks OS file descriptors until the process hits "Too many open files" and refuses to open anything else.
 
 | | `Path` | `writeString` / `readString` | `BufferedReader` |
 | --- | --- | --- | --- |
-| What it is | File/directory location | Whole UTF-8 text in one call | Line-by-line buffered stream |
+| What it is | File/directory address | Whole UTF-8 text in one call | Line-by-line buffered stream |
 | Syntax | `Path.of("note.txt")` | `Files.readString(note)` | `Files.newBufferedReader(note)` |
-| When to use | Every file operation | Small configs or notes | Large logs or early-exit scans |
-| Common pitfall | Thinking `Path.of` opens the file | Using `readString` on huge files | Forgetting try-with-resources or printing EOF `null` |
-
-Which one should you pick? Use `readString`/`writeString` for small text files and `BufferedReader` inside try-with-resources for large or line-oriented files.
+| Best suited for | Every file operation | Small configs or notes | Large logs or early-exit scans |
+| Common pitfall | Thinking `Path.of` opens the file | Using `readString` on huge files | Skipping try-with-resources or printing EOF `null` |
 
 ## Example
 
@@ -119,19 +117,19 @@ It would return `null`, which is how `BufferedReader.readLine()` signals end-of-
 
 ## Common mistakes
 
-- **Using legacy `java.io.File`:** Prefer `java.nio.file.Path` and `Files` in modern Java.
-- **Skipping try-with-resources:** Leaving `BufferedReader` unclosed leaks OS file handles under load.
-- **Using `Files.readString` on huge files:** Loads the entire file into heap memory; stream with `BufferedReader` instead.
-- **Printing `readLine()` without `null` check:** Calling `readLine()` past EOF returns `null`.
-- **Hardcoding machine-specific absolute paths:** Use relative paths or configurable base directories.
+- Reaching for legacy `java.io.File` in new code instead of `java.nio.file.Path` and `Files`, which give clearer `IOException` errors instead of silent `boolean` failures.
+- Opening a `BufferedReader` without try-with-resources, leaking OS file descriptors whenever an error or early `return` happens.
+- Calling `Files.readString` on multi-hundred-megabyte logs and blowing up the heap instead of streaming line by line.
+- Printing `reader.readLine()` without checking for `null`, which prints `"null"` once you pass the last line.
+- Hardcoding machine-specific absolute paths like `/Users/alice/data.txt` that break on every teammate's laptop and in CI.
 
 ## Summary
 
-- `Path.of(...)` represents a file path without opening the file or reading bytes.
-- `Files.writeString` and `Files.readString` read/write small UTF-8 text files in one call.
-- `Files.newBufferedReader` streams large files line by line via `readLine()` (returning `null` at EOF).
-- Always wrap `BufferedReader` in try-with-resources so `close()` runs automatically.
-- `Files` methods throw checked `IOException`, so handle or declare them explicitly.
+- `Path.of(...)` builds a file path reference without touching the disk or opening any stream.
+- `Files.writeString` and `Files.readString` transfer small UTF-8 text files in a single call and close the handle for you.
+- `Files.newBufferedReader` streams large files line by line via `readLine()`, returning `null` at EOF.
+- Wrapping `BufferedReader` in try-with-resources guarantees `close()` runs even on exceptions or early returns.
+- `Files` methods throw checked `IOException`, so callers must handle or declare them explicitly.
 
 Next, `Date & Time` covers `LocalDate`, `LocalTime`, and `Period` for clean, immutable calendar and time handling.
 

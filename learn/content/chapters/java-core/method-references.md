@@ -9,19 +9,21 @@ template: concept
 
 ## Why it matters
 
-`text -> text.length()` likhne mein aap ek parameter sirf isliye declare karte hain taaki use seedha ek existing method mein forward kar sakein. `String::length` bilkul wahi kaam kam shor aur poori clarity ke saath karta hai.
+`text -> text.length()` ko dhyaan se dekho. Tumne ek parameter `text` sirf isliye banaya taaki us par `.length()` call kar sako aur kuch nahi. Yeh faltu parameter code mein noise badhata hai jabki koi naya logic hai hi nahi.
 
-Asli job mein yeh yahan dikhega: stream `map(...)` calls mein `String::length` ya `User::getEmail`, `reduce(...)` mein `Integer::sum`, ya `forEach(...)` mein `System.out::println` pass karna.
+Jab koi lambda sirf ek maujood method ko seedha call kar raha ho—jaise `String.length()`, `Integer.sum(...)`, ya `System.out.println(...)`—to Java kehta hai itna lamba mat likho, `::` lagao aur seedha us method ki taraf ishara kar do (`String::length`).
 
 ## Definition
 
-**Method reference** (`Owner::method`) ek aise lambda ka shorthand hai jo sirf ek maujood method ko call karta hai aur kuch nahi karta.
-- Target functional interface ke against **compile time** par verify hota hai (koi runtime reflection nahi).
-- Chaar forms: **static** (`Integer::sum`), **bound instance** (`System.out::println`), **unbound instance** (`String::length`), aur **constructor** (`Card::new`).
+**Method reference** (`Owner::method`) ek aise lambda ka shorthand hai jiska poora kaam sirf ek maujood method ko call karna hota hai.
+
+Ismein koi runtime reflection nahi chalti: compiler **compile time** par hi check kar leta hai ki target method exist karta hai ya nahi aur uski parameter list tatha return type functional interface ke single abstract method se match karti hai ya nahi. Iske chaar forms hote hain: **static** (`Integer::sum`), **bound instance** (`System.out::println`), **unbound instance** (`String::length`), aur **constructor** (`Card::new`).
 
 ## How it works
 
-### 1. Chaar Forms
+### `::` ke chaaron forms ko trace karna
+
+Jab bhi `Owner::method` padho, to dekho `::` ke left side mein kya likha hai—wahi batata hai ki receiver object kahan se aayega:
 
 ```text
 Integer::sum          // static:        (a, b) -> Integer.sum(a, b)
@@ -30,9 +32,9 @@ String::length        // unbound:       s -> s.length()             (first arg i
 ArrayList::new        // constructor:   () -> new ArrayList<>()
 ```
 
-Referenced method ki parameter list aur return type target functional interface ke single abstract method se match karni chahiye. `System.out::println` `Consumer<String>` (`void`) mein fit hota hai, jabki `String::length` `Function<String, Integer>` (`int`) mein.
+Yahan **bound** aur **unbound** instance reference ka farak samajhna zaroori hai, kyunki aksar log yahin confuse hote hain. `System.out::println` mein `System.out` pehle se ek object maujood hai, isliye lambda ka argument `x` seedha `println(x)` ke andar jaata hai. Lekin `String::length` mein `String` ek class ka naam hai, koi object nahi—isliye functional interface mein jo pehla argument aayega (`"Meera"`), wahi receiver banega aur usi par `.length()` chalega.
 
-### 2. Method Reference vs. Lambda
+### Method reference banaam lambda
 
 | | Method reference | Lambda |
 | --- | --- | --- |
@@ -41,7 +43,7 @@ Referenced method ki parameter list aur return type target functional interface 
 | Kab use karo | Single direct method call | Null checks, math, ya multiple steps |
 | Common pitfall | Extra logic hone par bhi `::` lagana | `x -> System.out.println(x)` likhna |
 
-Kaun sa chunein? Jab lambda sirf arguments ko ek method mein forward kare tab `::` use karein. Jab bhi null check, extra arithmetic, ya doosra step jodna ho (jaise `s -> s == null ? 0 : s.length()`) tab lambda likhein.
+Jab lambda apne arguments ko bina chhed-chhad kiye seedha ek method ko pass kar de, tab `::` use karo. Jaise hi null check, `+ 1` jaisa math, ya doosra step aaye (`s -> s == null ? 0 : s.length()`), turant normal lambda likho.
 
 ## Example
 
@@ -106,10 +108,10 @@ interface Add {
 
 ## Common mistakes
 
-- **Extra logic hone par `::` force karna:** Null checks ya `+ 1` offsets ke liye method reference nahi, lambda chahiye.
-- **Signature mismatch:** Jahan `Consumer` (`void`) chahiye wahan `String::length` (`int` return) pass karne par compile error aata hai.
-- **`forEach` se sorting ki ummeed:** `forEach(System.out::println)` collection ke order ko follow karta hai (`ArrayList` insertion order rakhta hai; `HashSet` nahi).
-- **`::` ko reflection samajhna:** Method references lambdas ki tarah compile time par type-check hote hain.
+- Null check ya `+ 1` jaisa extra logic hone par bhi zabardasti `::` lagane ki koshish karna; aise mein seedha lambda likhna zyada saaf hota hai.
+- Signature mismatch kar dena—jaise `Consumer<String>` (`void`) wali jagah par `String::length` (`int` return) pass kar dena, jo compile hi nahi hoga.
+- Yeh maan lena ki `forEach(System.out::println)` elements ko sort kar dega; woh sirf collection ke apne iteration order ko follow karta hai (`ArrayList` insertion order rakhta hai, `HashSet` nahi).
+- `::` ko runtime reflection samajhna; compiler compile time par hi method reference ko resolve aur type-check kar deta hai.
 
 ## Summary
 

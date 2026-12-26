@@ -9,47 +9,40 @@ template: concept
 
 ## Why it matters
 
-Jo list program ke saath mar jaaye woh log nahi hai. Titles file mein baithne chahiye taaki baad ki read wahi lines dekhe. Yeh project list, loop, aur `Path` ko saath use karta hai. Interviewer pehle file likhna chahta hai. Reader band hona chahta hai. Gayab title bina crash ke chahta hai. Asli job mein: do titles, Java aur Mess. Ginti 2 hai. Search Mess pe yes kehti hai aur Lab pe no.
+Jo `ArrayList` `main` khatam hote hi RAM se gayab ho jaaye, woh asli reading log nahi hai. Book titles ko save rakhne ke liye aapko unhein disk par ek file mein likhna hoga, wapas list mein padhna hoga, aur bina crash hue search karna hoga—chahe title mile ya na mile.
+
+Yeh chhota project aapke padhe hue chaar core concepts—`ArrayList`, `StringBuilder`, `Path`/`Files`, aur try-with-resources ke saath `BufferedReader`—ko ek saath joddta hai. Interviews mein yahan do cheezein check hoti hain: kya aap early return par reader band karte ho, aur kya missing title ko bina exception feke cleanly handle karte ho.
 
 ## Definition
 
-Reading log ek text file hai. Ek title ek line. Program lines banata hai, `Files.writeString` se likhta hai, aur `BufferedReader` se wapas padhta hai. Search un lines pe chalti hai. Title file mein ho to yes. Na ho to no. Program line nahi ghadta.
-
-Chhota example: Java phir Mess, likhe aur wapas padhe. Pehla title Java hai. Ginti 2 hai.
+Reading log ek simple text file hai jismein har line par ek book title hota hai. Hamara program `StringBuilder` se lines jodta hai, `Files.writeString` se `books.txt` mein likhta hai, `BufferedReader` se wapas ek nayi list mein padhta hai, aur file mein search karke title milne par `"yes"` aur na milne par `"no"` return karta hai.
 
 ## How it works
 
-### Pehle likho, phir padho
+### Pehle list ko disk par likhna, phir wapas padhna
 
-`ArrayList<String>` Java aur Mess us order mein rakhta hai. `StringBuilder` har title append karta hai. Phir newline append karta hai. `Files.writeString` woh text `Path.of("books.txt")` pe rakhta hai. Path working directory ke hisaab se hai. Site program ko temp directory mein chalati hai. Isliye file project ko nahi chhuhti.
+Shuruat ek `ArrayList<String>` se hoti hai jismein `"Java"` aur `"Mess"` isi order mein hain. `Files.writeString` call karne se pehle hum loop mein `StringBuilder` use karke har title ke baad `'\n'` jodte hain. Loop mein `String` par `+=` kyun nahi? Kyunki har iteration mein naya `String` copy banta hai, jabki `StringBuilder` ek hi buffer mein jod kar aakhir mein `"Java\nMess\n"` de deta hai.
 
-Read try-with-resources use karti hai. Yeh exceptions chapter ka form hai. `readLine` newline ke bina line return karti hai. File khatam ho to null aata hai. Loop har non-null line doosri list mein jodta hai. Pehla element Java hai. Size 2 hai. Source list aur disk ki list milti hain. Write ne wahi order use kiya. Har title ke baad newline thi. `get(0)` file ko dubara nahi chalta.
+Dhyan do ki humne `Path.of("books.txt")` relative path liya hai. Ismein kisi laptop ka `/Users/...` path hardcoded nahi hai, isliye yeh kisi bhi working directory ya temporary test folder mein aaram se chal jaata hai.
 
-`StringBuilder` jodne ka sahi tool hai. Loop mein `String` jodna zyada copy karta hai. Strings chapter woh line pehle se keh chuka hai. File ko ek khatam string milti hai.
+Wapas padhte waqt `Files.newBufferedReader(note)` ko try-with-resources mein rakhte hain. Har `readLine()` call aakhir ka `'\n'` hata kar seedha title deta hai—pehle `"Java"`, phir `"Mess"`, aur file khatam hone par `null`. `while (line != null)` loop `null` aane se pehle hi ruk jaata hai taaki `null` list mein na ghuse. Loop ke baad `back.get(0)` `"Java"` milta hai aur `back.size()` `2` aata hai—bilkul original list jaisa.
 
-### Search jo miss kar sake
+### Bina crash aur bina handle leak ke search karna
 
-`find` wahi tarah ka reader kholta hai. Lines tab tak chalti hain jab tak ek `equals` se wanted title na mile. `equals` object chapter ki value compare hai. `==` nahi. Mess doosri line se milta hai. Method aage padhe bina yes return karti hai. Lab kisi line se nahi milta. Loop null pe khatam hota hai. Method no return karti hai. Gayab title normal result hai. Yeh exception nahi hai. Optional chapter ka dabba gayab naam ke liye bhi fit hota. Yeh project yes aur no do shabd use karta hai taaki print saaf ho.
+Ab `find(Path note, String want)` ko trace karo. Yeh try-with-resources mein `BufferedReader` kholta hai aur har non-null line ko `line.equals(want)` se check karta hai. Strings chapter yaad karo: text compare karne ke liye hamesha `.equals()` lagate hain, `==` nahi, kyunki `readLine()` heap par naya `String` object banata hai jiska reference string literal se match nahi karega.
 
-Reader tab band hota hai jab try block khatam ho. Andar se yes return pe bhi band hota hai. try-with-resources bahar nikalte waqt `close` phir bhi chalata hai. Title jaldi milne se file leak nahi hoti.
+Ab dekho yahan ek smart baat: jab `find(note, "Mess")` ko doosri line par `"Mess"` milta hai, to woh loop ke beech se hi `return "yes";` kar deta hai. Kya isse khula hua file handle leak ho jayega? Bilkul nahi—kyunki `reader` `try (...)` header mein declare hai, block se bahar nikalte hi Java apne aap `reader.close()` chala deta hai, chahe beech mein `return` hi kyun na hua ho. Aur jab `find(note, "Lab")` ko kuch nahi milta, to `readLine()` `null` deta hai, loop khatam hota hai, aur method `"no"` return karta hai. Title na milna ek normal result hai, koi exception nahi.
 
-`readLine` ka aakhri null mat print karo. Loops null pe rukte hain. Titles ka `HashSet` mat print karo. List ka order file ka order hai. Woh order aapne likha. Woh order stable hai.
-
-| | file | list | search |
+| | File | List | Search |
 | --- | --- | --- | --- |
-| Kya hai | Disk pe ek title ek line | Memory mein kaam ki copy | Walk jo yes ya no de |
-| Syntax | `Files.writeString(note, body)` | `back.add(line)` | `line.equals(want)` |
-| Kab use karo | Log ek list se aage jiye | Pehla title aur ginti | Mess hai, Lab nahi |
-| Speed ya memory | Text ke bytes | Ek string har line | Pehli match pe rukti hai |
-| Common pitfall | Path jo sirf ek laptop pe ho | Titles ke beech newline bhoolna | Do alag String objects pe == |
-
-Kis tukde ki taraf haath badhe? Jo copy tik ke rahe woh file hai. Ginti aur pehla title us list se aate hain jo padhte waqt bhari. Yes ya no har line pe `equals` se aata hai. Teenon mein se koi doosre ki jagah nahi leta.
-
-Main method `throws Exception` likhti hai kyunki `IOException` checked hai. Service catch karke failure record karti. Yeh project path, lines, aur ginti page pe rakhta hai.
+| Kya hai | Disk par ek line mein ek title | Memory mein working copy | Scan jo `yes` ya `no` de |
+| Key call | `Files.writeString(note, body)` | `back.add(line)` | `line.equals(want)` |
+| Lifecycle | Program band hone ke baad bhi rahe | Sirf RAM mein rehti hai | Pehli match ya EOF par ruke |
+| Common pitfall | Machine-specific path hardcode karna | Titles ke beech `'\n'` bhoolna | `.equals()` ki jagah `==` lagana |
 
 ## Example
 
-Do titles save aur ginti, phir ek hit aur ek miss. Lines guess karo.
+Do titles save karke pehla title aur count print karo, phir ek hit (`"Mess"`) aur ek miss (`"Lab"`) chalao.
 
 ```java ReadingLog.java run
 import java.io.BufferedReader;
@@ -127,75 +120,77 @@ yes
 no
 ```
 
-Builder Java likhta hai, phir newline, phir Mess, phir newline. Reader har newline hataata hai aur shabd rakhta hai. Index 0 Java hai. Size 2 hai. Mess doosri line se equal hai. `find` yes return karti hai. Bahar nikalte waqt reader band hota hai. Lab kisi line se equal nahi. `find` no return karti hai. File raw dump ki tarah print nahi hoti. Jo lines maayne rakhti hain woh program print karta hai.
+`ReadingLog` `"Java\nMess\n"` likhta hai aur `readLine()` har `'\n'` hata deta hai, isliye `back.get(0)` `"Java"` aur `back.size()` `2` aata hai. `FindTitle` mein `"Mess"` doosri line par match hokar turant `"yes"` return karta hai aur reader close ho jaata hai, jabki `"Lab"` `null` tak jaakar `"no"` return karta hai.
 
-Khud try karo. File `Java\nMess\n` hai. Mess ke liye `find` kya return karti hai? Lab ke liye?
+### Khud try karo
+
+File mein `"Java\nMess\n"` rakha hai. `find(note, "Mess")` kya return karega, aur `find(note, "Lab")` kya return karega?
 
 :::answer
-yes, phir no. equals Mess ko doosri line pe milata hai aur turant return karta hai. Lab koi line nahi, isliye loop khatam hota hai aur method no return karti hai. Gayab title exception nahi hai. Reader dono cases mein band hota hai kyunki try-with-resources block se bahar aate waqt close chalata hai.
+`"yes"`, phir `"no"`. `equals` doosri line par `"Mess"` se match hokar turant return karta hai. `"Lab"` kisi line se match nahi hota, isliye loop `null` par khatam hota hai aur method `"no"` return karta hai. Missing title exception nahi hai, aur dono cases mein try-with-resources reader ko close kar deta hai.
 :::
 
 ## Common mistakes
 
-- Write se pehle file padhna, aur missing path pe fail hona.
-- Newline bhoolna, isliye do titles ek line ban jaayein.
-- `readLine` ke aakhir wale null ko print karna.
-- Titles ko `==` se compare karna.
-- Jaldi return ke baad reader khula chhodna. try-with-resources hi close hai.
-- Absolute path jo ek machine pe ho aur temp directory mein na ho.
+- File likhne se pehle hi use padhne ki koshish karna, jisse `NoSuchFileException` aa jaata hai.
+- `StringBuilder` mein har title ke baad `'\n'` lagana bhoolna, jisse `"Java"` aur `"Mess"` milkar ek hi line `"JavaMess"` ban jaate hain aur size `1` ho jaata hai.
+- `line != null` par loop rokne ke bajay `readLine()` ka aakhri `null` list mein daalna ya print kar dena.
+- Titles ko `.equals()` ke bajay `==` se compare karna, jo text ke bajay memory reference check karta hai.
+- `BufferedReader` ko bina try-with-resources ke kholna, jisse early `"yes"` return par file handle khula reh jaata hai.
+- Relative `Path.of("books.txt")` ke bajay koi aisa absolute path likhna jo sirf aapke laptop par chalta ho.
 
 ## Summary
 
-- **Write.** Java aur Mess `books.txt` mein jaate hain, ek title ek line.
-- **Read.** Wapas pehli line Java hai. Size 2 hai.
-- **Order.** List file ke peeche chalti hai. File adds ke peeche chalti hai.
-- **Hit.** Mess yes return karta hai. `equals` compare hai.
-- **Miss.** Lab no return karta hai. Gayab title throw nahi hai.
+- `StringBuilder` `"Java"` aur `"Mess"` ko `'\n'` ke saath jodkar ek string banata hai jo `books.txt` mein likhi jaati hai.
+- Try-with-resources mein `BufferedReader` se padhne par newlines hat jaati hain aur index `0` par `"Java"` ke saath size `2` milta hai.
+- `ArrayList` use karne se titles ka wahi insertion aur file order bana rehta hai.
+- `line.equals(want)` se search karne par `"Mess"` turant `"yes"` deta hai aur reader bhi cleanly band hota hai.
+- `"Lab"` na milne par `"no"` return karna missing title ko normal lookup result ki tarah handle karta hai.
 
-Aage do threads ek counter share kar sakti hain. `start` `run` jaisi call nahi hai.
+Aage dekhenge ki do threads ek hi counter kaise share kar sakti hain—aur `start()` call karna `run()` call karne se bilkul alag kaise hai.
 
 ## Practice
 
-1. Titles Java aur Mess har ek ke baad newline ke saath likhe jaate hain aur list mein padhe jaate hain. `get(0)` kya hai? Size kya hai?
+1. Titles `"Java"` aur `"Mess"` har ek ke baad newline ke saath likhe jaate hain aur list mein wapas padhe jaate hain. `get(0)` kya hai? Size kya hai?
 
 :::answer
-Java, aur 2. Builder har title aur newline append karta hai. readLine newline hataata hai aur loop null pe rukta hai, isliye null element nahi hai. Order add ka order hai. File is run ki working directory mein rehti hai, jo temp directory hai.
+`"Java"`, aur `2`. Builder har title aur newline append karta hai. `readLine` newline hataata hai aur loop `null` par rukta hai, isliye koi `null` element nahi aata. Order bilkul add karne ke order jaisa rehta hai.
 :::
 
-2. File mein Java aur Mess hain. `find` Mess dhoondhti hai, phir Lab. Do results kya hain?
+2. File mein `"Java"` aur `"Mess"` hain. `find` pehle `"Mess"` aur phir `"Lab"` dhoondhta hai. Do results kya honge?
 
 :::answer
-yes, phir no. Mess doosri line se equal hai, isliye method yes return karti hai. Lab kisi line se equal nahi, isliye loop ke baad method no return karti hai. Reader dono paths pe band hota hai. Gayab title throw nahi karta. == do alag padhi strings ke liye galat compare hota.
+`"yes"`, phir `"no"`. `"Mess"` doosri line se equal hai, isliye method `"yes"` return karta hai. `"Lab"` kisi line se match nahi karta, isliye loop ke baad `"no"` return hota hai. Dono paths par reader close hota hai aur missing title throw nahi karta.
 :::
 
 ## Interview Q&A
 
 :::qa
-List rakhne ki jagah file kyun likhte ho?
+List ko memory mein rakhne ke bajay file mein kyun likhte hain?
 ---
-main return kare to list gayab hai. File woh log hai jise agli read khol sake. writeString characters store karta hai. newBufferedReader aur readLine unhe ek line ek baar wapas laate hain. Pehla recovered title Java hai aur ginti 2 hai, jo do adds se milti hai. Jo program sirf memory ki list print kare woh yeh nahi dikhata ki bytes ek round trip se bache. Yeh project woh round trip karta hai.
+`main` return hote hi RAM wali `ArrayList` gayab ho jaati hai. `books.txt` mein likhne se titles disk par save rehte hain taaki baad mein `newBufferedReader` aur `readLine` unhein wapas laa sakein—`"Java"` aur count `2` ke saath.
 :::
 
 :::qa
-find throw karne ki jagah no kyun return karti hai?
+`find` exception throw karne ke bajay `"no"` kyun return karta hai?
 ---
-Jo title log mein nahi woh normal jawab hai. Lab I/O failure nahi hai. Loop tab khatam hota hai jab readLine null return kare, aur method no return karti hai. Mess equals milte hi yes return karti hai. try-with-resources us return pe bhi reader band karta hai. Gayab title pe throw har caller ko us case ko catch karne pe majboor karta jo exceptional nahi. Optional chapter gayab value ka doosra tareeka hai. Yahan yes aur no kaafi hain.
+Log mein koi title na milna ek normal lookup result hai, koi I/O failure nahi. `readLine()` ke `null` aane par `"no"` return karne se caller ko har missing title par exception catch nahi karna padta.
 :::
 
 :::qa
-Body ke liye StringBuilder kyun?
+File body banane ke liye `StringBuilder` kyun use kiya?
 ---
-Har append ek buffer mein jodta hai. String pe title + newline ka loop har baar nayi string copy karta hai. Strings chapter us kaam ke liye builder pehle se pasand kar chuka hai. Khatam toString woh hai jo writeString ko milta hai, Mess ke baad newline bhi. Un newlines ke bina readLine ek line dekhta aur size 1 hota. Newlines format ka hissa hain, sajaawat nahi.
+Har `append` ek hi reusable buffer mein likhta hai, jabki loop mein `String` par `+` karne se har baar naya object banta hai. Saath hi har title ke baad `'\n'` zaroori hai—warna `readLine()` sab ko ek hi line samjhega aur size `1` aayega.
 :::
 
 :::qa
-Path relative kyun hai?
+Path ko relative kyun rakha gaya hai?
 ---
-Path.of("books.txt") working directory ke against resolve hota hai. Yahan har program apni temp directory mein chalta hai, isliye file wahan banti hai aur uske saath gayab ho jaati hai. Home folder ka absolute path build machine pe fail hota hai. Relative naam sample ko seedha bhi rakhte hain. Path woh naam hai jo aapne chuna. readString aur reader write ke baad wahi path use karte hain, isliye unhe woh bytes dikhte hain jo is program ne abhi store kiye.
+`Path.of("books.txt")` current working directory ke hisaab se resolve hota hai. Isse har run (chahe temporary test folder hi kyun na ho) mein file wahin banti aur padhi jaati hai, aur hardcoded home-folder paths par fail nahi hoti.
 :::
 
 :::qa
-find jaldi return kare to reader kaun band karta hai?
+Jab `find` beech mein hi early return kar deta hai tab reader kaun band karta hai?
 ---
-try-with-resources. Reader try header mein declare hai, isliye close tab chalta hai jab block se bahar niklo. Loop ke andar se yes return pe bhi close chalta hai. Sirf close call karne wala finally nahi chahiye. Exceptions chapter ne yahi form dikhaya. Yeh project use asli file pe karta hai. Band na hua reader handle pakde rehta hai. Jaldi hit close ko skip nahi kar sakti.
+Try-with-resources. Kyunki `reader` `try (...)` header mein declare hota hai, block se bahar nikalte waqt Java apne aap `close()` chala deta hai—chahe loop ke andar se `"yes"` return hi kyun na hua ho.
 :::

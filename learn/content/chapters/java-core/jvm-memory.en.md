@@ -9,30 +9,35 @@ template: concept
 
 ## Why it matters
 
-Understanding where variables live prevents memory leaks and `OutOfMemoryError` in production services. Mixing up `final`, `finally`, and `finalize` is also one of the most common Java interview traps.
+When a production Java service crashes with `StackOverflowError` or `OutOfMemoryError`, you cannot fix it by guessing—you have to know which region of JVM memory ran out and why. On top of that, `final`, `finally`, and `finalize` look like siblings by name, yet they belong to three completely different parts of Java.
 
-Where you'll see this in a real job: diagnosing heap exhaustion from retained caches, ensuring database connections or locks always close in `finally` / `try-with-resources`, and avoiding deprecated `finalize()` hooks.
+Once you picture how a method's stack frame points across to objects on the heap—and how the Garbage Collector decides what is still alive—both memory errors and that classic interview trio become crystal clear.
 
 ## Definition
 
-The JVM splits runtime data between the **stack** (per-thread method frames) and the **heap** (shared object storage):
-- **Stack:** Stores local primitives and object references for the active method call; popped automatically when the method returns.
-- **Heap:** Stores objects created with `new`; reclaimed by **Garbage Collection (GC)** once unreachable from any **GC root** (stack frames, static fields).
-- **`final`:** Restricts reassignment (variable), overriding (method), or subclassing (class).
-- **`finally`:** A block after `try` that always runs on exit.
-- **`finalize`:** A deprecated `Object` hook—never use it for resource cleanup.
+The JVM divides runtime memory between the **stack** (one per thread, holding method call frames) and the **heap** (shared across all threads, holding objects):
+- The stack stores local primitives and object references for the currently running method; when the method returns, its frame pops immediately.
+- The heap stores every object created with `new`; **Garbage Collection (GC)** reclaims objects once no **GC root** (such as an active stack frame or static field) can reach them.
+- `final` locks a variable against reassignment (or prevents method overriding and class inheritance).
+- `finally` is a cleanup block attached to `try` that executes whenever control leaves the `try` block.
+- `finalize` is a deprecated `Object` method that should never be used for cleanup—use `try-with-resources` or `finally` instead.
 
 ## How it works
 
-### 1. Stack vs Heap
+### Tracing the stack frame, the heap, and GC roots
+
+Picture calling `main` with two lines:
 
 ```text
-int local = 3;         // stored directly in main's stack frame
-Box box = new Box(3);  // "box" reference is on the stack; Box object is on the heap
+int local = 3;         // value 3 sits directly inside main's stack frame
+Box box = new Box(3);  // "box" reference sits on the stack; Box(3) object sits on the heap
 ```
 
-- **GC Roots:** The garbage collector traces live objects starting from active stack references and static fields. Unreachable heap objects become eligible for GC—never rely on `System.gc()`, as it is only a hint.
-- **Errors:** Unbounded recursion fills the call stack (`StackOverflowError`), while retaining too many live objects fills the heap (`OutOfMemoryError`).
+Here is what happens in memory. The JVM pushes a stack frame for `main`. Inside that frame, `local` holds the raw number `3`. When `new Box(3)` runs, the JVM carves out space for the `Box` object on the shared **heap**, stores `n = 3` inside it, and puts only the memory address (reference) into `box` on `main`'s stack frame.
+
+The Garbage Collector starts from **GC roots**—active stack variables, static fields, and running threads—and follows every reference into the heap. Anything it can reach stays alive. The moment `box` goes out of scope (or `main` returns and its stack frame pops), `Box(3)` has no incoming arrow from any GC root, so GC is free to reclaim it. Notice why `System.gc()` is discouraged in production: it is merely a polite hint to the JVM, not a command, and can trigger heavy stop-the-world pauses.
+
+That split also explains the two famous errors: infinite recursion keeps pushing stack frames until the thread's stack overflows (`StackOverflowError`), whereas holding onto too many reachable objects (like an unbounded cache) fills the heap until GC cannot free enough room (`OutOfMemoryError`).
 
 :::diagram
 title: Stack frame pointing to Heap object
@@ -40,16 +45,16 @@ caption: Local primitives and the reference variable live in the thread's stack 
 lane: Stack (main) -> int local = 3 | ref box -> | Heap -> Box(3) | GC when unreachable
 :::
 
-### 2. `final`, `finally`, `finalize`
+### Untangling `final`, `finally`, and `finalize`
+
+These three keywords only share their first five letters—their jobs have nothing to do with one another. `final` is a compile-time restriction: `final int pass = 40;` means `pass` can only be assigned once. `finally` is a runtime control-flow guarantee: after `try`, the `finally` block runs whether `try` succeeded, threw an exception, or returned early (just never put a `return` inside `finally`, because it silently swallows exceptions from `try`). And `finalize()` was an old `Object` hook that GC *might* run before collecting an object—it is deprecated because there is no guarantee *when* or *if* it will ever run.
 
 | | `final` | `finally` | `finalize` |
 | --- | --- | --- | --- |
 | What it is | Single-assignment / non-overridable modifier | Cleanup block after `try` | Deprecated `Object` GC hook |
 | Syntax | `final int pass = 40;` | `try { } finally { }` | Do not use |
-| When to use | Constants, immutable references | Guaranteed cleanup (or use `try-with-resources`) | Never in new code |
-| Common pitfall | Confusing with `finally` | Returning from `finally` (swallows exceptions) | Using it to close files/sockets |
-
-Which one should you pick? Use `final` for values that shouldn't change, `finally` (or `try-with-resources`) for guaranteed cleanup, and leave `finalize` completely unused.
+| When to use | Constants, immutable references | Guaranteed cleanup (or `try-with-resources`) | Never in new code |
+| Common pitfall | Confusing with `finally` | Returning from `finally` (swallows exceptions) | Using it to close files or sockets |
 
 ## Example
 
@@ -115,18 +120,18 @@ With `final int pass = 40`, what is printed, and what happens if the next line t
 
 ## Common mistakes
 
-- **Thinking objects live on the stack:** The stack frame only holds the reference; `new Box(3)` allocates on the heap.
-- **Calling `System.gc()` in production:** It is only a hint to the JVM and can trigger expensive stop-the-world pauses.
-- **Returning from `finally`:** A `return` inside `finally` silently overwrites exceptions or return values from `try`.
-- **Closing resources in `finalize()`:** `finalize()` is deprecated and non-deterministic; always use `try-with-resources`.
+- Assuming `Box box = new Box(3)` puts the `Box` object on the stack—only the reference variable `box` lives in the stack frame, while the object itself is on the heap.
+- Calling `System.gc()` in application code expecting immediate cleanup, which only hints the JVM and can cause costly stop-the-world pauses.
+- Writing a `return` statement inside `finally`, which silently overrides exceptions or return values coming out of `try`.
+- Overriding `finalize()` to close files or database connections—it is deprecated and non-deterministic, so always use `try-with-resources`.
 
 ## Summary
 
-- Local primitives (`int local = 3`) live on the thread's stack frame and disappear when the method returns.
-- Objects (`new Box(3)`) live on the heap and are reclaimed by GC once unreachable from GC roots.
+- Local primitives (`int local = 3`) live directly in the thread's stack frame and vanish when the method returns.
+- Objects (`new Box(3)`) live on the shared heap and become eligible for GC once unreachable from any GC root.
 - `final` prevents reassigning a variable (`pass = 40`) at compile time.
-- `finally` always executes when exiting `try`, even without a `catch` block.
-- `finalize` is deprecated and must never be used to close files or release resources.
+- `finally` always runs when leaving `try`, even when no `catch` block is present.
+- `finalize` is deprecated and must never be used for resource cleanup.
 
 Next, `var` explains local variable type inference introduced in Java 10.
 

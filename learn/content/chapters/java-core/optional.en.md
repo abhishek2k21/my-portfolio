@@ -9,33 +9,36 @@ template: concept
 
 ## Why it matters
 
-Returning `null` for a missing record lets callers forget a null check and crash with a `NullPointerException` far downstream. `Optional` forces callers to handle the missing case explicitly at the call site.
+When a lookup method returns `null` for a missing record, nothing in the method signature warns the caller. Everything compiles cleanly, and then three methods downstream your app crashes with a `NullPointerException`.
 
-Where you'll see this in a real job: repository `findById(...)` methods, config lookups, or stream terminal calls like `findFirst()`.
+`Optional` puts that possibility right in the return type. Instead of quietly handing back `null`, a method returns an `Optional<T>` box that may hold a value or be empty, forcing the caller to decide what happens in the missing case.
 
 ## Definition
 
-An **`Optional<T>`** is a container holding either a single non-null value or nothing (`Optional.empty()`).
-- `Optional.of(val)` wraps a non-null value and throws `NullPointerException` immediately if `val` is `null`.
-- `Optional.ofNullable(val)` wraps `val`, or returns `Optional.empty()` if `val` is `null`.
-- Unwrap safely with `orElse(...)`, `orElseGet(...)`, or `orElseThrow(...)`.
+An **`Optional<T>`** is an immutable container holding either one non-null value or nothing (`Optional.empty()`).
+
+You create one in two ways depending on whether `null` is possible:
+- `Optional.of(val)` wraps a value that must never be `null`—if `val` is `null`, it fails immediately with `NullPointerException`.
+- `Optional.ofNullable(val)` wraps `val` if non-null, or returns `Optional.empty()` when `val` is `null`.
+
+Once you have an `Optional`, you unwrap it safely with `orElse(...)`, `orElseGet(...)`, or `orElseThrow(...)`.
 
 ## How it works
 
-### 1. `orElse` vs. `orElseGet`
+### Tracing `orElse` vs. `orElseGet`
 
-`orElse(defaultVal)` evaluates `defaultVal` **eagerly**—even when the `Optional` already holds a value. That is fine for a constant like `"guest"`, but wasteful for a database call or object allocation.
-
-`orElseGet(supplier)` is **lazy**—the `Supplier` lambda runs only when the `Optional` is empty:
+This is the single most common `Optional` trap in production code. Look at these two lines when `opt` already contains `"Meera"`:
 
 ```text
 String name = opt.orElse("guest");                // fine for cheap constants
 String user = opt.orElseGet(() -> loadDefault()); // lazy: skips loadDefault() if present
 ```
 
-Never call `.get()` blindly on an `Optional`—it throws `NoSuchElementException` when empty.
+Because `orElse(...)` is a normal Java method call, its argument is evaluated **before** `orElse` even checks whether the `Optional` is full or empty. If you write `opt.orElse(loadDefault())`, Java calls `loadDefault()` every single time—even when `"Meera"` is right there inside `opt`.
 
-### 2. Design Rules
+`orElseGet(supplier)` fixes this because it accepts a `Supplier` lambda. Java only invokes `supplier.get()` if `opt` is actually empty; when `"Meera"` is present, `loadDefault()` never runs at all. And never call raw `.get()` without checking first—if the `Optional` is empty, `.get()` throws `NoSuchElementException`, which puts you right back in the same crash-prone world as `null`.
+
+### Unwrapping options and design rules
 
 | | orElse | orElseGet | get |
 | --- | --- | --- | --- |
@@ -44,7 +47,7 @@ Never call `.get()` blindly on an `Optional`—it throws `NoSuchElementException
 | When to use | Cheap constants | DB/API calls, object creation | Avoid in new code |
 | Common pitfall | Passing expensive calls to `orElse` | Wrapping constants unnecessarily | Throwing `NoSuchElementException` |
 
-Use `Optional` strictly as a **method return type**, never as a class field or method parameter (a `null` `Optional` defeats the purpose).
+Keep `Optional` strictly as a **method return type** (such as repository `findById(...)` or `stream.findFirst()`). Do not use it for class fields or method parameters—if a caller can pass `null` for an `Optional` parameter itself, you end up with two ways to represent "missing" plus extra wrapper overhead.
 
 ## Example
 
@@ -102,10 +105,10 @@ Compare `Optional.empty().orElse("guest")` and `Optional.of("Meera").orElse("gue
 
 ## Common mistakes
 
-- **Calling `get()` without checking:** Throws `NoSuchElementException` on an empty `Optional`; prefer `orElse`, `orElseGet`, or `orElseThrow`.
-- **Passing expensive work to `orElse(...)`:** The argument is evaluated even when a value is present; use `orElseGet(...)`.
-- **Using `Optional` in fields or parameters:** Allows a `null` `Optional` reference and adds unnecessary wrapper overhead.
-- **Calling `Optional.of(null)`:** Throws `NullPointerException` immediately; use `Optional.ofNullable(...)` for legacy nullable values.
+- Calling `.get()` blindly on an `Optional`; when it is empty, `.get()` throws `NoSuchElementException`, so use `orElse`, `orElseGet`, or `orElseThrow` instead.
+- Passing a database query or object creation into `orElse(...)`, which evaluates eagerly even when a value is already present—switch to `orElseGet(...)` for anything non-trivial.
+- Using `Optional` as a class field or method parameter, which invites `null` `Optional` references and unnecessary wrapper allocations.
+- Calling `Optional.of(val)` when `val` might be `null`; `of(...)` throws `NullPointerException` immediately, whereas `Optional.ofNullable(val)` converts `null` into `Optional.empty()`.
 
 ## Summary
 

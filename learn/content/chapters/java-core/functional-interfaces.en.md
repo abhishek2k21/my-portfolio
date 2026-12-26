@@ -9,30 +9,39 @@ template: concept
 
 ## Why it matters
 
-Creating a custom interface for every lambda clutters your codebase when almost every callback fits one of four shapes: test a condition, transform a value, perform an action, or supply a value. `java.util.function` provides standard interfaces that streams, `Optional`, and collection APIs already expect.
+Before Java 8, if you wanted to pass a small piece of behaviour—like "check if marks are at least 40" or "print a user's name"—you had to invent your own interface (`Checker`, `Transformer`, `Printer`) every single time. Across a real codebase, you would end up with dozens of identical one-method interfaces that cannot talk to each other.
 
-Where you'll see this in a real job: passing `Predicate` filters to query builders, `Function` mappers to DTO converters, or `Supplier` lazy fallbacks to caches and `Optional.orElseGet`.
+Instead of letting every developer reinvent the wheel, Java ships four standard shapes in `java.util.function` that cover almost every callback you will ever write, and APIs like Streams and `Optional` are built directly on top of them.
 
 ## Definition
 
-A **functional interface** has exactly **one abstract method** (any number of `default` or `static` methods is allowed).
-- **`Predicate<T>`** — `boolean test(T t)` (checks a condition).
-- **`Function<T, R>`** — `R apply(T t)` (transforms `T` into `R`).
-- **`Consumer<T>`** — `void accept(T t)` (performs a side effect, returns nothing).
-- **`Supplier<T>`** — `T get()` (takes no input, produces a `T` lazily).
+A **functional interface** is an interface with **exactly one abstract method**. It can have as many `default` or `static` helper methods as it wants—as long as there is only one abstract method for a lambda to implement, the compiler is happy.
+
+In `java.util.function`, the four workhorses are:
+- `Predicate<T>` checks a condition and returns a `boolean` through `test(T t)`.
+- `Function<T, R>` takes a `T` and transforms it into an `R` through `apply(T t)`.
+- `Consumer<T>` takes a `T`, performs a side effect like printing or saving, and returns nothing (`void`) through `accept(T t)`.
+- `Supplier<T>` takes zero arguments and produces a `T` on demand through `get()`.
 
 ## How it works
 
-### 1. The Big Four in `java.util.function`
+### Tracing the four shapes on the whiteboard
 
-Because each interface has a single abstract method, a lambda binds directly to it. Even if an interface adds `default` helpers like `Predicate.and(...)` or `Function.andThen(...)`, it remains a valid functional interface.
+Whenever you write a lambda, pause and ask one question: *what goes in, and what comes out?* That single question tells you which of the four interfaces the lambda binds to.
+
+- Nothing in, value out (`() -> "guest"`) maps to `Supplier<T>`.
+- Value in, nothing out (`text -> System.out.println(text)`) maps to `Consumer<T>`.
+- Value in, `boolean` out (`marks -> marks >= 40`) maps to `Predicate<T>`.
+- Value in, transformed value out (`text -> text.length()`) maps to `Function<T, R>`.
+
+Because each interface has just one abstract method, the compiler knows which method your lambda is implementing. Even when `Predicate` includes `default` methods like `and(...)`, `or(...)`, or `negate()`, those already have bodies—so `test(T t)` remains the single abstract method, and lambdas still bind cleanly:
 
 ```text
 Predicate<Integer> pass = marks -> marks >= 40;
 boolean ok = pass.and(m -> m < 100).test(86); // true
 ```
 
-### 2. Choosing the Right Shape
+### Comparing the four standard interfaces
 
 | | Predicate | Function | Consumer | Supplier |
 | --- | --- | --- | --- | --- |
@@ -41,7 +50,7 @@ boolean ok = pass.and(m -> m < 100).test(86); // true
 | When to use | Filtering / validation | Mapping / conversion | Logging / saving | Lazy defaults / factories |
 | Common pitfall | Calling `apply` instead of `test` | Returning `void` | Expecting a return value | Eagerly computing fallback |
 
-Which one should you pick? Match the data flow: boolean check -> `Predicate`, input-to-output -> `Function`, side effect only -> `Consumer`, deferred creation -> `Supplier`. Keep custom domain interfaces (like `Greeting`) only when a domain method name clarifies call sites.
+Keep custom `@FunctionalInterface` types (like a domain-specific `DiscountRule`) only when a domain-specific method name makes the call site genuinely clearer to read. For everything else, stick to the four standard interfaces so your code plugs straight into Streams and `Optional`.
 
 ## Example
 
@@ -110,15 +119,15 @@ false
 
 ## Common mistakes
 
-- **Mixing up method names:** `Predicate` uses `test`, `Function` uses `apply`, `Consumer` uses `accept`, and `Supplier` uses `get`.
-- **Giving `Supplier` a parameter:** `get()` takes zero arguments, so its lambda must start with `()`.
-- **Using `Consumer` when you need a result:** `accept` returns `void`; use `Function` if you need a transformed value.
-- **Adding a second abstract method:** Breaks lambda compatibility (`@FunctionalInterface` catches this at compile time).
+- Calling `apply` on a `Predicate` or `test` on a `Function`—remember `Predicate` uses `test`, `Function` uses `apply`, `Consumer` uses `accept`, and `Supplier` uses `get`.
+- Giving a `Supplier` lambda a parameter; `get()` takes zero arguments, so the lambda must start with `()`.
+- Reaching for `Consumer` when you actually need a transformed value back—`accept` returns `void`, so use `Function` whenever the caller expects a result.
+- Adding a second abstract method to an interface that lambdas already target; `@FunctionalInterface` asks the compiler to catch that mistake immediately.
 
 ## Summary
 
-- A functional interface has exactly one abstract method (`default` and `static` methods don't break it).
-- `Predicate<T>.test(T)` returns `boolean` for filtering and validation.
+- A functional interface has exactly one abstract method (`default` and `static` methods do not break it).
+- `Predicate<T>.test(T)` returns a `boolean` for filtering and validation.
 - `Function<T, R>.apply(T)` converts an input `T` to an output `R`.
 - `Consumer<T>.accept(T)` performs a side effect and returns `void`.
 - `Supplier<T>.get()` takes no arguments and lazily produces a value on demand.
