@@ -148,8 +148,6 @@ The fees stay 40, 50, and 40, and the unique sorted names are Aman, Meera, Rahul
 - `Collections.sort(unique)` orders the receipt alphabetically before the loop sums `fee.get(name)` into `total`.
 - The final total is `130` (`40 + 50 + 40`), proving a duplicate swipe does not trigger a second charge.
 
-Next, a type can write its own sort order. That is `Comparable` and `Comparator`. This register sorted strings, which already know their order.
-
 ## Practice
 
 1. The swipes are Rahul, Meera, Rahul, Aman. What are the two sizes, and why is the total 130 instead of 170?
@@ -195,3 +193,9 @@ Where do the chapters show up in this file?
 ---
 ArrayList holds the log and the unique names. HashSet.add says the swipe is new. HashMap holds the fee. Collections.sort orders the receipt. The for-each walks are the iterator you have already used, written as for (String name : unique). An iterator is the object that walks a list one element at a time. No file, no thread, and no custom compareTo. Strings sort themselves. The total 130 is the check that the second Rahul was not billed.
 :::
+
+### Interview me ye bolo:
+
+- "`HashSet.add(item)` returns `true` only the first time an element is seen, letting you deduplicate a list in one `O(n)` pass."
+- "Use `map.getOrDefault(key, 0)` when summing fees so missing keys fall back cleanly instead of throwing `NullPointerException` on unboxing."
+- "Sort the deduplicated list before printing receipts so output order is deterministic."

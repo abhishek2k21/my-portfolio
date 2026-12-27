@@ -21,6 +21,8 @@ Har method ka ek **signature** hota hai, jo uske naam aur order mein parameter t
 
 ## How it works
 
+> Note: Is chapter ke examples mein `static` (ch18) aur overloading vs overriding/inheritance (ch20) ka naam aata hai—ye ch18 aur ch20 me detail me hai, abhi sirf naam yaad rakho.
+
 ### Method signature aur compile-time overloading
 
 Java aapko ek hi class mein same naam ke kai methods banane deta hai, bas unki parameter list alag honi chahiye (count, type, ya order mein). Jaise `fee(int tuition)` aur `fee(int tuition, int bus)` **overloaded** hain. Compile time par hi Java arguments dekh kar decide kar leta hai ki kaun sa method call hoga.
@@ -185,8 +187,6 @@ Har call ko trace karo: `bump(marks)` ne apni local copy ko `45` kiya, jisse `ma
 - Java strictly pass-by-value hai: primitives mein value copy hoti hai, aur objects mein reference ki copy jaati hai.
 - Passed object ka content mutate karne (`scores[0]`, `name.append`) par caller ko badlav dikhta hai, lekin parameter variable reassign karne se caller par koi asar nahi padta.
 
-Aage hum **Classes and Objects** mein chalenge, jahan fields aur instance methods ko ek reusable blueprint mein bundle kiya jaata hai.
-
 ## Practice
 
 1. `main` mein `int marks = 40;` hai, aur `bump(marks)` apne parameter mein `5` jodta hai. `main` `marks` ke liye kya print karega, aur aap `marks` ko asli mein kaise update karoge?
@@ -220,3 +220,9 @@ Method ko kab value return karni chahiye aur kab void hona chahiye?
 ---
 Jab caller ko result store, test, ya aage pass karna ho tab value return karo. `void` tab use karo jab method sirf koi action kare (jaise print karna ya passed object ko mutate karna) aur kuch return na karna ho.
 :::
+
+### Interview me ye bolo:
+
+- "Java hamesha pass-by-value hota hai: primitives ki value copy hoti hai aur objects ke case mein reference ki copy pass hoti hai."
+- "Method ke andar parameter ko naya object assign karne se caller ka variable nahi badalta, par usi object ke andar kiya gaya mutation caller ko dikhta hai."
+- "Method overloading compile time par parameter list se decide hoti hai; sirf return type badal kar overload nahi kar sakte."

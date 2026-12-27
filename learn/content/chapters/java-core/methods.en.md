@@ -21,6 +21,8 @@ Every method has a **signature**, made up of its name and its parameter types in
 
 ## How it works
 
+> Note: Examples in this chapter use `static` (covered in detail in ch18) and mention overriding/inheritance (covered in detail in ch20)—just recognize the names for now.
+
 ### Method signatures and compile-time overloading
 
 Java lets you define multiple methods with the exact same name in the same class, as long as their parameter lists differ in count, type, or order. For example, `fee(int tuition)` and `fee(int tuition, int bus)` are **overloaded**. At compile time, Java looks at the arguments you pass at the call site and binds the call to the matching method.
@@ -185,8 +187,6 @@ What do `share(100, 4)` and `leftOver(100, 4)` return?
 - Java is strictly pass-by-value: primitive arguments copy the value, while object arguments copy the reference.
 - Mutating a passed object's contents (`scores[0]`, `name.append`) is visible to the caller, whereas reassigning the parameter variable itself never affects the caller.
 
-Next, we step into **Classes and Objects**, where we bundle fields and instance methods together into reusable blueprints.
-
 ## Practice
 
 1. You have `int marks = 40;` in `main`, and `bump(marks)` adds `5` to its parameter. What does `main` print for `marks`, and how would you actually update `marks`?
@@ -220,3 +220,9 @@ When should a method return a value versus be void?
 ---
 Return a value whenever the caller needs to store, test, or pass along a computed result. Use `void` when the method only performs an action (such as printing output or mutating a passed object) and has no result to hand back.
 :::
+
+### Interview me ye bolo:
+
+- "Java is strictly pass-by-value: for primitives it copies the value, and for objects it copies the reference value."
+- "Reassigning a parameter inside a method never changes the caller's variable, though mutating the pointed-to object is visible to the caller."
+- "Method overloading resolves at compile time from the method name and parameter types—return type alone cannot overload a method."

@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Suppose you copy `HelloCampus.java` onto a server that already has Java installed, type `java HelloCampus`, and it blows up. Why? Because the **JVM never reads `.java` source files**—it only understands compiled `.class` bytecode.
+Suppose you copy `HelloCampus.java` onto a production server with a runtime-only image, type `java HelloCampus`, and it blows up. Why? Because no `HelloCampus.class` exists there, and the **JVM engine executes `.class` bytecode, not raw `.java` source files**.
 
 That single distinction explains how real teams ship Java: CI/CD build pipelines use the **JDK** to compile your code, while production containers ship only a lightweight **runtime** to execute the compiled `.class` or `.jar` artifact.
 
@@ -49,7 +49,7 @@ At compile time, `javac` turns `.java` into `.class` bytecode. At runtime, insid
 | Memory/Size | Largest; includes compiler | Smaller; no compiler | Uses heap and stack at runtime |
 | Common pitfall | Multiple JDKs breaking `PATH` | Expecting `javac` in a runtime image | Calling the JVM "the language" |
 
-In practice, keep **JDK 21** on your laptop and CI runners because you need `javac` to build, and ship a **runtime-only** image to production servers so you aren't carrying compiler tools you don't need.
+In practice, keep **JDK 21** on your laptop and CI runners because you need `javac` to build, and ship a **runtime-only** image to production servers so you aren't carrying compiler tools you don't need. (One handy shortcut on a JDK: since **Java 11**, `java HelloCampus.java` is legal for a single-file program—the launcher compiles the `.java` file into bytecode in memory without writing `.class` to disk and passes that bytecode to the JVM.)
 
 ## Example
 
@@ -72,7 +72,7 @@ Source compiled
 JVM is running this class
 ```
 
-If you delete `RunNote.class`, `java RunNote` immediately fails—even though `RunNote.java` is still sitting right there in the folder.
+If you delete `RunNote.class`, `java RunNote` immediately fails—even though `RunNote.java` is still sitting right there in the folder (running uncompiled source directly requires the Java 11+ single-file form `java RunNote.java` on a JDK).
 
 Next, print the three pipeline stages in order to cement the mental model.
 
@@ -108,7 +108,7 @@ Yes—`java RunNote` still runs as long as `RunNote.class` is present, because t
 ## Common mistakes
 
 - Calling `javac` the JVM—`javac` is the compiler that writes `.class`, while `java` is the launcher that starts the JVM.
-- Copying `.java` source files to a runtime-only server without compiling them first.
+- Shipping uncompiled `.java` files to a runtime-only server and running `java ClassName` without building `.class` / `.jar` artifacts first (note that on a JDK, `java FileName.java` is valid since Java 11 for launching a single-file source program in memory).
 - Running `java RunNote.class` instead of `java RunNote`—pass the class name, never the `.class` extension.
 - Claiming "Java is only interpreted" or "the CPU runs `.java`." `javac` compiles to bytecode first, and then the JVM (interpreter + JIT) executes it on the CPU.
 
@@ -119,8 +119,6 @@ Yes—`java RunNote` still runs as long as `RunNote.class` is present, because t
 - The **JRE** bundles the JVM plus standard class libraries needed to run compiled programs.
 - The **JDK** includes the runtime plus developer tools like `javac` for building code.
 - The same `.class` bytecode runs on any OS with a compatible JVM.
-
-Next, you'll open up a `.java` file and see *why* every piece of `public static void main(String[] args)` is written the way it is.
 
 ## Practice
 
@@ -155,3 +153,9 @@ If javac fails, did the JVM crash?
 ---
 No. `javac` stopped during compilation due to a syntax or type error, so no `.class` file was produced and the JVM never started.
 :::
+
+### Interview me ye bolo:
+
+- "The JVM executes bytecode and manages memory, the JRE adds the standard class libraries, and the JDK adds developer tools like `javac`."
+- "Bytecode is portable across operating systems, whereas the JVM binary itself is OS-specific."
+- "Modern JVMs interpret bytecode first and use the JIT compiler to compile hot methods into native machine code."

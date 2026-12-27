@@ -29,7 +29,7 @@ Dekho `javac` tab kya karta hai jab aap `Greeting greet = name -> "Hello, " + na
 2. **Types infer karna:** Kyunki `hello` ek `String` leta hai aur `String` return karta hai, `javac` khud samajh jaata hai ki `name` `String` hai aur `"Hello, " + name` `String` return kar raha hai.
 3. **Expression vs block body:** Ek single expression ke liye `{}` aur `return` mat likho (`name -> "Hello, " + name`). Agar aapne braces `{ ... }` lagaye, to non-`void` method mein explicit `return` likhna zaroori hai:
 
-```text
+```java
 Greeting greet = name -> "Hello, " + name;   // expression body (bina braces ya return)
 Charge charge  = (extra) -> {                // block body (braces + explicit return)
     return fee + extra;
@@ -134,8 +134,6 @@ Yeh `50` print karega. `fee = 0;` karne se compile error aayega kyunki captured 
 - Compiler target interface se parameter aur return types apne aap infer kar leta hai.
 - Inline behavior ke liye lambdas ko chhota rakhein aur complex logic named methods mein le jaayein.
 
-Aage `Functional Interfaces` Java ke built-in `Predicate`, `Function`, `Consumer`, aur `Supplier` types dikhayega taaki aapko har baar custom interfaces na likhne padein.
-
 ## Practice
 
 1. `Greeting greet = name -> "Hello, " + name;` ke saath `greet.hello("Meera")` kya print karega?
@@ -175,3 +173,9 @@ Lambda likhne se kab bachna chahiye?
 ---
 Jab target interface mein ek se zyada abstract methods hon, jab aapko mutable instance state chahiye ho, ya jab logic itni complex ho ki ek named method padhne, debug karne aur unit-test karne mein zyada saaf rahe.
 :::
+
+### Interview me ye bolo:
+
+- "Lambda sirf `@FunctionalInterface` (ek single abstract method wale interface) ko implement karta hai aur seedha method argument mein pass ho sakta hai."
+- "Anonymous class ke ulat, lambda ke andar `this` lambda ko nahi balki bahar wali enclosing class ke instance ko point karta hai."
+- "Lambda sirf unhi local variables ko capture kar sakta hai jo `final` ya effectively final hon."

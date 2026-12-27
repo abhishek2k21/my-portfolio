@@ -147,8 +147,6 @@ File mein `"Java\nMess\n"` rakha hai. `find(note, "Mess")` kya return karega, au
 - `line.equals(want)` se search karne par `"Mess"` turant `"yes"` deta hai aur reader bhi cleanly band hota hai.
 - `"Lab"` na milne par `"no"` return karna missing title ko normal lookup result ki tarah handle karta hai.
 
-Aage dekhenge ki do threads ek hi counter kaise share kar sakti hain—aur `start()` call karna `run()` call karne se bilkul alag kaise hai.
-
 ## Practice
 
 1. Titles `"Java"` aur `"Mess"` har ek ke baad newline ke saath likhe jaate hain aur list mein wapas padhe jaate hain. `get(0)` kya hai? Size kya hai?
@@ -194,3 +192,9 @@ Jab `find` beech mein hi early return kar deta hai tab reader kaun band karta ha
 ---
 Try-with-resources. Kyunki `reader` `try (...)` header mein declare hota hai, block se bahar nikalte waqt Java apne aap `close()` chala deta hai—chahe loop ke andar se `"yes"` return hi kyun na hua ho.
 :::
+
+### Interview me ye bolo:
+
+- "File read/write logic aur list search logic ko alag rakhne se code saaf aur easily testable rehta hai."
+- "File se lines padhte waqt `.strip()` aur blank-line check lagane se trailing spaces search ko kharab nahi karte."
+- "Tests aur demos mein temporary files use karke cleanup karna runs ko repeatable banata hai."

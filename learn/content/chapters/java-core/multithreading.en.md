@@ -2,8 +2,8 @@
 title: Multithreading
 slug: multithreading
 section: java-core
-description: start runs work on a new thread while run stays on the caller; synchronized protects shared state updates.
-tags: [thread, runnable, synchronized]
+description: start runs work on a new thread while run stays on the caller; synchronized protects compound updates and volatile guarantees visibility.
+tags: [thread, runnable, synchronized, volatile]
 template: concept
 ---
 
@@ -19,6 +19,7 @@ A `Thread` is an independent path of execution with its own call stack, while `R
 - Calling `worker.start()` asks the JVM to spin up a new thread and invoke `run()` there; calling `worker.run()` executes it synchronously on the caller's thread.
 - Calling `worker.join()` pauses the current thread until `worker` finishes.
 - Marking a method `synchronized` acquires the object's intrinsic lock (monitor) so only one thread can execute it at a time.
+- Marking a field `volatile` ensures every thread reads the latest written value from memory and establishes a *happens-before* visibility guarantee, without locking.
 
 ## How it works
 
@@ -26,7 +27,7 @@ A `Thread` is an independent path of execution with its own call stack, while `R
 
 When you write `new Thread(task)`, Java only allocates a `Thread` object on the heap—no new execution thread exists yet. Everything depends on which method you call next:
 
-```text
+```java
 worker.run();   // normal method call on the caller thread (e.g. "main")
 worker.start(); // asks the JVM/OS for a new thread (e.g. "Thread-0") to run()
 worker.join();  // caller pauses here until worker finishes
@@ -48,16 +49,26 @@ caption: Only one thread can hold the object's intrinsic lock at a time; Thread-
 lane: Thread-0 | acquires lock (this) | read 0 -> write 1 | releases lock -> Thread-1 enters
 :::
 
+### Visibility, `volatile`, and happens-before
+
+Mutual exclusion is only half of thread safety—the other half is **memory visibility**. Modern CPUs keep values in per-core caches and registers, and the JIT compiler can hoist repeated reads out of a loop. If Thread A writes `ready = true` to a plain non-`volatile` `boolean`, Thread B spinning on `while (!ready)` might read a stale `false` from its core cache forever and never notice the change.
+
+Marking the field `private static volatile boolean ready` fixes visibility:
+- Every write to a `volatile` field flushes out so other cores see it immediately, and every read fetches fresh state instead of reusing a stale register value.
+- In the Java Memory Model, a `volatile` write establishes a **happens-before** edge to any subsequent `volatile` read of that field that observes the write. Any plain fields written *before* `ready = true` (like `payload = 42`) are guaranteed visible to the thread that reads `ready == true`.
+
+However, `volatile` **does not make `count++` atomic**. Because `count++` is still a three-step read-modify-write, two threads can both read the latest `volatile` value `0`, both compute `1`, and both write `1`. Use `volatile` for one-writer status flags (`ready`, `shutdownRequested`); use `synchronized` (or `AtomicInteger`) for compound updates.
+
 ### `Runnable` vs `Callable`
 
 `Runnable.run()` returns `void` and cannot throw checked exceptions—it's for fire-and-forget work. `Callable<V>.call()` returns a typed value `V` and can declare `throws Exception`. Note that calling `task.call()` directly still runs on the caller's thread (`main`); to run a `Callable` in the background and collect its result later, you submit it to an `ExecutorService` (covered in the next chapter).
 
-| | `Runnable` | `Callable<V>` | `synchronized` |
-| --- | --- | --- | --- |
-| What it is | Task with no return value | Task returning a value | Mutual-exclusion lock on an object |
-| Signature | `void run()` | `V call() throws Exception` | `synchronized void enter()` |
-| Typical use | Background work, logging | Computing a result asynchronously | Protecting shared mutable state |
-| Common pitfall | Calling `run()` instead of `start()` | Expecting `call()` to spawn a thread | Forgetting the lock and losing updates |
+| | `Runnable` | `Callable<V>` | `synchronized` | `volatile` |
+| --- | --- | --- | --- | --- |
+| What it is | Task with no return value | Task returning a value | Mutual-exclusion lock + visibility | Visibility + *happens-before* (no lock) |
+| Signature | `void run()` | `V call() throws Exception` | `synchronized void enter()` | `private volatile boolean ready` |
+| Typical use | Background work, logging | Computing a result asynchronously | Compound updates (`count++`) | Status flags read across threads |
+| Common pitfall | Calling `run()` instead of `start()` | Expecting `call()` to spawn a thread | Synchronizing on different instances | Assuming `volatile` makes `count++` atomic |
 
 ## Example
 
@@ -146,6 +157,41 @@ public class CallNow {
 main
 ```
 
+And here, a `volatile boolean` flag hands off `payload = 42` safely from `writer` to `reader` via *happens-before*.
+
+```java VolatileFlagDemo.java run
+public class VolatileFlagDemo {
+    private static int payload = 0;
+    private static volatile boolean ready = false;
+
+    public static void main(String[] args) throws Exception {
+        // volatile write to ready happens-before a volatile read that sees true
+        Thread writer = new Thread(() -> {
+            payload = 42;
+            ready = true;
+        });
+        Thread reader = new Thread(() -> {
+            while (!ready) {
+                Thread.onSpinWait();
+            }
+            System.out.println("ready=" + ready + ", payload=" + payload);
+        });
+        reader.start();
+        writer.start();
+        writer.join();
+        reader.join();
+    }
+}
+```
+
+**Expected output**
+
+```output
+ready=true, payload=42
+```
+
+- Because `ready` is `volatile`, `payload = 42` happens-before `ready = true`, which happens-before `reader` seeing `ready == true`—guaranteeing `payload` prints `42`.
+
 ### Try it yourself
 
 If you call `worker.run()` and then `worker.start()` followed by `join()`, which line prints `main` and which prints `Thread-0`?
@@ -161,16 +207,15 @@ If you call `worker.run()` and then `worker.start()` followed by `join()`, which
 - Forgetting `join()` before printing or asserting shared state, causing `main` to read `inside()` before the worker threads have finished.
 - Mutating a shared `int` across threads without `synchronized` (or `AtomicInteger`), silently losing updates in a race condition.
 - Synchronizing on two different `Gate` instances while thinking they share one lock—each object has its own independent monitor.
+- Marking a counter `volatile` and assuming `count++` is thread-safe—`volatile` only guarantees visibility, not atomic read-modify-write.
 
 ## Summary
 
-- `worker.run()` executes on the calling thread (`main`), whereas `worker.start()` creates a new thread (`Thread-0`).
+- `worker.run()` runs on the caller thread (`main`), while `worker.start()` spawns a new thread once (a second `start()` throws `IllegalThreadStateException`).
 - `join()` pauses the caller until the worker thread finishes so downstream reads see complete results.
-- `synchronized` acquires the target object's intrinsic lock so `inside = inside + 1` never loses updates across threads.
+- `synchronized` acquires the target object's intrinsic lock so compound updates like `inside = inside + 1` never lose increments.
+- `volatile` guarantees cross-thread visibility and a *happens-before* write-to-read edge for flags, but does not make `count++` atomic.
 - `Runnable` returns `void`, while `Callable<V>` returns a value and can throw checked exceptions.
-- Calling `start()` more than once on the same `Thread` instance throws `IllegalThreadStateException`.
-
-Next, `Concurrency basics` introduces `ExecutorService` thread pools, deadlock-free lock ordering, `ConcurrentHashMap`, and `ReentrantLock`.
 
 ## Practice
 
@@ -211,3 +256,15 @@ Why call join() before reading the shared counter?
 ---
 `start()` returns immediately after scheduling the thread, not when the work finishes. `join()` blocks `main` until the worker thread completes so `inside()` reflects all updates.
 :::
+
+:::qa
+What does volatile guarantee, and why doesn't it make count++ thread-safe?
+---
+`volatile` prevents threads from reading stale values stuck in CPU caches/registers and creates a *happens-before* relationship from a `volatile` write to any subsequent `volatile` read. However, `count++` is a three-step read-modify-write: two threads can still read the same latest `volatile` value and overwrite each other, so compound updates require `synchronized` or `AtomicInteger`.
+:::
+
+### Interview me ye bolo:
+
+- "Calling `thread.start()` spawns a new execution stack that runs `run()`, whereas calling `thread.run()` directly executes synchronously on the caller's thread."
+- "`volatile` guarantees cross-thread visibility and a *happens-before* edge from write to read, though compound updates like `count++` still require `synchronized` or `AtomicInteger`."
+- "`Callable<V>` improves on `Runnable` when background work needs to return a typed value or throw checked exceptions."

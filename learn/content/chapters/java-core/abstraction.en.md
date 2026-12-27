@@ -25,7 +25,7 @@ At the boundary, callers invoke meaningful domain actions like `withdraw(200)`, 
 
 Think about how you design a class's public API. A poorly abstracted `Atm` exposes `getNotes()` and `setNotes()`, forcing `main` to do `int needed = rupees / 100;` and `atm.setNotes(atm.getNotes() - needed)`. Now the note denomination is leaked everywhere.
 
-Instead, keep `notes` `private` and expose `withdraw(int rupees)`. The caller simply states the intent ("give me 200 rupees"), and `Atm` handles the division, stock check, and deduction internally. Tomorrow you can swap in 50-rupee notes or a multi-denomination algorithm inside `withdraw`, and not a single line of caller code needs to change.
+Instead, keep `notes` `private` and expose `withdraw(int rupees)`. The caller simply states the intent ("give me 200 rupees"), and `Atm` validates the request (rejecting `rupees <= 0` with `IllegalArgumentException` so `withdraw(-100)` can never add notes, and refusing requests that exceed available stock) before handling the division and deduction internally. Tomorrow you can swap in 50-rupee notes or a multi-denomination algorithm inside `withdraw`, and not a single line of caller code needs to change.
 
 ### Abstraction vs encapsulation
 
@@ -62,10 +62,16 @@ class Atm {
     private int notes;
 
     Atm(int notes) {
+        if (notes < 0) {
+            throw new IllegalArgumentException("Notes cannot be negative");
+        }
         this.notes = notes;
     }
 
     String withdraw(int rupees) {
+        if (rupees <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
         int needed = rupees / 100;
         if (needed > notes) {
             return "no";
@@ -84,6 +90,55 @@ no
 ```
 
 - `withdraw(200)` calculates `needed = 2`, checks `2 <= 5`, and leaves `3` notes in `notes`. When `withdraw(900)` asks for `9` notes, `9 > 3` triggers `"no"`—all without `main` ever touching `notes`.
+
+Next, verify that `withdraw(-100)` is rejected immediately with `IllegalArgumentException` instead of subtracting `-1` and adding notes to the machine.
+
+```java InvalidWithdraw.java run
+public class InvalidWithdraw {
+    public static void main(String[] args) {
+        // negative withdrawals are rejected so notes can never increase
+        Atm atm = new Atm(5);
+        try {
+            atm.withdraw(-100);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Rejected: " + e.getMessage());
+        }
+        System.out.println(atm.withdraw(900));
+    }
+}
+
+class Atm {
+    private int notes;
+
+    Atm(int notes) {
+        if (notes < 0) {
+            throw new IllegalArgumentException("Notes cannot be negative");
+        }
+        this.notes = notes;
+    }
+
+    String withdraw(int rupees) {
+        if (rupees <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        int needed = rupees / 100;
+        if (needed > notes) {
+            return "no";
+        }
+        notes = notes - needed;
+        return "cash " + rupees;
+    }
+}
+```
+
+**Expected output**
+
+```output
+Rejected: Amount must be positive
+no
+```
+
+- Guarding `rupees <= 0` stops `withdraw(-100)` at the door, and `withdraw(900)` still returns `"no"` because only `5` notes exist.
 
 Next, `use(Machine)` depends only on `Machine.press()`, so any subtype plugs right in.
 
@@ -179,8 +234,6 @@ It prints `cash 100`. The caller does not know how many notes remain because `no
 - Accept general parent types (`Machine`) so callers stay decoupled from concrete implementations.
 - Java's `abstract` classes and `interface`s build directly on this principle.
 
-Next, `Abstract Classes` introduces `abstract` classes and methods to enforce contracts across parent-child hierarchies.
-
 ## Practice
 
 1. An `Atm` starts with five 100-rupee notes. The caller runs `withdraw(200)` then `withdraw(900)`. What prints, and why doesn't the second call print `cash 900`?
@@ -210,9 +263,9 @@ Encapsulation hides data and enforces invariants (`private` fields + validation 
 :::
 
 :::qa
-Can a class have strong encapsulation but weak abstraction?
+Can a class have weak encapsulation and weak abstraction at the same time?
 ---
-Yes. An `Atm` with `private int notes` and `getNotes()`/`setNotes()` encapsulates the field, but forces callers to count and subtract notes manually—weak abstraction compared to `withdraw(int rupees)`.
+Yes. An `Atm` with `private int notes` and blind `getNotes()`/`setNotes(int)` (for example letting callers call `setNotes(-5)`) has **weak encapsulation**—it fails to enforce invariants—and **weak abstraction**, because it forces callers to count and subtract notes manually instead of calling `withdraw(int rupees)`.
 :::
 
 :::qa
@@ -220,3 +273,9 @@ Why accept a `Machine` parameter instead of `Atm` in `use(Machine)`?
 ---
 Because `use` only needs `press()`. Depending on the general `Machine` type decouples `use` from concrete implementations so new machine types can be added without modifying `use`.
 :::
+
+### Interview me ye bolo:
+
+- "Abstraction hides internal implementation details behind a clean contract so callers depend on *what* an operation promises, not *how* it works."
+- "Every public operation on an abstraction must defend its invariants, such as rejecting negative or zero withdrawal amounts."
+- "Abstraction is the design boundary, while encapsulation is the access-control mechanism that keeps the internals hidden."

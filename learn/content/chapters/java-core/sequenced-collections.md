@@ -26,7 +26,7 @@ Java 21 ne in sabhi ordered collections ko ek common interface ke neeche laa kar
 
 Har baar `size() - 1` ginnane ke bajay ab aap seedha `getFirst()` ya `getLast()` call karte ho:
 
-```text
+```java
 List<String> events = List.of("CREATED", "PAID", "SHIPPED");
 String first = events.getFirst(); // "CREATED"
 String last = events.getLast();   // "SHIPPED"
@@ -38,7 +38,7 @@ Andar se har collection apna sabse tez rasta chunta hai. `ArrayList` par `getFir
 
 Jab aap `names.reversed()` call karte ho, to Java heap memory mein doosri list **nahi** banata. Woh `names` se juda ek lightweight wrapper deta hai jiska front aur back ulta hota hai:
 
-```text
+```java
 List<String> rev = names.reversed();
 String tail = rev.getFirst(); // names.getLast() padhta hai
 ```
@@ -134,8 +134,6 @@ Khaali `ArrayList` par `getFirst()` kaun si exception throw karta hai, aur `get(
 - Khaali collection par `getFirst()` `IndexOutOfBoundsException` ke bajay `NoSuchElementException` throw karta hai.
 - Har implementation apna fastest path use karti hai (jaise `LinkedList` par direct tail access, `ArrayList` par O(1) index access).
 
-Aage `Maven and Gradle` mein dekhenge ki `pom.xml` aur `build.gradle` dependencies kaise laate hain aur tests kaise chalate hain.
-
 ## Practice
 
 1. `NameEnds` ki teen output lines kya hain, aur kya `reversed()` original list ko badalta hai?
@@ -175,3 +173,9 @@ Khaali list par getFirst() call karne se kya hota hai?
 ---
 Yeh `null` return karne ke bajay `NoSuchElementException` throw karta hai, bilkul `Deque.getFirst()` ki tarah.
 :::
+
+### Interview me ye bolo:
+
+- "Java 21 ke `SequencedCollection` ne `List`, `Deque`, aur `LinkedHashSet` ko ek uniform `getFirst()`, `getLast()`, aur `reversed()` API de diya."
+- "`reversed()` nayi copy nahi banata balki original collection ke upar ek live reverse view deta hai."
+- "`HashSet` aur `HashMap` unordered hote hain isliye sequenced nahi hain; `LinkedHashSet`, `TreeSet`, aur `LinkedHashMap` sequenced hain."

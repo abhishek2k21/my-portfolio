@@ -166,8 +166,6 @@ On `{ 72, 81, 69, 90, 77 }`, what does `marks[marks.length - 1]` print, and what
 - Use `java.util.Arrays` (`toString`, `sort`, `binarySearch`, `copyOf`, `equals`) to inspect, sort, copy, and compare arrays.
 - Arrays cannot grow in place; allocate a new array (e.g., `Arrays.copyOf`) when you need more capacity.
 
-Next, you will work with **`String`** objects—how text is stored, pooled, and compared safely.
-
 ## Practice
 
 1. You declare `String[] seats = new String[3];` and print `seats[0]`. What prints, and why?
@@ -201,3 +199,9 @@ What are the default values in a newly allocated array?
 ---
 Numeric arrays (`int[]`, `double[]`) default to `0` / `0.0`, `boolean[]` defaults to `false`, and object arrays (`String[]`) default to `null`.
 :::
+
+### Interview me ye bolo:
+
+- "A Java array is a fixed-length contiguous object whose valid indexes run from `0` to `array.length - 1`."
+- "Array elements automatically initialize to type defaults (`0`, `false`, or `null`) when allocated with `new`."
+- "Use `Arrays.toString(arr)` to print contents and `Arrays.equals(a, b)` to compare elements, because `==` only compares array references."

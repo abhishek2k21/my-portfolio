@@ -23,7 +23,7 @@ Unlike the old colon `switch` statement, each `->` arm executes only its own rig
 
 Let's trace how the compiler handles an arrow switch. First, you can group multiple matching labels on one line with commas (`case 10, 9 -> "A";`). Next, the entire `switch` sits on the right-hand side of `=`, ending with a semicolon `;` after the closing brace.
 
-```text
+```java
 String grade = switch (marks / 10) {
     case 10, 9 -> "A";
     case 8 -> "B";
@@ -118,8 +118,6 @@ It selects `8` (integer division truncates `86 / 10` to `8`) and prints `B`, wit
 - Exhaustive `enum` switches can omit `default` so new constants are caught at compile time.
 - Integer division (`86 / 10`) truncates to `8`, matching `case 8` rather than `case 9`.
 
-Next, `Text blocks` lets you write clean multi-line JSON, SQL, and HTML literals without `\n` escapes.
-
 ## Practice
 
 1. `marks` is `86` and the switch tests `marks / 10` with `case 8 -> "B"`. What is printed, and does `default` run?
@@ -151,7 +149,7 @@ What is yield used for?
 :::qa
 When can you omit default in a switch expression?
 ---
-When every possible value of the selector type is covered—such as listing all constants of an `enum` or all permitted subtypes of a `sealed` type.
+When every possible value of the selector type is covered—such as listing all constants of an `enum`, both `boolean` values, a total pattern, or all permitted subtypes of a `sealed` type (sealed types are covered in detail in ch55—just recognize the name for now).
 :::
 
 :::qa
@@ -159,3 +157,9 @@ Why does 86 produce grade B instead of A?
 ---
 `86 / 10` performs integer division, which truncates the remainder to `8` and matches `case 8 -> "B"`.
 :::
+
+### Interview me ye bolo:
+
+- "A `switch` expression produces a value, uses `case X ->` arrows without fall-through, and must be exhaustive across all inputs."
+- "Inside a multi-line `{ ... }` arrow block, `yield` produces the switch expression's value, whereas `return` exits the enclosing method altogether."
+- "Java 21 switch supports `case null ->` directly instead of throwing `NullPointerException` before entering the switch."

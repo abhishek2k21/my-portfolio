@@ -26,7 +26,7 @@ Jab koi field `static` hota hai, to JVM class load karte waqt class par **ek sha
 `Visitor a = new Visitor("Meera");` aur `Visitor b = new Visitor("Rahul");` chalne ke baad memory ka chitra aisa dikhta hai:
 
 ```text
-Visitor.inside  -->  [ 3 ]   (Visitor class par 1 shared slot)
+Visitor.inside  -->  [ 0 ]   (Visitor class par 1 shared slot)
 
 a (Visitor)     -->  name: "Meera"  (instance a par apna slot)
 b (Visitor)     -->  name: "Rahul"  (instance b par apna slot)
@@ -40,7 +40,7 @@ Kabhi socha hai `public static void main(String[] args)` ko `static` kyun likhte
 
 Kyunki `static` method bina object ke chalta hai, uske paas koi `this` pointer nahi hota. Agar aap `static` method ke andar seedhe `name` padhne ki koshish karoge, to compiler rok dega kyunki use pata hi nahi hoga ki *kis* `Visitor` ka `name` padhna hai:
 
-```text
+```java
 static String shout(Visitor card) {
     // return name;     // COMPILE ERROR: static context mein 'this' nahi hota
     return card.name;   // OK: object reference parameter mein pass karo
@@ -156,6 +156,31 @@ Meera
 
 `shout` ke paas `this` nahi hai, isliye woh pass kiye gaye `Visitor` reference se `card.name` padhta hai.
 
+`static { ... }` **initialization block** tab sirf ek baar chalta hai jab JVM class ko initialize karta hai—`main` ke object banane se bhi pehle.
+
+```java StaticInitBlock.java run
+public class StaticInitBlock {
+    static int defaultLimit;
+
+    // runs once when the JVM initializes StaticInitBlock
+    static {
+        defaultLimit = 50;
+        System.out.println("static block ran");
+    }
+
+    public static void main(String[] args) {
+        System.out.println("main: " + defaultLimit);
+    }
+}
+```
+
+**Expected output**
+
+```output
+static block ran
+main: 50
+```
+
 ### Khud try karo
 
 Do `Visitor` objects (`Meera` aur `Rahul`) ek-ek baar `enter()` call karte hain, aur `inside` `0` se shuru hota hai. `Visitor.inside` kya print karega, aur dono objects ke `name` mein kya rahega?
@@ -178,8 +203,6 @@ Do `Visitor` objects (`Meera` aur `Rahul`) ek-ek baar `enter()` call karte hain,
 - `static` method mein `this` nahi hota, isliye instance field padhne ke liye object parameter lena padta hai.
 - Shared state saaf dikhane ke liye `instance.member` ki jagah hamesha `ClassName.member` likho.
 - `static` ko shared counters, constants (`static final`), aur stateless utility helpers ke liye rakho.
-
-Aage `Encapsulation` dikhayega ki `private` fields aur validation methods object ki state ko galat writes se kaise bachate hain.
 
 ## Practice
 
@@ -220,3 +243,9 @@ Kya `a.inside` se object `a` ko `static` field ki apni alag copy milti hai?
 ---
 Nahi. Java syntax ke taur par `a.inside` allow karta hai, par woh bilkul wahi class-level `Visitor.inside` slot hota hai. Clarity ke liye hamesha `Visitor.inside` likho.
 :::
+
+### Interview me ye bolo:
+
+- "`static` field har object mein alag banne ke bajay poori class ke liye ek hi shared copy rakhta hai."
+- "`static { ... }` block class initialize hote waqt sirf ek baar chalta hai, kisi bhi object ke banne se pehle."
+- "`static` members ko hamesha `ClassName.member` likh kar call karna chahiye taaki saaf dikhe ki yeh class-level state hai."

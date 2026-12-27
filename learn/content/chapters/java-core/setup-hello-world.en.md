@@ -11,7 +11,7 @@ template: concept
 
 Almost everyone hits the same wall on day one: you install Java, open your terminal, type `javac`, and get "command not found." When `javac` isn't on your `PATH`, nothing compiles—not your practice files, not a new laptop setup, and not a CI build.
 
-Before touching any framework or IDE magic, checking `java -version`, `javac -version`, and running a single class from the terminal is the quickest way to prove your environment actually works.
+Before touching any framework or IDE magic, checking `java -version`, `javac -version`, and running a single class from the terminal is the quickest way to prove your environment actually works. This whole course assumes JDK 21.
 
 ## Definition
 
@@ -47,7 +47,7 @@ javac HelloCampus.java
 java HelloCampus
 ```
 
-If there are no syntax or type errors, `javac` quietly creates `HelloCampus.class`. Then `java HelloCampus` runs it—notice you pass only the class name to `java`, never `.class`. Even when you click the green Run button in IntelliJ IDEA or VS Code, the IDE is just running these exact two commands under the hood.
+If there are no syntax or type errors, `javac` quietly creates `HelloCampus.class`. Then `java HelloCampus` runs it—notice you pass only the class name to `java`, never `.class` (`java HelloCampus.class` fails). Since **Java 11**, `java HelloCampus.java` is also completely valid for a single-file program: `java` compiles the source directly in memory and launches it without writing a `.class` file to disk. Even so, we practice the two-step `javac` + `java` workflow because multi-file projects and build tools always compile `.class` bytecode ahead of time.
 
 ### `javac` vs `java`
 
@@ -57,7 +57,7 @@ If there are no syntax or type errors, `javac` quietly creates `HelloCampus.clas
 | Command | `javac HelloCampus.java` | `java HelloCampus` |
 | When to use | After every saved edit to `.java` | After `javac` produces a `.class` file |
 | Output/Action | Writes `.class` bytecode and exits | Loads `.class` and runs `main` |
-| Common pitfall | Typo blocks `.class` creation | Passing `.java` or running a stale `.class` |
+| Common pitfall | Typo blocks `.class` creation | Passing `.class` or running a stale `.class` |
 
 ## Example
 
@@ -124,8 +124,6 @@ You change `"Hello, campus"` to `"Hello, Pune"`, save the file, and immediately 
 - Run `javac FileName.java` to compile into `.class`, then `java FileName` to execute it.
 - Always recompile with `javac` after editing `.java` so you don't run a stale `.class` file.
 
-Next, you'll see what `javac` actually produces (**bytecode**) and how the **JVM** executes it.
-
 ## Practice
 
 1. `java -version` prints `21`, but `javac` says "command not found." What is broken, and will reinstalling VS Code fix it?
@@ -151,7 +149,7 @@ The compiler maps `public class Name` directly to `Name.java` with exact capital
 :::qa
 What is the difference between javac and java?
 ---
-`javac` compiles `.java` source files into `.class` bytecode files, whereas `java` starts the JVM to execute a compiled class. You pass `.java` to `javac` and only the class name to `java`.
+`javac` compiles `.java` source files into `.class` bytecode files, whereas `java` starts the JVM to execute a class. In the standard two-step workflow you pass `.java` to `javac` and the class name (never `.class`) to `java`—and since Java 11, `java FileName.java` can also compile and launch a single-file source program directly in memory.
 :::
 
 :::qa
@@ -159,3 +157,9 @@ You edited println text, ran java, and saw the old output. Why?
 ---
 You didn't recompile. `java` runs the `.class` file from the last successful `javac` run, so save the `.java` file and run `javac` again before `java`.
 :::
+
+### Interview me ye bolo:
+
+- "`javac HelloCampus.java` compiles source text into `HelloCampus.class`, and `java HelloCampus` launches the JVM by class name without `.class`."
+- "A `public` top-level class name must match its `.java` filename character for character, including case."
+- "Since Java 11, `java HelloCampus.java` can directly compile and launch a single-file source program in memory."

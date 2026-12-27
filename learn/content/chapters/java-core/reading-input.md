@@ -115,8 +115,6 @@ Aap `scanner.nextInt()` call karte ho aur user `84 marks` type karta hai. `marks
 - `nextInt()` ke baad `nextLine()` chalane se pehle ek extra `scanner.nextLine()` se bachi newline clear karo.
 - `System.in` par ek hi `Scanner` rakho aur stdin zaroori ho to `close()` mat karo.
 
-Aage aap input values ke hisaab se code path choose karne ke liye **conditionals** (`if`, `else`, aur `switch`) seekhoge.
-
 ## Practice
 
 1. Ek CLI program `nextInt()` se `int` ID padhta hai, phir `nextLine()` se customer name, aur naam hamesha blank aata hai. Kyun, aur kaise fix karoge?
@@ -150,3 +148,9 @@ Kya backend web services user requests padhne ke liye Scanner use karti hain?
 ---
 Nahi. `Scanner` CLI/stream input ke liye hai; Spring Boot jaise web frameworks network par HTTP requests padh kar JSON payloads ko Java objects mein deserialize karte hain.
 :::
+
+### Interview me ye bolo:
+
+- "`nextInt()` sirf number padhta hai aur newline buffer mein chhod deta hai, isliye turant baad wala `nextLine()` khali string padh leta hai."
+- "`Scanner` sirf Enter par hi nahi, apne configured delimiter (default whitespace) ya stream close hone tak input ka wait karta hai."
+- "`InputMismatchException` se bachne ke liye `nextInt()` se pehle `hasNextInt()` check lagana safe practice hai."

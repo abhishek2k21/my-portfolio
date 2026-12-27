@@ -17,7 +17,7 @@ Aap chahte ho ki `Wallet` object khud apne rules ki raksha kare taaki koi bhi ga
 
 **Encapsulation** ka matlab hai object ke data ko `private` fields ke peeche lock karna aur har read/write ko aise controlled methods se guzarna jo aapke rules enforce karein.
 
-Field ko `private` karne se sirf usi class ke andar ka code use seedhe chhoo sakta hai. Uske baad constructors aur mutator methods gatekeeper ban jaate hain—galat value field tak pahunche usse pehle hi use rok dete hain ya clamp kar dete hain.
+Field ko `private` karne se sirf usi class ke andar ka code use seedhe chhoo sakta hai. (Access modifiers `private`/`protected`/`public` ch26 me detail me hai, abhi sirf naam yaad rakho.) Uske baad constructors aur mutator methods gatekeeper ban jaate hain—galat value field tak pahunche usse pehle hi use rok dete hain ya clamp kar dete hain.
 
 ## How it works
 
@@ -27,7 +27,7 @@ Ek bahut common galti yeh hoti hai ki log `marks` ko `private` karke ek blind se
 
 Asli encapsulation **har** write path par rule check karta hai, constructor ko mila kar:
 
-```text
+```java
 Wallet(int opening) {
     this.balance = Math.max(0, opening); // negative opening balance ko 0 par clamp karo
 }
@@ -210,8 +210,6 @@ Kyunki constructor aur `add()` dono `balance` ki raksha karte hain, ab koi bhi r
 - Getters se primitives (`int`) ya immutable types (`String`) return karna safe hai; mutable objects ki defensive copy do.
 - `private` access ko sirf declaring class tak limit karta hai, chahe doosri class usi `.java` file mein ho.
 
-Aage `Inheritance` `extends` ke zariye parent behavior reuse karna dikhayega—jahan parent ke `private` fields child classes se bhi chhupe rehte hain.
-
 ## Practice
 
 1. Ek `Wallet` `100` se khulta hai, phir `add(40)` aur `add(-10)` chalta hai. `getBalance()` kya print karega, aur yeh `130` kyun nahi hota?
@@ -251,3 +249,9 @@ Validation kahan honi chahiye—controller/`main` mein ya class ke andar?
 ---
 Class ke andar (constructors aur mutators mein). Sirf ek call site par validate karne se object tab vulnerable rehta hai jab koi aur caller use banata ya update karta hai.
 :::
+
+### Interview me ye bolo:
+
+- "Encapsulation ka matlab sirf `private` fields nahi, balki constructor aur methods mein validation laga kar invalid state ko rokna hai."
+- "Bina check wale blind getters-setters bana dena weak encapsulation hai kyunki koi bhi galat value set kar sakta hai."
+- "Agar andar mutable list ya array ho, to getter se defensive copy ya unmodifiable view hi bahar dena chahiye."

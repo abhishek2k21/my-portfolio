@@ -29,7 +29,7 @@ Value bahar nikalne ke liye `orElse(...)`, `orElseGet(...)`, ya `orElseThrow(...
 
 Production code mein `Optional` ka sabse bada trap yahin hai. Maan lo `opt` mein pehle se `"Meera"` rakha hai, aur aap yeh do lines dekhte ho:
 
-```text
+```java
 String name = opt.orElse("guest");                // saste constants ke liye theek
 String user = opt.orElseGet(() -> loadDefault()); // lazy: present hone par loadDefault() skip
 ```
@@ -37,6 +37,13 @@ String user = opt.orElseGet(() -> loadDefault()); // lazy: present hone par load
 Kyunki `orElse(...)` ek normal Java method call hai, uska argument **pehle** evaluate hota hai—is baat se pehle ki `orElse` check kare ki `Optional` bhara hai ya khaali. Agar tum `opt.orElse(loadDefault())` likhoge, to Java har baar `loadDefault()` chalayega—bhale hi `"Meera"` pehle se `opt` ke andar maujood ho.
 
 `orElseGet(supplier)` isliye behtar hai kyunki yeh ek `Supplier` lambda leta hai. Java `supplier.get()` ko sirf tabhi chalata hai jab `opt` sach mein empty ho; agar `"Meera"` present hai, to `loadDefault()` bilkul nahi chalega. Aur bina check kiye `.get()` kabhi mat chalana—empty `Optional` par `.get()` `NoSuchElementException` phekta hai, jo `null` jitna hi khatarnak hai.
+
+### `map`, `filter`, aur `ifPresent` ke saath chaining
+
+Agar aap `if (opt.isPresent())` likh kar andar `opt.get()` call karte ho, to aap wahi purana `if (x != null)` code lamba karke likh rahe ho. `Optional` ka asli fayda tab milta hai jab aap value bahar nikale bina steps ko chain karte ho:
+- **`map(fn)`**: value maujood ho to use badal kar naye `Optional` mein wrap kar deta hai (agar box empty ho ya `fn` `null` lautaaye, to seedha `Optional.empty()` milta hai).
+- **`filter(predicate)`**: condition `true` ho to value rakhta hai, warna box ko `Optional.empty()` bana deta hai.
+- **`ifPresent(consumer)`**: chain ke aakhir mein value bachi ho tabhi action (jaise print ya notification) chalata hai; empty hone par chupchaap skip kar deta hai.
 
 ### Unwrapping options aur design rules
 
@@ -95,6 +102,38 @@ public class PresentName {
 Meera
 ```
 
+Aakhiri example mein bina ek bhi `if (email != null)` likhe `map`, `filter`, aur `ifPresent` ki chain se email clean aur validate karein.
+
+```java OptionalChain.java run
+import java.util.Optional;
+
+public class OptionalChain {
+    public static void main(String[] args) {
+        // map transforms, filter validates, ifPresent runs only when non-empty
+        Optional.ofNullable("  meera@college.edu  ")
+                .map(String::trim)
+                .filter(email -> email.endsWith("@college.edu"))
+                .map(String::toUpperCase)
+                .ifPresent(valid -> System.out.println("Verified: " + valid));
+
+        String rejected = Optional.ofNullable("  aman@gmail.com  ")
+                .map(String::trim)
+                .filter(email -> email.endsWith("@college.edu"))
+                .orElse("INVALID_DOMAIN");
+        System.out.println(rejected);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Verified: MEERA@COLLEGE.EDU
+INVALID_DOMAIN
+```
+
+Jab `"  aman@gmail.com  "` `@college.edu` wale `filter` mein fail hua, to chain `Optional.empty()` ban gayi aur `orElse` ne `"INVALID_DOMAIN"` lauta diya.
+
 ### Khud try karo
 
 `Optional.empty().orElse("guest")` aur `Optional.of("Meera").orElse("guest")` ko compare karein. Kaun sa `"guest"` print karega?
@@ -109,16 +148,15 @@ Meera
 - `orElse(...)` ke andar koi database call ya object creation pass kar dena, kyunki woh value present hone par bhi eagerly chal jata hai—mehnge fallback ke liye `orElseGet(...)` lagayein.
 - `Optional` ko class field ya method parameter bana dena, jisse `null` `Optional` reference aa sakta hai aur faltu wrapper overhead badhta hai.
 - Jab `val` `null` ho sakta ho tab `Optional.of(val)` call kar dena; yeh turant `NullPointerException` deta hai, isliye nullable values ke liye `Optional.ofNullable(val)` use karein.
+- `map`, `filter`, `ifPresent`, ya `orElseGet` chain karne ke bajay `if (opt.isPresent()) { ... opt.get() ... }` likhna, jo wapas purane nested null checks jaisa boilerplate bana deta hai.
 
 ## Summary
 
 - `Optional<T>` explicitly ek aisi return value model karta hai jo present ya empty ho sakti hai.
 - `Optional.of(val)` `null` ko turant reject karta hai; `Optional.ofNullable(val)` `null` ko `Optional.empty()` mein badal deta hai.
-- `orElse(val)` apna fallback eagerly evaluate karta hai; isse sirf saste constants ke liye use karein.
-- `orElseGet(supplier)` apna fallback lazily evaluate karta hai, aur sirf empty hone par hi chalta hai.
+- Manual `if` checks ke bina value badalne ke liye `map`, check karne ke liye `filter`, aur action chalane ke liye `ifPresent` chain karein.
+- `orElse(val)` saste constants ke liye eagerly chalta hai, jabki `orElseGet(supplier)` sirf empty hone par lazily chalta hai.
 - Raw `get()` se bachein aur `Optional` ko field ya parameter type ke roop mein use na karein.
-
-Aage `LocalDate` aur `LocalTime` `java.util.Date` ke mutability bugs ke bina dates aur times ko saaf tareeke se model karte hain.
 
 ## Practice
 
@@ -159,3 +197,15 @@ Optional.of vs Optional.ofNullable kab use karein?
 ---
 Jab `val` kabhi `null` nahi hona chahiye tab `Optional.of(val)` use karein (yeh `NullPointerException` ke saath fail-fast karta hai). Jab `val` legitimately `null` ho sakta ho (jaise legacy API return wrap karna) tab `Optional.ofNullable(val)` use karein.
 :::
+
+:::qa
+map, filter, aur ifPresent nested null checks ko kaise replace karte hain?
+---
+`map` present value ko transform karta hai (empty hone par skip), `filter` condition fail hone par box ko `Optional.empty()` bana deta hai, aur `ifPresent` sirf tab chalta hai jab aakhir mein value maujood ho—jisse `if (x != null)` aur `isPresent()` + `get()` ki zaroorat khatam ho jaati hai.
+:::
+
+### Interview me ye bolo:
+
+- "`Optional<T>` method return type ke liye bana hai jahan result missing ho sakta hai; ise class fields ya parameters mein use nahi karte."
+- "Bare `get()` empty hone par crash hota hai, isliye `map`, `filter`, `ifPresent`, aur `orElseThrow` chain karna sahi pattern hai."
+- "`orElse(...)` value present hone par bhi fallback argument chala deta hai, jabki `orElseGet(() -> ...)` sirf empty hone par lazy chalta hai."

@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Maan lo aapne sirf `HelloCampus.java` kisi aise server pe copy ki jahan Java installed hai, aur `java HelloCampus` chalaya—to woh seedha fail ho jayega. Kyun? Kyunki **JVM kabhi `.java` source file nahi padhti**, woh sirf compiled `.class` bytecode samajhti hai.
+Maan lo aapne sirf `HelloCampus.java` kisi runtime-only production server pe copy ki aur `java HelloCampus` chalaya—to woh seedha fail ho jayega. Kyun? Kyunki wahan `HelloCampus.class` bani hi nahi hai, aur **JVM engine `.class` bytecode execute karti hai, raw `.java` text nahi**.
 
 Yahi ek baat samajh aate hi production setup clear ho jaata hai: CI/CD pipelines code build karne ke liye **JDK** use karti hain, jabki production containers mein sirf lightweight **runtime** hota hai jo compiled `.class` ya `.jar` chalata hai.
 
@@ -49,7 +49,7 @@ Compile time par `javac` `.java` ko `.class` bytecode mein badalta hai. Run time
 | Memory/Size | Sabse bada; compiler included | Chhota; compiler nahi hota | Runtime pe heap aur stack use karta hai |
 | Common pitfall | Multiple JDKs se `PATH` tootna | Runtime image mein `javac` dhoondhna | JVM ko "language" bol dena |
 
-Practically dekho to apne laptop aur CI runners pe **JDK 21** rakho kyunki wahan `javac` chahiye, aur production servers pe sirf **runtime-only** image deploy karo.
+Practically dekho to apne laptop aur CI runners pe **JDK 21** rakho kyunki wahan `javac` chahiye, aur production servers pe sirf **runtime-only** image deploy karo. (JDK par ek kaam ka shortcut: **Java 11** ke baad single-file program ke liye `java HelloCampus.java` likhna bilkul valid hai—launcher source ko disk par `.class` likhe bina seedha memory mein bytecode mein compile karke JVM ko de deta hai.)
 
 ## Example
 
@@ -72,7 +72,7 @@ Source compiled
 JVM is running this class
 ```
 
-Agar aap `RunNote.class` delete kar do, to folder mein `RunNote.java` hone ke bawajood `java RunNote` fail ho jayega.
+Agar aap `RunNote.class` delete kar do, to folder mein `RunNote.java` hone ke bawajood `java RunNote` fail ho jayega (bina `.class` banaye single file seedha chalane ke liye JDK par Java 11+ ka `java RunNote.java` syntax lagta hai).
 
 Ab teeno pipeline stages order mein print karke dekho.
 
@@ -108,7 +108,7 @@ Haan—jab tak `RunNote.class` folder mein hai, `java RunNote` chalega kyunki JV
 ## Common mistakes
 
 - `javac` ko JVM bol dena—`javac` compiler hai jo `.class` likhta hai, jabki `java` JVM launch karta hai.
-- Bina compile kiye `.java` source files ko runtime-only server pe deploy kar dena.
+- Runtime-only server par bina `.class` / `.jar` build kiye `.java` files daal kar `java ClassName` chalana (dhyaan rahe ki JDK par single-file program ke liye Java 11 se `java FileName.java` bilkul valid hai aur memory mein compile karke chalta hai).
 - `java RunNote.class` chalana—hamesha sirf class name `RunNote` pass karo, `.class` extension nahi.
 - "Java sirf interpreted hai" ya "CPU `.java` chalata hai" kehna. Pehle `javac` bytecode banata hai, phir JVM (interpreter + JIT) use CPU pe chalati hai.
 
@@ -119,8 +119,6 @@ Haan—jab tak `RunNote.class` folder mein hai, `java RunNote` chalega kyunki JV
 - **JRE** mein JVM aur standard libraries hoti hain compiled programs chalane ke liye.
 - **JDK** mein runtime ke saath `javac` jaise developer tools hote hain code build karne ke liye.
 - Ek hi `.class` bytecode har us OS pe chal sakta hai jahan compatible JVM installed ho.
-
-Aage aap ek `.java` file ke andar jhaank kar dekhoge ki `public static void main(String[] args)` ka har ek word wahan kyun likha jaata hai.
 
 ## Practice
 
@@ -155,3 +153,9 @@ Agar javac fail ho jaaye, to kya JVM crash hui?
 ---
 Nahi. `javac` compilation ke dauran syntax ya type error ki wajah se ruka, isliye `.class` file bani hi nahi aur JVM kabhi start hi nahi hui.
 :::
+
+### Interview me ye bolo:
+
+- "JVM bytecode run karta hai, JRE usmein core libraries jodta hai, aur JDK mein `javac` jaise development tools milte hain."
+- "Java ka `.class` bytecode platform-independent hota hai, lekin JVM har OS ke liye alag native binary hota hai."
+- "JVM shuruat mein bytecode interpret karta hai aur baar-baar chalne wale hot code ko JIT compiler se fast native code bana deta hai."

@@ -25,7 +25,7 @@ Ismein koi runtime reflection nahi chalti: compiler **compile time** par hi chec
 
 Jab bhi `Owner::method` padho, to dekho `::` ke left side mein kya likha hai—wahi batata hai ki receiver object kahan se aayega:
 
-```text
+```java
 Integer::sum          // static:        (a, b) -> Integer.sum(a, b)
 System.out::println   // bound:         x -> System.out.println(x)  (receiver fixed)
 String::length        // unbound:       s -> s.length()             (first arg is receiver)
@@ -109,7 +109,7 @@ interface Add {
 ## Common mistakes
 
 - Null check ya `+ 1` jaisa extra logic hone par bhi zabardasti `::` lagane ki koshish karna; aise mein seedha lambda likhna zyada saaf hota hai.
-- Signature mismatch kar dena—jaise `Consumer<String>` (`void`) wali jagah par `String::length` (`int` return) pass kar dena, jo compile hi nahi hoga.
+- `Consumer<String>` (`void`) wali jagah `String::length` (`int` return) pass karne par compile error ki umeed karna—yeh actually **compile ho jaata hai**, aur Java return value ko discard kar deta hai.
 - Yeh maan lena ki `forEach(System.out::println)` elements ko sort kar dega; woh sirf collection ke apne iteration order ko follow karta hai (`ArrayList` insertion order rakhta hai, `HashSet` nahi).
 - `::` ko runtime reflection samajhna; compiler compile time par hi method reference ko resolve aur type-check kar deta hai.
 
@@ -120,8 +120,6 @@ interface Add {
 - Compiler method ki maujoodgi aur signature match compile time par check karta hai.
 - Jab bhi null checks, transformations, ya multiple statements chahiye hon tab lambda use karein.
 - `forEach(System.out::println)` underlying collection ka iteration order preserve karta hai.
-
-Aage `Streams` declarative data pipelines ke andar `String::length` aur `Integer::sum` jaise method references use karta hai.
 
 ## Practice
 
@@ -162,3 +160,9 @@ Kya method reference runtime reflection use karta hai?
 ---
 Nahi. Compiler compile time par target method ko resolve aur type-check karta hai, aur lambda jaisi hi functional interface implementation generate karta hai.
 :::
+
+### Interview me ye bolo:
+
+- "Method reference ke char roop hote hain: static (`Integer::sum`), bound object (`obj::method`), unbound type (`String::length`), aur constructor (`ArrayList::new`)."
+- "Jab lambda bina kuch badle seedha ek existing method ko call kar raha ho, tabhi `::` lagana code ko saaf banata hai."
+- "`Consumer<String>` jahan `void` maangta hai wahan `String::length` bhi compile ho jaata hai—uska return value bas discard kar diya jaata hai."

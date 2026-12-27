@@ -2,8 +2,8 @@
 title: "Eager Singleton"
 slug: singleton
 section: java-core
-description: "An eager singleton creates one shared instance via a static field at class load time; be careful with shared mutable state in tests."
-tags: ["singleton", "static", "test"]
+description: "An eager singleton creates one instance at class load while lazy double-checked locking requires volatile; watch out for shared mutable state in tests."
+tags: ["singleton", "static", "volatile", "test"]
 code: java
 template: concept
 ---
@@ -18,7 +18,7 @@ Understanding how an eager singleton works at the JVM level—and why global mut
 
 An **eager singleton** creates one shared instance the moment the JVM loads and initializes the class.
 
-Three pieces lock it down: a `private static final` field (`ONE = new Desk()`) that builds the object eagerly at class-load time, a **`private` constructor** so no outside code can write `new Desk()`, and a `static get()` method that always hands back that exact `ONE` reference.
+Three pieces lock it down: a `private static final` field (`ONE = new Desk()`) that builds the object eagerly at class-load time, a **`private` constructor** so no outside code can write `new Desk()`, and a `static get()` method that always hands back that exact `ONE` reference. When creation must wait until first use, a **lazy double-checked locking singleton** uses `private static volatile ConfigDesk instance;` and checks for `null` both outside and inside a `synchronized` block.
 
 ## How it works
 
@@ -26,7 +26,7 @@ Three pieces lock it down: a `private static final` field (`ONE = new Desk()`) t
 
 The very first time any code touches `Desk`, the JVM runs its static initializers before `get()` returns. Because `ONE` is initialized once when the class loads, every thread and every caller gets the exact same object without extra locking:
 
-```text
+```java
 class Desk {
     private static final Desk ONE = new Desk(); // created at class load
     private Desk() {}                           // blocks external "new Desk()"
@@ -36,14 +36,42 @@ class Desk {
 
 No matter how many times you call `Desk.get()`, Java never runs `new Desk()` again—it just hands you the `ONE` reference.
 
+### Lazy singleton with double-checked locking (and why `volatile` is mandatory)
+
+Sometimes constructing the singleton is expensive (loading configuration or warming a cache) and you want **lazy initialization**—creating it only on the first `getInstance()` call. Marking the whole `getInstance()` method `synchronized` works, yet it forces every future read to pay lock overhead even after the object exists.
+
+**Double-checked locking** avoids locking once the instance is built:
+
+```java
+class ConfigDesk {
+    private static volatile ConfigDesk instance;
+    private ConfigDesk() {}
+
+    static ConfigDesk getInstance() {
+        if (instance == null) {                  // 1st check (no lock)
+            synchronized (ConfigDesk.class) {
+                if (instance == null) {          // 2nd check (with lock)
+                    instance = new ConfigDesk();
+                }
+            }
+        }
+        return instance;
+    }
+}
+```
+
+Why is **`volatile` mandatory** on `private static volatile ConfigDesk instance;`? Under the hood, `instance = new ConfigDesk()` is three steps: (1) allocate memory, (2) run the `ConfigDesk()` constructor to initialize fields, and (3) assign the new memory reference to `instance`. Without `volatile`, the JIT compiler or CPU is allowed to **reorder steps 2 and 3**—writing a non-`null` address into `instance` *before* the constructor finishes initializing fields! If Thread B hits the outer `if (instance == null)` at that exact moment, it sees `instance != null` and uses a **half-initialized object** with `null` or default fields.
+
+Marking `instance` `volatile` forbids that instruction reordering and establishes a **happens-before** edge from constructor completion + the `volatile` write to every thread's `volatile` read, guaranteeing callers only ever see a fully constructed `ConfigDesk`.
+
 ### The real trade-off: global mutable state
 
-| | Eager singleton | Fresh object via parameter (DI) |
-| --- | --- | --- |
-| What it is | One global `static` instance | New instance passed per caller/test |
-| Test isolation | Test A's mutations leak into Test B | Every test gets isolated state |
-| Memory / Speed | One object saves minor memory; `get()` isn't faster | Clean boundaries, easy mocking |
-| Common pitfall | Shared mutable state breaking tests | Accidentally keeping `static` fields |
+| | Eager singleton | Lazy DCL singleton | Fresh object via parameter (DI) |
+| --- | --- | --- | --- |
+| What it is | Global `static final` built at class load | Built on first call via `volatile` + lock | New instance passed per caller/test |
+| Test isolation | Test A's mutations leak into Test B | Same global-state leak across tests | Every test gets isolated state |
+| Thread safety | Safe via JVM class initialization | Safe only when `instance` is `volatile` | Isolated per caller by default |
+| Common pitfall | Shared mutable state breaking tests | Omitting `volatile` (half-initialized read) | Accidentally keeping `static` fields |
 
 In testable code, pass objects through constructor parameters (dependency injection) so each test can spin up a fresh, isolated instance. Only reach for a singleton when the domain truly demands one global instance and its state is immutable or cleanly reset.
 
@@ -125,6 +153,58 @@ desk
 
 Both calls hit the same `ONE` instance and return the deterministic string `"desk"`.
 
+Finally, `LazyDeskDemo` uses double-checked locking with `private static volatile ConfigDesk instance;` across two concurrent threads.
+
+```java LazyDeskDemo.java run
+public class LazyDeskDemo {
+    public static void main(String[] args) throws Exception {
+        // two threads call getInstance(); volatile + double-checked locking creates one ConfigDesk
+        ConfigDesk[] seen = new ConfigDesk[2];
+        Thread a = new Thread(() -> seen[0] = ConfigDesk.getInstance());
+        Thread b = new Thread(() -> seen[1] = ConfigDesk.getInstance());
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println(seen[0] == seen[1]);
+        System.out.println(seen[0].mode());
+    }
+}
+
+class ConfigDesk {
+    private static volatile ConfigDesk instance;
+    private final String mode;
+
+    private ConfigDesk() {
+        this.mode = "prod";
+    }
+
+    static ConfigDesk getInstance() {
+        if (instance == null) {
+            synchronized (ConfigDesk.class) {
+                if (instance == null) {
+                    instance = new ConfigDesk();
+                }
+            }
+        }
+        return instance;
+    }
+
+    String mode() {
+        return mode;
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+prod
+```
+
+Both threads receive the exact same `ConfigDesk` reference (`true`), and `volatile` guarantees `mode()` is observed as `"prod"` rather than an uninitialized `null`.
+
 ### Try it yourself
 
 If there were two separate `new Desk()` instances and the first set `label` to `"desk"`, what would the second instance's `label()` return, and why won't `new Desk()` compile outside `Desk` here?
@@ -139,16 +219,15 @@ A second `Desk` instance would have its own `label` field and return `""`. Calli
 - Leaving the constructor `public`, which lets callers bypass `get()` with `new Desk()`.
 - Writing `return new Desk();` inside `get()`, which creates a fresh object on every call instead of returning `ONE`.
 - Justifying a singleton by claiming it is "faster" or "saves memory"—saving one small object is negligible, and returning a `static` field does not speed up execution.
+- Omitting `volatile` on the static field in double-checked locking, allowing instruction reordering to expose a half-initialized object to another thread.
 
 ## Summary
 
-- An eager singleton instantiates `private static final Desk ONE = new Desk()` when the class loads.
-- A `private` constructor prevents external classes from creating a second instance.
-- `Desk.get()` always returns `ONE`, so `setLabel("desk")` in one call is visible on subsequent calls.
-- `DeskId` prints `desk` twice deterministically from that single shared instance.
+- An eager singleton instantiates `private static final Desk ONE = new Desk()` safely when the class loads.
+- A `private` constructor prevents external classes from creating a second instance with `new`.
+- `Desk.get()` always returns `ONE`, so state mutated in one call (`setLabel("desk")`) is visible on subsequent calls.
+- Lazy double-checked locking requires `private static volatile ConfigDesk instance;` so reordering cannot expose a half-initialized object before the constructor finishes.
 - Prefer passing dependencies as parameters in testable backend code unless a single global instance is truly required.
-
-Next, `Observer` shows how one event (`drop`) notifies multiple subscribers (`mail` and `sms`).
 
 ## Practice
 
@@ -189,3 +268,15 @@ Why is saving memory not a good reason to choose a singleton?
 ---
 The memory saved by one instance is minor and `get()` isn't faster. The real consequence is shared global state coupling callers and tests together.
 :::
+
+:::qa
+Why is volatile mandatory in a double-checked locking lazy Singleton?
+---
+Without `volatile`, the compiler or CPU can reorder `instance = new ConfigDesk()` so the non-null reference is written to `instance` before the constructor finishes initializing fields. Another thread performing the outer `if (instance == null)` check could see a non-null reference and read a half-initialized object. `volatile` prevents that reordering and establishes a *happens-before* guarantee from construction to every subsequent read.
+:::
+
+### Interview me ye bolo:
+
+- "An `enum` Singleton (`enum Desk { INSTANCE; }`) is the safest Java singleton because the JVM guards it against reflection and serialization duplicates out of the box."
+- "In lazy double-checked locking, the instance field MUST be `volatile` so instruction reordering never exposes a half-initialized object to another thread."
+- "A `private` constructor alone does not stop reflection (`setAccessible(true)`), deserialization, or cloning, and dependency-injected singletons (like Spring beans) keep code far easier to unit-test."

@@ -90,8 +90,6 @@ Write an order-dispatch rule in three crisp steps with zero vague words like "us
 - Backend teams standardize on LTS releases (**8, 11, 17, 21, 25**); this course uses **JDK 21**.
 - Choose Java for reliable, long-running backend services and backend SDE interviews.
 
-Next, you'll install **JDK 21** and compile and run your first Java program from the terminal.
-
 ## Practice
 
 1. A teammate says, "Java came out in 1991, and Write Once, Run Anywhere means one file runs on any server with zero setup." What two facts do you correct?
@@ -126,3 +124,9 @@ Which Java version should you target for backend development?
 ---
 Target an LTS release—**JDK 21** (or 17 in many existing production services, with 25 as the newer LTS). Core language fundamentals remain identical across Java 8, 11, 17, 21, and 25.
 :::
+
+### Interview me ye bolo:
+
+- "Java compiles `.java` source code into platform-neutral `.class` bytecode, and each OS's JVM executes that bytecode."
+- "Java is statically typed, so `javac` catches type mismatches at compile time before the application starts."
+- "For new production services, teams pick LTS releases like Java 17 or Java 21 for multi-year security and stability support."

@@ -17,7 +17,7 @@ You want one shared parent (`MessCard`) holding the common behavior, while `Staf
 
 **Inheritance** lets a child class (`extends`) specialize a parent class—reusing the parent's non-private methods and fields while adding its own specific fields and behavior.
 
-Wait—two things are **not** inherited: `private` fields (the child still has to go through parent methods like `label()`) and **constructors**. Because constructors are not inherited, a child class must define its own constructor and call `super(...)` on the very first line to initialize the parent part of the object.
+Wait—two things are **not** inherited: `private` fields (the child still has to go through parent methods like `label()`) and **constructors**. When the parent has an accessible no-arg constructor, omitting the child constructor (or omitting an explicit `super()`) is legal—`javac` inserts a default constructor with an implicit `super()` call. You only have to write your own constructor calling `super(args)` on the first line when the parent has no accessible no-arg constructor.
 
 ## How it works
 
@@ -25,7 +25,7 @@ Wait—two things are **not** inherited: `private` fields (the child still has t
 
 Think about what happens in memory when you write `new StaffCard("Meera", "gate")`. Even though `StaffCard` is the child, the `MessCard` part of that object—specifically `MessCard`'s `private String name`—must be initialized *before* `StaffCard` can safely set `this.desk` or call `label()`.
 
-```text
+```java
 class StaffCard extends MessCard {
     String desk;
 
@@ -206,8 +206,6 @@ If `StaffCard` only defines `StaffCard(String name, String desk)`, what happens 
 - Use `extends` for **is-a** subtypes and fields (composition) for **has-a** attributes like `desk`.
 - Inheriting fields shares the class structure, not the memory—each child object still holds its own separate copy of instance fields.
 
-Next, `Polymorphism` shows how a parent-typed variable can hold a child object and execute the child's overridden method at runtime.
-
 ## Practice
 
 1. `MessCard` defines only `MessCard(String name)`, and `Junior` calls `super(name)`. What does `new Junior("Rahul").label()` print, and why does `new Junior()` fail to compile?
@@ -227,7 +225,7 @@ Make `StaffCard extends MessCard` (**is-a**) and keep `String desk` as a field o
 :::qa
 What does `extends` inherit, and what does it not inherit?
 ---
-A subclass inherits non-private methods and fields from its parent. It does **not** inherit constructors (it must define its own and invoke `super(...)`) and cannot directly access the parent's `private` members.
+A subclass inherits non-private methods and fields from its parent. It does **not** inherit constructors (it chains via `super(...)`—implicitly if the parent has an accessible no-arg constructor, or explicitly otherwise) and cannot directly access the parent's `private` members.
 :::
 
 :::qa
@@ -247,3 +245,9 @@ Do two child objects share a parent's instance fields?
 ---
 No. They share the parent's method definitions, but each `new` call allocates its own instance fields in memory (unless a field is `static`).
 :::
+
+### Interview me ye bolo:
+
+- "Use `extends` only for genuine `is-a` relationships; prefer composition (`has-a`) whenever you simply want to reuse helper code."
+- "Constructors are never inherited—every child constructor chains to a parent constructor via `super(...)` (explicitly or implicitly when a no-arg parent constructor exists)."
+- "A subclass inherits accessible behavior, while `private` fields of the parent remain encapsulated inside the parent."

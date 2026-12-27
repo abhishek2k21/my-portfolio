@@ -26,7 +26,7 @@ Instead of branching on type strings inside a single method, the caller holds an
 
 Picture `Discount` as a plug socket on the wall, and `FlatDiscount` or `NoDiscount` as different chargers. The socket does not care which charger you plug in, as long as it fits the interface:
 
-```text
+```java
 Discount rule = new FlatDiscount();
 int total = rule.apply(100); // 85
 
@@ -150,8 +150,6 @@ If you assign `NoDiscount` first and `FlatDiscount` second, what are the two pri
 - Each rule encapsulates its own logic (`price - 15` stays inside `FlatDiscount`).
 - Strategy trades a small object per rule for clean extensibility, not runtime speed.
 
-Next, `Builder` shows how fluent named setters prevent positional argument bugs when constructing objects.
-
 ## Practice
 
 1. With price `100`, `FlatDiscount` runs first and `NoDiscount` runs second. What prints, and where does the subtraction live?
@@ -191,3 +189,9 @@ What happens if one strategy class accumulates multiple if branches?
 ---
 It defeats the pattern and brings back the monolithic `if-else` problem. Each rule should live in its own class implementing the strategy interface.
 :::
+
+### Interview me ye bolo:
+
+- "The Strategy pattern extracts interchangeable algorithms behind one interface so callers swap behavior via composition instead of sprawling `if/else` chains."
+- "Because a single-method Strategy interface is a functional interface, callers can pass stateless strategies concisely as lambdas."
+- "Adding a new pricing or validation rule becomes an open-closed win: add a new class implementing the interface without editing existing checkout code."

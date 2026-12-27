@@ -25,7 +25,7 @@ Jab aap `Integer a = 127;` likhte ho, to compiler use `Integer.valueOf(127)` ban
 
 Ab number `128` karo. Yeh `-128`..`127` range ke bahar hai, isliye `Integer.valueOf(128)` har baar heap par ek naya `Integer` object banata hai. Ab `c` aur `d` ke paas do alag addresses hain, isliye dono mein `128` hone ke baad bhi `c == d` `false` deta hai:
 
-```text
+```java
 Integer a = 127, b = 127;  // dono cached Integer(127) par point karte hain -> a == b true
 Integer c = 128, d = 128;  // do alag heap objects -> c == d false
 c.equals(d);               // andar ki int value compare karta hai -> true
@@ -144,8 +144,6 @@ Diya hai `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`. 
 - `null` wrapper par arithmetic karne se unboxing ke waqt `NullPointerException` aata hai; pehle `null` check karo.
 - Primitive `int` ke liye `Integer.parseInt` aur `Integer` object ke liye `Integer.valueOf` use karo.
 
-Aage `Exceptions` dikhayega ki Java `NumberFormatException` aur `NullPointerException` jaisi runtime failures ko cleanly kaise handle karta hai.
-
 ## Practice
 
 1. Diya hai `Integer a = 127; Integer b = 127; Integer c = 128; Integer d = 128;`. `a == b`, `c == d`, aur `c.equals(d)` kya print karenge?
@@ -185,3 +183,9 @@ Local counters ko `Integer` ke bajay `int` kyun rakhein?
 ---
 Primitive `int` kam memory leta hai, boxing allocations se bachta hai, unboxing par `NullPointerException` nahi de sakta, aur `==` se seedhe compare hota hai.
 :::
+
+### Interview me ye bolo:
+
+- "Collections primitives store nahi karti, isliye `int` aur `double` ke liye `Integer` aur `Double` wrapper classes use hoti hain."
+- "`Integer.valueOf` sirf `-128` se `127` tak cache guarantee karta hai, isliye wrappers par `==` ke bajay hamesha `.equals()` lagana chahiye."
+- "Agar `Integer` variable `null` ho aur use `int` mein unbox kiya jaaye, to turant `NullPointerException` aata hai."

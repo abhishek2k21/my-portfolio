@@ -26,7 +26,7 @@ When a field is `static`, Java allocates **one shared slot** on the class when t
 Picture memory right after `Visitor a = new Visitor("Meera");` and `Visitor b = new Visitor("Rahul");` run:
 
 ```text
-Visitor.inside  -->  [ 3 ]   (1 shared slot on the Visitor class)
+Visitor.inside  -->  [ 0 ]   (1 shared slot on the Visitor class)
 
 a (Visitor)     -->  name: "Meera"  (own slot on instance a)
 b (Visitor)     -->  name: "Rahul"  (own slot on instance b)
@@ -40,7 +40,7 @@ Ever wondered why `public static void main(String[] args)` has to be `static`? B
 
 Because a `static` method runs with no object, it has no `this` pointer. If you try to read an instance field like `name` directly inside a `static` method, the compiler stops you because it has no idea *which* `Visitor`'s `name` you mean:
 
-```text
+```java
 static String shout(Visitor card) {
     // return name;     // COMPILE ERROR: no 'this' in static context
     return card.name;   // OK: explicitly pass the object reference
@@ -156,6 +156,31 @@ Meera
 
 `shout` has no `this`, so it reads `card.name` from the `Visitor` reference passed in.
 
+A `static { ... }` **initialization block** runs once when the JVM initializes the class, before `main` creates any instance—useful for one-time setup of `static` fields.
+
+```java StaticInitBlock.java run
+public class StaticInitBlock {
+    static int defaultLimit;
+
+    // runs once when the JVM initializes StaticInitBlock
+    static {
+        defaultLimit = 50;
+        System.out.println("static block ran");
+    }
+
+    public static void main(String[] args) {
+        System.out.println("main: " + defaultLimit);
+    }
+}
+```
+
+**Expected output**
+
+```output
+static block ran
+main: 50
+```
+
 ### Try it yourself
 
 Two `Visitor` objects (`Meera` and `Rahul`) each call `enter()` once, starting with `inside` at `0`. What does `Visitor.inside` print, and what does each object's `name` hold?
@@ -178,8 +203,6 @@ Two `Visitor` objects (`Meera` and `Rahul`) each call `enter()` once, starting w
 - A `static` method has no `this` reference, so it must receive an object parameter to read instance fields.
 - Always access `static` members as `ClassName.member` rather than `instance.member` so shared state is obvious.
 - Use `static` for shared counters, constants (`static final`), and stateless utility helpers.
-
-Next, `Encapsulation` shows how `private` fields and validation methods protect each object's state from invalid writes.
 
 ## Practice
 
@@ -220,3 +243,9 @@ Does `a.inside` give object `a` its own copy of a `static` field?
 ---
 No. Java allows `a.inside` syntactically, but it resolves to the exact same class-level `Visitor.inside` slot. Always use `Visitor.inside` for clarity.
 :::
+
+### Interview me ye bolo:
+
+- "A `static` field belongs to the class once in memory rather than being duplicated inside every object instance."
+- "A `static` initialization block runs once when the class is initialized by the JVM, before any instance is created."
+- "Always access static members via the class name like `Visitor.inside` so readers never mistake them for per-object state."

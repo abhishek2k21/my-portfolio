@@ -28,16 +28,16 @@ Agar memory regions ka jaldi haal dekhna ho, to `jcmd <pid> GC.heap_info` used a
 
 ### CPU flame graphs vs heap dumps ko trace karein
 
-**CPU bottlenecks** ke liye JFR (`jcmd <pid> JFR.start duration=30s filename=lesson.jfr`) ya `async-profiler` (`asprof -d 30 -f flame.html <pid>`) lagayein. Dono **sampling** profilers hain: har kuch milliseconds mein JVM ko dekh kar stack note karte hain. Isse do zaroori baatein nikalti hain:
+**CPU bottlenecks** ke liye JFR (`jcmd <pid> JFR.start duration=30s filename=lesson.jfr`) ya `async-profiler` (`asprof -d 30 -f flame.html <pid>`) lagayein. **JFR** aur **`async-profiler`** jaise modern profilers **low-overhead asynchronous sampling** (OS/hardware timers aur async stack walking) use karte hain—yeh pure JVM par global stop-the-world debugger pause **nahi** lagate. OS support ka khaas dhyaan rakhein: **`async-profiler` (`asprof`) sirf Linux aur macOS par chalta hai, Windows par NAHI**—Windows par built-in JFR (`jcmd <pid> JFR.start`) use karein. Recording ke baad `lesson.jfr` ko **JDK Mission Control (`jmc`)**, **IntelliJ Profiler**, ya terminal mein **`jfr print lesson.jfr`** se kholein. Sampling ke do rules yaad rakhein:
 - **Width ka matlab sample count hai, ek call ka time nahi:** Chauda `Fee.add` bar yeh batata hai ki bahut saare samples mein `Fee.add` stack par tha—chahe ek call bahut slow rahi ho, ya tight loop mein woh hazaaron baar chala ho. `async-profiler` mein colors sirf frame type (Java, native, kernel) dikhate hain, errors nahi.
 - **Bahut chhoti methods miss ho sakti hain:** Kyunki sampling periodic ticks par hoti hai, do ticks ke beech shuru ho kar khatam hone wali chhoti method profile mein dikhai hi na de aisa ho sakta hai.
 
-**Memory leaks ya `OutOfMemoryError`** ke liye `jcmd <pid> GC.heap_dump filename=lesson.hprof` se **heap dump** lein. Yeh GC roots (running threads, `static` fields) se jude saare live objects aur unki reference chains likh deta hai taaki aap pakad sakein ki memory kaun rok kar baitha hai.
+**Memory leaks ya `OutOfMemoryError`** ke liye `jcmd <pid> GC.heap_dump filename=lesson.hprof` se **heap dump** lein aur `lesson.hprof` ko **Eclipse MAT (Memory Analyzer Tool)** ya **VisualVM** mein kholein. Yeh GC roots (running threads, `static` fields) se jude saare live objects, dominator trees, aur reference chains dikhata hai taaki aap pakad sakein ki memory kaun rok kar baitha hai.
 
 | | Flame graph (`asprof` / JFR) | Heap dump (`GC.heap_dump`) |
 | --- | --- | --- |
-| Kya dikhata hai | Sampled CPU call stacks | Retained heap objects & GC root chains |
-| Command | `asprof -d 30 -f flame.html <pid>` | `jcmd <pid> GC.heap_dump filename=lesson.hprof` |
+| Kya dikhata hai | Async-sampled CPU call stacks | Retained heap objects & GC root chains |
+| Command aur viewer | `JFR.start` (`jmc`, IntelliJ, `jfr print`) ya `asprof` (sirf Linux/macOS) | `jcmd <pid> GC.heap_dump filename=lesson.hprof` (Eclipse MAT, VisualVM) |
 | Kab use karo | High CPU / slow endpoints | High memory / `OutOfMemoryError` |
 | Common pitfall | Width ko single-call duration ya colors ko error samajhna | `GC.heap_info` ko full object dump samajhna |
 
@@ -45,7 +45,41 @@ Jab CPU ya latency spike kare tab **flame graph** (`asprof` ya JFR) nikaalein; j
 
 ## Example
 
-`jps` se Java `<pid>` nikaalein, phir us `<pid>` par `jcmd` ya `asprof` chalayein:
+Pehle ek runnable deterministic CPU workload dekhein (`Card.load` `Fee.add` ko 200,000 baar call karta hai). Yahan yeh kuch milliseconds mein khatam ho jaata hai; local machine par `jcmd` ya `asprof` attach karne ke liye iterations badha dein (jaise `500_000_000`).
+
+```java CpuHotspotDemo.java run
+public class CpuHotspotDemo {
+    public static void main(String[] args) {
+        // bounded 200,000-step loop finishes fast here; raise iterations locally to attach jcmd/asprof
+        long total = Card.load(200_000);
+        System.out.println("Checksum: " + total);
+    }
+}
+
+class Card {
+    static long load(int steps) {
+        long sum = 0;
+        for (int i = 1; i <= steps; i++) {
+            sum = Fee.add(sum, i);
+        }
+        return sum;
+    }
+}
+
+class Fee {
+    static long add(long sum, int step) {
+        return sum + (step * 31L) % 97;
+    }
+}
+```
+
+**Expected output**
+
+```output
+Checksum: 9600098
+```
+
+Ab `jps` se live Java `<pid>` nikaalein, us `<pid>` par `jcmd` ya `asprof` (sirf Linux/macOS) lagayein, aur output files inspect karein:
 
 ```sh
 jps
@@ -61,13 +95,15 @@ jcmd <pid> GC.heap_info
 
 ```sh
 jcmd <pid> JFR.start duration=30s filename=lesson.jfr
+jfr print lesson.jfr
 ```
 
 ```sh
+# Sirf Linux aur macOS par (Windows par supported nahi hai)
 asprof -d 30 -f flame.html <pid>
 ```
 
-Memory mein retained objects dekhne ke liye heap dump capture karein:
+Memory mein retained objects dekhne ke liye heap dump lein aur `lesson.hprof` ko Eclipse MAT ya VisualVM mein kholein:
 
 ```sh
 jcmd <pid> GC.heap_dump filename=lesson.hprof
@@ -103,11 +139,9 @@ jcmd <pid> GC.heap_dump filename=lesson.hprof
 
 - `jps` chal rahe Java processes list karta hai taaki aap sahi `<pid>` par `jcmd` ya `asprof` attach kar sakein.
 - `jcmd <pid> Thread.print` thread call stacks dump karta hai (`Card.load` ke upar `Fee.add`).
-- `asprof -d 30 -f flame.html <pid>` CPU flame graph banata hai jahan frame width sample count ke barabar hoti hai.
-- `jcmd <pid> JFR.start duration=30s filename=lesson.jfr` 30 second ke JVM events aur stack samples record karta hai.
-- `GC.heap_info` heap regions summarize karta hai, jabki `GC.heap_dump` GC roots se retained objects ka snapshot leta hai.
-
-Ab aap Spring Boot course ke liye taiyaar hain, jo *Spring kya hai* se shuru hota hai.
+- JFR aur `async-profiler` (`asprof`, sirf Linux/macOS—Windows par nahi) bina global JVM pause ke low-overhead async sampling use karte hain, jahan width sample count dikhati hai.
+- `jcmd <pid> JFR.start duration=30s filename=lesson.jfr` se JFR profile record karein aur `.jfr` files JDK Mission Control (`jmc`), IntelliJ Profiler, ya `jfr print` mein kholein.
+- `GC.heap_info` heap regions summarize karta hai, jabki `GC.heap_dump` `.hprof` snapshot banata hai jise Eclipse MAT ya VisualVM mein inspect karte hain.
 
 ## Practice
 
@@ -148,3 +182,9 @@ JFR aur asprof kisi chali hui method ko miss kyun kar sakte hain?
 ---
 Sampling profilers periodic intervals par stack inspect karte hain. Do sample ticks ke beech shuru ho kar khatam hone wali bahut chhoti method profile mein nahi dikh sakti.
 :::
+
+### Interview me ye bolo:
+
+- "Performance fix andaze se nahi, measurement se karo: `jps` aur `jcmd` se live JVM par low-overhead JFR recording ya `.hprof` heap dump lo."
+- "`.jfr` files ko JDK Mission Control (`jmc`) ya IntelliJ mein kholte hain, aur `.hprof` memory leaks ko Eclipse MAT ya VisualVM mein."
+- "`async-profiler` (`asprof`) Linux aur macOS par flame graphs banata hai (Windows par supported nahi hai), aur JFR bina JVM ko pause kiye sample karta hai."

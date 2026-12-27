@@ -37,7 +37,7 @@ Socho aapne `try` mein ek file ya gate open kiya, aur agli hi line par exception
 
 `AutoCloseable` resources ke liye **try-with-resources** aur bhi saaf hai:
 
-```text
+```java
 try (Gate gate = new Gate()) {
     System.out.println(gate.pass());
 } // gate.close() automatically chalta hai, chahe pass() throw kare
@@ -122,6 +122,32 @@ past end
 
 - Callers `RuntimeException`s catch *kar sakte hain*, par root bug fix karna chahiye (2-slot shelf par index `2` pass na karna).
 
+`Throwable` hierarchy mein **`Error`** (jaise `OutOfMemoryError` ya `StackOverflowError`) unrecoverable JVM failures hain jinhe normal code mein catch nahi karte, jabki **`Exception`** checked exceptions aur unchecked `RuntimeException`s mein batta hai. Jab do exceptions ka recovery logic same ho, to **multi-catch** (`catch (IllegalArgumentException | IllegalStateException e)`) clean option hai:
+
+```java MultiCatchDemo.java run
+public class MultiCatchDemo {
+    public static void main(String[] args) {
+        // Multi-catch handles unrelated exceptions with one handler
+        try {
+            validate(-1);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("Handled: " + e.getMessage());
+        }
+    }
+
+    static void validate(int count) {
+        if (count < 0) throw new IllegalArgumentException("negative count");
+        if (count == 0) throw new IllegalStateException("empty batch");
+    }
+}
+```
+
+**Expected output**
+
+```output
+Handled: negative count
+```
+
 Aakhiri example mein try-with-resources `try` block exit hote hi `gate.close()` automatically call karta hai.
 
 ```java CloseGate.java run
@@ -178,8 +204,6 @@ Agar `FeeCheck` ke usi `try / catch / finally` block mein `pay(40)` call ho, to 
 - **Try-with-resources** `try` block khatam hone par `AutoCloseable` resources ko automatically close karta hai.
 - Khali `catch` blocks kabhi mat likho—log karo, handle karo, ya rethrow karo.
 
-Aage `File I/O` try-with-resources ko real files read aur write karne par lagayega, jahan checked `IOException`s handle karne padte hain.
-
 ## Practice
 
 1. `FeeCheck` ke `try / catch / finally` mein `pay(-5)` `BadFee("negative")` throw karta hai. Kaun si do lines print hongi?
@@ -219,3 +243,9 @@ Khali `catch` block khatarnak kyun hota hai?
 ---
 Yeh error ko silently discard kar deta hai aur program ko invalid state mein chalne deta hai, jisse production bugs debug karna mushkil ho jaata hai.
 :::
+
+### Interview me ye bolo:
+
+- "`Throwable` ke do branches hain—`Error` aur `Exception`; `RuntimeException` aur `Error` ko chhod kar baaki `Throwable` checked hote hain."
+- "Files aur connections ke liye `try-with-resources` best hai kyunki block khatam hote hi `close()` apne aap safe tareeke se call hota hai."
+- "`finally` normal aur exception dono paths par chalta hai, siwaye `System.exit(...)` ya JVM crash ke."

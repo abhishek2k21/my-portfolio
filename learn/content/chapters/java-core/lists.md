@@ -23,7 +23,7 @@ Lekin arrays se `List` par aate waqt do cheezein lagbhag sabko surprise karti ha
 
 Angle brackets mein hamesha element type likho (`ArrayList<String>` ya `ArrayList<Integer>`) taaki compiler galat type compile time par hi pakad le—raw `ArrayList` kabhi mat likhna.
 
-Andar se `new ArrayList<>()` 10 capacity ke backing array se shuru hoti hai. Jab aap `add(x)` karte ho, elements agle khaali slot mein O(1) mein jaate hain. Array bharne par `ArrayList` sirf 1 slot nahi badhati (warna har `add` par poora array copy karna padta); woh `old + (old >> 1)` (~`1.5x`) size ka naya array banakar elements ek baar copy karti hai, jisse `add` O(1) amortized rehta hai. `remove(i)` slot `i` hatakar uske right wale saare elements ko ek step left shift karta hai.
+Andar se `new ArrayList<>()` ek shared empty backing array se shuru hoti hai aur **pehle `add`** par default capacity `10` allocate karti hai. Jab aap `add(x)` karte ho, elements agle khaali slot mein O(1) mein jaate hain. Array bharne par `ArrayList` sirf 1 slot nahi badhati (warna har `add` par poora array copy karna padta); woh `old + (old >> 1)` (~`1.5x`) size ka naya array banakar elements ek baar copy karti hai, jisse `add` O(1) amortized rehta hai. `remove(i)` slot `i` hatakar uske right wale saare elements ko ek step left shift karta hai. (Agar `removeIf` mein lambda dikhe—ye ch40 me detail me hai, abhi sirf naam yaad rakho.)
 
 ### Memory mein `ArrayList` vs. `LinkedList`
 
@@ -43,7 +43,7 @@ Jab tak aapke paas sirf dono ends par kaam karne wala queue/deque use case na ho
 
 For-each loop (`for (String s : names)`) peeche ek `Iterator` banata hai jo list ke modification count par nazar rakhta hai. Agar aap loop ke andar seedhe `names.remove(...)` call karoge, to iterator ke peeche list badal jaati hai aur agle step par `ConcurrentModificationException` aa jaata hai. Iske bajay explicit `Iterator` lekar `it.remove()` call karo:
 
-```text
+```java
 Iterator<String> it = names.iterator();
 while (it.hasNext()) {
     if (it.next().equals("skip")) {
@@ -199,8 +199,6 @@ Ek `ArrayList` mein `"Meera"`, phir `"Rahul"` add hota hai, aur phir `remove(0)`
 - Iteration ke dauran items delete karne ke liye `Iterator.remove()` use karein taaki `ConcurrentModificationException` na aaye.
 - `Arrays.asList` original array par ek fixed-size view deta hai jahan `set` dono ko mutate karta hai.
 
-Aage `Sets` dikhayega ki Java uniqueness kaise enforce karta hai aur `equals` tatha `hashCode` saath kaise kaam karte hain.
-
 ## Practice
 
 1. Ek list mein `"Meera"`, `"Rahul"`, aur `"Aman"` add hote hain, phir `set(1, "Ravi")` aur `remove(2)` chalta hai. List print karne par kya output aayega?
@@ -240,3 +238,9 @@ for-each loop ke andar remove call karna kyun fail hota hai?
 ---
 For-each loop andar se `Iterator` use karta hai. `list.remove` iterator ke bahar se list ka structure badalta hai, jisse agle step par `ConcurrentModificationException` aata hai. `Iterator.remove()` ya `removeIf(...)` use karein.
 :::
+
+### Interview me ye bolo:
+
+- "`new ArrayList<>()` shuru mein empty array rakhta hai aur pehle `add` par capacity `10` banata hai; index read `O(1)` hota hai."
+- "`List<Integer>` mein `remove(1)` index `1` udata hai, jabki value `1` hatane ke liye `remove(Integer.valueOf(1))` likhna padta hai."
+- "`List.of(...)` immutable list banata hai jismein `null` allowed nahi hota aur `add`/`set` karne par `UnsupportedOperationException` aata hai."

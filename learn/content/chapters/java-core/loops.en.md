@@ -32,7 +32,7 @@ Look at `for (int i = 1; i <= 3; i++)`. Beginners often think all three parts ru
 
 Why does `while` exist if `for` already does all this? Because sometimes you don't have a neat counter—you are waiting for a user to type `-1`, or reading lines until a file ends. In a `while` loop, you are responsible for updating whatever the condition checks inside the body; forget that update and you get an **infinite loop**.
 
-Inside any loop, `break` exits the loop immediately, while `continue` skips the remaining lines of the current pass and jumps straight to the next iteration.
+Inside any loop, `break` exits the innermost enclosing loop immediately, while `continue` skips the remaining lines of the current pass and jumps straight to the next iteration. When you place one loop inside another—a **nested loop**—the inner loop runs from start to finish on *every single pass* of the outer loop, so `R` outer rows times `C` inner columns executes the inner body `R * C` times.
 
 ### Four loop styles at a glance
 
@@ -126,6 +126,34 @@ public class BreakDemo {
 
 `continue` skips `System.out.println(n)` when `n` is `3`, and `break` exits the loop completely before `5` ever prints.
 
+Next, use a nested `for` loop to print a compact `2 x 3` seat grid (`2` rows, `3` seats per row).
+
+```java SeatGrid.java run
+public class SeatGrid {
+    public static void main(String[] args) {
+        // Outer loop picks the row; inner loop finishes all 3 seats
+        for (int row = 1; row <= 2; row++) {
+            for (int seat = 1; seat <= 3; seat++) {
+                if (seat > 1) {
+                    System.out.print(" ");
+                }
+                System.out.print("R" + row + "S" + seat);
+            }
+            System.out.println();
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+R1S1 R1S2 R1S3
+R2S1 R2S2 R2S3
+```
+
+For `row = 1`, the inner loop runs `seat = 1, 2, 3`, then `println()` moves to a new line and the inner loop runs all three seats again for `row = 2` (`2 * 3 = 6` inner prints).
+
 ### Try it yourself
 
 If a `while (cups <= 3)` loop prints `cups` and never updates `cups`, what happens?
@@ -148,8 +176,6 @@ It runs forever (an infinite loop) printing `1` until you kill the process, beca
 - `while` requires you to update the condition inside the body so the loop can terminate.
 - `do-while` runs the body once before checking the condition; enhanced `for` iterates items without an index.
 - `break` exits the loop immediately; `continue` skips to the next iteration.
-
-Next, you will store multiple values under one name in **arrays** and process them with `for` loops.
 
 ## Practice
 
@@ -184,3 +210,9 @@ Does the for update run if the condition is false initially?
 ---
 No. The condition is checked before the first pass; if it is `false`, neither the body nor the update executes.
 :::
+
+### Interview me ye bolo:
+
+- "Use a `for` loop when the iteration count or index bounds are clear, and a `while` loop when stopping depends on a changing condition."
+- "`break` exits the innermost enclosing loop immediately, whereas `continue` skips the rest of the current iteration and advances to the next."
+- "Nested loops multiply their work—an outer loop of `N` steps around an inner loop of `M` steps runs the inner body `N * M` times."

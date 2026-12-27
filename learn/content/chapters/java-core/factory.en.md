@@ -2,7 +2,7 @@
 title: "Factory"
 slug: factory
 section: java-core
-description: "A factory method centralizes object creation behind a shared interface so callers never couple to concrete classes with new."
+description: "A simple factory (static factory method) centralizes object creation behind a shared interface so callers never couple to concrete classes with new."
 tags: ["factory", "thali", "object"]
 code: java
 template: concept
@@ -16,7 +16,7 @@ Why should the order desk even know how a `VegThali` is constructed? All the des
 
 ## Definition
 
-A **Factory Method** centralizes `new` calls inside one method and returns an object typed as a shared interface.
+A **Simple Factory** (or **static factory method**) centralizes `new` calls inside one static helper method and returns an object typed as a shared interface.
 
 Instead of calling `new VegThali()` or `new EggThali()` directly, a caller passes a key like `"egg"` to `ThaliFactory.make(name)` and gets back a `Thali`. The caller never sees the concrete class and never casts the result. When a new `Thali` type arrives later, you update `make()` in one place and every caller stays untouched.
 
@@ -26,7 +26,7 @@ Instead of calling `new VegThali()` or `new EggThali()` directly, a caller passe
 
 Trace what happens when a caller asks the factory for a plate:
 
-```text
+```java
 Thali plate = ThaliFactory.make("egg"); // returns EggThali typed as Thali
 String kind = plate.kind();             // "egg" — caller never names EggThali
 ```
@@ -35,9 +35,12 @@ Inside `ThaliFactory.make`, the method checks `"egg".equals(name)` and returns `
 
 One practical detail to watch: in our small learning example, any input other than `"egg"` falls through to `new VegThali()`. In production code, silent fallbacks hide typos like `"vegg"`, so you should throw `IllegalArgumentException` for unknown keys to fail fast.
 
-### Factory method vs direct `new`
+Note the pattern name carefully: `ThaliFactory.make()` is a **Simple Factory / static factory method** (one static helper chooses and calls `new`), **not** the Gang of Four (GoF) **Factory Method** pattern.
+GoF **Factory Method** defines an abstract creator method (such as `abstract Thali createThali()`) and defers instantiation to subclasses rather than branching inside one static helper.
 
-| | Factory method | Direct `new` at caller |
+### Simple factory vs direct `new`
+
+| | Simple factory (`make`) | Direct `new` at caller |
 | --- | --- | --- |
 | What it is | `make()` selects and instantiates the class | Caller instantiates `new VegThali()` directly |
 | Coupling | Caller only knows the `Thali` interface | Caller coupled to every concrete class |
@@ -163,13 +166,11 @@ Which class does `ThaliFactory.make("vegg")` instantiate, and what does `kind()`
 
 ## Summary
 
-- A Factory Method (`ThaliFactory.make`) centralizes concrete `new` calls behind a shared interface (`Thali`).
+- A Simple Factory / static factory method (`ThaliFactory.make`) centralizes concrete `new` calls behind a shared interface (`Thali`), whereas GoF Factory Method defers creation to subclasses via an abstract creator method.
 - `ThaliOrder` prints `veg` then `egg` without ever writing `new VegThali()`.
 - `serve(name)` never names concrete classes, so adding a new `Thali` type only updates `make()`.
 - In this simple factory, any input other than `"egg"` defaults to `VegThali` (throw on unknown keys in strict production code).
 - Factories trade one extra method call for decoupling—they are not faster or cheaper than `new`.
-
-Next, `Singleton` explains eager `static` initialization and why global mutable state hurts unit tests.
 
 ## Practice
 
@@ -188,9 +189,9 @@ It prints `veg` then `egg`. `new VegThali()` is isolated inside `ThaliFactory.ma
 ## Interview Q&A
 
 :::qa
-What does a factory method hide, and what does the caller see?
+What does a simple factory hide, and how does it differ from GoF Factory Method?
 ---
-It hides concrete `new` calls (`new VegThali()`, `new EggThali()`) and returns an object typed as the shared `Thali` interface, so callers stay decoupled from concrete classes.
+A simple factory (`ThaliFactory.make`) hides concrete `new` calls inside one static method returning the shared `Thali` interface, whereas the GoF Factory Method pattern defines an abstract creator method and lets subclasses decide which concrete product to instantiate.
 :::
 
 :::qa
@@ -210,3 +211,9 @@ Is a factory faster than calling new directly?
 ---
 No—it allocates the exact same object plus one extra method call. Its benefit is decoupling callers from concrete implementations.
 :::
+
+### Interview me ye bolo:
+
+- "A static `make(type)` helper is a Simple Factory (static factory method) that centralizes `new` calls behind an interface; GoF Factory Method instead uses an abstract creator method overridden by subclasses."
+- "Returning the interface type rather than concrete classes decouples callers from implementation classes."
+- "Standard JDK examples of static factory methods include `List.of(...)`, `Optional.of(...)`, and `Integer.valueOf(...)`."

@@ -107,10 +107,10 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 26 of 68</p>
       <p class="lede">Package namespace ko folders se map karta hai. public, protected, package-private, aur private control karte hain ki class ya member kaun access kar sakta hai.</p>
       <ul class="meta">
-        <li>5 min read</li>
+        <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=package">package</a> <a class="tag" href="../../../search/?tag=access">access</a> <a class="tag" href="../../../search/?tag=private">private</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-package-names-folder-paths-se-kyun-match-hote-hain">Package names folder paths se kyun match hote hain</a></li><li><a href="#hi-chaar-visibility-boundaries-ko-trace-karna">Chaar visibility boundaries ko trace karna</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-package-names-folder-paths-se-kyun-match-hote-hain">Package names folder paths se kyun match hote hain</a></li><li><a href="#hi-chaar-visibility-boundaries-ko-trace-karna">Chaar visibility boundaries ko trace karna</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p><code>private</code> ek file ke andar fields ko bacha leta hai, jo tab tak kaafi lagta hai jab tak aapka program 50 lines ka hai. Ab socho ek asli project jisme 40 files hain: <code>web</code> controller, <code>billing</code> calculator, aur <code>auth</code> service. Agar har class seedhe <code>Wallet.balance</code> ya <code>User.passwordHash</code> ko chhoo sake, to <code>web</code> ki ek galti <code>billing</code> ka data kharab kar degi.</p>
 <p>Aur yahan do cheezein aksar logon ko confuse karti hain: modifier na likhne par member <code>private</code> nahi banta balki package-private banta hai, aur <code>protected</code> ka matlab sirf subclasses nahi hota. Ek baar aap dekh lo ki Java packages ko folders se kaise jodta hai aur compile time par visibility kaise check hoti hai, to yeh poori picture clear ho jayegi.</p>
@@ -199,6 +199,24 @@ secret 5
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>campus.library
 Java</code></pre></figure>
 <ul><li>Kyunki <code>Book</code> par <code>public</code> nahi hai, sirf <code>campus.library</code> ki classes hi <code>Book</code> ko reference kar sakti hain—chahe <code>title()</code> <code>public</code> ho.</li></ul>
+<p>Doosre package se <code>Book</code> use karne ke liye <code>Book</code> ko <code>public</code> banao aur caller file ke top par <code>import campus.library.Book;</code> likho:</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-c">// File: campus/library/Book.java</span>
+<span class="tok-k">package</span> campus.library;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> Book {
+    <span class="tok-k">public</span> String title() { <span class="tok-k">return</span> <span class="tok-s">&quot;Java&quot;</span>; }
+}
+
+<span class="tok-c">// File: campus/desk/DeskApp.java</span>
+<span class="tok-k">package</span> campus.desk;
+
+<span class="tok-k">import</span> campus.library.Book;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> DeskApp {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        System.out.println(<span class="tok-k">new</span> Book().title());
+    }
+}</code></pre></figure>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p><code>Wallet</code> <code>campus</code> mein hai aur <code>balance</code> par koi modifier nahi hai. Agar <code>library</code> package ki class <code>card.balance</code> print kare to kya hoga, aur sahi fix kya hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Compile nahi hoga kyunki package-private (<code>balance</code>) sirf <code>campus</code> mein visible hai. <code>balance</code> ko <code>public</code> karne ke bajay <code>Wallet</code> ko <code>public</code> class banao aur ek <code>public</code> getter method expose karo.</p></div></details>
@@ -206,8 +224,8 @@ Java</code></pre></figure>
 <ul><li>File ke top par <code>package campus;</code> likhna par file ko <code>campus/</code> folder ke bahar rakhna, jisse compile ya class-load error aata hai.</li><li>Package-private dikhane ke liye field ya method par <code>default</code> keyword likhna; Java mein <code>default</code> sirf interfaces aur <code>switch</code> ke liye hota hai, package-private ke liye kuch nahi likhte.</li><li>Yeh maan lena ki <code>protected</code> ka matlab &quot;sirf subclasses&quot; hai—jabki same package ki har class bhi use access kar sakti hai.</li><li>Non-<code>public</code> class ke andar <code>public</code> method banana aur sochna ki doosre packages use call kar payenge.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><code>package a.b;</code> <code>a/b/</code> directory se map hota hai aur usmein har class ko namespace deta hai.</li><li><code>private</code> access ko sirf declaring class tak limit karta hai—subclasses bhi seedhe nahi padh saktin.</li><li>Modifier chhodne se class ya member package-private banta hai (sirf same package mein visible).</li><li><code>protected</code> same package aur kisi bhi package ki subclasses ko access deta hai.</li><li><code>public</code> har jagah access deta hai, basharte enclosing class bhi <code>public</code> ho.</li></ul>
-<p>Aage <code>Nested Classes</code> dikhayega ki helper classes ko doosri class ke andar—outer instance se judi hui ya <code>static</code>—kaise rakhte hain.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+
+<p class="next-pointer">Agla chapter: <a href="../exceptions/"><strong>Exceptions</strong></a> — Exceptions throw, try/catch, finally, aur try-with-resources se failures cleanly signal karti hain. Checked exceptions declare karni padti hain; unchecked nahi.</p><h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li><code>campus</code> mein <code>Wallet.balance</code> par koi modifier nahi hai aur <code>secret</code> <code>private</code> hai. <code>AccessDesk</code> (bhi <code>campus</code> mein) <code>card.balance</code> aur <code>card.label()</code> print karta hai. <code>opening = 80</code> aur <code>secret = 5</code> ke liye kya print hoga?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>80</code> aur <code>secret 5</code>. <code>AccessDesk</code> package-private <code>balance</code> padh sakta hai, jabki <code>label()</code> <code>Wallet</code> ke andar chal kar <code>private</code> <code>secret</code> padhta hai.</p></div></details>
 <ol start="2"><li><code>Wallet</code> par <code>marks</code> <code>protected</code> hai, aur <code>Staff extends Wallet</code> <code>marksFromChild()</code> se <code>marks</code> return karta hai. <code>opening = 70</code> par kya return hoga, aur kya doosre package ki non-subclass <code>marks</code> padh sakti hai?</li></ol>
@@ -216,7 +234,9 @@ Java</code></pre></figure>
 <details class="note qa" id="hi-q1"><summary>Java mein widest se strictest tak chaar access modifiers kaun se hain?</summary><div class="qa__a prose"><p><code>public</code> (koi bhi package), <code>protected</code> (same package + kisi bhi package mein subclasses), no modifier / package-private (sirf same package), aur <code>private</code> (sirf declaring class).</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Kya <code>protected</code> ka matlab &quot;sirf subclasses&quot; hota hai?</summary><div class="qa__a prose"><p>Nahi. <code>protected</code> same package ki <strong>saari</strong> classes ko aur doosre packages ki subclasses ko access deta hai. Sirf doosre packages ki non-subclasses ko roka jaata hai.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Kya doosra package package-private class par <code>public</code> method call kar sakta hai?</summary><div class="qa__a prose"><p>Nahi. Class aur member dono accessible hone chahiye; agar class <code>public</code> nahi hai to doosre packages use reference hi nahi kar sakte.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Field ko <code>public</code> karne ke bajay <code>private</code> rakh kar <code>public</code> getter kyun dein?</summary><div class="qa__a prose"><p><code>public</code> field ko koi bhi package seedhe overwrite kar sakta hai, jisse validation bypass ho jaati hai. <code>public</code> getter value safely read karne deta hai jabki writes controlled rehte hain.</p></div></details></div>
+<details class="note qa" id="hi-q4"><summary>Field ko <code>public</code> karne ke bajay <code>private</code> rakh kar <code>public</code> getter kyun dein?</summary><div class="qa__a prose"><p><code>public</code> field ko koi bhi package seedhe overwrite kar sakta hai, jisse validation bypass ho jaati hai. <code>public</code> getter value safely read karne deta hai jabki writes controlled rehte hain.</p></div></details>
+<h3 id="hi-interview-me-ye-bolo"><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></h3>
+<ul><li>&quot;Java mein narrow se wide char access levels hain: <code>private</code>, package-private (koi keyword nahi), <code>protected</code>, aur <code>public</code>.&quot;</li><li>&quot;Modifier na likhne par member <code>public</code> nahi balki package-private hota hai, aur <code>protected</code> same package ke saath bahar ke subclasses ko bhi milta hai.&quot;</li><li>&quot;<code>private</code> members usi exact class ke doosre instances aur nested classes ke andar accessible hote hain.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../interfaces/"><span>Pichla</span><strong>Interfaces</strong></a><a class="pager__next" href="../exceptions/"><span>Agla</span><strong>Exceptions</strong></a></nav>
     </div>
@@ -227,7 +247,7 @@ Java</code></pre></figure>
         <li>5 min read</li>
         <li><a class="tag" href="../../../search/?tag=package">package</a> <a class="tag" href="../../../search/?tag=access">access</a> <a class="tag" href="../../../search/?tag=private">private</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-why-package-names-mirror-your-folder-tree">Why package names mirror your folder tree</a></li><li><a href="#en-tracing-the-four-visibility-boundaries">Tracing the four visibility boundaries</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-why-package-names-mirror-your-folder-tree">Why package names mirror your folder tree</a></li><li><a href="#en-tracing-the-four-visibility-boundaries">Tracing the four visibility boundaries</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p><code>private</code> protects a field inside one file, which feels enough when your entire program is fifty lines long. Now picture a real codebase with forty files: a <code>web</code> controller, a <code>billing</code> calculator, and an <code>auth</code> service. If every class can reach straight into <code>Wallet.balance</code> or <code>User.passwordHash</code>, one careless line in <code>web</code> silently corrupts <code>billing</code> state.</p>
 <p>Even worse, Java has a subtle trap that surprises almost everyone at first: if you omit an access modifier, you do not get <code>private</code>—you get package-private, and if you write <code>protected</code>, you are not restricting access to subclasses alone. Once you see how Java ties packages to folders and checks visibility at compile time, those boundaries become crystal clear.</p>
@@ -316,6 +336,24 @@ secret 5
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>campus.library
 Java</code></pre></figure>
 <ul><li>Because <code>Book</code> has no <code>public</code> modifier, only classes inside <code>campus.library</code> can reference <code>Book</code>—even though <code>title()</code> is <code>public</code>.</li></ul>
+<p>To use <code>Book</code> from a <strong>second package</strong>, make <code>Book</code> <code>public</code> and add <code>import campus.library.Book;</code> at the top of the file in the other package:</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-c">// File: campus/library/Book.java</span>
+<span class="tok-k">package</span> campus.library;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> Book {
+    <span class="tok-k">public</span> String title() { <span class="tok-k">return</span> <span class="tok-s">&quot;Java&quot;</span>; }
+}
+
+<span class="tok-c">// File: campus/desk/DeskApp.java</span>
+<span class="tok-k">package</span> campus.desk;
+
+<span class="tok-k">import</span> campus.library.Book;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> DeskApp {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        System.out.println(<span class="tok-k">new</span> Book().title());
+    }
+}</code></pre></figure>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p><code>Wallet</code> is in <code>campus</code> and <code>balance</code> has no modifier. What happens if a class in <code>library</code> tries to print <code>card.balance</code>, and what is the proper fix?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It fails to compile because package-private (<code>balance</code>) is only visible inside <code>campus</code>. Make <code>Wallet</code> a <code>public</code> class and expose a <code>public</code> getter method instead of making <code>balance</code> <code>public</code>.</p></div></details>
@@ -323,8 +361,8 @@ Java</code></pre></figure>
 <ul><li>Putting <code>package campus;</code> at the top of a file that does not sit inside a <code>campus/</code> folder, which fails compilation or class loading.</li><li>Writing the keyword <code>default</code> on a field or method to mean package-private; Java only uses <code>default</code> in interfaces and <code>switch</code>, while package-private means writing no modifier at all.</li><li>Assuming <code>protected</code> means &quot;only subclasses&quot;—in reality, every class in the same package can access it too.</li><li>Marking a method <code>public</code> on a non-<code>public</code> class and wondering why another package still cannot call it.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><code>package a.b;</code> maps to directory <code>a/b/</code> and namespaces every class inside it.</li><li><code>private</code> restricts access to the declaring class alone—not even subclasses can read it directly.</li><li>Omitting a modifier makes a class or member package-private (visible only in the same package).</li><li><code>protected</code> allows access from the same package and from subclasses in any package.</li><li><code>public</code> opens access everywhere, as long as the enclosing class is also <code>public</code>.</li></ul>
-<p>Next, <code>Nested Classes</code> shows how helper classes can live inside another class—either tied to an outer instance or <code>static</code>—to keep closely related types together.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+
+<p class="next-pointer">Next chapter: <a href="../exceptions/"><strong>Exceptions</strong></a> — Exceptions signal failures cleanly with throw, try/catch, finally, and try-with-resources. Checked exceptions must be declared; unchecked ones do not.</p><h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>In <code>campus</code>, <code>Wallet.balance</code> has no modifier and <code>secret</code> is <code>private</code>. <code>AccessDesk</code> (also in <code>campus</code>) prints <code>card.balance</code> and <code>card.label()</code>. What prints for <code>opening = 80</code> and <code>secret = 5</code>?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>80</code> and <code>secret 5</code>. <code>AccessDesk</code> can read package-private <code>balance</code>, while <code>label()</code> runs inside <code>Wallet</code> to read <code>private</code> <code>secret</code>.</p></div></details>
 <ol start="2"><li><code>marks</code> is <code>protected</code> on <code>Wallet</code>, and <code>Staff extends Wallet</code> returns <code>marks</code> from <code>marksFromChild()</code>. What does it return for <code>opening = 70</code>, and could a non-subclass in another package read <code>marks</code>?</li></ol>
@@ -333,11 +371,13 @@ Java</code></pre></figure>
 <details class="note qa" id="en-q1"><summary>What are the four access modifiers in Java from widest to strictest?</summary><div class="qa__a prose"><p><code>public</code> (any package), <code>protected</code> (same package + subclasses in any package), no modifier / package-private (same package only), and <code>private</code> (declaring class only).</p></div></details>
 <details class="note qa" id="en-q2"><summary>Does <code>protected</code> mean &quot;subclasses only&quot;?</summary><div class="qa__a prose"><p>No. <code>protected</code> grants access to <strong>all</strong> classes in the same package as well as subclasses in other packages. Only non-subclasses in different packages are excluded.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Can another package call a <code>public</code> method on a package-private class?</summary><div class="qa__a prose"><p>No. Both the class and the member must be accessible; if the class lacks <code>public</code>, other packages cannot reference it at all.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why keep a field <code>private</code> and expose a <code>public</code> getter instead of making the field <code>public</code>?</summary><div class="qa__a prose"><p>A <code>public</code> field lets any package overwrite it directly, bypassing validation. A <code>public</code> getter lets external packages read the value safely while keeping writes controlled.</p></div></details></div>
+<details class="note qa" id="en-q4"><summary>Why keep a field <code>private</code> and expose a <code>public</code> getter instead of making the field <code>public</code>?</summary><div class="qa__a prose"><p>A <code>public</code> field lets any package overwrite it directly, bypassing validation. A <code>public</code> getter lets external packages read the value safely while keeping writes controlled.</p></div></details>
+<h3 id="en-interview-me-ye-bolo"><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></h3>
+<ul><li>&quot;Java's four access levels from narrowest to widest are <code>private</code>, package-private (no keyword), <code>protected</code>, and <code>public</code>.&quot;</li><li>&quot;Omitting an access modifier makes a member package-private, NOT <code>public</code>, and <code>protected</code> also grants access to same-package classes plus subclasses outside the package.&quot;</li><li>&quot;Nested classes and other instances of the exact same class can access <code>private</code> members of that class.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../interfaces/"><span>Previous</span><strong>Interfaces</strong></a><a class="pager__next" href="../exceptions/"><span>Next</span><strong>Exceptions</strong></a></nav>
     </div>
-      <section class="quiz-box" data-chapter-quiz data-chapter-id="java-core/packages-and-access" aria-label="Chapter quick quiz"></section>
+      <section class="quiz-box" data-chapter-quiz data-chapter-id="java-core/packages-and-access" aria-label="Chapter quick quiz" hidden></section>
       <aside class="capture-box capture-box--compact" data-capture-box>
       <div class="capture-box__copy">
         <p class="kicker"><span class="lang-hi">Free Study Group & Cheat Sheets</span><span class="lang-en">Free Study Group & Cheat Sheets</span></p>

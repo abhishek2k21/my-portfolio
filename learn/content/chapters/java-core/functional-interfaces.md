@@ -36,7 +36,7 @@ Jab bhi aap lambda likho, bas ek sawal poocho: *andar kya ja raha hai, aur bahar
 
 Kyunki har interface mein sirf ek abstract method hai, compiler bina confusion ke samajh jata hai ki lambda kis method ko implement kar raha hai. Agar `Predicate` mein `and(...)`, `or(...)`, ya `negate()` jaise `default` methods bhi hon, to unki body pehle se likhi hoti hai—isliye `test(T t)` akeli abstract method bani rehti hai aur lambda aaram se bind ho jata hai:
 
-```text
+```java
 Predicate<Integer> pass = marks -> marks >= 40;
 boolean ok = pass.and(m -> m < 100).test(86); // true
 ```
@@ -132,8 +132,6 @@ false
 - `Consumer<T>.accept(T)` side effect chalata hai aur `void` return karta hai.
 - `Supplier<T>.get()` bina arguments liye maange jaane par lazily value produce karta hai.
 
-Aage `Method References` dikhayega ki `text -> text.length()` jaise lambdas ko `String::length` mein kaise chhota karein.
-
 ## Practice
 
 1. `Predicate<Integer> pass = marks -> marks >= 40;` ke saath `pass.test(86)` aur `pass.test(30)` kya print karenge?
@@ -173,3 +171,9 @@ java.util.function mein chaar abstract method names kaun se hain?
 ---
 Chaar core abstract methods hain: `Predicate.test(T)` (`boolean` deta hai), `Function.apply(T)` (`R` deta hai), `Consumer.accept(T)` (`void` deta hai), aur `Supplier.get()` (`T` deta hai).
 :::
+
+### Interview me ye bolo:
+
+- "Char core functional interfaces yaad rakho: `Predicate` (`T -> boolean`), `Function` (`T -> R`), `Consumer` (`T -> void`), aur `Supplier` (`() -> T`)."
+- "Interface mein `default` aur `static` methods kitne bhi hon, bas abstract method sirf ek hona chahiye."
+- "Loops ya heavy streams mein autoboxing bachane ke liye `IntPredicate` aur `ToIntFunction` jaise primitive variants use hote hain."

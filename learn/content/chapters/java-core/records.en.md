@@ -25,7 +25,7 @@ When `javac` compiles `record Card(String name, int marks) {}`, it expands that 
 
 Because `equals` and `hashCode` are generated from *every* component in the header, two separate `new Card("Meera", 86)` objects are equal by value and collapse into a single entry inside a `HashSet` or `HashMap`. Keep in mind that `==` still checks whether two variables point to the same heap object, so always call `.equals()` when comparing values.
 
-```text
+```java
 record Card(String name, int marks) {}
 Card a = new Card("Meera", 86);
 a.name();       // "Meera" (not getName())
@@ -118,8 +118,6 @@ Given two separate `new Card("Meera", 86)` instances, what does `equals` return,
 - `equals` compares all components by value; `toString()` formats as `Card[name=Meera, marks=86]`.
 - Records can implement interfaces and be `sealed` subtypes, but cannot extend another class.
 
-Next, `Switch expressions` shows how to return values cleanly from multi-branch logic without fall-through bugs.
-
 ## Practice
 
 1. You create `new Card("Meera", 86)`, print `name()`, print the card itself, and print `equals` against another `new Card("Meera", 86)`. What are the three output lines?
@@ -157,5 +155,11 @@ A JavaBean is mutable with a no-arg constructor and `get`/`set` methods. A recor
 :::qa
 Can a record extend another class?
 ---
-No, because every record implicitly extends `java.lang.Record`. However, a record can implement interfaces and serve as a permitted subtype of a `sealed` interface.
+No, because every record implicitly extends `java.lang.Record`. However, a record can implement interfaces and serve as a permitted subtype of a `sealed` interface. (Sealed types are covered in detail in ch55—just recognize the name for now.)
 :::
+
+### Interview me ye bolo:
+
+- "A Java `record` is a `final` transparent data carrier that auto-generates `private final` components, a canonical constructor, accessors like `name()`, and value-based `equals`, `hashCode`, and `toString`."
+- "Records are only shallowly immutable—if a component is a `List`, make a defensive copy like `List.copyOf(items)` inside a compact constructor."
+- "Records cannot extend another class (they implicitly extend `java.lang.Record`), though they freely implement interfaces, including `sealed` interfaces."

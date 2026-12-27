@@ -115,8 +115,6 @@ You call `scanner.nextInt()` and the user types `84 marks`. What does `marks` ho
 - Clear the leftover newline with an extra `scanner.nextLine()` before calling `nextLine()` after `nextInt()`.
 - Keep one `Scanner` on `System.in` and avoid calling `close()` on it while the process still needs stdin.
 
-Next, you will use values read from input to branch execution with **conditionals** (`if`, `else`, and `switch`).
-
 ## Practice
 
 1. A CLI program reads an `int` ID with `nextInt()`, then calls `nextLine()` for a customer name, and the name is always blank. Why, and how do you fix it?
@@ -150,3 +148,9 @@ Do backend web services use Scanner to read user requests?
 ---
 No. `Scanner` is for CLI/stream input; web frameworks like Spring Boot read HTTP requests over the network and deserialize JSON payloads into Java objects.
 :::
+
+### Interview me ye bolo:
+
+- "`Scanner` token methods like `nextInt()` stop before the delimiter, so a follow-up `nextLine()` reads the leftover newline unless consumed."
+- "`Scanner` blocks waiting for input until its delimiter—whitespace by default—or stream end arrives."
+- "In production or defensive CLI tools, check `hasNextInt()` before calling `nextInt()` to avoid `InputMismatchException`."

@@ -156,8 +156,6 @@ Agar kisi subject mein `39` marks aayein to aakhri loop kya print karega, aur `(
 - Grade thresholds ko hamesha bade se chhote order (`90` se `40`) mein likho taaki upar wale grades neeche wale tests mein na dab jayein.
 - Overall grade (`average` par) aur per-subject `pass` / `fail` (`marks[i]` par) do alag sawal hain, isliye dono ko alag handle karo.
 
-Agle chapter mein hum **Strings** par chalenge, jahan hum dekhenge ki text par `==` lagana kyun dhokha deta hai.
-
 ## Practice
 
 1. Agar marks `10 20 30 40 50` hon, to total, cast ke baad average, grade, aur paanchon pass/fail lines kya hongi?
@@ -203,3 +201,9 @@ Yeh project peeche ke kin concepts ko ek saath jodta hai?
 ---
 Isme variables aur casting (`(double) total`), `Scanner` input, `int[]` array creation aur indexing, `for` loops, aur `if` / `else if` branching—Chapter 5 se 10 tak ke saare core concepts ek saath use hue hain.
 :::
+
+### Interview me ye bolo:
+
+- "`highest` aur `lowest` ko `0` ke bajay hamesha `marks[0]` se initialize karna chahiye taaki har tarah ke numbers par result sahi aaye."
+- "Average nikalte waqt `(double) total / marks.length` likhte hain taaki integer division decimal hissa na kaate."
+- "Ek single array pass mein total, max, aur min nikalna code ko clean aur `O(n)` fast rakhta hai."

@@ -17,7 +17,7 @@ Branching bugs are sneaky because the code compiles cleanly and looks fine at a 
 
 A **conditional** lets your program choose one path of execution over another based on a condition.
 
-In Java, **`if / else if / else`** evaluates `boolean` expressions from top to bottom and runs only the first branch that evaluates to `true`. **`switch`** takes a single discrete value (like an `int`, `String`, or `enum`), jumps straight to the matching `case` label, and keeps running until it hits a `break`.
+In Java, **`if / else if / else`** evaluates `boolean` expressions from top to bottom and runs only the first branch that evaluates to `true`. **`switch`** matches a single discrete value (like an `int`, `String`, or `enum`) against `case` labels—using either classic `case:` blocks (which fall through unless stopped by `break`) or modern arrow `case ->` arms (which never fall through).
 
 ## How it works
 
@@ -25,7 +25,7 @@ In Java, **`if / else if / else`** evaluates `boolean` expressions from top to b
 
 Wait—if you have ever written C or JavaScript, you might be used to writing `if (1)` or `if (count)` and having non-zero numbers count as "true." Try `if (age)` or `if (age = 18)` in Java and the compiler immediately rejects it.
 
-Why? Because in Java, `if (age = 18)` is almost always a typo for `if (age == 18)`. By forcing the condition inside `if (...)` to strictly evaluate to `boolean`, Java catches accidental assignment bugs at compile time instead of letting them silently corrupt your logic at runtime.
+Why? Because `age = 18` evaluates to the `int` `18`, and `if (...)` strictly requires a `boolean`. Watch out for the one real trap, though: **on a `boolean` variable, `if (flag = true)` *does* compile!** Because `flag = true` assigns `true` and evaluates to `true`, Java silently overwrites `flag` and enters the branch every single time. Write `if (flag)` or `if (!flag)` directly instead of comparing with `== true`.
 
 Always wrap your `if` and `else` bodies in `{ }` braces, even for a single line. If someone adds a second indented line later without braces, Java runs that second line unconditionally outside the `if`.
 
@@ -35,16 +35,16 @@ Let's trace what happens step by step in an `else if` chain. Java checks conditi
 
 Because of that, you must put narrower, stricter conditions first. If you check `marks >= 40` before `marks >= 75`, a student scoring `90` matches `>= 40` on the very first check and exits the chain. The `>= 75` merit branch becomes dead code.
 
-### Why `switch` falls through without `break`
+### Classic `switch` fall-through vs modern arrow `switch` (`case ->`)
 
-Under the hood, a classic `switch` behaves like a jump table: Java computes the value once, jumps directly to the matching `case` label, and then executes statements **sequentially downward**. The `case` label is only an entry point, not a wall.
+Under the hood, a classic `case:` `switch` behaves like a jump table: Java computes the value once, jumps directly to the matching `case:` label, and executes statements **sequentially downward**. Omitting `break` causes **fall-through** into the next `case`. Note that `break` is not required on *every* `case`: intentionally grouped cases omit `break` to share one block, and the final branch at the bottom exits the `switch` naturally (though keeping `break` on classic `case:` arms protects you if someone reorders cases later).
 
-That is why omitting `break` causes **fall-through**—execution simply slides right into the next `case` and runs it too. Unless you intentionally want two cases to share the exact same logic, put `break;` at the end of every case and add a `default` branch at the bottom as a safety net.
+Modern Java (standard since Java 14) also gives you **arrow `switch`** (`case 1 -> ...`): each `->` arm executes only its own statement or `{ ... }` block and **never falls through**, and you can group multiple labels cleanly with commas (`case 6, 7 -> ...`) with zero `break` boilerplate.
 
 | | `if / else if` | `switch` |
 | --- | --- | --- |
 | What it tests | Any `boolean` expression | One discrete value (`int`, `String`, `enum`) |
-| Syntax | `if (age >= 18) { } else if (age >= 13) { }` | `switch (day) { case 2: ... break; }` |
+| Syntax | `if (age >= 18) { } else if (age >= 13) { }` | `switch (day) { case 2 -> ...; }` or `case 2: ... break;` |
 | Best for | Ranges and combined logic (`&&`, `\|\|`) | Exact status codes, day numbers, commands |
 | Common pitfall | Broad condition before narrow one | Missing `break` causing fall-through |
 
@@ -109,6 +109,31 @@ Tuesday: paneer
 
 `day` jumps straight to `case 2`, prints `"Tuesday: paneer"`, and hits `break` so `default` does not run.
 
+Next, write the same multi-label routing with modern arrow `switch` (`case ->`), which needs no `break` and never falls through.
+
+```java ArrowMenu.java run
+public class ArrowMenu {
+    public static void main(String[] args) {
+        // Arrow switch runs only the matched arm with no fall-through
+        int day = 6;
+        switch (day) {
+            case 1 -> System.out.println("Monday: rajma");
+            case 2 -> System.out.println("Tuesday: paneer");
+            case 6, 7 -> System.out.println("Weekend: special thali");
+            default -> System.out.println("Regular menu");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+Weekend: special thali
+```
+
+`case 6, 7 ->` groups Saturday and Sunday on one line, runs only that arm, and exits automatically without `break`.
+
 Finally, see how a nested `if` compares with the ternary operator `? :` for picking a quick value.
 
 ```java NestedGate.java run
@@ -150,20 +175,18 @@ Here `74 >= 40` is `true`, so Java enters the outer block, checks `74 >= 75` (`f
 
 ## Common mistakes
 
-- Writing `if (age = 18)` instead of `if (age == 18)`—assignment inside `if` fails to compile because it does not produce a `boolean`.
+- Typing `=` instead of `==` inside `if (...)`—`if (age = 18)` fails to compile on an `int`, whereas on a `boolean`, `if (flag = true)` **compiles**, overwrites `flag` with `true`, and always enters the branch! Write `if (flag)` directly.
 - Placing a broad condition like `marks >= 40` before a narrower one like `marks >= 75`, which makes the merit branch unreachable.
-- Forgetting `break` at the end of a `switch` case and letting execution fall through into the next case.
+- Accidentally omitting `break` on a non-final classic `case:` block and letting execution fall through into the next case (prefer arrow `case ->` when fall-through isn't wanted).
 - Skipping `{ }` braces on single-line `if` blocks, which causes bugs as soon as someone adds a second line.
 
 ## Summary
 
 - Conditionals execute only the matching branch and skip all others.
-- `if (...)` strictly requires a `boolean` expression—never an `int` or assignment.
+- `if (...)` requires a `boolean` expression—`if (count = 5)` fails to compile, whereas `if (flag = true)` on a `boolean` compiles and mutates `flag` by mistake.
 - In `if / else if` chains, order narrower conditions before broader ones.
-- Classic `switch` matches exact values and requires `break` at each `case` to prevent fall-through.
+- Classic `case:` blocks fall through without `break` (except on the final branch or intentionally grouped cases), while arrow `case ->` arms never fall through.
 - `default` handles any value not matched by an explicit `case`.
-
-Next, you will repeat blocks of code automatically using **loops** (`for` and `while`).
 
 ## Practice
 
@@ -198,3 +221,9 @@ Is default required in a switch?
 ---
 No, `default` is optional, though recommended at the end to handle unexpected values cleanly.
 :::
+
+### Interview me ye bolo:
+
+- "`if` conditions in Java require a strict `boolean` expression—`if (count = 5)` fails to compile, whereas `if (flag = true)` compiles and assigns by mistake."
+- "Classic `switch` statements fall through subsequent cases unless terminated by `break` or `return`, while arrow `case ->` prevents fall-through."
+- "Put narrower conditions before broader ones in an `if / else if` ladder so upper branches are never shadowed."

@@ -157,8 +157,6 @@ Still `80`. Addition does not depend on order, so only the printed lines change 
 - `HashMap<String, Integer>` answers single-ID lookups with `get`, and `getOrDefault` safely handles missing keys.
 - Use plain `HashMap` for single-threaded code and save concurrent maps for multi-threaded access.
 
-Next is an `enum`—a fixed set of named constants, such as `LUNCH` and `DINNER`, where each constant can carry its own price.
-
 ## Practice
 
 1. The orders are B 40, A 25, and C 15. What are the printed lines after `Collections.sort`, and what is the total?
@@ -204,3 +202,9 @@ What does a duplicate id do to the total?
 ---
 `ArrayList` allows duplicates, so `Collections.sort` places both orders side by side and the loop adds both amounts. If duplicate IDs should be rejected, check a `HashSet<String>` of seen IDs before calling `add`.
 :::
+
+### Interview me ye bolo:
+
+- "Model line items with strongly typed generics like `List<Order>` and `Map<String, Integer>` so raw-type `ClassCastException`s become impossible."
+- "Aggregate per-key totals concisely with `totals.merge(item, qty, Integer::sum)` or `getOrDefault`."
+- "Sort a copy of the list when producing a ranked view so the original arrival log stays intact."

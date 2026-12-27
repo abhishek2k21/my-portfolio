@@ -25,7 +25,7 @@ Boundary par callers simple domain actions call karte hain—jaise `withdraw(200
 
 Socho ek `Atm` class kaise design karni chahiye. Agar `Atm` `getNotes()` aur `setNotes()` de de, to `main` ko khud `int needed = rupees / 100;` aur `atm.setNotes(atm.getNotes() - needed)` likhna padega. Isse note ki denomination har jagah leak ho gayi.
 
-Iske bajay `notes` ko `private` rakho aur `withdraw(int rupees)` method do. Caller bas apni zaroorat batata hai ("200 rupaye do"), aur division, stock check, aur notes ghatana `Atm` khud sambhalta hai. Kal ko aap `withdraw` ke andar 50 ke note ka logic daal do, tab bhi caller code ki ek line nahi badlegi.
+Iske bajay `notes` ko `private` rakho aur `withdraw(int rupees)` method do. Caller bas apni zaroorat batata hai ("200 rupaye do"), aur `Atm` pehle request validate karta hai (`rupees <= 0` par `IllegalArgumentException` throw karke taaki `withdraw(-100)` kabhi notes badha na sake, aur stock se zyada maangne par mana karke), phir division aur notes ghatana khud sambhalta hai. Kal ko aap `withdraw` ke andar 50 ke note ka logic daal do, tab bhi caller code ki ek line nahi badlegi.
 
 ### Abstraction vs encapsulation
 
@@ -62,10 +62,16 @@ class Atm {
     private int notes;
 
     Atm(int notes) {
+        if (notes < 0) {
+            throw new IllegalArgumentException("Notes cannot be negative");
+        }
         this.notes = notes;
     }
 
     String withdraw(int rupees) {
+        if (rupees <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
         int needed = rupees / 100;
         if (needed > notes) {
             return "no";
@@ -84,6 +90,55 @@ no
 ```
 
 - `withdraw(200)` andar se `needed = 2` nikalta hai, `2 <= 5` check karta hai, aur `notes` mein `3` chhodta hai. Jab `withdraw(900)` `9` notes maangta hai, to `9 > 3` dekh kar `"no"` return hota hai—bina `main` ko `notes` dikhaye.
+
+Ab check karo ki `withdraw(-100)` `-1` ghata kar notes badhane ke bajay turant `IllegalArgumentException` ke saath reject hota hai.
+
+```java InvalidWithdraw.java run
+public class InvalidWithdraw {
+    public static void main(String[] args) {
+        // negative withdrawals are rejected so notes can never increase
+        Atm atm = new Atm(5);
+        try {
+            atm.withdraw(-100);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Rejected: " + e.getMessage());
+        }
+        System.out.println(atm.withdraw(900));
+    }
+}
+
+class Atm {
+    private int notes;
+
+    Atm(int notes) {
+        if (notes < 0) {
+            throw new IllegalArgumentException("Notes cannot be negative");
+        }
+        this.notes = notes;
+    }
+
+    String withdraw(int rupees) {
+        if (rupees <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        int needed = rupees / 100;
+        if (needed > notes) {
+            return "no";
+        }
+        notes = notes - needed;
+        return "cash " + rupees;
+    }
+}
+```
+
+**Expected output**
+
+```output
+Rejected: Amount must be positive
+no
+```
+
+- `rupees <= 0` guard `withdraw(-100)` ko turant rok deta hai, aur `withdraw(900)` ab bhi `"no"` deta hai kyunki machine mein sirf `5` notes hain.
 
 Ab dekho `use(Machine)` sirf `Machine.press()` par depend karta hai, isliye koi bhi subtype bina dikkat fit ho jaata hai.
 
@@ -179,8 +234,6 @@ Ek `Atm` `5` notes se shuru hota hai aur aap ek baar `withdraw(100)` call karte 
 - General parent types (`Machine`) accept karo taaki callers concrete implementations se decoupled rahein.
 - Java ki `abstract` classes aur `interface`s isi principle par build hoti hain.
 
-Aage `Abstract Classes` parent-child hierarchies mein contracts enforce karne ke liye `abstract` classes aur methods dikhayega.
-
 ## Practice
 
 1. Ek `Atm` mein 100 ke 5 note hain. Caller `withdraw(200)` phir `withdraw(900)` chalata hai. Kya print hoga, aur doosri call `cash 900` kyun nahi print karti?
@@ -210,9 +263,9 @@ Encapsulation data chhupata hai aur invariants enforce karta hai (`private` fiel
 :::
 
 :::qa
-Kya kisi class mein strong encapsulation aur weak abstraction dono ho sakte hain?
+Kya kisi class mein weak encapsulation aur weak abstraction dono ho sakte hain?
 ---
-Haan. `private int notes` ke saath `getNotes()`/`setNotes()` dene par field encapsulated hai, par caller ko khud notes ginne aur ghatane padte hain—jo `withdraw(int rupees)` ke mukable weak abstraction hai.
+Haan. `private int notes` ke saath bina validation wale `getNotes()`/`setNotes(int)` dene par (jaise `setNotes(-5)` allow karna) **weak encapsulation** hai kyunki invariant protect nahi hota, aur caller ko khud notes ginne aur ghatane padte hain—jo `withdraw(int rupees)` ke mukable **weak abstraction** bhi hai.
 :::
 
 :::qa
@@ -220,3 +273,9 @@ Haan. `private int notes` ke saath `getNotes()`/`setNotes()` dene par field enca
 ---
 Kyunki `use` ko sirf `press()` chahiye. General `Machine` type par depend karne se `use` concrete implementations se decoupled rehta hai aur naye machine types bina `use` badle jud sakte hain.
 :::
+
+### Interview me ye bolo:
+
+- "Abstraction caller ko sirf zaroori contract (*kya karta hai*) dikhata hai aur andar ki implementation (*kaise karta hai*) chhupa leta hai."
+- "Public methods mein invariants enforce karna zaroori hai, jaise ATM `withdraw` mein negative ya zero amount ko turant reject karna."
+- "Abstraction design boundary tay karta hai, aur encapsulation `private` access se andar ke data ko protect karta hai."

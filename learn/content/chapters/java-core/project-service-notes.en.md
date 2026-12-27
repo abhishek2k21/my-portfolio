@@ -120,8 +120,6 @@ Two threads call `synchronized add` on one desk, then both join. What is `total(
 - `a.join()` and `b.join()` force `main` to wait until both threads finish, guaranteeing `2` is printed.
 - Keeping the file round-trip and the threaded counter in separate programs avoids interleaved, nondeterministic output.
 
-The next chapter is Strategy, where you isolate a single interchangeable rule into its own object.
-
 ## Practice
 
 1. `new Note("Meera", 40)` is written as the name and a newline, read back with `readString`, printed with `print`, then the record is printed. What are the two lines?
@@ -167,3 +165,9 @@ What did this project refuse to mix in one output?
 ---
 File output and threaded counter output. Mixing them in one run could interleave lines unpredictably, whereas separating them keeps every expected output deterministic.
 :::
+
+### Interview me ye bolo:
+
+- "Use records for immutable note payloads, `AtomicInteger` for thread-safe IDs/counters, and `switch` expressions for clean status routing."
+- "Validate record invariants inside a compact constructor so invalid notes fail fast at creation time."
+- "Persist and reload structured lines through `java.nio.file.Files` with explicit UTF-8 handling."

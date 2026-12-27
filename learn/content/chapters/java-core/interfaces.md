@@ -27,7 +27,7 @@ Jab `BusTicket implements Payable, Named` likhte ho, to woh `fare()` aur `label(
 
 Lekin jab aap `BusTicket` ke andar woh method likhte ho aur `public` lagana bhool jaate ho, to uski visibility package-private ho jaati hai. Java kabhi bhi overriding ya implementing method ko visibility kam karne ki permission nahi deta, isliye `javac` tab tak compile nahi karega jab tak aap `public int fare()` na likho:
 
-```text
+```java
 class BusTicket implements Payable, Named {
     public int fare() { return 25; }     // public hona zaroori hai
     public String label() { return "bus"; }
@@ -192,8 +192,6 @@ class BusTicket implements Fare {
 - `default` methods interfaces ko reusable concrete behavior dene dete hain bina purani implementations tode.
 - Interface ke andar har field implicitly `public static final` (shared constant) hota hai.
 
-Aage `Packages and Access` batayega ki packages aur visibility modifiers (`public`, `protected`, package-private, `private`) folders ke beech access kaise control karte hain.
-
 ## Practice
 
 1. `BusTicket` `Payable` aur `Named` implement karta hai, jahan `fare()` `25`, `label()` `"bus"`, aur `slip()` `Payable` se inherited hai. `bus.fare()`, `bus.label()`, aur `bus.slip()` kya print karenge?
@@ -233,3 +231,9 @@ Interface ke andar declare kiye gaye field par kaun se modifiers hote hain?
 ---
 Interface ka har field implicitly `public static final` hota hai—ek shared constant, kabhi per-object instance field nahi.
 :::
+
+### Interview me ye bolo:
+
+- "Interface ek capability contract deta hai; ek class sirf ek class `extends` kar sakti hai par multiple interfaces `implements` kar sakti hai."
+- "Java 8+ mein `default` aur `static` methods aur Java 9+ mein `private` interface helper methods likhe ja sakte hain."
+- "Agar do interfaces mein same `default` method ho, to implementing class ko override karke `InterfaceName.super.method()` se conflict Todna padta hai."

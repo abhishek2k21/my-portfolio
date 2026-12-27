@@ -848,12 +848,30 @@ function renderDiagram(block) {
 function renderBlocks(blocks, options = {}) {
   const lang = options.lang || "hi";
   let qa = options.qaStart || 1;
-  return blocks
+  let inSummary = false;
+  const nextPointerHtml = () => {
+    const next = options.nextChapter;
+    if (!next) return "";
+    const nTitle = lang === "en" ? (next.enTitle || next.title) : next.title;
+    const nDesc = lang === "en" ? (next.enDescription || next.summaryEn || next.description || "") : (next.description || next.summary || "");
+    const prefix = lang === "en" ? "Next chapter" : "Agla chapter";
+    const dash = nDesc ? ` — ${esc(nDesc)}` : "";
+    return `\n<p class="next-pointer">${prefix}: <a href="../${esc(next.slug)}/"><strong>${esc(nTitle)}</strong></a>${dash}</p>`;
+  };
+  const out = blocks
     .map((block) => {
       if (block.type === "heading") {
         const level = block.level === 1 ? 2 : Math.min(block.level, 4);
         const tag = `h${level}`;
-        return `<${tag} id="${block.id}"><a href="#${block.id}">${renderInline(block.text)}</a></${tag}>`;
+        let before = "";
+        if (level === 2 && inSummary) {
+          before = nextPointerHtml();
+          inSummary = false;
+        }
+        if (level === 2 && block.text.trim().toLowerCase() === "summary") {
+          inSummary = true;
+        }
+        return `${before}<${tag} id="${block.id}"><a href="#${block.id}">${renderInline(block.text)}</a></${tag}>`;
       }
       if (block.type === "p") return `<p>${renderInline(block.text)}</p>`;
       if (block.type === "quote") {
@@ -901,6 +919,7 @@ function renderBlocks(blocks, options = {}) {
       return "";
     })
     .join("\n");
+  return inSummary ? `${out}${nextPointerHtml()}` : out;
 }
 
 function headingsOf(blocks) {
@@ -987,6 +1006,7 @@ function javaJobsFrom(blocks) {
     list.forEach((block, index) => {
       if (block.type === "code" && block.lang === "java") {
         const info = codeCaption(block.lang, block.meta);
+        if (!info.filename && !info.run) return;
         const output = info.run ? attachedOutput(list, index) : null;
         jobs.push({
           filename: info.filename,
@@ -2845,7 +2865,7 @@ function renderHome(sections, posts) {
         <p class="kicker">${bi("Ab yahi course", "The course to take")}</p>
         <h2>${esc(featured.title)}</h2>
         <p><span class="lang-hi">${esc(featured.blurb)}</span><span class="lang-en">${esc(featured.blurbEn || featured.blurb)}</span></p>
-        <p class="muted">${bi(`${readyCount} chapters poori tayyari ke saath. Baaki Coming soon hain.`, `${readyCount} chapters are at the full standard. The rest say Coming soon.`)}</p>
+        <p class="muted">${bi(`${readyCount} / ${featured.chapters.length} chapters poori tayyari ke saath.`, `${readyCount} / ${featured.chapters.length} chapters meet the full standard.`)}</p>
         <div class="actions">
           <a class="btn" href="${esc(startHref)}">${bi("Pehla chapter", "First chapter")}</a>
           <a class="btn btn--ghost" href="course/${esc(featured.id)}/">${bi("Poori list", "Full list")}</a>
@@ -3086,7 +3106,7 @@ function renderSection(section, depth = 2) {
             : `<span class="badge">${bi("Note", "Notes")}</span>`;
           const mark = ` data-chapter-link="${esc(`${section.id}/${chapter.slug}`)}"`;
           const tick = `<span class="tick" aria-hidden="true"></span>`;
-          return `<li><a href="${esc(chapter.slug)}/"${mark}><span class="num">${num}</span><span>${title}</span>${tick}${badge}</a></li>`;
+          return `<li><a href="${esc(chapter.slug)}/"${mark}><span class="num">${num}</span><span>${title}</span><span class="chapter-meta">${tick}${badge}</span></a></li>`;
         })
         .join("");
       const heading = group.name ? `<h2 class="level-label">${esc(group.name)}</h2>` : "";
@@ -3101,9 +3121,9 @@ function renderSection(section, depth = 2) {
   const progress = status === "soon"
     ? bi("Yeh course Coming soon hai. Neeche ka text purana draft hai. Ise Ready mat samajhna.", "This course is Coming soon. The text below is an old draft. It is not Ready.")
     : status === "featured"
-      ? bi(`${ready} / ${total} chapters poori standard pe hain. Baaki Coming soon hain.`, `${ready} / ${total} chapters meet the full standard. The rest are Coming soon.`)
+      ? bi(`${ready} / ${total} chapters poori standard pe hain.`, `${ready} / ${total} chapters meet the full standard.`)
       : ready > 0
-        ? bi(`${ready} / ${total} chapters poori standard pe hain. Baaki Coming soon hain.`, `${ready} / ${total} chapters meet the full standard. The rest are Coming soon.`)
+        ? bi(`${ready} / ${total} chapters poori standard pe hain.`, `${ready} / ${total} chapters meet the full standard.`)
         : bi("Yeh course khula hai. Ready chapters abhi nahi hain.", "This course is open. It has no Ready chapters yet.");
   const personal = courseStatus(section) === "soon" ? "" : progressWidgets(section, (chapter) => `${chapter.slug}/`);
   const meter = status === "featured"
@@ -3153,7 +3173,7 @@ function chapterView(section, chapter, index, lang) {
         <li>${tagsHtml(chapter.tags, 3)}</li>
       </ul>
       ${renderToc(buildToc(blocks))}
-      <div class="prose">${renderBlocks(blocks, { lang })}</div>
+      <div class="prose">${renderBlocks(blocks, { lang, nextChapter: section.id === "java-core" ? next : null })}</div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       ${pager(
         prev ? { href: `../${prev.slug}/`, label: prevLabel, title: titleOf(prev) } : null,
@@ -3183,7 +3203,7 @@ function readingTools(section, chapter) {
 function renderChapter(section, chapter, index) {
   const isOpen = courseStatus(section) !== "soon" && chapterIsReady(chapter);
   const quizHtml = isOpen
-    ? `<section class="quiz-box" data-chapter-quiz data-chapter-id="${esc(`${section.id}/${chapter.slug}`)}" aria-label="Chapter quick quiz"></section>`
+    ? `<section class="quiz-box" data-chapter-quiz data-chapter-id="${esc(`${section.id}/${chapter.slug}`)}" aria-label="Chapter quick quiz" hidden></section>`
     : "";
   const captureHtml = isOpen ? captureBanner(true) : "";
   const main = `<article class="doc">

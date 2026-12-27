@@ -15,7 +15,7 @@ Ek baar aap samajh jao ki Java operators ko kaise evaluate karta hai, to aap in 
 
 ## Definition
 
-**Operator** existing variables ya literals se ek nayi value compute karta hai. Dhyan rakhna ki zyada-tar operators original variables ko tab tak nahi badalte jab tak aap result wapas assign (`=` ya `+=`) na karo.
+**Operator** existing variables ya literals se ek nayi value compute karta hai. Dhyan rakhna ki binary arithmetic operators original variables ko tab tak nahi badalte jab tak aap result wapas `=` ya compound assignment operators (`+=`, `-=`, `*=`, `/=`, `%=`) se assign na karo.
 
 Precedence ke hisaab se `*`, `/`, aur `%` hamesha `+` aur `-` se pehle chalte hain. Comparisons (`==`, `!=`, `<`, `>=`) aur logical operators (`&&`, `||`, `!`) hamesha `boolean` return karte hain.
 
@@ -34,9 +34,13 @@ Java mein do `int` values ko divide karne par result bhi `int` hi aata hai. Agar
 
 Ab dekho hota kya hai: agar aapko sach mein `33.333...` chahiye, to `/` ke kam se kam ek side `double` hona zaroori hai (jaise `100.0 / 3`). Warna Java zero ki taraf truncate kar deta hai.
 
-### Assignment aur comparison alag hain
+Zero se divide karne par integers aur floating-point ka behavior bhi bilkul alag hota hai:
+- **Integer division ya remainder by zero** (`10 / 0` ya `10 % 0`) runtime par seedha `ArithmeticException` throw karta hai.
+- **Floating-point division by zero** exception throw karne ke bajay IEEE 754 follow karta hai: `1.0 / 0.0` `Infinity` deta hai (`-1.0 / 0.0` `-Infinity`), aur `0.0 / 0.0` `NaN` ("Not a Number") deta hai.
 
-Ek single `=` variable mein value daalta hai (`roll = 18;`), jabki `==` do primitive values ko compare karta hai (`roll == 18`).
+### Assignment, compound operators, aur comparison
+
+Ek single `=` variable mein value daalta hai (`roll = 18;`), jabki `==` do primitive values ko compare karta hai (`roll == 18`). Kisi variable ko uski current value se update karne ke liye Java mein paanch arithmetic **compound assignment operators** hain: `+=`, `-=`, `*=`, `/=`, aur `%=` (jaise `balance += 20`, `balance -= 10`, `balance *= 2`, `balance /= 5`, `balance %= 7`). Ek bada misconception yaad rakhna: akeli line mein `cups + 1;` likhna "compute karke discard" nahi karta—Java mein `cups + 1;` valid standalone statement hi nahi hai aur `error: not a statement` dekar compile fail ho jaata hai (`cups++;` ya `cups += 1;` ke ulat).
 
 Backend projects mein ek rule hamesha yaad rakhna: paise ke liye `double` par `==` kabhi mat lagao. Floating-point numbers mein chhota-mota rounding drift hota hai, isliye currency ko whole paise (`int` ya `long`) mein rakhna safe rehta hai.
 
@@ -128,6 +132,44 @@ false
 
 `&&` ne `++hits` skip kiya isliye `hits` `0` raha; `&` ne right side chalayi aur `hits` `1` ho gaya.
 
+Ab paanchon compound operators (`+=`, `-=`, `*=`, `/=`, `%=`) aur floating-point vs caught integer division-by-zero dekho.
+
+```java CompoundAndZero.java run
+public class CompoundAndZero {
+    public static void main(String[] args) {
+        // Compound assignments update the variable in place
+        int balance = 100;
+        balance += 20;
+        balance -= 10;
+        balance *= 2;
+        balance /= 5;
+        balance %= 7;
+        System.out.println(balance);
+
+        // Floating-point vs integer division by zero
+        System.out.println(1.0 / 0.0);
+        System.out.println(0.0 / 0.0);
+        int zero = 0;
+        try {
+            System.out.println(10 / zero);
+        } catch (ArithmeticException e) {
+            System.out.println("int / 0 caught");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+Infinity
+NaN
+int / 0 caught
+```
+
+`balance` step by step `120 -> 110 -> 220 -> 44 -> 2` banta hai. Phir `1.0 / 0.0` `Infinity` aur `0.0 / 0.0` `NaN` print karta hai, jabki `10 / zero` `ArithmeticException` throw karta hai jise `catch` block sambhal leta hai.
+
 ### Khud try karo
 
 `2 + 3 * 4` kya hoga, aur `(2 + 3) * 4` kya hoga?
@@ -139,19 +181,17 @@ false
 ## Common mistakes
 
 - `int / int` se decimal ki ummeed rakhna—`100 / 3` `33` ban jaata hai; fraction chahiye to ek operand ko `double` mein cast karo.
-- Sirf `cups + 1;` likh kar yeh sochna ki `cups` badal gaya. Jab tak `cups += 1;` ya `cups = cups + 1;` na likho, nayi value save nahi hoti.
+- Akeli line mein `cups + 1;` likhna—`cups++;` ke ulat yeh valid Java statement nahi hai aur compile hi nahi hota (`error: not a statement`); variable update karne ke liye `cups += 1;` ya `cups = cups + 1;` likho.
 - `==` ki jagah `=` lagana—`=` assignment hai, `==` primitive comparison hai.
 - `double` money ko `==` se compare karna. Floating-point rounding se galti hoti hai, isliye paise ko `int` ya `long` mein store karo.
 
 ## Summary
 
-- Operators original variables ko badle bina nayi values compute karte hain jab tak aap wapas assign (`=`, `+=`) na karo.
+- Binary operators original variables ko badle bina nayi values compute karte hain jab tak `=` ya compound assignments (`+=`, `-=`, `*=`, `/=`, `%=`) se assign na karo.
 - `*`, `/`, aur `%` `+` aur `-` se pehle chalte hain; custom order ke liye parentheses lagao.
-- Integer division (`/`) zero ki taraf truncate karta hai, aur `%` remainder deta hai.
+- Integer division (`/`) zero ki taraf truncate karta hai aur `%` remainder deta hai; `int / 0` `ArithmeticException` deta hai, jabki `1.0 / 0.0` `Infinity` aur `0.0 / 0.0` `NaN` deta hai.
 - `&&` aur `||` left side se result decide hone par short-circuit karte hain, jo null checks ko safe rakhta hai.
 - `i++` badhane se pehle purani value deta hai; `++i` badhane ke baad nayi value deta hai.
-
-Aage aap `Scanner` se keyboard input variables mein read karna seekhoge.
 
 ## Practice
 
@@ -182,7 +222,13 @@ i++ aur ++i mein kya farak hai?
 :::
 
 :::qa
-Kya cups + 1 likhne se cups badal jaata hai?
+Agar akeli line mein cups + 1; likh dein to kya hota hai?
 ---
-Nahi. `cups + 1` ek nayi value banata hai jo wapas assign (`cups = cups + 1;` ya `cups += 1;`) kiye bina save nahi hoti.
+Code `error: not a statement` dekar compile hi nahi hota (`cups++;` ke ulat). Aur agar `System.out.println(cups + 1)` jaise valid call ke andar likho, tab bhi `cups` khud nahi badalta jab tak `cups = cups + 1;` ya `cups += 1;` se wapas assign na karo.
 :::
+
+### Interview me ye bolo:
+
+- "Do `int` values ka division `7 / 2` fraction hata kar `3` deta hai, aur integer ko `0` se divide karne par `ArithmeticException` aata hai."
+- "Short-circuit `&&` aur `||` mein agar left side se result tay ho jaaye, to right side evaluate hi nahi hoti."
+- "Compound operators `+=`, `-=`, `*=`, `/=`, aur `%=` variable ko update karte waqt left-hand type mein implicit cast bhi laga dete hain."

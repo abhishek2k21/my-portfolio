@@ -17,7 +17,7 @@ You want the `Wallet` object itself to guard its own rules so invalid state can 
 
 **Encapsulation** is the practice of locking an object's data behind `private` fields and routing every read and write through controlled methods that enforce your rules.
 
-Making a field `private` means only code inside that exact class can touch it directly. Constructors and mutator methods then act as gatekeepers, rejecting or clamping bad values before they ever reach the field.
+Making a field `private` means only code inside that exact class can touch it directly. (Access modifiers are covered in detail in ch26—just remember the name for now.) Constructors and mutator methods then act as gatekeepers, rejecting or clamping bad values before they ever reach the field.
 
 ## How it works
 
@@ -27,7 +27,7 @@ A very common mistake is making `marks` `private` and then writing a blind sette
 
 Real encapsulation puts the invariant check inside **every** write path, including the constructor:
 
-```text
+```java
 Wallet(int opening) {
     this.balance = Math.max(0, opening); // clamp negative opening balance
 }
@@ -210,8 +210,6 @@ After `setMarks(86)` returns `true`, you call `setMarks(-1)` and then `line()`. 
 - Returning primitives (`int`) or immutable types (`String`) from getters is safe; return defensive copies for mutable objects.
 - `private` restricts access to the declaring class alone, even if another class sits in the same `.java` file.
 
-Next, `Inheritance` introduces `extends` for reusing parent behavior—while keeping a parent's `private` fields hidden from child classes.
-
 ## Practice
 
 1. A `Wallet` opens with `100`, followed by `add(40)` and `add(-10)`. What does `getBalance()` print, and why isn't it `130`?
@@ -251,3 +249,9 @@ Where should validation live—in the controller/`main` or inside the class?
 ---
 Inside the class (in constructors and mutators). Validating only at one call site leaves the object vulnerable whenever another caller constructs or updates it.
 :::
+
+### Interview me ye bolo:
+
+- "Encapsulation keeps fields `private` and exposes domain methods that enforce invariants on every state change, including inside constructors."
+- "Blindly generating public setters with no validation breaks encapsulation because invalid state can still enter the object."
+- "When an internal field holds a mutable collection or array, return an unmodifiable view or defensive copy from getters."

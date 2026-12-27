@@ -135,6 +135,28 @@ Java
 
 - Because `Book` has no `public` modifier, only classes inside `campus.library` can reference `Book`—even though `title()` is `public`.
 
+To use `Book` from a **second package**, make `Book` `public` and add `import campus.library.Book;` at the top of the file in the other package:
+
+```java
+// File: campus/library/Book.java
+package campus.library;
+
+public class Book {
+    public String title() { return "Java"; }
+}
+
+// File: campus/desk/DeskApp.java
+package campus.desk;
+
+import campus.library.Book;
+
+public class DeskApp {
+    public static void main(String[] args) {
+        System.out.println(new Book().title());
+    }
+}
+```
+
 ### Try it yourself
 
 `Wallet` is in `campus` and `balance` has no modifier. What happens if a class in `library` tries to print `card.balance`, and what is the proper fix?
@@ -157,8 +179,6 @@ It fails to compile because package-private (`balance`) is only visible inside `
 - Omitting a modifier makes a class or member package-private (visible only in the same package).
 - `protected` allows access from the same package and from subclasses in any package.
 - `public` opens access everywhere, as long as the enclosing class is also `public`.
-
-Next, `Nested Classes` shows how helper classes can live inside another class—either tied to an outer instance or `static`—to keep closely related types together.
 
 ## Practice
 
@@ -199,3 +219,9 @@ Why keep a field `private` and expose a `public` getter instead of making the fi
 ---
 A `public` field lets any package overwrite it directly, bypassing validation. A `public` getter lets external packages read the value safely while keeping writes controlled.
 :::
+
+### Interview me ye bolo:
+
+- "Java's four access levels from narrowest to widest are `private`, package-private (no keyword), `protected`, and `public`."
+- "Omitting an access modifier makes a member package-private, NOT `public`, and `protected` also grants access to same-package classes plus subclasses outside the package."
+- "Nested classes and other instances of the exact same class can access `private` members of that class."

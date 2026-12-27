@@ -25,7 +25,7 @@ There is no runtime magic or reflection here: the compiler resolves the target m
 
 When you read `Owner::method`, look at what sits on the left of `::`. That tells you where the receiver object comes from:
 
-```text
+```java
 Integer::sum          // static:        (a, b) -> Integer.sum(a, b)
 System.out::println   // bound:         x -> System.out.println(x)  (receiver fixed)
 String::length        // unbound:       s -> s.length()             (first arg is receiver)
@@ -109,7 +109,7 @@ interface Add {
 ## Common mistakes
 
 - Forcing `::` when you actually need extra logic like a null check or `+ 1`; a plain lambda is cleaner than inventing a throwaway wrapper method.
-- Mismatching signatures—for instance, passing `String::length` (returns `int`) where a `Consumer<String>` (`void`) is expected fails to compile.
+- Expecting `String::length` (returns `int`) to fail when passed to `Consumer<String>` (`void`)—it actually **compiles**, and Java simply discards the returned `int` value.
 - Assuming `forEach(System.out::println)` sorts elements; it simply walks the collection in its own iteration order (`ArrayList` keeps insertion order, while `HashSet` does not).
 - Thinking `::` uses runtime reflection; the compiler resolves and type-checks method references at compile time just like lambdas.
 
@@ -120,8 +120,6 @@ interface Add {
 - The compiler checks method existence and signature match at compile time.
 - Fall back to a lambda whenever you need null checks, transformations, or multiple statements.
 - `forEach(System.out::println)` preserves the iteration order of the underlying collection.
-
-Next, `Streams` uses method references like `String::length` and `Integer::sum` inside declarative data pipelines.
 
 ## Practice
 
@@ -162,3 +160,9 @@ Does a method reference use runtime reflection?
 ---
 No. The compiler resolves and type-checks the target method at compile time, generating the same functional interface implementation as a lambda.
 :::
+
+### Interview me ye bolo:
+
+- "Java has four method-reference forms: static (`Integer::sum`), bound instance (`prefix::concat`), unbound instance (`String::length`), and constructor (`ArrayList::new`)."
+- "Use a method reference only when a lambda simply forwards its parameters unchanged to one existing method."
+- "A method returning a value, such as `String::length`, can legally match a `void`-returning target like `Consumer<String>`—Java simply discards the return value."

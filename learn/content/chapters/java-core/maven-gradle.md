@@ -22,22 +22,24 @@ Har library ki pehchaan uske teen-part **coordinate** se hoti hai: `groupId:arti
 
 ## How it works
 
-### Coordinates aur test scopes ko samjhein
+### Coordinates, test scopes, aur build wrappers ko samjhein
 
 Coordinate kisi library ka exact version lock karta hai taaki do machines par alag version na aa jaaye: `com.example` organization (`groupId`), `desk` project (`artifactId`), aur `1.0` release (`version`).
 
-Utna hi zaroori hai **scope**: Maven mein `<scope>test</scope>` ya Gradle mein `testImplementation` lagane ka matlab hai ki `junit-jupiter` *sirf* `src/test/java` compile aur run karte waqt classpath par rahega. Isse test libraries kabhi aapke production JAR mein nahi ghusti.
+Utna hi zaroori hai **scope**: Maven mein `<scope>test</scope>` ya Gradle mein `testImplementation` lagane ka matlab hai ki `junit-jupiter` *sirf* `src/test/java` compile aur run karte waqt classpath par rahega. Yeh baat bilkul saaf rakhein ki `<scope>test</scope>` hatane se kya hota hai: JUnit aapke main compile aur runtime classpath par aa jaata hai (`src/main/java` mein `@Test` import ho sakta hai), par woh plain Maven JAR ke andar **nahi** jaata—`maven-jar-plugin` sirf aapke project ki apni compiled `.class` files pack karta hai, aur dependencies sirf tab uber/fat JAR mein bundle hoti hain jab aap `maven-shade-plugin` ya Spring Boot ka `repackage` use karein.
+
+Asli projects Git mein **wrapper scripts** bhi commit karte hain—Maven ke liye `mvnw` (Windows par `mvnw.cmd`) aur Gradle ke liye `gradlew` (`gradlew.bat`). `./mvnw -B test` ya `./gradlew test` chalane par `.mvn/wrapper/` ya `gradle/wrapper/` mein pinned exact version apne aap download hokar chalta hai, isliye teammates ya CI par global install ki zaroorat nahi padti.
 
 ### Maven ka fixed lifecycle vs Gradle ka task graph
 
-**Maven (`pom.xml`)** ko ek seedhi assembly line samjho jiske fixed phases hain: `compile` -> `test` -> `package`. Jab aap `mvn -B test` (`-B` CI ke liye non-interactive batch mode hai) chalaate ho, to Maven main code aur test code compile karke **Surefire** (`3.5.2`) se JUnit 5 tests chalaata hai—aur `package` se *pehle* ruk jaata hai, yani JAR nahi banta. JAR banane ke liye `mvn -B package` chalana padta hai. Maven Central pehle se Maven ke super POM mein juda hota hai.
+**Maven (`pom.xml`)** ko ek seedhi assembly line samjho jiske standard lifecycle mein saat fixed phases hain: `validate` -> `compile` -> `test` -> `package` -> `verify` -> `install` -> `deploy`. Kisi bhi phase ko chalane par usse pehle ke saare phases kram se chalte hain: `validate` project structure check karta hai, `compile` `src/main/java` compile karta hai, `test` **Surefire** (`3.5.2`) se unit tests chalaata hai, `package` `target/*.jar` banata hai, `verify` integration checks chalaata hai, `install` artifact ko local `~/.m2` cache mein rakhta hai, aur `deploy` remote repository par publish karta hai. Isi wajah se `mvn -B test` (`-B` CI batch mode hai) `package` se *pehle* ruk jaata hai aur JAR nahi banta; JAR ke liye `mvn -B package` chalana padta hai. Maven Central pehle se Maven ke super POM mein juda hota hai.
 
 **Gradle (`build.gradle`)** kaam ko ek **directed task graph** mein rakhta hai aur check karta hai ki pichli baar ke baad inputs/outputs badle ya nahi. Agar source files nahi badlin, to Gradle tasks skip (`UP-TO-DATE`) karke bahut tez incremental builds deta hai. Lekin Maven ke ulta, Gradle default mein Maven Central ya JUnit 5 nahi lagata—aapko khud `repositories { mavenCentral() }` aur `test { useJUnitPlatform() }` likhna padta hai, warna dependencies nahi milengi ya JUnit 5 `@Test` methods chupchap skip ho jayenge.
 
 | | Maven | Gradle |
 | --- | --- | --- |
-| Config file | `pom.xml` (XML) | `build.gradle` (Groovy/Kotlin DSL) |
-| Execution model | Fixed lifecycle (`compile`, `test`, `package`) | Directed task graph + incremental caching |
+| Config & wrapper | `pom.xml` + `./mvnw` | `build.gradle` + `./gradlew` |
+| Execution model | Fixed lifecycle (`validate` -> `compile` -> `test` -> `package` -> `verify` -> `install` -> `deploy`) | Directed task graph + incremental caching |
 | Default repo | Maven Central default enabled | `mavenCentral()` likhna zaroori |
 | JUnit 5 setup | `maven-surefire-plugin` (`3.5.2`) pin karein | `test { useJUnitPlatform() }` add karein |
 | Common pitfall | `mvn -B test` se JAR banne ki ummeed | `useJUnitPlatform()` bhoolna (JUnit 5 skip) |
@@ -98,14 +100,14 @@ test {
 }
 ```
 
-CI ya local par tests aise chalayein:
+CI ya local par committed `./mvnw` aur `./gradlew` wrappers se tests chalayein (taaki build tool version pinned rahe):
 
 ```sh
-mvn -B test
+./mvnw -B test
 ```
 
 ```sh
-gradle test
+./gradlew test
 ```
 
 **Expected output**
@@ -121,7 +123,7 @@ Compilation aur saare tests pass hone par Maven `BUILD SUCCESS` (aur Gradle `BUI
 Agar Maven mein `<scope>test</scope>` hata dein to `junit-jupiter` par kya asar hoga, aur Gradle mein `useJUnitPlatform()` hatane par JUnit 5 `@Test` methods skip kyun hote hain?
 
 :::answer
-`<scope>test</scope>` hatane par `junit-jupiter` compile classpath par aa jaata hai aur production JAR mein pack ho sakta hai. `useJUnitPlatform()` ke bina Gradle ka `test` task purane JUnit 4 runner par chala jaata hai aur JUnit 5 `@Test` methods ko ignore kar deta hai.
+`<scope>test</scope>` hatane par `junit-jupiter` main compile aur runtime classpath par aa jaata hai (woh plain Maven JAR ke andar pack **nahi** hota kyunki `maven-jar-plugin` sirf aapki apni compiled classes pack karta hai—dependencies sirf `maven-shade-plugin` ya Spring Boot `repackage` se fat/uber JAR mein bundle hoti hain). `useJUnitPlatform()` ke bina Gradle ka `test` task JUnit 5 `@Test` methods ko ignore kar deta hai.
 :::
 
 ## Common mistakes
@@ -133,20 +135,18 @@ Agar Maven mein `<scope>test</scope>` hata dein to `junit-jupiter` par kya asar 
 
 ## Summary
 
-- Build tools committed `pom.xml` ya `build.gradle` padh kar dependencies laate hain, `src/main/java` compile karte hain, aur `src/test/java` chalate hain.
+- Build tools committed `pom.xml` ya `build.gradle` padhte hain—aur `./mvnw` ya `./gradlew` wrappers bina global install ke exact build-tool version pin karte hain.
 - Coordinates (`groupId:artifactId:version`, jaise `com.example:desk:1.0`) har machine par exact library versions pin karte hain.
-- `<scope>test</scope>` aur `testImplementation` `junit-jupiter` (`5.11.4`) ko production JAR se bahar rakhte hain.
-- `mvn -B test` Maven lifecycle ko `test` tak chalaata hai (Surefire `3.5.2` ke saath) aur `package` se pehle ruk jaata hai.
+- `<scope>test</scope>` aur `testImplementation` `junit-jupiter` (`5.11.4`) ko main compile/runtime classpath se bahar rakhte hain (plain Maven JAR mein sirf aapki classes hoti hain; fat JAR ke liye `maven-shade-plugin` ya Spring Boot `repackage` lagta hai).
+- Maven ka standard lifecycle `validate` -> `compile` -> `test` -> `package` -> `verify` -> `install` -> `deploy` chalta hai, isliye `./mvnw -B test` `package` se pehle ruk jaata hai.
 - `build.gradle` mein `mavenCentral()` aur `test { useJUnitPlatform() }` zaroori hai, aur yeh fast incremental builds ke liye task outputs cache karta hai.
-
-Aage `JUnit and Mockito` dikhayega ki `@Test` assertions aur mocks bina real network ya mail call ke service behavior kaise verify karte hain.
 
 ## Practice
 
-1. `com.example:desk:1.0` mein `desk` kya hai, aur `<scope>test</scope>` kya rokta hai?
+1. `com.example:desk:1.0` mein `desk` kya hai, aur `<scope>test</scope>` hatane par kya hota hai?
 
 :::answer
-`desk` `artifactId` hai (`com.example` `groupId` aur `1.0` `version` hai). `<scope>test</scope>` `junit-jupiter` ko sirf test classpath par rakhta hai aur packaged application JAR se bahar rakhta hai.
+`desk` `artifactId` hai (`com.example` `groupId` aur `1.0` `version` hai). `<scope>test</scope>` hatane se `junit-jupiter` main compile/runtime classpath par aa jaata hai (plain Maven JAR mein ab bhi sirf aapke project ki apni classes rehti hain jab tak `maven-shade-plugin` ya Spring Boot `repackage` jaisa fat-JAR plugin na laga ho).
 :::
 
 2. `mvn -B test` JAR kyun nahi banata, aur Gradle ko `useJUnitPlatform()` kyun chahiye?
@@ -164,9 +164,9 @@ Yeh version-controlled build file (`pom.xml` ya `build.gradle`) se dependency re
 :::
 
 :::qa
-mvn -B test JAR kyun nahi banata?
+mvn -B test JAR kyun nahi banata, aur Maven ke standard lifecycle phases kaun se hain?
 ---
-Maven lifecycle `compile` -> `test` -> `package` chalta hai. `mvn -B test` `test` ke baad ruk jaata hai; JAR banane ke liye `mvn -B package` chalana padta hai.
+Maven ka standard lifecycle kram se `validate` -> `compile` -> `test` -> `package` -> `verify` -> `install` -> `deploy` chalta hai. `mvn -B test` `test` ke turant baad ruk jaata hai; JAR banane ke liye `mvn -B package` (ya aage ka phase) chalana padta hai.
 :::
 
 :::qa
@@ -176,7 +176,13 @@ Gradle default mein Maven Central assume nahi karta, isliye libraries download k
 :::
 
 :::qa
-Test scope aur incremental skipped task mein kya farak hai?
+Test scope aur mvnw / gradlew wrappers ka kya kaam hai?
 ---
-Test scope (`<scope>test</scope>` / `testImplementation`) dependency ko test classpath tak seemit rakhta hai taaki woh production JAR mein na jaaye. Gradle mein skipped task (`UP-TO-DATE`) ek incremental-build optimization hai jab task inputs na badle hon.
+Test scope (`<scope>test</scope>` / `testImplementation`) dependency ko test compile/runtime classpath tak seemit rakhta hai (plain Maven JAR mein sirf aapki apni classes hoti hain; fat JAR ke liye `maven-shade-plugin` ya Spring Boot `repackage` chahiye). `mvnw` aur `gradlew` repo ke andar exact Maven ya Gradle version pin karte hain taaki bina global install ke har machine par same build chale.
 :::
+
+### Interview me ye bolo:
+
+- "`./mvnw` aur `./gradlew` wrappers project ka exact build tool version lock rakhte hain taaki har laptop aur CI par same build chale."
+- "Maven lifecycle phases क्रम se chalti hain—`package` chalane par usse pehle `compile` aur `test` apne aap run hote hain."
+- "Plain Maven JAR mein external dependencies bundle nahi hotin; fat JAR banane ke liye Spring Boot `repackage` ya `maven-shade-plugin` lagta hai."

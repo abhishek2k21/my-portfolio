@@ -107,10 +107,10 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 43 of 68</p>
       <p class="lede">Stream source ko mutate kiye bina lazy intermediate operations (filter, map) aur ek terminal operation (reduce, collect) se collections process karta hai.</p>
       <ul class="meta">
-        <li>5 min read</li>
+        <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=stream">stream</a> <a class="tag" href="../../../search/?tag=filter">filter</a> <a class="tag" href="../../../search/?tag=map">map</a> <a class="tag" href="../../../search/?tag=reduce">reduce</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-lazy-evaluation-aur-single-use-rule-ko-trace-karna">Lazy evaluation aur single-use rule ko trace karna</a></li><li><a href="#hi-core-stream-operations-ek-nazar-mein">Core stream operations ek nazar mein</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-lazy-evaluation-aur-single-use-rule-ko-trace-karna">Lazy evaluation aur single-use rule ko trace karna</a></li><li><a href="#hi-flatmap-se-nested-lists-flatten-karna-aur-short-circuiting"><code>flatMap</code> se nested lists flatten karna aur short-circuiting</a></li><li><a href="#hi-core-stream-operations-ek-nazar-mein">Core stream operations ek nazar mein</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Socho jab aap ek normal <code>for</code> loop se list process karte ho: ek temporary list banao, <code>if</code> lagao, value badlo, aur accumulator mein jodo—sab kuch ek hi block mein uljha rehta hai. Chhah mahine baad koi woh loop padhe, to har line trace karni padti hai yeh samajhne ke liye ki code kar kya raha hai, aur ek galti se laga <code>.remove()</code> original list ko bhi bigaad deta hai.</p>
 <p><code>Stream</code> iska ulta approach deta hai: aap har step ko ek saaf pipeline ki tarah likhte ho (<code>filter</code>, phir <code>map</code>, phir <code>reduce</code>), aur Java ek hi pass mein kaam poora karta hai—bina original collection ko haath lagaye.</p>
@@ -121,13 +121,17 @@
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
 <h3 id="hi-lazy-evaluation-aur-single-use-rule-ko-trace-karna"><a href="#hi-lazy-evaluation-aur-single-use-rule-ko-trace-karna">Lazy evaluation aur single-use rule ko trace karna</a></h3>
 <p>Maan lo <code>names</code> mein <code>[&quot;Meera&quot;, &quot;Ram&quot;, &quot;Rahul&quot;]</code> hai, aur tumne yeh likha:</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>int total = names.stream()
-    .filter(n -&gt; n.length() &gt; 3)   // intermediate (lazy)
-    .map(String::length)           // intermediate (lazy)
-    .reduce(0, Integer::sum);      // terminal (execution trigger karta hai)</code></pre></figure>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">int</span> total = names.stream()
+    .filter(n -&gt; n.length() &gt; <span class="tok-n">3</span>)   <span class="tok-c">// intermediate (lazy)</span>
+    .map(String::length)           <span class="tok-c">// intermediate (lazy)</span>
+    .reduce(<span class="tok-n">0</span>, Integer::sum);      <span class="tok-c">// terminal (execution trigger karta hai)</span></code></pre></figure>
 <p>Agar aap <code>.map(String::length)</code> par hi ruk jao aur <code>.reduce(...)</code> na lagao, to kuch bhi execute nahi hoga—Java ne sirf recipe note ki hai. Jaise hi <code>.reduce(0, Integer::sum)</code> chalta hai, har element ek-ek karke pipeline se guzarta hai:</p>
 <ul><li><code>&quot;Meera&quot;</code> <code>length() &gt; 3</code> pass karta hai, <code>5</code> mein map hota hai, aur <code>0</code> mein judta hai (<code>0 + 5 = 5</code>).</li><li><code>&quot;Ram&quot;</code> <code>length() &gt; 3</code> (<code>3 &gt; 3</code> <code>false</code>) par fail hota hai, isliye woh wahin ruk jata hai aur <code>map</code> tak pahunchta hi nahi.</li><li><code>&quot;Rahul&quot;</code> pass hota hai, <code>5</code> mein map hota hai, aur <code>5</code> mein judta hai (<code>5 + 5 = 10</code>).</li></ul>
 <p>Yahan do baatein pakki samajh lo. Pehli, <code>names</code> list mein ab bhi teeno strings maujood hain (<code>names.size()</code> <code>3</code> hai). Doosri, ek baar <code>.reduce(...)</code> khatam ho gaya to woh <code>Stream</code> consume ho chuki—agar usi <code>Stream</code> variable par dubara <code>.count()</code> call karoge to <code>IllegalStateException</code> aayega. Nayi pipeline ke liye bas dubara <code>names.stream()</code> call karo.</p>
+<h3 id="hi-flatmap-se-nested-lists-flatten-karna-aur-short-circuiting"><a href="#hi-flatmap-se-nested-lists-flatten-karna-aur-short-circuiting"><code>flatMap</code> se nested lists flatten karna aur short-circuiting</a></h3>
+<p>Agar aapka data nested ho—jaise alag-alag batches ke students wali <code>List&lt;List&lt;String&gt;&gt;</code>—to <code>.map(List::stream)</code> har chhoti list ko stream banakar <code>Stream&lt;Stream&lt;String&gt;&gt;</code> de dega. <strong><code>flatMap(List::stream)</code></strong> un saari andar wali streams ko kholkar ek seedhi, flat <code>Stream&lt;String&gt;</code> bana deta hai taaki aage ke steps ko ek-ek naam seedha mile.</p>
+<p>Kyunki stream elements ko lazily ek-ek karke kheenchti hai, <strong>short-circuit operations</strong> kaam poora hote hi baaki list padhe bina wahin ruk jaate hain:</p>
+<ul><li><strong><code>limit(n)</code></strong> (intermediate): <code>n</code> elements milte hi aage ke upstream items maangna band kar deta hai.</li><li><strong><code>anyMatch(predicate)</code></strong> (terminal): pehla matching item milte hi turant <code>true</code> lauta deta hai.</li><li><strong><code>findFirst()</code></strong> (terminal): pehla matching element <code>Optional&lt;T&gt;</code> mein dekar baaki poori list skip kar deta hai.</li></ul>
 <h3 id="hi-core-stream-operations-ek-nazar-mein"><a href="#hi-core-stream-operations-ek-nazar-mein">Core stream operations ek nazar mein</a></h3>
 <table><thead><tr><th></th><th>filter</th><th>map</th><th>reduce</th><th>groupingBy</th></tr></thead><tbody><tr><td>Kya hai</td><td>Matching elements rakhta hai</td><td>Har element transform karta hai</td><td>Ek value mein fold karta hai</td><td><code>Map&lt;K, List&lt;V&gt;&gt;</code> mein group karta hai</td></tr><tr><td>Syntax</td><td><code>filter(n -&gt; n.length() &gt; 3)</code></td><td><code>map(String::length)</code></td><td><code>reduce(0, Integer::sum)</code></td><td><code>collect(Collectors.groupingBy(...))</code></td></tr><tr><td>Phase</td><td>Intermediate (lazy)</td><td>Intermediate (lazy)</td><td>Terminal</td><td>Terminal</td></tr><tr><td>Common pitfall</td><td>Terminal op bhoolna</td><td><code>Map</code> type se confuse hona</td><td>Identity value chhodna</td><td><code>HashMap</code> se sorted keys expect karna</td></tr></tbody></table>
 <p>Ek chhota sa point <code>Collectors.groupingBy(...)</code> ke baare mein: yeh default mein <code>HashMap</code> banata hai, jisme keys ka koi fixed order nahi hota. Agar aapko fixed order mein output chahiye, to nikali hui lists ya keys ko baad mein sort kar lo.</p>
@@ -182,15 +186,58 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 3</code></pre></figure>
+<p>Aakhiri example mein <code>flatMap</code> se <code>List&lt;List&lt;String&gt;&gt;</code> ko flatten karein aur dekhein kaise <code>limit</code>, <code>anyMatch</code>, aur <code>findFirst</code> beech mein hi short-circuit hokar ruk jaate hain.</p>
+<figure class="code"><figcaption><span>FlatShortStream.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.List;
+<span class="tok-k">import</span> java.util.stream.Collectors;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FlatShortStream {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// flatMap flattens nested lists; limit short-circuits upstream work</span>
+        List&lt;List&lt;String&gt;&gt; batches = List.of(
+                List.of(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;Ram&quot;</span>),
+                List.of(<span class="tok-s">&quot;Rahul&quot;</span>, <span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-s">&quot;Dev&quot;</span>)
+        );
+
+        List&lt;String&gt; topTwoLong = batches.stream()
+                .flatMap(List::stream)
+                .filter(name -&gt; {
+                    System.out.println(<span class="tok-s">&quot;checking &quot;</span> + name);
+                    <span class="tok-k">return</span> name.length() &gt;= <span class="tok-n">4</span>;
+                })
+                .limit(<span class="tok-n">2</span>)
+                .collect(Collectors.toList());
+        System.out.println(topTwoLong);
+
+        <span class="tok-k">boolean</span> hasThreeLetter = batches.stream()
+                .flatMap(List::stream)
+                .anyMatch(name -&gt; name.length() == <span class="tok-n">3</span>);
+        System.out.println(hasThreeLetter);
+
+        String firstA = batches.stream()
+                .flatMap(List::stream)
+                .filter(name -&gt; name.startsWith(<span class="tok-s">&quot;A&quot;</span>))
+                .findFirst()
+                .orElse(<span class="tok-s">&quot;none&quot;</span>);
+        System.out.println(firstA);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>checking Meera
+checking Ram
+checking Rahul
+[Meera, Rahul]
+true
+Asha</code></pre></figure>
+<p>Trace lines par gaur karo: jaise hi <code>&quot;Rahul&quot;</code> par <code>limit(2)</code> ko doosra match mila, pipeline wahin ruk gayi—<code>&quot;Asha&quot;</code> aur <code>&quot;Dev&quot;</code> check bhi nahi hue.</p>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p>Unhi teen naamon aur <code>name.length() &gt; 3</code> ke saath lengths ka sum kya hoga, aur kya <code>&quot;Ram&quot;</code> ab bhi <code>names</code> mein hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>10</code>, aur haan, <code>&quot;Ram&quot;</code> ab bhi <code>names</code> mein hai kyunki streams kabhi apne source collection ko mutate nahi kartin.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li>Terminal operation (<code>collect</code>, <code>reduce</code>, <code>count</code>, ya <code>forEach</code>) lagana bhool jana; iske bina intermediate steps kabhi execute nahi hote.</li><li>Terminal operation chalne ke baad usi <code>Stream</code> ko dubara use karna, jisse <code>IllegalStateException</code> aata hai—nayi pipeline ke liye hamesha <code>.stream()</code> dubara call karein.</li><li>Yeh sochna ki <code>filter(...)</code> original <code>List</code> se elements delete kar dega; streams read-only hoti hain, isliye filtered copy ke liye <code>collect(Collectors.toList())</code> use karein.</li><li><code>forEach(...)</code> ke andar bahar ki kisi list ya counter ko mutate karna, jo streams ke stateless design ko todta hai aur parallel hone par bugs laata hai.</li></ul>
+<ul><li>Terminal operation (<code>collect</code>, <code>reduce</code>, <code>count</code>, ya <code>forEach</code>) lagana bhool jana; iske bina intermediate steps kabhi execute nahi hote.</li><li>Terminal operation chalne ke baad usi <code>Stream</code> ko dubara use karna, jisse <code>IllegalStateException</code> aata hai—nayi pipeline ke liye hamesha <code>.stream()</code> dubara call karein.</li><li>Yeh sochna ki <code>filter(...)</code> original <code>List</code> se elements delete kar dega; streams read-only hoti hain, isliye filtered copy ke liye <code>collect(Collectors.toList())</code> use karein.</li><li><code>forEach(...)</code> ke andar bahar ki kisi list ya counter ko mutate karna, jo streams ke stateless design ko todta hai aur parallel hone par bugs laata hai.</li><li>Nested lists par <code>flatMap(List::stream)</code> ke bajay <code>map(List::stream)</code> laga dena, jisse flat elements ke bajay <code>Stream&lt;Stream&lt;T&gt;&gt;</code> ban jaati hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><code>Stream</code> lazy intermediate operations (<code>filter</code>, <code>map</code>) ko chain karta hai aur ek terminal operation (<code>reduce</code>, <code>collect</code>, <code>count</code>) par khatam hota hai.</li><li>Streams kabhi source collection ko mutate nahi kartin—filtering ke baad bhi <code>names.size()</code> <code>3</code> rehta hai.</li><li>Har <code>Stream</code> single-use hoti hai; doosri pipeline ke liye dubara <code>.stream()</code> call karein.</li><li><code>reduce(0, Integer::sum)</code> ek identity value se shuru karke elements ko ek single result mein fold karta hai.</li><li><code>Collectors.groupingBy(...)</code> ek <code>Map&lt;K, List&lt;V&gt;&gt;</code> banata hai (default mein <code>HashMap</code>).</li></ul>
-<p>Aage <code>Optional</code> bina raw <code>null</code> return kiye potentially absent values (jaise <code>findFirst()</code> results) ko safely handle karta hai.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ul><li><code>Stream</code> lazy intermediate operations (<code>filter</code>, <code>map</code>, <code>flatMap</code>, <code>limit</code>) ko chain karta hai aur ek terminal operation (<code>reduce</code>, <code>collect</code>, <code>count</code>, <code>findFirst</code>) par khatam hota hai.</li><li>Streams kabhi source collection ko mutate nahi kartin—filtering ke baad bhi <code>names.size()</code> <code>3</code> rehta hai.</li><li>Har <code>Stream</code> single-use hoti hai; doosri pipeline ke liye dubara <code>.stream()</code> call karein.</li><li><code>flatMap</code> nested collections ko ek flat stream mein kholta hai, aur short-circuit ops (<code>limit</code>, <code>anyMatch</code>, <code>findFirst</code>) jawaab milte hi aage ke elements padhna rok dete hain.</li><li><code>reduce(0, Integer::sum)</code> elements ko ek value mein fold karta hai, aur <code>Collectors.groupingBy(...)</code> ek <code>Map&lt;K, List&lt;V&gt;&gt;</code> banata hai.</li></ul>
+
+<p class="next-pointer">Agla chapter: <a href="../optional/"><strong>Optional</strong></a> — Optional explicitly ek aisi value model karta hai jo present ya empty ho sakti hai, aur silent null returns ko safe unwrapping se replace karta hai.</p><h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li><code>Meera</code>, <code>Ram</code>, aur <code>Rahul</code> ke saath aap <code>length() &gt; 3</code> filter karte hain, <code>String::length</code> par map karte hain, aur <code>0</code> tatha <code>Integer::sum</code> se reduce karte hain. Result kya hoga, aur baad mein <code>names.size()</code> kya rahega?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>10</code>, aur <code>names.size()</code> <code>3</code> rahega.</p></div></details>
 <ol start="2"><li>Unhi naamon par <code>groupingBy(String::length)</code> chalakar key <code>5</code> ki list nikalte hain aur sort karte hain. Kya print hoga?</li></ol>
@@ -199,7 +246,10 @@
 <details class="note qa" id="hi-q1"><summary>Intermediate aur terminal operations mein kya farak hai?</summary><div class="qa__a prose"><p>Intermediate operations (<code>filter</code>, <code>map</code>) lazy hote hain aur ek nayi <code>Stream</code> return karte hain. Terminal operations (<code>reduce</code>, <code>collect</code>, <code>count</code>) pipeline par execution trigger karte hain aur final value ya side effect dekar stream ko consume kar dete hain.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Filtering ke baad names.size() 3 kyun raha?</summary><div class="qa__a prose"><p>Streams apne underlying source ko modify nahi kartin. <code>filter</code> sirf pipeline ke andar non-matching elements ko skip karta hai; chhoti list ke liye <code>collect</code> se nayi list banayein.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>reduce(0, Integer::sum) kya karta hai?</summary><div class="qa__a prose"><p>Yeh identity value <code>0</code> se shuru karta hai aur <code>Integer.sum</code> use karke har element ko combine karta hai. Agar stream khali ho, to yeh safely <code>0</code> return karta hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Terminal operation ke baad Stream reuse kyun nahi kar sakte?</summary><div class="qa__a prose"><p><code>Stream</code> ek one-shot pipeline hai, data structure nahi. Ek baar terminal operation chalne ke baad usi <code>Stream</code> ko dubara use karne par <code>IllegalStateException</code> throw hota hai.</p></div></details></div>
+<details class="note qa" id="hi-q4"><summary>Terminal operation ke baad Stream reuse kyun nahi kar sakte?</summary><div class="qa__a prose"><p><code>Stream</code> ek one-shot pipeline hai, data structure nahi. Ek baar terminal operation chalne ke baad usi <code>Stream</code> ko dubara use karne par <code>IllegalStateException</code> throw hota hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>map aur flatMap mein kya farak hai, aur short-circuit operations kya karte hain?</summary><div class="qa__a prose"><p><code>map</code> har element ko ek output value mein badalta hai (1-to-1), jabki <code>flatMap</code> har element ki inner <code>Stream</code> ko kholkar ek single flat stream mein jod deta hai (1-to-many, jaise <code>List&lt;List&lt;String&gt;&gt;</code> se <code>Stream&lt;String&gt;</code>). <code>limit</code>, <code>anyMatch</code>, aur <code>findFirst</code> jaise short-circuit operations condition poori hote hi upstream elements kheenchana band kar dete hain.</p></div></details>
+<h3 id="hi-interview-me-ye-bolo"><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></h3>
+<ul><li>&quot;Stream mein <code>filter</code>, <code>map</code>, aur <code>flatMap</code> lazy hote hain—jab tak <code>toList()</code> ya <code>findFirst()</code> jaisa terminal operation na chale tab tak kuch execute nahi hota.&quot;</li><li>&quot;<code>flatMap</code> nested lists ko ek single stream mein flatten karta hai, aur <code>anyMatch</code>, <code>findFirst</code>, <code>limit</code> short-circuit hokar jaldi ruk jaate hain.&quot;</li><li>&quot;Ek <code>Stream</code> sirf ek baar consume ho sakti hai; dobara terminal operation chalane par <code>IllegalStateException</code> aata hai.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../method-references/"><span>Pichla</span><strong>Method references</strong></a><a class="pager__next" href="../optional/"><span>Agla</span><strong>Optional</strong></a></nav>
     </div>
@@ -207,10 +257,10 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 43 of 68</p>
       <p class="lede">A Stream processes collections via lazy intermediate operations (filter, map) and one terminal operation (reduce, collect) without mutating the source.</p>
       <ul class="meta">
-        <li>4 min read</li>
+        <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=stream">stream</a> <a class="tag" href="../../../search/?tag=filter">filter</a> <a class="tag" href="../../../search/?tag=map">map</a> <a class="tag" href="../../../search/?tag=reduce">reduce</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-tracing-lazy-evaluation-and-the-single-use-rule">Tracing lazy evaluation and the single-use rule</a></li><li><a href="#en-core-stream-operations-at-a-glance">Core stream operations at a glance</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-tracing-lazy-evaluation-and-the-single-use-rule">Tracing lazy evaluation and the single-use rule</a></li><li><a href="#en-flattening-nested-lists-with-flatmap-and-short-circuiting">Flattening nested lists with <code>flatMap</code> and short-circuiting</a></li><li><a href="#en-core-stream-operations-at-a-glance">Core stream operations at a glance</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>Think about how you normally process a list with a <code>for</code> loop: you create a temporary list, write an <code>if</code> to filter, transform the item, and add to an accumulator—all tangled together in one block. If someone reads that loop six months later, they have to trace every line to figure out <em>what</em> you are trying to compute, and one stray <code>.remove()</code> call silently corrupts the original list.</p>
 <p>A <code>Stream</code> flips that around: you describe <em>what</em> each step should do as a clean pipeline (<code>filter</code>, then <code>map</code>, then <code>reduce</code>), and Java runs the whole pipeline in one pass without ever touching your original collection.</p>
@@ -221,13 +271,17 @@
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
 <h3 id="en-tracing-lazy-evaluation-and-the-single-use-rule"><a href="#en-tracing-lazy-evaluation-and-the-single-use-rule">Tracing lazy evaluation and the single-use rule</a></h3>
 <p>Suppose <code>names</code> holds <code>[&quot;Meera&quot;, &quot;Ram&quot;, &quot;Rahul&quot;]</code>, and you write:</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>int total = names.stream()
-    .filter(n -&gt; n.length() &gt; 3)   // intermediate (lazy)
-    .map(String::length)           // intermediate (lazy)
-    .reduce(0, Integer::sum);      // terminal (triggers execution)</code></pre></figure>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">int</span> total = names.stream()
+    .filter(n -&gt; n.length() &gt; <span class="tok-n">3</span>)   <span class="tok-c">// intermediate (lazy)</span>
+    .map(String::length)           <span class="tok-c">// intermediate (lazy)</span>
+    .reduce(<span class="tok-n">0</span>, Integer::sum);      <span class="tok-c">// terminal (triggers execution)</span></code></pre></figure>
 <p>If you stop right after <code>.map(String::length)</code> without calling <code>.reduce(...)</code>, nothing runs at all—Java has only recorded the recipe. The moment <code>.reduce(0, Integer::sum)</code> runs, each element flows through the pipeline one by one:</p>
 <ul><li><code>&quot;Meera&quot;</code> passes <code>length() &gt; 3</code>, maps to <code>5</code>, and adds to <code>0</code> (<code>0 + 5 = 5</code>).</li><li><code>&quot;Ram&quot;</code> fails <code>length() &gt; 3</code> (<code>3 &gt; 3</code> is <code>false</code>), so it is skipped and never even reaches <code>map</code>.</li><li><code>&quot;Rahul&quot;</code> passes <code>length() &gt; 3</code>, maps to <code>5</code>, and adds to <code>5</code> (<code>5 + 5 = 10</code>).</li></ul>
 <p>Notice two things here. First, <code>names</code> itself still has all three strings (<code>names.size()</code> is <code>3</code>). Second, once <code>.reduce(...)</code> finishes, that <code>Stream</code> is spent—if you try to call <code>.count()</code> on the same <code>Stream</code> reference, Java throws <code>IllegalStateException</code>. Just call <code>names.stream()</code> again whenever you need a fresh pipeline.</p>
+<h3 id="en-flattening-nested-lists-with-flatmap-and-short-circuiting"><a href="#en-flattening-nested-lists-with-flatmap-and-short-circuiting">Flattening nested lists with <code>flatMap</code> and short-circuiting</a></h3>
+<p>What happens when your source is nested, like a <code>List&lt;List&lt;String&gt;&gt;</code> holding student names from multiple batches? Calling <code>.map(List::stream)</code> transforms each inner list into a <code>Stream&lt;String&gt;</code>, leaving you with an awkward <code>Stream&lt;Stream&lt;String&gt;&gt;</code>. <strong><code>flatMap(List::stream)</code></strong> unwraps and merges those inner streams into a single flat <code>Stream&lt;String&gt;</code> so downstream steps see individual names one after another.</p>
+<p>Because stream pipelines pull elements lazily one at a time, <strong>short-circuit operations</strong> can stop early without scanning the rest of the collection:</p>
+<ul><li><strong><code>limit(n)</code></strong> (intermediate): stops pulling upstream items once <code>n</code> elements have passed through.</li><li><strong><code>anyMatch(predicate)</code></strong> (terminal): returns <code>true</code> and stops immediately at the very first matching element.</li><li><strong><code>findFirst()</code></strong> (terminal): returns an <code>Optional&lt;T&gt;</code> holding the first element that reaches it and skips everything after it.</li></ul>
 <h3 id="en-core-stream-operations-at-a-glance"><a href="#en-core-stream-operations-at-a-glance">Core stream operations at a glance</a></h3>
 <table><thead><tr><th></th><th>filter</th><th>map</th><th>reduce</th><th>groupingBy</th></tr></thead><tbody><tr><td>What it is</td><td>Keeps matching elements</td><td>Transforms each element</td><td>Folds into one value</td><td>Groups into <code>Map&lt;K, List&lt;V&gt;&gt;</code></td></tr><tr><td>Syntax</td><td><code>filter(n -&gt; n.length() &gt; 3)</code></td><td><code>map(String::length)</code></td><td><code>reduce(0, Integer::sum)</code></td><td><code>collect(Collectors.groupingBy(...))</code></td></tr><tr><td>Phase</td><td>Intermediate (lazy)</td><td>Intermediate (lazy)</td><td>Terminal</td><td>Terminal</td></tr><tr><td>Common pitfall</td><td>Forgetting terminal op</td><td>Confusing with <code>Map</code> type</td><td>Omitting identity value</td><td>Expecting sorted keys from <code>HashMap</code></td></tr></tbody></table>
 <p>One subtle detail with <code>Collectors.groupingBy(...)</code>: it builds a <code>HashMap</code> by default, which makes no guarantees about key order. If you need deterministic output order, sort the extracted lists or keys afterward.</p>
@@ -282,15 +336,58 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 3</code></pre></figure>
+<p>Finally, flatten a <code>List&lt;List&lt;String&gt;&gt;</code> with <code>flatMap</code> and watch <code>limit</code>, <code>anyMatch</code>, and <code>findFirst</code> short-circuit early.</p>
+<figure class="code"><figcaption><span>FlatShortStream.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.List;
+<span class="tok-k">import</span> java.util.stream.Collectors;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FlatShortStream {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// flatMap flattens nested lists; limit short-circuits upstream work</span>
+        List&lt;List&lt;String&gt;&gt; batches = List.of(
+                List.of(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;Ram&quot;</span>),
+                List.of(<span class="tok-s">&quot;Rahul&quot;</span>, <span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-s">&quot;Dev&quot;</span>)
+        );
+
+        List&lt;String&gt; topTwoLong = batches.stream()
+                .flatMap(List::stream)
+                .filter(name -&gt; {
+                    System.out.println(<span class="tok-s">&quot;checking &quot;</span> + name);
+                    <span class="tok-k">return</span> name.length() &gt;= <span class="tok-n">4</span>;
+                })
+                .limit(<span class="tok-n">2</span>)
+                .collect(Collectors.toList());
+        System.out.println(topTwoLong);
+
+        <span class="tok-k">boolean</span> hasThreeLetter = batches.stream()
+                .flatMap(List::stream)
+                .anyMatch(name -&gt; name.length() == <span class="tok-n">3</span>);
+        System.out.println(hasThreeLetter);
+
+        String firstA = batches.stream()
+                .flatMap(List::stream)
+                .filter(name -&gt; name.startsWith(<span class="tok-s">&quot;A&quot;</span>))
+                .findFirst()
+                .orElse(<span class="tok-s">&quot;none&quot;</span>);
+        System.out.println(firstA);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>checking Meera
+checking Ram
+checking Rahul
+[Meera, Rahul]
+true
+Asha</code></pre></figure>
+<p>Look closely at the trace lines: as soon as <code>&quot;Rahul&quot;</code> gave <code>limit(2)</code> its second match, the pipeline stopped pulling elements—<code>&quot;Asha&quot;</code> and <code>&quot;Dev&quot;</code> were never even checked.</p>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>With the same three names and <code>name.length() &gt; 3</code>, what is the sum of lengths, and is <code>&quot;Ram&quot;</code> still in <code>names</code>?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>10</code>, and yes, <code>&quot;Ram&quot;</code> is still in <code>names</code> because streams never mutate their source collection.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Leaving off a terminal operation like <code>collect</code>, <code>reduce</code>, <code>count</code>, or <code>forEach</code>; without one, the intermediate steps sit idle and never execute.</li><li>Reusing a <code>Stream</code> variable after a terminal operation has already run—this throws <code>IllegalStateException</code>, so always call <code>.stream()</code> again for a new pipeline.</li><li>Expecting <code>filter(...)</code> to delete elements from the original <code>List</code>; streams are read-only pipelines, so collect into a new list with <code>collect(Collectors.toList())</code> when you want a filtered copy.</li><li>Mutating an external list or counter inside <code>forEach(...)</code>, which breaks the stateless design of streams and causes subtle bugs if the stream ever runs in parallel.</li></ul>
+<ul><li>Leaving off a terminal operation like <code>collect</code>, <code>reduce</code>, <code>count</code>, or <code>forEach</code>; without one, the intermediate steps sit idle and never execute.</li><li>Reusing a <code>Stream</code> variable after a terminal operation has already run—this throws <code>IllegalStateException</code>, so always call <code>.stream()</code> again for a new pipeline.</li><li>Expecting <code>filter(...)</code> to delete elements from the original <code>List</code>; streams are read-only pipelines, so collect into a new list with <code>collect(Collectors.toList())</code> when you want a filtered copy.</li><li>Mutating an external list or counter inside <code>forEach(...)</code>, which breaks the stateless design of streams and causes subtle bugs if the stream ever runs in parallel.</li><li>Using <code>map(List::stream)</code> instead of <code>flatMap(List::stream)</code> on nested collections, which produces a <code>Stream&lt;Stream&lt;T&gt;&gt;</code> instead of a flat <code>Stream&lt;T&gt;</code>.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li>A <code>Stream</code> chains lazy intermediate operations (<code>filter</code>, <code>map</code>) and ends with one terminal operation (<code>reduce</code>, <code>collect</code>, <code>count</code>).</li><li>Streams never mutate the source collection—<code>names.size()</code> stays <code>3</code> after filtering.</li><li>Each <code>Stream</code> is single-use; call <code>.stream()</code> again for another pipeline.</li><li><code>reduce(0, Integer::sum)</code> folds elements into a single result starting from an identity value.</li><li><code>Collectors.groupingBy(...)</code> builds a <code>Map&lt;K, List&lt;V&gt;&gt;</code> (backed by <code>HashMap</code> by default).</li></ul>
-<p>Next, <code>Optional</code> handles potentially absent values (like <code>findFirst()</code> results) without returning raw <code>null</code>.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ul><li>A <code>Stream</code> chains lazy intermediate operations (<code>filter</code>, <code>map</code>, <code>flatMap</code>, <code>limit</code>) and ends with one terminal operation (<code>reduce</code>, <code>collect</code>, <code>count</code>, <code>findFirst</code>).</li><li>Streams never mutate the source collection—<code>names.size()</code> stays <code>3</code> after filtering.</li><li>Each <code>Stream</code> is single-use; call <code>.stream()</code> again for another pipeline.</li><li><code>flatMap</code> flattens nested collections into a single stream, while short-circuit ops (<code>limit</code>, <code>anyMatch</code>, <code>findFirst</code>) stop pulling upstream elements as soon as they are satisfied.</li><li><code>reduce(0, Integer::sum)</code> folds elements into one value, and <code>Collectors.groupingBy(...)</code> builds a <code>Map&lt;K, List&lt;V&gt;&gt;</code>.</li></ul>
+
+<p class="next-pointer">Next chapter: <a href="../optional/"><strong>Optional</strong></a> — Optional explicitly models a value that may be present or empty, replacing silent null returns with safe unwrapping.</p><h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>With <code>Meera</code>, <code>Ram</code>, and <code>Rahul</code>, you filter <code>length() &gt; 3</code>, map to <code>String::length</code>, and reduce with <code>0</code> and <code>Integer::sum</code>. What is the result, and what is <code>names.size()</code> afterward?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>10</code>, and <code>names.size()</code> is <code>3</code>.</p></div></details>
 <ol start="2"><li>You run <code>groupingBy(String::length)</code> on those names, extract the list for key <code>5</code>, and sort it. What is printed?</li></ol>
@@ -299,11 +396,14 @@
 <details class="note qa" id="en-q1"><summary>What is the difference between intermediate and terminal operations?</summary><div class="qa__a prose"><p>Intermediate operations (<code>filter</code>, <code>map</code>) are lazy and return a new <code>Stream</code>. Terminal operations (<code>reduce</code>, <code>collect</code>, <code>count</code>) trigger execution over the pipeline and produce a final value or side effect, consuming the stream.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why did names.size() stay 3 after filtering?</summary><div class="qa__a prose"><p>Streams do not modify their underlying source. <code>filter</code> only skips non-matching elements within the pipeline; to get a smaller list, collect into a new list with <code>collect</code>.</p></div></details>
 <details class="note qa" id="en-q3"><summary>What does reduce(0, Integer::sum) do?</summary><div class="qa__a prose"><p>It starts with the identity value <code>0</code> and combines each element using <code>Integer.sum</code>. If the stream is empty, it safely returns <code>0</code>.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why can't you reuse a Stream after a terminal operation?</summary><div class="qa__a prose"><p>A <code>Stream</code> is a one-shot pipeline, not a data structure. Once a terminal operation runs, reusing that <code>Stream</code> throws <code>IllegalStateException</code>.</p></div></details></div>
+<details class="note qa" id="en-q4"><summary>Why can't you reuse a Stream after a terminal operation?</summary><div class="qa__a prose"><p>A <code>Stream</code> is a one-shot pipeline, not a data structure. Once a terminal operation runs, reusing that <code>Stream</code> throws <code>IllegalStateException</code>.</p></div></details>
+<details class="note qa" id="en-q5"><summary>How does flatMap differ from map, and what are short-circuit stream operations?</summary><div class="qa__a prose"><p><code>map</code> turns each element into one output value (1-to-1), whereas <code>flatMap</code> turns each element into a <code>Stream</code> and flattens them all into a single continuous stream (1-to-many, e.g., <code>List&lt;List&lt;String&gt;&gt;</code> to <code>Stream&lt;String&gt;</code>). Short-circuit operations like <code>limit</code>, <code>anyMatch</code>, and <code>findFirst</code> stop pulling upstream elements the moment their condition is satisfied.</p></div></details>
+<h3 id="en-interview-me-ye-bolo"><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></h3>
+<ul><li>&quot;Intermediate operations like <code>filter</code>, <code>map</code>, and <code>flatMap</code> are lazy—nothing executes until a terminal operation like <code>toList()</code>, <code>count()</code>, or <code>findFirst()</code> runs.&quot;</li><li>&quot;<code>flatMap</code> flattens nested containers (like <code>List&lt;List&lt;T&gt;&gt;</code>) into a single stream, and short-circuit operations (<code>anyMatch</code>, <code>findFirst</code>, <code>limit</code>) stop pulling elements early.&quot;</li><li>&quot;A <code>Stream</code> is single-use rather than a storage structure; calling a second terminal operation on the same stream throws <code>IllegalStateException</code>.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../method-references/"><span>Previous</span><strong>Method References</strong></a><a class="pager__next" href="../optional/"><span>Next</span><strong>Optional</strong></a></nav>
     </div>
-      <section class="quiz-box" data-chapter-quiz data-chapter-id="java-core/streams" aria-label="Chapter quick quiz"></section>
+      <section class="quiz-box" data-chapter-quiz data-chapter-id="java-core/streams" aria-label="Chapter quick quiz" hidden></section>
       <aside class="capture-box capture-box--compact" data-capture-box>
       <div class="capture-box__copy">
         <p class="kicker"><span class="lang-hi">Free Study Group & Cheat Sheets</span><span class="lang-en">Free Study Group & Cheat Sheets</span></p>

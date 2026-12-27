@@ -35,7 +35,7 @@ That is why builders (`Order.Builder`) and helper data carriers are almost alway
 
 ### Anonymous classes and the effectively final rule
 
-Sometimes you only need one implementation of an interface in a single spot, like `new Greeting() { public String hello(String name) { ... } }`. The compiler generates a synthetic class file (like `AnonGreet$1.class`) and creates one instance inline. Like lambdas, anonymous classes can only read local variables from the enclosing method if those variables are **effectively final** (never reassigned).
+Sometimes you only need one implementation of an interface in a single spot, like `new Greeting() { public String hello(String name) { ... } }`. The compiler generates a synthetic class file (like `AnonGreet$1.class`) and creates one instance inline. Like lambdas (covered in detail in ch40—just recognize the name for now), anonymous classes can only read local variables from the enclosing method if those variables are **effectively final** (never reassigned).
 
 | | Inner class | `static` nested class | Anonymous class |
 | --- | --- | --- | --- |
@@ -172,8 +172,6 @@ It prints `3`. `cups` is a `private` instance field on `Desk`, which `Counter` c
 - An anonymous class creates an unnamed one-off implementation inline (`new Interface() { ... }`).
 - When an anonymous class implements a single-method interface, a lambda expression can usually replace it cleanly.
 
-Next, `Enums` introduces type-safe fixed sets of named constants that can carry their own fields and methods.
-
 ## Practice
 
 1. `new Desk(3).counter().value()` uses the non-static inner class `Counter`. What does it print, and why can `value()` access `cups`?
@@ -213,3 +211,9 @@ What does an anonymous class compile to?
 ---
 The compiler generates a real `.class` file with a synthetic name (like `AnonGreet$1.class`). Because it has no source-level name, you cannot instantiate that exact class elsewhere.
 :::
+
+### Interview me ye bolo:
+
+- "Java has four nested forms: `static` nested classes, non-static inner classes, local classes inside a block/method, and anonymous classes."
+- "Prefer a `static` nested class whenever the helper does not need access to an outer object, because a non-static inner class holds a hidden outer reference that can keep the outer object alive."
+- "Local and anonymous classes can capture outer local variables only if those variables are `final` or effectively final."

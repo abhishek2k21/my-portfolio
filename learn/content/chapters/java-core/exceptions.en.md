@@ -37,7 +37,7 @@ Suppose you open a file or database gate inside `try`, and the next line throws 
 
 For `AutoCloseable` resources, **try-with-resources** is even cleaner:
 
-```text
+```java
 try (Gate gate = new Gate()) {
     System.out.println(gate.pass());
 } // gate.close() runs automatically, even if pass() throws
@@ -122,6 +122,32 @@ past end
 
 - Callers *may* catch `RuntimeException`s, but should fix the root bug (passing index `2` to a 2-slot shelf).
 
+In the `Throwable` hierarchy, **`Error`** (like `OutOfMemoryError` or `StackOverflowError`) represents unrecoverable JVM failures you do not catch in normal code, while **`Exception`** splits into checked exceptions and unchecked `RuntimeException`s. When two exceptions share the exact same recovery logic, **multi-catch** (`catch (IllegalArgumentException | IllegalStateException e)`) handles both cleanly:
+
+```java MultiCatchDemo.java run
+public class MultiCatchDemo {
+    public static void main(String[] args) {
+        // Multi-catch handles unrelated exceptions with one handler
+        try {
+            validate(-1);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("Handled: " + e.getMessage());
+        }
+    }
+
+    static void validate(int count) {
+        if (count < 0) throw new IllegalArgumentException("negative count");
+        if (count == 0) throw new IllegalStateException("empty batch");
+    }
+}
+```
+
+**Expected output**
+
+```output
+Handled: negative count
+```
+
 Finally, try-with-resources automatically calls `gate.close()` when the `try` block exits.
 
 ```java CloseGate.java run
@@ -178,8 +204,6 @@ It prints `40` followed by `done`. `pay(40)` succeeds so `catch` is skipped, and
 - **Try-with-resources** automatically closes `AutoCloseable` resources when the `try` block finishes.
 - Never write empty `catch` blocks—log, handle, or rethrow.
 
-Next, `File I/O` applies try-with-resources to reading and writing real files while handling checked `IOException`s.
-
 ## Practice
 
 1. `pay(-5)` throws `BadFee("negative")` inside `FeeCheck`'s `try / catch / finally`. What are the two lines printed?
@@ -219,3 +243,9 @@ Why is an empty `catch` block dangerous?
 ---
 It silently discards the error and lets execution continue in an invalid state, making production bugs nearly impossible to diagnose.
 :::
+
+### Interview me ye bolo:
+
+- "`Throwable` splits into `Error` (unrecoverable JVM failures) and `Exception`, where checked exceptions exclude `RuntimeException` and `Error`."
+- "Prefer `try-with-resources` for `AutoCloseable` handles so resources close deterministically and secondary close errors attach as suppressed exceptions."
+- "`finally` runs on normal and exception exits, except when the JVM halts abruptly via `System.exit(...)`, a fatal crash, or an OS kill signal."

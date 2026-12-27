@@ -2,8 +2,8 @@
 title: "Eager Singleton"
 slug: singleton
 section: java-core
-description: "Eager singleton class load par static field ke zariye ek shared object banata hai; tests mein shared mutable state ka dhyaan rakhein."
-tags: ["singleton", "static", "test"]
+description: "Eager singleton class load par ek shared object banata hai aur lazy double-checked locking mein volatile zaroori hai; tests mein shared mutable state se bachein."
+tags: ["singleton", "static", "volatile", "test"]
 code: java
 template: concept
 ---
@@ -18,7 +18,7 @@ JVM level par eager singleton kaise banta hai—aur global mutable state tests k
 
 **Eager singleton** JVM ke class load aur initialize karte hi ek single shared instance bana deta hai.
 
-Ise teen cheezein lock karti hain: ek `private static final` field (`ONE = new Desk()`) jo class load hote hi object bana deti hai, ek **`private` constructor** taaki bahar se koi `new Desk()` na likh sake, aur ek `static get()` method jo hamesha wahi `ONE` reference wapas karta hai.
+Ise teen cheezein lock karti hain: ek `private static final` field (`ONE = new Desk()`) jo class load hote hi object bana deti hai, ek **`private` constructor** taaki bahar se koi `new Desk()` na likh sake, aur ek `static get()` method jo hamesha wahi `ONE` reference wapas karta hai. Jab object pehli call par hi banana ho, to **lazy double-checked locking singleton** `private static volatile ConfigDesk instance;` ke saath `synchronized` block ke bahar aur andar do baar `null` check karta hai.
 
 ## How it works
 
@@ -26,7 +26,7 @@ Ise teen cheezein lock karti hain: ek `private static final` field (`ONE = new D
 
 Jaise hi code pehli baar `Desk` ko chhoota hai, JVM `get()` return karne se pehle static initializers chala deta hai. Kyunki `ONE` class load par ek hi baar banta hai, har thread aur har caller ko bina kisi extra lock ke bilkul wahi ek object milta hai:
 
-```text
+```java
 class Desk {
     private static final Desk ONE = new Desk(); // class load par banta hai
     private Desk() {}                           // bahar se "new Desk()" rokta hai
@@ -36,14 +36,42 @@ class Desk {
 
 Aap `Desk.get()` chahe jitni baar call karo, Java dubara `new Desk()` nahi chalata—har baar wahi `ONE` reference de deta hai.
 
+### Double-checked locking wala lazy singleton (aur `volatile` kyun zaroori hai)
+
+Kai baar object banana heavy hota hai (jaise config load karna) aur aap chahte ho ki woh tabhi bane jab pehli baar `getInstance()` call ho (**lazy initialization**). Poore `getInstance()` method ko `synchronized` karne se har agli read par bhi lock ka kharcha lagta rehta hai.
+
+**Double-checked locking** object ban jaane ke baad lock lene se bachaati hai:
+
+```java
+class ConfigDesk {
+    private static volatile ConfigDesk instance;
+    private ConfigDesk() {}
+
+    static ConfigDesk getInstance() {
+        if (instance == null) {                  // pehla check (bina lock)
+            synchronized (ConfigDesk.class) {
+                if (instance == null) {          // doosra check (lock ke andar)
+                    instance = new ConfigDesk();
+                }
+            }
+        }
+        return instance;
+    }
+}
+```
+
+Yahan `private static volatile ConfigDesk instance;` mein **`volatile` lagana mandatory kyun hai**? Andar se `instance = new ConfigDesk()` teen low-level steps mein chalta hai: (1) memory allocate karna, (2) constructor chala kar fields initialize karna, aur (3) `instance` mein reference assign karna. Bina `volatile` ke JIT compiler ya CPU **steps 2 aur 3 ko reorder** kar sakte hain—yani constructor khatam hone se *pehle* hi `instance` mein non-`null` address likh diya jaaye! Usi pal agar Thread B bahar wala `if (instance == null)` check kare, to use `instance != null` dikhega aur use ek **half-initialized (adhoora bana) object** mil jayega jiske fields abhi `null` hain.
+
+`volatile` is instruction reordering ko rokta hai aur constructor poora hone + `volatile` write se lekar har thread ke `volatile` read tak **happens-before** guarantee banata hai, taaki har caller ko poora tayyar `ConfigDesk` hi mile.
+
 ### Asli trade-off: global mutable state
 
-| | Eager singleton | Parameter se naya object (DI) |
-| --- | --- | --- |
-| Kya hai | Ek global `static` instance | Har caller/test ke liye naya instance |
-| Test isolation | Test A ke changes Test B mein leak hote hain | Har test ko isolated state milti hai |
-| Memory / Speed | Ek object thodi memory bachata hai; `get()` tez nahi hota | Clean boundaries, aasaan mocking |
-| Common pitfall | Shared mutable state se tests tootna | Galti se `static` fields chhod dena |
+| | Eager singleton | Lazy DCL singleton | Parameter se naya object (DI) |
+| --- | --- | --- | --- |
+| Kya hai | Class load par bana `static final` object | Pehli call par `volatile` + lock se bana object | Har caller/test ke liye naya instance |
+| Test isolation | Test A ke changes Test B mein leak hote hain | Yahan bhi global state tests mein leak hoti hai | Har test ko isolated state milti hai |
+| Thread safety | JVM class load se safe | Sirf tab safe jab `instance` `volatile` ho | Default mein har caller ke liye alag |
+| Common pitfall | Shared mutable state se tests tootna | `volatile` bhoolna (half-initialized read) | Galti se `static` fields chhod dena |
 
 Testable code mein objects ko constructor parameters (dependency injection) se pass karo taaki har test apna fresh, isolated instance bana sake. Singleton tabhi chuno jab domain mein sach mein ek global instance chahiye ho aur uski state immutable ho ya tests ke beech reset hoti ho.
 
@@ -125,6 +153,82 @@ desk
 
 Dono calls ek hi `ONE` instance par jaati hain aur deterministic string `"desk"` return karti hain.
 
+Java mein `enum` Singleton (`enum AppConfig { INSTANCE; }`) sabse safe option hai kyunki classic `private` constructor ko reflection (`setAccessible(true)`), serialization/deserialization (bina `readResolve()`), aur `clone()` tod sakte hain, jabki JVM `enum` ko in teeno se bachata hai.
+
+```java EnumSingletonDemo.java run
+public class EnumSingletonDemo {
+    enum AppConfig {
+        INSTANCE;
+        String env() { return "prod"; }
+    }
+
+    public static void main(String[] args) {
+        // JVM guarantees a single enum constant per classloader
+        System.out.println(AppConfig.INSTANCE == AppConfig.INSTANCE);
+        System.out.println(AppConfig.INSTANCE.env());
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+prod
+```
+
+Aakhir mein, `LazyDeskDemo` do concurrent threads ke beech `private static volatile ConfigDesk instance;` ke saath double-checked locking dikhata hai.
+
+```java LazyDeskDemo.java run
+public class LazyDeskDemo {
+    public static void main(String[] args) throws Exception {
+        // two threads call getInstance(); volatile + double-checked locking creates one ConfigDesk
+        ConfigDesk[] seen = new ConfigDesk[2];
+        Thread a = new Thread(() -> seen[0] = ConfigDesk.getInstance());
+        Thread b = new Thread(() -> seen[1] = ConfigDesk.getInstance());
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println(seen[0] == seen[1]);
+        System.out.println(seen[0].mode());
+    }
+}
+
+class ConfigDesk {
+    private static volatile ConfigDesk instance;
+    private final String mode;
+
+    private ConfigDesk() {
+        this.mode = "prod";
+    }
+
+    static ConfigDesk getInstance() {
+        if (instance == null) {
+            synchronized (ConfigDesk.class) {
+                if (instance == null) {
+                    instance = new ConfigDesk();
+                }
+            }
+        }
+        return instance;
+    }
+
+    String mode() {
+        return mode;
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+prod
+```
+
+Dono threads ko bilkul wahi ek `ConfigDesk` reference (`true`) milta hai, aur `volatile` guarantee karta hai ki `mode()` hamesha poora initialized `"prod"` dikhe.
+
 ### Khud try karo
 
 Agar do alag `new Desk()` instances hote aur pehla `label` ko `"desk"` set karta, to doosre instance ka `label()` kya return karta, aur yahan `Desk` ke bahar `new Desk()` compile kyun nahi hoga?
@@ -139,16 +243,15 @@ Doosre `Desk` instance ka apna `label` field hota aur woh `""` return karta. `De
 - Constructor `public` chhod dena, jisse koi bhi `new Desk()` karke `get()` ko bypass kar sakta hai.
 - `get()` ke andar `return new Desk();` likhna, jisse `ONE` return hone ke bajay har call par naya object ban jaata hai.
 - Yeh kehna ki singleton "tez" hai ya "memory bachata hai"—ek chhote object ki memory bachana na ke barabar hai, aur `static` field return karne se code fast nahi hota.
+- Double-checked locking mein static field par `volatile` bhool jaana, jisse instruction reordering ki wajah se doosre thread ko half-initialized object dikh sakta hai.
 
 ## Summary
 
-- Eager singleton class load hone par `private static final Desk ONE = new Desk()` instantiate karta hai.
-- `private` constructor bahar ki classes ko doosra instance banane se rokta hai.
+- Eager singleton class load hone par `private static final Desk ONE = new Desk()` safely instantiate karta hai.
+- `private` constructor bahar ki classes ko `new` se doosra instance banane se rokta hai.
 - `Desk.get()` hamesha `ONE` return karta hai, isliye ek call mein `setLabel("desk")` agli calls par dikhta hai.
-- `DeskId` usi ek shared instance se deterministically do baar `desk` print karta hai.
+- Lazy double-checked locking mein `private static volatile ConfigDesk instance;` zaroori hai taaki reordering se constructor khatam hone se pehle adhoora object bahar na dikhe.
 - Testable backend code mein dependencies ko parameters se pass karein jab tak ek global instance sach mein zaroori na ho.
-
-Aage `Observer` dikhayega ki ek event (`drop`) multiple subscribers (`mail` aur `sms`) ko kaise notify karta hai.
 
 ## Practice
 
@@ -189,3 +292,15 @@ Memory bachana singleton chunne ki acchi wajah kyun nahi hai?
 ---
 Ek instance se bachne wali memory chhoti hoti hai aur `get()` tez nahi hota. Asli asar yeh hai ki shared global state callers aur tests ko aapas mein jod deta hai.
 :::
+
+:::qa
+Double-checked locking lazy Singleton mein volatile lagana mandatory kyun hai?
+---
+Bina `volatile` ke compiler ya CPU `instance = new ConfigDesk()` ko reorder kar sakte hain jisse constructor ke fields initialize karne se pehle hi `instance` mein non-null reference likh diya jaaye. Tab bahar wala `if (instance == null)` check karne wale doosre thread ko half-initialized object mil sakta hai. `volatile` is reordering ko rokta hai aur object banne se lekar agle har read tak *happens-before* guarantee deta hai.
+:::
+
+### Interview me ye bolo:
+
+- "Java mein `enum` Singleton sabse safe hota hai kyunki JVM khud use reflection aur serialization attacks se bacha leta hai."
+- "Lazy double-checked locking mein `volatile` lagana mandatory hai warna reordering ki wajah se doosre thread ko half-initialized object mil sakta hai."
+- "Sirf `private` constructor reflection ko nahi rok paata, aur real apps mein Spring DI container ke singletons unit testing ke liye zyada clean hote hain."

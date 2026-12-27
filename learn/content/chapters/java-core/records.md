@@ -25,7 +25,7 @@ Jab `javac` `record Card(String name, int marks) {}` ko compile karta hai, to wo
 
 Kyunki `equals` aur `hashCode` header ke *sabhi* components ki value dekhkar bante hain, do alag `new Card("Meera", 86)` objects `.equals()` par `true` dete hain aur `HashSet` ya `HashMap` mein ek hi entry maane jaate hain. Bas yaad rakhna ki `==` ab bhi heap address check karta hai, isliye value compare karne ke liye hamesha `.equals()` lagao.
 
-```text
+```java
 record Card(String name, int marks) {}
 Card a = new Card("Meera", 86);
 a.name();       // "Meera" (getName() nahi)
@@ -118,8 +118,6 @@ Do alag `new Card("Meera", 86)` instances ke liye `equals` kya return karega, au
 - `equals` sabhi components ko value se compare karta hai; `toString()` `Card[name=Meera, marks=86]` format mein print karta hai.
 - Records interfaces implement kar sakte hain aur `sealed` subtypes ban sakte hain, par doosri class extend nahi kar sakte.
 
-Aage `Switch expressions` dikhayega ki bina fall-through bugs ke multi-branch logic se values kaise return karein.
-
 ## Practice
 
 1. Aap `new Card("Meera", 86)` banate hain, `name()` print karte hain, card khud print karte hain, aur doosre `new Card("Meera", 86)` se `equals` print karte hain. Teeno output lines kya hongi?
@@ -157,5 +155,11 @@ JavaBean mutable hota hai aur usmein no-arg constructor tatha `get`/`set` method
 :::qa
 Kya record kisi doosri class ko extend kar sakta hai?
 ---
-Nahi, kyunki har record implicitly `java.lang.Record` ko extend karta hai. Lekin yeh interfaces implement kar sakta hai aur `sealed` interface ka permitted subtype ban sakta hai.
+Nahi, kyunki har record implicitly `java.lang.Record` ko extend karta hai. Lekin yeh interfaces implement kar sakta hai aur `sealed` interface ka permitted subtype ban sakta hai. (Sealed types ch55 me detail me hai, abhi sirf naam yaad rakho.)
 :::
+
+### Interview me ye bolo:
+
+- "`record` immutable data DTOs ke liye `private final` fields, constructor, `name()` accessors, aur value-based `equals`/`hashCode`/`toString` khud generate karta hai."
+- "Record sirf shallowly immutable hota hai—agar andar `List` component ho to compact constructor mein `List.copyOf(...)` se defensive copy banani chahiye."
+- "Record kisi class ko `extends` nahi kar sakta, par interfaces (aur `sealed` interfaces) implement kar sakta hai."

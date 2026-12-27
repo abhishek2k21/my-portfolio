@@ -32,9 +32,9 @@ Ek baat ka dhyan rakho: `compareTo` ko `equals` ke saath consistent rakho—jab 
 
 Ab socho ek screen par cards `id` se sort chahiye, aur doosri par `marks` se. `compareTo` ke andar boolean flags ya if-else mat bharo. Iske bajaye `Card` ko bilkul mat chhedo aur ek alag `Comparator<Card>` likho—ya Java 8+ mein ek chhota sa method reference use karo.
 
-```text
+```java
 cards.sort(new ByMarks());                  // explicit Comparator
-cards.sort(Comparator.comparingInt(Card::marks)); // concise Java 8+ style
+cards.sort(Comparator.comparingInt(Card::marks)); // concise Java 8+ style (lambdas/method refs ch40 me detail me hai, abhi sirf naam yaad rakho)
 ```
 
 `compare` ke andar `int` fields ko compare karte waqt hamesha `Integer.compare(a, b)` use karo, `a - b` nahi. Bade positive `int` mein se bada negative `int` ghatane par 32-bit range overflow ho jaati hai aur sign palat kar sort order ulta ho jaata hai.
@@ -171,8 +171,6 @@ class ByMarks implements Comparator<Card> {
 - `compareTo(b) == 0` ko `equals(b) == true` ke saath consistent rakho taaki `TreeSet` aur `TreeMap` sahi chalein.
 - Integer overflow bugs se bachne ke liye `a - b` ke bajaye hamesha `Integer.compare(a, b)` use karo.
 
-Aage `Lambdas` aapko bina boilerplate classes likhe single-method `Comparator`s aur callbacks likhne dega.
-
 ## Practice
 
 1. Cards `L20` (`70`) aur `L18` (`90`) `id` par `compareTo` implement karte hain. `Collections.sort` ke baad index `0` par kaun sa card hoga?
@@ -212,3 +210,9 @@ Kya Collections.sort ya List.sort nayi list return karte hain?
 ---
 Nahi. Dono existing list ko in-place mutate karte hain. Agar aapko original order bachana hai to pehle list ki copy banayein.
 :::
+
+### Interview me ye bolo:
+
+- "Class ke natural order ke liye `Comparable` (`compareTo`) implement karte hain, aur alag-alag custom sort rules ke liye bahar se `Comparator` dete hain."
+- "Comparator mein `a - b` likhne se integer overflow ho sakta hai, isliye hamesha `Integer.compare(a, b)` ya `Comparator.comparingInt` use karo."
+- "Tie break karne ke liye `Comparator.comparingInt(...).thenComparing(...)` sabse readable tareeka hai."

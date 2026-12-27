@@ -26,7 +26,7 @@ Each subscriber registers itself by calling `desk.join(subscriber)`. When `desk.
 
 Walk through what happens in memory when two subscribers join `Desk`:
 
-```text
+```java
 Desk desk = new Desk();
 desk.join(new MailBox()); // 1st in list
 desk.join(new SmsBox());  // 2nd in list
@@ -185,8 +185,6 @@ With only `MailBox` joined, `drop()` prints `mail`. If the list is empty, the lo
 - An empty subscriber list runs the loop zero times; an uncaught exception in one `onDrop()` stops later subscribers unless caught.
 - Observer trades a small list for loose coupling between event sources and listeners.
 
-Next, `Java 11` covers string helpers like `isBlank()` vs `isEmpty()` and `Files.readString()`.
-
 ## Practice
 
 1. What does `DropNews` print, and why doesn't `drop()` mention `"mail"` or `"sms"`?
@@ -226,3 +224,9 @@ What happens if one subscriber throws an exception inside onDrop()?
 ---
 An uncaught exception aborts the `for` loop and prevents subsequent subscribers from being notified. In production, catch and log exceptions per subscriber inside the loop.
 :::
+
+### Interview me ye bolo:
+
+- "The Observer pattern decouples a publisher from zero or more subscribers so new listeners can react to events without modifying the publisher."
+- "Always provide an `unsubscribe` / `remove` method; forgetting to detach short-lived listeners from a long-lived publisher is a classic Java memory leak (the lapsed-listener problem)."
+- "External wiring code (like `main` or a DI container) registers subscribers with the publisher rather than constructors leaking `this` prematurely."

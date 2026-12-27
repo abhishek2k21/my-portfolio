@@ -44,7 +44,24 @@ Because `<T>` no longer exists at runtime, three things fail to compile:
 
 If you write `static <T> T smaller(T a, T b)`, `javac` treats `T` as `Object` inside the method body. That means you cannot call `a.compareTo(b)` because `Object` has no `compareTo` method.
 
-Adding an upper bound—`<T extends Comparable<T>>`—tells the compiler, "Only accept types that promise to implement `Comparable<T>`." Now `smaller(80, 55)` and `smaller("Meera", "Aman")` both work through one method, while passing a non-comparable class fails at compile time. (When you move on to generic collections with wildcards, the same bound thinking gives you PECS: **P**roducer `extends` to read safely, **C**onsumer `super` to write safely.)
+Adding an upper bound—`<T extends Comparable<T>>`—tells the compiler, "Only accept types that promise to implement `Comparable<T>`." Now `smaller(80, 55)` and `smaller("Meera", "Aman")` both work through one method, while passing a non-comparable class fails at compile time.
+
+### Invariance, wildcards (`? extends`, `? super`), and PECS
+
+Beginners often expect `List<Integer>` to be a subtype of `List<Number>` just because `Integer` extends `Number`. In Java, it is **not**—generics are **invariant**. Look at why Java arrays (which *are* covariant) were dangerous, and why generics refuse the same assignment at compile time:
+
+```java
+Object[] arr = new String[2];
+arr[0] = 86; // compiles, then crashes at runtime with ArrayStoreException!
+
+// List<Number> nums = new ArrayList<Integer>(); // compile error: invariant!
+```
+
+If `List<Integer>` could be assigned to `List<Number>`, someone could call `nums.add(3.14)` and sneak a `Double` into an `Integer` list. Generic invariance blocks that bug before your program runs.
+
+When a method genuinely needs to accept flexible generic collections, use **wildcards** with the **PECS** rule (**P**roducer **E**xtends, **C**onsumer **S**uper):
+- **Upper-bounded wildcard (`List<? extends Number>`):** Accepts `List<Integer>`, `List<Double>`, or `List<Number>`. Every element inside is guaranteed to be a `Number`, so you can safely **read** `Number` values out of it (it *produces* data). You cannot `add` elements into it (except `null`) because at runtime it might be a `List<Double>`.
+- **Lower-bounded wildcard (`List<? super Integer>`):** Accepts `List<Integer>`, `List<Number>`, or `List<Object>`. Any of those lists can safely hold an `Integer`, so you can **write** `Integer` values into it (it *consumes* data). Reading from it only guarantees `Object`.
 
 | | Generic (`Box<String>`) | Raw (`Box`) |
 | --- | --- | --- |
@@ -117,6 +134,52 @@ Aman
 
 Both `Integer` and `String` implement `Comparable`, so one `smaller` method handles both without duplicating logic, while any non-comparable class is rejected at compile time.
 
+Finally, apply PECS with `? extends Number` to read from a `List<Integer>` and `? super Integer` to write into a `List<Number>`.
+
+```java PecsDemo.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class PecsDemo {
+    public static void main(String[] args) {
+        // Producer extends: read Numbers from a List<Integer>
+        List<Integer> marks = new ArrayList<>();
+        marks.add(40);
+        marks.add(35);
+        marks.add(25);
+        System.out.println(sumNumbers(marks));
+
+        // Consumer super: write Integers into a List<Number>
+        List<Number> bucket = new ArrayList<>();
+        bucket.add(10.5);
+        addBonusMarks(bucket);
+        System.out.println(bucket);
+    }
+
+    static double sumNumbers(List<? extends Number> source) {
+        double sum = 0;
+        for (Number n : source) {
+            sum += n.doubleValue();
+        }
+        return sum;
+    }
+
+    static void addBonusMarks(List<? super Integer> target) {
+        target.add(80);
+        target.add(90);
+    }
+}
+```
+
+**Expected output**
+
+```output
+100.0
+[10.5, 80, 90]
+```
+
+`sumNumbers` reads `Number` elements from a `List<Integer>` via `? extends Number`, while `addBonusMarks` safely inserts `Integer` scores into a `List<Number>` via `? super Integer`.
+
 ### Try it yourself
 
 What does `smaller(10, 10)` return using the same method?
@@ -131,6 +194,7 @@ It returns `10` (as an `Integer`, no cast needed) because `10.compareTo(10)` is 
 - Writing `new T()` inside a generic class fails to compile because type erasure removes `T` before runtime.
 - Writing `instanceof Box<String>` fails to compile because `<String>` does not exist in bytecode at runtime.
 - Overloading `foo(Box<String>)` and `foo(Box<Integer>)` in the same class fails because both erase to `foo(Box)`.
+- Passing a `List<Integer>` to a method expecting `List<Number>`, or trying to call `add(...)` on a `List<? extends Number>`—generics are invariant, so use `? extends` only to read and `? super` to write.
 
 ## Summary
 
@@ -138,9 +202,7 @@ It returns `10` (as an `Integer`, no cast needed) because `10.compareTo(10)` is 
 - Never use raw types like `Box` or `ArrayList`—always pass a concrete type argument.
 - Type erasure strips `<T>` from compiled bytecode, which is why `new T()` and `instanceof Box<String>` are illegal.
 - Bounded type parameters like `<T extends Comparable<T>>` guarantee `T` supports methods such as `compareTo`.
-- `Comparable<Card>` is itself generic so `compareTo(Card)` avoids casting from `Object`.
-
-Next, you can combine generic collections and `Comparable` to build and sort an order book cleanly.
+- Generics are invariant (`List<String>` is not a `List<Object>`); use PECS wildcards—`? extends T` to read from a producer and `? super T` to write into a consumer.
 
 ## Practice
 
@@ -181,3 +243,15 @@ What does `<T extends Comparable<T>>` mean on a generic method?
 ---
 It places an upper bound on `T`, requiring any type argument to implement `Comparable<T>` so the method can safely call `a.compareTo(b)`.
 :::
+
+:::qa
+Why is `List<String>` not a `List<Object>`, and what does PECS mean?
+---
+Generics are invariant: allowing `List<String>` as `List<Object>` would let callers insert an `Integer` into a `String` list. To accept subtypes or supertypes safely, follow PECS (*Producer Extends, Consumer Super*): use `? extends T` when reading `T` values out of a collection, and `? super T` when inserting `T` values into a collection.
+:::
+
+### Interview me ye bolo:
+
+- "Generics are invariant—`List<Integer>` is not a `List<Number>`—and use compile-time checking plus type erasure (while keeping generic `Signature` metadata in class headers)."
+- "Follow PECS (*Producer Extends, Consumer Super*): read items out of `? extends T` and insert items into `? super T`."
+- "Because runtime type arguments are erased on instances, you cannot write `new T()`, `new T[10]`, or `obj instanceof List<String>`."

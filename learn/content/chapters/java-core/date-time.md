@@ -32,6 +32,14 @@ Jab bhi aapko date-dependent logic test karna ho—jaise billing cycle expire hu
 
 `Period.between(start, end)` apna result teen alag hisson mein rakhta hai: `years`, `months`, aur `days`. `2025-01-01` se `2026-03-01` ke beech ka gap 1 year aur 2 months hai—isliye `getMonths()` `2` return karega, `14` **nahi**. Jab bhi aapko saal milakar total months chahiye hon, to `toTotalMonths()` call karo.
 
+### Formatting, parsing, aur `yyyy` banaam `YYYY` ka year trap
+
+`"30-12-2024"` jaise custom text aur `LocalDate` ko aapas mein badalne ke liye **`DateTimeFormatter.ofPattern(...)`** ke saath `date.format(fmt)` aur `LocalDate.parse(text, fmt)` use karo. Purane `SimpleDateFormat` ke ulat, `DateTimeFormatter` immutable aur thread-safe hai, isliye ise `static final` constant mein share karna poori tarah safe hai.
+
+Format pattern likhte waqt ek mashhoor production bug se bacho:
+- **`yyyy` (chhota)** asli **calendar year** (`2024`) hota hai.
+- **`YYYY` (bada)** **week-based year** hota hai! ISO week rules (jaise `Locale.UK`) mein Monday, 30 December 2024 wala hafta `2025` ke week 1 mein gina jaata hai (kyunki us hafte ka Thursday 2 January 2025 mein padta hai). Is wajah se `LocalDate.of(2024, 12, 30)` par `"YYYY-MM-dd"` lagane se **`2025-12-30`** print ho jaata hai—poora ek saal aage! Calendar dates ke liye hamesha chhota `yyyy` likho.
+
 ### Sahi `java.time` type kaise chunein
 
 | | `LocalDate` | `LocalTime` | `Period` |
@@ -74,7 +82,7 @@ WEDNESDAY
 2
 ```
 
-- `LocalDate.toString()` ISO-8601 (`YYYY-MM-DD`) deta hai, aur `getDayOfWeek()` `java.time.DayOfWeek.WEDNESDAY` return karta hai.
+- `LocalDate.toString()` ISO-8601 (`yyyy-MM-dd`) deta hai, aur `getDayOfWeek()` `java.time.DayOfWeek.WEDNESDAY` return karta hai.
 
 Agle example mein `plusDays(1)` `term` ko mutate kiye bina ek naya `LocalDate` return karta hai.
 
@@ -100,6 +108,38 @@ public class NextDay {
 
 - Saare `java.time` value types immutable aur thread-safe hain.
 
+Aakhiri example mein `DateTimeFormatter` se custom date parse karein aur 30 December 2024 par `yyyy` (calendar year) banaam `YYYY` (week-based year) ka trap dekhein.
+
+```java DateFormatTrap.java run
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
+public class DateFormatTrap {
+    public static void main(String[] args) {
+        // parse and format with calendar year yyyy vs week-based year YYYY
+        DateTimeFormatter indianFmt = DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.UK);
+        LocalDate parsed = LocalDate.parse("30-12-2024", indianFmt);
+        System.out.println(parsed);
+
+        DateTimeFormatter safeYear = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.UK);
+        DateTimeFormatter weekYearTrap = DateTimeFormatter.ofPattern("YYYY-MM-dd", Locale.UK);
+        System.out.println(parsed.format(safeYear));
+        System.out.println(parsed.format(weekYearTrap));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2024-12-30
+2024-12-30
+2025-12-30
+```
+
+- Monday `2024-12-30` ISO week 1 of `2025` mein aata hai, isliye bada `YYYY` galat `2025-12-30` print karta hai jabki chhota `yyyy` sahi calendar year `2024-12-30` rakhta hai.
+
 ### Khud try karo
 
 `Period.between(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 1))` ke liye `getMonths()` kya return karega?
@@ -114,16 +154,15 @@ public class NextDay {
 - Purane `Calendar` ki aadat se January ke liye `0` pass kar dena—`java.time` `1`–`12` use karta hai, isliye `0` par `DateTimeException` aata hai.
 - Multi-year span par `Period.getMonths()` call karke total months expect karna; yeh sirf `0`–`11` wala months part deta hai, isliye saal jodne ke liye `toTotalMonths()` call karein.
 - `Period` aur `Duration` ko aapas mein mix kar dena—`Period` calendar units (years, months, days) naapta hai, jabki `Duration` exact elapsed time (seconds aur nanoseconds) naapta hai.
+- `DateTimeFormatter.ofPattern(...)` mein chhote `yyyy` ki jagah bada `YYYY` likh dena, jo week-based year lagakar December ke aakhiri dinon (jaise `2024-12-30`) ko `2025` bana deta hai.
 
 ## Summary
 
 - `LocalDate.of(2026, 12, 9)` 1-based months (`12` = December) use karta hai aur `2026-12-09` print hota hai.
 - `LocalTime.of(9, 30)` bina date ya time zone ke `09:30` represent karta hai.
-- Saari `java.time` classes immutable hain (`plusDays(1)` original ko badle bina naya `LocalDate` deta hai).
-- `Period.between(start, end)` calendar years, months, aur days naapta hai (years ke paar `toTotalMonths()` use karo).
-- Tests mein seedhe `now()` ke bajay `of(...)` ya injected `Clock` use karo.
-
-Aage `Generics` type parameters (`<T>`) dikhayega taaki classes aur methods compile time par element types enforce kar sakein.
+- Saari `java.time` classes aur `DateTimeFormatter` immutable wa thread-safe hain (`plusDays(1)` naya `LocalDate` deta hai).
+- Text formatting aur parsing ke liye `DateTimeFormatter` (`format` aur `LocalDate.parse`) mein hamesha calendar year `yyyy` likho, week-based `YYYY` nahi.
+- Calendar gap ke liye `Period.between(start, end)` (`toTotalMonths()` saalon ke paar) aur tests mein `now()` ke bajay `of(...)` ya injected `Clock` use karo.
 
 ## Practice
 
@@ -164,3 +203,15 @@ Current date par depend karne wale code ko kaise test karein?
 ---
 Production mein `java.time.Clock` inject karke `LocalDate.now(clock)` call karo, aur unit tests mein deterministic results ke liye `Clock.fixed(...)` pass karo.
 :::
+
+:::qa
+December ke aakhir mein `DateTimeFormatter` ke saath `YYYY-MM-dd` galat saal kyun print kar deta hai?
+---
+Bada `YYYY` week-based year dikhata hai, calendar year (`yyyy`) nahi. Jab December ke aakhiri din (jaise ISO rules mein Monday `2024-12-30`) agle saal ke week 1 mein padte hain, tab `YYYY-MM-dd` saal ko `2025` print kar deta hai. Calendar dates ke liye hamesha chhota `yyyy` use karein.
+:::
+
+### Interview me ye bolo:
+
+- "`java.time` ki saari classes (`LocalDate`, `Instant`, `ZonedDateTime`) immutable aur thread-safe hain—`plusDays` naya object return karta hai."
+- "`DateTimeFormatter` mein hamesha chhota `yyyy` (calendar year) likho; bada `YYYY` week-year hota hai jo December end mein agla saal dikha deta hai."
+- "Backend aur database mein timestamps `Instant` (UTC) mein save karo aur user ke timezone mein sirf display ke waqt badlo."

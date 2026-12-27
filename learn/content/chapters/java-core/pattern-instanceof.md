@@ -26,7 +26,7 @@ Jab aap `if (value instanceof String name)` likhte ho, to do kaam ek saath hote 
 
 `instanceof String name` ko aise samjho ki aap compiler se keh rahe ho: "Agar `value` `String` nikle, to mujhe seedha `name` naam se de do." Ab kahin bhi `(String) value` likhne ki zaroorat nahi:
 
-```text
+```java
 Object payload = "Meera";
 if (payload instanceof String name) {
     System.out.println(name.toUpperCase()); // name pehle se String hai
@@ -35,7 +35,7 @@ if (payload instanceof String name) {
 
 Aur kyunki `name` `&&` ke right side pahunchne se pehle hi bind ho chuka hota hai, aap usi `if` line par ek aur condition bhi jod sakte ho:
 
-```text
+```java
 if (payload instanceof String name && !name.isBlank()) {
     System.out.println(name);
 }
@@ -133,8 +133,6 @@ Yeh bina `NullPointerException` diye `false` return karta hai aur kuch bind nahi
 - Flow scoping `name` ko `else` se bahar rakhta hai, jisse unsafe access rukta hai.
 - Java 16 (March 2021) mein final hua aur Java 17+ backend codebases mein standard hai.
 
-Aage `Virtual threads` chapter mein dekhenge ki `Thread.startVirtualThread` aur `join` high-concurrency I/O ko kaise aasaan banate hain.
-
 ## Practice
 
 1. `NameBind` kya print karta hai, aur isme alag cast kyun nahi hai?
@@ -174,3 +172,9 @@ Pattern instanceof null ko kaise handle karta hai, aur kya yeh classic instanceo
 ---
 `null instanceof String name` bina `NullPointerException` diye `false` deta hai aur kuch bind nahi karta. Runtime speed classic `instanceof` ke bilkul barabar hai; iska fayda compile-time safety aur saaf code hai.
 :::
+
+### Interview me ye bolo:
+
+- "`if (obj instanceof String s)` ek hi line mein type check, safe cast, aur variable bind kar deta hai—alag `(String)` cast ki zaroorat nahi padti."
+- "Flow-sensitive scoping ki wajah se `obj instanceof String s && !s.isBlank()` bilkul safe compile aur short-circuit hota hai."
+- "Agar `obj` `null` ho to `instanceof` bina crash hue seedha `false` deta hai."

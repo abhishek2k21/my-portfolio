@@ -31,7 +31,7 @@ Think of a `HashSet` as an array of numbered buckets. When you call `add(obj)` o
 
 Now look at what happens if you override `equals()` on `Card` without overriding `hashCode()`:
 
-```text
+```java
 // Broken: equals() without hashCode() -> two "L18" objects get different Object hashCodes -> different buckets -> size is 2
 // Fixed:  both equals() and hashCode() use `id` -> same bucket, then equals() matches -> size is 1
 ```
@@ -123,6 +123,34 @@ public class SortedNames {
 [Aman, Meera, Rahul]
 ```
 
+Notice one subtle interview trap: **`TreeSet` decides duplicates using `compareTo` / `Comparator.compare(...) == 0`, NOT `equals()`**. With `BigDecimal`, `1.0` and `1.00` have `equals() == false` (different scales), yet `compareTo() == 0`—so `HashSet` keeps both while `TreeSet` treats them as duplicates:
+
+```java BigDecimalTreeSet.java run
+import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.TreeSet;
+
+public class BigDecimalTreeSet {
+    public static void main(String[] args) {
+        // BigDecimal: equals checks scale, compareTo checks numeric value
+        BigDecimal a = new BigDecimal("1.0");
+        BigDecimal b = new BigDecimal("1.00");
+        System.out.println("equals=" + a.equals(b) + " compareTo=" + a.compareTo(b));
+        Set<BigDecimal> hash = new HashSet<>(Set.of(a, b));
+        Set<BigDecimal> tree = new TreeSet<>(Set.of(a, b));
+        System.out.println("hash=" + hash.size() + " tree=" + tree.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+equals=false compareTo=0
+hash=2 tree=1
+```
+
 Finally, compare `Card` (`equals` without `hashCode`) against `Good` (both overridden on `id`).
 
 ```java CardSet.java run
@@ -203,8 +231,6 @@ A `LinkedHashSet` adds `"Aman"`, then `"Meera"`, then `"Aman"`. What does it pri
 - `TreeSet` keeps elements sorted in O(log n) time and rejects `null`.
 - Equal objects must return the same `hashCode()`, and hash-key fields should remain immutable.
 
-Next, `Maps` pairs unique keys with updatable values using the same hashing and tree structures.
-
 ## Practice
 
 1. A `HashSet` adds `"L18"`, `"L18"`, and `"L19"`. What are `size()` and `contains("L18")`?
@@ -244,3 +270,9 @@ Can you mutate an object's ID after inserting it into a HashSet?
 ---
 No. Changing a field used in `hashCode()` shifts the object's expected bucket, so `contains()` and `remove()` will check the new bucket and fail to find it. Keep hash fields `final`.
 :::
+
+### Interview me ye bolo:
+
+- "`HashSet` deduplicates in average `O(1)` time using `hashCode()` to locate a bucket and `equals()` to confirm equality."
+- "`LinkedHashSet` preserves insertion order, whereas `TreeSet` keeps elements sorted in `O(log n)` and decides duplicates using `compareTo / compare == 0` rather than `equals()`."
+- "Never mutate fields involved in `equals`/`hashCode` after inserting an object into a `HashSet`, or lookups will search the wrong bucket."

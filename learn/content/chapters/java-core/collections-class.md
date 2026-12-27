@@ -27,7 +27,7 @@ Aur utna hi zaroori yeh samajhna bhi hai ki yeh methods andar se kaise chalte ha
 
 Ab dekho galti kahan hoti hai: agar aap pehle sort karna bhool jaao, ya `Collections.reverse(names)` chalane ke baad `binarySearch` call kar do, to yeh halving logic toot jaata hai kyunki woh maan kar chalta hai ki chhoti values left mein aur badi values right mein hain. Aisi haalat mein `binarySearch` exception nahi fekta—woh chupchaap galat result de deta hai. Aur jab key list mein na mile, tab `binarySearch` ek negative number (`-(insertionPoint) - 1`) deta hai, isliye bina `idx >= 0` check kiye use kabhi `list.get(i)` mein mat daalna.
 
-```text
+```java
 Collections.sort(names);                    // ascending: [Aman, Meera, Rahul]
 int idx = Collections.binarySearch(names, "Meera"); // 1
 Collections.reverse(names);                 // ab descending hai; yahan binarySearch mat chalao
@@ -144,8 +144,6 @@ Nahi. `"Zara"` list mein nahi hai, isliye `binarySearch` negative number (`-(ins
 - `min`, `max`, aur `frequency` O(n) mein har element scan karte hain aur inhe pehle se sorted list nahi chahiye.
 - `List` ke liye `Collections.sort` aur arrays ke liye `Arrays.sort` use karo; read-only view ke liye `unmodifiableList` lagao.
 
-Aage `Comparable & Comparator` dikhayega ki apne custom domain objects ke liye sorting rules kaise define karein.
-
 ## Practice
 
 1. Ek list mein `Rahul`, `Aman`, `Meera` hain. `Collections.sort` ke baad kya print hoga, aur `"Meera"` ke liye `binarySearch` kya return karega?
@@ -185,3 +183,9 @@ Collection aur Collections mein kya antar hai?
 ---
 `Collection` ek root interface hai jise `List`, `Set`, aur `Queue` implement karte hain. `Collections` ek utility class hai jisme collections par kaam karne wale static helper methods (`sort`, `reverse`, `binarySearch`, `unmodifiableList`) hote hain.
 :::
+
+### Interview me ye bolo:
+
+- "`Collection` root interface hai, jabki `Collections` (ant mein `s`) static helper methods wali utility class hai."
+- "`Collections.binarySearch` ke liye list ka pehle se sorted aur `RandomAccess` hona zaroori hai, warna unsorted list par result undefined hota hai."
+- "`Collections.unmodifiableList` copy nahi banata balki original list ke upar read-only wrapper lagata hai."

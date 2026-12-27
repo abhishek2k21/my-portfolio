@@ -169,8 +169,6 @@ Maan lo aap likhte ho `Student a = new Student(); a.name = "Meera"; Student b = 
 - Fields object ke saath heap par rehti hain, jabki local variables aur parameters sirf ek method call ke liye stack par rehte hain.
 - Instance methods dot ke pehle wale object par chalte hain, isliye `static main` ko unhe call karne ke liye pehle instance banana padta hai.
 
-Aage hum **Constructors** seekhenge, jo `new` chalte hi object ki fields ko automatically initialize kar dete hain.
-
 ## Practice
 
 1. Aap likhte ho `Student a = new Student(); a.marks = 70; Student b = new Student();`. `b.marks` kya print karega, aur agar doosri line `Student b = a;` hoti to kya badalta?
@@ -204,3 +202,9 @@ main bina object banaye instance method ko seedha call kyun nahi kar sakta?
 ---
 Kyunki `main` `static` hai—yani woh kisi ek object ka nahi balki poori class ka hissa hai. Instance methods ko padhne ya badalne ke liye ek target object ki fields chahiye hoti hain, isliye pehle `new` se object bana kar `obj.method()` call karna padta hai.
 :::
+
+### Interview me ye bolo:
+
+- "Class ek blueprint hai aur `new` keyword har baar heap par alag instance memory ke saath object banata hai."
+- "Do reference variables ek hi object ko point kar sakte hain, jise aliasing kehte hain—ek se badlav doosre se bhi dikhega."
+- "Agar reference mein `null` hai, to us par dot laga kar field ya method access karne par `NullPointerException` aata hai."

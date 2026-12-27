@@ -157,8 +157,6 @@ Phir bhi `80`. Jod order par depend nahi karta, bas printed lines badal kar `B 4
 - `HashMap<String, Integer>` `get` se ek `id` ka jawab deta hai aur `getOrDefault` missing key par `0` deta hai.
 - Single-threaded code ke liye plain `HashMap` kaafi hai; concurrent maps multi-threaded access ke liye rakho.
 
-Aage `enum` hai—named constants ka fixed set, jaise `LUNCH` aur `DINNER`, jahan har constant apna price rakh sakta hai.
-
 ## Practice
 
 1. Orders B 40, A 25, aur C 15 hain. `Collections.sort` ke baad printed lines kya hain, aur total kya hai?
@@ -204,3 +202,9 @@ Duplicate id total par kya asar daalti hai?
 ---
 `ArrayList` duplicates allow karti hai, isliye `Collections.sort` dono ko bagal mein rakhta hai aur loop dono amounts jod deta hai. Agar duplicate IDs rokni hon, to `add` se pehle seen IDs ka `HashSet<String>` check karo.
 :::
+
+### Interview me ye bolo:
+
+- "Raw collections ke bajay `List<Order>` aur `Map<String, Integer>` jaise typed generics rakhne se runtime `ClassCastException` khatam ho jaata hai."
+- "Per-customer ya per-item totals jodne ke liye `getOrDefault` ya `merge` code ko chhota aur bug-free banata hai."
+- "Original order history bachane ke liye sort hamesha copy list par chalana chahiye."

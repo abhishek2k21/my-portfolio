@@ -26,7 +26,7 @@ Har setter (`size(...)`, `cheese(...)`) apni field builder par store karta hai a
 
 Is chain ke types ko trace karo:
 
-```text
+```java
 String line = new LabelBuilder()
     .size("medium")   // LabelBuilder (this) return karta hai
     .cheese("cheese") // LabelBuilder (this) return karta hai
@@ -35,7 +35,7 @@ String line = new LabelBuilder()
 
 Kyunki `size("medium")` `this` (wahi `LabelBuilder` instance) return karta hai, aap turant uspe `.cheese("cheese")` call kar sakte ho. Phir `.build()` dono stored fields lekar `size + " " + cheese` return karta hai.
 
-Is design ke do bade fayde hain. Pehla, agar aap end mein `.build()` lagana bhool gaye, to expression ka type `LabelBuilder` hoga, `String` nahi—to jahan `String` chahiye wahan compiler turant error pakad lega. Doosra, `.cheese("cheese").size("medium").build()` call karne par bhi bilkul wahi `"medium cheese"` milega, kyunki assembly order `build()` tay karta hai. Bas dhyan rakho ki agar koi setter skip kar diya, to woh field `null` rahegi (`"null cheese"`) jab tak `build()` use validate na kare.
+Is design ke teen bade fayde hain. Pehla, agar aap end mein `.build()` lagana bhool gaye, to expression ka type `LabelBuilder` hoga, `String` nahi—to jahan `String` chahiye wahan compiler turant error pakad lega. Doosra, `.cheese("cheese").size("medium").build()` call karne par bhi bilkul wahi `"medium cheese"` milega, kyunki assembly order `build()` tay karta hai. Teesra, `build()` validation gate ka kaam karta hai: `size == null || size.isBlank()` (aur `cheese`) check karke `IllegalArgumentException` throw karne se required setter chhootne par kabhi chupchap `"null cheese"` nahi banta.
 
 ### Builder vs positional constructor
 
@@ -76,6 +76,12 @@ class LabelBuilder {
     }
 
     String build() {
+        if (size == null || size.isBlank()) {
+            throw new IllegalArgumentException("size is required");
+        }
+        if (cheese == null || cheese.isBlank()) {
+            throw new IllegalArgumentException("cheese is required");
+        }
         return size + " " + cheese;
     }
 }
@@ -115,6 +121,12 @@ class LabelBuilder {
     }
 
     String build() {
+        if (size == null || size.isBlank()) {
+            throw new IllegalArgumentException("size is required");
+        }
+        if (cheese == null || cheese.isBlank()) {
+            throw new IllegalArgumentException("cheese is required");
+        }
         return size + " " + cheese;
     }
 }
@@ -128,12 +140,61 @@ medium cheese
 
 Setter call order se farak nahi padta kyunki `build()` hamesha `size + " " + cheese` jodta hai.
 
+Aakhir mein dekho jab koi `size` set kiye bina `build()` call karta hai: validation `"null cheese"` return karne ke bajay adhoore object ko turant reject kar deti hai.
+
+```java MissingSizeLabel.java run
+public class MissingSizeLabel {
+    public static void main(String[] args) {
+        // build() rejects missing required fields instead of returning "null cheese"
+        try {
+            String line = new LabelBuilder().cheese("cheese").build();
+            System.out.println(line);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Rejected: " + e.getMessage());
+        }
+    }
+}
+
+class LabelBuilder {
+    private String size;
+    private String cheese;
+
+    LabelBuilder size(String size) {
+        this.size = size;
+        return this;
+    }
+
+    LabelBuilder cheese(String cheese) {
+        this.cheese = cheese;
+        return this;
+    }
+
+    String build() {
+        if (size == null || size.isBlank()) {
+            throw new IllegalArgumentException("size is required");
+        }
+        if (cheese == null || cheese.isBlank()) {
+            throw new IllegalArgumentException("cheese is required");
+        }
+        return size + " " + cheese;
+    }
+}
+```
+
+**Expected output**
+
+```output
+Rejected: size is required
+```
+
+`build()` ke andar required fields validate karne se missing ya blank values object creation par hi pakdi jaati hain.
+
 ### Khud try karo
 
-Agar aap `build()` bhool jao, to aapke paas kis type ki value hogi, aur agar `size` kabhi set na ho to `build()` kya return karega?
+Agar aap `build()` bhool jao, to aapke paas kis type ki value hogi, aur agar `size` kabhi set na ho to `build()` chalne par kya hoga?
 
 :::answer
-`build()` ke bina expression ka type `String` ke bajay `LabelBuilder` hoga (jahan `String` chahiye wahan compile error). Agar `size` set na ho, to woh `null` rehta hai aur `build()` `"null cheese"` return karta hai.
+`build()` ke bina expression ka type `String` ke bajay `LabelBuilder` hoga (jahan `String` chahiye wahan compile error). Agar `size` set na ho (ya blank ho), to `build()` `"null cheese"` dene ke bajay `IllegalArgumentException("size is required")` throw karta hai.
 :::
 
 ## Common mistakes
@@ -150,8 +211,6 @@ Agar aap `build()` bhool jao, to aapke paas kis type ki value hogi, aur agar `si
 - Setter order output order par asar nahi daalta: `.cheese(...).size(...)` ab bhi `"medium cheese"` deta hai.
 - Jab ek hi type (jaise `String`) ke kai fields hon, to builders silent positional argument swaps ko rokte hain.
 - Jab arguments kam aur distinct types ke hon, tab normal constructor use karein.
-
-Aage `Factory` dikhayega ki `new` calls ko ek factory method ke peeche kaise centralize karte hain taaki callers sirf interfaces par depend karein.
 
 ## Practice
 
@@ -182,9 +241,9 @@ Agar cheese pehle aur size baad mein set ho, to build() kya return karega?
 :::
 
 :::qa
-Agar build() bhool jayein, ya koi setter skip karein to kya hoga?
+Agar build() bhool jayein, ya koi required setter skip karein to kya hoga?
 ---
-`build()` bhoolne par `String` ke bajay `LabelBuilder` milta hai. Setter skip karne par woh field `null` rehti hai (`"null cheese"`), jab tak `build()` required fields validate na kare.
+`build()` bhoolne par `String` ke bajay `LabelBuilder` milta hai. Required setter skip karne par `build()` chupchap `"null cheese"` banane ke bajay `IllegalArgumentException` (ya `IllegalStateException`) ke saath fail-fast karta hai.
 :::
 
 :::qa
@@ -192,3 +251,9 @@ Builder se behtar normal constructor kab hota hai?
 ---
 Jab class mein distinct types ke sirf 2–3 required arguments hon, tab normal constructor zyada simple rehta hai aur extra boilerplate se bachata hai.
 :::
+
+### Interview me ye bolo:
+
+- "Jab constructor mein bahut saare optional ya same-type parameters hon, tab Builder pattern readable fluent steps deta hai."
+- "`build()` method ke andar required fields validate karna zaroori hai taaki adhoora ya `null` data wala object kabhi bahar na nikle."
+- "Builder mutable hota hai, par `build()` se banne wala final object immutable rakhna best practice hai."

@@ -171,8 +171,6 @@ Dono lines `idli vada` print karengi. `toString()` current `length()` characters
 - `.toString()` current characters ka ek immutable `String` snapshot deta hai aur builder ko clear nahi karta.
 - `StringBuffer` `synchronized` thread-safe version hai; normal single-threaded code mein `StringBuilder` hi use karo.
 
-Aage hum **Methods** seekhenge taaki reusable logic ko parameters aur return values ke saath saaf blocks mein baandh sakein.
-
 ## Practice
 
 1. Ek `StringBuilder` ki `length() == 6` aur `capacity() == 16` hai, aur aap ek character append karte ho. Uske baad `length()` aur `capacity()` kya honge?
@@ -206,3 +204,9 @@ Kya toString() call karne se StringBuilder clear ho jaata hai?
 ---
 Nahi. `toString()` current `length()` characters ko ek naye immutable `String` mein copy karta hai aur `StringBuilder` buffer ko waise hi chhod deta hai.
 :::
+
+### Interview me ye bolo:
+
+- "Loop ke andar `+` se string jodne par baar-baar naye copies bante hain (`O(n^2)`), jabki `StringBuilder` ek hi mutable buffer mein `O(n)` mein append karta hai."
+- "`StringBuilder` ne `equals()` override nahi kiya hai, isliye do builders ka content `toString().equals(...)` se compare karna chahiye."
+- "Single thread ke andar `StringBuilder` fast hota hai kyunki usmein `StringBuffer` jaisa synchronization overhead nahi hota."

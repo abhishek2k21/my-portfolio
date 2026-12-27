@@ -26,7 +26,7 @@ Ek hi method mein type strings par `if-else` lagane ke bajay, caller bas ek inte
 
 `Discount` ko wall ke plug socket ki tarah samjho, aur `FlatDiscount` ya `NoDiscount` ko alag-alag chargers. Socket ko farak nahi padta kaun sa charger laga hai, bas interface fit hona chahiye:
 
-```text
+```java
 Discount rule = new FlatDiscount();
 int total = rule.apply(100); // 85
 
@@ -150,8 +150,6 @@ Pehle `100` phir `85`. `rule.apply(100)` call wahi rehti hai; sirf `Discount` re
 - Har rule apna logic encapsulate karta hai (`price - 15` `FlatDiscount` ke andar rehta hai).
 - Strategy runtime speed ke bajay clean extensibility ke liye per rule ek chhota object trade karta hai.
 
-Aage `Builder` dikhayega ki fluent named setters objects banate waqt positional argument bugs ko kaise rokte hain.
-
 ## Practice
 
 1. `100` price par pehle `FlatDiscount` aur phir `NoDiscount` chalta hai. Kya print hoga, aur subtraction kahan likha hai?
@@ -191,3 +189,9 @@ Agar ek strategy class mein kai if branches aa jayein to kya hota hai?
 ---
 Yeh pattern ko tod deta hai aur monolithic `if-else` problem wapas laata hai. Har rule strategy interface implement karne wali apni alag class mein hona chahiye.
 :::
+
+### Interview me ye bolo:
+
+- "Strategy pattern badalne wale rules ya algorithms ko ek interface ke peeche alag objects mein rakhta hai taaki lambi `if/else` chains hat jaayein."
+- "Agar Strategy interface mein ek hi method ho, to bina extra class banaye seedha lambda bhi pass kar sakte hain."
+- "Naya discount ya tax rule jodne ke liye purane service code ko chhede bina bas ek nayi Strategy implementation add karni hoti hai."

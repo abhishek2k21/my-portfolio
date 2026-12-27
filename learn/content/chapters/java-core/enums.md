@@ -36,6 +36,12 @@ Ab us trap ki baat jo lagbhag har developer ko ek baar pakadta hai: **`ordinal()
 
 Inheritance ka ek rule yaad rakho: har `enum` implicitly `java.lang.Enum` ko extend karta hai, aur Java mein sirf single class inheritance chalti hai, isliye `enum` kisi aur class ko `extends` nahi kar sakta. Haan, yeh ek ya kai interfaces implement zaroor kar sakta hai.
 
+### `values()` se loop aur `switch` ke saath branching
+
+Har enum ko compiler apne-aap ek static **`values()`** method deta hai jo saare constants ka array unke exact declaration order mein lautaata hai (`for (Status s : Status.values())`). Har call par `values()` ek naya array copy deta hai taaki enum ki internal list safe rahe.
+
+Enums **`switch`** ke saath bhi kamaal ki jodi banate hain. Kyunki compiler ko saare valid constants pehle se pata hote hain, enum `switch` expression (`case OPEN -> ...`) compile time par **exhaustiveness** check karta hai: agar aap bina `default` lagaye saare constants likhte ho aur baad mein koi naya constant judta hai, to `javac` turant bata deta hai ki kaun-kaun sa `switch` update karna baaki hai.
+
 | | `enum` | `int` code | `String` |
 | --- | --- | --- | --- |
 | Kya hai | Singleton objects ka fixed set | Raw number | Khula text |
@@ -111,6 +117,38 @@ enum Meal {
 
 `DINNER(50)` ke turant baad lage semicolon `;` par dhyan do—isike bina compiler neeche wale `private final int price` field ko reject kar dega.
 
+Aakhiri example mein `values()` se saare constants par loop chalayein aur `switch` expression se har status ka action nikalein.
+
+```java TicketFlow.java run
+public class TicketFlow {
+    public static void main(String[] args) {
+        // values() iterates in declaration order; switch branches on each constant
+        for (Status status : Status.values()) {
+            String action = switch (status) {
+                case OPEN -> "Assign engineer";
+                case IN_PROGRESS -> "Work underway";
+                case CLOSED -> "Archive ticket";
+            };
+            System.out.println(status + ": " + action);
+        }
+    }
+}
+
+enum Status {
+    OPEN, IN_PROGRESS, CLOSED
+}
+```
+
+**Expected output**
+
+```output
+OPEN: Assign engineer
+IN_PROGRESS: Work underway
+CLOSED: Archive ticket
+```
+
+`Status.values()` ne `OPEN`, `IN_PROGRESS`, aur `CLOSED` ko declaration order mein diya, aur `switch` expression ne bina `default` ke har constant ko handle kiya.
+
 ### Khud try karo
 
 `Day.valueOf("TUE").ordinal()` kya return karega?
@@ -125,16 +163,15 @@ Yeh `1` return karega. `Day.valueOf("TUE")` `Day.TUE` deta hai, jo zero-based in
 - `valueOf("mon")` mein lowercase ya galat spelling dena, jo runtime par `IllegalArgumentException` throw karta hai.
 - Jab enum mein fields ya methods hon, tab constant list ke baad `;` lagana bhool jaana.
 - Bahar se `new Meal(10)` call karne ki koshish karna, jo fail hota hai kyunki enum constructors private hote hain.
+- Enum `switch` expression mein bina zaroorat `default` branch laga dena jab har constant alag handle hona chahiye—isse naya constant judne par compiler ki compile-time warning chhup jaati hai.
 
 ## Summary
 
 - `enum` singleton constants ka ek closed, type-safe set define karta hai jise runtime par badhaya nahi ja sakta.
 - Enum constants ko `==` se compare karna fast, accurate, aur `null`-safe hai.
-- `valueOf(String)` exact constant names match karta hai aur mismatch par `IllegalArgumentException` throw karta hai.
-- `ordinal()` kabhi persist mat karo kyunki declaration order badalne par woh shift hota hai; `name()` ya explicit immutable field store karo.
+- `values()` saare constants declaration order mein deta hai, aur enum `switch` expressions compile time par verify karte hain ki koi constant chhoota nahi.
+- `valueOf(String)` exact constant naam match karta hai, jabki `ordinal()` persist karna khatarnak hai—hamesha `name()` ya explicit ID store karo.
 - Enum constants private constructor ke zariye `final` fields rakh sakte hain aur interfaces implement kar sakte hain, par kisi class ko extend nahi kar sakte.
-
-Aage `Wrapper Classes` dikhayega ki Java collections aur generics ke liye primitives (`int`) ko objects (`Integer`) mein kaise box karta hai.
 
 ## Practice
 
@@ -175,3 +212,15 @@ Kya `enum` kisi class ko extend ya interface implement kar sakta hai?
 ---
 `enum` implicitly `java.lang.Enum` extend karta hai, isliye woh kisi aur class ko extend nahi kar sakta. Lekin woh ek ya kai interfaces implement kar sakta hai.
 :::
+
+:::qa
+`enum` par `values()` kya karta hai, aur enums ko `switch` expression ke saath kyun use karte hain?
+---
+`EnumType.values()` compiler-generated static method hai jo saare constants ka naya array declaration order mein deta hai. Enum ke saath `switch` expression use karne par bina `default` ke compile-time exhaustiveness check milta hai, jisse naya constant judte hi compiler har adhure `switch` par error dikha deta hai.
+:::
+
+### Interview me ye bolo:
+
+- "Java `enum` sirf integer constants nahi balki fixed instances wali poori class hai jismein private constructor, fields, aur methods ho sakte hain."
+- "Har enum constant singleton hota hai, isliye enum par `==` lagana null-safe bhi hai aur galat type compile time par hi pakad leta hai."
+- "`values()` saare constants declaration order mein deta hai, aur enum `switch` expression mein har case cover karne par `default` nahi likhna padta."

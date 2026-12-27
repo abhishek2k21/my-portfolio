@@ -32,6 +32,14 @@ When you need to test date-sensitive logic—like checking whether a billing cyc
 
 Watch how `Period.between(start, end)` stores its result: it splits the calendar gap into separate `years`, `months`, and `days` fields. Between `2025-01-01` and `2026-03-01`, the gap is 1 year and 2 months—so `getMonths()` returns `2`, **not** `14`. Whenever you want the total number of months including years, call `toTotalMonths()`.
 
+### Formatting, parsing, and the `yyyy` vs. `YYYY` year trap
+
+To convert between custom strings (like `"30-12-2024"`) and `LocalDate`, use **`DateTimeFormatter.ofPattern(...)`** with `date.format(fmt)` and `LocalDate.parse(text, fmt)`. Unlike legacy `SimpleDateFormat`, `DateTimeFormatter` is immutable and thread-safe, so you can safely share it in a `static final` constant.
+
+Watch out for one notorious pattern bug when writing format strings:
+- **`yyyy` (lowercase)** means the normal **calendar year** (`2024`).
+- **`YYYY` (uppercase)** means the **week-based year**! Under ISO week rules (such as `Locale.UK`), the week containing Thursday January 2, 2025 belongs to week 1 of `2025`—which starts on Monday, December 30, 2024. Formatting `LocalDate.of(2024, 12, 30)` with `"YYYY-MM-dd"` silently prints **`2025-12-30`**, a full year off! Always use lowercase `yyyy` for calendar dates.
+
 ### Choosing the right `java.time` type
 
 | | `LocalDate` | `LocalTime` | `Period` |
@@ -74,7 +82,7 @@ WEDNESDAY
 2
 ```
 
-- `LocalDate.toString()` outputs ISO-8601 (`YYYY-MM-DD`), and `getDayOfWeek()` returns `java.time.DayOfWeek.WEDNESDAY`.
+- `LocalDate.toString()` outputs ISO-8601 (`yyyy-MM-dd`), and `getDayOfWeek()` returns `java.time.DayOfWeek.WEDNESDAY`.
 
 Next, `plusDays(1)` returns a new `LocalDate` without mutating `term`.
 
@@ -100,6 +108,38 @@ public class NextDay {
 
 - All `java.time` value types are immutable and thread-safe.
 
+Finally, parse a custom date with `DateTimeFormatter` and see the `yyyy` (calendar year) vs. `YYYY` (week-based year) trap in action on December 30, 2024.
+
+```java DateFormatTrap.java run
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
+public class DateFormatTrap {
+    public static void main(String[] args) {
+        // parse and format with calendar year yyyy vs week-based year YYYY
+        DateTimeFormatter indianFmt = DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.UK);
+        LocalDate parsed = LocalDate.parse("30-12-2024", indianFmt);
+        System.out.println(parsed);
+
+        DateTimeFormatter safeYear = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.UK);
+        DateTimeFormatter weekYearTrap = DateTimeFormatter.ofPattern("YYYY-MM-dd", Locale.UK);
+        System.out.println(parsed.format(safeYear));
+        System.out.println(parsed.format(weekYearTrap));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2024-12-30
+2024-12-30
+2025-12-30
+```
+
+- Because Monday `2024-12-30` sits in ISO week 1 of `2025`, uppercase `YYYY` jumps to `2025-12-30` while lowercase `yyyy` keeps the true calendar date `2024-12-30`.
+
 ### Try it yourself
 
 For `Period.between(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 1))`, what does `getMonths()` return?
@@ -114,16 +154,15 @@ For `Period.between(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 1))`, what d
 - Passing `0` for January out of old `Calendar` habit—`java.time` uses `1`–`12`, so `0` throws `DateTimeException`.
 - Calling `Period.getMonths()` across a multi-year span and expecting total months; `getMonths()` only returns the `0`–`11` months component, so call `toTotalMonths()` when years count.
 - Mixing up `Period` and `Duration`—`Period` measures calendar units (years, months, days), while `Duration` measures exact elapsed time (seconds and nanoseconds).
+- Using uppercase `YYYY` instead of lowercase `yyyy` in `DateTimeFormatter.ofPattern(...)`, which formats the week-based year and shifts late-December dates like `2024-12-30` into `2025`.
 
 ## Summary
 
 - `LocalDate.of(2026, 12, 9)` uses 1-based months (`12` = December) and formats as `2026-12-09`.
 - `LocalTime.of(9, 30)` represents `09:30` with no date or time zone.
-- All `java.time` classes are immutable (`plusDays(1)` returns a new `LocalDate` without altering the original).
-- `Period.between(start, end)` measures calendar years, months, and days (use `toTotalMonths()` across years).
-- Use `of(...)` or an injected `Clock` in tests instead of calling `now()` directly.
-
-Next, `Generics` introduces type parameters (`<T>`) so classes and methods enforce element types at compile time.
+- All `java.time` classes and `DateTimeFormatter` are immutable and thread-safe (`plusDays(1)` returns a new `LocalDate`).
+- Use `DateTimeFormatter` with `format` and `LocalDate.parse`, and always write lowercase `yyyy` (calendar year) rather than uppercase `YYYY` (week-based year).
+- Measure calendar spans with `Period.between(start, end)` (`toTotalMonths()` across years), and use `of(...)` or an injected `Clock` in tests instead of `now()`.
 
 ## Practice
 
@@ -164,3 +203,15 @@ How do you test code that depends on the current date?
 ---
 Inject a `java.time.Clock` and call `LocalDate.now(clock)` in production, then pass `Clock.fixed(...)` in unit tests for deterministic results.
 :::
+
+:::qa
+Why does `DateTimeFormatter` with `YYYY-MM-dd` print the wrong year at the end of December?
+---
+Uppercase `YYYY` represents the week-based year, not the calendar year (`yyyy`). When late December days (like Monday `2024-12-30` under ISO week rules) belong to week 1 of the next year, `YYYY-MM-dd` formats the year as `2025`, jumping ahead by a full year. Always use lowercase `yyyy` for calendar dates.
+:::
+
+### Interview me ye bolo:
+
+- "`java.time` types (`LocalDate`, `LocalTime`, `Instant`, `ZonedDateTime`) are immutable and thread-safe, so `plusDays(1)` returns a new instance."
+- "`DateTimeFormatter` is thread-safe (unlike legacy `SimpleDateFormat`); always use lowercase `yyyy` for calendar year because uppercase `YYYY` is week-based year and can jump by a year around late December."
+- "Store server timestamps in UTC as `Instant` and convert to `ZonedDateTime` only at the presentation boundary."

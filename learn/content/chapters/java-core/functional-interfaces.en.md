@@ -36,7 +36,7 @@ Whenever you write a lambda, pause and ask one question: *what goes in, and what
 
 Because each interface has just one abstract method, the compiler knows which method your lambda is implementing. Even when `Predicate` includes `default` methods like `and(...)`, `or(...)`, or `negate()`, those already have bodies—so `test(T t)` remains the single abstract method, and lambdas still bind cleanly:
 
-```text
+```java
 Predicate<Integer> pass = marks -> marks >= 40;
 boolean ok = pass.and(m -> m < 100).test(86); // true
 ```
@@ -132,8 +132,6 @@ false
 - `Consumer<T>.accept(T)` performs a side effect and returns `void`.
 - `Supplier<T>.get()` takes no arguments and lazily produces a value on demand.
 
-Next, `Method References` shows how to shorten lambdas like `text -> text.length()` to `String::length`.
-
 ## Practice
 
 1. With `Predicate<Integer> pass = marks -> marks >= 40;`, what do `pass.test(86)` and `pass.test(30)` print?
@@ -173,3 +171,9 @@ What are the four abstract method names in java.util.function?
 ---
 The four core abstract methods are `Predicate.test(T)` (returns `boolean`), `Function.apply(T)` (returns `R`), `Consumer.accept(T)` (returns `void`), and `Supplier.get()` (returns `T`).
 :::
+
+### Interview me ye bolo:
+
+- "The four core `java.util.function` shapes are `Predicate<T>` (`T -> boolean`), `Function<T, R>` (`T -> R`), `Consumer<T>` (`T -> void`), and `Supplier<T>` (`() -> T`)."
+- "`default` and `static` methods on an interface—plus methods matching `java.lang.Object`—do not count against the single-abstract-method rule."
+- "Use primitive specializations like `IntPredicate` or `ToIntFunction` on hot paths to avoid autoboxing overhead."

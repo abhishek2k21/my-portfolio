@@ -169,8 +169,6 @@ Suppose you write `Student a = new Student(); a.name = "Meera"; Student b = a; b
 - Fields live on the heap as long as the object exists, whereas local variables and parameters live on the stack for a single method call.
 - Instance methods operate on the object before the dot, which is why `static main` needs an instance before calling them.
 
-Next, we will learn **Constructors**, which let you initialize an object's fields automatically at the exact moment `new` runs.
-
 ## Practice
 
 1. You write `Student a = new Student(); a.marks = 70; Student b = new Student();`. What does `b.marks` print, and what would change if the second line were `Student b = a;`?
@@ -204,3 +202,9 @@ Why can't main call an instance method directly without an object?
 ---
 Because `main` is `static`, meaning it belongs to the class itself rather than any specific object instance. Instance methods need a target object's fields to read or modify, so you must create an object with `new` first and call `obj.method()`.
 :::
+
+### Interview me ye bolo:
+
+- "A class is a type blueprint defining fields and behavior, while each `new` call allocates an independent object instance on the heap."
+- "Multiple reference variables can alias the same heap object, so mutating through one reference is visible through the other."
+- "Calling a method or reading a field on a `null` reference throws `NullPointerException` at runtime."

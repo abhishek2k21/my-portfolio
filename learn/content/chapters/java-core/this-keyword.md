@@ -25,7 +25,7 @@ Jab bhi aap `meera.print()` call karte ho, Java chupke se `meera` ko `this` bana
 
 Jab parameter ya local variable ka naam instance field jaisa hota hai, to woh field ko **shadow** (chhupa) kar deta hai. Us block ke andar seedha `name` likhne par Java hamesha parameter ko hi pakadta hai:
 
-```text
+```java
 User(String email, int retries) {
     email = email;       // parameter khud par hi copy hota hai; object ka field null rehta hai
     this.email = email;  // right side se parameter padh kar current object ke field mein rakhta hai
@@ -183,8 +183,6 @@ Field `null` rahega kyunki dono taraf seedha `name` parameter ko point karta hai
 - `this(...)` usi class ke doosre constructor ko chain karta hai aur sabse pehla statement hona chahiye.
 - Aap `this` ko doosre methods (yahan tak ki `static` helpers) mein argument ki tarah pass kar sakte ho.
 
-Aage `Static Members` chapter un fields aur methods ko cover karega jo kisi ek object ke bajay poori class ke hote hain.
-
 ## Practice
 
 1. `Student(String name, int marks)` ke andar `this.name = name;` aur `this.marks = marks;` chalta hai. `new Student("Meera", 86)` ke liye `line()` kya print karega?
@@ -224,3 +222,9 @@ Jab parameter aur field ka naam ek hota hai, to parameter field ko shadow kar de
 ---
 Jab koi parameter field ko shadow na kar raha ho, tab `this` optional hai (`name` aur `this.name` barabar hain). Jab parameter field ko chhupaye, `this(...)` se constructor chain karni ho, ya current object ko argument mein pass karna ho, tab `this` zaroori hai.
 :::
+
+### Interview me ye bolo:
+
+- "`this` current object ko point karta hai aur jab parameter ka naam field jaisa ho tab `this.field = field` se shadowing solve karta hai."
+- "`this(...)` se ek constructor doosre constructor ko chain karta hai taaki initialization aur validation ek hi jagah rahe."
+- "`static` method kisi instance par nahi chalta, isliye uske andar `this` use karne par compile error aata hai."

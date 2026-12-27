@@ -23,7 +23,7 @@ At compile time, `javac` strips the shared leading whitespace—called **inciden
 
 Here is the exact rule `javac` uses to decide how many spaces to chop off from the left. It looks at every non-blank content line *and* the closing `"""` line, finds the smallest common leading indentation, and strips that exact prefix from every line.
 
-```text
+```java
 String sql = """
         select name
         from card
@@ -112,8 +112,6 @@ Two content lines, `select name` and `from card`, align with the closing `"""`. 
 - Text blocks do not interpolate variables (`$x`, `{x}`); pass runtime values from outside.
 - Placing the closing `"""` on its own line includes a trailing newline (`print` avoids an extra blank line).
 
-Next, `Sealed classes` restricts which subtypes can implement an interface so `switch` expressions are checked for completeness.
-
 ## Practice
 
 1. A text block contains `select name` and `from card` aligned with the closing `"""`, and is printed with `System.out.print`. What is output, and why are there no leading spaces?
@@ -153,3 +151,9 @@ Why must the opening """ be followed by a newline?
 ---
 Java requires a line terminator immediately after the opening `"""` so the content block starts cleanly on the next line; putting content on the opening line is a compile error.
 :::
+
+### Interview me ye bolo:
+
+- "Text blocks (`"""`) preserve multi-line JSON, SQL, and HTML cleanly without manual `\n` concatenations or escaped double quotes."
+- "Java strips incidental indentation using the leftmost non-blank line—including the closing `"""` line—so shifting the closing delimiter left adds leading spaces."
+- "A text block still compiles to a regular `java.lang.String`, supporting `.formatted(...)` and every standard `String` method."

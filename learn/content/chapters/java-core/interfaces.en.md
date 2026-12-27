@@ -27,7 +27,7 @@ When `BusTicket implements Payable, Named`, it promises to provide bodies for bo
 
 When you implement that method inside `BusTicket`, though, omitting `public` gives the method package-private visibility. Java never allows an overriding or implementing method to narrow visibility, so `javac` rejects it unless you write `public int fare()` explicitly:
 
-```text
+```java
 class BusTicket implements Payable, Named {
     public int fare() { return 25; }     // must be public
     public String label() { return "bus"; }
@@ -192,8 +192,6 @@ Given `Payable card = new BusTicket();` (where `BusTicket` does not implement `N
 - `default` methods let interfaces provide reusable concrete behavior without breaking existing implementations.
 - Any field inside an interface is implicitly `public static final` (a shared constant).
 
-Next, `Packages and Access` explains how packages and visibility modifiers (`public`, `protected`, package-private, `private`) control access across folders.
-
 ## Practice
 
 1. `BusTicket` implements `Payable` and `Named`, with `fare()` returning `25`, `label()` returning `"bus"`, and `slip()` inherited from `Payable`. What do `bus.fare()`, `bus.label()`, and `bus.slip()` print?
@@ -233,3 +231,9 @@ What modifiers does a field declared inside an interface have?
 ---
 Every field in an interface is implicitly `public static final`—a shared constant, never a per-object instance field.
 :::
+
+### Interview me ye bolo:
+
+- "An interface defines a capability contract, and a Java class can `implements` multiple interfaces even though it can `extends` only one class."
+- "Modern interfaces support `default` methods for backward-compatible evolution, `static` helpers, and `private` helper methods."
+- "If two implemented interfaces provide conflicting `default` methods (the diamond problem), the class must override the method and resolve it explicitly via `InterfaceName.super.method()`."

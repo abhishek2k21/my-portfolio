@@ -21,7 +21,7 @@ Every permitted subtype must explicitly choose one of three modifiers: `final` (
 
 ### Closing the hierarchy with `permits`
 
-```text
+```java
 sealed interface Pass permits Student, Staff {}
 record Student(String name) implements Pass {} // implicitly final
 record Staff(String desk) implements Pass {}   // implicitly final
@@ -126,8 +126,6 @@ What do `label(new Student("Meera"))` and `label(new Staff("gate"))` print?
 - Pattern arms (`case Student s -> ...`) test the type, bind the variable, and prevent fall-through.
 - Adding a new permitted subtype produces compile errors in every switch until handled.
 
-Next, you can combine records, file storage, and thread-safe counters into a complete backend service.
-
 ## Practice
 
 1. `label` switches on `new Student("Meera")` and `new Staff("gate")`. What is printed, and why is no `default` branch needed?
@@ -167,3 +165,9 @@ What does case Student student -> ... do?
 ---
 It matches when the runtime object is a `Student` and binds the typed variable `student` within that arm's scope, eliminating manual casts and fall-through.
 :::
+
+### Interview me ye bolo:
+
+- "A `sealed` class or interface (Java 17) restricts inheritance using `permits`, and every permitted subtype must be `final`, `sealed`, or `non-sealed` (records and enums are implicitly final)."
+- "Exhaustive pattern matching over `sealed` hierarchies in `switch` expressions without a `default` branch became final in Java 21."
+- "Adding a new permitted subtype breaks compile-time exhaustive switches (those without `default`), forcing you to handle the new case explicitly."

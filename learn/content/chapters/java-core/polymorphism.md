@@ -47,7 +47,7 @@ Bahut log overriding aur overloading mein confuse hote hain kyunki dono mein met
 
 Yeh ek classic interview trap hai. Maan lo `Pass` mein `String kind = "student"` hai aur `StaffPass` mein bhi `String kind = "staff"` hai. Isse `kind` override **nahi** hota—ek hi `StaffPass` object ke andar memory mein do alag `kind` variables ban jaate hain. Ise **field hiding** kehte hain.
 
-```text
+```java
 StaffPass staff = new StaffPass();
 Pass card = staff;
 
@@ -194,8 +194,6 @@ Maan lo `Pass card = new StaffPass();` hai, jahan `StaffPass` `gate()` ko overri
 - Fields hide hote hain, override nahi—woh hamesha variable ke declared type se resolve hote hain.
 - Polymorphism brittle `if/else` type checks ko uniform parent-method calls se replace karta hai.
 
-Aage `Abstraction` samjhayega ki object *kya* karta hai ko *kaise* karta hai se alag kaise rakhein—jisse abstract classes aur interfaces bante hain.
-
 ## Practice
 
 1. Maan lo `Pass plain = new Pass();` aur `Pass staff = new StaffPass();` hai (jahan `StaffPass` `gate()` override karke `"staff"` deta hai). `plain.gate()` aur `staff.gate()` kya print karenge?
@@ -235,3 +233,9 @@ Kya parent-type variable aisa method call kar sakta hai jo sirf child par ho?
 ---
 Nahi. Compiler sirf variable ke type par declared methods allow karta hai. Jo bhi method polymorphically call karna ho, use parent class ya interface par declare karna chahiye.
 :::
+
+### Interview me ye bolo:
+
+- "Method overloading compile-time polymorphism hai, aur overriding runtime polymorphism (dynamic dispatch) hai."
+- "Compile time par reference type check hota hai ki method exist karta hai ya nahi, aur runtime par actual heap object ka overridden method chalta hai."
+- "Fields aur `static` methods override nahi hote; woh reference type ke hisaab se hide hote hain."

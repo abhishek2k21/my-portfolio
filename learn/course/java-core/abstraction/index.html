@@ -107,10 +107,10 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 22 of 68</p>
       <p class="lede">Abstraction caller ko action dikhata hai aur andar ka tareeka chhupata hai. Encapsulation data bachata hai; abstraction implementation steps chhupata hai.</p>
       <ul class="meta">
-        <li>5 min read</li>
+        <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=abstraction">abstraction</a> <a class="tag" href="../../../search/?tag=encapsulation">encapsulation</a> <a class="tag" href="../../../search/?tag=oop">oop</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-internal-steps-ke-bajay-actions">Internal steps ke bajay actions</a></li><li><a href="#hi-abstraction-vs-encapsulation">Abstraction vs encapsulation</a></li><li><a href="#hi-general-types-par-depend-karna">General types par depend karna</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-internal-steps-ke-bajay-actions">Internal steps ke bajay actions</a></li><li><a href="#hi-abstraction-vs-encapsulation">Abstraction vs encapsulation</a></li><li><a href="#hi-general-types-par-depend-karna">General types par depend karna</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Jab aap ATM par jaakar &quot;Withdraw 200&quot; dabate ho, to machine aapse yeh nahi poochti ki 100 ke kitne note nikalne hain ya kaun si cash tray kholni hai. Agar yeh saare internal steps caller code ko khud karne padein, to jis din bank 100 ke bajay 50 ke note daalega ya hardware badlega, us din poora caller code toot jayega.</p>
 <p>Abstraction caller ke saamne sirf saaf action rakhta hai aur andar ka saara kaam chhupa leta hai.</p>
@@ -120,7 +120,7 @@
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
 <h3 id="hi-internal-steps-ke-bajay-actions"><a href="#hi-internal-steps-ke-bajay-actions">Internal steps ke bajay actions</a></h3>
 <p>Socho ek <code>Atm</code> class kaise design karni chahiye. Agar <code>Atm</code> <code>getNotes()</code> aur <code>setNotes()</code> de de, to <code>main</code> ko khud <code>int needed = rupees / 100;</code> aur <code>atm.setNotes(atm.getNotes() - needed)</code> likhna padega. Isse note ki denomination har jagah leak ho gayi.</p>
-<p>Iske bajay <code>notes</code> ko <code>private</code> rakho aur <code>withdraw(int rupees)</code> method do. Caller bas apni zaroorat batata hai (&quot;200 rupaye do&quot;), aur division, stock check, aur notes ghatana <code>Atm</code> khud sambhalta hai. Kal ko aap <code>withdraw</code> ke andar 50 ke note ka logic daal do, tab bhi caller code ki ek line nahi badlegi.</p>
+<p>Iske bajay <code>notes</code> ko <code>private</code> rakho aur <code>withdraw(int rupees)</code> method do. Caller bas apni zaroorat batata hai (&quot;200 rupaye do&quot;), aur <code>Atm</code> pehle request validate karta hai (<code>rupees &lt;= 0</code> par <code>IllegalArgumentException</code> throw karke taaki <code>withdraw(-100)</code> kabhi notes badha na sake, aur stock se zyada maangne par mana karke), phir division aur notes ghatana khud sambhalta hai. Kal ko aap <code>withdraw</code> ke andar 50 ke note ka logic daal do, tab bhi caller code ki ek line nahi badlegi.</p>
 <h3 id="hi-abstraction-vs-encapsulation"><a href="#hi-abstraction-vs-encapsulation">Abstraction vs encapsulation</a></h3>
 <p>Log aksar encapsulation aur abstraction mein confuse ho jaate hain kyunki dono kuch na kuch chhupate hain, par dono bilkul alag cheezein chhupate hain.</p>
 <table><thead><tr><th></th><th>Encapsulation</th><th>Abstraction</th></tr></thead><tbody><tr><td>Kya chhupata hai</td><td><strong>Data</strong> aur state invariants</td><td><strong>Implementation steps</strong> aur complexity</td></tr><tr><td>Main sawal</td><td>Yeh field kaun likh sakta hai, aur valid values kya hain?</td><td>Caller ko kaun sa high-level action dikhna chahiye?</td></tr><tr><td>Typical tools</td><td><code>private</code> fields + validation methods</td><td>Clean public actions, parent types, <code>abstract</code> / <code>interface</code></td></tr><tr><td>Common pitfall</td><td>Blind setters (<code>setMarks(140)</code>)</td><td><code>withdraw()</code> ke bajay <code>getNotes()</code>/<code>setNotes()</code> dena</td></tr></tbody></table>
@@ -142,10 +142,16 @@
     <span class="tok-k">private</span> <span class="tok-k">int</span> notes;
 
     Atm(<span class="tok-k">int</span> notes) {
+        <span class="tok-k">if</span> (notes &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Notes cannot be negative&quot;</span>);
+        }
         <span class="tok-k">this</span>.notes = notes;
     }
 
     String withdraw(<span class="tok-k">int</span> rupees) {
+        <span class="tok-k">if</span> (rupees &lt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Amount must be positive&quot;</span>);
+        }
         <span class="tok-k">int</span> needed = rupees / <span class="tok-n">100</span>;
         <span class="tok-k">if</span> (needed &gt; notes) {
             <span class="tok-k">return</span> <span class="tok-s">&quot;no&quot;</span>;
@@ -158,6 +164,46 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cash 200
 no</code></pre></figure>
 <ul><li><code>withdraw(200)</code> andar se <code>needed = 2</code> nikalta hai, <code>2 &lt;= 5</code> check karta hai, aur <code>notes</code> mein <code>3</code> chhodta hai. Jab <code>withdraw(900)</code> <code>9</code> notes maangta hai, to <code>9 &gt; 3</code> dekh kar <code>&quot;no&quot;</code> return hota hai—bina <code>main</code> ko <code>notes</code> dikhaye.</li></ul>
+<p>Ab check karo ki <code>withdraw(-100)</code> <code>-1</code> ghata kar notes badhane ke bajay turant <code>IllegalArgumentException</code> ke saath reject hota hai.</p>
+<figure class="code"><figcaption><span>InvalidWithdraw.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InvalidWithdraw {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// negative withdrawals are rejected so notes can never increase</span>
+        Atm atm = <span class="tok-k">new</span> Atm(<span class="tok-n">5</span>);
+        <span class="tok-k">try</span> {
+            atm.withdraw(-<span class="tok-n">100</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException e) {
+            System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+        }
+        System.out.println(atm.withdraw(<span class="tok-n">900</span>));
+    }
+}
+
+<span class="tok-k">class</span> Atm {
+    <span class="tok-k">private</span> <span class="tok-k">int</span> notes;
+
+    Atm(<span class="tok-k">int</span> notes) {
+        <span class="tok-k">if</span> (notes &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Notes cannot be negative&quot;</span>);
+        }
+        <span class="tok-k">this</span>.notes = notes;
+    }
+
+    String withdraw(<span class="tok-k">int</span> rupees) {
+        <span class="tok-k">if</span> (rupees &lt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Amount must be positive&quot;</span>);
+        }
+        <span class="tok-k">int</span> needed = rupees / <span class="tok-n">100</span>;
+        <span class="tok-k">if</span> (needed &gt; notes) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;no&quot;</span>;
+        }
+        notes = notes - needed;
+        <span class="tok-k">return</span> <span class="tok-s">&quot;cash &quot;</span> + rupees;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Rejected: Amount must be positive
+no</code></pre></figure>
+<ul><li><code>rupees &lt;= 0</code> guard <code>withdraw(-100)</code> ko turant rok deta hai, aur <code>withdraw(900)</code> ab bhi <code>&quot;no&quot;</code> deta hai kyunki machine mein sirf <code>5</code> notes hain.</li></ul>
 <p>Ab dekho <code>use(Machine)</code> sirf <code>Machine.press()</code> par depend karta hai, isliye koi bhi subtype bina dikkat fit ho jaata hai.</p>
 <figure class="code"><figcaption><span>PressButton.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PressButton {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -218,8 +264,8 @@ turned right</code></pre></figure>
 <ul><li>Encapsulation aur abstraction ko ek samajhna—encapsulation <code>private</code> aur validation se data bachata hai, jabki abstraction multi-step workflow ko clean action ke peeche chhupata hai.</li><li><code>getNotes()</code> aur <code>setNotes()</code> dekar internal mechanics leak karna, jisse caller ko ATM ka math khud karna padta hai.</li><li><code>use(Machine)</code> ke andar <code>if (machine instanceof Atm)</code> likhna—isse abstraction toot-ta hai aur har naye subtype par code edit karna padta hai.</li><li><code>main</code> mein <code>rupees / 100</code> jaise internal rules hardcode karna, jo callers ko note denomination se baandh deta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li>Abstraction dikhata hai <strong>kya</strong> object kar sakta hai (<code>withdraw</code>, <code>press</code>, <code>turn</code>) aur chhupata hai <strong>kaise</strong> karta hai.</li><li>Internal details (jaise note denomination) private rakho taaki woh bina callers tode badal sakein.</li><li>Encapsulation data integrity bachata hai; abstraction caller ke API boundary ko simple rakhta hai.</li><li>General parent types (<code>Machine</code>) accept karo taaki callers concrete implementations se decoupled rahein.</li><li>Java ki <code>abstract</code> classes aur <code>interface</code>s isi principle par build hoti hain.</li></ul>
-<p>Aage <code>Abstract Classes</code> parent-child hierarchies mein contracts enforce karne ke liye <code>abstract</code> classes aur methods dikhayega.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+
+<p class="next-pointer">Agla chapter: <a href="../project-library-card/"><strong>Project: Library card</strong></a> — Ek card naam, id, aur teen titles rakhta hai. Slip ek buffer mein banti hai. Id equals se milti hai.</p><h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Ek <code>Atm</code> mein 100 ke 5 note hain. Caller <code>withdraw(200)</code> phir <code>withdraw(900)</code> chalata hai. Kya print hoga, aur doosri call <code>cash 900</code> kyun nahi print karti?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>cash 200</code> phir <code>no</code>. <code>withdraw(200)</code> 2 note use karta hai (3 bachte hain), isliye <code>withdraw(900)</code> (jise 9 chahiye) <code>Atm</code> ke andar reject ho jaata hai.</p></div></details>
 <ol start="2"><li><code>use(Machine machine)</code> <code>machine.press()</code> print karta hai. Pehle <code>Atm</code> phir <code>Counter</code> pass karne par kya print hoga, aur <code>use</code> ko class names kyun check nahi karne chahiye?</li></ol>
@@ -227,8 +273,10 @@ turned right</code></pre></figure>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>OOP mein abstraction kya hai?</summary><div class="qa__a prose"><p>Abstraction ka matlab hai caller ko clean high-level action dikhana (<em>kya</em> kaam hota hai) aur andaruni implementation steps (<em>kaise</em> hota hai) chhupana, taaki internal changes callers ko na todein.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Abstraction encapsulation se kaise alag hai?</summary><div class="qa__a prose"><p>Encapsulation data chhupata hai aur invariants enforce karta hai (<code>private</code> fields + validation methods). Abstraction internal workflow complexity ko simple interface ya action method ke peeche chhupata hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Kya kisi class mein strong encapsulation aur weak abstraction dono ho sakte hain?</summary><div class="qa__a prose"><p>Haan. <code>private int notes</code> ke saath <code>getNotes()</code>/<code>setNotes()</code> dene par field encapsulated hai, par caller ko khud notes ginne aur ghatane padte hain—jo <code>withdraw(int rupees)</code> ke mukable weak abstraction hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary><code>use(Machine)</code> <code>Atm</code> ke bajay <code>Machine</code> parameter kyun leta hai?</summary><div class="qa__a prose"><p>Kyunki <code>use</code> ko sirf <code>press()</code> chahiye. General <code>Machine</code> type par depend karne se <code>use</code> concrete implementations se decoupled rehta hai aur naye machine types bina <code>use</code> badle jud sakte hain.</p></div></details></div>
+<details class="note qa" id="hi-q3"><summary>Kya kisi class mein weak encapsulation aur weak abstraction dono ho sakte hain?</summary><div class="qa__a prose"><p>Haan. <code>private int notes</code> ke saath bina validation wale <code>getNotes()</code>/<code>setNotes(int)</code> dene par (jaise <code>setNotes(-5)</code> allow karna) <strong>weak encapsulation</strong> hai kyunki invariant protect nahi hota, aur caller ko khud notes ginne aur ghatane padte hain—jo <code>withdraw(int rupees)</code> ke mukable <strong>weak abstraction</strong> bhi hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary><code>use(Machine)</code> <code>Atm</code> ke bajay <code>Machine</code> parameter kyun leta hai?</summary><div class="qa__a prose"><p>Kyunki <code>use</code> ko sirf <code>press()</code> chahiye. General <code>Machine</code> type par depend karne se <code>use</code> concrete implementations se decoupled rehta hai aur naye machine types bina <code>use</code> badle jud sakte hain.</p></div></details>
+<h3 id="hi-interview-me-ye-bolo"><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></h3>
+<ul><li>&quot;Abstraction caller ko sirf zaroori contract (<em>kya karta hai</em>) dikhata hai aur andar ki implementation (<em>kaise karta hai</em>) chhupa leta hai.&quot;</li><li>&quot;Public methods mein invariants enforce karna zaroori hai, jaise ATM <code>withdraw</code> mein negative ya zero amount ko turant reject karna.&quot;</li><li>&quot;Abstraction design boundary tay karta hai, aur encapsulation <code>private</code> access se andar ke data ko protect karta hai.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../polymorphism/"><span>Pichla</span><strong>Polymorphism</strong></a><a class="pager__next" href="../project-library-card/"><span>Agla</span><strong>Project: Library card</strong></a></nav>
     </div>
@@ -239,7 +287,7 @@ turned right</code></pre></figure>
         <li>5 min read</li>
         <li><a class="tag" href="../../../search/?tag=abstraction">abstraction</a> <a class="tag" href="../../../search/?tag=encapsulation">encapsulation</a> <a class="tag" href="../../../search/?tag=oop">oop</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-actions-over-internal-steps">Actions over internal steps</a></li><li><a href="#en-abstraction-vs-encapsulation">Abstraction vs encapsulation</a></li><li><a href="#en-depending-on-general-types">Depending on general types</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-actions-over-internal-steps">Actions over internal steps</a></li><li><a href="#en-abstraction-vs-encapsulation">Abstraction vs encapsulation</a></li><li><a href="#en-depending-on-general-types">Depending on general types</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>When you walk up to an ATM and tap &quot;Withdraw 200&quot;, the screen does not ask you to pick a cash tray, divide <code>200 / 100</code>, or decrement a note counter. If the ATM exposed those internal steps to every caller, the moment the bank switched from 100-rupee notes to 50-rupee notes or upgraded the hardware tray, every single screen and caller in the codebase would break.</p>
 <p>Abstraction draws a clean boundary between what a caller asks for and how the object actually pulls it off.</p>
@@ -249,7 +297,7 @@ turned right</code></pre></figure>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
 <h3 id="en-actions-over-internal-steps"><a href="#en-actions-over-internal-steps">Actions over internal steps</a></h3>
 <p>Think about how you design a class's public API. A poorly abstracted <code>Atm</code> exposes <code>getNotes()</code> and <code>setNotes()</code>, forcing <code>main</code> to do <code>int needed = rupees / 100;</code> and <code>atm.setNotes(atm.getNotes() - needed)</code>. Now the note denomination is leaked everywhere.</p>
-<p>Instead, keep <code>notes</code> <code>private</code> and expose <code>withdraw(int rupees)</code>. The caller simply states the intent (&quot;give me 200 rupees&quot;), and <code>Atm</code> handles the division, stock check, and deduction internally. Tomorrow you can swap in 50-rupee notes or a multi-denomination algorithm inside <code>withdraw</code>, and not a single line of caller code needs to change.</p>
+<p>Instead, keep <code>notes</code> <code>private</code> and expose <code>withdraw(int rupees)</code>. The caller simply states the intent (&quot;give me 200 rupees&quot;), and <code>Atm</code> validates the request (rejecting <code>rupees &lt;= 0</code> with <code>IllegalArgumentException</code> so <code>withdraw(-100)</code> can never add notes, and refusing requests that exceed available stock) before handling the division and deduction internally. Tomorrow you can swap in 50-rupee notes or a multi-denomination algorithm inside <code>withdraw</code>, and not a single line of caller code needs to change.</p>
 <h3 id="en-abstraction-vs-encapsulation"><a href="#en-abstraction-vs-encapsulation">Abstraction vs encapsulation</a></h3>
 <p>People often mix up encapsulation and abstraction because both hide things, yet they hide completely different things for different reasons.</p>
 <table><thead><tr><th></th><th>Encapsulation</th><th>Abstraction</th></tr></thead><tbody><tr><td>What it hides</td><td><strong>Data</strong> and state invariants</td><td><strong>Implementation steps</strong> and complexity</td></tr><tr><td>Key question</td><td>Who can write this field, and what values are valid?</td><td>What high-level action should the caller see?</td></tr><tr><td>Typical tools</td><td><code>private</code> fields + validation methods</td><td>Clean public actions, parent types, <code>abstract</code> / <code>interface</code></td></tr><tr><td>Common pitfall</td><td>Blind setters (<code>setMarks(140)</code>)</td><td>Exposing <code>getNotes()</code>/<code>setNotes()</code> instead of <code>withdraw()</code></td></tr></tbody></table>
@@ -271,10 +319,16 @@ turned right</code></pre></figure>
     <span class="tok-k">private</span> <span class="tok-k">int</span> notes;
 
     Atm(<span class="tok-k">int</span> notes) {
+        <span class="tok-k">if</span> (notes &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Notes cannot be negative&quot;</span>);
+        }
         <span class="tok-k">this</span>.notes = notes;
     }
 
     String withdraw(<span class="tok-k">int</span> rupees) {
+        <span class="tok-k">if</span> (rupees &lt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Amount must be positive&quot;</span>);
+        }
         <span class="tok-k">int</span> needed = rupees / <span class="tok-n">100</span>;
         <span class="tok-k">if</span> (needed &gt; notes) {
             <span class="tok-k">return</span> <span class="tok-s">&quot;no&quot;</span>;
@@ -287,6 +341,46 @@ turned right</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cash 200
 no</code></pre></figure>
 <ul><li><code>withdraw(200)</code> calculates <code>needed = 2</code>, checks <code>2 &lt;= 5</code>, and leaves <code>3</code> notes in <code>notes</code>. When <code>withdraw(900)</code> asks for <code>9</code> notes, <code>9 &gt; 3</code> triggers <code>&quot;no&quot;</code>—all without <code>main</code> ever touching <code>notes</code>.</li></ul>
+<p>Next, verify that <code>withdraw(-100)</code> is rejected immediately with <code>IllegalArgumentException</code> instead of subtracting <code>-1</code> and adding notes to the machine.</p>
+<figure class="code"><figcaption><span>InvalidWithdraw.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InvalidWithdraw {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// negative withdrawals are rejected so notes can never increase</span>
+        Atm atm = <span class="tok-k">new</span> Atm(<span class="tok-n">5</span>);
+        <span class="tok-k">try</span> {
+            atm.withdraw(-<span class="tok-n">100</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException e) {
+            System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+        }
+        System.out.println(atm.withdraw(<span class="tok-n">900</span>));
+    }
+}
+
+<span class="tok-k">class</span> Atm {
+    <span class="tok-k">private</span> <span class="tok-k">int</span> notes;
+
+    Atm(<span class="tok-k">int</span> notes) {
+        <span class="tok-k">if</span> (notes &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Notes cannot be negative&quot;</span>);
+        }
+        <span class="tok-k">this</span>.notes = notes;
+    }
+
+    String withdraw(<span class="tok-k">int</span> rupees) {
+        <span class="tok-k">if</span> (rupees &lt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Amount must be positive&quot;</span>);
+        }
+        <span class="tok-k">int</span> needed = rupees / <span class="tok-n">100</span>;
+        <span class="tok-k">if</span> (needed &gt; notes) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;no&quot;</span>;
+        }
+        notes = notes - needed;
+        <span class="tok-k">return</span> <span class="tok-s">&quot;cash &quot;</span> + rupees;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Rejected: Amount must be positive
+no</code></pre></figure>
+<ul><li>Guarding <code>rupees &lt;= 0</code> stops <code>withdraw(-100)</code> at the door, and <code>withdraw(900)</code> still returns <code>&quot;no&quot;</code> because only <code>5</code> notes exist.</li></ul>
 <p>Next, <code>use(Machine)</code> depends only on <code>Machine.press()</code>, so any subtype plugs right in.</p>
 <figure class="code"><figcaption><span>PressButton.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PressButton {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -347,8 +441,8 @@ turned right</code></pre></figure>
 <ul><li>Mixing up encapsulation and abstraction—encapsulation guards data with <code>private</code> and validation, while abstraction hides multi-step workflows behind clean actions.</li><li>Leaking internal mechanics through <code>getNotes()</code> and <code>setNotes()</code>, which forces callers to do the ATM's math themselves.</li><li>Writing <code>if (machine instanceof Atm)</code> inside <code>use(Machine)</code>, which breaks the abstraction and fails every time a new subtype is added.</li><li>Hardcoding internal rules like <code>rupees / 100</code> in <code>main</code>, coupling callers to note denominations.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li>Abstraction exposes <strong>what</strong> an object can do (<code>withdraw</code>, <code>press</code>, <code>turn</code>) and hides <strong>how</strong> it works inside.</li><li>Keep internal details (like note denominations) private so they can change without breaking callers.</li><li>Encapsulation protects data integrity; abstraction simplifies the caller's mental model and API boundary.</li><li>Accept general parent types (<code>Machine</code>) so callers stay decoupled from concrete implementations.</li><li>Java's <code>abstract</code> classes and <code>interface</code>s build directly on this principle.</li></ul>
-<p>Next, <code>Abstract Classes</code> introduces <code>abstract</code> classes and methods to enforce contracts across parent-child hierarchies.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+
+<p class="next-pointer">Next chapter: <a href="../project-library-card/"><strong>Project: Library Card</strong></a> — One card holds a name, an id, and up to three titles. The slip is built in one buffer. The id matches with equals.</p><h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>An <code>Atm</code> starts with five 100-rupee notes. The caller runs <code>withdraw(200)</code> then <code>withdraw(900)</code>. What prints, and why doesn't the second call print <code>cash 900</code>?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>cash 200</code> then <code>no</code>. <code>withdraw(200)</code> uses 2 notes (leaving 3), so <code>withdraw(900)</code> (needing 9) is rejected inside <code>Atm</code>.</p></div></details>
 <ol start="2"><li><code>use(Machine machine)</code> prints <code>machine.press()</code>. If you pass an <code>Atm</code> then a <code>Counter</code>, what prints, and why shouldn't <code>use</code> check class names?</li></ol>
@@ -356,12 +450,14 @@ turned right</code></pre></figure>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What is abstraction in OOP?</summary><div class="qa__a prose"><p>Abstraction means exposing a clean high-level action (<em>what</em> an operation does) while hiding the internal implementation steps (<em>how</em> it does it), so internal changes don't break callers.</p></div></details>
 <details class="note qa" id="en-q2"><summary>How is abstraction different from encapsulation?</summary><div class="qa__a prose"><p>Encapsulation hides data and enforces invariants (<code>private</code> fields + validation methods). Abstraction hides internal workflow complexity behind a simple interface or action method.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Can a class have strong encapsulation but weak abstraction?</summary><div class="qa__a prose"><p>Yes. An <code>Atm</code> with <code>private int notes</code> and <code>getNotes()</code>/<code>setNotes()</code> encapsulates the field, but forces callers to count and subtract notes manually—weak abstraction compared to <code>withdraw(int rupees)</code>.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why accept a <code>Machine</code> parameter instead of <code>Atm</code> in <code>use(Machine)</code>?</summary><div class="qa__a prose"><p>Because <code>use</code> only needs <code>press()</code>. Depending on the general <code>Machine</code> type decouples <code>use</code> from concrete implementations so new machine types can be added without modifying <code>use</code>.</p></div></details></div>
+<details class="note qa" id="en-q3"><summary>Can a class have weak encapsulation and weak abstraction at the same time?</summary><div class="qa__a prose"><p>Yes. An <code>Atm</code> with <code>private int notes</code> and blind <code>getNotes()</code>/<code>setNotes(int)</code> (for example letting callers call <code>setNotes(-5)</code>) has <strong>weak encapsulation</strong>—it fails to enforce invariants—and <strong>weak abstraction</strong>, because it forces callers to count and subtract notes manually instead of calling <code>withdraw(int rupees)</code>.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why accept a <code>Machine</code> parameter instead of <code>Atm</code> in <code>use(Machine)</code>?</summary><div class="qa__a prose"><p>Because <code>use</code> only needs <code>press()</code>. Depending on the general <code>Machine</code> type decouples <code>use</code> from concrete implementations so new machine types can be added without modifying <code>use</code>.</p></div></details>
+<h3 id="en-interview-me-ye-bolo"><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></h3>
+<ul><li>&quot;Abstraction hides internal implementation details behind a clean contract so callers depend on <em>what</em> an operation promises, not <em>how</em> it works.&quot;</li><li>&quot;Every public operation on an abstraction must defend its invariants, such as rejecting negative or zero withdrawal amounts.&quot;</li><li>&quot;Abstraction is the design boundary, while encapsulation is the access-control mechanism that keeps the internals hidden.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../polymorphism/"><span>Previous</span><strong>Polymorphism</strong></a><a class="pager__next" href="../project-library-card/"><span>Next</span><strong>Project: Library Card</strong></a></nav>
     </div>
-      <section class="quiz-box" data-chapter-quiz data-chapter-id="java-core/abstraction" aria-label="Chapter quick quiz"></section>
+      <section class="quiz-box" data-chapter-quiz data-chapter-id="java-core/abstraction" aria-label="Chapter quick quiz" hidden></section>
       <aside class="capture-box capture-box--compact" data-capture-box>
       <div class="capture-box__copy">
         <p class="kicker"><span class="lang-hi">Free Study Group & Cheat Sheets</span><span class="lang-en">Free Study Group & Cheat Sheets</span></p>

@@ -25,7 +25,7 @@ Whenever you call `meera.print()`, Java secretly passes `meera` as `this` into `
 
 When a parameter or local variable has the exact same name as an instance field, it **shadows** the field. Inside that scope, writing the bare name `name` always means the parameter:
 
-```text
+```java
 User(String email, int retries) {
     email = email;       // assigns parameter onto itself; object's field stays null
     this.email = email;  // reads parameter on right, writes into current object's field
@@ -183,8 +183,6 @@ The field stays `null` because bare `name` on both sides refers to the parameter
 - `this(...)` chains one constructor to another in the same class and must be the very first statement.
 - You can pass `this` as an argument to other methods, including `static` helpers that need an object reference.
 
-Next, `Static Members` covers fields and methods that belong to the class itself rather than any individual instance.
-
 ## Practice
 
 1. `Student(String name, int marks)` runs `this.name = name;` and `this.marks = marks;`. What does `line()` print for `new Student("Meera", 86)`?
@@ -224,3 +222,9 @@ When is `this` optional vs required?
 ---
 `this` is optional when reading or writing an unshadowed field inside an instance method (`name` vs `this.name`). It is required when a parameter or local variable shadows the field, when chaining constructors with `this(...)`, or when passing the current object reference to another method.
 :::
+
+### Interview me ye bolo:
+
+- "`this` refers to the current object instance, disambiguating instance fields when constructor or method parameters shadow their names."
+- "Constructor chaining via `this(...)` reuses initialization logic in one primary constructor so validation is never duplicated."
+- "You cannot use `this` inside a `static` method because no current instance is bound to a static call."

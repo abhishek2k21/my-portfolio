@@ -23,7 +23,7 @@ Purane colon `switch` statement ke ulta, har `->` arm sirf apna right-hand side 
 
 Chalo dekhte hain compiler arrow switch ko kaise handle karta hai. Pehle to aap commas lagakar ek hi line mein kai labels match kar sakte ho (`case 10, 9 -> "A";`). Doosra, poora `switch` `=` ke right-hand side par aata hai, isliye closing brace ke baad semicolon `;` lagana zaroori hai.
 
-```text
+```java
 String grade = switch (marks / 10) {
     case 10, 9 -> "A";
     case 8 -> "B";
@@ -118,8 +118,6 @@ Yeh `8` select karega (integer division `86 / 10` ko `8` par truncate karta hai)
 - Exhaustive `enum` switches `default` chhod sakte hain taaki naye constants compile time par pakde jaayein.
 - Integer division (`86 / 10`) `8` par truncate hota hai, jo `case 9` ke bajaye `case 8` se match hota hai.
 
-Aage `Text blocks` aapko bina `\n` escapes ke saaf multi-line JSON, SQL, aur HTML literals likhne deta hai.
-
 ## Practice
 
 1. `marks` `86` hai aur switch `marks / 10` ko `case 8 -> "B"` ke saath test karta hai. Kya print hoga, aur kya `default` chalega?
@@ -151,7 +149,7 @@ yield kis liye use hota hai?
 :::qa
 Switch expression mein default kab chhod sakte hain?
 ---
-Jab selector type ki har possible value cover ho jaaye—jaise kisi `enum` ke sabhi constants ya kisi `sealed` type ke sabhi permitted subtypes list karna.
+Jab selector type ki har possible value cover ho jaaye—jaise kisi `enum` ke sabhi constants, `boolean` ke `true`/`false`, total pattern, ya kisi `sealed` type ke sabhi permitted subtypes (sealed types ch55 me detail me hai, abhi sirf naam yaad rakho).
 :::
 
 :::qa
@@ -159,3 +157,9 @@ Jab selector type ki har possible value cover ho jaaye—jaise kisi `enum` ke sa
 ---
 `86 / 10` integer division karta hai, jo remainder ko `8` par truncate karke `case 8 -> "B"` se match karta hai.
 :::
+
+### Interview me ye bolo:
+
+- "`switch` expression khud ek value return karta hai, arrow `->` cases mein fall-through nahi hota, aur compiler exhaustiveness check karta hai."
+- "Block case `{ ... }` se switch ko value dene ke liye `yield` lagta hai, jabki `return` seedha poore method se bahar nikal deta hai."
+- "Java 21 mein `switch` ke andar `case null ->` likh kar `null` selector ko bina `NullPointerException` handle kar sakte hain."

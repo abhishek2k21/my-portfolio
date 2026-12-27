@@ -28,16 +28,16 @@ If you want a quick check on memory regions, `jcmd <pid> GC.heap_info` prints a 
 
 ### Tracing CPU flame graphs vs heap dumps
 
-For **CPU bottlenecks**, attach JFR (`jcmd <pid> JFR.start duration=30s filename=lesson.jfr`) or `async-profiler` (`asprof -d 30 -f flame.html <pid>`). Both are **sampling** profilers: every few milliseconds they pause and record what is on the stack. Two consequences follow directly from that:
+For **CPU bottlenecks**, attach JFR (`jcmd <pid> JFR.start duration=30s filename=lesson.jfr`) or `async-profiler` (`asprof -d 30 -f flame.html <pid>`). Modern profilers like **JFR** and **`async-profiler`** use **low-overhead asynchronous sampling** (OS/hardware timers and async stack walking) to record call stacks **without global stop-the-world debugger pauses** of the JVM. Note platform support before choosing: **`async-profiler` (`asprof`) runs on Linux and macOS, NOT Windows**—on Windows, use built-in JFR (`jcmd <pid> JFR.start`). Once recorded, open `lesson.jfr` in **JDK Mission Control (`jmc`)**, **IntelliJ Profiler**, or inspect it from the terminal with **`jfr print lesson.jfr`**. Keep two sampling rules in mind:
 - **Width means sample count, not single-call duration:** A wide `Fee.add` bar means `Fee.add` showed up in a large share of samples—either because one call was slow, or because it was called thousands of times in a tight loop. Colors in `async-profiler` only distinguish frame types (Java, native, kernel), never errors.
 - **Ultra-short methods can be missed:** Because sampling happens at periodic ticks, a tiny method that starts and finishes between two ticks may not show up in the profile at all.
 
-For **memory leaks or `OutOfMemoryError`**, take a **heap dump** with `jcmd <pid> GC.heap_dump filename=lesson.hprof`. That writes out all live objects still reachable from GC roots (running threads, `static` fields) along with their reference chains so you can see exactly what is retaining memory.
+For **memory leaks or `OutOfMemoryError`**, take a **heap dump** with `jcmd <pid> GC.heap_dump filename=lesson.hprof` and open `lesson.hprof` in **Eclipse MAT (Memory Analyzer Tool)** or **VisualVM**. That snapshot shows all live objects still reachable from GC roots (running threads, `static` fields) along with their dominator trees and reference chains so you can see exactly what is retaining memory.
 
 | | Flame graph (`asprof` / JFR) | Heap dump (`GC.heap_dump`) |
 | --- | --- | --- |
-| What it shows | Sampled CPU call stacks | Retained heap objects & GC root chains |
-| Command | `asprof -d 30 -f flame.html <pid>` | `jcmd <pid> GC.heap_dump filename=lesson.hprof` |
+| What it shows | Async-sampled CPU call stacks | Retained heap objects & GC root chains |
+| Command & viewer | `JFR.start` (`jmc`, IntelliJ, `jfr print`) or `asprof` (Linux/macOS only) | `jcmd <pid> GC.heap_dump filename=lesson.hprof` (Eclipse MAT, VisualVM) |
 | When to use | High CPU / slow endpoints | High memory / `OutOfMemoryError` |
 | Common pitfall | Reading width as single-call duration, or colors as errors | Mistaking `GC.heap_info` for a full object dump |
 
@@ -45,7 +45,41 @@ Reach for a **flame graph** (`asprof` or JFR) when CPU or request latency spikes
 
 ## Example
 
-Find the Java `<pid>` with `jps`, then run `jcmd` or `asprof` against that `<pid>`:
+First, here is a runnable deterministic CPU workload (`Card.load` calling `Fee.add` 200,000 times). It finishes in a few milliseconds here; increase the step count (for example to `500_000_000`) locally when you want the JVM to stay busy long enough to attach `jcmd` or `asprof`.
+
+```java CpuHotspotDemo.java run
+public class CpuHotspotDemo {
+    public static void main(String[] args) {
+        // bounded 200,000-step loop finishes fast here; raise iterations locally to attach jcmd/asprof
+        long total = Card.load(200_000);
+        System.out.println("Checksum: " + total);
+    }
+}
+
+class Card {
+    static long load(int steps) {
+        long sum = 0;
+        for (int i = 1; i <= steps; i++) {
+            sum = Fee.add(sum, i);
+        }
+        return sum;
+    }
+}
+
+class Fee {
+    static long add(long sum, int step) {
+        return sum + (step * 31L) % 97;
+    }
+}
+```
+
+**Expected output**
+
+```output
+Checksum: 9600098
+```
+
+Next, find the live Java `<pid>` with `jps`, attach `jcmd` or `asprof` (Linux/macOS only), and inspect the output files:
 
 ```sh
 jps
@@ -61,13 +95,15 @@ jcmd <pid> GC.heap_info
 
 ```sh
 jcmd <pid> JFR.start duration=30s filename=lesson.jfr
+jfr print lesson.jfr
 ```
 
 ```sh
+# Linux and macOS only (not supported on Windows)
 asprof -d 30 -f flame.html <pid>
 ```
 
-To inspect retained objects in memory, capture a heap dump:
+To inspect retained objects in memory, capture a heap dump and open `lesson.hprof` in Eclipse MAT or VisualVM:
 
 ```sh
 jcmd <pid> GC.heap_dump filename=lesson.hprof
@@ -103,11 +139,9 @@ Why doesn't `GC.heap_info` list retained objects by name, and why isn't flame-gr
 
 - `jps` lists running Java processes so you can attach `jcmd` or `asprof` to the right `<pid>`.
 - `jcmd <pid> Thread.print` dumps thread call stacks (`Fee.add` on top of `Card.load`).
-- `asprof -d 30 -f flame.html <pid>` generates a CPU flame graph where frame width equals sample count.
-- `jcmd <pid> JFR.start duration=30s filename=lesson.jfr` records 30 seconds of JVM events and stack samples.
-- `GC.heap_info` summarizes heap regions, whereas `GC.heap_dump` snapshots objects retained by GC roots.
-
-Next, you're ready for the Spring Boot course, starting with *What is Spring?*.
+- JFR and `async-profiler` (`asprof`, Linux/macOS only—not Windows) use low-overhead async sampling without global JVM pauses, where flame-graph width equals sample count.
+- Record JFR profiles with `jcmd <pid> JFR.start duration=30s filename=lesson.jfr` and open `.jfr` files in JDK Mission Control (`jmc`), IntelliJ Profiler, or `jfr print`.
+- `GC.heap_info` summarizes heap regions, whereas `GC.heap_dump` writes `.hprof` snapshots you inspect in Eclipse MAT or VisualVM.
 
 ## Practice
 
@@ -148,3 +182,9 @@ Why can JFR and asprof miss a method that actually ran?
 ---
 Sampling profilers inspect the stack at periodic intervals. A very short method that starts and finishes between two sample ticks may not appear in the profile.
 :::
+
+### Interview me ye bolo:
+
+- "Measure before guessing: use `jps` and `jcmd` to capture low-overhead JFR recordings or heap dumps (`.hprof`) from a live JVM without debugger safe-point pauses."
+- "Inspect `.jfr` CPU/allocation recordings in JDK Mission Control (`jmc`) or IntelliJ Profiler, and analyze `.hprof` memory leaks in Eclipse MAT or VisualVM."
+- "`async-profiler` (`asprof`) produces accurate native + Java flame graphs on Linux and macOS (it is not supported on Windows)."

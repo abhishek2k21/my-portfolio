@@ -23,13 +23,13 @@ For example, Meera with id `L18` who borrows Java and SQL produces the slip `Mee
 
 ### Designing the card's state
 
-Start with the fields and lock down what should never change from outside. Both `name` and `id` are `private final` because once a card is issued, the member's identity on that card stays fixed.
+Start with the fields and lock down what should never change from outside. Both `name` and `id` are `private final` because once a card is issued, the member's identity on that card stays fixed—and the constructor rejects `null` or blank (`isBlank()`) values with `IllegalArgumentException` so an empty card can never exist.
 
 The shelf `titles` is a `private final String[]` of length `3`. Why an array instead of a growing list? Because we haven't introduced `ArrayList` yet, and a fixed-size shelf forces you to handle a full-shelf limit cleanly. Alongside the array, `count` starts at `0` and tracks how many slots are actually occupied. Remember: `titles.length` is always `3`, even when `0` books are borrowed, so `count` is what stops `slip()` from printing `null` for empty slots.
 
 ### Encapsulating `borrow`, building `slip`, and checking `sameId`
 
-`borrow(String title)` is the only way to add a book to the shelf. First it checks `if (count == titles.length)` and returns `false` right away—no exception, no out-of-bounds write. Otherwise it places the title at `titles[count]`, increments `count`, and returns `true`. Notice the order: if you incremented `count` before assigning, you would skip slot `0` and crash on the third book. The caller just asks `borrow("Java")` and gets a boolean; it never touches the `titles` array directly.
+`borrow(String title)` is the only way to add a book to the shelf. First it rejects a `null` or blank (`isBlank()`) `title` with `IllegalArgumentException`, then checks `if (count == titles.length)` and returns `false` right away—no out-of-bounds write. Otherwise it places the title at `titles[count]`, increments `count`, and returns `true`. Notice the order: if you incremented `count` before assigning, you would skip slot `0` and crash on the third book. The caller just asks `borrow("Java")` and gets a boolean; it never touches the `titles` array directly.
 
 `slip()` builds the printed line using a `StringBuilder`. Joining strings with `line = line + title` inside a loop allocates a fresh `String` copy on every iteration. Appending `name`, `" "`, `id`, and then each `" | "` + `titles[i]` into a single `StringBuilder` edits one buffer and calls `toString()` once at the end. We avoid `StringBuffer` here because its synchronization lock is unnecessary overhead on a single-threaded desk, and we return a `String` so the caller cannot mutate our buffer.
 
@@ -71,11 +71,20 @@ class LibraryCard {
     private int count;
 
     LibraryCard(String name, String id) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be null or blank");
+        }
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("ID cannot be null or blank");
+        }
         this.name = name;
         this.id = id;
     }
 
     boolean borrow(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Title cannot be null or blank");
+        }
         if (count == titles.length) {
             return false;
         }
@@ -97,7 +106,7 @@ class LibraryCard {
     }
 
     boolean sameId(LibraryCard other) {
-        return id.equals(other.id);
+        return other != null && id.equals(other.id);
     }
 }
 ```
@@ -133,11 +142,20 @@ class LibraryCard {
     private int count;
 
     LibraryCard(String name, String id) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be null or blank");
+        }
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("ID cannot be null or blank");
+        }
         this.name = name;
         this.id = id;
     }
 
     boolean borrow(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Title cannot be null or blank");
+        }
         if (count == titles.length) {
             return false;
         }
@@ -159,7 +177,7 @@ class LibraryCard {
     }
 
     boolean sameId(LibraryCard other) {
-        return id.equals(other.id);
+        return other != null && id.equals(other.id);
     }
 }
 ```
@@ -199,11 +217,20 @@ class LibraryCard {
     private int count;
 
     LibraryCard(String name, String id) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be null or blank");
+        }
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("ID cannot be null or blank");
+        }
         this.name = name;
         this.id = id;
     }
 
     boolean borrow(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Title cannot be null or blank");
+        }
         if (count == titles.length) {
             return false;
         }
@@ -225,7 +252,7 @@ class LibraryCard {
     }
 
     boolean sameId(LibraryCard other) {
-        return id.equals(other.id);
+        return other != null && id.equals(other.id);
     }
 }
 ```
@@ -239,6 +266,82 @@ true
 ```
 
 - `a == b` is `false` because they are two separate `LibraryCard` instances on the heap. `a.sameId(b)` and `a.sameId(c)` both return `true` because `equals` compares the characters `"L18"`, even though `c`'s id is a non-pooled `new String("L18")`.
+
+Also check what happens when someone passes a blank `name` or a `null` book `title`: `LibraryCard` fails fast with `IllegalArgumentException`.
+
+```java InvalidCardInput.java run
+public class InvalidCardInput {
+    public static void main(String[] args) {
+        // null or blank name, id, and book title are rejected immediately
+        try {
+            new LibraryCard("   ", "L18");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Rejected: " + e.getMessage());
+        }
+        LibraryCard card = new LibraryCard("Meera", "L18");
+        try {
+            card.borrow(null);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Rejected: " + e.getMessage());
+        }
+    }
+}
+
+class LibraryCard {
+    private final String name;
+    private final String id;
+    private final String[] titles = new String[3];
+    private int count;
+
+    LibraryCard(String name, String id) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be null or blank");
+        }
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("ID cannot be null or blank");
+        }
+        this.name = name;
+        this.id = id;
+    }
+
+    boolean borrow(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Title cannot be null or blank");
+        }
+        if (count == titles.length) {
+            return false;
+        }
+        titles[count] = title;
+        count = count + 1;
+        return true;
+    }
+
+    String slip() {
+        StringBuilder line = new StringBuilder();
+        line.append(name);
+        line.append(" ");
+        line.append(id);
+        for (int i = 0; i < count; i++) {
+            line.append(" | ");
+            line.append(titles[i]);
+        }
+        return line.toString();
+    }
+
+    boolean sameId(LibraryCard other) {
+        return other != null && id.equals(other.id);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Rejected: Name cannot be null or blank
+Rejected: Title cannot be null or blank
+```
+
+- Checking `null` and `isBlank()` in the constructor and `borrow` guarantees every card on the desk has a real member name, id, and book title.
 
 ### Try it yourself
 
@@ -263,8 +366,6 @@ Suppose Meera's card (`id = "L18"`) currently holds only `"Java"`. What does `sl
 - `slip` uses a single `StringBuilder` to append only the `count` borrowed titles and returns an immutable `String`.
 - `sameId` compares id characters with `equals` instead of comparing object references with `==`.
 - Keeping `titles` private forces callers to go through `borrow`, hiding the array mechanics behind a clean action.
-
-Next, `Abstract Classes` introduces parent classes you cannot instantiate directly with `new`, letting you share fields and template methods while forcing subclasses to fill in the missing pieces.
 
 ## Practice
 
@@ -299,3 +400,9 @@ Why is `==` the wrong test for matching member ids?
 ---
 `==` checks whether two references point to the exact same object in memory. Two `LibraryCard` objects are always distinct, and a runtime-built `new String("L18")` is a different object from the pooled literal `"L18"`. Calling `equals` compares the actual characters.
 :::
+
+### Interview me ye bolo:
+
+- "Validate inputs like `null` or blank `name`, `id`, and `title` right at the constructor and method boundary so corrupt data never enters state."
+- "Compare string identifiers with `Objects.equals` or `.equals()` rather than `==` so logically equal IDs match reliably."
+- "Assemble multi-part output lines with `StringBuilder` inside loops instead of repeated string concatenation."

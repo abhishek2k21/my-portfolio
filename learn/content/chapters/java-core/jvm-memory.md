@@ -28,7 +28,7 @@ JVM runtime memory ko **stack** (har thread ka apna, method call frames ke liye)
 
 Socho `main` ke andar yeh do lines chalti hain:
 
-```text
+```java
 int local = 3;         // value 3 seedha main ke stack frame mein rehti hai
 Box box = new Box(3);  // "box" reference stack par hai; Box(3) object heap par hai
 ```
@@ -47,14 +47,14 @@ lane: Stack (main) -> int local = 3 | ref box -> | Heap -> Box(3) | Unreachable 
 
 ### `final`, `finally`, aur `finalize` ka asli farak
 
-In teen keywords mein sirf shuru ke paanch akshar common hain—kaam bilkul alag hai. `final` compile-time par pabandi lagata hai: `final int pass = 40;` matlab `pass` ko sirf ek hi baar value di ja sakti hai. `finally` runtime ki guarantee hai: `try` chahe normal khatam ho, exception aaye, ya beech mein `return` ho, `finally` zaroor chalega (bas `finally` ke andar kabhi `return` mat likhna, warna woh `try` ki exception ko chupchap daba deta hai). Aur `finalize()` `Object` ka ek purana hook tha jise GC shayad object hatane se pehle chalata tha—yeh deprecated hai kyunki iski koi guarantee nahi ki yeh kab ya kabhi chalega bhi ya nahi.
+In teen keywords mein sirf shuru ke paanch akshar common hain—kaam bilkul alag hai. `final` compile-time par pabandi lagata hai: `final int pass = 40;` matlab `pass` ko sirf ek hi baar value di ja sakti hai. Object variables par dhyan rakhein: `final` kisi object ko immutable **nahi** banata—yeh sirf reference variable ko dubara assign hone se rokta hai, jabki heap par rakha object ab bhi mutate ho sakta hai (jaise `final List<String>` ko naya list assign nahi kar sakte, par usmein `.add("Java")` ab bhi chalega). `finally` runtime ki guarantee hai: `try` chahe normal khatam ho, exception aaye, ya beech mein `return` ho, `finally` zaroor chalega (bas `finally` ke andar kabhi `return` mat likhna, warna woh `try` ki exception ko chupchap daba deta hai). Aur `finalize()` `Object` ka ek purana hook tha jise GC shayad object hatane se pehle chalata tha—yeh deprecated hai kyunki iski koi guarantee nahi ki yeh kab ya kabhi chalega bhi ya nahi.
 
 | | `final` | `finally` | `finalize` |
 | --- | --- | --- | --- |
 | Kya hai | Single-assignment / non-overridable modifier | `try` ke baad cleanup block | Deprecated `Object` GC hook |
 | Syntax | `final int pass = 40;` | `try { } finally { }` | Use mat karo |
-| Kab use karo | Constants, immutable references | Guaranteed cleanup (ya `try-with-resources`) | Naye code mein kabhi nahi |
-| Common pitfall | `finally` se confuse karna | `finally` se return karna (exceptions dab jaati hain) | Files ya sockets band karne ke liye use karna |
+| Kab use karo | Constants, non-reassignable variables (heap object ab bhi mutate ho sakta hai) | Guaranteed cleanup (ya `try-with-resources`) | Naye code mein kabhi nahi |
+| Common pitfall | `final` se heap object ko immutable maan lena | `finally` se return karna (exceptions dab jaati hain) | Files ya sockets band karne ke liye use karna |
 
 ## Example
 
@@ -129,11 +129,9 @@ finally
 
 - Local primitives (`int local = 3`) seedha thread ke stack frame mein rehte hain aur method return hote hi gayab ho jaate hain.
 - Objects (`new Box(3)`) shared heap par rehte hain aur kisi GC root se unreachable hone par GC ke liye eligible ho jaate hain.
-- `final` compile time par hi variable (`pass = 40`) ko dubara assign karne se rokta hai.
+- `final` compile time par variable (`pass = 40`) ko dubara assign karne se rokta hai, par `final` reference ka heap object (jaise `final List<String>`) ab bhi mutate ho sakta hai.
 - `finally` bina `catch` block ke bhi `try` se bahar nikalte waqt hamesha chalta hai.
 - `finalize` deprecated hai aur resource cleanup ke liye kabhi use nahi karna chahiye.
-
-Aage `var` Java 10 mein aaye local variable type inference ko samjhayega.
 
 ## Practice
 
@@ -174,3 +172,9 @@ StackOverflowError aur OutOfMemoryError mein kya farak hai?
 ---
 `StackOverflowError` tab aata hai jab thread ka call stack bhar jaaye (jaise bina base case wali infinite recursion), jabki `OutOfMemoryError` tab aata hai jab heap reachable objects se bhar jaaye jinhe GC reclaim nahi kar sakta.
 :::
+
+### Interview me ye bolo:
+
+- "Har thread ka apna stack hota hai aur objects shared heap par bante hain (halanki JIT registers aur escape analysis ismein optimize kar sakte hain)."
+- "Reference par `final` lagane se sirf reference reassign hona rukta hai; andar ka object (jaise `final List`) abhi bhi mutate ho sakta hai."
+- "GC sirf unreachable objects saaf karta hai—agar `static` map ya listener list mein purane references pade rahein to Java mein bhi memory leak hota hai."

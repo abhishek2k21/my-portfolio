@@ -11,7 +11,7 @@ template: concept
 
 Day one pe lagbhag sabko ek hi issue aata hai: aap Java install karte ho, terminal kholte ho, `javac` type karte ho, aur saamne aata hai "command not found." Jab `javac` `PATH` mein na ho to kuch bhi compile nahi hota—na aapke practice programs aur na hi koi CI build.
 
-Kisi IDE ya framework pe jaane se pehle terminal mein `java -version`, `javac -version`, aur ek chhota program chala kar dekh lena sabse fast tareeka hai confirm karne ka ki setup bilkul theek hai.
+Kisi IDE ya framework pe jaane se pehle terminal mein `java -version`, `javac -version`, aur ek chhota program chala kar dekh lena sabse fast tareeka hai confirm karne ka ki setup bilkul theek hai. Yeh poora course JDK 21 maan kar chalta hai (This whole course assumes JDK 21).
 
 ## Definition
 
@@ -47,7 +47,7 @@ javac HelloCampus.java
 java HelloCampus
 ```
 
-Agar code mein koi error nahi hai, to `javac` chupchaap `HelloCampus.class` bana dega. Phir `java HelloCampus` use chalata hai—dhyaan rahe `java` ko sirf class name dena hai, `.class` nahi. IntelliJ IDEA ya VS Code mein Run dabane par bhi IDE peeche yahi do commands chalata hai.
+Agar code mein koi error nahi hai, to `javac` chupchaap `HelloCampus.class` bana dega. Phir `java HelloCampus` use chalata hai—dhyaan rahe `java` ke saath `.class` kabhi nahi lagana (`java HelloCampus.class` error deta hai). **Java 11** se single-file program ke liye `java HelloCampus.java` likhna bhi bilkul valid hai: `java` source ko seedha memory mein compile karke bina disk par `.class` likhe run kar deta hai. Phir bhi hum `javac` + `java` wala do-step workflow seekhte hain kyunki multi-file projects aur build tools hamesha pehle `.class` bytecode banate hain.
 
 ### `javac` vs `java`
 
@@ -57,7 +57,7 @@ Agar code mein koi error nahi hai, to `javac` chupchaap `HelloCampus.class` bana
 | Command | `javac HelloCampus.java` | `java HelloCampus` |
 | Kab use karo | `.java` save karne ke baad | `javac` se `.class` banne ke baad |
 | Kaam | `.class` bytecode likh ke rukta hai | `.class` load karke `main` chalata hai |
-| Common pitfall | Typo ki wajah se `.class` na banna | `.java` pass karna ya purani `.class` chalana |
+| Common pitfall | Typo ki wajah se `.class` na banna | `.class` lagana ya purani `.class` chalana |
 
 ## Example
 
@@ -124,8 +124,6 @@ Ab bhi `Hello, campus` hi print hoga, kyunki `java` pichhle compile se bani `Hel
 - Pehle `javac FileName.java` se `.class` banao, phir `java FileName` se chalao.
 - Har edit ke baad `javac` dubara chalao taaki purani `.class` file na chale.
 
-Aage aap dekhoge ki `javac` asal mein kya banata hai (**bytecode**) aur **JVM** use kaise chalati hai.
-
 ## Practice
 
 1. `java -version` `21` dikhata hai, par `javac` "command not found" bolta hai. Kya toota hai, aur kya VS Code reinstall karne se yeh theek hoga?
@@ -151,7 +149,7 @@ Compiler `public class Name` ko seedha `Name.java` se map karta hai (exact capit
 :::qa
 javac aur java command mein kya farak hai?
 ---
-`javac` `.java` source ko `.class` bytecode mein compile karta hai, jabki `java` JVM start karke us compiled class ko chalata hai. `javac` ko `.java` file dete hain aur `java` ko sirf class name.
+`javac` `.java` source ko `.class` bytecode mein compile karta hai, jabki `java` JVM start karke class chalata hai. Standard two-step workflow mein `javac` ko `.java` file aur `java` ko sirf class name (kabhi `.class` nahi) dete hain—halanki Java 11 ke baad single-file program ko `java FileName.java` se seedha memory mein compile aur run bhi kar sakte hain.
 :::
 
 :::qa
@@ -159,3 +157,9 @@ println ka text badalne ke baad bhi purana output kyun aa raha hai?
 ---
 Kyunki aapne recompile nahi kiya. `java` pichhle successful `javac` se bani `.class` file chalata hai, isliye edit save karke `javac` dubara chalao.
 :::
+
+### Interview me ye bolo:
+
+- "`javac HelloCampus.java` source file se `.class` bytecode banata hai, aur `java HelloCampus` bina `.class` likhe class name se JVM start karta hai."
+- "Agar class `public` hai, to class ka naam aur `.java` file ka naam case-sensitive exact match hona zaroori hai."
+- "Java 11 ke baad single-file program ko `java HelloCampus.java` se seedha memory mein compile aur run bhi kiya ja sakta hai."

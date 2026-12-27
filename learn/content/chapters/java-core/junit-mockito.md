@@ -22,19 +22,22 @@ Aap test methods par **`@Test`** lagate ho, return values **`assertEquals(expect
 
 ## How it works
 
-### JUnit assertions aur `assertThrows` lambda ka raaz
+### AAA pattern, JUnit assertions, aur `assertThrows` lambda
+
+Har unit test ko **AAA (Arrange–Act–Assert)** pattern mein likho: **Arrange** mein inputs aur stubs set karo, **Act** mein test hone wali method call karo, aur **Assert** mein return value ya interaction verify karo. Is teen-step structure se test failures mahinon baad bhi turant samajh aa jaati hain.
 
 `assertEquals(4, 2 + 2)` mein argument order par dhyaan do: **expected** value hamesha pehle aati hai aur **actual** expression baad mein. Agar aapne inhe palat diya aur test fail hua, to JUnit ulta message dikhayega (`"expected: <5> but was: <4>"`), aur aap galat bug dhoondhne lagoge.
 
-Exception check karne ke liye call ko lambda mein rakhna zaroori hai: `assertThrows(IllegalArgumentException.class, () -> fee(0))`. Lambda kyun? Kyunki agar aapne bina `() ->` ke `fee(0)` likh diya, to Java `assertThrows` shuru hone se *pehle* hi `fee(0)` chala dega aur exception pakadne ke bajay test khud crash ho jayega.
+Exception check karne ke liye `Executable` lambda pass karna zaroori hai: `assertThrows(IllegalArgumentException.class, () -> fee(0))`. Lambda kyun? Kyunki `assertThrows` ka doosra parameter `Executable` functional interface maangta hai (`void execute() throws Throwable`). Bina `() ->` ke seedha `assertThrows(IllegalArgumentException.class, fee(0))` likhne par code **compile hi nahi hota** (type mismatch error aata hai, kyunki Java ko `Executable` chahiye, `fee(0)` ka `int` ya `void` return type nahi).
 
-### Mockito ke `@Mock`, `when`, aur `verify` ko trace karein
+### Mockito ke `@Mock`, strict stubs, `verify`, aur `spy` ko trace karein
 
-Sirf `@Mock Mailer mailer;` likhna kaafi nahi hai—`@Mock` bas ek marker hai, iske bina `mailer` `null` rehta hai aur turant `NullPointerException` aata hai. Test class par `@ExtendWith(MockitoExtension.class)` lagane se JUnit har `@Test` se pehle Mockito ko saare `@Mock` fields banane aur inject karne deta hai.
+Sirf `@Mock Mailer mailer;` likhna kaafi nahi hai—`@Mock` bas ek marker hai, iske bina `mailer` `null` rehta hai aur `NullPointerException` aata hai. Test class par `@ExtendWith(MockitoExtension.class)` lagane se har `@Test` se pehle saare `@Mock` fields initialize hote hain **aur** default mein **strict stubbing** chalu rehti hai: agar aapne koi `when(...)` stub likha jo test mein kabhi use hi nahi hua (ya alag argument se call hua), to Mockito `UnnecessaryStubbingException` dekar dead ya galat stubs turant pakad leta hai.
 
-Mock ban jaane ke baad aap do kaam karte ho:
-- **`when(...).thenReturn(...)` se stubbing:** Jo methods value return karti hain, jaise `when(mailer.fee()).thenReturn(40)`, unka jawab aap pehle se fix kar dete ho. Agar kisi method ko stub karna bhool gaye, to Mockito crash nahi hota—woh chupchap default value (`0`, `false`, ya `null`) de deta hai, isliye test mein achanak `0` dikhe to samjho `when(...)` chhoot gaya hai.
-- **`verify(...)` se verification:** Aap `when(mailer.send("Meera"))` nahi likh sakte kyunki `send` `void` return karta hai—wahan koi return value hai hi nahi. Uske bajay code ko `mailer.send("Meera")` chalane do aur phir `verify(mailer).send("Meera")` se pakka karo ki call `"Meera"` ke saath hui, bina ek bhi asli email bheje.
+Test doubles taiyaar hone ke baad sahi tool chunein:
+- **`when(...).thenReturn(...)` se stubbing:** `@Mock` ki value-returning methods, jaise `when(mailer.fee()).thenReturn(40)`, ka jawab pehle se tay karein. Unstubbed methods default value (`0`, `false`, ya `null`) deti hain.
+- **`verify(...)` se verification:** `send` `void` return karta hai isliye `when(mailer.send("Meera"))` nahi chalega. **Act** mein call chalne dein aur **Assert** mein `verify(mailer).send("Meera")` check karein.
+- **`Mockito.spy(...)` se partial mocking:** `@Mock` har method fake karta hai, jabki **`spy`** ek asli object ko wrap karta hai taaki unstubbed methods asli code chalayein. Spy ko stub karte waqt `when(spy.baseFee()).thenReturn(10)` ke bajay **`doReturn(10).when(spy).baseFee()`** use karein—kyunki `when(spy.baseFee())` mein Java pehle *asli* `baseFee()` chala deta hai (jisse side effect ya exception aa sakti hai), jabki `doReturn(...).when(spy)` bina asli method chalaye safely stub karta hai.
 
 | | JUnit assertion | Mockito mock |
 | --- | --- | --- |
@@ -77,10 +80,12 @@ class FeeMathTest {
 }
 ```
 
-Ab `MailTest` `mailer.fee()` ko `40` return karne ke liye stub karta hai aur verify karta hai ki `send("Meera")` call hua, bina asli email bheje.
+Ab `MailTest` strict stubs (`@ExtendWith(MockitoExtension.class)`) aur **Arrange–Act–Assert** ke saath full `@Mock` aur `doReturn(...).when(...)` wala partial `Mockito.spy` dono dikhata hai.
 
 ```java
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -96,17 +101,41 @@ class MailTest {
 
     @Test
     void sendRecordsTheName() {
-        // the mock returns 40, and verify checks send was called with Meera
+        // Arrange
         when(mailer.fee()).thenReturn(40);
-        assertEquals(40, mailer.fee());
+        // Act
+        int charged = mailer.fee();
         mailer.send("Meera");
+        // Assert
+        assertEquals(40, charged);
         verify(mailer).send("Meera");
+    }
+
+    @Test
+    void spyOverridesOnlyStubbedMethod() {
+        // Arrange: spy wraps a real FeeCalculator; doReturn avoids calling real baseFee()
+        FeeCalculator spyCalc = spy(new FeeCalculator());
+        doReturn(10).when(spyCalc).baseFee();
+        // Act
+        int total = spyCalc.totalWithTax(5);
+        // Assert: real totalWithTax ran, using stubbed baseFee() = 10
+        assertEquals(15, total);
     }
 }
 
 interface Mailer {
     int fee();
     void send(String name);
+}
+
+class FeeCalculator {
+    int baseFee() {
+        throw new IllegalStateException("hits live pricing table");
+    }
+
+    int totalWithTax(int tax) {
+        return baseFee() + tax;
+    }
 }
 ```
 
@@ -130,10 +159,10 @@ Dono dependencies ko `pom.xml` mein `<scope>test</scope>` mein rakhein:
 **Expected output**
 
 ```output
-Tests run: 2, Failures: 0
+Tests run: 4, Failures: 0
 ```
 
-`FeeMathTest` 2 `@Test` methods chalaata hai aur tab pass hota hai jab `2 + 2 == 4` aur `fee(0)` `IllegalArgumentException` throw kare.
+Test suite chalane par upar dikhaye gaye chaaron `@Test` methods (`FeeMathTest` mein 2 aur `MailTest` mein 2) zero failures ke saath pass hote hain.
 
 ### Khud try karo
 
@@ -147,19 +176,17 @@ Tests run: 2, Failures: 0
 
 - `assertEquals(expected, actual)` mein `expected` aur `actual` ko palat dena, jisse failure messages ulte print hote hain.
 - Test class par `@ExtendWith(MockitoExtension.class)` lagana bhool jaana, jisse `@Mock` fields `null` reh kar `NullPointerException` deti hain.
-- `assertThrows` ke andar `() -> fee(0)` lambda ke bajay seedha `fee(0)` call kar dena.
-- `void` method par `verify(...)` ke bajay `when(...)` lagane ki koshish karna.
+- `assertThrows` mein `() -> fee(0)` lambda ke bajay seedha `fee(0)` pass karna, jo type mismatch ke kaaran compile hi nahi hota kyunki `assertThrows` ko `Executable` chahiye.
+- `Mockito.spy` par `doReturn(...).when(spy).method()` ke bajay `when(spy.method()).thenReturn(...)` likhna, jisse stubbing se pehle asli method chal jaati hai.
 - Mock se aane wale `0` ya `null` ko code ka bug samajh lena, jabki aap sirf `when(...).thenReturn(...)` lagana bhool gaye the.
 
 ## Summary
 
-- `@Test` JUnit 5 test methods mark karta hai; `assertEquals(expected, actual)` expected ko pehle rakh kar values check karta hai.
-- `assertThrows(IllegalArgumentException.class, () -> fee(0))` verify karta hai ki lambda expected exception throw kare.
-- `@ExtendWith(MockitoExtension.class)` har test se pehle `@Mock` fields initialize karta hai.
-- `when(mailer.fee()).thenReturn(40)` return values stub karta hai, jabki `verify(mailer).send("Meera")` `void` side effects check karta hai.
-- `junit-jupiter` (`5.11.4`) aur `mockito-junit-jupiter` (`5.14.2`) dono `<scope>test</scope>` mein rehte hain.
-
-Aage `Profiling` CPU aur memory bottlenecks diagnose karne ke liye `jps`, `jcmd`, JFR, aur `asprof` flame graphs cover karta hai.
+- `@Test` methods ko **AAA (Arrange–Act–Assert)** mein likhein aur `assertEquals(expected, actual)` mein expected value pehle rakhein.
+- `assertThrows(IllegalArgumentException.class, () -> fee(0))` ko `Executable` lambda chahiye; seedha `fee(0)` likhna compile-time type error deta hai.
+- `@ExtendWith(MockitoExtension.class)` `@Mock` fields initialize karta hai aur **strict stubs** enforce karta hai (unused stubs par `UnnecessaryStubbingException`).
+- `when(...).thenReturn(...)` return values stub karta hai, jabki `verify(mailer).send("Meera")` side-effect calls check karta hai.
+- `Mockito.spy` partial mocking ke liye asli object wrap karta hai—asli method chalne se bachane ke liye `doReturn(...).when(spy)` use karein.
 
 ## Practice
 
@@ -184,15 +211,15 @@ assertEquals aur assertThrows mein kya farak hai?
 :::
 
 :::qa
-MockitoExtension ke bina @Mock field null kyun rehta hai?
+MockitoExtension ke bina @Mock field null kyun rehta hai, aur strict stubs kya hain?
 ---
-`@Mock` sirf field ko mark karta hai. `@ExtendWith(MockitoExtension.class)` (ya `MockitoAnnotations.openMocks`) har test chalne se pehle mock ko instantiate aur inject karta hai.
+`@Mock` sirf field ko mark karta hai; `@ExtendWith(MockitoExtension.class)` har test se pehle mocks inject karta hai aur default mein strict stubbing chalu rakhta hai, jo unused stubs par `UnnecessaryStubbingException` throw karke test fail kar deta hai.
 :::
 
 :::qa
-Mockito mein when() vs verify() kab use karte hain?
+Mockito.spy @Mock se kaise alag hai, aur spy ke saath doReturn().when(spy) kyun behtar hai?
 ---
-Non-void methods (`fee()`) par return values stub karne ke liye `when(...).thenReturn(...)` use karein, aur `void` ya side-effecting method (`send("Meera")`) expected arguments ke saath call hua ya nahi yeh check karne ke liye `verify(...)` use karein.
+`@Mock` har method fake karta hai, jabki `Mockito.spy` asli object ko wrap karta hai taaki unstubbed methods asli code chalayein. `doReturn(val).when(spy).method()` isliye safer hai kyunki `when(spy.method())` stub karne se pehle asli method call kar deta hai.
 :::
 
 :::qa
@@ -200,3 +227,9 @@ Mockito mock par unstubbed method call karne se kya hota hai?
 ---
 Mockito type ki default value return karta hai (`int` ke liye `0`, `boolean` ke liye `false`, objects ke liye `null`). Agar test mein achanak `0` dikhe, to check karein ki aap `when(...).thenReturn(...)` stub lagana to nahi bhool gaye.
 :::
+
+### Interview me ye bolo:
+
+- "Unit tests ko AAA (*Arrange, Act, Assert*) mein likhte hain—JUnit 5 assertions check karta hai aur Mockito DB/API dependencies ko mock karta hai."
+- "`assertThrows` mein `() ->` lambda dena zaroori hai kyunki direct method call dene par `Executable` type mismatch se code compile hi nahi hota."
+- "`MockitoExtension` strict stubs enforce karke unused stubs pakadta hai, aur partial mock `spy` par real call rokne ke liye `doReturn(...).when(spy)` lagate hain."

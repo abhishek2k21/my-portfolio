@@ -166,8 +166,6 @@ public class SeatGrid {
 - `java.util.Arrays` (`toString`, `sort`, `binarySearch`, `copyOf`, `equals`) se arrays inspect, sort, copy, aur compare karo.
 - Arrays in-place grow nahi ho sakte; zyada space ke liye naya array (`Arrays.copyOf`) banao.
 
-Aage aap **`String`** objects seekhoge—text kaise store, pool, aur safely compare hota hai.
-
 ## Practice
 
 1. Aap `String[] seats = new String[3];` declare karke `seats[0]` print karte ho. Kya print hoga, aur kyun?
@@ -201,3 +199,9 @@ Naye allocate kiye gaye array mein default values kya hoti hain?
 ---
 Numeric arrays (`int[]`, `double[]`) `0` / `0.0`, `boolean[]` `false`, aur object arrays (`String[]`) `null` se initialize hote hain.
 :::
+
+### Interview me ye bolo:
+
+- "Java array fixed size ka object hota hai jiske valid indexes `0` se `array.length - 1` tak hote hain."
+- "`new` se array banane par har slot mein type ki default value (`0`, `false`, ya `null`) apne aap bhar jaati hai."
+- "Array print karne ke liye `Arrays.toString` aur values compare karne ke liye `Arrays.equals` use karte hain kyunki `==` sirf reference check karta hai."

@@ -147,8 +147,6 @@ Aap `Student(String studentName, int studentMarks)` add karte ho aur phir `new S
 - Alag parameter lists ke saath constructors overload ho sakte hain, jinhein compiler `new` ke arguments se chunta hai.
 - `this` seekhne tak parameter names ko field names se alag rakho taaki shadowing na ho.
 
-Aage aap **`this`** seekhoge, jo current object ko refer karta hai aur `this(...)` se ek constructor ko doosre se chain karne deta hai.
-
 ## Practice
 
 1. Ek class mein `Student(String studentName)` (`year = 1`) aur `Student(String studentName, int studentYear)` hain. `new Student("Meera")` `year` ko kya set karega?
@@ -182,3 +180,9 @@ Bina this ke constructor mein name = name kyun nahi likhna chahiye?
 ---
 Agar parameter aur field dono ka naam `name` ho, to `name = name;` parameter ko khud par assign kar deta hai aur object ki field `null` reh jaati hai. `this.name = name;` ya `studentName` jaise alag naam use karo.
 :::
+
+### Interview me ye bolo:
+
+- "Constructor ka naam class ke exact barabar hota hai aur uska koi return type nahi hota—`void` likhte hi woh normal method ban jaata hai."
+- "Compiler default no-arg constructor tabhi deta hai jab class mein aapne ek bhi constructor khud na likha ho."
+- "Constructor overloading se hum object banate waqt hi required fields ya clean default values set kar sakte hain."

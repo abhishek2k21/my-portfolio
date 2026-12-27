@@ -47,7 +47,7 @@ Never gamble with `==` for text—always compare characters with `equals()` or `
 
 A few everyday methods trip people up when they assume they work like arrays or booleans:
 - `isEmpty()` returns `true` only when `length() == 0`, whereas `isBlank()` (Java 11+) also returns `true` for whitespace-only strings like `"  "`.
-- `trim()` and `strip()` both return a new `String` with leading and trailing whitespace removed (`strip()` also handles all Unicode whitespace).
+- `trim()` and `strip()` both return a new `String` with leading and trailing whitespace removed (`strip()` handles more Unicode whitespace than `trim()`, though non-breaking space `U+00A0` survives).
 - `substring(start, end)` includes `start` and stops right before `end` (`end` is exclusive).
 - `compareTo()` returns an `int` (`0` if equal, negative if smaller alphabetically, positive if larger)—never treat it as a `boolean`.
 
@@ -189,8 +189,6 @@ Suppose you write `String id = "  UPI  ".trim().toLowerCase();`. What is `id`, a
 - `length()` is a method, `substring(start, end)` excludes `end`, and `isBlank()` catches whitespace-only text that `isEmpty()` misses.
 - Avoid `+` on `String` inside loops because of repeated object copying; reach for `StringBuilder` instead.
 
-Next, we will look at **`StringBuilder`**, which lets you build and edit text inside a single mutable buffer without creating garbage copies in loops.
-
 ## Practice
 
 1. Given `String a = new String("upi");` and `String b = "upi";`, what do `a == b` and `a.equals(b)` print?
@@ -224,3 +222,9 @@ Why is concatenating with + inside a loop bad for performance?
 ---
 Because `String` is immutable, `s = s + item` inside a loop allocates a new `String` and copies every previous character on every pass, turning an O(n) loop into O(n²) work. Using `StringBuilder` updates one mutable buffer in place.
 :::
+
+### Interview me ye bolo:
+
+- "`String` is immutable in Java; transformation methods return a new `String` (or `this` when no change is needed) without altering the original."
+- "String literals are shared in the String Pool, so always compare text content with `.equals()` rather than `==`."
+- "Immutability makes `String` inherently thread-safe, safe for `HashMap` keys, and able to cache its `hashCode`."

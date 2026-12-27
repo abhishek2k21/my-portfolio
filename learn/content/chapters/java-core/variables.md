@@ -155,8 +155,6 @@ Aap likhte ho `int marks = 86.5;`. `javac` kya karega, aur ise kaise fix karoge?
 - Narrowing casts jaise `(int) 86.9` zero ki taraf truncate karte hain; `final` reassignment rokta hai.
 - Primitives seedha value store karte hain aur `null` nahi ho sakte; `String` ek object reference type hai.
 
-Aage aap **operators** se variables par totals, remainders, aur boolean checks compute karoge.
-
 ## Practice
 
 1. Kisi ne `long id = 3000000000;` bina `L` ke likha. Yeh compile kyun nahi hota, aur fix kya hai?
@@ -190,3 +188,9 @@ Widening aur narrowing casts mein kya farak hai?
 ---
 Widening (jaise `int` se `double`) bina data loss ke automatic hoti hai. Narrowing (jaise `(int) 86.9`) ke liye explicit cast chahiye aur yeh fractional part ko zero ki taraf truncate kar deti hai.
 :::
+
+### Interview me ye bolo:
+
+- "Java mein 8 primitive types seedha value store karte hain, jabki reference variables heap par bane objects ko point karte hain."
+- "Chhote type se bade type mein widening automatic hoti hai, par `long` se `double` mein 53-bit mantissa ki wajah se precision loss ho sakta hai."
+- "Local variables ko default value nahi milti; bina initialize kiye padhne par compiler error deta hai."

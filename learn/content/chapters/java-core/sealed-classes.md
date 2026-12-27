@@ -15,19 +15,19 @@ Ek normal Java interface ko koi bhi class kahin se bhi implement kar sakti hai. 
 
 **`sealed`** class ya interface `permits` clause ke zariye un exact subtypes ki list batata hai jo usse extend ya implement kar sakte hain.
 
-Har permitted subtype ko teen mein se ek modifier lena hi padta hai: `final` (aage koi subclass nahi, jo `record` ko apne aap milta hai), `sealed` (closed list aage badhana), ya `non-sealed` (us branch ko wapas khol dena). Kyunki hierarchy compile time par band aur poori tarah known hoti hai, sealed type par pattern-matching `switch` expressions (`case Student s -> s.name()`) ko **`default` branch nahi chahiye**, aur yeh bina manual cast ke type check karke variable bind kar dete hain.
+Har permitted subtype ko teen mein se ek modifier lena hi padta hai: `final` (aage koi subclass nahi, jo `record` aur bina anonymous constant body wale `enum` ko apne aap milta hai), `sealed` (closed list aage badhana), ya `non-sealed` (us branch ko wapas khol dena). Kyunki hierarchy compile time par band aur poori tarah known hoti hai, sealed type par pattern-matching `switch` expressions (`case Student s -> s.name()`, final in **Java 21**) ko **`default` branch nahi chahiye**, aur yeh bina manual cast ke type check karke variable bind kar dete hain.
 
 ## How it works
 
 ### `permits` ke saath hierarchy lock karna
 
-```text
+```java
 sealed interface Pass permits Student, Staff {}
 record Student(String name) implements Pass {} // implicitly final
 record Staff(String desk) implements Pass {}   // implicitly final
 ```
 
-Agar koi teesri class `Guest` `implements Pass` likhne ki koshish kare, to `javac` turant mana kar dega kyunki `Guest` `permits` list mein nahi hai. Ab ek point socho: permitted classes par `final`, `sealed`, ya `non-sealed` lagana zaroori kyun hai? Kyunki agar aisa na hota, to koi bhi permitted class ko extend karke peeche ke darwaze se ek naya unpermitted subtype ghusa deta! Records pehle se hi `final` hote hain, isliye unpar yeh rule apne aap poora ho jaata hai.
+Agar koi teesri class `Guest` `implements Pass` likhne ki koshish kare, to `javac` turant mana kar dega kyunki `Guest` `permits` list mein nahi hai. Ab ek point socho: permitted classes par `final`, `sealed`, ya `non-sealed` lagana zaroori kyun hai? Kyunki agar aisa na hota, to koi bhi permitted class ko extend karke peeche ke darwaze se ek naya unpermitted subtype ghusa deta! Records (aur simple `enum`s) pehle se hi `final` hote hain, isliye unpar yeh rule apne aap poora ho jaata hai. Note: `sealed` classes **Java 17** mein final hui thi, aur exhaustive pattern `switch` **Java 21** mein final hua hai—aur compile error tabhi aata hai jab `switch` mein `default` na ho.
 
 ### Compiler exhaustive pattern switches kaise check karta hai
 
@@ -126,8 +126,6 @@ record Staff(String desk) implements Pass {}
 - Pattern arms (`case Student s -> ...`) type test karte hain, variable bind karte hain, aur fall-through rokte hain.
 - Naya permitted subtype jodne par har switch mein compile error aata hai jab tak handle na kiya jaaye.
 
-Aage aap records, file storage, aur thread-safe counters ko milakar ek complete backend service bana sakte hain.
-
 ## Practice
 
 1. `label` `new Student("Meera")` aur `new Staff("gate")` par switch karta hai. Kya print hoga, aur `default` branch ki zaroorat kyun nahi hai?
@@ -167,3 +165,9 @@ case Student student -> ... kya karta hai?
 ---
 Yeh tab match karta hai jab runtime object `Student` ho aur us arm ke scope mein typed variable `student` bind karta hai, jisse manual casts aur fall-through khatam ho jaate hain.
 :::
+
+### Interview me ye bolo:
+
+- "`sealed` class ya interface (Java 17) `permits` ke zariye fix karta hai ki kaun-se subtypes use inherit kar sakte hain, aur har subtype `final`, `sealed`, ya `non-sealed` hota hai."
+- "`sealed` types par bina `default` wala exhaustive pattern `switch` Java 21 mein final hua hai."
+- "Naya subtype add karte hi bina `default` wale switches compile error de dete hain taaki koi case handle hona chhoot na jaaye."

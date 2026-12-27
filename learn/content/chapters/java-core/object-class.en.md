@@ -159,8 +159,6 @@ L18. println calls toString. It does not print the fields by itself. When toStri
 - Whenever `a.equals(b)` is `true`, `a.hashCode()` and `b.hashCode()` must return the same `int` using the same fields.
 - Keep `==` strictly for checking whether two references point to the exact same object in memory.
 
-Next, a card can sort itself. That is `compareTo`. Another order, such as by marks, is a `Comparator` that does not change the class.
-
 ## Practice
 
 1. Two `new Card("L18")` values are `a` and `b`. When `equals` uses the id, what do `a == b` and `a.equals(b)` print?
@@ -206,3 +204,9 @@ Why is the default toString wrong in a test?
 ---
 It contains an identity hash that changes every run, so the expected output cannot be a fixed string. Write toString so it returns the fields you care about, such as the id and the name. println and a direct toString call then print the same stable line. Leave the default for objects you never print.
 :::
+
+### Interview me ye bolo:
+
+- "Every Java class implicitly extends `Object`, whose default `equals()` checks reference identity (`==`) and default `toString()` prints `ClassName@hexHash`."
+- "The `equals` / `hashCode` contract requires equal objects (`a.equals(b)`) to return the exact same `hashCode()`, though unequal objects may still collide."
+- "Always annotate `toString()`, `equals(Object)`, and `hashCode()` with `@Override` so accidental overloading like `equals(Card)` fails at compile time."

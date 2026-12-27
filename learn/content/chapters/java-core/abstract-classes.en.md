@@ -33,7 +33,7 @@ Even though you never call `new Ticket(...)` directly, an `abstract` class can s
 
 Better yet, a concrete method on the parent can call an `abstract` method—a classic pattern called a **template method**:
 
-```text
+```java
 abstract class Ticket {
     String name;
     Ticket(String name) { this.name = name; }
@@ -51,7 +51,7 @@ When `bus.line()` runs, execution enters `Ticket.line()`, reads `this.name`, and
 | Syntax | `abstract class Ticket`, `abstract int fare();` | `class BusTicket extends Ticket` |
 | Common pitfall | Returning dummy `0` instead of `abstract` | Forgetting to implement an inherited `abstract` method |
 
-Put shared fields, constructors, and the common skeleton (`line()`) in the `abstract` parent, and mark only the varying step (`fare()`) `abstract`.
+Put shared fields, constructors, and the common skeleton (`line()`) in the `abstract` parent, and mark only the varying step (`fare()`) `abstract`. (Access modifiers like `protected`/`private` are covered in detail in ch26—just recognize the names for now.)
 
 ## Example
 
@@ -173,8 +173,6 @@ The compiler rejects `WalkTicket` because a concrete subclass must implement eve
 - `abstract` classes can still have constructors invoked via `super(...)` to initialize shared fields.
 - A class with zero `abstract` methods can still be marked `abstract` purely to prevent direct instantiation.
 
-Next, `Interfaces` separates method contracts from class inheritance altogether—allowing a class to implement multiple interfaces.
-
 ## Practice
 
 1. Given `Ticket bus = new BusTicket("Meera");` and `Ticket metro = new MetroTicket("Rahul");`, what does each `line()` print, and why isn't `fare` hardcoded in `line()`?
@@ -214,3 +212,9 @@ What happens if a subclass doesn't implement all inherited `abstract` methods?
 ---
 The subclass itself must also be declared `abstract` (and cannot be instantiated with `new`), or the compiler will reject it.
 :::
+
+### Interview me ye bolo:
+
+- "An abstract class cannot be instantiated directly with `new`; it shares common fields and constructors while forcing subclasses to implement `abstract` methods."
+- "Constructors in an abstract class are not inherited, though concrete subclasses invoke them through `super(...)` to initialize shared state."
+- "Choose an abstract class when closely related subclasses need shared non-static state or protected template steps."

@@ -26,7 +26,7 @@ Java 11 (the September 2018 LTS release) added three practical `String` methods:
 
 `isEmpty()` only asks one question: `length() == 0`. So `"  ".isEmpty()` returns `false` because two spaces still have length `2`. `isBlank()`, on the other hand, scans the characters and stops at the first non-whitespace character—so `"  ".isBlank()` is `true`, while `"hi".isBlank()` is `false`:
 
-```text
+```java
 "  ".isEmpty();   // false (length is 2)
 "  ".isBlank();   // true  (all whitespace)
 "a\n".lines().count(); // 1 (trailing newline does not add an empty line)
@@ -102,11 +102,9 @@ What does `"hi".isBlank()` return, and why is `"a\n".lines().count()` equal to `
 
 - `isBlank()` returns `true` for empty or whitespace-only strings; `isEmpty()` checks only `length() == 0`.
 - On `"  "`, `isBlank()` is `true` while `isEmpty()` is `false`.
-- `strip()` removes all Unicode whitespace (`Character.isWhitespace`), whereas `trim()` only strips `<= U+0020`.
+- `strip()` uses `Character.isWhitespace` (removing more Unicode spaces than `trim()`'s `<= U+0020`, though non-breaking space `U+00A0` is intentionally kept).
 - `lines()` returns a `Stream<String>` split on `\n`, `\r`, and `\r\n`, without adding an extra line for a trailing newline.
 - `isBlank`, `strip`, and `lines` were introduced in Java 11 (September 2018 LTS).
-
-Next, pattern-matching `instanceof` (`instanceof String name`) lets you test a type and bind its variable in one step.
 
 ## Practice
 
@@ -133,7 +131,7 @@ What is the difference between isBlank and isEmpty?
 :::qa
 When does strip differ from trim?
 ---
-`strip()` uses `Character.isWhitespace` and removes all Unicode whitespace (such as em space `U+2003`), whereas `trim()` only removes characters with code point `U+0020` or below.
+`strip()` uses `Character.isWhitespace` (removing Unicode spaces such as em space `U+2003`, though non-breaking space `U+00A0` survives), whereas `trim()` only removes characters with code point `U+0020` or below.
 :::
 
 :::qa
@@ -147,3 +145,9 @@ What does lines() return?
 ---
 It returns a `Stream<String>` of lines split on `\n`, `\r`, and `\r\n` with line terminators stripped, ready for `filter`, `map`, or `count`.
 :::
+
+### Interview me ye bolo:
+
+- "`isEmpty()` checks `length() == 0`, whereas Java 11's `isBlank()` also treats whitespace-only strings as blank."
+- "`strip()` uses `Character.isWhitespace()` (handling more Unicode spaces than ASCII `trim()`, though non-breaking space `U+00A0` is intentionally preserved)."
+- "Java 11 also added `String.repeat(n)`, `String.lines()`, `Files.readString` / `writeString`, and the standard `java.net.http.HttpClient`."

@@ -107,10 +107,10 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 27 of 68</p>
       <p class="lede">Exceptions throw, try/catch, finally, aur try-with-resources se failures cleanly signal karti hain. Checked exceptions declare karni padti hain; unchecked nahi.</p>
       <ul class="meta">
-        <li>5 min read</li>
+        <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=exceptions">exceptions</a> <a class="tag" href="../../../search/?tag=try">try</a> <a class="tag" href="../../../search/?tag=checked">checked</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-call-stack-par-checked-vs-unchecked-exceptions">Call stack par checked vs. unchecked exceptions</a></li><li><a href="#hi-finally-aur-try-with-resources-kyun-zaroori-hain"><code>finally</code> aur try-with-resources kyun zaroori hain</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-call-stack-par-checked-vs-unchecked-exceptions">Call stack par checked vs. unchecked exceptions</a></li><li><a href="#hi-finally-aur-try-with-resources-kyun-zaroori-hain"><code>finally</code> aur try-with-resources kyun zaroori hain</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Maan lo aapka ek payment helper galat fee aane par <code>-1</code> return karta hai. Ab har caller ko yaad rakhna padega ki <code>-1</code> ka matlab error hai—aur jis din kisi ne <code>if (fee == -1)</code> check miss kiya, <code>-1</code> seedha bill ke total mein jud jayega. Upar se yeh bhi nahi pata chalta ki fail <em>kyun</em> hua.</p>
 <p>Named exception throw karne se galat path turant ruk jaata hai aur call stack tab tak unwind hota hai jab tak koi handler use pakad na le. Ek baar aap checked vs. unchecked exceptions aur <code>finally</code> / try-with-resources ka cleanup flow samajh lo, to error handling bilkul natural lagti hai.</p>
@@ -124,9 +124,9 @@
 <h3 id="hi-finally-aur-try-with-resources-kyun-zaroori-hain"><a href="#hi-finally-aur-try-with-resources-kyun-zaroori-hain"><code>finally</code> aur try-with-resources kyun zaroori hain</a></h3>
 <p>Socho aapne <code>try</code> mein ek file ya gate open kiya, aur agli hi line par exception aa gaya. Agar <code>gate.close()</code> neeche likha tha, to woh skip ho jayega aur resource leak hoga. <code>finally</code> block success aur failure dono par chalta hai—bas <code>finally</code> ke andar kabhi <code>return</code> mat likhna, kyunki wahan ka <code>return</code> <code>try</code> aur <code>catch</code> ki return value ya exception ko chupchap daba deta hai.</p>
 <p><code>AutoCloseable</code> resources ke liye <strong>try-with-resources</strong> aur bhi saaf hai:</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>try (Gate gate = new Gate()) {
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">try</span> (Gate gate = <span class="tok-k">new</span> Gate()) {
     System.out.println(gate.pass());
-} // gate.close() automatically chalta hai, chahe pass() throw kare</code></pre></figure>
+} <span class="tok-c">// gate.close() automatically chalta hai, chahe pass() throw kare</span></code></pre></figure>
 <p>Yahan alag se <code>finally</code> likhne ki zaroorat hi nahi—<code>try</code> block se bahar nikalte hi Java khud <code>close()</code> chala deta hai.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
 <p>Pehle, <code>pay(-5)</code> checked <code>BadFee</code> exception throw karta hai, jise <code>catch</code> handle karta hai aur phir <code>finally</code> chalta hai.</p>
@@ -186,6 +186,24 @@ done</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>past end</code></pre></figure>
 <ul><li>Callers <code>RuntimeException</code>s catch <em>kar sakte hain</em>, par root bug fix karna chahiye (2-slot shelf par index <code>2</code> pass na karna).</li></ul>
+<p><code>Throwable</code> hierarchy mein <strong><code>Error</code></strong> (jaise <code>OutOfMemoryError</code> ya <code>StackOverflowError</code>) unrecoverable JVM failures hain jinhe normal code mein catch nahi karte, jabki <strong><code>Exception</code></strong> checked exceptions aur unchecked <code>RuntimeException</code>s mein batta hai. Jab do exceptions ka recovery logic same ho, to <strong>multi-catch</strong> (<code>catch (IllegalArgumentException | IllegalStateException e)</code>) clean option hai:</p>
+<figure class="code"><figcaption><span>MultiCatchDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MultiCatchDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Multi-catch handles unrelated exceptions with one handler</span>
+        <span class="tok-k">try</span> {
+            validate(-<span class="tok-n">1</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException | IllegalStateException e) {
+            System.out.println(<span class="tok-s">&quot;Handled: &quot;</span> + e.getMessage());
+        }
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">void</span> validate(<span class="tok-k">int</span> count) {
+        <span class="tok-k">if</span> (count &lt; <span class="tok-n">0</span>) <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;negative count&quot;</span>);
+        <span class="tok-k">if</span> (count == <span class="tok-n">0</span>) <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalStateException(<span class="tok-s">&quot;empty batch&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Handled: negative count</code></pre></figure>
 <p>Aakhiri example mein try-with-resources <code>try</code> block exit hote hi <code>gate.close()</code> automatically call karta hai.</p>
 <figure class="code"><figcaption><span>CloseGate.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CloseGate {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -216,8 +234,8 @@ closed</code></pre></figure>
 <ul><li>Khali <code>catch (Exception e) {}</code> block likh dena, jo error ko chupchap daba deta hai aur program ko galat state mein aage chalne deta hai.</li><li>Exception ki jagah <code>-1</code> jaise magic numbers return karna, jisse caller check bhool kar <code>-1</code> ko total mein jod sakta hai.</li><li><code>finally</code> ke andar <code>return</code> likhna, jo <code>try</code> aur <code>catch</code> ki return value ya exception ko silently override kar deta hai.</li><li>Specific types ke bajay har jagah <code>Exception</code> catch karna ya <code>throws Exception</code> likh dena, jisse asal error context kho jaata hai.</li><li><code>try</code> block ke andar manually <code>close()</code> call karna; agar <code>close()</code> se pehle exception aaya to resource khula reh jayega, isliye try-with-resources use karo.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><code>throw</code> magic return code ke bajay exception object ke saath method se turant bahar nikalta hai.</li><li><strong>Checked exceptions</strong> (<code>extends Exception</code>) ke liye <code>throws</code> aur caller handling zaroori hai; <strong>unchecked</strong> (<code>extends RuntimeException</code>) ke liye nahi.</li><li><code>finally</code> <code>try</code>/<code>catch</code> ke baad hamesha chalta hai; <code>finally</code> se kabhi <code>return</code> mat karo.</li><li><strong>Try-with-resources</strong> <code>try</code> block khatam hone par <code>AutoCloseable</code> resources ko automatically close karta hai.</li><li>Khali <code>catch</code> blocks kabhi mat likho—log karo, handle karo, ya rethrow karo.</li></ul>
-<p>Aage <code>File I/O</code> try-with-resources ko real files read aur write karne par lagayega, jahan checked <code>IOException</code>s handle karne padte hain.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+
+<p class="next-pointer">Agla chapter: <a href="../wrapper-classes/"><strong>Wrapper classes</strong></a> — Integer primitive int ko object mein wrap karta hai. Autoboxing conversion chhupati hai, aur Integer.valueOf -128 se 127 tak cache karta hai—isliye equals use karo.</p><h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li><code>FeeCheck</code> ke <code>try / catch / finally</code> mein <code>pay(-5)</code> <code>BadFee(&quot;negative&quot;)</code> throw karta hai. Kaun si do lines print hongi?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>negative</code> aur phir <code>done</code>. <code>catch (BadFee e)</code> <code>e.getMessage()</code> print karta hai aur <code>finally</code> <code>done</code> print karta hai.</p></div></details>
 <ol start="2"><li><code>at(2)</code> <code>BadSlot</code> throw karta hai jo <code>RuntimeException</code> extend karta hai. <code>at</code> <code>throws</code> kyun chhod sakta hai, aur <code>SlotCheck</code> kya print karta hai?</li></ol>
@@ -226,7 +244,9 @@ closed</code></pre></figure>
 <details class="note qa" id="hi-q1"><summary>Checked aur unchecked exceptions mein kya farak hai?</summary><div class="qa__a prose"><p>Checked exceptions (<code>extends Exception</code>, <code>RuntimeException</code> chhod kar) compiler enforce karta hai—methods ko <code>throws</code> declare karna aur callers ko catch/propagate karna padta hai. Unchecked exceptions (<code>extends RuntimeException</code>) par compiler enforcement nahi hoti aur yeh aksar programming bugs dikhati hain.</p></div></details>
 <details class="note qa" id="hi-q2"><summary><code>finally</code> kab chalta hai, aur usmein <code>return</code> kyun nahi likhna chahiye?</summary><div class="qa__a prose"><p><code>finally</code> <code>try</code> (aur agar trigger hua to <code>catch</code>) ke baad hamesha chalta hai, chahe exception aaye ya na aaye. <code>finally</code> mein <code>return</code> likhne se exceptions silently swallow ho jaati hain aur <code>try</code>/<code>catch</code> ki return values overwrite ho jaati hain.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Try-with-resources kaise kaam karta hai?</summary><div class="qa__a prose"><p><code>try (...)</code> ke andar declared koi bhi <code>AutoCloseable</code> resource <code>try</code> block exit hote hi apna <code>close()</code> method automatically chalata hai, chahe exception aaye.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Khali <code>catch</code> block khatarnak kyun hota hai?</summary><div class="qa__a prose"><p>Yeh error ko silently discard kar deta hai aur program ko invalid state mein chalne deta hai, jisse production bugs debug karna mushkil ho jaata hai.</p></div></details></div>
+<details class="note qa" id="hi-q4"><summary>Khali <code>catch</code> block khatarnak kyun hota hai?</summary><div class="qa__a prose"><p>Yeh error ko silently discard kar deta hai aur program ko invalid state mein chalne deta hai, jisse production bugs debug karna mushkil ho jaata hai.</p></div></details>
+<h3 id="hi-interview-me-ye-bolo"><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></h3>
+<ul><li>&quot;<code>Throwable</code> ke do branches hain—<code>Error</code> aur <code>Exception</code>; <code>RuntimeException</code> aur <code>Error</code> ko chhod kar baaki <code>Throwable</code> checked hote hain.&quot;</li><li>&quot;Files aur connections ke liye <code>try-with-resources</code> best hai kyunki block khatam hote hi <code>close()</code> apne aap safe tareeke se call hota hai.&quot;</li><li>&quot;<code>finally</code> normal aur exception dono paths par chalta hai, siwaye <code>System.exit(...)</code> ya JVM crash ke.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../packages-and-access/"><span>Pichla</span><strong>Packages aur access</strong></a><a class="pager__next" href="../wrapper-classes/"><span>Agla</span><strong>Wrapper classes</strong></a></nav>
     </div>
@@ -237,7 +257,7 @@ closed</code></pre></figure>
         <li>5 min read</li>
         <li><a class="tag" href="../../../search/?tag=exceptions">exceptions</a> <a class="tag" href="../../../search/?tag=try">try</a> <a class="tag" href="../../../search/?tag=checked">checked</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-checked-vs-unchecked-exceptions-on-the-call-stack">Checked vs. unchecked exceptions on the call stack</a></li><li><a href="#en-why-finally-and-try-with-resources-matter">Why <code>finally</code> and try-with-resources matter</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-checked-vs-unchecked-exceptions-on-the-call-stack">Checked vs. unchecked exceptions on the call stack</a></li><li><a href="#en-why-finally-and-try-with-resources-matter">Why <code>finally</code> and try-with-resources matter</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>Suppose a payment helper returns <code>-1</code> whenever someone passes a negative fee. Every caller now has to remember that <code>-1</code> means &quot;invalid&quot;—and the day someone forgets that <code>if (fee == -1)</code> check, <code>-1</code> gets added straight into the invoice total. Worse, you have no idea <em>why</em> it failed.</p>
 <p>Throwing a named exception aborts the broken path immediately and unwinds the call stack until a handler catches it. Once you see how Java splits exceptions into checked vs. unchecked and how <code>finally</code> and try-with-resources guarantee cleanup even when a method blows up mid-way, error handling stops feeling like boilerplate.</p>
@@ -251,9 +271,9 @@ closed</code></pre></figure>
 <h3 id="en-why-finally-and-try-with-resources-matter"><a href="#en-why-finally-and-try-with-resources-matter">Why <code>finally</code> and try-with-resources matter</a></h3>
 <p>Suppose you open a file or database gate inside <code>try</code>, and the next line throws an exception. Any manual <code>gate.close()</code> sitting after the failing line is skipped, leaking that resource. Putting cleanup in <code>finally</code> guarantees it runs on both the normal path and the exception path—just never put a <code>return</code> inside <code>finally</code>, because a <code>return</code> there silently swallows any exception or return value from <code>try</code> and <code>catch</code>.</p>
 <p>For <code>AutoCloseable</code> resources, <strong>try-with-resources</strong> is even cleaner:</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>try (Gate gate = new Gate()) {
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">try</span> (Gate gate = <span class="tok-k">new</span> Gate()) {
     System.out.println(gate.pass());
-} // gate.close() runs automatically, even if pass() throws</code></pre></figure>
+} <span class="tok-c">// gate.close() runs automatically, even if pass() throws</span></code></pre></figure>
 <p>Notice there is no manual <code>finally</code> block needed here—Java generates the close call for you when execution leaves <code>try</code>.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
 <p>First, <code>pay(-5)</code> throws a checked <code>BadFee</code> exception, handled by <code>catch</code>, followed by <code>finally</code>.</p>
@@ -313,6 +333,24 @@ done</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>past end</code></pre></figure>
 <ul><li>Callers <em>may</em> catch <code>RuntimeException</code>s, but should fix the root bug (passing index <code>2</code> to a 2-slot shelf).</li></ul>
+<p>In the <code>Throwable</code> hierarchy, <strong><code>Error</code></strong> (like <code>OutOfMemoryError</code> or <code>StackOverflowError</code>) represents unrecoverable JVM failures you do not catch in normal code, while <strong><code>Exception</code></strong> splits into checked exceptions and unchecked <code>RuntimeException</code>s. When two exceptions share the exact same recovery logic, <strong>multi-catch</strong> (<code>catch (IllegalArgumentException | IllegalStateException e)</code>) handles both cleanly:</p>
+<figure class="code"><figcaption><span>MultiCatchDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MultiCatchDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Multi-catch handles unrelated exceptions with one handler</span>
+        <span class="tok-k">try</span> {
+            validate(-<span class="tok-n">1</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException | IllegalStateException e) {
+            System.out.println(<span class="tok-s">&quot;Handled: &quot;</span> + e.getMessage());
+        }
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">void</span> validate(<span class="tok-k">int</span> count) {
+        <span class="tok-k">if</span> (count &lt; <span class="tok-n">0</span>) <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;negative count&quot;</span>);
+        <span class="tok-k">if</span> (count == <span class="tok-n">0</span>) <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalStateException(<span class="tok-s">&quot;empty batch&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Handled: negative count</code></pre></figure>
 <p>Finally, try-with-resources automatically calls <code>gate.close()</code> when the <code>try</code> block exits.</p>
 <figure class="code"><figcaption><span>CloseGate.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CloseGate {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -343,8 +381,8 @@ closed</code></pre></figure>
 <ul><li>Writing an empty <code>catch (Exception e) {}</code> block that silently swallows the failure and lets corrupted state keep running.</li><li>Returning magic error codes like <code>-1</code> instead of throwing, which lets callers forget to check and add <code>-1</code> into totals.</li><li>Putting a <code>return</code> statement inside <code>finally</code>, which silently overrides the return value or exception from <code>try</code> and <code>catch</code>.</li><li>Catching or declaring broad <code>throws Exception</code> everywhere instead of specific exception types, which hides what can actually fail.</li><li>Calling <code>close()</code> manually at the end of a <code>try</code> block instead of using try-with-resources, so an earlier exception skips the close.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><code>throw</code> exits a method immediately with an exception object instead of a magic return code.</li><li><strong>Checked exceptions</strong> (<code>extends Exception</code>) require <code>throws</code> and caller handling; <strong>unchecked</strong> (<code>extends RuntimeException</code>) do not.</li><li><code>finally</code> runs after <code>try</code>/<code>catch</code> regardless of outcome; never <code>return</code> from <code>finally</code>.</li><li><strong>Try-with-resources</strong> automatically closes <code>AutoCloseable</code> resources when the <code>try</code> block finishes.</li><li>Never write empty <code>catch</code> blocks—log, handle, or rethrow.</li></ul>
-<p>Next, <code>File I/O</code> applies try-with-resources to reading and writing real files while handling checked <code>IOException</code>s.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+
+<p class="next-pointer">Next chapter: <a href="../wrapper-classes/"><strong>Wrapper Classes</strong></a> — Integer wraps a primitive int in an object. Autoboxing hides the conversion, and Integer.valueOf caches -128 through 127—so always compare with equals.</p><h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li><code>pay(-5)</code> throws <code>BadFee(&quot;negative&quot;)</code> inside <code>FeeCheck</code>'s <code>try / catch / finally</code>. What are the two lines printed?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>negative</code> followed by <code>done</code>. <code>catch (BadFee e)</code> prints <code>e.getMessage()</code> and <code>finally</code> prints <code>done</code>.</p></div></details>
 <ol start="2"><li><code>at(2)</code> throws <code>BadSlot</code>, which extends <code>RuntimeException</code>. Why can <code>at</code> omit <code>throws</code>, and what does <code>SlotCheck</code> print?</li></ol>
@@ -353,11 +391,13 @@ closed</code></pre></figure>
 <details class="note qa" id="en-q1"><summary>What is the difference between checked and unchecked exceptions?</summary><div class="qa__a prose"><p>Checked exceptions (<code>extends Exception</code>, excluding <code>RuntimeException</code>) are enforced by the compiler—methods must declare <code>throws</code> and callers must catch or propagate them. Unchecked exceptions (<code>extends RuntimeException</code>) have no compiler enforcement and typically represent programming bugs.</p></div></details>
 <details class="note qa" id="en-q2"><summary>When does <code>finally</code> run, and why shouldn't you <code>return</code> from it?</summary><div class="qa__a prose"><p><code>finally</code> always runs after <code>try</code> (and <code>catch</code>, if triggered), whether an exception occurred or not. Putting <code>return</code> in <code>finally</code> silently swallows exceptions and overwrites return values from <code>try</code> or <code>catch</code>.</p></div></details>
 <details class="note qa" id="en-q3"><summary>How does try-with-resources work?</summary><div class="qa__a prose"><p>Any resource implementing <code>AutoCloseable</code> declared inside <code>try (...)</code> has its <code>close()</code> method invoked automatically when the <code>try</code> block exits, even if an exception is thrown.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is an empty <code>catch</code> block dangerous?</summary><div class="qa__a prose"><p>It silently discards the error and lets execution continue in an invalid state, making production bugs nearly impossible to diagnose.</p></div></details></div>
+<details class="note qa" id="en-q4"><summary>Why is an empty <code>catch</code> block dangerous?</summary><div class="qa__a prose"><p>It silently discards the error and lets execution continue in an invalid state, making production bugs nearly impossible to diagnose.</p></div></details>
+<h3 id="en-interview-me-ye-bolo"><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></h3>
+<ul><li>&quot;<code>Throwable</code> splits into <code>Error</code> (unrecoverable JVM failures) and <code>Exception</code>, where checked exceptions exclude <code>RuntimeException</code> and <code>Error</code>.&quot;</li><li>&quot;Prefer <code>try-with-resources</code> for <code>AutoCloseable</code> handles so resources close deterministically and secondary close errors attach as suppressed exceptions.&quot;</li><li>&quot;<code>finally</code> runs on normal and exception exits, except when the JVM halts abruptly via <code>System.exit(...)</code>, a fatal crash, or an OS kill signal.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../packages-and-access/"><span>Previous</span><strong>Packages and Access</strong></a><a class="pager__next" href="../wrapper-classes/"><span>Next</span><strong>Wrapper Classes</strong></a></nav>
     </div>
-      <section class="quiz-box" data-chapter-quiz data-chapter-id="java-core/exceptions" aria-label="Chapter quick quiz"></section>
+      <section class="quiz-box" data-chapter-quiz data-chapter-id="java-core/exceptions" aria-label="Chapter quick quiz" hidden></section>
       <aside class="capture-box capture-box--compact" data-capture-box>
       <div class="capture-box__copy">
         <p class="kicker"><span class="lang-hi">Free Study Group & Cheat Sheets</span><span class="lang-en">Free Study Group & Cheat Sheets</span></p>

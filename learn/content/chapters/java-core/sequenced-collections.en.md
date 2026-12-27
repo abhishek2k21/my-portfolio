@@ -26,7 +26,7 @@ A **`SequencedCollection`** (introduced in **Java 21**) is any collection with a
 
 Instead of computing `size() - 1` every time you touch the end of a collection, you call `getFirst()` or `getLast()` directly:
 
-```text
+```java
 List<String> events = List.of("CREATED", "PAID", "SHIPPED");
 String first = events.getFirst(); // "CREATED"
 String last = events.getLast();   // "SHIPPED"
@@ -38,7 +38,7 @@ Under the hood, each collection uses its own fastest path. On an `ArrayList`, `g
 
 When you call `names.reversed()`, Java does **not** allocate a second list in heap memory. It returns a lightweight wrapper backed by `names` whose front and back are flipped:
 
-```text
+```java
 List<String> rev = names.reversed();
 String tail = rev.getFirst(); // reads names.getLast()
 ```
@@ -134,8 +134,6 @@ Which exception does `getFirst()` throw on an empty `ArrayList`, and which does 
 - On an empty collection, `getFirst()` throws `NoSuchElementException` instead of `IndexOutOfBoundsException`.
 - Each implementation uses its fastest path (e.g., direct tail access on `LinkedList`, O(1) index access on `ArrayList`).
 
-Next, `Maven and Gradle` covers how `pom.xml` and `build.gradle` manage dependencies and run tests.
-
 ## Practice
 
 1. What are the three lines printed by `NameEnds`, and does `reversed()` change the original list?
@@ -175,3 +173,9 @@ What happens when you call getFirst() on an empty list?
 ---
 It throws `NoSuchElementException` rather than returning `null`, matching `Deque.getFirst()` semantics.
 :::
+
+### Interview me ye bolo:
+
+- "Java 21 introduced `SequencedCollection`, `SequencedSet`, and `SequencedMap` to give ordered collections uniform `getFirst()`, `getLast()`, `addFirst()`, `addLast()`, and `reversed()` APIs."
+- "`.reversed()` returns a live reverse-ordered view backed by the original collection rather than copying elements."
+- "Plain `HashSet` and `HashMap` do not implement `SequencedSet` or `SequencedMap` because they have no defined encounter order; `LinkedHashSet` and `LinkedHashMap` do."

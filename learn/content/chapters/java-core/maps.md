@@ -27,7 +27,7 @@ Jab key map mein nahi hoti, tab `get("ORD-999")` chupchaap `null` lauta deta hai
 
 Isse bachne ke liye fallback value chahiye ho to `getOrDefault` use karo, aur agar yeh check karna ho ki key map mein hai bhi ya nahi (chahe uski value `null` hi kyun na ho), to `containsKey` lagao.
 
-```text
+```java
 Map<String, Integer> retries = new HashMap<>();
 retries.put("ORD-101", 1);
 retries.put("ORD-101", 2); // 1 ko 2 se replace karta hai; size() 1 rehta hai
@@ -35,6 +35,16 @@ retries.put("ORD-101", 2); // 1 ko 2 se replace karta hai; size() 1 rehta hai
 int count = retries.getOrDefault("ORD-999", 0); // safe: 0 lautaata hai
 boolean exists = retries.containsKey("ORD-999"); // missing vs stored null alag karta hai
 ```
+
+### `entrySet()` se loop aur roz ke `Map` helpers
+
+Jab map ki har key aur value dono chahiye hon, tab `keySet()` par loop chala kar baar-baar `map.get(key)` karne ke bajay **`entrySet()`** (`for (Map.Entry<K, V> entry : map.entrySet())`) par loop chalao. `entrySet()` ek hi pass mein `entry.getKey()` aur `entry.getValue()` dono de deta hai, bina extra hash lookup ke.
+
+Modern `Map` code mein lambe `if (!map.containsKey(k))` blocks ki jagah chaar saaf methods kaam aate hain:
+- **`putIfAbsent(k, v)`**: sirf tab `v` daalta hai jab `k` missing ho (ya uski value `null` ho); purani non-null value ko nahi chhedta.
+- **`computeIfAbsent(k, key -> new ArrayList<>())`**: key pehli baar aane par lazily list banakar map mein rakhta hai aur return karta hai—grouping (`Map<String, List<String>>`) ke liye best hai. (`k -> ...` aur `Integer::sum` chhote function helpers hain jo aap Lambdas aur Method References chapters mein detail se padhoge.)
+- **`merge(k, 1, Integer::sum)`**: key pehli baar dikhe to `1` rakhta hai, aur dubara dikhe to purane count mein `1` jod deta hai—frequency counter ek line mein ban jaata hai.
+- **`Map.of("HTTP", 80, "HTTPS", 443)`**: ek chhota **unmodifiable** map banata hai. Is par `put` ya `remove` karne se `UnsupportedOperationException`, koi bhi `null` key ya `null` value dene se `NullPointerException`, aur duplicate keys dene se `IllegalArgumentException` aata hai.
 
 ### Memory mein `HashMap` kaise chalta hai: buckets, collisions, aur trees
 
@@ -124,6 +134,60 @@ public class MapOrder {
 
 `LinkedHashMap` ne `{lab=500, bus=2000}` ko insertion order mein rakha, jabki `TreeMap` ne keys ko alphabetically sort kar diya (`bus` pehle, `lab` baad mein).
 
+Aakhiri program mein `putIfAbsent`, `entrySet()` loop, `computeIfAbsent`, `merge`, aur `Map.of` ko ek saath dekho.
+
+```java MapHelpers.java run
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+public class MapHelpers {
+    public static void main(String[] args) {
+        // putIfAbsent keeps existing value; entrySet iterates key-value pairs
+        Map<String, String> roles = new LinkedHashMap<>();
+        roles.put("meera", "EDITOR");
+        roles.putIfAbsent("meera", "VIEWER");
+        roles.putIfAbsent("aman", "VIEWER");
+        for (Map.Entry<String, String> entry : roles.entrySet()) {
+            System.out.println(entry.getKey() + " -> " + entry.getValue());
+        }
+
+        // computeIfAbsent creates the list lazily on first key visit
+        Map<String, List<String>> byDept = new TreeMap<>();
+        byDept.computeIfAbsent("eng", k -> new ArrayList<>()).add("Meera");
+        byDept.computeIfAbsent("eng", k -> new ArrayList<>()).add("Rahul");
+        byDept.computeIfAbsent("ops", k -> new ArrayList<>()).add("Aman");
+        System.out.println(byDept);
+
+        // merge counts frequencies cleanly without manual null checks
+        String[] tags = {"java", "map", "java", "code", "map", "java"};
+        Map<String, Integer> counts = new TreeMap<>();
+        for (String tag : tags) {
+            counts.merge(tag, 1, Integer::sum);
+        }
+        System.out.println(counts);
+
+        // Map.of creates a compact immutable map
+        Map<String, Integer> ports = Map.of("HTTP", 80, "HTTPS", 443);
+        System.out.println(ports.get("HTTPS"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+meera -> EDITOR
+aman -> VIEWER
+{eng=[Meera, Rahul], ops=[Aman]}
+{code=1, java=3, map=2}
+443
+```
+
+`putIfAbsent` ne `"meera"` ka `"EDITOR"` role safe rakha, `computeIfAbsent` ne har department ki `ArrayList` zaroorat padne par banayi, `merge` ne sorted `TreeMap` mein words gine, aur `Map.of` ne read-only port lookup diya.
+
 ### Khud try karo
 
 Agar aap `statusMap.put("ORD-103", null)` karo aur phir `statusMap.get("ORD-103")` dekho, to kaise pata chalega ki `"ORD-103"` map mein hai ya missing hai?
@@ -138,16 +202,15 @@ Agar aap `statusMap.put("ORD-103", null)` karo aur phir `statusMap.get("ORD-103"
 - `HashMap` se insertion order ya fixed sequence ki ummeed rakhna; order ke liye `LinkedHashMap` ya `TreeMap` chuno.
 - `put` karne ke baad key object ke fields badal dena, jisse uska `hashCode()` badal jaata hai aur entry galat bucket mein kho jaati hai.
 - Multi-threaded code mein `Hashtable` lagana, jo har call par poora map lock kar deta hai; wahan `ConcurrentHashMap` use karo.
+- `Map.of(...)` se bane map mein `put` karna ya `Map.of(...)` ko `null` ya duplicate keys dena, jisse `UnsupportedOperationException`, `NullPointerException`, ya `IllegalArgumentException` aata hai.
 
 ## Summary
 
 - `Map<K, V>` unique keys ko values se map karta hai, aur existing key par dubara `put` purani value replace kar deta hai.
 - `HashMap` `hashCode()` se bucket chunta hai, `equals()` se collision solve karta hai, aur Java 8+ mein 8 se lambi chain ko red-black tree bana deta hai.
 - Jab `size()` `0.75` load factor cross karta hai, tab `HashMap` bucket array double karke saari entries rehash karta hai.
-- Speed ke liye `HashMap`, insertion order ke liye `LinkedHashMap`, sorted keys ke liye `TreeMap`, aur thread safety ke liye `ConcurrentHashMap` use karo.
-- `put` ke baad keys ko immutable rakho taaki unka `hashCode()` kabhi kisi doosre bucket ki taraf na bhatak jaaye.
-
-Aage `Collections` chapter aapko lists aur collections par `sort`, `reverse`, aur `unmodifiableList` jaise utility methods dikhayega.
+- Pairs par loop ke liye `entrySet()` lagao, grouping aur counting ke liye `putIfAbsent`, `computeIfAbsent`, aur `merge` chuno, aur fixed read-only maps ke liye `Map.of` use karo.
+- Speed ke liye `HashMap`, insertion order ke liye `LinkedHashMap`, sorted keys ke liye `TreeMap`, aur thread safety ke liye `ConcurrentHashMap` chuno, aur `put` ke baad keys ko immutable rakho.
 
 ## Practice
 
@@ -182,3 +245,15 @@ Hashtable ki jagah ConcurrentHashMap kab aur kyun use karein?
 ---
 Multi-threaded code mein hamesha `ConcurrentHashMap` use karein. `Hashtable` har call par poora map lock kar deta hai aur `null` allow nahi karta, jabki `ConcurrentHashMap` bucket-level locking (CAS + per-bin `synchronized`) se bahut zyada throughput deta hai.
 :::
+
+:::qa
+keySet() ke bajay entrySet() se loop kyun lagayein, aur computeIfAbsent, merge, wa Map.of kab kaam aate hain?
+---
+`entrySet()` seedha har `Map.Entry<K, V>` deta hai jisse har step par extra `map.get(key)` lookup bachta hai. Grouping lists ke lazy initialization ke liye `computeIfAbsent`, frequency counters ke liye `merge(k, 1, Integer::sum)`, aur bina `null` ya duplicate keys wale chhote immutable maps ke liye `Map.of` use karein.
+:::
+
+### Interview me ye bolo:
+
+- "`HashMap` `hashCode()` ko spread karke bucket nikalta hai, `equals()` se key milata hai, aur capacity `>= 64` hone par 8th node aate hi bucket ko Red-Black Tree bana deta hai."
+- "Map iterate karne ke liye `entrySet()` best hai, aur grouping ya counting ke liye `computeIfAbsent` aur `merge` clean rehte hain."
+- "`LinkedHashMap` default insertion order rakhta hai, aur `accessOrder = true` + `removeEldestEntry` se LRU cache ban jaata hai."

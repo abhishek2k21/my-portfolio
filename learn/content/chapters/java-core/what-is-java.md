@@ -90,8 +90,6 @@ Ek order-dispatch rule ko teen crisp steps mein likho—bina "usually" ya "khud 
 - Backend teams LTS releases (**8, 11, 17, 21, 25**) use karti hain; yeh course **JDK 21** use karta hai.
 - Reliable backend services aur backend SDE interviews ke liye Java ek seedha raasta hai.
 
-Aage aap **JDK 21** install karoge aur terminal se apna pehla Java program compile aur run karoge.
-
 ## Practice
 
 1. Ek teammate kehta hai, "Java 1991 mein aayi thi, aur Write Once, Run Anywhere ka matlab meri file bina kisi setup ke har server pe chal jayegi." Aap kya do baatein theek karoge?
@@ -126,3 +124,9 @@ Backend development ke liye kaun sa Java version target karna chahiye?
 ---
 Koi LTS release target karo—**JDK 21** (ya kai existing services mein 17, aur naya LTS 25). Core language fundamentals Java 8, 11, 17, 21, aur 25 sab mein same rehte hain.
 :::
+
+### Interview me ye bolo:
+
+- "Java `.java` source ko platform-independent `.class` bytecode mein compile karta hai, jise har OS ka apna JVM run karta hai."
+- "Java statically typed language hai, isliye type mismatch ki galtiyan runtime se pehle `javac` compile time par hi pakad leta hai."
+- "Production backend services ke liye teams long-term support wale LTS versions jaise Java 17 ya Java 21 use karti hain."

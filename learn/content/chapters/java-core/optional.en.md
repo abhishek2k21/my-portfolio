@@ -29,7 +29,7 @@ Once you have an `Optional`, you unwrap it safely with `orElse(...)`, `orElseGet
 
 This is the single most common `Optional` trap in production code. Look at these two lines when `opt` already contains `"Meera"`:
 
-```text
+```java
 String name = opt.orElse("guest");                // fine for cheap constants
 String user = opt.orElseGet(() -> loadDefault()); // lazy: skips loadDefault() if present
 ```
@@ -37,6 +37,13 @@ String user = opt.orElseGet(() -> loadDefault()); // lazy: skips loadDefault() i
 Because `orElse(...)` is a normal Java method call, its argument is evaluated **before** `orElse` even checks whether the `Optional` is full or empty. If you write `opt.orElse(loadDefault())`, Java calls `loadDefault()` every single time—even when `"Meera"` is right there inside `opt`.
 
 `orElseGet(supplier)` fixes this because it accepts a `Supplier` lambda. Java only invokes `supplier.get()` if `opt` is actually empty; when `"Meera"` is present, `loadDefault()` never runs at all. And never call raw `.get()` without checking first—if the `Optional` is empty, `.get()` throws `NoSuchElementException`, which puts you right back in the same crash-prone world as `null`.
+
+### Chaining transformations with `map`, `filter`, and `ifPresent`
+
+If you check `if (opt.isPresent())` and then call `opt.get()`, you have just written `if (x != null)` with extra steps. `Optional` shines when you chain transformations without ever unwrapping early:
+- **`map(fn)`**: transforms the value inside if present and wraps the result in a new `Optional` (if `fn` returns `null` or the box is already empty, it yields `Optional.empty()`).
+- **`filter(predicate)`**: keeps the value if the condition returns `true`, or turns the box into `Optional.empty()` when the check fails.
+- **`ifPresent(consumer)`**: runs an action (like printing or sending a notification) only when a value is still present at the end of the chain, quietly doing nothing when empty.
 
 ### Unwrapping options and design rules
 
@@ -95,6 +102,38 @@ public class PresentName {
 Meera
 ```
 
+Finally, chain `map`, `filter`, and `ifPresent` to normalize and validate an email without a single `if (email != null)` check.
+
+```java OptionalChain.java run
+import java.util.Optional;
+
+public class OptionalChain {
+    public static void main(String[] args) {
+        // map transforms, filter validates, ifPresent runs only when non-empty
+        Optional.ofNullable("  meera@college.edu  ")
+                .map(String::trim)
+                .filter(email -> email.endsWith("@college.edu"))
+                .map(String::toUpperCase)
+                .ifPresent(valid -> System.out.println("Verified: " + valid));
+
+        String rejected = Optional.ofNullable("  aman@gmail.com  ")
+                .map(String::trim)
+                .filter(email -> email.endsWith("@college.edu"))
+                .orElse("INVALID_DOMAIN");
+        System.out.println(rejected);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Verified: MEERA@COLLEGE.EDU
+INVALID_DOMAIN
+```
+
+When `"  aman@gmail.com  "` failed the `@college.edu` `filter`, the chain turned into `Optional.empty()` and fell back cleanly to `"INVALID_DOMAIN"`.
+
 ### Try it yourself
 
 Compare `Optional.empty().orElse("guest")` and `Optional.of("Meera").orElse("guest")`. Which one prints `"guest"`?
@@ -109,16 +148,15 @@ Compare `Optional.empty().orElse("guest")` and `Optional.of("Meera").orElse("gue
 - Passing a database query or object creation into `orElse(...)`, which evaluates eagerly even when a value is already present—switch to `orElseGet(...)` for anything non-trivial.
 - Using `Optional` as a class field or method parameter, which invites `null` `Optional` references and unnecessary wrapper allocations.
 - Calling `Optional.of(val)` when `val` might be `null`; `of(...)` throws `NullPointerException` immediately, whereas `Optional.ofNullable(val)` converts `null` into `Optional.empty()`.
+- Writing `if (opt.isPresent()) { ... opt.get() ... }` instead of chaining `map`, `filter`, `ifPresent`, or `orElseGet`, which recreates manual null-check nesting.
 
 ## Summary
 
 - `Optional<T>` explicitly models a return value that may be present or empty.
 - `Optional.of(val)` rejects `null` immediately; `Optional.ofNullable(val)` turns `null` into `Optional.empty()`.
-- `orElse(val)` evaluates its fallback eagerly; use it only for cheap constants.
-- `orElseGet(supplier)` evaluates its fallback lazily, running only when empty.
+- Chain `map` to transform, `filter` to validate, and `ifPresent` to act on a present value without manual `if` checks.
+- `orElse(val)` evaluates eagerly for constants, while `orElseGet(supplier)` evaluates lazily only when empty.
 - Avoid raw `get()` and avoid using `Optional` as a field or parameter type.
-
-Next, `LocalDate` and `LocalTime` model dates and times cleanly without `java.util.Date` mutability bugs.
 
 ## Practice
 
@@ -159,3 +197,15 @@ When should you use Optional.of vs Optional.ofNullable?
 ---
 Use `Optional.of(val)` when `val` must never be `null` (it fails fast with `NullPointerException`). Use `Optional.ofNullable(val)` when `val` might legitimately be `null` (e.g., wrapping a legacy API return).
 :::
+
+:::qa
+How do map, filter, and ifPresent replace nested null checks?
+---
+`map` transforms a present value (skipping execution when empty), `filter` turns non-matching values into `Optional.empty()`, and `ifPresent` runs a consumer only when a value survives the chain—eliminating manual `if (x != null)` ladders and `isPresent()` + `get()` boilerplate.
+:::
+
+### Interview me ye bolo:
+
+- "`Optional<T>` is an explicit return type for methods that might find no result; avoid using it for class fields or method parameters."
+- "Chain `map`, `filter`, and `ifPresent` / `orElseGet` instead of calling bare `get()`, because `Optional` still exposes `get()` (which throws `NoSuchElementException` when empty)."
+- "`orElse(expensive())` evaluates its argument eagerly even when a value is present, whereas `orElseGet(() -> expensive())` runs lazily only when empty."

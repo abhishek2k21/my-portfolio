@@ -10,7 +10,7 @@ template: concept
 
 ## Why it matters
 
-Socho ek traditional Java web server par ek saath 10,000 requests aa jayein. Har classic **platform thread** ek OS thread ka 1:1 wrapper hota hai aur lagbhag 1 MB native stack memory gher leta hai—yani 10,000 threads kaam shuru karne se pehle hi ~10 GB RAM kha jayenge! Aur usme se 95% time woh sirf database ya kisi REST API ke response ka wait kar rahe hote hain.
+Socho ek traditional Java web server par ek saath 10,000 requests aa jayein. Har classic **platform thread** ek OS thread ka 1:1 wrapper hota hai aur apni native stack ke liye lagbhag 1 MB **virtual address space** reserve karta hai (yeh shuruat mein hi 10 GB physical RAM turant commit nahi karta—physical pages stack depth badhne par commit hote hain, par hazaaron OS threads ka stack footprint aur kernel scheduling overhead phir bhi bhaari padta hai), jabki 95% time woh sirf database ya kisi REST API ke response ka wait kar rahe hote hain.
 
 Virtual threads is problem ko jad se solve karte hain: aap bilkul simple blocking code likhte ho, aur JVM hazaaron—balki laakhon—waiting tasks ko kuch hi OS carrier threads par chalata rehta hai.
 
@@ -26,7 +26,7 @@ Ise `Thread.startVirtualThread(runnable)` se start karte hain aur `worker.join()
 
 Dekho jab aap `Thread.startVirtualThread(task)` chalaate ho to JVM ke andar kya hota hai:
 
-```text
+```java
 Thread worker = Thread.startVirtualThread(() -> {
     // ForkJoinPool ke ek carrier thread par chalta hai
 });
@@ -39,21 +39,27 @@ worker.join(); // main yahan rukta hai jab tak worker khatam na ho
 
 Results padhne ya `main` exit karne se pehle hamesha `worker.join()` lagao. Virtual threads default mein daemon threads hote hain—agar `main` pehle khatam ho gaya, to JVM turant band ho jayega bina `worker` ka wait kiye. Aur ordering ke liye multiple virtual threads ke andar `System.out.println` par bharosa mat karo; `join()` ke baad `main` se print karna sabse safe hai.
 
+### Carrier thread pinning (`Java 21` mein `synchronized` vs `ReentrantLock`)
+
+**Java 21** mein unmounting ki ek badi saavdhani hai: **pinning**. Agar koi virtual thread `synchronized` block ya method ke andar (ya native/JNI call ke dauran) socket/DB I/O ya `Thread.sleep` par block ho jaaye, to woh apne OS carrier thread se **pin** ho jaata hai aur unmount *nahi* kar paata. Jab tak I/O khatam nahi hota, woh carrier thread bhi block rehta hai aur doosre virtual threads ko mauka nahi milta.
+
+Java 21 mein pinning se bachne ke liye blocking I/O ke aas-paas `synchronized` ki jagah `ReentrantLock` use karein—`ReentrantLock` par wait karte waqt ya uske andar block hone par virtual thread aasaani se unmount ho jaata hai. (Bina blocking wale chhote in-memory `synchronized` blocks theek hain, aur **Java 24** mein `synchronized` pinning fix kar di gayi hai.)
+
 ### `AtomicInteger` ke saath shared heap state safe rakhna
 
 Virtual threads lightweight zaroor hain, par woh ab bhi wahi heap memory share karte hain. Agar do virtual threads ek plain `int` par `count++` chalayein, to dono ek saath `0` padh kar `1` likh sakti hain—ek update gayab!
 
-`AtomicInteger` par `count.addAndGet(1)` read aur increment ko ek single atomic CPU step mein karta hai, isliye do concurrent virtual threads milkar hamesha `2` hi banayengi.
+`AtomicInteger` par `count.addAndGet(1)` bina lock ke safe increment karta hai: yeh koi single non-retrying CPU instruction nahi hai, balki contention hone par hardware atomic primitive ke saath **CAS (`compare-and-swap`) retry loop** chalaata hai (agar beech mein kisi doosre thread ne value badal di ho to nayi value padh kar retry karta hai), isliye do concurrent virtual threads milkar hamesha `2` hi banayengi.
 
 | | Virtual thread | Platform thread |
 | --- | --- | --- |
 | Kya hai | Carrier par chalne wala JVM-managed thread | OS thread ka 1:1 wrapper |
 | Syntax | `Thread.startVirtualThread(task)` | `new Thread(task).start()` |
 | Best for | High-concurrency blocking I/O (HTTP, DB, sleep) | CPU-bound computation |
-| Memory | Chhoti heap-allocated stack; hazaaron+ scale | Badi fixed OS stack (~1 MB) |
-| Common pitfall | CPU loops tez hone ki ummeed | I/O ke liye hazaaron OS threads banana |
+| Memory | Chhoti heap-allocated stack; hazaaron+ scale | Har OS thread par ~1 MB reserved virtual stack space |
+| Common pitfall | `synchronized` ke andar blocking I/O se pinning (Java 21) | I/O ke liye hazaaron OS threads banana |
 
-Jab tasks zyada time network, disk, ya locks par wait karti hon to virtual threads chunein; pure CPU-heavy calculations ke liye platform thread pools hi sahi hain.
+Jab tasks zyada time network, disk, ya `ReentrantLock` jaise `java.util.concurrent` locks par wait karti hon (jo cleanly unmount hote hain, jabki `synchronized` Java 21 mein carrier thread ko pin kar deta hai) to virtual threads chunein; pure CPU-heavy calculations ke liye platform thread pools hi sahi hain.
 
 ## Example
 
@@ -124,16 +130,15 @@ Bina `join()` ke `main` worker ke khatam hone ka wait nahi karta, isliye schedul
 - Yeh umeed karna ki CPU-bound `for` loops virtual threads par tez chalenge—tight CPU loop kabhi carrier thread nahi chhodta.
 - Virtual threads ke beech plain `int` mutate karna, jabki concurrency ke liye `AtomicInteger` ya locks chahiye.
 - Virtual threads ko fixed-size pool mein daalna; yeh har task par naya banana aur khatam hone par chhod dena hi sahi pattern hai.
+- Java 21 mein `synchronized` block ke andar blocking I/O karna, jisse virtual thread apne carrier thread se pin ho jaata hai—blocking I/O ke aas-paas `ReentrantLock` use karein (`Java 24` mein `synchronized` pinning hata di gayi hai).
 
 ## Summary
 
-- `Thread.startVirtualThread` ek lightweight JVM-managed thread (Java 21+) start karta hai aur `join()` uske khatam hone ka wait karta hai.
-- `join()` ke baad `main` mein output rakhne se deterministic ordering (`done`) milti hai.
-- Virtual threads heap state share karte hain, isliye concurrent threads mein `2` paane ke liye `AtomicInteger.addAndGet(1)` use karein.
-- Blocking virtual threads apne OS carrier thread se unmount ho jaate hain, jisse hazaaron waiting I/O tasks kuch carriers share kar paate hain.
-- Virtual threads CPU-bound kaam ko tez nahi karte; unka fayda memory efficiency aur I/O scalability hai.
-
-Aage `Sequenced collections` dikhata hai ki Java 21 ordered collections mein `getFirst()`, `getLast()`, aur `reversed()` kaise jodta hai.
+- `Thread.startVirtualThread` ek lightweight JVM-managed thread (Java 21+) start karta hai aur `join()` deterministic ordering ke liye uske khatam hone ka wait karta hai.
+- Virtual threads heap state share karte hain, aur `AtomicInteger.addAndGet(1)` hardware CAS (`compare-and-swap`) retry loop se safely `2` tak pahunchta hai.
+- Blocking virtual threads apne OS carrier thread se unmount ho jaate hain, jisse hazaaron waiting I/O tasks chhota carrier pool share kar paate hain.
+- Java 21 mein `synchronized` (ya native call) ke andar block hone se carrier thread **pin** ho jaata hai—blocking I/O ke liye `ReentrantLock` chunein (Java 24 mein `synchronized` pinning fix ho chuki hai).
+- Virtual threads CPU-bound kaam ko tez nahi karte; unka fayda kam stack overhead aur high-concurrency I/O scalability hai.
 
 ## Practice
 
@@ -160,7 +165,7 @@ startVirtualThread aur join milkar kya karte hain?
 :::qa
 Do virtual threads AtomicInteger par pakka 2 kaise banate hain?
 ---
-`addAndGet(1)` read aur increment ko ek hi atomic operation mein karta hai, aur `join()` ensure karta hai ki `main` ke `count.get()` padhne se pehle dono threads finish hon.
+`addAndGet(1)` `volatile`-backed value ko contention mein hardware CAS (`compare-and-swap`) retry loop ke zariye atomically update karta hai (agar kisi doosre thread ne value badal di ho to retry karta hai), aur `join()` ensure karta hai ki `main` ke `count.get()` padhne se pehle dono threads finish hon.
 :::
 
 :::qa
@@ -170,7 +175,19 @@ CPU-bound loop poore time apne carrier thread ko busy rakhta hai. Virtual thread
 :::
 
 :::qa
+Java 21 mein carrier thread pinning kya hai, aur isse kaise bachein?
+---
+Java 21 mein agar koi virtual thread `synchronized` block/method (ya native call) ke andar I/O ya `sleep` par block hota hai, to woh apne OS carrier thread se **pin** ho jaata hai aur unmount nahi kar paata. Isse bachne ke liye blocking I/O ke aas-paas `synchronized` ki jagah `ReentrantLock` use karein jo cleanly unmount hota hai (`Java 24` mein `synchronized` pinning fix kar di gayi hai).
+:::
+
+:::qa
 Virtual thread aur platform thread mein memory ka kya farak hai?
 ---
-Platform thread ek badi fixed OS stack (~1 MB) reserve karta hai, jisse hazaaron waiting threads mehnge padte hain. Virtual thread chhoti, growable heap-allocated stack use karta hai, jisse chhote carrier pool par laakhon concurrent waiting tasks chal sakte hain.
+Platform thread apni OS stack ke liye ~1 MB virtual address space reserve karta hai (jiske physical RAM pages stack depth badhne par commit hote hain) aur kernel scheduling overhead leta hai, jisse hazaaron idle threads mehnge padte hain. Virtual thread chhoti, growable heap-allocated stack use karta hai, jisse chhote carrier pool par laakhon concurrent waiting tasks chal sakte hain.
 :::
+
+### Interview me ye bolo:
+
+- "Virtual threads (Java 21) lightweight JVM-scheduled threads hain jo blocking I/O ke waqt OS carrier thread ko free (unmount) kar dete hain."
+- "Java 21 mein `synchronized` ke andar blocking call carrier thread ko pin kar deti hai, isliye wahan `ReentrantLock` बेहतर hai (Java 24 mein yeh fix ho gaya)."
+- "Virtual threads CPU-bound math fast nahi karte aur inhe pool nahi karna chahiye—per-task virtual thread banao aur DB limit ke liye `Semaphore` lagao."

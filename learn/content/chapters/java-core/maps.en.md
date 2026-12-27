@@ -27,7 +27,7 @@ When a key is missing, `get("ORD-999")` quietly returns `null`. That looks harml
 
 To avoid that trap, use `getOrDefault` when you want a fallback value, and `containsKey` when you need to know whether a key exists at all (even if its stored value happens to be `null`).
 
-```text
+```java
 Map<String, Integer> retries = new HashMap<>();
 retries.put("ORD-101", 1);
 retries.put("ORD-101", 2); // replaces 1 with 2; size() stays 1
@@ -36,11 +36,21 @@ int count = retries.getOrDefault("ORD-999", 0); // safe: returns 0
 boolean exists = retries.containsKey("ORD-999"); // distinguishes missing vs stored null
 ```
 
+### Iterating with `entrySet()` and everyday `Map` helpers
+
+When you need every key and value in a map, iterate over **`entrySet()`** (`for (Map.Entry<K, V> entry : map.entrySet())`) rather than looping over `keySet()` and calling `map.get(key)` on each pass. `entrySet()` hands you both `entry.getKey()` and `entry.getValue()` directly without extra hash lookups.
+
+Modern `Map` code also replaces verbose `if (!map.containsKey(k))` blocks with four clean helpers:
+- **`putIfAbsent(k, v)`**: inserts `v` only when `k` is missing (or mapped to `null`), keeping an existing value intact.
+- **`computeIfAbsent(k, key -> new ArrayList<>())`**: creates and stores the value lazily on the first visit, then returns it—perfect for grouping items into a `Map<String, List<String>>`. (`k -> ...` and `Integer::sum` are short function helpers covered in full in the Lambdas and Method References chapters.)
+- **`merge(k, 1, Integer::sum)`**: stores `1` the first time `k` appears and adds `1` to the old count on every repeat, making frequency counters a single line.
+- **`Map.of("HTTP", 80, "HTTPS", 443)`**: creates a compact **unmodifiable** map. Calling `put` or `remove` throws `UnsupportedOperationException`, any `null` key or `null` value throws `NullPointerException`, and duplicate keys in `Map.of(...)` throw `IllegalArgumentException`.
+
 ### Tracing `HashMap` in memory: buckets, collisions, and trees
 
 Let's trace what actually happens in memory when you call `map.put("ORD-101", "SHIPPED")`. Internally, `HashMap` keeps an array of slots called **buckets**. First, it calls `"ORD-101".hashCode()`, mixes the bits, and maps that integer to a bucket index—say `bucket[3]`. It drops the entry right there.
 
-Now suppose another key, `"ORD-205"`, also lands on `bucket[3]`. That is a **collision**. `HashMap` does not overwrite `"ORD-101"`; instead, it links `"ORD-205"` into a chain inside `bucket[3]` and uses `equals()` to tell the keys apart during lookup. In Java 8+, if a single bucket's chain grows past 8 entries (and the array capacity is at least 64), `HashMap` converts that linked list into a **balanced red-black tree** so worst-case lookup stays O(log n) instead of degrading to O(n).
+Now suppose another key, `"ORD-205"`, also lands on `bucket[3]`. That is a **collision**. `HashMap` does not overwrite `"ORD-101"`; instead, it links `"ORD-205"` into a chain inside `bucket[3]` and uses `equals()` to tell the keys apart during lookup. In Java 8+, on the **8th node** in a single bucket (when the table capacity is at least `64`; otherwise the table resizes first), `HashMap` converts that linked list into a **balanced red-black tree** so worst-case lookup stays O(log n) instead of degrading to O(n).
 
 As the map fills up, collisions become more likely. That is why `HashMap` tracks a **load factor** of `0.75`: once `size()` crosses 75% of the bucket array's capacity, `HashMap` allocates a double-sized array and **rehashes** every existing key into its new bucket. One critical rule follows from this design: never mutate a key's fields after inserting it. If a key's `hashCode()` changes while it sits in the map, `get()` will compute the new hash, look in the wrong bucket, and miss the entry completely.
 
@@ -124,6 +134,60 @@ public class MapOrder {
 
 `LinkedHashMap` preserved `{lab=500, bus=2000}` in the order we inserted them, while `TreeMap` sorted the keys alphabetically (`bus` before `lab`).
 
+Finally, combine `putIfAbsent`, `entrySet()` iteration, `computeIfAbsent`, `merge`, and `Map.of` in one workflow.
+
+```java MapHelpers.java run
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+public class MapHelpers {
+    public static void main(String[] args) {
+        // putIfAbsent keeps existing value; entrySet iterates key-value pairs
+        Map<String, String> roles = new LinkedHashMap<>();
+        roles.put("meera", "EDITOR");
+        roles.putIfAbsent("meera", "VIEWER");
+        roles.putIfAbsent("aman", "VIEWER");
+        for (Map.Entry<String, String> entry : roles.entrySet()) {
+            System.out.println(entry.getKey() + " -> " + entry.getValue());
+        }
+
+        // computeIfAbsent creates the list lazily on first key visit
+        Map<String, List<String>> byDept = new TreeMap<>();
+        byDept.computeIfAbsent("eng", k -> new ArrayList<>()).add("Meera");
+        byDept.computeIfAbsent("eng", k -> new ArrayList<>()).add("Rahul");
+        byDept.computeIfAbsent("ops", k -> new ArrayList<>()).add("Aman");
+        System.out.println(byDept);
+
+        // merge counts frequencies cleanly without manual null checks
+        String[] tags = {"java", "map", "java", "code", "map", "java"};
+        Map<String, Integer> counts = new TreeMap<>();
+        for (String tag : tags) {
+            counts.merge(tag, 1, Integer::sum);
+        }
+        System.out.println(counts);
+
+        // Map.of creates a compact immutable map
+        Map<String, Integer> ports = Map.of("HTTP", 80, "HTTPS", 443);
+        System.out.println(ports.get("HTTPS"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+meera -> EDITOR
+aman -> VIEWER
+{eng=[Meera, Rahul], ops=[Aman]}
+{code=1, java=3, map=2}
+443
+```
+
+`putIfAbsent` left `"meera"` as `"EDITOR"`, `computeIfAbsent` built each department's `ArrayList` on demand, `merge` counted tag frequencies in sorted `TreeMap` order, and `Map.of` provided a read-only lookup table.
+
 ### Try it yourself
 
 If you call `statusMap.put("ORD-103", null)` and then check `statusMap.get("ORD-103")`, how can you tell whether `"ORD-103"` is actually in the map or missing?
@@ -138,16 +202,15 @@ Use `statusMap.containsKey("ORD-103")`. It returns `true` when `"ORD-103"` is st
 - Assuming `HashMap` remembers insertion order; use `LinkedHashMap` for insertion order or `TreeMap` for sorted keys.
 - Mutating a key object's fields after calling `put`, which shifts its `hashCode()` and strands the entry in the wrong bucket.
 - Reaching for `Hashtable` in multi-threaded code, which locks the entire map on every operation instead of using `ConcurrentHashMap`.
+- Calling `put` on a `Map.of(...)` result or passing `null` or duplicate keys into `Map.of(...)`, which throws `UnsupportedOperationException`, `NullPointerException`, or `IllegalArgumentException`.
 
 ## Summary
 
 - `Map<K, V>` stores unique keys mapped to values, and calling `put` on an existing key replaces its old value.
 - `HashMap` uses `hashCode()` to locate a bucket, `equals()` to resolve collisions, and converts chains longer than 8 into red-black trees in Java 8+.
 - When `size()` crosses the `0.75` load factor, `HashMap` doubles its bucket array and rehashes all entries.
-- Choose `HashMap` for speed, `LinkedHashMap` for insertion order, `TreeMap` for sorted keys, and `ConcurrentHashMap` for thread safety.
-- Keep map keys immutable after insertion so their `hashCode()` never points to a different bucket.
-
-Next, `Collections` gives you utility methods (`sort`, `reverse`, `unmodifiableList`) for working with lists and collections.
+- Iterate pairs via `entrySet()`, build groups and counters cleanly with `putIfAbsent`, `computeIfAbsent`, and `merge`, and use `Map.of` for fixed unmodifiable maps.
+- Choose `HashMap` for speed, `LinkedHashMap` for insertion order, `TreeMap` for sorted keys, and `ConcurrentHashMap` for thread safety, keeping keys immutable after insertion.
 
 ## Practice
 
@@ -182,3 +245,15 @@ When would you use ConcurrentHashMap instead of Hashtable?
 ---
 Always in multi-threaded code. `Hashtable` synchronizes the entire map on every call, creating a bottleneck, and rejects `null`. `ConcurrentHashMap` uses fine-grained bucket-level synchronization (CAS + `synchronized` per bin) for much higher throughput.
 :::
+
+:::qa
+Why iterate with entrySet() instead of keySet(), and when do computeIfAbsent, merge, and Map.of shine?
+---
+`entrySet()` gives you each `Map.Entry<K, V>` directly, avoiding a repeated `map.get(key)` lookup on every iteration. Use `computeIfAbsent` to lazily initialize values like `List` buckets for grouping, `merge(k, 1, Integer::sum)` for frequency counters, and `Map.of` for small immutable lookup maps without `null`s or duplicate keys.
+:::
+
+### Interview me ye bolo:
+
+- "A `HashMap` computes a mixed hash from `key.hashCode()`, maps it to a bucket index, compares keys with `equals()`, and treeifies a bucket on the 8th node once table capacity is at least `64`."
+- "Iterate key-value pairs cleanly with `entrySet()`, and use `computeIfAbsent` or `merge` instead of verbose `get`-then-`put` checks."
+- "`LinkedHashMap` is insertion-ordered by default, and turns into an LRU cache when constructed with `accessOrder = true` and `removeEldestEntry`."

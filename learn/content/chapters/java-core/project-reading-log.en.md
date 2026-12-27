@@ -147,8 +147,6 @@ The file holds `"Java\nMess\n"`. What does `find(note, "Mess")` return, and what
 - Searching with `line.equals(want)` returns `"yes"` on `"Mess"` while still closing the reader on early return.
 - Returning `"no"` on `"Lab"` treats a missing title as a normal result rather than throwing an exception.
 
-Next, two threads can share one counter—and calling `start()` behaves very differently from calling `run()`.
-
 ## Practice
 
 1. Titles `"Java"` and `"Mess"` are written with a newline after each and read back into a list. What is `get(0)`? What is the size?
@@ -194,3 +192,9 @@ Who closes the reader when `find` returns early?
 ---
 Try-with-resources. Because `reader` is declared in the `try (...)` header, Java guarantees `close()` runs when leaving the block—even on an early `return "yes";` inside the loop—so no file handle leaks.
 :::
+
+### Interview me ye bolo:
+
+- "Separate file persistence from in-memory lookup logic so each concern stays easy to test and maintain."
+- "Normalize lines with `.strip()` and skip blank lines when reading back text records."
+- "Clean up temporary files or use `Files.createTempFile` in demos and tests so runs stay repeatable."

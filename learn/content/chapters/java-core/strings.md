@@ -15,7 +15,7 @@ Yeh dono surprises Java ke do core design rules ki wajah se hote hain: `String` 
 
 ## Definition
 
-**`String`** Java mein ek **immutable** object hai jo characters ka sequence store karta hai. Immutable hone ka matlab hai ki ek baar memory mein `String` ban gaya, to uske characters kabhi badal nahi sakte—`trim()`, `toUpperCase()`, `replace()`, aur `substring()` jaise methods original `String` ko chhoote bhi nahi, balki ek naya `String` return karte hain.
+**`String`** Java mein ek **immutable** object hai jo characters ka sequence store karta hai. Immutable hone ka matlab hai ki ek baar memory mein `String` ban gaya, to uske characters kabhi badal nahi sakte—`trim()`, `toUpperCase()`, `replace()`, aur `substring()` jaise methods original `String` ko chhoote bhi nahi, balki ek naya `String` (ya koi badlav na hone par kabhi-kabhi wahi `this`) return karte hain.
 
 Yeh bhi yaad rakho ki `String` par `length()` ek **method** hai (parentheses ke saath, array ke `arr.length` ki tarah nahi), aur indexing `0` se shuru hoti hai.
 
@@ -189,8 +189,6 @@ Agar aap likho `String id = "  UPI  ".trim().toLowerCase();`, to `id` kya hoga a
 - `length()` ek method hai, `substring(start, end)` mein `end` exclusive hota hai, aur `isBlank()` whitespace-only strings ko bhi pakadta hai.
 - Loops mein `+` se string jodne se bacho kyunki baar-baar naye objects bante hain; uske liye `StringBuilder` use karo.
 
-Aage hum **`StringBuilder`** padhenge, jo loops mein garbage objects banaye bina ek hi mutable buffer mein text edit karne deta hai.
-
 ## Practice
 
 1. Agar `String a = new String("upi");` aur `String b = "upi";` hai, to `a == b` aur `a.equals(b)` kya print karenge?
@@ -224,3 +222,9 @@ Loop ke andar + se String jodna performance ke liye bura kyun hai?
 ---
 Kyunki `String` immutable hai, loop mein `s = s + item` har pass par ek naya `String` allocate karke pichhle saare characters copy karta hai, jisse O(n) loop O(n²) ban jaata hai. `StringBuilder` ek hi mutable buffer mein in-place edit karta hai.
 :::
+
+### Interview me ye bolo:
+
+- "Java mein `String` immutable hoti hai; methods original text nahi badalte balki nayi `String` (ya unchanged hone par `this`) return karte hain."
+- "Text compare karne ke liye hamesha `.equals()` lagana chahiye kyunki `==` content nahi, object reference check karta hai."
+- "Immutable hone ki wajah se `String` thread-safe rehti hai aur `HashMap` ki key ke liye sabse reliable hoti hai."

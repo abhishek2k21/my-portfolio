@@ -34,7 +34,7 @@ Asli disk I/O tab shuru hota hai jab aap yeh `Path` `Files` ko dete ho. `Files.w
 
 Isliye badi files ke liye `Files.newBufferedReader(note)` use karo—yeh disk se chhote chunks (usually 8 KB) laata hai jaise-jaise aap maangte ho:
 
-```text
+```java
 try (BufferedReader reader = Files.newBufferedReader(note)) {
     String line;
     while ((line = reader.readLine()) != null) {
@@ -131,8 +131,6 @@ Yeh `null` return karegi, jo `BufferedReader.readLine()` ka end-of-file (EOF) si
 - `BufferedReader` ko try-with-resources mein rakhne se exception ya early return par bhi `close()` pakka chalta hai.
 - `Files` methods checked `IOException` throw karte hain, isliye unhein explicitly handle ya declare karna zaroori hai.
 
-Aage `Date & Time` clean, immutable calendar aur time handling ke liye `LocalDate`, `LocalTime`, aur `Period` cover karega.
-
 ## Practice
 
 1. Aap `Files.writeString(Path.of("note.txt"), "hello")` aur phir usi `Path` par `Files.readString` chalate ho. Kya print hoga?
@@ -172,3 +170,9 @@ Chhoti files ke liye `Files.readString` use karo jo memory mein aaram se aa jaay
 ---
 `Path` aur `Files` silent `boolean` failures ke bajay descriptive `IOException`s throw karte hain, symbolic links/attributes cleanly handle karte hain, aur modern streaming wa try-with-resources APIs ke saath integrate hote hain.
 :::
+
+### Interview me ye bolo:
+
+- "Chhoti files ke liye `Files.readString` theek hai, par badi files ko memory bachane ke liye `BufferedReader` se line-by-line `try-with-resources` mein padhte hain."
+- "Relative `Path.of("data.txt")` source file ke folder se nahi, balki JVM ke current working directory (`user.dir`) se resolve hota hai."
+- "Readers, writers, aur `Files.lines(...)` stream ko hamesha `try-with-resources` mein rakho taaki OS file handles leak na hon."

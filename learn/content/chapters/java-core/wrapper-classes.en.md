@@ -25,7 +25,7 @@ When you write `Integer a = 127;`, the compiler rewrites it to `Integer.valueOf(
 
 Now change the number to `128`. That sits outside `-128`..`127`, so `Integer.valueOf(128)` allocates a brand-new `Integer` object on the heap each time. Now `c` and `d` hold two different heap addresses, so `c == d` returns `false` even though both hold `128`:
 
-```text
+```java
 Integer a = 127, b = 127;  // both point to cached Integer(127) -> a == b is true
 Integer c = 128, d = 128;  // two separate heap objects -> c == d is false
 c.equals(d);               // compares the inner int values -> true
@@ -144,8 +144,6 @@ Given `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`, wha
 - Arithmetic on a `null` wrapper throws `NullPointerException` when Java unboxes it; check for `null` first.
 - Use `Integer.parseInt` for primitive `int` and `Integer.valueOf` when you need an `Integer` object.
 
-Next, `Exceptions` shows how Java handles runtime failures like `NumberFormatException` and `NullPointerException` cleanly.
-
 ## Practice
 
 1. Given `Integer a = 127; Integer b = 127; Integer c = 128; Integer d = 128;`, what do `a == b`, `c == d`, and `c.equals(d)` print?
@@ -185,3 +183,9 @@ Why keep local counters as `int` instead of `Integer`?
 ---
 Primitive `int` uses less memory, avoids boxing allocations, cannot throw `NullPointerException` on unboxing, and compares directly with `==`.
 :::
+
+### Interview me ye bolo:
+
+- "Generics and collections work with object references, so wrapper types like `Integer` and `Double` box primitive values."
+- "`Integer.valueOf` is guaranteed by the JLS to cache `-128` to `127`, so `==` works inside that range and fails outside it—always compare wrappers with `.equals()`."
+- "Unboxing a `null` wrapper into a primitive like `int x = count;` throws `NullPointerException`."

@@ -32,9 +32,9 @@ Keep `compareTo` consistent with `equals`: whenever `a.equals(b)` is `true`, `a.
 
 What if one screen needs cards sorted by `id`, and another needs them sorted by `marks`? Don't clutter `compareTo` with boolean flags or static modes. Instead, leave `Card` untouched and write a separate `Comparator<Card>`—or in Java 8+, a concise method reference.
 
-```text
+```java
 cards.sort(new ByMarks());                  // explicit Comparator
-cards.sort(Comparator.comparingInt(Card::marks)); // concise Java 8+ style
+cards.sort(Comparator.comparingInt(Card::marks)); // concise Java 8+ style (covered in detail in ch40)
 ```
 
 When comparing `int` fields inside `compare`, always use `Integer.compare(a, b)` rather than `a - b`. Subtracting a large negative `int` from a large positive `int` overflows the 32-bit range and flips the sign, silently sorting your data backwards.
@@ -171,8 +171,6 @@ class ByMarks implements Comparator<Card> {
 - Keep `compareTo(b) == 0` consistent with `equals(b) == true` so `TreeSet` and `TreeMap` behave predictably.
 - Always compare numbers with `Integer.compare(a, b)` rather than `a - b` to prevent integer overflow bugs.
 
-Next, `Lambdas` lets you write single-method `Comparator`s and callbacks without boilerplate classes.
-
 ## Practice
 
 1. Cards `L20` (`70`) and `L18` (`90`) implement `compareTo` on `id`. Which card is at index `0` after `Collections.sort`?
@@ -212,3 +210,9 @@ Does Collections.sort or List.sort return a new list?
 ---
 No. Both mutate the existing list in place. Copy the list first if you need to preserve the original order.
 :::
+
+### Interview me ye bolo:
+
+- "Implement `Comparable<T>` (`compareTo`) inside the class for its single natural order, and pass separate `Comparator<T>` rules for alternate sort orders."
+- "Never write `return a.marks - b.marks` in comparators because extreme negative values can overflow `int`; use `Integer.compare(a.marks, b.marks)` or `Comparator.comparingInt`."
+- "Chain tie-breakers cleanly with `.thenComparing(...)` and reverse order with `.reversed()`."

@@ -23,7 +23,7 @@ Compile time par `javac` sabhi lines mein common leading whitespace—jise **inc
 
 `javac` ka rule bilkul seedha hai. Woh har non-blank content line *aur* closing `"""` wali line ko dekhta hai, sabse kam common leading spaces ginta hai, aur har line ke shuru se utne hi spaces hata deta hai.
 
-```text
+```java
 String sql = """
         select name
         from card
@@ -112,8 +112,6 @@ Do content lines, `select name` aur `from card`, closing `"""` ke saath align ha
 - Text blocks variables (`$x`, `{x}`) interpolate nahi karte; runtime values bahar se pass karein.
 - Closing `"""` ko apni line par rakhne se trailing newline aati hai (`print` extra blank line se bachata hai).
 
-Aage `Sealed classes` restrict karta hai ki kaun se subtypes interface implement kar sakte hain taaki `switch` expressions completeness ke liye check ho sakein.
-
 ## Practice
 
 1. Ek text block mein `select name` aur `from card` closing `"""` ke saath align hain, aur `System.out.print` se print hote hain. Kya output hoga, aur leading spaces kyun nahi hain?
@@ -153,3 +151,9 @@ Opening """ ke baad newline kyun zaroori hai?
 ---
 Java opening `"""` ke turant baad line terminator maangta hai taaki content block agli line se saaf shuru ho; opening line par hi content likhne se compile error aata hai.
 :::
+
+### Interview me ye bolo:
+
+- "Text blocks (`"""`) multi-line JSON, SQL, aur HTML ko bina `\n` aur `\"` clutter ke saaf rakhne dete hain."
+- "Closing `"""` ki column position hi तय karti hai ki har line ke aage se kitni common indentation strip hogi."
+- "Text block runtime par normal `String` hi hota hai jis par `.formatted(...)` aur `.equals(...)` seedha chalte hain."

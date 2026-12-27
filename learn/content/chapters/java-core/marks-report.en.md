@@ -156,8 +156,6 @@ A mark of `39` is less than `40`, so it already prints `fail`. If you delete `(d
 - Order `if` / `else if` grade thresholds from highest (`90`) down to lowest (`40`) so higher grades are never swallowed by wider conditions.
 - Keep the overall grade (based on `average`) and per-subject `pass` / `fail` checks (based on each `marks[i]`) as two separate questions.
 
-Next up is **Strings**, where we move from numbers to text and uncover why `==` betrays you on string comparisons.
-
 ## Practice
 
 1. Given the marks `10 20 30 40 50`, trace the total, the cast average, the grade, and the five pass/fail lines.
@@ -203,3 +201,9 @@ Which foundational concepts does this project tie together?
 ---
 It combines variables and casting (`(double) total`), `Scanner` input, `int[]` array allocation and indexing, `for` loops for accumulation and filtering, and `if` / `else if` branching—everything covered in Chapters 5 through 10.
 :::
+
+### Interview me ye bolo:
+
+- "Initialize `highest` and `lowest` from `marks[0]` rather than `0` so all-positive or all-negative inputs never skew the result."
+- "Cast before dividing—`(double) total / marks.length`—so Java performs floating-point division instead of truncating the fraction."
+- "Keep summary aggregation in one clean pass and formatting in well-ordered grade checks from highest band to lowest."

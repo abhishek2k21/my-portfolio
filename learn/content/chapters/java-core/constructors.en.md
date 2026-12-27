@@ -147,8 +147,6 @@ You add `Student(String studentName, int studentMarks)` and then write `new Stud
 - You can overload constructors with different parameter lists, and the compiler picks the right one from your `new` arguments.
 - Keep parameter names distinct from field names (until you learn `this`) so you do not accidentally shadow your own fields.
 
-Next, you will learn **`this`**, which refers to the current object and lets one constructor chain to another via `this(...)`.
-
 ## Practice
 
 1. A class defines `Student(String studentName)` (`year = 1`) and `Student(String studentName, int studentYear)`. What does `new Student("Meera")` set `year` to?
@@ -182,3 +180,9 @@ Why shouldn't you write name = name in a constructor without this?
 ---
 If the parameter and field share the same name `name`, `name = name;` assigns the parameter to itself and leaves the object's field at `null`. Use `this.name = name;` or a distinct parameter name like `studentName`.
 :::
+
+### Interview me ye bolo:
+
+- "A constructor has the exact class name and no return type—writing `void` turns it into an ordinary method instead of a constructor."
+- "Java supplies a public/package default no-arg constructor only when you declare zero constructors of your own."
+- "Overloaded constructors let callers create valid objects with full arguments or sensible defaults."

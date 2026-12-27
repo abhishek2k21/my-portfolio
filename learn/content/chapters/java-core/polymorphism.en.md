@@ -47,7 +47,7 @@ Beginners often confuse overriding and overloading because both involve methods 
 
 Here is the classic interview trap. Suppose `Pass` declares `String kind = "student"` and `StaffPass` also declares `String kind = "staff"`. That does **not** override `kind`—it creates two separate variables in memory inside the same `StaffPass` object, a mechanism called **field hiding**.
 
-```text
+```java
 StaffPass staff = new StaffPass();
 Pass card = staff;
 
@@ -194,8 +194,6 @@ Given `Pass card = new StaffPass();`, where `StaffPass` overrides `gate()` to re
 - Fields are hidden, not overridden—they always resolve from the variable's declared type.
 - Polymorphism replaces brittle `if/else` type checks with uniform parent-method calls.
 
-Next, `Abstraction` focuses on separating *what* an object does from *how* it does it—leading to abstract classes and interfaces.
-
 ## Practice
 
 1. Given `Pass plain = new Pass();` and `Pass staff = new StaffPass();` (where `StaffPass` overrides `gate()` to return `"staff"`), what do `plain.gate()` and `staff.gate()` print?
@@ -235,3 +233,9 @@ Can a parent-typed variable call a method declared only on the child?
 ---
 No. The compiler only permits methods declared on the variable's type. Any method you want to call polymorphically should be declared on the parent class or interface.
 :::
+
+### Interview me ye bolo:
+
+- "Method overloading is compile-time polymorphism, whereas method overriding resolved on the actual heap object is runtime polymorphism."
+- "At compile time the reference type decides which methods are visible; at runtime the actual object's class decides which overridden method runs."
+- "Fields and `static` methods are never polymorphic—they bind at compile time to the reference type."

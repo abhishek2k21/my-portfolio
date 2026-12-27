@@ -120,8 +120,6 @@ Do threads ek desk pe `synchronized add` call karti hain, phir dono join hoti ha
 - `a.join()` aur `b.join()` `main` ko dono threads ke khatam hone tak rokte hain, jisse pakka `2` print hota hai.
 - File round-trip aur threaded counter ko alag programs mein rakhne se output interleave nahi hota.
 
-Agla chapter Strategy hai, jahan aap ek badalne wale rule ko alag object mein rakhna seekhoge.
-
 ## Practice
 
 1. `new Note("Meera", 40)` naam aur newline ke roop mein likha jata hai, `readString` se wapas padha jata hai, `print` se, phir record print hota hai. Do lines kya hain?
@@ -167,3 +165,9 @@ Is project ne ek output mein kya milane se mana kiya?
 ---
 File ka output aur threaded counter ka output. Ek hi run mein dono milane par lines aage-peeche interleave ho sakti thin, jabki alag rakhne se har output deterministic rehta hai.
 :::
+
+### Interview me ye bolo:
+
+- "Immutable payloads ke liye `record`, safe IDs/counters ke liye `AtomicInteger`, aur clean branching ke liye `switch` expression modern Java service ka core combo hai."
+- "Compact constructor mein validation rakhne se invalid data service ke andar ghusne se pehle hi ruk jaata hai."
+- "`Files` API ke saath persistence ko business rules se alag rakhna code ko clean banata hai."

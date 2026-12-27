@@ -29,11 +29,11 @@ Dilchasp baat yeh hai ki **zero abstract methods** wali class (jaise `abstract c
 
 ### Constructors aur template methods ka trace
 
-Bhale hi aap seedha `new Ticket(...)` nahi chala sakte, phir bhi `abstract` class mein constructor ho sakta hai. Jab `new BusTicket("Meera")` chalta hai, to `BusTicket` ka constructor `super("Meera")` call karke heap par bane object ke `Ticket` wale hisse mein `name` field set karta hai.
+Bhale hi aap seedha `new Ticket(...)` nahi chala sakte, phir bhi `abstract` class mein constructor ho sakta hai. Dhyaan rahe, **constructors kabhi inherit nahi hote**—jab `new BusTicket("Meera")` chalta hai, to `BusTicket` ka apna constructor `super("Meera")` se chain hokar heap par bane object ke `Ticket` wale hisse mein `name` field set karta hai.
 
 Isse bhi badhiya baat: parent ka ek concrete method apne hi `abstract` method ko call kar sakta hai—isi pattern ko **template method** kehte hain:
 
-```text
+```java
 abstract class Ticket {
     String name;
     Ticket(String name) { this.name = name; }
@@ -48,6 +48,8 @@ Jab `bus.line()` chalta hai, to execution `Ticket.line()` ke andar jaata hai, `t
 | --- | --- | --- |
 | Kya hai | Shared code + optional abstract holes wali base class | Complete class jise instantiate kar sakte hain |
 | Direct `new` | Compile error | Allowed |
+
+(Access modifiers `private`/`protected`/`public` ch26 me detail me hai, abhi sirf naam yaad rakho.)
 | Syntax | `abstract class Ticket`, `abstract int fare();` | `class BusTicket extends Ticket` |
 | Common pitfall | `abstract` ki jagah dummy `return 0;` likhna | Inherited `abstract` method implement karna bhoolna |
 
@@ -173,8 +175,6 @@ Compiler `WalkTicket` ko reject karega kyunki concrete subclass ko har inherited
 - `abstract` classes mein constructors ho sakte hain jinhein subclasses `super(...)` se call karke shared fields set karti hain.
 - Zero `abstract` methods wali class ko bhi sirf direct instantiation rokne ke liye `abstract` mark kiya ja sakta hai.
 
-Aage `Interfaces` method contracts ko class inheritance se bilkul alag karta hai—jisse ek class multiple interfaces implement kar sakti hai.
-
 ## Practice
 
 1. `Ticket bus = new BusTicket("Meera");` aur `Ticket metro = new MetroTicket("Rahul");` ke liye dono `line()` kya print karenge, aur `fare` `line()` mein hardcode kyun nahi hai?
@@ -214,3 +214,9 @@ Agar subclass saare inherited `abstract` methods implement na kare to kya hota h
 ---
 Us subclass ko khud bhi `abstract` declare karna padta hai (aur uspe `new` nahi chal sakta), warna compiler error dega.
 :::
+
+### Interview me ye bolo:
+
+- "Abstract class ka `new` se direct object nahi ban sakta; yeh common state share karti hai aur `abstract` methods child classes se implement karwati hai."
+- "Abstract class ka constructor inherit nahi hota, par child class bante waqt `super(...)` se call hokar parent fields set karta hai."
+- "Jab related classes mein shared fields ya common template logic rakhna ho tab abstract class sahi choice hai."

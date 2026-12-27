@@ -44,7 +44,24 @@ Kyunki runtime par `<T>` bachta hi nahi, teen cheezein compile nahi hoti:
 
 Agar aap `static <T> T smaller(T a, T b)` likhte ho, to method ke andar `javac` `T` ko `Object` maanta hai. Isliye aap `a.compareTo(b)` call nahi kar sakte kyunki `Object` mein `compareTo` hota hi nahi.
 
-Upper bound `<T extends Comparable<T>>` lagane se compiler ko guarantee milti hai ki sirf wahi types aayenge jo `Comparable<T>` implement karte hain. Ab ek hi `smaller(T a, T b)` method `Integer` aur `String` dono par chalega, aur non-comparable class compile time par hi pakdi jayegi. (Aage wildcards wale collections mein yahi bound soch PECS ban jaati hai: padhne ke liye **P**roducer `extends`, likhne ke liye **C**onsumer `super`.)
+Upper bound `<T extends Comparable<T>>` lagane se compiler ko guarantee milti hai ki sirf wahi types aayenge jo `Comparable<T>` implement karte hain. Ab ek hi `smaller(T a, T b)` method `Integer` aur `String` dono par chalega, aur non-comparable class compile time par hi pakdi jayegi.
+
+### Invariance, wildcards (`? extends`, `? super`), aur PECS
+
+Aksar beginners sochte hain ki kyunki `Integer` `Number` ka child hai, to `List<Integer>` bhi `List<Number>` ka subtype hoga. Java mein aisa **nahi** hai—generics **invariant** hote hain. Java ke arrays covariant hote hain, aur dekho usse runtime par kya galti hoti thi jise generics compile time par hi rok dete hain:
+
+```java
+Object[] arr = new String[2];
+arr[0] = 86; // compile ho jaata hai, par runtime par ArrayStoreException!
+
+// List<Number> nums = new ArrayList<Integer>(); // compile error: invariant!
+```
+
+Agar `List<Integer>` ko `List<Number>` maan liya jaata, to koi bhi `nums.add(3.14)` karke `Integer` list mein `Double` ghusa deta. Generic invariance is bug ko program chalne se pehle hi rok deta hai.
+
+Jab kisi method ko flexible generic lists leni hon, tab **wildcards** aur **PECS** rule (**P**roducer **E**xtends, **C**onsumer **S**uper) lagao:
+- **Upper-bounded wildcard (`List<? extends Number>`):** Ismein `List<Integer>`, `List<Double>`, ya `List<Number>` bhej sakte ho. Andar ka har item kam se kam `Number` zaroor hai, isliye aap safely `Number` **padh** sakte ho (list data *produce* karti hai). Ismein naya item `add` nahi kar sakte (`null` ke alawa), kyunki runtime par woh `List<Double>` bhi ho sakti hai.
+- **Lower-bounded wildcard (`List<? super Integer>`):** Ismein `List<Integer>`, `List<Number>`, ya `List<Object>` bhej sakte ho. Yeh teeno lists `Integer` rakh sakti hain, isliye aap ismein safely `Integer` **daal** sakte ho (list data *consume* karti hai). Isse padhne par sirf `Object` ki guarantee milti hai.
 
 | | Generic (`Box<String>`) | Raw (`Box`) |
 | --- | --- | --- |
@@ -117,6 +134,52 @@ Aman
 
 `Integer` aur `String` dono `Comparable` implement karte hain, isliye ek hi `smaller` method dono ke liye kaam karta hai, jabki non-comparable class compile time par reject ho jaati hai.
 
+Aakhiri example mein PECS dekho: `? extends Number` se `List<Integer>` padhna aur `? super Integer` se `List<Number>` mein likhna.
+
+```java PecsDemo.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class PecsDemo {
+    public static void main(String[] args) {
+        // Producer extends: read Numbers from a List<Integer>
+        List<Integer> marks = new ArrayList<>();
+        marks.add(40);
+        marks.add(35);
+        marks.add(25);
+        System.out.println(sumNumbers(marks));
+
+        // Consumer super: write Integers into a List<Number>
+        List<Number> bucket = new ArrayList<>();
+        bucket.add(10.5);
+        addBonusMarks(bucket);
+        System.out.println(bucket);
+    }
+
+    static double sumNumbers(List<? extends Number> source) {
+        double sum = 0;
+        for (Number n : source) {
+            sum += n.doubleValue();
+        }
+        return sum;
+    }
+
+    static void addBonusMarks(List<? super Integer> target) {
+        target.add(80);
+        target.add(90);
+    }
+}
+```
+
+**Expected output**
+
+```output
+100.0
+[10.5, 80, 90]
+```
+
+`sumNumbers` ne `? extends Number` ke zariye `List<Integer>` se numbers padhe, aur `addBonusMarks` ne `? super Integer` ke zariye `List<Number>` mein `Integer` marks jode.
+
 ### Khud try karo
 
 Isi method se `smaller(10, 10)` kya return karega?
@@ -131,6 +194,7 @@ Yeh `10` return karega (`Integer` ke roop mein, bina cast ke) kyunki `10.compare
 - Generic class ke andar `new T()` likhna compile nahi hota kyunki type erasure runtime par `T` hata deta hai.
 - `instanceof Box<String>` likhna compile nahi hota kyunki runtime bytecode mein `<String>` exist nahi karta.
 - Ek hi class mein `foo(Box<String>)` aur `foo(Box<Integer>)` overload karna fail hota hai kyunki dono erase hokar `foo(Box)` ban jaate hain.
+- Jahan `List<Number>` chahiye wahan `List<Integer>` bhejna, ya `List<? extends Number>` mein `add(...)` call karna—generics invariant hain, isliye padhne ke liye `? extends` aur likhne ke liye `? super` lagao.
 
 ## Summary
 
@@ -138,9 +202,7 @@ Yeh `10` return karega (`Integer` ke roop mein, bina cast ke) kyunki `10.compare
 - Raw types (`Box`, `ArrayList`) kabhi use mat karo—hamesha type argument do.
 - Type erasure compiled bytecode se `<T>` hata deta hai, isliye `new T()` aur `instanceof Box<String>` illegal hain.
 - Bounded type parameters (`<T extends Comparable<T>>`) guarantee karte hain ki `T` `compareTo` support karta hai.
-- `Comparable<Card>` khud generic hai taaki `compareTo(Card)` `Object` se casting avoid kare.
-
-Aage aap generic collections aur `Comparable` ko mila kar ek order book cleanly sort aur build kar sakte hain.
+- Generics invariant hain (`List<String>` `List<Object>` nahi hai); PECS wildcards lagao—producer se padhne ke liye `? extends T` aur consumer mein likhne ke liye `? super T`.
 
 ## Practice
 
@@ -181,3 +243,15 @@ Generic method par `<T extends Comparable<T>>` ka kya matlab hai?
 ---
 Yeh `T` par upper bound lagata hai ki har type argument `Comparable<T>` implement kare, taaki method safely `a.compareTo(b)` call kar sake.
 :::
+
+:::qa
+`List<String>` `List<Object>` ka subtype kyun nahi hai, aur PECS ka kya matlab hai?
+---
+Generics invariant hote hain: agar `List<String>` ko `List<Object>` maan lete, to koi usmein `Integer` daal deta. Subtypes aur supertypes ko safely handle karne ke liye PECS (*Producer Extends, Consumer Super*) lagate hain: collection se `T` padhne ke liye `? extends T`, aur collection mein `T` likhne ke liye `? super T`.
+:::
+
+### Interview me ye bolo:
+
+- "Generics invariant hote hain—`List<String>` ko `List<Object>` mein pass nahi kar sakte—aur compile time check ke baad runtime par type erasure hota hai."
+- "Wildcards mein PECS yaad rakho: data read karne wale producer ke liye `? extends T` aur write lene wale consumer ke liye `? super T`."
+- "Type erasure ki wajah se `new T()` ya primitive `List<int>` allowed nahi hai (class metadata mein sirf `Signature` attribute bachta hai)."

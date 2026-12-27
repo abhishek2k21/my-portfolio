@@ -23,7 +23,7 @@ A **`List<E>`** is an ordered collection that preserves insertion order, allows 
 
 Always put the element type inside angle brackets (`ArrayList<String>` or `ArrayList<Integer>`) so the compiler blocks wrong types before your code ever runs—never use raw `ArrayList`.
 
-Behind the scenes, `new ArrayList<>()` starts with a backing array of capacity 10. As you call `add(x)`, elements go into the next free slot in O(1). When that array fills up, `ArrayList` does not grow by just 1 slot (which would copy the entire array on every `add`); instead, it allocates a new array of size `old + (old >> 1)` (~`1.5x`) and copies elements over once, keeping `add` O(1) amortized. Calling `remove(i)` deletes slot `i` and shifts every element to its right one step left.
+Behind the scenes, `new ArrayList<>()` starts with a shared empty backing array and allocates default capacity `10` on the **first `add`**. As you call `add(x)`, elements go into the next free slot in O(1). When that array fills up, `ArrayList` does not grow by just 1 slot (which would copy the entire array on every `add`); instead, it allocates a new array of size `old + (old >> 1)` (~`1.5x`) and copies elements over once, keeping `add` O(1) amortized. Calling `remove(i)` deletes slot `i` and shifts every element to its right one step left.
 
 ### `ArrayList` vs. `LinkedList` in memory
 
@@ -43,7 +43,7 @@ Unless you specifically need a queue or deque touching only the ends, `ArrayList
 
 A for-each loop (`for (String s : names)`) secretly creates an `Iterator` that records the list's modification count. If you call `names.remove(...)` directly inside the loop, the list changes behind the iterator's back, so on the next step it throws `ConcurrentModificationException`. Use an explicit `Iterator` and call `it.remove()` instead:
 
-```text
+```java
 Iterator<String> it = names.iterator();
 while (it.hasNext()) {
     if (it.next().equals("skip")) {
@@ -52,7 +52,7 @@ while (it.hasNext()) {
 }
 ```
 
-Watch out for `Arrays.asList(array)` too: it does **not** copy the array into a growable `ArrayList`. It wraps the original array in a fixed-size `List` view—`set` mutates the underlying array, while `add` or `remove` throws `UnsupportedOperationException`. Wrap it in `new ArrayList<>(Arrays.asList(array))` whenever you need to resize it.
+Watch out for `Arrays.asList(array)` too: it does **not** copy the array into a growable `ArrayList`. It wraps the original array in a fixed-size `List` view—`set` mutates the underlying array, while `add` or `remove` throws `UnsupportedOperationException`. Wrap it in `new ArrayList<>(Arrays.asList(array))` whenever you need to resize it. (If you pass a lambda to `removeIf` or `sort`, lambdas are covered in detail in ch40—just recognize the name for now.)
 
 ## Example
 
@@ -199,8 +199,6 @@ An `ArrayList` adds `"Meera"`, then `"Rahul"`, and then calls `remove(0)`. What 
 - Use `Iterator.remove()` when deleting items during iteration to avoid `ConcurrentModificationException`.
 - `Arrays.asList` returns a fixed-size view backed by the original array where `set` mutates both.
 
-Next, `Sets` shows how Java enforces uniqueness and how `equals` and `hashCode` work together.
-
 ## Practice
 
 1. A list adds `"Meera"`, `"Rahul"`, and `"Aman"`, then calls `set(1, "Ravi")` and `remove(2)`. What does printing the list output?
@@ -240,3 +238,9 @@ Why does calling remove inside a for-each loop fail?
 ---
 A for-each loop uses an `Iterator` internally. Calling `list.remove` modifies the list's structure outside the iterator, triggering `ConcurrentModificationException` on the next step. Use `Iterator.remove()` or `removeIf(...)` instead.
 :::
+
+### Interview me ye bolo:
+
+- "`new ArrayList<>()` starts with a shared empty backing array and grows to default capacity `10` on the first `add`, giving `O(1)` index reads and amortized `O(1)` appends."
+- "On `List<Integer>`, `remove(1)` removes index `1` whereas `remove(Integer.valueOf(1))` removes the value `1`."
+- "`List.of(...)` creates an unmodifiable list that rejects `null` elements and throws `UnsupportedOperationException` on mutation."

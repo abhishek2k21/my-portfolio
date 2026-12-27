@@ -26,7 +26,7 @@ When you write `if (value instanceof String name)`, two things happen together: 
 
 Think of `instanceof String name` as telling the compiler: "If `value` is a `String`, hand it to me as `name`." You don't write `(String) value` anywhere:
 
-```text
+```java
 Object payload = "Meera";
 if (payload instanceof String name) {
     System.out.println(name.toUpperCase()); // name is already a String
@@ -35,7 +35,7 @@ if (payload instanceof String name) {
 
 Because `name` is already bound by the time Java evaluates the right side of `&&`, you can even chain a condition onto the same `if` line:
 
-```text
+```java
 if (payload instanceof String name && !name.isBlank()) {
     System.out.println(name);
 }
@@ -133,8 +133,6 @@ It evaluates to `false` without throwing `NullPointerException`, and binds nothi
 - Flow scoping keeps `name` out of `else`, preventing uninitialized or unsafe access.
 - Finalized in Java 16 (March 2021) and standard across Java 17+ backend codebases.
 
-Next, `Virtual threads` shows how `Thread.startVirtualThread` and `join` simplify high-concurrency I/O.
-
 ## Practice
 
 1. What does `NameBind` print, and why is there no separate cast?
@@ -174,3 +172,9 @@ How does pattern instanceof handle null, and is it faster than classic instanceo
 ---
 `null instanceof String name` evaluates to `false` without throwing `NullPointerException` and binds nothing. Runtime speed is identical to classic `instanceof`; the benefit is compile-time safety and cleaner code.
 :::
+
+### Interview me ye bolo:
+
+- "Pattern matching for `instanceof` (`if (obj instanceof String s)`) tests the type, casts, and binds `s` in one step without a manual `(String)` cast."
+- "Flow scoping makes the pattern variable usable in `&&` guards (`obj instanceof String s && !s.isBlank()`) and even after an early-return `if (!(obj instanceof String s)) return;`."
+- "For `null`, `instanceof` always evaluates to `false` without throwing `NullPointerException`."

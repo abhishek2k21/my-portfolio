@@ -148,8 +148,6 @@ Fees 40, 50, aur 40 rehti hain, aur unique sorted naam Aman, Meera, Rahul hain. 
 - `Collections.sort(unique)` receipt ko alphabetically order karta hai, phir loop `fee.get(name)` ko `total` mein jodta hai.
 - Final total `130` (`40 + 50 + 40`) aata hai, jo dikhata hai ki duplicate swipe ka dobara bill nahi bana.
 
-Aage ek custom class apna sort order khud likh sakti hai—woh hai `Comparable` aur `Comparator`. Is register ne strings sort ki, jinhe apna order pehle se pata hota hai.
-
 ## Practice
 
 1. Swipes Rahul, Meera, Rahul, Aman hain. Do sizes kya hain, aur total 170 ki jagah 130 kyun hai?
@@ -195,3 +193,9 @@ Is file mein chapters kahan dikhte hain?
 ---
 ArrayList log aur unique naam rakhti hai. HashSet.add batata hai swipe nayi hai. HashMap fee rakhta hai. Collections.sort receipt order karta hai. for-each walks wahi iterator hain jo aap use kar chuke ho, for (String name : unique) ki tarah likhe. Iterator list par ek-ek karke chalne wala object hai. File nahi, thread nahi, aur custom compareTo nahi. Strings khud sort hoti hain. Total 130 woh check hai ki doosra Rahul bill nahi hua.
 :::
+
+### Interview me ye bolo:
+
+- "`HashSet.add` pehli baar element aane par `true` aur duplicate par `false` deta hai, jisse ek pass mein deduplication ho jaati hai."
+- "Map se numeric value padhte waqt `getOrDefault(key, 0)` lagane se missing key par unboxing `NullPointerException` nahi aata."
+- "Receipt print karne se pehle unique list ko sort karne se output hamesha predictable order mein aata hai."

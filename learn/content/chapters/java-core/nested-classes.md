@@ -35,7 +35,7 @@ Isliye builders (`Order.Builder`) aur helper data carriers lagbhag hamesha `stat
 
 ### Anonymous classes aur effectively final rule
 
-Kai baar aapko sirf ek jagah ek interface ka implementation chahiye hota hai, jaise `new Greeting() { public String hello(String name) { ... } }`. Compiler peeche ek synthetic class file (`AnonGreet$1.class`) banata hai aur inline ek object instantiate kar deta hai. Lambdas ki tarah anonymous classes bhi surrounding method ke sirf wahi local variables padh sakti hain jo **effectively final** hon (kabhi reassign na huye hon).
+Kai baar aapko sirf ek jagah ek interface ka implementation chahiye hota hai, jaise `new Greeting() { public String hello(String name) { ... } }`. Compiler peeche ek synthetic class file (`AnonGreet$1.class`) banata hai aur inline ek object instantiate kar deta hai. Lambdas ki tarah (ye ch40 me detail me hai, abhi sirf naam yaad rakho) anonymous classes bhi surrounding method ke sirf wahi local variables padh sakti hain jo **effectively final** hon (kabhi reassign na huye hon).
 
 | | Inner class | `static` nested class | Anonymous class |
 | --- | --- | --- | --- |
@@ -172,8 +172,6 @@ Ek `Desk` `3` cups ke saath banaya gaya hai, aur `desk.counter().value()` print 
 - Anonymous class inline ek unnamed one-off implementation banati hai (`new Interface() { ... }`).
 - Jab anonymous class kisi single-method interface ko implement kare, to aksar lambda expression use aur chhota wa saaf bana deta hai.
 
-Aage `Enums` type-safe fixed sets of named constants dikhayega jo apne fields aur methods bhi rakh sakte hain.
-
 ## Practice
 
 1. `new Desk(3).counter().value()` non-static inner class `Counter` use karta hai. Kya print hoga, aur `value()` `cups` ko kyun access kar sakta hai?
@@ -213,3 +211,9 @@ Anonymous class compile hokar kya banti hai?
 ---
 Compiler ek real `.class` file generate karta hai synthetic naam ke saath (jaise `AnonGreet$1.class`). Source-level naam na hone ke kaaran aap wahi exact class kahin aur dubara instantiate nahi kar sakte.
 :::
+
+### Interview me ye bolo:
+
+- "Java mein char nested forms hote hain: `static` nested class, non-static inner class, method ke andar local class, aur anonymous class."
+- "Jab outer object ke fields nahi chahiye hon tab hamesha `static` nested class banao, kyunki inner class outer instance ka hidden reference pakad kar rakhti hai."
+- "Local aur anonymous classes bahar ke local variables ko tabhi padh sakti hain jab woh `final` ya effectively final hon."

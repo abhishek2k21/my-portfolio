@@ -2,8 +2,8 @@
 title: Concurrency basics
 slug: concurrency
 section: java-core
-description: Tasks ke liye ExecutorService pools, deadlocks rokne ke liye fixed lock order, thread-safe map ke liye ConcurrentHashMap, aur explicit locking ke liye ReentrantLock use karein.
-tags: [executor, lock, concurrenthashmap]
+description: Tasks ke liye ExecutorService pools, deadlocks rokne ke liye fixed lock order, lock-free CAS counters ke liye AtomicInteger, thread-safe map ke liye ConcurrentHashMap, aur explicit locking ke liye ReentrantLock use karein.
+tags: [executor, lock, atomic, concurrenthashmap]
 template: concept
 ---
 
@@ -11,13 +11,14 @@ template: concept
 
 Har task ke liye naya `new Thread(...)` banana OS ki memory aur CPU ko jaldi thaka deta hai. Upar se agar do threads ek saath normal `HashMap` mein likhein to data toot jaata hai, aur agar do locks ulte order mein pakde jaayein to poori service deadlock mein atak jaati hai.
 
-Single `Thread` se aage badhne par `java.util.concurrent` aapko chaar seedhe tools deta hai jo inhi problems ko solve karte hain: thread pools, consistent lock ordering, `ConcurrentHashMap`, aur `ReentrantLock`.
+Single `Thread` se aage badhne par `java.util.concurrent` aapko paanch seedhe tools deta hai jo inhi problems ko solve karte hain: thread pools, consistent lock ordering, lock-free atomics (`AtomicInteger`), `ConcurrentHashMap`, aur `ReentrantLock`.
 
 ## Definition
 
-`java.util.concurrent` package concurrent kaam ko safely chalane ke liye chaar core building blocks deta hai:
+`java.util.concurrent` package concurrent kaam ko safely chalane ke liye core building blocks deta hai:
 - `ExecutorService` reusable worker threads ka pool manage karta hai; `submit(Callable)` ek `Future` deta hai jiska `get()` result aane tak wait karta hai.
 - Consistent lock ordering har thread ko ek hi sequence mein locks lene par majboor karke deadlocks rokta hai.
+- `AtomicInteger` (`java.util.concurrent.atomic`) hardware CAS aur `volatile` visibility se bina lock ke atomic counter updates deta hai.
 - `ConcurrentHashMap` ek thread-safe map hai jahan multiple threads bina poora map lock kiye read aur write kar sakti hain.
 - `ReentrantLock` ek explicit lock hai jahan aap khud `lock()` call karte ho aur `finally` mein `unlock()` karte ho.
 
@@ -27,7 +28,7 @@ Single `Thread` se aage badhne par `java.util.concurrent` aapko chaar seedhe too
 
 Har baar naya OS thread banana mehnga padta hai. `Executors.newSingleThreadExecutor()` ek worker thread zinda rakhta hai aur queue se aane wale tasks usi par chalata rehta hai:
 
-```text
+```java
 ExecutorService pool = Executors.newSingleThreadExecutor();
 Integer value = pool.submit(() -> 21).get(); // worker ke 21 return karne tak rukta hai
 pool.shutdown(); // naye tasks band karta hai; JVM exit ho sakti hai
@@ -48,22 +49,33 @@ lane: Deadlock -> Thread-A holds Lock1 (wants Lock2) | Thread-B holds Lock2 (wan
 lane: Safe -> Thread-A locks Lock1 -> Lock2 | Thread-B waits for Lock1
 :::
 
+### `AtomicInteger` aur CAS se lock-free counters
+
+Jab aapko sirf ek shared counter badhana ho, to `synchronized` lagane se contention par threads block aur context-switch hone lagti hain. `java.util.concurrent.atomic` package (jaise `AtomicInteger`) bina kisi lock ke yeh kaam karta hai.
+
+`AtomicInteger` ke andar value `volatile` semantics ke saath rehti hai, aur `counter.incrementAndGet()` ek hardware **CAS (`compare-and-swap`) retry loop** chalaata hai:
+1. Current `volatile` value `v` padho (maan lo `10`).
+2. CPU se ek atomic hardware step mein kaho: *"Agar memory mein abhi bhi `10` hai, to use `11` kar do."*
+3. Agar beech mein kisi doosre thread ne `10` ko `11` bana diya tha, to CAS fail ho jaata hai—par koi lock nahi tha, isliye loop turant nayi value `11` padh kar `11 -> 12` try karta hai jab tak update safal na ho jaaye.
+
+Is tarah `AtomicInteger` lock-free atomic updates ke saath `volatile` **happens-before** visibility bhi deta hai—na koi update khota hai, na deadlock ka khatra rehta hai.
+
 ### `ConcurrentHashMap` aur `ReentrantLock`
 
 Normal `HashMap` concurrent `put()` calls ke liye safe nahi hai—do threads ek saath likhein to entries kho sakti hain ya internal buckets corrupt ho sakti hain. `ConcurrentHashMap` fine-grained locking (CAS aur per-bin locks) use karta hai taaki multiple threads alag keys par ek saath kaam kar sakein. Bas tests mein iska exact iteration order assert mat karna—`size()` aur specific keys check karo.
 
 Locking ke liye simple blocks mein `synchronized` kaafi hai, par jab `tryLock()`, timeouts, ya explicit control chahiye ho tab `ReentrantLock` use karte hain. Iska ek pakka niyam hai: `lock.unlock()` ko hamesha `finally` block mein rakho. Agar `try` ke andar exception aa bhi jaaye, to `finally` pakka chalega aur lock khol dega, warna baaki saare threads hamesha ke liye atke rahenge.
 
-| | `synchronized` | `ReentrantLock` | `ConcurrentHashMap` |
-| --- | --- | --- | --- |
-| Kya hai | Intrinsic object lock | Explicit lock object | Thread-safe concurrent map |
-| Syntax | `synchronized (first)` | `lock.lock()` + `finally { lock.unlock(); }` | `map.put("bus", 40)` |
-| Kab use karo | Simple critical sections | Jab `tryLock()`, fairness, ya timeouts chahiye | Threads ke beech shared key-value state |
-| Common pitfall | Ulte lock order se deadlock | `finally` mein `unlock()` bhoolna | Fixed iteration order ki ummeed |
+| | `synchronized` | `ReentrantLock` | `AtomicInteger` | `ConcurrentHashMap` |
+| --- | --- | --- | --- | --- |
+| Kya hai | Intrinsic object lock | Explicit lock object | Lock-free atomic `int` (CAS) | Thread-safe concurrent map |
+| Syntax | `synchronized (first)` | `lock.lock()` + `finally { lock.unlock(); }` | `counter.incrementAndGet()` | `map.put("bus", 40)` |
+| Kab use karo | Simple critical sections | Jab `tryLock()`, fairness, ya timeouts chahiye | Single shared counter / sequence | Threads ke beech shared key-value state |
+| Common pitfall | Ulte lock order se deadlock | `finally` mein `unlock()` bhoolna | Check aur update do alag calls mein todna | Fixed iteration order ki ummeed |
 
 ## Example
 
-Yeh chaar programs single-thread pool, fixed lock ordering, `ConcurrentHashMap`, aur `ReentrantLock` dikhate hain.
+Yeh paanch programs single-thread pool, fixed lock ordering, `AtomicInteger`, `ConcurrentHashMap`, aur `ReentrantLock` dikhate hain.
 
 ```java PoolCall.java run
 import java.util.concurrent.ExecutorService;
@@ -175,10 +187,40 @@ true
 false
 ```
 
+```java AtomicCounterDemo.java run
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class AtomicCounterDemo {
+    public static void main(String[] args) throws Exception {
+        // lock-free CAS increments across two threads reach 2000
+        AtomicInteger counter = new AtomicInteger(0);
+        Runnable work = () -> {
+            for (int i = 0; i < 1000; i++) {
+                counter.incrementAndGet();
+            }
+        };
+        Thread a = new Thread(work);
+        Thread b = new Thread(work);
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println(counter.get());
+    }
+}
+```
+
+**Expected output**
+
+```output
+2000
+```
+
 - `PoolCall` worker thread par `Callable` chalakar `21` deta hai aur cleanly shut down hota hai.
 - `SameOrder` dono threads par pehle `first` phir `second` lock karta hai, jisse bina deadlock ke `2` milta hai.
 - `ShareMap` ek saath do keys insert karta hai (`size()` `2`, sum `60`).
 - `LockOnce` `try` mein `true` aur `finally` mein `unlock()` ke baad `false` print karta hai.
+- `AtomicCounterDemo` dono threads par 1,000 lock-free `incrementAndGet()` calls chala kar hamesha `2000` print karta hai.
 
 ### Khud try karo
 
@@ -195,16 +237,15 @@ Jab `SameOrder` mein dono threads pehle `first` aur phir `second` lock karti hai
 - Concurrent writes ke liye `ConcurrentHashMap` ke bajay plain `HashMap` use karna, jo entries kho sakta hai ya state corrupt kar sakta hai.
 - `ConcurrentHashMap` par fixed iteration order ki ummeed rakhna, jabki `size()` aur specific keys check karni chahiye.
 - `ReentrantLock` ka `unlock()` `finally` ke bahar rakhna, jisse `try` mein exception aane par lock hamesha ke liye held reh jaata hai.
+- Do alag `AtomicInteger` calls (`if (c.get() < 10) c.incrementAndGet()`) ko milakar atomic maan lena—ek hi atomic call jaise `incrementAndGet()` ya `compareAndSet()` use karein.
 
 ## Summary
 
-- `ExecutorService` worker threads reuse karta hai; `submit(Callable)` `Future` deta hai aur `shutdown()` JVM ko exit karne deta hai.
+- `ExecutorService` bounded worker threads reuse karta hai; `submit(Callable)` `Future` deta hai aur `shutdown()` JVM ko exit karne deta hai.
 - Fixed lock ordering (`first` phir `second`) circular-wait deadlocks ko rokti hai.
+- `AtomicInteger.incrementAndGet()` CAS retry loop aur `volatile` *happens-before* visibility se bina lock ke counter badhata hai.
 - `ConcurrentHashMap` poore map ko lock kiye bina concurrent `put()` calls safely handle karta hai.
 - `ReentrantLock` mein `lock()` ke saath `finally` mein `unlock()` lagta hai taaki exception par lock leak na ho.
-- Har task ke liye raw `new Thread` banane ke bajay bounded thread pools use karna behtar hai.
-
-Aage `JVM memory` batayega ki local primitives kahan rehte hain (stack), objects kahan rehte hain (heap), aur `finalize` kyun deprecated hai.
 
 ## Practice
 
@@ -225,7 +266,7 @@ Aage `JVM memory` batayega ki local primitives kahan rehte hain (stack), objects
 :::qa
 ExecutorService naya Thread banane se kya behtar karta hai?
 ---
-`ExecutorService` har task par OS thread creation overhead dene ke bajay worker threads ka bounded pool reuse karta hai. Yeh results ke liye `Callable` + `Future` aur graceful exit ke liye `shutdown()` bhi deta hai.
+`ExecutorService` har task par OS thread creation overhead dene ke bajay worker threads ka pool reuse karta hai (`Executors.newFixedThreadPool` ki queue aur `newCachedThreadPool` ke threads unbounded hote hain—strict bounds ke liye `ThreadPoolExecutor` configure karo). Yeh results ke liye `Callable` + `Future` aur graceful exit ke liye `shutdown()` bhi deta hai.
 :::
 
 :::qa
@@ -245,3 +286,15 @@ ReentrantLock.unlock() ko finally block mein rakhna kyun zaroori hai?
 ---
 Agar `try` block mein exception aaye, to bhi `finally` chalta hai aur lock release kar deta hai. `finally` ke bina lock hamesha ke liye held reh jaayega aur baaki saare threads block ho jayenge.
 :::
+
+:::qa
+AtomicInteger.incrementAndGet() bina synchronized ke thread-safe kaise rehta hai?
+---
+`AtomicInteger` value ko `volatile` visibility (*happens-before* guarantee) ke saath rakhta hai aur lock-free hardware CAS (`compare-and-swap`) retry loop se update karta hai: yeh current value `v` padhta hai, atomically `v` ko `v + 1` se swap karne ki koshish karta hai, aur agar beech mein kisi thread ne value badal di ho to turant nayi value lekar retry karta hai.
+:::
+
+### Interview me ye bolo:
+
+- "`Executors.newFixedThreadPool` ki queue unbounded hoti hai aur `newCachedThreadPool` ke threads unbounded—production mein bounded `ThreadPoolExecutor` configure karna chahiye."
+- "`AtomicInteger` bina lock ke hardware CAS (`compare-and-swap`) retry loop aur `volatile` visibility se thread-safe counting deta hai."
+- "Deadlock rokne ka sabse pakka rule hai ki har thread locks ko hamesha ek hi fixed global order mein acquire kare."

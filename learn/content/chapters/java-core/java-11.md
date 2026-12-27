@@ -26,7 +26,7 @@ Java 11 (September 2018 LTS release) ne `String` par teen kaam ke helper methods
 
 `isEmpty()` sirf ek sawaal poochta hai: kya `length() == 0` hai? Isliye `"  ".isEmpty()` `false` return karta hai kyunki do spaces ki length `2` hoti hai. Wahin `isBlank()` characters check karta hai aur pehle non-whitespace character par ruk jaata hai—isliye `"  ".isBlank()` `true` aur `"hi".isBlank()` `false` hota hai:
 
-```text
+```java
 "  ".isEmpty();   // false (length 2 hai)
 "  ".isBlank();   // true  (sab whitespace hai)
 "a\n".lines().count(); // 1 (trailing newline extra empty line nahi banati)
@@ -91,6 +91,34 @@ meera
 `"hi".isBlank()` `false` return karta hai kyunki ismein letters hain. `"a\n".lines().count()` `1` hota hai kyunki trailing newline bina extra empty line banaye `"a"` ko terminate karti hai.
 :::
 
+Saath hi Java 11 ke `String.repeat(int)` aur `Files.writeString` / `Files.readString` ka quick demo:
+
+```java Java11Extras.java run
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class Java11Extras {
+    public static void main(String[] args) throws Exception {
+        // repeat() duplicates a string; Files.readString/writeString handle UTF-8 text
+        System.out.println("go!".repeat(3));
+        String nbsp = "\u00A0hi\u00A0";
+        System.out.println(nbsp.strip().length());
+        Path tmp = Files.createTempFile("j11-", ".txt");
+        Files.writeString(tmp, "hello java 11");
+        System.out.println(Files.readString(tmp));
+        Files.deleteIfExists(tmp);
+    }
+}
+```
+
+**Expected output**
+
+```output
+go!go!go!
+4
+hello java 11
+```
+
 ## Common mistakes
 
 - DTO validation mein `s != null && !s.isEmpty()` likh kar yeh maan lena ki blank input ruk gaya—`"  "` is check ko aaraam se paar kar jaata hai, isliye `!s.isBlank()` lagao.
@@ -102,11 +130,9 @@ meera
 
 - `isBlank()` empty ya whitespace-only strings ke liye `true` return karta hai; `isEmpty()` sirf `length() == 0` check karta hai.
 - `"  "` par `isBlank()` `true` hota hai jabki `isEmpty()` `false` hota hai.
-- `strip()` saara Unicode whitespace (`Character.isWhitespace`) hatata hai, jabki `trim()` sirf `<= U+0020` hatata hai.
+- `strip()` `Character.isWhitespace` use karta hai (`trim()` ke `<= U+0020` se zyada Unicode spaces hatata hai, par non-breaking space `U+00A0` survive karta hai).
 - `lines()` `\n`, `\r`, aur `\r\n` par split karke `Stream<String>` deta hai, aur trailing newline ke liye extra line nahi jodta.
 - `isBlank`, `strip`, aur `lines` Java 11 (September 2018 LTS) mein introduce hue the.
-
-Aage pattern-matching `instanceof` (`instanceof String name`) aapko ek hi step mein type test aur variable bind karne deta hai.
 
 ## Practice
 
@@ -147,3 +173,9 @@ lines() kya return karta hai?
 ---
 Yeh line terminators hata kar `\n`, `\r`, aur `\r\n` par split ki gayi lines ki `Stream<String>` return karta hai, jo `filter`, `map`, ya `count` ke liye ready hoti hai.
 :::
+
+### Interview me ye bolo:
+
+- "`isEmpty()` sirf `0` length dekhta hai, jabki `isBlank()` spaces/tabs wali string par bhi `true` deta hai."
+- "`strip()` Unicode whitespace pehchanta hai (`trim()` sirf `<= U+0020` hatata hai), halanki non-breaking space `U+00A0` ko `strip()` bhi nahi hatata."
+- "Java 11 mein `repeat(n)`, `lines()`, `Files.readString`/`writeString`, aur built-in `HttpClient` daily backend code ko bahut concise banate hain."

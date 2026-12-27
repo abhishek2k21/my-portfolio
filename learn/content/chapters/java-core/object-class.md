@@ -159,8 +159,6 @@ L18. println toString call karta hai. Woh fields ko khud se print nahi karta. Ag
 - Jab bhi `a.equals(b)` `true` ho, `a.hashCode()` aur `b.hashCode()` ko same fields use karke wahi `int` return karna chahiye.
 - `==` ko sirf yeh check karne ke liye rakho ki kya do references memory mein ek hi object ki taraf ishara kar rahe hain.
 
-Aage ek card khud sort ho sakta hai—woh `compareTo` hai. Aur agar marks jaise kisi doosre order se sort karna ho, to `Comparator` bina class badle woh kaam karta hai.
-
 ## Practice
 
 1. Do `new Card("L18")` `a` aur `b` hain. `equals` id use kare to `a == b` aur `a.equals(b)` kya print karte hain?
@@ -206,3 +204,9 @@ Test mein default toString kyun galat hai?
 ---
 Usme identity hash hai jo har run badalta hai, isliye expected output fixed string nahi ho sakti. toString likho jo woh fields return kare jin ki parwah hai, jaise id aur naam. println aur seedha toString call phir wahi stable line print karte hain. Default un objects ke liye chhod do jinhe aap kabhi print nahi karte.
 :::
+
+### Interview me ye bolo:
+
+- "Har class `Object` se inherit karti hai, jiska default `equals()` sirf `==` check karta hai."
+- "Contract ke mutabiq agar `a.equals(b)` `true` hai to dono ka `hashCode()` same hona zaroori hai, warna `HashSet`/`HashMap` toot jaate hain."
+- "`equals(Object)` par hamesha `@Override` lagana chahiye taaki galti se `equals(MyClass)` overload na ho jaaye."

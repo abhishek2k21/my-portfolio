@@ -27,7 +27,7 @@ Har stream pipeline mein do tarah ke operations hote hain:
 
 Maan lo `names` mein `["Meera", "Ram", "Rahul"]` hai, aur tumne yeh likha:
 
-```text
+```java
 int total = names.stream()
     .filter(n -> n.length() > 3)   // intermediate (lazy)
     .map(String::length)           // intermediate (lazy)
@@ -40,6 +40,15 @@ Agar aap `.map(String::length)` par hi ruk jao aur `.reduce(...)` na lagao, to k
 - `"Rahul"` pass hota hai, `5` mein map hota hai, aur `5` mein judta hai (`5 + 5 = 10`).
 
 Yahan do baatein pakki samajh lo. Pehli, `names` list mein ab bhi teeno strings maujood hain (`names.size()` `3` hai). Doosri, ek baar `.reduce(...)` khatam ho gaya to woh `Stream` consume ho chuki—agar usi `Stream` variable par dubara `.count()` call karoge to `IllegalStateException` aayega. Nayi pipeline ke liye bas dubara `names.stream()` call karo.
+
+### `flatMap` se nested lists flatten karna aur short-circuiting
+
+Agar aapka data nested ho—jaise alag-alag batches ke students wali `List<List<String>>`—to `.map(List::stream)` har chhoti list ko stream banakar `Stream<Stream<String>>` de dega. **`flatMap(List::stream)`** un saari andar wali streams ko kholkar ek seedhi, flat `Stream<String>` bana deta hai taaki aage ke steps ko ek-ek naam seedha mile.
+
+Kyunki stream elements ko lazily ek-ek karke kheenchti hai, **short-circuit operations** kaam poora hote hi baaki list padhe bina wahin ruk jaate hain:
+- **`limit(n)`** (intermediate): `n` elements milte hi aage ke upstream items maangna band kar deta hai.
+- **`anyMatch(predicate)`** (terminal): pehla matching item milte hi turant `true` lauta deta hai.
+- **`findFirst()`** (terminal): pehla matching element `Optional<T>` mein dekar baaki poori list skip kar deta hai.
 
 ### Core stream operations ek nazar mein
 
@@ -121,6 +130,58 @@ public class LongNames {
 3
 ```
 
+Aakhiri example mein `flatMap` se `List<List<String>>` ko flatten karein aur dekhein kaise `limit`, `anyMatch`, aur `findFirst` beech mein hi short-circuit hokar ruk jaate hain.
+
+```java FlatShortStream.java run
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class FlatShortStream {
+    public static void main(String[] args) {
+        // flatMap flattens nested lists; limit short-circuits upstream work
+        List<List<String>> batches = List.of(
+                List.of("Meera", "Ram"),
+                List.of("Rahul", "Asha", "Dev")
+        );
+
+        List<String> topTwoLong = batches.stream()
+                .flatMap(List::stream)
+                .filter(name -> {
+                    System.out.println("checking " + name);
+                    return name.length() >= 4;
+                })
+                .limit(2)
+                .collect(Collectors.toList());
+        System.out.println(topTwoLong);
+
+        boolean hasThreeLetter = batches.stream()
+                .flatMap(List::stream)
+                .anyMatch(name -> name.length() == 3);
+        System.out.println(hasThreeLetter);
+
+        String firstA = batches.stream()
+                .flatMap(List::stream)
+                .filter(name -> name.startsWith("A"))
+                .findFirst()
+                .orElse("none");
+        System.out.println(firstA);
+    }
+}
+```
+
+**Expected output**
+
+```output
+checking Meera
+checking Ram
+checking Rahul
+[Meera, Rahul]
+true
+Asha
+```
+
+Trace lines par gaur karo: jaise hi `"Rahul"` par `limit(2)` ko doosra match mila, pipeline wahin ruk gayi—`"Asha"` aur `"Dev"` check bhi nahi hue.
+
 ### Khud try karo
 
 Unhi teen naamon aur `name.length() > 3` ke saath lengths ka sum kya hoga, aur kya `"Ram"` ab bhi `names` mein hai?
@@ -135,16 +196,15 @@ Unhi teen naamon aur `name.length() > 3` ke saath lengths ka sum kya hoga, aur k
 - Terminal operation chalne ke baad usi `Stream` ko dubara use karna, jisse `IllegalStateException` aata hai—nayi pipeline ke liye hamesha `.stream()` dubara call karein.
 - Yeh sochna ki `filter(...)` original `List` se elements delete kar dega; streams read-only hoti hain, isliye filtered copy ke liye `collect(Collectors.toList())` use karein.
 - `forEach(...)` ke andar bahar ki kisi list ya counter ko mutate karna, jo streams ke stateless design ko todta hai aur parallel hone par bugs laata hai.
+- Nested lists par `flatMap(List::stream)` ke bajay `map(List::stream)` laga dena, jisse flat elements ke bajay `Stream<Stream<T>>` ban jaati hai.
 
 ## Summary
 
-- `Stream` lazy intermediate operations (`filter`, `map`) ko chain karta hai aur ek terminal operation (`reduce`, `collect`, `count`) par khatam hota hai.
+- `Stream` lazy intermediate operations (`filter`, `map`, `flatMap`, `limit`) ko chain karta hai aur ek terminal operation (`reduce`, `collect`, `count`, `findFirst`) par khatam hota hai.
 - Streams kabhi source collection ko mutate nahi kartin—filtering ke baad bhi `names.size()` `3` rehta hai.
 - Har `Stream` single-use hoti hai; doosri pipeline ke liye dubara `.stream()` call karein.
-- `reduce(0, Integer::sum)` ek identity value se shuru karke elements ko ek single result mein fold karta hai.
-- `Collectors.groupingBy(...)` ek `Map<K, List<V>>` banata hai (default mein `HashMap`).
-
-Aage `Optional` bina raw `null` return kiye potentially absent values (jaise `findFirst()` results) ko safely handle karta hai.
+- `flatMap` nested collections ko ek flat stream mein kholta hai, aur short-circuit ops (`limit`, `anyMatch`, `findFirst`) jawaab milte hi aage ke elements padhna rok dete hain.
+- `reduce(0, Integer::sum)` elements ko ek value mein fold karta hai, aur `Collectors.groupingBy(...)` ek `Map<K, List<V>>` banata hai.
 
 ## Practice
 
@@ -185,3 +245,15 @@ Terminal operation ke baad Stream reuse kyun nahi kar sakte?
 ---
 `Stream` ek one-shot pipeline hai, data structure nahi. Ek baar terminal operation chalne ke baad usi `Stream` ko dubara use karne par `IllegalStateException` throw hota hai.
 :::
+
+:::qa
+map aur flatMap mein kya farak hai, aur short-circuit operations kya karte hain?
+---
+`map` har element ko ek output value mein badalta hai (1-to-1), jabki `flatMap` har element ki inner `Stream` ko kholkar ek single flat stream mein jod deta hai (1-to-many, jaise `List<List<String>>` se `Stream<String>`). `limit`, `anyMatch`, aur `findFirst` jaise short-circuit operations condition poori hote hi upstream elements kheenchana band kar dete hain.
+:::
+
+### Interview me ye bolo:
+
+- "Stream mein `filter`, `map`, aur `flatMap` lazy hote hain—jab tak `toList()` ya `findFirst()` jaisa terminal operation na chale tab tak kuch execute nahi hota."
+- "`flatMap` nested lists ko ek single stream mein flatten karta hai, aur `anyMatch`, `findFirst`, `limit` short-circuit hokar jaldi ruk jaate hain."
+- "Ek `Stream` sirf ek baar consume ho sakti hai; dobara terminal operation chalane par `IllegalStateException` aata hai."

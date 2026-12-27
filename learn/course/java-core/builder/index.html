@@ -110,7 +110,7 @@
         <li>5 min read</li>
         <li><a class="tag" href="../../../search/?tag=builder">builder</a> <a class="tag" href="../../../search/?tag=constructor">constructor</a> <a class="tag" href="../../../search/?tag=chain">chain</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-setters-this-kyun-return-karte-hain-aur-build-kya-karta-hai">Setters <code>this</code> kyun return karte hain aur <code>build()</code> kya karta hai</a></li><li><a href="#hi-builder-vs-positional-constructor">Builder vs positional constructor</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-setters-this-kyun-return-karte-hain-aur-build-kya-karta-hai">Setters <code>this</code> kyun return karte hain aur <code>build()</code> kya karta hai</a></li><li><a href="#hi-builder-vs-positional-constructor">Builder vs positional constructor</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Socho ek constructor do <code>String</code> values leta hai: <code>new Label(&quot;medium&quot;, &quot;cheese&quot;)</code>. Agar kisi ne galti se dono ko swap karke <code>new Label(&quot;cheese&quot;, &quot;medium&quot;)</code> likh diya, to Java bina kisi warning ke code compile kar dega—aur app chupchap <code>&quot;cheese medium&quot;</code> print kar degi.</p>
 <p>Yeh bug isliye hota hai kyunki positional arguments mein aapko parameter order yaad rakhna padta hai. Builder un blind positions ko named methods se replace kar deta hai: <code>.size(&quot;medium&quot;).cheese(&quot;cheese&quot;).build()</code>, taaki call site par hi har value ka matlab saaf dikhe.</p>
@@ -120,12 +120,12 @@
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
 <h3 id="hi-setters-this-kyun-return-karte-hain-aur-build-kya-karta-hai"><a href="#hi-setters-this-kyun-return-karte-hain-aur-build-kya-karta-hai">Setters <code>this</code> kyun return karte hain aur <code>build()</code> kya karta hai</a></h3>
 <p>Is chain ke types ko trace karo:</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>String line = new LabelBuilder()
-    .size(&quot;medium&quot;)   // LabelBuilder (this) return karta hai
-    .cheese(&quot;cheese&quot;) // LabelBuilder (this) return karta hai
-    .build();         // assemble karke final String return karta hai</code></pre></figure>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code>String line = <span class="tok-k">new</span> LabelBuilder()
+    .size(<span class="tok-s">&quot;medium&quot;</span>)   <span class="tok-c">// LabelBuilder (this) return karta hai</span>
+    .cheese(<span class="tok-s">&quot;cheese&quot;</span>) <span class="tok-c">// LabelBuilder (this) return karta hai</span>
+    .build();         <span class="tok-c">// assemble karke final String return karta hai</span></code></pre></figure>
 <p>Kyunki <code>size(&quot;medium&quot;)</code> <code>this</code> (wahi <code>LabelBuilder</code> instance) return karta hai, aap turant uspe <code>.cheese(&quot;cheese&quot;)</code> call kar sakte ho. Phir <code>.build()</code> dono stored fields lekar <code>size + &quot; &quot; + cheese</code> return karta hai.</p>
-<p>Is design ke do bade fayde hain. Pehla, agar aap end mein <code>.build()</code> lagana bhool gaye, to expression ka type <code>LabelBuilder</code> hoga, <code>String</code> nahi—to jahan <code>String</code> chahiye wahan compiler turant error pakad lega. Doosra, <code>.cheese(&quot;cheese&quot;).size(&quot;medium&quot;).build()</code> call karne par bhi bilkul wahi <code>&quot;medium cheese&quot;</code> milega, kyunki assembly order <code>build()</code> tay karta hai. Bas dhyan rakho ki agar koi setter skip kar diya, to woh field <code>null</code> rahegi (<code>&quot;null cheese&quot;</code>) jab tak <code>build()</code> use validate na kare.</p>
+<p>Is design ke teen bade fayde hain. Pehla, agar aap end mein <code>.build()</code> lagana bhool gaye, to expression ka type <code>LabelBuilder</code> hoga, <code>String</code> nahi—to jahan <code>String</code> chahiye wahan compiler turant error pakad lega. Doosra, <code>.cheese(&quot;cheese&quot;).size(&quot;medium&quot;).build()</code> call karne par bhi bilkul wahi <code>&quot;medium cheese&quot;</code> milega, kyunki assembly order <code>build()</code> tay karta hai. Teesra, <code>build()</code> validation gate ka kaam karta hai: <code>size == null || size.isBlank()</code> (aur <code>cheese</code>) check karke <code>IllegalArgumentException</code> throw karne se required setter chhootne par kabhi chupchap <code>&quot;null cheese&quot;</code> nahi banta.</p>
 <h3 id="hi-builder-vs-positional-constructor"><a href="#hi-builder-vs-positional-constructor">Builder vs positional constructor</a></h3>
 <table><thead><tr><th></th><th>Builder</th><th>Positional constructor</th></tr></thead><tbody><tr><td>Kya hai</td><td>Named fluent setters + <code>build()</code></td><td>Ek positional call mein saare arguments</td></tr><tr><td>Syntax</td><td><code>.size(&quot;medium&quot;).cheese(&quot;cheese&quot;).build()</code></td><td><code>new Label(&quot;medium&quot;, &quot;cheese&quot;)</code></td></tr><tr><td>Kab use karo</td><td>Ek hi type ki kai fields ya optional fields</td><td>Kam arguments aur alag types</td></tr><tr><td>Common pitfall</td><td><code>build()</code> bhoolna, ya required fields skip karna</td><td>Do <code>String</code> arguments chupchap swap ho jaana</td></tr></tbody></table>
 <p>Jab class mein ek hi type ki kai fields hon (khaaskar <code>String</code> ya <code>int</code>) ya bahut saare optional parameters hon—jaise HTTP requests ya config objects—tab <strong>builder</strong> lagao. Agar sirf 2–3 distinct-type arguments hain, to normal <strong>constructor</strong> zyada clean aur chhota rehta hai.</p>
@@ -154,6 +154,12 @@
     }
 
     String build() {
+        <span class="tok-k">if</span> (size == <span class="tok-l">null</span> || size.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;size is required&quot;</span>);
+        }
+        <span class="tok-k">if</span> (cheese == <span class="tok-l">null</span> || cheese.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;cheese is required&quot;</span>);
+        }
         <span class="tok-k">return</span> size + <span class="tok-s">&quot; &quot;</span> + cheese;
     }
 }</code></pre></figure>
@@ -184,21 +190,67 @@
     }
 
     String build() {
+        <span class="tok-k">if</span> (size == <span class="tok-l">null</span> || size.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;size is required&quot;</span>);
+        }
+        <span class="tok-k">if</span> (cheese == <span class="tok-l">null</span> || cheese.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;cheese is required&quot;</span>);
+        }
         <span class="tok-k">return</span> size + <span class="tok-s">&quot; &quot;</span> + cheese;
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>medium cheese</code></pre></figure>
 <p>Setter call order se farak nahi padta kyunki <code>build()</code> hamesha <code>size + &quot; &quot; + cheese</code> jodta hai.</p>
+<p>Aakhir mein dekho jab koi <code>size</code> set kiye bina <code>build()</code> call karta hai: validation <code>&quot;null cheese&quot;</code> return karne ke bajay adhoore object ko turant reject kar deti hai.</p>
+<figure class="code"><figcaption><span>MissingSizeLabel.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MissingSizeLabel {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// build() rejects missing required fields instead of returning &quot;null cheese&quot;</span>
+        <span class="tok-k">try</span> {
+            String line = <span class="tok-k">new</span> LabelBuilder().cheese(<span class="tok-s">&quot;cheese&quot;</span>).build();
+            System.out.println(line);
+        } <span class="tok-k">catch</span> (IllegalArgumentException e) {
+            System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+        }
+    }
+}
+
+<span class="tok-k">class</span> LabelBuilder {
+    <span class="tok-k">private</span> String size;
+    <span class="tok-k">private</span> String cheese;
+
+    LabelBuilder size(String size) {
+        <span class="tok-k">this</span>.size = size;
+        <span class="tok-k">return</span> <span class="tok-k">this</span>;
+    }
+
+    LabelBuilder cheese(String cheese) {
+        <span class="tok-k">this</span>.cheese = cheese;
+        <span class="tok-k">return</span> <span class="tok-k">this</span>;
+    }
+
+    String build() {
+        <span class="tok-k">if</span> (size == <span class="tok-l">null</span> || size.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;size is required&quot;</span>);
+        }
+        <span class="tok-k">if</span> (cheese == <span class="tok-l">null</span> || cheese.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;cheese is required&quot;</span>);
+        }
+        <span class="tok-k">return</span> size + <span class="tok-s">&quot; &quot;</span> + cheese;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Rejected: size is required</code></pre></figure>
+<p><code>build()</code> ke andar required fields validate karne se missing ya blank values object creation par hi pakdi jaati hain.</p>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
-<p>Agar aap <code>build()</code> bhool jao, to aapke paas kis type ki value hogi, aur agar <code>size</code> kabhi set na ho to <code>build()</code> kya return karega?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>build()</code> ke bina expression ka type <code>String</code> ke bajay <code>LabelBuilder</code> hoga (jahan <code>String</code> chahiye wahan compile error). Agar <code>size</code> set na ho, to woh <code>null</code> rehta hai aur <code>build()</code> <code>&quot;null cheese&quot;</code> return karta hai.</p></div></details>
+<p>Agar aap <code>build()</code> bhool jao, to aapke paas kis type ki value hogi, aur agar <code>size</code> kabhi set na ho to <code>build()</code> chalne par kya hoga?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>build()</code> ke bina expression ka type <code>String</code> ke bajay <code>LabelBuilder</code> hoga (jahan <code>String</code> chahiye wahan compile error). Agar <code>size</code> set na ho (ya blank ho), to <code>build()</code> <code>&quot;null cheese&quot;</code> dene ke bajay <code>IllegalArgumentException(&quot;size is required&quot;)</code> throw karta hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
 <ul><li>Lambi chain ke end mein <code>.build()</code> lagana bhool jaana, jisse haath mein finished result ke bajay <code>LabelBuilder</code> reh jaata hai.</li><li>Yeh maan lena ki <code>cheese</code> ko <code>size</code> se pehle call karne par <code>&quot;cheese medium&quot;</code> print hoga, jabki final format <code>build()</code> control karta hai.</li><li>1–2 fields wali chhoti class par zabardasti builder likhna, jahan normal constructor zyada saaf aur chhota hai.</li><li><code>build()</code> mein validation chhod dena, jisse koi setter skip hone par field <code>null</code> (<code>&quot;null cheese&quot;</code>) reh jaati hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li>Builder pattern <code>this</code> return karne wale named fluent setters use karta hai taaki call sites self-documenting rahein.</li><li><code>build()</code> call karne par final <code>String</code> (<code>&quot;medium cheese&quot;</code>) milta hai; bina <code>build()</code> ke aapke paas <code>LabelBuilder</code> rehta hai.</li><li>Setter order output order par asar nahi daalta: <code>.cheese(...).size(...)</code> ab bhi <code>&quot;medium cheese&quot;</code> deta hai.</li><li>Jab ek hi type (jaise <code>String</code>) ke kai fields hon, to builders silent positional argument swaps ko rokte hain.</li><li>Jab arguments kam aur distinct types ke hon, tab normal constructor use karein.</li></ul>
-<p>Aage <code>Factory</code> dikhayega ki <code>new</code> calls ko ek factory method ke peeche kaise centralize karte hain taaki callers sirf interfaces par depend karein.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+
+<p class="next-pointer">Agla chapter: <a href="../factory/"><strong>Factory</strong></a> — Simple factory (static factory method) object creation ko ek shared interface ke peeche centralize karta hai taaki callers kabhi new se concrete classes se na judein.</p><h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li><code>size(&quot;medium&quot;)</code> aur <code>cheese(&quot;cheese&quot;)</code> call karne ke baad <code>build()</code> kya print karta hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>medium cheese</code>. Setters <code>LabelBuilder</code> par dono fields store karte hain, aur <code>build()</code> unhe ek space se jodta hai.</p></div></details>
 <ol start="2"><li>Jab dono parameters <code>String</code> hon to <code>new Label(&quot;cheese&quot;, &quot;medium&quot;)</code> compile kyun ho jaata hai, aur builder ise kaise rokta hai?</li></ol>
@@ -206,8 +258,10 @@
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Constructors ke muqable Builder pattern kaun si problem solve karta hai?</summary><div class="qa__a prose"><p>Yeh positional argument swaps (khaaskar kai <code>String</code> ya optional fields ke saath) rokta hai aur <code>this</code> return karne wale named fluent setters + final <code>build()</code> method dekar telescoping constructor overloads se bachata hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Agar cheese pehle aur size baad mein set ho, to build() kya return karega?</summary><div class="qa__a prose"><p><code>&quot;medium cheese&quot;</code>. Har setter apni field alag store karta hai, aur <code>build()</code> final formatting (<code>size + &quot; &quot; + cheese</code>) control karta hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Agar build() bhool jayein, ya koi setter skip karein to kya hoga?</summary><div class="qa__a prose"><p><code>build()</code> bhoolne par <code>String</code> ke bajay <code>LabelBuilder</code> milta hai. Setter skip karne par woh field <code>null</code> rehti hai (<code>&quot;null cheese&quot;</code>), jab tak <code>build()</code> required fields validate na kare.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Builder se behtar normal constructor kab hota hai?</summary><div class="qa__a prose"><p>Jab class mein distinct types ke sirf 2–3 required arguments hon, tab normal constructor zyada simple rehta hai aur extra boilerplate se bachata hai.</p></div></details></div>
+<details class="note qa" id="hi-q3"><summary>Agar build() bhool jayein, ya koi required setter skip karein to kya hoga?</summary><div class="qa__a prose"><p><code>build()</code> bhoolne par <code>String</code> ke bajay <code>LabelBuilder</code> milta hai. Required setter skip karne par <code>build()</code> chupchap <code>&quot;null cheese&quot;</code> banane ke bajay <code>IllegalArgumentException</code> (ya <code>IllegalStateException</code>) ke saath fail-fast karta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Builder se behtar normal constructor kab hota hai?</summary><div class="qa__a prose"><p>Jab class mein distinct types ke sirf 2–3 required arguments hon, tab normal constructor zyada simple rehta hai aur extra boilerplate se bachata hai.</p></div></details>
+<h3 id="hi-interview-me-ye-bolo"><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></h3>
+<ul><li>&quot;Jab constructor mein bahut saare optional ya same-type parameters hon, tab Builder pattern readable fluent steps deta hai.&quot;</li><li>&quot;<code>build()</code> method ke andar required fields validate karna zaroori hai taaki adhoora ya <code>null</code> data wala object kabhi bahar na nikle.&quot;</li><li>&quot;Builder mutable hota hai, par <code>build()</code> se banne wala final object immutable rakhna best practice hai.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../strategy/"><span>Pichla</span><strong>Strategy</strong></a><a class="pager__next" href="../factory/"><span>Agla</span><strong>Factory</strong></a></nav>
     </div>
@@ -215,10 +269,10 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 58 of 68</p>
       <p class="lede">The Builder pattern uses named fluent setters returning this and a final build() call to construct objects clearly without positional argument bugs.</p>
       <ul class="meta">
-        <li>4 min read</li>
+        <li>5 min read</li>
         <li><a class="tag" href="../../../search/?tag=builder">builder</a> <a class="tag" href="../../../search/?tag=constructor">constructor</a> <a class="tag" href="../../../search/?tag=chain">chain</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-why-setters-return-this-and-why-build-matters">Why setters return <code>this</code> and why <code>build()</code> matters</a></li><li><a href="#en-builder-vs-positional-constructor">Builder vs positional constructor</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-why-setters-return-this-and-why-build-matters">Why setters return <code>this</code> and why <code>build()</code> matters</a></li><li><a href="#en-builder-vs-positional-constructor">Builder vs positional constructor</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>Suppose a constructor takes two <code>String</code> values: <code>new Label(&quot;medium&quot;, &quot;cheese&quot;)</code>. If someone accidentally swaps them and writes <code>new Label(&quot;cheese&quot;, &quot;medium&quot;)</code>, Java compiles it happily without a single warning—and your app silently prints <code>&quot;cheese medium&quot;</code>.</p>
 <p>That bug happens because positional arguments force you to memorize parameter order. A builder replaces those blind positions with named methods like <code>.size(&quot;medium&quot;).cheese(&quot;cheese&quot;).build()</code>, so every value announces what it is right at the call site.</p>
@@ -228,12 +282,12 @@
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
 <h3 id="en-why-setters-return-this-and-why-build-matters"><a href="#en-why-setters-return-this-and-why-build-matters">Why setters return <code>this</code> and why <code>build()</code> matters</a></h3>
 <p>Trace the types in this chain:</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>String line = new LabelBuilder()
-    .size(&quot;medium&quot;)   // returns LabelBuilder (this)
-    .cheese(&quot;cheese&quot;) // returns LabelBuilder (this)
-    .build();         // assembles and returns final String</code></pre></figure>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code>String line = <span class="tok-k">new</span> LabelBuilder()
+    .size(<span class="tok-s">&quot;medium&quot;</span>)   <span class="tok-c">// returns LabelBuilder (this)</span>
+    .cheese(<span class="tok-s">&quot;cheese&quot;</span>) <span class="tok-c">// returns LabelBuilder (this)</span>
+    .build();         <span class="tok-c">// assembles and returns final String</span></code></pre></figure>
 <p>Because <code>size(&quot;medium&quot;)</code> returns <code>this</code> (the same <code>LabelBuilder</code> instance), you can immediately dot-call <code>.cheese(&quot;cheese&quot;)</code> on it. Then <code>.build()</code> takes both stored fields and returns <code>size + &quot; &quot; + cheese</code>.</p>
-<p>Two neat consequences follow from this design. First, if you forget <code>.build()</code> at the end, the expression evaluates to <code>LabelBuilder</code>, not <code>String</code>—so the compiler catches it right away if you try to pass it where a <code>String</code> is expected. Second, calling <code>.cheese(&quot;cheese&quot;).size(&quot;medium&quot;).build()</code> gives the exact same <code>&quot;medium cheese&quot;</code>, because <code>build()</code> controls the assembly order. Keep in mind, though, that if you skip a setter, that field stays <code>null</code> (<code>&quot;null cheese&quot;</code>) unless <code>build()</code> checks for it.</p>
+<p>Two neat consequences follow from this design. First, if you forget <code>.build()</code> at the end, the expression evaluates to <code>LabelBuilder</code>, not <code>String</code>—so the compiler catches it right away if you try to pass it where a <code>String</code> is expected. Second, calling <code>.cheese(&quot;cheese&quot;).size(&quot;medium&quot;).build()</code> gives the exact same <code>&quot;medium cheese&quot;</code>, because <code>build()</code> controls the assembly order. Third, <code>build()</code> acts as a validation gate: checking <code>size == null || size.isBlank()</code> (and <code>cheese</code>) and throwing <code>IllegalArgumentException</code> guarantees a caller never silently gets <code>&quot;null cheese&quot;</code> when a required setter is skipped.</p>
 <h3 id="en-builder-vs-positional-constructor"><a href="#en-builder-vs-positional-constructor">Builder vs positional constructor</a></h3>
 <table><thead><tr><th></th><th>Builder</th><th>Positional constructor</th></tr></thead><tbody><tr><td>What it is</td><td>Named fluent setters + <code>build()</code></td><td>All arguments in one positional call</td></tr><tr><td>Syntax</td><td><code>.size(&quot;medium&quot;).cheese(&quot;cheese&quot;).build()</code></td><td><code>new Label(&quot;medium&quot;, &quot;cheese&quot;)</code></td></tr><tr><td>When to use</td><td>Multiple fields of the same type or optional fields</td><td>Few arguments with distinct types</td></tr><tr><td>Common pitfall</td><td>Forgetting <code>build()</code>, or skipping required fields</td><td>Swapping two <code>String</code> arguments silently</td></tr></tbody></table>
 <p>Reach for a <strong>builder</strong> whenever a class has multiple fields of the same type (especially <code>String</code> or <code>int</code>) or lots of optional parameters—like HTTP requests or config objects. If a class only needs 2 or 3 required fields with distinct types, a plain <strong>constructor</strong> is cleaner and less code.</p>
@@ -262,6 +316,12 @@
     }
 
     String build() {
+        <span class="tok-k">if</span> (size == <span class="tok-l">null</span> || size.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;size is required&quot;</span>);
+        }
+        <span class="tok-k">if</span> (cheese == <span class="tok-l">null</span> || cheese.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;cheese is required&quot;</span>);
+        }
         <span class="tok-k">return</span> size + <span class="tok-s">&quot; &quot;</span> + cheese;
     }
 }</code></pre></figure>
@@ -292,21 +352,67 @@
     }
 
     String build() {
+        <span class="tok-k">if</span> (size == <span class="tok-l">null</span> || size.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;size is required&quot;</span>);
+        }
+        <span class="tok-k">if</span> (cheese == <span class="tok-l">null</span> || cheese.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;cheese is required&quot;</span>);
+        }
         <span class="tok-k">return</span> size + <span class="tok-s">&quot; &quot;</span> + cheese;
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>medium cheese</code></pre></figure>
 <p>Setter call order does not matter because <code>build()</code> always joins <code>size + &quot; &quot; + cheese</code>.</p>
+<p>Finally, verify what happens when a caller forgets to set <code>size</code> before calling <code>build()</code>: validation rejects the incomplete object instead of returning <code>&quot;null cheese&quot;</code>.</p>
+<figure class="code"><figcaption><span>MissingSizeLabel.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MissingSizeLabel {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// build() rejects missing required fields instead of returning &quot;null cheese&quot;</span>
+        <span class="tok-k">try</span> {
+            String line = <span class="tok-k">new</span> LabelBuilder().cheese(<span class="tok-s">&quot;cheese&quot;</span>).build();
+            System.out.println(line);
+        } <span class="tok-k">catch</span> (IllegalArgumentException e) {
+            System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+        }
+    }
+}
+
+<span class="tok-k">class</span> LabelBuilder {
+    <span class="tok-k">private</span> String size;
+    <span class="tok-k">private</span> String cheese;
+
+    LabelBuilder size(String size) {
+        <span class="tok-k">this</span>.size = size;
+        <span class="tok-k">return</span> <span class="tok-k">this</span>;
+    }
+
+    LabelBuilder cheese(String cheese) {
+        <span class="tok-k">this</span>.cheese = cheese;
+        <span class="tok-k">return</span> <span class="tok-k">this</span>;
+    }
+
+    String build() {
+        <span class="tok-k">if</span> (size == <span class="tok-l">null</span> || size.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;size is required&quot;</span>);
+        }
+        <span class="tok-k">if</span> (cheese == <span class="tok-l">null</span> || cheese.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;cheese is required&quot;</span>);
+        }
+        <span class="tok-k">return</span> size + <span class="tok-s">&quot; &quot;</span> + cheese;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Rejected: size is required</code></pre></figure>
+<p>Validating required fields inside <code>build()</code> catches missing or blank values right at object creation.</p>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
-<p>If you forget <code>build()</code>, what type do you hold, and what does <code>build()</code> return if <code>size</code> was never set?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Without <code>build()</code>, the expression has type <code>LabelBuilder</code> instead of <code>String</code> (compile error if passed as a <code>String</code>). If <code>size</code> was never set, it stays <code>null</code> and <code>build()</code> returns <code>&quot;null cheese&quot;</code>.</p></div></details>
+<p>If you forget <code>build()</code>, what type do you hold, and what happens when <code>build()</code> runs if <code>size</code> was never set?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Without <code>build()</code>, the expression has type <code>LabelBuilder</code> instead of <code>String</code> (compile error if passed as a <code>String</code>). If <code>size</code> was never set (or was blank), <code>build()</code> throws <code>IllegalArgumentException(&quot;size is required&quot;)</code> instead of returning <code>&quot;null cheese&quot;</code>.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
 <ul><li>Forgetting <code>.build()</code> at the end of a long chain, which leaves you holding a <code>LabelBuilder</code> instead of the finished result.</li><li>Assuming that calling <code>cheese</code> before <code>size</code> will print <code>&quot;cheese medium&quot;</code>, forgetting that <code>build()</code> dictates the final format.</li><li>Slapping a builder onto a 1- or 2-field class where a simple constructor is cleaner and avoids extra boilerplate.</li><li>Skipping validation in <code>build()</code>, which leaves any unset field as <code>null</code> (<code>&quot;null cheese&quot;</code>).</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li>The Builder pattern uses named fluent setters returning <code>this</code> so call sites are self-documenting.</li><li>Calling <code>build()</code> produces the final <code>String</code> (<code>&quot;medium cheese&quot;</code>); without <code>build()</code>, you hold <code>LabelBuilder</code>.</li><li>Setter order does not affect output order: <code>.cheese(...).size(...)</code> still produces <code>&quot;medium cheese&quot;</code>.</li><li>Builders prevent silent positional argument swaps when multiple fields share the same type (e.g., <code>String</code>).</li><li>Use a plain constructor when arguments are few and have distinct types.</li></ul>
-<p>Next, <code>Factory</code> shows how to centralize <code>new</code> calls behind a factory method so callers depend only on interfaces.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+
+<p class="next-pointer">Next chapter: <a href="../factory/"><strong>Factory</strong></a> — A simple factory (static factory method) centralizes object creation behind a shared interface so callers never couple to concrete classes with new.</p><h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>After calling <code>size(&quot;medium&quot;)</code> and <code>cheese(&quot;cheese&quot;)</code>, what does <code>build()</code> print?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>medium cheese</code>. The setters store both fields on <code>LabelBuilder</code>, and <code>build()</code> joins them with a space.</p></div></details>
 <ol start="2"><li>Why does <code>new Label(&quot;cheese&quot;, &quot;medium&quot;)</code> compile when both parameters are <code>String</code>, and how does a builder prevent it?</li></ol>
@@ -314,12 +420,14 @@
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What problem does the Builder pattern solve over constructors?</summary><div class="qa__a prose"><p>It prevents positional argument swaps (especially with multiple <code>String</code> or optional fields) and avoids telescoping constructor overloads by providing named fluent setters returning <code>this</code> plus a final <code>build()</code> method.</p></div></details>
 <details class="note qa" id="en-q2"><summary>If cheese is set before size, what does build() return?</summary><div class="qa__a prose"><p><code>&quot;medium cheese&quot;</code>. Each setter stores its field independently, and <code>build()</code> controls the final formatting (<code>size + &quot; &quot; + cheese</code>).</p></div></details>
-<details class="note qa" id="en-q3"><summary>What happens if you forget build(), or skip a setter?</summary><div class="qa__a prose"><p>Forgetting <code>build()</code> leaves you with a <code>LabelBuilder</code> instead of <code>String</code>. Skipping a setter leaves that field <code>null</code> (producing <code>&quot;null cheese&quot;</code>) unless <code>build()</code> validates required fields.</p></div></details>
-<details class="note qa" id="en-q4"><summary>When is a plain constructor better than a builder?</summary><div class="qa__a prose"><p>When a class has only 2–3 required arguments with distinct types, a plain constructor is simpler and avoids extra boilerplate.</p></div></details></div>
+<details class="note qa" id="en-q3"><summary>What happens if you forget build(), or skip a required setter?</summary><div class="qa__a prose"><p>Forgetting <code>build()</code> leaves you with a <code>LabelBuilder</code> instead of <code>String</code>. Skipping a required setter causes <code>build()</code> to fail fast with <code>IllegalArgumentException</code> (or <code>IllegalStateException</code>) rather than silently producing <code>&quot;null cheese&quot;</code>.</p></div></details>
+<details class="note qa" id="en-q4"><summary>When is a plain constructor better than a builder?</summary><div class="qa__a prose"><p>When a class has only 2–3 required arguments with distinct types, a plain constructor is simpler and avoids extra boilerplate.</p></div></details>
+<h3 id="en-interview-me-ye-bolo"><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></h3>
+<ul><li>&quot;The Builder pattern replaces error-prone telescoping constructors when an object has several optional or same-typed configuration fields.&quot;</li><li>&quot;Always validate required fields and cross-field invariants inside <code>build()</code> so an incomplete builder throws immediately rather than producing corrupt state.&quot;</li><li>&quot;Have <code>build()</code> construct an immutable target object (no public setters) so thread-safety holds after construction.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../strategy/"><span>Previous</span><strong>Strategy</strong></a><a class="pager__next" href="../factory/"><span>Next</span><strong>Factory</strong></a></nav>
     </div>
-      <section class="quiz-box" data-chapter-quiz data-chapter-id="java-core/builder" aria-label="Chapter quick quiz"></section>
+      <section class="quiz-box" data-chapter-quiz data-chapter-id="java-core/builder" aria-label="Chapter quick quiz" hidden></section>
       <aside class="capture-box capture-box--compact" data-capture-box>
       <div class="capture-box__copy">
         <p class="kicker"><span class="lang-hi">Free Study Group & Cheat Sheets</span><span class="lang-en">Free Study Group & Cheat Sheets</span></p>

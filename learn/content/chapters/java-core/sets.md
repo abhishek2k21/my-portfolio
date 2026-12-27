@@ -31,7 +31,7 @@ Jab aap `set.add(x)` call karte ho, to agar `x` sach mein naya hai to woh `true`
 
 Ab dekho kya hota hai agar aap `Card` par `equals()` override karo par `hashCode()` bhool jao:
 
-```text
+```java
 // Broken: hashCode() ke bina equals() -> dono "L18" objects ko alag Object hashCodes milte hain -> alag buckets -> size 2
 // Fixed:  equals() aur hashCode() dono `id` use karte hain -> same bucket, phir equals() match -> size 1
 ```
@@ -123,6 +123,34 @@ public class SortedNames {
 [Aman, Meera, Rahul]
 ```
 
+Ek important interview trap yaad rakho: **`TreeSet` duplicates `equals()` se nahi, balki `compareTo` / `Comparator.compare(...) == 0` se tay karta hai**. `BigDecimal` mein `1.0` aur `1.00` ka `equals()` `false` hota hai (scale alag hai), lekin `compareTo()` `0` aata hai—isliye `HashSet` dono rakhta hai jabki `TreeSet` ek ko duplicate maan kar chhod deta hai:
+
+```java BigDecimalTreeSet.java run
+import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.TreeSet;
+
+public class BigDecimalTreeSet {
+    public static void main(String[] args) {
+        // BigDecimal: equals checks scale, compareTo checks numeric value
+        BigDecimal a = new BigDecimal("1.0");
+        BigDecimal b = new BigDecimal("1.00");
+        System.out.println("equals=" + a.equals(b) + " compareTo=" + a.compareTo(b));
+        Set<BigDecimal> hash = new HashSet<>(Set.of(a, b));
+        Set<BigDecimal> tree = new TreeSet<>(Set.of(a, b));
+        System.out.println("hash=" + hash.size() + " tree=" + tree.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+equals=false compareTo=0
+hash=2 tree=1
+```
+
 Aakhir mein, `Card` (`hashCode` ke bina `equals`) aur `Good` (dono `id` par overridden) ki tulna karein.
 
 ```java CardSet.java run
@@ -203,8 +231,6 @@ Ek `LinkedHashSet` mein `"Aman"`, phir `"Meera"`, aur phir `"Aman"` add hota hai
 - `TreeSet` elements ko O(log n) time mein sorted rakhta hai aur `null` reject karta hai.
 - Equal objects ka `hashCode()` barabar hona chahiye, aur hash-key fields immutable rehni chahiye.
 
-Aage `Maps` isi hashing aur tree structure ka use karke unique keys ko updatable values ke saath pair karta hai.
-
 ## Practice
 
 1. Ek `HashSet` mein `"L18"`, `"L18"`, aur `"L19"` add hota hai. `size()` aur `contains("L18")` kya honge?
@@ -244,3 +270,9 @@ Kya HashSet mein daalne ke baad object ki ID mutate kar sakte hain?
 ---
 Nahi. `hashCode()` mein use hone wali field badalne se object ka expected bucket badal jata hai, jisse `contains()` aur `remove()` naye bucket mein check karte hain aur object nahi milta. Hash fields ko `final` rakhein.
 :::
+
+### Interview me ye bolo:
+
+- "`HashSet` duplicates rokne ke liye pehle `hashCode()` se bucket nikalta hai aur phir `equals()` se match confirm karta hai (`O(1)` average)."
+- "`LinkedHashSet` insertion order yaad rakhta hai, jabki `TreeSet` `O(log n)` mein sort karta hai aur duplicates `compare == 0` se pakadta hai."
+- "`HashSet` mein daalne ke baad key field mutate nahi karni chahiye warna object galat bucket mein kho jaata hai."

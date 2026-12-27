@@ -155,8 +155,6 @@ You write `int marks = 86.5;`. What does `javac` do, and how do you fix it?
 - Narrowing casts like `(int) 86.9` truncate toward zero; `final` locks a variable against reassignment.
 - Primitives store values directly and cannot be `null`; `String` is an object reference type.
 
-Next, you'll use **operators** to compute totals, remainders, and boolean checks from variables.
-
 ## Practice
 
 1. Someone writes `long id = 3000000000;` without `L`. Why does it fail to compile, and what is the fix?
@@ -190,3 +188,9 @@ What is the difference between widening and narrowing casts?
 ---
 Widening (e.g., `int` to `double`) happens automatically without data loss. Narrowing (e.g., `(int) 86.9`) requires an explicit cast and truncates the fractional part toward zero.
 :::
+
+### Interview me ye bolo:
+
+- "Java has eight primitive types holding raw values directly, while reference variables hold pointers to objects on the heap."
+- "Widening conversions like `int` to `long` happen automatically, though `long` to `double` can lose precision in low-order bits."
+- "Local variables never receive default values; the compiler rejects reading a local variable before definite assignment."

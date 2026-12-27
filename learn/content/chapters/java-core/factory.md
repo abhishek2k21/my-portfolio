@@ -2,7 +2,7 @@
 title: "Factory"
 slug: factory
 section: java-core
-description: "Factory method object creation ko ek shared interface ke peeche centralize karta hai taaki callers kabhi new se concrete classes se na judein."
+description: "Simple factory (static factory method) object creation ko ek shared interface ke peeche centralize karta hai taaki callers kabhi new se concrete classes se na judein."
 tags: ["factory", "thali", "object"]
 code: java
 template: concept
@@ -16,7 +16,7 @@ Order desk ko yeh jaanne ki zaroorat hi kya hai ki `VegThali` kaise banti hai? D
 
 ## Definition
 
-**Factory Method** `new` calls ko ek method ke andar centralize karta hai aur shared interface type ka object return karta hai.
+**Simple Factory** (ya **static factory method**) `new` calls ko ek static helper method ke andar centralize karta hai aur shared interface type ka object return karta hai.
 
 Caller seedha `new VegThali()` ya `new EggThali()` likhne ke bajay `ThaliFactory.make(name)` ko ek key (jaise `"egg"`) deta hai aur badle mein ek `Thali` paata hai. Caller ko na concrete class dikhti hai aur na hi use cast karne ki zaroorat padti hai. Kal koi nayi `Thali` aaye to sirf `make()` update hota hai, aur saare callers bilkul untouched rehte hain.
 
@@ -26,7 +26,7 @@ Caller seedha `new VegThali()` ya `new EggThali()` likhne ke bajay `ThaliFactory
 
 Trace karo jab caller factory se plate maangta hai tab kya hota hai:
 
-```text
+```java
 Thali plate = ThaliFactory.make("egg"); // Thali type mein EggThali return karta hai
 String kind = plate.kind();             // "egg" — caller EggThali ka naam nahi leta
 ```
@@ -35,9 +35,12 @@ String kind = plate.kind();             // "egg" — caller EggThali ka naam nah
 
 Ek practical baat yaad rakho: is chhote example mein `"egg"` ke alawa kuch bhi aaye to `new VegThali()` mil jaata hai. Production code mein aisa silent fallback `"vegg"` jaise typos chhupa deta hai, isliye wahan unknown key par `IllegalArgumentException` throw karna chahiye.
 
-### Factory method vs direct `new`
+Pattern ke naam par bhi dhyan dein: `ThaliFactory.make()` ek **Simple Factory / static factory method** hai (ek static helper input dekh kar `new` call karta hai), Gang of Four (GoF) **Factory Method** pattern **nahi** hai.
+GoF **Factory Method** ek abstract creator method (jaise `abstract Thali createThali()`) define karta hai aur kaun si concrete class banegi yeh faisla subclasses par chhodta hai.
 
-| | Factory method | Caller par direct `new` |
+### Simple factory vs direct `new`
+
+| | Simple factory (`make`) | Caller par direct `new` |
 | --- | --- | --- |
 | Kya hai | `make()` class chunta aur instantiate karta hai | Caller seedha `new VegThali()` banata hai |
 | Coupling | Caller sirf `Thali` interface jaanta hai | Caller har concrete class se juda rehta hai |
@@ -163,13 +166,11 @@ veg
 
 ## Summary
 
-- Factory Method (`ThaliFactory.make`) concrete `new` calls ko ek shared interface (`Thali`) ke peeche centralize karta hai.
+- Simple Factory / static factory method (`ThaliFactory.make`) concrete `new` calls ko shared interface (`Thali`) ke peeche rakhta hai, jabki GoF Factory Method abstract creator method se instantiation subclasses par chhodta hai.
 - `ThaliOrder` kabhi `new VegThali()` likhe bina `veg` phir `egg` print karta hai.
 - `serve(name)` kabhi concrete classes ka naam nahi leta, isliye naya `Thali` type jodne par sirf `make()` update hota hai.
 - Is simple factory mein `"egg"` ke alawa koi bhi input `VegThali` par default hota hai (strict production code mein unknown keys par throw karein).
 - Factories decoupling ke liye ek extra method call trade karti hain—yeh `new` se tez ya sasti nahi hotin.
-
-Aage `Singleton` eager `static` initialization aur global mutable state unit tests ko kaise nuksaan pahunchata hai yeh samjhayega.
 
 ## Practice
 
@@ -188,9 +189,9 @@ Yeh `veg` phir `egg` print karta hai. `new VegThali()` `main` mein nahi, `ThaliF
 ## Interview Q&A
 
 :::qa
-Factory method kya chhupata hai, aur caller ko kya dikhta hai?
+Simple factory kya chhupata hai, aur yeh GoF Factory Method se kaise alag hai?
 ---
-Yeh concrete `new` calls (`new VegThali()`, `new EggThali()`) ko chhupata hai aur shared `Thali` interface type ka object return karta hai, taaki callers concrete classes se decoupled rahein.
+Simple factory (`ThaliFactory.make`) ek static method mein concrete `new` calls chhupa kar shared `Thali` interface return karta hai, jabki GoF Factory Method pattern ek abstract creator method define karta hai aur instantiation ka faisla subclasses par chhodta hai.
 :::
 
 :::qa
@@ -210,3 +211,9 @@ Kya factory seedhe new call karne se tez hai?
 ---
 Nahi—yeh bilkul wahi object allocate karta hai aur ek extra method call jodta hai. Iska fayda callers ko concrete implementations se decouple karna hai.
 :::
+
+### Interview me ye bolo:
+
+- "`ThaliFactory.make(...)` ek Simple Factory (static factory method) hai; GoF Factory Method mein creation subclass override ke zariye hoti hai."
+- "Factory se concrete class ke bajay interface type return karne par caller implementation changes se decoupled rehta hai."
+- "JDK mein `List.of`, `Optional.of`, aur `Integer.valueOf` static factory methods ke best real examples hain."

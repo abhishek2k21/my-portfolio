@@ -135,6 +135,28 @@ Java
 
 - Kyunki `Book` par `public` nahi hai, sirf `campus.library` ki classes hi `Book` ko reference kar sakti hain—chahe `title()` `public` ho.
 
+Doosre package se `Book` use karne ke liye `Book` ko `public` banao aur caller file ke top par `import campus.library.Book;` likho:
+
+```java
+// File: campus/library/Book.java
+package campus.library;
+
+public class Book {
+    public String title() { return "Java"; }
+}
+
+// File: campus/desk/DeskApp.java
+package campus.desk;
+
+import campus.library.Book;
+
+public class DeskApp {
+    public static void main(String[] args) {
+        System.out.println(new Book().title());
+    }
+}
+```
+
 ### Khud try karo
 
 `Wallet` `campus` mein hai aur `balance` par koi modifier nahi hai. Agar `library` package ki class `card.balance` print kare to kya hoga, aur sahi fix kya hai?
@@ -157,8 +179,6 @@ Compile nahi hoga kyunki package-private (`balance`) sirf `campus` mein visible 
 - Modifier chhodne se class ya member package-private banta hai (sirf same package mein visible).
 - `protected` same package aur kisi bhi package ki subclasses ko access deta hai.
 - `public` har jagah access deta hai, basharte enclosing class bhi `public` ho.
-
-Aage `Nested Classes` dikhayega ki helper classes ko doosri class ke andar—outer instance se judi hui ya `static`—kaise rakhte hain.
 
 ## Practice
 
@@ -199,3 +219,9 @@ Field ko `public` karne ke bajay `private` rakh kar `public` getter kyun dein?
 ---
 `public` field ko koi bhi package seedhe overwrite kar sakta hai, jisse validation bypass ho jaati hai. `public` getter value safely read karne deta hai jabki writes controlled rehte hain.
 :::
+
+### Interview me ye bolo:
+
+- "Java mein narrow se wide char access levels hain: `private`, package-private (koi keyword nahi), `protected`, aur `public`."
+- "Modifier na likhne par member `public` nahi balki package-private hota hai, aur `protected` same package ke saath bahar ke subclasses ko bhi milta hai."
+- "`private` members usi exact class ke doosre instances aur nested classes ke andar accessible hote hain."

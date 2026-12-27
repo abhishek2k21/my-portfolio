@@ -34,7 +34,7 @@ Reading the entire file into one `String` works great for a 50-line config file,
 
 Instead, `Files.newBufferedReader(note)` opens a buffered stream that pulls small chunks (typically 8 KB) from disk as you ask for them:
 
-```text
+```java
 try (BufferedReader reader = Files.newBufferedReader(note)) {
     String line;
     while ((line = reader.readLine()) != null) {
@@ -131,8 +131,6 @@ It would return `null`, which is how `BufferedReader.readLine()` signals end-of-
 - Wrapping `BufferedReader` in try-with-resources guarantees `close()` runs even on exceptions or early returns.
 - `Files` methods throw checked `IOException`, so callers must handle or declare them explicitly.
 
-Next, `Date & Time` covers `LocalDate`, `LocalTime`, and `Period` for clean, immutable calendar and time handling.
-
 ## Practice
 
 1. You run `Files.writeString(Path.of("note.txt"), "hello")` then `Files.readString` on the same `Path`. What prints?
@@ -172,3 +170,9 @@ Why prefer `java.nio.file.Path` over `java.io.File`?
 ---
 `Path` and `Files` throw descriptive `IOException`s (instead of silent `boolean` failures), support symbolic links/attributes cleanly, and integrate with modern streaming and try-with-resources APIs.
 :::
+
+### Interview me ye bolo:
+
+- "`Files.readString` and `Files.readAllLines` fit small UTF-8 files, whereas large files should be streamed line-by-line via `Files.newBufferedReader` inside `try-with-resources`."
+- "A relative `Path.of("notes.txt")` resolves against the JVM's current working directory, not the directory of your `.java` source file."
+- "Always close readers, writers, and `Files.lines(...)` directory/file streams with `try-with-resources` so OS file descriptors never leak."

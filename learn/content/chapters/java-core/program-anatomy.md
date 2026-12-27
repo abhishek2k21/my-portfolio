@@ -17,7 +17,7 @@ CLI tools aur backend services startup flags `String[] args` se leti hain aur ou
 
 Har runnable Java program **`main`** method se shuru hota hai, jo ek **`class`** ke andar likha hota hai aur jiska naam `.java` file se match karta hai.
 
-`public static void main(String[] args)` woh exact entry point hai jise JVM sabse pehle dhoondhti hai, aur `System.out.println(...)` terminal pe text print karke cursor nayi line pe le jaata hai.
+`public static void main(String[] args)` woh standard entry-point signature hai jise JVM sabse pehle dhoondhti hai, aur `System.out.println(...)` terminal pe text print karke cursor nayi line pe le jaata hai.
 
 ## How it works
 
@@ -34,6 +34,8 @@ In paanchon words ko ratna band karo—har word JVM ke ek seedhe sawaal ka jawab
 - **`void`**: `main` khatam hone par program end ho jaata hai. Yeh JVM ko koi value return nahi karta, isliye return type `void` hai.
 - **`main`**: Yeh bas exact lowercase naam hai jise JVM dhoondhne ke liye programmed hai. `Main` likhoge to JVM use normal method samajh kar ignore kar degi.
 - **`String[] args`**: Terminal mein class name ke baad jo words dete ho (jaise `java SlipArgs Rahul 3`), woh is `String` array mein aate hain. Ise hata doge to woh ek alag overloaded method ban jayega aur JVM use run nahi karegi.
+
+Ek classic interview detail: modifiers ko aage-peeche karke `static public void main(String[] args)` likhna **compile error nahi hai**—yeh bilkul normal compile aur run hota hai (`public static` bas standard convention hai), jabki return type `void` hamesha `main` ke theek pehle rehna chahiye.
 
 ### `print` vs `println` vs `printf`
 
@@ -126,7 +128,7 @@ Aapko `Counter: 4` aur `Order: paneer roll` ek hi line mein space ke saath print
 ## Common mistakes
 
 - `Main(String[] args)` mein `M` capital likhna—JVM sirf lowercase `main` ko entry point maanti hai.
-- Modifiers ka order bigaadna ya `String[] args` hata dena, jisse launcher ko `main` milta hi nahi.
+- `String[] args` hata dena ya `void` return type badal dena, jisse launcher ko `main` milta hi nahi (dhyaan rahe ki `static public void main(String[] args)` likhna error nahi hai, bas `void` hamesha `main` ke theek pehle hona chahiye).
 - Logs mein `print` use karna, jisse alag-alag messages ek hi row mein chipak jaate hain.
 - Executable code ko `main` (ya kisi method) ke bahar seedha class body mein likh dena.
 
@@ -137,8 +139,6 @@ Aapko `Counter: 4` aur `Order: paneer roll` ek hi line mein space ke saath print
 - `String[] args` command-line arguments rakhta hai aur `main` signature mein rehna zaroori hai.
 - `println` newline lagata hai, `print` usi line pe rehta hai, aur `printf` `%d`, `%.2f`, `%n` se format karta hai.
 - Executable statements methods ke andar likhe jaate hain, seedha class body mein nahi.
-
-Aage aap values ko **variables** mein store karna seekhoge taaki numbers aur text hardcode na karne padein.
 
 ## Practice
 
@@ -173,3 +173,9 @@ Agar public class ka naam .java file se alag ho to kya hota hai?
 ---
 `javac` compile error deta hai. `public class` ko exact usi naam (case ke saath) ki `.java` file mein save karna zaroori hai.
 :::
+
+### Interview me ye bolo:
+
+- "JVM bina object banaye entry point call karne ke liye `public static void main(String[] args)` signature dhoondhta hai."
+- "`public` aur `static` ka order aage-peeche likhna legal hai—`static public void main(String[] args)` bilkul sahi compile hota hai."
+- "`println` print karne ke baad nayi line mein le jaata hai, jabki `print` cursor ko usi line par rakhta hai."

@@ -32,7 +32,7 @@ Java mein alag-alag kaam ke liye alag loops hain: **`for`** initialization, cond
 
 Agar `for` yeh sab kar leta hai, to `while` ki zaroorat hi kyun padi? Kyunki har baar aapke paas fixed counter nahi hota—kabhi aap user ke `-1` type karne ka wait kar rahe hote ho, ya file khatam hone tak lines padh rahe hote ho. `while` mein condition wala variable body ke andar update karna aapki zimmedari hai; agar bhool gaye to **infinite loop** ban jayega.
 
-Kisi bhi loop ke andar `break` loop ko turant khatam kar deta hai, jabki `continue` current pass ka bacha code skip karke seedha agle iteration par chala jaata hai.
+Kisi bhi loop ke andar `break` sabse andar wale loop ko turant khatam kar deta hai, jabki `continue` current pass ka bacha code skip karke seedha agle iteration par chala jaata hai. Jab aap ek loop ke andar doosra loop rakhte ho—jise **nested loop** kehte hain—to outer loop ke *har ek pass* par inner loop shuru se aakhir tak poora chalta hai, yani `R` rows aur `C` columns milkar inner body ko `R * C` baar chalate hain.
 
 ### Chaaron loop styles ek nazar mein
 
@@ -126,6 +126,34 @@ public class BreakDemo {
 
 Jab `n` `3` hota hai to `continue` neeche ka print skip karta hai, aur `5` print hone se pehle `break` loop band kar deta hai.
 
+Ab nested `for` loop se ek compact `2 x 3` seat grid (`2` rows, har row mein `3` seats) print karke dekho.
+
+```java SeatGrid.java run
+public class SeatGrid {
+    public static void main(String[] args) {
+        // Outer loop picks the row; inner loop finishes all 3 seats
+        for (int row = 1; row <= 2; row++) {
+            for (int seat = 1; seat <= 3; seat++) {
+                if (seat > 1) {
+                    System.out.print(" ");
+                }
+                System.out.print("R" + row + "S" + seat);
+            }
+            System.out.println();
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+R1S1 R1S2 R1S3
+R2S1 R2S2 R2S3
+```
+
+Pehle `row = 1` ke liye inner loop `seat = 1, 2, 3` poora chalata hai, phir `println()` line badalta hai aur `row = 2` ke liye teeno seats phir print hoti hain (`2 * 3 = 6` inner prints).
+
 ### Khud try karo
 
 Agar `while (cups <= 3)` loop `cups` print kare aur `cups` ko kabhi update na kare, to kya hoga?
@@ -148,8 +176,6 @@ Woh hamesha ke liye `1` print karta rahega (infinite loop) jab tak process kill 
 - `while` mein body ke andar condition update karna zaroori hai taaki loop khatam ho sake.
 - `do-while` condition check karne se pehle body ek baar zaroor chalata hai; enhanced `for` bina index ke items iterate karta hai.
 - `break` loop se turant bahar nikalta hai; `continue` agle iteration par jump karta hai.
-
-Aage aap **arrays** mein ek hi naam ke andar kai values store karna aur `for` loops se unhein process karna seekhoge.
 
 ## Practice
 
@@ -184,3 +210,9 @@ Agar shuru mein hi condition false ho to kya for ka update chalta hai?
 ---
 Nahi. Pehle pass se pehle hi condition check hoti hai; agar woh `false` hai, to na body chalti hai aur na update.
 :::
+
+### Interview me ye bolo:
+
+- "Jab iterations ki ginti ya index range pata ho tab `for` loop use karo, aur jab rukna kisi runtime condition par tike tab `while` loop."
+- "`break` sabse andar wale loop ko turant khatam kar deta hai, jabki `continue` sirf current iteration skip karke agle round par le jaata hai."
+- "Nested loop mein outer `N` aur inner `M` baar chale to andar ka code total `N * M` baar execute hota hai."

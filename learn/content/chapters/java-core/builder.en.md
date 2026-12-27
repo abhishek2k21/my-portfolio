@@ -26,7 +26,7 @@ Each setter (`size(...)`, `cheese(...)`) saves its field on the builder object a
 
 Trace the types in this chain:
 
-```text
+```java
 String line = new LabelBuilder()
     .size("medium")   // returns LabelBuilder (this)
     .cheese("cheese") // returns LabelBuilder (this)
@@ -35,7 +35,7 @@ String line = new LabelBuilder()
 
 Because `size("medium")` returns `this` (the same `LabelBuilder` instance), you can immediately dot-call `.cheese("cheese")` on it. Then `.build()` takes both stored fields and returns `size + " " + cheese`.
 
-Two neat consequences follow from this design. First, if you forget `.build()` at the end, the expression evaluates to `LabelBuilder`, not `String`—so the compiler catches it right away if you try to pass it where a `String` is expected. Second, calling `.cheese("cheese").size("medium").build()` gives the exact same `"medium cheese"`, because `build()` controls the assembly order. Keep in mind, though, that if you skip a setter, that field stays `null` (`"null cheese"`) unless `build()` checks for it.
+Two neat consequences follow from this design. First, if you forget `.build()` at the end, the expression evaluates to `LabelBuilder`, not `String`—so the compiler catches it right away if you try to pass it where a `String` is expected. Second, calling `.cheese("cheese").size("medium").build()` gives the exact same `"medium cheese"`, because `build()` controls the assembly order. Third, `build()` acts as a validation gate: checking `size == null || size.isBlank()` (and `cheese`) and throwing `IllegalArgumentException` guarantees a caller never silently gets `"null cheese"` when a required setter is skipped.
 
 ### Builder vs positional constructor
 
@@ -76,6 +76,12 @@ class LabelBuilder {
     }
 
     String build() {
+        if (size == null || size.isBlank()) {
+            throw new IllegalArgumentException("size is required");
+        }
+        if (cheese == null || cheese.isBlank()) {
+            throw new IllegalArgumentException("cheese is required");
+        }
         return size + " " + cheese;
     }
 }
@@ -115,6 +121,12 @@ class LabelBuilder {
     }
 
     String build() {
+        if (size == null || size.isBlank()) {
+            throw new IllegalArgumentException("size is required");
+        }
+        if (cheese == null || cheese.isBlank()) {
+            throw new IllegalArgumentException("cheese is required");
+        }
         return size + " " + cheese;
     }
 }
@@ -128,12 +140,61 @@ medium cheese
 
 Setter call order does not matter because `build()` always joins `size + " " + cheese`.
 
+Finally, verify what happens when a caller forgets to set `size` before calling `build()`: validation rejects the incomplete object instead of returning `"null cheese"`.
+
+```java MissingSizeLabel.java run
+public class MissingSizeLabel {
+    public static void main(String[] args) {
+        // build() rejects missing required fields instead of returning "null cheese"
+        try {
+            String line = new LabelBuilder().cheese("cheese").build();
+            System.out.println(line);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Rejected: " + e.getMessage());
+        }
+    }
+}
+
+class LabelBuilder {
+    private String size;
+    private String cheese;
+
+    LabelBuilder size(String size) {
+        this.size = size;
+        return this;
+    }
+
+    LabelBuilder cheese(String cheese) {
+        this.cheese = cheese;
+        return this;
+    }
+
+    String build() {
+        if (size == null || size.isBlank()) {
+            throw new IllegalArgumentException("size is required");
+        }
+        if (cheese == null || cheese.isBlank()) {
+            throw new IllegalArgumentException("cheese is required");
+        }
+        return size + " " + cheese;
+    }
+}
+```
+
+**Expected output**
+
+```output
+Rejected: size is required
+```
+
+Validating required fields inside `build()` catches missing or blank values right at object creation.
+
 ### Try it yourself
 
-If you forget `build()`, what type do you hold, and what does `build()` return if `size` was never set?
+If you forget `build()`, what type do you hold, and what happens when `build()` runs if `size` was never set?
 
 :::answer
-Without `build()`, the expression has type `LabelBuilder` instead of `String` (compile error if passed as a `String`). If `size` was never set, it stays `null` and `build()` returns `"null cheese"`.
+Without `build()`, the expression has type `LabelBuilder` instead of `String` (compile error if passed as a `String`). If `size` was never set (or was blank), `build()` throws `IllegalArgumentException("size is required")` instead of returning `"null cheese"`.
 :::
 
 ## Common mistakes
@@ -150,8 +211,6 @@ Without `build()`, the expression has type `LabelBuilder` instead of `String` (c
 - Setter order does not affect output order: `.cheese(...).size(...)` still produces `"medium cheese"`.
 - Builders prevent silent positional argument swaps when multiple fields share the same type (e.g., `String`).
 - Use a plain constructor when arguments are few and have distinct types.
-
-Next, `Factory` shows how to centralize `new` calls behind a factory method so callers depend only on interfaces.
 
 ## Practice
 
@@ -182,9 +241,9 @@ If cheese is set before size, what does build() return?
 :::
 
 :::qa
-What happens if you forget build(), or skip a setter?
+What happens if you forget build(), or skip a required setter?
 ---
-Forgetting `build()` leaves you with a `LabelBuilder` instead of `String`. Skipping a setter leaves that field `null` (producing `"null cheese"`) unless `build()` validates required fields.
+Forgetting `build()` leaves you with a `LabelBuilder` instead of `String`. Skipping a required setter causes `build()` to fail fast with `IllegalArgumentException` (or `IllegalStateException`) rather than silently producing `"null cheese"`.
 :::
 
 :::qa
@@ -192,3 +251,9 @@ When is a plain constructor better than a builder?
 ---
 When a class has only 2–3 required arguments with distinct types, a plain constructor is simpler and avoids extra boilerplate.
 :::
+
+### Interview me ye bolo:
+
+- "The Builder pattern replaces error-prone telescoping constructors when an object has several optional or same-typed configuration fields."
+- "Always validate required fields and cross-field invariants inside `build()` so an incomplete builder throws immediately rather than producing corrupt state."
+- "Have `build()` construct an immutable target object (no public setters) so thread-safety holds after construction."

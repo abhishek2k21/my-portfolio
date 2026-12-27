@@ -17,7 +17,7 @@ Branching bugs isliye खतरनाक hote hain kyunki code bina error ke com
 
 **Conditional** aapke program ko ek condition ke base par sahi code path choose karne deta hai.
 
-Java mein **`if / else if / else`** upar se neeche `boolean` expressions check karta hai aur sirf pehle `true` branch ko chalata hai. **`switch`** ek discrete value (jaise `int`, `String`, ya `enum`) lekar seedha matching `case` label par jump karta hai aur `break` milne tak chalta rehta hai.
+Java mein **`if / else if / else`** upar se neeche `boolean` expressions check karta hai aur sirf pehle `true` branch ko chalata hai. **`switch`** ek discrete value (jaise `int`, `String`, ya `enum`) ko `case` labels se match karta hai—ya to classic `case:` blocks se (jo `break` na hone par fall through karte hain) ya modern arrow `case ->` arms se (jinmein fall-through kabhi nahi hota).
 
 ## How it works
 
@@ -25,7 +25,7 @@ Java mein **`if / else if / else`** upar se neeche `boolean` expressions check k
 
 Ek second ruko—agar aapne pehle C ya JavaScript padhi hai, to wahan `if (1)` ya `if (count)` chal jaata hai. Lekin Java mein `if (age)` ya `if (age = 18)` likhte hi compiler error de deta hai.
 
-Kyun? Kyunki Java design karne walon ko pata tha ki `if (age = 18)` 99% cases mein `if (age == 18)` ka typo hota hai. `if (...)` ke andar strictly `boolean` maang kar Java assignment wale bugs ko compile time par hi pakad leta hai, taaki woh runtime par silently logic kharab na karein.
+Kyun? Kyunki `age = 18` ka result `int` (`18`) hota hai, jabki `if (...)` ko strictly `boolean` chahiye. Lekin asli bug trap dhyan mein rakhna: **agar variable pehle se `boolean` hai, to `if (flag = true)` bina error compile ho jaata hai!** Kyunki `flag = true` `flag` mein `true` assign karke khud `true` return karta hai, isliye branch har baar chal padti hai. Isliye `== true` likhne ke bajay seedha `if (flag)` ya `if (!flag)` likho.
 
 Hamesha `if` aur `else` ke saath `{ }` braces lagao, chahe andar ek hi line ho. Agar kal kisi ne bina braces ke neeche ek aur line indent karke add kar di, to woh line condition ke bahar bina roke chal padegi.
 
@@ -35,16 +35,16 @@ Chalo step by step trace karte hain ki `else if` chain kaise chalti hai. Java up
 
 Yahan 90% log galti karte hain: woh `marks >= 40` ko `marks >= 75` se pehle rakh dete hain. Agar kisi ke `90` marks aaye, to pehla check `90 >= 40` hi `true` ho jayega aur chain wahin khatam! `>= 75` wala merit branch kabhi chalega hi nahi. Isliye hamesha narrow condition upar rakho.
 
-### `switch` bina `break` ke fall through kyun karta hai?
+### Classic `switch` fall-through vs modern arrow `switch` (`case ->`)
 
-Andar se classic `switch` ek jump table ki tarah kaam karta hai: Java value check karke seedha matching `case` par jump karta hai aur wahan se **neeche ki taraf sequential chalna shuru kar deta hai**. `case` label sirf ek entry gate hai, koi deewar nahi.
+Andar se classic `case:` `switch` ek jump table ki tarah kaam karta hai: Java value check karke seedha matching `case:` par jump karta hai aur wahan se **neeche sequential chalna shuru kar deta hai**. `break` chhodne par execution agle `case` mein **fall through** ho jaata hai. Dhyan rahe ki har ek `case` par `break` mandatory nahi hota: jaan-boojh kar group kiye gaye shared cases bina `break` ke ek hi block chala sakte hain, aur `switch` ka sabse aakhiri branch apne aap bahar nikal jaata hai (halanki classic `case:` mein `break` lagana reordering bugs se bachata hai).
 
-Isi wajah se agar aap `break` bhool jaate ho, to execution agle `case` mein **fall through** hokar use bhi chala deta hai. Jab tak aap jaan-boojh kar do cases ko share na karwana chaho, har case ke end mein `break;` lagao aur neeche safety ke liye `default` rakho.
+Modern Java (Java 14 se standard) mein **arrow `switch`** (`case 1 -> ...`) bhi milta hai: har `->` arm sirf apna statement ya `{ ... }` block chalata hai, **kabhi fall through nahi karta**, aur comma laga kar (`case 6, 7 -> ...`) multiple labels bina `break` ke clean tareeke se group ho jaate hain.
 
 | | `if / else if` | `switch` |
 | --- | --- | --- |
 | Kya check karta hai | Koi bhi `boolean` expression | Ek discrete value (`int`, `String`, `enum`) |
-| Syntax | `if (age >= 18) { } else if (age >= 13) { }` | `switch (day) { case 2: ... break; }` |
+| Syntax | `if (age >= 18) { } else if (age >= 13) { }` | `switch (day) { case 2 -> ...; }` ya `case 2: ... break;` |
 | Best for | Ranges aur combined logic (`&&`, `\|\|`) | Exact status codes, day numbers, commands |
 | Common pitfall | Broad condition narrow se pehle rakhna | `break` bhoolne se fall-through hona |
 
@@ -109,6 +109,31 @@ Tuesday: paneer
 
 `day` seedha `case 2` par jump karta hai, print karta hai, aur `break` par ruk jaata hai taaki `default` na chale.
 
+Ab modern arrow `switch` (`case ->`) dekho jismein na `break` likhna padta hai aur na fall-through ka khatra rehta hai.
+
+```java ArrowMenu.java run
+public class ArrowMenu {
+    public static void main(String[] args) {
+        // Arrow switch runs only the matched arm with no fall-through
+        int day = 6;
+        switch (day) {
+            case 1 -> System.out.println("Monday: rajma");
+            case 2 -> System.out.println("Tuesday: paneer");
+            case 6, 7 -> System.out.println("Weekend: special thali");
+            default -> System.out.println("Regular menu");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+Weekend: special thali
+```
+
+`case 6, 7 ->` Saturday aur Sunday ko ek hi line mein group karta hai aur bina `break` ke sirf wahi arm chala kar nikal jaata hai.
+
 Aakhir mein simple value selection ke liye nested `if` aur ternary operator `? :` dekho.
 
 ```java NestedGate.java run
@@ -150,20 +175,18 @@ Yahan `74 >= 40` `true` hai, isliye Java outer block mein jaata hai, `74 >= 75` 
 
 ## Common mistakes
 
-- `if` ke andar `==` ki jagah `=` lagana—assignment boolean nahi deta, isliye code compile hi nahi hota.
+- `if (...)` ke andar `==` ki jagah `=` lagana—`int` par `if (age = 18)` compile nahi hota, lekin `boolean` par `if (flag = true)` **compile ho jaata hai**, `flag` ko `true` bana deta hai, aur hamesha branch chala deta hai! Seedha `if (flag)` likho.
 - `marks >= 40` jaisi broad condition ko `marks >= 75` se pehle rakhna, jisse merit branch dead code ban jaata hai.
-- `switch` ke case ke end mein `break` bhoolna, jisse execution neeche ke cases mein fall through ho jaata hai.
+- Classic `case:` mein galti se non-final branch par `break` bhoolna jisse neeche fall-through ho jaata hai (jahan fall-through nahi chahiye wahan arrow `case ->` prefer karo).
 - Single-line `if` mein `{ }` braces chhodna—baad mein ek aur line add hote hi bug aa jaata hai.
 
 ## Summary
 
 - Conditionals sirf matching branch chalate hain aur baaki sab skip kar dete hain.
-- `if (...)` ko strictly `boolean` expression chahiye—kabhi `int` ya assignment nahi.
+- `if (...)` ko `boolean` expression chahiye—`if (count = 5)` compile nahi hota, par `boolean` par `if (flag = true)` compile hokar galti se `flag` badal deta hai.
 - `if / else if` chains mein narrow conditions ko broad conditions se pehle rakho.
-- Classic `switch` exact values match karta hai aur fall-through rokne ke liye har `case` par `break` maangta hai.
+- Classic `case:` bina `break` ke fall through karta hai (aakhiri branch ya jaan-boojh kar grouped cases ko chhod kar), jabki arrow `case ->` mein fall-through nahi hota.
 - `default` kisi bhi unmatched value ko handle karta hai.
-
-Aage aap **loops** (`for` aur `while`) seekhoge jo code blocks ko automatically repeat karte hain.
 
 ## Practice
 
@@ -198,3 +221,9 @@ Kya switch mein default likhna zaroori hai?
 ---
 Nahi, `default` optional hai, lekin unexpected values ko cleanly handle karne ke liye end mein rakhna acchi practice hai.
 :::
+
+### Interview me ye bolo:
+
+- "Java ke `if` ko strict `boolean` chahiye—`if (x = 5)` compile nahi hota, par `boolean` par `if (flag = true)` chupchaap assign karke compile ho jaata hai."
+- "Purane `switch` mein `break` bhoolne par agle cases mein fall-through ho jaata hai, jabki modern arrow `case ->` mein fall-through nahi hota."
+- "`if / else if` ladder mein hamesha strict condition upar aur broad condition neeche rakhni chahiye."

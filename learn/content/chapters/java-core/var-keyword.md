@@ -25,9 +25,9 @@ Jab aap `var` likhte ho, compiler right-hand side ke initializer se exact static
 
 Ab ek sawaal aata hai—kya `var` Java ko Python ya JavaScript jaisa dynamic bana deta hai? Bilkul nahi. `var` sirf compile-time ki suvidha hai, runtime par iska koi wajood nahi.
 
-Chalo trace karte hain ki `javac` jab `var name = "Meera";` aur `var marks = 86;` dekhta hai to kya karta hai. Pehle woh `"Meera"` (`String` literal) aur `86` (`int` literal) ko check karta hai. Phir bytecode mein variable ka type seedha `String` aur `int` likh deta hai. Agar aap `javap` se `.class` file kholkar dekhoge, to `var` kahin dikhega hi nahi—bytecode bilkul wahi hoga jo `String name = "Meera";` likhne par banta hai. Type lock ho chuka hai, isliye agli line par `marks = "Meera";` likhne par compile error aayega, aur memory layout (stack primitive vs. heap object reference) mein bhi koi farq nahi padta.
+Chalo trace karte hain ki `javac` jab `var name = "Meera";` aur `var marks = 86;` dekhta hai to kya karta hai. Pehle woh `"Meera"` (`String` literal) aur `86` (`int` literal) ko check karta hai. Phir bytecode mein variable ka type seedha `String` aur `int` likh deta hai. Agar aap `javap` se `.class` file kholkar dekhoge, to `var` kahin dikhega hi nahi (halanki local variable table metadata/line numbers ke kaaran `.class` hamesha byte-for-byte identical nahi hoti—runtime type bilkul wahi `String` aur `int` hota hai). Type lock ho chuka hai, isliye agli line par `marks = "Meera";` likhne par compile error aayega, aur memory layout (stack primitive vs. heap object reference) mein bhi koi farq nahi padta.
 
-```text
+```java
 var name = "Meera";                  // javac ne String lock kiya; name = 86 compile nahi hoga
 var names = new ArrayList<String>(); // javac ne ArrayList<String> lock kiya
 var bad = new ArrayList<>();         // PITFALL: diamond <> ko left se kuch nahi mila -> ArrayList<Object>!
@@ -113,8 +113,6 @@ Meera
 - Khali diamond `<>()` ke bajaye generic type arguments right par rakhein (`new ArrayList<String>()`).
 - Class fields, method parameters, aur return types par `var` mana hai.
 
-Aage `Records` compact, immutable data carriers laata hai jo getter/equals/toString boilerplate khatam karte hain.
-
 ## Practice
 
 1. Aap `var name = "Meera";` aur `var marks = 86;` likhte hain. Kya print hoga, aur compiler ne kaun se types infer kiye?
@@ -154,3 +152,9 @@ Kya var memory allocation ya performance badalta hai?
 ---
 Nahi. `var marks = 86` ab bhi stack par primitive `int` hai, aur `var names = new ArrayList<String>()` ab bhi heap object ka stack reference hai. Yeh sirf source syntax badalta hai.
 :::
+
+### Interview me ye bolo:
+
+- "`var` dynamic typing nahi hai; compiler initializer dekh kar compile time par hi exact static type lock kar deta hai."
+- "`var` sirf local variables ke liye hai jahan turant non-null value di gayi ho—fields, parameters, ya return types par allowed nahi hai."
+- "`var list = new ArrayList<>();` mat likho kyunki type info na hone par woh `ArrayList<Object>` ban jaata hai."

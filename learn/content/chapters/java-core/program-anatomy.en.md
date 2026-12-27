@@ -17,7 +17,7 @@ CLI tools and backend services rely on `String[] args` for startup flags and sta
 
 Every runnable Java program begins inside a method named **`main`**, wrapped inside a **`class`** whose name matches the `.java` file.
 
-`public static void main(String[] args)` is the exact entry-point signature the JVM looks for at startup, and `System.out.println(...)` is how you write a line of text to the terminal and move the cursor to the next line.
+`public static void main(String[] args)` is the standard entry-point signature the JVM looks for at startup, and `System.out.println(...)` is how you write a line of text to the terminal and move the cursor to the next line.
 
 ## How it works
 
@@ -34,6 +34,8 @@ Don't just memorize those five tokens—each one answers a specific question the
 - **`void`**: Once `main` finishes, the program is done. `main` doesn't hand a return value back to the JVM, so its return type is `void`.
 - **`main`**: This is simply the exact lowercase method name the JVM is hardcoded to search for. Write `Main` and the JVM treats it as an ordinary method, not the entry point.
 - **`String[] args`**: Any extra words you pass after the class name in the terminal (like `java SlipArgs Rahul 3`) get packed into this `String` array so your program can read startup arguments. If you omit `String[] args`, Java treats it as a completely different overloaded method and the JVM won't run it.
+
+One detail interviewers love asking: swapping the two modifiers to `static public void main(String[] args)` is **not** a compile error—it compiles and runs normally (`public static` is simply the standard convention), whereas the return type `void` must stay right before `main`.
 
 ### `print` vs `println` vs `printf`
 
@@ -126,7 +128,7 @@ Use `System.out.print("Counter: 4");`, then `System.out.println(" Order: paneer 
 ## Common mistakes
 
 - Writing `Main(String[] args)` with a capital `M`—the JVM only recognizes lowercase `main`.
-- Shuffling modifiers or dropping `String[] args` and wondering why the launcher can't find the entry point.
+- Dropping `String[] args` or changing the `void` return type (note that swapping modifiers to `static public void main(String[] args)` actually compiles and runs fine, whereas `void` must stay right before `main`).
 - Using `print` for log lines so separate messages merge onto a single row.
 - Putting executable statements directly inside the `class` body instead of inside `main` or another method.
 
@@ -137,8 +139,6 @@ Use `System.out.print("Counter: 4");`, then `System.out.println(" Order: paneer 
 - `String[] args` receives command-line arguments and must remain in the `main` signature.
 - `println` appends a newline, `print` stays on the same line, and `printf` formats values using `%d`, `%.2f`, and `%n`.
 - Executable statements belong inside methods, not directly in the class body.
-
-Next, you'll store values like prices and counts in **variables** instead of hardcoding literals.
 
 ## Practice
 
@@ -173,3 +173,9 @@ What happens if a public class name doesn't match its .java filename?
 ---
 `javac` rejects it with a compile error. A `public class` must be saved in a `.java` file with the exact same name, including capitalization.
 :::
+
+### Interview me ye bolo:
+
+- "The JVM looks for `public static void main(String[] args)` as the standard entry point without creating an object first."
+- "Modifier order on `main` is flexible—`static public void main(String[] args)` compiles and runs the same way."
+- "`System.out.println` prints text and appends a newline, whereas `System.out.print` keeps the cursor on the same line."

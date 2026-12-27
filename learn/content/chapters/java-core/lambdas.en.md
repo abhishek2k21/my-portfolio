@@ -29,7 +29,7 @@ Look at what `javac` does when it sees `Greeting greet = name -> "Hello, " + nam
 2. **Infer types:** Because `hello` takes a `String` and returns a `String`, `javac` infers `name` is a `String` and checks that `"Hello, " + name` produces a `String`.
 3. **Expression vs block body:** For a single expression, omit `{}` and `return` (`name -> "Hello, " + name`). If you use a block body `{ ... }`, you must write an explicit `return` whenever the method is not `void`:
 
-```text
+```java
 Greeting greet = name -> "Hello, " + name;   // expression body (no braces or return)
 Charge charge  = (extra) -> {                // block body (braces + explicit return)
     return fee + extra;
@@ -134,8 +134,6 @@ It prints `50`. Reassigning `fee = 0;` causes a compile error because captured l
 - The compiler infers parameter and return types from the target interface.
 - Keep lambdas short for inline behavior and move complex logic into named methods.
 
-Next, `Functional Interfaces` introduces Java's built-in `Predicate`, `Function`, `Consumer`, and `Supplier` types so you don't have to define custom interfaces every time.
-
 ## Practice
 
 1. With `Greeting greet = name -> "Hello, " + name;`, what does `greet.hello("Meera")` print?
@@ -175,3 +173,9 @@ When should you avoid writing a lambda?
 ---
 When the target interface has more than one abstract method, when you need mutable instance state, or when the logic is complex enough that a named method is clearer to read, debug, and unit-test.
 :::
+
+### Interview me ye bolo:
+
+- "A lambda implements a `@FunctionalInterface`—an interface with exactly one abstract method—and can be passed directly as a method argument."
+- "Unlike an anonymous class, `this` inside a lambda refers to the enclosing class instance rather than the lambda itself."
+- "A lambda can capture local variables only if they are effectively final, preventing unsafe mutation across threads or deferred callbacks."

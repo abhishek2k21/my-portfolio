@@ -25,7 +25,7 @@ Dhyan rakhne wali do cheezein inherit **nahi** hotin: `private` fields (child ko
 
 Socho `new StaffCard("Meera", "gate")` chalte waqt memory mein kya hota hai. Bhale hi `StaffCard` child hai, lekin us object ke andar ka `MessCard` hissa—khaaskar `MessCard` ka `private String name`—pehle initialize hona chahiye, uske baad hi `StaffCard` `this.desk` set kare ya `label()` chalaye.
 
-```text
+```java
 class StaffCard extends MessCard {
     String desk;
 
@@ -206,8 +206,6 @@ Agar `StaffCard` mein sirf `StaffCard(String name, String desk)` ho, to `new Sta
 - Sachhe **is-a** subtypes ke liye `extends` aur `desk` jaise **has-a** attributes ke liye fields (composition) use karo.
 - Fields inherit karne se structure share hota hai, memory nahi—har child object ke paas apne instance fields ki alag copy hoti hai.
 
-Aage `Polymorphism` dikhayega ki parent-type variable child object ko point karke runtime par child ka overridden method kaise chalata hai.
-
 ## Practice
 
 1. `MessCard` mein sirf `MessCard(String name)` hai, aur `Junior` `super(name)` call karta hai. `new Junior("Rahul").label()` kya print karega, aur `new Junior()` compile kyun nahi hota?
@@ -247,3 +245,9 @@ Kya do child objects parent ke instance fields share karte hain?
 ---
 Nahi. Woh parent ke method definitions share karte hain, lekin har `new` call memory mein apne alag instance fields banata hai (jab tak field `static` na ho).
 :::
+
+### Interview me ye bolo:
+
+- "`extends` tabhi lagao jab sach mein `is-a` relation ho; sirf code reuse ke liye composition (`has-a`) zyada safe aur flexible hota hai."
+- "Constructors inherit nahi hote—child constructor `super(...)` ke zariye parent constructor ko chain karta hai."
+- "Parent ke `private` fields child mein directly accessible nahi hote; unhe parent ke constructors ya protected/public methods se hi handle karte hain."

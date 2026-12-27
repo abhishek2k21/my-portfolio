@@ -26,7 +26,7 @@ Har subscriber `desk.join(subscriber)` call karke register hota hai. Jab `desk.d
 
 Memory mein trace karo jab do subscribers `Desk` par join karte hain:
 
-```text
+```java
 Desk desk = new Desk();
 desk.join(new MailBox()); // list mein 1st
 desk.join(new SmsBox());  // list mein 2nd
@@ -185,8 +185,6 @@ Sirf `MailBox` join hone par `drop()` `mail` print karega. Agar list khaali ho, 
 - Khaali subscriber list loop ko zero baar chalaati hai; ek `onDrop()` mein uncaught exception baad ke subscribers ko rok deti hai jab tak catch na ho.
 - Observer event sources aur listeners ke beech loose coupling ke liye ek chhoti list trade karta hai.
 
-Aage `Java 11` `isBlank()` vs `isEmpty()` aur `Files.readString()` jaise string helpers cover karta hai.
-
 ## Practice
 
 1. `DropNews` kya print karta hai, aur `drop()` mein `"mail"` ya `"sms"` ka zikr kyun nahi hai?
@@ -226,3 +224,9 @@ Agar ek subscriber onDrop() mein exception throw kare to kya hota hai?
 ---
 Uncaught exception `for` loop ko rok deti hai aur aage ke subscribers notify nahi hote. Production mein loop ke andar har subscriber ke liye exceptions catch aur log karein.
 :::
+
+### Interview me ye bolo:
+
+- "Observer pattern mein publisher sirf listener interface ko call karta hai, jisse bina publisher badle naye subscribers jud sakte hain."
+- "Subscribe ke saath `unsubscribe` dena zaroori hai, warna long-lived publisher purane listeners ko memory mein rok kar leak kar deta hai."
+- "Constructor ke andar half-built `this` leak karne ke bajay bahar ke wiring code (`main` ya DI) se listener register karna safe hota hai."

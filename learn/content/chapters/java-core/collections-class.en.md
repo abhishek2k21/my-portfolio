@@ -27,7 +27,7 @@ Calling `sort(list)` or `reverse(list)` modifies the passed `List` in place rath
 
 Notice what happens if you forget to sort first, or if you call `Collections.reverse(names)` and then run `binarySearch`: the halving logic assumes smaller values sit on the left and larger values sit on the right. When that assumption is broken, `binarySearch` does not throw an exception—it silently returns a wrong answer. Also, when a key is missing, `binarySearch` returns a negative number encoding `-(insertionPoint) - 1`, so never pass its return value directly into `list.get(i)` without checking `idx >= 0`.
 
-```text
+```java
 Collections.sort(names);                    // ascending: [Aman, Meera, Rahul]
 int idx = Collections.binarySearch(names, "Meera"); // 1
 Collections.reverse(names);                 // now descending; do NOT binarySearch here
@@ -144,8 +144,6 @@ No. `"Zara"` is absent, so `binarySearch` returns a negative number (`-(insertio
 - `min`, `max`, and `frequency` scan all elements in O(n) time and do not require a sorted list.
 - Use `Collections.sort` for `List`s, `Arrays.sort` for arrays, and `unmodifiableList` when you need a read-only view.
 
-Next, `Comparable & Comparator` shows how to define sorting rules for your own custom domain objects.
-
 ## Practice
 
 1. A list contains `Rahul`, `Aman`, `Meera`. What prints after `Collections.sort`, and what does `binarySearch` return for `"Meera"`?
@@ -185,3 +183,9 @@ What is the difference between Collection and Collections?
 ---
 `Collection` is the root interface implemented by `List`, `Set`, and `Queue`. `Collections` is a utility class containing static helper methods (`sort`, `reverse`, `binarySearch`, `unmodifiableList`) that operate on collections.
 :::
+
+### Interview me ye bolo:
+
+- "`Collection` is the root container interface, whereas `Collections` is a utility class offering static helpers like `sort`, `binarySearch`, and `unmodifiableList`."
+- "`Collections.binarySearch` achieves `O(log n)` only on a sorted `RandomAccess` list; unsorted input produces undefined results and linked lists degrade to `O(n)`."
+- "`Collections.unmodifiableList(list)` wraps the backing list in a read-only view, so mutations to the original list still shine through."

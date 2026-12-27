@@ -3,6 +3,110 @@
 
   var root = document.documentElement;
   var toggle = document.querySelector("[data-theme-toggle]");
+  var topBar = document.querySelector(".top");
+
+  function syncTopHeight() {
+    if (!topBar) return;
+    var h = Math.ceil(topBar.getBoundingClientRect().height || topBar.offsetHeight || 68);
+    if (h > 0) root.style.setProperty("--top-h", h + "px");
+  }
+  syncTopHeight();
+  window.addEventListener("resize", syncTopHeight, { passive: true });
+  if ("ResizeObserver" in window && topBar) {
+    new ResizeObserver(syncTopHeight).observe(topBar);
+  }
+
+  function findScrollAnchor(container) {
+    if (!container) return null;
+    var nodes = container.querySelectorAll("h1, h2, h3, h4, p, li, figure, table, details, blockquote");
+    var best = null;
+    var bestDist = Infinity;
+    var targetY = 88;
+    for (var i = 0; i < nodes.length; i++) {
+      var rect = nodes[i].getBoundingClientRect();
+      if (rect.height === 0 && rect.width === 0) continue;
+      if (rect.bottom < 0 || rect.top > window.innerHeight) continue;
+      var dist = Math.abs(rect.top - targetY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = { node: nodes[i], top: rect.top };
+      }
+    }
+    return best;
+  }
+
+  function preserveLayoutScroll(mutate) {
+    var startY = window.scrollY || root.scrollTop || 0;
+    if (startY < 8) {
+      mutate();
+      return;
+    }
+    var mainEl = document.getElementById("main");
+    var anchor = findScrollAnchor(mainEl);
+    mutate();
+    if (anchor && anchor.node && anchor.node.getClientRects().length) {
+      var delta = anchor.node.getBoundingClientRect().top - anchor.top;
+      if (Math.abs(delta) > 1) window.scrollBy(0, delta);
+      window.requestAnimationFrame(function () {
+        var delta2 = anchor.node.getBoundingClientRect().top - anchor.top;
+        if (Math.abs(delta2) > 1) window.scrollBy(0, delta2);
+      });
+    } else {
+      window.scrollTo(0, startY);
+    }
+  }
+
+  function preserveLangScroll(prevLang, nextLang, mutate) {
+    var startY = window.scrollY || root.scrollTop || 0;
+    if (startY < 8 || prevLang === nextLang) {
+      mutate();
+      return;
+    }
+    var oldView = document.querySelector(".doc > .lang-" + prevLang);
+    var newView = document.querySelector(".doc > .lang-" + nextLang);
+    if (!oldView || !newView) {
+      preserveLayoutScroll(mutate);
+      return;
+    }
+    var oldHeads = Array.prototype.slice.call(oldView.querySelectorAll("h2, h3"));
+    var oldRect = oldView.getBoundingClientRect();
+    var viewOffset = startY - (oldRect.top + startY);
+    var ratio = oldRect.height > 0 ? viewOffset / oldRect.height : 0;
+    var headIdx = -1;
+    var headTop = 0;
+    var headFrac = 0;
+    for (var i = 0; i < oldHeads.length; i++) {
+      var r = oldHeads[i].getBoundingClientRect();
+      if (r.top <= 120) {
+        headIdx = i;
+        headTop = r.top;
+      } else {
+        break;
+      }
+    }
+    if (headIdx >= 0 && headIdx + 1 < oldHeads.length) {
+      var curY = oldHeads[headIdx].getBoundingClientRect().top;
+      var nxtY = oldHeads[headIdx + 1].getBoundingClientRect().top;
+      if (nxtY > curY + 10) headFrac = (96 - curY) / (nxtY - curY);
+    }
+    mutate();
+    var newHeads = Array.prototype.slice.call(newView.querySelectorAll("h2, h3"));
+    if (headIdx >= 0 && headIdx < newHeads.length) {
+      if (Math.abs(headTop) <= 140 || headIdx + 1 >= newHeads.length || newHeads.length !== oldHeads.length) {
+        var newR = newHeads[headIdx].getBoundingClientRect();
+        window.scrollBy(0, newR.top - headTop);
+      } else {
+        var cTop = newHeads[headIdx].getBoundingClientRect().top + (window.scrollY || 0);
+        var nTop = newHeads[headIdx + 1].getBoundingClientRect().top + (window.scrollY || 0);
+        var targetScroll = cTop + Math.max(0, Math.min(1, headFrac)) * (nTop - cTop) - 96;
+        window.scrollTo(0, Math.max(0, targetScroll));
+      }
+    } else {
+      var newRect = newView.getBoundingClientRect();
+      var newTopDoc = newRect.top + (window.scrollY || 0);
+      window.scrollTo(0, Math.max(0, newTopDoc + ratio * newRect.height));
+    }
+  }
 
   function isDark() {
     return root.getAttribute("data-theme") === "dark";
@@ -45,23 +149,28 @@
   paintLang();
   document.querySelectorAll("[data-lang-set]").forEach(function (button) {
     button.addEventListener("click", function () {
+      var prev = root.getAttribute("data-lang") === "en" ? "en" : "hi";
       var next = button.getAttribute("data-lang-set");
-      if (next === "en") root.setAttribute("data-lang", "en");
-      else root.removeAttribute("data-lang");
-      try {
-        localStorage.setItem("learn-lang", next);
-      } catch (error) {
-        /* the toggle still applies for this page */
-      }
-    paintLang();
-    paintToggle();
-    paintReading();
-    if (typeof paintDone === "function") paintDone();
-    document.querySelectorAll("[data-placeholder-en]").forEach(function (field) {
-        var englishNow = root.getAttribute("data-lang") === "en";
-        field.setAttribute("placeholder", field.getAttribute(englishNow ? "data-placeholder-en" : "data-placeholder-hi") || "");
+      preserveLangScroll(prev, next, function () {
+        if (next === "en") root.setAttribute("data-lang", "en");
+        else root.removeAttribute("data-lang");
+        try {
+          localStorage.setItem("learn-lang", next);
+        } catch (error) {
+          /* the toggle still applies for this page */
+        }
+        paintLang();
+        paintToggle();
+        paintReading();
+        if (typeof paintDone === "function") paintDone();
+        document.querySelectorAll("[data-placeholder-en]").forEach(function (field) {
+          var englishNow = root.getAttribute("data-lang") === "en";
+          field.setAttribute("placeholder", field.getAttribute(englishNow ? "data-placeholder-en" : "data-placeholder-hi") || "");
+        });
+        if (typeof window.__learnRerender === "function") window.__learnRerender();
+        if (typeof window.__learnRenderQuiz === "function") window.__learnRenderQuiz();
+        syncTopHeight();
       });
-      if (typeof window.__learnRerender === "function") window.__learnRerender();
     });
   });
 
@@ -116,24 +225,29 @@
   var sideBtn = document.querySelector("[data-sidebar-toggle]");
   if (sideBtn) {
     sideBtn.addEventListener("click", function () {
-      var hidden = !root.classList.contains("sidebar-hidden");
-      root.classList.toggle("sidebar-hidden", hidden);
-      try {
-        localStorage.setItem("learn-sidebar", hidden ? "hidden" : "shown");
-      } catch (error) {
-        /* the choice still applies on this page */
-      }
-      paintReading();
+      preserveLayoutScroll(function () {
+        var hidden = !root.classList.contains("sidebar-hidden");
+        root.classList.toggle("sidebar-hidden", hidden);
+        try {
+          localStorage.setItem("learn-sidebar", hidden ? "hidden" : "shown");
+        } catch (error) {
+          /* the choice still applies on this page */
+        }
+        paintReading();
+      });
     });
   }
 
   var focusBtn = document.querySelector("[data-focus-toggle]");
   function leaveFocus() {
-    root.classList.remove("focus-reading");
-    if (document.fullscreenElement && document.exitFullscreen) {
-      document.exitFullscreen().catch(function () {});
-    }
-    paintReading();
+    preserveLayoutScroll(function () {
+      root.classList.remove("focus-reading");
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      }
+      paintReading();
+      syncTopHeight();
+    });
   }
   if (focusBtn) {
     focusBtn.addEventListener("click", function () {
@@ -142,19 +256,22 @@
         leaveFocus();
         return;
       }
-      root.classList.add("focus-reading");
-      var request = root.requestFullscreen || root.webkitRequestFullscreen;
-      if (request) {
-        Promise.resolve(request.call(root)).catch(function () {
-          paintReading();
-        });
-      }
-      paintReading();
+      preserveLayoutScroll(function () {
+        root.classList.add("focus-reading");
+        paintReading();
+      });
     });
   }
   document.addEventListener("fullscreenchange", function () {
-    if (!document.fullscreenElement) root.classList.remove("focus-reading");
-    paintReading();
+    if (!document.fullscreenElement) {
+      preserveLayoutScroll(function () {
+        root.classList.remove("focus-reading");
+        paintReading();
+        syncTopHeight();
+      });
+    } else {
+      paintReading();
+    }
   });
 
   var menu = document.querySelector("[data-nav-toggle]");
@@ -163,6 +280,10 @@
 
   function setOpen(open) {
     if (!sidebar) return;
+    if (open) {
+      syncTopHeight();
+      sidebar.scrollTop = 0;
+    }
     sidebar.classList.toggle("is-open", open);
     if (backdrop) backdrop.hidden = !open;
     if (menu) menu.setAttribute("aria-expanded", open ? "true" : "false");
@@ -269,7 +390,57 @@
   });
 
   var DONE_KEY = "learn-done";
-  var autoBlocked = {};
+  var SR_KEY = "learn-sr";
+  var SR_DAYS = [1, 3, 7];
+
+  function readSr() {
+    try {
+      var raw = localStorage.getItem(SR_KEY);
+      var parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function writeSr(map) {
+    try {
+      localStorage.setItem(SR_KEY, JSON.stringify(map));
+    } catch (error) {
+      /* ignore storage errors */
+    }
+  }
+
+  function scheduleSr(id, advance) {
+    if (!id) return null;
+    var map = readSr();
+    var now = Date.now();
+    var cur = map[id];
+    var stage = 0;
+    if (cur && typeof cur.stage === "number") {
+      if (advance && now >= (cur.dueAt || 0)) {
+        stage = Math.min(SR_DAYS.length, cur.stage + 1);
+      } else {
+        stage = cur.stage;
+      }
+    }
+    var days = stage < SR_DAYS.length ? SR_DAYS[stage] : 14;
+    map[id] = {
+      stage: stage,
+      lastAt: now,
+      dueAt: now + days * 86400000
+    };
+    writeSr(map);
+    return map[id];
+  }
+
+  function removeSr(id) {
+    var map = readSr();
+    if (map[id]) {
+      delete map[id];
+      writeSr(map);
+    }
+  }
 
   function readDone() {
     try {
@@ -318,6 +489,8 @@
     var at = list.indexOf(id);
     if (on && at === -1) list.push(id);
     if (!on && at !== -1) list.splice(at, 1);
+    if (on) scheduleSr(id, false);
+    else removeSr(id);
     writeDone(list);
     paintDone();
   }
@@ -371,6 +544,44 @@
           ? "Continue: " + (next.titleEn || next.title)
           : "Aage: " + next.title;
       }
+      var sr = readSr();
+      var now = Date.now();
+      var completed = path.filter(function (item) { return done.indexOf(item.id) !== -1; });
+      var due = completed.filter(function (item) {
+        var entry = sr[item.id];
+        return entry && entry.dueAt && now >= entry.dueAt;
+      });
+      var row = cont.closest(".continue-row");
+      if (row) {
+        var box = row.parentElement.querySelector("[data-sr-box]");
+        if (!completed.length) {
+          if (box) box.remove();
+        } else {
+          if (!box) {
+            box = document.createElement("div");
+            box.className = "sr-box";
+            box.setAttribute("data-sr-box", "true");
+            row.insertAdjacentElement("afterend", box);
+          }
+          var pick = due[0] || completed[0];
+          var pickTitle = english ? (pick.titleEn || pick.title) : pick.title;
+          if (due.length) {
+            box.innerHTML =
+              '<span class="sr-box__tag">' + (english ? "1-3-7d Review Due (" + due.length + ")" : "1-3-7 din Review Due (" + due.length + ")") + "</span>" +
+              '<a class="sr-box__link" href="' + pick.href + '">' +
+              (english ? "Recall now: " : "Abhi revise karo: ") + pickTitle + " →</a>";
+          } else {
+            var soonest = completed
+              .map(function (item) { return sr[item.id] && sr[item.id].dueAt ? sr[item.id].dueAt : now + 86400000; })
+              .sort(function (a, b) { return a - b; })[0];
+            var daysLeft = Math.max(1, Math.ceil((soonest - now) / 86400000));
+            box.innerHTML =
+              '<span class="sr-box__tag">' + (english ? "1-3-7d Spaced Review" : "1-3-7 din Spaced Review") + "</span>" +
+              '<a class="sr-box__link" href="' + pick.href + '">' +
+              (english ? "Next review in " + daysLeft + "d · Quick recall: " : "Agla review " + daysLeft + " din me · Quick recall: ") + pickTitle + "</a>";
+          }
+        }
+      }
     });
   }
 
@@ -378,56 +589,15 @@
   document.querySelectorAll("[data-done-mark]").forEach(function (button) {
     button.addEventListener("click", function () {
       var id = button.closest("[data-done-status]").getAttribute("data-chapter");
-      delete autoBlocked[id];
       setDone(id, true);
     });
   });
   document.querySelectorAll("[data-done-undo]").forEach(function (button) {
     button.addEventListener("click", function () {
       var id = button.closest("[data-done-status]").getAttribute("data-chapter");
-      autoBlocked[id] = true;
       setDone(id, false);
     });
   });
-
-  var readEnd = document.querySelector("[data-read-end]");
-  var doneStatus = document.querySelector("[data-done-status]");
-  if (readEnd && doneStatus && "IntersectionObserver" in window) {
-    var chapterId = doneStatus.getAttribute("data-chapter");
-    var seenEnd = false;
-    var visibleMs = 0;
-    var visibleSince = document.visibilityState === "visible" ? Date.now() : 0;
-    function addVisible() {
-      if (document.visibilityState !== "visible") {
-        visibleSince = 0;
-        return;
-      }
-      if (!visibleSince) visibleSince = Date.now();
-      visibleMs += Date.now() - visibleSince;
-      visibleSince = Date.now();
-    }
-    function maybeAutoDone() {
-      if (autoBlocked[chapterId] || !seenEnd || visibleMs < 30000) return;
-      if (readDone().indexOf(chapterId) !== -1) return;
-      setDone(chapterId, true);
-    }
-    document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "hidden") addVisible();
-      else visibleSince = Date.now();
-    });
-    window.setInterval(function () {
-      addVisible();
-      maybeAutoDone();
-    }, 1000);
-    var ends = document.querySelectorAll("[data-read-end]");
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) seenEnd = true;
-      });
-      maybeAutoDone();
-    }, { threshold: 0.5 });
-    ends.forEach(function (node) { observer.observe(node); });
-  }
 
   var headerSearch = document.querySelector("[data-header-search]");
   if (headerSearch) {
@@ -493,133 +663,148 @@
   }
 
   var form = document.querySelector("[data-search]");
-  if (!form) return;
+  var input = form ? form.querySelector("input[name='q']") : null;
 
-  var input = form.querySelector("input[name='q']");
-  var results = document.querySelector("[data-results]");
-  var status = document.querySelector("[data-status]");
-  var indexUrl = form.getAttribute("data-index");
-  var rootUrl = form.getAttribute("data-root") || "./";
-  var items = [];
+  if (form) {
+    var results = document.querySelector("[data-results]");
+    var status = document.querySelector("[data-status]");
+    var indexUrl = form.getAttribute("data-index");
+    var rootUrl = form.getAttribute("data-root") || "./";
+    var items = [];
 
-  function esc(value) {
-    return String(value).replace(/[&<>"]/g, function (ch) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch];
-    });
-  }
-
-  var STOP = { vs: 1, and: 1, the: 1, a: 1, an: 1, of: 1, or: 1, to: 1, in: 1, for: 1 };
-
-  function tokensOf(query) {
-    return query.toLowerCase().split(/[^a-z0-9+]+/).filter(function (word) {
-      return word && !STOP[word];
-    });
-  }
-
-  function wordsOf(text) {
-    return String(text || "").toLowerCase().split(/[^a-z0-9+]+/).filter(Boolean);
-  }
-
-  function hits(token, text) {
-    return wordsOf(text).some(function (word) {
-      return word.indexOf(token) !== -1;
-    });
-  }
-
-  function scoreItem(item, tokens) {
-    var english = document.documentElement.getAttribute("data-lang") === "en";
-    var title = english ? item.titleEn || item.title : item.title;
-    var headings = english ? item.headingsEn || item.headings : item.headings;
-    var body = (english ? item.summaryEn || item.summary : item.summary || "") + "\n" + (english ? item.textEn || item.text : item.text || "");
-    var matched = 0;
-    var points = 0;
-    tokens.forEach(function (token) {
-      if (hits(token, title)) {
-        matched += 1;
-        points += 100;
-      } else if (hits(token, headings)) {
-        matched += 1;
-        points += 40;
-      } else if (hits(token, body)) {
-        matched += 1;
-        points += 10;
-      }
-    });
-    if (!matched) return -1;
-    return matched * 1000 + points;
-  }
-
-  function render(query) {
-    var raw = query.trim().toLowerCase();
-    var tag = "";
-    var words = raw;
-    if (raw.indexOf("tag:") === 0) {
-      tag = raw.slice(4).trim();
-      words = "";
-    }
-    var matched = items.filter(function (item) {
-      var tags = (item.tags || []).map(function (t) {
-        return String(t).toLowerCase();
+    function esc(value) {
+      return String(value).replace(/[&<>"]/g, function (ch) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch];
       });
-      if (tag && tags.indexOf(tag) === -1) return false;
-      if (!words) return Boolean(tag);
-      return scoreItem(item, tokensOf(words)) >= 0;
-    });
-    matched.sort(function (a, b) {
-      return scoreItem(b, tokensOf(words)) - scoreItem(a, tokensOf(words));
-    });
-
-    var english = document.documentElement.getAttribute("data-lang") === "en";
-    if (!raw) {
-      status.textContent = english
-        ? items.length + " notes. Type a word, or tag:jvm."
-        : items.length + " notes. Ek shabd likho, ya tag:jvm.";
-      results.innerHTML = "";
-      return;
     }
 
-    status.textContent = english
-      ? matched.length + (matched.length === 1 ? " result" : " results")
-      : matched.length + " nateeje";
-    results.innerHTML = matched
-      .slice(0, 40)
-      .map(function (item) {
-        var english = document.documentElement.getAttribute("data-lang") === "en";
-        var title = english ? item.titleEn || item.title : item.title;
-        var summary = english ? item.summaryEn || item.summary : item.summary;
-        var kicker = item.kind + (item.section ? " · " + item.section : "");
-        return (
-          '<li><a href="' +
-          esc(rootUrl + item.url) +
-          '"><span class="kicker">' +
-          esc(kicker) +
-          "</span><strong>" +
-          esc(title) +
-          "</strong><span>" +
-          esc(summary || "") +
-          "</span></a></li>"
-        );
-      })
-      .join("");
-  }
+    var STOP = { vs: 1, and: 1, the: 1, a: 1, an: 1, of: 1, or: 1, to: 1, in: 1, for: 1 };
 
-  fetch(indexUrl)
-    .then(function (response) {
-      if (!response.ok) throw new Error("index");
-      return response.json();
-    })
-    .then(function (data) {
-      items = data;
-      var params = new URLSearchParams(window.location.search);
-      var initial = params.get("q") || "";
-      if (!initial && params.get("tag")) initial = "tag:" + params.get("tag");
-      if (input && initial) input.value = initial;
-      render(input ? input.value : "");
-    })
-    .catch(function () {
+    function tokensOf(query) {
+      return query.toLowerCase().split(/[^a-z0-9+]+/).filter(function (word) {
+        return word && !STOP[word];
+      });
+    }
+
+    function wordsOf(text) {
+      return String(text || "").toLowerCase().split(/[^a-z0-9+]+/).filter(Boolean);
+    }
+
+    function hits(token, text) {
+      return wordsOf(text).some(function (word) {
+        return word.indexOf(token) !== -1;
+      });
+    }
+
+    function scoreItem(item, tokens) {
       var english = document.documentElement.getAttribute("data-lang") === "en";
-      status.textContent = english ? "Search index could not be loaded." : "Search index load nahi hua.";
+      var title = english ? item.titleEn || item.title : item.title;
+      var headings = english ? item.headingsEn || item.headings : item.headings;
+      var body = (english ? item.summaryEn || item.summary : item.summary || "") + "\n" + (english ? item.textEn || item.text : item.text || "");
+      var matched = 0;
+      var points = 0;
+      tokens.forEach(function (token) {
+        if (hits(token, title)) {
+          matched += 1;
+          points += 100;
+        } else if (hits(token, headings)) {
+          matched += 1;
+          points += 40;
+        } else if (hits(token, body)) {
+          matched += 1;
+          points += 10;
+        }
+      });
+      if (!matched) return -1;
+      return matched * 1000 + points;
+    }
+
+    function render(query) {
+      var raw = query.trim().toLowerCase();
+      var tag = "";
+      var words = raw;
+      if (raw.indexOf("tag:") === 0) {
+        tag = raw.slice(4).trim();
+        words = "";
+      }
+      var matched = items.filter(function (item) {
+        var tags = (item.tags || []).map(function (t) {
+          return String(t).toLowerCase();
+        });
+        if (tag && tags.indexOf(tag) === -1) return false;
+        if (!words) return Boolean(tag);
+        return scoreItem(item, tokensOf(words)) >= 0;
+      });
+      matched.sort(function (a, b) {
+        return scoreItem(b, tokensOf(words)) - scoreItem(a, tokensOf(words));
+      });
+
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      if (!raw) {
+        status.textContent = english
+          ? items.length + " notes. Type a word, or tag:jvm."
+          : items.length + " notes. Ek shabd likho, ya tag:jvm.";
+        results.innerHTML = "";
+        return;
+      }
+
+      status.textContent = english
+        ? matched.length + (matched.length === 1 ? " result" : " results")
+        : matched.length + " nateeje";
+      results.innerHTML = matched
+        .slice(0, 40)
+        .map(function (item) {
+          var english = document.documentElement.getAttribute("data-lang") === "en";
+          var title = english ? item.titleEn || item.title : item.title;
+          var summary = english ? item.summaryEn || item.summary : item.summary;
+          var kicker = item.kind + (item.section ? " · " + item.section : "");
+          return (
+            '<li><a href="' +
+            esc(rootUrl + item.url) +
+            '"><span class="kicker">' +
+            esc(kicker) +
+            "</span><strong>" +
+            esc(title) +
+            "</strong><span>" +
+            esc(summary || "") +
+            "</span></a></li>"
+          );
+        })
+        .join("");
+    }
+
+    fetch(indexUrl)
+      .then(function (response) {
+        if (!response.ok) throw new Error("index");
+        return response.json();
+      })
+      .then(function (data) {
+        items = data;
+        var params = new URLSearchParams(window.location.search);
+        var initial = params.get("q") || "";
+        if (!initial && params.get("tag")) initial = "tag:" + params.get("tag");
+        if (input && initial) input.value = initial;
+        render(input ? input.value : "");
+      })
+      .catch(function () {
+        var english = document.documentElement.getAttribute("data-lang") === "en";
+        status.textContent = english ? "Search index could not be loaded." : "Search index load nahi hua.";
+      });
+
+    window.__learnRerender = function () {
+      render(input ? input.value : "");
+    };
+
+    if (input) {
+      input.addEventListener("input", function () {
+        render(input.value);
+      });
+    }
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (input) render(input.value);
     });
+  }
 
   window.__learnTrack = function (name, detail) {
     try {
@@ -774,15 +959,27 @@
 
     function renderQuiz() {
       var english = englishNow();
-      var view = document.querySelector(english ? ".lang-en" : ".lang-hi");
-      if (!view) return;
-      var qaNodes = Array.prototype.slice.call(view.querySelectorAll("details.qa"));
-      if (qaNodes.length < 4) {
+      var view = document.querySelector(english ? ".doc > .lang-en" : ".doc > .lang-hi");
+      if (!view) {
         host.hidden = true;
+        host.innerHTML = "";
+        return;
+      }
+      var qaNodes = Array.prototype.slice.call(view.querySelectorAll("details.qa"));
+      if (qaNodes.length < 3) {
+        host.hidden = true;
+        host.innerHTML = "";
         return;
       }
       host.hidden = false;
-      var items = qaNodes.slice(0, 5).map(function (node) {
+      var allAnswers = qaNodes.map(function (node) {
+        return snippet((node.querySelector(".qa__a") || {}).textContent || "");
+      }).filter(Boolean);
+      Array.prototype.forEach.call(view.querySelectorAll("details.answer .answer__body"), function (node) {
+        var extra = snippet(node.textContent || "");
+        if (extra && allAnswers.indexOf(extra) === -1) allAnswers.push(extra);
+      });
+      var items = qaNodes.slice(0, 3).map(function (node) {
         var q = (node.querySelector("summary") || {}).textContent || "";
         var a = (node.querySelector(".qa__a") || {}).textContent || "";
         return { q: q.trim(), a: snippet(a) };
@@ -817,7 +1014,7 @@
         prompt.textContent = (idx + 1) + ". " + item.q;
         box.appendChild(prompt);
 
-        var pool = items.filter(function (_, j) { return j !== idx; }).map(function (x) { return x.a; });
+        var pool = allAnswers.filter(function (ans) { return ans !== item.a; });
         var opts = [item.a].concat(pool.slice(0, 3));
         opts.sort(function (a, b) {
           return ((a.length + idx * 7) % 11) - ((b.length + idx * 5) % 11);
@@ -846,6 +1043,13 @@
               scores[chapterId] = { best: best, total: items.length };
               writeJson("learn-quiz-scores", scores);
               streak.count = bumpStreak();
+              var srEntry = scheduleSr(chapterId, state.correct === items.length);
+              if (srNote && srEntry) {
+                var nextDays = srEntry.stage < SR_DAYS.length ? SR_DAYS[srEntry.stage] : 14;
+                srNote.textContent = english
+                  ? "Spaced review scheduled: revisit in " + nextDays + " day" + (nextDays > 1 ? "s" : "") + " (1-3-7d plan)."
+                  : "Spaced review set: " + nextDays + " din baad dobara quiz lagao (1-3-7 din plan).";
+              }
               window.__learnTrack("quiz_complete", { chapter: chapterId, score: state.correct, total: items.length });
             }
             paintStats();
@@ -863,70 +1067,40 @@
       retry.className = "btn btn--ghost";
       retry.textContent = english ? "Retry quiz" : "Dobara try karo";
       retry.addEventListener("click", renderQuiz);
+      var srNote = document.createElement("span");
+      srNote.className = "quiz-stats";
+      var existingSr = readSr()[chapterId];
+      if (existingSr && existingSr.dueAt) {
+        var rem = Math.ceil((existingSr.dueAt - Date.now()) / 86400000);
+        srNote.textContent = rem <= 0
+          ? (english ? "Due for 1-3-7d review today!" : "Aaj 1-3-7 din review due hai!")
+          : (english ? "1-3-7d review: due in " + rem + "d" : "1-3-7 din review: " + rem + " din baad");
+      } else {
+        srNote.textContent = english ? "Finish quiz to start 1-3-7d review" : "1-3-7 din review shuru karne ke liye quiz poora karo";
+      }
       foot.appendChild(retry);
+      foot.appendChild(srNote);
       host.appendChild(foot);
     }
 
     renderQuiz();
-    document.querySelectorAll("[data-lang-set]").forEach(function (btn) {
-      btn.addEventListener("click", renderQuiz);
-    });
+    window.__learnRenderQuiz = renderQuiz;
   }
 
   setupGoalPicker();
   setupChapterQuiz();
 
-  window.__learnRerender = function () {
-    render(input ? input.value : "");
-  };
-
-  // Cmd/Ctrl+K or '/' focuses search; Escape blurs
+  // Cmd/Ctrl+K focuses header or page search; Escape blurs
   document.addEventListener("keydown", function (event) {
+    var searchField = input || document.querySelector("[data-header-q]");
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-      // Wrap wide prose tables for horizontal scroll on mobile
-  document.querySelectorAll(".prose table").forEach(function (table) {
-    if (table.parentElement && table.parentElement.classList.contains("table-wrap")) return;
-    var wrap = document.createElement("div");
-    wrap.className = "table-wrap";
-    table.parentNode.insertBefore(wrap, table);
-    wrap.appendChild(table);
-  });
-
-  // One-click Copy button on code blocks
-  document.querySelectorAll(".code").forEach(function (fig) {
-    var cap = fig.querySelector("figcaption");
-    var pre = fig.querySelector("pre");
-    if (!cap || !pre || cap.querySelector(".code__copy")) return;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "code__copy";
-    btn.textContent = "Copy";
-    btn.addEventListener("click", function () {
-      var text = pre.textContent || "";
-      var done = function () {
-        btn.textContent = "Copied";
-        btn.classList.add("is-copied");
-        setTimeout(function () {
-          btn.textContent = "Copy";
-          btn.classList.remove("is-copied");
-        }, 1500);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, done);
-      } else {
-        done();
-      }
-    });
-    cap.appendChild(btn);
-  });
-
-  if (input) {
+      if (searchField) {
         event.preventDefault();
-        input.focus();
-        input.select();
+        searchField.focus();
+        searchField.select();
       }
-    } else if (event.key === "Escape" && input && document.activeElement === input) {
-      input.blur();
+    } else if (event.key === "Escape" && searchField && document.activeElement === searchField) {
+      searchField.blur();
     }
   });
 
@@ -954,43 +1128,5 @@
     wrap.className = "table-wrap";
     table.parentNode.insertBefore(wrap, table);
     wrap.appendChild(table);
-  });
-
-  // One-click Copy button on code blocks
-  document.querySelectorAll(".code").forEach(function (fig) {
-    var cap = fig.querySelector("figcaption");
-    var pre = fig.querySelector("pre");
-    if (!cap || !pre || cap.querySelector(".code__copy")) return;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "code__copy";
-    btn.textContent = "Copy";
-    btn.addEventListener("click", function () {
-      var text = pre.textContent || "";
-      var done = function () {
-        btn.textContent = "Copied";
-        btn.classList.add("is-copied");
-        setTimeout(function () {
-          btn.textContent = "Copy";
-          btn.classList.remove("is-copied");
-        }, 1500);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, done);
-      } else {
-        done();
-      }
-    });
-    cap.appendChild(btn);
-  });
-
-  if (input) {
-    input.addEventListener("input", function () {
-      render(input.value);
-    });
-  }
-  form.addEventListener("submit", function (event) {
-    event.preventDefault();
-    if (input) render(input.value);
   });
 })();
